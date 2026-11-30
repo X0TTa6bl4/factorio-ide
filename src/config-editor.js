@@ -1,7 +1,10 @@
 /** Редактор конфигурации: индекс подсказок, revision и полная сборка перед запуском. */
 
 import { completionContext, pathChildren, structuralInsertion } from "./config-completion.js";
+import { adoptPairs } from "./config-structure.js";
+import { previewAround, previewConfiguration } from "./config-preview.js";
 import { formatConfiguration } from "./config-format.js";
+import { blocksFor } from "./config-blocks.js";
 import { checkConfiguration, buildPrepared, listSignalPaths, operationCatalog, qualityCatalog, signalAllowed, compareCatalog } from "./config-check.js";
 import { findNode } from "./config-grammar.js";
 import { Circuit } from "./circuit.js";
@@ -49,6 +52,10 @@ event clock = new EventCombinator({
 `;
 
 function copyDiagnostic(item) {
+  const range = item.range && Number.isInteger(item.range.start) && Number.isInteger(item.range.end)
+    ? { start: item.range.start, end: item.range.end }
+    : null;
+  const binding = item.binding ?? (item.precise === false ? "block" : (range ? "value" : "document"));
   return {
     code: item.code,
     message: item.message,
@@ -56,7 +63,14 @@ function copyDiagnostic(item) {
     expected: item.expected ?? null,
     received: item.received ?? null,
     related: [...(item.related ?? [])],
-    range: item.range ? { ...item.range } : { start: 0, end: 0 },
+    links: (item.links ?? []).map((link) => ({ ...link })),
+    range,
+    binding,
+    block: item.block ?? null,
+    view: item.view === "events" ? "events" : "code",
+    phase: item.phase === "init" || item.phase === "main" ? item.phase : null,
+    revision: Number.isInteger(item.revision) ? item.revision : null,
+    precise: binding === "block" || binding === "document" ? false : item.precise !== false && range != null,
   };
 }
 
@@ -90,6 +104,9 @@ export function createConfigurationEditor(options = {}) {
     get canRedo() {
       return state.redo.length > 0;
     },
+    get pairs() {
+      return copyPairs(state.autoPairs);
+    },
     model() {
       return state.model;
     },
@@ -105,6 +122,9 @@ export function createConfigurationEditor(options = {}) {
         };
       }
       return null;
+    },
+    blocks(revision = state.revision) {
+      return blocksFor(state.structure, revision);
     },
     index() {
       return {
@@ -126,11 +146,17 @@ export function createConfigurationEditor(options = {}) {
       const before = caretOf(selection?.before ?? selection);
       const after = caretOf(selection?.after);
       if (before) state.caret = before;
+      const explicitPairs = selection?.pairs;
       transact(() => {
         state.text = next;
+        if (explicitPairs) state.autoPairs = copyPairs(explicitPairs);
       });
       if (after) state.caret = after;
-      return { changed: true, revision: state.revision, diagnostics: editor.diagnostics };
+      return { changed: true, revision: state.revision, pairs: copyPairs(state.autoPairs), diagnostics: editor.diagnostics };
+    },
+    rememberPairs(pairs) {
+      state.autoPairs = copyPairs(pairs);
+      return { pairs: copyPairs(state.autoPairs) };
     },
     splice(range, inserted) {
       if (!range || typeof inserted !== "string") {
@@ -153,7 +179,7 @@ export function createConfigurationEditor(options = {}) {
         state.text = spliceText(state.text, [{ start, end, text: inserted }]);
       });
       state.caret = { start: cursor, end: cursor };
-      return { applied: true, revision: state.revision, cursor: state.caret, diagnostics: editor.diagnostics };
+      return { applied: true, revision: state.revision, cursor: state.caret, pairs: copyPairs(state.autoPairs), diagnostics: editor.diagnostics };
     },
     format(caret) {
       const current = caretOf(caret) ?? caretOf(state.caret) ?? { start: 0, end: 0 };
@@ -168,7 +194,13 @@ export function createConfigurationEditor(options = {}) {
         state.text = result.text;
       });
       state.caret = caretOf(result.caret) ?? { start: state.text.length, end: state.text.length };
-      return { applied: true, revision: state.revision, cursor: state.caret, diagnostics: editor.diagnostics };
+      return {
+        applied: true,
+        revision: state.revision,
+        cursor: state.caret,
+        pairs: copyPairs(state.autoPairs),
+        diagnostics: editor.diagnostics,
+      };
     },
     suggestions(request = {}) {
       if (request.revision !== undefined && request.revision !== state.revision) {
@@ -181,7 +213,8 @@ export function createConfigurationEditor(options = {}) {
         return {
           applied: true,
           revision: state.revision,
-          items,
+          items: items.map(presentItem),
+          preview: context.kind === "none" ? "" : previewAround(state.text, context.caret),
           context,
           anchor: {
             caret: context.caret,
@@ -197,7 +230,7 @@ export function createConfigurationEditor(options = {}) {
           },
         };
       }
-      return { applied: true, revision: state.revision, items: suggest(request) };
+      return { applied: true, revision: state.revision, items: suggest(request).map(presentItem), preview: "" };
     },
     applySuggestion(request = {}) {
       if (request.revision !== undefined && request.revision !== state.revision) {
@@ -219,6 +252,7 @@ export function createConfigurationEditor(options = {}) {
       let inserted = request.name ?? "";
       let cursor = selectionEnd;
       let reopen = false;
+      let pairs = [];
       const previousCaret = state.caret;
       state.caret = { start: selectionStart, end: selectionEnd };
       try {
@@ -226,14 +260,18 @@ export function createConfigurationEditor(options = {}) {
           if (request.kind === "network") inserted = insertNetwork(request);
           const leaf = typeof request.leaf === "boolean" ? request.leaf : inferLeaf(request.kind, inserted);
           const edit = structuralInsertion(state.text, context, { kind: request.kind, name: inserted, leaf });
+          const beforeText = state.text;
+          const beforePairs = state.autoPairs;
           if (edit && edit.range.start >= 0 && edit.range.end <= state.text.length && edit.range.start <= edit.range.end) {
             state.text = spliceText(state.text, [{ start: edit.range.start, end: edit.range.end, text: edit.text }]);
             cursor = edit.caret;
             reopen = edit.reopen === true;
+            pairs = edit.pairs ?? [];
           } else {
             state.text = spliceText(state.text, [{ start: range.start, end: range.end, text: inserted }]);
             cursor = range.start + inserted.length;
           }
+          state.autoPairs = adoptPairs(beforePairs, beforeText, state.text, pairs);
           bump(memoryKey(request.kind, inserted, request.use));
         });
       } catch (error) {
@@ -247,6 +285,7 @@ export function createConfigurationEditor(options = {}) {
         text: inserted,
         cursor,
         reopen,
+        pairs: copyPairs(state.autoPairs),
         diagnostics: editor.diagnostics,
       };
     },
@@ -325,7 +364,12 @@ export function createConfigurationEditor(options = {}) {
       const revision = state.revision;
       const checked = checkConfiguration(state.text, profile);
       state.cache = null;
-      state.diagnostics = checked.diagnostics.map(copyDiagnostic);
+      state.structure = checked.structure ?? state.structure;
+      if (state.structure) state.structure.revision = state.revision;
+      state.diagnostics = checked.diagnostics.map((item) => ({
+        ...copyDiagnostic(item),
+        revision: state.revision,
+      }));
       state.statements = checked.statements;
       if (checked.diagnostics.length > 0) {
         dropRun();
@@ -350,14 +394,18 @@ export function createConfigurationEditor(options = {}) {
         if (previous) state.staleRun = previous;
         state.status = "invalid";
         if (error instanceof ConfigError) {
-          const located = checked.statements.find((item) => item.range && item.range.end > item.range.start)?.range;
           state.diagnostics = [copyDiagnostic({
             code: error.code,
             message: error.message,
             field: null,
             expected: "схема",
             related: [],
-            range: located ?? { start: state.text.length, end: state.text.length },
+            links: [],
+            range: null,
+            binding: "document",
+            block: null,
+            view: "code",
+            revision: state.revision,
           })];
         }
         return { applied: false, revision: state.revision, diagnostics: editor.diagnostics };
@@ -368,7 +416,12 @@ export function createConfigurationEditor(options = {}) {
       const checked = checkConfiguration(state.text, profile);
       if (state.revision !== revision) return { applied: false, stale: true, revision: state.revision };
       if (checked.diagnostics.length > 0) {
-        state.diagnostics = checked.diagnostics.map(copyDiagnostic);
+        state.structure = checked.structure ?? state.structure;
+        if (state.structure) state.structure.revision = state.revision;
+        state.diagnostics = checked.diagnostics.map((item) => ({
+          ...copyDiagnostic(item),
+          revision: state.revision,
+        }));
         state.statements = checked.statements;
         state.model = null;
         state.status = "invalid";
@@ -494,7 +547,9 @@ export function createConfigurationEditor(options = {}) {
     seenUses: new Set(),
     identities: [],
     boundText: null,
+    structure: null,
     caret: null,
+    autoPairs: [],
   };
 
   function snapshotRun() {
@@ -528,12 +583,17 @@ export function createConfigurationEditor(options = {}) {
   function transact(change) {
     const snapshot = snapshotOf();
     const run = snapshotRun();
+    const beforeText = state.text;
+    const beforePairs = state.autoPairs;
     change();
+    if (state.autoPairs === beforePairs && state.text !== beforeText) {
+      state.autoPairs = adoptPairs(beforePairs, beforeText, state.text);
+    }
+    state.revision += 1;
     commit(true);
     state.undo.push(snapshot);
     if (state.undo.length > 100) state.undo.shift();
     state.redo = [];
-    state.revision += 1;
     if (run) state.staleRun = run;
     state.simulation = null;
     state.runRevision = null;
@@ -556,7 +616,7 @@ export function createConfigurationEditor(options = {}) {
     state.simulation = null;
     state.runRevision = null;
     commit(false);
-    return { applied: true, revision: state.revision, cursor: state.caret };
+    return { applied: true, revision: state.revision, cursor: state.caret, pairs: copyPairs(state.autoPairs) };
   };
 
   function snapshotOf() {
@@ -577,6 +637,7 @@ export function createConfigurationEditor(options = {}) {
         range: { ...item.range },
       })),
       caret: caretOf(state.caret),
+      autoPairs: copyPairs(state.autoPairs),
     };
   }
 
@@ -599,6 +660,7 @@ export function createConfigurationEditor(options = {}) {
       range: { ...item.range },
     }));
     state.caret = caretOf(snapshot.caret);
+    state.autoPairs = copyPairs(snapshot.autoPairs);
   }
 
   function commit(bumpUses) {
@@ -614,7 +676,12 @@ export function createConfigurationEditor(options = {}) {
         checked = checkConfiguration(state.text, profile);
       }
     }
-    state.diagnostics = checked.diagnostics.map(copyDiagnostic);
+    state.structure = checked.structure ?? null;
+    if (state.structure) state.structure.revision = state.revision;
+    state.diagnostics = checked.diagnostics.map((item) => ({
+      ...copyDiagnostic(item),
+      revision: state.revision,
+    }));
     state.statements = checked.statements;
     const structural = checked.diagnostics.some((item) => item.code === "syntax" || item.code === "forbidden-effect");
     if (structural) {
@@ -994,6 +1061,13 @@ const NEW_TYPES = [
   { name: "Constant.Group", label: "группа" },
 ];
 
+function presentItem(item) {
+  const insert = item.value ?? item.name ?? "";
+  const visible = item.caption ?? item.name ?? "";
+  const display = typeof visible === "string" && /[{}]/u.test(visible) ? previewConfiguration(visible) : visible;
+  return { ...item, insert, display };
+}
+
 function contextRequest(context) {
   return {
     kind: context.kind,
@@ -1008,6 +1082,10 @@ function contextRequest(context) {
     options: context.options ?? undefined,
     nullable: context.nullable,
   };
+}
+
+function copyPairs(pairs) {
+  return (pairs ?? []).map((pair) => ({ open: pair.open, close: pair.close }));
 }
 
 function caretOf(caret) {

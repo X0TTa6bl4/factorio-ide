@@ -1,20 +1,11 @@
 /** Контекст автодополнения по курсору. Неполный текст допустим; разбор не исполняет документ. */
 
+import { analyzeBlocks } from "./config-blocks.js";
 import { tokenize } from "./config-grammar.js";
-import { DEVICE_FIELDS, PEER_FIELDS, schemaFor, elementSchema, selectorFieldList, selectorOperation } from "./config-schema.js";
+import { selectorFieldList, selectorOperation, remainingFields } from "./config-schema.js";
+import { continueAfterValue, descriptorAt, emptyFieldText } from "./config-structure.js";
 
 const CALL_TYPES = new Set(["Arithmetic", "Constant", "Decider", "Selector"]);
-const LEGACY = new Map([
-  ["arithmetic", "Arithmetic"],
-  ["decider", "Decider"],
-  ["constant", "Constant"],
-  ["selector", "Selector"],
-  ["event", "EventCombinator"],
-  ["lamp", "Lamp"],
-  ["storage", "Storage"],
-  ["station", "Station"],
-  ["train", "Train"],
-]);
 const PORTS = new Map([
   ["red_input", "red"],
   ["red_output", "red"],
@@ -24,12 +15,6 @@ const PORTS = new Map([
 const BOOLEAN_KEYS = new Set([
   "enabled", "red", "green", "every_tick", "input_changed", "active", "use_colors", "highest",
 ]);
-const VALUE_KEYS = new Set([
-  ...Object.values(DEVICE_FIELDS).flat(),
-  "left_operand", "right_operand", "operation", "logic", "signal", "constant", "receiver",
-  "min", "max", "group", "multiplier", "sort", "compare", "quality", "source", "destination",
-]);
-
 export function completionContext(text, start, end = start) {
   const from = clamp(text, Math.min(start, end));
   const to = clamp(text, Math.max(start, end));
@@ -162,6 +147,14 @@ function decide(text, caret, span, walk) {
 function valueKind(text, walk, query, range) {
   const field = walk.valueKey;
   const owner = walk.owner;
+  const spec = fieldSpec(walk, field);
+  if (spec) {
+    const fromSpec = kindFromSpec(text, walk, spec, query, range);
+    if (fromSpec) return fromSpec;
+    if (spec.value === "int32" || spec.value === "uint32" || spec.value === "int32-or-null" || spec.value === "string" || spec.value === "json" || spec.value === "number") {
+      return null;
+    }
+  }
   if (PORTS.has(field)) return { kind: "network", color: PORTS.get(field), field };
   if (field === "operation") {
     const fromPath = operationFromQuery(query);
@@ -191,26 +184,52 @@ function valueKind(text, walk, query, range) {
 function keyList(text, walk) {
   const frame = [...walk.frames].reverse().find((item) => item.kind === "object");
   if (!frame) return [];
-  let fields = frame.schema.fields;
-  if (frame.schema.type === "device" && frame.owner === "Selector") {
-    fields = selectorKeys(text, frame.start);
+  if (frame.schema.kind === "device" && frame.owner === "Selector") {
+    return selectorKeys(text, frame.start).filter((name) => !frame.seen.has(name));
   }
-  if (frame.schema.type === "operand") fields = operandKeys(frame);
-  return fields.filter((name) => !frame.seen.has(name));
+  return remainingFields(frame.schema, frame.seen);
+}
+
+function fieldSpec(walk, field) {
+  const frame = [...walk.frames].reverse().find((item) => item.kind === "object");
+  return frame?.schema?.descriptors?.find((item) => item.name === field) ?? null;
+}
+
+function kindFromSpec(text, walk, spec, query, range) {
+  const field = spec.name;
+  if (spec.value === "boolean") return { kind: "boolean", field };
+  if (spec.value === "literal") return { kind: "literal", field, options: spec.options };
+  if (spec.value === "network") return { kind: "network", color: spec.color, field };
+  if (spec.value === "operation") {
+    const fromPath = operationFromQuery(query);
+    return {
+      kind: "operation",
+      owner: spec.owner ?? classOwner(walk.owner) ?? fromPath?.owner ?? null,
+      group: spec.group,
+      field,
+    };
+  }
+  if (spec.value === "signal") {
+    const role = spec.role ?? signalRole(walk.owner, walk.frames, field);
+    return {
+      kind: "signal",
+      role,
+      field,
+      nullable: spec.nullable === true,
+      signalContext: signalContext(text, walk, role, range),
+    };
+  }
+  if (spec.value === "quality") return { kind: "quality", field };
+  if (spec.value === "source") return { kind: "source", field };
+  if (spec.value === "peer") return { kind: "peer", field };
+  if (spec.value === "group") return { kind: "group", field };
+  if (spec.value === "object" && !spec.array && spec.nullable) return { kind: "literal", field, options: ["null"] };
+  return null;
 }
 
 function selectorKeys(text, start) {
   const slice = text.slice(start, objectExtent(text, start));
   return selectorFieldList(selectorOperation(slice));
-}
-
-function operandKeys(frame) {
-  const seen = frame.seen;
-  if (seen.has("constant")) return ["constant"];
-  if (seen.has("red") || seen.has("green") || seen.has("signal")) {
-    return frame.schema.fields.filter((name) => name !== "constant");
-  }
-  return frame.schema.fields;
 }
 
 function signalRole(owner, frames, field) {
@@ -228,7 +247,7 @@ function signalRole(owner, frames, field) {
 
 function signalContext(text, walk, role, range) {
   if (role !== "arithmetic-return") return null;
-  const frame = [...walk.frames].reverse().find((item) => item.schema?.type === "device");
+  const frame = [...walk.frames].reverse().find((item) => item.schema?.kind === "device");
   const from = frame?.start ?? 0;
   const to = frame ? objectExtent(text, frame.start) : text.length;
   return { eachOperands: countEach(text, from, to, range.start, range.end) };
@@ -253,25 +272,6 @@ export function structuralInsertion(text, context, choice) {
   return null;
 }
 
-/** `{` или `[` в пустом слоте `имя: |,` раскрывает вложенную структуру, запятая остаётся снаружи. */
-export function nestAtCaret(text, caret, opener) {
-  if ((opener !== "{" && opener !== "[") || text[caret - 1] !== opener) return null;
-  if (completionContext(text, caret).kind === "none") return null;
-  let index = caret;
-  while (text[index] === " " || text[index] === "\t") index += 1;
-  if (text[index] !== ",") return null;
-  const indent = lineIndent(text, caret - 1);
-  const inner = `${indent}\t`;
-  const closer = opener === "{" ? "}" : "]";
-  const body = `${opener}\n${inner}\n${indent}${closer},`;
-  return {
-    text: body,
-    range: { start: caret - 1, end: index + 1 },
-    caret: caret - 1 + `${opener}\n${inner}`.length,
-    reopen: true,
-  };
-}
-
 function classScaffold(text, context, name) {
   if (/^[ \t]*\(/u.test(text.slice(context.range.end))) return null;
   const indent = lineIndent(text, context.range.start);
@@ -293,14 +293,17 @@ function fieldSlot(text, context, name) {
       range: context.range,
       caret: context.range.start + name.length,
       reopen: false,
+      pairs: [],
     };
   }
-  const body = `${name}: ,`;
+  const built = emptyFieldText(name, descriptorAt(text, context.caret ?? context.range.end, name));
+  const origin = context.range.start;
   return {
-    text: body,
-    range: { start: context.range.start, end: tail.end },
-    caret: context.range.start + name.length + 2,
+    text: built.text,
+    range: { start: origin, end: tail.end },
+    caret: origin + built.caret,
     reopen: true,
+    pairs: built.pairs.map((pair) => ({ open: origin + pair.open, close: origin + pair.close })),
   };
 }
 
@@ -319,15 +322,26 @@ function advanceValue(text, context, name) {
   if (context.container !== "object" && context.container !== "array") return null;
   const start = context.range.start;
   const end = valueTail(text, context.range.end);
-  const indent = lineIndent(text, start);
-  const line = `${name},\n${indent}`;
-  const next = text[end];
-  const crowded = next !== undefined && next !== "\n" && next !== "\r" && next !== "}" && next !== "]" && next !== ")";
+  if (context.container === "array") {
+    const indent = lineIndent(text, start);
+    const line = `${name},\n${indent}`;
+    const next = text[end];
+    const crowded = next !== undefined && next !== "\n" && next !== "\r" && next !== "}" && next !== "]" && next !== ")";
+    return {
+      text: crowded ? `${line}\n${indent}` : line,
+      range: { start, end },
+      caret: start + line.length,
+      reopen: true,
+      pairs: [],
+    };
+  }
+  const continued = continueAfterValue(text, { start, end }, name);
   return {
-    text: crowded ? `${line}\n${indent}` : line,
+    text: continued.text,
     range: { start, end },
-    caret: start + line.length,
-    reopen: true,
+    caret: continued.caret,
+    reopen: continued.reopen === true,
+    pairs: [],
   };
 }
 
@@ -395,162 +409,7 @@ function operationFromQuery(query) {
 }
 
 function walkStructure(text, tokens, caret, span) {
-  const frames = [];
-  let mode = "statement";
-  let owner = null;
-  let pendingKey = null;
-  let pendingLoose = null;
-  let valueKey = null;
-  let callee = null;
-  const top = () => frames.at(-1) ?? null;
-
-  for (const token of tokens) {
-    if (token.start >= caret) break;
-    if (span.end > span.start && token.start >= span.start) break;
-    if (token.end > caret) break;
-    if (token.type === "comment" || token.type === "string") continue;
-    if (token.type === "{") {
-      if (mode === "peers-name") {
-        frames.push({
-          kind: "object",
-          owner: null,
-          key: null,
-          schema: { type: "peers", fields: PEER_FIELDS },
-          seen: new Set(),
-          start: token.start,
-        });
-        mode = "key";
-        continue;
-      }
-      const parent = top();
-      const key = parent?.kind === "array" ? parent.key : valueKey;
-      const schema = parent?.kind === "array" ? elementSchema(owner, parent.key) : schemaFor(owner, key);
-      frames.push({
-        kind: "object",
-        owner,
-        key,
-        schema,
-        seen: new Set(),
-        start: token.start,
-      });
-      mode = "key";
-      pendingKey = null;
-      valueKey = null;
-      pendingLoose = null;
-      continue;
-    }
-    if (token.type === "}") {
-      frames.pop();
-      const parent = top();
-      mode = parent?.kind === "object" ? "key" : parent?.kind === "array" ? "value" : "statement";
-      pendingKey = null;
-      valueKey = null;
-      continue;
-    }
-    if (token.type === "[") {
-      frames.push({ kind: "array", owner, key: valueKey, schema: null, seen: new Set(), start: token.start });
-      mode = "value";
-      continue;
-    }
-    if (token.type === "]") {
-      frames.pop();
-      mode = top()?.kind === "object" ? "key" : "value";
-      valueKey = null;
-      continue;
-    }
-    if (token.type === "(") {
-      frames.push({ kind: "paren", owner, key: valueKey, callee, schema: null, seen: new Set(), start: token.start });
-      mode = "value";
-      continue;
-    }
-    if (token.type === ")") {
-      frames.pop();
-      callee = null;
-      mode = top()?.kind === "object" ? "key" : "statement";
-      continue;
-    }
-    if (token.type === ",") {
-      if (top()?.kind === "object") {
-        mode = "key";
-        pendingKey = null;
-        valueKey = null;
-      }
-      continue;
-    }
-    if (token.type === ":") {
-      const key = pendingKey ?? pendingLoose;
-      if (key && (top()?.kind === "object" || pendingLoose)) {
-        top()?.seen.add(key);
-        valueKey = key;
-        mode = "value";
-      }
-      pendingKey = null;
-      pendingLoose = null;
-      continue;
-    }
-    if (token.type === "=") {
-      if (mode === "legacy-name") mode = "legacy-eq";
-      continue;
-    }
-    if (token.type === ".") {
-      if (mode === "after-class") mode = "after-dot";
-      continue;
-    }
-    if (token.type !== "ident") continue;
-    callee = token.value === "withQuality" ? "withQuality" : null;
-    if (mode === "after-new") {
-      owner = token.value;
-      mode = "after-class";
-      continue;
-    }
-    if (mode === "after-dot") {
-      if (owner === "Constant" && token.value === "Group") owner = "Constant.Group";
-      mode = "after-class";
-      continue;
-    }
-    if (mode === "key" && top()?.kind === "object") {
-      pendingKey = token.value;
-      continue;
-    }
-    if (mode === "value" || mode === "call-name" || mode === "legacy-name" || mode === "peers-name" || mode === "after-class") {
-      continue;
-    }
-    if (token.value === "new" && frames.length === 0 && (mode === "statement" || mode === "legacy-eq")) {
-      mode = "after-new";
-      continue;
-    }
-    if (frames.length > 0 || mode !== "statement") continue;
-    if (CALL_TYPES.has(token.value)) {
-      owner = token.value;
-      mode = "call-name";
-      continue;
-    }
-    if (LEGACY.has(token.value)) {
-      owner = LEGACY.get(token.value);
-      mode = "legacy-name";
-      continue;
-    }
-    if (token.value === "peers") {
-      mode = "peers-name";
-      continue;
-    }
-    if (token.value === "group") {
-      owner = "Constant.Group";
-      mode = "legacy-name";
-      continue;
-    }
-    if (VALUE_KEYS.has(token.value)) pendingLoose = token.value;
-  }
-
-  if (mode === "after-class" && top()?.kind === "paren") mode = "value";
-  const openParen = [...frames].reverse().find((frame) => frame.kind === "paren");
-  return {
-    frames,
-    mode,
-    owner,
-    valueKey,
-    callee: openParen?.callee ?? null,
-  };
+  return analyzeBlocks(text, { tokens }).contextAt(caret, span);
 }
 
 function pathAround(text, tokens, caret) {

@@ -1,21 +1,319 @@
-/** Порядок полей классов и вложенных объектов. Подсказки, вставка и форматтер читают один список. */
+/** Именованные формы объектов конфигурации. Подсказки, формат и проверка читают один каталог. */
 
-export const DEVICE_FIELDS = {
-  Arithmetic: ["red_input", "green_input", "red_output", "green_output", "left_operand", "right_operand", "operation", "return"],
-  Constant: ["enabled", "signals", "sections", "red_output", "green_output"],
-  Decider: ["red_input", "green_input", "red_output", "green_output", "conditions", "when_true", "when_false"],
-  Selector: [
-    "red_input", "green_input", "red_output", "green_output", "operation",
-    "sort", "index", "compare", "signal", "interval", "quality", "source", "destination",
-    "highest", "game_tick", "day_tick", "day_length",
-  ],
-  EventCombinator: ["red_input", "green_input", "red_output", "green_output", "state", "run"],
-  Lamp: ["red_input", "green_input", "condition", "use_colors", "color_mode"],
-  Storage: ["enabled", "mode", "contents", "red_output", "green_output"],
-  Station: ["red_input", "green_input", "red_output", "green_output", "depart"],
-  Train: ["route", "transit", "at"],
-  "Constant.Group": ["name", "filters"],
+const prop = (name, value, extra = {}) => ({
+  name,
+  value,
+  required: extra.required !== false,
+  ...extra,
+});
+
+const network = (name) => ({
+  name,
+  value: "network",
+  color: name.startsWith("green") ? "green" : "red",
+  nullable: true,
+  required: false,
+});
+
+const bool = (name, required = true) => ({ name, value: "boolean", required });
+
+const operation = (name, owner, group, required = true) => ({
+  name,
+  value: "operation",
+  owner,
+  group,
+  required,
+});
+
+const signal = (name, extra = {}) => ({
+  name,
+  value: "signal",
+  required: extra.required !== false,
+  nullable: extra.nullable === true,
+  role: extra.role ?? null,
+});
+
+/** Порядок полей — канонический. У объединения `order` задаёт подсказку, `union` — варианты. */
+export const OBJECT_TYPES = {
+  Operand: {
+    name: "Operand",
+    anchor: "types-operand",
+    differs: "Чтение входа. Копия SignalOutput имеет те же поля, но публикует сигнал, а не считает операнд.",
+    fields: [prop("red", "boolean"), prop("green", "boolean"), prop("signal", "signal")],
+  },
+  OperandConst: {
+    name: "OperandConst",
+    anchor: "types-operand-const",
+    differs: "Числовой операнд. Похожие { constant } у SelectorIndex и пара SignalCount — другие контракты.",
+    fields: [prop("constant", "int32")],
+  },
+  SignalCount: {
+    name: "SignalCount",
+    anchor: "types-signal-count",
+    differs: "Конкретный канал и количество. Метасигналы и цветовые флаги запрещены; фиксированный SignalOutput их допускает по своим правилам.",
+    fields: [prop("signal", "signal"), prop("constant", "int32")],
+  },
+  SignalOutput: {
+    name: "SignalOutput",
+    anchor: "types-signal-output",
+    differs: "Настройка ветки when_true или when_false, не строка SignalCount и не операнд.",
+    order: ["red", "green", "signal", "constant"],
+    union: [
+      { id: "fixed", fields: ["signal", "constant"] },
+      { id: "copy", fields: ["red", "green", "signal"] },
+      { id: "masked", fields: ["red", "green", "signal", "constant"] },
+    ],
+    fields: [
+      prop("red", "boolean"),
+      prop("green", "boolean"),
+      prop("signal", "signal"),
+      prop("constant", "int32"),
+    ],
+  },
+  DeciderCondition: {
+    name: "DeciderCondition",
+    anchor: "types-decider-condition",
+    differs: "Условие сравнивающего. У лампы нет связки logic и другие правила null.",
+    fields: [
+      prop("left_operand", "object"),
+      prop("right_operand", "object"),
+      prop("operation", "operation", { owner: "Decider", group: "Operation" }),
+      prop("logic", "operation", { owner: "Decider", group: "Logic", required: false }),
+    ],
+  },
+  LampCondition: {
+    name: "LampCondition",
+    anchor: "types-lamp-condition",
+    differs: "Одно сравнение лампы без logic. Слева только Operand, справа Operand или OperandConst.",
+    fields: [
+      prop("left_operand", "object"),
+      prop("right_operand", "object"),
+      prop("operation", "operation", { owner: "Lamp", group: "Operation" }),
+    ],
+  },
+  SelectorIndex: {
+    name: "SelectorIndex",
+    anchor: "types-selector-index",
+    differs: "Ранг выбора: либо constant, либо signal. Это не OperandConst и не операнд.",
+    order: ["constant", "signal"],
+    union: [
+      { id: "constant", fields: ["constant"] },
+      { id: "signal", fields: ["signal"] },
+    ],
+    fields: [prop("constant", "int32"), prop("signal", "signal")],
+  },
+  SignalFilter: {
+    name: "SignalFilter",
+    anchor: "types-signal-filter",
+    differs: "Фильтр секции. В сеть пишется min; max не подменяет выход и может быть null.",
+    fields: [
+      prop("signal", "signal"),
+      prop("min", "int32"),
+      prop("max", "int32-or-null"),
+    ],
+  },
+  ConstantSection: {
+    name: "ConstantSection",
+    anchor: "types-constant-section",
+    differs: "Секция постоянного источника. filters и объект группы вместе запрещены.",
+    fields: [
+      prop("active", "boolean"),
+      prop("filters", "object", { required: false }),
+      prop("group", "group", { nullable: true }),
+      prop("multiplier", "number"),
+    ],
+  },
+  ConstantGroup: {
+    name: "ConstantGroup",
+    anchor: "types-constant-group",
+    differs: "Именованный список фильтров. Совпадение имён не сливает объекты.",
+    fields: [prop("name", "string"), prop("filters", "object")],
+  },
+  EventRun: {
+    name: "EventRun",
+    anchor: "types-event-run",
+    differs: "Когда объект записан, оба флага обязательны. Пропуск всего run подставляет every_tick: true и input_changed: false.",
+    fields: [prop("every_tick", "boolean"), prop("input_changed", "boolean")],
+  },
+  EventOutput: {
+    name: "EventOutput",
+    anchor: "types-event-output",
+    differs: "Аргумент setOutput и pulse, не поле комбинатора в тексте схемы. signals — массив SignalCount.",
+    fields: [
+      prop("red", "boolean"),
+      prop("green", "boolean"),
+      prop("signals", "object"),
+    ],
+  },
+  EventClear: {
+    name: "EventClear",
+    anchor: "types-event-clear",
+    differs: "Аргумент clearOutput: только два цветовых флага, без signals.",
+    fields: [prop("red", "boolean"), prop("green", "boolean")],
+  },
+  EventMessage: {
+    name: "EventMessage",
+    anchor: "types-event-message",
+    differs: "Сообщение сценария. type — непустая строка, data — JSON.",
+    fields: [prop("type", "string"), prop("data", "json")],
+  },
+  Wire: {
+    name: "Wire",
+    anchor: "types-wire",
+    differs: "Объявление сети. Единственное необязательное поле — строка label.",
+    fields: [prop("label", "string", { required: false })],
+  },
+  Peers: {
+    name: "Peers",
+    anchor: "types-peers",
+    differs: "Связь сценариев. receiver — ссылка на событийный блок, не сеть.",
+    fields: [prop("receiver", "peer")],
+  },
 };
+
+const SLOTS = {
+  Arithmetic: {
+    left_operand: { types: ["Operand", "OperandConst"], nullable: true },
+    right_operand: { types: ["Operand", "OperandConst"], nullable: true },
+  },
+  Decider: {
+    left_operand: { types: ["Operand"], nullable: true, conflicts: ["constant"] },
+    right_operand: { types: ["Operand", "OperandConst"], nullable: true },
+    conditions: { types: ["DeciderCondition"], array: true },
+    when_true: { types: ["SignalOutput"], array: true, nullable: true, omitted: null },
+    when_false: { types: ["SignalOutput"], array: true, nullable: true, omitted: null },
+  },
+  Lamp: {
+    left_operand: { types: ["Operand"], conflicts: ["constant"] },
+    right_operand: { types: ["Operand", "OperandConst"] },
+    condition: { types: ["LampCondition"] },
+  },
+  Constant: {
+    signals: { types: ["SignalCount"], array: true },
+    sections: { types: ["ConstantSection"], array: true },
+    filters: { types: ["SignalFilter"], array: true },
+  },
+  "Constant.Group": {
+    filters: { types: ["SignalFilter"], array: true },
+  },
+  Selector: {
+    index: { types: ["SelectorIndex"] },
+  },
+  Storage: {
+    contents: { types: ["SignalCount"], array: true },
+  },
+  EventCombinator: {
+    run: {
+      types: ["EventRun"],
+      omitted: { every_tick: true, input_changed: false },
+    },
+  },
+};
+
+const slotField = (name, owner, extra = {}) => {
+  const slot = SLOTS[owner][name];
+  return {
+    name,
+    value: "object",
+    types: slot.types,
+    array: slot.array === true,
+    nullable: slot.nullable === true,
+    required: extra.required !== false,
+  };
+};
+
+const DEVICE_DESCRIPTORS = {
+  Arithmetic: [
+    network("red_input"),
+    network("green_input"),
+    network("red_output"),
+    network("green_output"),
+    slotField("left_operand", "Arithmetic"),
+    slotField("right_operand", "Arithmetic"),
+    operation("operation", "Arithmetic", "Operation"),
+    signal("return", { role: "arithmetic-return", required: false }),
+  ],
+  Constant: [
+    bool("enabled"),
+    slotField("signals", "Constant", { required: false }),
+    slotField("sections", "Constant", { required: false }),
+    network("red_output"),
+    network("green_output"),
+  ],
+  Decider: [
+    network("red_input"),
+    network("green_input"),
+    network("red_output"),
+    network("green_output"),
+    slotField("conditions", "Decider"),
+    slotField("when_true", "Decider", { required: false }),
+    slotField("when_false", "Decider", { required: false }),
+  ],
+  Selector: [
+    network("red_input"),
+    network("green_input"),
+    network("red_output"),
+    network("green_output"),
+    operation("operation", "Selector", "Operation"),
+    operation("sort", "Selector", "Sort", false),
+    slotField("index", "Selector", { required: false }),
+    operation("compare", "Selector", "Compare", false),
+    signal("signal", { required: false }),
+    { name: "interval", value: "uint32", required: false },
+    { name: "quality", value: "quality", required: false },
+    { name: "source", value: "source", required: false },
+    signal("destination", { required: false }),
+    bool("highest", false),
+    signal("game_tick", { nullable: true, role: "channel", required: false }),
+    signal("day_tick", { nullable: true, role: "channel", required: false }),
+    signal("day_length", { nullable: true, role: "channel", required: false }),
+  ],
+  EventCombinator: [
+    network("red_input"),
+    network("green_input"),
+    network("red_output"),
+    network("green_output"),
+    { name: "state", value: "json", required: false },
+    slotField("run", "EventCombinator", { required: false }),
+  ],
+  Lamp: [
+    network("red_input"),
+    network("green_input"),
+    slotField("condition", "Lamp"),
+    bool("use_colors"),
+    { name: "color_mode", value: "literal", options: ["\"mapping\"", "\"components\"", "\"packed\""], required: false },
+  ],
+  Storage: [
+    bool("enabled"),
+    { name: "mode", value: "literal", options: ["\"read\""], required: true },
+    slotField("contents", "Storage"),
+    network("red_output"),
+    network("green_output"),
+  ],
+  Station: [
+    network("red_input"),
+    network("green_input"),
+    network("red_output"),
+    network("green_output"),
+    signal("depart"),
+  ],
+  Train: [
+    { name: "route", value: "object", required: true },
+    { name: "transit", value: "int32", required: true },
+    { name: "at", value: "int32", required: true },
+  ],
+  "Constant.Group": [
+    { name: "name", value: "string", required: true },
+    slotField("filters", "Constant.Group"),
+  ],
+};
+
+export const DEVICE_FIELDS = Object.fromEntries(
+  Object.entries(DEVICE_DESCRIPTORS).map(([name, fields]) => [name, fields.map((field) => field.name)]),
+);
+
+export const WIRE_FIELDS = ["label"];
+export const PEER_FIELDS = ["receiver"];
 
 const SELECTOR_FIELDS = {
   SELECT: ["sort", "index", "compare"],
@@ -31,8 +329,28 @@ const SELECTOR_FIELDS = {
 
 const SELECTOR_PORTS = ["red_input", "green_input", "red_output", "green_output", "operation"];
 
-export const WIRE_FIELDS = ["label"];
-export const PEER_FIELDS = ["receiver"];
+const WIRE_DESCRIPTORS = OBJECT_TYPES.Wire.fields;
+const PEER_DESCRIPTORS = OBJECT_TYPES.Peers.fields;
+
+export function objectType(name) {
+  const type = OBJECT_TYPES[name];
+  if (!type) throw new Error(`Неизвестный тип ${name}`);
+  return type;
+}
+
+export function fieldSlot(owner, key) {
+  const slot = SLOTS[owner]?.[key];
+  if (!slot) return null;
+  return {
+    types: slot.types,
+    array: slot.array === true,
+    nullable: slot.nullable === true,
+    elementType: slot.array ? slot.types.join(" | ") : null,
+    label: labelOf(slot.types, slot),
+    omitted: Object.hasOwn(slot, "omitted") ? slot.omitted : undefined,
+    conflicts: slot.conflicts ?? [],
+  };
+}
 
 /** Первое Selector.Operation.<ИМЯ> в тексте объекта. Нет совпадения — полный список полей. */
 export function selectorOperation(text) {
@@ -48,40 +366,185 @@ export function selectorFieldList(operation) {
 }
 
 export function schemaFor(owner, key) {
-  if (!key) return { type: "device", fields: DEVICE_FIELDS[owner] ?? [] };
-  if (key === "left_operand") {
-    const fields = owner === "Decider" ? ["red", "green", "signal"] : ["red", "green", "signal", "constant"];
-    return { type: "operand", fields };
-  }
-  if (key === "right_operand") return { type: "operand", fields: ["red", "green", "signal", "constant"] };
-  if (key === "condition") return { type: "condition", fields: ["left_operand", "right_operand", "operation"] };
-  if (key === "run") return { type: "run", fields: ["every_tick", "input_changed"] };
-  if (key === "index") return { type: "index", fields: ["constant", "signal"] };
-  if (key === "signals" || key === "when_true" || key === "when_false" || key === "contents") {
-    return { type: "signal-count", fields: ["signal", "constant"] };
-  }
-  if (key === "sections") return { type: "section", fields: ["active", "filters", "group", "multiplier"] };
-  if (key === "filters") return { type: "filter", fields: ["signal", "min", "max"] };
-  if (owner === "Constant.Group") return { type: "group", fields: ["name", "filters"] };
-  return { type: "unknown", fields: [] };
+  if (!key) return deviceSchema(owner);
+  const slot = fieldSlot(owner, key);
+  if (!slot) return unknownSchema();
+  return objectSchema(slot.types, slot);
 }
 
 export function elementSchema(owner, key) {
-  if (key === "conditions") return { type: "condition", fields: ["left_operand", "right_operand", "operation", "logic"] };
-  if (key === "signals" || key === "when_true" || key === "when_false" || key === "contents") {
-    return { type: "signal-count", fields: ["signal", "constant"] };
-  }
-  if (key === "sections") return { type: "section", fields: ["active", "filters", "group", "multiplier"] };
-  if (key === "filters") return { type: "filter", fields: ["signal", "min", "max"] };
+  const slot = fieldSlot(owner, key);
+  if (slot?.array) return objectSchema(slot.types, slot);
   return schemaFor(owner, key);
 }
 
-/** Имена полей в порядке подсказок. Неизвестные имена сюда не входят. */
 export function fieldList(owner, key, options = {}) {
-  const element = options.element === true;
   if (!key && owner === "Selector") return selectorFieldList(options.operation ?? null);
   if (!key && owner === "wire") return WIRE_FIELDS;
   if (!key && owner === "peers") return PEER_FIELDS;
-  const schema = element ? elementSchema(owner, key) : schemaFor(owner, key);
-  return schema.fields;
+  const schema = options.element ? elementSchema(owner, key) : schemaFor(owner, key);
+  if (options.present) return canonicalOrder(schema, options.present);
+  return schema.fields.slice();
+}
+
+export function remainingFields(schema, seen) {
+  const names = schema?.fields ?? [];
+  if ([...seen].some((key) => schema?.conflicts?.includes(key))) return [];
+  const variants = schema?.variants?.length ? schema.variants : [{ fields: names }];
+  const relevant = [...seen].filter((key) => names.includes(key));
+  const open = variants.filter((variant) => relevant.every((key) => variant.fields.includes(key)));
+  if (open.length === 0) return [];
+  const result = [];
+  for (const name of names) {
+    if (seen.has(name)) continue;
+    if (open.some((variant) => variant.fields.includes(name))) result.push(name);
+  }
+  return result;
+}
+
+export function canonicalOrder(schema, present) {
+  const keys = [...present];
+  const variants = schema?.variants?.length ? schema.variants : [{ fields: schema?.fields ?? [] }];
+  const covering = variants.filter((variant) => keys.every((key) => variant.fields.includes(key)));
+  if (covering.length === 0) return schema?.fields ?? [];
+  covering.sort((left, right) => left.fields.length - right.fields.length || left.index - right.index);
+  return covering[0].fields.slice();
+}
+
+/** Форма элемента when_true / when_false. null — ключи уже складываются в один вариант. */
+export function signalOutputIssue(value, meta = false) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return { code: "invalid-output", message: "Настройка выхода должна быть объектом", expected: "SignalOutput" };
+  }
+  const keys = Object.keys(value);
+  const hasConstant = Object.hasOwn(value, "constant");
+  const hasRed = Object.hasOwn(value, "red");
+  const hasGreen = Object.hasOwn(value, "green");
+  if (!Object.hasOwn(value, "signal")) {
+    return { code: "invalid-output", message: "У выхода нужен signal", expected: "SignalOutput" };
+  }
+  if (hasConstant && (hasRed || hasGreen) && !meta) {
+    return {
+      code: "mixed-output",
+      message: "Обычный выход не смешивает constant с маской цветов",
+      expected: "SignalOutput",
+    };
+  }
+  if (hasConstant && (hasRed || hasGreen)) {
+    if (!hasRed || !hasGreen || keys.length !== 4) {
+      return {
+        code: "invalid-output",
+        message: "Фиксированный метасигнал содержит signal, constant, red и green",
+        expected: "SignalOutput",
+      };
+    }
+    return null;
+  }
+  if (hasConstant) {
+    if (keys.length !== 2) {
+      return { code: "invalid-output", message: "Фиксированный выход содержит signal и constant", expected: "SignalOutput" };
+    }
+    return null;
+  }
+  if (hasRed || hasGreen) {
+    if (!hasRed || !hasGreen || keys.length !== 3) {
+      return { code: "invalid-output", message: "Копирование содержит signal, red и green", expected: "SignalOutput" };
+    }
+    return null;
+  }
+  return { code: "invalid-output", message: "Выход задаёт constant либо red и green", expected: "SignalOutput" };
+}
+
+function deviceSchema(owner) {
+  if (owner === "wire") return plainSchema("Wire", WIRE_DESCRIPTORS);
+  if (owner === "peers") return plainSchema("Peers", PEER_DESCRIPTORS);
+  const fields = DEVICE_DESCRIPTORS[owner];
+  if (!fields) return unknownSchema(owner);
+  return plainSchema(owner, fields, "device");
+}
+
+function plainSchema(type, descriptors, kind = "object") {
+  const names = descriptors.map((field) => field.name);
+  return {
+    type,
+    kind,
+    fields: names,
+    variants: [{ id: type, index: 0, fields: names }],
+    descriptors,
+    array: false,
+    nullable: false,
+    elementType: null,
+    label: type,
+  };
+}
+
+function objectSchema(typeNames, slot) {
+  const types = typeNames.map((name) => objectType(name));
+  const variants = [];
+  types.forEach((type) => {
+    variantsOf(type).forEach((variant) => variants.push(variant));
+  });
+  variants.forEach((variant, index) => {
+    variant.index = index;
+  });
+  const descriptors = [];
+  const fields = [];
+  const seen = new Set();
+  for (const type of types) {
+    for (const name of suggestOrder(type)) {
+      if (seen.has(name)) continue;
+      seen.add(name);
+      fields.push(name);
+      descriptors.push(descriptorOf(types, name));
+    }
+  }
+  return {
+    type: typeNames.join(" | "),
+    kind: variants.length > 1 ? "union" : "object",
+    fields,
+    variants,
+    descriptors,
+    array: slot.array === true,
+    nullable: slot.nullable === true,
+    elementType: slot.array ? typeNames.join(" | ") : null,
+    label: labelOf(typeNames, slot),
+    conflicts: slot.conflicts ?? [],
+  };
+}
+
+function variantsOf(type) {
+  if (type.union) return type.union.map((variant) => ({ id: variant.id, fields: variant.fields.slice() }));
+  return [{ id: type.name, fields: type.fields.map((field) => field.name) }];
+}
+
+function suggestOrder(type) {
+  return type.order ?? type.fields.map((field) => field.name);
+}
+
+function descriptorOf(types, name) {
+  for (const type of types) {
+    const found = type.fields.find((field) => field.name === name);
+    if (found) return found;
+  }
+  return { name, value: "unknown", required: false };
+}
+
+function labelOf(types, slot) {
+  const body = types.join(" | ");
+  const core = slot.array ? `${body}[]` : body;
+  return slot.nullable ? `${core} | null` : core;
+}
+
+function unknownSchema(type = "unknown") {
+  return {
+    type,
+    kind: "unknown",
+    fields: [],
+    variants: [],
+    descriptors: [],
+    array: false,
+    nullable: false,
+    elementType: null,
+    label: type,
+  };
 }

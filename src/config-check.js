@@ -3,7 +3,9 @@
 import { Arithmetic } from "./arithmetic.js";
 import { compareText } from "./compare.js";
 import { Constant } from "./constant.js";
+import { analyzeBlocks } from "./config-blocks.js";
 import { parseConfiguration } from "./config-grammar.js";
+import { objectType } from "./config-schema.js";
 import { Decider } from "./decider.js";
 import { Lamp } from "./lamp.js";
 import { Station, Train } from "./train.js";
@@ -122,7 +124,11 @@ export function signalAllowed(entry, role, context = {}) {
 }
 
 let spanIndex = null;
-let spanTextLength = 0;
+let nameSpans = null;
+let spanSource = "";
+
+const KNOWN_HEADS = ["Signal", "Quality", "Arithmetic", "Decider", "Selector", "Lamp", "Constant"];
+const STRUCTURAL = new Set(["syntax", "unclosed", "mismatch", "ambiguous", "missing-value"]);
 
 function noteSpan(field, range) {
   if (!spanIndex || typeof field !== "string" || !range) return;
@@ -130,15 +136,29 @@ function noteSpan(field, range) {
   if (!spanIndex.has(field)) spanIndex.set(field, { start: range.start, end: range.end });
 }
 
-function nearestSpan(field) {
+function noteName(field, range) {
+  if (!nameSpans || typeof field !== "string" || !covers(range)) return;
+  if (!nameSpans.has(field)) nameSpans.set(field, { start: range.start, end: range.end });
+}
+
+function exactSpan(field) {
+  if (!spanIndex || typeof field !== "string") return null;
+  const found = spanIndex.get(field);
+  return found ? { start: found.start, end: found.end } : null;
+}
+
+function parentSpan(field) {
   if (!spanIndex || typeof field !== "string") return null;
   let cursor = field;
+  const dot = cursor.lastIndexOf(".");
+  if (dot < 0) return null;
+  cursor = cursor.slice(0, dot);
   while (cursor) {
     const found = spanIndex.get(cursor);
     if (found) return { start: found.start, end: found.end };
-    const dot = cursor.lastIndexOf(".");
-    if (dot < 0) return null;
-    cursor = cursor.slice(0, dot);
+    const next = cursor.lastIndexOf(".");
+    if (next < 0) return null;
+    cursor = cursor.slice(0, next);
   }
   return null;
 }
@@ -151,17 +171,63 @@ function point(range) {
   return Boolean(range) && Number.isInteger(range.start) && Number.isInteger(range.end) && range.end === range.start;
 }
 
-function placeRange(field, range) {
-  if (covers(range)) return { start: range.start, end: range.end };
-  if (point(range) && range.start > 0) return { start: range.start, end: range.end };
-  const found = nearestSpan(field);
-  if (found) return found;
-  if (point(range)) return { start: range.start, end: range.end };
-  if (spanIndex) return { start: spanTextLength, end: spanTextLength };
-  return { start: 0, end: 0 };
+function copyRange(range) {
+  return { start: range.start, end: range.end };
+}
+
+function insertionAt(span) {
+  if (span.end > span.start) {
+    const last = spanSource[span.end - 1];
+    if (last === "}" || last === "]" || last === ")") return span.end - 1;
+  }
+  return span.end;
+}
+
+function blockOf(field) {
+  if (typeof field !== "string" || field === "") return null;
+  const head = field.split(".")[0];
+  return head || null;
+}
+
+function place(field, range, extra) {
+  const asked = extra.binding;
+  if (asked === "document") return { range: null, binding: "document", precise: false };
+  if (asked === "block") {
+    const span = covers(range) ? range : (exactSpan(field) ?? parentSpan(field));
+    return { range: span ? copyRange(span) : null, binding: "block", precise: false };
+  }
+  if (covers(range)) {
+    return { range: copyRange(range), binding: asked || "value", precise: extra.precise !== false };
+  }
+  if (point(range)) return { range: copyRange(range), binding: asked || "insert", precise: true };
+  const exact = exactSpan(field);
+  if (exact && asked !== "insert" && extra.received !== "отсутствует") {
+    return { range: exact, binding: asked || "value", precise: true };
+  }
+  const parent = parentSpan(field);
+  if (asked === "insert" || extra.received === "отсутствует") {
+    if (parent) {
+      const at = insertionAt(parent);
+      return { range: { start: at, end: at }, binding: "insert", precise: true };
+    }
+    if (exact) {
+      const at = insertionAt(exact);
+      return { range: { start: at, end: at }, binding: "insert", precise: true };
+    }
+    return { range: null, binding: "document", precise: false };
+  }
+  if (parent) return { range: parent, binding: "block", precise: false };
+  if (exact) return { range: exact, binding: "block", precise: false };
+  return { range: null, binding: "document", precise: false };
 }
 
 function diagnostic(code, message, field, expected, range, extra = {}) {
+  const placed = place(field, range, extra);
+  const links = (extra.links ?? []).filter((link) => covers(link) || point(link)).map((link) => ({
+    start: link.start,
+    end: link.end,
+    role: link.role ?? "related",
+  }));
   return {
     code,
     message,
@@ -169,8 +235,42 @@ function diagnostic(code, message, field, expected, range, extra = {}) {
     expected,
     received: extra.received ?? null,
     related: extra.related ?? [],
-    range: placeRange(field, range),
+    links,
+    range: placed.range,
+    binding: placed.binding,
+    precise: placed.precise,
+    block: extra.block ?? blockOf(field),
+    view: extra.view ?? "code",
+    phase: extra.phase ?? null,
   };
+}
+
+function editDistance(left, right) {
+  if (Math.abs(left.length - right.length) > 1) return 2;
+  const rows = left.length + 1;
+  const cols = right.length + 1;
+  const table = Array.from({ length: rows }, () => new Array(cols).fill(0));
+  for (let row = 0; row < rows; row += 1) table[row][0] = row;
+  for (let col = 0; col < cols; col += 1) table[0][col] = col;
+  for (let row = 1; row < rows; row += 1) {
+    for (let col = 1; col < cols; col += 1) {
+      const cost = left[row - 1] === right[col - 1] ? 0 : 1;
+      table[row][col] = Math.min(table[row - 1][col] + 1, table[row][col - 1] + 1, table[row - 1][col - 1] + cost);
+    }
+  }
+  return table[left.length][right.length];
+}
+
+function typoHead(head) {
+  const hits = KNOWN_HEADS.filter((name) => name !== head && editDistance(name, head) === 1);
+  return hits.length === 1 ? hits[0] : null;
+}
+
+function nameRange(entry) {
+  if (!entry?.range || typeof entry.name !== "string" || entry.name === "") return null;
+  const end = entry.range.start + entry.name.length;
+  if (spanSource.slice(entry.range.start, end) !== entry.name) return null;
+  return { start: entry.range.start, end };
 }
 
 function fieldPath(base, name) {
@@ -178,40 +278,45 @@ function fieldPath(base, name) {
 }
 
 export function diagnoseOperand(value, { field = "operand", device = "arithmetic", side = "left" } = {}) {
+  const operandType = objectType("Operand");
+  const constType = objectType("OperandConst");
   const found = [];
   if (value === null) return found;
   if (!value || typeof value !== "object" || Array.isArray(value)) {
     found.push(diagnostic(
       "invalid-operand",
-      `${field} должен быть Operand, OperandConst или null`,
+      `${field} должен быть ${operandType.name}, ${constType.name} или null`,
       field,
-      "Operand | OperandConst | null",
+      `${operandType.name} | ${constType.name} | null`,
       null,
       { received: value === undefined ? "undefined" : typeof value },
     ));
     return found;
   }
+  const operandFields = operandType.fields;
+  const operandNames = operandFields.map((spec) => spec.name);
+  const constNames = constType.fields.map((spec) => spec.name);
   const keys = Object.keys(value);
-  const hasConstant = Object.hasOwn(value, "constant");
-  const hasSignal = Object.hasOwn(value, "signal") || Object.hasOwn(value, "red") || Object.hasOwn(value, "green");
+  const hasConstant = constNames.some((name) => Object.hasOwn(value, name));
+  const hasSignal = operandNames.some((name) => Object.hasOwn(value, name));
   if (hasConstant && hasSignal) {
     found.push(diagnostic(
       "mixed-operand",
       `${field} не смешивает constant с полями сигнала`,
       field,
-      "Operand | OperandConst",
+      `${operandType.name} | ${constType.name}`,
       null,
       { related: [fieldPath(field, "constant"), fieldPath(field, "signal")] },
     ));
     return found;
   }
   if (hasConstant) {
-    if (keys.length !== 1) {
+    if (keys.length !== constNames.length || constNames.some((name) => !Object.hasOwn(value, name))) {
       found.push(diagnostic(
         "invalid-operand",
         `${field} с constant не содержит других полей`,
         field,
-        "OperandConst",
+        constType.name,
         null,
       ));
     }
@@ -221,38 +326,46 @@ export function diagnoseOperand(value, { field = "operand", device = "arithmetic
         "invalid-operand",
         "Левый операнд сравнивающего — сигнал или null",
         field,
-        "Operand | null",
+        `${operandType.name} | null`,
         null,
       ));
     }
     return found;
   }
-  for (const name of ["red", "green", "signal"]) {
-    if (!Object.hasOwn(value, name)) {
+  for (const spec of operandFields) {
+    if (!Object.hasOwn(value, spec.name)) {
       found.push(diagnostic(
         "invalid-operand",
-        `${field} содержит red, green и signal`,
-        fieldPath(field, name),
-        name === "signal" ? "сигнал" : "boolean",
+        `Поле ${spec.name} отсутствует. Операнд содержит red, green и signal.`,
+        fieldPath(field, spec.name),
+        spec.value === "signal" ? "сигнал" : spec.value,
         null,
-        { received: "отсутствует" },
+        { received: "отсутствует", binding: "insert" },
       ));
     }
   }
-  if (keys.some((key) => key !== "red" && key !== "green" && key !== "signal")) {
-    found.push(diagnostic("invalid-operand", `${field} содержит только red, green и signal`, field, "Operand", null));
+  for (const key of keys) {
+    if (operandNames.includes(key)) continue;
+    const named = nameSpans?.get(fieldPath(field, key)) ?? null;
+    found.push(diagnostic(
+      "invalid-operand",
+      `Поле ${key} не входит в операнд. Допустимы red, green и signal.`,
+      fieldPath(field, key),
+      operandType.name,
+      named,
+      { binding: named ? "name" : "block" },
+    ));
   }
-  if (Object.hasOwn(value, "red") && typeof value.red !== "boolean") {
-    found.push(diagnostic("invalid-mask", "red операнда должен быть boolean", fieldPath(field, "red"), "boolean", null, {
-      received: typeof value.red,
+  for (const spec of operandFields) {
+    if (spec.value !== "boolean" || !Object.hasOwn(value, spec.name) || typeof value[spec.name] === "boolean") continue;
+    found.push(diagnostic("invalid-mask", `${spec.name} операнда должен быть boolean`, fieldPath(field, spec.name), spec.value, null, {
+      received: typeof value[spec.name],
     }));
   }
-  if (Object.hasOwn(value, "green") && typeof value.green !== "boolean") {
-    found.push(diagnostic("invalid-mask", "green операнда должен быть boolean", fieldPath(field, "green"), "boolean", null, {
-      received: typeof value.green,
-    }));
+  const signalField = operandFields.find((spec) => spec.value === "signal");
+  if (signalField && Object.hasOwn(value, signalField.name) && value[signalField.name] !== undefined) {
+    diagnoseSignalUse(value[signalField.name], fieldPath(field, signalField.name), device, side, found);
   }
-  if (Object.hasOwn(value, "signal") && value.signal !== undefined) diagnoseSignalUse(value.signal, fieldPath(field, "signal"), device, side, found);
   return found;
 }
 
@@ -417,13 +530,18 @@ function resolvePath(node, profile, field) {
     return { value: token, use: `quality:${node.parts[1]}` };
   }
   if (!Object.hasOwn(OPERATION_TABLES, head)) {
+    const path = node.parts.join(".");
+    const hint = typoHead(head);
     return {
       error: diagnostic(
         "unknown-path",
-        `Неизвестный путь ${node.parts.join(".")}`,
+        hint
+          ? `Неизвестный путь ${path}. Похоже на ${hint}; замена сама не выполняется.`
+          : `Неизвестный путь ${path}. Допустимы Signal, Quality или константа операции.`,
         field,
         "Signal, Quality или константа операции",
         node.range,
+        { binding: "value" },
       ),
     };
   }
@@ -467,14 +585,28 @@ function plainFrom(node, profile, field, device, diagnostics, uses) {
     return node.items.map((item, index) => plainFrom(item, profile, `${field}.${index}`, device, diagnostics, uses));
   }
   const object = {};
-  const seen = new Set();
+  const seen = new Map();
   for (const entry of node.fields) {
     const next = fieldPath(field, entry.name);
+    const named = nameRange(entry);
+    if (named) noteName(next, named);
     if (seen.has(entry.name)) {
-      diagnostics.push(diagnostic("duplicate-field", `Поле ${entry.name} повторяется`, next, "уникальное поле", entry.range));
+      const first = seen.get(entry.name);
+      diagnostics.push(diagnostic(
+        "duplicate-field",
+        `Поле ${entry.name} повторяется. Оставьте его один раз; первое объявление отмечено вместе с повтором.`,
+        next,
+        "уникальное поле",
+        named ?? entry.range,
+        {
+          binding: named ? "duplicate" : "value",
+          links: first ? [{ ...first, role: "first" }] : [],
+          related: [next],
+        },
+      ));
       continue;
     }
-    seen.add(entry.name);
+    seen.set(entry.name, named);
     object[entry.name] = plainFrom(entry.value, profile, next, device, diagnostics, uses);
   }
   return object;
@@ -541,8 +673,13 @@ function resolvePorts(config, fieldBase, declared, diagnostics, uses) {
       continue;
     }
     if (parsed.color !== color) {
-      diagnostics.push(diagnostic("wrong-color", "Цвет сети не соответствует порту", field, color, value.range, {
+      const tone = parsed.color === "green" ? "зелёная" : "красная";
+      const need = color === "red" ? "красная сеть или null" : "зелёная сеть или null";
+      const port = nameSpans?.get(field) ?? null;
+      diagnostics.push(diagnostic("wrong-color", `Сеть ${value.name} ${tone}. Здесь нужна ${need}.`, field, color, value.range, {
+        binding: "conflict",
         related: [field],
+        links: port ? [{ ...port, role: "setting" }] : [],
       }));
       continue;
     }
@@ -645,7 +782,11 @@ function catchConstruct(kind, config, networks, groups, field, devices = new Map
         : [fieldPath(field, "conditions"), fieldPath(field, "when_true"), fieldPath(field, "when_false")]
       : [];
     return {
-      error: diagnostic(error.code, error.message, field, "допустимая конфигурация", null, { related }),
+      error: diagnostic(error.code, error.message, field, "допустимая конфигурация", null, {
+        related,
+        binding: "block",
+        block: blockOf(field),
+      }),
     };
   }
 }
@@ -686,23 +827,124 @@ function linkGroups(config, groups, field, diagnostics) {
   return copy;
 }
 
+function adoptParsed(item) {
+  const range = item?.range && Number.isInteger(item.range.start) && Number.isInteger(item.range.end)
+    ? { start: item.range.start, end: item.range.end }
+    : null;
+  const phantom = range && range.start === 0 && range.end === 0 && spanSource.length > 0;
+  const binding = phantom ? "document" : (item.binding ?? (range ? (range.start === range.end ? "insert" : "value") : "document"));
+  const precise = binding === "document" || binding === "block" ? false : item.precise !== false && range != null;
+  return {
+    code: item.code,
+    message: item.message,
+    field: item.field ?? null,
+    expected: item.expected ?? null,
+    received: item.received ?? null,
+    related: [...(item.related ?? [])],
+    links: [...(item.links ?? [])],
+    range: binding === "document" ? null : range,
+    binding,
+    precise,
+    block: item.block ?? null,
+    view: item.view ?? "code",
+    phase: item.phase ?? null,
+  };
+}
+
+function rangesOverlap(left, right) {
+  if (!left || !right) return false;
+  const leftEnd = Math.max(left.end, left.start);
+  const rightEnd = Math.max(right.end, right.start);
+  return left.start <= rightEnd && right.start <= leftEnd;
+}
+
+function absorbStructure(diagnostics, structure) {
+  for (const issue of structure?.issues ?? []) {
+    if (!issue?.code) continue;
+    const range = issue.range && Number.isInteger(issue.range.start) ? issue.range : null;
+    const covered = diagnostics.some((item) => STRUCTURAL.has(item.code) && rangesOverlap(item.range, range));
+    if (covered) continue;
+    const precise = issue.precise !== false && covers(range);
+    diagnostics.push({
+      code: issue.code,
+      message: issue.message,
+      field: null,
+      expected: null,
+      received: null,
+      related: [],
+      links: [],
+      range: precise ? { start: range.start, end: range.end } : null,
+      binding: precise ? (range.start === range.end ? "insert" : "value") : "document",
+      precise,
+      block: null,
+      view: "code",
+      phase: null,
+    });
+  }
+}
+
+function statementOwner(statements, at) {
+  let found = null;
+  for (const statement of statements) {
+    if (!statement?.range || statement.range.start > at) continue;
+    if (!found || statement.range.start >= found.range.start) found = statement;
+  }
+  return found;
+}
+
+function collapseStructural(diagnostics) {
+  const seen = new Set();
+  const located = diagnostics.some((item) => STRUCTURAL.has(item.code) && item.range);
+  return diagnostics.filter((item) => {
+    if (!STRUCTURAL.has(item.code)) return true;
+    if (!item.range) return !located;
+    const key = String(item.range.start);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+function suppressCascade(diagnostics, statements) {
+  const folded = collapseStructural(diagnostics);
+  const tainted = new Set();
+  for (const item of folded) {
+    if (!STRUCTURAL.has(item.code) || !item.range) continue;
+    const owner = statementOwner(statements, item.range.start);
+    if (owner) tainted.add(owner);
+  }
+  if (tainted.size === 0) return folded;
+  return folded.filter((item) => {
+    if (STRUCTURAL.has(item.code) || item.code === "forbidden-effect" || item.code === "extra-separator") return true;
+    const owner = item.range
+      ? statementOwner(statements, item.range.start)
+      : statements.find((statement) => statement.name && (statement.name === item.block || statement.name === item.field));
+    return !owner || !tainted.has(owner);
+  });
+}
+
 export function checkConfiguration(text, profileName = "base") {
   const previousIndex = spanIndex;
-  const previousLength = spanTextLength;
+  const previousNames = nameSpans;
+  const previousSource = spanSource;
   spanIndex = new Map();
-  spanTextLength = typeof text === "string" ? text.length : 0;
+  nameSpans = new Map();
+  spanSource = typeof text === "string" ? text : "";
   try {
     return checkConfigurationNow(text, profileName);
   } finally {
     spanIndex = previousIndex;
-    spanTextLength = previousLength;
+    nameSpans = previousNames;
+    spanSource = previousSource;
   }
 }
 
 function checkConfigurationNow(text, profileName = "base") {
   const profile = openProfile(profileName);
   const parsed = parseConfiguration(text);
-  const diagnostics = parsed.diagnostics.map((item) => ({ ...item, related: [...(item.related ?? [])] }));
+  const structure = analyzeBlocks(text);
+  const diagnostics = parsed.diagnostics.map((item) => adoptParsed(item));
+  absorbStructure(diagnostics, structure);
   const declared = new Set();
   const names = new Set();
   const uses = [];
@@ -907,10 +1149,11 @@ function checkConfigurationNow(text, profileName = "base") {
     uses.push(`peer:${receiver.value.name}`);
   }
 
+  const kept = suppressCascade(diagnostics, parsed.statements);
   const folded = [];
   const seenDiag = new Set();
-  for (const item of diagnostics) {
-    const key = `${item.code}|${item.field}|${item.message}`;
+  for (const item of kept) {
+    const key = `${item.code}|${item.field}|${item.message}|${item.range?.start ?? ""}|${item.range?.end ?? ""}`;
     if (seenDiag.has(key)) continue;
     seenDiag.add(key);
     folded.push(item);
@@ -931,6 +1174,7 @@ function checkConfigurationNow(text, profileName = "base") {
     peers: diagnostics.length === 0 ? peers : [],
     groups,
     profile,
+    structure,
   };
 }
 

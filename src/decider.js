@@ -1,5 +1,6 @@
 /** Сравнивающий комбинатор: условия AND/OR, ветки и метасигналы. Спорные ветви диагностируются. */
 
+import { signalOutputIssue } from "./config-schema.js";
 import { ConfigError, RuntimeError } from "./errors.js";
 import { addInt32, isInt32 } from "./int32.js";
 import {
@@ -140,21 +141,12 @@ function readConditions(value) {
 }
 
 function readOutput(value) {
-  if (!value || typeof value !== "object" || Array.isArray(value)) {
-    fail("invalid-output", "Настройка выхода должна быть объектом");
-  }
-  const keys = Object.keys(value);
+  const issue = signalOutputIssue(value, isMetaToken(value?.signal));
+  if (issue) fail(issue.code, issue.message);
   const hasConstant = Object.hasOwn(value, "constant");
   const hasRed = Object.hasOwn(value, "red");
   const hasGreen = Object.hasOwn(value, "green");
-  if (!Object.hasOwn(value, "signal")) fail("invalid-output", "У выхода нужен signal");
-  if (hasConstant && (hasRed || hasGreen) && !isMetaToken(value.signal)) {
-    fail("mixed-output", "Обычный выход не смешивает constant с маской цветов");
-  }
   if (hasConstant && (hasRed || hasGreen)) {
-    if (!hasRed || !hasGreen || keys.length !== 4) {
-      fail("invalid-output", "Фиксированный метасигнал содержит signal, constant, red и green");
-    }
     if (typeof value.red !== "boolean" || typeof value.green !== "boolean") {
       fail("invalid-mask", "red и green выхода должны быть boolean");
     }
@@ -169,7 +161,6 @@ function readOutput(value) {
     };
   }
   if (hasConstant) {
-    if (keys.length !== 2) fail("invalid-output", "Фиксированный выход содержит signal и constant");
     if (!isInt32(value.constant)) fail("invalid-constant", "Количество должно быть целым int32");
     if (isMetaToken(value.signal)) {
       if (value.signal.name !== "each") {
@@ -180,9 +171,6 @@ function readOutput(value) {
     return { kind: "fixed-channel", signal: assertChannel(value.signal), constant: value.constant };
   }
   if (hasRed || hasGreen) {
-    if (!hasRed || !hasGreen || keys.length !== 3) {
-      fail("invalid-output", "Копирование содержит signal, red и green");
-    }
     if (typeof value.red !== "boolean" || typeof value.green !== "boolean") {
       fail("invalid-mask", "red и green выхода должны быть boolean");
     }

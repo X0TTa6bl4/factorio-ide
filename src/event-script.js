@@ -162,8 +162,25 @@ export function compileScenarioSource(source, engineHref) {
   const className = match[1];
   const replacement = `class ${className} extends EventCombinator`;
   const body = `${source.slice(0, match.index)}${replacement}${source.slice(match.index + match[0].length)}`;
-  const moduleSource = `${body}\nexport const devices = [${className}];\nimport { EventCombinator, Signal } from ${JSON.stringify(engineHref)};\n`;
-  return { ok: true, className, moduleSource };
+  const moduleSource = `${body}\nexport const devices = [${className}];\nimport { EventCombinator, Signal } from ${JSON.stringify(engineHref)};\n//# sourceURL=scenario.js\n`;
+  return { ok: true, className, moduleSource, userLines: source.split("\n").length };
+}
+
+export function scenarioSourceLine(error, userLines) {
+  if (!Number.isInteger(userLines) || userLines < 1) return null;
+  const stacks = [];
+  if (error instanceof Error && typeof error.stack === "string") stacks.push(error.stack);
+  if (error instanceof Error && error.cause instanceof Error && typeof error.cause.stack === "string") stacks.push(error.cause.stack);
+  if (typeof error?.location === "string") stacks.push(error.location);
+  if (typeof error?.stack === "string") stacks.push(error.stack);
+  for (const stack of stacks) {
+    const match = stack.match(/scenario\.js:(\d+):\d+/);
+    if (!match) continue;
+    const line = Number(match[1]);
+    if (line >= 1 && line <= userLines) return line;
+    return null;
+  }
+  return null;
 }
 
 export function readTimeoutMs(value) {
@@ -197,13 +214,28 @@ export function readScenarioSettings({ everyTick, inputChanged, stateText }) {
   }
 }
 
-export function formatDiagnostic(error) {
+export function formatDiagnostic(error, userLines = null) {
   const code = error && typeof error.code === "string" && error.code !== "" ? error.code : "script-error";
-  const message = error instanceof Error ? error.message : String(error);
+  const raw = error instanceof Error
+    ? error.message
+    : (error && typeof error.message === "string" ? error.message : "");
+  const message = raw.trim() || "Сценарий остановился. Причина не распознана; проверьте init и main.";
   const deviceId = error && error.deviceId !== undefined && error.deviceId !== null ? String(error.deviceId) : "";
   const tick = error && error.tick !== undefined && error.tick !== null ? String(error.tick) : "";
   const location = error && typeof error.location === "string" ? error.location : "";
-  return { code, message, deviceId, tick, location };
+  const phase = error?.phase === "init" || error?.phase === "main" ? error.phase : "";
+  const sourceLine = scenarioSourceLine(error, userLines);
+  return {
+    code,
+    message,
+    deviceId,
+    tick,
+    location,
+    phase,
+    sourceLine,
+    view: "events",
+    binding: sourceLine ? "value" : (deviceId || phase ? "block" : "document"),
+  };
 }
 
 function asError(result) {
@@ -233,6 +265,7 @@ class EventScriptSession {
   #moduleSource = "";
   #timeoutMs = 1000;
   #className = "";
+  #userLines = 0;
   #settings = null;
   #circuit = null;
   #simulation = null;
@@ -448,7 +481,7 @@ class EventScriptSession {
     } catch (error) {
       if (epoch !== this.#epoch) return this.view();
       this.#status = "failed";
-      this.#diagnostic = formatDiagnostic(error);
+      this.#diagnostic = formatDiagnostic(error, this.#userLines);
       throw error;
     }
     if (epoch !== this.#epoch) {
@@ -467,7 +500,7 @@ class EventScriptSession {
       if (epoch !== this.#epoch) return this.view();
       this.#halt();
       this.#status = "failed";
-      this.#diagnostic = formatDiagnostic(error);
+      this.#diagnostic = formatDiagnostic(error, this.#userLines);
       throw error;
     }
     if (epoch !== this.#epoch) return this.view();
@@ -500,7 +533,7 @@ class EventScriptSession {
         await this.#finishStop();
       } catch (reviveError) {
         this.#status = "failed";
-        this.#diagnostic = formatDiagnostic(reviveError);
+        this.#diagnostic = formatDiagnostic(reviveError, this.#userLines);
         throw reviveError;
       }
     }
@@ -526,7 +559,7 @@ class EventScriptSession {
       if (epoch !== this.#epoch) return this.view();
       this.#stopped = true;
       this.#status = "failed";
-      this.#diagnostic = formatDiagnostic(error);
+      this.#diagnostic = formatDiagnostic(error, this.#userLines);
       throw error;
     }
     if (epoch !== this.#epoch) return this.view();
@@ -545,7 +578,7 @@ class EventScriptSession {
       if (epoch !== this.#epoch) return this.view();
       this.#stopped = true;
       this.#status = "failed";
-      this.#diagnostic = formatDiagnostic(error);
+      this.#diagnostic = formatDiagnostic(error, this.#userLines);
       throw error;
     }
     if (epoch !== this.#epoch) return this.view();
@@ -568,6 +601,7 @@ class EventScriptSession {
     this.#timeoutMs = timeoutMs;
     this.#moduleSource = compiled.moduleSource;
     this.#className = compiled.className;
+    if (Number.isInteger(compiled.userLines)) this.#userLines = compiled.userLines;
     previous?.();
   }
 
@@ -636,7 +670,7 @@ class EventScriptSession {
   }
 
   #throw(error) {
-    this.#diagnostic = formatDiagnostic(error);
+    this.#diagnostic = formatDiagnostic(error, this.#userLines);
     throw error;
   }
 }

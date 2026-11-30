@@ -14,9 +14,9 @@ import {
 
 const PORTS = ["red_input", "green_input", "red_output", "green_output"];
 const ALLOWED = new Set([...PORTS, "state", "run"]);
-const OUTPUT_KEYS = ["green", "red", "signals"];
-const CLEAR_KEYS = ["green", "red"];
-const MESSAGE_KEYS = ["data", "type"];
+const OUTPUT_KEYS = ["red", "green", "signals"];
+const CLEAR_KEYS = ["red", "green"];
+const MESSAGE_KEYS = ["type", "data"];
 const sessions = new WeakMap();
 
 function fail(code, message) {
@@ -168,16 +168,19 @@ function isThenable(value) {
     && typeof value.then === "function";
 }
 
-function annotate(error, id, tick) {
+function annotate(error, id, tick, phase) {
+  const shown = phase === "init" ? "init" : phase === "step" || phase === "main" ? "main" : "";
   if (error instanceof ConfigError || error instanceof RuntimeError) {
     if (!Object.hasOwn(error, "deviceId")) error.deviceId = id;
     if (!Object.hasOwn(error, "tick")) error.tick = tick;
+    if (shown && !Object.hasOwn(error, "phase")) error.phase = shown;
     return error;
   }
   const text = error instanceof Error ? error.message : String(error);
-  const wrapped = new RuntimeError("script-error", `Сценарий ${id} на тике ${tick}: ${text}`);
+  const wrapped = new RuntimeError("script-error", text ? `Сценарий ${id} на тике ${tick}: ${text}` : "Сценарий остановился. Причина не распознана; проверьте init и main.");
   wrapped.deviceId = id;
   wrapped.tick = tick;
+  if (shown) wrapped.phase = shown;
   wrapped.cause = error;
   return wrapped;
 }
@@ -417,7 +420,7 @@ export function runScript(device, spec) {
     if (isThenable(result)) fail("async-main", "init и main должны завершаться синхронно");
     outcome = { ok: true, value: finish(session, spec.id) };
   } catch (error) {
-    outcome = { ok: false, error: annotate(error, spec.id, spec.tick) };
+    outcome = { ok: false, error: annotate(error, spec.id, spec.tick, spec.phase) };
   }
   sessions.delete(device);
   if (!outcome.ok) throw outcome.error;

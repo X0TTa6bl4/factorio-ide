@@ -1,9 +1,11 @@
 /** Формат документа конфигурации. Текст не исполняется: только токены и дерево разбора. */
 
+import { analyzeBlocks, visitBlocks } from "./config-blocks.js";
 import { parseConfiguration, tokenize } from "./config-grammar.js";
-import { fieldList, selectorOperation } from "./config-schema.js";
+import { OBJECT_TYPES, fieldList, fieldSlot, selectorOperation } from "./config-schema.js";
 
-const BLOCKING = new Set(["syntax", "forbidden-effect"]);
+/** Компактная запись объекта, без отступа строки и без ширины окна. */
+export const COMPACT_OBJECT_LIMIT = 80;
 
 export function formatConfiguration(text, caret = { start: 0, end: 0 }) {
   const source = typeof text === "string" ? text : "";
@@ -12,16 +14,27 @@ export function formatConfiguration(text, caret = { start: 0, end: 0 }) {
     return { text: source, changed: false, reason: "syntax", caret: place };
   }
   const parsed = parseConfiguration(source);
-  const blocking = parsed.diagnostics.find((item) => BLOCKING.has(item.code));
-  if (blocking) {
-    return { text: source, changed: false, reason: blocking.code, caret: place };
+  const forbidden = parsed.diagnostics.find((item) => item.code === "forbidden-effect");
+  if (forbidden) {
+    return { text: source, changed: false, reason: "forbidden-effect", caret: place };
   }
+  const structure = analyzeBlocks(source);
+  const syntax = parsed.diagnostics.some((item) => item.code === "syntax");
+  const partial = syntax || !structure.reliable;
   const tokens = tokenize(source);
+  const names = new Map();
+  visitBlocks(structure.blocks, (block) => {
+    for (const field of block.fields ?? []) {
+      if (field.reliable && field.nameRange) names.set(field.nameRange.start, field);
+    }
+  });
   const printer = new Printer();
-  printDocument(printer, source, tokens, parsed.statements);
+  printer.fieldNames = names;
+  if (partial) printPartial(printer, source, tokens, parsed.statements, structure.blocks);
+  else printDocument(printer, source, tokens, parsed.statements);
   const next = printer.out;
   if (next === source) {
-    return { text: source, changed: false, reason: "unchanged", caret: place };
+    return { text: source, changed: false, reason: partial ? "syntax" : "unchanged", caret: place };
   }
   const mappedStart = mapOffset(printer.segments, place.start, source.length, next.length);
   const mappedEnd = mapOffset(printer.segments, place.end, source.length, next.length);
@@ -34,6 +47,36 @@ export function formatConfiguration(text, caret = { start: 0, end: 0 }) {
       end: Math.max(mappedStart, mappedEnd),
     },
   };
+}
+
+function printPartial(printer, text, tokens, statements, blocks) {
+  const usable = statements.filter((statement) => statementFormattable(statement, text, blocks));
+  let cursor = 0;
+  for (const statement of usable) {
+    if (statement.range.start < cursor) continue;
+    printer.emit(text.slice(cursor, statement.range.start), cursor, statement.range.start);
+    printStatement(printer, text, tokens, statement);
+    cursor = statement.range.end;
+  }
+  if (cursor < text.length || cursor === 0) printer.emit(text.slice(cursor), cursor, text.length);
+}
+
+function statementFormattable(statement, text, blocks) {
+  const start = statement?.range?.start;
+  const end = statement?.range?.end;
+  if (!Number.isInteger(start) || !Number.isInteger(end) || end <= start || end > text.length) return false;
+  const tail = text[end - 1];
+  const closed = statement.type === "wire" || statement.type === "peers" ? tail === "}" : tail === ")";
+  if (!closed) return false;
+  let saw = false;
+  let ok = true;
+  visitBlocks(blocks, (block) => {
+    if (block.range.end <= start || block.range.start >= end) return;
+    saw = true;
+    if (block.range.start < start || block.range.end > end) ok = false;
+    if (block.boundary !== "exact" || block.reliable === false) ok = false;
+  });
+  return saw && ok;
 }
 
 function printDocument(printer, text, tokens, statements) {
@@ -121,12 +164,14 @@ function printObject(printer, text, tokens, node, level, owner, key, element, pr
   const open = node.range.start;
   const close = node.range.end - 1;
   const operation = !key && owner === "Selector" ? selectorOperation(text.slice(open, node.range.end)) : null;
-  const names = fieldList(owner, key, { element, operation });
+  const present = node.fields.map((field) => field.name);
+  const names = fieldList(owner, key, { element, operation, present });
   const { items, endComments } = bindPieces(text, tokens, open + 1, close, node.fields);
   for (const item of items) absorbKeyComments(text, tokens, item);
   const ordered = orderFields(items, names);
   const hasBody = ordered.length > 0 || endComments.length > 0 || prelude.length > 0;
-  const compact = key != null && flatFields(ordered) && !hasComment(prelude, ordered, endComments);
+  const flat = key != null && flatFields(ordered) && !hasComment(prelude, ordered, endComments);
+  const compact = flat && compactLength(text, ordered) <= COMPACT_OBJECT_LIMIT;
   printer.emit("{", open, open + 1);
   if (!hasBody) {
     printer.emit("}", close, close + 1);
@@ -160,7 +205,12 @@ function printObject(printer, text, tokens, node, level, owner, key, element, pr
 function printArray(printer, text, tokens, node, level, owner, key) {
   const open = node.range.start;
   const close = node.range.end - 1;
-  const { items, endComments } = bindPieces(text, tokens, open + 1, close, node.items);
+  const bound = bindPieces(text, tokens, open + 1, close, node.items);
+  const cleaned = configObjectArray(owner, key)
+    ? dropBlankObjects(text, tokens, bound.items)
+    : { items: bound.items, endComments: [] };
+  const items = cleaned.items;
+  const endComments = [...cleaned.endComments, ...bound.endComments];
   printer.emit("[", open, open + 1);
   if (items.length === 0 && endComments.length === 0) {
     printer.emit("]", close, close + 1);
@@ -187,10 +237,63 @@ function printArray(printer, text, tokens, node, level, owner, key) {
 }
 
 function printField(printer, text, tokens, item, level, owner) {
-  const nameStart = item.piece.range.start;
-  printer.emit(item.piece.name, nameStart, nameStart + item.piece.name.length);
+  const known = printer.fieldNames?.get(item.piece.range.start);
+  const structural = known && text.slice(known.nameRange.start, known.nameRange.end) === item.piece.name
+    ? known.nameRange
+    : null;
+  const nameStart = structural?.start ?? item.piece.range.start;
+  const nameEnd = structural?.end ?? nameStart + item.piece.name.length;
+  printer.emit(text.slice(nameStart, nameEnd), nameStart, nameEnd);
   printer.write(": ");
   printValue(printer, text, tokens, item.piece.value, level + 1, owner, item.piece.name, false);
+}
+
+function configObjectArray(owner, key) {
+  const slot = fieldSlot(owner, key);
+  if (!slot?.array || slot.types.length === 0) return false;
+  return slot.types.every((name) => Object.hasOwn(OBJECT_TYPES, name));
+}
+
+function dropBlankObjects(text, tokens, items) {
+  const kept = [];
+  const pending = [];
+  for (const item of items) {
+    if (isBlankObject(text, tokens, item.piece)) {
+      pending.push(...item.leading, ...item.trailing);
+      continue;
+    }
+    if (pending.length > 0) {
+      item.leading = [...pending, ...item.leading];
+      pending.length = 0;
+    }
+    kept.push(item);
+  }
+  return { items: kept, endComments: pending };
+}
+
+function isBlankObject(text, tokens, node) {
+  if (!node || node.type !== "object" || node.fields.length > 0) return false;
+  if (text[node.range.end - 1] !== "}") return false;
+  return commentsBetween(tokens, node.range.start + 1, node.range.end - 1).length === 0;
+}
+
+function compactLength(text, items) {
+  let length = 2;
+  items.forEach((item, index) => {
+    if (index > 0) length += 2;
+    length += item.piece.name.length + 2 + valueLength(text, item.piece.value);
+  });
+  return length + 2;
+}
+
+function valueLength(text, node) {
+  if (!node) return 0;
+  if (node.type === "path") {
+    let printed = node.parts.join(".");
+    if (node.quality?.name) printed += `.withQuality(Quality.${node.quality.name})`;
+    return printed.length;
+  }
+  return Math.max(0, node.range.end - node.range.start);
 }
 
 function flatFields(items) {
