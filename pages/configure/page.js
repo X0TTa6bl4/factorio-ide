@@ -1,22 +1,41 @@
 /** Редактор обычных комбинаторов: код, общий playback и сигналы сетей. */
 
 import { CONFIGURATION_EXAMPLE, createConfigurationEditor } from "../../src/config-editor.js";
-import { nestAtCaret } from "../../src/config-completion.js";
+import { adoptPairs, planStructuralInput } from "../../src/config-structure.js";
+import { DRAFT_NOTICE, createDraftSession } from "../../src/draft-store.js";
 import { mountCaretComplete } from "../caret-complete.js";
 import { mountCodePaint, paintConfiguration } from "../code-paint.js";
 import { createPlayback, intervalForSpeed, paintPlaybackButton } from "../debugger/playback.js";
-import { statusView } from "../editor-status.js";
+import { countLabel, statusView } from "../editor-status.js";
+import { pristineScenario } from "../event/defaults.js";
 import { mountEventSession } from "../event/session-ui.js";
 import { createWorkViews } from "../../ui/scripts/workbench-views.js";
-import { DRAFT_KEY, mountTopbarMenu } from "../topbar-menu.js";
+import { downloadDraftFile, mountTopbarMenu } from "../topbar-menu.js";
 
-const editor = createConfigurationEditor(readDraft() === null ? {} : { text: readDraft() });
+const draft = createDraftSession({
+  local: window.localStorage,
+  session: window.sessionStorage,
+  pathname: window.location.pathname,
+  slot: "workbench",
+  pristineScenario,
+  onResult: reportDraft,
+  schedule(fn, delay) {
+    return setTimeout(fn, delay);
+  },
+  cancel(id) {
+    clearTimeout(id);
+  },
+});
+const openedDraft = draft.load();
+const editor = createConfigurationEditor(openedDraft.scheme === null ? {} : { text: openedDraft.scheme });
 const source = document.querySelector("#document");
 const gutter = document.querySelector("#gutter");
 const editorStatus = document.querySelector("#editor-status");
-const documentState = document.querySelector("#document-state");
+const documentDiagnostic = document.querySelector("#document-diagnostic");
+const statusOk = document.querySelector("[data-status-ok]");
+const statusLine = document.querySelector("[data-status-line]");
+const statusCount = document.querySelector("#status-count");
 const documentLive = document.querySelector("#document-live");
-const statusJump = document.querySelector("#status-jump");
 const statusList = document.querySelector("#status-list");
 const toolbar = document.querySelector("#toolbar");
 const tickValue = document.querySelector("#tick-value");
@@ -25,13 +44,16 @@ const playbackStatus = document.querySelector("#playback-status");
 const stepButton = document.querySelector("#step");
 const backButton = document.querySelector("#back");
 const resetButton = document.querySelector("#reset");
+const formatButton = document.querySelector("#format");
 const undoButton = document.querySelector("#undo");
 const redoButton = document.querySelector("#redo");
+const formatTip = document.querySelector("#format-tip");
 const undoTip = document.querySelector("#undo-tip");
 const redoTip = document.querySelector("#redo-tip");
 const speed = document.querySelector("#speed");
 const staleNote = document.querySelector("#stale-note");
 const diagnostics = document.querySelector("#diagnostics");
+const diagnosticsList = document.querySelector("#diagnostics-list");
 const liveSignals = document.querySelector("#live-signals");
 const signalFilter = document.querySelector("#signal-filter");
 const signalPanel = document.querySelector("#signal-panel");
@@ -46,9 +68,16 @@ let views = null;
 
 let writing = false;
 let inputCaret = null;
+let autoPairs = [];
+let composing = false;
+let echo = false;
 let playbackError = "";
+let playbackItem = null;
+let selectedDiagnostic = 0;
 let checking = false;
 let listOpen = false;
+let appliedList = false;
+let panelTimer = 0;
 let announced = "";
 let pendingLive = "";
 let announceTimer = 0;
@@ -67,21 +96,42 @@ const playback = createPlayback({
   onChange: render,
 });
 
-function readDraft() {
-  try {
-    return sessionStorage.getItem(DRAFT_KEY);
-  } catch {
-    return null;
-  }
+function initialSnapshot() {
+  return { scheme: CONFIGURATION_EXAMPLE, scenario: pristineScenario() };
 }
 
-function storeDraft(text) {
-  try {
-    sessionStorage.setItem(DRAFT_KEY, text);
-    return true;
-  } catch {
-    return false;
+function currentSnapshot() {
+  return {
+    scheme: editor.text,
+    scenario: eventUi ? eventUi.scenarioSnapshot() : (openedDraft.scenario ?? pristineScenario()),
+  };
+}
+
+function showDraftNote(text) {
+  let note = document.querySelector("[data-draft-note]");
+  if (!note) {
+    note = document.createElement("p");
+    note.dataset.draftNote = "true";
+    note.setAttribute("role", "status");
+    note.className = "fl-muted";
+    editorStatus.insertAdjacentElement("afterend", note);
   }
+  note.hidden = !text;
+  note.textContent = text || "";
+}
+
+function storeDraft() {
+  draft.note(currentSnapshot());
+}
+
+function reportDraft(result) {
+  if (!result || result.ok || result.code === "idle") {
+    if (result?.ok || result?.code === "idle") showDraftNote("");
+    return true;
+  }
+  showDraftNote(DRAFT_NOTICE[result.code] ?? DRAFT_NOTICE.unavailable);
+  if (result.code === "conflict") showConflict(result);
+  return false;
 }
 
 function colorLabel(color) {
@@ -90,27 +140,43 @@ function colorLabel(color) {
   return color || "без цвета";
 }
 
+function clearPlaybackNote() {
+  playbackError = "";
+  playbackItem = null;
+}
+
 function stopPlayback() {
   playback.pause();
   playback.clearFailure();
-  playbackError = "";
+  clearPlaybackNote();
   checking = false;
 }
 
-function revealRange(range) {
-  views?.show("code");
-  const start = Math.max(0, range?.start ?? 0);
-  const end = Math.max(start, Math.min(source.value.length, range?.end ?? start));
-  source.focus();
-  source.setSelectionRange(start, end);
-  const line = source.value.slice(0, start).split("\n").length;
-  source.scrollTop = Math.max(0, (line - 3) * 22);
+function revealPlace(item) {
+  if (!item?.range) return;
+  const events = item.view === "events";
+  views?.show(events ? "events" : "code");
+  const field = events ? document.querySelector("#event-source") : source;
+  if (!field) return;
+  const start = Math.max(0, item.range.start ?? 0);
+  const end = Math.max(start, Math.min(field.value.length, item.range.end ?? start));
+  field.focus();
+  field.setSelectionRange(start, end);
+  const line = field.value.slice(0, start).split("\n").length;
+  field.scrollTop = Math.max(0, (line - 3) * 22);
+}
+
+function currentDiagnostics() {
+  if (source.value !== editor.text) return [];
+  return editor.diagnostics.filter((item) => item.revision == null || item.revision === editor.revision);
 }
 
 function renderLines() {
   const count = editor.text.split("\n").length;
   gutter.textContent = Array.from({ length: count }, (_, index) => String(index + 1).padStart(2, "0")).join("\n");
-  codePaint(source.value === editor.text ? editor.diagnostics : []);
+  const items = currentDiagnostics();
+  if (selectedDiagnostic >= items.length) selectedDiagnostic = 0;
+  codePaint(items.map((item, index) => ({ ...item, selected: index === selectedDiagnostic })));
 }
 
 function cell(tag, text) {
@@ -174,32 +240,117 @@ function renderSignals(bundle, runState) {
   if (shown === 0) liveSignals.append(noteRow(filter ? "Нет сигналов по фильтру" : "Нет сетей"));
 }
 
-function paintDiagnosticList(items) {
+function paintDiagnosticList(items, revision) {
   const active = document.activeElement;
-  const jumps = [...diagnostics.querySelectorAll("[data-jump]")];
+  const jumps = [...diagnosticsList.querySelectorAll("[data-notice]")];
   const activeIndex = jumps.indexOf(active);
-  diagnostics.replaceChildren();
-  for (const item of items) {
+  diagnosticsList.replaceChildren();
+  let marked = false;
+  items.forEach((item, index) => {
     const notice = document.createElement("div");
     notice.className = "fl-notice fl-notice--error";
+    notice.dataset.notice = "true";
     notice.dataset.code = item.code;
     notice.dataset.field = item.field ?? "";
     notice.dataset.expected = item.expected ?? "";
+    notice.dataset.binding = item.binding ?? "";
+    notice.dataset.view = item.view ?? "code";
+    notice.tabIndex = 0;
+    if (index === selectedDiagnostic) notice.classList.add("fl-notice--selected");
+    const meta = document.createElement("p");
+    meta.className = "fl-notice__meta";
+    meta.textContent = item.place || (item.line ? `Строка ${item.line}` : "Код");
     const text = document.createElement("p");
-    text.textContent = item.line ? `Строка ${item.line}: ${item.sentence}` : item.sentence;
-    notice.append(text);
+    text.textContent = item.sentence;
+    notice.append(meta, text);
+    const go = () => {
+      selectedDiagnostic = index;
+      if (source.value !== editor.text || String(editor.revision) !== revision) return;
+      render();
+      if (item.range) revealPlace(item);
+    };
+    notice.addEventListener("click", (event) => {
+      if (event.target instanceof HTMLButtonElement) return;
+      go();
+    });
+    notice.addEventListener("focus", () => {
+      if (selectedDiagnostic === index) return;
+      selectedDiagnostic = index;
+      renderLines();
+    });
     if (item.range) {
       const jump = document.createElement("button");
       jump.type = "button";
       jump.className = "fl-button";
       jump.dataset.jump = "true";
-      jump.textContent = "К месту";
-      jump.addEventListener("click", () => revealRange(item.range));
+      jump.dataset.revision = revision;
+      if (!marked) {
+        jump.id = "status-jump";
+        marked = true;
+      }
+      jump.textContent = item.jumpLabel || "К месту";
+      jump.addEventListener("click", () => {
+        go();
+      });
       notice.append(jump);
     }
-    diagnostics.append(notice);
+    diagnosticsList.append(notice);
+  });
+  if (activeIndex >= 0 && !diagnostics.hidden) diagnosticsList.querySelectorAll("[data-notice]")[activeIndex]?.focus();
+}
+
+function placeSummary(model) {
+  documentDiagnostic.dataset.count = String(model.count);
+  statusCount.textContent = String(model.count);
+  if (model.list) {
+    statusOk.hidden = true;
+    if (statusOk.id === "document-state") statusOk.removeAttribute("id");
+    statusLine.id = "document-state";
+    statusLine.textContent = model.summary;
+    statusList.hidden = false;
+    statusList.setAttribute("aria-label", model.count === 1 ? `${countLabel(model.count)}. ${model.summary}` : model.summary);
+    return;
   }
-  if (activeIndex >= 0 && !diagnostics.hidden) diagnostics.querySelectorAll("[data-jump]")[activeIndex]?.focus();
+  statusList.hidden = true;
+  statusLine.textContent = "";
+  if (statusLine.id === "document-state") statusLine.removeAttribute("id");
+  statusOk.hidden = false;
+  statusOk.id = "document-state";
+  statusOk.textContent = model.summary;
+  statusList.setAttribute("aria-label", "Замечания");
+}
+
+function syncDiagnosticPanel(open) {
+  if (open === appliedList) return;
+  window.clearTimeout(panelTimer);
+  appliedList = open;
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (open) {
+    diagnostics.hidden = false;
+    if (reduced) {
+      documentDiagnostic.dataset.open = "true";
+      return;
+    }
+    documentDiagnostic.dataset.open = "false";
+    window.requestAnimationFrame(() => {
+      if (appliedList) documentDiagnostic.dataset.open = "true";
+    });
+    return;
+  }
+  documentDiagnostic.dataset.open = "false";
+  if (reduced || diagnostics.hidden) {
+    diagnostics.hidden = true;
+    return;
+  }
+  const finish = (event) => {
+    if (event.target !== diagnostics) return;
+    if (!appliedList) diagnostics.hidden = true;
+    diagnostics.removeEventListener("transitionend", finish);
+  };
+  diagnostics.addEventListener("transitionend", finish);
+  panelTimer = window.setTimeout(() => {
+    if (!appliedList) diagnostics.hidden = true;
+  }, 280);
 }
 
 function queueAnnouncement(text, immediate) {
@@ -224,18 +375,17 @@ function renderStatus(view) {
     checking: checking && !dirty,
     failed: playback.mode === "failed",
     playbackError: dirty ? "" : playbackError,
+    playbackItem: dirty ? null : playbackItem,
     diagnostics: dirty ? [] : view.diagnostics,
+    revision: dirty ? null : view.revision,
   });
   if (!model.list) listOpen = false;
   editorStatus.dataset.kind = model.kind;
   editorStatus.dataset.revision = dirty ? "" : String(view.revision);
-  documentState.textContent = model.summary;
-  statusJump.hidden = !model.jump;
-  statusList.hidden = !model.list;
+  placeSummary(model);
   statusList.setAttribute("aria-expanded", listOpen ? "true" : "false");
-  statusList.setAttribute("aria-label", model.list ? `Список, ${model.summary}` : "Список");
-  diagnostics.hidden = !listOpen;
-  paintDiagnosticList(model.items);
+  syncDiagnosticPanel(listOpen);
+  paintDiagnosticList(model.items, dirty ? "" : String(view.revision));
   queueAnnouncement(model.summary, model.kind === "stopped");
 }
 
@@ -274,10 +424,30 @@ function rejected(message) {
 
 function notePlaybackError(revision, error) {
   if (revision !== editor.revision || source.value !== editor.text) {
-    playbackError = "";
+    clearPlaybackNote();
     return;
   }
   playbackError = error instanceof Error ? error.message : "Запуск остановлен";
+  const phase = error?.phase === "init" || error?.phase === "main" ? error.phase : "";
+  const block = error && error.deviceId !== undefined && error.deviceId !== null && error.deviceId !== ""
+    ? String(error.deviceId)
+    : "";
+  if (!phase && !block) {
+    playbackItem = null;
+    return;
+  }
+  const code = typeof error?.code === "string" && error.code && error.code !== "rejected" ? error.code : "script-error";
+  playbackItem = {
+    code,
+    message: playbackError || "Сценарий остановился. Причина не распознана; проверьте init и main.",
+    field: "",
+    block,
+    view: "events",
+    phase,
+    binding: "block",
+    precise: false,
+    range: null,
+  };
 }
 
 async function perform() {
@@ -291,9 +461,12 @@ async function perform() {
 }
 
 function leaveEditor(event) {
-  if (storeDraft(editor.text)) return;
-  const previous = readDraft();
-  if (editor.text === previous || (editor.text === CONFIGURATION_EXAMPLE && previous === null)) return;
+  const result = draft.flush();
+  if (reportDraft(result)) return;
+  const previous = draft.savedSnapshot();
+  const current = currentSnapshot();
+  if (previous && draft.same(current, previous)) return;
+  if (!previous && draft.same(current, initialSnapshot())) return;
   const leave = window.confirm("Не удалось сохранить черновик. Уйти и потерять несохранённый текст?");
   if (!leave) event.preventDefault();
 }
@@ -305,25 +478,37 @@ source.addEventListener("keydown", (event) => {
   formatDocument();
 });
 
+source.addEventListener("compositionstart", () => {
+  composing = true;
+});
+source.addEventListener("compositionend", () => {
+  composing = false;
+});
+
 source.addEventListener("beforeinput", (event) => {
   if (event.inputType === "historyUndo" || event.inputType === "historyRedo") {
     event.preventDefault();
     return;
   }
-  if (event.isComposing) return;
+  if (event.isComposing || composing) return;
+  const lineBreak = event.inputType === "insertLineBreak" || event.inputType === "insertParagraph";
+  if (lineBreak && source.getAttribute("aria-expanded") === "true") return;
   inputCaret = { start: source.selectionStart, end: source.selectionEnd };
+  const plan = planStructuralInput(source.value, {
+    inputType: event.inputType,
+    data: event.data,
+    start: source.selectionStart,
+    end: source.selectionEnd,
+  }, autoPairs);
+  if (!plan) return;
+  event.preventDefault();
+  applyStructural(plan);
 });
 
 source.addEventListener("input", (event) => {
-  if (writing) return;
-  if ((event.data === "{" || event.data === "[") && event.inputType === "insertText") {
-    const edit = nestAtCaret(source.value, source.selectionStart, event.data);
-    if (edit) {
-      writing = true;
-      source.value = source.value.slice(0, edit.range.start) + edit.text + source.value.slice(edit.range.end);
-      source.setSelectionRange(edit.caret, edit.caret);
-      writing = false;
-    }
+  if (writing || echo) return;
+  if (!event.isComposing && inputCaret && editor.text !== source.value) {
+    autoPairs = adoptPairs(autoPairs, editor.text, source.value);
   }
   stopPlayback();
   const pending = playback.pending;
@@ -331,8 +516,9 @@ source.addEventListener("input", (event) => {
   const after = { start: source.selectionStart, end: source.selectionEnd };
   inputCaret = null;
   const commit = () => {
-    playbackError = "";
-    editor.replace(source.value, { before, after });
+    clearPlaybackNote();
+    const replaced = editor.replace(source.value, { before, after, pairs: autoPairs });
+    if (replaced?.pairs) autoPairs = replaced.pairs;
     storeDraft(editor.text);
     render();
   };
@@ -350,7 +536,7 @@ playButton.addEventListener("click", () => {
     return;
   }
   playback.clearFailure();
-  playbackError = "";
+  clearPlaybackNote();
   const revision = editor.revision;
   checking = true;
   render();
@@ -365,7 +551,7 @@ playButton.addEventListener("click", () => {
 stepButton.addEventListener("click", async () => {
   if (playback.mode === "running" || source.value !== editor.text) return;
   playback.clearFailure();
-  playbackError = "";
+  clearPlaybackNote();
   const revision = editor.revision;
   checking = true;
   render();
@@ -381,7 +567,8 @@ stepButton.addEventListener("click", async () => {
 
 backButton.addEventListener("click", async () => {
   const outcome = await editor.back();
-  playbackError = outcome.applied ? "" : (outcome.message || "");
+  clearPlaybackNote();
+  if (!outcome.applied) playbackError = outcome.message || "";
   render();
 });
 
@@ -392,7 +579,7 @@ resetButton.addEventListener("click", async () => {
   checking = source.value === editor.text;
   render();
   await editor.reset();
-  if (revision !== editor.revision || source.value !== editor.text) playbackError = "";
+  if (revision !== editor.revision || source.value !== editor.text) clearPlaybackNote();
   checking = false;
   render();
 });
@@ -408,6 +595,7 @@ document.addEventListener("keydown", (event) => {
 });
 
 if (usesMacShortcut()) {
+  formatTip.textContent = "Форматировать код · ⌥⌘L";
   undoTip.textContent = "Отменить правку · ⌘Z";
   redoTip.textContent = "Повторить правку · ⇧⌘Z";
 }
@@ -464,12 +652,41 @@ function formatShortcut(event) {
   return event.ctrlKey && event.altKey && !event.metaKey;
 }
 
+function applyStructural(plan) {
+  const before = inputCaret ?? { start: source.selectionStart, end: source.selectionEnd };
+  autoPairs = plan.pairs ?? [];
+  if (plan.text === source.value) {
+    source.setSelectionRange(plan.caret, plan.caret);
+    editor.rememberPairs(autoPairs);
+    return;
+  }
+  stopPlayback();
+  writing = true;
+  source.value = plan.text;
+  source.setSelectionRange(plan.caret, plan.caret);
+  writing = false;
+  editor.replace(plan.text, { before, after: { start: plan.caret, end: plan.caret }, pairs: autoPairs });
+  if (source.value !== editor.text) {
+    writing = true;
+    source.value = editor.text;
+    source.setSelectionRange(plan.caret, plan.caret);
+    writing = false;
+  }
+  storeDraft(editor.text);
+  render();
+  echo = true;
+  source.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertText", data: null }));
+  echo = false;
+}
+
 function formatDocument() {
+  if (workPrimary === "events") return;
   stopPlayback();
   const scroll = source.scrollTop;
   const beforeLine = source.value.slice(0, source.selectionStart).split("\n").length;
   const line = Number.parseFloat(getComputedStyle(source).lineHeight) || 22;
   const outcome = editor.format({ start: source.selectionStart, end: source.selectionEnd });
+  autoPairs = outcome.pairs ?? autoPairs;
   if (!outcome.applied) {
     render();
     return;
@@ -488,6 +705,7 @@ function formatDocument() {
 }
 
 function restoreHistory(outcome) {
+  autoPairs = outcome?.pairs ?? [];
   storeDraft(editor.text);
   writing = true;
   source.focus();
@@ -506,13 +724,10 @@ function placeCaret(cursor) {
   source.setSelectionRange(start, end);
 }
 
-statusJump.addEventListener("click", () => {
-  if (source.value !== editor.text) return;
-  const first = editor.diagnostics[0];
-  if (first?.range) revealRange(first.range);
-});
+formatButton.addEventListener("click", () => formatDocument());
 
 statusList.addEventListener("click", () => {
+  if (statusList.hidden) return;
   listOpen = !listOpen;
   render();
 });
@@ -526,27 +741,78 @@ document.addEventListener("keydown", (event) => {
   statusList.focus();
 });
 
-function applyProjectClear() {
+diagnosticsList.addEventListener("keydown", (event) => {
+  const items = [...diagnosticsList.querySelectorAll("[data-notice]")];
+  if (items.length === 0) return;
+  if (!["ArrowDown", "ArrowUp", "Home", "End", "Enter"].includes(event.key)) return;
+  const current = document.activeElement?.closest("[data-notice]");
+  const index = Math.max(0, items.indexOf(current));
+  event.preventDefault();
+  let next = index;
+  if (event.key === "ArrowDown") next = Math.min(items.length - 1, index + 1);
+  if (event.key === "ArrowUp") next = Math.max(0, index - 1);
+  if (event.key === "Home") next = 0;
+  if (event.key === "End") next = items.length - 1;
+  selectedDiagnostic = next;
+  if (event.key === "Enter") {
+    items[next].querySelector("[data-jump]")?.click();
+    return;
+  }
+  items[next].focus();
+  render();
+});
+
+function paintSnapshot(snapshot) {
   stopPlayback();
-  playbackError = "";
+  clearPlaybackNote();
   checking = false;
   listOpen = false;
-  editor.replace(CONFIGURATION_EXAMPLE);
+  const replaced = editor.replace(snapshot.scheme, { pairs: [] });
+  autoPairs = replaced?.changed === false ? editor.pairs : [];
   editor.clearRun();
+  writing = true;
   if (source.value !== editor.text) source.value = editor.text;
-  eventUi.resetDraft();
+  writing = false;
+  eventWriting = true;
+  eventUi.applyScenario(snapshot.scenario);
   eventPast = [eventUi.source.value];
   eventAt = 0;
+  eventWriting = false;
   codePaint();
   render();
   paintHistoryButtons();
+}
+
+function applyProjectClear() {
+  const result = draft.clear(initialSnapshot());
+  if (!result.ok) {
+    showDraftNote(DRAFT_NOTICE[result.code] ?? DRAFT_NOTICE.unavailable);
+    return false;
+  }
+  showDraftNote("");
+  paintSnapshot(initialSnapshot());
+  return true;
+}
+
+function applyImported(snapshot) {
+  const result = draft.writeNow(snapshot);
+  if (!result.ok) {
+    showDraftNote(DRAFT_NOTICE[result.code] ?? DRAFT_NOTICE.unavailable);
+    return false;
+  }
+  showDraftNote("");
+  paintSnapshot(snapshot);
+  return true;
 }
 
 document.querySelectorAll("a[href]").forEach((link) => {
   link.addEventListener("click", leaveEditor);
 });
 window.addEventListener("pagehide", () => {
-  storeDraft(editor.text);
+  reportDraft(draft.flush());
+});
+window.addEventListener("beforeunload", () => {
+  draft.flush();
 });
 
 mountCaretComplete(source, {
@@ -578,6 +844,7 @@ mountCaretComplete(source, {
       tab: reason === "tab",
     });
     if (outcome.applied) {
+      autoPairs = editor.pairs;
       const cursor = outcome.cursor ?? listed.context.range.start + outcome.text.length;
       stopPlayback();
       writing = true;
@@ -599,6 +866,7 @@ mountCaretComplete(source, {
       { start: area.selectionStart, end: area.selectionEnd },
       "\t",
     );
+    autoPairs = editor.pairs;
     if (!outcome.applied) return;
     stopPlayback();
     writing = true;
@@ -614,11 +882,13 @@ mountCaretComplete(source, {
     if (source.value !== editor.text) {
       stopPlayback();
       editor.replace(source.value);
+      autoPairs = editor.pairs;
       storeDraft(editor.text);
       render();
       return { applied: false, reason: "stale" };
     }
-    const token = item.value ?? item.name;
+    const token = item.insert ?? item.value ?? item.name;
+    const beforeText = source.value;
     const outcome = editor.applySuggestion({
       revision: suggestion.revision,
       kind: suggestionKind(item),
@@ -633,6 +903,7 @@ mountCaretComplete(source, {
       selectionEnd: source.selectionEnd,
     });
     if (!outcome.applied) return outcome;
+    autoPairs = outcome.pairs ?? adoptPairs(autoPairs, beforeText, editor.text);
     const cursor = Number.isInteger(outcome.cursor)
       ? outcome.cursor
       : suggestion.context.range.start + outcome.text.length;
@@ -698,6 +969,7 @@ function paintSignalTable() {
 }
 
 function paintHistoryButtons() {
+  formatButton.disabled = workPrimary === "events";
   if (workPrimary === "events") {
     undoButton.disabled = eventAt <= 0;
     redoButton.disabled = eventAt >= eventPast.length - 1;
@@ -743,6 +1015,10 @@ function applyEventHistory(action) {
 
 eventUi = mountEventSession(document, {
   suggest: "event-caret",
+  initialScenario: openedDraft.scenario ?? undefined,
+  onChange() {
+    storeDraft();
+  },
   paintNetworks(view) {
     if (workPrimary !== "events") return;
     signalMode.textContent = "События";
@@ -754,11 +1030,18 @@ eventUi = mountEventSession(document, {
 eventPast = [eventUi.source.value];
 eventAt = 0;
 eventUi.source.addEventListener("input", rememberEventText);
+eventUi.source.addEventListener("compositionend", () => {
+  storeDraft();
+});
 mountTopbarMenu({
+  session: draft,
   changed() {
     return editor.text !== CONFIGURATION_EXAMPLE || eventUi.isPristine() === false;
   },
-  apply: applyProjectClear,
+  snapshot: currentSnapshot,
+  clear: applyProjectClear,
+  replace: applyImported,
+  notify: showDraftNote,
 });
 
 views = createWorkViews(workbench, {
@@ -770,6 +1053,98 @@ views = createWorkViews(workbench, {
 });
 
 codePaint = mountCodePaint(source, paintConfiguration, gutter);
+showDraftNote(openedDraft.notice);
+
+let incoming = null;
+const conflictDialog = document.createElement("dialog");
+conflictDialog.id = "draft-conflict";
+conflictDialog.className = "fl-dialog";
+const conflictTitle = document.createElement("h2");
+conflictTitle.id = "draft-conflict-title";
+conflictTitle.textContent = "Две версии черновика";
+const conflictText = document.createElement("p");
+conflictText.textContent = DRAFT_NOTICE.conflict;
+const conflictKeep = document.createElement("button");
+conflictKeep.type = "button";
+conflictKeep.className = "fl-button";
+conflictKeep.dataset.draftKeep = "true";
+conflictKeep.textContent = "Оставить этот текст";
+const conflictTake = document.createElement("button");
+conflictTake.type = "button";
+conflictTake.className = "fl-button";
+conflictTake.dataset.draftTake = "true";
+conflictTake.textContent = "Взять другую версию";
+const conflictDownload = document.createElement("button");
+conflictDownload.type = "button";
+conflictDownload.className = "fl-button";
+conflictDownload.dataset.draftDownload = "true";
+conflictDownload.textContent = "Скачать текущий текст";
+const conflictBody = document.createElement("div");
+conflictBody.className = "fl-panel__body fl-stack";
+const conflictActions = document.createElement("div");
+conflictActions.className = "fl-row";
+conflictActions.append(conflictKeep, conflictTake, conflictDownload);
+conflictBody.append(conflictTitle, conflictText, conflictActions);
+conflictDialog.append(conflictBody);
+conflictDialog.addEventListener("cancel", (event) => {
+  event.preventDefault();
+});
+document.body.append(conflictDialog);
+
+function showConflict(result) {
+  if (result && Object.hasOwn(result, "snapshot")) {
+    incoming = { snapshot: result.snapshot, revision: result.revision ?? null };
+  }
+  showDraftNote(DRAFT_NOTICE.conflict);
+  if (!conflictDialog.open) conflictDialog.showModal();
+}
+
+conflictKeep.addEventListener("click", () => {
+  const result = draft.writeNow(currentSnapshot());
+  if (!result.ok) {
+    showDraftNote(DRAFT_NOTICE[result.code] ?? DRAFT_NOTICE.unavailable);
+    return;
+  }
+  incoming = null;
+  showDraftNote("");
+  conflictDialog.close();
+});
+conflictTake.addEventListener("click", () => {
+  const chosen = incoming?.snapshot ?? initialSnapshot();
+  if (!incoming?.snapshot) {
+    if (!applyImported(initialSnapshot())) return;
+  } else {
+    const adopted = draft.adopt(chosen, incoming.revision);
+    if (!adopted.ok) return;
+    paintSnapshot(chosen);
+    showDraftNote("");
+  }
+  incoming = null;
+  conflictDialog.close();
+});
+conflictDownload.addEventListener("click", () => {
+  downloadDraftFile(currentSnapshot());
+});
+
+window.addEventListener("storage", (event) => {
+  if (event.key !== draft.key) return;
+  const outcome = draft.observe(event.newValue, currentSnapshot());
+  if (outcome.kind === "conflict") {
+    incoming = { snapshot: outcome.snapshot, revision: outcome.revision };
+    showConflict({ snapshot: outcome.snapshot, revision: outcome.revision });
+    return;
+  }
+  if (outcome.notice) showDraftNote(outcome.notice);
+});
+
+source.addEventListener("compositionend", () => {
+  if (writing) return;
+  editor.replace(source.value);
+  autoPairs = editor.pairs;
+  storeDraft();
+  render();
+});
+
 render();
 
 function suggestionChoice(item) {

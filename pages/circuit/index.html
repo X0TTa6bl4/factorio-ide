@@ -33,16 +33,18 @@
           <button class="fl-button fl-button--icon" type="button" id="step" aria-label="Шаг" title="Шаг">
             <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 5 10 7-10 7ZM19 5v14"/></svg>
           </button>
-          <button class="fl-button fl-button--icon" type="button" id="reset" aria-label="Сброс" title="Сброс">
-            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 0 5M4 4v6h6"/></svg>
-          </button>
           <button class="fl-button fl-button--quiet" type="button" id="ui-ping">Отклик</button>
         </div>
         <span class="fl-badge" id="run-status" data-status="idle"><span class="fl-dot"></span><span id="run-status-text">Загрузка</span></span>
-        <span class="fl-sr" id="speed-label">Скорость</span>
-        <div class="fl-selectbox fl-selectbox--compact" id="speed" data-select data-disabled="true" data-label-id="speed-label" data-menu-title="Скорость" data-menu-width="144" data-value="1" data-options="1:1 тик за шаг" data-value-only></div>
-        <span class="fl-sr" id="tick-name">Текущий тик</span>
-        <output class="fl-compact-tick" id="tick-value" aria-labelledby="tick-name tick-value">—</output>
+        <div class="fl-compact-toolbar__tail">
+          <span class="fl-sr" id="speed-label">Скорость</span>
+          <div class="fl-selectbox fl-selectbox--compact" id="speed" data-select data-disabled="true" data-label-id="speed-label" data-menu-title="Скорость" data-menu-width="144" data-value="1" data-options="1:1 тик за шаг" data-value-only></div>
+          <button class="fl-button fl-button--icon" type="button" id="reset" aria-label="Сброс" title="Сброс">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 0 5M4 4v6h6"/></svg>
+          </button>
+          <span class="fl-sr" id="tick-name">Текущий тик</span>
+          <output class="fl-compact-tick" id="tick-value" aria-labelledby="tick-name tick-value">—</output>
+        </div>
       </div>
       <p class="fl-field__hint" id="run-meta">Непрерывный запуск не входит в этот срез. Прогон —. Лимит исполнителя не меняет номер тика.</p>
       <p class="fl-field__hint" id="ui-alive">Интерфейс: ожидание</p>

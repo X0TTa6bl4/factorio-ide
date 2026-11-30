@@ -5,28 +5,12 @@ import { createWorkerExecutor } from "../../src/event-host.js";
 import { createEventScriptSession } from "../../src/event-script.js";
 import { mountCaretComplete } from "../caret-complete.js";
 import { mountCodePaint, paintJavaScript } from "../code-paint.js";
+import { presentDiagnostic } from "../editor-status.js";
 import { EVENT_DEMO } from "../release.js";
+import { pristineScenario } from "./defaults.js";
 
 const sourceUrl = new URL("../../src/index.js", import.meta.url);
 const workerUrl = new URL("../../src/event-worker.js", import.meta.url);
-
-const INITIAL_SOURCE = `export class Arrival extends EventCombinator {
-  init() {
-    this.state.arrived = false;
-  }
-
-  main() {
-    if (this.nextTick === 1) {
-      this.state.arrived = true;
-      this.setOutput({
-        red: true,
-        green: false,
-        signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]
-      });
-    }
-  }
-}
-`;
 
 const STATUS_TEXT = {
   idle: "Не проверен",
@@ -72,7 +56,7 @@ async function openExecutor(moduleSource, timeoutMs) {
   }
 }
 
-export function mountEventSession(root, { paintNetworks, suggest = "caret" } = {}) {
+export function mountEventSession(root, { paintNetworks, suggest = "caret", initialScenario, onChange } = {}) {
   const source = required(root, "source");
   const gutter = required(root, "gutter");
   const stateJson = required(root, "state");
@@ -107,14 +91,35 @@ export function mountEventSession(root, { paintNetworks, suggest = "caret" } = {
   if (demoExpect) demoExpect.textContent = EVENT_DEMO.expect;
 
   let diagnosticOpen = false;
-  source.value = INITIAL_SOURCE;
+  const openedScenario = initialScenario ?? pristineScenario();
+  source.value = openedScenario.source;
+  everyTick.checked = openedScenario.everyTick;
+  inputChanged.checked = openedScenario.inputChanged;
+  stateJson.value = openedScenario.stateText;
+  timeout.value = openedScenario.timeoutMs;
 
   let codePaint = () => {};
+
+  function lineRange(text, line) {
+    if (!Number.isInteger(line) || line < 1) return null;
+    const rows = text.split("\n");
+    if (line > rows.length) return null;
+    let start = 0;
+    for (let index = 0; index < line - 1; index += 1) start += rows[index].length + 1;
+    return { start, end: start + rows[line - 1].length };
+  }
+
+  function scriptMarks() {
+    const item = session.view().diagnostic;
+    const range = item ? lineRange(source.value, item.sourceLine) : null;
+    if (!range) return [];
+    return [{ range, precise: true, selected: true, links: [] }];
+  }
 
   function syncGutter() {
     const lines = source.value.split("\n");
     gutter.textContent = lines.map((_, index) => String(index + 1).padStart(2, "0")).join("\n");
-    codePaint();
+    codePaint(scriptMarks());
   }
 
   const session = createEventScriptSession({
@@ -161,18 +166,37 @@ export function mountEventSession(root, { paintNetworks, suggest = "caret" } = {
     title.textContent = "Ошибка сценария";
     const meta = document.createElement("p");
     meta.className = "fl-notice__meta";
-    const parts = [`код ${item.code}`];
-    if (item.deviceId !== "") parts.push(`блок ${item.deviceId}`);
-    if (item.tick !== "") parts.push(`тик ${item.tick}`);
-    meta.textContent = parts.join(" · ");
+    const range = lineRange(source.value, item.sourceLine);
+    const presented = presentDiagnostic({
+      code: item.code,
+      message: item.message,
+      field: "",
+      block: item.deviceId,
+      view: "events",
+      phase: item.phase,
+      binding: range ? "value" : (item.deviceId || item.phase ? "block" : "document"),
+      range,
+      precise: Boolean(range),
+    }, source.value);
+    const bits = [`код ${item.code || "script-error"}`, presented.place];
+    if (item.tick !== "") bits.push(`тик ${item.tick}`);
+    meta.textContent = bits.join(" · ");
     const message = document.createElement("p");
-    message.textContent = item.message;
+    message.textContent = presented.sentence;
     body.append(title, meta, message);
-    if (item.location !== "") {
-      const place = document.createElement("p");
-      place.className = "fl-muted fl-mono";
-      place.textContent = item.location;
-      body.append(place);
+    if (range) {
+      const jump = document.createElement("button");
+      jump.type = "button";
+      jump.className = "fl-button";
+      jump.dataset.jump = "true";
+      jump.textContent = "К месту";
+      jump.addEventListener("click", () => {
+        source.focus();
+        source.setSelectionRange(range.start, range.end);
+        const line = source.value.slice(0, range.start).split("\n").length;
+        source.scrollTop = Math.max(0, (line - 3) * 22);
+      });
+      body.append(jump);
     }
     notice.append(icon, body);
     diagnostic.append(notice);
@@ -254,6 +278,7 @@ export function mountEventSession(root, { paintNetworks, suggest = "caret" } = {
     syncGutter();
     session.noteEdit();
     render();
+    onChange?.();
   });
   mountCaretComplete(source, {
     suggest(selectionStart, selectionEnd) {
@@ -281,16 +306,18 @@ export function mountEventSession(root, { paintNetworks, suggest = "caret" } = {
     field.addEventListener("input", () => {
       session.noteEdit();
       render();
+      onChange?.();
     });
     field.addEventListener("change", () => {
       session.noteEdit();
       render();
+      onChange?.();
     });
   }
   timeout.addEventListener("input", () => {
     const value = Number(timeout.value);
-    if (!Number.isSafeInteger(value) || value < 1) return;
-    session.setTimeoutMs(value);
+    if (Number.isSafeInteger(value) && value >= 1) session.setTimeoutMs(value);
+    onChange?.();
   });
   checkButton.addEventListener("click", () => launch(() => session.check(formInput())));
   stepButton.addEventListener("click", () => launch(() => session.step()));
@@ -325,31 +352,49 @@ export function mountEventSession(root, { paintNetworks, suggest = "caret" } = {
   syncGutter();
   render();
 
-  function isPristine() {
-    return source.value === INITIAL_SOURCE
-      && everyTick.checked
-      && inputChanged.checked === false
-      && stateJson.value === "{}"
-      && timeout.value === "1000";
+  function scenarioSnapshot() {
+    return {
+      source: source.value,
+      everyTick: everyTick.checked,
+      inputChanged: inputChanged.checked,
+      stateText: stateJson.value,
+      timeoutMs: timeout.value,
+    };
   }
 
-  function resetDraft() {
+  function applyScenario(next) {
     session.discard();
-    source.value = INITIAL_SOURCE;
-    everyTick.checked = true;
-    inputChanged.checked = false;
-    stateJson.value = "{}";
-    timeout.value = "1000";
+    source.value = next.source;
+    everyTick.checked = next.everyTick === true;
+    inputChanged.checked = next.inputChanged === true;
+    stateJson.value = next.stateText;
+    timeout.value = next.timeoutMs;
     diagnosticOpen = false;
     if (dialog.open) dialog.close();
     syncGutter();
     render();
   }
 
+  function isPristine() {
+    const current = scenarioSnapshot();
+    const initial = pristineScenario();
+    return current.source === initial.source
+      && current.everyTick === initial.everyTick
+      && current.inputChanged === initial.inputChanged
+      && current.stateText === initial.stateText
+      && current.timeoutMs === initial.timeoutMs;
+  }
+
+  function resetDraft() {
+    applyScenario(pristineScenario());
+  }
+
   return {
     source,
     isPristine,
     resetDraft,
+    scenarioSnapshot,
+    applyScenario,
     check: () => run(() => session.check(formInput())),
     step: () => run(() => session.step()),
     reset: () => run(() => session.reset()),

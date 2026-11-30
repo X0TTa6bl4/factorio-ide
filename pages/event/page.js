@@ -1,4 +1,43 @@
+import { DRAFT_NOTICE, createDraftSession } from "../../src/draft-store.js";
+import { pristineScenario } from "./defaults.js";
 import { mountEventSession } from "./session-ui.js";
+
+const stand = createDraftSession({
+  local: window.localStorage,
+  session: window.sessionStorage,
+  pathname: window.location.pathname,
+  slot: "event-stand",
+  pristineScenario,
+  onResult(result) {
+    if (!result || result.ok || result.code === "idle") {
+      showStandNote("");
+      return;
+    }
+    showStandNote(DRAFT_NOTICE[result.code] ?? DRAFT_NOTICE.unavailable);
+  },
+  schedule(fn, delay) {
+    return setTimeout(fn, delay);
+  },
+  cancel(id) {
+    clearTimeout(id);
+  },
+});
+const openedStand = stand.load();
+
+function showStandNote(text) {
+  let note = document.querySelector("[data-draft-note]");
+  if (!note) {
+    note = document.createElement("p");
+    note.dataset.draftNote = "true";
+    note.setAttribute("role", "status");
+    note.className = "fl-muted";
+    document.querySelector("[data-event-editor-status]")?.insertAdjacentElement("afterend", note)
+      ?? document.querySelector("main")?.prepend(note);
+  }
+  if (!note) return;
+  note.hidden = !text;
+  note.textContent = text || "";
+}
 
 const redBody = document.querySelector("#red-body");
 const greenBody = document.querySelector("#green-body");
@@ -84,10 +123,29 @@ layoutQuery.addEventListener("change", () => {
 paintWorkbench();
 
 const session = mountEventSession(document, {
+  initialScenario: openedStand.scenario ?? undefined,
+  onChange() {
+    stand.note({ scenario: session.scenarioSnapshot() });
+  },
   paintNetworks(view) {
     fillSignals(redBody, view.red);
     fillSignals(greenBody, view.green);
   },
+});
+showStandNote(openedStand.notice);
+session.source.addEventListener("compositionend", () => {
+  stand.note({ scenario: session.scenarioSnapshot() });
+});
+for (const link of document.querySelectorAll("a[href]")) {
+  link.addEventListener("click", () => {
+    stand.flush();
+  });
+}
+window.addEventListener("pagehide", () => {
+  stand.flush();
+});
+window.addEventListener("beforeunload", () => {
+  stand.flush();
 });
 
 window.__eventPage = {

@@ -1,32 +1,106 @@
-/** Меню шапки: руководство и замена рабочего черновика редактора. */
+/** Меню шапки: руководство, резервная копия и замена рабочего черновика. */
 
 import { CONFIGURATION_EXAMPLE } from "../src/config-editor.js";
+import {
+  DRAFT_NOTICE,
+  createDraftSession,
+  decodeDraftFile,
+  encodeDraftFile,
+  sameSnapshot,
+} from "../src/draft-store.js";
+import { pristineScenario } from "./event/defaults.js";
 import { mountDetailsMenu } from "../ui/scripts/details-menu.js";
 
-export const DRAFT_KEY = "f-logic.editor-draft.v1";
-export const CLEAR_MESSAGE = "Очистить рабочий черновик? Правки схемы и сценария этой вкладки будут потеряны. Сохранённые схемы не удаляются.";
+export const CLEAR_MESSAGE = "Очистить рабочий черновик? Правки схемы и сценария будут удалены из этого браузера для текущего адреса сайта. Сохранённые схемы не удаляются.";
 export const WRITE_FAILURE = "Не удалось записать черновик. Проект не очищен.";
+export const IMPORT_CONFIRM = "Заменить текущий черновик текстом из файла? Текущая работа будет потеряна.";
+export const IMPORT_APPLIED = "Черновик заменён текстом из файла. Код не запускался.";
 
-export function storedDraftChanged() {
+function browserSession(slot = "workbench") {
+  return createDraftSession({
+    local: window.localStorage,
+    session: window.sessionStorage,
+    pathname: window.location.pathname,
+    slot,
+    pristineScenario,
+    schedule(fn, delay) {
+      return setTimeout(fn, delay);
+    },
+    cancel(id) {
+      clearTimeout(id);
+    },
+  });
+}
+
+function initialSnapshot() {
+  return { scheme: CONFIGURATION_EXAMPLE, scenario: pristineScenario() };
+}
+
+function scenarioChanged(scenario) {
+  const pristine = pristineScenario();
+  if (!scenario) return false;
+  return scenario.source !== pristine.source
+    || scenario.everyTick !== pristine.everyTick
+    || scenario.inputChanged !== pristine.inputChanged
+    || scenario.stateText !== pristine.stateText
+    || scenario.timeoutMs !== pristine.timeoutMs;
+}
+
+function readChanged(session) {
+  let loaded;
   try {
-    const value = sessionStorage.getItem(DRAFT_KEY);
-    return value !== null && value !== CONFIGURATION_EXAMPLE;
+    loaded = session.load();
   } catch {
     return true;
   }
+  if (loaded.status === "empty") return false;
+  if (loaded.status !== "ok") return true;
+  if (loaded.scheme !== CONFIGURATION_EXAMPLE) return true;
+  return scenarioChanged(loaded.scenario);
 }
 
-export function writeInitialDraft() {
-  try {
-    sessionStorage.setItem(DRAFT_KEY, CONFIGURATION_EXAMPLE);
-    return sessionStorage.getItem(DRAFT_KEY) === CONFIGURATION_EXAMPLE;
-  } catch {
-    try {
-      return sessionStorage.getItem(DRAFT_KEY) === CONFIGURATION_EXAMPLE;
-    } catch {
-      return false;
-    }
-  }
+function closeMenu(menu) {
+  menu.open = false;
+  menu.querySelector("summary")?.focus();
+}
+
+function notify(options, text) {
+  if (!text) return;
+  if (options.notify) options.notify(text);
+  else window.alert(text);
+}
+
+function downloadSnapshot(snapshot) {
+  const blob = new Blob([encodeDraftFile(snapshot)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "f-logic-draft.json";
+  document.body.append(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
+function ensureFileActions(menu) {
+  const items = menu.querySelector(".fl-menu__items");
+  const clear = menu.querySelector("[data-clear-project]");
+  if (!items || !clear || menu.querySelector("[data-draft-export]")) return;
+  const download = document.createElement("button");
+  download.type = "button";
+  download.dataset.draftExport = "true";
+  download.textContent = "Скачать копию";
+  const upload = document.createElement("button");
+  upload.type = "button";
+  upload.dataset.draftImport = "true";
+  upload.textContent = "Загрузить копию";
+  clear.before(download, upload);
+  const file = document.createElement("input");
+  file.type = "file";
+  file.accept = "application/json,.json";
+  file.hidden = true;
+  file.dataset.draftFile = "true";
+  menu.append(file);
 }
 
 export function mountTopbarMenu(options = {}) {
@@ -34,23 +108,80 @@ export function mountTopbarMenu(options = {}) {
   if (!menu || menu.dataset.clearBound === "app") return;
   menu.dataset.clearBound = "app";
   mountDetailsMenu(menu);
-  menu.querySelector("[data-clear-project]")?.addEventListener("click", () => {
-    const dirty = options.changed ? options.changed() : storedDraftChanged();
-    if (dirty && window.confirm(CLEAR_MESSAGE) !== true) {
-      menu.open = false;
-      menu.querySelector("summary")?.focus();
+  if (!menu.querySelector("[data-clear-project]")) return;
+  ensureFileActions(menu);
+  const session = options.session ?? browserSession();
+
+  function snapshot() {
+    if (options.snapshot) return options.snapshot();
+    const loaded = session.load();
+    if (loaded.status === "ok") return { scheme: loaded.scheme, scenario: loaded.scenario };
+    if (loaded.status === "empty") return initialSnapshot();
+    notify(options, loaded.notice);
+    return null;
+  }
+
+  menu.querySelector("[data-draft-export]")?.addEventListener("click", () => {
+    const current = snapshot();
+    closeMenu(menu);
+    if (!current) return;
+    downloadSnapshot(current);
+  });
+
+  const file = menu.querySelector("[data-draft-file]");
+  menu.querySelector("[data-draft-import]")?.addEventListener("click", () => {
+    closeMenu(menu);
+    file?.click();
+  });
+  file?.addEventListener("change", async () => {
+    const picked = file.files?.[0];
+    file.value = "";
+    if (!picked) return;
+    let text = "";
+    try {
+      text = await picked.text();
+    } catch {
+      notify(options, DRAFT_NOTICE.invalid);
       return;
     }
-    if (!writeInitialDraft()) {
+    const decoded = decodeDraftFile(text);
+    if (!decoded.ok) {
+      notify(options, DRAFT_NOTICE[decoded.code] ?? DRAFT_NOTICE.invalid);
+      return;
+    }
+    const current = snapshot();
+    if ((!current || !sameSnapshot(current, decoded.snapshot)) && window.confirm(IMPORT_CONFIRM) !== true) return;
+    if (options.replace) {
+      options.replace(decoded.snapshot);
+      return;
+    }
+    const written = session.writeNow(decoded.snapshot);
+    if (!written.ok) {
+      notify(options, DRAFT_NOTICE[written.code] ?? WRITE_FAILURE);
+      return;
+    }
+    window.alert(IMPORT_APPLIED);
+  });
+
+  menu.querySelector("[data-clear-project]")?.addEventListener("click", () => {
+    const dirty = options.changed ? options.changed() : readChanged(session);
+    if (dirty && window.confirm(CLEAR_MESSAGE) !== true) {
+      closeMenu(menu);
+      return;
+    }
+    const ok = options.clear ? options.clear() : session.clear(initialSnapshot()).ok === true;
+    if (!ok) {
       window.alert(WRITE_FAILURE);
-      menu.open = false;
-      menu.querySelector("summary")?.focus();
+      closeMenu(menu);
       return;
     }
     options.apply?.();
-    menu.open = false;
-    menu.querySelector("summary")?.focus();
+    closeMenu(menu);
   });
+}
+
+export function downloadDraftFile(snapshot) {
+  if (snapshot) downloadSnapshot(snapshot);
 }
 
 const topbarMenu = document.querySelector("[data-topbar-menu]");

@@ -25,7 +25,16 @@ const ACTION = {
   "invalid-wire": "Оставьте у сети строковую подпись label.",
   "unknown-group": "Объявите группу или уберите ссылку.",
   "invalid-peers": "Укажите событийный блок этой схемы.",
-  "unsupported-case": "Укажите объект группы.",
+  "unsupported-case": "Этот случай не поддержан, пока нет игрового эталона.",
+  "invalid-each": "Each допустим только в одном операнде, и выход Each требует такой операнд.",
+  "invalid-class": "Создайте устройство через new и класс этого вида.",
+  "invalid-output": "Задайте выход в форме, которую принимает этот комбинатор.",
+  "mixed-output": "Оставьте один вид выхода: constant либо red и green.",
+  "mixed-source": "Оставьте у секции либо группу, либо filters.",
+  "unknown-station": "Укажите объявленную станцию этой схемы.",
+  "script-error": "Проверьте init и main; произвольное исключение JavaScript сюда не расшифровывается.",
+  "invalid-run": "run содержит только every_tick и input_changed со значениями boolean.",
+  "invalid-event-config": "Оставьте у событийного блока известные параметры.",
 };
 
 export function lineOf(text, offset) {
@@ -36,6 +45,17 @@ export function lineOf(text, offset) {
     if (source.charCodeAt(cursor) === 10) line += 1;
   }
   return line;
+}
+
+export function columnOf(text, offset) {
+  const source = typeof text === "string" ? text : "";
+  const index = Math.max(0, Math.min(offset, source.length));
+  let column = 1;
+  for (let cursor = 0; cursor < index; cursor += 1) {
+    if (source.charCodeAt(cursor) === 10) column = 1;
+    else column += 1;
+  }
+  return column;
 }
 
 export function plainMessage(value) {
@@ -57,21 +77,76 @@ function located(range) {
 
 function sentence(reason, action) {
   const head = /[.!?…]$/.test(reason) ? reason : `${reason}.`;
-  if (!action || head.includes(action)) return head;
+  if (!action || head.includes(action.replace(/\.$/, ""))) return head;
+  if ((reason.match(/\. /g) ?? []).length >= 1) return head;
   return `${head} ${action}`;
 }
 
-export function presentDiagnostic(item, text) {
-  const reason = plainMessage(item?.message) || "Проверка не прошла";
-  const action = ACTION[item?.code] || "Исправьте это значение.";
-  const range = located(item?.range);
+function bindingOf(item, range) {
+  if (typeof item?.binding === "string" && item.binding !== "") return item.binding;
+  if (item?.precise === false) return "block";
+  if (!range) return "document";
+  return range.end === range.start ? "insert" : "value";
+}
+
+function blockName(item) {
+  return typeof item?.block === "string" ? item.block : "";
+}
+
+function pathText(item) {
+  const block = blockName(item);
+  const field = typeof item?.field === "string" ? item.field : "";
+  if (!field) return block;
+  const rest = block && (field === block || field.startsWith(`${block}.`))
+    ? field.slice(block.length).replace(/^\./, "")
+    : field;
+  const tail = rest ? rest.split(".").join(" → ") : "";
+  if (block && tail) return `${block} → ${tail}`;
+  return tail || block;
+}
+
+function placeLine(item, line, column) {
+  const view = item?.view === "events" ? "События" : "Код";
+  const parts = [view];
+  const block = blockName(item);
+  if (item?.view === "events" && block) parts.push(`блок ${block}`);
+  else {
+    const path = pathText(item);
+    if (path) parts.push(path);
+  }
+  if (item?.phase === "init" || item?.phase === "main") parts.push(`фаза ${item.phase}`);
+  if (line && column) parts.push(`строка ${line}, столбец ${column}`);
+  else if (line) parts.push(`строка ${line}`);
+  if (item?.binding === "block") parts.push("привязка к блоку");
+  if (item?.binding === "document") parts.push("привязка к документу");
+  return parts.join(" · ");
+}
+
+export function presentDiagnostic(item, text, revision = null) {
+  const reason = plainMessage(item?.message) || "Проверка не прошла. Причина не распознана; смотрите известный блок или текст сценария.";
+  const action = ACTION[item?.code] || "";
+  const stale = revision != null && item?.revision != null && item.revision !== revision;
+  const raw = stale ? null : located(item?.range);
+  const binding = bindingOf(item, raw);
+  const exact = Boolean(raw) && binding !== "block" && binding !== "document" && item?.precise !== false;
+  const blockJump = Boolean(raw) && binding === "block";
+  const range = exact || blockJump ? raw : null;
+  const line = range ? lineOf(text, range.start) : null;
+  const column = exact ? columnOf(text, range.start) : null;
   return {
     code: item?.code ?? "",
     field: item?.field ?? "",
     expected: item?.expected ?? "",
+    block: blockName(item),
+    view: item?.view === "events" ? "events" : "code",
+    phase: item?.phase === "init" || item?.phase === "main" ? item.phase : "",
+    binding,
     sentence: sentence(reason, action),
+    place: placeLine({ ...item, binding }, line, column),
+    jumpLabel: binding === "block" ? "К блоку" : "К месту",
     range,
-    line: range ? lineOf(text, range.start) : null,
+    line,
+    column,
   };
 }
 
@@ -92,29 +167,47 @@ export function statusView({
   checking = false,
   failed = false,
   playbackError = "",
+  playbackItem = null,
   diagnostics = [],
+  revision = null,
 } = {}) {
   if (dirty) {
-    return { kind: "dirty", summary: "Изменено · требуется проверка", items: [], jump: false, list: false };
+    return { kind: "dirty", summary: "Изменено · требуется проверка", items: [], jump: false, list: false, count: 0 };
   }
-  const items = diagnostics.map((item) => presentDiagnostic(item, text));
-  if (checking && items.length === 0 && !playbackError) {
-    return { kind: "checking", summary: "Проверка…", items, jump: false, list: false };
+  const items = diagnostics.map((item) => presentDiagnostic(item, text, revision));
+  if (checking && items.length === 0 && !playbackError && !playbackItem) {
+    return { kind: "checking", summary: "Проверка…", items, jump: false, list: false, count: 0 };
   }
-  if (items.length === 0 && (failed || playbackError)) {
-    const message = plainMessage(playbackError);
+  if (items.length === 0 && (failed || playbackError || playbackItem)) {
+    const presented = playbackItem ? presentDiagnostic(playbackItem, text, revision) : null;
+    const message = presented?.sentence || plainMessage(playbackError);
     const summary = failed
       ? `${message ? `${message}. ` : ""}Остановлено. Запустите снова после исправления.`
       : (message || "Шаг не выполнен");
-    return { kind: "stopped", summary, items, jump: false, list: false };
+    return {
+      kind: "stopped",
+      summary,
+      items: presented ? [presented] : [],
+      jump: Boolean(presented?.range),
+      list: Boolean(presented),
+      count: presented ? 1 : 0,
+    };
   }
   if (items.length === 0) {
-    return { kind: "ok", summary: "Код проверен", items, jump: false, list: false };
+    return { kind: "ok", summary: "Код проверен", items, jump: false, list: false, count: 0 };
   }
-  if (items.length === 1) {
+  const count = items.length;
+  if (count === 1) {
     const item = items[0];
     const summary = item.line ? `Строка ${item.line}: ${item.sentence}` : item.sentence;
-    return { kind: "error", summary, items, jump: Boolean(item.range), list: false };
+    return { kind: "error", summary, items, jump: Boolean(item.range), list: true, count };
   }
-  return { kind: "errors", summary: countLabel(items.length), items, jump: false, list: true };
+  return {
+    kind: "errors",
+    summary: countLabel(count),
+    items,
+    jump: items.some((item) => item.range),
+    list: true,
+    count,
+  };
 }

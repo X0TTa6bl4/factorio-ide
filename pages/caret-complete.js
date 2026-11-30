@@ -91,11 +91,13 @@ export function mountCaretComplete(textarea, provider, { suggest = "caret" } = {
       option.className = "fl-suggest__option";
       option.setAttribute("role", "option");
       option.dataset.index = String(index);
-      option.dataset.value = item.value ?? item.name;
+      option.dataset.value = item.insert ?? item.value ?? item.name;
       option.setAttribute("aria-selected", String(index === active));
       if (index === active) option.setAttribute("data-active", "true");
       const name = document.createElement("span");
-      name.textContent = item.caption ?? item.name;
+      const shown = item.display ?? item.caption ?? item.name ?? "";
+      name.textContent = shown;
+      if (String(shown).includes("\n")) name.className = "fl-suggest__snippet";
       option.append(name);
       if (item.label) {
         option.append(document.createTextNode(" "));
@@ -106,6 +108,12 @@ export function mountCaretComplete(textarea, provider, { suggest = "caret" } = {
       }
       menu.append(option);
     });
+    if (current.preview) {
+      const preview = document.createElement("pre");
+      preview.className = "fl-suggest__preview";
+      preview.textContent = current.preview;
+      menu.append(preview);
+    }
     const chosen = menu.querySelector("[data-active='true']");
     if (chosen) {
       if (!chosen.id) chosen.id = `${menu.id}-opt-${active}`;
@@ -193,6 +201,13 @@ export function mountCaretComplete(textarea, provider, { suggest = "caret" } = {
     const next = read();
     if (next.context?.kind === "none" || !next.items?.length) close();
     else showList(next);
+  });
+
+  textarea.addEventListener("beforeinput", (event) => {
+    if (composing || event.isComposing || !open) return;
+    if (event.inputType !== "insertLineBreak" && event.inputType !== "insertParagraph") return;
+    event.preventDefault();
+    accept();
   });
 
   textarea.addEventListener("keydown", (event) => {

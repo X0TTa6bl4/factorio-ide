@@ -36,49 +36,67 @@ export function paintConfiguration(text, diagnostics = []) {
 
 function markDiagnostics(parts, diagnostics, length) {
   const intervals = [];
-  const points = new Set();
+  const points = [];
+  const addSpan = (range, selected, role) => {
+    if (!range || !Number.isInteger(range.start)) return;
+    const start = clampOffset(range.start, length);
+    const end = clampOffset(range.end ?? start, length);
+    if (end > start) intervals.push({ start: Math.min(start, end), end: Math.max(start, end), selected, role });
+    else points.push({ at: start, selected });
+  };
   for (const item of diagnostics) {
-    const start = clampOffset(item?.range?.start, length);
-    const end = clampOffset(item?.range?.end ?? start, length);
-    if (end > start) intervals.push([Math.min(start, end), Math.max(start, end)]);
-    else points.add(start);
+    const selected = item?.selected === true;
+    if (item?.precise !== false) addSpan(item?.range, selected, "primary");
+    for (const link of item?.links ?? []) addSpan(link, selected, "related");
   }
-  if (intervals.length === 0 && points.size === 0) return parts;
-  for (const point of [...points]) {
-    if (intervals.some(([start, end]) => point > start && point < end)) points.delete(point);
+  if (intervals.length === 0 && points.length === 0) return parts;
+  const hidden = new Set();
+  for (const point of points) {
+    if (intervals.some((span) => point.at > span.start && point.at < span.end)) hidden.add(point);
   }
+  const visiblePoints = points.filter((point) => !hidden.has(point));
   const out = [];
   let offset = 0;
   const emitPoint = (at) => {
-    if (!points.has(at)) return;
-    pushMarked(out, "", "err-point");
-    points.delete(at);
+    const found = visiblePoints.filter((point) => point.at === at);
+    if (found.length === 0) return;
+    const selected = found.some((point) => point.selected);
+    pushMarked(out, "", selected ? "err-point err-selected" : "err-point");
+    for (let index = visiblePoints.length - 1; index >= 0; index -= 1) {
+      if (visiblePoints[index].at === at) visiblePoints.splice(index, 1);
+    }
+  };
+  const classAt = (abs) => {
+    const names = [];
+    const primary = intervals.find((span) => span.role === "primary" && abs >= span.start && abs < span.end);
+    const related = intervals.find((span) => span.role === "related" && abs >= span.start && abs < span.end);
+    if (primary) names.push("err", primary.selected ? "err-selected" : "");
+    if (related) names.push("err-related", related.selected ? "err-selected" : "");
+    return names.filter(Boolean);
   };
   for (const part of parts) {
     emitPoint(offset);
     if (!part.text) continue;
     const cuts = new Set([0, part.text.length]);
-    for (const [start, end] of intervals) {
-      if (start > offset && start < offset + part.text.length) cuts.add(start - offset);
-      if (end > offset && end < offset + part.text.length) cuts.add(end - offset);
+    for (const span of intervals) {
+      if (span.start > offset && span.start < offset + part.text.length) cuts.add(span.start - offset);
+      if (span.end > offset && span.end < offset + part.text.length) cuts.add(span.end - offset);
     }
-    for (const point of points) {
-      if (point > offset && point < offset + part.text.length) cuts.add(point - offset);
+    for (const point of visiblePoints) {
+      if (point.at > offset && point.at < offset + part.text.length) cuts.add(point.at - offset);
     }
     let previous = 0;
     for (const cut of [...cuts].sort((left, right) => left - right)) {
       if (cut <= previous) continue;
       emitPoint(offset + previous);
-      const abs = offset + previous;
-      const marked = intervals.some(([start, end]) => abs >= start && abs < end);
-      const className = [part.className, marked ? "err" : ""].filter(Boolean).join(" ");
+      const className = [part.className, ...classAt(offset + previous)].filter(Boolean).join(" ");
       pushMarked(out, part.text.slice(previous, cut), className);
       previous = cut;
     }
     offset += part.text.length;
   }
   emitPoint(offset);
-  for (const point of [...points].sort((left, right) => left - right)) emitPoint(point);
+  for (const point of [...visiblePoints].sort((left, right) => left.at - right.at)) emitPoint(point.at);
   return out;
 }
 
@@ -88,7 +106,8 @@ function clampOffset(value, length) {
 }
 
 function pushMarked(parts, text, className) {
-  if (!text && className !== "err-point") return;
+  const point = String(className).split(" ").includes("err-point");
+  if (!text && !point) return;
   const last = parts.at(-1);
   if (text && last && last.className === className) {
     last.text += text;
@@ -110,7 +129,7 @@ function configurationClass(tokens, index) {
   return "";
 }
 
-export function paintJavaScript(text) {
+export function paintJavaScript(text, diagnostics = []) {
   const parts = [];
   let index = 0;
   while (index < text.length) {
@@ -176,7 +195,7 @@ export function paintJavaScript(text) {
     pushPart(parts, text[index], "");
     index += 1;
   }
-  return parts;
+  return markDiagnostics(parts, diagnostics, text.length);
 }
 
 export function mountCodePaint(textarea, paint, gutter) {

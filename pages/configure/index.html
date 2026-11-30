@@ -27,23 +27,25 @@
     <section class="fl-screen__tools" aria-label="Управление симуляцией">
       <div class="fl-toolbar fl-compact-toolbar" id="toolbar" data-playback="paused">
         <div class="fl-toolbar__actions">
+          <button class="fl-button fl-button--icon" type="button" id="back" aria-label="Шаг назад" title="Шаг назад">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m19 5-10 7 10 7ZM5 5v14"/></svg>
+          </button>
           <button class="fl-button fl-button--icon fl-button--primary" type="button" id="play" aria-pressed="false" aria-label="Запустить" title="Запустить">
             <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7Z"/></svg>
           </button>
           <button class="fl-button fl-button--icon" type="button" id="step" aria-label="Шаг" title="Шаг">
             <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 5 10 7-10 7ZM19 5v14"/></svg>
           </button>
-          <button class="fl-button fl-button--icon" type="button" id="back" aria-label="Шаг назад" title="Шаг назад">
-            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m19 5-10 7 10 7ZM5 5v14"/></svg>
-          </button>
+        </div>
+        <div class="fl-compact-toolbar__tail">
+          <span class="fl-sr" id="speed-label">Скорость</span>
+          <div class="fl-selectbox fl-selectbox--compact" id="speed" data-select data-label-id="speed-label" data-menu-title="Скорость" data-menu-width="144" data-value="1" data-options="1:1 тик/с|2:2 тик/с|4:4 тик/с|10:10 тик/с" data-value-only></div>
           <button class="fl-button fl-button--icon" type="button" id="reset" aria-label="Сброс" title="Сброс">
             <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 0 5M4 4v6h6"/></svg>
           </button>
+          <span class="fl-sr" id="tick-name">Текущий тик</span>
+          <output class="fl-compact-tick" id="tick-value" aria-labelledby="tick-name tick-value" data-current="false">—</output>
         </div>
-        <span class="fl-sr" id="speed-label">Скорость</span>
-        <div class="fl-selectbox fl-selectbox--compact" id="speed" data-select data-label-id="speed-label" data-menu-title="Скорость" data-menu-width="144" data-value="1" data-options="1:1 тик/с|2:2 тик/с|4:4 тик/с|10:10 тик/с" data-value-only></div>
-        <span class="fl-sr" id="tick-name">Текущий тик</span>
-        <output class="fl-compact-tick" id="tick-value" aria-labelledby="tick-name tick-value" data-current="false">—</output>
         <span class="fl-sr" id="playback-status" role="status">Приостановлено</span>
       </div>
     </section>
@@ -62,6 +64,10 @@
               </div>
               <div class="fl-work-edit" role="group" aria-label="Редактирование кода">
                 <span class="fl-tip" data-tooltip>
+                  <button class="fl-button fl-button--icon" type="button" id="format" aria-label="Форматировать код" aria-describedby="format-tip"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h13"/></svg></button>
+                  <span class="fl-tooltip" id="format-tip" role="tooltip">Форматировать код · Ctrl+Alt+L</span>
+                </span>
+                <span class="fl-tip" data-tooltip>
                   <button class="fl-button fl-button--icon" type="button" id="undo" aria-label="Отменить правку" aria-describedby="undo-tip" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8.5 7.5 4 12l4.5 4.5"/><path d="M4 12h9c3.5 0 6 2.2 6 5.2S16.5 22 13 22H10"/></svg></button>
                   <span class="fl-tooltip" id="undo-tip" role="tooltip">Отменить правку · Ctrl+Z</span>
                 </span>
@@ -79,11 +85,17 @@
                 <textarea id="document" class="fl-textarea" wrap="off" spellcheck="false" autocomplete="off"></textarea>
               </div>
               <div class="fl-editor__status" id="editor-status" data-kind="ok">
-                <p id="document-state" class="fl-editor__status-text">Код проверен</p>
-                <button class="fl-button fl-button--quiet" type="button" id="status-jump" hidden>К месту</button>
-                <button class="fl-button fl-button--quiet" type="button" id="status-list" hidden aria-expanded="false" aria-controls="diagnostics">Список</button>
-                <div id="diagnostics" class="fl-editor__diagnostics" hidden></div>
-                <div id="document-live" class="fl-sr" aria-live="polite" aria-atomic="true"></div>
+                <div class="fl-diagnostic" id="document-diagnostic" data-count="0" data-open="false">
+                  <p id="document-state" class="fl-editor__status-text fl-diagnostic__ok" data-status-ok>Код проверен</p>
+                  <button class="fl-diagnostic__trigger" type="button" id="status-list" hidden aria-expanded="false" aria-controls="diagnostics" aria-label="Замечания">
+                    <span class="fl-diagnostic__badge" aria-hidden="true"><svg class="fl-diagnostic__triangle" viewBox="0 0 24 24"><path d="m12 3 10 18H2Z"/></svg><span class="fl-diagnostic__count" id="status-count">0</span></span>
+                    <span class="fl-diagnostic__text fl-editor__status-text" data-status-line></span>
+                  </button>
+                  <div id="diagnostics" class="fl-editor__diagnostics fl-diagnostic__panel" hidden>
+                    <div class="fl-diagnostic__panel-inner" id="diagnostics-list"></div>
+                  </div>
+                  <div id="document-live" class="fl-sr" aria-live="polite" aria-atomic="true"></div>
+                </div>
               </div>
             </div>
             <div id="events-view" class="fl-work-body" role="region" aria-label="Событийный сценарий" hidden>
