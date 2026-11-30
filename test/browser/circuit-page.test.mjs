@@ -68,6 +68,8 @@ test("страница показывает A=3, после шага B=5 и во
     assert.match(label, /Лимит/);
     await page.locator("#reset").focus();
     await page.keyboard.press("Shift+Tab");
+    assert.equal(await page.evaluate(() => document.activeElement?.id), "ui-ping");
+    await page.keyboard.press("Shift+Tab");
     assert.equal(await page.evaluate(() => document.activeElement?.id), "step");
     assert.equal(await page.locator("#step").evaluate((element) => getComputedStyle(element).outlineStyle), "solid");
     await page.locator("[data-device='constant']").click();

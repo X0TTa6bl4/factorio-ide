@@ -6,6 +6,7 @@ import { mkdir } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { startServer } from "../../dev/server.mjs";
 import { CONFIGURATION_EXAMPLE } from "../../src/config-editor.js";
+import { draftStorageKey } from "../../src/draft-store.js";
 
 const require = createRequire(process.env.F_LOGIC_DEV_PACKAGE ?? "/opt/f-logic-dev/package.json");
 const { chromium } = require("playwright");
@@ -71,10 +72,17 @@ test("на девяти адресах одно меню и относитель
         assert.equal(await page.getByRole("button", { name: "Меню" }).count(), 1, pathname);
         assert.equal(await page.locator("[data-topbar-menu] [data-select]").count(), 0, pathname);
         const resolved = await page.locator("[data-topbar-menu] a").evaluate((node) => new URL(node.getAttribute("href"), location.href).pathname);
-        assert.equal(resolved, `${prefix}${docsPath}`, pathname);
+        const docsPage = pathname === "/pages/docs/";
+        assert.equal(resolved, docsPage ? `${prefix}/index.html` : `${prefix}${docsPath}`, pathname);
         await openMenu(page);
-        assert.equal(await page.getByRole("link", { name: "Документация" }).count(), 1, pathname);
-        assert.equal(await page.getByRole("button", { name: "Очистить проект" }).count(), 1, pathname);
+        if (docsPage) {
+          assert.equal(await page.locator("[data-topbar-menu]").getByRole("link", { name: "В редактор" }).count(), 1, pathname);
+          assert.equal(await page.locator("[data-topbar-menu]").getByRole("link", { name: "Документация" }).count(), 0, pathname);
+          assert.equal(await page.getByRole("button", { name: "Очистить проект" }).count(), 0, pathname);
+        } else {
+          assert.equal(await page.getByRole("link", { name: "Документация" }).count(), 1, pathname);
+          assert.equal(await page.getByRole("button", { name: "Очистить проект" }).count(), 1, pathname);
+        }
         const iconHidden = await page.locator("[data-topbar-menu] summary svg").getAttribute("aria-hidden");
         assert.equal(iconHidden, "true", pathname);
         assert.equal(errors.length, 0, errors.join("\n"));
@@ -141,7 +149,10 @@ test("касание открывает и закрывает меню", { timeo
     await page.touchscreen.tap(24, 640);
     await page.locator("#start").waitFor();
     await page.waitForFunction(() => document.querySelector("[data-topbar-menu]")?.open !== true);
-    assert.equal(await page.locator("[data-topbar-menu] a").getAttribute("aria-current"), "page");
+    const editorLink = page.locator("[data-topbar-menu] a");
+    assert.equal((await editorLink.textContent()).trim(), "В редактор");
+    assert.equal(await editorLink.getAttribute("aria-current"), null);
+    assert.equal(await page.locator("[data-clear-project]").count(), 0);
     assert.equal(errors.length, 0, errors.join("\n"));
   } finally {
     await context.close();
@@ -214,11 +225,12 @@ test("подтверждение очищает оба режима, остан�
       assert.equal(await page.locator("#event-tick").textContent(), "—");
       assert.equal(await page.locator("#undo").isDisabled(), true);
       assert.equal(await page.evaluate(() => localStorage.getItem("f-logic.projects.v1")), "{\"kept\":1}");
-      assert.equal(await page.evaluate(() => sessionStorage.getItem("f-logic.editor-draft.v1")), CONFIGURATION_EXAMPLE);
+      assert.equal(await page.evaluate(() => sessionStorage.getItem("f-logic.editor-draft.v1")), null);
+      assert.match(await page.evaluate((key) => localStorage.getItem(key), draftStorageKey(pathname)), /wooden_chest/);
       await openMenu(page);
       await page.getByRole("link", { name: "Документация" }).click();
       await page.waitForSelector("h1");
-      assert.equal(await page.evaluate(() => sessionStorage.getItem("f-logic.editor-draft.v1")), CONFIGURATION_EXAMPLE);
+      assert.match(await page.evaluate((key) => localStorage.getItem(key), draftStorageKey(pathname)), /wooden_chest/);
       await page.goBack();
       await page.waitForSelector("#document");
       await page.reload();
@@ -236,18 +248,34 @@ test("вторичная страница очищает черновик ред
   const eventPage = await openPage("", "/pages/event/");
   try {
     await eventPage.page.locator("#script-source").fill("local-stand-marker");
-    await eventPage.page.evaluate(() => sessionStorage.setItem("f-logic.editor-draft.v1", "custom-draft-text"));
+    await eventPage.page.evaluate((key) => {
+      sessionStorage.setItem("f-logic.editor-draft.v1", "custom-draft-text");
+      localStorage.setItem(key, JSON.stringify({
+        version: 1,
+        revision: 1,
+        scheme: "custom-draft-text",
+        scenario: {
+          source: "workbench-scenario",
+          everyTick: true,
+          inputChanged: false,
+          stateText: "{}",
+          timeoutMs: "1000",
+        },
+      }));
+    }, draftStorageKey("/pages/event/"));
     await openMenu(eventPage.page);
     eventPage.page.once("dialog", (dialog) => dialog.dismiss());
     await eventPage.page.getByRole("button", { name: "Очистить проект" }).click();
     assert.equal(await eventPage.page.evaluate(() => sessionStorage.getItem("f-logic.editor-draft.v1")), "custom-draft-text");
+    assert.match(await eventPage.page.evaluate((key) => localStorage.getItem(key), draftStorageKey("/pages/event/")), /custom-draft-text/);
     assert.equal(await eventPage.page.locator("#script-source").inputValue(), "local-stand-marker");
     await openMenu(eventPage.page);
     eventPage.page.once("dialog", (dialog) => dialog.accept());
     await eventPage.page.getByRole("button", { name: "Очистить проект" }).click();
     assert.equal(eventPage.page.url().includes("/pages/event/"), true);
     assert.equal(await eventPage.page.locator("#script-source").inputValue(), "local-stand-marker");
-    assert.equal(await eventPage.page.evaluate(() => sessionStorage.getItem("f-logic.editor-draft.v1")), CONFIGURATION_EXAMPLE);
+    assert.equal(await eventPage.page.evaluate(() => sessionStorage.getItem("f-logic.editor-draft.v1")), null);
+    assert.match(await eventPage.page.evaluate((key) => localStorage.getItem(key), draftStorageKey("/pages/event/")), /wooden_chest/);
     assert.equal(eventPage.errors.length, 0, eventPage.errors.join("\n"));
   } finally {
     await eventPage.context.close();
@@ -264,7 +292,8 @@ test("вторичная страница очищает черновик ред
     await project.page.getByRole("button", { name: "Очистить проект" }).click();
     assert.equal(project.page.url().includes("/pages/project/"), true);
     assert.equal(await project.page.evaluate(() => localStorage.getItem("f-logic.projects.v1")), "{\"named\":1}");
-    assert.equal(await project.page.evaluate(() => sessionStorage.getItem("f-logic.editor-draft.v1")), CONFIGURATION_EXAMPLE);
+    assert.equal(await project.page.evaluate(() => sessionStorage.getItem("f-logic.editor-draft.v1")), null);
+    assert.match(await project.page.evaluate((key) => localStorage.getItem(key), draftStorageKey("/pages/project/")), /wooden_chest/);
     assert.equal(project.errors.length, 0, project.errors.join("\n"));
   } finally {
     await project.context.close();
@@ -278,7 +307,8 @@ test("вторичная страница очищает черновик ред
     networks.page.once("dialog", (dialog) => dialog.accept());
     await networks.page.getByRole("button", { name: "Очистить проект" }).click();
     assert.equal(await networks.page.locator("#document").inputValue(), "network-local-text");
-    assert.equal(await networks.page.evaluate(() => sessionStorage.getItem("f-logic.editor-draft.v1")), CONFIGURATION_EXAMPLE);
+    assert.equal(await networks.page.evaluate(() => sessionStorage.getItem("f-logic.editor-draft.v1")), null);
+    assert.match(await networks.page.evaluate((key) => localStorage.getItem(key), draftStorageKey("/pages/networks/")), /wooden_chest/);
     assert.equal(networks.errors.length, 0, networks.errors.join("\n"));
   } finally {
     await networks.context.close();
@@ -302,9 +332,9 @@ test("сбой записи хранилища не показывает усп�
   try {
     await page.waitForSelector("#document");
     await page.locator("#document").fill("temporary draft");
-    await page.waitForFunction(() => sessionStorage.getItem("f-logic.editor-draft.v1") === "temporary draft");
+    await page.waitForFunction((key) => localStorage.getItem(key)?.includes("temporary draft"), draftStorageKey("/pages/configure/"));
     await page.evaluate(() => {
-      sessionStorage.setItem = () => {
+      localStorage.setItem = () => {
         throw new DOMException("quota", "QuotaExceededError");
       };
     });
@@ -319,7 +349,7 @@ test("сбой записи хранилища не показывает усп�
     assert.match(messages[0], /^confirm:Очистить рабочий черновик/);
     assert.match(messages[1], /Не удалось записать черновик/);
     assert.equal(await page.locator("#document").inputValue(), "temporary draft");
-    assert.equal(await page.evaluate(() => sessionStorage.getItem("f-logic.editor-draft.v1")), "temporary draft");
+    assert.match(await page.evaluate((key) => localStorage.getItem(key), draftStorageKey("/pages/configure/")), /temporary draft/);
     assert.equal(errors.length, 0, errors.join("\n"));
   } finally {
     await context.close();

@@ -261,9 +261,10 @@ test("сквозной сценарий workbench на обоих адресах
       const broken = edited.replace("Signal.Logistic.wooden_chest", "Signal.Logistic.not_real_round2");
       await page.locator("#document").fill(broken);
       await page.waitForFunction(() => {
-        const jump = document.querySelector("#status-jump");
-        return jump && jump.hidden === false;
+        const trigger = document.querySelector("#status-list");
+        return trigger && trigger.hidden === false;
       });
+      await page.locator("#status-list").click();
       await page.locator("#status-jump").click();
       await page.waitForFunction(() => {
         const node = document.querySelector("#document");
@@ -294,10 +295,14 @@ test("сквозной сценарий workbench на обоих адресах
       await page.getByRole("link", { name: "Документация" }).click();
       await page.waitForSelector("#start, h1");
       assert.match(page.url(), /\/pages\/docs\//);
-      assert.match(await page.evaluate(() => sessionStorage.getItem("f-logic.editor-draft.v1")), /not_real_round2/);
+      const draftKey = `f-logic.draft.v1:${address.startsWith("/factorio-ide") ? "/factorio-ide" : "/"}:workbench`;
+      const stored = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), draftKey);
+      assert.match(stored.scheme, /not_real_round2/);
+      assert.match(stored.scenario.source, /\/\/ round2/);
       await page.goBack();
       await page.waitForFunction(() => document.querySelector("#document")?.value.includes("not_real_round2"));
-      assert.equal((await page.locator("#event-source").inputValue()).includes("// round2"), false);
+      assert.match(await page.locator("#event-source").inputValue(), /\/\/ round2/);
+      assert.equal(await page.locator("#event-run-status").getAttribute("data-status"), "idle");
 
       await openMenu(page);
       page.once("dialog", (dialog) => dialog.dismiss());
@@ -482,7 +487,8 @@ test("раскладка, gutter, меню, масштаб и указатели
         assert.equal(await opened.page.getByRole("button", { name: "Новый черновик" }).count(), 0, pathname);
         assert.equal(await opened.page.getByRole("button", { name: "Меню" }).count(), 1, pathname);
         const resolved = await opened.page.locator("[data-topbar-menu] a").evaluate((node) => new URL(node.getAttribute("href"), location.href).pathname);
-        assert.equal(resolved, `${prefix}${docsPath}`, `${prefix}${pathname}`);
+        const expected = pathname === "/pages/docs/" ? `${prefix}/index.html` : `${prefix}${docsPath}`;
+        assert.equal(resolved, expected, `${prefix}${pathname}`);
         if (pathname === "/pages/docs/" || pathname === "/") {
           const fit = await frame(opened.page);
           if (pathname === "/") assertFrame(fit, `${prefix}${pathname}`);

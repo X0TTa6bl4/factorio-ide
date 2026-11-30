@@ -202,3 +202,150 @@ test("отладчик, контур и сети оставляют только
     await networks.page.close();
   }
 });
+
+const layouts = [
+  { path: "/", ready: () => document.querySelector("#play") && !document.querySelector("#play").disabled, actions: ["back", "play", "step"], tail: ["speed", "reset", "tick-value"] },
+  { path: "/pages/configure/", ready: () => document.querySelector("#play") && !document.querySelector("#play").disabled, actions: ["back", "play", "step"], tail: ["speed", "reset", "tick-value"] },
+  { path: "/pages/debugger/", ready: () => document.querySelector("#tick-value")?.textContent === "0", actions: ["back", "play", "step"], tail: ["speed", "reset", "tick-value"] },
+  { path: "/pages/circuit/", ready: () => document.querySelector("#run-status")?.dataset.status === "ready", actions: ["run", "step", "ui-ping"], tail: ["speed", "reset", "tick-value"] },
+  { path: "/pages/networks/", ready: () => document.querySelector("#revision")?.textContent === "1", actions: ["launch", "play", "step", "undo", "redo"], tail: ["reset", "tick-value"] },
+  { path: "/pages/event/", ready: () => document.querySelector("#toolbar #reset") && document.querySelector("#tick-value"), actions: ["check", "step", "stop"], tail: ["reset", "tick-value"] },
+];
+
+function readingOrder(items) {
+  for (let index = 1; index < items.length; index += 1) {
+    const previous = items[index - 1];
+    const item = items[index];
+    const sameRow = Math.abs((previous.y + previous.h / 2) - (item.y + item.h / 2)) < 8;
+    if (sameRow && item.x < previous.x + previous.w - 1) return false;
+    if (!sameRow && item.y + 1 < previous.y) return false;
+  }
+  return true;
+}
+
+async function toolbarLayout(page, text = null) {
+  return page.locator("#toolbar").evaluate((root, value) => {
+    if (value != null) root.querySelector("#tick-value").textContent = value;
+    const take = (node) => {
+      const rect = node.getBoundingClientRect();
+      return { id: node.id, x: rect.x, y: rect.y, w: rect.width, h: rect.height, r: rect.right, b: rect.bottom };
+    };
+    const shown = (item) => item.w > 1 && item.h > 1;
+    const actions = [...root.querySelectorAll(":scope > .fl-toolbar__actions > button")].map(take).filter(shown);
+    const tail = [...root.querySelectorAll(":scope > .fl-compact-toolbar__tail > .fl-selectbox, :scope > .fl-compact-toolbar__tail > button, :scope > .fl-compact-toolbar__tail > output")].map(take).filter(shown);
+    const controls = [...actions, ...tail];
+    let overlap = false;
+    for (let left = 0; left < controls.length; left += 1) {
+      for (let right = left + 1; right < controls.length; right += 1) {
+        const a = controls[left];
+        const b = controls[right];
+        if (a.x < b.r - 1 && a.r > b.x + 1 && a.y < b.b - 1 && a.b > b.y + 1) overlap = true;
+      }
+    }
+    const tick = root.querySelector("#tick-value");
+    const tickRect = tick.getBoundingClientRect();
+    const rootRect = root.getBoundingClientRect();
+    const reset = root.querySelector("#reset").getBoundingClientRect();
+    const speed = root.querySelector("#speed")?.getBoundingClientRect() ?? null;
+    const tailCenters = tail.map((item) => item.y + item.h / 2);
+    return {
+      actions,
+      tail,
+      overlap,
+      tailRow: tailCenters.length === 0 || Math.max(...tailCenters) - Math.min(...tailCenters) < 8,
+      tick: { sw: tick.scrollWidth, cw: tick.clientWidth, w: tickRect.width, r: tickRect.right },
+      resetX: reset.x,
+      speedX: speed?.x ?? null,
+      rootR: rootRect.right,
+      inside: controls.every((item) => item.x >= rootRect.left - 1 && item.r <= rootRect.right + 1),
+    };
+  }, text);
+}
+
+test("порядок пульта, клавиатура, сброс и рост тика", { timeout: 120_000 }, async () => {
+  const widths = [320, 327, 390, 768, 1440, 1920];
+  for (const layout of layouts) {
+    const { page, errors } = await open(layout.path, 1280, 800);
+    try {
+      await page.waitForFunction(layout.ready);
+      const dom = await page.locator("#toolbar").evaluate((root) => ({
+        actions: [...root.querySelectorAll(":scope > .fl-toolbar__actions > button")].map((node) => node.id),
+        tail: [...root.querySelectorAll(":scope > .fl-compact-toolbar__tail > .fl-selectbox, :scope > .fl-compact-toolbar__tail > button, :scope > .fl-compact-toolbar__tail > output")].map((node) => node.id),
+      }));
+      assert.deepEqual(dom.actions, layout.actions, layout.path);
+      assert.deepEqual(dom.tail, layout.tail, layout.path);
+      assert.equal(await page.locator("#reset").getAttribute("aria-label"), "Сброс");
+      assert.equal(await page.locator("#reset").getAttribute("title"), "Сброс");
+
+      if (layout.path === "/" || layout.path === "/pages/configure/") {
+        const before = await controlBox(page, "#play");
+        await page.locator("#play").focus();
+        await page.keyboard.press("Tab");
+        assert.equal(await page.evaluate(() => document.activeElement?.id), "step");
+        await page.keyboard.press("Tab");
+        assert.equal(await page.evaluate(() => document.activeElement?.closest("#speed")?.id), "speed");
+        await page.keyboard.press("Tab");
+        assert.equal(await page.evaluate(() => document.activeElement?.id), "reset");
+        await page.locator("#play").click();
+        await page.waitForFunction(() => document.querySelector("#play")?.getAttribute("aria-pressed") === "true"
+          && Number(document.querySelector("#tick-value")?.textContent) >= 1);
+        const running = await controlBox(page, "#play");
+        assert.equal(running.width, before.width);
+        assert.equal(running.height, before.height);
+        await page.locator("#play").click();
+        await page.waitForFunction(() => document.querySelector("#play")?.getAttribute("aria-pressed") === "false"
+          && document.querySelector("#back")?.disabled === false);
+        const paused = await controlBox(page, "#play");
+        assert.equal(paused.width, before.width);
+        assert.equal(paused.height, before.height);
+        await page.locator("#back").focus();
+        for (const id of ["play", "step"]) {
+          await page.keyboard.press("Tab");
+          assert.equal(await page.evaluate(() => document.activeElement?.id), id);
+        }
+        await page.keyboard.press("Tab");
+        assert.equal(await page.evaluate(() => document.activeElement?.closest("#speed")?.id), "speed");
+        await page.keyboard.press("Tab");
+        assert.equal(await page.evaluate(() => document.activeElement?.id), "reset");
+        await page.locator("#reset").click();
+        await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "0");
+        assert.equal((await controlBox(page, "#reset")).width, 40);
+      }
+
+      for (const width of widths) {
+        await page.setViewportSize({ width, height: 800 });
+        const samples = {};
+        for (const text of ["9", "999", "9999", "10000"]) {
+          samples[text] = await toolbarLayout(page, text);
+          assert.equal(samples[text].overlap, false, `${layout.path} ${width} ${text}`);
+          assert.equal(samples[text].tailRow, true, `${layout.path} ${width} ${text}`);
+          assert.equal(samples[text].inside, true, `${layout.path} ${width} ${text}`);
+          assert.equal(readingOrder(samples[text].actions), true, `${layout.path} ${width} actions`);
+          assert.equal(readingOrder(samples[text].tail), true, `${layout.path} ${width} tail`);
+          assert.ok(samples[text].tick.sw <= samples[text].tick.cw + 1, `${layout.path} ${width} ${text} clip`);
+          assert.ok(samples[text].tick.r <= samples[text].rootR + 1, `${layout.path} ${width} ${text} edge`);
+        }
+        const four = samples["9999"];
+        const five = samples["10000"];
+        assert.ok(Math.abs(samples["9"].tick.w - four.tick.w) < 1.5, `${layout.path} ${width} 9`);
+        assert.ok(Math.abs(samples["999"].tick.w - four.tick.w) < 1.5, `${layout.path} ${width} 999`);
+        assert.ok(five.tick.w > four.tick.w + 0.5, `${layout.path} ${width} grow`);
+        assert.ok(five.resetX < four.resetX - 0.5, `${layout.path} ${width} shift reset`);
+        if (four.speedX != null) assert.ok(five.speedX < four.speedX - 0.5, `${layout.path} ${width} shift speed`);
+        assert.ok(Math.abs(five.tick.r - four.tick.r) < 1.5, `${layout.path} ${width} right edge`);
+      }
+
+      await page.addStyleTag({ content: "html { font-size: 200%; } body { font-size: 28px; }" });
+      for (const width of widths) {
+        await page.setViewportSize({ width, height: 800 });
+        const zoomed = await toolbarLayout(page, "10000");
+        assert.equal(zoomed.overlap, false, `${layout.path} ${width} 200%`);
+        assert.equal(zoomed.inside, true, `${layout.path} ${width} 200%`);
+        assert.ok(zoomed.tick.sw <= zoomed.tick.cw + 1, `${layout.path} ${width} 200% clip`);
+      }
+      assert.deepEqual(errors, []);
+    } finally {
+      await page.close();
+    }
+  }
+});

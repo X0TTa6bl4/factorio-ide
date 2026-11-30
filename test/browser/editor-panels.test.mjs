@@ -269,14 +269,30 @@ test("три представления одной страницы держат
       assert.equal(await page.locator("#event-timeout").inputValue(), "2500");
       assert.equal(await page.locator("#event-every-tick").isChecked(), false);
 
-      const stored = await page.evaluate(() => sessionStorage.getItem("f-logic.editor-draft.v1"));
-      assert.equal(stored.includes("// mark"), false);
-      assert.match(stored, /Constant|Circuit|Arithmetic|wire/);
+      const draftKey = "f-logic.draft.v1:/:workbench";
+      await page.waitForFunction((key) => {
+        const raw = localStorage.getItem(key);
+        if (!raw) return false;
+        const stored = JSON.parse(raw);
+        return stored.scheme?.includes("constant: 3")
+          && stored.scenario?.source?.includes("// mark")
+          && stored.scenario?.timeoutMs === "2500"
+          && stored.scenario?.everyTick === false;
+      }, draftKey);
+      const stored = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), draftKey);
+      assert.equal(stored.scheme.includes("// mark"), false);
+      assert.match(stored.scheme, /Constant|Circuit|Arithmetic|wire/);
       await page.reload();
       await page.waitForFunction(() => document.querySelector("#document-state")?.textContent === "Код проверен");
       assert.equal(await page.locator("#document").inputValue(), scheme);
       assert.match(await page.locator("#event-source").inputValue(), /class Arrival/);
-      assert.equal((await page.locator("#event-source").inputValue()).includes("// mark"), false);
+      assert.match(await page.locator("#event-source").inputValue(), /\/\/ mark/);
+      assert.equal(await page.locator("#event-timeout").inputValue(), "2500");
+      assert.equal(await page.locator("#event-every-tick").isChecked(), false);
+      assert.equal(await page.locator("#event-run-status").getAttribute("data-status"), "idle");
+      await page.locator("#event-every-tick").evaluate((node) => {
+        node.checked = true;
+      });
 
       await page.locator("[data-work-view='events']").click();
       const circuitTick = await page.locator("#tick-value").textContent();

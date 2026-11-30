@@ -64,7 +64,7 @@ test("корень, события и смешанная схема проход
 
     const draft = "Arithmetic({ return: Signal.Signals.signal_Z })";
     await page.locator("#document").fill(draft);
-    await page.waitForFunction((marker) => sessionStorage.getItem("f-logic.editor-draft.v1")?.includes(marker), draft);
+    await page.waitForFunction((marker) => localStorage.getItem("f-logic.draft.v1:/:workbench")?.includes(marker), draft);
     await page.goto(`http://127.0.0.1:${port}/pages/event/`);
     await page.waitForSelector("#check");
     assert.equal(await page.locator("h1").textContent(), "Сценарий");

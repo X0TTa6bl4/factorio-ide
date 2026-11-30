@@ -2,12 +2,14 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
+import { mkdir } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { startServer } from "../../dev/server.mjs";
 
 const require = createRequire(process.env.F_LOGIC_DEV_PACKAGE ?? "/opt/f-logic-dev/package.json");
 const { chromium } = require("playwright");
 
+const SHOTS = ".cursor/tasks/0004-epic-_-ui-minimization-round/0018-task-_-docs-compact-navigation/media";
 const SCREENS = [
   ["/", "#play"],
   ["/pages/configure/", "#play"],
@@ -65,7 +67,7 @@ test("с каждого рабочего экрана открывается р�
         assert.match(page.url(), /\/pages\/docs\/index\.html$/);
         if (prefix) assert.match(page.url(), /\/factorio-ide\/pages\/docs\//);
         assert.equal(await page.locator("h1").first().textContent(), "Что делает f logic");
-        assert.equal(await page.locator("a[aria-current='page']").first().textContent(), "Документация");
+        assert.equal(await page.locator("a[aria-current='page']").first().textContent(), "Что делает f logic");
         assert.equal(errors.length, 0, errors.join("\n"));
       } finally {
         await context.close();
@@ -178,6 +180,121 @@ test("мобильная панель, копирование, черновик 
       const response = await page.request.get(new URL(href, page.url()).href);
       assert.equal(response.status(), 200, href);
     }
+    assert.equal(errors.length, 0, errors.join("\n"));
+  } finally {
+    await context.close();
+  }
+});
+
+async function headerRow(page) {
+  return page.locator("[data-doc-header]").evaluate((header) => {
+    const boxes = [...header.children].map((node) => node.getBoundingClientRect()).filter((rect) => rect.width > 0 && rect.height > 0);
+    const centers = boxes.map((rect) => (rect.top + rect.bottom) / 2);
+    let overlap = false;
+    for (let left = 0; left < boxes.length; left += 1) {
+      for (let right = left + 1; right < boxes.length; right += 1) {
+        const a = boxes[left];
+        const b = boxes[right];
+        if (a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1) overlap = true;
+      }
+    }
+    const headerBox = header.getBoundingClientRect();
+    return {
+      h: headerBox.height,
+      spread: Math.max(...centers) - Math.min(...centers),
+      overlap,
+      right: Math.max(...boxes.map((rect) => rect.right)),
+      view: window.innerWidth,
+    };
+  });
+}
+
+test("шапка в одну строку, меню редактора и крестик разделов", { timeout: 180_000 }, async () => {
+  await mkdir(SHOTS, { recursive: true });
+  for (const prefix of ["", "/factorio-ide"]) {
+    const { context, page, errors } = await openPage(prefix, "/pages/docs/index.html#start");
+    try {
+      await page.locator("#start").waitFor();
+      await page.evaluate(() => sessionStorage.setItem("f-logic.editor-draft.v1", "keep-draft"));
+      assert.equal(await page.locator("[data-doc-header] > a.fl-button").count(), 0, prefix);
+      const item = page.locator("[data-topbar-menu] a");
+      assert.equal(await item.count(), 1, prefix);
+      assert.equal((await item.textContent()).trim(), "В редактор");
+      assert.equal(await item.getAttribute("href"), "../../index.html");
+      const resolved = await item.evaluate((node) => new URL(node.getAttribute("href"), location.href).pathname);
+      assert.equal(resolved, `${prefix}/index.html`, prefix);
+      assert.equal(await page.locator("[data-topbar-menu]").getByRole("link", { name: "Документация" }).count(), 0);
+      assert.equal(await page.locator("[data-clear-project]").count(), 0);
+
+      for (const width of [320, 327, 390]) {
+        await page.setViewportSize({ width, height: 800 });
+        const row = await headerRow(page);
+        assert.ok(row.h <= 72, `${prefix} ${width} ${row.h}`);
+        assert.ok(row.spread < 4, `${prefix} ${width} ${row.spread}`);
+        assert.equal(row.overlap, false, `${prefix} ${width}`);
+        assert.ok(row.right <= row.view + 1, `${prefix} ${width} ${row.right}`);
+      }
+      if (prefix === "") {
+        await page.setViewportSize({ width: 327, height: 800 });
+        await page.screenshot({ path: `${SHOTS}/docs-header-327.png`, fullPage: false });
+      }
+
+      await page.setViewportSize({ width: 390, height: 800 });
+      const sections = page.locator("[data-doc-menu]");
+      const close = page.locator("[data-doc-close]");
+      await sections.click();
+      await page.waitForFunction(() => document.querySelector("[data-doc-dialog]")?.open === true);
+      assert.equal(await close.getAttribute("aria-label"), "Закрыть разделы");
+      assert.equal((await close.innerText()).trim(), "");
+      assert.equal(await close.locator("svg").getAttribute("aria-hidden"), "true");
+      const box = await close.boundingBox();
+      assert.ok(box.width >= 40 && box.height >= 40, `${box.width}x${box.height}`);
+      if (prefix === "") await page.screenshot({ path: `${SHOTS}/docs-dialog-390.png`, fullPage: false });
+      await close.click();
+      await page.waitForFunction(() => document.querySelector("[data-doc-dialog]")?.open !== true);
+      assert.equal(await sections.evaluate((node) => document.activeElement === node), true);
+
+      await sections.click();
+      await close.focus();
+      await page.keyboard.press("Enter");
+      await page.waitForFunction(() => document.querySelector("[data-doc-dialog]")?.open !== true);
+      assert.equal(await sections.evaluate((node) => document.activeElement === node), true);
+
+      await sections.click();
+      await close.focus();
+      await page.keyboard.press("Space");
+      await page.waitForFunction(() => document.querySelector("[data-doc-dialog]")?.open !== true);
+      assert.equal(await sections.evaluate((node) => document.activeElement === node), true);
+
+      await page.locator("[data-doc-article='start'] a[data-doc-target='editor']").click();
+      await page.waitForFunction(() => location.hash === "#editor");
+      await page.getByRole("button", { name: "Меню" }).click();
+      await page.getByRole("link", { name: "В редактор" }).click();
+      await page.waitForFunction(() => document.querySelector("#document")?.value === "keep-draft");
+      assert.equal(await page.evaluate(() => sessionStorage.getItem("f-logic.editor-draft.v1")), "keep-draft");
+      assert.equal(new URL(page.url()).pathname, `${prefix}/index.html`);
+      assert.equal(errors.length, 0, errors.join("\n"));
+    } finally {
+      await context.close();
+    }
+  }
+
+  const context = await browser.newContext({ viewport: { width: 390, height: 800 }, hasTouch: true });
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  try {
+    await page.goto(`${origin("")}/pages/docs/index.html#start`);
+    await page.locator("#start").waitFor();
+    const sections = page.locator("[data-doc-menu]");
+    await sections.tap();
+    await page.waitForFunction(() => document.querySelector("[data-doc-dialog]")?.open === true);
+    const close = page.locator("[data-doc-close]");
+    const box = await close.boundingBox();
+    assert.ok(box.width >= 40 && box.height >= 40);
+    await close.tap();
+    await page.waitForFunction(() => document.querySelector("[data-doc-dialog]")?.open !== true);
+    assert.equal(await sections.evaluate((node) => document.activeElement === node), true);
     assert.equal(errors.length, 0, errors.join("\n"));
   } finally {
     await context.close();
