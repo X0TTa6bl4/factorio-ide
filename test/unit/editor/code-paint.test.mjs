@@ -53,6 +53,10 @@ test("диагностика подчёркивает путь, не дубли�
   assert.equal(end.map((part) => part.text).join(""), "Arithmetic({");
   assert.equal(end.at(-1).className, "err-point");
   assert.equal(end.at(-1).text, "");
+  const chosen = paintConfiguration("Arithmetic({", [
+    { range: { start: "Arithmetic({".length, end: "Arithmetic({".length }, selected: true },
+  ]);
+  assert.equal(chosen.at(-1).className, "err-point err-selected");
 
   const clear = paintConfiguration("Arithmetic({ red_input: red_1 })");
   assert.equal(clear.some((part) => part.className.includes("err")), false);

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { completionContext, nestAtCaret, structuralInsertion } from "../../../src/config-completion.js";
+import { completionContext, structuralInsertion } from "../../../src/config-completion.js";
 import { createConfigurationEditor } from "../../../src/config-editor.js";
 import { eventCompletion } from "../../../src/event-complete.js";
 
@@ -432,11 +432,6 @@ test("поле, путь и вложенное значение не теряю�
   assert.equal(inside.items.some((item) => item.name === "signal"), true);
   assert.equal(inside.items.some((item) => item.name === "red"), false);
   assert.equal(inside.items.some((item) => item.name === "red_input"), false);
-
-  const nestAt = "Arithmetic({\n\tleft_operand: ".length;
-  const opened = nestAtCaret(`Arithmetic({\n\tleft_operand: {,\n})`, nestAt + 1, "{");
-  assert.equal(opened.text, "{\n\t\t\n\t},");
-  assert.equal(opened.caret, nestAt + "{\n\t\t".length);
 });
 
 test("структурная вставка отменяется целиком и не применяет устаревший диапазон", () => {
@@ -516,3 +511,34 @@ function acceptAt(editor, offset, choice) {
 function namesOf(editor) {
   return editor.index().networks.map((item) => item.name);
 }
+
+test("показ вложенной конфигурации отличается от вставляемого текста", () => {
+  const found = listed(`Arithmetic({
+  left_operand: { red: true, green: false, signal: ${chest} },
+  right_operand: { constant: 2 },
+  operation: Arithmetic.Operation.|
+})`);
+  assert.equal(found.preview.includes("{"), false);
+  assert.equal(found.preview.includes("}"), false);
+  assert.match(found.preview, /left_operand:\n {4}red: true,\n {4}green: false,\n {4}signal: Signal\.Logistic\.wooden_chest,/);
+  assert.match(found.preview, /right_operand:\n {4}constant: 2,/);
+  const sum = found.items.find((item) => item.caption === "SUM");
+  assert.equal(sum.insert, "Arithmetic.Operation.SUM");
+  assert.equal(sum.display, "SUM");
+  assert.notEqual(sum.display, sum.insert);
+  const before = found.editor.text;
+  const applied = found.editor.applySuggestion({
+    revision: found.revision,
+    kind: "operation",
+    name: sum.insert,
+    leaf: sum.leaf,
+    range: found.context.range,
+    anchor: found.anchor,
+    selectionStart: found.offset,
+    selectionEnd: found.offset,
+  });
+  assert.equal(applied.applied, true);
+  assert.match(found.editor.text, /left_operand: \{ red: true, green: false, signal: Signal\.Logistic\.wooden_chest \}/);
+  assert.equal(found.editor.text.includes(found.preview), false);
+  assert.notEqual(found.editor.text, before.replace(found.preview, ""));
+});

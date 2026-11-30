@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { createConfigurationEditor } from "../../../src/config-editor.js";
-import { formatConfiguration } from "../../../src/config-format.js";
+import { COMPACT_OBJECT_LIMIT, formatConfiguration } from "../../../src/config-format.js";
 
 const chest = "Signal.Logistic.wooden_chest";
 
@@ -353,4 +353,156 @@ Constant({
   const before = createConfigurationEditor({ text: source });
   const after = createConfigurationEditor({ text: formatted.text });
   assert.deepEqual(shape(after), shape(before));
+});
+
+test("канонический порядок, длина 80, пустые элементы и хвостовая запятая", () => {
+  assert.equal(COMPACT_OBJECT_LIMIT, 80);
+  const copy = `Decider({
+  red_input: red_1,
+  when_true: [{}, { signal: ${signal}, green: false, red: true, }, {}, { constant: 1, signal: ${signalB} }],
+  when_false: [{}, {}]
+})`;
+  const copyText = formatConfiguration(copy).text;
+  assert.equal(copyText, `Decider({
+	red_input: red_1,
+	when_true: [
+		{ red: true, green: false, signal: ${signal} },
+		{ signal: ${signalB}, constant: 1 }
+	],
+	when_false: []
+})
+`);
+  assert.equal(copyText.includes("{},"), false);
+  assert.equal(copyText.includes("conditions:"), false);
+  assert.equal(formatConfiguration(copyText).text, copyText);
+
+  const nested = `Constant({
+  enabled: true,
+  signals: [
+    { constant: 1, signal: ${signal}, },
+    {},
+    { signal: ${signalB}, constant: 2 }
+  ],
+})`;
+  const nestedText = formatConfiguration(nested).text;
+  assert.equal(nestedText, `Constant({
+	enabled: true,
+	signals: [
+		{ signal: ${signal}, constant: 1 },
+		{ signal: ${signalB}, constant: 2 }
+	]
+})
+`);
+  assert.equal(nestedText.trimEnd().endsWith("]"), false);
+  assert.equal(nestedText.includes("},\n\t]"), false);
+  assert.equal(formatConfiguration(nestedText).changed, false);
+  const cleaned = createConfigurationEditor({ text: nestedText });
+  const manual = createConfigurationEditor({
+    text: `Constant({ enabled: true, signals: [{ signal: ${signal}, constant: 1 }, { signal: ${signalB}, constant: 2 }] })`,
+  });
+  assert.equal(cleaned.diagnostics.length, 0);
+  assert.equal(manual.diagnostics.length, 0);
+  assert.deepEqual(shape(cleaned), shape(manual));
+
+  const kept = formatConfiguration(`Constant({
+  enabled: true,
+  signals: [{ /* держать */ }, {}, { signal: ${signal}, constant: 1 }]
+})`);
+  assert.match(kept.text, /\/\* держать \*\//);
+  assert.equal(kept.text.includes("{},"), false);
+  assert.equal(formatConfiguration(kept.text).text, kept.text);
+  const moved = formatConfiguration(`Constant({
+  enabled: true,
+  signals: [
+    // пустой
+    {},
+    { signal: ${signal}, constant: 1 }
+  ]
+})`);
+  assert.match(moved.text, /\/\/ пустой/);
+  assert.equal(moved.text.includes("{}"), false);
+  assert.equal(formatConfiguration(moved.text).text, moved.text);
+
+  const short = `{ beta: "${"y".repeat(58)}", alpha: 1 }`;
+  const long = `{ beta: "${"y".repeat(59)}", alpha: 1 }`;
+  assert.equal(short.length, COMPACT_OBJECT_LIMIT);
+  assert.equal(long.length, COMPACT_OBJECT_LIMIT + 1);
+  const state = formatConfiguration(`event clock = new EventCombinator({
+  run: { input_changed: false, every_tick: true },
+  state: ${long},
+  note: ${short}
+})`);
+  assert.equal(state.text, `event clock = new EventCombinator({
+	state: {
+		beta: "${"y".repeat(59)}",
+		alpha: 1
+	},
+	run: { every_tick: true, input_changed: false },
+	note: ${short}
+})
+`);
+  assert.equal(state.text.indexOf("beta") < state.text.indexOf("alpha"), true);
+  assert.equal(formatConfiguration(state.text).text, state.text);
+  const emptyState = formatConfiguration(`event clock = new EventCombinator({
+  state: { items: [{}, { zeta: 1, alpha: 2 }] }
+})`);
+  assert.match(emptyState.text, /state: \{\n\t\titems: \[\n\t\t\t\{\},\n\t\t\t\{ zeta: 1, alpha: 2 \}\n\t\t\]\n\t\}/);
+  const bareState = formatConfiguration("event clock = new EventCombinator({ state: {} })");
+  assert.match(bareState.text, /state: \{\}/);
+  assert.equal(bareState.text.includes("run:"), false);
+
+  const wide = "Signal.Logistic.wooden_chest.withQuality(Quality.legendary)";
+  const operand = formatConfiguration(`Arithmetic({
+  left_operand: { signal: ${wide}, green: true, red: true },
+  right_operand: { constant: 2 },
+  operation: Arithmetic.Operation.SUM
+})`);
+  assert.equal(operand.text, `Arithmetic({
+	left_operand: {
+		red: true,
+		green: true,
+		signal: ${wide}
+	},
+	right_operand: { constant: 2 },
+	operation: Arithmetic.Operation.SUM
+})
+`);
+  assert.equal(formatConfiguration(operand.text).changed, false);
+});
+
+test("незакрытый хвост сохраняется, готовая декларация форматируется одним undo", () => {
+  const tail = "Constant({ enabled: true";
+  const source = `Constant({ enabled: true, signals: [{ constant: 1, signal: ${signal} },], })\n${tail}`;
+  const formatted = formatConfiguration(source, { start: source.length - 4, end: source.length });
+  assert.equal(formatted.changed, true);
+  assert.equal(formatted.text, `Constant({
+	enabled: true,
+	signals: [{ signal: ${signal}, constant: 1 }]
+})
+${tail}`);
+  assert.equal(formatted.text.endsWith(tail), true);
+  assert.equal(formatConfiguration(formatted.text).changed, false);
+  assert.equal(formatConfiguration(formatted.text).text, formatted.text);
+  const editor = createConfigurationEditor({ text: source });
+  const at = source.lastIndexOf("enabled");
+  const outcome = editor.format({ start: at, end: at + "enabled".length });
+  assert.equal(outcome.applied, true);
+  assert.equal(editor.text.slice(outcome.cursor.start, outcome.cursor.end), "enabled");
+  assert.equal(editor.text.endsWith(tail), true);
+  assert.equal(editor.undo().applied, true);
+  assert.equal(editor.text, source);
+  assert.equal(editor.redo().applied, true);
+  assert.equal(editor.text.endsWith(tail), true);
+  const comment = formatConfiguration(`Arithmetic({
+  left_operand: { signal: ${signal},
+    /* между */
+    green: false,
+    red: true },
+  right_operand: { constant: 1 },
+  operation: Arithmetic.Operation.SUM
+})`);
+  assert.match(comment.text, /\/\* между \*\//);
+  assert.equal(comment.text.indexOf("red:") < comment.text.indexOf("green:"), true);
+  assert.equal(comment.text.indexOf("green:") < comment.text.indexOf("signal:"), true);
+  assert.equal(formatConfiguration(comment.text).text, comment.text);
 });

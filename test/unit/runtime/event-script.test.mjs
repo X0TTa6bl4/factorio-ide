@@ -5,6 +5,7 @@ import {
   compileScenarioSource,
   createEventScriptSession,
   formatDiagnostic,
+  scenarioSourceLine,
   readScenarioSettings,
   readTimeoutMs,
 } from "../../../src/event-script.js";
@@ -128,7 +129,7 @@ export class Arrival extends EventCombinator {
   assert.equal(compiled.className, "Arrival");
   assert.match(compiled.moduleSource, /^class Arrival extends EventCombinator/m);
   assert.match(compiled.moduleSource, /export const devices = \[Arrival\]/);
-  assert.match(compiled.moduleSource, /import \{ EventCombinator, Signal \} from "https:\/\/example\.test\/src\/index\.js";\s*$/);
+  assert.match(compiled.moduleSource, /import \{ EventCombinator, Signal \} from "https:\/\/example\.test\/src\/index\.js";\n\/\/# sourceURL=scenario\.js\n$/);
   assert.equal(readTimeoutMs(0).code, "invalid-executor");
   assert.equal(readTimeoutMs(1.5).ok, false);
   assert.equal(readTimeoutMs(1).timeoutMs, 1);
@@ -140,11 +141,17 @@ export class Arrival extends EventCombinator {
   assert.equal(readScenarioSettings({ everyTick: true, inputChanged: false, stateText: "1e309" }).code, "invalid-state");
   assert.deepEqual(formatDiagnostic(null), {
     code: "script-error",
-    message: "null",
+    message: "Сценарий остановился. Причина не распознана; проверьте init и main.",
     deviceId: "",
     tick: "",
     location: "",
+    phase: "",
+    sourceLine: null,
+    view: "events",
+    binding: "document",
   });
+  assert.equal(scenarioSourceLine({ stack: "at main (scenario.js:4:3)" }, 3), null);
+  assert.equal(scenarioSourceLine({ stack: "at main (scenario.js:2:1)" }, 4), 2);
   assert.equal(formatDiagnostic({ code: "", deviceId: null, tick: null, location: 1 }).code, "script-error");
   assert.equal(formatDiagnostic({ code: "async-main", deviceId: 0, tick: 0, location: "main" }).tick, "0");
   assert.throws(() => createEventScriptSession({ engineHref: "", openExecutor() {} }), ConfigError);

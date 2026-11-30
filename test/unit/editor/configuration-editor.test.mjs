@@ -863,9 +863,10 @@ test("блокирующие ошибки несут диапазон токен
     `),
   });
   const green = missing.diagnostics.find((item) => item.field === "adder.left_operand.green");
-  const object = missing.text.slice(green.range.start, green.range.end);
-  assert.match(object, /\{ red: true, signal:/);
+  assert.equal(green.binding, "insert");
+  assert.equal(green.range.start, green.range.end);
   assert.ok(green.range.start > 0);
+  assert.equal(green.precise, true);
 
   const network = createConfigurationEditor({
     text: "Arithmetic({ red_input: blue_1 })",
