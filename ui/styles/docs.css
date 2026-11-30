@@ -1,8 +1,11 @@
 /* Канонический образец документации. Подключать после tokens/components/layout. */
-.fl-docs { --fl-docs-header-height: 84px; color: var(--fl-text); }
-.fl-docs__header { position: sticky; top: 0; z-index: 20; }
-.fl-docs__header .fl-topnav { align-items: center; }
-.fl-docs__header .fl-topnav a[aria-current] { color: var(--fl-accent); }
+.fl-docs { --fl-docs-header-height: 57px; color: var(--fl-text); }
+.fl-docs__header { position: sticky; top: 0; z-index: 20; flex-wrap: nowrap; gap: 8px; padding: 8px 12px; }
+.fl-docs__header .fl-brand,
+.fl-docs__header .fl-topbar__menu { flex: none; }
+.fl-docs__header .fl-brand { white-space: nowrap; }
+.fl-docs__header .fl-screen-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fl-docs__header .fl-topbar__menu { margin-left: auto; }
 .fl-docs__layout { display: grid; grid-template-columns: 240px minmax(0, 76ch) 208px; align-items: start; justify-content: center; gap: 32px; max-width: 1600px; margin: auto; padding: 40px 28px 72px; }
 .fl-docs__layout > * { min-width: 0; }
 .fl-docs__side { position: sticky; top: calc(var(--fl-docs-header-height) + 24px); max-height: calc(100dvh - var(--fl-docs-header-height) - 48px); overflow-y: auto; }
@@ -73,8 +76,7 @@
   .fl-docs__navigation > [data-doc-nav-home] { display: none; }
   .fl-docs__article h1 { font-size: 30px; }
   .fl-docs__article h2 { font-size: 22px; }
-  .fl-docs__header { padding: 12px 20px; gap: 12px; }
-  .fl-docs__header .fl-topnav { margin-left: 0; }
+  .fl-docs__header { padding: 8px 10px; gap: 8px; }
   .fl-docs__demo-note { padding-inline: 20px; }
   .fl-docs__outline { border-block: 1px solid var(--fl-border); padding: 12px 0; }
   .fl-docs__outline summary { list-style: disclosure-closed; margin: 0; }

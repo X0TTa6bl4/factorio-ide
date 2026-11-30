@@ -140,6 +140,14 @@ button.fl-device { width: 100%; text-align: left; font: inherit; }
   text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;
 }
+.fl-editor__paint .err-related {
+  text-decoration-style: dotted;
+}
+.fl-editor__paint .err-selected {
+  text-decoration-thickness: 2px;
+  background: color-mix(in srgb, var(--fl-red) 16%, transparent);
+}
+.fl-notice--selected { outline: 2px solid var(--fl-red); }
 .fl-editor__paint .err-point,
 .fl-editor__sample .err-point { position: relative; display: inline-block; width: 0; height: 1em; vertical-align: text-bottom; }
 .fl-editor__paint .err-point::after,
@@ -236,6 +244,8 @@ button.fl-device { width: 100%; text-align: left; font: inherit; }
 .fl-panel__body--scroll, .fl-panel--scroll .fl-table-wrap { max-height: min(220px, 40vh); overflow: auto; }
 .fl-suggest[popover] { position: fixed; inset: auto; width: min(320px, calc(100vw - 16px)); height: auto; max-height: 240px; margin: 0; padding: 5px; overflow: auto; border: 1px solid var(--fl-border); border-radius: 7px; background: var(--fl-raised); color: var(--fl-text); box-shadow: var(--fl-shadow); }
 .fl-suggest--inline { position: relative; inset: auto; width: 100%; max-height: 220px; margin: 0; overflow: auto; }
+.fl-suggest__snippet { min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.fl-suggest__preview { margin: 4px 0 0; padding: 8px 10px; border-radius: 4px; background: var(--fl-inset); font: 12px/1.45 var(--fl-mono); white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 2; max-width: 100%; }
 @media (max-width: 600px) {
   .fl-panel__head, .fl-panel__body { padding: 16px; }
   .fl-toolbar { gap: 12px; }
@@ -245,6 +255,19 @@ button.fl-device { width: 100%; text-align: left; font: inherit; }
   .fl-device__ports > :last-child { justify-self: start; }
   .fl-device__ports > svg { transform: rotate(90deg); margin-left: 8px; }
 }
+.fl-diagnostic { display: grid; gap: 4px; min-width: 0; }
+.fl-diagnostic__ok { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.fl-diagnostic__trigger { display: flex; align-items: flex-start; gap: 8px; width: 100%; min-height: 40px; padding: 4px 2px; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; }
+.fl-diagnostic__badge { display: inline-flex; align-items: center; gap: 4px; flex: none; min-height: 20px; color: var(--fl-red); }
+.fl-diagnostic__triangle { width: 16px; height: 16px; fill: currentColor; stroke: none; }
+.fl-diagnostic__count { color: var(--fl-text); font: 12px/1 var(--fl-mono); font-variant-numeric: tabular-nums; }
+.fl-diagnostic__text { min-width: 0; overflow-wrap: anywhere; }
+.fl-diagnostic__panel { display: grid; grid-template-rows: 0fr; min-width: 0; opacity: 0; }
+.fl-diagnostic__panel-inner { min-width: 0; min-height: 0; overflow: hidden; display: grid; gap: 6px; }
+.fl-diagnostic__panel-inner p { margin: 0; overflow-wrap: anywhere; }
+.fl-diagnostic[data-open="true"] .fl-diagnostic__panel { grid-template-rows: 1fr; opacity: 1; }
+.fl-diagnostic__panel[hidden] { display: none; }
 @media (prefers-reduced-motion: no-preference) {
   .fl-button, .fl-tab, .fl-choice { transition: background .12s, border-color .12s; }
+  .fl-diagnostic__panel { transition: grid-template-rows .18s ease, opacity .18s ease; }
 }

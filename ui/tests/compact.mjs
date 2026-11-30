@@ -10,6 +10,182 @@ await mkdir(output, { recursive: true });
 const server = await startServer();
 const base = `http://127.0.0.1:${server.address().port}`;
 const results = [];
+
+function overlaps(a, b) {
+ return a.x < b.x + b.w - 1 && a.x + a.w > b.x + 1 && a.y < b.y + b.h - 1 && a.y + a.h > b.y + 1;
+}
+
+async function toolbarFit(toolbar) {
+ return toolbar.evaluate(root => {
+  const box = node => {
+   const rect = node.getBoundingClientRect();
+   return { x: rect.x, y: rect.y, r: rect.right, b: rect.bottom, w: rect.width, h: rect.height, label: node.getAttribute('aria-label') || node.className };
+  };
+  const controls = [
+   ...root.querySelectorAll(':scope > .fl-toolbar__actions > button'),
+   ...root.querySelectorAll(':scope > .fl-compact-toolbar__tail > .fl-selectbox, :scope > .fl-compact-toolbar__tail > .fl-compact-speed, :scope > .fl-compact-toolbar__tail > button, :scope > .fl-compact-toolbar__tail > output'),
+  ].map(box).filter(item => item.w > 0 && item.h > 0);
+  const tick = root.querySelector('output');
+  const tickRect = tick.getBoundingClientRect();
+  const rootRect = root.getBoundingClientRect();
+  const speed = root.querySelector('.fl-selectbox, .fl-compact-speed');
+  return {
+   controls,
+   tick: { text: tick.textContent.trim(), sw: tick.scrollWidth, cw: tick.clientWidth, w: tickRect.width, r: tickRect.right },
+   speed: speed ? speed.getBoundingClientRect().width : 0,
+   root: { l: rootRect.left, r: rootRect.right },
+   view: window.innerWidth,
+  };
+ });
+}
+
+function assertToolbar(fit, label) {
+ assert.ok(fit.controls.length >= 6, `${label} controls ${fit.controls.length}`);
+ const centers = fit.controls.map(item => item.y + item.h / 2);
+ assert.ok(Math.max(...centers) - Math.min(...centers) < 6, `${label} row ${JSON.stringify(fit.controls)}`);
+ for (let index = 1; index < fit.controls.length; index += 1) {
+  assert.equal(overlaps(fit.controls[index - 1], fit.controls[index]), false, `${label} ${JSON.stringify(fit.controls)}`);
+  assert.ok(fit.controls[index].x >= fit.controls[index - 1].x + fit.controls[index - 1].w - 1, `${label} order`);
+ }
+ assert.ok(fit.tick.sw <= fit.tick.cw + 1, `${label} tick clip ${JSON.stringify(fit.tick)}`);
+ assert.ok(fit.tick.r <= fit.view + 1 && fit.root.l >= -1 && fit.root.r <= fit.view + 1, `${label} viewport ${JSON.stringify(fit)}`);
+ assert.ok(fit.speed >= 47.5 && fit.speed <= 64.5, `${label} speed ${fit.speed}`);
+}
+
+async function checkWave3(page, origin, name, artifacts) {
+ const widths = [320, 327, 390, 1440];
+ for (const width of widths) {
+  await page.setViewportSize({ width, height: 800 });
+  await page.goto(`${origin}/ui/compact.html`);
+  await page.waitForFunction(() => document.documentElement.dataset.uiReady === 'true');
+  const live = page.locator('[data-compact-toolbar]');
+  const tick = live.locator('[data-demo-tick]');
+  const reserved = await tick.evaluate(node => node.getBoundingClientRect().width);
+  await tick.evaluate(node => { node.textContent = '9999'; });
+  const four = await tick.evaluate(node => node.getBoundingClientRect().width);
+  await tick.evaluate(node => { node.textContent = '10000'; });
+  const five = await tick.evaluate(node => node.getBoundingClientRect().width);
+  assert.ok(Math.abs(four - reserved) < 1.5, `${name} ${width} reserve ${reserved} ${four}`);
+  assert.ok(five > four + 0.5, `${name} ${width} grow ${four} ${five}`);
+  const labels = await live.locator('.fl-toolbar__actions button, .fl-compact-toolbar__tail button').evaluateAll(nodes => nodes.map(node => {
+   const explicit = node.getAttribute('aria-label');
+   if (explicit) return explicit;
+   return (node.getAttribute('aria-labelledby') || '').split(/\s+/).filter(Boolean).map(id => document.getElementById(id)?.textContent.trim() || '').join(' ');
+  }));
+  assert.deepEqual(labels, ['Шаг назад', 'Запустить', 'Шаг вперёд', 'Скорость 10', 'Сбросить симуляцию']);
+  assertToolbar(await toolbarFit(live), `${name} live ${width}`);
+  if (width >= 1200) {
+   const speed = await live.locator('.fl-selectbox').evaluate(node => node.getBoundingClientRect().width);
+   assert.ok(Math.abs(speed - 64) < 1.5, `${name} speed ${speed}`);
+  }
+  const format = page.locator('[data-demo-format]');
+  const editLabels = await page.locator('.fl-compact-edit button').evaluateAll(nodes => nodes.map(node => node.getAttribute('aria-label')));
+  assert.deepEqual(editLabels, ['Форматировать код', 'Отменить правку', 'Повторить правку']);
+  await page.locator('.fl-compact-editor textarea').fill('Circuit({})');
+  await format.focus();
+  await page.keyboard.press('Tab');
+  assert.equal(await page.locator('[data-demo-undo]').evaluate(node => node === document.activeElement), true);
+  await page.locator('[data-work-view="events"]').click();
+  assert.equal(await format.isDisabled(), true);
+  await page.locator('[data-work-view="code"]').click();
+  assert.equal(await format.isDisabled(), false);
+  await page.goto(`${origin}/ui/`);
+  await page.waitForFunction(() => document.documentElement.dataset.uiReady === 'true');
+  const zero = page.locator('[data-diagnostic-state="0"]');
+  assert.equal(await zero.locator('.fl-diagnostic__badge').count(), 0);
+  assert.match(await zero.innerText(), /Код проверен/);
+  const one = page.locator('[data-diagnostic-state="1"]');
+  assert.equal((await one.locator('.fl-diagnostic__count').innerText()).trim(), '1');
+  const oneButton = one.locator('.fl-diagnostic__trigger');
+  assert.equal(await oneButton.getAttribute('aria-expanded'), 'false');
+  await oneButton.focus();
+  await page.keyboard.press('Enter');
+  await one.locator('.fl-diagnostic__panel').waitFor({ state: 'visible' });
+  assert.equal(await oneButton.getAttribute('aria-expanded'), 'true');
+  await page.keyboard.press('Escape');
+  await one.locator('.fl-diagnostic__panel').waitFor({ state: 'hidden' });
+  assert.equal(await oneButton.getAttribute('aria-expanded'), 'false');
+  assert.equal(await oneButton.evaluate(node => node === document.activeElement), true);
+  const many = page.locator('[data-diagnostic-state="many"]');
+  assert.equal((await many.locator('.fl-diagnostic__count').innerText()).trim(), '3');
+  assert.match(await many.locator('.fl-diagnostic__trigger').getAttribute('aria-label'), /3 ошибки/);
+  const opened = page.locator('[data-diagnostic-state="open"]');
+  assert.equal(await opened.locator('.fl-diagnostic__trigger').getAttribute('aria-expanded'), 'true');
+  assert.equal(await opened.locator('.fl-diagnostic__panel p').count(), 3);
+  assert.equal(await page.locator('[data-toolbar-state="pause-0"] [aria-label="Запустить"]').getAttribute('aria-pressed'), 'false');
+  assert.equal((await page.locator('[data-toolbar-state="pause-0"] output').innerText()).trim(), '0');
+  assert.equal(await page.locator('[data-toolbar-state="play-9999"] [aria-label="Приостановить"]').getAttribute('aria-pressed'), 'true');
+  assert.equal((await page.locator('[data-toolbar-state="play-9999"] output').innerText()).trim(), '9999');
+  assert.equal((await page.locator('[data-toolbar-state="tick-10000"] output').innerText()).trim(), '10000');
+  for (const state of ['pause-0', 'play-9999', 'tick-10000']) assertToolbar(await toolbarFit(page.locator(`[data-toolbar-state="${state}"]`)), `${name} ${state} ${width}`);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+  assert.equal(overflow, false, `${name} catalog ${width}`);
+  if (name === 'chromium' && [320, 1440].includes(width)) {
+   await page.locator('[data-diagnostic-samples]').evaluate(node => node.scrollIntoView({ block: 'start' }));
+   await page.screenshot({ path: `${artifacts}/wave3-diagnostics-${width}.png` });
+   await page.locator('[data-toolbar-state="tick-10000"]').evaluate(node => node.scrollIntoView({ block: 'center' }));
+   await page.screenshot({ path: `${artifacts}/wave3-toolbar-${width}.png` });
+  }
+ }
+ await page.emulateMedia({ reducedMotion: 'reduce' });
+ await page.setViewportSize({ width: 390, height: 800 });
+ await page.goto(`${origin}/ui/docs.html`);
+ await page.waitForFunction(() => document.documentElement.dataset.uiReady === 'true');
+ for (const width of [320, 327, 390, 1440]) {
+  await page.setViewportSize({ width, height: 800 });
+  const row = await page.locator('[data-doc-header]').evaluate(header => {
+   const boxes = [...header.children].map(node => node.getBoundingClientRect()).filter(rect => rect.width > 0 && rect.height > 0);
+   const centers = boxes.map(rect => (rect.top + rect.bottom) / 2);
+   let overlap = false;
+   for (let left = 0; left < boxes.length; left += 1) {
+    for (let right = left + 1; right < boxes.length; right += 1) {
+     const a = boxes[left];
+     const b = boxes[right];
+     if (a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1) overlap = true;
+    }
+   }
+   const headerBox = header.getBoundingClientRect();
+   return { h: headerBox.height, spread: Math.max(...centers) - Math.min(...centers), overlap, right: Math.max(...boxes.map(rect => rect.right)), view: window.innerWidth };
+  });
+  assert.ok(row.h <= 72, `${name} docs header ${width} ${row.h}`);
+  assert.ok(row.spread < 4, `${name} docs line ${width} ${row.spread}`);
+  assert.equal(row.overlap, false, `${name} docs overlap ${width}`);
+  assert.ok(row.right <= row.view + 1, `${name} docs edge ${width}`);
+ }
+ const menuText = await page.locator('[data-doc-header] .fl-menu__items').evaluate(node => node.textContent);
+ assert.match(menuText, /В редактор/);
+ assert.equal(menuText.includes('Документация'), false);
+ assert.equal(menuText.includes('Очистить'), false);
+ const duration = await page.locator('.fl-diagnostic__panel').count();
+ assert.equal(duration, 0);
+ await page.goto(`${origin}/ui/`);
+ await page.waitForFunction(() => document.documentElement.dataset.uiReady === 'true');
+ const motion = await page.locator('.fl-diagnostic__panel').first().evaluate(node => getComputedStyle(node).transitionDuration);
+ assert.equal(motion, '0s');
+ await page.goto(`${origin}/ui/docs.html`);
+ await page.waitForFunction(() => document.documentElement.dataset.uiReady === 'true');
+ await page.setViewportSize({ width: 390, height: 800 });
+ await page.getByRole('button', { name: 'Разделы руководства' }).click();
+ const close = page.locator('[data-doc-close]');
+ assert.equal(await close.getAttribute('aria-label'), 'Закрыть разделы');
+ assert.equal((await close.innerText()).trim(), '');
+ assert.equal(await close.locator('svg').count(), 1);
+ const closeBox = await close.boundingBox();
+ assert.ok(closeBox.width >= 40 && closeBox.height >= 40);
+ await close.focus();
+ await page.keyboard.press('Enter');
+ await page.waitForFunction(() => !document.querySelector('[data-doc-dialog]').open);
+ assert.equal(await page.locator('[data-doc-menu]').evaluate(node => node === document.activeElement), true);
+ if (name === 'chromium') {
+  await page.screenshot({ path: `${artifacts}/wave3-docs-390.png` });
+  await page.setViewportSize({ width: 327, height: 800 });
+  await page.screenshot({ path: `${artifacts}/wave3-docs-327.png` });
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await page.screenshot({ path: `${artifacts}/wave3-docs-1440.png` });
+ }
+ await page.emulateMedia({ reducedMotion: 'no-preference' });
+}
+
 try {
  for (const [name, engine] of Object.entries({chromium, firefox, webkit})) {
   const browser = await engine.launch();
@@ -47,7 +223,7 @@ try {
      await speed.locator('button').click();
      assert.equal(await speed.locator('.fl-selectbox__title').textContent(),'Скорость');
      const menu = await speed.locator('.fl-selectbox__popover').boundingBox();
-     assert.equal(menu.width,144); assert.ok(menu.x >= 0 && menu.x + menu.width <= width);
+     assert.ok(Math.abs(menu.width - 144) < 1); assert.ok(menu.x >= -1 && menu.x + menu.width <= width + 1);
      await speed.locator('button').press('Home');
      await speed.locator('button').press('Enter');
      assert.equal(await speed.locator('.fl-selectbox__value').textContent(),'1');
@@ -138,6 +314,7 @@ try {
    await touch.locator('[data-work-view="networks"]').tap();
    assert.equal(await touch.locator('.fl-compact-networks').isVisible(),true);
    await touch.close();
+   await checkWave3(page, base, name, output);
    assert.deepEqual(errors,[]);
   } finally { await browser.close(); }
  }

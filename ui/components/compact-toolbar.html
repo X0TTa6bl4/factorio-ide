@@ -1,6 +1,53 @@
 <section class="fl-compact-toolbar" data-compact-toolbar aria-label="Управление симуляцией">
-  <div class="fl-toolbar__actions"><button type="button" class="fl-button fl-button--icon fl-button--primary" aria-pressed="false" data-demo-play aria-label="Запустить" title="Запустить"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7Z"/></svg></button><button type="button" class="fl-button fl-button--icon " data-demo-step aria-label="Шаг вперёд" title="Шаг вперёд"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 5 10 7-10 7ZM19 5v14"/></svg></button><button type="button" class="fl-button fl-button--icon " disabled data-demo-back aria-label="Шаг назад" title="Шаг назад"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m19 5-10 7 10 7ZM5 5v14"/></svg></button><button type="button" class="fl-button fl-button--icon " data-demo-reset aria-label="Сбросить симуляцию" title="Сбросить симуляцию"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 0 5M4 4v6h6"/></svg></button></div>
-  <div id="compact-speed" class="fl-selectbox fl-selectbox--compact" data-select data-label="Скорость" data-menu-title="Скорость" data-menu-width="144" data-value="10" data-options="1:1 тик/с|2:2 тик/с|4:4 тик/с|10:10 тик/с" data-value-only></div>
-  <output class="fl-compact-tick" data-demo-tick aria-label="Текущий тик">0</output>
+  <div class="fl-toolbar__actions">
+    <button type="button" class="fl-button fl-button--icon" disabled data-demo-back aria-label="Шаг назад" title="Шаг назад"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m19 5-10 7 10 7ZM5 5v14"/></svg></button>
+    <button type="button" class="fl-button fl-button--icon fl-button--primary" aria-pressed="false" data-demo-play aria-label="Запустить" title="Запустить"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7Z"/></svg></button>
+    <button type="button" class="fl-button fl-button--icon" data-demo-step aria-label="Шаг вперёд" title="Шаг вперёд"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 5 10 7-10 7ZM19 5v14"/></svg></button>
+  </div>
+  <div class="fl-compact-toolbar__tail">
+    <span id="compact-speed-name" class="fl-sr">Скорость</span>
+    <div id="compact-speed" class="fl-selectbox fl-selectbox--compact" data-select data-label="Скорость" data-label-id="compact-speed-name" data-menu-title="Скорость" data-menu-width="144" data-value="10" data-options="1:1 тик/с|2:2 тик/с|4:4 тик/с|10:10 тик/с" data-value-only></div>
+    <button type="button" class="fl-button fl-button--icon" data-demo-reset aria-label="Сбросить симуляцию" title="Сбросить симуляцию"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 0 5M4 4v6h6"/></svg></button>
+    <output class="fl-compact-tick" data-demo-tick aria-label="Текущий тик">0</output>
+  </div>
   <span class="fl-sr" data-demo-run-status role="status">Приостановлено</span>
 </section>
+<div class="fl-compact-gallery" data-compact-gallery>
+  <p class="fl-field__hint">Состояния пульта: пауза и тик 0, запуск и тик 9999, тик 10000. Живой пульт выше считает шаг; эти три ряда только показывают раскладку.</p>
+  <section class="fl-compact-toolbar" data-toolbar-state="pause-0" aria-label="Пауза, тик 0">
+    <div class="fl-toolbar__actions">
+      <button type="button" class="fl-button fl-button--icon" disabled aria-label="Шаг назад" title="Шаг назад"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m19 5-10 7 10 7ZM5 5v14"/></svg></button>
+      <button type="button" class="fl-button fl-button--icon fl-button--primary" aria-pressed="false" aria-label="Запустить" title="Запустить"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7Z"/></svg></button>
+      <button type="button" class="fl-button fl-button--icon" aria-label="Шаг вперёд" title="Шаг вперёд"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 5 10 7-10 7ZM19 5v14"/></svg></button>
+    </div>
+    <div class="fl-compact-toolbar__tail">
+      <span class="fl-compact-speed"><span class="fl-sr">Скорость </span>10</span>
+      <button type="button" class="fl-button fl-button--icon" aria-label="Сбросить симуляцию" title="Сбросить симуляцию"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 0 5M4 4v6h6"/></svg></button>
+      <output class="fl-compact-tick" data-sample-tick="0" aria-label="Текущий тик">0</output>
+    </div>
+  </section>
+  <section class="fl-compact-toolbar" data-toolbar-state="play-9999" aria-label="Запуск, тик 9999">
+    <div class="fl-toolbar__actions">
+      <button type="button" class="fl-button fl-button--icon" aria-label="Шаг назад" title="Шаг назад"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m19 5-10 7 10 7ZM5 5v14"/></svg></button>
+      <button type="button" class="fl-button fl-button--icon fl-button--primary" aria-pressed="true" aria-label="Приостановить" title="Приостановить"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+      <button type="button" class="fl-button fl-button--icon" aria-label="Шаг вперёд" title="Шаг вперёд"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 5 10 7-10 7ZM19 5v14"/></svg></button>
+    </div>
+    <div class="fl-compact-toolbar__tail">
+      <span class="fl-compact-speed"><span class="fl-sr">Скорость </span>10</span>
+      <button type="button" class="fl-button fl-button--icon" aria-label="Сбросить симуляцию" title="Сбросить симуляцию"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 0 5M4 4v6h6"/></svg></button>
+      <output class="fl-compact-tick" data-sample-tick="9999" aria-label="Текущий тик">9999</output>
+    </div>
+  </section>
+  <section class="fl-compact-toolbar" data-toolbar-state="tick-10000" aria-label="Пауза, тик 10000">
+    <div class="fl-toolbar__actions">
+      <button type="button" class="fl-button fl-button--icon" aria-label="Шаг назад" title="Шаг назад"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m19 5-10 7 10 7ZM5 5v14"/></svg></button>
+      <button type="button" class="fl-button fl-button--icon fl-button--primary" aria-pressed="false" aria-label="Запустить" title="Запустить"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7Z"/></svg></button>
+      <button type="button" class="fl-button fl-button--icon" aria-label="Шаг вперёд" title="Шаг вперёд"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 5 10 7-10 7ZM19 5v14"/></svg></button>
+    </div>
+    <div class="fl-compact-toolbar__tail">
+      <span class="fl-compact-speed"><span class="fl-sr">Скорость </span>10</span>
+      <button type="button" class="fl-button fl-button--icon" aria-label="Сбросить симуляцию" title="Сбросить симуляцию"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 0 5M4 4v6h6"/></svg></button>
+      <output class="fl-compact-tick" data-sample-tick="10000" aria-label="Текущий тик">10000</output>
+    </div>
+  </section>
+</div>

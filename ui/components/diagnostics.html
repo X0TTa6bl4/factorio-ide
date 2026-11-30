@@ -1,3 +1,48 @@
+<div class="fl-stack" data-diagnostic-samples>
+  <p class="fl-field__hint">Строка у кода. Без ошибок — короткий успех. С одной и более — красный треугольник и число; кнопка строки открывает список.</p>
+  <div class="fl-diagnostic" data-diagnostic data-diagnostic-state="0" data-count="0">
+    <p class="fl-diagnostic__ok" role="status">Код проверен</p>
+  </div>
+  <div class="fl-diagnostic" data-diagnostic data-diagnostic-state="1" data-count="1" data-open="false">
+    <button type="button" class="fl-diagnostic__trigger" aria-expanded="false" aria-controls="diag-one" aria-label="1 ошибка. Строка 2: сеть red_1 не объявлена. Добавьте её в networks.">
+      <span class="fl-diagnostic__badge" aria-hidden="true"><svg class="fl-diagnostic__triangle" viewBox="0 0 24 24"><path d="m12 3 10 18H2Z"/></svg><span class="fl-diagnostic__count">1</span></span>
+      <span class="fl-diagnostic__text">Строка 2: сеть red_1 не объявлена. Добавьте её в networks.</span>
+    </button>
+    <div class="fl-diagnostic__panel" id="diag-one" hidden>
+      <div class="fl-diagnostic__panel-inner">
+        <p>Строка 2: сеть red_1 не объявлена. Добавьте её в networks.</p>
+        <button type="button" class="fl-button fl-button--small">К месту</button>
+      </div>
+    </div>
+  </div>
+  <div class="fl-diagnostic" data-diagnostic data-diagnostic-state="many" data-count="3" data-open="false">
+    <button type="button" class="fl-diagnostic__trigger" aria-expanded="false" aria-controls="diag-many" aria-label="3 ошибки">
+      <span class="fl-diagnostic__badge" aria-hidden="true"><svg class="fl-diagnostic__triangle" viewBox="0 0 24 24"><path d="m12 3 10 18H2Z"/></svg><span class="fl-diagnostic__count">3</span></span>
+      <span class="fl-diagnostic__text">3 ошибки</span>
+    </button>
+    <div class="fl-diagnostic__panel" id="diag-many" hidden>
+      <div class="fl-diagnostic__panel-inner">
+        <p>Строка 2: сеть red_1 не объявлена. Добавьте её в networks.</p>
+        <p>Строка 4: ожидается объект или null.</p>
+        <p>Остановлено. Место в коде не указано.</p>
+      </div>
+    </div>
+  </div>
+  <div class="fl-diagnostic" data-diagnostic data-diagnostic-state="open" data-count="3" data-open="true">
+    <button type="button" class="fl-diagnostic__trigger" aria-expanded="true" aria-controls="diag-open" aria-label="3 ошибки, список открыт">
+      <span class="fl-diagnostic__badge" aria-hidden="true"><svg class="fl-diagnostic__triangle" viewBox="0 0 24 24"><path d="m12 3 10 18H2Z"/></svg><span class="fl-diagnostic__count">3</span></span>
+      <span class="fl-diagnostic__text">3 ошибки</span>
+    </button>
+    <div class="fl-diagnostic__panel" id="diag-open">
+      <div class="fl-diagnostic__panel-inner">
+        <p>Строка 2: сеть red_1 не объявлена. Добавьте её в networks.</p>
+        <p>Строка 4: ожидается объект или null.</p>
+        <p>Остановлено. Место в коде не указано.</p>
+        <button type="button" class="fl-button fl-button--small">К месту</button>
+      </div>
+    </div>
+  </div>
+</div>
 <section class="fl-panel" data-panel aria-labelledby="diagnostics-title">
   <div class="fl-panel__head"><h3><button type="button" class="fl-panel__toggle" id="diagnostics-title" aria-expanded="true" aria-controls="diagnostics-body">Диагностика</button></h3><span class="fl-badge">4</span></div>
   <div class="fl-panel__body fl-panel__body--scroll fl-stack" id="diagnostics-body" tabindex="0" aria-label="Сообщения диагностики">

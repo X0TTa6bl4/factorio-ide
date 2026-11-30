@@ -1,10 +1,14 @@
 /* Образцы эпика 0004. Подключаются после базовых стилей только в библиотеке. */
-.fl-compact-toolbar { display:flex; align-items:center; flex-wrap:wrap; gap:6px; min-width:0; padding:8px; background:var(--fl-surface); border:1px solid var(--fl-border); border-radius:6px; }
-.fl-compact-toolbar .fl-toolbar__actions { gap:4px; }
-.fl-compact-toolbar .fl-button--icon { flex:none; width:40px; min-height:40px; }
-.fl-compact-toolbar .fl-selectbox { width:64px; flex:none; }
-.fl-compact-toolbar .fl-selectbox__control { min-height:40px; padding:6px 8px; }
-.fl-compact-tick { margin-inline-start:auto; padding:4px; font-family:var(--fl-mono); font-variant-numeric:tabular-nums; }
+.fl-compact-toolbar { display:flex; align-items:center; flex-wrap:nowrap; gap:4px; min-width:0; padding:8px; background:var(--fl-surface); border:1px solid var(--fl-border); border-radius:6px; }
+.fl-compact-toolbar .fl-toolbar__actions { flex:none; flex-wrap:nowrap; gap:4px; }
+.fl-compact-toolbar .fl-button--icon { flex:none; width:40px; min-width:40px; height:40px; min-height:40px; }
+.fl-compact-toolbar__tail { display:flex; align-items:center; gap:4px; margin-inline-start:auto; min-width:0; flex:0 1 auto; }
+.fl-compact-toolbar .fl-selectbox { width:auto; flex:0 1 64px; min-width:48px; max-width:64px; }
+.fl-compact-toolbar .fl-selectbox__control { width:100%; min-height:40px; padding:6px 8px; }
+.fl-compact-speed { display:inline-flex; align-items:center; justify-content:center; flex:0 1 64px; width:64px; min-width:48px; max-width:64px; min-height:40px; border:1px solid var(--fl-border); border-radius:6px; background:var(--fl-raised); font:14px var(--fl-mono); }
+.fl-compact-tick { flex:0 0 auto; margin-inline-start:0; min-width:4ch; padding:0; border:0; background:transparent; color:var(--fl-text); text-align:end; white-space:nowrap; font:13px/1.2 var(--fl-mono); font-variant-numeric:tabular-nums; }
+.fl-compact-gallery { display:grid; gap:8px; min-width:0; }
+.fl-compact-page .fl-compact-gallery { display:none !important; }
 .fl-button--small { min-height:32px; padding:4px 8px; font-size:12px; }
 .fl-button--small.fl-button--icon { width:32px; }
 .fl-compact-workbench { display:flex; flex-direction:column; min-height:0; overflow:hidden; }
@@ -19,8 +23,9 @@
 .fl-compact-editor { flex:1; min-height:100px; height:auto; }
 .fl-compact-editor .fl-textarea { min-width:0; min-height:0; height:100%; max-height:none; resize:none; }
 .fl-compact-editor .fl-editor__gutter { overflow:hidden; white-space:pre; max-height:none; min-height:0; overscroll-behavior:contain; }
-.fl-compact-primary .fl-editor__status { flex-shrink:0; flex-wrap:wrap; gap:4px 8px; padding:6px 8px; }
-.fl-compact-primary [data-compact-status] { flex:1; overflow-wrap:anywhere; }
+.fl-compact-primary .fl-editor__status { flex-shrink:0; flex-wrap:nowrap; align-items:flex-start; gap:4px 8px; padding:6px 8px; }
+.fl-compact-primary .fl-diagnostic { flex:1 1 auto; }
+.fl-compact-primary [data-demo-error] { flex:none; align-self:center; }
 .fl-compact-networks { grid-column:2; grid-row:1; border-left:1px solid var(--fl-border); }
 .fl-compact-networks,.fl-compact-events { min-width:0; min-height:0; padding:12px; overflow:auto; }
 .fl-compact-networks h2,.fl-compact-events h2 { font-size:15px; margin-bottom:12px; }

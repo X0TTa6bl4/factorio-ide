@@ -44,6 +44,13 @@
       <pre tabindex="0" class="fl-code" aria-label="Каркас многострочного объекта"><code>Arithmetic({
 	|
 })</code></pre>
+      <p class="fl-field__hint">Превью в меню подсказок показывает вложенные поля без фигурных скобок. Документ и вставка сохраняют скобки.</p>
+      <pre class="fl-suggest__preview" tabindex="0" aria-label="Превью операндов без фигурных скобок">left_operand:
+  red: true,
+  green: true,
+  signal: Signal.Meta.signal_each,
+right_operand:
+  constant: 10</pre>
       <p class="fl-field__hint">Один элемент массива остаётся в скобках, плоский объект пишется компактно. Несколько элементов — каждый на своей строке.</p>
       <pre tabindex="0" class="fl-code" aria-label="Один элемент массива"><code>signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]</code></pre>
       <pre tabindex="0" class="fl-code" aria-label="Несколько элементов массива"><code>signals: [
