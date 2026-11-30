@@ -1,0 +1,82 @@
+{
+  "paths": {
+    "/": {
+      "restored": true,
+      "widths": {
+        "320": {
+          "networks": false,
+          "gutter": 18
+        },
+        "327": {
+          "networks": false,
+          "gutter": 18
+        },
+        "390": {
+          "networks": false,
+          "gutter": 18
+        },
+        "768": {
+          "networks": false,
+          "gutter": 18
+        },
+        "900": {
+          "networks": false,
+          "gutter": 18
+        },
+        "901": {
+          "networks": true,
+          "gutter": 18
+        },
+        "1440": {
+          "networks": true,
+          "gutter": 18
+        },
+        "1920": {
+          "networks": true,
+          "gutter": 18
+        }
+      }
+    },
+    "/factorio-ide/pages/configure/": {
+      "restored": true,
+      "widths": {
+        "320": {
+          "networks": false,
+          "gutter": 18
+        },
+        "327": {
+          "networks": false,
+          "gutter": 18
+        },
+        "390": {
+          "networks": false,
+          "gutter": 18
+        },
+        "768": {
+          "networks": false,
+          "gutter": 18
+        },
+        "900": {
+          "networks": false,
+          "gutter": 18
+        },
+        "901": {
+          "networks": true,
+          "gutter": 18
+        },
+        "1440": {
+          "networks": true,
+          "gutter": 18
+        },
+        "1920": {
+          "networks": true,
+          "gutter": 18
+        }
+      }
+    }
+  },
+  "touch": {
+    "format": 36,
+    "events": true
+  }
+}
