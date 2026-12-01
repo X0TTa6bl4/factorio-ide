@@ -15,14 +15,13 @@ function arithmetic(body) {
 }
 
 test("цвет сети объясняет порт и отмечает оба участка", () => {
-  const text = `wire green_main {}
-${arithmetic(`
+  const text = arithmetic(`
   red_input: green_main,
   left_operand: { red: true, green: false, signal: ${chest} },
   right_operand: { constant: 1 },
   operation: Arithmetic.Operation.SUM,
   return: ${chest}
-`)}`;
+`);
   const item = checkConfiguration(text).diagnostics.find((entry) => entry.code === "wrong-color");
   assert.equal(text.slice(item.range.start, item.range.end), "green_main");
   assert.match(item.message, /Сеть green_main зелёная/);
@@ -107,4 +106,100 @@ test("опечатка пути предлагается только при о�
   const far = checkConfiguration(arithmetic(`return: Zzz.Logistic.wooden_chest`));
   const plain = far.diagnostics.find((entry) => entry.code === "unknown-path");
   assert.equal(plain.message.includes("Похоже на"), false);
+});
+
+test("неполный Arithmetic называет только отсутствующие поля", () => {
+  const text = `Arithmetic({
+  red_input: red_1,
+  red_output: red_1,
+  left_operand: { constant: 20 }
+})
+Constant({ enabled: true, signals: [{ signal: ${chest}, constant: 1 }] })`;
+  const checked = checkConfiguration(text);
+  const fields = checked.diagnostics.filter((item) => item.code === "missing-field");
+  assert.deepEqual(fields.map((item) => item.field).sort(), ["arithmetic#1.operation", "arithmetic#1.right_operand"]);
+  assert.equal(fields.every((item) => item.binding === "insert" && item.precise === true), true);
+  assert.equal(fields.every((item) => item.message.includes("left_operand")), false);
+  assert.equal(fields[0].range.start, fields[1].range.start);
+  assert.equal(fields[0].range.end, fields[1].range.end);
+  assert.equal(text.slice(fields[0].range.start, fields[0].range.end), ")");
+  assert.equal(text.indexOf(")"), fields[0].range.start);
+  assert.notEqual(text.lastIndexOf(")"), fields[0].range.start);
+  assert.equal(checked.diagnostics.some((item) => item.field?.startsWith("constant#")), false);
+  const painted = paintConfiguration(text, fields);
+  assert.equal(painted.filter((part) => part.className.split(" ").includes("err")).map((part) => part.text).join(""), ")");
+  assert.equal(painted.some((part) => part.className.includes("err-point")), false);
+  assert.equal(painted.some((part) => part.className.split(" ").includes("err") && part.text.includes("constant: 20")), false);
+});
+
+test("пропуск ведёт к ) своего вызова, а не к последней скобке документа", () => {
+  const text = `arithmetic adder = new Arithmetic({ left_operand: { constant: 1 } })
+Decider({ conditions: [{ left_operand: { constant: 1 } }] })
+Arithmetic({ left_operand: { constant: 1 } }`;
+  const checked = checkConfiguration(text);
+  const named = checked.diagnostics.filter((item) => item.field?.startsWith("adder."));
+  const nested = checked.diagnostics.filter((item) => item.code === "missing-field" && item.field?.includes("conditions"));
+  const operand = checked.diagnostics.find((item) => item.field === "decider#1.conditions.0.left_operand");
+  assert.ok(named.length >= 2);
+  assert.equal(named.every((item) => item.range.start === named[0].range.start && text.slice(item.range.start, item.range.end) === ")"), true);
+  assert.equal(text.slice(0, named[0].range.start).includes("Decider"), false);
+  assert.ok(nested.length >= 2);
+  assert.equal(nested.every((item) => item.range.start === nested[0].range.start && text.slice(item.range.start, item.range.end) === ")"), true);
+  assert.ok(nested[0].range.start > named[0].range.start);
+  assert.equal(text.slice(operand.range.start, operand.range.end).includes("constant"), true);
+  assert.notEqual(operand.range.start, nested[0].range.start);
+  assert.equal(checked.diagnostics.some((item) => item.code === "missing-field" && item.field?.startsWith("arithmetic#")), false);
+  assert.ok(checked.diagnostics.some((item) => item.code === "unclosed"));
+  const value = checkConfiguration("Arithmetic({ left_operand: { constant: 1.5 }, right_operand: { constant: 1 }, operation: Arithmetic.Operation.SUM, return: Signal.Signals.signal_A })");
+  const fraction = value.diagnostics.find((item) => item.code === "invalid-constant");
+  assert.equal(fraction.precise, true);
+  assert.equal("Arithmetic({ left_operand: { constant: 1.5 }, right_operand: { constant: 1 }, operation: Arithmetic.Operation.SUM, return: Signal.Signals.signal_A })".slice(fraction.range.start, fraction.range.end), "1.5");
+});
+
+test("пустые комбинаторы отмечают своё поле, общая ошибка блока — заголовок", () => {
+  const decider = checkConfiguration("Decider({})").diagnostics.find((item) => item.field === "decider#1.conditions");
+  const constant = checkConfiguration("Constant({})").diagnostics.find((item) => item.field === "constant#1.enabled");
+  const selector = checkConfiguration("Selector({})").diagnostics.find((item) => item.field === "selector#1.operation");
+  assert.match(decider.message, /conditions/);
+  assert.match(constant.message, /enabled/);
+  assert.match(selector.message, /operation/);
+  assert.equal([decider, constant, selector].every((item) => item.binding === "insert" && item.precise === true), true);
+  assert.equal(["Decider({})", "Constant({})", "Selector({})"].every((sample, index) => sample.slice([decider, constant, selector][index].range.start, [decider, constant, selector][index].range.end) === ")"), true);
+  const shared = checkConfiguration("Selector({ operation: Selector.Operation.SELECT })").diagnostics.filter((item) => item.code === "missing-field");
+  assert.ok(shared.length >= 2);
+  assert.equal(shared.every((item) => item.range.start === shared[0].range.start && item.range.end === shared[0].range.end), true);
+  const select = checkConfiguration("Selector({ operation: Selector.Operation.SELECT })").diagnostics
+    .filter((item) => item.code === "missing-field")
+    .map((item) => item.field);
+  assert.deepEqual(select.sort(), ["selector#1.compare", "selector#1.index", "selector#1.sort"]);
+  const stack = checkConfiguration("Selector({ operation: Selector.Operation.STACK_SIZE })");
+  assert.equal(stack.diagnostics.some((item) => item.code === "missing-field"), false);
+
+  const text = "Decider({ conditions: [] })";
+  const block = checkConfiguration(text).diagnostics.find((item) => item.code === "invalid-conditions");
+  assert.equal(block.binding, "block");
+  assert.equal(block.precise, false);
+  assert.equal(text.slice(block.links[0].start, block.links[0].end), "Decider");
+  const presented = presentDiagnostic(block, text);
+  assert.equal(presented.jumpLabel, "К блоку");
+  assert.equal(presented.range.start, block.range.start);
+  const painted = paintConfiguration(text, [block]);
+  assert.equal(painted.some((part) => part.text === "Decider" && part.className.includes("err-related")), true);
+  assert.equal(painted.some((part) => part.className.split(" ").includes("err")), false);
+});
+
+test("прежнее объявление wire остаётся в тексте и не исполняет соседнее устройство", () => {
+  const text = `wire red_main { label: "шины" }
+Constant({ enabled: true, red_output: red_main, signals: [{ signal: ${chest}, constant: 1 }] })`;
+  const checked = checkConfiguration(text);
+  const item = checked.diagnostics.find((entry) => entry.code === "removed-wire");
+  assert.equal(text.slice(item.range.start, item.range.end).startsWith("wire red_main"), true);
+  assert.match(item.message, /Объявление wire удалено/);
+  assert.match(item.message, /red_output: red_main/);
+  assert.equal(item.message.includes("label"), false);
+  assert.equal(checked.model, null);
+  assert.equal(checked.prepared.length, 0);
+  const presented = presentDiagnostic(item, text);
+  assert.match(presented.sentence, /подключением порта/);
+  assert.equal(presented.sentence.includes("Объявите сеть"), false);
 });

@@ -152,11 +152,11 @@ test("инспектор справа прокручивает секции и �
         return {
           selected: area.value.slice(area.selectionStart, area.selectionEnd),
           focus: document.activeElement === area,
-          status: document.querySelector("#document-state")?.textContent ?? "",
+          status: document.querySelector("#status-list")?.getAttribute("aria-label") ?? "",
         };
       });
       assert.match(jumped.selected, /1\.5/);
-      assert.match(jumped.status, /Строка \d+:/);
+      assert.match(jumped.status, /1 ошибка/);
       assert.match(jumped.status, /целым числом/);
       assert.equal(jumped.focus, true, pathname);
 
@@ -204,9 +204,7 @@ test("инспектор справа прокручивает секции и �
 test("станция публикует присутствие и снимает его на следующем шаге", { timeout: 60_000 }, async () => {
   const { page, context, errors } = await openConfigure();
   try {
-    await page.locator("#document").fill(`wire red_stop {}
-wire red_go {}
-constant go = new Constant({
+    await page.locator("#document").fill(`constant go = new Constant({
   enabled: true,
   red_output: red_go,
   signals: [{ signal: Signal.Signals.signal_D, constant: 1 }]
@@ -999,8 +997,12 @@ test("иконки отмены и повтора, tooltip и область х�
     assert.equal(await area.inputValue(), `${mid}C`);
     await page.locator("#undo").click();
     assert.equal(await area.inputValue(), mid);
-    await page.keyboard.press("Control+y");
+    const editorPanel = page.locator("#scheme-view .fl-editor");
+    assert.equal(await page.evaluate(() => document.activeElement?.id), "document");
+    assert.equal(await editorPanel.evaluate((node) => getComputedStyle(node).outlineStyle), "solid");
+    await page.locator("#redo").click();
     assert.equal(await area.inputValue(), `${mid}C`);
+    assert.equal(await editorPanel.evaluate((node) => getComputedStyle(node).outlineStyle), "solid");
 
     await page.locator("#undo").focus();
     await page.keyboard.press("Shift+Tab");
@@ -1036,13 +1038,13 @@ test("иконки отмены и повтора, tooltip и область х�
     await area.fill(valid);
     await page.waitForFunction(() => document.querySelector("#document-state")?.textContent === "Код проверен");
     await area.fill(valid.replace("constant: 1", "constant: 1.5"));
-    await page.waitForFunction(() => /^Строка \d+:/.test(document.querySelector("#document-state")?.textContent ?? ""));
+    await page.waitForFunction(() => /^1 ошибка\. Строка \d+:/.test(document.querySelector("#status-list")?.getAttribute("aria-label") ?? ""));
     await page.keyboard.press("Control+z");
     assert.equal(await area.inputValue(), valid);
     await page.waitForFunction(() => document.querySelector("#document-state")?.textContent === "Код проверен");
     await page.keyboard.press("Control+y");
     assert.match(await area.inputValue(), /constant: 1\.5/);
-    assert.match(await page.locator("#document-state").textContent(), /^Строка \d+:/);
+    assert.match(await page.locator("#status-list").getAttribute("aria-label"), /^1 ошибка\. Строка \d+:/);
 
     const source = "Arithmetic({ return: Signal.Logistic.wooden_chest, red_input: red_1 })";
     await area.fill(source);
@@ -1198,10 +1200,10 @@ test("ошибка запуска подчёркивается и уходит �
       await opened.page.reload();
       await opened.page.waitForFunction(() => document.querySelector("#document")?.value.includes("SSignal.Signals.signal_A")
         && [...document.querySelectorAll(".fl-editor__paint .err")].some((node) => node.textContent === "SSignal"));
-      assert.match(await opened.page.locator("#document-state").textContent(), /Неизвестный путь/);
-      assert.match(await opened.page.locator("#document-state").textContent(), /SSignal\.Signals\.signal_A/);
-      assert.match(await opened.page.locator("#document-state").textContent(), /Похоже на Signal/);
-      assert.match(await opened.page.locator("#document-state").textContent(), /сама не выполняется/);
+      assert.match(await opened.page.locator("#status-list").getAttribute("aria-label"), /Неизвестный путь/);
+      assert.match(await opened.page.locator("#status-list").getAttribute("aria-label"), /SSignal\.Signals\.signal_A/);
+      assert.match(await opened.page.locator("#status-list").getAttribute("aria-label"), /Похоже на Signal/);
+      assert.match(await opened.page.locator("#status-list").getAttribute("aria-label"), /сама не выполняется/);
       assert.equal(await opened.page.locator("#play").isDisabled(), true);
       await opened.page.locator("#status-list").click();
       const jump = opened.page.locator("#status-jump");
@@ -1297,7 +1299,7 @@ const SCROLL_SOURCE = [
   ...Array.from({ length: 36 }, (_, index) => `// row ${index + 1}`),
   `// ${"x".repeat(240)} WIDE`,
   ...Array.from({ length: 36 }, (_, index) => `// tail ${index + 1}`),
-  "Constant({ signals: [{ signal: SSignal.Signals.signal_A, constant: 1 }] })",
+  "Constant({ enabled: true, signals: [{ signal: SSignal.Signals.signal_A, constant: 1 }] })",
 ].join("\n");
 
 async function editorScroll(page, line) {
@@ -1373,7 +1375,7 @@ test("номера строк прокручиваются вместе с ко�
         const area = page.locator("#document");
         const gutter = page.locator("#gutter");
         await area.fill(SCROLL_SOURCE);
-        await page.waitForFunction(() => /^Строка \d+:/.test(document.querySelector("#document-state")?.textContent ?? "")
+        await page.waitForFunction(() => /^1 ошибка\. Строка \d+:/.test(document.querySelector("#status-list")?.getAttribute("aria-label") ?? "")
           && [...document.querySelectorAll(".fl-editor__paint .err")].some((node) => node.textContent === "SSignal"));
         await area.evaluate((node) => {
           node.scrollTop = 0;
@@ -1616,9 +1618,9 @@ test("подсказка форматирования живёт в руково
 });
 
 test("статус собирает проверку, список и остановку", { timeout: 90_000 }, async () => {
-  const syntax = "wire red_1 {";
-  const network = "Constant({ red_output: blue_1, signals: [{ signal: Signal.Signals.signal_A, constant: 1 }] })";
-  const fraction = "Arithmetic({ right_operand: { constant: 1.5 }, operation: Arithmetic.Operation.SUM, return: Signal.Signals.signal_A })";
+  const syntax = "group plates";
+  const network = "Constant({ enabled: true, red_output: blue_1, signals: [{ signal: Signal.Signals.signal_A, constant: 1 }] })";
+  const fraction = "Arithmetic({ left_operand: { constant: 1 }, right_operand: { constant: 1.5 }, operation: Arithmetic.Operation.SUM, return: Signal.Signals.signal_A })";
   const many = `Arithmetic({
   red_input: blue_1,
   left_operand: { red: true, signal: Signal.Signals.signal_A },
@@ -1644,31 +1646,40 @@ test("статус собирает проверку, список и остан
         area.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertFromPaste", data: text }));
         return {
           live: document.querySelector("#document-live").textContent,
-          status: document.querySelector("#document-state").textContent,
+          label: document.querySelector("#status-list")?.getAttribute("aria-label") ?? "",
+          visible: document.querySelector("[data-status-line]")?.textContent ?? "",
+          count: document.querySelector("#status-count")?.textContent ?? "",
           active: document.activeElement?.id,
         };
       }, syntax);
       assert.equal(typed.active, "document");
-      assert.match(typed.status, /^Строка \d+:/);
-      assert.notEqual(typed.live, typed.status);
+      assert.equal(typed.visible, "");
+      assert.equal(typed.count.trim(), "1");
+      assert.match(typed.label, /^1 ошибка\. Строка \d+:/);
+      assert.notEqual(typed.live, typed.label);
       await page.waitForFunction(() => document.querySelector("#play")?.disabled === true
         && document.querySelectorAll(".fl-editor__paint .err, .fl-editor__paint .err-point").length > 0);
-      const syntaxStatus = await page.locator("#document-state").textContent();
+      const syntaxStatus = await page.locator("#status-list").getAttribute("aria-label");
       assert.match(syntaxStatus, /Ожидался/);
       assert.match(syntaxStatus, /Исправьте синтаксис/);
-      await page.waitForFunction(() => document.querySelector("#document-live")?.textContent
-        === document.querySelector("#document-state")?.textContent);
+      await page.waitForFunction(() => {
+        const live = document.querySelector("#document-live")?.textContent ?? "";
+        const label = document.querySelector("#status-list")?.getAttribute("aria-label") ?? "";
+        return live.startsWith("Строка") && label.endsWith(live);
+      });
 
       await page.locator("#document").fill(network);
-      await page.waitForFunction(() => (document.querySelector("#document-state")?.textContent ?? "").includes("blue_1"));
-      const networkStatus = await page.locator("#document-state").textContent();
+      await page.waitForFunction(() => (document.querySelector("#status-list")?.getAttribute("aria-label") ?? "").includes("blue_1")
+        && (document.querySelector("[data-status-line]")?.textContent ?? "") === "");
+      const networkStatus = await page.locator("#status-list").getAttribute("aria-label");
+      assert.match(networkStatus, /1 ошибка/);
       assert.match(networkStatus, /не является сетью/);
       assert.match(networkStatus, /red_\*|green_\*/);
       assert.equal(await page.locator("#play").isDisabled(), true);
       assert.equal(await page.locator("#status-list").isHidden(), false);
       assert.equal((await page.locator("#status-count").textContent()).trim(), "1");
       await page.setViewportSize({ width: 390, height: 700 });
-      await page.locator("#document-state").click();
+      await page.locator("#status-list").click();
       await page.locator("#status-jump").focus();
       await page.keyboard.press("Enter");
       const revealed = await page.evaluate(() => {
@@ -1685,24 +1696,33 @@ test("статус собирает проверку, список и остан
 
       await page.setViewportSize({ width: 320, height: 640 });
       await page.locator("#document").fill(fraction);
-      await page.waitForFunction(() => (document.querySelector("#document-state")?.textContent ?? "").includes("целым числом"));
+      await page.waitForFunction(() => (document.querySelector("#status-list")?.getAttribute("aria-label") ?? "").includes("целым числом")
+        && (document.querySelector("[data-status-line]")?.textContent ?? "") === "");
+      if (await page.locator("#document-diagnostic").getAttribute("data-open") !== "true") {
+        await page.locator("#status-list").click();
+      }
+      await page.waitForFunction(() => document.querySelector("#document-diagnostic")?.dataset.open === "true");
       const fit = await page.evaluate(() => {
         const status = document.querySelector("#editor-status");
-        const text = document.querySelector("#document-state");
+        const badge = document.querySelector(".fl-diagnostic__badge");
+        const notice = document.querySelector("#diagnostics [data-notice]");
         const statusBox = status.getBoundingClientRect();
-        const textBox = text.getBoundingClientRect();
+        const badgeBox = badge.getBoundingClientRect();
+        const noticeBox = notice.getBoundingClientRect();
         return {
           document: document.documentElement.scrollWidth - document.documentElement.clientWidth,
           statusRight: statusBox.right,
-          textRight: textBox.right,
-          textHeight: textBox.height,
+          badgeRight: badgeBox.right,
+          noticeRight: noticeBox.right,
+          noticeHeight: noticeBox.height,
           width: window.innerWidth,
         };
       });
       assert.ok(fit.document <= 1, `${pathname} document ${fit.document}`);
       assert.ok(fit.statusRight <= fit.width + 1, `${pathname} status ${fit.statusRight}`);
-      assert.ok(fit.textRight <= fit.statusRight + 1, `${pathname} text ${fit.textRight}`);
-      assert.ok(fit.textHeight > 16, `${pathname} wrap ${fit.textHeight}`);
+      assert.ok(fit.badgeRight <= fit.statusRight + 1, `${pathname} badge ${fit.badgeRight}`);
+      assert.ok(fit.noticeRight <= fit.width + 1, `${pathname} notice ${fit.noticeRight}`);
+      assert.ok(fit.noticeHeight > 16, `${pathname} wrap ${fit.noticeHeight}`);
 
       await page.locator("#status-list").click();
       await page.waitForFunction(() => document.querySelector("#diagnostics")?.hidden === true);
@@ -1711,7 +1731,9 @@ test("статус собирает проверку, список и остан
       await page.waitForFunction(() => document.querySelector("#status-list") && !document.querySelector("#status-list").hidden
         && document.querySelectorAll(".fl-editor__paint .err").length >= 2
         && document.querySelector("#play")?.disabled === true);
-      assert.match(await page.locator("#document-state").textContent(), /\d+ ошибк/);
+      assert.match(await page.locator("#status-list").getAttribute("aria-label"), /\d+ ошибк/);
+      assert.equal((await page.locator("[data-status-line]").textContent()).trim(), "");
+      assert.doesNotMatch(await page.locator("#status-list").innerText(), /ошибк/);
       assert.equal(await page.locator("#status-jump").isHidden(), true);
       await page.locator("#status-list").focus();
       await page.keyboard.press("Enter");
@@ -1757,7 +1779,7 @@ test("статус собирает проверку, список и остан
 test("кнопка форматирования и меню диагностики", { timeout: 90_000 }, async () => {
   const source = "Arithmetic({ return: Signal.Logistic.wooden_chest, red_input: red_1 })";
   const broken = "Arithmetic({ red_input:";
-  const network = "Constant({ red_output: blue_1, signals: [{ signal: Signal.Signals.signal_A, constant: 1 }] })";
+  const network = "Constant({ enabled: true, red_output: blue_1, signals: [{ signal: Signal.Signals.signal_A, constant: 1 }] })";
   const many = `Arithmetic({
   red_input: blue_1,
   left_operand: { red: true, signal: Signal.Signals.signal_A },
@@ -1811,29 +1833,32 @@ test("кнопка форматирования и меню диагностик
     await area.fill(network);
     await page.waitForFunction(() => document.querySelector("#status-list") && !document.querySelector("#status-list").hidden
       && document.querySelector("#status-count")?.textContent === "1");
-    assert.match(await page.locator("#document-state").textContent(), /blue_1/);
+    assert.match(await page.locator("#status-list").getAttribute("aria-label"), /1 ошибка/);
+    assert.match(await page.locator("#status-list").getAttribute("aria-label"), /blue_1/);
+    assert.equal((await page.locator("[data-status-line]").textContent()).trim(), "");
     await page.setViewportSize({ width: 320, height: 640 });
     const fit = await page.evaluate(() => {
       const status = document.querySelector("#editor-status");
-      const text = document.querySelector("#document-state");
       const badge = document.querySelector(".fl-diagnostic__badge");
       const statusBox = status.getBoundingClientRect();
-      const textBox = text.getBoundingClientRect();
       const badgeBox = badge.getBoundingClientRect();
       return {
         page: document.documentElement.scrollWidth - document.documentElement.clientWidth,
         statusRight: statusBox.right,
-        textRight: textBox.right,
-        textHeight: textBox.height,
+        badgeRight: badgeBox.right,
         badgeLeft: badgeBox.left,
         width: window.innerWidth,
       };
     });
     assert.ok(fit.page <= 1, `документ ${fit.page}`);
     assert.ok(fit.statusRight <= fit.width + 1, `статус ${fit.statusRight}`);
-    assert.ok(fit.textRight <= fit.statusRight + 1, `текст ${fit.textRight}`);
-    assert.ok(fit.textHeight > 16, `перенос ${fit.textHeight}`);
+    assert.ok(fit.badgeRight <= fit.statusRight + 1, `значок ${fit.badgeRight}`);
     assert.ok(fit.badgeLeft >= 0);
+    await page.locator("#status-list").click();
+    await page.waitForFunction(() => document.querySelector("#document-diagnostic")?.dataset.open === "true");
+    const wrapped = await page.locator("#diagnostics [data-notice]").evaluate((node) => node.getBoundingClientRect().height);
+    assert.ok(wrapped > 32, `перенос ${wrapped}`);
+    await page.keyboard.press("Escape");
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.locator(".fl-diagnostic__badge").click();
     await page.waitForFunction(() => document.querySelector("#document-diagnostic")?.dataset.open === "true"
@@ -1844,7 +1869,7 @@ test("кнопка форматирования и меню диагностик
     await page.keyboard.press("Escape");
     await page.waitForFunction(() => document.querySelector("#status-list")?.getAttribute("aria-expanded") === "false"
       && document.activeElement?.id === "status-list");
-    await page.locator("#document-state").click();
+    await page.locator("#status-list").click();
     await page.locator("#status-jump").focus();
     await page.keyboard.press("Enter");
     assert.equal(await area.evaluate((node) => node.value.slice(node.selectionStart, node.selectionEnd)), "blue_1");
@@ -1869,12 +1894,13 @@ test("кнопка форматирования и меню диагностик
 
     await area.fill(many);
     await page.waitForFunction(() => Number(document.querySelector("#status-count")?.textContent) >= 2
-      && /\d+ ошибк/.test(document.querySelector("#document-state")?.textContent ?? ""));
+      && /\d+ ошибк/.test(document.querySelector("#status-list")?.getAttribute("aria-label") ?? "")
+      && (document.querySelector("[data-status-line]")?.textContent ?? "") === "");
     await page.locator(".fl-diagnostic__badge").click();
     assert.ok(await page.locator("#diagnostics [data-code]").count() >= 2);
     await page.locator("#status-list").focus();
     await page.keyboard.press("Escape");
-    await page.locator("#document-state").click();
+    await page.locator("#status-list").click();
     assert.equal(await page.locator("#status-list").getAttribute("aria-expanded"), "true");
     assert.equal(original.length > 0, true);
     assert.deepEqual(errors, []);
@@ -2131,3 +2157,177 @@ test("структурный ввод схемы: скобки, Enter, вста�
     await context.close();
   }
 });
+
+test("продолжение поля открывает подсказки, последнее поле и ошибка блока видны", { timeout: 90_000 }, async () => {
+  const arithmetic = `Arithmetic({
+  red_input: red_1,
+  red_output: red_1,
+  left_operand: { constant: 20 }
+})`;
+  const addresses = ["/factorio-ide/", "/factorio-ide/pages/configure/"];
+  for (const pathname of addresses) {
+    for (const width of [1440, 390]) {
+      const { page, context, errors } = await openConfigure(width, pathname);
+      try {
+        const area = page.locator("#document");
+        await area.fill(arithmetic);
+        await area.evaluate((node) => {
+          const caret = node.value.indexOf("{ constant: 20 }") + "{ constant: 20 }".length;
+          node.focus();
+          node.setSelectionRange(caret, caret);
+        });
+        await page.keyboard.press("Enter");
+        await page.waitForFunction(() => document.querySelector("[data-suggest='caret'] [data-value='right_operand']"));
+        const continued = await area.inputValue();
+        assert.equal(continued.includes("right_operand"), false);
+        assert.equal(continued.includes("\n\n"), false);
+        assert.match(continued, /constant: 20 \},\n/);
+        await page.keyboard.press("Escape");
+        await page.waitForFunction(() => document.querySelector("#document")?.getAttribute("aria-expanded") === "false");
+        await area.evaluate((node) => node.dispatchEvent(new Event("scroll")));
+        assert.equal(await area.getAttribute("aria-expanded"), "false");
+        assert.deepEqual(errors, []);
+      } finally {
+        await context.close();
+      }
+    }
+  }
+
+  const { page, context, errors } = await openConfigure(390, "/factorio-ide/pages/configure/");
+  try {
+    const area = page.locator("#document");
+    const signals = "Constant({ enabled: false, signals: [{signal: Signal.Logistic.wooden_chest,}] })";
+    await area.fill(signals);
+    await area.evaluate((node) => {
+      const caret = node.value.indexOf("wooden_chest,") + "wooden_chest,".length;
+      node.focus();
+      node.setSelectionRange(caret, caret);
+    });
+    await page.keyboard.press(" ");
+    await page.waitForFunction(() => document.querySelector("[data-suggest='caret'] [data-value='constant']"));
+    const spaced = await area.inputValue();
+    assert.match(spaced, /wooden_chest, /);
+    await page.keyboard.press("Escape");
+    await area.evaluate((node) => {
+      const caret = node.value.indexOf("wooden_chest,") + "wooden_chest,".length;
+      node.focus();
+      node.setSelectionRange(caret, caret);
+      node.dispatchEvent(new InputEvent("beforeinput", {
+        inputType: "insertText",
+        data: ",",
+        bubbles: true,
+        cancelable: true,
+      }));
+    });
+    assert.equal(await area.inputValue(), spaced);
+    await page.waitForFunction(() => document.querySelector("[data-suggest='caret'] [data-value='constant']"));
+    await page.keyboard.press("Enter");
+    const inserted = await area.inputValue();
+    assert.match(inserted, /wooden_chest, constant: \}/);
+    assert.equal(inserted.includes("constant: ,"), false);
+    assert.equal(inserted.includes(",,"), false);
+    await page.waitForFunction(() => document.querySelector("#document")?.getAttribute("aria-expanded") === "false");
+
+    await area.fill(arithmetic);
+    await page.waitForFunction(() => document.querySelector("#diagnostics [data-field$='right_operand']")?.dataset.code === "missing-field");
+    const messages = await page.locator("#diagnostics [data-notice]").allTextContents();
+    assert.equal(messages.some((item) => item.includes("Нет поля right_operand")), true);
+    assert.equal(messages.some((item) => item.includes("Нужны left_operand")), false);
+    await area.fill("Decider({ conditions: [] })");
+    await page.waitForFunction(() => document.querySelector("#diagnostics [data-binding='block']")?.textContent?.includes("К блоку"));
+    assert.equal(await page.locator("#gutter .fl-gutter-mark").count(), 1);
+    await page.waitForFunction(() => [...document.querySelectorAll(".fl-editor__paint span")].some((node) => node.textContent === "Decider" && node.className.includes("err-related")));
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("счётчик, скобка пропуска и курсор без выделения блока", { timeout: 90_000 }, async () => {
+  const one = "Constant({ enabled: true, red_output: blue_1, signals: [{ signal: Signal.Signals.signal_A, constant: 1 }] })";
+  const missing = "arithmetic adder = new Arithmetic({ left_operand: { constant: 20 } })";
+  const three = `Arithmetic({
+  red_input: blue_1,
+  left_operand: { constant: 1 }
+})`;
+  const valid = "Constant({ enabled: true, signals: [{ signal: Signal.Signals.signal_A, constant: 1 }] })";
+  for (const width of [1440, 390]) {
+    const opened = await openConfigure(width, "/factorio-ide/pages/configure/");
+    const { page } = opened;
+    const area = page.locator("#document");
+    try {
+      assert.equal(await page.locator("#document-diagnostic").getAttribute("data-count"), "0");
+      assert.equal(await page.locator("#status-list").isHidden(), true);
+      assert.equal(await page.locator("#document-state").textContent(), "Код проверен");
+
+      await area.fill(one);
+      await page.waitForFunction(() => document.querySelector("#status-count")?.textContent?.trim() === "1"
+        && (document.querySelector("[data-status-line]")?.textContent ?? "") === "");
+      assert.match(await page.locator("#status-list").getAttribute("aria-label"), /1 ошибка/);
+      assert.equal(await page.locator("#status-list").getAttribute("aria-expanded"), "false");
+      await page.locator("#status-list").click();
+      await page.waitForFunction(() => document.querySelector("#status-list")?.getAttribute("aria-expanded") === "true");
+      assert.equal(await page.locator("#diagnostics [data-notice]").count(), 1);
+
+      await area.fill(missing);
+      await page.waitForFunction(() => document.querySelectorAll("#diagnostics [data-code='missing-field']").length >= 2);
+      const anchor = await page.evaluate(() => [...document.querySelectorAll("#diagnostics [data-code='missing-field']")].map((item) => item.dataset.field));
+      assert.ok(anchor.some((field) => field.endsWith("operation")));
+      assert.ok(anchor.some((field) => field.endsWith("right_operand")));
+      if (await page.locator("#document-diagnostic").getAttribute("data-open") !== "true") {
+        await page.locator("#status-list").click();
+      }
+      await page.locator("#diagnostics [data-code='missing-field'] [data-jump]").first().click();
+      const caret = await area.evaluate((node) => ({
+        same: node.selectionStart === node.selectionEnd,
+        char: node.value[node.selectionStart] ?? "",
+        active: document.activeElement?.id,
+      }));
+      assert.equal(caret.same, true, String(width));
+      assert.equal(caret.char, ")", String(width));
+      assert.equal(caret.active, "document");
+      const underlined = await page.locator(".fl-editor__paint .err").allTextContents();
+      assert.equal(underlined.join(""), ")");
+
+      await area.fill("Decider({ conditions: [] })");
+      await page.waitForFunction(() => document.querySelector("#diagnostics [data-binding='block']"));
+      if (await page.locator("#document-diagnostic").getAttribute("data-open") !== "true") {
+        await page.locator("#status-list").click();
+      }
+      await page.locator("#diagnostics [data-binding='block'] [data-jump]").click();
+      const blockCaret = await area.evaluate((node) => node.selectionStart === node.selectionEnd
+        && node.value.slice(node.selectionStart, node.selectionEnd) === "");
+      assert.equal(blockCaret, true, String(width));
+
+      await area.fill(three);
+      await page.waitForFunction(() => document.querySelector("#status-count")?.textContent?.trim() === "3");
+      assert.match(await page.locator("#status-list").getAttribute("aria-label"), /3 ошибки/);
+      assert.doesNotMatch(await page.locator("#status-list").innerText(), /ошибк/);
+      assert.equal((await page.locator("[data-status-line]").textContent()).trim(), "");
+      if (await page.locator("#document-diagnostic").getAttribute("data-open") !== "true") {
+        await page.locator("#status-list").click();
+      }
+      await page.waitForFunction(() => document.querySelector("#document-diagnostic")?.dataset.open === "true");
+      const card = await page.locator("#diagnostics .fl-notice--selected").evaluate((node) => {
+        node.focus();
+        const selected = getComputedStyle(node);
+        const red = getComputedStyle(document.querySelector(".fl-diagnostic__badge")).color;
+        return { outlineColor: selected.outlineColor, red };
+      });
+      assert.notEqual(card.outlineColor, card.red, String(width));
+      const box = await page.locator("#editor-status").boundingBox();
+      assert.ok(box.x >= -1 && box.x + box.width <= width + 1, String(width));
+
+      const revision = await page.locator("#editor-status").getAttribute("data-revision");
+      await area.fill(valid);
+      await page.waitForFunction(() => document.querySelector("#document-state")?.textContent === "Код проверен"
+        && document.querySelector("#status-list")?.hidden === true
+        && document.querySelectorAll(".fl-editor__paint .err, .fl-editor__paint .err-point").length === 0);
+      assert.notEqual(await page.locator("#editor-status").getAttribute("data-revision"), revision);
+      assert.deepEqual(opened.errors, []);
+    } finally {
+      await opened.context.close();
+    }
+  }
+});
+

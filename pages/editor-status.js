@@ -2,7 +2,7 @@
 
 const ACTION = {
   syntax: "Исправьте синтаксис в этом месте.",
-  "forbidden-effect": "Оставьте декларацию устройства или сети.",
+  "forbidden-effect": "Оставьте декларацию устройства или группы.",
   "unknown-path": "Замените путь на сигнал, качество или операцию из каталога.",
   "unknown-signal": "Замените сигнал на имя из каталога.",
   "unavailable-signal": "Выберите сигнал текущего профиля.",
@@ -14,7 +14,7 @@ const ACTION = {
   "invalid-constant": "Замените значение целым числом.",
   "invalid-port": "Укажите сеть red_* или green_* либо null.",
   "wrong-color": "Подключите сеть того же цвета, что и порт.",
-  "missing-network": "Объявите сеть или выберите существующую.",
+  "missing-network": "Выберите сеть, которая ещё есть в схеме.",
   "invalid-operand": "Укажите сигнал, целое число или null.",
   "mixed-operand": "Оставьте либо число, либо сигнал.",
   "invalid-mask": "Поставьте true или false.",
@@ -22,7 +22,7 @@ const ACTION = {
   "unsupported-mode": "Замените метасигнал на обычный сигнал или Each.",
   "duplicate-field": "Оставьте поле один раз.",
   "duplicate-device": "Дайте устройству другое имя.",
-  "invalid-wire": "Оставьте у сети строковую подпись label.",
+  "removed-wire": "Удалите эту строку и оставьте имя в порте устройства.",
   "unknown-group": "Объявите группу или уберите ссылку.",
   "invalid-peers": "Укажите событийный блок этой схемы.",
   "unsupported-case": "Этот случай не поддержан, пока нет игрового эталона.",
@@ -35,6 +35,8 @@ const ACTION = {
   "script-error": "Проверьте init и main; произвольное исключение JavaScript сюда не расшифровывается.",
   "invalid-run": "run содержит только every_tick и input_changed со значениями boolean.",
   "invalid-event-config": "Оставьте у событийного блока известные параметры.",
+  "missing-field": "Добавьте это поле.",
+  "missing-output": "Укажите один из каналов time.",
 };
 
 export function lineOf(text, offset) {
@@ -159,6 +161,23 @@ export function countLabel(count) {
       ? "ошибки"
       : "ошибок";
   return `${count} ${word}`;
+}
+
+/** Видимая строка свёрнутых ошибок — только значок и число. Имя кнопки хранит количество. */
+export function triggerView(model) {
+  const counted = model?.kind === "error" || model?.kind === "errors";
+  const count = model?.count ?? 0;
+  const summary = model?.summary ?? "";
+  const label = count === 1
+    ? `${countLabel(count)}. ${summary}`
+    : count > 1
+      ? countLabel(count)
+      : (summary || "Замечания");
+  return {
+    counted,
+    text: counted ? "" : summary,
+    label: model?.list ? label : "Замечания",
+  };
 }
 
 export function statusView({

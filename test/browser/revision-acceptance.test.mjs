@@ -59,7 +59,7 @@ test("корень, события и смешанная схема проход
     assert.equal(opened.includes("wire "), false);
     assert.equal(await page.locator("#demo-rows").count(), 0);
     assert.equal(await page.locator("h1").textContent(), "Редактор");
-    assert.equal(await page.locator("select").count(), 0);
+    assert.equal(await page.locator("select").evaluateAll((nodes) => nodes.filter((node) => !node.closest("[data-display-settings], .fl-settings")).length), 0);
     assert.equal(await page.locator(".fl-workspace__title").count(), 0);
 
     const draft = "Arithmetic({ return: Signal.Signals.signal_Z })";

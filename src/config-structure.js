@@ -3,7 +3,7 @@
 import { analyzeBlocks, visitBlocks } from "./config-blocks.js";
 import { formatConfiguration } from "./config-format.js";
 import { tokenize } from "./config-grammar.js";
-import { OBJECT_TYPES, fieldSlot as schemaFieldSlot, remainingFields, selectorFieldList, selectorOperation } from "./config-schema.js";
+import { absentRequired, OBJECT_TYPES, fieldSlot as schemaFieldSlot, remainingFields, selectorFieldList, selectorOperation } from "./config-schema.js";
 
 const OPEN_CLOSER = { "(": ")", "[": "]", "{": "}" };
 const CLOSER_OPEN = { ")": "(", "]": "[", "}": "{" };
@@ -20,16 +20,28 @@ export function fieldScaffold(descriptor) {
   return { text: "{}", caret: 1, pairs: [{ open: 0, close: 1 }] };
 }
 
-/** Пустой слот поля: скаляр `имя: ,`, объект и массив — со скобками и запятой снаружи. */
-export function emptyFieldText(name, descriptor) {
+/**
+ * Пустой слот поля.
+ * `hint.lead` — пробел после запятой или запятая перед новым полем.
+ * `hint.trail`: true — запятая продолжения, "gap" — запятая и пробел перед уже существующим полем, false — последнее поле.
+ * Без hint сохраняется прежняя запятая скаляра и объекта.
+ */
+export function emptyFieldText(name, descriptor, hint = null) {
+  const lead = hint?.lead ?? "";
+  const suffix = hint == null || hint.trail == null || hint.trail === true
+    ? ","
+    : hint.trail === "gap"
+      ? ", "
+      : "";
   const scaffold = fieldScaffold(descriptor);
   if (!scaffold) {
-    return { scaffold: false, text: `${name}: ,`, caret: name.length + 2, pairs: [] };
+    const text = `${lead}${name}: ${suffix}`;
+    return { scaffold: false, text, caret: lead.length + name.length + 2, pairs: [] };
   }
-  const prefix = `${name}: `;
+  const prefix = `${lead}${name}: `;
   return {
     scaffold: true,
-    text: `${prefix}${scaffold.text},`,
+    text: `${prefix}${scaffold.text}${suffix}`,
     caret: prefix.length + scaffold.caret,
     pairs: scaffold.pairs.map((pair) => ({
       open: prefix.length + pair.open,
@@ -38,11 +50,103 @@ export function emptyFieldText(name, descriptor) {
   };
 }
 
+/** Оставшиеся поля объекта и нужно ли его продолжать. `extraName` считается уже выбранным. */
+export function frameRemainder(text, frame, extraName = null) {
+  if (!frame?.schema || frame.schema.kind === "unknown" || !frame.schema.descriptors?.length) {
+    return { remaining: [], required: [], mode: "continue", anyOf: null };
+  }
+  const seen = new Set(frame.seen ?? []);
+  if (extraName) seen.add(extraName);
+  const selector = frame.owner === "Selector" && frame.key == null;
+  const operation = selector ? selectorOperation(text.slice(frame.start, objectEnd(text, frame.start))) : null;
+  let remaining = remainingFields(frame.schema, seen);
+  if (selector) {
+    const allowed = new Set(selectorFieldList(operation));
+    remaining = remaining.filter((name) => allowed.has(name));
+  }
+  const gaps = absentRequired(frame.schema, seen, { selector, operation });
+  const mode = gaps.missing.length === 0 && !gaps.anyOf
+    ? (remaining.length === 0 ? "close" : "stay")
+    : "continue";
+  return { remaining, required: gaps.missing, mode, anyOf: gaps.anyOf };
+}
+
+/** Активный объект, слот и соседние знаки вокруг каретки. Повторно текст не разбирает своим парсером. */
+export function editSite(text, caret, { revision = null } = {}) {
+  const source = typeof text === "string" ? text : "";
+  const at = clamp(source, caret);
+  const analysis = analyzeBlocks(source, { revision });
+  const walk = analysis.contextAt(at);
+  const frame = [...walk.frames].reverse().find((item) => item.kind === "object") ?? null;
+  const remainder = frame ? frameRemainder(source, frame) : { remaining: [], required: [], mode: "continue", anyOf: null };
+  const tokens = tokenize(source);
+  let previous = null;
+  let next = null;
+  for (const token of tokens) {
+    if (token.type === "comment") continue;
+    if (token.end <= at) previous = token;
+    else if (!next && token.start >= at) next = token;
+  }
+  const gap = previous ? source.slice(previous.end, at) : source.slice(0, at);
+  const blankGap = /^[ \t\n\r]*$/u.test(gap);
+  const sameLineComma = previous?.type === "," && /^[ \t]*$/u.test(gap);
+  const pendingSeparator = previous?.type === "," && /[\n\r]/u.test(gap) && blankGap;
+  const opener = previous == null || previous.type === "{" || previous.type === "[" || previous.type === "(";
+  const fieldSlot = walk.mode === "key"
+    && remainder.remaining.length > 0
+    && blankGap
+    && (sameLineComma || pendingSeparator || opener);
+  const closer = next == null || next.type === "," || next.type === "}" || next.type === "]" || next.type === ")";
+  const valueSlot = walk.mode === "value"
+    && previous?.type === ":"
+    && /^[ \t]*$/u.test(gap)
+    && closer;
+  const compact = frame ? !source.slice(frame.start, objectEnd(source, frame.start)).includes("\n") : false;
+  return {
+    revision: analysis.revision,
+    owner: frame?.owner ?? walk.owner ?? null,
+    type: frame?.schema?.type ?? null,
+    mode: walk.mode,
+    field: walk.valueKey ?? null,
+    container: walk.frames.at(-1)?.kind ?? "none",
+    seen: frame ? [...frame.seen] : [],
+    remaining: remainder.remaining,
+    required: remainder.required,
+    anyOf: remainder.anyOf,
+    continuation: remainder.mode,
+    compact,
+    separator: sameLineComma,
+    pendingSeparator,
+    previous: previous ? { type: previous.type, start: previous.start, end: previous.end } : null,
+    next: next ? { type: next.type, start: next.start, end: next.end } : null,
+    slot: fieldSlot ? "field" : valueSlot ? "value" : null,
+    start: frame?.start ?? null,
+  };
+}
+
+/** Пробел, запятая и продолжение для выбранного имени поля. */
+export function slotPlan(text, caret, name) {
+  const source = typeof text === "string" ? text : "";
+  const at = clamp(source, caret);
+  const ident = tokenize(source).find((token) => token.type === "ident" && token.start < at && token.end === at);
+  const origin = ident ? ident.start : at;
+  const analysis = analyzeBlocks(source);
+  const frame = [...analysis.contextAt(origin).frames].reverse().find((item) => item.kind === "object") ?? null;
+  const mode = frame ? frameRemainder(source, frame, name).mode : "continue";
+  const site = editSite(source, origin);
+  const previous = site.previous?.type ?? "";
+  const broken = previous !== "" && previous !== "," && previous !== "{" && previous !== "[" && previous !== "(" && previous !== ":";
+  let lead = "";
+  if (site.separator) lead = " ";
+  else if (broken && site.mode === "key") lead = ", ";
+  return { lead, trail: mode === "continue", mode, site };
+}
+
 /**
  * Правка по beforeinput. `null` — оставить ввод браузеру.
  * Пары — автоматически созданные скобки; close указывает на закрывающую.
  */
-export function planStructuralInput(text, action, pairs = []) {
+export function planStructuralInput(text, action, pairs = [], formats = null) {
   const source = typeof text === "string" ? text : "";
   const start = clamp(source, action?.start);
   const end = clamp(source, action?.end);
@@ -51,12 +155,13 @@ export function planStructuralInput(text, action, pairs = []) {
   if (action?.composing) return null;
   if (type === "deleteContentBackward" && start === end) return planBackspace(source, start, pairs);
   if ((type === "insertLineBreak" || type === "insertParagraph") && start === end) {
-    const planned = planEnter(source, start);
+    const planned = planEnter(source, start, formats);
     if (!planned) return null;
     return finishPlan(source, planned, pairs);
   }
   if (type !== "insertText" || data.length !== 1 || start !== end) return null;
   if (opaqueAt(source, start)) return null;
+  if (data === ",") return planComma(source, start, pairs);
   if (Object.hasOwn(OPEN_CLOSER, data)) return planOpener(source, start, data, pairs);
   if (Object.hasOwn(CLOSER_OPEN, data)) return planCloser(source, start, data, pairs);
   if (data === ":") return planColon(source, start, pairs);
@@ -164,7 +269,8 @@ function planColon(text, caret, pairs) {
   if (walk.mode !== "key") return null;
   const name = text.slice(nameToken.start, nameToken.end);
   const descriptor = walk.frames.at(-1)?.schema?.descriptors?.find((item) => item.name === name);
-  const built = emptyFieldText(name, descriptor);
+  const planned = slotPlan(text, caret, name);
+  const built = emptyFieldText(name, descriptor, { lead: leadAt(text, nameToken.start, planned.lead), trail: planned.trail });
   if (!built.scaffold) return null;
   let index = caret;
   while (text[index] === " " || text[index] === "\t") index += 1;
@@ -182,7 +288,7 @@ function planColon(text, caret, pairs) {
   };
 }
 
-function planEnter(text, caret) {
+function planEnter(text, caret, formats = null) {
   if (opaqueAt(text, caret) || midToken(text, caret)) return null;
   const analysis = analyzeBlocks(text);
   const block = blockAtCaret(analysis, caret);
@@ -193,7 +299,7 @@ function planEnter(text, caret) {
     if (gap.kind === "inside") return null;
     const objects = objectElementArray(block);
     const objectTail = gap.kind === "empty" || gap.kind === "object" || (gap.kind === "comma" && gap.prior === "}");
-    if (objects && objectTail) return continueObjectArray(text, caret);
+    if (objects && objectTail) return continueObjectArray(text, caret, formats);
     if (gap.kind === "empty") return breakLine(text, block, caret, { comma: false });
     if (gap.kind === "inside") return null;
     const comma = gap.kind !== "comma" && gap.kind !== "empty";
@@ -230,8 +336,8 @@ function breakLine(text, block, caret, { comma }) {
   return { text: next, caret: placed, range: { start: caret, end } };
 }
 
-function continueObjectArray(text, caret) {
-  const formatted = formatConfiguration(text, { start: caret, end: caret });
+function continueObjectArray(text, caret, formats = null) {
+  const formatted = formatConfiguration(text, { start: caret, end: caret }, { formats });
   const source = formatted.text;
   const at = formatted.caret?.start ?? caret;
   const analysis = analyzeBlocks(source);
@@ -316,19 +422,21 @@ function finishPlan(text, planned, pairs) {
 }
 
 function continuationMode(text, frame) {
-  if (!frame?.schema || frame.schema.kind === "unknown" || !frame.schema.descriptors?.length) return "continue";
-  let left = remainingFields(frame.schema, frame.seen);
-  if (frame.owner === "Selector" && frame.key == null) {
-    const end = objectEnd(text, frame.start);
-    const allowed = new Set(selectorFieldList(selectorOperation(text.slice(frame.start, end))));
-    left = left.filter((name) => allowed.has(name));
-  }
-  if (left.length === 0) return "close";
-  const required = left.filter((name) => {
-    const spec = frame.schema.descriptors.find((item) => item.name === name);
-    return !spec || spec.required !== false;
-  });
-  return required.length === 0 ? "stay" : "continue";
+  return frameRemainder(text, frame).mode;
+}
+
+function planComma(text, caret, pairs) {
+  const site = editSite(text, caret);
+  const beforeComma = site.next?.type === "," && text.slice(caret, site.next.start).trim() === "";
+  if (!site.separator && !site.pendingSeparator && !beforeComma) return null;
+  return { text, caret, pairs: (pairs ?? []).map(copyPair) };
+}
+
+function leadAt(text, origin, lead) {
+  if (lead !== " ") return lead;
+  const before = text[origin - 1];
+  if (before === " " || before === "\t") return "";
+  return " ";
 }
 
 function multilineValue(text, range, name) {

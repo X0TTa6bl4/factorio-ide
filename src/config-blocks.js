@@ -20,7 +20,7 @@ const VALUE_KEYS = new Set([
   "left_operand", "right_operand", "operation", "logic", "signal", "constant", "receiver",
   "min", "max", "group", "multiplier", "sort", "compare", "quality", "source", "destination",
 ]);
-const STATEMENT_STARTS = new Set([...LEGACY.keys(), ...CALL_TYPES, "wire", "group", "peers", "new"]);
+const STATEMENT_STARTS = new Set([...LEGACY.keys(), ...CALL_TYPES, "group", "peers", "new"]);
 const CONTRACT_ALIAS = { "Constant.Group": "ConstantGroup" };
 const CLOSER = { object: "}", array: "]", paren: ")" };
 
@@ -384,9 +384,8 @@ export function analyzeBlocks(text, { revision = null, tokens = null } = {}) {
       continue;
     }
     if (token.type === "{") {
-      if (mode === "peers-name" || mode === "wire-name") {
-        const kindOwner = mode === "wire-name" ? "wire" : "peers";
-        openObject(token, null, kindOwner, null, schemaFor(kindOwner), false);
+      if (mode === "peers-name") {
+        openObject(token, null, "peers", null, schemaFor("peers"), false);
       } else if (frames.length === 0 && (mode === "statement" || mode === "legacy-eq")) {
         openObject(token, null, null, null, schemaFor(null, null), false);
       } else {
@@ -574,7 +573,7 @@ export function analyzeBlocks(text, { revision = null, tokens = null } = {}) {
       snapshots.push({ tokenStart: token.start, tokenEnd: token.end, walk: snapshotWalk() });
       continue;
     }
-    if (mode === "value" || mode === "call-name" || mode === "legacy-name" || mode === "peers-name" || mode === "wire-name" || mode === "after-class") {
+    if (mode === "value" || mode === "call-name" || mode === "legacy-name" || mode === "peers-name" || mode === "after-class") {
       if (mode === "value") noteValueToken(token);
       snapshots.push({ tokenStart: token.start, tokenEnd: token.end, walk: snapshotWalk() });
       continue;
@@ -602,11 +601,6 @@ export function analyzeBlocks(text, { revision = null, tokens = null } = {}) {
     }
     if (token.value === "peers") {
       mode = "peers-name";
-      snapshots.push({ tokenStart: token.start, tokenEnd: token.end, walk: snapshotWalk() });
-      continue;
-    }
-    if (token.value === "wire") {
-      mode = "wire-name";
       snapshots.push({ tokenStart: token.start, tokenEnd: token.end, walk: snapshotWalk() });
       continue;
     }

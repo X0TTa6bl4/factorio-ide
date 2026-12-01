@@ -104,7 +104,9 @@ export function mountDocumentation(root) {
     const block = button.closest("[data-doc-code]");
     const status = block.querySelector("[data-doc-copy-status]");
     try {
-      await navigator.clipboard.writeText(block.querySelector("code").textContent);
+      const area = block.querySelector("textarea");
+      const source = area ? area.value : block.querySelector("code").textContent;
+      await navigator.clipboard.writeText(source);
       status.textContent = "Код скопирован";
     } catch { status.textContent = "Не удалось скопировать. Выделите код и скопируйте вручную."; }
   }));

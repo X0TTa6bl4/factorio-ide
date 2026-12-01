@@ -227,7 +227,7 @@ class Parser {
       return;
     }
     if (token.value === "wire") {
-      this.parseWire();
+      this.parseRemovedWire();
       return;
     }
     if (token.value === "group") {
@@ -252,7 +252,7 @@ class Parser {
         "forbidden-effect",
         next.type === "("
           ? "Вызов произвольной функции в конфигурации запрещён"
-          : "Присваивание вне декларации устройства, группы или сети запрещено",
+          : "Присваивание вне декларации устройства или группы запрещено",
         token,
         { expected: "Arithmetic({...}) или декларация" },
       ));
@@ -263,23 +263,26 @@ class Parser {
     this.skipBroken();
   }
 
-  parseWire() {
+  parseRemovedWire() {
     const start = this.take();
-    const name = this.expect("ident");
-    if (!this.expect("{")) {
-      this.skipBroken();
-      return;
+    let end = start.end;
+    if (this.peek()?.type === "ident") end = this.take().end;
+    if (this.peek()?.type === "{") {
+      let depth = 0;
+      while (this.peek()) {
+        const token = this.take();
+        if (token.type === "{" || token.type === "(" || token.type === "[") depth += 1;
+        if (token.type === "}" || token.type === ")" || token.type === "]") depth -= 1;
+        end = token.end;
+        if (depth === 0) break;
+      }
     }
-    const fields = this.parseFields();
-    const end = this.expect("}");
-    if (!name) return;
-    this.statements.push({
-      type: "wire",
-      name: name.value,
-      nameRange: { start: name.start, end: name.end },
-      fields,
-      range: { start: start.start, end: end?.end ?? this.peek()?.start ?? this.text.length },
-    });
+    this.diagnostics.push(issue(
+      "removed-wire",
+      "Объявление wire удалено. Сеть создаётся подключением порта: red_output: red_main",
+      { start: start.start, end },
+      { expected: "подключение порта" },
+    ));
   }
 
   parseGroup() {

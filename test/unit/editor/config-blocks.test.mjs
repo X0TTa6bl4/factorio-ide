@@ -126,7 +126,6 @@ test("тип берётся из контекста и не выдумывает
   const text = [
     "Arithmetic({ left_operand: { constant: 1 }, right_operand: { } })",
     "Decider({ when_true: [{ signal: Signal.Signals.signal_A, constant: 1 }] })",
-    "wire red_1 { label: \"a\" }",
     "{ foo: 1 }",
   ].join("\n");
   const analysis = blocksOf(text);
@@ -138,7 +137,10 @@ test("тип берётся из контекста и не выдумывает
   const output = findBlock(analysis, (block) => block.type === "SignalOutput");
   assert.equal(output.typeStatus, "exact");
   assert.equal(findBlock(analysis, (block) => block.kind === "array" && block.elementType === "SignalOutput").elementType, "SignalOutput");
-  assert.equal(findBlock(analysis, (block) => block.type === "Wire").typeStatus, "exact");
+  assert.equal(findBlock(analysis, (block) => block.type === "Wire"), null);
+  const retired = blocksOf("wire red_1 { label: \"a\" }");
+  assert.equal(findBlock(retired, (block) => block.type === "Wire"), null);
+  assert.equal(retired.blocks.some((block) => (block.fields ?? []).some((field) => field.name === "label" && block.type === "Wire")), false);
   const unknown = findBlock(analysis, (block) => block.fields?.some((field) => field.name === "foo"));
   assert.equal(unknown.type, null);
   assert.equal(unknown.typeStatus, "unknown");

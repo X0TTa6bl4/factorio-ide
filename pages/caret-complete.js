@@ -1,5 +1,8 @@
 /** Меню подсказок у каретки. Страница решает, какие пункты допустимы и какой текст вставить. */
 
+import { DISPLAY_PREFERENCES_EVENT } from "../src/preferences.js";
+import { measureCaretRect, placeFixedLayer, readVisibleFrame } from "../ui/scripts/visible-viewport.js";
+
 let serial = 0;
 
 export function mountCaretComplete(textarea, provider, { suggest = "caret" } = {}) {
@@ -20,6 +23,7 @@ export function mountCaretComplete(textarea, provider, { suggest = "caret" } = {
   let active = 0;
   let suppress = false;
   let composing = false;
+  let breakHandled = false;
   const limit = 80;
 
   function read() {
@@ -57,6 +61,8 @@ export function mountCaretComplete(textarea, provider, { suggest = "caret" } = {
 
   function autoOpen(next) {
     if (!next || next.context?.kind === "none" || !next.items?.length) return false;
+    if (next.context.suggest === true) return true;
+    if (next.context.suggest === false) return false;
     const query = next.context.query ?? "";
     if (query) return true;
     const at = next.context.range?.start ?? textarea.selectionStart;
@@ -175,7 +181,13 @@ export function mountCaretComplete(textarea, provider, { suggest = "caret" } = {
       }
       return;
     }
-    placeMenu(menu, rect);
+    placeFixedLayer(menu, rect, readVisibleFrame(), {
+      preferredWidth: 320,
+      minWidth: 160,
+      show() {
+        if (!menu.matches(":popover-open")) menu.showPopover();
+      },
+    });
   }
 
   textarea.addEventListener("compositionstart", () => {
@@ -190,10 +202,12 @@ export function mountCaretComplete(textarea, provider, { suggest = "caret" } = {
     if (suppress || composing || event.isComposing) return;
     const typed = event.inputType === "insertText" ? (event.data ?? "") : "";
     const insertion = event.inputType === "insertText" && /[A-Za-z0-9_.:]/u.test(typed);
+    const structural = event.inputType === "insertText" && (event.data == null || event.data === " " || event.data === ",");
+    const line = event.inputType === "insertLineBreak" || event.inputType === "insertParagraph";
     const deletion = event.inputType === "deleteContentBackward"
       || event.inputType === "deleteContentForward"
       || event.inputType === "deleteByCut";
-    if (insertion || deletion) {
+    if (insertion || deletion || structural || line) {
       refreshFromEdit();
       return;
     }
@@ -204,14 +218,21 @@ export function mountCaretComplete(textarea, provider, { suggest = "caret" } = {
   });
 
   textarea.addEventListener("beforeinput", (event) => {
-    if (composing || event.isComposing || !open) return;
+    if (composing || event.isComposing) return;
     if (event.inputType !== "insertLineBreak" && event.inputType !== "insertParagraph") return;
+    if (breakHandled) {
+      breakHandled = false;
+      event.preventDefault();
+      return;
+    }
+    if (!open) return;
     event.preventDefault();
     accept();
   });
 
   textarea.addEventListener("keydown", (event) => {
     if (composing || event.isComposing) return;
+    if (event.key === "Enter") breakHandled = true;
     const shortcut = (event.ctrlKey || event.metaKey) && event.key === " " && !event.altKey;
     if (shortcut) {
       event.preventDefault();
@@ -256,9 +277,13 @@ export function mountCaretComplete(textarea, provider, { suggest = "caret" } = {
       event.preventDefault();
       moveTo(-1);
     } else if (event.key === "Enter") {
+      breakHandled = true;
       event.preventDefault();
       accept();
     }
+  });
+  textarea.addEventListener("keyup", (event) => {
+    if (event.key === "Enter") breakHandled = false;
   });
 
   menu.addEventListener("mousedown", (event) => {
@@ -291,7 +316,16 @@ export function mountCaretComplete(textarea, provider, { suggest = "caret" } = {
   });
   textarea.addEventListener("scroll", () => place(), { passive: true });
   window.addEventListener("resize", () => place());
+  document.addEventListener(DISPLAY_PREFERENCES_EVENT, () => place());
   window.addEventListener("scroll", () => place(), true);
+  const viewport = window.visualViewport;
+  const onViewport = () => place();
+  viewport?.addEventListener("resize", onViewport);
+  viewport?.addEventListener("scroll", onViewport);
+  window.addEventListener("pagehide", () => {
+    viewport?.removeEventListener("resize", onViewport);
+    viewport?.removeEventListener("scroll", onViewport);
+  }, { once: true });
   document.addEventListener("pointerdown", (event) => {
     if (suppress || composing) return;
     if (menu.contains(event.target)) return;
@@ -306,66 +340,5 @@ export function mountCaretComplete(textarea, provider, { suggest = "caret" } = {
 }
 
 function caretRect(textarea) {
-  const style = getComputedStyle(textarea);
-  const box = textarea.getBoundingClientRect();
-  const mirror = document.createElement("div");
-  mirror.style.position = "fixed";
-  mirror.style.left = `${box.left}px`;
-  mirror.style.top = `${box.top}px`;
-  mirror.style.visibility = "hidden";
-  mirror.style.pointerEvents = "none";
-  mirror.style.overflow = "hidden";
-  mirror.style.whiteSpace = "pre";
-  mirror.style.overflowWrap = "normal";
-  mirror.style.boxSizing = "border-box";
-  mirror.style.width = `${textarea.offsetWidth}px`;
-  mirror.style.height = `${textarea.offsetHeight}px`;
-  mirror.style.border = style.border;
-  mirror.style.padding = style.padding;
-  mirror.style.font = style.font;
-  mirror.style.lineHeight = style.lineHeight;
-  mirror.style.letterSpacing = style.letterSpacing;
-  mirror.style.tabSize = style.tabSize || "2";
-  const before = document.createTextNode(textarea.value.slice(0, textarea.selectionStart));
-  const mark = document.createElement("span");
-  mark.textContent = "\u200b";
-  mirror.append(before, mark);
-  document.body.append(mirror);
-  mirror.scrollTop = textarea.scrollTop;
-  mirror.scrollLeft = textarea.scrollLeft;
-  const rect = mark.getBoundingClientRect();
-  mirror.remove();
-  return rect;
-}
-
-function placeMenu(menu, anchor) {
-  const margin = 8;
-  const room = Math.max(80, window.innerHeight - margin * 2);
-  const width = Math.min(320, Math.max(160, window.innerWidth - margin * 2));
-  menu.style.position = "fixed";
-  menu.style.width = `${width}px`;
-  menu.style.maxHeight = `${Math.min(240, room)}px`;
-  menu.style.overflow = "auto";
-  let left = Math.min(Math.max(margin, anchor.left), window.innerWidth - margin - width);
-  menu.style.left = `${left}px`;
-  menu.style.top = `${margin}px`;
-  if (!menu.matches(":popover-open")) menu.showPopover();
-  const height = menu.getBoundingClientRect().height;
-  const spaceBelow = window.innerHeight - anchor.bottom - margin;
-  const spaceAbove = anchor.top - margin;
-  let top = anchor.bottom + 4;
-  if (height > spaceBelow && spaceAbove >= spaceBelow) top = anchor.top - height - 4;
-  if (top + height > window.innerHeight - margin) top = window.innerHeight - margin - height;
-  if (top < margin) top = margin;
-  menu.style.top = `${top}px`;
-  const placed = menu.getBoundingClientRect();
-  if (placed.bottom > window.innerHeight - margin) {
-    menu.style.top = `${margin}px`;
-    menu.style.maxHeight = `${room}px`;
-  }
-  const again = menu.getBoundingClientRect();
-  if (again.right > window.innerWidth - margin) {
-    left = Math.max(margin, window.innerWidth - margin - again.width);
-    menu.style.left = `${left}px`;
-  }
+  return measureCaretRect(textarea);
 }

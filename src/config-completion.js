@@ -2,8 +2,7 @@
 
 import { analyzeBlocks } from "./config-blocks.js";
 import { tokenize } from "./config-grammar.js";
-import { selectorFieldList, selectorOperation, remainingFields } from "./config-schema.js";
-import { continueAfterValue, descriptorAt, emptyFieldText } from "./config-structure.js";
+import { continueAfterValue, descriptorAt, editSite, emptyFieldText, frameRemainder, slotPlan } from "./config-structure.js";
 
 const CALL_TYPES = new Set(["Arithmetic", "Constant", "Decider", "Selector"]);
 const PORTS = new Map([
@@ -23,12 +22,13 @@ export function completionContext(text, start, end = start) {
   const span = pathAround(text, tokens, to);
   const walk = walkStructure(text, tokens, to, span);
   const context = decide(text, to, span, walk);
-  return {
+  const merged = {
     ...context,
     ...splitPathQuery(context.query),
     selectionStart: from,
     selectionEnd: to,
   };
+  return { ...merged, suggest: wantsMenu(text, to, merged) };
 }
 
 /** Уже введённый путь и текущий неполный сегмент. Точка на конце оставляет сегмент пустым. */
@@ -87,6 +87,7 @@ function none(text, from, to) {
     nullable: false,
     signalContext: null,
     slice: "",
+    suggest: false,
   };
 }
 
@@ -184,10 +185,7 @@ function valueKind(text, walk, query, range) {
 function keyList(text, walk) {
   const frame = [...walk.frames].reverse().find((item) => item.kind === "object");
   if (!frame) return [];
-  if (frame.schema.kind === "device" && frame.owner === "Selector") {
-    return selectorKeys(text, frame.start).filter((name) => !frame.seen.has(name));
-  }
-  return remainingFields(frame.schema, frame.seen);
+  return frameRemainder(text, frame).remaining;
 }
 
 function fieldSpec(walk, field) {
@@ -225,11 +223,6 @@ function kindFromSpec(text, walk, spec, query, range) {
   if (spec.value === "group") return { kind: "group", field };
   if (spec.value === "object" && !spec.array && spec.nullable) return { kind: "literal", field, options: ["null"] };
   return null;
-}
-
-function selectorKeys(text, start) {
-  const slice = text.slice(start, objectExtent(text, start));
-  return selectorFieldList(selectorOperation(slice));
 }
 
 function signalRole(owner, frames, field) {
@@ -296,7 +289,13 @@ function fieldSlot(text, context, name) {
       pairs: [],
     };
   }
-  const built = emptyFieldText(name, descriptorAt(text, context.caret ?? context.range.end, name));
+  const at = context.caret ?? context.range.end;
+  const planned = slotPlan(text, at, name);
+  const trail = tail.beforeField ? "gap" : planned.trail;
+  const built = emptyFieldText(name, descriptorAt(text, at, name), {
+    lead: leadAt(text, context.range.start, planned.lead),
+    trail,
+  });
   const origin = context.range.start;
   return {
     text: built.text,
@@ -305,6 +304,24 @@ function fieldSlot(text, context, name) {
     reopen: true,
     pairs: built.pairs.map((pair) => ({ open: origin + pair.open, close: origin + pair.close })),
   };
+}
+
+function leadAt(text, origin, lead) {
+  if (lead !== " ") return lead;
+  const before = text[origin - 1];
+  if (before === " " || before === "\t") return "";
+  return " ";
+}
+
+function wantsMenu(text, caret, context) {
+  if (!context || context.kind === "none") return false;
+  if (context.query) return true;
+  const at = context.range?.start ?? caret;
+  if (/[.:][ \t]*$/u.test(String(text).slice(0, at))) return true;
+  const site = editSite(text, caret);
+  if (site.slot === "field" && context.kind === "key") return true;
+  if (site.slot === "value" && context.kind !== "type") return true;
+  return false;
 }
 
 function continuePath(text, context, name) {
@@ -356,7 +373,8 @@ function fieldTail(text, end) {
     return { empty: false, end };
   }
   if (text[index] === ",") return { empty: true, end: index + 1 };
-  if (boundary(text[index])) return { empty: true, end };
+  if (boundary(text[index])) return { empty: true, end: index };
+  if (/[A-Za-z_$]/u.test(text[index] ?? "")) return { empty: true, end: index, beforeField: true };
   return { empty: false, end };
 }
 

@@ -232,3 +232,52 @@ test("временная запятая Enter снимается формати�
   assert.equal(formatted.text.includes("null,\n"), false);
   assert.match(formatted.text, /red_input: null\n/);
 });
+
+test("Enter после операнда продолжает внешний объект одной строкой", () => {
+  const source = `Arithmetic({
+  red_input: red_1,
+  red_output: red_1,
+  left_operand: { constant: 20 }|
+})`;
+  const { shown } = typed(source, null, [], "insertLineBreak");
+  assert.equal(shown, `Arithmetic({
+  red_input: red_1,
+  red_output: red_1,
+  left_operand: { constant: 20 },
+  |
+})`);
+  assert.equal(shown.includes("\n\n"), false);
+  const { text, offset } = place(shown);
+  const context = completionContext(text, offset);
+  assert.equal(context.suggest, true);
+  assert.equal(context.kind, "key");
+  assert.equal(context.owner, "Arithmetic");
+  assert.equal(context.keys.includes("right_operand"), true);
+  assert.equal(context.keys.includes("constant"), false);
+});
+
+test("Enter после запятой остаётся в том же элементе массива", () => {
+  const { shown } = typed(
+    "Constant({ enabled: false, signals: [{signal: Signal.Logistic.wooden_chest,|}] })",
+    null,
+    [],
+    "insertLineBreak",
+  );
+  assert.match(shown, /wooden_chest,\n\t\|/);
+  assert.equal((shown.match(/\{/g) ?? []).length, 2);
+  const { text, offset } = place(shown);
+  const context = completionContext(text, offset);
+  assert.deepEqual(context.keys, ["constant"]);
+  assert.equal(context.suggest, true);
+});
+
+test("повторная запятая не дублирует разделитель", () => {
+  const source = "Constant({ enabled: false, signals: [{signal: Signal.Logistic.wooden_chest,|}] })";
+  const { text, offset } = place(source);
+  const again = planStructuralInput(text, { inputType: "insertText", data: ",", start: offset, end: offset });
+  assert.equal(again.text, text);
+  assert.equal(again.caret, offset);
+  const before = text.indexOf(",");
+  const held = planStructuralInput(text, { inputType: "insertText", data: ",", start: before, end: before });
+  assert.equal(held.text, text);
+});

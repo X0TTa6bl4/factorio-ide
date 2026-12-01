@@ -1,0 +1,133 @@
+{
+  "realKeyboard": false,
+  "realPhone": false,
+  "keyboardEmulation": "visualViewport override",
+  "scenario": {
+    "fontSize": "20px",
+    "wrap": "on",
+    "counter": "3",
+    "caret": ")",
+    "collapsed": true,
+    "preferencesKey": "f-logic.preferences.v1:/factorio-ide",
+    "draftKey": "f-logic.draft.v1:/factorio-ide:workbench",
+    "tickGrow": 7.81,
+    "speedHeight": 32,
+    "playHeight": 36
+  },
+  "keyboard": {
+    "emulated": true,
+    "coarse": true,
+    "hintInside": true,
+    "focusOutline": "solid"
+  },
+  "pages": [
+    {
+      "pathname": "/",
+      "width": 1440,
+      "stable": true,
+      "items": 5
+    },
+    {
+      "pathname": "/pages/configure/",
+      "width": 1440,
+      "stable": true,
+      "items": 5
+    },
+    {
+      "pathname": "/pages/event/",
+      "width": 1440,
+      "stable": true,
+      "items": 5
+    },
+    {
+      "pathname": "/pages/debugger/",
+      "width": 1440,
+      "stable": true,
+      "items": 5
+    },
+    {
+      "pathname": "/pages/circuit/",
+      "width": 1440,
+      "stable": true,
+      "items": 5
+    },
+    {
+      "pathname": "/pages/networks/",
+      "width": 1440,
+      "stable": true,
+      "items": 5
+    },
+    {
+      "pathname": "/pages/project/",
+      "width": 1440,
+      "stable": true,
+      "items": 5
+    },
+    {
+      "pathname": "/pages/examples/",
+      "width": 1440,
+      "stable": true,
+      "items": 5
+    },
+    {
+      "pathname": "/pages/docs/",
+      "width": 1440,
+      "stable": true,
+      "items": 2
+    },
+    {
+      "pathname": "/",
+      "width": 390,
+      "stable": true,
+      "items": 5
+    },
+    {
+      "pathname": "/pages/configure/",
+      "width": 390,
+      "stable": true,
+      "items": 5
+    },
+    {
+      "pathname": "/pages/event/",
+      "width": 390,
+      "stable": true,
+      "items": 5
+    },
+    {
+      "pathname": "/pages/debugger/",
+      "width": 390,
+      "stable": true,
+      "items": 5
+    },
+    {
+      "pathname": "/pages/circuit/",
+      "width": 390,
+      "stable": true,
+      "items": 5
+    },
+    {
+      "pathname": "/pages/networks/",
+      "width": 390,
+      "stable": true,
+      "items": 5
+    },
+    {
+      "pathname": "/pages/project/",
+      "width": 390,
+      "stable": true,
+      "items": 5
+    },
+    {
+      "pathname": "/pages/examples/",
+      "width": 390,
+      "stable": true,
+      "items": 5
+    },
+    {
+      "pathname": "/pages/docs/",
+      "width": 390,
+      "stable": true,
+      "items": 2
+    }
+  ]
+}

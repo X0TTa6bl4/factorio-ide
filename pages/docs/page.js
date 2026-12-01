@@ -1,7 +1,12 @@
 /** Публичное руководство: дерево и статьи из реестра, поведение — из библиотеки. */
 
 import { mountDocumentation } from "../../ui/scripts/docs.js";
+import { bindEditorFocus } from "../../ui/scripts/widgets.js";
+import { fillPaint, mountCodePaint } from "../code-paint.js";
+import { DISPLAY_PREFERENCES_EVENT } from "../../src/preferences.js";
 import { DOC_GROUPS, DOC_HOME, DOC_SAMPLES, docArticles } from "./content.js";
+import { mountDocExamples, renderDocExample } from "./examples.js";
+import { exampleLanguage, painterFor } from "./highlight.js";
 
 const articles = docArticles();
 const bySlug = new Map(articles.map((article) => [article.slug, article]));
@@ -35,10 +40,13 @@ function addHtml(parent, html) {
 }
 
 function figure(block) {
-  const sample = DOC_SAMPLES[block.sample];
+  const sample = block.sample ? DOC_SAMPLES[block.sample] : null;
+  const text = sample ? sample.text : block.text ?? "";
+  const language = block.language ?? (sample ? "configuration" : "");
   const box = document.createElement("figure");
   box.className = "fl-docs__code";
   box.dataset.docCode = "";
+  if (language) box.dataset.docLang = language;
   const caption = document.createElement("figcaption");
   const name = document.createElement("span");
   name.textContent = block.caption;
@@ -48,22 +56,83 @@ function figure(block) {
   button.dataset.docCopy = "";
   button.textContent = "Копировать";
   caption.append(name, button);
-  const pre = document.createElement("pre");
-  pre.tabIndex = 0;
-  pre.setAttribute("aria-label", block.label);
-  const code = document.createElement("code");
-  code.textContent = sample.text;
-  pre.append(code);
   const status = document.createElement("p");
   status.className = "fl-docs__copy-status";
   status.role = "status";
   status.ariaLive = "polite";
   status.dataset.docCopyStatus = "";
-  box.append(caption, pre, status);
+  box.append(caption, readOnlyCode(text, block.label, language), status);
   return box;
 }
 
+function readOnlyCode(text, label, language) {
+  const paint = painterFor(language);
+  if (!paint) {
+    const pre = document.createElement("pre");
+    pre.tabIndex = 0;
+    pre.setAttribute("aria-label", label);
+    const code = document.createElement("code");
+    code.textContent = text;
+    pre.append(code);
+    return pre;
+  }
+  const editor = document.createElement("div");
+  editor.className = "fl-editor fl-editor--read";
+  const area = document.createElement("textarea");
+  area.className = "fl-textarea";
+  area.readOnly = true;
+  area.spellcheck = false;
+  area.wrap = "off";
+  area.autocomplete = "off";
+  area.autocapitalize = "off";
+  area.rows = Math.max(1, text.split("\n").length);
+  area.value = text;
+  area.setAttribute("aria-label", label);
+  area.setAttribute("aria-readonly", "true");
+  editor.append(area);
+  bindEditorFocus(editor, area);
+  mountCodePaint(area, paint, null, { literal: true });
+  return editor;
+}
+
+function fitReadCode(editor) {
+  const area = editor.querySelector("textarea");
+  const sheet = editor.querySelector(".fl-editor__sheet");
+  if (!area || !sheet) return;
+  area.wrap = document.documentElement.dataset.codeWrap === "on" ? "soft" : "off";
+  const style = getComputedStyle(area);
+  const fontSize = parseFloat(style.fontSize);
+  const parsedLine = parseFloat(style.lineHeight);
+  const line = Number.isFinite(parsedLine) && parsedLine > 0
+    ? parsedLine
+    : (Number.isFinite(fontSize) ? fontSize * 1.9 : 22.8);
+  const pad = (parseFloat(style.paddingTop) || 0) + (parseFloat(style.paddingBottom) || 0);
+  area.style.height = "0px";
+  const full = Math.max(area.scrollHeight, line + pad);
+  const cap = Math.min(window.innerHeight * 0.7, 28 * 16);
+  const height = Math.max(line + pad, Math.min(full, cap));
+  area.style.height = `${height}px`;
+  sheet.style.height = `${height}px`;
+}
+
+function paintSnippets(root) {
+  for (const code of root.querySelectorAll(".fl-docs__article code")) {
+    if (code.closest(".fl-editor") || code.classList.contains("fl-docs__token")) continue;
+    const language = exampleLanguage(code.textContent);
+    const paint = painterFor(language);
+    if (!paint) continue;
+    const text = code.textContent;
+    fillPaint(code, paint(text));
+    code.classList.add("fl-docs__token");
+    code.dataset.docLang = language;
+  }
+}
+
 function renderBlock(parent, block) {
+  if (block.example) {
+    parent.append(renderDocExample(block));
+    return;
+  }
   if (block.html) {
     addHtml(parent, block.html);
     return;
@@ -79,7 +148,7 @@ function renderBlock(parent, block) {
     parent.append(list);
     return;
   }
-  if (block.sample) {
+  if (block.sample || typeof block.text === "string") {
     parent.append(figure(block));
     return;
   }
@@ -226,6 +295,11 @@ home.append(renderTree());
 const host = root.querySelector("[data-doc-articles]");
 articles.forEach((article, index) => host.append(renderArticle(article, index, articles)));
 host.append(renderMissing());
+paintSnippets(root);
+const fitReaders = () => root.querySelectorAll(".fl-editor--read").forEach(fitReadCode);
+fitReaders();
+window.addEventListener("resize", fitReaders);
+document.addEventListener(DISPLAY_PREFERENCES_EVENT, fitReaders);
 
 for (const item of root.querySelectorAll("[data-doc-target]")) {
   if (!knownTarget(item.dataset.docTarget)) {
@@ -234,3 +308,4 @@ for (const item of root.querySelectorAll("[data-doc-target]")) {
 }
 
 mountDocumentation(root);
+mountDocExamples(root);

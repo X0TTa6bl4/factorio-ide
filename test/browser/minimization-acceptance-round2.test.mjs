@@ -169,8 +169,14 @@ async function writeLines(page, selector, count) {
 }
 
 async function openMenu(page) {
-  await page.getByRole("button", { name: "Меню" }).click();
-  await page.waitForFunction(() => document.querySelector("[data-topbar-menu]")?.open === true);
+  await page.locator("[data-topbar-menu] summary").click();
+  await page.waitForFunction(() => {
+    const root = document.querySelector("[data-topbar-menu]");
+    const panel = root?.querySelector(".fl-menu__drawer");
+    if (!root?.open || !panel) return false;
+    const box = panel.getBoundingClientRect();
+    return box.width > 0 && box.x >= -1 && box.right <= window.innerWidth + 1;
+  });
 }
 
 test.before(async () => {
@@ -347,7 +353,7 @@ test("раскладка, gutter, меню, масштаб и указатели
     assert.equal(await page.locator(".fl-work-edit #undo").count(), 1);
     assert.equal(await page.locator("h1").evaluate((node) => node.classList.contains("fl-sr")), true);
     assert.equal((await page.locator("#play").innerText()).trim(), "");
-    assert.equal(Math.round((await page.locator("#play").boundingBox()).width), 40);
+    assert.equal(Math.round((await page.locator("#play").boundingBox()).width), 36);
     assert.equal(await page.locator("#speed .fl-selectbox__control").innerText(), "1");
     assert.equal((await page.locator("#step").innerText()).trim(), "");
     assert.equal(await page.locator("#step").getAttribute("aria-label"), "Шаг");
@@ -374,8 +380,10 @@ test("раскладка, gutter, меню, масштаб и указатели
     await page.keyboard.press("Enter");
     await page.waitForFunction(() => document.querySelector("[data-topbar-menu]")?.open === true);
     await page.keyboard.press("Escape");
-    await page.waitForFunction(() => document.querySelector("[data-topbar-menu]")?.open !== true);
-    assert.equal(await summary.evaluate((node) => document.activeElement === node), true);
+    await page.waitForFunction(() => {
+      const menu = document.querySelector("[data-topbar-menu]");
+      return menu?.open !== true && document.activeElement === menu?.querySelector("summary");
+    });
 
     for (const width of WIDTHS) {
       for (const height of HEIGHTS) {

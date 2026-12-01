@@ -55,9 +55,15 @@ async function openPage(prefix, pathname, viewport = { width: 1280, height: 800 
 }
 
 async function openMenu(page) {
-  const menu = page.getByRole("button", { name: "Меню" });
+  const menu = page.locator("[data-topbar-menu] summary");
   await menu.click();
-  await page.waitForFunction(() => document.querySelector("[data-topbar-menu]")?.open === true);
+  await page.waitForFunction(() => {
+    const root = document.querySelector("[data-topbar-menu]");
+    const panel = root?.querySelector(".fl-menu__drawer");
+    if (!root?.open || !panel) return false;
+    const box = panel.getBoundingClientRect();
+    return box.width > 0 && box.x >= -1 && box.right <= window.innerWidth + 1;
+  });
   return menu;
 }
 
@@ -106,7 +112,7 @@ test("клавиатура, клик снаружи, resize и меню на у�
     assert.equal(await summary.evaluate((node) => document.activeElement === node), true);
 
     await openMenu(page);
-    await page.locator("#main").click({ position: { x: 12, y: 12 } });
+    await page.mouse.click(24, 220);
     await page.waitForFunction(() => document.querySelector("[data-topbar-menu]")?.open !== true);
 
     await summary.focus();
@@ -324,6 +330,173 @@ test("вторичная страница очищает черновик ред
     assert.equal(editor.errors.length, 0, editor.errors.join("\n"));
   } finally {
     await editor.context.close();
+  }
+});
+
+test("боковая панель не сдвигает кнопку и зависит от экрана", { timeout: 180_000 }, async () => {
+  const { context, page, errors } = await openPage("", "/", { width: 1440, height: 900 });
+  try {
+    await page.waitForSelector("#document");
+    const summary = page.locator("[data-topbar-menu] summary");
+    assert.equal(await summary.evaluate((node) => Boolean(node.closest(".fl-topbar"))), true);
+    assert.notEqual(await page.locator("body > .fl-topbar .fl-brand").evaluate((node) => getComputedStyle(node).display), "none");
+
+    const scheme = await page.locator("#document").inputValue();
+    const history = await page.evaluate(() => history.length);
+    const href = page.url();
+    const before = await summary.boundingBox();
+    const toolbar = await page.locator("#toolbar").boundingBox();
+    const main = await page.locator("#main").boundingBox();
+    await openMenu(page);
+    const after = await summary.boundingBox();
+    const toolbarAfter = await page.locator("#toolbar").boundingBox();
+    const mainAfter = await page.locator("#main").boundingBox();
+    for (const [left, right, name] of [[before, after, "кнопка"], [toolbar, toolbarAfter, "пульт"], [main, mainAfter, "содержимое"]]) {
+      assert.ok(Math.abs(left.x - right.x) < 1 && Math.abs(left.y - right.y) < 1, name);
+      assert.ok(Math.abs(left.width - right.width) < 1 && Math.abs(left.height - right.height) < 1, name);
+    }
+    assert.equal(await page.locator("#document").inputValue(), scheme);
+    assert.equal(await page.evaluate(() => history.length), history);
+    assert.equal(page.url(), href);
+    assert.equal(await page.locator(".fl-menu__drawer").evaluate((node) => node.tagName), "DIV");
+    assert.equal(await page.locator("dialog[open]").count(), 0);
+    assert.equal(await page.getByRole("button", { name: "Меню", exact: true }).count(), 1);
+    assert.equal(await summary.evaluate((node) => {
+      const rect = node.getBoundingClientRect();
+      return node.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2));
+    }), true);
+    assert.equal(await page.evaluate(() => document.activeElement?.classList.contains("fl-menu__drawer")), true);
+    await page.keyboard.press("Tab");
+    assert.equal(await page.locator("[data-drawer-close]").evaluate((node) => document.activeElement === node), true);
+    await page.keyboard.press("Shift+Tab");
+    assert.equal(await summary.evaluate((node) => document.activeElement === node), true);
+    await summary.click();
+    await page.waitForFunction(() => document.querySelector("[data-topbar-menu]")?.open !== true);
+    assert.equal(await summary.evaluate((node) => document.activeElement === node), true);
+
+    await openMenu(page);
+    await page.locator("[data-drawer-close]").click();
+    await page.waitForFunction(() => {
+      const menu = document.querySelector("[data-topbar-menu]");
+      return menu?.open !== true && document.activeElement === menu?.querySelector("summary");
+    });
+
+    await openMenu(page);
+    await page.getByRole("button", { name: "Настройки" }).click();
+    await page.waitForFunction(() => document.querySelector("[data-display-settings]")?.open === true);
+    assert.equal(await page.locator("[data-topbar-menu]").evaluate((node) => node.open), false);
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => !document.querySelector("[data-display-settings]")?.open && document.activeElement === document.querySelector("[data-topbar-menu] summary"));
+
+    for (const [width, height] of [[390, 800], [844, 390], [932, 430]]) {
+      await page.setViewportSize({ width, height });
+      await page.waitForFunction(() => document.querySelector("[data-topbar-menu] summary")?.closest(".fl-compact-toolbar"));
+      const place = await page.evaluate(() => {
+        const button = document.querySelector("[data-topbar-menu] summary");
+        const header = document.querySelector("body > .fl-topbar");
+        const heading = document.querySelector("h1");
+        const toolbarBox = document.querySelector("#toolbar").getBoundingClientRect();
+        return {
+          inToolbar: Boolean(button.closest(".fl-compact-toolbar")),
+          first: button.closest(".fl-compact-toolbar")?.firstElementChild.classList.contains("fl-compact-toolbar__menu"),
+          collapsed: header.classList.contains("fl-topbar--collapsed"),
+          brand: getComputedStyle(header.querySelector(".fl-brand")).display,
+          heading: heading.textContent,
+          headingDisplay: getComputedStyle(heading).display,
+          headingHidden: Boolean(heading.closest("[aria-hidden='true']")),
+          toolbarTop: toolbarBox.top,
+        };
+      });
+      assert.equal(place.inToolbar, true, `${width}x${height}`);
+      assert.equal(place.first, true, `${width}x${height}`);
+      assert.equal(place.collapsed, true, `${width}x${height}`);
+      assert.equal(place.brand, "none", `${width}x${height}`);
+      assert.equal(place.heading, "Редактор", `${width}x${height}`);
+      assert.notEqual(place.headingDisplay, "none", `${width}x${height}`);
+      assert.equal(place.headingHidden, false, `${width}x${height}`);
+      assert.ok(place.toolbarTop < 30, `${width}x${height} ${place.toolbarTop}`);
+      const parked = await summary.boundingBox();
+      await openMenu(page);
+      const moved = await summary.boundingBox();
+      assert.ok(Math.abs(parked.x - moved.x) < 1 && Math.abs(parked.y - moved.y) < 1, `${width}x${height}`);
+      assert.equal(await page.locator("#document").inputValue(), scheme);
+      await page.keyboard.press("Escape");
+    }
+
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 390, height: 800 });
+    await openMenu(page);
+    assert.equal(await page.locator(".fl-menu__drawer").evaluate((node) => getComputedStyle(node).transitionDuration), "0s");
+    await page.keyboard.press("Escape");
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+
+    await page.locator("#document").focus();
+    await page.setViewportSize({ width: 390, height: 420 });
+    const keyboardBox = await summary.boundingBox();
+    assert.ok(keyboardBox.y + keyboardBox.height <= 421);
+    await openMenu(page);
+    const keyboardOpen = await summary.boundingBox();
+    assert.ok(Math.abs(keyboardOpen.x - keyboardBox.x) < 1 && Math.abs(keyboardOpen.y - keyboardBox.y) < 1);
+    const panel = await page.locator(".fl-menu__drawer").boundingBox();
+    assert.ok(panel.y >= -1 && panel.y + panel.height <= 421);
+    await page.keyboard.press("Escape");
+    assert.equal(errors.length, 0, errors.join("\n"));
+  } finally {
+    await context.close();
+  }
+
+  for (const [pathname, heading] of [["/pages/docs/", ""], ["/pages/examples/", "Примеры"], ["/pages/project/", "Схема"]]) {
+    const opened = await openPage("", pathname, { width: 390, height: 800 });
+    try {
+      const place = await opened.page.evaluate(() => {
+        const button = document.querySelector("[data-topbar-menu] summary");
+        const brand = document.querySelector("body .fl-topbar .fl-brand");
+        return {
+          inHeader: Boolean(button.closest(".fl-topbar")),
+          inToolbar: Boolean(button.closest(".fl-compact-toolbar")),
+          brand: getComputedStyle(brand).display,
+        };
+      });
+      assert.equal(place.inHeader, true, pathname);
+      assert.equal(place.inToolbar, false, pathname);
+      assert.notEqual(place.brand, "none", pathname);
+      if (heading) assert.equal(await opened.page.getByRole("heading", { name: heading }).count(), 1);
+      assert.equal(opened.errors.length, 0, opened.errors.join("\n"));
+    } finally {
+      await opened.context.close();
+    }
+  }
+
+  const event = await openPage("", "/pages/event/", { width: 390, height: 800 });
+  try {
+    await event.page.locator("#open-editor").waitFor();
+    const place = await event.page.evaluate(() => {
+      const button = document.querySelector("[data-topbar-menu] summary");
+      const heading = document.querySelector("h1");
+      return {
+        inToolbar: Boolean(button.closest(".fl-compact-toolbar")),
+        brand: getComputedStyle(document.querySelector(".fl-brand")).display,
+        heading: heading.textContent,
+        headingBox: heading.getBoundingClientRect().height,
+        link: document.querySelector("#open-editor").getBoundingClientRect().height,
+      };
+    });
+    assert.equal(place.inToolbar, true);
+    assert.equal(place.brand, "none");
+    assert.equal(place.heading, "Сценарий");
+    assert.ok(place.headingBox > 8);
+    assert.ok(place.link > 8);
+    assert.equal(event.errors.length, 0, event.errors.join("\n"));
+  } finally {
+    await event.context.close();
+  }
+
+  const prefixed = await openPage("/factorio-ide", "/", { width: 390, height: 800 });
+  try {
+    assert.equal(await prefixed.page.locator("[data-topbar-menu] summary").evaluate((node) => Boolean(node.closest(".fl-compact-toolbar"))), true);
+    assert.equal(prefixed.errors.length, 0, prefixed.errors.join("\n"));
+  } finally {
+    await prefixed.context.close();
   }
 });
 

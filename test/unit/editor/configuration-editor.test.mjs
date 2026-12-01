@@ -281,7 +281,7 @@ arithmetic adder = new Arithmetic({
 
 test("ED-A2 каталоговый сигнал не удаляется и не получает _new", () => {
   const before = Signal.Logistic.wooden_chest;
-  const editor = createConfigurationEditor({ text: "wire red_1 {}\n" });
+  const editor = createConfigurationEditor({ text: "Constant({ enabled: true })\n" });
   assert.equal(Signal.Logistic.wooden_chest, before);
   const items = editor.suggestions({ kind: "signal", role: "channel", query: chest });
   assert.equal(items.items.some((item) => item.kind === "new" || item.kind === "create"), false);
@@ -330,8 +330,7 @@ test("ED-A3 устаревшая revision не меняет документ, а
 
 test("кеш подсказок не подтверждает неверный цвет перед запуском", async () => {
   const editor = createConfigurationEditor({
-    text: `wire red_1 {}
-arithmetic adder = new Arithmetic({
+    text: `arithmetic adder = new Arithmetic({
   green_input: red_1,
   left_operand: null,
   right_operand: null,
@@ -389,25 +388,34 @@ test("green_new вставляет свободное имя одной отме
 
 test("неиспользуемая сеть исчезает только из корректного документа", () => {
   const editor = createConfigurationEditor({
-    text: `wire red_1 {}
-wire green_9 {}
-arithmetic adder = new Arithmetic({
+    text: `arithmetic adder = new Arithmetic({
   red_input: red_1,
+  green_output: green_9,
   left_operand: null,
   right_operand: null,
   operation: Arithmetic.Operation.SUM
 })`,
   });
+  assert.equal(editor.index().networks.some((item) => item.name === "green_9"), true);
+  editor.replace(editor.text.replace("green_output: green_9", "green_output: null"));
   assert.equal(editor.text.includes("green_9"), false);
   assert.equal(editor.index().networks.some((item) => item.name === "green_9"), false);
-  const broken = createConfigurationEditor({
-    text: `wire green_9 {}
-arithmetic adder = new Arithmetic({
-  green_input: green_9
-`,
+  const kept = createConfigurationEditor({
+    text: `arithmetic adder = new Arithmetic({
+  red_input: red_1,
+  green_output: green_9,
+  left_operand: null,
+  right_operand: null,
+  operation: Arithmetic.Operation.SUM
+})`,
   });
-  assert.equal(broken.diagnostics.length > 0, true);
-  assert.equal(broken.text.includes("green_9"), true);
+  const green = kept.index().networks.find((item) => item.name === "green_9").id;
+  kept.replace(`arithmetic adder = new Arithmetic({
+  green_output: green_9
+`);
+  assert.equal(kept.diagnostics.length > 0, true);
+  assert.equal(kept.text.includes("green_9"), true);
+  assert.equal(kept.index().networks.find((item) => item.name === "green_9").id, green);
 });
 
 const userArithmetic = `Arithmetic({
@@ -443,7 +451,7 @@ test("простой вызов принимает пример, цвет и п�
   assert.equal(published.signals.some((signal) => signal.constant === 5), true);
 });
 
-test("Constant и Arithmetic в простой форме дают те же тики, что прежняя запись", async () => {
+test("прежняя запись с wire не исполняется, схема без неё публикует ту же сумму", async () => {
   const legacy = `wire red_1 {}
 wire green_1 {}
 constant source = new Constant({
@@ -460,25 +468,33 @@ arithmetic adder = new Arithmetic({
   return: ${chest}
 })`;
   const previous = createConfigurationEditor({ text: legacy });
+  assert.equal(previous.text, legacy);
+  assert.equal(previous.diagnostics.some((item) => item.code === "removed-wire"), true);
+  assert.equal(previous.model(), null);
+  assert.equal((await previous.launch()).applied, false);
+  assert.equal(previous.publication(), null);
   const current = createConfigurationEditor({ text: `Constant({
     enabled: true,
     red_output: red_1,
     signals: [{ signal: ${chest}, constant: 3 }]
   })
   ${userArithmetic}` });
-  await previous.launch();
-  await previous.step();
   await current.launch();
   await current.step();
-  assert.deepEqual(current.publication().networks.map((item) => ({
+  const published = current.publication().networks.find((item) => item.name === "green_1");
+  assert.equal(published.signals.some((signal) => signal.constant === 5), true);
+  const named = createConfigurationEditor({ text: legacy.replace(/wire red_1 \{\}\nwire green_1 \{\}\n/, "") });
+  await named.launch();
+  await named.step();
+  assert.deepEqual(named.publication().networks.map((item) => ({
     name: item.name,
     signals: item.signals,
-  })), previous.publication().networks.map((item) => ({
+  })), current.publication().networks.map((item) => ({
     name: item.name,
     signals: item.signals,
   })));
-  assert.match(previous.text, /new Arithmetic/);
-  assert.equal(previous.index().devices.find((item) => item.kind === "arithmetic").name, "adder");
+  assert.match(named.text, /new Arithmetic/);
+  assert.equal(named.index().devices.find((item) => item.kind === "arithmetic").name, "adder");
 });
 
 test("неверное значение и произвольная функция отклоняются с диапазоном", () => {
@@ -522,9 +538,56 @@ test("правка поля и вставка соседнего вызова с
   assert.equal(editor.index().networks.find((item) => item.name === "red_1").id, network.id);
 });
 
-test("именованный вызов и прежние группы, peers и wire открываются без переписывания", () => {
-  const text = `wire red_1 { label: "сундуки" }
-group plates = new Constant.Group({
+test("два цвета, обратная связь и null создают сети только по портам", async () => {
+  const text = `Constant({
+  enabled: true,
+  red_output: red_main,
+  green_output: null,
+  signals: [{ signal: ${chest}, constant: 2 }]
+})
+Constant({
+  enabled: true,
+  green_output: green_side,
+  signals: [{ signal: ${chest}, constant: 5 }]
+})
+Arithmetic({
+  red_input: red_main,
+  green_input: green_side,
+  green_output: green_side,
+  left_operand: { red: true, green: true, signal: ${chest} },
+  right_operand: { constant: 0 },
+  operation: Arithmetic.Operation.SUM,
+  return: ${chest}
+})`;
+  const editor = createConfigurationEditor({ text });
+  assert.equal(editor.diagnostics.map((item) => item.message).join("\n"), "");
+  assert.equal(editor.text.includes("wire "), false);
+  const names = editor.index().networks.map((item) => item.name).sort();
+  assert.deepEqual(names, ["green_side", "red_main"]);
+  assert.equal(editor.index().networks.find((item) => item.name === "red_main").color, "red");
+  assert.equal(editor.index().networks.find((item) => item.name === "green_side").color, "green");
+  assert.equal(editor.index().networks.filter((item) => item.name === "green_side").length, 1);
+  const greenId = editor.index().networks.find((item) => item.name === "green_side").id;
+  editor.replace(text.replace("constant: 2", "constant: 4"));
+  assert.equal(editor.index().networks.find((item) => item.name === "green_side").id, greenId);
+  const listed = editor.suggestions({ offset: 0 });
+  assert.equal(listed.items.some((item) => item.name === "wire" || item.insert === "wire"), false);
+  const probe = createConfigurationEditor({ text: "wire red_1 { }" });
+  const fields = probe.suggestions({ offset: probe.text.indexOf("}") });
+  assert.equal(fields.items.some((item) => item.name === "label"), false);
+  assert.equal(probe.text, "wire red_1 { }");
+  assert.equal(probe.model(), null);
+  await editor.launch();
+  await editor.step();
+  const red = editor.publication().networks.find((item) => item.name === "red_main");
+  assert.equal(red.signals.some((signal) => signal.constant === 4), true);
+  assert.equal(editor.publication().networks.some((item) => item.name === "green_side"), true);
+  assert.equal(editor.publication().networks.some((item) => item.name == null), false);
+});
+
+test("именованный вызов и прежние группы с peers открываются, wire не переписывается и не исполняется", () => {
+  const wire = `wire red_1 { label: "сундуки" }\n`;
+  const body = `group plates = new Constant.Group({
   name: "plates",
   filters: [{ signal: ${chest}, min: 1, max: null }]
 })
@@ -538,17 +601,23 @@ Arithmetic source({
 event clock = new EventCombinator({ run: { every_tick: true, input_changed: false } })
 event other = new EventCombinator({ run: { every_tick: false, input_changed: true } })
 peers clock { receiver: other }`;
+  const text = wire + body;
   const editor = createConfigurationEditor({ text });
-  assert.equal(editor.diagnostics.map((item) => item.message).join("\n"), "");
   assert.equal(editor.text, text);
+  assert.equal(editor.diagnostics.some((item) => item.code === "removed-wire"), true);
+  assert.equal(editor.model(), null);
+  assert.equal((editor.format()).applied, false);
+  assert.equal(editor.text, text);
+  editor.replace(body);
+  assert.equal(editor.diagnostics.map((item) => item.message).join("\n"), "");
   assert.equal(editor.index().devices.find((item) => item.name === "source").kind, "arithmetic");
   assert.deepEqual(editor.model().peers, [{ source: "clock", receiver: "other" }]);
   const deviceId = editor.index().devices.find((item) => item.name === "source").id;
   const networkId = editor.index().networks.find((item) => item.name === "red_1").id;
-  editor.replace(text.replace('label: "сундуки"', 'label: "ящики"'));
+  editor.replace(body.replace("constant: 1", "constant: 2"));
   assert.equal(editor.index().devices.find((item) => item.name === "source").id, deviceId);
   assert.equal(editor.index().networks.find((item) => item.name === "red_1").id, networkId);
-  assert.match(editor.text, /wire red_1/);
+  assert.equal(editor.text.includes("wire "), false);
   assert.match(editor.text, /new EventCombinator/);
 });
 
@@ -904,4 +973,16 @@ test("блокирующие ошибки несут диапазон токен
   assert.equal(clean.diagnostics.length, 0);
   assert.equal(clean.canLaunch, true);
   assert.equal(clean.text.includes("SSignal"), false);
+});
+
+test("правка снимает прежний диапазон неполного Arithmetic", () => {
+  const editor = createConfigurationEditor({
+    text: "Arithmetic({ left_operand: { constant: 20 } })",
+  });
+  const missing = editor.diagnostics.find((item) => item.field?.endsWith("right_operand"));
+  assert.equal(missing?.code, "missing-field");
+  const stale = { ...missing };
+  editor.replace("Arithmetic({ left_operand: { constant: 20 }, right_operand: { constant: 1 }, operation: Arithmetic.Operation.SUM })");
+  assert.equal(editor.diagnostics.some((item) => item.code === "missing-field"), false);
+  assert.equal(editor.diagnostics.some((item) => item.revision === stale.revision && item.field === stale.field), false);
 });

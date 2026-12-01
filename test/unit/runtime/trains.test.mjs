@@ -761,8 +761,7 @@ test("TR-11 снимок восстанавливает маршрут без о
 });
 
 test("текст и файл схемы собирают станцию и поезд", async () => {
-  const text = `wire red_stop {}
-train loco = new Train({
+  const text = `train loco = new Train({
   route: [stop],
   transit: 1,
   at: 0
@@ -777,8 +776,7 @@ station stop = new Station({
   const built = buildPrepared(checked.prepared, [], networks, new Map());
   assert.equal(built.devices[0].device instanceof Train, true);
   assert.equal(built.devices[1].device instanceof Station, true);
-  const rejected = checkConfiguration(`wire red_bus {}
-station stop = new Station({ red_output: red_bus })
+  const rejected = checkConfiguration(`station stop = new Station({ red_output: red_bus })
 train loco = new Train({ route: [stop, 1], transit: 1, at: 0 })`);
   assert.ok(rejected.diagnostics.some((item) => item.code === "invalid-depart"));
   assert.ok(rejected.diagnostics.some((item) => item.code === "unknown-station"));
@@ -788,8 +786,7 @@ train loco = new Train({ route: [stop, 1], transit: 1, at: 0 })`);
   at: 0
 })`);
   assert.ok(unnamed.diagnostics.some((item) => item.code === "unknown-station"));
-  const orphan = checkConfiguration(`wire red_bus {}
-station stop = new Station({ red_output: red_bus })
+  const orphan = checkConfiguration(`station stop = new Station({ red_output: red_bus })
 train loco = new Train({ route: [stop], transit: 1, at: 0 })`);
   assert.ok(orphan.diagnostics.some((item) => item.code === "unknown-station"));
   const bare = checkConfiguration("train loco = new Train({ transit: 1, at: 0 })");

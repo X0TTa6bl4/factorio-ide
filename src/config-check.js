@@ -5,7 +5,7 @@ import { compareText } from "./compare.js";
 import { Constant } from "./constant.js";
 import { analyzeBlocks } from "./config-blocks.js";
 import { parseConfiguration } from "./config-grammar.js";
-import { objectType } from "./config-schema.js";
+import { absentRequired, elementSchema, objectType, schemaFor, selectorOperation } from "./config-schema.js";
 import { Decider } from "./decider.js";
 import { Lamp } from "./lamp.js";
 import { Station, Train } from "./train.js";
@@ -641,7 +641,7 @@ function checkOperandField(config, name, device, side, fieldBase, diagnostics) {
   diagnostics.push(...diagnoseOperand(copy, { field, device, side }));
 }
 
-function resolvePorts(config, fieldBase, declared, diagnostics, uses) {
+function resolvePorts(config, fieldBase, diagnostics, uses) {
   const resolved = { ...config };
   for (const [name, color] of Object.entries(PORTS)) {
     if (!Object.hasOwn(config, name) || config[name] === null || config[name] === undefined) continue;
@@ -739,8 +739,8 @@ function networkStubs(names) {
   return new Map([...names].map((name) => [name, { name, color: parseNetworkName(name).color }]));
 }
 
-function referencedNames(declared, uses) {
-  const names = new Set(declared);
+function referencedNames(uses) {
+  const names = new Set();
   for (const use of uses) {
     if (use.startsWith("network:")) names.add(use.slice(8));
   }
@@ -769,6 +769,148 @@ function swap(value, networks, groups, devices = new Map()) {
     copy[key] = swap(item, networks, groups, devices);
   }
   return copy;
+}
+
+function statementFor(statements, item) {
+  if (!item?.name) return null;
+  return statements.find((statement) => statement.type === "device" && statement.name === item.name) ?? null;
+}
+
+function classHeader(text, statement) {
+  const name = statement?.className;
+  if (!name || !statement.range) return null;
+  const slice = text.slice(statement.range.start, statement.range.end);
+  const at = slice.lastIndexOf(name);
+  if (at < 0) return null;
+  const start = statement.range.start + at;
+  return { start, end: start + name.length, role: "block" };
+}
+
+function retargetField(error, gap) {
+  return {
+    ...error,
+    message: gap.message,
+    field: gap.field,
+    expected: gap.expected,
+    received: "отсутствует",
+    related: gap.related ?? [],
+    links: [],
+    range: gap.range,
+    binding: "insert",
+    precise: true,
+    block: gap.block ?? error.block,
+  };
+}
+
+function withHeader(text, statement, item) {
+  if (!item || !statement) return item;
+  const header = classHeader(text, statement);
+  if (!header) return item;
+  const links = [...(item.links ?? [])];
+  if (!links.some((link) => link.role === "block" && link.start === header.start)) links.push(header);
+  return { ...item, links };
+}
+
+function closingCallParen(block, parent) {
+  let current = parent.get(block) ?? null;
+  while (current) {
+    if (current.kind === "paren") {
+      const close = current.close;
+      if (
+        current.boundary === "exact"
+        && current.reliable !== false
+        && close?.exact === true
+        && Number.isInteger(close.start)
+        && Number.isInteger(close.end)
+        && close.end > close.start
+      ) {
+        return { start: close.start, end: close.end };
+      }
+      return null;
+    }
+    current = parent.get(current) ?? null;
+  }
+  return null;
+}
+
+function absentAnchor(text, block, parent) {
+  const closer = closingCallParen(block, parent);
+  if (closer && text.slice(closer.start, closer.end) === ")") return closer;
+  const at = Number.isInteger(block.close?.start) ? block.close.start : block.range?.end;
+  if (!Number.isInteger(at)) return null;
+  return { start: at, end: at };
+}
+
+function reportAbsent(text, structure, statement, field, diagnostics) {
+  if (!statement?.range || statement.range.end <= statement.range.start) return;
+  const { parent, list } = indexBlocks(structure?.blocks);
+  for (const block of list) {
+    if (block.kind !== "object" || block.boundary !== "exact" || block.reliable === false) continue;
+    if (block.range.start < statement.range.start || block.range.end > statement.range.end) continue;
+    const schema = block.element ? elementSchema(block.owner, block.key) : schemaFor(block.owner, block.key);
+    if (!schema || schema.kind === "unknown" || schema.kind === "union" || !schema.descriptors?.length) continue;
+    const seen = new Set((block.fields ?? []).filter((item) => item.name).map((item) => item.name));
+    const selector = block.owner === "Selector" && !block.key && !block.element;
+    const operation = selector ? selectorOperation(text.slice(block.range.start, block.range.end)) : null;
+    const gaps = absentRequired(schema, seen, { selector, operation });
+    if (gaps.missing.length === 0 && !gaps.anyOf) continue;
+    const path = objectPath(block, parent, field);
+    const anchor = absentAnchor(text, block, parent);
+    if (!anchor) continue;
+    for (const name of gaps.missing) {
+      const spec = schema.descriptors.find((item) => item.name === name);
+      diagnostics.push(diagnostic(
+        "missing-field",
+        `Нет поля ${name}`,
+        fieldPath(path, name),
+        spec?.value ?? name,
+        anchor,
+        { received: "отсутствует", binding: "insert" },
+      ));
+    }
+    if (gaps.anyOf) {
+      diagnostics.push(diagnostic(
+        "missing-output",
+        "Нужен хотя бы один канал time",
+        path,
+        gaps.anyOf.join(" | "),
+        anchor,
+        { received: "отсутствует", binding: "insert" },
+      ));
+    }
+  }
+}
+
+function indexBlocks(blocks) {
+  const parent = new Map();
+  const list = [];
+  const walk = (nodes, owner) => {
+    for (const block of nodes ?? []) {
+      parent.set(block, owner ?? null);
+      list.push(block);
+      walk(block.children, block);
+    }
+  };
+  walk(blocks, null);
+  return { parent, list };
+}
+
+function objectPath(block, parent, root) {
+  const parts = [];
+  let current = block;
+  while (current) {
+    const above = parent.get(current);
+    if (current.element && above?.kind === "array") {
+      const objects = (above.children ?? []).filter((child) => child.kind === "object");
+      parts.unshift(String(Math.max(0, objects.indexOf(current))));
+      if (above.key) parts.unshift(above.key);
+      current = parent.get(above);
+      continue;
+    }
+    if (current.key) parts.unshift(current.key);
+    current = above;
+  }
+  return [root, ...parts].filter((part) => part !== "").join(".");
 }
 
 function catchConstruct(kind, config, networks, groups, field, devices = new Map()) {
@@ -945,11 +1087,9 @@ function checkConfigurationNow(text, profileName = "base") {
   const structure = analyzeBlocks(text);
   const diagnostics = parsed.diagnostics.map((item) => adoptParsed(item));
   absorbStructure(diagnostics, structure);
-  const declared = new Set();
   const names = new Set();
   const uses = [];
   const summaries = [];
-  const wires = [];
   const prepared = [];
   const deferredTrains = [];
   let deviceSeq = 0;
@@ -957,27 +1097,6 @@ function checkConfigurationNow(text, profileName = "base") {
   const peers = [];
 
   for (const statement of parsed.statements) {
-    if (statement.type === "wire") {
-      if (names.has(statement.name)) {
-        diagnostics.push(diagnostic("duplicate-device", `Имя ${statement.name} повторяется`, statement.name, "уникальное имя", statement.range));
-      }
-      names.add(statement.name);
-      const parsedName = parseNetworkName(statement.name);
-      if (!parsedName) {
-        diagnostics.push(diagnostic("invalid-name", "Имя сети должно иметь вид red_* или green_*", statement.name, "red_* или green_*", statement.nameRange));
-      } else {
-        declared.add(statement.name);
-      }
-      for (const field of statement.fields) {
-        if (field.name !== "label") {
-          diagnostics.push(diagnostic("invalid-wire", `У сети нет поля ${field.name}`, `${statement.name}.${field.name}`, "label", field.range));
-        } else if (field.value.type !== "string") {
-          diagnostics.push(diagnostic("invalid-wire", "label сети — строка", `${statement.name}.label`, "string", field.value.range));
-        }
-      }
-      wires.push({ name: statement.name, range: statement.range });
-      continue;
-    }
     if ((statement.type === "group" || statement.type === "device") && statement.name) {
       if (names.has(statement.name)) {
         diagnostics.push(diagnostic("duplicate-device", `Имя ${statement.name} повторяется`, statement.name, "уникальное имя", statement.range));
@@ -1082,7 +1201,7 @@ function checkConfigurationNow(text, profileName = "base") {
           ));
         }
       }
-      config = resolvePorts(config, field, declared, local, uses);
+      config = resolvePorts(config, field, local, uses);
       config = linkGroups(config, groups, field, local);
       walkNumbers(config, field, local);
       if (isOperationToken(config.operation) && statement.kind === "arithmetic" && config.operation.owner !== "arithmetic") {
@@ -1096,22 +1215,31 @@ function checkConfigurationNow(text, profileName = "base") {
       }
       if (statement.kind === "train") config = linkTrain(config, field, declaredKinds, local);
     }
+    const gaps = [];
+    reportAbsent(text, structure, statement, field, gaps);
     diagnostics.push(...local);
     summaries.push({
       name: statement.name,
       kind: statement.kind,
       config: summarize(statement.object),
     });
-    if (local.length === 0 && config && statement.className === expected) {
+    const ready = local.length === 0 && config && statement.className === expected;
+    if (ready && gaps.length === 1) {
+      const stubs = networkStubs(referencedNames(uses));
+      const built = catchConstruct(statement.kind, config, stubs, groups, field, new Map());
+      diagnostics.push(built.error ? retargetField(built.error, gaps[0]) : gaps[0]);
+    } else if (!ready || gaps.length > 0) {
+      diagnostics.push(...gaps);
+    } else {
       const seq = deviceSeq;
       deviceSeq += 1;
       const key = statement.name ? `name:${statement.name}` : `anon:${field}`;
       if (statement.kind === "train") {
         deferredTrains.push({ name: statement.name, key, kind: statement.kind, config, seq });
       } else {
-        const stubs = networkStubs(referencedNames(declared, uses));
+        const stubs = networkStubs(referencedNames(uses));
         const built = catchConstruct(statement.kind, config, stubs, groups, field);
-        if (built.error) diagnostics.push(built.error);
+        if (built.error) diagnostics.push(withHeader(text, statement, built.error));
         else prepared.push({ name: statement.name, key, kind: statement.kind, config, device: built.device, seq });
       }
     }
@@ -1119,10 +1247,10 @@ function checkConfigurationNow(text, profileName = "base") {
 
   if (deferredTrains.length > 0) {
     const byName = new Map(prepared.filter((item) => item.name).map((item) => [item.name, item.device]));
-    const stubs = networkStubs(referencedNames(declared, uses));
+    const stubs = networkStubs(referencedNames(uses));
     for (const item of deferredTrains) {
       const built = catchConstruct(item.kind, item.config, stubs, groups, item.name, byName);
-      if (built.error) diagnostics.push(built.error);
+      if (built.error) diagnostics.push(withHeader(text, statementFor(parsed.statements, item), built.error));
       else prepared.push({ name: item.name, kind: item.kind, config: item.config, device: built.device, seq: item.seq });
     }
     prepared.sort((left, right) => left.seq - right.seq);
@@ -1162,13 +1290,12 @@ function checkConfigurationNow(text, profileName = "base") {
   diagnostics.push(...folded);
 
   const referenced = new Set(uses.filter((item) => item.startsWith("network:")).map((item) => item.slice(8)));
-  const model = diagnostics.length === 0 ? { devices: summaries, wires: [...declared], peers } : null;
+  const model = diagnostics.length === 0 ? { devices: summaries, wires: [...referenced], peers } : null;
   return {
     diagnostics,
     statements: parsed.statements,
     model,
     referenced,
-    wires,
     uses,
     prepared: diagnostics.length === 0 ? prepared : [],
     peers: diagnostics.length === 0 ? peers : [],

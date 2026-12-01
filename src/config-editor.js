@@ -4,6 +4,7 @@ import { completionContext, pathChildren, structuralInsertion } from "./config-c
 import { adoptPairs } from "./config-structure.js";
 import { previewAround, previewConfiguration } from "./config-preview.js";
 import { formatConfiguration } from "./config-format.js";
+import { normalizeFormats } from "./preferences.js";
 import { blocksFor } from "./config-blocks.js";
 import { checkConfiguration, buildPrepared, listSignalPaths, operationCatalog, qualityCatalog, signalAllowed, compareCatalog } from "./config-check.js";
 import { findNode } from "./config-grammar.js";
@@ -81,6 +82,7 @@ export function createConfigurationEditor(options = {}) {
   const profile = options.profile ?? "base";
   const text = options.text ?? CONFIGURATION_EXAMPLE;
   if (typeof text !== "string") throw new ConfigError("invalid-document", "Документ должен быть строкой");
+  let formats = normalizeFormats(options.formats);
   const circuit = new Circuit({ profile });
   const editor = {
     get revision() {
@@ -181,12 +183,19 @@ export function createConfigurationEditor(options = {}) {
       state.caret = { start: cursor, end: cursor };
       return { applied: true, revision: state.revision, cursor: state.caret, pairs: copyPairs(state.autoPairs), diagnostics: editor.diagnostics };
     },
+    formatting() {
+      return normalizeFormats(formats);
+    },
+    setFormatting(next) {
+      formats = normalizeFormats(next);
+      return { formats: normalizeFormats(formats) };
+    },
     format(caret) {
       const current = caretOf(caret) ?? caretOf(state.caret) ?? { start: 0, end: 0 };
       const start = clampOffset(state.text, current.start);
       const end = clampOffset(state.text, current.end);
       const before = { start: Math.min(start, end), end: Math.max(start, end) };
-      const result = formatConfiguration(state.text, before);
+      const result = formatConfiguration(state.text, before, { formats });
       if (!result.changed) {
         return { applied: false, revision: state.revision, reason: result.reason, diagnostics: editor.diagnostics };
       }
@@ -664,18 +673,7 @@ export function createConfigurationEditor(options = {}) {
   }
 
   function commit(bumpUses) {
-    let checked = checkConfiguration(state.text, profile);
-    if (checked.diagnostics.length === 0) {
-      const unused = checked.wires.filter((wire) => !checked.referenced.has(wire.name));
-      if (unused.length > 0) {
-        state.text = spliceText(state.text, unused.map((wire) => ({
-          start: wire.range.start,
-          end: wire.range.end,
-          text: "",
-        })));
-        checked = checkConfiguration(state.text, profile);
-      }
-    }
+    const checked = checkConfiguration(state.text, profile);
     state.structure = checked.structure ?? null;
     if (state.structure) state.structure.revision = state.revision;
     state.diagnostics = checked.diagnostics.map((item) => ({

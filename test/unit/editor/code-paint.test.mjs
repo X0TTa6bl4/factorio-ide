@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { paintConfiguration, paintJavaScript } from "../../../pages/code-paint.js";
+import { blockMarkLines, paintConfiguration, paintJavaScript } from "../../../pages/code-paint.js";
 
 function marked(parts, className) {
   return parts.filter((part) => part.className === className).map((part) => part.text);
@@ -60,6 +60,17 @@ test("диагностика подчёркивает путь, не дубли�
 
   const clear = paintConfiguration("Arithmetic({ red_input: red_1 })");
   assert.equal(clear.some((part) => part.className.includes("err")), false);
+
+  const call = "Arithmetic({ left_operand: { constant: 1 } })";
+  const paren = call.lastIndexOf(")");
+  const shared = paintConfiguration(call, [
+    { range: { start: paren, end: paren + 1 }, precise: true },
+    { range: { start: paren, end: paren + 1 }, precise: true, selected: true },
+  ]);
+  assert.equal(shared.map((part) => part.text).join(""), call);
+  assert.equal(shared.filter((part) => part.className.split(" ").includes("err")).map((part) => part.text).join(""), ")");
+  assert.equal(shared.some((part) => part.className.includes("err-point")), false);
+  assert.equal(shared.some((part) => part.text === ")" && part.className.includes("err-selected")), true);
 });
 
 test("сценарий отличает ключевые слова JavaScript и строку", () => {
@@ -77,4 +88,20 @@ test("сценарий отличает ключевые слова JavaScript �
   assert.deepEqual(marked(parts, "num"), ["1"]);
   assert.deepEqual(marked(parts, "cmt"), ["// \"не строка\""]);
   assert.deepEqual(marked(parts, "str"), ["\"a<b\""]);
+});
+
+test("ошибка блока отмечает строку заголовка и не подчёркивает значение", () => {
+  const text = "Decider({ conditions: [] })\nConstant({ enabled: true, signals: [] })";
+  const header = text.indexOf("Decider");
+  const item = {
+    binding: "block",
+    precise: false,
+    range: { start: text.indexOf("{"), end: text.indexOf(")") + 1 },
+    links: [{ start: header, end: header + "Decider".length, role: "block" }],
+  };
+  const parts = paintConfiguration(text, [item]);
+  assert.equal(parts.some((part) => part.text === "Decider" && part.className.includes("err-related")), true);
+  assert.equal(parts.some((part) => part.className.split(" ").includes("err")), false);
+  assert.equal(parts.some((part) => part.text.includes("Constant") && part.className.includes("err")), false);
+  assert.deepEqual(blockMarkLines(text, [item]), [1]);
 });

@@ -1,0 +1,60 @@
+{
+  "prefixes": {
+    "/": {
+      "highlight": "true",
+      "mockSpeed": "2",
+      "editorSpeed": "1",
+      "green": 5,
+      "narrow": {
+        "320": {
+          "fit": true,
+          "scrollLeft": 64
+        },
+        "390": {
+          "fit": true,
+          "scrollLeft": 64
+        },
+        "play390": {
+          "width": 36,
+          "height": 36
+        }
+      },
+      "reducedMotion": "0s",
+      "legacy": {
+        "kept": true,
+        "fixed": true,
+        "clearedWithoutWire": true
+      }
+    },
+    "/factorio-ide": {
+      "highlight": "true",
+      "mockSpeed": "2",
+      "editorSpeed": "1",
+      "green": 5,
+      "narrow": {
+        "320": {
+          "fit": true,
+          "scrollLeft": 64
+        },
+        "390": {
+          "fit": true,
+          "scrollLeft": 64
+        },
+        "play390": {
+          "width": 36,
+          "height": 36
+        }
+      },
+      "reducedMotion": "0s",
+      "legacy": {
+        "kept": true,
+        "fixed": true,
+        "clearedWithoutWire": true
+      }
+    }
+  },
+  "touch": {
+    "play": 40,
+    "coarse": true
+  }
+}

@@ -2,12 +2,20 @@
 
 import { analyzeBlocks, visitBlocks } from "./config-blocks.js";
 import { parseConfiguration, tokenize } from "./config-grammar.js";
-import { OBJECT_TYPES, fieldList, fieldSlot, selectorOperation } from "./config-schema.js";
+import { OBJECT_TYPES, fieldList, fieldSlot, formattingPreviewDocument, selectorOperation } from "./config-schema.js";
+import { normalizeFormats } from "./preferences.js";
 
 /** Компактная запись объекта, без отступа строки и без ширины окна. */
 export const COMPACT_OBJECT_LIMIT = 80;
 
-export function formatConfiguration(text, caret = { start: 0, end: 0 }) {
+export function formatTypePreview(typeName, formats) {
+  const profile = normalizeFormats(formats)[typeName];
+  const source = formattingPreviewDocument(typeName, profile?.breaks ?? []);
+  if (!source) return "";
+  return formatConfiguration(source, { start: 0, end: 0 }, { formats }).text.replace(/\n$/, "");
+}
+
+export function formatConfiguration(text, caret = { start: 0, end: 0 }, options = {}) {
   const source = typeof text === "string" ? text : "";
   const place = clampCaret(source, caret);
   if (typeof text !== "string") {
@@ -17,6 +25,9 @@ export function formatConfiguration(text, caret = { start: 0, end: 0 }) {
   const forbidden = parsed.diagnostics.find((item) => item.code === "forbidden-effect");
   if (forbidden) {
     return { text: source, changed: false, reason: "forbidden-effect", caret: place };
+  }
+  if (parsed.diagnostics.some((item) => item.code === "removed-wire")) {
+    return { text: source, changed: false, reason: "removed-wire", caret: place };
   }
   const structure = analyzeBlocks(source);
   const syntax = parsed.diagnostics.some((item) => item.code === "syntax");
@@ -30,6 +41,7 @@ export function formatConfiguration(text, caret = { start: 0, end: 0 }) {
   });
   const printer = new Printer();
   printer.fieldNames = names;
+  printer.formats = normalizeFormats(options?.formats);
   if (partial) printPartial(printer, source, tokens, parsed.statements, structure.blocks);
   else printDocument(printer, source, tokens, parsed.statements);
   const next = printer.out;
@@ -66,7 +78,7 @@ function statementFormattable(statement, text, blocks) {
   const end = statement?.range?.end;
   if (!Number.isInteger(start) || !Number.isInteger(end) || end <= start || end > text.length) return false;
   const tail = text[end - 1];
-  const closed = statement.type === "wire" || statement.type === "peers" ? tail === "}" : tail === ")";
+  const closed = statement.type === "peers" ? tail === "}" : tail === ")";
   if (!closed) return false;
   let saw = false;
   let ok = true;
@@ -101,14 +113,6 @@ function printDocument(printer, text, tokens, statements) {
 }
 
 function printStatement(printer, text, tokens, statement) {
-  if (statement.type === "wire") {
-    printer.write("wire ");
-    emitSlice(printer, text, statement.nameRange.start, statement.nameRange.end);
-    printer.write(" ");
-    const node = braced(text, statement);
-    printObject(printer, text, tokens, node, 1, "wire", null, false, commentsBetween(tokens, statement.nameRange.end, node.range.start));
-    return;
-  }
   if (statement.type === "peers") {
     printer.write("peers ");
     const name = identBetween(tokens, statement.name, statement.range.start, statement.range.end);
@@ -160,7 +164,7 @@ function printCallBody(printer, text, tokens, statement, owner) {
   writeComments(printer, text, tail, 0, true);
 }
 
-function printObject(printer, text, tokens, node, level, owner, key, element, prelude = []) {
+function printObject(printer, text, tokens, node, level, owner, key, element, prelude = [], typed = true) {
   const open = node.range.start;
   const close = node.range.end - 1;
   const operation = !key && owner === "Selector" ? selectorOperation(text.slice(open, node.range.end)) : null;
@@ -170,18 +174,25 @@ function printObject(printer, text, tokens, node, level, owner, key, element, pr
   for (const item of items) absorbKeyComments(text, tokens, item);
   const ordered = orderFields(items, names);
   const hasBody = ordered.length > 0 || endComments.length > 0 || prelude.length > 0;
+  const typeName = typed ? resolveFormatType(owner, key, ordered.map((item) => item.piece.name)) : null;
+  const profile = typeName ? printer.formats?.[typeName] : null;
+  const mode = profile?.mode ?? "default";
   const flat = key != null && flatFields(ordered) && !hasComment(prelude, ordered, endComments);
-  const compact = flat && compactLength(text, ordered) <= COMPACT_OBJECT_LIMIT;
+  const compact = mode === "default" && flat && compactLength(text, ordered) <= COMPACT_OBJECT_LIMIT;
   printer.emit("{", open, open + 1);
   if (!hasBody) {
     printer.emit("}", close, close + 1);
+    return;
+  }
+  if (mode === "line" || mode === "custom") {
+    printFlexible(printer, text, tokens, ordered, level, owner, prelude, endComments, close, mode, profile.breaks ?? [], typed);
     return;
   }
   if (compact) {
     printer.write(" ");
     ordered.forEach((item, index) => {
       if (index > 0) printer.write(", ");
-      printField(printer, text, tokens, item, level, owner);
+      printField(printer, text, tokens, item, level, owner, typed);
     });
     printer.write(" ");
     printer.emit("}", close, close + 1);
@@ -192,7 +203,7 @@ function printObject(printer, text, tokens, node, level, owner, key, element, pr
   ordered.forEach((item, index) => {
     writeComments(printer, text, item.leading, level, false);
     printer.write("\t".repeat(level));
-    printField(printer, text, tokens, item, level, owner);
+    printField(printer, text, tokens, item, level, owner, typed);
     if (index < ordered.length - 1) printer.write(",");
     writeComments(printer, text, item.trailing, level, true);
     printer.write("\n");
@@ -202,7 +213,102 @@ function printObject(printer, text, tokens, node, level, owner, key, element, pr
   printer.emit("}", close, close + 1);
 }
 
-function printArray(printer, text, tokens, node, level, owner, key) {
+function printFlexible(printer, text, tokens, ordered, level, owner, prelude, endComments, close, mode, breaks, typed) {
+  const breakSet = new Set(mode === "custom" ? breaks : []);
+  const indent = "\t".repeat(level);
+  const parent = "\t".repeat(Math.max(0, level - 1));
+  let multiline = prelude.length > 0;
+  if (prelude.length > 0) {
+    printer.write("\n");
+    writeComments(printer, text, prelude, level, false);
+  }
+  let prevLineComment = false;
+  let prevBroke = false;
+  ordered.forEach((item, index) => {
+    const prev = index > 0 ? ordered[index - 1] : null;
+    const mustBreak = breakSet.has(item.piece.name)
+      || item.leading.length > 0
+      || prevLineComment
+      || prevBroke
+      || (prev ? unsafeValue(text, prev.piece.value) : false);
+    if (item.leading.length > 0) {
+      printer.write("\n");
+      multiline = true;
+      writeComments(printer, text, item.leading, level, false);
+      printer.write(indent);
+    } else if (mustBreak || (index === 0 && prelude.length > 0)) {
+      if (!(index === 0 && prelude.length > 0)) {
+        printer.write("\n");
+        multiline = true;
+      }
+      printer.write(indent);
+      multiline = true;
+    } else {
+      printer.write(" ");
+    }
+    const mark = printer.out.length;
+    printField(printer, text, tokens, item, level, owner, typed);
+    if (index < ordered.length - 1) printer.write(",");
+    if (item.trailing.length > 0) writeComments(printer, text, item.trailing, level, true);
+    const printed = printer.out.slice(mark);
+    prevBroke = printed.includes("\n");
+    prevLineComment = hasLineComment(text, item);
+    if (prevBroke || prevLineComment) multiline = true;
+  });
+  if (endComments.length > 0) {
+    printer.write("\n");
+    writeComments(printer, text, endComments, level, false);
+    multiline = true;
+    printer.write(parent);
+  } else if (multiline) {
+    printer.write("\n");
+    printer.write(parent);
+  } else {
+    printer.write(" ");
+  }
+  printer.emit("}", close, close + 1);
+}
+
+function resolveFormatType(owner, key, present) {
+  if (owner === "EventCombinator" && key === "state") return null;
+  if (key == null) {
+    if (owner === "peers") return matchTypes(["Peers"], present);
+    if (owner === "Constant.Group") return matchTypes(["ConstantGroup"], present);
+    return null;
+  }
+  const slot = fieldSlot(owner, key);
+  if (!slot) return null;
+  return matchTypes(slot.types, present);
+}
+
+function matchTypes(typeNames, present) {
+  const keys = present.filter((name) => typeof name === "string");
+  if (keys.length === 0) return null;
+  const fits = typeNames.filter((name) => Object.hasOwn(OBJECT_TYPES, name) && typeFits(OBJECT_TYPES[name], keys));
+  return fits.length === 1 ? fits[0] : null;
+}
+
+function typeFits(type, present) {
+  const variants = type.union
+    ? type.union.map((variant) => variant.fields)
+    : [type.fields.map((field) => field.name)];
+  return variants.some((fields) => {
+    const allowed = new Set(fields);
+    return present.every((name) => allowed.has(name));
+  });
+}
+
+function unsafeValue(text, node) {
+  if (!node?.range) return false;
+  const slice = text.slice(node.range.start, node.range.end);
+  return slice.includes("\n") || slice.includes("\r") || slice.includes("//");
+}
+
+function hasLineComment(text, item) {
+  return item.trailing.some((comment) => text.startsWith("//", comment.start));
+}
+
+function printArray(printer, text, tokens, node, level, owner, key, typed = true) {
   const open = node.range.start;
   const close = node.range.end - 1;
   const bound = bindPieces(text, tokens, open + 1, close, node.items);
@@ -218,7 +324,7 @@ function printArray(printer, text, tokens, node, level, owner, key) {
   }
   // Один элемент без комментария остаётся на строке скобки. Многострочное тело получает отступ массива, `]` дописывается сразу за ним.
   if (items.length === 1 && !hasComment([], items, endComments)) {
-    printValue(printer, text, tokens, items[0].piece, level, owner, key, true);
+    printValue(printer, text, tokens, items[0].piece, level, owner, key, true, typed);
     printer.emit("]", close, close + 1);
     return;
   }
@@ -226,7 +332,7 @@ function printArray(printer, text, tokens, node, level, owner, key) {
   items.forEach((item, index) => {
     writeComments(printer, text, item.leading, level, false);
     printer.write("\t".repeat(level));
-    printValue(printer, text, tokens, item.piece, level + 1, owner, key, true);
+    printValue(printer, text, tokens, item.piece, level + 1, owner, key, true, typed);
     if (index < items.length - 1) printer.write(",");
     writeComments(printer, text, item.trailing, level, true);
     printer.write("\n");
@@ -236,7 +342,7 @@ function printArray(printer, text, tokens, node, level, owner, key) {
   printer.emit("]", close, close + 1);
 }
 
-function printField(printer, text, tokens, item, level, owner) {
+function printField(printer, text, tokens, item, level, owner, typed = true) {
   const known = printer.fieldNames?.get(item.piece.range.start);
   const structural = known && text.slice(known.nameRange.start, known.nameRange.end) === item.piece.name
     ? known.nameRange
@@ -245,7 +351,7 @@ function printField(printer, text, tokens, item, level, owner) {
   const nameEnd = structural?.end ?? nameStart + item.piece.name.length;
   printer.emit(text.slice(nameStart, nameEnd), nameStart, nameEnd);
   printer.write(": ");
-  printValue(printer, text, tokens, item.piece.value, level + 1, owner, item.piece.name, false);
+  printValue(printer, text, tokens, item.piece.value, level + 1, owner, item.piece.name, false, typed);
 }
 
 function configObjectArray(owner, key) {
@@ -308,14 +414,15 @@ function hasComment(prelude, items, endComments) {
   return items.some((item) => item.leading.length > 0 || item.trailing.length > 0);
 }
 
-function printValue(printer, text, tokens, node, level, owner, key, element) {
+function printValue(printer, text, tokens, node, level, owner, key, element, typed = true) {
   if (!node) return;
+  const next = typed && !(owner === "EventCombinator" && key === "state");
   if (node.type === "object") {
-    printObject(printer, text, tokens, node, level, owner, key, element);
+    printObject(printer, text, tokens, node, level, owner, key, element, [], next);
     return;
   }
   if (node.type === "array") {
-    printArray(printer, text, tokens, node, level, owner, key);
+    printArray(printer, text, tokens, node, level, owner, key, next);
     return;
   }
   printAtomic(printer, text, tokens, node);

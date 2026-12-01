@@ -2,7 +2,7 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { countLabel, presentDiagnostic, statusView } from "../../../pages/editor-status.js";
+import { countLabel, presentDiagnostic, statusView, triggerView } from "../../../pages/editor-status.js";
 
 test("countLabel склоняет число замечаний", () => {
   assert.equal(countLabel(1), "1 ошибка");
@@ -64,6 +64,13 @@ test("statusView открывает список с одной ошибки и �
   assert.equal(many.summary, "3 ошибки");
   assert.equal(many.jump, true);
   assert.equal(many.items[2].range, null);
+  assert.equal(triggerView(one).text, "");
+  assert.match(triggerView(one).label, /^1 ошибка\. Строка 1:/);
+  assert.equal(triggerView(many).text, "");
+  assert.equal(triggerView(many).label, "3 ошибки");
+  assert.equal(triggerView(ok).counted, false);
+  assert.equal(triggerView(ok).text, "Код проверен");
+  assert.equal(triggerView(ok).label, "Замечания");
 
   const stopped = statusView({ failed: true, playbackError: "Деление на ноль", diagnostics: [] });
   assert.equal(stopped.kind, "stopped");

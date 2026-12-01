@@ -733,8 +733,7 @@ test("AD-09 AD-10 файл схемы и событийное сравнение
 });
 
 test("текст конфигурации собирает лампу и хранилище и диагностирует режим", () => {
-  const text = `wire red_bus {}
-storage chest = new Storage({
+  const text = `storage chest = new Storage({
   enabled: true,
   mode: "read",
   red_output: red_bus,

@@ -15,6 +15,8 @@
   --fl-blue: #a4c7e9;
   --fl-font: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --fl-mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --fl-code-size: 12px;
+  --fl-code-line: 1.9;
   --fl-radius: 8px;
   --fl-gap: 16px;
   --fl-shadow: 0 16px 48px #0005;

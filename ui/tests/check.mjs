@@ -103,7 +103,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   await page.goto(`${base}/factorio-ide/ui/`);
   await page.waitForFunction(() => document.documentElement.dataset.uiReady === "true");
-  assert.equal(await page.locator("[data-loaded='true']").count(), 31);
+  assert.equal(await page.locator("[data-loaded='true']").count(), 32);
   for (const name of ["tooltip", "buttons", "suggest", "network-picker", "code-editor", "editor-inspector", "docs-navigation", "docs-article", "docs-outline"]) {
     await page.locator(`[data-ui="${name}"]`).screenshot({ path: `${output}/${name}.png` });
   }
@@ -164,6 +164,7 @@ try {
   assert.equal(beforeClick.width, afterClick.width);
   assert.equal(beforeClick.height, afterClick.height);
   assert.equal(await editor.getAttribute("data-focus-source"), "pointer");
+  assert.equal(await editor.evaluate(node => getComputedStyle(node).outlineStyle), "none");
   await area.fill("// example");
   assert.match(await page.locator("[data-edit-status]").textContent(), /Изменено/);
   assert.equal(await area.evaluate(node => {
@@ -174,6 +175,8 @@ try {
   await page.keyboard.press("Shift+Tab");
   assert.equal(await area.evaluate(node => node === document.activeElement), true);
   assert.equal(await editor.getAttribute("data-focus-source"), "keyboard");
+  assert.equal(await editor.evaluate(node => getComputedStyle(node).outlineStyle), "solid");
+  assert.equal(await area.evaluate(node => getComputedStyle(node).outlineStyle), "none");
   await editor.evaluate(node => {
     const field = node.querySelector("textarea");
     const gutter = node.querySelector(".fl-editor__gutter");

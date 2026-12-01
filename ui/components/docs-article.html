@@ -5,12 +5,9 @@
     <p class="fl-docs__lead">Соедините устройства сетью, чтобы передать сигналы от одного комбинатора к другому.</p>
     <div class="fl-docs__related"><span>В этой статье</span><a href="#networks-ports" data-doc-target="networks-ports">Подключение</a><a href="#networks-reading" data-doc-target="networks-reading">Чтение сигналов</a></div>
     <section><h2 id="docs-networks-ports" data-doc-heading="networks-ports">Подключение устройств</h2>
-      <p>Создайте две красные сети: входную <code>red_1</code> и выходную <code>red_2</code>. Подключите постоянный источник к первой сети, а выход сравнивающего — ко второй.</p>
-      <ol class="fl-docs__steps"><li>Объявите сети перед устройствами.</li><li>В <code>red_input</code> укажите входную сеть.</li><li>В <code>red_output</code> укажите сеть, в которой хотите получить результат.</li></ol>
-      <figure class="fl-docs__code" data-doc-code><figcaption><span>Конфигурация · сети</span><button class="fl-button" type="button" data-doc-copy>Копировать</button></figcaption><pre tabindex="0" aria-label="Пример объявления сетей"><code>wire red_1 {}
-wire red_2 {}
-
-Constant({
+      <p>Создайте две красные сети: входную <code>red_1</code> и выходную <code>red_2</code>. Подключите постоянный источник к первой сети, а выход сравнивающего — ко второй. Имя в порте создаёт сеть.</p>
+      <ol class="fl-docs__steps"><li>В <code>red_output</code> источника укажите входную сеть.</li><li>В <code>red_input</code> укажите ту же сеть.</li><li>В <code>red_output</code> укажите сеть, в которой хотите получить результат.</li></ol>
+      <figure class="fl-docs__code" data-doc-code><figcaption><span>Конфигурация · сети</span><button class="fl-button" type="button" data-doc-copy>Копировать</button></figcaption><pre tabindex="0" aria-label="Пример подключения сетей"><code>Constant({
   enabled: true,
   red_output: red_1,
   signals: [{ signal: Signal.Signals.signal_A, constant: 12 }]

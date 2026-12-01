@@ -474,8 +474,14 @@ async function openPersistent(dir, pathname) {
 }
 
 async function openMenu(page) {
-  await page.getByRole("button", { name: "Меню" }).click();
-  await page.waitForFunction(() => document.querySelector("[data-topbar-menu]")?.open === true);
+  await page.locator("[data-topbar-menu] summary").click();
+  await page.waitForFunction(() => {
+    const root = document.querySelector("[data-topbar-menu]");
+    const panel = root?.querySelector(".fl-menu__drawer");
+    if (!root?.open || !panel) return false;
+    const box = panel.getBoundingClientRect();
+    return box.width > 0 && box.x >= -1 && box.right <= window.innerWidth + 1;
+  });
 }
 
 test("совместный сценарий ввода, диагностики и нового запуска браузера", { timeout: 300_000 }, async () => {
@@ -500,6 +506,11 @@ test("совместный сценарий ввода, диагностики �
         assert.equal(await first.page.getByRole("button", { name: "Загрузить копию" }).count(), 1);
         assert.equal(await first.page.getByRole("button", { name: "Очистить проект" }).count(), 1);
         await first.page.keyboard.press("Escape");
+        await first.page.waitForFunction(() => {
+          const menu = document.querySelector("[data-topbar-menu]");
+          const field = document.querySelector("#document");
+          return menu?.open !== true && field && !field.closest("[inert]");
+        });
 
         const area = first.page.locator("#document");
         await area.fill(source);
@@ -691,4 +702,69 @@ test("совместный сценарий ввода, диагностики �
   }
 
   writeFileSync(path.join(acceptanceMedia, "matrix.json"), `${JSON.stringify(matrix, null, 2)}\n`);
+});
+
+test("старый черновик с wire сохраняется дословно, схема не запускается, очистка возвращает пример", { timeout: 120_000 }, async () => {
+  const scheme = `wire red_main { label: "шины" }
+Constant({ enabled: true, red_output: red_main, signals: [{ signal: Signal.Signals.signal_A, constant: 1 }] })`;
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  await context.addInitScript(({ key, raw }) => {
+    localStorage.setItem(key, raw);
+  }, {
+    key: draftStorageKey("/"),
+    raw: JSON.stringify({
+      version: 1,
+      revision: 2,
+      scheme,
+      scenario: pristineScenario(),
+    }),
+  });
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  try {
+    await page.goto(url("/"));
+    await page.locator("#document").waitFor();
+    assert.equal(await page.locator("#document").inputValue(), scheme);
+    await page.waitForFunction(() => (document.querySelector("#status-list")?.getAttribute("aria-label") ?? "").includes("Объявление wire удалено"));
+    assert.equal(await page.locator("#play").isDisabled(), true);
+    await page.reload();
+    await page.locator("#document").waitFor();
+    assert.equal(await page.locator("#document").inputValue(), scheme);
+    await page.waitForFunction(() => (document.querySelector("#status-list")?.getAttribute("aria-label") ?? "").includes("Объявление wire удалено"));
+
+    await page.locator("#document").fill("changed-before-import");
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.locator("[data-draft-file]").setInputFiles({
+      name: "f-logic-draft.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify({
+        format: "f-logic-draft",
+        version: 1,
+        scheme,
+        scenario: pristineScenario(),
+      })),
+    });
+    await page.waitForFunction((text) => document.querySelector("#document")?.value === text, scheme);
+    assert.equal(await page.locator("#document").inputValue(), scheme);
+    assert.equal(await page.locator("#play").isDisabled(), true);
+
+    await openMenu(page);
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.getByRole("button", { name: "Очистить проект" }).click();
+    await page.waitForFunction(() => {
+      const value = document.querySelector("#document")?.value ?? "";
+      return value.includes("wooden_chest") && !value.includes("wire ")
+        && document.querySelector("#document-state")?.textContent === "Код проверен";
+    });
+    assert.equal(await page.locator("#document").inputValue(), CONFIGURATION_EXAMPLE);
+    await page.locator("#step").click();
+    await page.waitForFunction(() => document.querySelector("#live-signals [data-network='red_1']"));
+    await page.waitForFunction(() => document.querySelector("#live-signals [data-network='green_1']"));
+    const shared = await page.locator("#live-signals [data-network='red_1']").count();
+    assert.equal(shared, 1);
+    assert.equal(errors.length, 0, errors.join("\n"));
+  } finally {
+    await context.close();
+  }
 });

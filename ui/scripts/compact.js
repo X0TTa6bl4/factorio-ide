@@ -146,8 +146,8 @@ export function mountCompact(root = document) {
         return;
       }
       const headline = items.length === 1 ? items[0].text : errorLabel(items.length);
-      summary.textContent = headline;
-      trigger.setAttribute("aria-label", items.length === 1 ? `${errorLabel(1)}. ${headline}` : headline);
+      summary.textContent = "";
+      trigger.setAttribute("aria-label", items.length === 1 ? `${errorLabel(1)}. ${items[0].text}` : errorLabel(items.length));
       live.textContent = items.length === 1 ? `${errorLabel(1)}. ${headline}` : headline;
       diagnostic.dispatchEvent(new CustomEvent("fl-diagnostic-toggle", { detail: { open: true } }));
     };

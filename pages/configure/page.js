@@ -1,14 +1,16 @@
 /** Редактор обычных комбинаторов: код, общий playback и сигналы сетей. */
 
 import { CONFIGURATION_EXAMPLE, createConfigurationEditor } from "../../src/config-editor.js";
+import { DISPLAY_PREFERENCES_EVENT, createPreferencesSession } from "../../src/preferences.js";
 import { adoptPairs, planStructuralInput } from "../../src/config-structure.js";
 import { DRAFT_NOTICE, createDraftSession } from "../../src/draft-store.js";
 import { mountCaretComplete } from "../caret-complete.js";
 import { mountCodePaint, paintConfiguration } from "../code-paint.js";
 import { createPlayback, intervalForSpeed, paintPlaybackButton } from "../debugger/playback.js";
-import { countLabel, statusView } from "../editor-status.js";
+import { statusView, triggerView } from "../editor-status.js";
 import { pristineScenario } from "../event/defaults.js";
 import { mountEventSession } from "../event/session-ui.js";
+import { mountVisibleViewport } from "../../ui/scripts/visible-viewport.js";
 import { createWorkViews } from "../../ui/scripts/workbench-views.js";
 import { downloadDraftFile, mountTopbarMenu } from "../topbar-menu.js";
 
@@ -27,7 +29,18 @@ const draft = createDraftSession({
   },
 });
 const openedDraft = draft.load();
-const editor = createConfigurationEditor(openedDraft.scheme === null ? {} : { text: openedDraft.scheme });
+const preferenceSession = createPreferencesSession({
+  local: window.localStorage,
+  pathname: window.location.pathname,
+});
+const openedPreferences = preferenceSession.load();
+const editor = createConfigurationEditor({
+  ...(openedDraft.scheme === null ? {} : { text: openedDraft.scheme }),
+  formats: openedPreferences.preferences.formats,
+});
+document.addEventListener(DISPLAY_PREFERENCES_EVENT, (event) => {
+  editor.setFormatting(event.detail?.formats);
+});
 const source = document.querySelector("#document");
 const gutter = document.querySelector("#gutter");
 const editorStatus = document.querySelector("#editor-status");
@@ -160,8 +173,9 @@ function revealPlace(item) {
   if (!field) return;
   const start = Math.max(0, item.range.start ?? 0);
   const end = Math.max(start, Math.min(field.value.length, item.range.end ?? start));
+  const caretOnly = item.binding === "insert" || item.binding === "block";
   field.focus();
-  field.setSelectionRange(start, end);
+  field.setSelectionRange(start, caretOnly ? start : end);
   const line = field.value.slice(0, start).split("\n").length;
   field.scrollTop = Math.max(0, (line - 3) * 22);
 }
@@ -302,16 +316,19 @@ function paintDiagnosticList(items, revision) {
 function placeSummary(model) {
   documentDiagnostic.dataset.count = String(model.count);
   statusCount.textContent = String(model.count);
+  const face = triggerView(model);
   if (model.list) {
     statusOk.hidden = true;
     if (statusOk.id === "document-state") statusOk.removeAttribute("id");
     statusLine.id = "document-state";
-    statusLine.textContent = model.summary;
+    statusLine.hidden = face.text === "";
+    statusLine.textContent = face.text;
     statusList.hidden = false;
-    statusList.setAttribute("aria-label", model.count === 1 ? `${countLabel(model.count)}. ${model.summary}` : model.summary);
+    statusList.setAttribute("aria-label", face.label);
     return;
   }
   statusList.hidden = true;
+  statusLine.hidden = false;
   statusLine.textContent = "";
   if (statusLine.id === "document-state") statusLine.removeAttribute("id");
   statusOk.hidden = false;
@@ -499,7 +516,7 @@ source.addEventListener("beforeinput", (event) => {
     data: event.data,
     start: source.selectionStart,
     end: source.selectionEnd,
-  }, autoPairs);
+  }, autoPairs, editor.formatting());
   if (!plan) return;
   event.preventDefault();
   applyStructural(plan);
@@ -658,6 +675,9 @@ function applyStructural(plan) {
   if (plan.text === source.value) {
     source.setSelectionRange(plan.caret, plan.caret);
     editor.rememberPairs(autoPairs);
+    echo = true;
+    source.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertText", data: null }));
+    echo = false;
     return;
   }
   stopPlayback();
@@ -1144,6 +1164,12 @@ source.addEventListener("compositionend", () => {
   storeDraft();
   render();
 });
+
+const stopVisibleViewport = mountVisibleViewport(window, {
+  fields: () => [source, document.querySelector("#event-source")],
+  header: () => document.querySelector("#code-panel > .fl-panel__head"),
+});
+window.addEventListener("pagehide", stopVisibleViewport, { once: true });
 
 render();
 

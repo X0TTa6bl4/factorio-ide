@@ -5,6 +5,9 @@ import test from "node:test";
 import { mkdir } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { startServer } from "../../dev/server.mjs";
+import { draftStorageKey } from "../../src/draft-store.js";
+import { DOC_SAMPLES, docArticles } from "../../pages/docs/content.js";
+import { EVENT_SOURCE } from "../../pages/event/defaults.js";
 
 const require = createRequire(process.env.F_LOGIC_DEV_PACKAGE ?? "/opt/f-logic-dev/package.json");
 const { chromium } = require("playwright");
@@ -134,7 +137,8 @@ test("мобильная панель, копирование, черновик 
     await page.waitForFunction(() => document.querySelector("[data-doc-copy-status]")?.textContent === "Код скопирован");
     const copied = await page.evaluate(() => navigator.clipboard.readText());
     assert.match(copied, /Constant\(\{/);
-    assert.match(copied, /wire red_1 \{\}/);
+    assert.match(copied, /red_output: red_1/);
+    assert.doesNotMatch(copied, /wire /);
     assert.doesNotMatch(copied, /Копировать/);
 
     await page.evaluate(() => sessionStorage.setItem("f-logic.editor-draft.v1", "keep-draft"));
@@ -322,5 +326,283 @@ test("очистка проекта в меню шапки спрашивает 
     } finally {
       await context.close();
     }
+  }
+});
+
+test("примеры руководства подсвечены и только читаются", { timeout: 180_000 }, async () => {
+  const stops = ["types-operand", "decider", "constant-example", "arithmetic-example", "event-example", "selector", "storage", "trains-example"];
+  for (const prefix of ["", "/factorio-ide"]) {
+    const { context, page, errors } = await openPage(prefix, "/pages/docs/index.html#quick-start");
+    try {
+      await page.locator("#quick-start").waitFor();
+      const blocks = await page.evaluate(() => [...document.querySelectorAll("[data-doc-code]")].map((block) => {
+        const area = block.querySelector("textarea");
+        const paint = block.querySelector(".fl-editor__paint");
+        return {
+          lang: block.dataset.docLang || "",
+          value: area?.value ?? "",
+          paint: paint?.textContent ?? "",
+          hidden: paint?.getAttribute("aria-hidden") ?? "",
+          readOnly: area?.readOnly === true,
+          buttons: [...block.querySelectorAll("button")].map((button) => button.textContent),
+          extra: Boolean(block.querySelector(".err, .fl-editor__status, .fl-toolbar")),
+          height: area ? Number.parseFloat(area.style.height) : 0,
+        };
+      }));
+      assert.ok(blocks.length > 10, String(blocks.length));
+      assert.ok(blocks.some((block) => block.lang === "configuration"));
+      assert.ok(blocks.some((block) => block.lang === "javascript"));
+      for (const block of blocks) {
+        assert.equal(block.paint, block.value, block.lang);
+        assert.equal(block.hidden, "true");
+        assert.equal(block.readOnly, true);
+        assert.deepEqual(block.buttons, ["Копировать"]);
+        assert.equal(block.extra, false);
+        assert.ok(block.height > 20, String(block.height));
+      }
+      const values = blocks.filter((block) => block.lang === "configuration").map((block) => block.value);
+      for (const sample of Object.values(DOC_SAMPLES)) assert.ok(values.includes(sample.text));
+      assert.equal(blocks.find((block) => block.lang === "javascript").value, EVENT_SOURCE);
+      const marks = await page.evaluate(() => ({
+        config: document.querySelector("[data-doc-lang='configuration'] .fl-editor__paint .kw")?.textContent ?? "",
+        script: document.querySelector("[data-doc-lang='javascript'] .fl-editor__paint .kw")?.textContent ?? "",
+        configColor: getComputedStyle(document.querySelector("[data-doc-lang='configuration'] .fl-editor__paint .kw")).color,
+        baseColor: getComputedStyle(document.querySelector("[data-doc-lang='configuration'] .fl-editor__paint")).color,
+      }));
+      assert.equal(marks.config, "true");
+      assert.equal(marks.script, "export");
+      assert.notEqual(marks.configColor, marks.baseColor);
+      assert.equal(page.workers().length, 0);
+
+      const typeSection = page.locator("section").filter({ has: page.locator("#types-operand") });
+      const snippet = await typeSection.locator("code.fl-docs__token").first().evaluate((node) => ({
+        text: node.textContent,
+        prop: node.querySelector(".prop")?.textContent ?? "",
+        type: node.querySelector(".type")?.textContent ?? "",
+      }));
+      assert.equal(snippet.text, "{ red: true, green: false, signal: Signal.Signals.signal_A }");
+      assert.equal(snippet.prop, "red");
+      assert.equal(snippet.type, "Signal");
+      const plain = page.locator("section").filter({ has: page.locator("#types-overview") }).locator("code", { hasText: "SignalCount" }).first();
+      assert.equal(await plain.locator("span").count(), 0);
+      assert.equal(await plain.evaluate((node) => node.textContent), "SignalCount");
+
+      const area = page.locator("[data-doc-article='quick-start'] textarea").first();
+      const before = await area.inputValue();
+      assert.match(before, /\n {2}enabled: true/);
+      await area.focus();
+      const outline = await area.evaluate((node) => getComputedStyle(node.closest(".fl-editor")).outlineStyle);
+      assert.equal(outline, "solid");
+      await page.keyboard.press("Control+A");
+      const selected = await area.evaluate((node) => node.value.slice(node.selectionStart, node.selectionEnd));
+      assert.equal(selected, before);
+      await area.press("x");
+      assert.equal(await area.inputValue(), before);
+      await page.locator("[data-doc-article='quick-start'] [data-doc-copy]").first().click();
+      await page.waitForFunction(() => document.querySelector("[data-doc-article='quick-start'] [data-doc-copy-status]")?.textContent === "Код скопирован");
+      assert.equal(await page.evaluate(() => navigator.clipboard.readText()), before);
+
+      await page.setViewportSize({ width: 390, height: 800 });
+      const scrolled = await area.evaluate((node) => {
+        node.scrollLeft = 48;
+        return {
+          overflow: getComputedStyle(node).overflowX,
+          wide: node.scrollWidth > node.clientWidth + 1,
+          left: node.scrollLeft,
+        };
+      });
+      assert.match(scrolled.overflow, /auto|scroll/);
+      assert.equal(scrolled.wide, true);
+      assert.ok(scrolled.left > 0);
+      await page.waitForFunction(() => {
+        const field = document.querySelector("[data-doc-article='quick-start'] textarea");
+        const paint = field?.closest(".fl-editor")?.querySelector(".fl-editor__paint");
+        return paint?.style.transform === `translate(${-field.scrollLeft}px, ${-field.scrollTop}px)`;
+      });
+      const fit = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
+      assert.equal(fit, true, prefix);
+
+      for (const id of stops) {
+        await page.goto(`${origin(prefix)}/pages/docs/index.html#${id}`);
+        await page.locator(`#${id}`).waitFor();
+        assert.equal(await page.locator(`#${id}`).isVisible(), true, `${prefix} ${id}`);
+        assert.equal(new URL(page.url()).hash, `#${id}`);
+      }
+      const eventHrefs = await page.locator("[data-doc-article='event'] a[href$='event/index.html']").evaluateAll((nodes) => [...new Set(nodes.map((node) => node.getAttribute("href")))]);
+      assert.ok(eventHrefs.length >= 1, prefix);
+      for (const href of eventHrefs) {
+        const response = await page.request.get(new URL(href, page.url()).href);
+        assert.equal(response.ok(), true, `${prefix} ${href}`);
+      }
+      assert.equal(errors.length, 0, errors.join("\n"));
+    } finally {
+      await context.close();
+    }
+  }
+});
+
+test("макеты руководства реагируют локально и не трогают редактор", { timeout: 120_000 }, async () => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const editor = await context.newPage();
+  const docs = await context.newPage();
+  const errors = [];
+  docs.on("pageerror", (error) => errors.push(error.message));
+  const storageSnapshot = () => editor.evaluate(() => JSON.stringify(
+    Object.keys(localStorage).filter((key) => key.startsWith("f-logic")).sort().map((key) => [key, localStorage.getItem(key)]),
+  ));
+  try {
+    await editor.goto(`${origin("")}/`);
+    await editor.waitForSelector("#document");
+    await editor.locator("#document").fill("docs-must-not-touch");
+    await editor.waitForFunction((key) => localStorage.getItem(key)?.includes("docs-must-not-touch"), draftStorageKey("/"));
+    const draft = await editor.locator("#document").inputValue();
+    const pressed = await editor.locator("#play").getAttribute("aria-pressed");
+    const stored = await storageSnapshot();
+
+    await docs.goto(`${origin("")}/pages/docs/index.html#simulation-controls`);
+    await docs.locator("[data-doc-example='toolbar']").waitFor();
+    const duplicateIds = await docs.evaluate(() => {
+      const ids = [...document.querySelectorAll("[id]")].map((node) => node.id);
+      return ids.filter((id, index) => ids.indexOf(id) !== index);
+    });
+    assert.deepEqual(duplicateIds, []);
+    assert.equal(docs.workers().length, 0);
+
+    const speed = docs.locator("#docs-demo-speed");
+    await speed.locator(".fl-selectbox__control").focus();
+    await docs.keyboard.press("ArrowDown");
+    await docs.waitForFunction(() => document.querySelector("#docs-demo-speed")?.dataset.open === "true");
+    await docs.keyboard.press("Enter");
+    await docs.waitForFunction(() => document.querySelector("#docs-demo-speed")?.dataset.value === "2");
+    assert.equal(await speed.locator(".fl-selectbox__value").textContent(), "2");
+    assert.match(await speed.locator("[role='option'][aria-selected='true']").textContent(), /2 тик\/с/);
+    await speed.locator(".fl-selectbox__control").click();
+    await docs.waitForFunction(() => document.querySelector("#docs-demo-speed")?.dataset.open === "true");
+    await docs.keyboard.press("Escape");
+    await docs.waitForFunction(() => document.querySelector("#docs-demo-speed")?.dataset.open !== "true");
+    await speed.locator(".fl-selectbox__control").click();
+    await docs.locator("[data-doc-example='toolbar'] figcaption").click();
+    await docs.waitForFunction(() => document.querySelector("#docs-demo-speed")?.dataset.open !== "true");
+
+    const play = docs.locator("#docs-demo-play");
+    await play.click();
+    assert.equal(await play.getAttribute("aria-pressed"), "true");
+    assert.equal(await play.getAttribute("aria-label"), "Приостановить");
+    await docs.locator("#docs-demo-step").click();
+    assert.equal(await docs.locator("[data-demo-tick]").textContent(), "1");
+    assert.equal(await docs.locator("#docs-demo-back").isDisabled(), false);
+    await docs.locator("#docs-demo-back").click();
+    assert.equal(await docs.locator("[data-demo-tick]").textContent(), "0");
+    assert.equal(await docs.locator("#docs-demo-back").isDisabled(), true);
+    await docs.locator("#docs-demo-reset").click();
+    assert.equal(await play.getAttribute("aria-pressed"), "false");
+    assert.equal(docs.workers().length, 0);
+
+    await speed.locator(".fl-selectbox__control").click();
+    await docs.waitForFunction(() => document.querySelector("#docs-demo-speed")?.dataset.open === "true");
+    await docs.locator("a[data-doc-target='editor']").first().click();
+    await docs.locator("#editor").waitFor();
+    assert.notEqual(await docs.locator("#docs-demo-speed").getAttribute("data-open"), "true");
+    assert.equal(await docs.evaluate(() => document.querySelector("#docs-demo-speed .fl-selectbox__popover")?.matches(":popover-open") === true), false);
+    await docs.locator("a[data-doc-target='simulation']").first().click();
+    await docs.locator("#simulation-controls").waitFor();
+    await play.click();
+    assert.equal(await play.getAttribute("aria-pressed"), "true", "повторный переход не должен вешать второй обработчик");
+
+    await docs.locator("a[data-doc-target='editor']").first().click();
+    await docs.locator("[data-doc-toc] a[data-doc-target='editor-format']").click();
+    await docs.locator("[data-doc-example='edit']").waitFor();
+    const format = docs.locator("#docs-demo-format");
+    const sources = await docs.evaluate(() => [...document.querySelectorAll("textarea")].map((node) => node.value).join("\n"));
+    await docs.evaluate(() => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true })));
+    await format.focus();
+    await docs.waitForFunction(() => document.querySelector("#docs-demo-format-tip")?.dataset.open === "true");
+    assert.match(await docs.locator("#docs-demo-format-tip").textContent(), /Форматировать код · (⌥⌘L|Ctrl\+Alt\+L)/);
+    const tipBox = await docs.locator("#docs-demo-format-tip").boundingBox();
+    const view = docs.viewportSize();
+    assert.ok(tipBox.x >= 0 && tipBox.y >= 0);
+    assert.ok(tipBox.x + tipBox.width <= view.width + 1);
+    assert.ok(tipBox.y + tipBox.height <= view.height + 1);
+    await docs.keyboard.press("Escape");
+    await docs.waitForFunction(() => document.querySelector("#docs-demo-format-tip")?.dataset.open !== "true");
+    await docs.locator("[data-doc-example='edit'] .fl-tip").filter({ has: docs.locator("#docs-demo-undo") }).hover();
+    await docs.waitForFunction(() => document.querySelector("#docs-demo-undo-tip")?.dataset.open === "true");
+    assert.equal(await docs.locator("#docs-demo-undo").isDisabled(), true);
+    assert.equal(await docs.locator("#docs-demo-redo").isDisabled(), true);
+    assert.equal(await docs.locator("#docs-demo-format-events").isDisabled(), true);
+    await format.click();
+    assert.equal(await docs.evaluate(() => [...document.querySelectorAll("textarea")].map((node) => node.value).join("\n")), sources);
+
+    await docs.locator("[data-doc-toc] a[data-doc-target='editor-errors']").click();
+    const diagnostic = docs.locator("[data-doc-example='diagnostic'] [data-diagnostic]");
+    await diagnostic.waitFor();
+    await docs.emulateMedia({ reducedMotion: "reduce" });
+    await diagnostic.locator(".fl-diagnostic__trigger").click();
+    await docs.waitForFunction(() => {
+      const host = document.querySelector("[data-doc-example='diagnostic'] [data-diagnostic]");
+      const panel = host?.querySelector(".fl-diagnostic__panel");
+      return host?.dataset.open === "true" && panel?.hidden === false;
+    });
+    await docs.keyboard.press("Escape");
+    await docs.waitForFunction(() => document.querySelector("[data-doc-example='diagnostic'] [data-diagnostic]")?.dataset.open !== "true");
+    await diagnostic.locator(".fl-diagnostic__trigger").click();
+    await diagnostic.getByRole("button", { name: "К месту" }).click();
+    assert.equal(await diagnostic.locator("[data-doc-example-note]").textContent(), "Пример не открывает редактор.");
+    assert.equal(new URL(docs.url()).hash, "#editor-errors");
+
+    await docs.setViewportSize({ width: 390, height: 800 });
+    await docs.goto(`${origin("")}/pages/docs/index.html#simulation-controls`);
+    await docs.locator("#docs-demo-speed .fl-selectbox__control").click();
+    await docs.waitForFunction(() => document.querySelector("#docs-demo-speed")?.dataset.open === "true");
+    const menu = await docs.locator("#docs-demo-speed .fl-selectbox__popover").boundingBox();
+    assert.ok(menu.x >= -1 && menu.y >= -1);
+    assert.ok(menu.x + menu.width <= 391);
+    assert.ok(menu.y + menu.height <= 801);
+    const fit = await docs.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
+    assert.equal(fit, true);
+    const playBox = await docs.locator("#docs-demo-play").boundingBox();
+    assert.ok(playBox.height >= 36 && playBox.width >= 36);
+
+    assert.equal(await editor.locator("#document").inputValue(), draft);
+    assert.equal(await editor.locator("#play").getAttribute("aria-pressed"), pressed);
+    assert.equal(await storageSnapshot(), stored);
+    assert.equal(errors.length, 0, errors.join("\n"));
+  } finally {
+    await context.close();
+  }
+});
+
+test("все статьи открываются на широком и узком окне", { timeout: 120_000 }, async () => {
+  const articles = docArticles();
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  try {
+    await page.goto(`${origin("")}/pages/docs/index.html`);
+    await page.locator("#start").waitFor();
+    for (const width of [1280, 390]) {
+      await page.setViewportSize({ width, height: 800 });
+      for (const article of articles) {
+        await page.evaluate((slug) => { location.hash = `#${slug}`; }, article.slug);
+        await page.locator(`[data-doc-article="${article.slug}"]:not([hidden])`).waitFor();
+        assert.equal(await page.locator(`[data-doc-article="${article.slug}"] h1`).textContent(), article.title, article.slug);
+        const fit = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
+        assert.equal(fit, true, `${article.slug} @ ${width}`);
+      }
+    }
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.evaluate(() => { location.hash = "#simulation"; });
+    await page.locator("#simulation-controls").waitFor();
+    const toc = await page.locator("[data-doc-toc] a").allTextContents();
+    assert.equal(toc.includes("Начальное состояние"), false);
+    assert.equal(toc.includes("Запуск, пауза, шаг, назад и сброс"), true);
+    await page.evaluate(() => { location.hash = "#simulation-initial"; });
+    await page.locator("[data-doc-missing]:not([hidden]) h1").waitFor();
+    assert.equal(await page.locator("[data-doc-missing] h1").textContent(), "Раздел не найден");
+    assert.equal(await page.locator("h2", { hasText: "Начальное состояние" }).count(), 0);
+    assert.equal(errors.length, 0, errors.join("\n"));
+  } finally {
+    await context.close();
   }
 });

@@ -10,6 +10,7 @@ import {
 } from "../src/draft-store.js";
 import { pristineScenario } from "./event/defaults.js";
 import { mountDetailsMenu } from "../ui/scripts/details-menu.js";
+import "./display-settings.js";
 
 export const CLEAR_MESSAGE = "Очистить рабочий черновик? Правки схемы и сценария будут удалены из этого браузера для текущего адреса сайта. Сохранённые схемы не удаляются.";
 export const WRITE_FAILURE = "Не удалось записать черновик. Проект не очищен.";

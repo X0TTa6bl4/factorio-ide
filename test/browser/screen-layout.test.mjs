@@ -47,7 +47,7 @@ test("экраны держатся в окне, выбор не нативны�
       await page.setViewportSize({ width: 1280, height: 900 });
       await page.goto(`http://127.0.0.1:${port}/factorio-ide${pathname}`);
       await page.waitForSelector(command);
-      assert.equal(await page.locator("select").count(), 0, pathname);
+      assert.equal(await page.locator("select").evaluateAll((nodes) => nodes.filter((node) => !node.closest("[data-display-settings], .fl-settings")).length), 0, pathname);
       assert.equal(await page.locator(".fl-workspace__title, [data-release-note]").count(), 0, pathname);
       if (!pathname.startsWith("/ui")) {
         assert.equal(await page.locator(".fl-more").count(), 0, pathname);

@@ -8,6 +8,8 @@ import { startServer } from "../../dev/server.mjs";
 const require = createRequire(process.env.F_LOGIC_DEV_PACKAGE ?? "/opt/f-logic-dev/package.json");
 const { chromium } = require("playwright");
 
+const ICON = 36;
+
 let server;
 let browser;
 let port;
@@ -87,15 +89,15 @@ test("редактор держит размер play/pause и не показы
       const back = await controlBox(page, "#back");
       assert.equal(back.disabled, true);
       assert.equal(back.label, "Шаг назад");
-      assert.equal(back.width, 40);
+      assert.equal(back.width, ICON);
       assert.equal((await controlBox(page, "#step")).label, "Шаг");
       assert.equal((await controlBox(page, "#reset")).label, "Сброс");
       assert.equal(await clipped(page, "#tick-name"), true);
       assert.equal(await clipped(page, "#speed-label"), true);
       assert.equal(await page.locator("#tick-value").getAttribute("aria-labelledby"), "tick-name tick-value");
       const before = await controlBox(page, "#play");
-      assert.equal(before.width, 40);
-      assert.equal(before.height, 40);
+      assert.equal(before.width, ICON);
+      assert.equal(before.height, ICON);
       assert.equal(before.label, "Запустить");
       assert.equal(before.pressed, "false");
       await page.locator("#play").focus();
@@ -104,8 +106,8 @@ test("редактор держит размер play/pause и не показы
       await page.locator("#play").click();
       await page.waitForFunction(() => document.querySelector("#play")?.getAttribute("aria-pressed") === "true");
       const running = await controlBox(page, "#play");
-      assert.equal(running.width, 40);
-      assert.equal(running.height, 40);
+      assert.equal(running.width, ICON);
+      assert.equal(running.height, ICON);
       assert.equal(running.label, "Приостановить");
       assert.notEqual(running.path, before.path);
       assert.equal(await page.locator("#playback-status").textContent(), "Запущено");
@@ -136,8 +138,8 @@ test("отладчик, контур и сети оставляют только
     assert.equal(await debuggerPage.page.locator("h1.fl-screen-name").textContent(), "Отладчик");
     assert.ok((await debuggerPage.page.locator("h1").boundingBox()).height > 8);
     const play = await controlBox(debuggerPage.page, "#play");
-    assert.equal(play.width, 40);
-    assert.equal(play.height, 40);
+    assert.equal(play.width, ICON);
+    assert.equal(play.height, ICON);
     assert.equal(play.label, "Запустить");
     assert.equal((await controlBox(debuggerPage.page, "#back")).disabled, true);
     assert.equal(await debuggerPage.page.locator("#speed .fl-selectbox__value").textContent(), "1");
@@ -145,8 +147,8 @@ test("отладчик, контур и сети оставляют только
     await debuggerPage.page.locator("#play").click();
     await debuggerPage.page.waitForFunction(() => document.querySelector("#play")?.getAttribute("aria-pressed") === "true");
     const running = await controlBox(debuggerPage.page, "#play");
-    assert.equal(running.width, 40);
-    assert.equal(running.height, 40);
+    assert.equal(running.width, ICON);
+    assert.equal(running.height, ICON);
     assert.equal(running.label, "Приостановить");
     await debuggerPage.page.locator("#play").click();
     await debuggerPage.page.waitForFunction(() => document.querySelector("#toolbar")?.dataset.playback === "paused");
@@ -167,7 +169,7 @@ test("отладчик, контур и сети оставляют только
     const run = await controlBox(circuit.page, "#run");
     assert.equal(run.disabled, true);
     assert.equal(run.label, "Запустить");
-    assert.equal(run.width, 40);
+    assert.equal(run.width, ICON);
     assert.equal((await controlBox(circuit.page, "#step")).label, "Шаг");
     assert.equal((await controlBox(circuit.page, "#reset")).label, "Сброс");
     assert.equal(await circuit.page.locator("#speed .fl-selectbox__control").isDisabled(), true);
@@ -190,7 +192,7 @@ test("отладчик, контур и сети оставляют только
     assert.equal(await networks.page.locator("#speed").count(), 0);
     const play = await controlBox(networks.page, "#play");
     assert.equal(play.label, "Просмотр");
-    assert.equal(play.width, 40);
+    assert.equal(play.width, ICON);
     assert.equal(await networks.page.locator("#launch").textContent(), "Запустить");
     assert.equal(await clipped(networks.page, "#tick-name"), true);
     const fit = await narrowFit(networks.page, ["#play", "#step", "#reset"]);
@@ -309,13 +311,38 @@ test("порядок пульта, клавиатура, сброс и рост 
         assert.equal(await page.evaluate(() => document.activeElement?.id), "reset");
         await page.locator("#reset").click();
         await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "0");
-        assert.equal((await controlBox(page, "#reset")).width, 40);
+        assert.equal((await controlBox(page, "#reset")).width, ICON);
+      }
+
+      const tickPaint = await page.locator("#tick-value").evaluate((node) => {
+        const style = getComputedStyle(node);
+        return {
+          background: style.backgroundColor,
+          padding: parseFloat(style.paddingLeft),
+          numeric: style.fontVariantNumeric,
+          ellipsis: style.textOverflow === "ellipsis",
+        };
+      });
+      assert.notEqual(tickPaint.background, "rgba(0, 0, 0, 0)", layout.path);
+      assert.ok(tickPaint.padding > 0, layout.path);
+      assert.match(tickPaint.numeric, /tabular-nums/, layout.path);
+      assert.equal(tickPaint.ellipsis, false, layout.path);
+      const bar = await page.locator("#toolbar").boundingBox();
+      const playBox = await page.locator("#toolbar .fl-button--icon").first().boundingBox();
+      if (layout.path === "/" || layout.path === "/pages/configure/") {
+        assert.ok(bar.height < 52, `${layout.path} toolbar ${bar.height}`);
+      }
+      assert.ok(playBox.height <= ICON + 0.5 && playBox.height >= 32, `${layout.path} icon ${playBox.height}`);
+      if (await page.locator("#speed .fl-selectbox__control").count()) {
+        const speedBox = await page.locator("#speed .fl-selectbox__control").boundingBox();
+        assert.ok(speedBox.height < playBox.height, `${layout.path} speed height ${speedBox.height}`);
+        assert.ok(speedBox.width < 64, `${layout.path} speed width ${speedBox.width}`);
       }
 
       for (const width of widths) {
         await page.setViewportSize({ width, height: 800 });
         const samples = {};
-        for (const text of ["9", "999", "9999", "10000"]) {
+        for (const text of ["—", "0", "9", "999", "1000", "100000000"]) {
           samples[text] = await toolbarLayout(page, text);
           assert.equal(samples[text].overlap, false, `${layout.path} ${width} ${text}`);
           assert.equal(samples[text].tailRow, true, `${layout.path} ${width} ${text}`);
@@ -325,15 +352,37 @@ test("порядок пульта, клавиатура, сброс и рост 
           assert.ok(samples[text].tick.sw <= samples[text].tick.cw + 1, `${layout.path} ${width} ${text} clip`);
           assert.ok(samples[text].tick.r <= samples[text].rootR + 1, `${layout.path} ${width} ${text} edge`);
         }
-        const four = samples["9999"];
-        const five = samples["10000"];
-        assert.ok(Math.abs(samples["9"].tick.w - four.tick.w) < 1.5, `${layout.path} ${width} 9`);
-        assert.ok(Math.abs(samples["999"].tick.w - four.tick.w) < 1.5, `${layout.path} ${width} 999`);
-        assert.ok(five.tick.w > four.tick.w + 0.5, `${layout.path} ${width} grow`);
-        assert.ok(five.resetX < four.resetX - 0.5, `${layout.path} ${width} shift reset`);
-        if (four.speedX != null) assert.ok(five.speedX < four.speedX - 0.5, `${layout.path} ${width} shift speed`);
-        assert.ok(Math.abs(five.tick.r - four.tick.r) < 1.5, `${layout.path} ${width} right edge`);
+        const reserved = samples["999"];
+        const grown = samples["1000"];
+        const longer = samples["100000000"];
+        for (const text of ["—", "0", "9"]) {
+          assert.ok(Math.abs(samples[text].tick.w - reserved.tick.w) < 1.5, `${layout.path} ${width} ${text}`);
+        }
+        assert.ok(grown.tick.w > reserved.tick.w + 0.5, `${layout.path} ${width} grow`);
+        assert.ok(longer.tick.w > grown.tick.w + 0.5, `${layout.path} ${width} long`);
+        assert.ok(grown.resetX < reserved.resetX - 0.5, `${layout.path} ${width} shift reset`);
+        if (reserved.speedX != null) assert.ok(grown.speedX < reserved.speedX - 0.5, `${layout.path} ${width} shift speed`);
+        assert.ok(Math.abs(grown.tick.r - reserved.tick.r) < 1.5, `${layout.path} ${width} right edge`);
       }
+      await page.setViewportSize({ width: 320, height: 800 });
+      const huge = await toolbarLayout(page, "1234567890123456789012345678901234567890");
+      const scrolled = await page.evaluate(() => {
+        const tools = document.querySelector(".fl-screen__tools");
+        const tick = document.querySelector("#tick-value");
+        const style = getComputedStyle(tick);
+        return {
+          toolsScroll: tools.scrollWidth > tools.clientWidth + 1,
+          pageScroll: document.documentElement.scrollWidth > window.innerWidth + 1,
+          ellipsis: style.textOverflow === "ellipsis",
+          text: tick.textContent,
+        };
+      });
+      assert.equal(huge.overlap, false, `${layout.path} huge`);
+      assert.ok(huge.tick.sw <= huge.tick.cw + 1, `${layout.path} huge clip`);
+      assert.equal(scrolled.ellipsis, false, layout.path);
+      assert.equal(scrolled.text, "1234567890123456789012345678901234567890", layout.path);
+      assert.equal(scrolled.toolsScroll, true, `${layout.path} tools`);
+      assert.equal(scrolled.pageScroll, false, `${layout.path} page`);
 
       await page.addStyleTag({ content: "html { font-size: 200%; } body { font-size: 28px; }" });
       for (const width of widths) {
@@ -347,5 +396,32 @@ test("порядок пульта, клавиатура, сброс и рост 
     } finally {
       await page.close();
     }
+  }
+});
+
+test("грубый указатель оставляет кнопки пульта удобными", { timeout: 60_000 }, async () => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 800 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  const page = await context.newPage();
+  const errors = track(page);
+  try {
+    await page.goto(`http://127.0.0.1:${port}/factorio-ide/`);
+    await page.waitForFunction(() => document.querySelector("#play") && !document.querySelector("#play").disabled);
+    assert.equal(await page.evaluate(() => window.matchMedia("(pointer: coarse)").matches), true);
+    const play = await controlBox(page, "#play");
+    assert.equal(play.width, 40);
+    assert.equal(play.height, 40);
+    const speed = await page.locator("#speed .fl-selectbox__control").boundingBox();
+    assert.ok(speed.height < play.height, `speed ${speed.height}`);
+    assert.ok(speed.height >= 36, `speed ${speed.height}`);
+    assert.ok(speed.width < 64, `speed ${speed.width}`);
+    const background = await page.locator("#tick-value").evaluate((node) => getComputedStyle(node).backgroundColor);
+    assert.notEqual(background, "rgba(0, 0, 0, 0)");
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
   }
 });

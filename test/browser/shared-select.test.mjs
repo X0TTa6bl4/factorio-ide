@@ -45,7 +45,7 @@ async function speedContract(page) {
       options,
       title: title?.textContent?.trim() ?? "",
       search: box.querySelector("[data-select-filter]") !== null,
-      native: document.querySelectorAll("select").length,
+      native: [...document.querySelectorAll("select")].filter((node) => !node.closest("[data-display-settings], .fl-settings")).length,
     };
   });
 }

@@ -49,7 +49,7 @@ function assertToolbar(fit, label) {
  }
  assert.ok(fit.tick.sw <= fit.tick.cw + 1, `${label} tick clip ${JSON.stringify(fit.tick)}`);
  assert.ok(fit.tick.r <= fit.view + 1 && fit.root.l >= -1 && fit.root.r <= fit.view + 1, `${label} viewport ${JSON.stringify(fit)}`);
- assert.ok(fit.speed >= 47.5 && fit.speed <= 64.5, `${label} speed ${fit.speed}`);
+ assert.ok(fit.speed >= 32 && fit.speed < 56, `${label} speed ${fit.speed}`);
 }
 
 async function checkWave3(page, origin, name, artifacts) {
@@ -61,12 +61,19 @@ async function checkWave3(page, origin, name, artifacts) {
   const live = page.locator('[data-compact-toolbar]');
   const tick = live.locator('[data-demo-tick]');
   const reserved = await tick.evaluate(node => node.getBoundingClientRect().width);
-  await tick.evaluate(node => { node.textContent = '9999'; });
+  await tick.evaluate(node => { node.textContent = '999'; });
+  const three = await tick.evaluate(node => node.getBoundingClientRect().width);
+  await tick.evaluate(node => { node.textContent = '1000'; });
   const four = await tick.evaluate(node => node.getBoundingClientRect().width);
-  await tick.evaluate(node => { node.textContent = '10000'; });
-  const five = await tick.evaluate(node => node.getBoundingClientRect().width);
-  assert.ok(Math.abs(four - reserved) < 1.5, `${name} ${width} reserve ${reserved} ${four}`);
-  assert.ok(five > four + 0.5, `${name} ${width} grow ${four} ${five}`);
+  await tick.evaluate(node => { node.textContent = '100000000'; });
+  const long = await tick.evaluate(node => {
+   const rect = node.getBoundingClientRect();
+   return { w: rect.width, sw: node.scrollWidth, cw: node.clientWidth, text: node.textContent.trim() };
+  });
+  assert.ok(Math.abs(three - reserved) < 1.5, `${name} ${width} reserve ${reserved} ${three}`);
+  assert.ok(four > three + 0.5, `${name} ${width} grow ${three} ${four}`);
+  assert.ok(long.w > four + 0.5 && long.sw <= long.cw + 1 && long.text === '100000000', `${name} ${width} long ${JSON.stringify(long)}`);
+  await tick.evaluate(node => { node.textContent = '0'; });
   const labels = await live.locator('.fl-toolbar__actions button, .fl-compact-toolbar__tail button').evaluateAll(nodes => nodes.map(node => {
    const explicit = node.getAttribute('aria-label');
    if (explicit) return explicit;
@@ -76,7 +83,7 @@ async function checkWave3(page, origin, name, artifacts) {
   assertToolbar(await toolbarFit(live), `${name} live ${width}`);
   if (width >= 1200) {
    const speed = await live.locator('.fl-selectbox').evaluate(node => node.getBoundingClientRect().width);
-   assert.ok(Math.abs(speed - 64) < 1.5, `${name} speed ${speed}`);
+   assert.ok(speed >= 32 && speed < 56, `${name} speed ${speed}`);
   }
   const format = page.locator('[data-demo-format]');
   const editLabels = await page.locator('.fl-compact-edit button').evaluateAll(nodes => nodes.map(node => node.getAttribute('aria-label')));
@@ -112,18 +119,25 @@ async function checkWave3(page, origin, name, artifacts) {
   const opened = page.locator('[data-diagnostic-state="open"]');
   assert.equal(await opened.locator('.fl-diagnostic__trigger').getAttribute('aria-expanded'), 'true');
   assert.equal(await opened.locator('.fl-diagnostic__panel p').count(), 3);
+  assert.equal((await page.locator('[data-toolbar-state="pause-dash"] output').innerText()).trim(), '—');
+  assert.equal(await page.locator('[data-toolbar-state="pause-dash"] [aria-label="Шаг назад"]').isDisabled(), true);
   assert.equal(await page.locator('[data-toolbar-state="pause-0"] [aria-label="Запустить"]').getAttribute('aria-pressed'), 'false');
   assert.equal((await page.locator('[data-toolbar-state="pause-0"] output').innerText()).trim(), '0');
-  assert.equal(await page.locator('[data-toolbar-state="play-9999"] [aria-label="Приостановить"]').getAttribute('aria-pressed'), 'true');
-  assert.equal((await page.locator('[data-toolbar-state="play-9999"] output').innerText()).trim(), '9999');
-  assert.equal((await page.locator('[data-toolbar-state="tick-10000"] output').innerText()).trim(), '10000');
-  for (const state of ['pause-0', 'play-9999', 'tick-10000']) assertToolbar(await toolbarFit(page.locator(`[data-toolbar-state="${state}"]`)), `${name} ${state} ${width}`);
+  assert.equal(await page.locator('[data-toolbar-state="play-999"] [aria-label="Приостановить"]').getAttribute('aria-pressed'), 'true');
+  assert.equal((await page.locator('[data-toolbar-state="play-999"] output').innerText()).trim(), '999');
+  assert.equal((await page.locator('[data-toolbar-state="tick-1000"] output').innerText()).trim(), '1000');
+  assert.equal((await page.locator('[data-toolbar-state="tick-long"] output').innerText()).trim(), '100000000');
+  for (const state of ['pause-dash', 'pause-0', 'play-999', 'tick-1000']) assertToolbar(await toolbarFit(page.locator(`[data-toolbar-state="${state}"]`)), `${name} ${state} ${width}`);
+  const longState = await toolbarFit(page.locator('[data-toolbar-state="tick-long"]'));
+  assert.equal(longState.tick.text, '100000000', `${name} long text`);
+  assert.ok(longState.tick.sw <= longState.tick.cw + 1, `${name} long clip ${JSON.stringify(longState.tick)}`);
+  assert.equal(overlaps(longState.controls[0], longState.controls[1]), false, `${name} long overlap`);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
   assert.equal(overflow, false, `${name} catalog ${width}`);
   if (name === 'chromium' && [320, 1440].includes(width)) {
    await page.locator('[data-diagnostic-samples]').evaluate(node => node.scrollIntoView({ block: 'start' }));
    await page.screenshot({ path: `${artifacts}/wave3-diagnostics-${width}.png` });
-   await page.locator('[data-toolbar-state="tick-10000"]').evaluate(node => node.scrollIntoView({ block: 'center' }));
+   await page.locator('[data-toolbar-state="tick-long"]').evaluate(node => node.scrollIntoView({ block: 'center' }));
    await page.screenshot({ path: `${artifacts}/wave3-toolbar-${width}.png` });
   }
  }

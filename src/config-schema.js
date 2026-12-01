@@ -157,12 +157,6 @@ export const OBJECT_TYPES = {
     differs: "Сообщение сценария. type — непустая строка, data — JSON.",
     fields: [prop("type", "string"), prop("data", "json")],
   },
-  Wire: {
-    name: "Wire",
-    anchor: "types-wire",
-    differs: "Объявление сети. Единственное необязательное поле — строка label.",
-    fields: [prop("label", "string", { required: false })],
-  },
   Peers: {
     name: "Peers",
     anchor: "types-peers",
@@ -312,7 +306,6 @@ export const DEVICE_FIELDS = Object.fromEntries(
   Object.entries(DEVICE_DESCRIPTORS).map(([name, fields]) => [name, fields.map((field) => field.name)]),
 );
 
-export const WIRE_FIELDS = ["label"];
 export const PEER_FIELDS = ["receiver"];
 
 const SELECTOR_FIELDS = {
@@ -329,7 +322,6 @@ const SELECTOR_FIELDS = {
 
 const SELECTOR_PORTS = ["red_input", "green_input", "red_output", "green_output", "operation"];
 
-const WIRE_DESCRIPTORS = OBJECT_TYPES.Wire.fields;
 const PEER_DESCRIPTORS = OBJECT_TYPES.Peers.fields;
 
 export function objectType(name) {
@@ -365,6 +357,50 @@ export function selectorFieldList(operation) {
   return [...SELECTOR_PORTS, ...extra];
 }
 
+const SELECTOR_MODE_REQUIRED = {
+  SELECT: ["sort", "index", "compare"],
+  COUNT: ["signal"],
+  RANDOM: ["interval"],
+  STACK_SIZE: [],
+  ROCKET_CAPACITY: [],
+  QUALITY_FILTER: ["quality", "compare"],
+  QUALITY_TRANSFER: ["source", "destination"],
+  QUALITY_SELECT: ["highest"],
+};
+
+/** Обязательные пропуски по контракту. Режим Selector не делает все его поля обязательными. */
+export function absentRequired(schema, seen, choice = {}) {
+  const present = seen instanceof Set ? seen : new Set(seen ?? []);
+  const missing = [];
+  const names = schema?.fields ?? [];
+  const descriptors = schema?.descriptors ?? [];
+  const blocked = [...present].some((key) => schema?.conflicts?.includes(key));
+  if (!blocked && names.length > 0 && descriptors.length > 0) {
+    const variants = schema.variants?.length ? schema.variants : [{ fields: names }];
+    const relevant = [...present].filter((key) => names.includes(key));
+    const open = variants.filter((variant) => relevant.every((key) => variant.fields.includes(key)));
+    if (open.length > 0) {
+      for (const name of names) {
+        if (present.has(name)) continue;
+        const spec = descriptors.find((item) => item.name === name);
+        if (spec?.required === false) continue;
+        if (!open.every((variant) => variant.fields.includes(name))) continue;
+        missing.push(name);
+      }
+    }
+  }
+  let anyOf = null;
+  if (choice.selector && choice.operation === "TIME") {
+    const channels = SELECTOR_FIELDS.TIME;
+    if (!channels.some((name) => present.has(name))) anyOf = channels.slice();
+  } else if (choice.selector && choice.operation && Object.hasOwn(SELECTOR_MODE_REQUIRED, choice.operation)) {
+    for (const name of SELECTOR_MODE_REQUIRED[choice.operation]) {
+      if (!present.has(name) && !missing.includes(name)) missing.push(name);
+    }
+  }
+  return { missing, anyOf };
+}
+
 export function schemaFor(owner, key) {
   if (!key) return deviceSchema(owner);
   const slot = fieldSlot(owner, key);
@@ -380,7 +416,6 @@ export function elementSchema(owner, key) {
 
 export function fieldList(owner, key, options = {}) {
   if (!key && owner === "Selector") return selectorFieldList(options.operation ?? null);
-  if (!key && owner === "wire") return WIRE_FIELDS;
   if (!key && owner === "peers") return PEER_FIELDS;
   const schema = options.element ? elementSchema(owner, key) : schemaFor(owner, key);
   if (options.present) return canonicalOrder(schema, options.present);
@@ -456,7 +491,6 @@ export function signalOutputIssue(value, meta = false) {
 }
 
 function deviceSchema(owner) {
-  if (owner === "wire") return plainSchema("Wire", WIRE_DESCRIPTORS);
   if (owner === "peers") return plainSchema("Peers", PEER_DESCRIPTORS);
   const fields = DEVICE_DESCRIPTORS[owner];
   if (!fields) return unknownSchema(owner);
@@ -547,4 +581,96 @@ function unknownSchema(type = "unknown") {
     elementType: null,
     label: type,
   };
+}
+
+/** Типы, которые форматтер узнаёт по слоту или заголовку. Поля читаются из OBJECT_TYPES. */
+export function formattingTypes() {
+  const names = new Set(["Peers", "ConstantGroup"]);
+  for (const slots of Object.values(SLOTS)) {
+    for (const slot of Object.values(slots)) {
+      for (const name of slot.types) names.add(name);
+    }
+  }
+  return Object.values(OBJECT_TYPES).filter((type) => names.has(type.name)).map((type) => ({
+    name: type.name,
+    fields: (type.order ?? type.fields.map((field) => field.name)).slice(),
+  }));
+}
+
+const PREVIEW_HOST = {
+  Operand: (body) => `Arithmetic({ left_operand: ${body} })`,
+  OperandConst: (body) => `Arithmetic({ right_operand: ${body} })`,
+  SignalCount: (body) => `Constant({ signals: [${body}] })`,
+  SignalOutput: (body) => `Decider({ when_true: [${body}] })`,
+  DeciderCondition: (body) => `Decider({ conditions: [${body}] })`,
+  LampCondition: (body) => `lamp room = new Lamp({ condition: ${body} })`,
+  SelectorIndex: (body) => `Selector({ operation: Selector.Operation.SELECT, index: ${body} })`,
+  SignalFilter: (body) => `Constant({ filters: [${body}] })`,
+  ConstantSection: (body) => `Constant({ sections: [${body}] })`,
+  ConstantGroup: (body) => `group demo = new Constant.Group(${body})`,
+  EventRun: (body) => `event clock = new EventCombinator({ run: ${body} })`,
+  Peers: (body) => `peers link ${body}`,
+};
+
+/** Короткий документ, в котором контекст поля называет тип. Образец для того же форматтера. */
+export function formattingPreviewDocument(typeName, breaks = []) {
+  const type = OBJECT_TYPES[typeName];
+  const host = PREVIEW_HOST[typeName];
+  if (!type || !host || !formattingTypes().some((item) => item.name === typeName)) return "";
+  return host(sampleObject(type, breaks));
+}
+
+function sampleObject(type, breaks) {
+  const names = choosePreviewFields(type, breaks);
+  const parts = names.map((name) => {
+    const field = type.fields.find((item) => item.name === name);
+    return `${name}: ${sampleValue(field)}`;
+  });
+  return `{ ${parts.join(", ")} }`;
+}
+
+function choosePreviewFields(type, breaks) {
+  const variants = type.union
+    ? type.union.map((variant) => variant.fields)
+    : [type.fields.map((field) => field.name)];
+  const wanted = (breaks ?? []).filter((name) => variants.some((fields) => fields.includes(name)));
+  let best = variants[0];
+  let score = -1;
+  for (const fields of variants) {
+    const hit = wanted.filter((name) => fields.includes(name)).length;
+    if (hit > score || (hit === score && fields.length > best.length)) {
+      best = fields;
+      score = hit;
+    }
+  }
+  return best;
+}
+
+function sampleValue(field) {
+  if (!field) return "null";
+  if (field.value === "boolean") return "true";
+  if (field.value === "int32" || field.value === "int32-or-null" || field.value === "number" || field.value === "uint32") return "1";
+  if (field.value === "signal") return "Signal.Signals.signal_A";
+  if (field.value === "string") return "\"a\"";
+  if (field.value === "operation") return operationSample(field);
+  if (field.value === "peer") return "clock";
+  if (field.value === "group" || field.value === "json") return "null";
+  if (field.name === "left_operand") return "{ red: true, green: true, signal: Signal.Signals.signal_A }";
+  if (field.name === "right_operand") return "{ constant: 1 }";
+  if (field.name === "filters") return "[{ signal: Signal.Signals.signal_A, min: 1, max: null }]";
+  return "{}";
+}
+
+function operationSample(field) {
+  const names = {
+    "Arithmetic.Operation": "SUM",
+    "Decider.Operation": "GT",
+    "Decider.Logic": "AND",
+    "Lamp.Operation": "GT",
+    "Selector.Operation": "SELECT",
+    "Selector.Sort": "DESC",
+    "Selector.Compare": "EQ",
+  };
+  const key = `${field.owner}.${field.group}`;
+  return `${field.owner}.${field.group}.${names[key] ?? "GT"}`;
 }

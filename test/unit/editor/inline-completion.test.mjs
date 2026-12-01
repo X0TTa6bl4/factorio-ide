@@ -542,3 +542,90 @@ test("показ вложенной конфигурации отличаетс�
   assert.equal(found.editor.text.includes(found.preview), false);
   assert.notEqual(found.editor.text, before.replace(found.preview, ""));
 });
+
+test("слот поля открывается после запятой и пробела и не открывается в строке, комментарии и числе", () => {
+  const slot = listed("Constant({ enabled: false, signals: [{ signal: Signal.Logistic.wooden_chest,| }] })");
+  assert.equal(slot.context.suggest, true);
+  assert.deepEqual(slot.context.keys, ["constant"]);
+  const spaced = listed("Constant({ enabled: false, signals: [{ signal: Signal.Logistic.wooden_chest, | }] })");
+  assert.equal(spaced.context.suggest, true);
+  assert.deepEqual(spaced.context.keys, ["constant"]);
+  const comment = listed("Constant({ enabled: false }) // note|");
+  assert.equal(comment.context.kind, "none");
+  assert.equal(comment.context.suggest, false);
+  const text = listed("Constant({ enabled: \"ab|\" })");
+  assert.equal(text.context.kind, "none");
+  const number = listed("Constant({ enabled: false, signals: [{ signal: Signal.Logistic.wooden_chest, constant: 12| }] })");
+  assert.equal(number.context.suggest, false);
+  assert.equal(number.context.kind, "none");
+});
+
+test("последнее поле SignalCount получает пробел и не ставит завершающую запятую", () => {
+  const constant = listed("Constant({ enabled: false, signals: [{ signal: Signal.Logistic.wooden_chest,| }] })");
+  const chosen = constant.items.find((item) => item.name === "constant");
+  const applied = constant.editor.applySuggestion({
+    revision: constant.revision,
+    kind: "key",
+    name: chosen.name,
+    range: constant.context.range,
+    anchor: constant.anchor,
+    selectionStart: constant.offset,
+    selectionEnd: constant.offset,
+  });
+  assert.equal(applied.applied, true);
+  assert.match(constant.editor.text, /wooden_chest, constant: \}/);
+  assert.equal(constant.editor.text.includes("constant: ,"), false);
+  const after = constant.editor.suggestions({ offset: applied.cursor, revision: applied.revision });
+  assert.equal(after.context.kind, "none");
+  assert.equal(after.items.some((item) => item.name === "signal" || item.name === "constant"), false);
+
+  const signal = listed("Constant({ enabled: false, signals: [{ constant: 1,| }] })");
+  const name = signal.items.find((item) => item.name === "signal");
+  const back = signal.editor.applySuggestion({
+    revision: signal.revision,
+    kind: "key",
+    name: name.name,
+    range: signal.context.range,
+    anchor: signal.anchor,
+    selectionStart: signal.offset,
+    selectionEnd: signal.offset,
+  });
+  assert.match(signal.editor.text, /constant: 1, signal: \}/);
+  assert.equal(signal.editor.text.includes("signal: ,"), false);
+  signal.editor.undo();
+  assert.equal(signal.editor.text.includes("signal:"), false);
+  const redone = signal.editor.redo();
+  assert.equal(redone.cursor.start, back.cursor);
+});
+
+test("вставка перед существующим полем сохраняет разделитель и соседа", () => {
+  const found = listed("Constant({ enabled: false, signals: [{ |signal: Signal.Logistic.wooden_chest }] })");
+  const applied = found.editor.applySuggestion({
+    revision: found.revision,
+    kind: "key",
+    name: "constant",
+    range: found.context.range,
+    anchor: found.anchor,
+    selectionStart: found.offset,
+    selectionEnd: found.offset,
+  });
+  assert.equal(applied.applied, true);
+  assert.match(found.editor.text, /\{ constant: , signal: Signal\.Logistic\.wooden_chest \}/);
+  assert.equal((found.editor.text.match(/signal:/g) ?? []).length, 1);
+});
+
+test("необязательное поле не заставляет продолжать объект", () => {
+  const found = listed("Constant({ enabled: false,| })");
+  const applied = found.editor.applySuggestion({
+    revision: found.revision,
+    kind: "key",
+    name: "signals",
+    range: found.context.range,
+    anchor: found.anchor,
+    selectionStart: found.offset,
+    selectionEnd: found.offset,
+  });
+  assert.match(found.editor.text, /enabled: false, signals: \[\{\}\]\}/);
+  assert.equal(found.editor.text.includes("signals: [{}],"), false);
+  assert.equal(applied.reopen, true);
+});

@@ -1,6 +1,8 @@
 // Общее поведение библиотеки: выбор, панели, меню подсказок и фокус редактора.
 // Страницы подключают этот модуль, а не копируют обработчики.
 
+import { placeFixedLayer, readVisibleFrame } from "./visible-viewport.js";
+
 let optionSerial = 0;
 let globalsReady = false;
 let pointerNavigating = false;
@@ -186,6 +188,13 @@ function ensureGlobals() {
   }, true);
   window.addEventListener("resize", repositionOpen);
   window.addEventListener("scroll", repositionOpen, true);
+  const viewport = window.visualViewport;
+  viewport?.addEventListener("resize", repositionOpen);
+  viewport?.addEventListener("scroll", repositionOpen);
+  window.addEventListener("pagehide", () => {
+    viewport?.removeEventListener("resize", repositionOpen);
+    viewport?.removeEventListener("scroll", repositionOpen);
+  }, { once: true });
 }
 
 function ensureId(element) {
@@ -211,36 +220,14 @@ function scrollOptionInto(option) {
 }
 
 function placePopover(popover, anchor) {
-  const margin = 8;
-  const room = Math.max(80, window.innerHeight - margin * 2);
   const requested = Number(popover.closest("[data-select]")?.dataset.menuWidth) || 320;
-  const width = Math.min(requested, Math.max(80, window.innerWidth - margin * 2));
-  popover.style.position = "fixed";
-  popover.style.width = `${width}px`;
-  popover.style.maxHeight = `${Math.min(240, room)}px`;
-  popover.style.overflow = "auto";
-  let left = Math.min(Math.max(margin, anchor.left), window.innerWidth - margin - width);
-  popover.style.left = `${left}px`;
-  popover.style.top = `${margin}px`;
-  if (!popover.matches(":popover-open")) popover.showPopover();
-  const height = popover.getBoundingClientRect().height;
-  const spaceBelow = window.innerHeight - anchor.bottom - margin;
-  const spaceAbove = anchor.top - margin;
-  let top = anchor.bottom + 4;
-  if (height > spaceBelow && spaceAbove >= spaceBelow) top = anchor.top - height - 4;
-  if (top + height > window.innerHeight - margin) top = window.innerHeight - margin - height;
-  if (top < margin) top = margin;
-  popover.style.top = `${top}px`;
-  const placed = popover.getBoundingClientRect();
-  if (placed.bottom > window.innerHeight - margin) {
-    popover.style.top = `${margin}px`;
-    popover.style.maxHeight = `${room}px`;
-  }
-  const again = popover.getBoundingClientRect();
-  if (again.right > window.innerWidth - margin) {
-    left = Math.max(margin, window.innerWidth - margin - again.width);
-    popover.style.left = `${left}px`;
-  }
+  placeFixedLayer(popover, anchor, readVisibleFrame(), {
+    preferredWidth: requested,
+    minWidth: 80,
+    show() {
+      if (!popover.matches(":popover-open")) popover.showPopover();
+    },
+  });
 }
 
 function repositionOpen() {
@@ -716,19 +703,25 @@ function bindGutterGestures(gutter, area, syncScroll) {
   gutter.addEventListener("pointercancel", finish);
 }
 
+export function bindEditorFocus(editor, area = editor.querySelector("textarea")) {
+  if (!area || editor.dataset.focusReady === "true") return;
+  editor.dataset.focusReady = "true";
+  area.addEventListener("pointerdown", () => { editor.dataset.focusSource = "pointer"; });
+  area.addEventListener("focusin", () => {
+    if (editor.dataset.focusSource !== "pointer") editor.dataset.focusSource = "keyboard";
+  });
+  area.addEventListener("focusout", (event) => {
+    if (!editor.contains(event.relatedTarget)) delete editor.dataset.focusSource;
+  });
+}
+
 function mountEditor(editor) {
   if (editor.dataset.editorReady === "true") return;
   const area = editor.querySelector("textarea");
   const gutter = editor.querySelector(".fl-editor__gutter");
   if (!area) return;
   editor.dataset.editorReady = "true";
-  area.addEventListener("pointerdown", () => { editor.dataset.focusSource = "pointer"; });
-  area.addEventListener("focusin", () => {
-    if (editor.dataset.focusSource !== "pointer") editor.dataset.focusSource = "keyboard";
-  });
-  area.addEventListener("focusout", event => {
-    if (!editor.contains(event.relatedTarget)) delete editor.dataset.focusSource;
-  });
+  bindEditorFocus(editor, area);
   const syncScroll = () => {
     if (gutter) {
       gutter.scrollTop = area.scrollTop;

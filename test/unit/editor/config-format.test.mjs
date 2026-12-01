@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { createConfigurationEditor } from "../../../src/config-editor.js";
-import { COMPACT_OBJECT_LIMIT, formatConfiguration } from "../../../src/config-format.js";
+import { COMPACT_OBJECT_LIMIT, formatConfiguration, formatTypePreview } from "../../../src/config-format.js";
+import { OBJECT_TYPES, formattingTypes } from "../../../src/config-schema.js";
 
 const chest = "Signal.Logistic.wooden_chest";
 
@@ -162,15 +163,15 @@ test("пустой объект не дополняется полями, пор
 })
 `);
   assert.equal(bare.text.includes("signals"), false);
-  const empty = formatConfiguration("Constant({ signals: [], enabled: true })\nwire red_1 { label: \"a\" }");
+  const kept = formatConfiguration("Constant({ signals: [], enabled: true })\nwire red_1 { label: \"a\" }");
+  assert.equal(kept.changed, false);
+  assert.equal(kept.reason, "removed-wire");
+  assert.equal(kept.text, "Constant({ signals: [], enabled: true })\nwire red_1 { label: \"a\" }");
+  const empty = formatConfiguration("Constant({ signals: [], enabled: true })");
   assert.equal(empty.text, `Constant({
 	enabled: true,
 	signals: []
 })
-
-wire red_1 {
-	label: "a"
-}
 `);
   assert.equal(formatConfiguration(empty.text).changed, false);
   const text = "Selector({\n\toperation: Selector.Operation.SELECT,\n\t})";
@@ -505,4 +506,125 @@ ${tail}`);
   assert.equal(comment.text.indexOf("red:") < comment.text.indexOf("green:"), true);
   assert.equal(comment.text.indexOf("green:") < comment.text.indexOf("signal:"), true);
   assert.equal(formatConfiguration(comment.text).text, comment.text);
+});
+
+test("профили типов берутся из каталога и не дублируют устройства", () => {
+  const types = formattingTypes();
+  const names = types.map((type) => type.name);
+  assert.equal(new Set(names).size, names.length);
+  assert.ok(names.includes("Operand"));
+  assert.ok(names.includes("OperandConst"));
+  assert.ok(names.includes("SignalCount"));
+  assert.ok(names.includes("Peers"));
+  assert.ok(names.includes("ConstantGroup"));
+  assert.equal(names.includes("Arithmetic"), false);
+  assert.equal(names.includes("EventOutput"), false);
+  assert.equal(names.includes("EventMessage"), false);
+  for (const type of types) {
+    const source = OBJECT_TYPES[type.name];
+    const fields = source.order ?? source.fields.map((field) => field.name);
+    assert.deepEqual(type.fields, fields);
+    assert.notEqual(formatTypePreview(type.name, {}), "");
+  }
+});
+
+test("три режима, два экземпляра, анонимные и неизвестные объекты", () => {
+  const signal = "Signal.Signals.signal_A";
+  const other = "Signal.Signals.signal_B";
+  const source = `Constant({
+  signals: [{ constant: 1, signal: ${signal} }, { signal: ${other}, constant: 2 }],
+  enabled: true
+})
+Arithmetic({
+  left_operand: { signal: ${signal}, green: false, red: true },
+  right_operand: { constant: 20 },
+  operation: Arithmetic.Operation.SUM
+})
+Decider({
+  conditions: [{ left_operand: { green: true, signal: ${signal}, red: false }, right_operand: { constant: 1 }, operation: Decider.Operation.GT }]
+})
+event clock = new EventCombinator({
+  state: { zeta: 1, run: { every_tick: true, input_changed: false } },
+  run: { input_changed: true, every_tick: false }
+})`;
+  const formats = {
+    SignalCount: { mode: "fields" },
+    Operand: { mode: "line" },
+    OperandConst: { mode: "fields" },
+    EventRun: { mode: "fields" },
+  };
+  const formatted = formatConfiguration(source, { start: 0, end: 0 }, { formats });
+  assert.equal(formatted.changed, true);
+  const counts = formatted.text.match(/signal: Signal\.Signals\.signal_[AB],?\n\t+constant: \d/g) ?? [];
+  assert.equal(counts.length, 2);
+  assert.match(formatted.text, /left_operand: \{ red: (?:true|false), green: (?:true|false), signal: Signal\.Signals\.signal_A \}/);
+  assert.match(formatted.text, /right_operand: \{\n\t+constant: 20\n\t\}/);
+  assert.match(formatted.text, /conditions: \[\{[\s\S]*left_operand: \{ red: false, green: true, signal: Signal\.Signals\.signal_A \}/);
+  assert.match(formatted.text, /run: \{\n\t+every_tick: false,\n\t+input_changed: true\n\t+\}/);
+  assert.match(formatted.text, /state: \{\n\t\tzeta: 1,\n\t\trun: \{ every_tick: true, input_changed: false \}\n\t\}/);
+  assert.equal(formatConfiguration(formatted.text, { start: 0, end: 0 }, { formats }).text, formatted.text);
+
+  const custom = formatConfiguration(
+    `Constant({ signals: [{ constant: 4, signal: ${signal} }] })`,
+    { start: 0, end: 0 },
+    { formats: { SignalCount: { mode: "custom", breaks: ["constant"] } } },
+  );
+  assert.match(custom.text, /signals: \[\{ signal: Signal\.Signals\.signal_A,\n\t+constant: 4\n\t\}\]/);
+  assert.equal(formatConfiguration(custom.text, { start: 0, end: 0 }, { formats: { SignalCount: { mode: "custom", breaks: ["constant"] } } }).text, custom.text);
+
+  const ambiguous = formatConfiguration(
+    `Arithmetic({ left_operand: { constant: 1, red: true } })`,
+    { start: 0, end: 0 },
+    { formats: { Operand: { mode: "fields" }, OperandConst: { mode: "fields" } } },
+  );
+  assert.match(ambiguous.text, /left_operand: \{ red: true, constant: 1 \}/);
+  assert.doesNotMatch(ambiguous.text, /left_operand: \{\n/);
+
+  const line = formatTypePreview("SignalCount", { SignalCount: { mode: "line" } });
+  const fields = formatTypePreview("SignalCount", { SignalCount: { mode: "fields" } });
+  const broken = formatTypePreview("SignalCount", { SignalCount: { mode: "custom", breaks: ["constant"] } });
+  assert.match(line, /\{ signal: Signal\.Signals\.signal_A, constant: 1 \}/);
+  assert.match(fields, /signal: Signal\.Signals\.signal_A,\n\t+constant: 1/);
+  assert.match(broken, /signal: Signal\.Signals\.signal_A,\n\t+constant: 1/);
+  assert.doesNotMatch(line, /\n\t+constant/);
+});
+
+test("одна строка не поглощает комментарий и незакрытый хвост", () => {
+  const signal = "Signal.Signals.signal_A";
+  const formats = { SignalCount: { mode: "line" }, Operand: { mode: "line" } };
+  const source = `Constant({ signals: [{ signal: ${signal}, // канал
+constant: 2 }] })
+Constant({ enabled: true`;
+  const formatted = formatConfiguration(source, { start: 3, end: 3 }, { formats });
+  assert.match(formatted.text, /signal: Signal\.Signals\.signal_A, \/\/ канал\n/);
+  assert.match(formatted.text, /\n\t+constant: 2/);
+  assert.equal(formatted.text.endsWith("Constant({ enabled: true"), true);
+  assert.equal(formatted.text.includes("constant: 2, //"), false);
+  assert.equal(formatConfiguration(formatted.text, { start: 0, end: 0 }, { formats }).text, formatted.text);
+  const commented = formatConfiguration(
+    `Arithmetic({ left_operand: { red: true, green: true, signal: ${signal} // вход\n} })`,
+    { start: 0, end: 0 },
+    { formats },
+  );
+  assert.match(commented.text, /signal: Signal\.Signals\.signal_A \/\/ вход\n/);
+  assert.equal(commented.text.includes("вход }"), false);
+  assert.equal(formatConfiguration(commented.text, { start: 0, end: 0 }, { formats }).text, commented.text);
+});
+
+test("профиль применяется явным форматированием и не меняет текст сам", () => {
+  const signal = "Signal.Signals.signal_A";
+  const source = `Constant({ signals: [{ constant: 1, signal: ${signal} }], enabled: true })`;
+  const editor = createConfigurationEditor({ text: source, formats: { SignalCount: { mode: "fields" } } });
+  const revision = editor.revision;
+  assert.equal(editor.setFormatting({ SignalCount: { mode: "line" } }).formats.SignalCount.mode, "line");
+  assert.equal(editor.text, source);
+  assert.equal(editor.revision, revision);
+  const outcome = editor.format({ start: 0, end: 0 });
+  assert.equal(outcome.applied, true);
+  assert.match(editor.text, /\{ signal: Signal\.Signals\.signal_A, constant: 1 \}/);
+  assert.equal(editor.undo().applied, true);
+  assert.equal(editor.text, source);
+  assert.equal(editor.format(outcome.cursor).applied, true);
+  assert.equal(editor.undo().applied, true);
+  assert.equal(editor.text, source);
 });

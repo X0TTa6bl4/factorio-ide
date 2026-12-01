@@ -1,9 +1,10 @@
 /** Подсветка редакторов. Текст остаётся в textarea; слой только показывает цвета. */
 
 import { tokenize } from "../src/config-grammar.js";
+import { DISPLAY_PREFERENCES_EVENT } from "../src/preferences.js";
 
 const CONFIG_WORDS = new Set([
-  "wire", "group", "peers", "arithmetic", "decider", "constant", "selector",
+  "group", "peers", "arithmetic", "decider", "constant", "selector",
   "event", "lamp", "storage", "station", "train", "new", "true", "false", "null",
 ]);
 
@@ -68,8 +69,13 @@ function markDiagnostics(parts, diagnostics, length) {
   };
   const classAt = (abs) => {
     const names = [];
-    const primary = intervals.find((span) => span.role === "primary" && abs >= span.start && abs < span.end);
-    const related = intervals.find((span) => span.role === "related" && abs >= span.start && abs < span.end);
+    const covering = (role) => intervals.filter((span) => span.role === role && abs >= span.start && abs < span.end);
+    const chosen = (role) => {
+      const found = covering(role);
+      return found.find((span) => span.selected) ?? found[0];
+    };
+    const primary = chosen("primary");
+    const related = chosen("related");
     if (primary) names.push("err", primary.selected ? "err-selected" : "");
     if (related) names.push("err-related", related.selected ? "err-selected" : "");
     return names.filter(Boolean);
@@ -198,7 +204,190 @@ export function paintJavaScript(text, diagnostics = []) {
   return markDiagnostics(parts, diagnostics, text.length);
 }
 
-export function mountCodePaint(textarea, paint, gutter) {
+export function blockMarkLines(text, diagnostics = []) {
+  const source = typeof text === "string" ? text : "";
+  const lines = [];
+  for (const item of diagnostics ?? []) {
+    if (item?.binding !== "block") continue;
+    const link = (item.links ?? []).find((entry) => entry?.role === "block" && Number.isInteger(entry.start));
+    const at = link ? link.start : (Number.isInteger(item.range?.start) ? item.range.start : null);
+    if (at == null) continue;
+    const line = source.slice(0, Math.max(0, Math.min(source.length, at))).split("\n").length;
+    if (!lines.includes(line)) lines.push(line);
+  }
+  return lines;
+}
+
+function paintGutter(gutter, text, diagnostics, heights = null, unit = 0) {
+  const source = typeof text === "string" ? text : "";
+  const marked = new Set(blockMarkLines(source, diagnostics));
+  const count = Math.max(1, source.split("\n").length);
+  const wrapping = Array.isArray(heights);
+  gutter.replaceChildren();
+  for (let index = 0; index < count; index += 1) {
+    const row = document.createElement("span");
+    if (marked.has(index + 1)) row.className = "fl-gutter-mark";
+    row.textContent = String(index + 1).padStart(2, "0");
+    if (wrapping) {
+      row.style.flex = "none";
+      row.style.height = `${heights[index] ?? unit}px`;
+      row.style.lineHeight = `${unit}px`;
+    }
+    gutter.append(row);
+    if (index < count - 1) {
+      if (wrapping) {
+        const hidden = document.createElement("span");
+        hidden.className = "fl-editor__break";
+        hidden.textContent = "\n";
+        gutter.append(hidden);
+      } else gutter.append("\n");
+    }
+  }
+}
+
+export function fillPaint(layer, parts) {
+  layer.replaceChildren(...parts.map((part) => {
+    if (!part.className) return document.createTextNode(part.text);
+    const span = document.createElement("span");
+    span.className = part.className;
+    span.textContent = part.text;
+    return span;
+  }));
+}
+
+function pointSpan(className) {
+  const span = document.createElement("span");
+  span.className = className;
+  return span;
+}
+
+function atomsOf(parts) {
+  const atoms = [];
+  let offset = 0;
+  for (const part of parts) {
+    const point = part.text.length === 0 && String(part.className).split(/\s+/u).includes("err-point");
+    if (point) {
+      atoms.push({ kind: "point", className: part.className, at: offset });
+      continue;
+    }
+    if (!part.text) continue;
+    atoms.push({
+      kind: "text",
+      text: part.text,
+      className: part.className,
+      at: offset,
+      end: offset + part.text.length,
+    });
+    offset += part.text.length;
+  }
+  return atoms;
+}
+
+function nodesForRange(atoms, start, end, length, atEnd) {
+  const nodes = [];
+  for (const atom of atoms) {
+    if (atom.kind === "point") {
+      const inside = start === end
+        ? atom.at === start
+        : (atom.at >= start && atom.at < end) || (atEnd && atom.at === end && end === length);
+      if (inside) nodes.push(pointSpan(atom.className));
+      continue;
+    }
+    if (atom.end <= start || atom.at >= end) continue;
+    const from = Math.max(0, start - atom.at);
+    const to = Math.min(atom.text.length, end - atom.at);
+    const text = atom.text.slice(from, to);
+    if (!text) continue;
+    if (!atom.className) nodes.push(document.createTextNode(text));
+    else {
+      const span = document.createElement("span");
+      span.className = atom.className;
+      span.textContent = text;
+      nodes.push(span);
+    }
+  }
+  return nodes;
+}
+
+function lineBreaks(line, probe, unit) {
+  if (line.length === 0) return [0];
+  probe.value = line;
+  if (probe.scrollHeight <= unit + 1) return [line.length];
+  const ends = [];
+  let start = 0;
+  let guard = 0;
+  while (start < line.length && guard <= line.length) {
+    guard += 1;
+    let low = start + 1;
+    let high = line.length;
+    let best = start + 1;
+    while (low <= high) {
+      const mid = (low + high) >> 1;
+      probe.value = line.slice(start, mid);
+      if (probe.scrollHeight <= unit + 1) {
+        best = mid;
+        low = mid + 1;
+      } else high = mid - 1;
+    }
+    if (best <= start) best = Math.min(line.length, start + 1);
+    ends.push(best);
+    start = best;
+  }
+  return ends.length ? ends : [line.length];
+}
+
+function measureSource(text, probe, unit) {
+  const lines = text.split("\n");
+  let offset = 0;
+  const measured = lines.map((line, index) => {
+    const ends = lineBreaks(line, probe, unit);
+    let local = 0;
+    const segments = ends.map((end) => {
+      const segment = { start: offset + local, end: offset + end };
+      local = end;
+      return segment;
+    });
+    if (segments.length === 0) segments.push({ start: offset, end: offset });
+    const row = { segments, height: segments.length * unit, newline: index < lines.length - 1 };
+    offset += line.length + 1;
+    return row;
+  });
+  probe.value = "";
+  return measured;
+}
+
+function renderWrapped(layer, parts, lines, unit) {
+  const atoms = atomsOf(parts);
+  const length = parts.reduce((sum, part) => sum + part.text.length, 0);
+  const fragment = document.createDocumentFragment();
+  lines.forEach((line, lineIndex) => {
+    line.segments.forEach((segment, index) => {
+      const row = document.createElement("span");
+      row.className = "fl-editor__row";
+      row.style.height = `${unit}px`;
+      row.style.lineHeight = `${unit}px`;
+      const atEnd = lineIndex === lines.length - 1 && index === line.segments.length - 1;
+      row.append(...nodesForRange(atoms, segment.start, segment.end, length, atEnd));
+      fragment.append(row);
+    });
+    if (line.newline) {
+      const hidden = document.createElement("span");
+      hidden.className = "fl-editor__break";
+      hidden.textContent = "\n";
+      fragment.append(hidden);
+    }
+  });
+  layer.replaceChildren(fragment);
+}
+
+function contentWidthOf(textarea) {
+  const style = getComputedStyle(textarea);
+  const pad = (Number.parseFloat(style.paddingLeft) || 0) + (Number.parseFloat(style.paddingRight) || 0);
+  return Math.max(0, textarea.clientWidth - pad);
+}
+
+export function mountCodePaint(textarea, paint, gutter, options = {}) {
+  const literal = options.literal === true;
   const editor = textarea.closest(".fl-editor");
   const sheet = document.createElement("div");
   sheet.className = "fl-editor__sheet";
@@ -209,18 +398,80 @@ export function mountCodePaint(textarea, paint, gutter) {
   textarea.before(sheet);
   sheet.append(layer, textarea);
 
+  const probe = document.createElement("textarea");
+  probe.className = "fl-editor__probe";
+  probe.tabIndex = -1;
+  probe.readOnly = true;
+  probe.wrap = "soft";
+  probe.setAttribute("aria-hidden", "true");
+  document.body.append(probe);
+
   let marks = [];
+  let parts = [];
+  let layoutKey = "";
+
+  const shownText = () => parts.map((part) => part.text).join("");
+
+  const paintFlat = () => {
+    layer.style.width = "";
+    layer.style.boxSizing = "";
+    layer.style.minWidth = "";
+    fillPaint(layer, parts);
+    if (!literal && gutter) paintGutter(gutter, textarea.value, marks);
+  };
+
+  const layout = (depth = 0) => {
+    const wrapping = document.documentElement.dataset.codeWrap === "on";
+    textarea.wrap = wrapping ? "soft" : "off";
+    if (!wrapping) {
+      if (layoutKey !== "off") {
+        layoutKey = "off";
+        probe.value = "";
+        paintFlat();
+      }
+      return;
+    }
+    const width = contentWidthOf(textarea);
+    if (width < 1) {
+      layoutKey = "";
+      paintFlat();
+      return;
+    }
+    const style = getComputedStyle(textarea);
+    probe.style.width = `${width}px`;
+    probe.style.font = style.font;
+    probe.style.lineHeight = style.lineHeight;
+    probe.style.letterSpacing = style.letterSpacing;
+    probe.style.tabSize = style.tabSize || "2";
+    probe.value = "0";
+    const unit = probe.scrollHeight || Number.parseFloat(style.lineHeight) || 22;
+    const shown = shownText();
+    const key = `${shown}\u0000${width}\u0000${unit}`;
+    if (key === layoutKey) return;
+    layoutKey = key;
+    layer.style.width = `${textarea.clientWidth}px`;
+    layer.style.boxSizing = "border-box";
+    layer.style.minWidth = "0";
+    const painted = measureSource(shown, probe, unit);
+    renderWrapped(layer, parts, painted, unit);
+    if (!literal && gutter) {
+      const source = shown === textarea.value ? painted : measureSource(textarea.value, probe, unit);
+      paintGutter(gutter, textarea.value, marks, source.map((line) => line.height), unit);
+    }
+    probe.value = "";
+    const again = contentWidthOf(textarea);
+    if (depth < 2 && again > 0 && again !== width) {
+      layoutKey = "";
+      layout(depth + 1);
+    }
+  };
+
   const refresh = (diagnostics) => {
-    if (Array.isArray(diagnostics)) marks = diagnostics;
-    const parts = paint(textarea.value, marks);
-    if (textarea.value.endsWith("\n")) parts.push({ text: "\n", className: "" });
-    layer.replaceChildren(...parts.map((part) => {
-      if (!part.className) return document.createTextNode(part.text);
-      const span = document.createElement("span");
-      span.className = part.className;
-      span.textContent = part.text;
-      return span;
-    }));
+    if (!literal && Array.isArray(diagnostics)) marks = diagnostics;
+    parts = paint(textarea.value, literal ? [] : marks);
+    if (!literal && textarea.value.endsWith("\n")) parts.push({ text: "\n", className: "" });
+    layoutKey = "";
+    layout();
     align();
   };
   // Координаты задаёт textarea. Жесты над номерами переводит в неё mountEditor.
@@ -231,8 +482,21 @@ export function mountCodePaint(textarea, paint, gutter) {
     gutter.scrollLeft = 0;
   };
 
-  textarea.addEventListener("input", () => refresh());
+  if (!literal) textarea.addEventListener("input", () => refresh());
   textarea.addEventListener("scroll", align, { passive: true });
+  document.addEventListener(DISPLAY_PREFERENCES_EVENT, () => {
+    layoutKey = "";
+    if (document.documentElement.dataset.codeWrap === "on") textarea.scrollLeft = 0;
+    layout();
+    align();
+  });
+  if (typeof ResizeObserver === "function") {
+    const observer = new ResizeObserver(() => {
+      layout();
+      align();
+    });
+    observer.observe(textarea);
+  }
   refresh();
   return refresh;
 }

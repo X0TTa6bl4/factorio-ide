@@ -134,7 +134,7 @@ test("экраны симуляции держатся в окне на обои
                 undoRight: document.querySelector("#undo").getBoundingClientRect().right,
                 undoBottom: document.querySelector("#undo").getBoundingClientRect().bottom,
               }));
-              assert.equal(panels.play, 40, label);
+              assert.equal(panels.play, 36, label);
               assert.ok(panels.undoRight <= width + 1, label);
               assert.ok(panels.undoBottom <= height + 1, label);
             } else {
@@ -248,25 +248,27 @@ test("редактор: пульт, складки, диагностика, кл
 
       const lines = Array.from({ length: 40 }, (_, index) => `// ${"signal-A ".repeat(14)}${index + 1}`);
       const token = "not_real_".repeat(8);
-      lines.push(`Constant({ signals: [{ signal: Signal.Logistic.${token}, constant: 1 }] })`);
+      lines.push(`Constant({ enabled: true, signals: [{ signal: Signal.Logistic.${token}, constant: 1 }] })`);
       await page.locator("#document").fill(lines.join("\n"));
       try {
         await page.waitForFunction((needle) => {
           const kind = document.querySelector("#editor-status")?.dataset.kind;
-          const text = document.querySelector("#document-state")?.textContent ?? "";
+          const text = document.querySelector("#status-list")?.getAttribute("aria-label") ?? "";
           return (kind === "error" || kind === "errors") && text.includes(needle);
         }, token.slice(0, 12), { timeout: 5000 });
       } catch (error) {
         const state = await page.evaluate(() => ({
           kind: document.querySelector("#editor-status")?.dataset.kind,
-          text: document.querySelector("#document-state")?.textContent,
+          text: document.querySelector("#status-list")?.getAttribute("aria-label"),
           value: document.querySelector("#document")?.value.slice(-80),
         }));
         throw new Error(`${pathname} ${JSON.stringify(state)} ${error.message}`);
       }
+      await page.locator("#status-list").click();
+      await page.waitForFunction(() => document.querySelector("#document-diagnostic")?.dataset.open === "true");
       const wrapped = await page.evaluate(() => {
         const status = document.querySelector("#editor-status");
-        const text = document.querySelector("#document-state");
+        const text = document.querySelector("#diagnostics [data-notice]");
         const statusRect = status.getBoundingClientRect();
         const textRect = text.getBoundingClientRect();
         return {
@@ -280,6 +282,7 @@ test("редактор: пульт, складки, диагностика, кл
       assert.equal(wrapped.textInside, true, pathname);
       assert.equal(wrapped.wraps, true, pathname);
       assert.equal(wrapped.pageWide, false, pathname);
+      await page.locator("#status-list").click();
       await page.locator("#document").evaluate((node) => { node.scrollTop = 0; node.scrollLeft = 0; });
       const gutter = page.locator("#gutter");
       const point = await gutter.boundingBox();
