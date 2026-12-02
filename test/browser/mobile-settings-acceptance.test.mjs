@@ -9,6 +9,7 @@ import { createRequire } from "node:module";
 import { startServer } from "../../dev/server.mjs";
 import { draftStorageKey } from "../../src/draft-store.js";
 import { preferencesStorageKey } from "../../src/preferences.js";
+import { chooseSelectIn } from "./choose-select.mjs";
 
 const require = createRequire(process.env.F_LOGIC_DEV_PACKAGE ?? "/opt/f-logic-dev/package.json");
 const { chromium } = require("playwright");
@@ -142,13 +143,17 @@ async function walkScenario() {
   try {
     await page.goto(pageUrl("/factorio-ide/"));
     await page.locator("#document").waitFor();
-    await page.waitForFunction(() => document.querySelector("#document-state")?.textContent === "Код проверен");
+    await page.waitForFunction(() => {
+      const status = document.querySelector("#editor-status");
+      const step = document.querySelector("#step");
+      return status?.dataset.kind === "ok" && status.dataset.revision !== "" && step?.disabled === false;
+    });
     const area = page.locator("#document");
     const before = await area.inputValue();
     const dialog = await openSettings(page);
     await dialog.getByRole("radio", { name: "20" }).check();
     await dialog.getByRole("checkbox", { name: "Переносить длинные строки" }).check();
-    await dialog.locator("select[name='format-type']").selectOption("Operand");
+    await chooseSelectIn(dialog.locator("[data-format-type]"), "Operand");
     const preview = dialog.locator("[data-format-preview]");
     const ordinary = await preview.innerText();
     await dialog.getByRole("radio", { name: "Свои переносы" }).check();
@@ -197,6 +202,7 @@ async function walkScenario() {
     assert.equal(await area.inputValue(), `${before}Z`);
     await page.getByRole("button", { name: "Отменить правку" }).click();
     assert.equal(await area.inputValue(), before);
+    assert.equal(await page.locator("#scheme-view .fl-editor").evaluate((node) => getComputedStyle(node).outlineStyle), "none");
 
     await area.click({ position: { x: 24, y: 24 } });
     assert.equal(await page.locator("#scheme-view .fl-editor").evaluate((node) => getComputedStyle(node).outlineStyle), "none");
@@ -205,6 +211,44 @@ async function walkScenario() {
     assert.equal(await page.evaluate(() => document.activeElement?.id), "document");
     assert.equal(await page.locator("#scheme-view .fl-editor").getAttribute("data-focus-source"), "keyboard");
     assert.equal(await page.locator("#scheme-view .fl-editor").evaluate((node) => getComputedStyle(node).outlineStyle), "solid");
+    const frame = await page.locator("#scheme-view .fl-editor").evaluate((node) => {
+      const style = getComputedStyle(node);
+      return { width: style.outlineWidth, offset: style.outlineOffset, color: style.outlineColor };
+    });
+    assert.equal(frame.width, "1px");
+    assert.equal(frame.offset, "-1px");
+    assert.equal(frame.color, "rgb(168, 177, 159)");
+    const viewBoxes = () => page.evaluate(() => {
+      const take = (selector) => {
+        const rect = document.querySelector(selector).getBoundingClientRect();
+        return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
+      };
+      return {
+        code: take("[data-work-view='code']"),
+        networks: take("[data-work-view='networks']"),
+        events: take("[data-work-view='events']"),
+      };
+    });
+    const beforeFocus = await viewBoxes();
+    await page.locator("[data-work-view='code']").evaluate((node) => node.focus({ focusVisible: true }));
+    const button = await page.locator("[data-work-view='code']").evaluate((node) => {
+      const style = getComputedStyle(node);
+      return {
+        outline: style.outlineStyle,
+        width: style.outlineWidth,
+        offset: style.outlineOffset,
+        color: style.outlineColor,
+        ink: style.color,
+        background: style.backgroundColor,
+      };
+    });
+    assert.equal(button.outline, "solid");
+    assert.equal(button.width, "1px");
+    assert.equal(button.offset, "1px");
+    assert.equal(button.color, "rgb(168, 177, 159)");
+    assert.equal(button.ink, "rgb(231, 182, 108)");
+    assert.equal(button.background, "rgb(41, 46, 40)");
+    assert.deepEqual(await viewBoxes(), beforeFocus);
 
     await area.fill(broken);
     await page.waitForFunction(() => document.querySelector("#status-count")?.textContent?.trim() === "3"
@@ -347,7 +391,11 @@ async function walkKeyboard() {
   await page.addInitScript(KEYBOARD);
   try {
     await page.goto(pageUrl("/"));
-    await page.waitForFunction(() => document.querySelector("#document-state")?.textContent === "Код проверен");
+    await page.waitForFunction(() => {
+      const status = document.querySelector("#editor-status");
+      const step = document.querySelector("#step");
+      return status?.dataset.kind === "ok" && status.dataset.revision !== "" && step?.disabled === false;
+    });
     assert.equal(await page.evaluate(() => matchMedia("(pointer: coarse)").matches), true);
     const buttons = await page.locator("#code-panel > .fl-panel__head button").evaluateAll((nodes) => nodes.map((node) => {
       const box = node.getBoundingClientRect();
@@ -406,6 +454,15 @@ async function walkKeyboard() {
     await sample.click({ position: { x: 12, y: 12 } });
     assert.equal(await sample.evaluate((node) => node.closest(".fl-editor").dataset.focusSource), "pointer");
     assert.equal(await sample.evaluate((node) => getComputedStyle(node.closest(".fl-editor")).outlineStyle), "none");
+    const manual = await sample.evaluate((node) => {
+      node.setSelectionRange(1, 6);
+      return {
+        text: node.value.slice(node.selectionStart, node.selectionEnd),
+        select: getComputedStyle(node).userSelect,
+      };
+    });
+    assert.equal(manual.text.length, 5);
+    assert.notEqual(manual.select, "none");
     await shot(page, "docs-focus-390.png");
     assert.deepEqual(errors, []);
     return { emulated: true, coarse: true, hintInside: true, focusOutline: "solid" };

@@ -17,38 +17,36 @@
           <label class="fl-settings__size"><input type="radio" name="code-font" value="24"><span>24</span></label>
         </div>
       </fieldset>
-      <pre class="fl-editor__sample" data-settings-preview tabindex="0" aria-label="Предпросмотр кода">arithmetic adder = new Arithmetic({ left_operand: { constant: 20 }, operation: "+", right_operand: { constant: 1 } })</pre>
-      <label class="fl-settings__wrap"><input type="checkbox" name="code-wrap" aria-describedby="display-settings-hint"><span>Переносить длинные строки</span></label>
-      <p class="fl-field__hint" id="display-settings-hint">Перенос меняет только показ длинной строки. Текст, номера строк и форматирование остаются прежними.</p>
+      <div class="fl-settings__group">
+        <label class="fl-settings__wrap"><input type="checkbox" name="code-wrap"><span>Переносить длинные строки</span></label>
+        <pre class="fl-editor__sample" data-settings-preview tabindex="0" aria-label="Предпросмотр кода">arithmetic adder = new Arithmetic({ left_operand: { constant: 20 }, operation: "+", right_operand: { constant: 1 } })</pre>
+      </div>
       <p class="fl-error" data-settings-notice role="status" hidden>Настройки не записаны: локальное хранилище недоступно. Выбранный вид остаётся на экране.</p>
       <div data-settings-extra>
         <fieldset class="fl-settings__format">
           <legend>Переносы по типу</legend>
-          <p class="fl-field__hint" id="format-settings-hint">Один выбор для всех объектов этого типа, в том числе без имени в тексте. Схема меняется только командой «Форматировать код». Рабочий список типов берётся из каталога.</p>
-          <label class="fl-stack fl-stack--sm"><span>Тип</span>
-            <select class="fl-select" name="format-type" aria-describedby="format-settings-hint">
-              <option value="Operand" selected>Operand</option>
-            </select>
-          </label>
+          <p class="fl-field__hint" id="format-settings-hint">Исходник меняет команда «Форматировать код».</p>
+          <div class="fl-settings__field"><span id="format-type-label">Тип</span>
+            <div class="fl-selectbox" data-select data-label="Тип" data-label-id="format-type-label" data-value="Operand" data-options="Operand:Operand"></div>
+          </div>
           <div class="fl-settings__modes" role="radiogroup" aria-label="Режим переносов">
-            <label class="fl-settings__mode"><input type="radio" name="format-mode" value="default" checked><span>Обычный</span></label>
+            <label class="fl-settings__mode"><input type="radio" name="format-mode" value="default" checked><span>Автоматически</span></label>
             <label class="fl-settings__mode"><input type="radio" name="format-mode" value="line"><span>В одну строку</span></label>
             <label class="fl-settings__mode"><input type="radio" name="format-mode" value="fields"><span>По полю на строку</span></label>
             <label class="fl-settings__mode"><input type="radio" name="format-mode" value="custom"><span>Свои переносы</span></label>
           </div>
-          <fieldset class="fl-settings__breaks" disabled>
+          <fieldset class="fl-settings__breaks" hidden>
             <legend>Новая строка перед полем</legend>
-            <label class="fl-settings__break"><input type="checkbox" name="format-break" value="red" disabled><span>red</span></label>
-            <label class="fl-settings__break"><input type="checkbox" name="format-break" value="green" disabled><span>green</span></label>
-            <label class="fl-settings__break"><input type="checkbox" name="format-break" value="signal" disabled><span>signal</span></label>
+            <label class="fl-settings__break"><input type="checkbox" name="format-break" value="red"><span>red</span></label>
+            <label class="fl-settings__break"><input type="checkbox" name="format-break" value="green"><span>green</span></label>
+            <label class="fl-settings__break"><input type="checkbox" name="format-break" value="signal"><span>signal</span></label>
           </fieldset>
           <pre class="fl-editor__sample" data-format-preview tabindex="0" aria-label="Предпросмотр переносов типа">Arithmetic({ left_operand: { red: true, green: true, signal: Signal.Signals.signal_A } })</pre>
-          <button class="fl-button" type="button" data-format-reset>Обычные переносы</button>
         </fieldset>
       </div>
     </div>
     <div class="fl-panel__foot">
-      <button class="fl-button" type="button" data-settings-reset>По умолчанию</button>
+      <button class="fl-button" type="button" data-settings-reset>Сбросить настройки</button>
     </div>
   </form>
 </div>

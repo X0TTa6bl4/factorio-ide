@@ -155,12 +155,13 @@ export function createPreferencesSession(options) {
     return { ok: written.ok, code: written.ok ? null : written.code, ...emit() };
   }
 
-  function resetDisplay() {
-    return update({ fontSize: DISPLAY_DEFAULTS.fontSize, wrap: DISPLAY_DEFAULTS.wrap });
-  }
-
-  function resetFormats() {
-    return update({ formats: {} });
+  function reset() {
+    const defaults = defaultPreferences();
+    return update({
+      fontSize: defaults.fontSize,
+      wrap: defaults.wrap,
+      formats: defaults.formats,
+    });
   }
 
   function subscribe(listener) {
@@ -168,5 +169,5 @@ export function createPreferencesSession(options) {
     return () => listeners.delete(listener);
   }
 
-  return { load, update, resetDisplay, resetFormats, subscribe, key };
+  return { load, update, reset, subscribe, key };
 }

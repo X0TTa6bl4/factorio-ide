@@ -230,3 +230,52 @@ test("касание открывает скорость на узком экр�
     await page.close();
   }
 });
+
+test("образец настроек выбирает тип общим списком", { timeout: 60_000 }, async () => {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const errors = track(page);
+  try {
+    await page.goto(`http://127.0.0.1:${port}/factorio-ide/ui/`);
+    const control = page.locator("[data-ui='display-settings'] [data-select] .fl-selectbox__control");
+    await control.waitFor();
+    const metrics = await control.evaluate((node) => {
+      const style = getComputedStyle(node);
+      const rect = node.getBoundingClientRect();
+      return {
+        tag: node.tagName,
+        height: Math.round(rect.height),
+        padding: style.padding,
+        background: style.backgroundColor,
+        color: style.color,
+        borderWidth: style.borderTopWidth,
+        borderStyle: style.borderTopStyle,
+        borderColor: style.borderTopColor,
+        native: node.closest("[data-ui='display-settings']").querySelectorAll("select").length,
+        value: node.closest("[data-select]").querySelector(".fl-selectbox__value")?.textContent ?? "",
+      };
+    });
+    assert.equal(metrics.tag, "BUTTON");
+    assert.equal(metrics.height, 42);
+    assert.equal(metrics.padding, "9px 11px");
+    assert.equal(metrics.background, "rgb(18, 21, 18)");
+    assert.equal(metrics.color, "rgb(237, 240, 230)");
+    assert.equal(metrics.borderWidth, "1px");
+    assert.equal(metrics.borderStyle, "solid");
+    assert.equal(metrics.borderColor, "rgb(62, 69, 59)");
+    assert.equal(metrics.native, 0);
+    assert.equal(metrics.value, "Operand");
+    await control.click();
+    assert.equal(await page.locator("[data-ui='display-settings'] [role='option']").innerText(), "Operand");
+    await page.keyboard.press("Escape");
+    await page.setViewportSize({ width: 390, height: 900 });
+    const fit = await page.evaluate(() => {
+      const panel = document.querySelector("[data-ui='display-settings'] .fl-panel");
+      const rect = panel.getBoundingClientRect();
+      return rect.left >= -1 && rect.right <= window.innerWidth + 1;
+    });
+    assert.equal(fit, true);
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});

@@ -9,21 +9,35 @@ import {
   createPreferencesSession,
   normalizePreferences,
 } from "../src/preferences.js";
+import { showPageDialog } from "../ui/scripts/page-dialog.js";
+import { mountWidgets } from "../ui/scripts/widgets.js";
 import { browserDraftAccess } from "./browser-storage.js";
 
 const FORMAT_MODE_LABELS = Object.freeze([
-  ["default", "Обычный"],
+  ["default", "Автоматически"],
   ["line", "В одну строку"],
   ["fields", "По полю на строку"],
   ["custom", "Свои переносы"],
 ]);
+
+const FORMAT_HINT = "Исходник меняет команда «Форматировать код».";
 
 export function applyDisplayPreferences(preferences, root = document.documentElement) {
   const next = normalizePreferences(preferences);
   root.style.setProperty("--fl-code-size", `${next.fontSize}px`);
   root.dataset.codeWrap = next.wrap ? "on" : "off";
   root.querySelectorAll(".fl-editor textarea").forEach((area) => {
-    area.wrap = next.wrap ? "soft" : "off";
+    const wrap = next.wrap ? "soft" : "off";
+    if (area.wrap === wrap) return;
+    const start = area.selectionStart;
+    const end = area.selectionEnd;
+    const direction = area.selectionDirection;
+    const top = area.scrollTop;
+    area.wrap = wrap;
+    if (Number.isInteger(start) && Number.isInteger(end)) {
+      area.setSelectionRange(start, end, direction);
+    }
+    if (area.scrollTop !== top) area.scrollTop = top;
   });
   root.dispatchEvent(new CustomEvent(DISPLAY_PREFERENCES_EVENT, { detail: next, bubbles: true }));
 }
@@ -94,9 +108,9 @@ export function createDisplaySettingsForm(session) {
   wrapText.textContent = "Переносить длинные строки";
   wrapLabel.append(wrap, wrapText);
 
-  const hint = field("fl-field__hint", "Перенос меняет только показ длинной строки. Текст, номера строк и форматирование остаются прежними.");
-  hint.id = "display-settings-hint";
-  wrap.setAttribute("aria-describedby", hint.id);
+  const wrapGroup = document.createElement("div");
+  wrapGroup.className = "fl-settings__group";
+  wrapGroup.append(wrapLabel, preview);
 
   const notice = field("fl-error", "");
   notice.dataset.settingsNotice = "true";
@@ -113,11 +127,11 @@ export function createDisplaySettingsForm(session) {
   reset.type = "button";
   reset.className = "fl-button";
   reset.dataset.settingsReset = "true";
-  reset.textContent = "По умолчанию";
+  reset.textContent = "Сбросить настройки";
   foot.append(reset);
 
   extra.append(formatSection.section);
-  body.append(sizes, preview, wrapLabel, hint, notice, extra);
+  body.append(sizes, wrapGroup, notice, extra);
   form.append(head, body, foot);
 
   let syncing = false;
@@ -146,7 +160,7 @@ export function createDisplaySettingsForm(session) {
     session.update({ wrap: wrap.checked });
   });
   reset.addEventListener("click", () => {
-    session.resetDisplay();
+    session.reset();
   });
   session.subscribe(render);
   render(session.load());
@@ -167,23 +181,21 @@ function createFormatSection(session) {
   const hint = document.createElement("p");
   hint.className = "fl-field__hint";
   hint.id = "format-settings-hint";
-  hint.textContent = "Один выбор для всех объектов этого типа, в том числе без имени в тексте. Схема меняется только командой «Форматировать код».";
+  hint.textContent = FORMAT_HINT;
 
-  const typeLabel = document.createElement("label");
-  typeLabel.className = "fl-stack fl-stack--sm";
+  const typeName = types[0]?.name ?? "";
+  const typeField = document.createElement("div");
+  typeField.className = "fl-settings__field";
   const typeCaption = document.createElement("span");
   typeCaption.textContent = "Тип";
-  const typeSelect = document.createElement("select");
-  typeSelect.className = "fl-select";
-  typeSelect.name = "format-type";
-  typeSelect.setAttribute("aria-describedby", hint.id);
-  for (const type of types) {
-    const option = document.createElement("option");
-    option.value = type.name;
-    option.textContent = type.name;
-    typeSelect.append(option);
-  }
-  typeLabel.append(typeCaption, typeSelect);
+  const typeSelect = document.createElement("div");
+  typeSelect.className = "fl-selectbox";
+  typeSelect.dataset.select = "";
+  typeSelect.dataset.formatType = "true";
+  typeSelect.dataset.label = "Тип";
+  typeSelect.dataset.value = typeName;
+  typeSelect.dataset.options = types.map((type) => `${type.name}:${type.name}`).join("|");
+  typeField.append(typeCaption, typeSelect);
 
   const modes = document.createElement("div");
   modes.className = "fl-settings__modes";
@@ -205,6 +217,7 @@ function createFormatSection(session) {
 
   const breaks = document.createElement("fieldset");
   breaks.className = "fl-settings__breaks";
+  breaks.hidden = true;
   const breaksLegend = document.createElement("legend");
   breaksLegend.textContent = "Новая строка перед полем";
   breaks.append(breaksLegend);
@@ -215,27 +228,23 @@ function createFormatSection(session) {
   formatPreview.tabIndex = 0;
   formatPreview.setAttribute("aria-label", "Предпросмотр переносов типа");
 
-  const formatReset = document.createElement("button");
-  formatReset.type = "button";
-  formatReset.className = "fl-button";
-  formatReset.dataset.formatReset = "true";
-  formatReset.textContent = "Обычные переносы";
-
-  section.append(legend, hint, typeLabel, modes, breaks, formatPreview, formatReset);
+  section.append(legend, hint, typeField, modes, breaks, formatPreview);
   if (types.length === 0) section.hidden = true;
+  mountWidgets(section);
+  typeSelect.querySelector(".fl-selectbox__control")?.setAttribute("aria-describedby", hint.id);
 
-  let typeName = types[0]?.name ?? "";
+  let selectedType = typeName;
   let preferences = session.load().preferences;
   let syncing = false;
 
   const writeMode = (mode) => {
     const formats = { ...preferences.formats };
-    if (!typeName || mode === "default") delete formats[typeName];
+    if (!selectedType || mode === "default") delete formats[selectedType];
     else if (mode === "custom") {
       const picked = [...breaks.querySelectorAll("input:checked")].map((input) => input.value);
-      formats[typeName] = { mode: "custom", breaks: picked };
+      formats[selectedType] = { mode: "custom", breaks: picked };
     } else {
-      formats[typeName] = { mode };
+      formats[selectedType] = { mode };
     }
     session.update({ formats });
   };
@@ -246,13 +255,13 @@ function createFormatSection(session) {
     const legendNode = breaksLegend;
     breaks.replaceChildren(legendNode);
     const type = types.find((item) => item.name === name);
-    for (const field of type?.fields ?? []) {
+    for (const nameField of type?.fields ?? []) {
       const label = document.createElement("label");
       label.className = "fl-settings__break";
       const input = document.createElement("input");
       input.type = "checkbox";
       input.name = "format-break";
-      input.value = field;
+      input.value = nameField;
       input.addEventListener("change", () => {
         if (syncing) return;
         const custom = modeInputs.find((item) => item.value === "custom");
@@ -260,15 +269,16 @@ function createFormatSection(session) {
         writeMode("custom");
       });
       const caption = document.createElement("span");
-      caption.textContent = field;
+      caption.textContent = nameField;
       label.append(input, caption);
       breaks.append(label);
     }
   };
 
   typeSelect.addEventListener("change", () => {
-    typeName = typeSelect.value;
-    ensureBreaks(typeName);
+    if (syncing) return;
+    selectedType = typeSelect.value;
+    ensureBreaks(selectedType);
     paint(preferences);
   });
   modeInputs.forEach((input) => {
@@ -277,31 +287,27 @@ function createFormatSection(session) {
       writeMode(input.value);
     });
   });
-  formatReset.addEventListener("click", () => {
-    session.resetFormats();
-  });
 
   function paint(next) {
     preferences = next ?? preferences;
     syncing = true;
-    if (typeSelect.value) typeName = typeSelect.value;
-    ensureBreaks(typeName);
-    const profile = preferences.formats?.[typeName];
+    if (typeSelect.value) selectedType = typeSelect.value;
+    ensureBreaks(selectedType);
+    const profile = preferences.formats?.[selectedType];
     const mode = profile?.mode ?? "default";
     modeInputs.forEach((input) => {
       input.checked = input.value === mode;
     });
     const picked = new Set(profile?.mode === "custom" ? profile.breaks : []);
+    breaks.hidden = mode !== "custom";
     breaks.querySelectorAll("input").forEach((input) => {
       input.checked = picked.has(input.value);
-      input.disabled = mode !== "custom";
     });
-    breaks.disabled = mode !== "custom";
-    formatPreview.textContent = typeName ? formatTypePreview(typeName, preferences.formats) : "";
+    formatPreview.textContent = selectedType ? formatTypePreview(selectedType, preferences.formats) : "";
     syncing = false;
   }
 
-  ensureBreaks(typeName);
+  ensureBreaks(selectedType);
   return { section, paint };
 }
 
@@ -324,6 +330,17 @@ export function mountDisplaySettings(options = {}) {
   dialog.dataset.displaySettings = "true";
   dialog.setAttribute("aria-labelledby", title.id);
   dialog.append(form);
+  let selectEscape = false;
+  dialog.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    selectEscape = dialog.querySelector("[data-select][data-open='true']") != null;
+    if (selectEscape) event.preventDefault();
+  }, true);
+  dialog.addEventListener("cancel", (event) => {
+    if (!selectEscape) return;
+    selectEscape = false;
+    event.preventDefault();
+  });
   document.body.append(dialog);
 
   const button = document.createElement("button");
@@ -336,17 +353,22 @@ export function mountDisplaySettings(options = {}) {
 
   button.addEventListener("click", () => {
     menu.open = false;
-    if (!dialog.open) dialog.showModal();
+    showPageDialog(dialog);
     const chosen = form.querySelector("input[name='code-font']:checked");
     (chosen ?? form.querySelector("input[name='code-font']"))?.focus();
   });
   dialog.addEventListener("close", () => {
     const summary = menu.querySelector("summary");
     if (!summary) return;
-    summary.focus();
-    queueMicrotask(() => {
-      if (document.activeElement !== summary) summary.focus();
-    });
+    const restore = () => {
+      if (!summary.isConnected || menu.open) return;
+      const active = document.activeElement;
+      if (active === summary) return;
+      if (active && active !== document.body && !dialog.contains(active) && !menu.contains(active)) return;
+      summary.focus();
+    };
+    restore();
+    queueMicrotask(restore);
   });
   return { dialog, button, session };
 }
