@@ -18,16 +18,25 @@ import { browserDraftAccess } from "../browser-storage.js";
 import { mountCaretComplete } from "../caret-complete.js";
 import { mountCodePaint, paintConfiguration } from "../code-paint.js";
 import { createPlayback, intervalForSpeed, paintPlaybackButton } from "../debugger/playback.js";
+import { bindPlaybackLeave } from "../debugger/playback-leave.js";
 import { statusView, triggerView } from "../editor-status.js";
 import { pristineScenario } from "../event/defaults.js";
 import { mountEventSession, openScenarioWorker } from "../event/session-ui.js";
 import { mountEventWorkbench } from "../event/workbench.js";
 import { mountVisibleViewport } from "../../ui/scripts/visible-viewport.js";
 import { createWorkViews } from "../../ui/scripts/workbench-views.js";
+import {
+  chooseView,
+  diagnosticMatches,
+  editionOf,
+  readLayout,
+  writeLayout,
+} from "./panel-state.js";
 import { downloadDraftFile, mountTopbarMenu } from "../topbar-menu.js";
 
 const engineHref = new URL("../../src/index.js", import.meta.url).href;
 const storageAccess = browserDraftAccess(window);
+const workspaceLayout = readLayout(storageAccess.session, window.location.pathname);
 const draft = createDraftSession({
   ...storageAccess,
   pathname: window.location.pathname,
@@ -106,7 +115,10 @@ const signalBodies = {
 };
 const signalFilter = document.querySelector("#signal-filter");
 const signalPanel = document.querySelector("#signal-panel");
-const signalMode = document.querySelector("#signal-mode");
+const signalGroupButtons = {
+  global: document.querySelector("[data-signal-group='global']"),
+  local: document.querySelector("[data-signal-group='local']"),
+};
 const sourceDialog = document.querySelector("#signal-sources");
 const sourceList = document.querySelector("[data-source-list]");
 const sourceNetwork = document.querySelector("[data-source-network]");
@@ -140,6 +152,8 @@ let playbackItem = null;
 let selectedDiagnostic = 0;
 let checking = false;
 let listOpen = false;
+let diagnosticApplied = false;
+let layoutApplied = false;
 let appliedList = false;
 let panelTimer = 0;
 let announced = "";
@@ -159,6 +173,7 @@ const playback = createPlayback({
   interval: () => intervalForSpeed(speed.value),
   onChange: render,
 });
+bindPlaybackLeave(playback);
 
 function initialSnapshot() {
   return normalizeDraftSnapshot({ scheme: CONFIGURATION_EXAMPLE, scenario: pristineScenario() });
@@ -466,17 +481,6 @@ function noteRow(text) {
   return row;
 }
 
-function groupRow(scope, title) {
-  const row = document.createElement("tr");
-  row.dataset.networkGroup = scope;
-  const item = document.createElement("th");
-  item.colSpan = 3;
-  item.scope = "colgroup";
-  item.textContent = title;
-  row.append(item);
-  return row;
-}
-
 function wireNameCell(network) {
   const name = document.createElement("th");
   name.scope = "row";
@@ -677,57 +681,77 @@ function appendSignalNetworks(body, networks, bundle, runState, filter, emptyTex
   return shown;
 }
 
+function signalScrollers() {
+  return [
+    signalScroll,
+    signalBands.global?.querySelector(".fl-signal-band__scroll"),
+    signalBands.local?.querySelector(".fl-signal-band__scroll"),
+  ].filter(Boolean);
+}
+
+function markSignalTable(body, empty) {
+  const table = body?.closest("table");
+  if (table) table.dataset.empty = empty ? "true" : "false";
+}
+
+function fillSignalGroup(body, networks, bundle, runState, filter, emptyText) {
+  if (!body) return;
+  if (!bundle || networks.length === 0) {
+    body.append(noteRow(emptyText));
+    markSignalTable(body, true);
+    return;
+  }
+  const wireEmpty = networks.some((network) => network.scope === "global" || network.scope === "local")
+    ? "Нет сигналов"
+    : "пусто";
+  const count = appendSignalNetworks(body, networks, bundle, runState, filter, wireEmpty);
+  if (count === 0) {
+    body.append(noteRow(filter ? "Нет сигналов по фильтру" : "Нет сигналов"));
+    markSignalTable(body, true);
+    return;
+  }
+  markSignalTable(body, false);
+}
+
 function renderSignals(bundle, runState) {
   const globalBody = signalBodies.global;
   const localBody = signalBodies.local;
+  const scrolls = signalScrollers();
+  const tops = scrolls.map((node) => node.scrollTop);
   globalBody?.replaceChildren();
   localBody?.replaceChildren();
   signalPanel.dataset.run = runState;
-  const scoped = Boolean(bundle?.networks?.some((network) => network.scope === "global" || network.scope === "local"))
+  const networks = bundle?.networks ?? [];
+  const scoped = networks.some((network) => network.scope === "global" || network.scope === "local")
     || (manySections() && !bundle);
   if (signalScroll) signalScroll.dataset.split = scoped ? "true" : "false";
-  if (signalBands.global) signalBands.global.hidden = !scoped;
-  if (!bundle) {
-    const note = manySections() ? "Симуляция ещё не запущена" : "Нет прогона";
-    if (scoped) {
-      globalBody?.append(groupRow("global", "Глобальные сети"), noteRow(note));
-      localBody?.append(groupRow("local", "Сети раздела"), noteRow(note));
-    } else localBody?.append(noteRow(note));
-    if (signalScroll) signalScroll.dataset.signalLayout = "";
-    syncOpenSources();
-    return;
-  }
-  const filter = signalFilter.value.trim().toLowerCase();
-  if (!scoped) {
-    const shown = appendSignalNetworks(localBody, bundle.networks, bundle, runState, filter, "пусто");
-    if (shown === 0) localBody?.append(noteRow(filter ? "Нет сигналов по фильтру" : "Нет сетей"));
-    if (signalScroll) signalScroll.dataset.signalLayout = "";
-    syncOpenSources();
-    return;
-  }
-  const groups = [
-    ["global", "Глобальные сети", "Глобальных сетей пока нет", bundle.networks.filter((network) => network.scope === "global")],
-    ["local", "Сети раздела", "Нет сетей раздела", bundle.networks.filter((network) => network.scope === "local" && network.sectionId === sections.active)],
-  ];
-  for (const [scope, title, empty, networks] of groups) {
-    const body = scope === "global" ? globalBody : localBody;
-    if (!body) continue;
-    if (networks.length === 0) {
-      if (filter) continue;
-      body.append(groupRow(scope, title), noteRow(empty));
-      continue;
-    }
-    const marker = body.childElementCount;
-    const count = appendSignalNetworks(body, networks, bundle, runState, filter, "Нет сигналов");
-    if (count === 0) {
-      body.append(groupRow(scope, title), noteRow(filter ? "Нет сигналов по фильтру" : "Нет сигналов"));
-      continue;
-    }
-    body.insertBefore(groupRow(scope, title), body.children[marker] ?? null);
-  }
-  const localNetworks = groups[1][3];
+  const filter = bundle ? signalFilter.value.trim().toLowerCase() : "";
+  const globalList = networks.filter((network) => network.scope === "global");
+  const localList = networks.filter((network) => (
+    network.scope !== "global" && (network.scope !== "local" || network.sectionId === sections.active)
+  ));
+  const idle = manySections() ? "Симуляция ещё не запущена" : "Нет прогона";
+  fillSignalGroup(
+    globalBody,
+    bundle ? globalList : [],
+    bundle,
+    runState,
+    filter,
+    bundle ? "Глобальных сетей пока нет" : (manySections() ? idle : "Глобальных сетей пока нет"),
+  );
+  fillSignalGroup(
+    localBody,
+    bundle ? localList : [],
+    bundle,
+    runState,
+    filter,
+    bundle ? "Нет сетей раздела" : idle,
+  );
   const globalSection = findTreeNode(sections.tree, sections.active)?.type === "global-section";
-  if (signalScroll) signalScroll.dataset.signalLayout = globalSection && localNetworks.length === 0 ? "top" : "";
+  if (signalScroll) signalScroll.dataset.signalLayout = scoped && globalSection && localList.length === 0 ? "top" : "";
+  scrolls.forEach((node, index) => {
+    if (tops[index]) node.scrollTop = tops[index];
+  });
   syncOpenSources();
 }
 
@@ -876,9 +900,39 @@ function renderStatus(view) {
     diagnostics: dirty ? [] : view.diagnostics,
     revision: dirty ? null : view.revision,
   });
-  if (!model.list) listOpen = false;
+  if (!diagnosticApplied) {
+    diagnosticApplied = true;
+    const hasErrors = !dirty && (model.kind === "error" || model.kind === "errors");
+    if (diagnosticMatches(workspaceLayout.diagnostic, {
+      section: sections.active,
+      text: editor.text,
+      revision: editor.revision,
+      hasErrors,
+    })) listOpen = true;
+  }
   editorStatus.dataset.kind = model.kind;
   editorStatus.dataset.revision = dirty ? "" : String(view.revision);
+  if (model.kind === "ok") {
+    listOpen = false;
+    editorStatus.hidden = true;
+    placeSummary(model);
+    statusList.setAttribute("aria-expanded", "false");
+    syncDiagnosticPanel(false);
+    paintDiagnosticList([], "");
+    queueAnnouncement(model.summary, false);
+    return;
+  }
+  editorStatus.hidden = false;
+  if (model.kind === "checking" || model.kind === "dirty") {
+    listOpen = false;
+    placeSummary(model);
+    statusList.setAttribute("aria-expanded", "false");
+    syncDiagnosticPanel(false);
+    paintDiagnosticList([], "");
+    queueAnnouncement(model.summary, false);
+    return;
+  }
+  if (!model.list) listOpen = false;
   placeSummary(model);
   statusList.setAttribute("aria-expanded", listOpen ? "true" : "false");
   syncDiagnosticPanel(listOpen);
@@ -917,7 +971,6 @@ function currentSectionView() {
 
 function syncSectionView(global) {
   if (!views) return;
-  if (viewedSection && viewedSection !== sections.active) sectionViews.set(viewedSection, currentSectionView());
   const group = document.querySelector(".fl-work-views [role='group']");
   const button = group?.querySelector("[data-work-view='overview']");
   if (global && group && !button) {
@@ -927,9 +980,30 @@ function syncSectionView(global) {
     created.dataset.workView = "overview";
     created.setAttribute("aria-controls", "overview-view");
     created.textContent = "Обзор";
+    created.title = "Обзор";
     group.insertBefore(created, group.firstChild);
     views.bind(created);
   } else if (!global && button) views.unbind("overview");
+  if (!layoutApplied) {
+    layoutApplied = true;
+    const available = new Set(["code", "events"]);
+    if (global && group?.querySelector("[data-work-view='overview']")) available.add("overview");
+    const choice = chooseView({
+      primary: workspaceLayout.primary,
+      narrow: workspaceLayout.narrow,
+      global,
+      editors: available,
+    });
+    views.restore({
+      primary: choice.primary,
+      narrowView: choice.narrow,
+      networksOpen: workspaceLayout.networks !== false,
+    });
+    viewedSection = sections.active;
+    sectionViews.set(sections.active, views.primary);
+    return;
+  }
+  if (viewedSection && viewedSection !== sections.active) sectionViews.set(viewedSection, currentSectionView());
   if (viewedSection === sections.active) return;
   viewedSection = sections.active;
   const stored = sectionViews.get(sections.active);
@@ -1247,6 +1321,71 @@ function leaveEditor(event) {
   else allowLeave = true;
 }
 
+function saveWorkspace() {
+  writeLayout(storageAccess.session, window.location.pathname, workspaceLayout);
+}
+
+function rememberViews(state) {
+  workspaceLayout.primary = state.primary;
+  workspaceLayout.networks = state.networksOpen;
+  workspaceLayout.narrow = state.narrowView;
+  saveWorkspace();
+}
+
+function rememberSignals() {
+  workspaceLayout.signals = {
+    global: signalGroupOpen.global !== false,
+    local: signalGroupOpen.local !== false,
+  };
+  saveWorkspace();
+}
+
+function rememberDiagnostic() {
+  workspaceLayout.diagnostic = listOpen ? {
+    open: true,
+    section: sections.active,
+    edition: editionOf(editor.text),
+    revision: editor.revision,
+  } : null;
+  saveWorkspace();
+}
+
+function forgetBoundLayout() {
+  workspaceLayout.folders = null;
+  workspaceLayout.diagnostic = null;
+  sectionViews.clear();
+  projectTree?.restoreFolders(null);
+  saveWorkspace();
+}
+
+const signalGroupOpen = {
+  global: workspaceLayout.signals.global !== false,
+  local: workspaceLayout.signals.local !== false,
+};
+
+function applySignalGroup(scope) {
+  const open = signalGroupOpen[scope] !== false;
+  const band = signalBands[scope];
+  const button = signalGroupButtons[scope];
+  const panel = band?.querySelector(".fl-signal-band__scroll");
+  if (band) band.dataset.open = open ? "true" : "false";
+  if (button) button.setAttribute("aria-expanded", open ? "true" : "false");
+  if (panel) panel.hidden = !open;
+}
+
+function applySignalGroups() {
+  applySignalGroup("global");
+  applySignalGroup("local");
+}
+
+for (const scope of ["global", "local"]) {
+  signalGroupButtons[scope]?.addEventListener("click", () => {
+    signalGroupOpen[scope] = !signalGroupOpen[scope];
+    applySignalGroup(scope);
+    rememberSignals();
+  });
+}
+applySignalGroups();
 signalFilter.addEventListener("input", render);
 sourceDialog?.addEventListener("close", () => {
   const row = sourceNavigate;
@@ -1544,6 +1683,7 @@ formatButton.addEventListener("click", () => formatDocument());
 statusList.addEventListener("click", () => {
   if (statusList.hidden) return;
   listOpen = !listOpen;
+  rememberDiagnostic();
   render();
 });
 
@@ -1552,6 +1692,7 @@ document.addEventListener("keydown", (event) => {
   if (document.activeElement !== statusList && !diagnostics.contains(document.activeElement)) return;
   event.preventDefault();
   listOpen = false;
+  rememberDiagnostic();
   render();
   statusList.focus();
 });
@@ -1582,6 +1723,7 @@ function paintSnapshot(snapshot) {
   clearPlaybackNote();
   checking = false;
   listOpen = false;
+  forgetBoundLayout();
   const next = normalizeDraftSnapshot(snapshot);
   if (next) sections = next;
   const replaced = editor.replace(next?.scheme ?? snapshot.scheme, { pairs: [] });
@@ -1741,7 +1883,6 @@ mountCaretComplete(source, {
 
 function paintSignalTable(view = null) {
   const events = workPrimary === "events";
-  signalMode.textContent = events ? "События" : "Схема";
   signalPanel.dataset.source = events ? "events" : "scheme";
   const current = view ?? projectView(editor.view());
   if (current.publication) renderSignals(current.publication, "current");
@@ -1918,13 +2059,20 @@ mountTopbarMenu({
 });
 
 views = createWorkViews(workbench, {
+  initial: {
+    primary: workspaceLayout.primary === "overview" ? "code" : workspaceLayout.primary,
+    networksOpen: workspaceLayout.networks !== false,
+    narrowView: workspaceLayout.narrow,
+  },
   onChange(state) {
     if (workPrimary === "code" && state.primary !== "code") rememberPlace();
     workPrimary = state.primary;
     if (state.primary === "code") applyCodePlace();
     paintSignalTable();
+    eventWorkbench?.refresh();
     paintHistoryButtons();
   },
+  onSelect: rememberViews,
 });
 
 codePaint = mountCodePaint(source, (text, diagnostics) => paintConfiguration(text, diagnostics, {
@@ -1937,11 +2085,19 @@ projectTree = mountProjectTree(document, {
   snapshot: currentSnapshot,
   open: (id) => showProjectSection(id),
   apply: adoptSnapshot,
+  onFolders(ids) {
+    const current = workspaceLayout.folders;
+    const same = Array.isArray(current) && current.length === ids.length && current.every((id, index) => id === ids[index]);
+    if (same) return;
+    workspaceLayout.folders = ids;
+    saveWorkspace();
+  },
   onIssue(issue) {
     if (issue?.sectionId) showProjectSection(issue.sectionId, { jump: true });
     revealPlace(issue);
   },
 });
+projectTree.restoreFolders(workspaceLayout.folders);
 sectionOverview = mountSectionOverview(document, {
   active: () => sections.active,
   catalog: () => projectWireCatalog(wireSnapshot(), sections.active),
@@ -2067,6 +2223,19 @@ const stopVisibleViewport = mountVisibleViewport(window, {
   header: () => document.querySelector("#code-panel > .fl-panel__head"),
 });
 window.addEventListener("pagehide", stopVisibleViewport, { once: true });
+
+function closeTransient() {
+  for (const dialog of document.querySelectorAll("dialog[open]")) dialog.close();
+  for (const menu of document.querySelectorAll("details[open]")) menu.open = false;
+  const rowMenu = document.querySelector("#tree-row-menu");
+  if (rowMenu) rowMenu.hidden = true;
+  const tree = document.querySelector("#project-tree");
+  if (tree?.dataset.open === "true" && window.matchMedia("(max-width: 900px)").matches) projectTree?.closePanel();
+}
+
+window.addEventListener("pageshow", () => {
+  closeTransient();
+});
 
 render();
 
