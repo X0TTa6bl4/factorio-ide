@@ -25,6 +25,8 @@ export {
   countProjectSections,
   createSectionRun,
   previewSectionWires,
+  previewTypeChange,
+  projectWireCatalog,
   sectionSourceKey,
 } from "./section-compile.js";
 export { INT32_MAX, INT32_MIN, addInt32, isInt32 } from "./int32.js";

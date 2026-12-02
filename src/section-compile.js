@@ -2,13 +2,14 @@
 
 import { compareText } from "./compare.js";
 import { buildPrepared, checkConfiguration } from "./config-check.js";
+import { signalContributors } from "./signal-contributors.js";
 import { Circuit } from "./circuit.js";
 import { publishCount } from "./channel-view.js";
 import { ConfigError } from "./errors.js";
 import { EventCombinator } from "./event.js";
 import { compileBoundSources } from "./event-script.js";
 import { parseNetworkName } from "./network-document.js";
-import { focusDraftSection } from "./project-sections.js";
+import { focusDraftSection, retypeDraftSection } from "./project-sections.js";
 import { Signal } from "./signal-profile.js";
 
 const SECTION_TYPES = new Set(["section", "global-section"]);
@@ -373,6 +374,159 @@ export function compareWirePlans(before, after) {
   return affected;
 }
 
+const PORT_FACE = {
+  red_input: { direction: "in", port: "Вход", color: "red" },
+  green_input: { direction: "in", port: "Вход", color: "green" },
+  red_output: { direction: "out", port: "Выход", color: "red" },
+  green_output: { direction: "out", port: "Выход", color: "green" },
+};
+
+function sectionNames(tree) {
+  const names = new Map();
+  walk(tree, (node) => {
+    if (SECTION_TYPES.has(node?.type) && typeof node.id === "string") names.set(node.id, node.name ?? node.id);
+  });
+  return names;
+}
+
+function blankTypeGroups() {
+  return { becomeGlobal: [], becomeLocal: [], stayGlobal: [] };
+}
+
+function connectionRows(bundle) {
+  const rows = [];
+  for (const item of bundle.devices ?? []) {
+    const statement = item.name ? statementOf(bundle.checked, item.name) : null;
+    for (const [field, face] of Object.entries(PORT_FACE)) {
+      const value = item.config?.[field];
+      if (!value || value.__mark !== "network" || typeof value.name !== "string") continue;
+      rows.push({
+        sectionId: bundle.section.id,
+        path: bundle.path,
+        block: item.name || face.port,
+        kind: item.kind,
+        direction: face.direction,
+        port: face.port,
+        name: value.name,
+        color: face.color,
+        view: "code",
+        range: copyRange(statement?.range),
+      });
+    }
+  }
+  for (const script of bundle.scripts ?? []) {
+    for (const binding of script.bindings ?? []) {
+      if (typeof binding.network !== "string" || binding.network === "") continue;
+      rows.push({
+        sectionId: bundle.section.id,
+        path: bundle.path,
+        block: script.name || "Событие",
+        kind: "event",
+        direction: binding.direction === "in" ? "in" : "out",
+        port: binding.direction === "in" ? "Вход" : "Выход",
+        name: binding.network,
+        color: binding.color,
+        view: "events",
+        range: copyRange(script.range),
+      });
+    }
+  }
+  return rows;
+}
+
+/** Провода одного раздела и подключения, которые их задают. Сеть в списке одна. */
+export function projectWireCatalog(snapshot, sectionId) {
+  const inspected = inspectSections(snapshot, {});
+  const names = sectionNames(inspected.tree);
+  const rows = [];
+  for (const bundle of inspected.bundles ?? []) {
+    if (!bundle.valid) continue;
+    rows.push(...connectionRows(bundle));
+  }
+  const own = new Set(rows.filter((row) => row.sectionId === sectionId).map((row) => `${row.color}\u0000${row.name}`));
+  const byKey = new Map();
+  for (const row of rows) {
+    const key = `${row.color}\u0000${row.name}`;
+    if (!own.has(key)) continue;
+    const shared = inspected.plan.wires.find((item) => (
+      item.scope === "global" && item.color === row.color && item.name === row.name
+    ));
+    if (!shared && row.sectionId !== sectionId) continue;
+    let wire = byKey.get(key);
+    if (!wire) {
+      wire = {
+        color: row.color,
+        name: row.name,
+        scope: shared ? "global" : "local",
+        owners: (shared?.sections ?? []).map((id) => ({
+          id,
+          name: names.get(id) ?? id,
+          path: sectionPath(inspected.tree, id),
+        })),
+        uses: [],
+      };
+      byKey.set(key, wire);
+    }
+    wire.uses.push({
+      sectionId: row.sectionId,
+      path: row.path,
+      block: row.block,
+      kind: row.kind,
+      direction: row.direction,
+      port: row.port,
+      view: row.view,
+      range: row.range,
+    });
+  }
+  const wires = [...byKey.values()].sort((left, right) => (
+    compareText(left.name, right.name) || compareText(left.color, right.color)
+  ));
+  for (const wire of wires) {
+    wire.uses.sort((left, right) => (
+      compareText(left.path, right.path) || compareText(left.block, right.block) || compareText(left.port, right.port)
+    ));
+  }
+  return {
+    ok: inspected.diagnostics.length === 0,
+    diagnostics: inspected.diagnostics.map((item) => ({ ...item })),
+    wires,
+  };
+}
+
+/** Группы предпросмотра смены типа. Отмена не вызывает эту функцию с записью. */
+export function previewTypeChange(snapshot, sectionId, type) {
+  const before = previewSectionWires(snapshot);
+  if (!before.ok) return { ok: false, diagnostics: before.diagnostics, groups: blankTypeGroups() };
+  let drafted = null;
+  try {
+    drafted = retypeDraftSection(snapshot, sectionId, type);
+  } catch (error) {
+    return {
+      ok: false,
+      diagnostics: [],
+      groups: blankTypeGroups(),
+      message: error instanceof Error ? error.message : "Тип раздела не меняется",
+    };
+  }
+  if (!drafted) return { ok: false, diagnostics: [], groups: blankTypeGroups(), message: "Тип раздела не меняется" };
+  const after = previewSectionWires(drafted);
+  if (!after.ok) return { ok: false, diagnostics: after.diagnostics, groups: blankTypeGroups() };
+  const names = sectionNames(snapshot?.tree);
+  const label = (id) => names.get(id) ?? id;
+  const groups = blankTypeGroups();
+  for (const item of compareWirePlans(before.plan, after.plan)) {
+    const sections = (item.after === "absent" ? item.beforeSections : item.afterSections).map(label);
+    const row = { color: item.color, name: item.name, sections, others: [] };
+    if (item.after === "global" && item.before !== "global") groups.becomeGlobal.push(row);
+    else if (item.before === "global" && item.after !== "global") groups.becomeLocal.push(row);
+    else if (item.before === "global" && item.after === "global") {
+      row.others = item.afterSections.filter((id) => id !== sectionId).map(label);
+      groups.stayGlobal.push(row);
+    }
+  }
+  return { ok: true, diagnostics: [], groups };
+}
+
 function sourceRecords(section) {
   const blocks = blocksOf(section.book).map((block) => ({
     name: block.name ?? "",
@@ -493,6 +647,7 @@ function inspectSections(snapshot, options) {
     }
   }
   plan.devices = devices;
+  plan.outputs = outputLinks(bundles, plan.wires);
   plan.events = eventPlan.map((event) => ({
     id: event.id,
     sectionId: event.sectionId,
@@ -615,6 +770,83 @@ function resolvedWire(wires, event, binding) {
   )) ?? null;
 }
 
+function fieldRange(statement, field) {
+  const found = statement?.object?.fields?.find((item) => item.name === field);
+  if (found?.range) return copyRange(found.range);
+  if (statement?.range) return copyRange(statement.range);
+  return null;
+}
+
+function statementFor(checked, item, seen) {
+  const statements = Array.isArray(checked?.statements) ? checked.statements : [];
+  if (item.name) {
+    return statements.find((statement) => statement.type === "device" && statement.name === item.name) ?? null;
+  }
+  const index = seen.get(item.kind) ?? 0;
+  seen.set(item.kind, index + 1);
+  const matches = statements.filter((statement) => (
+    statement.type === "device" && statement.kind === item.kind && !statement.name
+  ));
+  return matches[index] ?? null;
+}
+
+function outputLinks(bundles, wires) {
+  const links = [];
+  for (const bundle of bundles) {
+    if (!bundle.valid || !Array.isArray(bundle.assigned)) continue;
+    const seen = new Map();
+    (bundle.devices ?? []).forEach((item, index) => {
+      const assigned = bundle.assigned[index];
+      if (!assigned) return;
+      const statement = statementFor(bundle.checked, item, seen);
+      for (const field of ["red_output", "green_output"]) {
+        const value = item.config?.[field];
+        if (!value || value.__mark !== "network" || typeof value.name !== "string") continue;
+        const color = field.startsWith("red") ? "red" : "green";
+        const wire = resolvedWire(wires, { sectionId: bundle.section.id }, { color, network: value.name });
+        if (!wire) continue;
+        links.push({
+          deviceId: assigned.id,
+          sectionId: bundle.section.id,
+          path: bundle.path,
+          name: item.name ?? null,
+          kind: item.kind,
+          port: field,
+          bindingId: null,
+          networkId: wire.id,
+          color,
+          view: "code",
+          range: fieldRange(statement, field),
+        });
+      }
+    });
+    for (const script of bundle.scripts ?? []) {
+      const assigned = bundle.assigned.find((record) => record.kind === "event" && record.name === script.name);
+      if (!assigned) continue;
+      const statement = statementOf(bundle.checked, script.name);
+      for (const binding of script.bindings ?? []) {
+        if (binding.direction !== "out") continue;
+        const wire = resolvedWire(wires, { sectionId: bundle.section.id }, binding);
+        if (!wire) continue;
+        links.push({
+          deviceId: assigned.id,
+          sectionId: bundle.section.id,
+          path: bundle.path,
+          name: script.name ?? null,
+          kind: "event",
+          port: binding.port,
+          bindingId: binding.id,
+          networkId: wire.id,
+          color: binding.color,
+          view: "events",
+          range: statement?.range ? copyRange(statement.range) : null,
+        });
+      }
+    }
+  }
+  return links;
+}
+
 function publicPlan(plan) {
   return {
     globals: plan.globals.map((wire) => ({ color: wire.color, name: wire.name, sections: wire.sections.slice() })),
@@ -628,6 +860,10 @@ function publicPlan(plan) {
       id: wire.id,
     })),
     devices: plan.devices.map((device) => ({ ...device })),
+    outputs: (plan.outputs ?? []).map((item) => ({
+      ...item,
+      range: item.range ? { ...item.range } : null,
+    })),
     events: plan.events.map((event) => ({
       id: event.id,
       sectionId: event.sectionId,
@@ -721,6 +957,7 @@ export function createSectionRun(options = {}) {
   const engineHref = options.engineHref ?? "./index.js";
   let live = null;
   let stale = null;
+  let staleExplain = null;
   let generation = 0;
 
   function capture(current) {
@@ -759,6 +996,13 @@ export function createSectionRun(options = {}) {
     },
     get staleRun() {
       return stale;
+    },
+    contributors(query) {
+      const source = live
+        ? { snapshot: live.simulation.capture(), outputs: live.compiled.plan.outputs ?? [] }
+        : staleExplain;
+      if (!source?.snapshot) return null;
+      return signalContributors(source.snapshot, source.outputs, query);
     },
     check(snapshot) {
       const compiled = compileProjectSections(snapshot, {
@@ -835,6 +1079,7 @@ export function createSectionRun(options = {}) {
         generation: token,
       };
       stale = null;
+      staleExplain = null;
       await stop(previous);
       return {
         applied: true,
@@ -879,6 +1124,10 @@ export function createSectionRun(options = {}) {
     retire() {
       if (!live) return { retired: false, publication: null, staleRun: stale };
       stale = capture(live);
+      staleExplain = {
+        snapshot: live.simulation.capture(),
+        outputs: live.compiled.plan.outputs ?? [],
+      };
       const previous = live;
       live = null;
       void stop(previous);
