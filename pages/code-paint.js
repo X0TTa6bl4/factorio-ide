@@ -35,13 +35,16 @@ function pushPart(parts, text, className) {
   else parts.push({ text, className });
 }
 
-export function paintConfiguration(text, diagnostics = []) {
+export function paintConfiguration(text, diagnostics = [], options = {}) {
+  const globalNames = options.globalNames instanceof Set
+    ? options.globalNames
+    : new Set(options.globalNames ?? []);
   const tokens = tokenize(text);
   const parts = [];
   let cursor = 0;
   tokens.forEach((token, index) => {
     pushPart(parts, text.slice(cursor, token.start), "");
-    pushPart(parts, text.slice(token.start, token.end), configurationClass(tokens, index));
+    pushPart(parts, text.slice(token.start, token.end), configurationClass(tokens, index, globalNames));
     cursor = token.end;
   });
   pushPart(parts, text.slice(cursor), "");
@@ -135,7 +138,7 @@ function pushMarked(parts, text, className) {
   parts.push({ text, className });
 }
 
-function configurationClass(tokens, index) {
+function configurationClass(tokens, index, globalNames = new Set()) {
   const token = tokens[index];
   if (token.type === "comment") return "cmt";
   if (token.type === "string") return "str";
@@ -145,6 +148,7 @@ function configurationClass(tokens, index) {
   if (tokens[index - 1]?.type === ".") return "path";
   if (CONFIG_WORDS.has(token.value)) return "kw";
   if (/^[A-Z]/u.test(token.value)) return "type";
+  if (globalNames.has(token.value)) return "net-global";
   return "";
 }
 

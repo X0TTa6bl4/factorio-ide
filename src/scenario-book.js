@@ -203,7 +203,12 @@ export function createScenarioBook() {
       const eventIds = new Set(events.map((event) => event.id));
       for (const event of events) {
         const named = model.blocks.find((block) => block.name === event.name && block.id !== event.id && !eventIds.has(block.id));
-        if (named) named.id = event.id;
+        if (named) {
+          const previousId = named.id;
+          named.id = event.id;
+          if (model.selected === previousId) model.selected = event.id;
+          if (model.choice?.blockId === previousId) model.choice.blockId = event.id;
+        }
         const live = blockById(event.id);
         if (live) live.name = event.name;
       }

@@ -3,12 +3,32 @@
 export function createWorkViews(root, { onChange, stateTarget, media } = {}) {
   const query = media ?? window.matchMedia("(max-width: 900px)");
   const state = stateTarget ?? root;
-  const buttons = [...root.querySelectorAll("[data-work-view]")];
-  const panels = new Map(buttons.map((button) => {
+  const panels = new Map();
+  const bound = new Set();
+
+  function bind(button) {
+    const name = button?.dataset?.workView;
+    if (!name || bound.has(button)) return;
+    bound.add(button);
     const id = button.getAttribute("aria-controls");
-    return [button.dataset.workView, { button, panel: id ? document.getElementById(id) : null }];
-  }));
-  let primary = panels.has("code") ? "code" : buttons[0]?.dataset.workView ?? "code";
+    panels.set(name, { button, panel: id ? document.getElementById(id) : null });
+    button.addEventListener("click", () => select(name));
+  }
+
+  function unbind(name) {
+    const item = panels.get(name);
+    if (!item) return;
+    panels.delete(name);
+    bound.delete(item.button);
+    item.button.remove();
+    if (item.panel) item.panel.hidden = true;
+    if (primary === name) primary = panels.has("code") ? "code" : (panels.keys().next().value ?? "code");
+    if (narrowView === name) narrowView = primary;
+    paint();
+  }
+
+  for (const button of root.querySelectorAll("[data-work-view]")) bind(button);
+  let primary = panels.has("code") ? "code" : (panels.keys().next().value ?? "code");
   let networksOpen = true;
   let narrowView = primary;
 
@@ -78,9 +98,6 @@ export function createWorkViews(root, { onChange, stateTarget, media } = {}) {
     }
   }
 
-  for (const [name, item] of panels) {
-    item.button.addEventListener("click", () => select(name));
-  }
   query.addEventListener("change", () => {
     keepFocus();
     paint();
@@ -90,6 +107,8 @@ export function createWorkViews(root, { onChange, stateTarget, media } = {}) {
   return {
     show,
     paint,
+    bind,
+    unbind,
     get primary() { return primary; },
     get networksOpen() { return networksOpen; },
     get narrowView() { return narrowView; },

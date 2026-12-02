@@ -3,6 +3,7 @@
 import { annotateChannels } from "../../src/channel-view.js";
 import { compileScenarioSource } from "../../src/event-script.js";
 import { scenarioTemplate } from "../../src/scenario-examples.js";
+import { suggestLocalWireName } from "../../src/wire-scope.js";
 
 const ENGINE = "https://f-logic.invalid/engine.js";
 
@@ -32,7 +33,17 @@ function colorWord(color) {
 function chip(binding) {
   const item = document.createElement("span");
   item.className = `fl-port ${binding.color === "red" ? "fl-red" : "fl-green"}`;
+  item.dataset.eventPort = binding.port;
+  item.dataset.eventDirection = binding.direction;
+  item.tabIndex = -1;
   item.textContent = binding.network;
+  if (binding.port && binding.port !== binding.network) {
+    item.append(document.createTextNode(" · "));
+    const mark = document.createElement("span");
+    mark.dataset.eventPortLabel = "true";
+    mark.textContent = binding.port;
+    item.append(mark);
+  }
   return item;
 }
 
@@ -226,9 +237,18 @@ export function mountEventWorkbench(root, options) {
       input.dataset.wireId = network.id;
       input.checked = active.has(network.id);
       input.addEventListener("change", () => toggleWire(block, network, input.checked));
+      const dot = document.createElement("span");
+      dot.className = "fl-wire-dot";
+      dot.dataset.color = network.color || "";
+      dot.setAttribute("aria-hidden", "true");
       const text = document.createElement("span");
-      text.textContent = `${colorWord(network.color)} · ${network.name}`;
-      label.append(input, text);
+      text.className = network.scope === "global" ? "fl-wire-name fl-wire-name--global" : "fl-wire-name";
+      text.textContent = network.name;
+      const note = document.createElement("span");
+      note.textContent = network.scope === "global"
+        ? ` · ${colorWord(network.color)} · Глобальная сеть`
+        : ` · ${colorWord(network.color)}`;
+      label.append(input, dot, text, note);
       row.append(label);
       if (input.checked) {
         const insert = document.createElement("button");
@@ -241,6 +261,39 @@ export function mountEventWorkbench(root, options) {
       wireList.append(row);
     }
     if (focusId) wireList.querySelector(`[data-wire-id="${CSS.escape(focusId)}"]`)?.focus();
+    paintWireCreate();
+  }
+
+  function paintWireCreate() {
+    const host = root.querySelector("[data-event-wire-create]");
+    if (!host) return;
+    const names = [
+      ...(catalog().networks ?? []).map((network) => network.name),
+      ...(options.reservedNames?.() ?? []),
+    ];
+    host.replaceChildren();
+    for (const color of ["green", "red"]) {
+      const suggested = suggestLocalWireName(color, names);
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "fl-button";
+      button.dataset.wireCreate = color;
+      button.textContent = `Новый провод ${suggested}`;
+      button.addEventListener("click", () => createLocalWire(color, suggested));
+      host.append(button);
+    }
+  }
+
+  function createLocalWire(color, name) {
+    const current = book();
+    const block = selected();
+    if (!current || !block) return;
+    const base = catalog();
+    const network = { id: `new:${name}`, name, color, scope: "local" };
+    const extended = { ...base, networks: [...(base.networks ?? []), network] };
+    if (!current.addBinding(block.id, { direction, network: name }, extended)?.ok) return;
+    options.onBindings?.();
+    refresh();
   }
 
   function toggleWire(block, network, on) {
@@ -666,5 +719,21 @@ export function mountEventWorkbench(root, options) {
     diagnosticToggle.focus();
   });
 
-  return { refresh, resetDiff, rememberCaret };
+  function forgetBlock() {
+    shownId = null;
+  }
+
+  function focusOutput(port) {
+    refresh();
+    const chosen = [...summary.querySelectorAll("[data-event-port]")].find((item) => (
+      item.dataset.eventPort === port && item.dataset.eventDirection === "out"
+    ));
+    if (!chosen) return;
+    for (const item of summary.querySelectorAll(".fl-port--current")) item.classList.remove("fl-port--current");
+    chosen.classList.add("fl-port--current");
+    chosen.tabIndex = 0;
+    chosen.focus();
+  }
+
+  return { refresh, resetDiff, rememberCaret, forgetBlock, focusOutput };
 }

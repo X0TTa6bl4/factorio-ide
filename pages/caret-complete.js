@@ -100,11 +100,26 @@ export function mountCaretComplete(textarea, provider, { suggest = "caret" } = {
       option.dataset.value = item.insert ?? item.value ?? item.name;
       option.setAttribute("aria-selected", String(index === active));
       if (index === active) option.setAttribute("data-active", "true");
-      const name = document.createElement("span");
       const shown = item.display ?? item.caption ?? item.name ?? "";
+      const wire = item.kind === "network" || item.kind === "new" || item.scope === "global" || item.scope === "local";
+      if (wire && (item.color === "red" || item.color === "green")) {
+        const dot = document.createElement("span");
+        dot.className = "fl-wire-dot";
+        dot.dataset.color = item.color;
+        dot.setAttribute("aria-hidden", "true");
+        option.append(dot);
+      }
+      const name = document.createElement("span");
       name.textContent = shown;
       if (String(shown).includes("\n")) name.className = "fl-suggest__snippet";
+      else if (wire) name.className = item.scope === "global" ? "fl-wire-name fl-wire-name--global" : "fl-wire-name";
       option.append(name);
+      if (item.scope === "global" && item.label !== "Глобальная сеть") {
+        const status = document.createElement("span");
+        status.className = "fl-sr";
+        status.textContent = "Глобальная сеть";
+        option.append(status);
+      }
       if (item.label) {
         option.append(document.createTextNode(" "));
         const label = document.createElement("span");

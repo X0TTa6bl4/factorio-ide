@@ -63,6 +63,7 @@ svg { width: 18px; height: 18px; flex: 0 0 auto; fill: none; stroke: currentColo
 .fl-green { color: var(--fl-green); }
 .fl-port { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; padding: 4px 8px; border: 1px solid var(--fl-border); border-radius: 4px; background: var(--fl-inset); font: 12px/1.7 var(--fl-mono); overflow-wrap: anywhere; }
 .fl-port[data-invalid="true"] { border-color: var(--fl-red); }
+.fl-port--current { outline: 2px solid var(--fl-blue); outline-offset: 2px; }
 .fl-port::before { content: ""; width: 7px; height: 7px; flex: 0 0 auto; border: 1.5px solid currentColor; border-radius: 50%; }
 .fl-signal { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 8px; max-width: 100%; border: 1px solid var(--fl-border); border-radius: 5px; background: var(--fl-inset); padding: 5px 9px; }
 .fl-signal__icon { display: grid; place-items: center; width: 25px; height: 25px; border-radius: 4px; background: #a4c7e91a; color: var(--fl-blue); font: 12px var(--fl-mono); flex: 0 0 auto; }
@@ -152,6 +153,7 @@ button.fl-device { width: 100%; text-align: left; font: inherit; }
 .fl-skeleton + .fl-skeleton { width: 55%; }
 .fl-dialog:not([open]) { display: none; }
 .fl-dialog[open] { display: flex; flex-direction: column; width: min(460px, calc(100% - 32px)); max-height: calc(100dvh - 32px); margin-block: 16px; overflow: hidden; padding: 0; color: var(--fl-text); background: var(--fl-surface); border: 1px solid var(--fl-border); border-radius: 10px; box-shadow: var(--fl-shadow); }
+.fl-dialog--wide[open] { width: min(760px, calc(100% - 32px)); }
 .fl-dialog > form { display: flex; flex-direction: column; min-height: 0; max-height: calc(100dvh - 32px); overflow: auto; }
 .fl-dialog .fl-panel__head { position: sticky; top: 0; z-index: 2; flex: none; background: var(--fl-surface); }
 .fl-dialog::backdrop { background: #080c0bc2; }
@@ -209,6 +211,12 @@ html.fl-drawer-open, html.fl-drawer-open body { overflow: hidden; }
 .fl-docs__token .num { color: var(--fl-green); }
 .fl-editor__paint .cmt,
 .fl-docs__token .cmt { color: var(--fl-muted); }
+.fl-wire-name { color: var(--fl-text); }
+.fl-editor__paint .net-global,
+.fl-wire-name.fl-wire-name--global { color: var(--fl-blue); }
+.fl-wire-dot { display: inline-block; width: 0.55em; height: 0.55em; margin-right: 0.35em; border-radius: 50%; vertical-align: 0.05em; background: var(--fl-muted); flex: none; }
+.fl-wire-dot[data-color="red"] { background: var(--fl-red); }
+.fl-wire-dot[data-color="green"] { background: var(--fl-green); }
 .fl-editor__paint .err,
 .fl-editor__sample .err {
   text-decoration-line: underline;
