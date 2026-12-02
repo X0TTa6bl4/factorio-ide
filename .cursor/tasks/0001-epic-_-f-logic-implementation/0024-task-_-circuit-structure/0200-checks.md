@@ -1,6 +1,6 @@
 ---
 type: subtask
-status: planned
+status: cancelled
 priority: medium
 created: 2026-11-19
 updated: 2026-11-19

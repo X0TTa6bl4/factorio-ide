@@ -39,6 +39,7 @@
 ./dev/f-logic catalog
 ```
 
+
 - `test` — только `test/unit`.
 - `test:full` — `test/unit`, `test/browser`, отчёт c8 в `dev/artifacts/coverage/` (каталог в `.gitignore`). Когда появится `src/`, его `*.js` входят в тот же отчёт. `dev/sample/unexecuted.js` специально нигде не импортируется: в отчёте у него нулевые попадания, поэтому общий процент меньше 100%. Это образец контура, не код движка.
 - `serve` публикует порт **только на 127.0.0.1**. Внутри контейнера процесс слушает `0.0.0.0`, иначе Docker Desktop не пробросит localhost-порт. Другой порт хоста: `F_LOGIC_PORT=4180 ./dev/f-logic serve`.

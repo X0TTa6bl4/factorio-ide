@@ -22,7 +22,7 @@ parent: ./0000-future-tools-scope.md
 
 ## Результат
 
-Задачи [0024](../0024-task-_-circuit-structure/0000-circuit-structure.md) и [0025](../0025-task-_-wire-overview/0000-wire-overview.md) со статусом `planned`. Ссылки на контракт стоят в плане, проекте, редакторе, документе схемы и совместимости.
+Задачи [0024](../0024-task-_-circuit-structure/0000-circuit-structure.md) и [0025](../0025-task-_-wire-overview/0000-wire-overview.md) были поставлены со статусом `planned`; с 01.12.2026 — `cancelled`. Ссылки на контракт остаются в плане, проекте, редакторе, документе схемы и совместимости.
 
 ## Границы
 

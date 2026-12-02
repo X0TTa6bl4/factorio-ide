@@ -38,7 +38,7 @@
   },
   "pointers": {
     "touch": {
-      "undo": 36,
+      "undo": 26,
       "events": true
     }
   }

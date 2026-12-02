@@ -1,13 +1,17 @@
 ---
 type: task
-status: planned
+status: cancelled
 priority: medium
 created: 2026-11-19
-updated: 2026-11-19
+updated: 2026-12-01
 parent: ../0000-f-logic-implementation.md
 ---
 
 # Обзор проводов схемы
+
+## Отмена
+
+- 2026-12-01 — задача отменена вместе с 0024. Отдельная страница `pages/structure/` не согласована с минимизированной навигацией после эпика 0004; часть сценария наблюдения связей переносится в [эпик 0006](../../0006-epic-_-event-scenarios-on-scheme/0000-event-scenarios-on-scheme.md). Контракт страницы в [future-tools.md](../../../docs/specs/future-tools.md) остаётся справочным.
 
 ## Контекст
 

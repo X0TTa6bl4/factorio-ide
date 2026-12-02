@@ -76,7 +76,7 @@
     }
   },
   "touch": {
-    "format": 36,
+    "format": 26,
     "events": true
   }
 }

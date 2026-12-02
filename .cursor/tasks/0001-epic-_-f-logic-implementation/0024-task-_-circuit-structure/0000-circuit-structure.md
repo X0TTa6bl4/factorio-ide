@@ -1,13 +1,17 @@
 ---
 type: task
-status: planned
+status: cancelled
 priority: medium
 created: 2026-11-19
-updated: 2026-11-19
+updated: 2026-12-01
 parent: ../0000-f-logic-implementation.md
 ---
 
 # Статический разбор структуры схемы
+
+## Отмена
+
+- 2026-12-01 — задача отменена при закрытии [эпика 0001](../0000-f-logic-implementation.md). Контракт в [future-tools.md](../../../docs/specs/future-tools.md) без изменений. Активный бэклог — [0005](../../0005-epic-_-review-correctness-performance/0000-review-correctness-performance.md), [0006](../../0006-epic-_-event-scenarios-on-scheme/0000-event-scenarios-on-scheme.md). Повторная постановка — отдельное поручение.
 
 ## Контекст
 
