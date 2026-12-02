@@ -1,10 +1,11 @@
 /** Переключатели «Код / Сети / События»: шапка остаётся, меняется только область под ней. */
 
-export function createWorkViews(root, { onChange, stateTarget, media } = {}) {
+export function createWorkViews(root, { onChange, onSelect, stateTarget, media, initial } = {}) {
   const query = media ?? window.matchMedia("(max-width: 900px)");
   const state = stateTarget ?? root;
   const panels = new Map();
   const bound = new Set();
+  let quiet = false;
 
   function bind(button) {
     const name = button?.dataset?.workView;
@@ -31,6 +32,11 @@ export function createWorkViews(root, { onChange, stateTarget, media } = {}) {
   let primary = panels.has("code") ? "code" : (panels.keys().next().value ?? "code");
   let networksOpen = true;
   let narrowView = primary;
+  if (initial?.primary && panels.has(initial.primary)) primary = initial.primary;
+  if (typeof initial?.networksOpen === "boolean") networksOpen = initial.networksOpen;
+  if (initial?.narrowView === "networks" || (initial?.narrowView && panels.has(initial.narrowView))) {
+    narrowView = initial.narrowView;
+  }
 
   function shown(name) {
     const narrow = query.matches;
@@ -68,6 +74,7 @@ export function createWorkViews(root, { onChange, stateTarget, media } = {}) {
       narrowView = name;
     }
     paint();
+    if (!quiet) onSelect?.({ primary, networksOpen, narrowView });
   }
 
   function show(name) {
@@ -80,6 +87,17 @@ export function createWorkViews(root, { onChange, stateTarget, media } = {}) {
       narrowView = name;
     }
     paint();
+    if (!quiet) onSelect?.({ primary, networksOpen, narrowView });
+  }
+
+  function restore(next = {}) {
+    quiet = true;
+    if (typeof next.networksOpen === "boolean") networksOpen = next.networksOpen;
+    if (next.primary && panels.has(next.primary)) primary = next.primary;
+    if (next.narrowView === "networks" || (next.narrowView && panels.has(next.narrowView))) narrowView = next.narrowView;
+    else if (narrowView !== "networks" && !panels.has(narrowView)) narrowView = primary;
+    paint();
+    quiet = false;
   }
 
   function keepFocus() {
@@ -109,6 +127,7 @@ export function createWorkViews(root, { onChange, stateTarget, media } = {}) {
     paint,
     bind,
     unbind,
+    restore,
     get primary() { return primary; },
     get networksOpen() { return networksOpen; },
     get narrowView() { return narrowView; },

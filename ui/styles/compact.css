@@ -5,10 +5,11 @@
 .fl-button--small.fl-button--icon { width:32px; }
 .fl-compact-workbench { display:flex; flex-direction:column; min-height:0; overflow:hidden; }
 .fl-compact-code-panel { display:flex; flex-direction:column; grid-column:1; grid-row:1; min-width:0; min-height:0; overflow:hidden; }
-.fl-compact-code-panel > .fl-panel__head { flex:none; padding:2px 6px; gap:4px; flex-wrap:nowrap; }
+.fl-compact-code-panel > .fl-panel__head { flex:none; padding:0 6px 8px; gap:4px; flex-wrap:nowrap; background:transparent; border:0; }
 .fl-compact-views,.fl-compact-edit { display:flex; align-items:center; flex-wrap:nowrap; gap:4px; }
-.fl-compact-views .fl-button { box-sizing:border-box; min-height:var(--fl-control-h, 32px); height:var(--fl-control-h, 32px); padding:0 6px; font-size:13px; }
-.fl-compact-views [aria-expanded="true"] { color:var(--fl-accent); background:var(--fl-raised); }
+.fl-compact-views [data-work-view] { box-sizing:border-box; flex:none; width:36px; min-width:36px; height:36px; min-height:36px; max-height:36px; padding:4px; color:#a8b19f; background:transparent; border-color:transparent; }
+.fl-compact-views [data-work-view][aria-expanded="true"] { color:#e7b66c; background:#292e28; }
+.fl-compact-views [data-work-view]:hover:not(:disabled):not([aria-expanded="true"]) { color:#a8b19f; background:#32382f; border-color:transparent; }
 .fl-compact-stage { display:grid; grid-template-columns:minmax(0,2fr) minmax(16rem,1fr); flex:1; min-height:0; }
 .fl-compact-stage[data-networks="false"] { grid-template-columns:minmax(0,1fr); }
 .fl-compact-primary { display:flex; flex-direction:column; min-width:0; min-height:0; }
@@ -38,4 +39,7 @@
  .fl-compact-stage[data-narrow="networks"] .fl-compact-code-panel { grid-row:1; }
  .fl-compact-stage[data-narrow="networks"] .fl-compact-networks { grid-row:2; }
 }
-@media(pointer:coarse) { .fl-compact-views .fl-button,.fl-compact-edit .fl-button { min-height:var(--fl-control-h, 32px); height:var(--fl-control-h, 32px); } .fl-compact-edit .fl-button--icon { width:var(--fl-control-h, 32px); min-width:var(--fl-control-h, 32px); height:var(--fl-control-h, 32px); } }
+@media (max-width: 900px), (max-height: 500px) {
+ .fl-compact-views [data-work-view] { width:26px; min-width:26px; height:26px; min-height:26px; max-height:26px; padding:4px; }
+}
+@media(pointer:coarse) { .fl-compact-edit .fl-button { min-height:var(--fl-control-h, 32px); height:var(--fl-control-h, 32px); } .fl-compact-edit .fl-button--icon { width:var(--fl-control-h, 32px); min-width:var(--fl-control-h, 32px); height:var(--fl-control-h, 32px); } }

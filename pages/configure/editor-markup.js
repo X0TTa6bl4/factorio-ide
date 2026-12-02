@@ -65,8 +65,9 @@ export function editorMarkup({ home, docs }) {
           <button class="fl-button fl-button--icon fl-project-tree__close" type="button" data-tree-close aria-label="Закрыть дерево">×</button>
         </div>
         <div class="fl-project-tree__tools">
-          <button class="fl-button" type="button" data-tree-root="folder">Новая папка</button>
-          <button class="fl-button" type="button" data-tree-root="section">Новый раздел</button>
+          <button class="fl-button fl-button--icon" type="button" data-tree-root="section" aria-label="Новый раздел" title="Новый раздел"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3.5h7.5L18.5 8.5V20.5H6Z"/><path d="M13.5 3.5V8.5h5"/><path d="M12 11.5v6M9 14.5h6"/></svg></button>
+          <button class="fl-button fl-button--icon" type="button" data-tree-root="folder" aria-label="Новая папка" title="Новая папка"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3.5 7.5h5.2l1.8 2H20.5v9H3.5Z"/><path d="M12 11.5v5M9.5 14h5"/></svg></button>
+          <button class="fl-button fl-button--icon" type="button" data-tree-collapse aria-label="Свернуть всё" title="Свернуть всё"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 11 12 6l5 5"/><path d="M7 17 12 12l5 5"/></svg></button>
         </div>
         <div class="fl-project-tree__body" data-tree-body tabindex="-1"></div>
       </aside>
@@ -74,7 +75,6 @@ export function editorMarkup({ home, docs }) {
         <div class="fl-editor-stage">
           <section class="fl-panel" id="code-panel" aria-labelledby="document-title">
             <div class="fl-section-bar">
-              <button class="fl-button fl-project-tree-open" type="button" data-tree-open>Дерево</button>
               <p class="fl-section-title" id="section-title"><svg class="fl-tree-globe" data-section-globe hidden aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.4 2.6 2.4 13.4 0 16M12 4c-2.4 2.6-2.4 13.4 0 16"/></svg><span data-section-name></span><span data-section-kind hidden>Глобальный раздел</span></p>
               <details class="fl-menu fl-menu--static fl-section-menu" data-section-menu>
                 <summary role="button" aria-label="Действия раздела"><span class="fl-button fl-button--icon" aria-hidden="true">⋯</span><span class="fl-sr">Действия раздела</span></summary>
@@ -86,12 +86,13 @@ export function editorMarkup({ home, docs }) {
             <div class="fl-panel__head">
               <div class="fl-work-views">
                 <div role="group" aria-label="Рабочие панели">
-                  <button class="fl-button fl-button--quiet" type="button" data-work-view="code" aria-expanded="true" aria-controls="scheme-view">Код</button>
-                  <button class="fl-button fl-button--quiet" type="button" data-work-view="networks" aria-expanded="true" aria-controls="networks-column">Сети</button>
-                  <button class="fl-button fl-button--quiet" type="button" data-work-view="events" aria-expanded="false" aria-controls="events-view">События</button>
+                  <button class="fl-button fl-button--quiet" type="button" data-work-view="code" aria-expanded="true" aria-controls="scheme-view" aria-label="Код" title="Код"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 7-5 5 5 5M15 7l5 5-5 5"/></svg><span class="fl-sr">Код</span></button>
+                  <button class="fl-button fl-button--quiet" type="button" data-work-view="networks" aria-expanded="true" aria-controls="networks-column" aria-label="Сети" title="Сети"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="6" cy="7" r="2.25"/><circle cx="18" cy="7" r="2.25"/><circle cx="12" cy="17" r="2.25"/><path d="M8.1 8.3 10.6 14.9M15.9 8.3 13.4 14.9M8.3 7h7.4"/></svg><span class="fl-sr">Сети</span></button>
+                  <button class="fl-button fl-button--quiet" type="button" data-work-view="events" aria-expanded="false" aria-controls="events-view" aria-label="События" title="События"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M13 3 6 13h6l-2 8 8-12h-6l1-6Z"/></svg><span class="fl-sr">События</span></button>
                 </div>
               </div>
               <div class="fl-work-edit" role="group" aria-label="Редактирование кода">
+                <button class="fl-button fl-button--icon fl-project-tree-open" type="button" data-tree-open aria-label="Дерево" title="Дерево"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4v16M5 7h5M5 12h5M5 17h5M10 7h9M10 12h9M10 17h9"/></svg><span class="fl-sr">Дерево</span></button>
                 <span class="fl-tip" data-tooltip>
                   <button class="fl-button fl-button--icon" type="button" id="format" aria-label="Форматировать код" aria-describedby="format-tip"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h13"/></svg></button>
                   <span class="fl-tooltip" id="format-tip" role="tooltip">Форматировать код · Ctrl+Alt+L</span>
@@ -139,7 +140,7 @@ export function editorMarkup({ home, docs }) {
                 <div class="fl-editor__gutter" id="gutter" aria-hidden="true">01</div>
                 <textarea id="document" class="fl-textarea" wrap="off" spellcheck="false" autocomplete="off"></textarea>
               </div>
-              <div class="fl-editor__status" id="editor-status" data-kind="ok">
+              <div class="fl-editor__status" id="editor-status" data-kind="ok" hidden>
                 <div class="fl-diagnostic" id="document-diagnostic" data-count="0" data-open="false">
                   <p id="document-state" class="fl-editor__status-text fl-diagnostic__ok" data-status-ok>Код проверен</p>
                   <button class="fl-diagnostic__trigger" type="button" id="status-list" hidden aria-expanded="false" aria-controls="diagnostics" aria-label="Замечания">
@@ -149,47 +150,39 @@ export function editorMarkup({ home, docs }) {
                   <div id="diagnostics" class="fl-editor__diagnostics fl-diagnostic__panel" hidden>
                     <div class="fl-diagnostic__panel-inner" id="diagnostics-list"></div>
                   </div>
-                  <div id="document-live" class="fl-sr" aria-live="polite" aria-atomic="true"></div>
                 </div>
               </div>
+              <div id="document-live" class="fl-sr" aria-live="polite" aria-atomic="true"></div>
             </div>
             <div id="events-view" class="fl-work-body" role="region" aria-label="Событийный сценарий" hidden>
               <div class="fl-event-empty" data-event-empty hidden>
                 <p>В схеме нет событийных блоков</p>
                 <button class="fl-button fl-button--primary" type="button" data-event-add>Добавить в схему</button>
               </div>
-              <div class="fl-event-work" data-event-work>
+              <div class="fl-event-work" data-event-work data-event-layout="stack">
                 <div class="fl-event-main">
-                  <div class="fl-event-codehead">
-                    <label class="fl-event-block" for="event-block">
-                      <span class="fl-event-block__wide">Событийный блок</span>
-                      <span class="fl-event-block__narrow">Блок</span>
-                      <select id="event-block" data-event-block></select>
-                    </label>
-                    <div class="fl-event-codehead__wide">
-                      <span class="fl-event-codehead__title">Код сценария</span>
-                      <button class="fl-button fl-button--quiet" type="button" data-event-example>Пример</button>
-                      <a class="fl-work-link" data-event-help href="${docs}#event-editor">Справка</a>
+                  <div class="fl-event-codehead" data-event-codehead>
+                    <div id="event-block" class="fl-selectbox fl-event-block-select" data-select data-event-block data-label="Событийный блок" data-placeholder="Блок"></div>
+                    <div class="fl-event-codehead__actions" data-event-actions>
+                      <button class="fl-button" type="button" data-event-edit-bindings data-event-action="bindings">Подключения</button>
+                      <button class="fl-button" type="button" data-event-example data-event-action="example">Пример</button>
                     </div>
-                    <div class="fl-event-narrow-tools">
-                      <button class="fl-button" type="button" data-event-edit-bindings>Подключения</button>
-                      <button class="fl-button" type="button" data-event-example>Пример</button>
-                      <details class="fl-menu" data-event-more>
-                        <summary role="button" aria-label="Ещё"><span class="fl-button fl-button--icon" aria-hidden="true">⋯</span><span class="fl-sr">Ещё</span></summary>
-                        <div class="fl-menu__items">
-                          <button type="button" data-event-open-settings>Настройки блока</button>
-                          <button type="button" data-event-open-debug>Отладка</button>
-                          <a data-event-help href="${docs}#event-editor">Справка</a>
-                        </div>
-                      </details>
-                    </div>
+                    <details class="fl-menu" data-event-commands>
+                      <summary role="button" aria-label="Ещё"><span class="fl-button fl-button--icon" aria-hidden="true">⋯</span><span class="fl-sr">Ещё</span></summary>
+                      <div class="fl-menu__items">
+                        <div data-event-menu-overflow></div>
+                        <button type="button" data-event-open-settings>Настройки блока</button>
+                        <button type="button" data-event-open-debug>Отладка</button>
+                        <a data-event-help href="${docs}#event-editor">Справка</a>
+                      </div>
+                    </details>
                   </div>
                   <div class="fl-editor">
                     <div class="fl-editor__gutter" id="event-gutter" data-event-gutter aria-hidden="true">01</div>
                     <label class="fl-sr" for="event-source">JavaScript сценария, класс extends EventCombinator</label>
                     <textarea id="event-source" data-event-source class="fl-textarea" wrap="off" spellcheck="false" autocomplete="off"></textarea>
                   </div>
-                  <div class="fl-editor__status" id="event-editor-status" data-event-editor-status data-kind="ok">
+                  <div class="fl-editor__status" id="event-editor-status" data-event-editor-status data-kind="ok" hidden>
                     <div class="fl-diagnostic" data-event-diagnostic-root data-count="0" data-open="false">
                       <p id="event-edit-status" data-event-edit-status class="fl-editor__status-text fl-diagnostic__ok" data-status-ok>Код проверен</p>
                       <button class="fl-diagnostic__trigger" type="button" id="event-diagnostic-toggle" data-event-diagnostic-toggle hidden aria-expanded="false" aria-controls="event-diagnostic" aria-label="Замечания">
@@ -200,51 +193,42 @@ export function editorMarkup({ home, docs }) {
                         <div class="fl-diagnostic__panel-inner" data-event-diagnostic-list></div>
                       </div>
                     </div>
-                    <button class="fl-button fl-button--quiet fl-event-settings-wide" type="button" data-event-open-settings>Настройки блока</button>
-                  </div>
-                  <div class="fl-event-stepbar" data-event-stepbar>
-                    <button class="fl-button" type="button" data-event-signals-open>Сигналы</button>
-                    <span class="fl-event-stepbar__detail" data-event-step-summary>Запустите схему, чтобы увидеть сигналы</span>
                   </div>
                 </div>
-                <aside class="fl-event-side" aria-label="Подключения и сигналы">
-                  <section class="fl-event-wires" aria-labelledby="event-wires-title">
-                    <div class="fl-panel__head">
-                      <h2 id="event-wires-title">Подключения</h2>
-                      <button class="fl-button fl-button--quiet" type="button" data-event-edit-bindings>Изменить</button>
-                    </div>
-                    <div class="fl-event-wires__body" data-event-wire-summary></div>
-                  </section>
-                  <section class="fl-event-signals" aria-labelledby="event-signals-title">
-                    <div class="fl-panel__head">
-                      <h2 id="event-signals-title">Сигналы</h2>
-                      <button class="fl-button fl-button--quiet" type="button" data-event-open-debug>Отладка</button>
-                    </div>
-                    <p class="fl-field__hint" data-event-signal-note>Запустите схему, чтобы увидеть сигналы</p>
-                    <div class="fl-table-wrap" data-event-signal-scroll tabindex="0" role="region" aria-label="Сигналы подключённых сетей">
-                      <table class="fl-table">
-                        <caption class="fl-sr">Сеть, сигнал и значение на текущем тике</caption>
-                        <thead><tr><th scope="col">Сеть</th><th scope="col">Сигнал</th><th scope="col">Значение</th></tr></thead>
-                        <tbody data-event-signals></tbody>
-                      </table>
-                    </div>
-                  </section>
+                <aside class="fl-event-side" aria-label="Сводка подключений">
+                  <div class="fl-event-wires__body" data-event-wire-summary></div>
                 </aside>
               </div>
             </div>
           </section>
           <aside class="fl-editor-inspector" id="networks-column" aria-label="Сети и настройки">
             <section class="fl-panel" id="signal-panel" data-run="none" data-source="scheme" aria-labelledby="signals-title">
-              <div class="fl-panel__head"><h2 id="signals-title">Сети</h2><span class="fl-badge" id="signal-mode">Схема</span></div>
+              <div class="fl-panel__head"><h2 id="signals-title">Сети</h2></div>
               <div class="fl-panel__body fl-stack">
                 <label class="fl-field">Фильтр
                   <input class="fl-input" id="signal-filter" type="text" autocomplete="off" spellcheck="false" placeholder="Сеть или сигнал">
                 </label>
                 <p class="fl-field__hint" id="stale-note" hidden></p>
+                <div class="fl-row fl-event-choice-row" role="group" aria-label="Состав сетей" data-signal-mode-switch hidden>
+                  <button class="fl-button" type="button" data-signal-mode="section" aria-pressed="true">Сети раздела</button>
+                  <button class="fl-button" type="button" data-signal-mode="bindings" aria-pressed="false">Подключения блока</button>
+                </div>
+                <div class="fl-table-wrap" data-event-bindings-view hidden>
+                  <p class="fl-field__hint" data-event-signal-note>Запустите схему, чтобы увидеть сигналы</p>
+                  <table class="fl-table">
+                    <caption class="fl-sr">Сеть, сигнал и значение подключённого блока</caption>
+                    <thead><tr><th scope="col">Сеть</th><th scope="col">Сигнал</th><th scope="col">Значение</th></tr></thead>
+                    <tbody class="fl-event-signals" data-event-signals></tbody>
+                  </table>
+                </div>
                 <div class="fl-table-wrap fl-signal-scroll" id="signal-scroll" tabindex="0" role="region" aria-label="Сигналы сетей" data-split="false">
                   <div id="live-signals" class="fl-signal-split">
-                    <div class="fl-signal-band" data-signal-band="global" hidden>
-                      <div class="fl-signal-band__scroll" tabindex="0" role="region" aria-label="Глобальные сети">
+                    <div class="fl-signal-band" data-signal-band="global" data-open="true">
+                      <button class="fl-signal-band__toggle" type="button" id="signal-group-global" data-signal-group="global" data-network-group="global" aria-expanded="true" aria-controls="signal-band-global">
+                        <svg class="fl-tree-chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+                        <span>Глобальные сети</span>
+                      </button>
+                      <div class="fl-signal-band__scroll" id="signal-band-global" tabindex="0" role="region" aria-labelledby="signal-group-global">
                         <table class="fl-table">
                           <caption class="fl-sr">Глобальные сети: имя, сигнал и значение</caption>
                           <thead><tr><th scope="col">Сеть</th><th scope="col">Сигнал</th><th scope="col">Значение</th></tr></thead>
@@ -252,8 +236,12 @@ export function editorMarkup({ home, docs }) {
                         </table>
                       </div>
                     </div>
-                    <div class="fl-signal-band" data-signal-band="local">
-                      <div class="fl-signal-band__scroll" tabindex="0" role="region" aria-label="Сети раздела">
+                    <div class="fl-signal-band" data-signal-band="local" data-open="true">
+                      <button class="fl-signal-band__toggle" type="button" id="signal-group-local" data-signal-group="local" data-network-group="local" aria-expanded="true" aria-controls="signal-band-local">
+                        <svg class="fl-tree-chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+                        <span>Сети раздела</span>
+                      </button>
+                      <div class="fl-signal-band__scroll" id="signal-band-local" tabindex="0" role="region" aria-labelledby="signal-group-local">
                         <table class="fl-table">
                           <caption class="fl-sr">Сети раздела: имя, сигнал и значение</caption>
                           <thead><tr><th scope="col">Сеть</th><th scope="col">Сигнал</th><th scope="col">Значение</th></tr></thead>
@@ -282,7 +270,7 @@ export function editorMarkup({ home, docs }) {
           <input class="fl-input fl-mono" data-event-wire-search type="search" autocomplete="off" spellcheck="false">
         </label>
         <div class="fl-row" data-event-wire-create></div>
-        <div class="fl-row" role="group" aria-label="Направление">
+        <div class="fl-row fl-event-choice-row" role="group" aria-label="Направление">
           <button class="fl-button" type="button" data-event-direction="in" aria-pressed="true">Читает из</button>
           <button class="fl-button" type="button" data-event-direction="out" aria-pressed="false">Пишет в</button>
         </div>
@@ -301,17 +289,15 @@ export function editorMarkup({ home, docs }) {
         <button class="fl-button" type="submit" value="cancel">Закрыть</button>
       </div>
       <div class="fl-event-sheet__body fl-stack">
-        <label class="fl-field">Шаблон
-          <select class="fl-input" data-event-example-template>
-            <option value="pulse">Импульс на тике 15</option>
-            <option value="edge">B после появления C</option>
-            <option value="delay">C через пять тиков после T</option>
-          </select>
-        </label>
+        <div class="fl-field">
+          <span id="event-example-template-label">Шаблон</span>
+          <div id="event-example-template" class="fl-selectbox" data-select data-event-example-template data-label-id="event-example-template-label" data-value="pulse" data-options="pulse:Импульс на тике 15|edge:B после появления C|delay:C через пять тиков после T"></div>
+        </div>
         <p class="fl-field__hint" data-event-example-hint>Проверка nextTick === 15 публикует импульс на границе 15. На 14 сигнала нет, на 15 signal-A = 1, на 16 импульс снят.</p>
-        <label class="fl-field" data-event-example-pick>Выход
-          <select class="fl-input" data-event-example-output></select>
-        </label>
+        <div class="fl-field" data-event-example-pick>
+          <span id="event-example-output-label">Выход</span>
+          <div id="event-example-output" class="fl-selectbox" data-select data-event-example-output data-label-id="event-example-output-label" data-placeholder="Выход"></div>
+        </div>
         <p data-event-example-empty hidden>Подключите выходной провод</p>
         <pre class="fl-code" data-event-example-code tabindex="0"></pre>
         <div class="fl-row">
@@ -346,7 +332,7 @@ export function editorMarkup({ home, docs }) {
         <button class="fl-button" type="submit" value="cancel">Закрыть</button>
       </div>
       <div class="fl-event-sheet__tools">
-        <div class="fl-row" role="group" aria-label="Раздел отладки">
+        <div class="fl-row fl-event-choice-row" role="group" aria-label="Раздел отладки">
           <button class="fl-button" type="button" data-event-debug-tab="state" aria-pressed="true">Состояние</button>
           <button class="fl-button" type="button" data-event-debug-tab="messages" aria-pressed="false">Сообщения</button>
         </div>
@@ -359,24 +345,6 @@ export function editorMarkup({ home, docs }) {
             <caption class="fl-sr">Сообщения выбранного блока</caption>
             <thead><tr><th scope="col">Тип</th><th scope="col">Доставка</th></tr></thead>
             <tbody id="event-messages" data-event-messages></tbody>
-          </table>
-        </div>
-      </div>
-    </form>
-  </dialog>
-  <dialog class="fl-dialog fl-event-sheet" id="event-signals-dialog" data-event-sheet="signals" aria-labelledby="event-signals-dialog-title">
-    <form method="dialog">
-      <div class="fl-panel__head">
-        <h2 id="event-signals-dialog-title">Сигналы</h2>
-        <button class="fl-button" type="submit" value="cancel">Закрыть</button>
-      </div>
-      <p class="fl-field__hint" data-event-signal-note>Запустите схему, чтобы увидеть сигналы</p>
-      <div class="fl-event-sheet__body">
-        <div class="fl-table-wrap" tabindex="0" role="region" aria-label="Сигналы подключённых сетей">
-          <table class="fl-table">
-            <caption class="fl-sr">Сеть, сигнал и значение на текущем тике</caption>
-            <thead><tr><th scope="col">Сеть</th><th scope="col">Сигнал</th><th scope="col">Значение</th></tr></thead>
-            <tbody data-event-signals></tbody>
           </table>
         </div>
       </div>

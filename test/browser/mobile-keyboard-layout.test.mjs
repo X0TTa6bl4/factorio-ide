@@ -119,20 +119,29 @@ test("шапка ниже, в одну строку, на обоих адрес�
     try {
       const metrics = await headerMetrics(page);
       const label = `${pathname} ${width}x${height}`;
-      assert.ok(metrics.height < 49, `${label} высота ${metrics.height}`);
-      assert.ok(metrics.height <= 40, `${label} высота ${metrics.height}`);
       assert.equal(metrics.documentScrolls, false, label);
       assert.equal(metrics.wrapControl, false, label);
       assert.ok(metrics.top >= -1 && metrics.bottom <= height + 1, label);
       assert.ok(metrics.left >= -1 && metrics.right <= width + 1, label);
-      const names = metrics.buttons.map((button) => button.name);
-      assert.deepEqual(names, ["Код", "Сети", "События", "Форматировать код", "Отменить правку", "Повторить правку"]);
-      const tops = metrics.buttons.map((button) => button.top);
-      assert.ok(Math.max(...tops) - Math.min(...tops) <= 4, `${label} ${JSON.stringify(metrics.buttons)}`);
-      const undo = metrics.buttons.find((button) => button.name === "Отменить правку");
-      const icon = width <= 900 || height <= 500 ? 26 : 32;
+      const visible = metrics.buttons.filter((button) => button.width > 0 && button.height > 0);
+      const names = visible.map((button) => button.name);
+      const compact = width <= 900 || height <= 500;
+      const expected = compact
+        ? ["Код", "Сети", "События", "Дерево", "Форматировать код", "Отменить правку", "Повторить правку"]
+        : ["Код", "Сети", "События", "Форматировать код", "Отменить правку", "Повторить правку"];
+      assert.deepEqual(names, expected, label);
+      const tops = visible.map((button) => button.top);
+      assert.ok(Math.max(...tops) - Math.min(...tops) <= 4, `${label} ${JSON.stringify(visible)}`);
+      const undo = visible.find((button) => button.name === "Отменить правку");
+      const code = visible.find((button) => button.name === "Код");
+      const icon = compact ? 26 : 32;
+      const view = compact ? 26 : 36;
       assert.equal(undo.width, icon, label);
       assert.equal(undo.height, icon, label);
+      assert.equal(code.width, view, label);
+      assert.equal(code.height, view, label);
+      assert.ok(metrics.height <= (compact ? 40 : 48), `${label} высота ${metrics.height}`);
+      assert.ok(metrics.height >= (compact ? 30 : 40), `${label} высота ${metrics.height}`);
       for (const button of metrics.buttons) {
         assert.ok(button.right <= width + 1, `${label} ${button.name}`);
       }

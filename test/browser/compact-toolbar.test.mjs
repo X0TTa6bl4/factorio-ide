@@ -445,11 +445,102 @@ test("грубый указатель оставляет кнопки пульт
     const toolbar = await page.locator("#toolbar").boundingBox();
     const head = await page.locator("#code-panel > .fl-panel__head").boundingBox();
     assert.ok(toolbar.height < 44, `toolbar ${toolbar.height}`);
-    assert.ok(head.height < 33, `head ${head.height}`);
+    assert.ok(head.height >= 32 && head.height <= 36, `head ${head.height}`);
     const background = await page.locator("#tick-value").evaluate((node) => getComputedStyle(node).backgroundColor);
     assert.notEqual(background, "rgba(0, 0, 0, 0)");
     assert.deepEqual(errors, []);
   } finally {
     await context.close();
+  }
+});
+
+test("компактный образец повторяет квадратные значки и отступ шапки", { timeout: 60_000 }, async () => {
+  const { page, errors } = await open("/ui/compact.html", 1440, 900);
+  try {
+    await page.waitForSelector("[data-compact-workbench] [data-work-view='code'] svg");
+    for (const [width, size] of [[1440, 36], [390, 26]]) {
+      await page.setViewportSize({ width, height: 900 });
+      const metrics = await page.evaluate(() => {
+        const head = document.querySelector(".fl-compact-code-panel > .fl-panel__head");
+        const button = head.querySelector("[data-work-view='code']");
+        const closed = head.querySelector("[data-work-view='events']");
+        const field = document.querySelector(".fl-compact-editor");
+        const buttonBox = button.getBoundingClientRect();
+        const headBox = head.getBoundingClientRect();
+        const fieldBox = field.getBoundingClientRect();
+        const next = head.querySelector("[data-work-view='networks']").getBoundingClientRect();
+        const row = [...head.querySelectorAll("button")]
+          .map((node) => node.getBoundingClientRect())
+          .filter((box) => box.width > 0 && box.height > 0);
+        const buttonStyle = getComputedStyle(button);
+        const closedStyle = getComputedStyle(closed);
+        return {
+          width: Math.round(buttonBox.width),
+          height: Math.round(buttonBox.height),
+          padding: buttonStyle.padding,
+          gap: Math.round(next.left - buttonBox.right),
+          below: Math.round(fieldBox.top - Math.max(...row.map((box) => box.bottom))),
+          side: Math.round(Math.min(...row.map((box) => box.left)) - headBox.left),
+          openColor: buttonStyle.color,
+          openBackground: buttonStyle.backgroundColor,
+          closedColor: closedStyle.color,
+          closedBackground: closedStyle.backgroundColor,
+          overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+        };
+      });
+      assert.equal(metrics.width, size, String(width));
+      assert.equal(metrics.height, size, String(width));
+      assert.equal(metrics.padding, "4px", String(width));
+      assert.equal(metrics.gap, 4, String(width));
+      assert.equal(metrics.below, 8, String(width));
+      assert.equal(metrics.side, 6, String(width));
+      assert.equal(metrics.openColor, "rgb(231, 182, 108)", String(width));
+      assert.equal(metrics.openBackground, "rgb(41, 46, 40)", String(width));
+      assert.equal(metrics.closedColor, "rgb(168, 177, 159)", String(width));
+      assert.equal(metrics.closedBackground, "rgba(0, 0, 0, 0)", String(width));
+      assert.equal(metrics.overflow, false, String(width));
+    }
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.locator("[data-work-view='events']").hover();
+    await page.waitForFunction(() => getComputedStyle(document.querySelector("[data-work-view='events']")).backgroundColor === "rgb(50, 56, 47)");
+    assert.equal(await page.locator("[data-work-view='events']").evaluate((node) => getComputedStyle(node).backgroundColor), "rgb(50, 56, 47)");
+    await page.mouse.move(2, 2);
+    await page.waitForFunction(() => getComputedStyle(document.querySelector("[data-work-view='events']")).backgroundColor === "rgba(0, 0, 0, 0)");
+    assert.equal(await page.locator("[data-work-view='events']").evaluate((node) => getComputedStyle(node).backgroundColor), "rgba(0, 0, 0, 0)");
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+
+  const editor = await open("/", 1440, 900);
+  try {
+    await editor.page.waitForSelector("#code-panel > .fl-panel__head [data-work-view='code']");
+    for (const [width, size] of [[1440, 36], [390, 26]]) {
+      await editor.page.setViewportSize({ width, height: 900 });
+      const metrics = await editor.page.evaluate(() => {
+        const head = document.querySelector("#code-panel > .fl-panel__head");
+        const button = head.querySelector("[data-work-view='code']");
+        const field = document.querySelector("#scheme-view .fl-editor");
+        const buttonBox = button.getBoundingClientRect();
+        const headBox = head.getBoundingClientRect();
+        const fieldBox = field.getBoundingClientRect();
+        const row = [...head.querySelectorAll("button")]
+          .map((node) => node.getBoundingClientRect())
+          .filter((box) => box.width > 0 && box.height > 0);
+        return {
+          width: Math.round(buttonBox.width),
+          height: Math.round(buttonBox.height),
+          below: Math.round(fieldBox.top - Math.max(...row.map((box) => box.bottom))),
+          side: Math.round(Math.min(...row.map((box) => box.left)) - headBox.left),
+        };
+      });
+      assert.equal(metrics.width, size, `editor ${width}`);
+      assert.equal(metrics.height, size, `editor ${width}`);
+      assert.equal(metrics.below, 8, `editor ${width}`);
+      assert.equal(metrics.side, 6, `editor ${width}`);
+    }
+    assert.deepEqual(editor.errors, []);
+  } finally {
+    await editor.page.close();
   }
 });
