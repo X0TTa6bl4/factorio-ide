@@ -13,6 +13,9 @@ import {
   openProfile,
 } from "../../../src/index.js";
 import { ConfigError } from "../../../src/errors.js";
+import { compileBoundSources, formatDiagnostic } from "../../../src/event-script.js";
+import { runPrepare } from "../../../src/scenario.js";
+import { connect } from "./named-edge.mjs";
 
 const A = Signal.Signals.signal_A;
 const B = Signal.Signals.signal_B;
@@ -821,4 +824,178 @@ test("ошибка конфигурации, сценария и спорной 
   assert.equal(choice.read(tieRed, B), 0);
   assert.equal(choice.present(tieOut).length, 0);
   assert.equal(choice.read(tieKept, D), 3);
+});
+
+test("сценарий читает две зелёные сети раздельно и пишет только в red_4", async () => {
+  class Split extends EventCombinator {
+    main() {
+      const left = this.readSignal(A, "green_1");
+      const right = this.readSignal(A, "green_5");
+      this.state.calls = (this.state.calls ?? 0) + 1;
+      this.state.pair = [left, right];
+      this.setOutput({ network: "red_4", signals: [count(B, left)] });
+    }
+  }
+  const circuit = new Circuit();
+  const green1 = circuit.network("green_1");
+  const green5 = circuit.network("green_5");
+  const red4 = circuit.network("red_4");
+  const red7 = circuit.network("red_7");
+  circuit.add(new Constant({ enabled: true, green_output: green1, signals: [count(A, 2)] }));
+  circuit.add(new Constant({ enabled: true, green_output: green5, signals: [count(A, 5)] }));
+  circuit.add(new Constant({ enabled: true, red_output: red7, signals: [count(A, 8)] }));
+  const event = new Split({ run: { every_tick: false, input_changed: true } });
+  circuit.add(event);
+  connect(circuit, event, [
+    { id: "in-1", direction: "in", port: "green_1" },
+    { id: "in-5", direction: "in", port: "green_5" },
+    { id: "out-4", direction: "out", port: "red_4" },
+  ]);
+  const simulation = await circuit.createSimulation();
+  assert.equal(simulation.read(green1, A), 2);
+  assert.equal(simulation.read(green5, A), 5);
+  assert.equal(simulation.read(red4, B), 0);
+  await simulation.step();
+  assert.deepEqual(simulation.device(event).state.pair, [2, 5]);
+  assert.equal(simulation.read(red4, B), 2);
+  assert.equal(simulation.read(red4, A), 0);
+  assert.equal(simulation.read(red7, A), 8);
+  assert.equal(simulation.read(green1, A), 2);
+  assert.equal(simulation.read(green5, A), 5);
+  await simulation.step();
+  assert.equal(simulation.device(event).state.calls, 1);
+  assert.equal(simulation.read(red4, B), 2);
+});
+
+function scriptExecutor(classes) {
+  const shadows = classes.map((Class) => new Class({}));
+  return {
+    replayInit: true,
+    prepare(request) {
+      const events = request.devices.filter((view) => view.run);
+      const byId = new Map();
+      events.forEach((view, index) => byId.set(view.id, shadows[index]));
+      return runPrepare({ ...request, profile: "base" }, byId);
+    },
+  };
+}
+
+async function loadBound(blocks) {
+  const engineHref = new URL("../../../src/index.js", import.meta.url).href;
+  const compiled = compileBoundSources(blocks, engineHref);
+  assert.equal(compiled.ok, true, compiled.message);
+  if (compiled.mode === "plain") return { compiled, devices: [] };
+  const loaded = await import(`data:text/javascript,${encodeURIComponent(compiled.moduleSource)}`);
+  return { compiled, devices: loaded.devices };
+}
+
+test("сценарий и обычный блок одной схемы публикуют реакцию на следующей границе", async () => {
+  const relay = `export class Relay extends EventCombinator {
+  main() {
+    const value = this.readSignal(Signal.Signals.signal_A, { red: true, green: false });
+    this.setOutput({ red: false, green: true, signals: [{ signal: Signal.Signals.signal_B, constant: value }] });
+  }
+}
+`;
+  const circuit = new Circuit();
+  const red = circuit.network("red_1");
+  const mid = circuit.network("green_1");
+  const out = circuit.network("green_2");
+  circuit.add(new Constant({ enabled: true, red_output: red, signals: [count(A, 4)] }));
+  const event = circuit.add(new EventCombinator({
+    red_input: red,
+    green_output: mid,
+    run: { every_tick: true, input_changed: false },
+  }));
+  circuit.add(new Decider({
+    green_input: mid,
+    green_output: out,
+    conditions: [{
+      left_operand: { red: false, green: true, signal: B },
+      right_operand: { constant: 0 },
+      operation: GT,
+    }],
+    when_true: [count(C, 9)],
+  }));
+  const loaded = await loadBound([{ id: circuit.deviceId(event), source: relay }]);
+  assert.equal(loaded.devices.length, 1);
+  const simulation = await circuit.createSimulation({ executor: scriptExecutor(loaded.devices) });
+  assert.equal(simulation.tick, 0);
+  assert.equal(simulation.read(red, A), 4);
+  assert.equal(simulation.read(mid, B), 0);
+  assert.equal(simulation.read(out, C), 0);
+  await simulation.step();
+  assert.equal(simulation.tick, 1);
+  assert.equal(simulation.read(mid, B), 4);
+  assert.equal(simulation.read(out, C), 0);
+  await simulation.step();
+  assert.equal(simulation.tick, 2);
+  assert.equal(simulation.read(out, C), 9);
+  const first = [simulation.read(red, A), simulation.read(mid, B), simulation.read(out, C)];
+  await simulation.reset();
+  assert.equal(simulation.tick, 0);
+  assert.equal(simulation.read(mid, B), 0);
+  assert.equal(simulation.read(out, C), 0);
+  await simulation.step();
+  await simulation.step();
+  assert.deepEqual([simulation.read(red, A), simulation.read(mid, B), simulation.read(out, C)], first);
+
+  const bare = new Circuit();
+  const kept = bare.network("red_1");
+  bare.add(new Constant({ enabled: true, red_output: kept, signals: [count(A, 3)] }));
+  bare.add(new EventCombinator({ run: { every_tick: true, input_changed: false } }));
+  const quiet = await loadBound([{ id: "d2", source: "" }]);
+  assert.equal(quiet.compiled.mode, "plain");
+  const plain = await bare.createSimulation();
+  await plain.step();
+  assert.equal(plain.read(kept, A), 3);
+});
+
+test("два событийных класса держат своё состояние, ошибка одного не публикует тик", async () => {
+  const leftSource = `export class Twin extends EventCombinator {
+  init() {
+    this.state.side = "left";
+  }
+  main() {
+    this.state.seen = this.tick;
+  }
+}
+`;
+  const rightSource = `export class Twin extends EventCombinator {
+  init() {
+    this.state.side = "right";
+  }
+  main() {
+    this.state.seen = this.tick;
+    if (this.tick === 0) throw new Error("сбой правого");
+  }
+}
+`;
+  const circuit = new Circuit();
+  const red = circuit.network("red_1");
+  circuit.add(new Constant({ enabled: true, red_output: red, signals: [count(A, 1)] }));
+  const left = circuit.add(new EventCombinator({ run: { every_tick: true, input_changed: false } }));
+  const right = circuit.add(new EventCombinator({ run: { every_tick: true, input_changed: false } }));
+  const loaded = await loadBound([
+    { id: circuit.deviceId(left), source: leftSource },
+    { id: circuit.deviceId(right), source: rightSource },
+  ]);
+  assert.deepEqual(loaded.compiled.blocks.map((block) => block.className), ["Twin", "Twin"]);
+  const simulation = await circuit.createSimulation({ executor: scriptExecutor(loaded.devices) });
+  assert.equal(simulation.device(left).state.side, "left");
+  assert.equal(simulation.device(right).state.side, "right");
+  assert.equal(simulation.read(red, A), 1);
+  await assert.rejects(simulation.step(), (error) => {
+    const mapped = formatDiagnostic(error, loaded.compiled.blocks);
+    assert.equal(error.deviceId, circuit.deviceId(right));
+    assert.equal(mapped.deviceId, circuit.deviceId(right));
+    assert.equal(mapped.phase, "main");
+    assert.equal(mapped.sourceLine, 7);
+    return true;
+  });
+  assert.equal(simulation.tick, 0);
+  assert.equal(simulation.device(left).state.side, "left");
+  assert.equal(simulation.device(left).state.seen, undefined);
+  assert.equal(simulation.device(right).state.seen, undefined);
+  assert.equal(simulation.read(red, A), 1);
 });

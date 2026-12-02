@@ -2,9 +2,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { ConfigError, RuntimeError } from "../../../src/errors.js";
 import {
+  compileBoundSources,
   compileScenarioSource,
   createEventScriptSession,
   formatDiagnostic,
+  locateScenario,
   scenarioSourceLine,
   readScenarioSettings,
   readTimeoutMs,
@@ -462,4 +464,40 @@ test("discard снимает прогон и не принимает опозд�
   assert.equal(view.status, "idle");
   assert.equal(view.runId, null);
   assert.equal(released, 1);
+});
+
+test("исходники блоков собираются в стабильном порядке и пустая схема остаётся штатной", () => {
+  const engine = "https://example.test/src/index.js";
+  assert.equal(compileBoundSources({ id: "d1" }, engine).code, "invalid-script");
+  assert.equal(compileBoundSources([{ source: "export class A extends EventCombinator {}" }], engine).code, "invalid-script");
+  const plain = compileBoundSources([{ id: "d2", source: "  " }, { id: "d1", source: "" }], engine);
+  assert.equal(plain.mode, "plain");
+  assert.equal(plain.moduleSource, "");
+  const broken = compileBoundSources([
+    { id: "d1", source: SOURCE },
+    { id: "d9", source: "export class Broken extends EventCombinator {}\nexport const extra = 1;\n" },
+  ], engine);
+  assert.equal(broken.ok, false);
+  assert.equal(broken.block, "d9");
+  const second = "export class Twin extends EventCombinator {\n  main() {\n    this.state.side = \"b\";\n  }\n}\n";
+  const first = "export class Twin extends EventCombinator {\n  main() {\n    this.state.side = \"a\";\n  }\n}\n";
+  const compiled = compileBoundSources([
+    { id: "d2", source: "" },
+    { id: "d1", source: first },
+    { id: "d3", source: second },
+  ], engine);
+  assert.equal(compiled.ok, true);
+  assert.equal(compiled.mode, "worker");
+  assert.deepEqual(compiled.blocks.map((block) => block.id), ["d1", "d3"]);
+  assert.match(compiled.moduleSource, /__fLogicAdd\(Shell_0\);[\s\S]*__fLogicAdd\(Twin\);[\s\S]*__fLogicAdd\(Twin\);/);
+  assert.match(compiled.moduleSource, /export const devices = __fLogicDevices;/);
+  const leftLine = compiled.blocks[0].startLine + 2;
+  const marked = formatDiagnostic({
+    code: "script-error",
+    message: "сбой",
+    location: `Twin.main (scenario.js:${leftLine}:5)`,
+  }, compiled.blocks);
+  assert.equal(marked.deviceId, "d1");
+  assert.equal(marked.sourceLine, 3);
+  assert.equal(locateScenario({ location: "scenario.js:1:1" }, compiled.blocks), null);
 });

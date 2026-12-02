@@ -329,9 +329,44 @@ function readPorts(value, path, networks) {
   return ports;
 }
 
+function deviceKeyList(value) {
+  const keys = DEVICE_KEYS.slice();
+  if (value?.kind === "event" && Object.hasOwn(value, "bindings")) keys.push("bindings");
+  return keys;
+}
+
+function readBindings(value, path) {
+  if (!Array.isArray(value)) fail("invalid-binding", `${path} должен быть массивом`);
+  const ids = new Set();
+  return value.map((item, index) => {
+    const itemPath = `${path}.${index}`;
+    exactKeys(item, ["color", "direction", "id", "network", "port"], itemPath);
+    const id = readId(item.id, "b", itemPath);
+    claim(ids, id, itemPath);
+    if (item.direction !== "in" && item.direction !== "out") {
+      fail("invalid-binding", `${itemPath}: направление — in или out`);
+    }
+    if (item.color !== "red" && item.color !== "green") {
+      fail("invalid-binding", `${itemPath}: цвет — red или green`);
+    }
+    if (typeof item.port !== "string" || !NETWORK_NAME.test(item.port)) {
+      fail("invalid-binding", `${itemPath}: имя порта должно быть именем сети`);
+    }
+    if (typeof item.network !== "string") fail("invalid-binding", `${itemPath}: сеть задаётся ID`);
+    readId(item.network, "n", itemPath);
+    return {
+      id,
+      direction: item.direction,
+      port: item.port,
+      network: item.network,
+      color: item.color,
+    };
+  });
+}
+
 function readDevice(value, index, ids, names, networks) {
   const path = `devices.${index}`;
-  exactKeys(value, DEVICE_KEYS, path);
+  exactKeys(value, deviceKeyList(value), path);
   const id = readId(value.id, "d", path);
   claim(ids, id, path);
   if (typeof value.name !== "string" || !DEVICE_NAME.test(value.name)) {
@@ -357,7 +392,7 @@ function readDevice(value, index, ids, names, networks) {
   if (value.receiver !== null && typeof value.receiver !== "string") {
     fail("invalid-peers", `devices.${value.name}.receiver задаётся ID события или null`);
   }
-  return {
+  const device = {
     id,
     name: value.name,
     kind: value.kind,
@@ -366,6 +401,10 @@ function readDevice(value, index, ids, names, networks) {
     source: value.source,
     receiver: value.receiver,
   };
+  if (value.kind === "event" && Object.hasOwn(value, "bindings")) {
+    device.bindings = readBindings(value.bindings, `devices.${value.name}.bindings`);
+  }
+  return device;
 }
 
 function visitRefs(value, path, visit) {
@@ -568,6 +607,16 @@ function buildCircuit(document) {
   for (const item of instances) {
     circuit.add(item.device, item.spec.id);
     devices.set(item.spec.id, item.device);
+    if (item.spec.kind === "event" && Array.isArray(item.spec.bindings)) {
+      circuit.setEventBindings(item.device, item.spec.bindings.map((binding) => ({
+        id: binding.id,
+        direction: binding.direction,
+        port: binding.port,
+        networkId: binding.network,
+        network: networks.get(binding.network)?.name ?? binding.port,
+        color: binding.color,
+      })));
+    }
   }
   for (const spec of document.devices) {
     if (spec.receiver === null) continue;

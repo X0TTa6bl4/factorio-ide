@@ -140,11 +140,8 @@ function maskTrivia(source) {
   return text;
 }
 
-export function compileScenarioSource(source, engineHref) {
+function prepareScenarioClass(source) {
   if (typeof source !== "string") return failResult("invalid-script", "Текст сценария должен быть строкой");
-  if (typeof engineHref !== "string" || engineHref === "") {
-    return failResult("invalid-script", "Адрес движка должен быть непустой строкой");
-  }
   if (source.trim() === "") return failResult("invalid-script", "Сценарий пуст");
   const masked = maskTrivia(source);
   if (/^\s*import\b/m.test(masked) || /\bimport\s*\(/.test(masked)) {
@@ -162,25 +159,109 @@ export function compileScenarioSource(source, engineHref) {
   const className = match[1];
   const replacement = `class ${className} extends EventCombinator`;
   const body = `${source.slice(0, match.index)}${replacement}${source.slice(match.index + match[0].length)}`;
-  const moduleSource = `${body}\nexport const devices = [${className}];\nimport { EventCombinator, Signal } from ${JSON.stringify(engineHref)};\n//# sourceURL=scenario.js\n`;
-  return { ok: true, className, moduleSource, userLines: source.split("\n").length };
+  return { ok: true, className, body, userLines: source.split("\n").length };
 }
 
-export function scenarioSourceLine(error, userLines) {
-  if (!Number.isInteger(userLines) || userLines < 1) return null;
+function moduleFooter(engineHref) {
+  return `import { EventCombinator, Signal } from ${JSON.stringify(engineHref)};\n//# sourceURL=scenario.js\n`;
+}
+
+export function compileScenarioSource(source, engineHref) {
+  if (typeof source !== "string") return failResult("invalid-script", "Текст сценария должен быть строкой");
+  if (typeof engineHref !== "string" || engineHref === "") {
+    return failResult("invalid-script", "Адрес движка должен быть непустой строкой");
+  }
+  const prepared = prepareScenarioClass(source);
+  if (!prepared.ok) return prepared;
+  const moduleSource = `${prepared.body}\nexport const devices = [${prepared.className}];\n${moduleFooter(engineHref)}`;
+  return { ok: true, className: prepared.className, moduleSource, userLines: prepared.userLines };
+}
+
+function countedLines(text) {
+  if (text === "") return 0;
+  return text.split("\n").length - (text.endsWith("\n") ? 1 : 0);
+}
+
+export function compileBoundSources(blocks, engineHref) {
+  if (!Array.isArray(blocks)) return failResult("invalid-script", "Список сценариев должен быть массивом");
+  if (typeof engineHref !== "string" || engineHref === "") {
+    return failResult("invalid-script", "Адрес движка должен быть непустой строкой");
+  }
+  const prepared = [];
+  for (const block of blocks) {
+    if (!block || typeof block.id !== "string" || block.id === "") {
+      return failResult("invalid-script", "У сценария нет идентификатора блока");
+    }
+    if (block.source == null || (typeof block.source === "string" && block.source.trim() === "")) {
+      prepared.push({ id: block.id, shell: true });
+      continue;
+    }
+    const scenario = prepareScenarioClass(block.source);
+    if (!scenario.ok) return { ...scenario, block: block.id };
+    prepared.push({ id: block.id, shell: false, ...scenario });
+  }
+  if (!prepared.some((entry) => entry.shell === false)) {
+    return { ok: true, mode: "plain", blocks: [], moduleSource: "" };
+  }
+  const header = "const __fLogicDevices = [];\nfunction __fLogicAdd(Class) { __fLogicDevices.push(Class); }\n";
+  let line = countedLines(header) + 1;
+  const chunks = [header];
+  const mapped = [];
+  prepared.forEach((entry, index) => {
+    const className = entry.shell ? `Shell_${index}` : entry.className;
+    const body = entry.shell ? `class ${className} extends EventCombinator {}\n` : entry.body;
+    const startLine = line + 1;
+    const chunk = `{\n${body}\n__fLogicAdd(${className});\n}\n`;
+    chunks.push(chunk);
+    if (!entry.shell) {
+      mapped.push({
+        id: entry.id,
+        className: entry.className,
+        startLine,
+        userLines: entry.userLines,
+      });
+    }
+    line += countedLines(chunk);
+  });
+  chunks.push(`export const devices = __fLogicDevices;\n${moduleFooter(engineHref)}`);
+  return { ok: true, mode: "worker", moduleSource: chunks.join(""), blocks: mapped };
+}
+
+function scenarioFrames(error) {
   const stacks = [];
   if (error instanceof Error && typeof error.stack === "string") stacks.push(error.stack);
   if (error instanceof Error && error.cause instanceof Error && typeof error.cause.stack === "string") stacks.push(error.cause.stack);
   if (typeof error?.location === "string") stacks.push(error.location);
   if (typeof error?.stack === "string") stacks.push(error.stack);
-  for (const stack of stacks) {
-    const match = stack.match(/scenario\.js:(\d+):\d+/);
+  return stacks;
+}
+
+function scenarioModuleLine(error) {
+  const pattern = /(?:^|[^\w/\\])scenario\.js:(\d+):\d+/g;
+  for (const stack of scenarioFrames(error)) {
+    pattern.lastIndex = 0;
+    const match = pattern.exec(stack);
     if (!match) continue;
     const line = Number(match[1]);
-    if (line >= 1 && line <= userLines) return line;
-    return null;
+    if (line >= 1) return line;
   }
   return null;
+}
+
+export function scenarioSourceLine(error, userLines) {
+  if (!Number.isInteger(userLines) || userLines < 1) return null;
+  const line = scenarioModuleLine(error);
+  if (line == null || line > userLines) return null;
+  return line;
+}
+
+export function locateScenario(error, blocks) {
+  if (!Array.isArray(blocks)) return null;
+  const line = scenarioModuleLine(error);
+  if (line == null) return null;
+  const block = blocks.find((item) => line >= item.startLine && line < item.startLine + item.userLines);
+  if (!block) return null;
+  return { deviceId: block.id, sourceLine: line - block.startLine + 1 };
 }
 
 export function readTimeoutMs(value) {
@@ -220,11 +301,16 @@ export function formatDiagnostic(error, userLines = null) {
     ? error.message
     : (error && typeof error.message === "string" ? error.message : "");
   const message = raw.trim() || "Сценарий остановился. Причина не распознана; проверьте init и main.";
-  const deviceId = error && error.deviceId !== undefined && error.deviceId !== null ? String(error.deviceId) : "";
+  let deviceId = error && error.deviceId !== undefined && error.deviceId !== null ? String(error.deviceId) : "";
   const tick = error && error.tick !== undefined && error.tick !== null ? String(error.tick) : "";
   const location = error && typeof error.location === "string" ? error.location : "";
   const phase = error?.phase === "init" || error?.phase === "main" ? error.phase : "";
-  const sourceLine = scenarioSourceLine(error, userLines);
+  const located = Array.isArray(userLines) ? locateScenario(error, userLines) : null;
+  let sourceLine = Array.isArray(userLines) ? null : scenarioSourceLine(error, userLines);
+  if (located && (deviceId === "" || deviceId === located.deviceId)) {
+    deviceId = deviceId || located.deviceId;
+    sourceLine = located.sourceLine;
+  }
   return {
     code,
     message,

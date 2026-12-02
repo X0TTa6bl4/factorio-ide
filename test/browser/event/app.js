@@ -1,9 +1,12 @@
-import { Circuit, Signal, createWorkerExecutor } from "../../../src/index.js";
+import { Circuit, Constant, Decider, EventCombinator, Signal, createWorkerExecutor } from "../../../src/index.js";
+import { compileBoundSources } from "../../../src/event-script.js";
 import { HoldPulse } from "./trace-devices.js";
 import { Later } from "./promise-devices.js";
 import { Spin } from "./spin-devices.js";
 
 const A = Signal.Signals.signal_A;
+const B = Signal.Signals.signal_B;
+const C = Signal.Signals.signal_C;
 const status = document.querySelector("#status");
 const alive = document.querySelector("#alive");
 
@@ -61,8 +64,55 @@ async function spin() {
   }
 }
 
+async function shared() {
+  const engineHref = new URL("../../../src/index.js", import.meta.url).href;
+  const source = `export class Relay extends EventCombinator {
+  main() {
+    const value = this.readSignal(Signal.Signals.signal_A, { red: true, green: false });
+    this.setOutput({ red: false, green: true, signals: [{ signal: Signal.Signals.signal_B, constant: value }] });
+  }
+}
+`;
+  const circuit = new Circuit();
+  const red = circuit.network("red_1");
+  const mid = circuit.network("green_1");
+  const out = circuit.network("green_2");
+  circuit.add(new Constant({ enabled: true, red_output: red, signals: [{ signal: A, constant: 4 }] }));
+  const event = circuit.add(new EventCombinator({
+    red_input: red,
+    green_output: mid,
+    run: { every_tick: true, input_changed: false },
+  }));
+  circuit.add(new Decider({
+    green_input: mid,
+    green_output: out,
+    conditions: [{
+      left_operand: { red: false, green: true, signal: B },
+      right_operand: { constant: 0 },
+      operation: Decider.Operation.GT,
+    }],
+    when_true: [{ signal: C, constant: 9 }],
+  }));
+  const compiled = compileBoundSources([{ id: circuit.deviceId(event), source }], engineHref);
+  if (!compiled.ok) throw new Error(compiled.message);
+  const scriptUrl = URL.createObjectURL(new Blob([compiled.moduleSource], { type: "text/javascript" }));
+  try {
+    const simulation = await circuit.createSimulation({
+      executor: await worker(scriptUrl, 1000),
+    });
+    const values = [simulation.read(mid, B), simulation.read(out, C)];
+    await simulation.step();
+    values.push(simulation.read(mid, B), simulation.read(out, C));
+    await simulation.step();
+    values.push(simulation.read(out, C));
+    return values.join(",");
+  } finally {
+    URL.revokeObjectURL(scriptUrl);
+  }
+}
+
 try {
-  const parts = [await trace(), await promiseCase(), await spin()];
+  const parts = [await trace(), await promiseCase(), await spin(), await shared()];
   status.textContent = parts.join("|");
 } catch (error) {
   status.textContent = `fail:${error.name}:${error.message}`;

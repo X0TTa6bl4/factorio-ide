@@ -25,6 +25,7 @@ function restoreError(message) {
     : new RuntimeError(message.name === "RuntimeError" ? (message.code || "script-error") : "script-error", text);
   if (message.deviceId !== undefined) error.deviceId = message.deviceId;
   if (message.tick !== undefined) error.tick = message.tick;
+  if (message.phase === "init" || message.phase === "main") error.phase = message.phase;
   if (typeof message.location === "string" && message.location !== "") error.location = message.location;
   return error;
 }
@@ -43,9 +44,21 @@ function errorPayload(id, error) {
   }
   if (error && error.deviceId !== undefined) payload.deviceId = error.deviceId;
   if (error && error.tick !== undefined) payload.tick = error.tick;
+  if (error && (error.phase === "init" || error.phase === "main")) payload.phase = error.phase;
   const location = scriptLocation(error);
   if (location !== "") payload.location = location;
   return payload;
+}
+
+function copyBinding(binding) {
+  return {
+    id: binding.id,
+    direction: binding.direction,
+    port: binding.port,
+    networkId: binding.networkId,
+    network: binding.network,
+    color: binding.color,
+  };
 }
 
 function copyMessage(message) {
@@ -90,11 +103,19 @@ export function serializeRequest(request) {
           : null,
         receiverId: view.receiverId ?? null,
       };
+      if (Array.isArray(view.bindings)) copy.bindings = view.bindings.map(copyBinding);
       if (Object.hasOwn(view, "inputs")) {
         copy.inputs = {
           red: serializeCounts(view.inputs.red),
           green: serializeCounts(view.inputs.green),
         };
+        if (Array.isArray(view.inputs.named)) {
+          copy.inputs.named = view.inputs.named.map((item) => ({
+            id: item.id,
+            port: item.port,
+            signals: serializeCounts(item.signals),
+          }));
+        }
         copy.inputChanged = view.inputChanged === true;
       }
       return copy;
@@ -141,11 +162,19 @@ export function deserializeRequest(payload, profile) {
           : null,
         receiverId: view.receiverId ?? null,
       };
+      if (Array.isArray(view.bindings)) copy.bindings = view.bindings.map(copyBinding);
       if (Object.hasOwn(view, "inputs")) {
         copy.inputs = {
           red: countList(view.inputs.red, profile),
           green: countList(view.inputs.green, profile),
         };
+        if (Array.isArray(view.inputs.named)) {
+          copy.inputs.named = view.inputs.named.map((item) => ({
+            id: item.id,
+            port: item.port,
+            signals: countList(item.signals, profile),
+          }));
+        }
         copy.inputChanged = view.inputChanged === true;
       }
       return copy;
@@ -154,25 +183,43 @@ export function deserializeRequest(payload, profile) {
   return request;
 }
 
+function copyClear(clear) {
+  const copy = {};
+  if (clear.red === true) copy.red = true;
+  if (clear.green === true) copy.green = true;
+  if (Array.isArray(clear.wires)) copy.wires = clear.wires.slice();
+  return copy;
+}
+
 function serializePatch(patch) {
   const copy = {
     id: patch.id,
     state: cloneRuntimeJson(patch.state),
     rng: patch.rng,
   };
-  if (patch.clear) copy.clear = { ...patch.clear };
+  if (patch.clear) copy.clear = copyClear(patch.clear);
   if (patch.held) {
     copy.held = {};
     if (Object.hasOwn(patch.held, "red")) copy.held.red = serializeCounts(patch.held.red);
     if (Object.hasOwn(patch.held, "green")) copy.held.green = serializeCounts(patch.held.green);
+    if (Array.isArray(patch.held.wires)) {
+      copy.held.wires = patch.held.wires.map((wire) => ({
+        id: wire.id,
+        signals: serializeCounts(wire.signals),
+      }));
+    }
   }
   if (patch.pulses) {
-    copy.pulses = patch.pulses.map((pulse) => ({
-      red: pulse.red,
-      green: pulse.green,
-      signals: serializeCounts(pulse.signals),
-      duration: pulse.duration,
-    }));
+    copy.pulses = patch.pulses.map((pulse) => (
+      typeof pulse.id === "string"
+        ? { id: pulse.id, signals: serializeCounts(pulse.signals), duration: pulse.duration }
+        : {
+          red: pulse.red,
+          green: pulse.green,
+          signals: serializeCounts(pulse.signals),
+          duration: pulse.duration,
+        }
+    ));
   }
   if (patch.wake) copy.wake = patch.wake.slice();
   if (patch.cancelWake) copy.cancelWake = patch.cancelWake.slice();
@@ -203,19 +250,29 @@ function deserializePatch(patch, profile) {
     state: cloneRuntimeJson(patch.state),
     rng: patch.rng,
   };
-  if (patch.clear) copy.clear = { ...patch.clear };
+  if (patch.clear) copy.clear = copyClear(patch.clear);
   if (patch.held) {
     copy.held = {};
     if (Object.hasOwn(patch.held, "red")) copy.held.red = countList(patch.held.red, profile);
     if (Object.hasOwn(patch.held, "green")) copy.held.green = countList(patch.held.green, profile);
+    if (Array.isArray(patch.held.wires)) {
+      copy.held.wires = patch.held.wires.map((wire) => ({
+        id: wire.id,
+        signals: countList(wire.signals, profile),
+      }));
+    }
   }
   if (patch.pulses) {
-    copy.pulses = patch.pulses.map((pulse) => ({
-      red: pulse.red,
-      green: pulse.green,
-      signals: countList(pulse.signals, profile),
-      duration: pulse.duration,
-    }));
+    copy.pulses = patch.pulses.map((pulse) => (
+      typeof pulse.id === "string"
+        ? { id: pulse.id, signals: countList(pulse.signals, profile), duration: pulse.duration }
+        : {
+          red: pulse.red,
+          green: pulse.green,
+          signals: countList(pulse.signals, profile),
+          duration: pulse.duration,
+        }
+    ));
   }
   if (patch.wake) copy.wake = patch.wake.slice();
   if (patch.cancelWake) copy.cancelWake = patch.cancelWake.slice();

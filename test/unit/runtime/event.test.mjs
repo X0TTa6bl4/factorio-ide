@@ -14,6 +14,7 @@ import {
   openProfile,
 } from "../../../src/index.js";
 import { rejectsCode, throwsCode } from "../signals/support.mjs";
+import { addEdge, connect, proveEdge } from "./named-edge.mjs";
 
 const A = Signal.Signals.signal_A;
 const B = Signal.Signals.signal_B;
@@ -1303,4 +1304,259 @@ test("повтор снимка и занятый шаг не смешивают
   await assert.rejects(started.reset(), (error) => error.message === "init-broke");
   assert.equal(started.tick, 1);
   assert.equal(started.read(again.network("red_1"), A), 6);
+});
+
+test("поздний init reset 2 не заменяет state reset 3", async () => {
+  const circuit = new Circuit();
+  const block = { participate: true, state: { n: 0 } };
+  circuit.add(block);
+  const id = circuit.deviceId(block);
+  const inits = [];
+  const executor = {
+    replayInit: true,
+    prepare(request) {
+      if (request.phase === "step") {
+        return {
+          runId: request.runId,
+          revision: request.revision,
+          stepId: request.stepId,
+          phase: request.phase,
+          tick: request.tick,
+          devices: [{ id, state: { n: request.tick + 1 } }],
+        };
+      }
+      return new Promise((resolve, reject) => {
+        inits.push({ request, resolve, reject });
+      });
+    },
+  };
+  const starting = circuit.createSimulation({ executor, historyLimit: 4 });
+  const opened = inits[0];
+  opened.resolve({
+    runId: opened.request.runId,
+    revision: opened.request.revision,
+    stepId: opened.request.stepId,
+    phase: opened.request.phase,
+    tick: opened.request.tick,
+    devices: [{ id, state: { n: opened.request.runId } }],
+  });
+  const simulation = await starting;
+  await simulation.step();
+  const older = simulation.reset();
+  const newer = simulation.reset();
+  await rejectsRuntime(simulation.step(), "step-busy");
+  await rejectsRuntime(simulation.restore(simulation.capture()), "step-busy");
+  const third = inits[2];
+  third.resolve({
+    runId: third.request.runId,
+    revision: third.request.revision,
+    stepId: third.request.stepId,
+    phase: third.request.phase,
+    tick: third.request.tick,
+    devices: [{ id, state: { n: third.request.runId } }],
+  });
+  await newer;
+  assert.equal(simulation.runId, 3);
+  assert.equal(simulation.device(block).state.n, 3);
+  assert.deepEqual(simulation.historyTicks(), [0]);
+  const second = inits[1];
+  second.resolve({
+    runId: second.request.runId,
+    revision: second.request.revision,
+    stepId: second.request.stepId,
+    phase: second.request.phase,
+    tick: second.request.tick,
+    devices: [{ id, state: { n: second.request.runId } }],
+  });
+  await rejectsRuntime(older, "step-cancelled");
+  assert.equal(simulation.device(block).state.n, 3);
+  assert.equal(simulation.runId, 3);
+  assert.deepEqual(simulation.historyTicks(), [0]);
+  assert.equal(simulation.tick, 0);
+});
+
+const quietChange = { every_tick: false, input_changed: true };
+
+test("два зелёных входа меняют местами значения и читаются раздельно", async () => {
+  class Driver extends EventCombinator {
+    main() {
+      if (this.nextTick === 1) {
+        this.setOutput({ network: "green_1", signals: [count(A, 2)] });
+        this.setOutput({ network: "green_5", signals: [count(A, 5)] });
+      }
+      if (this.nextTick === 2) {
+        this.setOutput({ network: "green_1", signals: [count(A, 5)] });
+        this.setOutput({ network: "green_5", signals: [count(A, 2)] });
+      }
+      if (this.nextTick === 4) {
+        this.setOutput({ network: "green_1", signals: [count(A, 1)] });
+        this.setOutput({ network: "green_5", signals: [count(A, 6)] });
+      }
+    }
+  }
+  class Watch extends EventCombinator {
+    main() {
+      const rows = this.readSignals("green_1");
+      const left = this.readSignal(A, "green_1");
+      const right = this.readSignal(A, "green_5");
+      this.state.frozen = Object.isFrozen(rows);
+      this.state.trace = [...(this.state.trace ?? []), [left, right]];
+      if (this.nextTick === 3) this.setOutput({ network: "red_4", signals: [count(A, left)] });
+    }
+  }
+  const circuit = new Circuit();
+  const red7 = circuit.network("red_7");
+  const driver = new Driver({ run: { every_tick: true, input_changed: false } });
+  const watch = new Watch({ run: quietChange });
+  circuit.add(driver);
+  circuit.add(watch);
+  circuit.add(source({ red_output: red7 }, [count(A, 8)]));
+  connect(circuit, driver, [
+    { id: "out-1", direction: "out", port: "green_1" },
+    { id: "out-5", direction: "out", port: "green_5" },
+  ]);
+  connect(circuit, watch, [
+    { id: "in-1", direction: "in", port: "green_1" },
+    { id: "in-5", direction: "in", port: "green_5" },
+    { id: "out-4", direction: "out", port: "red_4" },
+  ]);
+  const simulation = await circuit.createSimulation();
+  const red4 = circuit.network("red_4");
+  const green1 = circuit.network("green_1");
+  const green5 = circuit.network("green_5");
+  await steps(simulation, 3);
+  assert.deepEqual(simulation.device(watch).state.trace, [[0, 0], [2, 5], [5, 2]]);
+  assert.equal(simulation.device(watch).state.frozen, true);
+  assert.equal(simulation.device(watch).state.trace[1][0] + simulation.device(watch).state.trace[1][1], 7);
+  assert.equal(simulation.device(watch).state.trace[2][0] + simulation.device(watch).state.trace[2][1], 7);
+  assert.equal(simulation.read(red4, A), 5);
+  assert.equal(simulation.read(red7, A), 8);
+  assert.equal(simulation.read(green1, A), 5);
+  assert.equal(simulation.read(green5, A), 2);
+  assert.match(simulation.device(watch).seenInputs, /in-1=/);
+  assert.match(simulation.device(watch).seenInputs, /in-5=/);
+  const saved = simulation.capture();
+  const watchSnap = saved.devices.find((item) => item.id === circuit.deviceId(watch));
+  assert.equal(watchSnap.wires.find((wire) => wire.id === "out-4").held[0].constant, 5);
+  await simulation.step();
+  assert.equal(simulation.read(green1, A), 1);
+  assert.equal(simulation.read(green5, A), 6);
+  await simulation.step();
+  assert.deepEqual(simulation.device(watch).state.trace, [[0, 0], [2, 5], [5, 2], [1, 6]]);
+  await simulation.restore(saved);
+  assert.equal(simulation.tick, 3);
+  assert.deepEqual(simulation.device(watch).state.trace, [[0, 0], [2, 5], [5, 2]]);
+  assert.equal(simulation.device(watch).seenInputs, watchSnap.seenInputs);
+  assert.equal(simulation.read(red4, A), 5);
+  assert.equal(simulation.read(red7, A), 8);
+});
+
+test("цветовая маска не смешивает именованный вход", async () => {
+  class Both extends EventCombinator {
+    main() {
+      this.state.mask = this.readSignal(A, redOnly);
+      this.state.named = this.readSignal(A, "green_1");
+    }
+  }
+  const circuit = new Circuit();
+  const red = circuit.network("red_1");
+  const event = new Both({ red_input: red, run: quietChange });
+  circuit.add(source({ red_output: red }, [count(A, 4)]));
+  circuit.add(event);
+  connect(circuit, event, [{ id: "in-1", direction: "in", port: "green_1" }]);
+  circuit.add(source({ green_output: circuit.network("green_1") }, [count(A, 9)]));
+  const simulation = await circuit.createSimulation();
+  await simulation.step();
+  assert.equal(simulation.device(event).state.mask, 4);
+  assert.equal(simulation.device(event).state.named, 9);
+});
+
+test("именованный выход суммирует канал, очищается и возвращается после reset", async () => {
+  class Hold extends EventCombinator {
+    init() {
+      this.setOutput({ network: "red_4", signals: [count(A, 1), count(A, 2)] });
+    }
+
+    main() {
+      if (this.nextTick === 1) this.clearOutput({ network: "red_4" });
+    }
+  }
+  const circuit = new Circuit();
+  const event = new Hold({ run: { every_tick: true, input_changed: false } });
+  circuit.add(event);
+  connect(circuit, event, [{ id: "out-4", direction: "out", port: "red_4" }]);
+  const simulation = await circuit.createSimulation();
+  const red4 = circuit.network("red_4");
+  assert.equal(simulation.read(red4, A), 3);
+  const origin = simulation.capture();
+  await simulation.step();
+  assert.equal(simulation.read(red4, A), 0);
+  await simulation.restore(origin);
+  assert.equal(simulation.read(red4, A), 3);
+  await simulation.reset();
+  assert.equal(simulation.tick, 0);
+  assert.equal(simulation.read(red4, A), 3);
+});
+
+test("фронт на границе 20 публикует выход на 25, импульс живёт один тик", async () => {
+  const circuit = new Circuit();
+  const { edge, red4 } = addEdge(circuit);
+  const simulation = await circuit.createSimulation();
+  await proveEdge(simulation, edge, red4, circuit);
+});
+
+test("чужая сеть и запись во вход сохраняют последнюю границу", async () => {
+  class Writer extends EventCombinator {
+    main() {
+      if (this.state.mode === "read-out") {
+        this.readSignal(A, "red_4");
+        return;
+      }
+      if (this.nextTick === 1) {
+        this.setOutput({ network: "red_4", signals: [count(A, 3)] });
+        return;
+      }
+      this.state.broke = true;
+      if (this.state.mode === "write") this.setOutput({ network: "green_1", signals: [count(A, 9)] });
+      if (this.state.mode === "missing") this.readSignal(A, "green_9");
+    }
+  }
+  async function failAt(mode, code) {
+    const circuit = new Circuit();
+    const event = new Writer({ run: { every_tick: true, input_changed: false }, state: { mode } });
+    circuit.add(event);
+    connect(circuit, event, [
+      { id: "in-1", direction: "in", port: "green_1" },
+      { id: "out-4", direction: "out", port: "red_4" },
+    ]);
+    const simulation = await circuit.createSimulation();
+    const red4 = circuit.network("red_4");
+    if (mode === "read-out") {
+      await assert.rejects(simulation.step(), (error) => {
+        assert.equal(error.code, code);
+        assert.equal(error.deviceId, circuit.deviceId(event));
+        assert.equal(error.tick, 0);
+        assert.equal(error.phase, "main");
+        return true;
+      });
+      assert.equal(simulation.tick, 0);
+      assert.equal(simulation.read(red4, A), 0);
+      return;
+    }
+    await simulation.step();
+    assert.equal(simulation.read(red4, A), 3);
+    await assert.rejects(simulation.step(), (error) => {
+      assert.equal(error.code, code);
+      assert.equal(error.deviceId, circuit.deviceId(event));
+      assert.equal(error.tick, 1);
+      assert.equal(error.phase, "main");
+      return true;
+    });
+    assert.equal(simulation.tick, 1);
+    assert.equal(simulation.read(red4, A), 3);
+    assert.equal(simulation.device(event).state.broke, undefined);
+  }
+  await failAt("write", "readonly-network");
+  await failAt("missing", "unknown-network");
+  await failAt("read-out", "writeonly-network");
 });

@@ -16,6 +16,8 @@ const PORTS = ["red_input", "green_input", "red_output", "green_output"];
 const ALLOWED = new Set([...PORTS, "state", "run"]);
 const OUTPUT_KEYS = ["red", "green", "signals"];
 const CLEAR_KEYS = ["red", "green"];
+const NAMED_OUTPUT_KEYS = ["network", "signals"];
+const NAMED_CLEAR_KEYS = ["network"];
 const MESSAGE_KEYS = ["type", "data"];
 const sessions = new WeakMap();
 
@@ -93,6 +95,24 @@ function readClear(action) {
   return { red: action.red, green: action.green };
 }
 
+function namedAction(action) {
+  return Boolean(action) && typeof action === "object" && !Array.isArray(action) && Object.hasOwn(action, "network");
+}
+
+function readNamedOutput(action) {
+  plain(action, "invalid-output", "Действие выхода должно быть объектом");
+  exactKeys(action, NAMED_OUTPUT_KEYS, "invalid-output", "Именованный выход содержит network и signals");
+  if (typeof action.network !== "string") fail("unknown-network", "Имя сети должно быть строкой");
+  return { network: action.network, signals: action.signals };
+}
+
+function readNamedClear(action) {
+  plain(action, "invalid-output", "clearOutput принимает объект сети");
+  exactKeys(action, NAMED_CLEAR_KEYS, "invalid-output", "Именованная очистка содержит только network");
+  if (typeof action.network !== "string") fail("unknown-network", "Имя сети должно быть строкой");
+  return action.network;
+}
+
 function readDuration(duration) {
   if (!Number.isSafeInteger(duration) || duration < 1) {
     fail("invalid-pulse", "Длительность импульса должна быть целым числом от 1");
@@ -140,6 +160,68 @@ function inputsOf(view, profile) {
     red: countsFrom(view.inputs.red, profile),
     green: countsFrom(view.inputs.green, profile),
   };
+}
+
+function namedTables(view, profile) {
+  const tables = new Map();
+  const named = view.inputs && Array.isArray(view.inputs.named) ? view.inputs.named : [];
+  for (const item of named) tables.set(item.id, countsFrom(item.signals, profile));
+  return tables;
+}
+
+function copyBindings(view) {
+  if (!Array.isArray(view.bindings)) return [];
+  return view.bindings.map((binding) => ({
+    id: binding.id,
+    direction: binding.direction,
+    port: binding.port,
+    networkId: binding.networkId,
+    network: binding.network,
+    color: binding.color,
+  }));
+}
+
+function bindingByName(session, name) {
+  if (typeof name !== "string" || name === "") {
+    fail("unknown-network", "Имя сети должно быть непустой строкой");
+  }
+  const found = session.bindings.filter((binding) => binding.port === name);
+  if (found.length !== 1) fail("unknown-network", `Сеть ${name} не входит в подключения сценария`);
+  return found[0];
+}
+
+function inputBinding(session, name) {
+  const binding = bindingByName(session, name);
+  if (binding.direction !== "in") fail("writeonly-network", `Сеть ${name} доступна только для записи`);
+  return binding;
+}
+
+function outputBinding(session, name) {
+  const binding = bindingByName(session, name);
+  if (binding.direction !== "out") fail("readonly-network", `Сеть ${name} доступна только для чтения`);
+  return binding;
+}
+
+function inputTable(session, mask) {
+  if (typeof mask === "string") {
+    const binding = inputBinding(session, mask);
+    return session.namedInputs.get(binding.id) ?? createTable();
+  }
+  return combineMasked(session.inputs.red, session.inputs.green, mask);
+}
+
+function wireOp(session, id) {
+  let wire = session.wireOps.get(id);
+  if (!wire) {
+    wire = { held: null, touched: false, clear: false, pulses: [] };
+    session.wireOps.set(id, wire);
+  }
+  return wire;
+}
+
+function compareId(left, right) {
+  if (left === right) return 0;
+  return left < right ? -1 : 1;
 }
 
 function peersOf(receiverId, byId) {
@@ -194,19 +276,33 @@ function finish(session, id) {
   const clear = {};
   if (session.clear.red) clear.red = true;
   if (session.clear.green) clear.green = true;
-  if (clear.red || clear.green) patch.clear = clear;
+  const clearWires = [];
+  const heldWires = [];
+  const namedPulses = [];
+  const wireIds = [...session.wireOps.keys()].sort(compareId);
+  for (const wireId of wireIds) {
+    const wire = session.wireOps.get(wireId);
+    if (wire.clear) clearWires.push(wireId);
+    if (wire.touched) heldWires.push({ id: wireId, signals: presentTable(wire.held) });
+    for (const pulse of wire.pulses) {
+      namedPulses.push({ id: wireId, signals: pulse.signals, duration: pulse.duration });
+    }
+  }
+  if (clearWires.length > 0) clear.wires = clearWires;
+  if (clear.red || clear.green || clear.wires) patch.clear = clear;
   const held = {};
   if (session.touched.red) held.red = presentTable(session.held.red);
   if (session.touched.green) held.green = presentTable(session.held.green);
-  if (held.red || held.green) patch.held = held;
-  if (session.pulses.length > 0) {
-    patch.pulses = session.pulses.map((pulse) => ({
-      red: pulse.red,
-      green: pulse.green,
-      signals: pulse.signals,
-      duration: pulse.duration,
-    }));
-  }
+  if (heldWires.length > 0) held.wires = heldWires;
+  if (held.red || held.green || held.wires) patch.held = held;
+  const pulses = session.pulses.map((pulse) => ({
+    red: pulse.red,
+    green: pulse.green,
+    signals: pulse.signals,
+    duration: pulse.duration,
+  }));
+  for (const pulse of namedPulses) pulses.push(pulse);
+  if (pulses.length > 0) patch.pulses = pulses;
   const wake = [];
   const cancelWake = [];
   for (const tick of session.wakes) {
@@ -303,19 +399,27 @@ export class EventCombinator {
   readSignal(signal, mask) {
     const session = sessionOf(this);
     if (session.phase === "init") fail("forbidden-read", "init не читает входные сети");
-    return readTable(combineMasked(session.inputs.red, session.inputs.green, mask), signal);
+    return readTable(inputTable(session, mask), signal);
   }
 
   readSignals(mask) {
     const session = sessionOf(this);
     if (session.phase === "init") fail("forbidden-read", "init не читает входные сети");
-    const rows = presentTable(combineMasked(session.inputs.red, session.inputs.green, mask))
+    const rows = presentTable(inputTable(session, mask))
       .map((entry) => Object.freeze({ signal: entry.signal, constant: entry.constant }));
     return Object.freeze(rows);
   }
 
   setOutput(action) {
     const session = sessionOf(this);
+    if (namedAction(action)) {
+      const named = readNamedOutput(action);
+      const binding = outputBinding(session, named.network);
+      const wire = wireOp(session, binding.id);
+      wire.held = countsFrom(named.signals, session.profile);
+      wire.touched = true;
+      return;
+    }
     const output = readOutput(action);
     const applied = applyColors(session, output, output.signals);
     if (!applied) return;
@@ -325,6 +429,15 @@ export class EventCombinator {
 
   clearOutput(action) {
     const session = sessionOf(this);
+    if (namedAction(action)) {
+      const binding = outputBinding(session, readNamedClear(action));
+      const wire = wireOp(session, binding.id);
+      wire.held = createTable();
+      wire.touched = true;
+      wire.clear = true;
+      wire.pulses = [];
+      return;
+    }
     const colors = readClear(action);
     for (const color of ["red", "green"]) {
       if (!colors[color]) continue;
@@ -337,6 +450,13 @@ export class EventCombinator {
   pulse(action, duration = 1) {
     const session = sessionOf(this);
     const length = readDuration(duration);
+    if (namedAction(action)) {
+      const named = readNamedOutput(action);
+      const binding = outputBinding(session, named.network);
+      const wire = wireOp(session, binding.id);
+      wire.pulses.push({ signals: presentTable(countsFrom(named.signals, session.profile)), duration: length });
+      return;
+    }
     const output = readOutput(action);
     const applied = applyColors(session, output, output.signals);
     if (!applied) return;
@@ -405,6 +525,9 @@ export function runScript(device, spec) {
     peers: peersOf(view.receiverId, spec.byId),
     ids: spec.ids,
     inputs: spec.phase === "step" ? inputsOf(view, spec.profile) : null,
+    namedInputs: spec.phase === "step" ? namedTables(view, spec.profile) : new Map(),
+    bindings: copyBindings(view),
+    wireOps: new Map(),
     held: { red: null, green: null },
     touched: { red: false, green: false },
     clear: { red: false, green: false },

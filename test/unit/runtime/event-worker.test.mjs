@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { EventCombinator, Signal } from "../../../src/index.js";
+import { Circuit, ConfigError, Constant, EventCombinator, RuntimeError, Signal } from "../../../src/index.js";
 import { bootEventWorker } from "../../../src/event-worker.js";
 import {
   createWorkerExecutor,
@@ -8,11 +8,15 @@ import {
   deserializeResponse,
   handleWorkerMessage,
   installEventWorker,
+  serializeRequest,
+  serializeResponse,
 } from "../../../src/event-host.js";
-import { Circuit, ConfigError, RuntimeError } from "../../../src/index.js";
+import { compileBoundSources, formatDiagnostic } from "../../../src/event-script.js";
+import { addEdge, proveEdge } from "./named-edge.mjs";
 import { throwsCode } from "../signals/support.mjs";
 
 const A = Signal.Signals.signal_A;
+const B = Signal.Signals.signal_B;
 
 function echo(data) {
   return {
@@ -597,4 +601,242 @@ test("поздний ответ после таймаута не принима�
   listener({ data: { kind: "bound", id: worker.last.id } });
   listener({ data: { kind: "result", id: worker.last.id, response: { devices: [] } } });
   assert.equal(worker.terminated, true);
+});
+
+function holdingWorker() {
+  let listener;
+  const held = [];
+  const worker = {
+    postMessage(data) {
+      if (data.kind === "bind" || (data.request && data.request.phase === "init" && data.request.runId === 1)) {
+        const reply = data.kind === "bind" ? { kind: "bound", id: data.id } : echo(data);
+        queueMicrotask(() => listener({ data: reply }));
+        return;
+      }
+      held.push(data);
+    },
+    addEventListener(type, fn) {
+      listener = fn;
+    },
+    terminate() {},
+  };
+  return {
+    worker,
+    held,
+    reply(data, devices) {
+      listener({
+        data: {
+          kind: "result",
+          id: data.id,
+          response: {
+            runId: data.request.runId,
+            revision: data.request.revision,
+            stepId: data.request.stepId,
+            phase: data.request.phase,
+            tick: data.request.tick,
+            devices,
+          },
+        },
+      });
+    },
+    fail(data, message) {
+      listener({ data: { kind: "error", id: data.id, name: "Error", message } });
+    },
+  };
+}
+
+async function heldEventRun() {
+  const gate = holdingWorker();
+  const block = new EventCombinator({ state: { n: 0 } });
+  const circuit = new Circuit();
+  circuit.add(block);
+  const executor = await createWorkerExecutor(gate.worker, { scriptUrl: "x", timeoutMs: 1000 });
+  const simulation = await circuit.createSimulation({ executor, historyLimit: 4 });
+  const run = { ...gate, block, id: circuit.deviceId(block), simulation };
+  run.patch = (n) => [{ id: run.id, state: { n }, rng: simulation.device(block).rng }];
+  return run;
+}
+
+test("Worker применяет init последнего reset и не публикует поздний ответ", async () => {
+  const run = await heldEventRun();
+  const older = run.simulation.reset();
+  const newer = run.simulation.reset();
+  assert.equal(run.held[0].request.runId, 2);
+  assert.equal(run.held[1].request.runId, 3);
+  await assert.rejects(run.simulation.step(), (error) => error.code === "step-busy");
+  run.reply(run.held[1], run.patch(3));
+  await newer;
+  assert.equal(run.simulation.device(run.block).state.n, 3);
+  assert.deepEqual(run.simulation.historyTicks(), [0]);
+  const step = run.simulation.step();
+  run.reply(run.held[0], run.patch(2));
+  await assert.rejects(older, (error) => error.code === "step-cancelled");
+  await assert.rejects(run.simulation.step(), (error) => error.code === "step-busy");
+  await assert.rejects(run.simulation.restore(run.simulation.capture()), (error) => error.code === "step-busy");
+  assert.equal(run.simulation.device(run.block).state.n, 3);
+  assert.equal(run.simulation.tick, 0);
+  assert.deepEqual(run.simulation.historyTicks(), [0]);
+  run.reply(run.held[2], run.patch(8));
+  await step;
+  assert.equal(run.simulation.tick, 1);
+  assert.equal(run.simulation.device(run.block).state.n, 8);
+  assert.deepEqual(run.simulation.historyTicks(), [0, 1]);
+});
+
+test("Worker: ошибка старого init не снимает новый reset", async () => {
+  const run = await heldEventRun();
+  const older = run.simulation.reset();
+  const newer = run.simulation.reset();
+  run.fail(run.held[0], "old-init");
+  await assert.rejects(older, (error) => error.code === "step-cancelled");
+  await assert.rejects(run.simulation.step(), (error) => error.code === "step-busy");
+  assert.equal(run.simulation.tick, 0);
+  run.reply(run.held[1], run.patch(3));
+  await newer;
+  assert.equal(run.simulation.device(run.block).state.n, 3);
+  assert.deepEqual(run.simulation.historyTicks(), [0]);
+  assert.equal(run.simulation.runId, 3);
+});
+
+test("Worker: успех старого и отказ нового reset оставляют прежнюю границу", async () => {
+  const run = await heldEventRun();
+  const step = run.simulation.step();
+  run.reply(run.held[0], run.patch(1));
+  await step;
+  assert.equal(run.simulation.tick, 1);
+  const kept = run.simulation.capture();
+  const older = run.simulation.reset();
+  const newer = run.simulation.reset();
+  run.reply(run.held[1], run.patch(2));
+  await assert.rejects(older, (error) => error.code === "step-cancelled");
+  await assert.rejects(run.simulation.restore(kept), (error) => error.code === "step-busy");
+  run.fail(run.held[2], "init-broke");
+  await assert.rejects(newer, (error) => error.message === "init-broke");
+  assert.deepEqual(run.simulation.capture(), kept);
+  assert.deepEqual(run.simulation.historyTicks(), [0, 1]);
+  const recovered = run.simulation.reset();
+  run.reply(run.held[3], run.patch(4));
+  await recovered;
+  assert.equal(run.simulation.tick, 0);
+  assert.equal(run.simulation.device(run.block).state.n, 4);
+  assert.deepEqual(run.simulation.historyTicks(), [0]);
+});
+
+test("снимки именованных входов и выходов проходят границу Worker", () => {
+  const signal = { type: A.type, name: A.name, quality: A.quality };
+  const request = {
+    runId: 1,
+    revision: 1,
+    stepId: 4,
+    phase: "step",
+    tick: 20,
+    nextTick: 21,
+    devices: [{
+      id: "d1",
+      state: { level: 0 },
+      messages: [],
+      wakes: [24],
+      held: { red: [], green: [] },
+      pulses: [],
+      rng: 1,
+      run: { every_tick: false, input_changed: true },
+      receiverId: null,
+      bindings: [
+        { id: "in-1", direction: "in", port: "green_1", networkId: "n1", network: "green_1", color: "green" },
+        { id: "in-5", direction: "in", port: "green_5", networkId: "n2", network: "green_5", color: "green" },
+      ],
+      inputs: {
+        red: [],
+        green: [],
+        named: [
+          { id: "in-1", port: "green_1", signals: [{ signal: A, constant: 5 }] },
+          { id: "in-5", port: "green_5", signals: [{ signal: A, constant: 2 }] },
+        ],
+      },
+      inputChanged: true,
+    }],
+  };
+  const wire = serializeRequest(request);
+  const restored = deserializeRequest(wire, "base");
+  assert.deepEqual(restored.devices[0].inputs.named.map((item) => [item.id, item.signals[0].constant]), [
+    ["in-1", 5],
+    ["in-5", 2],
+  ]);
+  assert.equal(restored.devices[0].inputs.named[0].signals[0].signal, A);
+  restored.devices[0].inputs.named[0].signals[0].constant = 9;
+  assert.equal(wire.devices[0].inputs.named[0].signals[0].constant, 5);
+  assert.equal(wire.devices[0].inputs.named[0].signals[0].signal.type, signal.type);
+  const response = {
+    runId: 1,
+    revision: 1,
+    stepId: 4,
+    phase: "step",
+    tick: 20,
+    devices: [{
+      id: "d1",
+      state: { level: 5 },
+      rng: 1,
+      clear: { wires: ["out-4"] },
+      held: { wires: [{ id: "out-4", signals: [{ signal: A, constant: 4 }] }] },
+      pulses: [{ id: "out-4", signals: [{ signal: B, constant: 1 }], duration: 1 }],
+    }],
+  };
+  const back = deserializeResponse(serializeResponse(response), "base");
+  assert.deepEqual(back.devices[0].clear.wires, ["out-4"]);
+  assert.equal(back.devices[0].held.wires[0].id, "out-4");
+  assert.equal(back.devices[0].held.wires[0].signals[0].constant, 4);
+  assert.equal(back.devices[0].held.wires[0].signals[0].signal, A);
+  assert.equal(back.devices[0].pulses[0].id, "out-4");
+  assert.equal(back.devices[0].pulses[0].signals[0].signal, B);
+  assert.equal(back.devices[0].pulses[0].signals[0].constant, 1);
+});
+
+test("Worker публикует отложенный выход ровно на 25", async () => {
+  const { worker } = linkedWorker(async () => {
+    const module = await import("./named-edge.mjs");
+    return { devices: [module.Feed, module.Edge] };
+  });
+  const executor = await createWorkerExecutor(worker, { scriptUrl: "named-edge", timeoutMs: 1000 });
+  const circuit = new Circuit();
+  const { edge, red4 } = addEdge(circuit);
+  const simulation = await circuit.createSimulation({ executor });
+  await proveEdge(simulation, edge, red4, circuit);
+  assert.match(simulation.device(edge).seenInputs, /in-1=/);
+});
+
+test("Worker двух блоков указывает сбойный блок и оставляет последнюю границу", async () => {
+  const engineHref = new URL("../../../src/index.js", import.meta.url).href;
+  const left = "export class Twin extends EventCombinator {\n  init() {\n    this.state.side = \"left\";\n  }\n}\n";
+  const right = "export class Twin extends EventCombinator {\n  main() {\n    throw new Error(\"сбой правого\");\n  }\n}\n";
+  const circuit = new Circuit();
+  const red = circuit.network("red_1");
+  circuit.add(new Constant({ enabled: true, red_output: red, signals: [{ signal: A, constant: 1 }] }));
+  const first = circuit.add(new EventCombinator({ run: { every_tick: true, input_changed: false } }));
+  const second = circuit.add(new EventCombinator({ run: { every_tick: true, input_changed: false } }));
+  const compiled = compileBoundSources([
+    { id: circuit.deviceId(first), source: left },
+    { id: circuit.deviceId(second), source: right },
+  ], engineHref);
+  const { worker } = linkedWorker();
+  const executor = await createWorkerExecutor(worker, {
+    scriptUrl: `data:text/javascript,${encodeURIComponent(compiled.moduleSource)}`,
+    timeoutMs: 1000,
+  });
+  const simulation = await circuit.createSimulation({ executor });
+  assert.equal(simulation.device(first).state.side, "left");
+  assert.equal(simulation.read(red, A), 1);
+  await assert.rejects(simulation.step(), (error) => {
+    const mapped = formatDiagnostic(error, compiled.blocks);
+    assert.equal(error.code, "script-error");
+    assert.equal(mapped.deviceId, circuit.deviceId(second));
+    assert.equal(mapped.phase, "main");
+    assert.equal(mapped.sourceLine, 3);
+    return true;
+  });
+  assert.equal(simulation.tick, 0);
+  assert.equal(simulation.device(first).state.side, "left");
+  assert.equal(simulation.read(red, A), 1);
+  executor.stop();
+  await assert.rejects(simulation.step(), (error) => error.code === "worker-stopped");
+  assert.equal(simulation.tick, 0);
 });

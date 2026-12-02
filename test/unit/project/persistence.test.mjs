@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { Constant, createProjectSession, createProjectStore, draftProject, exampleProject, openProfile, readProject } from "../../../src/index.js";
+import { diagnoseProjectBindings } from "../../../src/scenario-book.js";
 
 function memoryStorage() {
   const data = new Map();
@@ -203,4 +204,29 @@ test("сбой каталога после записи схемы откаты�
   failIndex = false;
   const saved = store.save(exampleProject());
   assert.equal(store.read(saved.recordId).document.name, "Петля");
+});
+
+test("привязки события сохраняются, старая схема открывается, чужая сеть не создаётся", async () => {
+  delete globalThis.__fLogicImportRan;
+  const names = () => exampleProject().networks.map((network) => network.name).join(",");
+  const draft = draftProject(exampleProject(), (project) => {
+    const clock = project.devices.find((item) => item.name === "clock");
+    clock.bindings = [
+      { id: "b1", direction: "in", port: "green_1", network: "n4", color: "green" },
+      { id: "b2", direction: "out", port: "red_4", network: "n1", color: "red" },
+      { id: "b3", direction: "out", port: "red_7", network: "n99", color: "red" },
+    ];
+  });
+  const loaded = readProject(draft);
+  const again = readProject(JSON.stringify(loaded.document));
+  assert.deepEqual(again.document, loaded.document);
+  assert.equal(again.circuit.networks.map((network) => network.name).join(","), names());
+  assert.equal(again.document.devices.find((item) => item.name === "reply").bindings, undefined);
+  const issues = diagnoseProjectBindings(again.document);
+  assert.equal(issues.some((item) => item.code === "missing-network" && item.field === "red_7"), true);
+  assert.equal(issues.some((item) => item.code === "missing-network" && item.field === "red_4"), false);
+  assert.match(again.document.devices.find((item) => item.id === "d7").source, /__fLogicImportRan/);
+  await again.circuit.createSimulation();
+  assert.equal(globalThis.__fLogicImportRan, undefined);
+  assert.equal(readProject(exampleProject()).document.devices.some((item) => Object.hasOwn(item, "bindings")), false);
 });
