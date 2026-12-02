@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createRequire } from "node:module";
 import { startServer } from "../../dev/server.mjs";
+import { STATION_SOURCE, TRAIN_SOURCE } from "../../pages/docs/event-entities.js";
 
 const require = createRequire(process.env.F_LOGIC_DEV_PACKAGE ?? "/opt/f-logic-dev/package.json");
 const { chromium } = require("playwright");
@@ -705,6 +706,124 @@ test("телефон открывает настройки, сети и прич
     await page.keyboard.press("Escape");
     assert.equal(await page.locator("#diagnostic").isHidden(), true);
     assert.equal(await page.evaluate(() => document.activeElement?.id), "diagnostic-toggle");
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});
+
+test("заготовки станции и поезда на стенде сходятся до тика 7", { timeout: 60_000 }, async () => {
+  const cases = [
+    {
+      source: STATION_SOURCE,
+      className: "StationScenario",
+      at(tick) {
+        const present = tick >= 3 && tick <= 6;
+        return { signal: present, state: `"trainPresent": ${present}` };
+      },
+    },
+    {
+      source: TRAIN_SOURCE,
+      className: "TrainScenario",
+      at(tick) {
+        const stopped = tick <= 2 || tick >= 7;
+        return { signal: stopped, state: stopped ? '"position": "station"' : '"position": "transit"' };
+      },
+    },
+  ];
+  const { page, errors } = await openEditor();
+  try {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    assert.equal(await page.locator("#document").count(), 0);
+    for (const item of cases) {
+      await page.locator("#script-source").fill(item.source);
+      await openDetails(page, "#event-settings");
+      await page.locator("#every-tick").check();
+      await page.locator("#input-changed").uncheck();
+      await page.locator("#state-json").fill("{}");
+      await check(page);
+      await openDetails(page, "#event-state");
+      assert.equal(await page.locator("#class-name").textContent(), item.className);
+      for (let tick = 0; tick <= 7; tick += 1) {
+        if (tick > 0) {
+          await page.locator("#step").click();
+          await page.waitForFunction((value) => document.querySelector("#tick-value").textContent === value, String(tick));
+        }
+        const expected = item.at(tick);
+        const red = await page.locator("#red-body").innerText();
+        const green = await page.locator("#green-body").innerText();
+        const state = await page.locator("#device-state").innerText();
+        assert.equal(await page.locator("#tick-value").textContent(), String(tick), item.className);
+        assert.equal(green.includes("Нет сигналов"), true, `${item.className} green ${tick}`);
+        assert.equal(/signal-T/.test(red), expected.signal, `${item.className} red ${tick}: ${red}`);
+        if (expected.signal) assert.match(red, /\b1\b/, `${item.className} value ${tick}`);
+        assert.equal(state.includes(expected.state), true, `${item.className} state ${tick}: ${state}`);
+      }
+    }
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});
+
+test("переключатели стенда — квадратные значки редактора", { timeout: 60_000 }, async () => {
+  const { page, errors } = await openEditor();
+  try {
+    for (const [width, size] of [[1440, 36], [390, 26]]) {
+      await page.setViewportSize({ width, height: 800 });
+      const closed = width === 1440 ? "networks" : "code";
+      await page.locator("[data-work-view='networks']").click();
+      await page.mouse.move(2, 2);
+      await page.waitForFunction((which) => getComputedStyle(document.querySelector(`[data-work-view='${which}']`)).backgroundColor === "rgba(0, 0, 0, 0)", closed);
+      const metrics = await page.evaluate((which) => {
+        const button = document.querySelector(`[data-work-view='${which}']`);
+        const open = document.querySelector("[data-work-view][aria-expanded='true']");
+        const group = button.parentElement;
+        const buttonStyle = getComputedStyle(button);
+        const openStyle = getComputedStyle(open);
+        const rect = button.getBoundingClientRect();
+        const boxes = [...group.querySelectorAll("[data-work-view]")]
+          .map((node) => node.getBoundingClientRect())
+          .sort((left, right) => left.left - right.left);
+        return {
+          width: Math.round(rect.width),
+          height: Math.round(rect.height),
+          padding: buttonStyle.padding,
+          gap: Math.round(boxes[1].left - boxes[0].right),
+          closedColor: buttonStyle.color,
+          closedBackground: buttonStyle.backgroundColor,
+          openColor: openStyle.color,
+          openBackground: openStyle.backgroundColor,
+          label: button.getAttribute("aria-label"),
+          svg: button.querySelector("svg")?.getAttribute("aria-hidden") ?? "",
+          overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+          inside: boxes[0].left >= -1 && boxes.at(-1).right <= window.innerWidth + 1,
+        };
+      }, closed);
+      assert.equal(metrics.width, size, String(width));
+      assert.equal(metrics.height, size, String(width));
+      assert.equal(metrics.padding, "4px", String(width));
+      assert.equal(metrics.gap, 4, String(width));
+      assert.equal(metrics.closedColor, "rgb(168, 177, 159)", String(width));
+      assert.equal(metrics.closedBackground, "rgba(0, 0, 0, 0)", String(width));
+      assert.equal(metrics.openColor, "rgb(231, 182, 108)", String(width));
+      assert.equal(metrics.openBackground, "rgb(41, 46, 40)", String(width));
+      assert.equal(metrics.svg, "true", String(width));
+      assert.equal(metrics.overflow, false, String(width));
+      assert.equal(metrics.inside, true, String(width));
+      await page.locator(`[data-work-view='${closed}']`).hover();
+      await page.waitForFunction((which) => getComputedStyle(document.querySelector(`[data-work-view='${which}']`)).backgroundColor === "rgb(50, 56, 47)", closed);
+      const hover = await page.locator(`[data-work-view='${closed}']`).evaluate((node) => getComputedStyle(node).backgroundColor);
+      assert.equal(hover, "rgb(50, 56, 47)", String(width));
+      await page.mouse.move(2, 2);
+      await page.waitForFunction((which) => getComputedStyle(document.querySelector(`[data-work-view='${which}']`)).backgroundColor === "rgba(0, 0, 0, 0)", closed);
+      const after = await page.locator(`[data-work-view='${closed}']`).evaluate((node) => ({
+        color: getComputedStyle(node).color,
+        background: getComputedStyle(node).backgroundColor,
+      }));
+      assert.equal(after.color, "rgb(168, 177, 159)", String(width));
+      assert.equal(after.background, "rgba(0, 0, 0, 0)", String(width));
+    }
     assert.deepEqual(errors, []);
   } finally {
     await page.close();

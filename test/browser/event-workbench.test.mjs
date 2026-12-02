@@ -47,6 +47,12 @@ let server;
 let browser;
 let port;
 
+function schemeReady() {
+  const status = document.querySelector("#editor-status");
+  const step = document.querySelector("#step");
+  return status?.dataset.kind === "ok" && status.dataset.revision !== "" && step?.disabled === false;
+}
+
 function track(page) {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
@@ -62,7 +68,7 @@ async function openEditor(width, height = 800) {
   const errors = track(page);
   await page.goto(`http://127.0.0.1:${port}/`);
   await page.locator("#document").waitFor();
-  await page.waitForFunction(() => document.querySelector("#document-state")?.textContent === "Код проверен");
+  await page.waitForFunction(schemeReady);
   return { context, page, errors };
 }
 
@@ -86,24 +92,31 @@ test("пустой экран ведёт к схеме, блок и провод
   const { context, page, errors } = await openEditor(1440, 900);
   try {
     await page.locator("#document").fill("Constant({ enabled: true, green_output: green_1, signals: [] })\n");
-    await page.waitForFunction(() => document.querySelector("#document-state")?.textContent === "Код проверен");
+    await page.waitForFunction(schemeReady);
     await page.locator("[data-work-view='events']").click();
     await page.locator("[data-event-empty]").waitFor();
     assert.match(await page.locator("[data-event-empty]").innerText(), /В схеме нет событийных блоков/);
     await page.locator("[data-event-add]").click();
     await page.waitForFunction(() => document.querySelector("#scheme-view").hidden === false);
     assert.equal(await page.locator("#document").evaluate((node) => document.activeElement === node), true);
+    assert.equal(await page.locator("#scheme-view .fl-editor").evaluate((node) => getComputedStyle(node).outlineStyle), "none");
 
     await page.locator("#document").fill(SCHEME);
-    await page.waitForFunction(() => document.querySelector("#document-state")?.textContent === "Код проверен");
+    await page.waitForFunction(schemeReady);
     await page.locator("[data-work-view='events']").click();
     await page.locator("#event-block").waitFor();
-    assert.equal(await page.locator("#event-block option").first().textContent(), "station_logic");
-    assert.equal(await page.locator("#event-side, .fl-event-side").isVisible(), true);
+    assert.equal(await page.locator("#event-editor-status").isHidden(), true);
+    assert.equal(await page.locator("#event-editor-status").evaluate((node) => node.getBoundingClientRect().height), 0);
+    await page.locator("[data-event-commands] summary").click();
+    await page.locator("[data-event-commands] [data-event-open-settings]").click();
+    await page.locator("#event-settings").waitFor();
+    await page.locator("#event-settings").evaluate((node) => node.close());
+    assert.equal(await page.locator("#event-block [role='option']").first().textContent(), "station_logic");
+    assert.equal(await page.locator(".fl-event-side").isVisible(), true);
     const editorBox = await page.locator("#event-source").boundingBox();
     const toolbarBox = await page.locator("#toolbar").boundingBox();
 
-    await page.locator(".fl-event-side [data-event-edit-bindings]").click();
+    await page.locator("[data-event-edit-bindings]").click();
     const bindings = page.locator("#event-bindings-dialog");
     await bindings.waitFor();
     const afterOpen = await page.locator("#event-source").boundingBox();
@@ -113,6 +126,31 @@ test("пустой экран ведёт к схеме, блок и провод
     await bindings.locator("[data-event-wire-search]").fill("green_1");
     await bindings.locator("label").filter({ hasText: "green_1" }).locator("input").check();
     await bindings.getByRole("button", { name: "Пишет в" }).click();
+    await page.mouse.move(0, 0);
+    await page.waitForFunction(() => getComputedStyle(document.querySelector("#event-bindings-dialog [data-event-direction='out']")).borderTopColor === "rgb(231, 182, 108)");
+    const direction = await page.locator("#event-bindings-dialog [data-event-direction]").evaluateAll((nodes) => nodes.map((node) => {
+      const style = getComputedStyle(node);
+      const box = node.getBoundingClientRect();
+      return {
+        text: node.textContent.trim(),
+        pressed: node.getAttribute("aria-pressed"),
+        color: style.color,
+        border: style.borderTopColor,
+        borderWidth: style.borderTopWidth,
+        background: style.backgroundColor,
+        height: Math.round(box.height),
+      };
+    }));
+    assert.deepEqual(direction.map((item) => [item.text, item.pressed]), [["Читает из", "false"], ["Пишет в", "true"]]);
+    assert.equal(direction[0].height, direction[1].height);
+    assert.equal(direction[0].borderWidth, "1px");
+    assert.equal(direction[1].borderWidth, "1px");
+    assert.equal(direction[1].color, "rgb(231, 182, 108)");
+    assert.equal(direction[1].border, "rgb(231, 182, 108)");
+    assert.equal(direction[1].background, "rgb(41, 46, 40)");
+    assert.equal(direction[0].color, "rgb(168, 177, 159)");
+    assert.equal(direction[0].border, "rgb(62, 69, 59)");
+    assert.equal(direction[0].background, "rgb(41, 46, 40)");
     await bindings.locator("[data-event-wire-search]").fill("buffer");
     await bindings.locator("label").filter({ hasText: "buffer" }).locator("input").check();
     await shot(page, "events-bindings-1440.png");
@@ -124,7 +162,15 @@ test("пустой экран ведёт к схеме, блок и провод
     await shot(page, "events-1440.png");
 
     await page.locator("#event-source").fill("");
-    await page.getByRole("button", { name: "Пример" }).click();
+    await page.getByRole("button", { name: "Пример", exact: true }).click();
+    await page.locator("#event-example-output .fl-selectbox__control").click();
+    await page.locator("#event-example-output [role='option']").first().click();
+    assert.match(await page.locator("[data-event-example-code]").innerText(), /green_very_long_station_buffer_name/);
+    await page.locator("#event-example-template .fl-selectbox__control").click();
+    await page.locator("#event-example-template [role='option'][data-value='edge']").click();
+    assert.match(await page.locator("[data-event-example-code]").innerText(), /signal_C/);
+    await page.locator("#event-example-template .fl-selectbox__control").click();
+    await page.locator("#event-example-template [role='option'][data-value='pulse']").click();
     await page.locator("[data-event-insert-example]").click();
     assert.match(await page.locator("#event-source").inputValue(), /this\.nextTick === 15/);
     assert.match(await page.locator("#event-source").inputValue(), /green_very_long_station_buffer_name/);
@@ -135,10 +181,12 @@ test("пустой экран ведёт к схеме, блок и провод
       return node.selectionStart;
     });
     assert.equal(caret, 4);
-    await page.locator("#event-block").selectOption({ label: "other_logic" });
+    await page.locator("#event-block .fl-selectbox__control").click();
+    await page.locator("#event-block [role='option']", { hasText: "other_logic" }).click();
     assert.equal(await page.locator("#event-source").inputValue(), "");
     await page.locator("#event-source").fill("export class OtherLogic extends EventCombinator {\n  main() {}\n}\n// other");
-    await page.locator("#event-block").selectOption({ label: "station_logic" });
+    await page.locator("#event-block .fl-selectbox__control").click();
+    await page.locator("#event-block [role='option']", { hasText: "station_logic" }).click();
     const restored = await page.locator("#event-source").evaluate((node) => ({
       text: node.value,
       start: node.selectionStart,
@@ -168,13 +216,57 @@ test("пустой экран ведёт к схеме, блок и провод
     await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "0");
     await page.locator("#step").click();
     await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "1");
-    await page.waitForFunction(() => (document.querySelector(".fl-event-signals")?.innerText ?? "").includes("signal-A"));
-    assert.match(await page.locator(".fl-event-signals").innerText(), /0 → 1|1/);
+    await page.getByRole("button", { name: "Подключения блока", exact: true }).click();
+    await page.waitForFunction(() => (document.querySelector("[data-event-signals]")?.innerText ?? "").includes("signal-A"));
+    assert.match(await page.locator("[data-event-signals]").innerText(), /0 → 1|1/);
     await page.locator("#event-source").fill(`${SCRIPT}\n// again`);
     await page.locator("[data-run-pending]").waitFor();
-    assert.match(await page.locator(".fl-event-signals").innerText(), /signal-A/);
+    assert.match(await page.locator("[data-event-signals]").innerText(), /signal-A/);
     assert.equal(await page.locator("#tick-value").textContent(), "—");
     assert.equal(await page.locator("#tick-value").getAttribute("data-current"), "false");
+    await page.locator("[data-event-commands] summary").click();
+    await page.locator("[data-event-open-debug]").click();
+    await page.getByRole("button", { name: "Сообщения" }).click();
+    await page.mouse.move(0, 0);
+    await page.waitForFunction(() => getComputedStyle(document.querySelector("#event-debug-dialog [data-event-debug-tab='messages']")).borderTopColor === "rgb(231, 182, 108)");
+    const debugTabs = await page.locator("#event-debug-dialog [data-event-debug-tab]").evaluateAll((nodes) => nodes.map((node) => {
+      const style = getComputedStyle(node);
+      return {
+        text: node.textContent.trim(),
+        pressed: node.getAttribute("aria-pressed"),
+        color: style.color,
+        border: style.borderTopColor,
+        borderWidth: style.borderTopWidth,
+        background: style.backgroundColor,
+        height: Math.round(node.getBoundingClientRect().height),
+      };
+    }));
+    assert.deepEqual(debugTabs.map((item) => [item.text, item.pressed]), [["Состояние", "false"], ["Сообщения", "true"]]);
+    assert.equal(debugTabs[0].height, debugTabs[1].height);
+    assert.equal(debugTabs[1].color, "rgb(231, 182, 108)");
+    assert.equal(debugTabs[1].border, "rgb(231, 182, 108)");
+    assert.equal(debugTabs[1].background, "rgb(41, 46, 40)");
+    assert.equal(debugTabs[1].borderWidth, "1px");
+    assert.equal(debugTabs[0].color, "rgb(168, 177, 159)");
+    assert.equal(debugTabs[0].border, "rgb(62, 69, 59)");
+    await page.locator("#event-debug-dialog").getByRole("button", { name: "Закрыть" }).click();
+    const beforeToggle = await page.locator("#event-source").evaluate((node) => {
+      node.focus();
+      node.setSelectionRange(6, 6);
+      return { text: node.value, block: document.querySelector("#event-block").value };
+    });
+    await page.locator("[data-work-view='networks']").click();
+    await page.waitForFunction(() => document.querySelector("[data-workbench]")?.dataset.networks === "false");
+    await page.locator("[data-work-view='networks']").click();
+    await page.waitForFunction(() => document.querySelector("[data-workbench]")?.dataset.networks === "true");
+    const afterToggle = await page.locator("#event-source").evaluate((node) => ({
+      text: node.value,
+      start: node.selectionStart,
+      block: document.querySelector("#event-block").value,
+    }));
+    assert.equal(afterToggle.text, beforeToggle.text);
+    assert.equal(afterToggle.start, 6);
+    assert.equal(afterToggle.block, beforeToggle.block);
     assert.equal(errors.length, 0, errors.join("\n"));
   } finally {
     await context.close();
@@ -186,9 +278,10 @@ test("узкий экран держит код, панель подключен
     const { context, page, errors } = await openEditor(width, 700);
     try {
       await page.locator("#document").fill(SCHEME);
-      await page.waitForFunction(() => document.querySelector("#document-state")?.textContent === "Код проверен");
+      await page.waitForFunction(schemeReady);
       await page.locator("[data-work-view='events']").click();
       await page.locator("#event-source").waitFor();
+      const openedBlock = await page.locator("#event-block .fl-selectbox__value").innerText();
       assert.equal(await page.locator(".fl-event-side").isHidden(), true);
       assert.equal(await page.locator("#toolbar").isVisible(), true);
       const lines = Array.from({ length: 80 }, (_, index) => `// line ${index} ${"x".repeat(80)}`).join("\n");
@@ -205,25 +298,91 @@ test("узкий экран держит код, панель подключен
       });
       assert.ok(before.scroll > 0);
       assert.equal(before.gutter, before.scroll);
-      const opener = page.locator(".fl-event-narrow-tools [data-event-edit-bindings]");
+      const opener = page.locator("[data-event-edit-bindings]");
+      if (!(await opener.isVisible())) await page.locator("[data-event-commands] summary").click();
       await opener.click();
       await page.locator("#event-bindings-dialog").waitFor();
       const during = await page.locator("#event-source").evaluate((node) => node.getBoundingClientRect().height);
       assert.equal(Math.round(during), Math.round(before.height));
       await page.locator("#event-bindings-dialog").getByRole("button", { name: "Закрыть" }).click();
-      await page.waitForFunction(() => document.activeElement?.matches?.("[data-event-edit-bindings]"));
+      await page.waitForFunction(() => document.activeElement?.matches?.("[data-event-edit-bindings], [data-event-commands] summary"));
       assert.equal(await page.locator("#event-source").evaluate((node) => node.scrollTop) > 0, true);
-      await page.evaluate(() => {
-        document.documentElement.style.setProperty("--fl-vv-top", "0px");
-        document.documentElement.style.setProperty("--fl-vv-height", "280px");
-      });
-      assert.equal(await page.locator(".fl-event-stepbar__detail").evaluate((node) => getComputedStyle(node).display), "none");
-      assert.equal(await page.locator("[data-event-signals-open]").isVisible(), true);
+      assert.equal(await page.locator(".fl-event-stepbar").count(), 0);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1);
       assert.equal(overflow, true, String(width));
       await shot(page, `events-${width}.png`);
-      await page.locator(".fl-event-narrow-tools [data-event-edit-bindings]").click();
+      if (!(await opener.isVisible())) await page.locator("[data-event-commands] summary").click();
+      await opener.click();
       await shot(page, `events-bindings-${width}.png`);
+      if (width === 390) {
+        const dialog = page.locator("#event-bindings-dialog");
+        await dialog.getByRole("button", { name: "Пишет в" }).click();
+        await dialog.locator("[data-event-wire-search]").fill("buffer");
+        await dialog.locator("label").filter({ hasText: "buffer" }).locator("input").check();
+        await dialog.getByRole("button", { name: "Вставить имя в код" }).click();
+        await page.waitForFunction(() => document.activeElement?.id === "event-source");
+        assert.match(await page.locator("#event-source").inputValue(), /green_very_long_station_buffer_name/);
+        const example = page.getByRole("button", { name: "Пример", exact: true });
+        if (!(await example.isVisible())) await page.locator("[data-event-commands] summary").click();
+        await example.click();
+        await page.locator("#event-example-output .fl-selectbox__control").click();
+        await page.locator("#event-example-output [role='option']").first().click();
+        await page.locator("#event-example-template .fl-selectbox__control").click();
+        await page.locator("#event-example-template [role='option'][data-value='edge']").click();
+        await page.locator("#event-example-template .fl-selectbox__control").click();
+        await page.locator("#event-example-template [role='option'][data-value='pulse']").click();
+        await page.locator("[data-event-insert-example]").click();
+        assert.match(await page.locator("#event-source").inputValue(), /green_very_long_station_buffer_name/);
+        await page.locator("#event-source").fill(SCRIPT);
+        await page.locator("#step").click();
+        await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "0");
+        await page.locator("#step").click();
+        await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "1");
+        await page.locator("[data-work-view='networks']").click();
+        await page.getByRole("button", { name: "Подключения блока", exact: true }).click();
+        await page.waitForFunction(() => (document.querySelector("[data-event-signals]")?.innerText ?? "").includes("signal-A"));
+        assert.match(await page.locator("[data-event-signals]").innerText(), /0 → 1|1/);
+        await page.locator("[data-work-view='events']").click();
+        await page.locator("#event-source").waitFor();
+        assert.match(await page.locator("#event-source").inputValue(), /setOutput/);
+        assert.equal(await page.locator("#event-block .fl-selectbox__value").innerText(), openedBlock);
+        assert.equal(await page.locator("#event-block").evaluate((node) => node.value), await page.locator("#event-block [aria-selected='true']").getAttribute("data-value"));
+      }
+      assert.equal(errors.length, 0, errors.join("\n"));
+    } finally {
+      await context.close();
+    }
+  }
+});
+
+test("поле сценария занимает узкий центр при открытых дереве и сетях", { timeout: 180_000 }, async () => {
+  for (const width of [901, 1024]) {
+    const { context, page, errors } = await openEditor(width, 800);
+    try {
+      await page.locator("#document").fill(SCHEME);
+      await page.waitForFunction(schemeReady);
+      await page.locator("[data-work-view='events']").click();
+      await page.locator("#event-source").waitFor();
+      const metrics = await page.evaluate(() => {
+        const view = document.querySelector("#events-view");
+        const field = document.querySelector("#event-source");
+        const gutter = document.querySelector("#event-gutter");
+        const editor = field.closest(".fl-editor");
+        const side = document.querySelector(".fl-event-side");
+        return {
+          view: Math.round(view.getBoundingClientRect().width),
+          field: Math.round(field.getBoundingClientRect().width),
+          gutter: Math.round(gutter.getBoundingClientRect().width),
+          editor: Math.round(editor.getBoundingClientRect().width),
+          sideHidden: getComputedStyle(side).display === "none",
+          layout: document.querySelector("[data-event-work]")?.dataset.eventLayout ?? "",
+        };
+      });
+      assert.equal(metrics.layout, "stack", JSON.stringify(metrics));
+      assert.equal(metrics.sideHidden, true, JSON.stringify(metrics));
+      assert.ok(metrics.field > 140, JSON.stringify(metrics));
+      assert.ok(metrics.field !== 32 && metrics.field !== 100, JSON.stringify(metrics));
+      assert.ok(Math.abs(metrics.field - (metrics.editor - metrics.gutter)) <= 2, JSON.stringify(metrics));
       assert.equal(errors.length, 0, errors.join("\n"));
     } finally {
       await context.close();
