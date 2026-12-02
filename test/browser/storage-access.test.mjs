@@ -6,6 +6,7 @@ import test from "node:test";
 import { createRequire } from "node:module";
 import { startServer } from "../../dev/server.mjs";
 import { draftStorageKey, migrationStorageKey } from "../../src/draft-store.js";
+import { layoutStorageKey } from "../../pages/configure/panel-state.js";
 
 const require = createRequire(process.env.F_LOGIC_DEV_PACKAGE ?? "/opt/f-logic-dev/package.json");
 const { chromium } = require("playwright");
@@ -292,5 +293,92 @@ test("getItem, quota и повреждённая запись остаются �
     assert.equal(errors.length, 0, errors.join("\n"));
   } finally {
     await broken.close();
+  }
+});
+
+test("недоступная и старая раскладка открывают панель и не запускают прогон", { timeout: 180_000 }, async () => {
+  const blocked = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  try {
+    await blocked.addInitScript(() => {
+      const fail = () => {
+        throw new DOMException("blocked", "SecurityError");
+      };
+      Object.defineProperty(window, "sessionStorage", { configurable: true, get: fail });
+    });
+    const page = await blocked.newPage();
+    const errors = track(page);
+    await page.goto(url("/"));
+    await page.locator("#document").waitFor();
+    assert.equal(await page.locator("[data-work-view='code']").getAttribute("aria-expanded"), "true");
+    assert.equal(await page.locator("[data-signal-group='global']").getAttribute("aria-expanded"), "true");
+    assert.equal(await page.locator("[data-signal-group='local']").getAttribute("aria-expanded"), "true");
+    assert.equal(await page.locator("#tick-value").textContent(), "—");
+    await page.locator("[data-work-view='events']").click();
+    await page.locator("[data-signal-group='global']").click();
+    assert.equal(await page.locator("#events-view").isVisible(), true);
+    assert.equal(await page.locator("#toolbar").getAttribute("data-playback"), "paused");
+    await page.reload();
+    await page.locator("#document").waitFor();
+    assert.equal(await page.locator("[data-work-view='code']").getAttribute("aria-expanded"), "true");
+    assert.equal(await page.locator("[data-signal-group='global']").getAttribute("aria-expanded"), "true");
+    assert.equal(await page.locator("#tick-value").textContent(), "—");
+    assert.equal(errors.length, 0, errors.join("\n"));
+  } finally {
+    await blocked.close();
+  }
+
+  const stale = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  try {
+    await stale.addInitScript((payload) => {
+      sessionStorage.setItem(payload.layout, JSON.stringify({ version: 2, primary: "events", networks: false }));
+      sessionStorage.setItem(payload.legacy, JSON.stringify({ version: 1, global: false, local: false }));
+      sessionStorage.setItem(`${payload.layout}:missing`, JSON.stringify({
+        version: 1,
+        primary: "overview",
+        networks: false,
+        folders: ["gone"],
+      }));
+    }, {
+      layout: layoutStorageKey("/"),
+      legacy: `f-logic.signal-groups.v1:/`,
+    });
+    const page = await stale.newPage();
+    const errors = track(page);
+    await page.goto(url("/pages/configure/"));
+    await page.locator("#document").waitFor();
+    assert.equal(await page.locator("[data-work-view='code']").getAttribute("aria-expanded"), "true");
+    assert.equal(await page.locator("[data-work-view='overview']").count(), 0);
+    assert.equal(await page.locator("[data-signal-group='global']").getAttribute("aria-expanded"), "true");
+    assert.equal(await page.locator("[data-signal-group='local']").getAttribute("aria-expanded"), "true");
+    assert.equal(await page.locator("[data-work-view='networks']").getAttribute("aria-expanded"), "true");
+    assert.equal(await page.locator("#tick-value").textContent(), "—");
+    assert.equal(errors.length, 0, errors.join("\n"));
+  } finally {
+    await stale.close();
+  }
+
+  const missing = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  try {
+    await missing.addInitScript((key) => {
+      sessionStorage.setItem(key, JSON.stringify({
+        version: 1,
+        primary: "overview",
+        networks: false,
+        narrow: "overview",
+        folders: ["gone"],
+      }));
+    }, layoutStorageKey("/factorio-ide/"));
+    const page = await missing.newPage();
+    const errors = track(page);
+    await page.goto(url("/factorio-ide/"));
+    await page.locator("#document").waitFor();
+    assert.equal(await page.locator("[data-work-view='overview']").count(), 0);
+    assert.equal(await page.locator("[data-work-view='code']").getAttribute("aria-expanded"), "true");
+    assert.equal(await page.locator("[data-work-view='networks']").getAttribute("aria-expanded"), "false");
+    assert.equal(await page.locator("#tick-value").textContent(), "—");
+    assert.equal(await page.locator("#toolbar").getAttribute("data-playback"), "paused");
+    assert.equal(errors.length, 0, errors.join("\n"));
+  } finally {
+    await missing.close();
   }
 });

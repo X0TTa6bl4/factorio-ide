@@ -10,6 +10,7 @@ import { createRequire } from "node:module";
 import { startServer } from "../../dev/server.mjs";
 import { CONFIGURATION_EXAMPLE } from "../../src/config-editor.js";
 import { draftStorageKey, migrationStorageKey } from "../../src/draft-store.js";
+import { layoutStorageKey } from "../../pages/configure/panel-state.js";
 import { pristineScenario } from "../../pages/event/defaults.js";
 
 const require = createRequire(process.env.F_LOGIC_DEV_PACKAGE ?? "/opt/f-logic-dev/package.json");
@@ -759,6 +760,222 @@ Constant({ enabled: true, red_output: red_main, signals: [{ signal: Signal.Signa
     await page.waitForFunction(() => document.querySelector("#live-signals [data-network='green_1']"));
     const shared = await page.locator("#live-signals [data-network='red_1']").count();
     assert.equal(shared, 1);
+    assert.equal(errors.length, 0, errors.join("\n"));
+  } finally {
+    await context.close();
+  }
+});
+
+function nodeOf(page, name) {
+  return page.getByRole("button", { name, exact: true }).locator("xpath=ancestor::li[@data-tree-node][1]");
+}
+
+async function nameDialog(page, value) {
+  const dialog = page.locator("#tree-name-dialog");
+  await dialog.waitFor({ state: "visible" });
+  await dialog.locator("#tree-name-input").fill(value);
+  await dialog.locator("button[value='ok']").click();
+  await dialog.waitFor({ state: "hidden" });
+}
+
+async function workspaceState(page) {
+  return page.evaluate(() => {
+    const folder = (name) => {
+      const toggle = [...document.querySelectorAll("[data-tree-toggle]")].find((node) => node.textContent.includes(name));
+      return toggle?.getAttribute("aria-expanded") ?? null;
+    };
+    return {
+      outer: folder("Внешняя"),
+      inner: folder("Внутренняя"),
+      archive: folder("Архив"),
+      global: document.querySelector("[data-signal-group='global']")?.getAttribute("aria-expanded"),
+      local: document.querySelector("[data-signal-group='local']")?.getAttribute("aria-expanded"),
+      events: document.querySelector("[data-work-view='events']")?.getAttribute("aria-expanded"),
+      code: document.querySelector("[data-work-view='code']")?.getAttribute("aria-expanded"),
+      networks: document.querySelector("[data-work-view='networks']")?.getAttribute("aria-expanded"),
+      scheme: document.querySelector("#scheme-view")?.hidden === true,
+      playback: document.querySelector("#toolbar")?.dataset.playback ?? "",
+      tick: document.querySelector("#tick-value")?.textContent ?? "",
+      menu: document.querySelector("[data-section-menu]")?.hasAttribute("open") === true,
+      dialogs: document.querySelectorAll("dialog[open]").length,
+      rowMenu: document.querySelector("#tree-row-menu")?.hidden !== false,
+    };
+  });
+}
+
+async function openDocs(page) {
+  await page.locator("[data-topbar-menu] summary").click();
+  await page.getByRole("link", { name: "Документация" }).click();
+  await page.locator("[data-docs]").waitFor();
+}
+
+async function returnToEditor(page) {
+  await page.getByRole("button", { name: "Меню" }).click();
+  await page.getByRole("link", { name: "В редактор" }).click();
+  await page.locator("#events-view").waitFor();
+}
+
+test("раскладка живёт после документации, Back, ширины и обоих адресов", { timeout: 180_000 }, async () => {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  try {
+    const { page, errors } = await openEditor(context, "/");
+    await page.locator("[data-tree-root='folder']").click();
+    await nameDialog(page, "Внешняя");
+    await nodeOf(page, "Внешняя").locator("[data-tree-menu]").click();
+    await page.locator("#tree-row-menu [data-tree-action='folder']").click();
+    await nameDialog(page, "Внутренняя");
+    await page.locator("[data-tree-root='folder']").click();
+    await nameDialog(page, "Архив");
+    await nodeOf(page, "Внутренняя").locator("[data-tree-toggle]").click();
+    await nodeOf(page, "Внутренняя").locator("[data-tree-toggle]").click();
+    await nodeOf(page, "Архив").locator("[data-tree-toggle]").click();
+    await page.locator("[data-signal-group='global']").click();
+    await page.locator("[data-work-view='networks']").click();
+    await page.locator("[data-work-view='events']").click();
+    await page.locator("[data-section-menu] summary").click();
+    await page.waitForFunction(() => document.querySelector("#step")?.disabled === false);
+    await page.locator("#step").click();
+    await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "0");
+    const before = await workspaceState(page);
+    assert.deepEqual({
+      outer: before.outer,
+      inner: before.inner,
+      archive: before.archive,
+      global: before.global,
+      local: before.local,
+      events: before.events,
+      networks: before.networks,
+    }, {
+      outer: "true",
+      inner: "true",
+      archive: "false",
+      global: "false",
+      local: "true",
+      events: "true",
+      networks: "false",
+    });
+    assert.equal(before.playback, "paused");
+
+    await openDocs(page);
+    await returnToEditor(page);
+    const linked = await workspaceState(page);
+    assert.equal(linked.outer, "true");
+    assert.equal(linked.inner, "true");
+    assert.equal(linked.archive, "false");
+    assert.equal(linked.global, "false");
+    assert.equal(linked.local, "true");
+    assert.equal(linked.events, "true");
+    assert.equal(linked.networks, "false");
+    assert.equal(linked.code, "false");
+    assert.equal(linked.playback, "paused");
+    assert.equal(linked.tick, "—");
+    assert.equal(linked.menu, false);
+    assert.equal(linked.dialogs, 0);
+    assert.equal(linked.rowMenu, true);
+
+    await openDocs(page);
+    await page.goBack();
+    await page.locator("[data-work-view='events']").waitFor();
+    await page.waitForFunction(() => document.querySelector("[data-work-view='events']")?.getAttribute("aria-expanded") === "true"
+      && [...document.querySelectorAll("[data-tree-toggle]")].some((node) => node.textContent.includes("Внутренняя")));
+    const backed = await workspaceState(page);
+    assert.equal(backed.inner, "true");
+    assert.equal(backed.archive, "false");
+    assert.equal(backed.global, "false");
+    assert.equal(backed.local, "true");
+    assert.equal(backed.events, "true");
+    assert.equal(backed.networks, "false");
+    assert.equal(backed.playback, "paused");
+    assert.equal(backed.tick, "—");
+
+    await page.reload();
+    await page.locator("[data-work-view='events']").waitFor();
+    const reloaded = await workspaceState(page);
+    assert.equal(reloaded.outer, "true");
+    assert.equal(reloaded.inner, "true");
+    assert.equal(reloaded.archive, "false");
+    assert.equal(reloaded.global, "false");
+    assert.equal(reloaded.events, "true");
+    assert.equal(reloaded.networks, "false");
+    assert.equal(reloaded.playback, "paused");
+
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.waitForFunction(() => document.querySelector("#events-view")?.hidden === false
+      && document.querySelector("#scheme-view")?.hidden === true
+      && document.querySelector("[data-work-view='networks']")?.getAttribute("aria-expanded") === "false");
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.waitForFunction(() => document.querySelector("[data-work-view='events']")?.getAttribute("aria-expanded") === "true"
+      && document.querySelector("[data-work-view='networks']")?.getAttribute("aria-expanded") === "false"
+      && document.querySelector("#toolbar")?.dataset.playback === "paused");
+
+    await page.goto(url("/pages/configure/"));
+    await page.locator("#events-view").waitFor();
+    const shared = await workspaceState(page);
+    assert.equal(shared.inner, "true");
+    assert.equal(shared.archive, "false");
+    assert.equal(shared.global, "false");
+    assert.equal(shared.events, "true");
+    assert.equal(shared.networks, "false");
+    assert.equal(shared.playback, "paused");
+    assert.equal(shared.tick, "—");
+    assert.equal(errors.length, 0, errors.join("\n"));
+  } finally {
+    await context.close();
+  }
+});
+
+test("список диагностики возвращается только для той же редакции", { timeout: 180_000 }, async () => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const broken = "Arithmetic({\n";
+  const scenario = pristineScenario();
+  const raw = JSON.stringify({
+    version: 1,
+    revision: 1,
+    scheme: broken,
+    scenario,
+    active: "s1",
+    tree: [{
+      id: "s1",
+      type: "section",
+      name: "Основная схема",
+      scheme: broken,
+      scenario,
+    }],
+  });
+  try {
+    await context.addInitScript((payload) => {
+      localStorage.setItem(payload.key, payload.raw);
+    }, { key: draftStorageKey("/"), raw });
+    const { page, errors } = await openEditor(context, "/");
+    await page.locator("#status-list").waitFor();
+    await page.locator("#status-list").click();
+    await page.waitForFunction(() => document.querySelector("#status-list")?.getAttribute("aria-expanded") === "true"
+      && document.querySelector("#diagnostics")?.hidden === false);
+    await page.locator("[data-topbar-menu] summary").click();
+    await page.getByRole("link", { name: "Документация" }).click();
+    await page.locator("[data-docs]").waitFor();
+    await page.getByRole("button", { name: "Меню" }).click();
+    await page.getByRole("link", { name: "В редактор" }).click();
+    await page.locator("#status-list").waitFor();
+    await page.waitForFunction(() => document.querySelector("#status-list")?.getAttribute("aria-expanded") === "true"
+      && document.querySelector("#diagnostics")?.hidden === false
+      && document.querySelector("#toolbar")?.dataset.playback === "paused"
+      && document.querySelector("#tick-value")?.textContent === "—");
+
+    const edited = `${broken} `;
+    await page.locator("#document").fill(edited);
+    await page.waitForFunction((key) => localStorage.getItem(key)?.includes("Arithmetic({\\n "), draftStorageKey("/"));
+    if (await page.locator("#status-list").getAttribute("aria-expanded") === "true") {
+      await page.locator("#status-list").click();
+    }
+    await page.waitForFunction(() => document.querySelector("#status-list")?.getAttribute("aria-expanded") === "false");
+    await page.locator("#status-list").click();
+    await page.waitForFunction(() => document.querySelector("#status-list")?.getAttribute("aria-expanded") === "true");
+    await page.reload();
+    await page.locator("#status-list").waitFor();
+    assert.equal(await page.locator("#status-list").getAttribute("aria-expanded"), "false");
+    assert.equal(await page.locator("#diagnostics").isHidden(), true);
+    assert.equal(await page.locator("#toolbar").getAttribute("data-playback"), "paused");
     assert.equal(errors.length, 0, errors.join("\n"));
   } finally {
     await context.close();
