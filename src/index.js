@@ -11,6 +11,22 @@ export {
   exampleProject,
   readProject,
 } from "./project-document.js";
+export {
+  DEFAULT_SECTION_NAME,
+  addProjectSection,
+  findTreeNode,
+  moveTreeNode,
+  projectSectionBody,
+  renameTreeNode,
+  retypeTreeNode,
+} from "./project-sections.js";
+export {
+  compileProjectSections,
+  countProjectSections,
+  createSectionRun,
+  previewSectionWires,
+  sectionSourceKey,
+} from "./section-compile.js";
 export { INT32_MAX, INT32_MIN, addInt32, isInt32 } from "./int32.js";
 export { compareText } from "./compare.js";
 export { Arithmetic } from "./arithmetic.js";

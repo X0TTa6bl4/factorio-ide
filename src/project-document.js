@@ -10,6 +10,7 @@ import { Storage } from "./storage.js";
 import { ConfigError } from "./errors.js";
 import { EventCombinator } from "./event.js";
 import { isInt32 } from "./int32.js";
+import { parseProjectTree } from "./project-sections.js";
 import { Selector } from "./selector.js";
 import { openProfile, Quality } from "./signal-profile.js";
 import {
@@ -261,8 +262,8 @@ function readWorld(value) {
   return { origin: value.origin, dayLength: value.dayLength };
 }
 
-function readNetwork(value, index, ids, names) {
-  const path = `networks.${index}`;
+function readNetwork(value, index, ids, names, collection = "networks") {
+  const path = `${collection}.${index}`;
   exactKeys(value, NETWORK_KEYS, path);
   const id = readId(value.id, "n", path);
   claim(ids, id, path);
@@ -295,8 +296,8 @@ function readFilter(value, path) {
   };
 }
 
-function readGroup(value, index, ids) {
-  const path = `groups.${index}`;
+function readGroup(value, index, ids, collection = "groups") {
+  const path = `${collection}.${index}`;
   exactKeys(value, GROUP_KEYS, path);
   const id = readId(value.id, "g", path);
   claim(ids, id, path);
@@ -364,8 +365,8 @@ function readBindings(value, path) {
   });
 }
 
-function readDevice(value, index, ids, names, networks) {
-  const path = `devices.${index}`;
+function readDevice(value, index, ids, names, networks, collection = "devices") {
+  const path = `${collection}.${index}`;
   exactKeys(value, deviceKeyList(value), path);
   const id = readId(value.id, "d", path);
   claim(ids, id, path);
@@ -374,35 +375,36 @@ function readDevice(value, index, ids, names, networks) {
   }
   if (names.has(value.name)) fail("occupied-name", `Имя ${value.name} занято`);
   names.add(value.name);
+  const named = `${collection}.${value.name}`;
   if (!Object.hasOwn(CLASSES, value.kind)) fail("invalid-device", `${path}: неизвестный вид ${value.kind}`);
-  const ports = readPorts(value.ports, `devices.${value.name}.ports`, networks);
+  const ports = readPorts(value.ports, `${named}.ports`, networks);
   if (!value.config || typeof value.config !== "object" || Array.isArray(value.config)) {
-    fail("invalid-project", `devices.${value.name}.config должен быть объектом`);
+    fail("invalid-project", `${named}.config должен быть объектом`);
   }
   for (const key of Object.keys(value.config)) {
-    if (PORTS.includes(key)) fail("invalid-project", `devices.${value.name}.config.${key}: порт задаётся в ports`);
+    if (PORTS.includes(key)) fail("invalid-project", `${named}.config.${key}: порт задаётся в ports`);
   }
   if (value.kind === "event") {
     if (value.source !== null && typeof value.source !== "string") {
-      fail("invalid-source", `devices.${value.name}.source должен быть строкой или null`);
+      fail("invalid-source", `${named}.source должен быть строкой или null`);
     }
   } else if (value.source !== null) {
     fail("invalid-source", `Исходник допустим только у события (${value.name})`);
   }
   if (value.receiver !== null && typeof value.receiver !== "string") {
-    fail("invalid-peers", `devices.${value.name}.receiver задаётся ID события или null`);
+    fail("invalid-peers", `${named}.receiver задаётся ID события или null`);
   }
   const device = {
     id,
     name: value.name,
     kind: value.kind,
     ports,
-    config: clonePlain(value.config, `devices.${value.name}.config`),
+    config: clonePlain(value.config, `${named}.config`),
     source: value.source,
     receiver: value.receiver,
   };
   if (value.kind === "event" && Object.hasOwn(value, "bindings")) {
-    device.bindings = readBindings(value.bindings, `devices.${value.name}.bindings`);
+    device.bindings = readBindings(value.bindings, `${named}.bindings`);
   }
   return device;
 }
@@ -421,10 +423,10 @@ function visitRefs(value, path, visit) {
   for (const key of Object.keys(value)) visitRefs(value[key], `${path}.${key}`, visit);
 }
 
-function linkTrainStops(devices) {
+function linkTrainStops(devices, collection = "devices") {
   const byId = new Map(devices.map((device) => [device.id, device]));
   for (const device of devices) {
-    visitRefs(device.config, `devices.${device.name}.config`, (ref, path) => {
+    visitRefs(device.config, `${collection}.${device.name}.config`, (ref, path) => {
       if (device.kind !== "train") {
         fail("invalid-project", `${path}: ссылка на устройство допустима в маршруте поезда`);
       }
@@ -447,14 +449,14 @@ function resolveStations(value, stations, path) {
   return copy;
 }
 
-function linkReceivers(devices) {
+function linkReceivers(devices, collection = "devices") {
   const byId = new Map(devices.map((device) => [device.id, device]));
   for (const device of devices) {
     if (device.receiver === null) continue;
     if (device.kind !== "event") fail("invalid-peers", `Получатель допустим только у события (${device.name})`);
     const target = byId.get(device.receiver);
-    if (!target) fail("missing-device", `Устройство ${device.receiver} не найдено в ссылке devices.${device.name}.receiver`);
-    if (target.kind !== "event") fail("invalid-peers", `devices.${device.name}.receiver указывает не на событие`);
+    if (!target) fail("missing-device", `Устройство ${device.receiver} не найдено в ссылке ${collection}.${device.name}.receiver`);
+    if (target.kind !== "event") fail("invalid-peers", `${collection}.${device.name}.receiver указывает не на событие`);
   }
 }
 
@@ -489,7 +491,7 @@ function canonicalDocument(raw) {
   if (Object.hasOwn(raw, "version") && raw.version !== PROJECT_VERSION) {
     fail("unsupported-version", `Версия формата ${String(raw.version)} не поддерживается`);
   }
-  exactKeys(raw, ROOT_KEYS, "document");
+  allowDocumentKeys(raw);
   if (raw.scenarioState !== null) {
     fail("unsupported-scenario-state", "Состояние сценария версии 1 должно быть null и не применяется");
   }
@@ -504,27 +506,8 @@ function canonicalDocument(raw) {
     fail("invalid-seed", "seed должен быть целым uint32");
   }
   const world = readWorld(raw.world);
-  if (!Array.isArray(raw.networks) || !Array.isArray(raw.groups) || !Array.isArray(raw.devices)) {
-    fail("invalid-project", "networks, groups и devices должны быть массивами");
-  }
-  const networkIds = new Set();
-  const networkNames = new Set();
-  const networks = raw.networks.map((network, index) => readNetwork(network, index, networkIds, networkNames));
-  const networkById = new Map(networks.map((network) => [network.id, network]));
-  const groupIds = new Set();
-  const groups = raw.groups.map((group, index) => readGroup(group, index, groupIds));
-  const groupIdSet = new Set(groups.map((group) => group.id));
-  const deviceIds = new Set();
-  const deviceNames = new Set();
-  const devices = raw.devices.map((device, index) => readDevice(device, index, deviceIds, deviceNames, networkById));
-  linkReceivers(devices);
-  for (const group of groups) {
-    group.filters.forEach((filter, index) => {
-      readSignal(filter.signal, profile, `groups.${group.id}.filters.${index}.signal`);
-    });
-  }
-  for (const device of devices) checkTokens(device.config, profile, groupIdSet, `devices.${device.name}.config`);
-  linkTrainStops(devices);
+  const owned = readOwnedCircuit(raw, profile, "");
+  const tree = parseProjectTree(raw.tree, (section, path) => readOwnedCircuit(section, profile, path));
   return {
     format: PROJECT_FORMAT,
     version: PROJECT_VERSION,
@@ -533,11 +516,55 @@ function canonicalDocument(raw) {
     gameVersion: profile.gameVersion,
     seed: raw.seed,
     world,
-    networks,
-    groups,
-    devices,
+    networks: owned.networks,
+    groups: owned.groups,
+    devices: owned.devices,
     scenarioState: null,
+    tree,
   };
+}
+
+function allowDocumentKeys(value) {
+  plain(value, "document");
+  const allowed = new Set([...ROOT_KEYS, "tree"]);
+  const present = Object.keys(value);
+  for (const key of present) {
+    rejectKey(key, "document");
+    if (!allowed.has(key)) fail("invalid-project", "document содержит неверный набор полей");
+  }
+  if (ROOT_KEYS.some((key) => !Object.hasOwn(value, key))) {
+    fail("invalid-project", "document содержит неверный набор полей");
+  }
+}
+
+function readOwnedCircuit(body, profile, prefix) {
+  const networksPath = prefix ? `${prefix}.networks` : "networks";
+  const groupsPath = prefix ? `${prefix}.groups` : "groups";
+  const devicesPath = prefix ? `${prefix}.devices` : "devices";
+  if (!Array.isArray(body.networks) || !Array.isArray(body.groups) || !Array.isArray(body.devices)) {
+    fail("invalid-project", prefix
+      ? `${prefix}: networks, groups и devices должны быть массивами`
+      : "networks, groups и devices должны быть массивами");
+  }
+  const networkIds = new Set();
+  const networkNames = new Set();
+  const networks = body.networks.map((network, index) => readNetwork(network, index, networkIds, networkNames, networksPath));
+  const networkById = new Map(networks.map((network) => [network.id, network]));
+  const groupIds = new Set();
+  const groups = body.groups.map((group, index) => readGroup(group, index, groupIds, groupsPath));
+  const groupIdSet = new Set(groups.map((group) => group.id));
+  const deviceIds = new Set();
+  const deviceNames = new Set();
+  const devices = body.devices.map((device, index) => readDevice(device, index, deviceIds, deviceNames, networkById, devicesPath));
+  linkReceivers(devices, devicesPath);
+  for (const group of groups) {
+    group.filters.forEach((filter, index) => {
+      readSignal(filter.signal, profile, `${groupsPath}.${group.id}.filters.${index}.signal`);
+    });
+  }
+  for (const device of devices) checkTokens(device.config, profile, groupIdSet, `${devicesPath}.${device.name}.config`);
+  linkTrainStops(devices, devicesPath);
+  return { networks, groups, devices };
 }
 
 function buildCircuit(document) {

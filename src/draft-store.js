@@ -1,5 +1,7 @@
 /** Автосохранение черновика редактора. Не хранит Worker, тик и историю прогона. Именованные схемы не читает и не удаляет. */
 
+import { findTreeNode, normalizeDraftSnapshot } from "./project-sections.js";
+
 export const DRAFT_DELAY_MS = 400;
 export const DRAFT_FILE_FORMAT = "f-logic-draft";
 export const DRAFT_FILE_VERSION = 1;
@@ -37,7 +39,12 @@ export function migrationStorageKey(pathname) {
 
 export function sameSnapshot(left, right, slot = "workbench") {
   if (!left || !right) return false;
-  if (slot === "workbench" && left.scheme !== right.scheme) return false;
+  if (slot === "workbench") {
+    const a = packWorkbench(left);
+    const b = packWorkbench(right);
+    if (!a || !b) return false;
+    return a.active === b.active && JSON.stringify(a.tree) === JSON.stringify(b.tree);
+  }
   const a = left.scenario;
   const b = right.scenario;
   if (!a || !b) return false;
@@ -50,13 +57,18 @@ export function sameSnapshot(left, right, slot = "workbench") {
 }
 
 export function encodeDraftFile(snapshot) {
+  const packed = packWorkbench(snapshot);
   const body = {
     format: DRAFT_FILE_FORMAT,
     version: DRAFT_FILE_VERSION,
-    scheme: snapshot.scheme,
-    scenario: scenarioOf(snapshot.scenario),
+    scheme: packed ? packed.scheme : snapshot?.scheme,
+    scenario: packed ? packed.scenario : scenarioOf(snapshot?.scenario),
   };
-  const book = bookOf(snapshot.book);
+  if (packed) {
+    body.active = packed.active;
+    body.tree = packed.tree;
+  }
+  const book = packed ? packed.book : bookOf(snapshot?.book);
   if (book) body.book = book;
   return JSON.stringify(body, null, 2);
 }
@@ -77,14 +89,52 @@ export function decodeDraftFile(text) {
   if (parsed.version !== DRAFT_FILE_VERSION) {
     return { ok: false, code: "unsupported-version" };
   }
-  if (typeof parsed.scheme !== "string") return { ok: false, code: "invalid" };
-  const scenario = scenarioOf(parsed.scenario);
-  if (!scenario) return { ok: false, code: "invalid" };
-  if (Object.hasOwn(parsed, "book") && bookOf(parsed.book) === null) return { ok: false, code: "invalid" };
-  const snapshot = { scheme: parsed.scheme, scenario };
-  const book = bookOf(parsed.book);
-  if (book) snapshot.book = book;
+  if (typeof parsed.scheme !== "string" && parsed.tree === undefined) return { ok: false, code: "invalid" };
+  const snapshot = packWorkbench({
+    scheme: parsed.scheme,
+    scenario: parsed.scenario,
+    book: parsed.book,
+    active: parsed.active,
+    tree: parsed.tree,
+  });
+  if (!snapshot) return { ok: false, code: "invalid" };
   return { ok: true, snapshot };
+}
+
+function canonTree(nodes) {
+  if (!Array.isArray(nodes)) return null;
+  const next = [];
+  for (const node of nodes) {
+    if (node.type === "folder") {
+      const children = canonTree(node.children);
+      if (!children) return null;
+      next.push({ id: node.id, type: node.type, name: node.name, children });
+      continue;
+    }
+    const scenario = scenarioOf(node.scenario);
+    if (!scenario || typeof node.scheme !== "string") return null;
+    const section = { id: node.id, type: node.type, name: node.name, scheme: node.scheme, scenario };
+    if (Object.hasOwn(node, "book")) {
+      const book = bookOf(node.book);
+      if (book === null) return null;
+      if (book) section.book = book;
+    }
+    next.push(section);
+  }
+  return next;
+}
+
+export function packWorkbench(snapshot) {
+  const normalized = normalizeDraftSnapshot(snapshot);
+  if (!normalized) return null;
+  const tree = canonTree(normalized.tree);
+  if (!tree) return null;
+  const section = findTreeNode(tree, normalized.active);
+  const scenario = scenarioOf(section?.scenario);
+  if (!section || !scenario) return null;
+  const packed = { scheme: section.scheme, scenario, active: normalized.active, tree };
+  if (section.book) packed.book = section.book;
+  return packed;
 }
 
 function sameBook(left, right) {
@@ -175,14 +225,22 @@ function classify(raw, slot) {
   if (typeof parsed.version !== "number") return { status: "corrupt" };
   if (parsed.version !== 1) return { status: "unknown-version" };
   if (!Number.isInteger(parsed.revision) || parsed.revision < 1) return { status: "corrupt" };
+  if (slot === "workbench") {
+    const packed = packWorkbench({
+      scheme: parsed.scheme,
+      scenario: parsed.scenario,
+      book: parsed.book,
+      active: parsed.active,
+      tree: parsed.tree,
+    });
+    if (!packed) return { status: "corrupt" };
+    return { status: "ok", revision: parsed.revision, snapshot: packed };
+  }
   const scenario = scenarioOf(parsed.scenario);
   if (!scenario) return { status: "corrupt" };
   if (Object.hasOwn(parsed, "book") && bookOf(parsed.book) === null) return { status: "corrupt" };
-  if (slot === "workbench" && typeof parsed.scheme !== "string") return { status: "corrupt" };
   const book = bookOf(parsed.book);
-  const snapshot = slot === "workbench"
-    ? { scheme: parsed.scheme, scenario }
-    : { scenario };
+  const snapshot = { scenario };
   if (book) snapshot.book = book;
   return { status: "ok", revision: parsed.revision, snapshot };
 }
@@ -195,7 +253,11 @@ function payloadOf(slot, snapshot, revision) {
   };
   const book = bookOf(snapshot.book);
   if (book) body.book = book;
-  if (slot === "workbench") body.scheme = snapshot.scheme;
+  if (slot === "workbench") {
+    body.scheme = snapshot.scheme;
+    if (typeof snapshot.active === "string") body.active = snapshot.active;
+    if (Array.isArray(snapshot.tree)) body.tree = snapshot.tree;
+  }
   return JSON.stringify(body);
 }
 
@@ -271,19 +333,33 @@ export function createDraftSession(options) {
     held = false;
   }
 
+  function expose(snapshot, notice = "") {
+    return {
+      status: "ok",
+      scheme: slot === "workbench" ? snapshot.scheme : null,
+      scenario: snapshot.scenario,
+      book: snapshot.book,
+      active: snapshot.active ?? null,
+      tree: snapshot.tree ?? null,
+      notice,
+    };
+  }
+
   function write(snapshot, { force = false, replaceBlocked = false } = {}) {
-    const scenario = scenarioOf(snapshot?.scenario);
-    if (!scenario || (slot === "workbench" && typeof snapshot?.scheme !== "string")) {
-      return { ok: false, code: "invalid" };
+    let normalized;
+    if (slot === "workbench") {
+      normalized = packWorkbench(snapshot);
+      if (!normalized) return { ok: false, code: "invalid" };
+    } else {
+      const scenario = scenarioOf(snapshot?.scenario);
+      if (!scenario) return { ok: false, code: "invalid" };
+      if (snapshot?.book !== undefined && snapshot?.book !== null && bookOf(snapshot.book) === null) {
+        return { ok: false, code: "invalid" };
+      }
+      normalized = { scenario };
+      const book = bookOf(snapshot?.book);
+      if (book) normalized.book = book;
     }
-    if (snapshot?.book !== undefined && snapshot?.book !== null && bookOf(snapshot.book) === null) {
-      return { ok: false, code: "invalid" };
-    }
-    const book = bookOf(snapshot?.book);
-    const normalized = slot === "workbench"
-      ? { scheme: snapshot.scheme, scenario }
-      : { scenario };
-    if (book) normalized.book = book;
     const currentRaw = readLocal(key);
     if (!currentRaw.ok) return { ok: false, code: currentRaw.code };
     const current = classify(currentRaw.value, slot);
@@ -321,12 +397,7 @@ export function createDraftSession(options) {
       remember(current.snapshot, current.revision);
       if (!isMigrated()) markMigrated();
       opened = true;
-      return {
-        status: "ok",
-        scheme: slot === "workbench" ? current.snapshot.scheme : null,
-        scenario: current.snapshot.scenario,
-        notice: "",
-      };
+      return expose(current.snapshot);
     }
     if (BLOCKED.has(current.status)) {
       if (!isMigrated()) markMigrated();
@@ -363,30 +434,15 @@ export function createDraftSession(options) {
         notice: DRAFT_NOTICE[migrated.code] ?? DRAFT_NOTICE.unavailable,
       };
     }
-    const marked = markMigrated();
+    markMigrated();
     opened = true;
-    if (!marked.ok) {
-      return {
-        status: "ok",
-        scheme: legacy.value,
-        scenario,
-        notice: "",
-      };
-    }
-    return { status: "ok", scheme: legacy.value, scenario, notice: "" };
+    return expose(migrated.snapshot);
   }
 
   return {
     key,
     load() {
-      if (opened && saved) {
-        return {
-          status: "ok",
-          scheme: slot === "workbench" ? saved.scheme : null,
-          scenario: saved.scenario,
-          notice: "",
-        };
-      }
+      if (opened && saved) return expose(saved);
       return readState();
     },
     note(snapshot) {
@@ -440,18 +496,20 @@ export function createDraftSession(options) {
     },
     adopt(snapshot, revision) {
       cancelTimer();
-      const scenario = scenarioOf(snapshot?.scenario);
-      if (!scenario || (slot === "workbench" && typeof snapshot?.scheme !== "string")) {
-        return { ok: false, code: "invalid" };
+      let normalized;
+      if (slot === "workbench") {
+        normalized = packWorkbench(snapshot);
+        if (!normalized) return { ok: false, code: "invalid" };
+      } else {
+        const scenario = scenarioOf(snapshot?.scenario);
+        if (!scenario) return { ok: false, code: "invalid" };
+        if (snapshot?.book !== undefined && snapshot?.book !== null && bookOf(snapshot.book) === null) {
+          return { ok: false, code: "invalid" };
+        }
+        normalized = { scenario };
+        const book = bookOf(snapshot?.book);
+        if (book) normalized.book = book;
       }
-      if (snapshot?.book !== undefined && snapshot?.book !== null && bookOf(snapshot.book) === null) {
-        return { ok: false, code: "invalid" };
-      }
-      const book = bookOf(snapshot?.book);
-      const normalized = slot === "workbench"
-        ? { scheme: snapshot.scheme, scenario }
-        : { scenario };
-      if (book) normalized.book = book;
       remember(normalized, revision);
       opened = true;
       return { ok: true, snapshot: normalized };

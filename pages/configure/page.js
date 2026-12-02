@@ -5,6 +5,8 @@ import { DISPLAY_PREFERENCES_EVENT, createPreferencesSession } from "../../src/p
 import { adoptPairs, planStructuralInput } from "../../src/config-structure.js";
 import { annotateChannels } from "../../src/channel-view.js";
 import { DRAFT_NOTICE, createDraftSession } from "../../src/draft-store.js";
+import { focusDraftSection, normalizeDraftSnapshot } from "../../src/project-sections.js";
+import { countProjectSections, createSectionRun, sectionSourceKey } from "../../src/section-compile.js";
 import { RuntimeError } from "../../src/errors.js";
 import { compileBoundSources, formatDiagnostic, readTimeoutMs } from "../../src/event-script.js";
 import { createScenarioBook, readEventSettings } from "../../src/scenario-book.js";
@@ -36,6 +38,17 @@ const draft = createDraftSession({
   },
 });
 const openedDraft = draft.load();
+const openedSeed = openedDraft.scheme === null
+  ? { scheme: CONFIGURATION_EXAMPLE, scenario: openedDraft.scenario ?? pristineScenario() }
+  : {
+    scheme: openedDraft.scheme,
+    scenario: openedDraft.scenario,
+    active: openedDraft.active,
+    tree: openedDraft.tree,
+  };
+if (openedDraft.book) openedSeed.book = openedDraft.book;
+let sections = normalizeDraftSnapshot(openedSeed)
+  ?? normalizeDraftSnapshot({ scheme: CONFIGURATION_EXAMPLE, scenario: pristineScenario() });
 const preferenceSession = createPreferencesSession({
   local: storageAccess.local,
   localError: storageAccess.localError,
@@ -43,9 +56,11 @@ const preferenceSession = createPreferencesSession({
 });
 const openedPreferences = preferenceSession.load();
 const editor = createConfigurationEditor({
-  ...(openedDraft.scheme === null ? {} : { text: openedDraft.scheme }),
+  text: sections.scheme,
   formats: openedPreferences.preferences.formats,
 });
+const projectRun = createSectionRun();
+let projectIssues = [];
 document.addEventListener(DISPLAY_PREFERENCES_EVENT, (event) => {
   editor.setFormatting(event.detail?.formats);
 });
@@ -122,7 +137,7 @@ const playback = createPlayback({
 });
 
 function initialSnapshot() {
-  return { scheme: CONFIGURATION_EXAMPLE, scenario: pristineScenario() };
+  return normalizeDraftSnapshot({ scheme: CONFIGURATION_EXAMPLE, scenario: pristineScenario() });
 }
 
 function catalog() {
@@ -140,11 +155,22 @@ function catalog() {
 
 function currentSnapshot() {
   if (scenarioBook && eventUi) scenarioBook.consumeForm(eventUi.scenarioSnapshot());
-  const snapshot = {
+  const patch = {
     scheme: editor.text,
-    scenario: eventUi ? eventUi.scenarioSnapshot() : (openedDraft.scenario ?? pristineScenario()),
+    scenario: eventUi ? eventUi.scenarioSnapshot() : (sections.scenario ?? pristineScenario()),
+    active: sections.active,
+    tree: sections.tree,
   };
-  if (scenarioBook) snapshot.book = scenarioBook.persistent();
+  if (scenarioBook) patch.book = scenarioBook.persistent();
+  const next = normalizeDraftSnapshot(patch) ?? sections;
+  sections = next;
+  const snapshot = {
+    scheme: next.scheme,
+    scenario: next.scenario,
+    active: next.active,
+    tree: next.tree,
+  };
+  if (next.book) snapshot.book = next.book;
   return snapshot;
 }
 
@@ -161,8 +187,63 @@ function showDraftNote(text) {
   note.textContent = text || "";
 }
 
-function storeDraft() {
+function manySections(snapshot = sections) {
+  return countProjectSections(snapshot?.tree) > 1;
+}
+
+function projectDiagnostics(view) {
+  if (!manySections()) return view.diagnostics;
+  const foreign = projectIssues
+    .filter((item) => item.sectionId && item.sectionId !== sections.active)
+    .map((item) => ({ ...item, home: false, revision: view.revision }));
+  return [...view.diagnostics, ...foreign];
+}
+
+function projectView(view) {
+  if (!manySections()) return view;
+  const publication = projectRun.publication;
+  const staleRun = publication ? null : projectRun.staleRun;
+  return {
+    ...view,
+    publication,
+    staleRun,
+    canStepBack: Boolean(publication && publication.history >= 2),
+    current: publication !== null,
+    diagnostics: projectDiagnostics(view),
+  };
+}
+
+function runningPublication() {
+  return manySections() ? projectRun.publication : editor.view().publication;
+}
+
+function showProjectSection(id) {
+  const saved = currentSnapshot();
+  const focused = focusDraftSection(saved, id);
+  if (!focused) return false;
+  sections = focused;
+  if (editor.text !== focused.scheme) editor.showText(focused.scheme);
+  source.value = editor.text;
+  if (scenarioBook) {
+    const opened = scenarioBook.open({
+      stored: Boolean(focused.book),
+      scenario: focused.scenario,
+      book: focused.book,
+      catalog: catalog(),
+    });
+    if (opened?.form && eventUi) eventUi.applyRunState(opened.form);
+  }
   draft.note(currentSnapshot());
+  return true;
+}
+
+function storeDraft() {
+  const snapshot = currentSnapshot();
+  if (manySections(snapshot) && projectRun.sourceKey && projectRun.sourceKey !== sectionSourceKey(snapshot)) {
+    projectRun.retire();
+    projectIssues = [];
+  }
+  draft.note(snapshot);
 }
 
 function reportDraft(result) {
@@ -312,9 +393,12 @@ function paintDiagnosticList(items, revision) {
     notice.append(meta, text);
     const go = () => {
       selectedDiagnostic = index;
-      if (source.value !== editor.text || String(editor.revision) !== revision) return;
+      const switched = Boolean(item.sectionId) && item.sectionId !== sections.active;
+      if (switched) showProjectSection(item.sectionId);
+      if (!switched && (source.value !== editor.text || String(editor.revision) !== revision)) return;
       render();
-      if (item.range) revealPlace(item);
+      const place = item.range ?? (item.sectionId ? item.sourceRange : null);
+      if (place && source.value === editor.text) revealPlace({ ...item, range: place });
     };
     notice.addEventListener("click", (event) => {
       if (event.target instanceof HTMLButtonElement) return;
@@ -325,7 +409,7 @@ function paintDiagnosticList(items, revision) {
       selectedDiagnostic = index;
       renderLines();
     });
-    if (item.range) {
+    if (item.range || (item.sectionId && item.sourceRange)) {
       const jump = document.createElement("button");
       jump.type = "button";
       jump.className = "fl-button";
@@ -457,7 +541,7 @@ function render() {
 }
 
 function renderView() {
-  const view = editor.view();
+  const view = projectView(editor.view());
   if (document.activeElement !== source && source.value !== view.text) source.value = view.text;
   renderLines();
   const currentText = source.value === editor.text;
@@ -537,7 +621,8 @@ function notePlaybackError(revision, error) {
 
 function failureOf(result) {
   const item = result?.diagnostics?.[0];
-  const error = rejected(result?.message || item?.message || "Запуск не выполнен");
+  const place = item?.place ? `${item.place}: ` : "";
+  const error = rejected(place + (result?.message || item?.message || "Запуск не выполнен"));
   error.code = result?.code || item?.code || "rejected";
   const block = result?.deviceId || item?.block;
   if (block) error.deviceId = block;
@@ -605,45 +690,80 @@ function schemeRuntime() {
     ok: true,
     mode: "worker",
     blocks: scriptBlocks,
-    async open(circuit) {
-      const opened = await openScenarioWorker(moduleSource, timeout.timeoutMs);
-      let stopped = false;
-      const facade = {
-        replayInit: true,
-        prepare(request) {
-          return Promise.resolve(opened.executor.prepare(request)).then((response) => {
-            if (stopped) throw new RuntimeError("worker-stopped", "Исполнитель сценария остановлен");
-            return response;
-          });
-        },
-        stop() {
-          stopped = true;
-          opened.executor.stop?.();
-        },
-      };
-      try {
-        const simulation = await circuit.createSimulation({ executor: facade });
-        return {
-          simulation,
-          stop() {
-            stopped = true;
-            opened.executor.stop?.();
-            opened.release?.();
-          },
-        };
-      } catch (error) {
+    open(circuit) {
+      return openCompiledWorker(moduleSource, timeout.timeoutMs, circuit);
+    },
+  };
+}
+
+async function openCompiledWorker(moduleSource, timeoutMs, circuit) {
+  const opened = await openScenarioWorker(moduleSource, timeoutMs);
+  let stopped = false;
+  const facade = {
+    replayInit: true,
+    prepare(request) {
+      return Promise.resolve(opened.executor.prepare(request)).then((response) => {
+        if (stopped) throw new RuntimeError("worker-stopped", "Исполнитель сценария остановлен");
+        return response;
+      });
+    },
+    stop() {
+      stopped = true;
+      opened.executor.stop?.();
+    },
+  };
+  try {
+    const simulation = await circuit.createSimulation({ executor: facade });
+    return {
+      simulation,
+      stop() {
         stopped = true;
         opened.executor.stop?.();
         opened.release?.();
-        throw error;
-      }
-    },
-  };
+      },
+    };
+  } catch (error) {
+    stopped = true;
+    opened.executor.stop?.();
+    opened.release?.();
+    throw error;
+  }
+}
+
+async function openProject(compiled) {
+  const timeout = readTimeoutMs(Number(eventUi?.scenarioSnapshot().timeoutMs));
+  if (!timeout.ok) {
+    const error = new Error(timeout.message);
+    error.code = timeout.code;
+    throw error;
+  }
+  return openCompiledWorker(compiled.moduleSource, timeout.timeoutMs, compiled.circuit);
+}
+
+async function launchProject() {
+  const snapshot = currentSnapshot();
+  const launched = await projectRun.launch(snapshot, { engineHref, open: openProject });
+  if (!launched.applied) {
+    projectIssues = launched.diagnostics ?? [];
+    return launched;
+  }
+  projectIssues = [];
+  return launched;
 }
 
 async function perform() {
   const started = performance.now();
   try {
+    if (manySections()) {
+      if (!projectRun.publication) {
+        const launched = await launchProject();
+        if (!launched.applied) throw failureOf(launched);
+        return;
+      }
+      const stepped = await projectRun.step();
+      if (!stepped.applied) throw failureOf(stepped);
+      return;
+    }
     if (!editor.view().publication) {
       if (scenarioBook) {
         const gate = scenarioBook.launchGate(catalog());
@@ -770,8 +890,8 @@ stepButton.addEventListener("click", async () => {
   checking = true;
   render();
   try {
-    if (!editor.view().publication) {
-      const launched = await editor.launch();
+    if (!runningPublication()) {
+      const launched = manySections() ? await launchProject() : await editor.launch();
       if (!launched.applied) throw failureOf(launched);
     } else await playback.step();
   } catch (error) {
@@ -782,7 +902,7 @@ stepButton.addEventListener("click", async () => {
 });
 
 backButton.addEventListener("click", async () => {
-  const outcome = await editor.back();
+  const outcome = manySections() ? await projectRun.back() : await editor.back();
   clearPlaybackNote();
   if (!outcome.applied) playbackError = outcome.message || "";
   render();
@@ -794,7 +914,8 @@ resetButton.addEventListener("click", async () => {
   const revision = editor.revision;
   checking = source.value === editor.text;
   render();
-  await editor.reset();
+  if (manySections()) await projectRun.reset();
+  else await editor.reset();
   if (revision !== editor.revision || source.value !== editor.text) clearPlaybackNote();
   checking = false;
   render();
@@ -1008,15 +1129,17 @@ function paintSnapshot(snapshot) {
   clearPlaybackNote();
   checking = false;
   listOpen = false;
-  const replaced = editor.replace(snapshot.scheme, { pairs: [] });
+  const next = normalizeDraftSnapshot(snapshot);
+  if (next) sections = next;
+  const replaced = editor.replace(next?.scheme ?? snapshot.scheme, { pairs: [] });
   autoPairs = replaced?.changed === false ? editor.pairs : [];
   editor.clearRun();
   writing = true;
   if (source.value !== editor.text) source.value = editor.text;
   writing = false;
   eventWriting = true;
-  eventUi.applyScenario(snapshot.scenario);
-  openScenarioBook(true, snapshot.scenario, snapshot.book ?? null);
+  eventUi.applyScenario(next?.scenario ?? snapshot.scenario);
+  openScenarioBook(true, next?.scenario ?? snapshot.scenario, next?.book ?? snapshot.book ?? null);
   eventSlots = new Map();
   eventWorkbench?.resetDiff();
   useHistory();
@@ -1166,7 +1289,7 @@ function paintSignalTable(view = null) {
   const events = workPrimary === "events";
   signalMode.textContent = events ? "События" : "Схема";
   signalPanel.dataset.source = events ? "events" : "scheme";
-  const current = view ?? editor.view();
+  const current = view ?? projectView(editor.view());
   if (current.publication) renderSignals(current.publication, "current");
   else if (current.staleRun) renderSignals(current.staleRun, "stale");
   else renderSignals(null, "none");
@@ -1282,7 +1405,7 @@ function openScenarioBook(stored, scenario, book) {
 eventUi = mountEventSession(document, {
   embedded: true,
   suggest: "event-caret",
-  initialScenario: openedDraft.scenario ?? undefined,
+  initialScenario: openedDraft.scenario ?? sections.scenario,
   onChange(detail) {
     if (detail?.settings && scenarioBook && !applyingSettings) {
       pushEventSettings(scenarioBook.consumeForm(eventUi.scenarioSnapshot()));
@@ -1320,7 +1443,7 @@ eventWorkbench = mountEventWorkbench(document, {
   },
 });
 useHistory();
-openScenarioBook(openedDraft.status === "ok", eventUi.scenarioSnapshot(), openedDraft.book ?? null);
+openScenarioBook(openedDraft.status === "ok", eventUi.scenarioSnapshot(), openedDraft.status === "ok" ? (sections.book ?? null) : null);
 useHistory();
 eventUi.source.addEventListener("input", rememberEventText);
 eventUi.source.addEventListener("compositionend", () => {

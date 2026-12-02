@@ -13,7 +13,7 @@
 
 - [Реализация f logic](0001-epic-_-f-logic-implementation/0000-f-logic-implementation.md) — эпик `done` (01.12.2026): задачи 0001–0023 выполнены, 0024 и 0025 отменены; контракт дополнительных средств — [future-tools.md](../docs/specs/future-tools.md).
 
-- [Первый эпик правок: редактор кода](0002-epic-_-editor-first-revision/0000-editor-first-revision.md) — `in-progress` с 02.12.2026. Задачи 0001–0006 завершены. Запланирована [0007 — подсказки без учёта регистра](0002-epic-_-editor-first-revision/0007-task-_-case-insensitive-completion/0000-case-insensitive-completion.md).
+- [Первый эпик правок: редактор кода](0002-epic-_-editor-first-revision/0000-editor-first-revision.md) — `done` (02.12.2026): задачи 0001–0007 завершены, в том числе [подсказки без учёта регистра](0002-epic-_-editor-first-revision/0007-task-_-case-insensitive-completion/0000-case-insensitive-completion.md).
 
 - [Второй раунд правок: редактор и интерфейс](0003-epic-_-revision-backlog/0000-revision-backlog.md) — девять завершённых задач по 13 замечаниям. Задача документации перенесена в эпик 0004 под номером 0001; эпик 0003 — done.
 
@@ -27,4 +27,4 @@
 
 - [Разделы проекта](0007-epic-_-project-sections/0000-project-sections.md) — экспериментальный эпик 0007 в ветке `codex/project-sections`.
 
-- [Компактные панели управления на телефоне](0008-task-_-mobile-control-layout/0000-mobile-control-layout.md) — задача 0008, `planned`. Пульт, видимость результатов шага и раскладка экранов по итогам аудита.
+- [Компактные панели управления на телефоне](0008-task-_-mobile-control-layout/0000-mobile-control-layout.md) — задача 0008, `done` (02.12.2026). Пульт, видимость результатов шага и раскладка по итогам аудита; проверка — [media/verification.md](0008-task-_-mobile-control-layout/media/verification.md).

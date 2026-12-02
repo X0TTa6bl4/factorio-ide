@@ -1,24 +1,11 @@
 {
-  "description": "Очередь после merge mobile-settings: эпик 0005 → 0002/0007 → 0006 → 0008.",
+  "description": "Эпик 0007 — разделы проекта (ветка codex/project-sections).",
   "phases": [
     {
-      "epic": "0005",
+      "epic": "0007",
+      "tasks": ["0001", "0002", "0003", "0005", "0004", "0006"],
       "mode": "remaining",
-      "order": "epic"
-    },
-    {
-      "epic": "0002",
-      "tasks": ["0007"],
-      "mode": "explicit"
-    },
-    {
-      "epic": "0006",
-      "mode": "remaining",
-      "order": "epic"
-    },
-    {
-      "top": "0008",
-      "mode": "task"
+      "order": "explicit"
     }
   ]
 }

@@ -178,6 +178,22 @@ export function createConfigurationEditor(options = {}) {
       if (after) state.caret = after;
       return { changed: true, revision: state.revision, pairs: copyPairs(state.autoPairs), diagnostics: editor.diagnostics };
     },
+    showText(next) {
+      if (typeof next !== "string") throw new ConfigError("invalid-document", "Документ должен быть строкой");
+      if (next === state.text) return { changed: false, revision: state.revision };
+      dropRun();
+      state.text = next;
+      state.boundText = null;
+      state.identities = [];
+      state.undo = [];
+      state.redo = [];
+      state.caret = { start: 0, end: 0 };
+      state.autoPairs = [];
+      state.cache = null;
+      state.revision += 1;
+      commit(false);
+      return { changed: true, revision: state.revision, diagnostics: editor.diagnostics };
+    },
     rememberPairs(pairs) {
       state.autoPairs = copyPairs(pairs);
       return { pairs: copyPairs(state.autoPairs) };

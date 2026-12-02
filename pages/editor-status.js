@@ -127,14 +127,19 @@ function placeLine(item, line, column) {
 export function presentDiagnostic(item, text, revision = null) {
   const reason = plainMessage(item?.message) || "Проверка не прошла. Причина не распознана; смотрите известный блок или текст сценария.";
   const action = ACTION[item?.code] || "";
+  const atHome = item?.home !== false;
   const stale = revision != null && item?.revision != null && item.revision !== revision;
-  const raw = stale ? null : located(item?.range);
-  const binding = bindingOf(item, raw);
+  const raw = !atHome || stale ? null : located(item?.range);
+  const binding = bindingOf(item, raw ?? (atHome ? null : located(item?.range)));
   const exact = Boolean(raw) && binding !== "block" && binding !== "document" && item?.precise !== false;
   const blockJump = Boolean(raw) && binding === "block";
   const range = exact || blockJump ? raw : null;
-  const line = range ? lineOf(text, range.start) : null;
-  const column = exact ? columnOf(text, range.start) : null;
+  const sourceRange = located(item?.range);
+  const line = !atHome && Number.isInteger(item?.line)
+    ? item.line
+    : (range ? lineOf(text, range.start) : null);
+  const column = atHome && exact ? columnOf(text, range.start) : null;
+  const storedPlace = !atHome && typeof item?.place === "string" && item.place !== "" ? item.place : "";
   return {
     code: item?.code ?? "",
     field: item?.field ?? "",
@@ -144,9 +149,11 @@ export function presentDiagnostic(item, text, revision = null) {
     phase: item?.phase === "init" || item?.phase === "main" ? item.phase : "",
     binding,
     sentence: sentence(reason, action),
-    place: placeLine({ ...item, binding }, line, column),
+    place: storedPlace || placeLine({ ...item, binding }, line, column),
     jumpLabel: binding === "block" ? "К блоку" : "К месту",
     range,
+    sourceRange,
+    sectionId: typeof item?.sectionId === "string" ? item.sectionId : "",
     line,
     column,
   };

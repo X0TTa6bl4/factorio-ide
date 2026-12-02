@@ -1,6 +1,6 @@
 ---
 type: epic
-status: in-progress
+status: done
 priority: high
 created: 2026-11-19
 updated: 2026-12-02
