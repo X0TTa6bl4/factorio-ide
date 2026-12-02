@@ -25,6 +25,8 @@
 
 - [Событийные сценарии на проводах рабочей схемы](0006-epic-_-event-scenarios-on-scheme/0000-event-scenarios-on-scheme.md) — эпик `done` (02.12.2026): задачи 0001–0005 выполнены. Приёмка двух станций — [0005](0006-epic-_-event-scenarios-on-scheme/0005-task-_-two-stations-acceptance/media/verification.md).
 
-- [Разделы проекта](0007-epic-_-project-sections/0000-project-sections.md) — экспериментальный эпик 0007 в ветке `codex/project-sections`.
+- [Разделы проекта](0007-epic-_-project-sections/0000-project-sections.md) — экспериментальный эпик 0007 в ветке `codex/project-sections`. Задачи 0001–0005 выполнены, приёмка — [0004](0007-epic-_-project-sections/0004-task-_-trial-acceptance/media/verification.md). Задача 0006 ещё не сделана, эпик `planned`.
 
 - [Компактные панели управления на телефоне](0008-task-_-mobile-control-layout/0000-mobile-control-layout.md) — задача 0008, `done` (02.12.2026). Пульт, видимость результатов шага и раскладка по итогам аудита; проверка — [media/verification.md](0008-task-_-mobile-control-layout/media/verification.md).
+
+- [Правки workbench, дерева и настроек](0009-epic-_-workbench-ui-polish/0000-workbench-ui-polish.md) — эпик 0009, `planned`. Подготовлены 13 дочерних задач, включая событийные примеры в документации и сквозную приёмку. Исходный список правок — [media/review-2026-12-02.md](0009-epic-_-workbench-ui-polish/media/review-2026-12-02.md) (28 пунктов, обзор в Chrome 02.12.2026).
