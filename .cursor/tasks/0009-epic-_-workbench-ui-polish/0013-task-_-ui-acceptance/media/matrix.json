@@ -1,0 +1,1894 @@
+{
+  "environment": {
+    "browser": "Playwright Chromium, headless",
+    "realPhone": false,
+    "realKeyboard": false,
+    "pointerDesktop": "мышь и клавиатура Playwright",
+    "touch": "эмуляция hasTouch и visualViewport, не физический телефон",
+    "cursor": {
+      "repeated": false,
+      "source": "0010",
+      "fact": "Инструмент выбора Cursor в этом прогоне не включался. По записи 0010 окна имени и настроек открываются через dialog.show() в слое страницы: указатель доходит до поля имени, «Сохранить» и «Переносить длинные строки». Жест, который кладёт элемент в черновик чата, не отправлялся. Раскрытый список типа остаётся popover и может закрывать метку выбора."
+    }
+  },
+  "entries": [
+    {
+      "views": [
+        "Код",
+        "Сети",
+        "События"
+      ],
+      "tree": "Дерево",
+      "statusHeight": 0,
+      "pathname": "/",
+      "errors": []
+    },
+    {
+      "views": [
+        "Код",
+        "Сети",
+        "События"
+      ],
+      "tree": "Дерево",
+      "statusHeight": 0,
+      "pathname": "/pages/configure/",
+      "errors": []
+    },
+    {
+      "views": [
+        "Код",
+        "Сети",
+        "События"
+      ],
+      "tree": "Дерево",
+      "statusHeight": 0,
+      "pathname": "/factorio-ide/",
+      "errors": []
+    }
+  ],
+  "project": {
+    "route": "/",
+    "sections": [
+      "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+      "Южная",
+      "Связь",
+      "Пустой"
+    ],
+    "folders": [
+      "Станции",
+      "Грузовые"
+    ],
+    "globalWire": "green_link",
+    "event": "note",
+    "tick": "0"
+  },
+  "widths": [
+    {
+      "width": 320,
+      "tree": {
+        "viewport": 320,
+        "horizontalScroll": false,
+        "scrollWidth": 320,
+        "clientWidth": 320,
+        "networks": "true",
+        "narrow": "",
+        "primary": "code",
+        "center": {
+          "width": 304,
+          "height": 630,
+          "hidden": false
+        },
+        "events": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventField": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventSide": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventLayout": "split",
+        "networksColumn": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "codeField": {
+          "width": 284,
+          "height": 558,
+          "hidden": false
+        },
+        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedReachable": true,
+        "statusHeight": 0
+      },
+      "codeOpen": {
+        "viewport": 320,
+        "horizontalScroll": false,
+        "scrollWidth": 320,
+        "clientWidth": 320,
+        "networks": "true",
+        "narrow": "networks",
+        "primary": "code",
+        "center": {
+          "width": 304,
+          "height": 72,
+          "hidden": false
+        },
+        "events": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventField": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventSide": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventLayout": "split",
+        "networksColumn": {
+          "width": 304,
+          "height": 542,
+          "hidden": false
+        },
+        "codeField": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedReachable": false,
+        "statusHeight": 0
+      },
+      "codeClosed": {
+        "viewport": 320,
+        "horizontalScroll": false,
+        "scrollWidth": 320,
+        "clientWidth": 320,
+        "networks": "true",
+        "narrow": "",
+        "primary": "code",
+        "center": {
+          "width": 304,
+          "height": 630,
+          "hidden": false
+        },
+        "events": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventField": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventSide": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventLayout": "split",
+        "networksColumn": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "codeField": {
+          "width": 284,
+          "height": 558,
+          "hidden": false
+        },
+        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedReachable": false,
+        "statusHeight": 0
+      },
+      "eventsClosed": {
+        "viewport": 320,
+        "horizontalScroll": false,
+        "scrollWidth": 320,
+        "clientWidth": 320,
+        "networks": "true",
+        "narrow": "",
+        "primary": "events",
+        "center": {
+          "width": 304,
+          "height": 630,
+          "hidden": false
+        },
+        "events": {
+          "width": 302,
+          "height": 558,
+          "hidden": false
+        },
+        "eventField": {
+          "width": 284,
+          "height": 519,
+          "hidden": false
+        },
+        "eventSide": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventLayout": "stack",
+        "networksColumn": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "codeField": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedReachable": false,
+        "statusHeight": 0
+      },
+      "eventsOpen": {
+        "viewport": 320,
+        "horizontalScroll": false,
+        "scrollWidth": 320,
+        "clientWidth": 320,
+        "networks": "true",
+        "narrow": "networks",
+        "primary": "events",
+        "center": {
+          "width": 304,
+          "height": 72,
+          "hidden": false
+        },
+        "events": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventField": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventSide": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventLayout": "stack",
+        "networksColumn": {
+          "width": 304,
+          "height": 542,
+          "hidden": false
+        },
+        "codeField": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedReachable": false,
+        "statusHeight": 0
+      },
+      "networks": {
+        "viewport": 320,
+        "horizontalScroll": false,
+        "scrollWidth": 320,
+        "clientWidth": 320,
+        "networks": "true",
+        "narrow": "networks",
+        "primary": "events",
+        "center": {
+          "width": 304,
+          "height": 72,
+          "hidden": false
+        },
+        "events": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventField": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventSide": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventLayout": "stack",
+        "networksColumn": {
+          "width": 304,
+          "height": 542,
+          "hidden": false
+        },
+        "codeField": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedReachable": false,
+        "statusHeight": 0
+      },
+      "bindings": {
+        "width": 304,
+        "x": 8
+      }
+    },
+    {
+      "width": 390,
+      "tree": {
+        "viewport": 390,
+        "horizontalScroll": false,
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "networks": "true",
+        "narrow": "networks",
+        "primary": "events",
+        "center": {
+          "width": 374,
+          "height": 72,
+          "hidden": false
+        },
+        "events": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventField": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventSide": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventLayout": "stack",
+        "networksColumn": {
+          "width": 374,
+          "height": 542,
+          "hidden": false
+        },
+        "codeField": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedReachable": true,
+        "statusHeight": 0
+      },
+      "codeOpen": {
+        "viewport": 390,
+        "horizontalScroll": false,
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "networks": "true",
+        "narrow": "networks",
+        "primary": "code",
+        "center": {
+          "width": 374,
+          "height": 72,
+          "hidden": false
+        },
+        "events": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventField": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventSide": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventLayout": "stack",
+        "networksColumn": {
+          "width": 374,
+          "height": 542,
+          "hidden": false
+        },
+        "codeField": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedReachable": false,
+        "statusHeight": 0
+      },
+      "codeClosed": {
+        "viewport": 390,
+        "horizontalScroll": false,
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "networks": "true",
+        "narrow": "",
+        "primary": "code",
+        "center": {
+          "width": 374,
+          "height": 630,
+          "hidden": false
+        },
+        "events": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventField": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventSide": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventLayout": "stack",
+        "networksColumn": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "codeField": {
+          "width": 354,
+          "height": 558,
+          "hidden": false
+        },
+        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedReachable": false,
+        "statusHeight": 0
+      },
+      "eventsClosed": {
+        "viewport": 390,
+        "horizontalScroll": false,
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "networks": "true",
+        "narrow": "",
+        "primary": "events",
+        "center": {
+          "width": 374,
+          "height": 630,
+          "hidden": false
+        },
+        "events": {
+          "width": 372,
+          "height": 558,
+          "hidden": false
+        },
+        "eventField": {
+          "width": 354,
+          "height": 519,
+          "hidden": false
+        },
+        "eventSide": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventLayout": "stack",
+        "networksColumn": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "codeField": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedReachable": false,
+        "statusHeight": 0
+      },
+      "eventsOpen": {
+        "viewport": 390,
+        "horizontalScroll": false,
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "networks": "true",
+        "narrow": "networks",
+        "primary": "events",
+        "center": {
+          "width": 374,
+          "height": 72,
+          "hidden": false
+        },
+        "events": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventField": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventSide": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventLayout": "stack",
+        "networksColumn": {
+          "width": 374,
+          "height": 542,
+          "hidden": false
+        },
+        "codeField": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedReachable": false,
+        "statusHeight": 0
+      },
+      "networks": {
+        "viewport": 390,
+        "horizontalScroll": false,
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "networks": "true",
+        "narrow": "networks",
+        "primary": "events",
+        "center": {
+          "width": 374,
+          "height": 72,
+          "hidden": false
+        },
+        "events": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventField": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventSide": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventLayout": "stack",
+        "networksColumn": {
+          "width": 374,
+          "height": 542,
+          "hidden": false
+        },
+        "codeField": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedReachable": false,
+        "statusHeight": 0
+      },
+      "bindings": {
+        "width": 374,
+        "x": 8
+      }
+    },
+    {
+      "width": 900,
+      "tree": {
+        "viewport": 900,
+        "horizontalScroll": false,
+        "scrollWidth": 900,
+        "clientWidth": 900,
+        "networks": "true",
+        "narrow": "networks",
+        "primary": "events",
+        "center": {
+          "width": 884,
+          "height": 72,
+          "hidden": false
+        },
+        "events": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventField": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventSide": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventLayout": "stack",
+        "networksColumn": {
+          "width": 884,
+          "height": 742,
+          "hidden": false
+        },
+        "codeField": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedReachable": true,
+        "statusHeight": 0
+      },
+      "codeOpen": {
+        "viewport": 900,
+        "horizontalScroll": false,
+        "scrollWidth": 900,
+        "clientWidth": 900,
+        "networks": "true",
+        "narrow": "networks",
+        "primary": "code",
+        "center": {
+          "width": 884,
+          "height": 72,
+          "hidden": false
+        },
+        "events": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventField": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventSide": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventLayout": "stack",
+        "networksColumn": {
+          "width": 884,
+          "height": 742,
+          "hidden": false
+        },
+        "codeField": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedReachable": false,
+        "statusHeight": 0
+      },
+      "codeClosed": {
+        "viewport": 900,
+        "horizontalScroll": false,
+        "scrollWidth": 900,
+        "clientWidth": 900,
+        "networks": "true",
+        "narrow": "",
+        "primary": "code",
+        "center": {
+          "width": 884,
+          "height": 830,
+          "hidden": false
+        },
+        "events": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventField": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventSide": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventLayout": "stack",
+        "networksColumn": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "codeField": {
+          "width": 864,
+          "height": 758,
+          "hidden": false
+        },
+        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedReachable": false,
+        "statusHeight": 0
+      },
+      "eventsClosed": {
+        "viewport": 900,
+        "horizontalScroll": false,
+        "scrollWidth": 900,
+        "clientWidth": 900,
+        "networks": "true",
+        "narrow": "",
+        "primary": "events",
+        "center": {
+          "width": 884,
+          "height": 830,
+          "hidden": false
+        },
+        "events": {
+          "width": 882,
+          "height": 758,
+          "hidden": false
+        },
+        "eventField": {
+          "width": 616,
+          "height": 719,
+          "hidden": false
+        },
+        "eventSide": {
+          "width": 240,
+          "height": 758,
+          "hidden": false
+        },
+        "eventLayout": "split",
+        "networksColumn": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "codeField": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedReachable": false,
+        "statusHeight": 0
+      },
+      "eventsOpen": {
+        "viewport": 900,
+        "horizontalScroll": false,
+        "scrollWidth": 900,
+        "clientWidth": 900,
+        "networks": "true",
+        "narrow": "networks",
+        "primary": "events",
+        "center": {
+          "width": 884,
+          "height": 72,
+          "hidden": false
+        },
+        "events": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventField": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventSide": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventLayout": "split",
+        "networksColumn": {
+          "width": 884,
+          "height": 742,
+          "hidden": false
+        },
+        "codeField": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedReachable": false,
+        "statusHeight": 0
+      },
+      "networks": {
+        "viewport": 900,
+        "horizontalScroll": false,
+        "scrollWidth": 900,
+        "clientWidth": 900,
+        "networks": "true",
+        "narrow": "networks",
+        "primary": "events",
+        "center": {
+          "width": 884,
+          "height": 72,
+          "hidden": false
+        },
+        "events": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventField": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventSide": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventLayout": "split",
+        "networksColumn": {
+          "width": 884,
+          "height": 742,
+          "hidden": false
+        },
+        "codeField": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedReachable": false,
+        "statusHeight": 0
+      },
+      "bindings": {
+        "width": 884,
+        "x": 8
+      }
+    },
+    {
+      "width": 901,
+      "tree": {
+        "viewport": 901,
+        "horizontalScroll": false,
+        "scrollWidth": 901,
+        "clientWidth": 901,
+        "networks": "true",
+        "narrow": "",
+        "primary": "events",
+        "center": {
+          "width": 365,
+          "height": 779,
+          "hidden": false
+        },
+        "events": {
+          "width": 363,
+          "height": 697,
+          "hidden": false
+        },
+        "eventField": {
+          "width": 345,
+          "height": 648,
+          "hidden": false
+        },
+        "eventSide": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventLayout": "stack",
+        "networksColumn": {
+          "width": 256,
+          "height": 779,
+          "hidden": false
+        },
+        "codeField": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedReachable": true,
+        "statusHeight": 0
+      },
+      "codeOpen": {
+        "viewport": 901,
+        "horizontalScroll": false,
+        "scrollWidth": 901,
+        "clientWidth": 901,
+        "networks": "true",
+        "narrow": "",
+        "primary": "code",
+        "center": {
+          "width": 365,
+          "height": 779,
+          "hidden": false
+        },
+        "events": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventField": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventSide": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventLayout": "stack",
+        "networksColumn": {
+          "width": 256,
+          "height": 779,
+          "hidden": false
+        },
+        "codeField": {
+          "width": 345,
+          "height": 697,
+          "hidden": false
+        },
+        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedReachable": true,
+        "statusHeight": 0
+      },
+      "codeClosed": {
+        "viewport": 901,
+        "horizontalScroll": false,
+        "scrollWidth": 901,
+        "clientWidth": 901,
+        "networks": "false",
+        "narrow": "",
+        "primary": "code",
+        "center": {
+          "width": 637,
+          "height": 779,
+          "hidden": false
+        },
+        "events": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventField": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventSide": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventLayout": "stack",
+        "networksColumn": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "codeField": {
+          "width": 617,
+          "height": 697,
+          "hidden": false
+        },
+        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedReachable": true,
+        "statusHeight": 0
+      },
+      "eventsClosed": {
+        "viewport": 901,
+        "horizontalScroll": false,
+        "scrollWidth": 901,
+        "clientWidth": 901,
+        "networks": "false",
+        "narrow": "",
+        "primary": "events",
+        "center": {
+          "width": 637,
+          "height": 779,
+          "hidden": false
+        },
+        "events": {
+          "width": 635,
+          "height": 697,
+          "hidden": false
+        },
+        "eventField": {
+          "width": 617,
+          "height": 648,
+          "hidden": false
+        },
+        "eventSide": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventLayout": "stack",
+        "networksColumn": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "codeField": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedReachable": true,
+        "statusHeight": 0
+      },
+      "eventsOpen": {
+        "viewport": 901,
+        "horizontalScroll": false,
+        "scrollWidth": 901,
+        "clientWidth": 901,
+        "networks": "true",
+        "narrow": "",
+        "primary": "events",
+        "center": {
+          "width": 365,
+          "height": 779,
+          "hidden": false
+        },
+        "events": {
+          "width": 363,
+          "height": 697,
+          "hidden": false
+        },
+        "eventField": {
+          "width": 345,
+          "height": 648,
+          "hidden": false
+        },
+        "eventSide": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventLayout": "stack",
+        "networksColumn": {
+          "width": 256,
+          "height": 779,
+          "hidden": false
+        },
+        "codeField": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedReachable": true,
+        "statusHeight": 0
+      },
+      "networks": {
+        "viewport": 901,
+        "horizontalScroll": false,
+        "scrollWidth": 901,
+        "clientWidth": 901,
+        "networks": "true",
+        "narrow": "",
+        "primary": "events",
+        "center": {
+          "width": 365,
+          "height": 779,
+          "hidden": false
+        },
+        "events": {
+          "width": 363,
+          "height": 697,
+          "hidden": false
+        },
+        "eventField": {
+          "width": 345,
+          "height": 648,
+          "hidden": false
+        },
+        "eventSide": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventLayout": "stack",
+        "networksColumn": {
+          "width": 256,
+          "height": 779,
+          "hidden": false
+        },
+        "codeField": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedReachable": true,
+        "statusHeight": 0
+      },
+      "bindings": {
+        "width": 360,
+        "x": 533
+      }
+    },
+    {
+      "width": 1024,
+      "tree": {
+        "viewport": 1024,
+        "horizontalScroll": false,
+        "scrollWidth": 1024,
+        "clientWidth": 1024,
+        "networks": "true",
+        "narrow": "",
+        "primary": "events",
+        "center": {
+          "width": 488,
+          "height": 779,
+          "hidden": false
+        },
+        "events": {
+          "width": 486,
+          "height": 697,
+          "hidden": false
+        },
+        "eventField": {
+          "width": 468,
+          "height": 648,
+          "hidden": false
+        },
+        "eventSide": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventLayout": "stack",
+        "networksColumn": {
+          "width": 256,
+          "height": 779,
+          "hidden": false
+        },
+        "codeField": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedReachable": true,
+        "statusHeight": 0
+      },
+      "codeOpen": {
+        "viewport": 1024,
+        "horizontalScroll": false,
+        "scrollWidth": 1024,
+        "clientWidth": 1024,
+        "networks": "true",
+        "narrow": "",
+        "primary": "code",
+        "center": {
+          "width": 488,
+          "height": 779,
+          "hidden": false
+        },
+        "events": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventField": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventSide": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventLayout": "stack",
+        "networksColumn": {
+          "width": 256,
+          "height": 779,
+          "hidden": false
+        },
+        "codeField": {
+          "width": 468,
+          "height": 697,
+          "hidden": false
+        },
+        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedReachable": true,
+        "statusHeight": 0
+      },
+      "codeClosed": {
+        "viewport": 1024,
+        "horizontalScroll": false,
+        "scrollWidth": 1024,
+        "clientWidth": 1024,
+        "networks": "false",
+        "narrow": "",
+        "primary": "code",
+        "center": {
+          "width": 760,
+          "height": 779,
+          "hidden": false
+        },
+        "events": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventField": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventSide": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventLayout": "stack",
+        "networksColumn": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "codeField": {
+          "width": 740,
+          "height": 697,
+          "hidden": false
+        },
+        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedReachable": true,
+        "statusHeight": 0
+      },
+      "eventsClosed": {
+        "viewport": 1024,
+        "horizontalScroll": false,
+        "scrollWidth": 1024,
+        "clientWidth": 1024,
+        "networks": "false",
+        "narrow": "",
+        "primary": "events",
+        "center": {
+          "width": 760,
+          "height": 779,
+          "hidden": false
+        },
+        "events": {
+          "width": 758,
+          "height": 697,
+          "hidden": false
+        },
+        "eventField": {
+          "width": 492,
+          "height": 648,
+          "hidden": false
+        },
+        "eventSide": {
+          "width": 240,
+          "height": 697,
+          "hidden": false
+        },
+        "eventLayout": "split",
+        "networksColumn": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "codeField": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedReachable": true,
+        "statusHeight": 0
+      },
+      "eventsOpen": {
+        "viewport": 1024,
+        "horizontalScroll": false,
+        "scrollWidth": 1024,
+        "clientWidth": 1024,
+        "networks": "true",
+        "narrow": "",
+        "primary": "events",
+        "center": {
+          "width": 488,
+          "height": 779,
+          "hidden": false
+        },
+        "events": {
+          "width": 486,
+          "height": 697,
+          "hidden": false
+        },
+        "eventField": {
+          "width": 468,
+          "height": 648,
+          "hidden": false
+        },
+        "eventSide": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventLayout": "stack",
+        "networksColumn": {
+          "width": 256,
+          "height": 779,
+          "hidden": false
+        },
+        "codeField": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedReachable": true,
+        "statusHeight": 0
+      },
+      "networks": {
+        "viewport": 1024,
+        "horizontalScroll": false,
+        "scrollWidth": 1024,
+        "clientWidth": 1024,
+        "networks": "true",
+        "narrow": "",
+        "primary": "events",
+        "center": {
+          "width": 488,
+          "height": 779,
+          "hidden": false
+        },
+        "events": {
+          "width": 486,
+          "height": 697,
+          "hidden": false
+        },
+        "eventField": {
+          "width": 468,
+          "height": 648,
+          "hidden": false
+        },
+        "eventSide": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventLayout": "stack",
+        "networksColumn": {
+          "width": 256,
+          "height": 779,
+          "hidden": false
+        },
+        "codeField": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedReachable": true,
+        "statusHeight": 0
+      },
+      "bindings": {
+        "width": 360,
+        "x": 656
+      }
+    },
+    {
+      "width": 1440,
+      "tree": {
+        "viewport": 1440,
+        "horizontalScroll": false,
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "networks": "true",
+        "narrow": "",
+        "primary": "events",
+        "center": {
+          "width": 773,
+          "height": 779,
+          "hidden": false
+        },
+        "events": {
+          "width": 771,
+          "height": 697,
+          "hidden": false
+        },
+        "eventField": {
+          "width": 505,
+          "height": 648,
+          "hidden": false
+        },
+        "eventSide": {
+          "width": 240,
+          "height": 697,
+          "hidden": false
+        },
+        "eventLayout": "split",
+        "networksColumn": {
+          "width": 387,
+          "height": 779,
+          "hidden": false
+        },
+        "codeField": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedReachable": true,
+        "statusHeight": 0
+      },
+      "codeOpen": {
+        "viewport": 1440,
+        "horizontalScroll": false,
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "networks": "true",
+        "narrow": "",
+        "primary": "code",
+        "center": {
+          "width": 773,
+          "height": 779,
+          "hidden": false
+        },
+        "events": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventField": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventSide": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventLayout": "split",
+        "networksColumn": {
+          "width": 387,
+          "height": 779,
+          "hidden": false
+        },
+        "codeField": {
+          "width": 753,
+          "height": 697,
+          "hidden": false
+        },
+        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedReachable": true,
+        "statusHeight": 0
+      },
+      "codeClosed": {
+        "viewport": 1440,
+        "horizontalScroll": false,
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "networks": "false",
+        "narrow": "",
+        "primary": "code",
+        "center": {
+          "width": 1176,
+          "height": 779,
+          "hidden": false
+        },
+        "events": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventField": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventSide": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "eventLayout": "split",
+        "networksColumn": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "codeField": {
+          "width": 1156,
+          "height": 697,
+          "hidden": false
+        },
+        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedReachable": true,
+        "statusHeight": 0
+      },
+      "eventsClosed": {
+        "viewport": 1440,
+        "horizontalScroll": false,
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "networks": "false",
+        "narrow": "",
+        "primary": "events",
+        "center": {
+          "width": 1176,
+          "height": 779,
+          "hidden": false
+        },
+        "events": {
+          "width": 1174,
+          "height": 697,
+          "hidden": false
+        },
+        "eventField": {
+          "width": 908,
+          "height": 648,
+          "hidden": false
+        },
+        "eventSide": {
+          "width": 240,
+          "height": 697,
+          "hidden": false
+        },
+        "eventLayout": "split",
+        "networksColumn": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "codeField": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedReachable": true,
+        "statusHeight": 0
+      },
+      "eventsOpen": {
+        "viewport": 1440,
+        "horizontalScroll": false,
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "networks": "true",
+        "narrow": "",
+        "primary": "events",
+        "center": {
+          "width": 773,
+          "height": 779,
+          "hidden": false
+        },
+        "events": {
+          "width": 771,
+          "height": 697,
+          "hidden": false
+        },
+        "eventField": {
+          "width": 505,
+          "height": 648,
+          "hidden": false
+        },
+        "eventSide": {
+          "width": 240,
+          "height": 697,
+          "hidden": false
+        },
+        "eventLayout": "split",
+        "networksColumn": {
+          "width": 387,
+          "height": 779,
+          "hidden": false
+        },
+        "codeField": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedReachable": true,
+        "statusHeight": 0
+      },
+      "networks": {
+        "viewport": 1440,
+        "horizontalScroll": false,
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "networks": "true",
+        "narrow": "",
+        "primary": "events",
+        "center": {
+          "width": 773,
+          "height": 779,
+          "hidden": false
+        },
+        "events": {
+          "width": 771,
+          "height": 697,
+          "hidden": false
+        },
+        "eventField": {
+          "width": 505,
+          "height": 648,
+          "hidden": false
+        },
+        "eventSide": {
+          "width": 240,
+          "height": 697,
+          "hidden": false
+        },
+        "eventLayout": "split",
+        "networksColumn": {
+          "width": 387,
+          "height": 779,
+          "hidden": false
+        },
+        "codeField": {
+          "width": 0,
+          "height": 0,
+          "hidden": true
+        },
+        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedReachable": true,
+        "statusHeight": 0
+      },
+      "bindings": {
+        "width": 360,
+        "x": 1072
+      }
+    }
+  ],
+  "keyboard": {
+    "route": "/",
+    "input": "клавиатура",
+    "tabReturns": "code",
+    "boxesStable": true,
+    "outline": {
+      "style": "solid",
+      "width": "1px",
+      "offset": "1px",
+      "color": "rgb(168, 177, 159)"
+    },
+    "escapeClosesRowMenu": true
+  },
+  "touch": {
+    "route": "/",
+    "input": "касание Playwright и эмуляция visualViewport",
+    "realPhone": false,
+    "coarse": true,
+    "typedAndUndone": true,
+    "caretScrolled": true,
+    "shellTop": "220px"
+  },
+  "settings": {
+    "route": "/",
+    "reset": true,
+    "fontSize": "12px",
+    "wrap": "off",
+    "stored": "{\"version\":1,\"fontSize\":12,\"wrap\":false,\"formats\":{}}"
+  },
+  "retype": {
+    "route": "/",
+    "section": "Пустой",
+    "escapeKeepsLocal": true,
+    "appliedBothWays": true,
+    "typeDialogModal": true
+  },
+  "panelReturn": {
+    "route": "/ → документация → редактор",
+    "localSignals": "collapsed",
+    "globalSignals": "open",
+    "folder": "Станции collapsed",
+    "playback": "paused",
+    "tick": "—"
+  },
+  "pause": {
+    "route": "/",
+    "fieldClickKeepsRunning": true,
+    "windowBlurPauses": true,
+    "tickAfterBlur": "2",
+    "focusDoesNotResume": true
+  },
+  "guides": {
+    "route": "/pages/docs/",
+    "station": true,
+    "train": true,
+    "oldLinks": [
+      {
+        "from": "trains",
+        "to": "event-entity-station",
+        "hash": "#event-entity-station"
+      },
+      {
+        "from": "trains-example",
+        "to": "event-entity-station",
+        "hash": "#event-entity-station"
+      },
+      {
+        "from": "trains-limits",
+        "to": "event-entity-limits",
+        "hash": "#event-entity-limits"
+      }
+    ],
+    "horizontalScroll": false
+  },
+  "controls": [
+    {
+      "width": 1440,
+      "sample": {
+        "button": 36,
+        "buttonHeight": 36,
+        "padding": "4px",
+        "openColor": "rgb(231, 182, 108)",
+        "openBackground": "rgb(41, 46, 40)",
+        "closedColor": "rgb(168, 177, 159)",
+        "closedBackground": "rgba(0, 0, 0, 0)",
+        "below": 8,
+        "side": 6,
+        "cellPadding": "4px 8px",
+        "signalMode": 0,
+        "horizontalScroll": false
+      },
+      "block": {
+        "height": "36px",
+        "padding": "0px 8px",
+        "background": "rgb(18, 21, 18)",
+        "color": "rgb(237, 240, 230)",
+        "border": "1px solid rgb(62, 69, 59)"
+      },
+      "template": {
+        "height": "42px",
+        "padding": "9px 11px",
+        "background": "rgb(18, 21, 18)",
+        "color": "rgb(237, 240, 230)",
+        "border": "1px solid rgb(62, 69, 59)"
+      },
+      "formatType": {
+        "height": "42px",
+        "padding": "9px 11px",
+        "background": "rgb(18, 21, 18)",
+        "color": "rgb(237, 240, 230)",
+        "border": "1px solid rgb(62, 69, 59)"
+      },
+      "direction": [
+        {
+          "pressed": "false",
+          "color": "rgb(168, 177, 159)",
+          "border": "rgb(62, 69, 59)",
+          "background": "rgb(41, 46, 40)",
+          "width": "1px"
+        },
+        {
+          "pressed": "true",
+          "color": "rgb(231, 182, 108)",
+          "border": "rgb(231, 182, 108)",
+          "background": "rgb(41, 46, 40)",
+          "width": "1px"
+        }
+      ],
+      "debugTabs": [
+        {
+          "pressed": "false",
+          "color": "rgb(168, 177, 159)",
+          "border": "rgb(62, 69, 59)",
+          "background": "rgb(41, 46, 40)",
+          "width": "1px"
+        },
+        {
+          "pressed": "true",
+          "color": "rgb(231, 182, 108)",
+          "border": "rgb(231, 182, 108)",
+          "background": "rgb(41, 46, 40)",
+          "width": "1px"
+        }
+      ],
+      "focused": {
+        "outline": "1px",
+        "offset": "1px",
+        "color": "rgb(168, 177, 159)",
+        "visible": true,
+        "active": true,
+        "shifted": false
+      },
+      "drawerClose": 0,
+      "discrepancies": []
+    },
+    {
+      "width": 390,
+      "sample": {
+        "button": 26,
+        "buttonHeight": 26,
+        "padding": "4px",
+        "openColor": "rgb(231, 182, 108)",
+        "openBackground": "rgb(41, 46, 40)",
+        "closedColor": "rgb(168, 177, 159)",
+        "closedBackground": "rgba(0, 0, 0, 0)",
+        "below": 8,
+        "side": 6,
+        "cellPadding": "4px 8px",
+        "signalMode": 0,
+        "horizontalScroll": false
+      },
+      "block": {
+        "height": "26px",
+        "padding": "0px 8px",
+        "background": "rgb(18, 21, 18)",
+        "color": "rgb(237, 240, 230)",
+        "border": "1px solid rgb(62, 69, 59)"
+      },
+      "template": {
+        "height": "42px",
+        "padding": "9px 11px",
+        "background": "rgb(18, 21, 18)",
+        "color": "rgb(237, 240, 230)",
+        "border": "1px solid rgb(62, 69, 59)"
+      },
+      "formatType": {
+        "height": "42px",
+        "padding": "9px 11px",
+        "background": "rgb(18, 21, 18)",
+        "color": "rgb(237, 240, 230)",
+        "border": "1px solid rgb(62, 69, 59)"
+      },
+      "direction": [
+        {
+          "pressed": "false",
+          "color": "rgb(168, 177, 159)",
+          "border": "rgb(62, 69, 59)",
+          "background": "rgb(41, 46, 40)",
+          "width": "1px"
+        },
+        {
+          "pressed": "true",
+          "color": "rgb(231, 182, 108)",
+          "border": "rgb(231, 182, 108)",
+          "background": "rgb(41, 46, 40)",
+          "width": "1px"
+        }
+      ],
+      "debugTabs": [
+        {
+          "pressed": "false",
+          "color": "rgb(168, 177, 159)",
+          "border": "rgb(62, 69, 59)",
+          "background": "rgb(41, 46, 40)",
+          "width": "1px"
+        },
+        {
+          "pressed": "true",
+          "color": "rgb(231, 182, 108)",
+          "border": "rgb(231, 182, 108)",
+          "background": "rgb(41, 46, 40)",
+          "width": "1px"
+        }
+      ],
+      "focused": {
+        "outline": "1px",
+        "offset": "1px",
+        "color": "rgb(168, 177, 159)",
+        "visible": true,
+        "active": true,
+        "shifted": false
+      },
+      "drawerClose": 0,
+      "discrepancies": []
+    }
+  ],
+  "ok": true
+}

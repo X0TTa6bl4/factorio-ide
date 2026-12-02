@@ -82,10 +82,9 @@ async function stepTo(page, tick) {
 }
 
 async function bindWires(page) {
-  const side = page.locator(".fl-event-side [data-event-edit-bindings]");
-  const narrow = page.locator(".fl-event-narrow-tools [data-event-edit-bindings]");
-  if (await side.isVisible()) await side.click();
-  else await narrow.click();
+  const button = page.locator("[data-event-edit-bindings]");
+  if (!(await button.isVisible())) await page.locator("[data-event-commands] summary").click();
+  await button.click();
   const dialog = page.locator("#event-bindings-dialog");
   await dialog.waitFor();
   await dialog.getByRole("button", { name: "Читает из" }).click();
@@ -131,16 +130,18 @@ test("редактор проводит расписание и сменяет �
   try {
     await loadExample(page, "a");
     await page.getByRole("button", { name: "Пример" }).click();
-    const templates = await page.locator("[data-event-example-template] option").allTextContents();
+    const templates = await page.locator("#event-example-template [role='option']").allTextContents();
     assert.deepEqual(templates, [
       "Импульс на тике 15",
       "B после появления C",
       "C через пять тиков после T",
     ]);
-    await page.locator("[data-event-example-template]").selectOption("delay");
+    await page.locator("#event-example-template .fl-selectbox__control").click();
+    await page.locator("#event-example-template [role='option'][data-value='delay']").click();
     assert.match(await page.locator("[data-event-example-code]").innerText(), /green_5/);
     assert.match(await page.locator("[data-event-example-code]").innerText(), /red_7/);
-    await page.locator("[data-event-example-template]").selectOption("edge");
+    await page.locator("#event-example-template .fl-selectbox__control").click();
+    await page.locator("#event-example-template [role='option'][data-value='edge']").click();
     assert.match(await page.locator("[data-event-example-code]").innerText(), /green_1/);
     assert.match(await page.locator("[data-event-example-code]").innerText(), /red_4/);
     await page.locator("#event-example-dialog").getByRole("button", { name: "Закрыть" }).click();
@@ -158,6 +159,7 @@ test("редактор проводит расписание и сменяет �
     assert.equal(await channel(page, W.seenB, "signal-B"), 0);
     assert.equal(await channel(page, W.pickB, "signal-C"), 0);
     assert.equal(await channel(page, W.edgeB, "signal-B"), 0);
+    await page.getByRole("button", { name: "Подключения блока", exact: true }).click();
     const eventsText = await page.locator(".fl-event-signals").evaluateAll((nodes) => nodes.map((node) => node.innerText).join("\n"));
     assert.match(eventsText, /red_pick_a/);
     assert.match(eventsText, /signal-C/);
