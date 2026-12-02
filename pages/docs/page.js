@@ -2,9 +2,9 @@
 
 import { mountDocumentation } from "../../ui/scripts/docs.js";
 import { bindEditorFocus } from "../../ui/scripts/widgets.js";
-import { fillPaint, mountCodePaint } from "../code-paint.js";
+import { applyCodeWrap, fillPaint, mountCodePaint } from "../code-paint.js";
 import { DISPLAY_PREFERENCES_EVENT } from "../../src/preferences.js";
-import { DOC_GROUPS, DOC_HOME, DOC_SAMPLES, docArticles } from "./content.js";
+import { DOC_ALIASES, DOC_GROUPS, DOC_HOME, DOC_SAMPLES, docArticles } from "./content.js";
 import { mountDocExamples, renderDocExample } from "./examples.js";
 import { exampleLanguage, painterFor } from "./highlight.js";
 
@@ -99,7 +99,7 @@ function fitReadCode(editor) {
   const area = editor.querySelector("textarea");
   const sheet = editor.querySelector(".fl-editor__sheet");
   if (!area || !sheet) return;
-  area.wrap = document.documentElement.dataset.codeWrap === "on" ? "soft" : "off";
+  applyCodeWrap(area, document.documentElement.dataset.codeWrap === "on");
   const style = getComputedStyle(area);
   const fontSize = parseFloat(style.fontSize);
   const parsedLine = parseFloat(style.lineHeight);
@@ -286,6 +286,7 @@ function renderMissing() {
 
 const root = document.querySelector("[data-docs]");
 root.dataset.docHome = DOC_HOME;
+root.dataset.docRedirects = JSON.stringify(DOC_ALIASES);
 const home = root.querySelector("[data-doc-nav-home]");
 home.append(renderTree());
 const host = root.querySelector("[data-doc-articles]");

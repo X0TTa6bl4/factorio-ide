@@ -5,7 +5,7 @@ import test from "node:test";
 import { createConfigurationEditor } from "../../../src/config-editor.js";
 import { paintConfiguration, paintJavaScript } from "../../../pages/code-paint.js";
 import { exampleLanguage } from "../../../pages/docs/highlight.js";
-import { DOC_GROUPS, DOC_SAMPLES, docArticles } from "../../../pages/docs/content.js";
+import { DOC_ALIASES, DOC_GROUPS, DOC_SAMPLES, docArticles } from "../../../pages/docs/content.js";
 import { EVENT_SOURCE } from "../../../pages/event/defaults.js";
 import { RELEASE_NOTE } from "../../../pages/release.js";
 
@@ -104,4 +104,31 @@ test("подсветка не меняет текст примеров конф�
   assert.equal(exampleLanguage("{ ... }"), "");
   assert.equal(exampleLanguage("SignalCount"), "");
   assert.equal(exampleLanguage(EVENT_SOURCE), "javascript");
+});
+
+test("станция и поезд в руководстве — событийные сценарии", () => {
+  const articles = docArticles();
+  const ids = new Set(articles.flatMap((article) => [
+    article.slug,
+    `${article.slug}-also`,
+    ...article.sections.map((section) => section.id),
+  ]));
+  assert.deepEqual(DOC_ALIASES, {
+    trains: "event-entity-station",
+    "trains-example": "event-entity-station",
+    "trains-limits": "event-entity-limits",
+  });
+  for (const target of Object.values(DOC_ALIASES)) assert.equal(ids.has(target), true, target);
+  assert.equal(articles.some((article) => article.slug === "trains"), false);
+  assert.deepEqual(
+    articles.filter((article) => /станц|поезд/i.test(article.title)).map((article) => article.slug),
+    ["event-entities"],
+  );
+  const text = JSON.stringify(articles);
+  assert.doesNotMatch(text, /new Station\s*\(/);
+  assert.doesNotMatch(text, /new Train\s*\(/);
+  assert.doesNotMatch(text, /stationPresence|depart:|route:|transit:/);
+  assert.match(text, /export class StationScenario extends EventCombinator/);
+  assert.match(text, /export class TrainScenario extends EventCombinator/);
+  assert.match(text, /export class Storage extends EventCombinator/);
 });

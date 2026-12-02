@@ -1,5 +1,5 @@
 /** Самостоятельные сценарии для событийного стенда. */
-export const STATION_SOURCE = `export class Station extends EventCombinator {
+export const STATION_SOURCE = `export class StationScenario extends EventCombinator {
   init() {
     this.state.trainPresent = false;
   }
@@ -17,7 +17,7 @@ export const STATION_SOURCE = `export class Station extends EventCombinator {
 }
 `;
 
-export const TRAIN_SOURCE = `export class Train extends EventCombinator {
+export const TRAIN_SOURCE = `export class TrainScenario extends EventCombinator {
   init() {
     this.state.position = "station";
     this.state.until = 3;
