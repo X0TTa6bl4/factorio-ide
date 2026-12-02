@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createRequire } from "node:module";
 import { startServer } from "../../dev/server.mjs";
+import { chooseSelect } from "./choose-select.mjs";
 
 const require = createRequire(process.env.F_LOGIC_DEV_PACKAGE ?? "/opt/f-logic-dev/package.json");
 const { chromium } = require("playwright");
@@ -335,8 +336,26 @@ test("порядок пульта, клавиатура, сброс и рост 
       assert.ok(playBox.height <= ICON + 0.5 && playBox.height >= 32, `${layout.path} icon ${playBox.height}`);
       if (await page.locator("#speed .fl-selectbox__control").count()) {
         const speedBox = await page.locator("#speed .fl-selectbox__control").boundingBox();
-        assert.ok(speedBox.height < playBox.height, `${layout.path} speed height ${speedBox.height}`);
-        assert.ok(speedBox.width < 64, `${layout.path} speed width ${speedBox.width}`);
+        const tickBox = await page.locator("#tick-value").boundingBox();
+        assert.ok(Math.abs(speedBox.height - playBox.height) <= 1, `${layout.path} speed height ${speedBox.height}`);
+        assert.ok(Math.abs(tickBox.height - playBox.height) <= 1, `${layout.path} tick height ${tickBox.height}`);
+        assert.ok(speedBox.width < 72, `${layout.path} speed width ${speedBox.width}`);
+        const choices = await page.locator("#speed [role='option']").evaluateAll((nodes) => nodes.map((node) => node.dataset.value));
+        if (choices.includes("10")) {
+          const speedWidths = [];
+          const resetBefore = await page.locator("#reset").boundingBox();
+          for (const value of ["1", "10", "2", "4", "1"]) {
+            await chooseSelect(page, "speed", value);
+            const box = await page.locator("#speed .fl-selectbox__control").boundingBox();
+            const arrow = await page.locator("#speed .fl-selectbox__control svg").boundingBox();
+            const reset = await page.locator("#reset").boundingBox();
+            speedWidths.push(box.width);
+            assert.ok(arrow && arrow.width > 4 && arrow.x + arrow.width <= box.x + box.width + 1, `${layout.path} arrow ${value}`);
+            assert.ok(Math.abs(reset.x - resetBefore.x) <= 1, `${layout.path} reset shift ${value}`);
+          }
+          const speedSpread = Math.max(...speedWidths) - Math.min(...speedWidths);
+          assert.ok(speedSpread <= 1, `${layout.path} speed width spread ${speedSpread}`);
+        }
       }
 
       for (const width of widths) {
@@ -412,12 +431,21 @@ test("грубый указатель оставляет кнопки пульт
     await page.waitForFunction(() => document.querySelector("#play") && !document.querySelector("#play").disabled);
     assert.equal(await page.evaluate(() => window.matchMedia("(pointer: coarse)").matches), true);
     const play = await controlBox(page, "#play");
-    assert.equal(play.width, 40);
-    assert.equal(play.height, 40);
+    assert.equal(play.width, 26);
+    assert.equal(play.height, 26);
     const speed = await page.locator("#speed .fl-selectbox__control").boundingBox();
-    assert.ok(speed.height < play.height, `speed ${speed.height}`);
-    assert.ok(speed.height >= 36, `speed ${speed.height}`);
-    assert.ok(speed.width < 64, `speed ${speed.width}`);
+    const tick = await page.locator("#tick-value").boundingBox();
+    const menu = await page.locator("[data-topbar-menu] summary").boundingBox();
+    const code = await page.locator("[data-work-view='code']").boundingBox();
+    assert.ok(Math.abs(speed.height - play.height) <= 1, `speed ${speed.height}`);
+    assert.ok(Math.abs(tick.height - play.height) <= 1, `tick ${tick.height}`);
+    assert.ok(Math.abs(menu.height - play.height) <= 1, `menu ${menu.height}`);
+    assert.ok(Math.abs(code.height - play.height) <= 1, `code ${code.height}`);
+    assert.ok(speed.width < 72, `speed ${speed.width}`);
+    const toolbar = await page.locator("#toolbar").boundingBox();
+    const head = await page.locator("#code-panel > .fl-panel__head").boundingBox();
+    assert.ok(toolbar.height < 44, `toolbar ${toolbar.height}`);
+    assert.ok(head.height < 33, `head ${head.height}`);
     const background = await page.locator("#tick-value").evaluate((node) => getComputedStyle(node).backgroundColor);
     assert.notEqual(background, "rgba(0, 0, 0, 0)");
     assert.deepEqual(errors, []);

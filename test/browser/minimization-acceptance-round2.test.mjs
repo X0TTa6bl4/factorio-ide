@@ -242,22 +242,17 @@ test("сквозной сценарий workbench на обоих адресах
       assertVisible(await visibleControls(page), `${pathname} события`);
       const script = await page.locator("#event-source").inputValue();
       await page.locator("#event-source").fill(`${script}\n// round2`);
-      await page.locator("#event-check").click();
-      await page.waitForFunction(() => document.querySelector("#event-run-status")?.dataset.status === "ready");
-      await page.locator("#event-step").click();
-      await page.waitForFunction(() => document.querySelector("#event-tick")?.textContent === "1");
       assert.equal(await page.locator("#live-signals").count(), 1);
       assert.equal(await page.locator("#signal-mode").textContent(), "События");
       assert.equal(await page.locator("#signal-panel").getAttribute("data-source"), "events");
-      assert.match(await page.locator("#live-signals").textContent(), /signal-A/);
-      const eventTick = await page.locator("#event-tick").textContent();
+      const eventTick = await page.locator("#tick-value").textContent();
 
       await page.locator("[data-work-view='code']").click();
       assert.equal(new URL(page.url()).pathname, address, pathname);
       assert.equal(await page.locator("#signal-mode").textContent(), "Схема");
       assert.equal(await page.locator("#signal-panel").getAttribute("data-source"), "scheme");
       assert.equal(await page.locator("#document").inputValue(), edited);
-      assert.equal(await page.locator("#event-tick").textContent(), eventTick);
+      assert.equal(await page.locator("#tick-value").textContent(), eventTick);
       await page.locator("#undo").click();
       await page.waitForFunction(() => document.querySelector("#document").value.includes("constant: 3"));
       assert.match(await page.locator("#event-source").inputValue(), /\/\/ round2/);
@@ -295,7 +290,7 @@ test("сквозной сценарий workbench на обоих адресах
       await page.waitForFunction(() => document.querySelector("#networks-column").hidden === false);
       assert.equal(await page.locator("#document").inputValue(), broken);
       assert.match(await page.locator("#event-source").inputValue(), /\/\/ round2/);
-      assert.equal(await page.locator("#event-tick").textContent(), eventTick);
+      assert.equal(await page.locator("#tick-value").textContent(), eventTick);
 
       await openMenu(page);
       await page.getByRole("link", { name: "Документация" }).click();
@@ -308,7 +303,7 @@ test("сквозной сценарий workbench на обоих адресах
       await page.goBack();
       await page.waitForFunction(() => document.querySelector("#document")?.value.includes("not_real_round2"));
       assert.match(await page.locator("#event-source").inputValue(), /\/\/ round2/);
-      assert.equal(await page.locator("#event-run-status").getAttribute("data-status"), "idle");
+      assert.equal(await page.locator("#tick-value").textContent(), eventTick);
 
       await openMenu(page);
       page.once("dialog", (dialog) => dialog.dismiss());
@@ -324,7 +319,7 @@ test("сквозной сценарий workbench на обоих адресах
       assert.equal(await page.locator("#document").inputValue(), CONFIGURATION_EXAMPLE);
       await page.locator("[data-work-view='events']").click();
       assert.equal((await page.locator("#event-source").inputValue()).includes("// round2"), false);
-      assert.equal(await page.locator("#event-run-status").getAttribute("data-status"), "idle");
+      assert.equal(await page.locator("#tick-value").textContent(), "—");
       assert.equal(await page.evaluate(() => localStorage.getItem("f-logic.projects.v1")), NAMED_INDEX);
       assert.equal(await page.evaluate(() => localStorage.getItem("f-logic.project.v1.p9")), NAMED_BODY);
       await page.reload();
@@ -471,8 +466,8 @@ test("раскладка, gutter, меню, масштаб и указатели
     await touch.waitForFunction(() => document.querySelector("#document-state")?.textContent === "Код проверен");
     assert.equal(await touch.evaluate(() => matchMedia("(pointer: coarse)").matches), true);
     const undo = await touch.locator("#undo").boundingBox();
-    assert.equal(Math.round(undo.width), 36);
-    assert.ok(Math.round(undo.height) >= 40);
+    assert.equal(Math.round(undo.width), 26);
+    assert.equal(Math.round(undo.height), 26);
     await touch.locator("[data-work-view='events']").tap();
     await touch.waitForFunction(() => document.querySelector("#events-view").hidden === false);
     assert.equal(new URL(touch.url()).pathname, "/pages/configure/");

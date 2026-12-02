@@ -180,21 +180,14 @@ test("грубый указатель увеличивает кнопки ист
     assert.equal(coarse, true);
     const box = await page.locator("#undo").boundingBox();
     const play = await page.locator("#play").boundingBox();
-    assert.equal(Math.round(box.width), 36);
-    assert.equal(Math.round(box.height), 40);
-    assert.ok(box.width < play.width);
+    assert.equal(Math.round(box.width), 26);
+    assert.equal(Math.round(box.height), 26);
+    assert.ok(Math.abs(box.width - play.width) <= 1);
     assert.deepEqual(errors, []);
   } finally {
     await context.close();
   }
 });
-
-const INFINITE = `export class Spin extends EventCombinator {
-  main() {
-    while (true) {}
-  }
-}
-`;
 
 test("три представления одной страницы держат тексты, историю и таблицу режима", { timeout: 180_000 }, async () => {
   for (const pathname of ["/", "/pages/configure/"]) {
@@ -228,8 +221,8 @@ test("три представления одной страницы держат
       const scheme = await page.locator("#document").inputValue();
       await page.locator("[data-work-view='events']").click();
       assert.equal(page.url(), address);
-      assert.equal(await page.locator("#live-signals tr[data-network]").count(), 0);
-      assert.match(await page.locator("#live-signals").textContent(), /Нет прогона/);
+      assert.equal(await page.locator("#live-signals tr[data-network]").count(), circuitRows);
+      assert.equal(await page.locator("#tick-value").textContent(), "0");
       await page.locator("[data-work-view='code']").click();
       assert.equal(await page.locator("#live-signals tr[data-network]").count(), circuitRows);
       assert.equal(await page.locator("#tick-value").textContent(), "0");
@@ -245,29 +238,39 @@ test("три представления одной страницы держат
       assert.equal(await page.locator("#events-view").isHidden(), false);
       assert.equal(await page.locator("#signal-mode").textContent(), "События");
       assert.equal(await page.locator("#signal-panel").getAttribute("data-source"), "events");
-      assert.equal(await page.locator("#live-signals tr[data-network]").count(), 0);
+      assert.equal(await page.locator("#signal-panel").getAttribute("data-run"), "stale");
+      assert.ok(await page.locator("#live-signals tr[data-network]").count() > 0);
 
       const script = await page.locator("#event-source").inputValue();
       assert.match(script, /class Arrival/);
-      await page.locator("#event-settings summary").click();
-      await page.locator("#event-timeout").fill("2500");
+      await page.locator("#event-settings").evaluate((node) => {
+        node.open = true;
+      });
       await page.locator("#event-every-tick").uncheck();
+      const withRun = await page.locator("#document").inputValue();
+      assert.match(withRun, /every_tick: false/);
+      assert.match(withRun, /Q$/);
       await page.locator("#event-source").fill(`${script}\n// mark`);
       await page.locator("#undo").click();
       assert.equal(await page.locator("#event-source").inputValue(), script);
-      assert.equal(await page.locator("#document").inputValue(), editedScheme);
+      assert.equal(await page.locator("#document").inputValue(), withRun);
       await page.locator("#redo").click();
       assert.match(await page.locator("#event-source").inputValue(), /\/\/ mark/);
 
       await page.locator("[data-work-view='code']").click();
       assert.equal(page.url(), address);
       assert.equal(await page.locator("#signal-mode").textContent(), "Схема");
+      assert.equal(await page.locator("#document").inputValue(), withRun);
+      await page.locator("#undo").click();
       assert.equal(await page.locator("#document").inputValue(), editedScheme);
+      assert.equal(await page.locator("#event-every-tick").isChecked(), true);
       await page.locator("#undo").click();
       assert.equal(await page.locator("#document").inputValue(), scheme);
       assert.match(await page.locator("#event-source").inputValue(), /\/\/ mark/);
-      assert.equal(await page.locator("#event-timeout").inputValue(), "2500");
-      assert.equal(await page.locator("#event-every-tick").isChecked(), false);
+      await page.locator("[data-work-view='events']").click();
+      await page.locator("#event-every-tick").uncheck();
+      const savedScheme = await page.locator("#document").inputValue();
+      assert.match(savedScheme, /every_tick: false/);
 
       const draftKey = "f-logic.draft.v1:/:workbench";
       await page.waitForFunction((key) => {
@@ -276,7 +279,6 @@ test("три представления одной страницы держат
         const stored = JSON.parse(raw);
         return stored.scheme?.includes("constant: 3")
           && stored.scenario?.source?.includes("// mark")
-          && stored.scenario?.timeoutMs === "2500"
           && stored.scenario?.everyTick === false;
       }, draftKey);
       const stored = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), draftKey);
@@ -284,57 +286,29 @@ test("три представления одной страницы держат
       assert.match(stored.scheme, /Constant|Circuit|Arithmetic|wire/);
       await page.reload();
       await page.waitForFunction(() => document.querySelector("#document-state")?.textContent === "Код проверен");
-      assert.equal(await page.locator("#document").inputValue(), scheme);
+      assert.equal(await page.locator("#document").inputValue(), savedScheme);
       assert.match(await page.locator("#event-source").inputValue(), /class Arrival/);
       assert.match(await page.locator("#event-source").inputValue(), /\/\/ mark/);
-      assert.equal(await page.locator("#event-timeout").inputValue(), "2500");
       assert.equal(await page.locator("#event-every-tick").isChecked(), false);
-      assert.equal(await page.locator("#event-run-status").getAttribute("data-status"), "idle");
+      assert.equal(await page.locator("#tick-value").textContent(), "—");
       await page.locator("#event-every-tick").evaluate((node) => {
         node.checked = true;
       });
 
       await page.locator("[data-work-view='events']").click();
       const circuitTick = await page.locator("#tick-value").textContent();
-      await page.locator("#event-check").click();
-      await page.waitForFunction(() => document.querySelector("#event-run-status")?.dataset.status === "ready");
-      await page.locator("#event-step").click();
-      await page.waitForFunction(() => document.querySelector("#event-tick")?.textContent === "1");
-      assert.match(await page.locator("#live-signals").textContent(), /signal-A/);
       assert.equal(await page.locator("#live-signals").count(), 1);
       assert.equal(await page.locator("#red-body").count(), 0);
-      const eventTick = await page.locator("#event-tick").textContent();
-      const runMeta = await page.locator("[data-event-meta]").textContent();
       await page.locator("[data-work-view='networks']").click();
       await page.locator("[data-work-view='networks']").click();
       await page.locator("[data-work-view='code']").click();
       await page.locator("[data-work-view='events']").click();
-      assert.equal(await page.locator("#event-tick").textContent(), eventTick);
-      assert.equal(await page.locator("[data-event-meta]").textContent(), runMeta);
+      assert.equal(await page.locator("#tick-value").textContent(), circuitTick);
       assert.equal(page.url(), address);
 
-      await page.locator("#event-stop").click();
-      await page.waitForFunction(() => document.querySelector("#event-run-status")?.dataset.status === "paused");
-      assert.equal(await page.locator("#event-tick").textContent(), "1");
-
       await page.locator("#event-source").fill("export class Bad extends EventCombinator {\n  main(\n}\n");
-      await page.locator("#event-check").click();
-      await page.waitForFunction(() => document.querySelector("#event-run-status")?.dataset.status === "failed");
-      assert.notEqual((await page.locator("#event-edit-status").textContent()).trim(), "");
-
-      if (!(await page.locator("#event-settings").evaluate((node) => node.open))) {
-        await page.locator("#event-settings summary").click();
-      }
-      await page.locator("#event-timeout").fill("300");
-      await page.locator("#event-source").fill(INFINITE);
-      await page.locator("#event-check").click();
-      await page.waitForFunction(() => document.querySelector("#event-run-status")?.dataset.status === "ready");
-      await page.locator("#event-step").click();
-      await page.locator("#event-ping").click();
-      assert.equal(await page.locator("#event-alive").textContent(), "Интерфейс: alive");
-      await page.waitForFunction(() => document.querySelector("#event-run-status")?.dataset.status === "paused"
-        && (document.querySelector("#event-diagnostic")?.textContent ?? "").includes("timeout"));
-      assert.equal(await page.locator("#event-tick").textContent(), "0");
+      await page.waitForFunction(() => document.querySelector("[data-event-diagnostic-toggle]")?.hidden === false);
+      assert.match(await page.locator("[data-event-status-line]").textContent(), /Ошибки/);
       assert.equal(await page.locator("#tick-value").textContent(), circuitTick);
 
       await page.locator("#event-source").focus();
@@ -349,7 +323,7 @@ test("три представления одной страницы держат
         && document.querySelector("#events-view").hidden === false
         && document.querySelector("#networks-column").hidden === false
         && document.activeElement?.id === "event-source");
-      assert.equal(await page.locator("#document").inputValue(), scheme);
+      assert.equal(await page.locator("#document").inputValue(), savedScheme);
       assert.deepEqual(errors, []);
     } finally {
       await context.close();

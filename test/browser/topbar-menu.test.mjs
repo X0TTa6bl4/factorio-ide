@@ -119,7 +119,7 @@ test("клавиатура, клик снаружи, resize и меню на у�
     await page.setViewportSize({ width: 390, height: 700 });
     assert.equal(await summary.evaluate((node) => document.activeElement === node), true);
     const summaryBox = await summary.boundingBox();
-    assert.ok(summaryBox.width >= 32 && summaryBox.height >= 32);
+    assert.ok(summaryBox.width >= 24 && summaryBox.height >= 24);
     assert.ok(summaryBox.x >= -1 && summaryBox.x + summaryBox.width <= 391);
 
     for (const [width, height, name] of [[320, 700, "menu-320.png"], [390, 800, "menu-390.png"], [1440, 900, "menu-1440.png"]]) {
@@ -180,6 +180,7 @@ test("отмена сохраняет черновик, настройки, ис
     });
     await page.locator("#event-every-tick").uncheck();
     await page.locator("#event-state-json").fill('{"kept":1}');
+    await page.locator("#event-settings").evaluate((node) => node.close());
     await openMenu(page);
     page.once("dialog", (dialog) => dialog.dismiss());
     await page.getByRole("button", { name: "Очистить проект" }).click();
@@ -208,13 +209,14 @@ test("подтверждение очищает оба режима, остан�
       await page.waitForFunction(() => document.querySelector("#play") && !document.querySelector("#play").disabled);
       await page.evaluate(() => localStorage.setItem("f-logic.projects.v1", "{\"kept\":1}"));
       await page.locator("[data-work-view='events']").click();
-      await page.locator("#event-check").click();
-      await page.waitForFunction(() => document.querySelector("#event-run-status")?.dataset.status === "ready");
+      await page.locator("#step").click();
+      await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "0");
       await page.locator("#event-source").fill("export class Arrival extends EventCombinator {\n  main() { this.state.replaced = true; }\n}\n");
       await page.locator("#event-settings").evaluate((node) => {
         node.open = true;
       });
       await page.locator("#event-every-tick").uncheck();
+      await page.locator("#event-settings").evaluate((node) => node.close());
       await page.locator("[data-work-view='code']").click();
       await page.locator("#document").fill("temporary draft");
       await page.waitForFunction(() => document.querySelector("#document").value === "temporary draft");
@@ -227,8 +229,7 @@ test("подтверждение очищает оба режима, остан�
       assert.match(await page.locator("#event-source").inputValue(), /arrived = false/);
       assert.equal(await page.locator("#event-every-tick").isChecked(), true);
       assert.equal(await page.locator("#event-state-json").inputValue(), "{}");
-      assert.equal(await page.locator("#event-run-status").getAttribute("data-status"), "idle");
-      assert.equal(await page.locator("#event-tick").textContent(), "—");
+      assert.equal(await page.locator("#tick-value").textContent(), "—");
       assert.equal(await page.locator("#undo").isDisabled(), true);
       assert.equal(await page.evaluate(() => localStorage.getItem("f-logic.projects.v1")), "{\"kept\":1}");
       assert.equal(await page.evaluate(() => sessionStorage.getItem("f-logic.editor-draft.v1")), null);
@@ -398,7 +399,10 @@ test("боковая панель не сдвигает кнопку и зави
         const toolbarBox = document.querySelector("#toolbar").getBoundingClientRect();
         return {
           inToolbar: Boolean(button.closest(".fl-compact-toolbar")),
-          first: button.closest(".fl-compact-toolbar")?.firstElementChild.classList.contains("fl-compact-toolbar__menu"),
+          inTail: Boolean(button.closest(".fl-compact-toolbar__tail")),
+          last: button.closest(".fl-compact-toolbar__tail")?.lastElementChild === button.closest(".fl-compact-toolbar__menu"),
+          rightGap: document.querySelector("#toolbar").getBoundingClientRect().right - button.getBoundingClientRect().right,
+          side: button.closest("[data-topbar-menu]")?.dataset.drawerSide,
           collapsed: header.classList.contains("fl-topbar--collapsed"),
           brand: getComputedStyle(header.querySelector(".fl-brand")).display,
           heading: heading.textContent,
@@ -408,7 +412,10 @@ test("боковая панель не сдвигает кнопку и зави
         };
       });
       assert.equal(place.inToolbar, true, `${width}x${height}`);
-      assert.equal(place.first, true, `${width}x${height}`);
+      assert.equal(place.inTail, true, `${width}x${height}`);
+      assert.equal(place.last, true, `${width}x${height}`);
+      assert.equal(place.side, "right", `${width}x${height}`);
+      assert.ok(place.rightGap >= 0 && place.rightGap <= 12, `${width}x${height} ${place.rightGap}`);
       assert.equal(place.collapsed, true, `${width}x${height}`);
       assert.equal(place.brand, "none", `${width}x${height}`);
       assert.equal(place.heading, "Редактор", `${width}x${height}`);

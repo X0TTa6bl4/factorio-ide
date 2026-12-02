@@ -7,6 +7,7 @@ import {
   exampleProject,
 } from "../../src/index.js";
 import { mountWidgets, setSelectOptions } from "../../ui/scripts/widgets.js";
+import { browserDraftAccess } from "../browser-storage.js";
 
 const host = document.querySelector("#project-host");
 const response = await fetch(new URL("../../ui/components/project-file.html", import.meta.url));
@@ -17,14 +18,6 @@ mountWidgets(host);
 const session = createProjectSession(exampleProject());
 let recordId = null;
 let sourceId = session.document.devices.find((item) => item.kind === "event")?.id ?? null;
-let store = null;
-try {
-  store = createProjectStore(window.localStorage);
-  store.list();
-} catch (error) {
-  report(error);
-}
-
 const nameInput = document.querySelector("#project-name");
 const sourceInput = document.querySelector("#event-source");
 const eventSelect = document.querySelector("#event-device");
@@ -33,6 +26,15 @@ const statusBox = document.querySelector("#project-status");
 const dialog = document.querySelector("#collision-dialog");
 const saveButton = document.querySelector("#save-project");
 const fileInput = document.querySelector("#import-file");
+let store = null;
+try {
+  const access = browserDraftAccess(window);
+  store = createProjectStore(access.local);
+  store.list();
+} catch (error) {
+  store = null;
+  report(error);
+}
 
 function message(error) {
   return error instanceof Error ? error.message : String(error);
@@ -267,6 +269,28 @@ dialog.addEventListener("close", () => {
 });
 
 document.querySelector("#project-feedback").textContent = "Сохранение пишет в локальное хранилище этого браузера. Импорт файла сам по себе хранилище не меняет.";
+
+document.querySelector("[data-saved-jump]")?.addEventListener("click", (event) => {
+  event.preventDefault();
+  document.querySelector("#saved-title")?.scrollIntoView({ block: "start" });
+});
+
+const fileMenu = document.querySelector(".fl-toolbar > .fl-menu");
+fileMenu?.addEventListener("toggle", () => {
+  const items = fileMenu.querySelector(".fl-menu__items");
+  const summary = fileMenu.querySelector("summary");
+  if (!fileMenu.open || !items || !summary) return;
+  const anchor = summary.getBoundingClientRect();
+  const width = Math.min(240, window.innerWidth - 16);
+  let left = anchor.left;
+  if (left + width > window.innerWidth - 8) left = window.innerWidth - 8 - width;
+  if (left < 8) left = 8;
+  items.style.position = "fixed";
+  items.style.left = `${Math.round(left)}px`;
+  items.style.right = "auto";
+  items.style.top = `${Math.round(anchor.bottom + 6)}px`;
+  items.style.width = `${Math.round(width)}px`;
+});
 render();
 if (store) {
   try {

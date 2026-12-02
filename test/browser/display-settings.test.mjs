@@ -364,3 +364,30 @@ test("документация берёт тот же размер и не ме�
     await context.close();
   }
 });
+
+test("крестик настроек остаётся на экране в конце списка", { timeout: 60_000 }, async () => {
+  const { context, page, errors } = await openPage("/", 390);
+  try {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.getByRole("button", { name: "Меню" }).click();
+    const menu = page.locator("[data-topbar-menu] summary");
+    await page.getByRole("button", { name: "Настройки" }).click();
+    const dialog = page.locator("[data-display-settings]");
+    await dialog.waitFor();
+    await dialog.locator("form").evaluate((form) => { form.scrollTop = form.scrollHeight; });
+    await dialog.getByRole("button", { name: "По умолчанию" }).waitFor();
+    const close = await dialog.getByRole("button", { name: "Закрыть" }).boundingBox();
+    assert.ok(close.y >= 0 && close.y + close.height <= 844);
+    await dialog.getByRole("button", { name: "Закрыть" }).click();
+    await page.waitForFunction(() => document.querySelector("[data-display-settings]")?.open !== true);
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "Меню" }).click();
+    await page.getByRole("button", { name: "Настройки" }).click();
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => document.activeElement === document.querySelector("[data-topbar-menu] summary"));
+    assert.equal(await menu.evaluate((node) => document.activeElement === node), true);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});

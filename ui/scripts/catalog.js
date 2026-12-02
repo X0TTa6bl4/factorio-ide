@@ -203,6 +203,19 @@ function wireDemo() {
       feedback.textContent = `Пример имени: ${form.elements.color.value}_${form.elements.suffix.value}. Данные не сохранены в схему.`;
     });
   });
+  const fold = document.querySelector(".fl-sidebar__fold");
+  if (fold) {
+    const wide = matchMedia("(min-width: 721px)");
+    const applyFold = () => {
+      if (wide.matches) fold.open = true;
+      else if (fold.dataset.user !== "true") fold.open = false;
+    };
+    applyFold();
+    wide.addEventListener("change", applyFold);
+    fold.querySelector("summary")?.addEventListener("click", () => {
+      fold.dataset.user = "true";
+    });
+  }
   document.querySelectorAll("[data-project-file]").forEach((root) => {
     const dialog = root.querySelector("dialog");
     const feedback = root.querySelector("[data-project-feedback]");

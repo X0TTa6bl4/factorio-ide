@@ -34,6 +34,10 @@ function paintLogo(header, docked) {
   if (!header.querySelector("h1, h2, [role='heading']")) header.setAttribute("aria-hidden", "true");
 }
 
+function menuSlot(toolbar) {
+  return toolbar?.querySelector(":scope > .fl-compact-toolbar__menu, :scope > .fl-compact-toolbar__tail > .fl-compact-toolbar__menu") ?? null;
+}
+
 function syncDock(menu) {
   const marker = menu._drawerMarker;
   if (!marker?.parentElement) return;
@@ -45,17 +49,18 @@ function syncDock(menu) {
   const focused = doc.activeElement;
   const parentBefore = menu.parentElement;
   if (narrow && toolbar) {
-    let slot = toolbar.querySelector(":scope > .fl-compact-toolbar__menu");
+    const host = toolbar.querySelector(":scope > .fl-compact-toolbar__tail") ?? toolbar;
+    let slot = menuSlot(toolbar);
     if (!slot) {
       slot = doc.createElement("div");
       slot.className = "fl-compact-toolbar__menu";
-      toolbar.prepend(slot);
     }
+    if (slot.parentElement !== host || host.lastElementChild !== slot) host.append(slot);
     if (menu.parentElement !== slot) slot.append(menu);
     paintLogo(home, true);
   } else if (menu.parentElement !== home) {
     home.insertBefore(menu, marker.nextSibling);
-    const slot = toolbar?.querySelector(":scope > .fl-compact-toolbar__menu");
+    const slot = menuSlot(toolbar);
     if (slot && slot.childElementCount === 0) slot.remove();
     paintLogo(home, false);
   } else {

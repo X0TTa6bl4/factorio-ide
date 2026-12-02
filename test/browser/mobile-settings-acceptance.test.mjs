@@ -274,7 +274,7 @@ async function walkScenario() {
     assert.ok(Math.abs(grown.r - reserved.r) < 1.5);
     const play = await page.locator("#play").boundingBox();
     const speed = await page.locator("#speed .fl-selectbox__control").boundingBox();
-    assert.ok(speed.height < play.height);
+    assert.ok(Math.abs(speed.height - play.height) <= 1);
     assert.ok(speed.width < 64);
     await shot(page, "tick-1000-1440.png");
 
@@ -353,7 +353,7 @@ async function walkKeyboard() {
       const box = node.getBoundingClientRect();
       return { name: node.getAttribute("aria-label") || node.textContent.trim(), height: box.height };
     }));
-    for (const button of buttons) assert.ok(button.height >= 40, `${button.name} ${button.height}`);
+    for (const button of buttons) assert.ok(button.height >= 24 && button.height <= 28, `${button.name} ${button.height}`);
 
     const dialog = await openSettings(page);
     await dialog.locator("[data-settings-preview]").scrollIntoViewIfNeeded();

@@ -172,3 +172,29 @@ test("таблицы и текст не растягивают документ"
     await page.close();
   }
 });
+
+test("меню файла помещается в окно и открывает сохранённую схему", { timeout: 60_000 }, async () => {
+  const { page, errors } = await openProject(320);
+  try {
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.locator("summary[aria-label='Меню файла']").click();
+      const items = await page.locator(".fl-toolbar > .fl-menu .fl-menu__items").boundingBox();
+      assert.ok(items.x >= -1 && items.x + items.width <= width + 1, `${width} menu x ${items.x}`);
+      assert.ok(items.y >= -1 && items.height > 20, `${width} menu y`);
+      const labels = await page.locator(".fl-toolbar > .fl-menu .fl-menu__items button").allTextContents();
+      assert.deepEqual(labels, ["Экспортировать", "Импортировать"]);
+      await page.locator("summary[aria-label='Меню файла']").click();
+    }
+    await page.locator("#save-project").click();
+    await page.locator("[data-saved-jump]").click();
+    const title = await page.locator("#saved-title").boundingBox();
+    assert.ok(title && title.y >= -1 && title.y < 844);
+    await page.getByRole("button", { name: "Открыть", exact: true }).click();
+    await page.waitForFunction(() => (document.querySelector("#project-status")?.textContent ?? "").includes("Открыта запись"));
+    assert.equal(await page.locator("#import-file").getAttribute("type"), "file");
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});

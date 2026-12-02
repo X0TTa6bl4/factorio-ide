@@ -130,8 +130,9 @@ test("шапка ниже, в одну строку, на обоих адрес�
       const tops = metrics.buttons.map((button) => button.top);
       assert.ok(Math.max(...tops) - Math.min(...tops) <= 4, `${label} ${JSON.stringify(metrics.buttons)}`);
       const undo = metrics.buttons.find((button) => button.name === "Отменить правку");
-      assert.equal(undo.width, 32, label);
-      assert.equal(undo.height, 32, label);
+      const icon = width <= 900 || height <= 500 ? 26 : 32;
+      assert.equal(undo.width, icon, label);
+      assert.equal(undo.height, icon, label);
       for (const button of metrics.buttons) {
         assert.ok(button.right <= width + 1, `${label} ${button.name}`);
       }
@@ -148,11 +149,10 @@ test("грубый указатель сохраняет зону нажатия
   try {
     assert.equal(await page.evaluate(() => matchMedia("(pointer: coarse)").matches), true);
     const metrics = await headerMetrics(page);
-    assert.ok(metrics.height < 53, `высота ${metrics.height}`);
-    assert.ok(metrics.height <= 44, `высота ${metrics.height}`);
-    for (const button of metrics.buttons) assert.ok(button.height >= 40, button.name);
+    assert.ok(metrics.height < 41, `высота ${metrics.height}`);
+    for (const button of metrics.buttons) assert.ok(button.height >= 24 && button.height <= 28, button.name);
     const undo = metrics.buttons.find((button) => button.name === "Отменить правку");
-    assert.equal(undo.width, 36);
+    assert.equal(undo.width, 26);
     const tops = metrics.buttons.map((button) => button.top);
     assert.ok(Math.max(...tops) - Math.min(...tops) <= 4);
     await page.screenshot({ path: `${SHOTS}/after-touch-390.png` });
@@ -341,5 +341,30 @@ test("сжатая видимая область держит шапку, кар
     assert.deepEqual(errors, []);
   } finally {
     await context.close();
+  }
+});
+
+test("клик по диагностике не выбирает подсказку", { timeout: 60_000 }, async () => {
+  for (const pathname of ["/", "/pages/configure/"]) {
+    const { context, page, errors } = await openEditor(pathname, 844, 390);
+    try {
+      const field = page.locator("#document");
+      await field.fill("Arithmetic({");
+      await field.evaluate((node) => {
+        node.focus();
+        node.setSelectionRange(node.value.length, node.value.length);
+      });
+      await page.keyboard.press("Control+Space");
+      await page.locator("[data-suggest='caret']").waitFor({ state: "visible" });
+      await page.locator("#status-list").waitFor({ state: "visible" });
+      const before = await field.inputValue();
+      await page.locator("#status-list").click();
+      await page.waitForFunction(() => document.querySelector("#diagnostics")?.hidden === false);
+      assert.equal(await field.inputValue(), before);
+      await page.keyboard.press("Escape");
+      assert.deepEqual(errors, []);
+    } finally {
+      await context.close();
+    }
   }
 });

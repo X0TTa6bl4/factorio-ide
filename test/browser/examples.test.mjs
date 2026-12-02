@@ -130,6 +130,7 @@ test("видимые тики схем совпадают с подписями"
 test("ошибка ресурса и неподдержанный режим не выглядят совместимостью", { timeout: 60_000 }, async () => {
   const missing = await openIndex("/factorio-ide/pages/examples/");
   try {
+    await missing.page.locator("#service-checks").evaluate((node) => { node.open = true; });
     await missing.page.locator("#probe-missing").click();
     await missing.page.waitForFunction(() => (document.querySelector("#missing-diagnostic")?.textContent ?? "").includes("404"));
     const text = await missing.page.locator("#missing-diagnostic").textContent();
@@ -207,9 +208,14 @@ test("клавиатура, фокус и ширины не растягиваю
     assert.notEqual(focus.outline, "none");
     assert.notEqual(focus.width, "0px");
 
+    if ((await page.locator("#service-checks").getAttribute("open")) === null) {
+      await page.locator("#service-checks summary").click();
+    }
     for (const width of [320, 390, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       assert.equal(await noDocumentOverflow(page), true, `index ${width}`);
+      const opener = await page.locator(".fl-demo-open").first().boundingBox();
+      assert.ok(opener && opener.height >= 12 && opener.width >= 48, `open ${width}`);
       const code = await page.locator("#sample-code").evaluate((element) => ({
         scrolls: element.scrollWidth > element.clientWidth + 1,
         clipped: element.scrollWidth > document.documentElement.clientWidth + 1

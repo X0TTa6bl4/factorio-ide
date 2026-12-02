@@ -181,7 +181,14 @@ export function mountCaretComplete(textarea, provider, { suggest = "caret" } = {
       }
       return;
     }
-    placeFixedLayer(menu, rect, readVisibleFrame(), {
+    const frame = readVisibleFrame();
+    const status = textarea.closest(".fl-panel, .fl-editor-stage, main")?.querySelector(".fl-editor__status");
+    if (status) {
+      const statusBox = status.getBoundingClientRect();
+      const limit = statusBox.top - frame.offsetTop;
+      if (statusBox.height > 8 && limit > 48) frame.height = Math.min(frame.height, limit);
+    }
+    placeFixedLayer(menu, rect, frame, {
       preferredWidth: 320,
       minWidth: 160,
       show() {

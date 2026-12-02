@@ -6,24 +6,26 @@ const body = document.querySelector("#demo-rows");
 const status = document.querySelector("#demo-status");
 const detail = document.querySelector("#demo-detail");
 
-function cell(text) {
+function cell(text, label) {
   const item = document.createElement("td");
   item.textContent = text;
-  return item;
-}
-
-function linkCell(href, label) {
-  const item = document.createElement("td");
-  const link = document.createElement("a");
-  link.href = href;
-  link.textContent = label;
-  item.append(link);
+  if (label) item.dataset.label = label;
   return item;
 }
 
 function addRow(title, kinds, expect, href) {
   const row = document.createElement("tr");
-  row.append(cell(title), cell(kinds), cell(expect), linkCell(href, "Открыть"));
+  row.className = "fl-demo-row";
+  const name = document.createElement("td");
+  name.className = "fl-demo-name";
+  const label = document.createElement("span");
+  label.textContent = title;
+  const link = document.createElement("a");
+  link.className = "fl-demo-open";
+  link.href = href;
+  link.textContent = "Открыть";
+  name.append(label, link);
+  row.append(name, cell(kinds, "Устройства"), cell(expect, "Ожидание"));
   body.append(row);
 }
 

@@ -57,16 +57,16 @@
       <p class="fl-field__hint" id="run-meta">Прогон не создан.</p>
     </section>
 
-    <section class="fl-panel fl-screen__timeline" aria-labelledby="timeline-title">
-      <div class="fl-panel__head">
+    <details class="fl-panel fl-screen__timeline" id="timeline-panel" open aria-labelledby="timeline-title">
+      <summary class="fl-panel__head">
         <h2 id="timeline-title">История тиков</h2>
         <span class="fl-badge" id="history-limit">Предел</span>
-      </div>
+      </summary>
       <div class="fl-panel__body fl-stack fl-stack--sm">
         <div class="fl-timeline" id="timeline" role="group" aria-label="Выбрать сохранённую границу"></div>
         <p class="fl-field__hint" id="timeline-status" data-timeline-status aria-live="polite">История появится после создания прогона.</p>
       </div>
-    </section>
+    </details>
 
     <div class="fl-pane-switch">
       <button class="fl-button" type="button" data-pane-toggle aria-expanded="false" aria-controls="devices-pane">Устройства</button>

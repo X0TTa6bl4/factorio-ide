@@ -74,7 +74,7 @@ async function checkWave3(page, origin, name, artifacts) {
   assert.ok(four > three + 0.5, `${name} ${width} grow ${three} ${four}`);
   assert.ok(long.w > four + 0.5 && long.sw <= long.cw + 1 && long.text === '100000000', `${name} ${width} long ${JSON.stringify(long)}`);
   await tick.evaluate(node => { node.textContent = '0'; });
-  const labels = await live.locator('.fl-toolbar__actions button, .fl-compact-toolbar__tail button').evaluateAll(nodes => nodes.map(node => {
+  const labels = await live.locator('.fl-toolbar__actions > button, .fl-compact-toolbar__tail > button, .fl-compact-toolbar__tail > .fl-selectbox button').evaluateAll(nodes => nodes.map(node => {
    const explicit = node.getAttribute('aria-label');
    if (explicit) return explicit;
    return (node.getAttribute('aria-labelledby') || '').split(/\s+/).filter(Boolean).map(id => document.getElementById(id)?.textContent.trim() || '').join(' ');

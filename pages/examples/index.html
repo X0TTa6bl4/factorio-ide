@@ -29,16 +29,14 @@
       <div class="fl-panel__head"><h2 id="demos-title">Демонстрации</h2><span class="fl-badge" id="demo-status" data-state="loading">Загрузка</span></div>
       <div class="fl-panel__body fl-stack">
         <p class="fl-field__hint" id="demo-detail">Модули примеров ещё загружаются.</p>
-        <p class="fl-field__hint">Ожидаемые границы тиков записаны в таблице. Макет <a href="../../ui/workspace.html">ui/workspace.html</a> собирает библиотеку и не запускает эти схемы.</p>
         <div class="fl-table-wrap" tabindex="0" role="region" aria-label="Список примеров, таблица с прокруткой">
-          <table class="fl-table">
+          <table class="fl-table fl-demo-table">
             <caption class="fl-sr">Демонстрационные схемы и ожидаемые тики</caption>
             <thead>
               <tr>
                 <th scope="col">Пример</th>
                 <th scope="col">Устройства</th>
                 <th scope="col">Ожидание</th>
-                <th scope="col">Страница</th>
               </tr>
             </thead>
             <tbody id="demo-rows"></tbody>
@@ -48,33 +46,35 @@
     </section>
     </div>
 
-    <div class="fl-screen__drawers">
-    <section class="fl-panel" aria-labelledby="sample-title">
-      <div class="fl-panel__head"><h2 id="sample-title">Строка внутри панели</h2></div>
-      <div class="fl-panel__body">
-        <div class="fl-source">
-          <pre id="sample-code">red_items signal-A=100 signal-B=-2 Selector.Operation.COUNT red_count signal-C=2 на границе 1; signal-A=100 signal-B=-2 Selector.Operation.COUNT red_count signal-C=2; signal-A=100 signal-B=-2 Selector.Operation.COUNT red_count signal-C=2; signal-A=100 signal-B=-2 Selector.Operation.COUNT red_count signal-C=2; signal-A=100 signal-B=-2 Selector.Operation.COUNT red_count signal-C=2.</pre>
-        </div>
+    <details class="fl-panel fl-service-checks" id="service-checks">
+      <summary class="fl-panel__head"><h2>Служебные проверки</h2></summary>
+      <div class="fl-service-checks__body">
+        <p class="fl-field__hint">Макет <a href="../../ui/workspace.html">ui/workspace.html</a> собирает библиотеку и не запускает эти схемы.</p>
+        <section class="fl-panel" aria-labelledby="sample-title">
+          <div class="fl-panel__head"><h2 id="sample-title">Строка внутри панели</h2></div>
+          <div class="fl-panel__body">
+            <div class="fl-source">
+              <pre id="sample-code">red_items signal-A=100 signal-B=-2 Selector.Operation.COUNT red_count signal-C=2 на границе 1; signal-A=100 signal-B=-2 Selector.Operation.COUNT red_count signal-C=2; signal-A=100 signal-B=-2 Selector.Operation.COUNT red_count signal-C=2; signal-A=100 signal-B=-2 Selector.Operation.COUNT red_count signal-C=2; signal-A=100 signal-B=-2 Selector.Operation.COUNT red_count signal-C=2.</pre>
+            </div>
+          </div>
+        </section>
+        <section class="fl-panel" aria-labelledby="missing-title">
+          <div class="fl-panel__head"><h2 id="missing-title">Отсутствующий ресурс</h2></div>
+          <div class="fl-panel__body fl-stack">
+            <p class="fl-field__hint">Запрос идёт к файлу, которого нет в дереве. Ответ сервера остаётся диагностикой отсутствия, а не режимом Factorio.</p>
+            <p><button class="fl-button" type="button" id="probe-missing">Проверить отсутствующий модуль</button></p>
+            <p id="missing-diagnostic" aria-live="polite">Запрос ещё не отправлен.</p>
+          </div>
+        </section>
+        <section class="fl-panel" aria-labelledby="http-title">
+          <div class="fl-panel__head"><h2 id="http-title">Запуск по HTTP</h2></div>
+          <div class="fl-panel__body fl-stack">
+            <p>Из корня репозитория, если установлен Docker: <span class="fl-mono">./dev/f-logic serve</span>. Редактор открывается как <span class="fl-mono">http://127.0.0.1:4173/</span> и как <span class="fl-mono">http://127.0.0.1:4173/factorio-ide/</span>. Конечному пользователю GitHub Pages достаточно браузера.</p>
+            <p class="fl-field__hint">Пути стилей и модулей относительные. Двойной щелчок по локальному файлу не требуется.</p>
+          </div>
+        </section>
       </div>
-    </section>
-
-    <section class="fl-panel fl-workspace__bottom" aria-labelledby="missing-title">
-      <div class="fl-panel__head"><h2 id="missing-title">Отсутствующий ресурс</h2></div>
-      <div class="fl-panel__body fl-stack">
-        <p class="fl-field__hint">Запрос идёт к файлу, которого нет в дереве. Ответ сервера остаётся диагностикой отсутствия, а не режимом Factorio.</p>
-        <p><button class="fl-button" type="button" id="probe-missing">Проверить отсутствующий модуль</button></p>
-        <p id="missing-diagnostic" aria-live="polite">Запрос ещё не отправлен.</p>
-      </div>
-    </section>
-
-    <section class="fl-panel fl-workspace__bottom" aria-labelledby="http-title">
-      <div class="fl-panel__head"><h2 id="http-title">Запуск по HTTP</h2></div>
-      <div class="fl-panel__body fl-stack">
-        <p>Из корня репозитория, если установлен Docker: <span class="fl-mono">./dev/f-logic serve</span>. Редактор открывается как <span class="fl-mono">http://127.0.0.1:4173/</span> и как <span class="fl-mono">http://127.0.0.1:4173/factorio-ide/</span>. Конечному пользователю GitHub Pages достаточно браузера.</p>
-        <p class="fl-field__hint">Пути стилей и модулей относительные. Двойной щелчок по локальному файлу не требуется.</p>
-      </div>
-    </section>
-    </div>
+    </details>
   </main>
   <script type="module" src="../topbar-menu.js"></script>
   <script type="module" src="./page.js"></script>

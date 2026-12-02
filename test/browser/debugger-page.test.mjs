@@ -259,3 +259,42 @@ test("шаг назад восстанавливает границу, нова�
     await page.close();
   }
 });
+
+test("на низком экране шаг оставляет сети и устройства читаемыми", { timeout: 90_000 }, async () => {
+  const { page, errors } = await openDebugger();
+  try {
+    await chooseSelect(page, "scheme", "sources");
+    await page.locator("#step").click();
+    await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "1");
+    for (const [width, height] of [[844, 390], [320, 568]]) {
+      await page.setViewportSize({ width, height });
+      await page.locator("[aria-controls='network-pane']").click();
+      const signal = await page.locator("#network-body tr").first().evaluate((node) => {
+        node.scrollIntoView({ block: "nearest" });
+        const rect = node.getBoundingClientRect();
+        return { text: node.textContent, height: rect.height, top: rect.top, bottom: rect.bottom, view: window.innerHeight };
+      });
+      assert.ok(signal.height > 12, `${width} signal ${signal.height}`);
+      assert.match(signal.text, /signal-/);
+      assert.ok(signal.top >= -1 && signal.bottom <= signal.view + 1, `${width} signal outside`);
+      await page.locator("[aria-controls='devices-pane']").click();
+      const device = page.locator("#device-list [data-device], #device-list .fl-device").first();
+      await device.click();
+      assert.ok((await device.boundingBox()).height > 12, `${width} device`);
+    }
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const columns = await page.evaluate(() => ["#devices-pane", ".fl-workspace__primary", "#network-pane"].map((selector) => {
+      const rect = document.querySelector(selector).getBoundingClientRect();
+      return rect.width > 40 && rect.height > 40;
+    }));
+    assert.deepEqual(columns, [true, true, true]);
+    if ((await page.locator("#timeline-panel").getAttribute("open")) === null) {
+      await page.locator("#timeline-panel summary").click();
+    }
+    await page.locator("#timeline button[data-tick='0']").click();
+    await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "0");
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});

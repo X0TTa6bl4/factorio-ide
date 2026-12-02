@@ -134,7 +134,7 @@ test("экраны симуляции держатся в окне на обои
                 undoRight: document.querySelector("#undo").getBoundingClientRect().right,
                 undoBottom: document.querySelector("#undo").getBoundingClientRect().bottom,
               }));
-              assert.equal(panels.play, 36, label);
+              assert.equal(panels.play, width <= 900 || height <= 500 ? 26 : 36, label);
               assert.ok(panels.undoRight <= width + 1, label);
               assert.ok(panels.undoBottom <= height + 1, label);
             } else {
@@ -400,8 +400,8 @@ test("экран событий, руководство и грубый указ
     const coarse = await touch.evaluate(() => matchMedia("(pointer: coarse)").matches);
     assert.equal(coarse, true);
     const undo = await touch.locator("#undo").boundingBox();
-    assert.equal(Math.round(undo.width), 36);
-    assert.ok(Math.round(undo.height) >= 40);
+    assert.equal(Math.round(undo.width), 26);
+    assert.equal(Math.round(undo.height), 26);
     const lines = Array.from({ length: 40 }, (_, index) => `// ${"wide-token ".repeat(12)}${index}`);
     await touch.locator("#document").fill(lines.join("\n"));
     await touch.locator("#document").evaluate((node) => { node.scrollTop = 200; node.scrollLeft = 80; });
