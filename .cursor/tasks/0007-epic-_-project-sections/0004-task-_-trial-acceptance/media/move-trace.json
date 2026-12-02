@@ -1,0 +1,139 @@
+{
+  "seed": 1,
+  "beforeOrder": [
+    "Основная схема",
+    "Северная",
+    "Южная"
+  ],
+  "afterOrder": [
+    "Основная схема",
+    "Южная",
+    "Северная"
+  ],
+  "devices": [
+    {
+      "id": "d1",
+      "sectionId": "s1",
+      "name": "idle",
+      "kind": "constant"
+    },
+    {
+      "id": "d2",
+      "sectionId": "s1",
+      "name": "clock",
+      "kind": "event"
+    },
+    {
+      "id": "d3",
+      "sectionId": "s2",
+      "name": "north",
+      "kind": "constant"
+    },
+    {
+      "id": "d4",
+      "sectionId": "s2",
+      "name": "roll",
+      "kind": "event"
+    },
+    {
+      "id": "d5",
+      "sectionId": "s3",
+      "name": "south",
+      "kind": "constant"
+    },
+    {
+      "id": "d6",
+      "sectionId": "s3",
+      "name": "mark",
+      "kind": "event"
+    }
+  ],
+  "events": [
+    {
+      "id": "d2",
+      "sectionId": "s1",
+      "name": "clock",
+      "source": "export class Note extends EventCombinator {\n  main() {}\n}\n"
+    },
+    {
+      "id": "d4",
+      "sectionId": "s2",
+      "name": "roll",
+      "source": "export class NorthRoll extends EventCombinator {\n  init() {\n    this.setOutput({\n      network: \"red_1\",\n      signals: [{ signal: Signal.Signals.signal_B, constant: 2 }]\n    });\n  }\n  main() {\n    const rolled = Math.trunc(this.random() * 1000) + 0;\n    this.setOutput({\n      network: \"red_1\",\n      signals: [{ signal: Signal.Signals.signal_B, constant: rolled }]\n    });\n  }\n}\n"
+    },
+    {
+      "id": "d6",
+      "sectionId": "s3",
+      "name": "mark",
+      "source": "export class SouthMark extends EventCombinator {\n  init() {\n    this.setOutput({\n      network: \"red_1\",\n      signals: [{ signal: Signal.Signals.signal_B, constant: 5 }]\n    });\n  }\n  main() {\n    const rolled = Math.trunc(this.random() * 100) + 1;\n    this.setOutput({\n      network: \"red_1\",\n      signals: [{ signal: Signal.Signals.signal_B, constant: rolled }]\n    });\n  }\n}\n"
+    }
+  ],
+  "ticks": [
+    {
+      "tick": 0,
+      "north": {
+        "green": 2,
+        "red": 2
+      },
+      "south": {
+        "green": 5,
+        "red": 5
+      }
+    },
+    {
+      "tick": 1,
+      "north": {
+        "green": 2,
+        "red": 886
+      },
+      "south": {
+        "green": 5,
+        "red": 17
+      }
+    },
+    {
+      "tick": 2,
+      "north": {
+        "green": 2,
+        "red": 448
+      },
+      "south": {
+        "green": 5,
+        "red": 53
+      }
+    },
+    {
+      "tick": 3,
+      "north": {
+        "green": 2,
+        "red": 284
+      },
+      "south": {
+        "green": 5,
+        "red": 9
+      }
+    },
+    {
+      "tick": 4,
+      "north": {
+        "green": 2,
+        "red": 876
+      },
+      "south": {
+        "green": 5,
+        "red": 97
+      }
+    },
+    {
+      "tick": 5,
+      "north": {
+        "green": 2,
+        "red": 844
+      },
+      "south": {
+        "green": 5,
+        "red": 34
+      }
+    }
+  ]
+}

@@ -58,9 +58,31 @@ export function editorMarkup({ home, docs }) {
     </section>
 
     <div class="fl-screen__stage">
+      <div class="fl-project-frame">
+      <aside id="project-tree" class="fl-project-tree" aria-label="Дерево проекта" data-open="false">
+        <div class="fl-project-tree__head">
+          <h2 class="fl-project-tree__title">Дерево проекта</h2>
+          <button class="fl-button fl-button--icon fl-project-tree__close" type="button" data-tree-close aria-label="Закрыть дерево">×</button>
+        </div>
+        <div class="fl-project-tree__tools">
+          <button class="fl-button" type="button" data-tree-root="folder">Новая папка</button>
+          <button class="fl-button" type="button" data-tree-root="section">Новый раздел</button>
+        </div>
+        <div class="fl-project-tree__body" data-tree-body tabindex="-1"></div>
+      </aside>
       <section class="fl-panel fl-workbench" data-workbench aria-label="Рабочая область редактора">
         <div class="fl-editor-stage">
           <section class="fl-panel" id="code-panel" aria-labelledby="document-title">
+            <div class="fl-section-bar">
+              <button class="fl-button fl-project-tree-open" type="button" data-tree-open>Дерево</button>
+              <p class="fl-section-title" id="section-title"><svg class="fl-tree-globe" data-section-globe hidden aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.4 2.6 2.4 13.4 0 16M12 4c-2.4 2.6-2.4 13.4 0 16"/></svg><span data-section-name></span><span data-section-kind hidden>Глобальный раздел</span></p>
+              <details class="fl-menu fl-menu--static fl-section-menu" data-section-menu>
+                <summary role="button" aria-label="Действия раздела"><span class="fl-button fl-button--icon" aria-hidden="true">⋯</span><span class="fl-sr">Действия раздела</span></summary>
+                <div class="fl-menu__items">
+                  <button type="button" data-section-retype>Изменить тип…</button>
+                </div>
+              </details>
+            </div>
             <div class="fl-panel__head">
               <div class="fl-work-views">
                 <div role="group" aria-label="Рабочие панели">
@@ -82,6 +104,32 @@ export function editorMarkup({ home, docs }) {
                   <button class="fl-button fl-button--icon" type="button" id="redo" aria-label="Повторить правку" aria-describedby="redo-tip" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15.5 7.5 4.5 4.5-4.5 4.5"/><path d="M20 12h-9c-3.5 0-6 2.2-6 5.2S7.5 22 11 22h3"/></svg></button>
                   <span class="fl-tooltip" id="redo-tip" role="tooltip">Повторить правку · Ctrl+Y</span>
                 </span>
+              </div>
+            </div>
+            <div id="overview-view" class="fl-work-body fl-overview" hidden>
+              <div class="fl-overview__list">
+                <label class="fl-field">Провода раздела
+                  <input class="fl-input" id="overview-filter" type="search" autocomplete="off" spellcheck="false" placeholder="Найти провод…">
+                </label>
+                <div class="fl-overview__wires" id="overview-wires" role="listbox" aria-label="Провода раздела" tabindex="0"></div>
+                <div class="fl-overview__empty" id="overview-empty" hidden>
+                  <p>Подключите провод к блоку этого раздела</p>
+                  <div class="fl-row">
+                    <button class="fl-button" type="button" data-overview-open="code">Код</button>
+                    <button class="fl-button" type="button" data-overview-open="events">События</button>
+                  </div>
+                </div>
+              </div>
+              <div class="fl-overview__detail" id="overview-detail" hidden>
+                <div class="fl-overview__detail-head">
+                  <h2 class="fl-overview__name" id="overview-name"></h2>
+                  <button class="fl-button" type="button" data-overview-close>Закрыть</button>
+                </div>
+                <p class="fl-field__hint" id="overview-scope"></p>
+                <h3 class="fl-overview__heading">Где используется</h3>
+                <div class="fl-overview__uses" id="overview-uses"></div>
+                <h3 class="fl-overview__heading">Область видимости</h3>
+                <p id="overview-owners"></p>
               </div>
             </div>
             <div id="scheme-view" class="fl-work-body">
@@ -193,18 +241,34 @@ export function editorMarkup({ home, docs }) {
                   <input class="fl-input" id="signal-filter" type="text" autocomplete="off" spellcheck="false" placeholder="Сеть или сигнал">
                 </label>
                 <p class="fl-field__hint" id="stale-note" hidden></p>
-                <div class="fl-table-wrap fl-signal-scroll" id="signal-scroll" tabindex="0" role="region" aria-label="Сигналы сетей">
-                  <table class="fl-table">
-                    <caption class="fl-sr">Сигналы по сетям: имя, цвет и значение</caption>
-                    <thead><tr><th scope="col">Сеть</th><th scope="col">Сигнал</th><th scope="col">Значение</th></tr></thead>
-                    <tbody id="live-signals"></tbody>
-                  </table>
+                <div class="fl-table-wrap fl-signal-scroll" id="signal-scroll" tabindex="0" role="region" aria-label="Сигналы сетей" data-split="false">
+                  <div id="live-signals" class="fl-signal-split">
+                    <div class="fl-signal-band" data-signal-band="global" hidden>
+                      <div class="fl-signal-band__scroll" tabindex="0" role="region" aria-label="Глобальные сети">
+                        <table class="fl-table">
+                          <caption class="fl-sr">Глобальные сети: имя, сигнал и значение</caption>
+                          <thead><tr><th scope="col">Сеть</th><th scope="col">Сигнал</th><th scope="col">Значение</th></tr></thead>
+                          <tbody data-signal-body="global"></tbody>
+                        </table>
+                      </div>
+                    </div>
+                    <div class="fl-signal-band" data-signal-band="local">
+                      <div class="fl-signal-band__scroll" tabindex="0" role="region" aria-label="Сети раздела">
+                        <table class="fl-table">
+                          <caption class="fl-sr">Сети раздела: имя, сигнал и значение</caption>
+                          <thead><tr><th scope="col">Сеть</th><th scope="col">Сигнал</th><th scope="col">Значение</th></tr></thead>
+                          <tbody data-signal-body="local"></tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </section>
           </aside>
         </div>
       </section>
+      </div>
     </div>
   </main>
   <dialog class="fl-dialog fl-event-sheet" id="event-bindings-dialog" data-event-sheet="bindings" aria-labelledby="event-bindings-title">
@@ -217,6 +281,7 @@ export function editorMarkup({ home, docs }) {
         <label class="fl-field">Найти провод
           <input class="fl-input fl-mono" data-event-wire-search type="search" autocomplete="off" spellcheck="false">
         </label>
+        <div class="fl-row" data-event-wire-create></div>
         <div class="fl-row" role="group" aria-label="Направление">
           <button class="fl-button" type="button" data-event-direction="in" aria-pressed="true">Читает из</button>
           <button class="fl-button" type="button" data-event-direction="out" aria-pressed="false">Пишет в</button>
@@ -318,5 +383,22 @@ export function editorMarkup({ home, docs }) {
     </form>
   </dialog>
   <template id="event-error-icon" data-event-error-icon><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg></template>
+  <dialog class="fl-dialog fl-dialog--wide" id="signal-sources" aria-labelledby="signal-sources-title">
+    <form method="dialog">
+      <div class="fl-panel__head">
+        <h2 id="signal-sources-title">Источники сигнала</h2>
+        <button class="fl-button" type="submit" value="cancel">Закрыть</button>
+      </div>
+      <div class="fl-panel__body fl-stack">
+        <p class="fl-source-meta" data-source-meta>
+          <span data-source-network></span>
+          <span data-source-signal></span>
+          <span>тик <span data-source-tick></span></span>
+          <span>итог <span data-source-total></span></span>
+        </p>
+        <div data-source-list></div>
+      </div>
+    </form>
+  </dialog>
 `;
 }

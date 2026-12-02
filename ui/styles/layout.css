@@ -167,7 +167,8 @@ body:has(.fl-screen) > .fl-topbar { flex: none; gap: 8px; padding: 6px 10px; }
 #project-host { overflow: auto; }
 .fl-screen__stage > .fl-editor-stage,
 .fl-screen__stage > .fl-workbench,
-.fl-screen__stage > .fl-workspace__grid { flex: 1 1 auto; height: 100%; min-height: 0; }
+.fl-screen__stage > .fl-workspace__grid,
+.fl-screen__stage > .fl-project-frame { flex: 1 1 auto; height: 100%; min-height: 0; }
 .fl-screen__drawers { flex: none; min-height: 0; max-height: 38%; overflow: auto; display: grid; gap: 6px; }
 .fl-screen__drawers > .fl-panel { min-width: 0; min-height: 0; }
 .fl-screen__drawers .fl-panel__body { max-height: 16rem; overflow: auto; }
@@ -419,4 +420,82 @@ html:has(.fl-screen)[style*="--fl-vv-height"] .fl-event-stepbar__detail { displa
   .fl-demo-table tr { display: grid; gap: 2px; padding: 8px 0; border-bottom: 1px solid var(--fl-border); }
   .fl-demo-table td { display: block; border: 0; padding: 2px 0; text-align: start; }
   .fl-demo-table td:nth-child(n + 2)::before { content: attr(data-label); display: block; color: var(--fl-muted); font-size: 11px; }
+}
+.fl-project-frame { min-width: 0; min-height: 0; display: grid; grid-template-columns: minmax(12rem, 15rem) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 8px; overflow: hidden; }
+.fl-project-frame > .fl-workbench { grid-column: 2; grid-row: 1; min-width: 0; min-height: 0; height: 100%; overflow: hidden; }
+.fl-project-tree { grid-column: 1; grid-row: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 6px; padding: 8px; overflow: hidden; background: var(--fl-surface); border: 1px solid var(--fl-border); border-radius: var(--fl-radius); }
+.fl-project-tree__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.fl-project-tree__title { min-width: 0; font-size: 14px; line-height: 1.3; }
+.fl-project-tree__close { flex: none; width: 32px; min-width: 32px; height: 32px; min-height: 32px; padding: 4px; }
+.fl-project-tree__body { flex: 1 1 auto; min-height: 0; overflow: auto; }
+.fl-project-tree__tools { display: flex; flex-wrap: wrap; gap: 4px; }
+.fl-project-tree__tools .fl-button { min-height: 32px; padding: 2px 8px; }
+.fl-project-tree .fl-menu--static { flex: none; }
+.fl-move-list { display: grid; gap: 4px; max-height: min(50dvh, 16rem); overflow: auto; }
+.fl-tree-list, .fl-tree-list ul { list-style: none; margin: 0; padding: 0; }
+.fl-tree-list ul { padding-left: 12px; }
+.fl-tree-row { display: flex; align-items: flex-start; gap: 2px; min-width: 0; }
+.fl-tree-row > button { flex: 1 1 auto; min-width: 0; min-height: 32px; padding: 4px 6px; border: 0; border-radius: 4px; background: transparent; color: inherit; text-align: left; overflow-wrap: anywhere; }
+.fl-tree-row > button[aria-current="true"] { background: var(--fl-raised); color: var(--fl-accent); }
+.fl-tree-menu { flex: none; }
+.fl-tree-menu > summary { min-height: 32px; padding: 4px 8px; }
+.fl-section-bar { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 4px 8px 0; }
+.fl-section-bar .fl-button { flex: none; min-height: 32px; padding: 2px 8px; }
+.fl-section-title { flex: 1 1 auto; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 650; line-height: 1.3; }
+.fl-section-title .fl-tree-globe { width: 14px; height: 14px; margin-right: 4px; vertical-align: -2px; }
+.fl-section-menu { flex: none; }
+.fl-tree-row > button { display: inline-flex; align-items: center; gap: 4px; }
+.fl-tree-chevron { width: 14px; height: 14px; }
+.fl-tree-row > button[aria-expanded="true"] .fl-tree-chevron { transform: rotate(90deg); }
+.fl-tree-globe { width: 14px; height: 14px; }
+.fl-screen #overview-view:not([hidden]) { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(260px, 320px) minmax(0, 1fr); overflow: hidden; }
+.fl-overview__list, .fl-overview__detail { min-width: 0; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 8px; padding: 8px; }
+.fl-overview__wires { flex: 1 1 auto; min-height: 0; overflow: auto; display: grid; align-content: start; gap: 2px; }
+.fl-overview__wire, .fl-overview__use { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 32px; padding: 4px 8px; border: 0; border-radius: 4px; background: transparent; color: inherit; text-align: left; }
+.fl-overview__wire[aria-pressed="true"] { background: var(--fl-raised); }
+.fl-overview__use { flex-direction: column; align-items: flex-start; }
+.fl-overview__go { margin-left: auto; color: var(--fl-muted); }
+.fl-overview__name { margin: 0; font-size: 16px; }
+.fl-overview__heading { margin: 8px 0 4px; font-size: 13px; }
+.fl-overview__detail-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.fl-signal-split { min-width: 0; min-height: 0; }
+#signal-scroll[data-split="true"] { display: flex; flex-direction: column; }
+#signal-scroll[data-split="true"] .fl-signal-split { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+#signal-scroll[data-split="true"] .fl-signal-band { min-height: 0; display: flex; flex-direction: column; }
+#signal-scroll[data-split="true"] [data-signal-band="global"] { flex: 0 1 auto; max-height: 40%; }
+#signal-scroll[data-split="true"] [data-signal-band="local"] { flex: 1 1 auto; }
+#signal-scroll[data-split="true"] .fl-signal-band__scroll { overflow: auto; flex: 1 1 auto; min-height: 0; }
+#signal-scroll[data-split="false"] .fl-signal-band__scroll { overflow: visible; }
+#signal-scroll[data-split="true"][data-signal-layout="top"] [data-signal-band="global"] { flex: 1 1 auto; max-height: none; }
+#signal-scroll[data-split="true"][data-signal-layout="top"] [data-signal-band="local"] { flex: 0 0 auto; }
+#signal-scroll[data-split="true"][data-signal-layout="top"] [data-signal-band="local"] .fl-signal-band__scroll { overflow: visible; }
+.fl-signal-value { margin: 0; padding: 0 2px; border: 0; background: transparent; color: inherit; font: inherit; font-variant-numeric: tabular-nums; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.fl-source-meta { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 0; }
+.fl-sources { display: grid; gap: 4px; }
+.fl-source-head, .fl-source { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.3fr) minmax(0, 1fr) auto; gap: 6px 12px; align-items: baseline; }
+.fl-source-head { color: var(--fl-muted); font-size: 12px; }
+.fl-source { width: 100%; margin: 0; padding: 6px 8px; border: 1px solid var(--fl-border); border-radius: 6px; background: var(--fl-inset); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.fl-source__value { font-variant-numeric: tabular-nums; text-align: right; }
+@media (max-width: 900px) {
+  .fl-source-head { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+  .fl-source { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "path name" "port value"; }
+  .fl-source__path { grid-area: path; }
+  .fl-source__name { grid-area: name; text-align: right; }
+  .fl-source__port { grid-area: port; }
+  .fl-source__value { grid-area: value; }
+}
+.fl-project-tree-open { display: none; }
+.fl-project-tree__backdrop { position: fixed; z-index: 28; top: var(--fl-vv-top, 0px); left: var(--fl-vv-left, 0px); width: var(--fl-vv-width, 100vw); height: var(--fl-vv-height, 100dvh); margin: 0; padding: 0; border: 0; background: #080c0bc2; }
+@media (min-width: 901px) {
+  .fl-project-tree__close { display: none; }
+}
+@media (max-width: 900px) {
+  .fl-screen #overview-view:not([hidden]) { grid-template-columns: minmax(0, 1fr); }
+  .fl-overview__detail { display: none; }
+  .fl-overview__detail[data-open="true"] { display: flex; position: fixed; z-index: 30; top: var(--fl-vv-top, 0px); left: var(--fl-vv-left, 0px); width: var(--fl-vv-width, 100vw); height: var(--fl-vv-height, 100dvh); margin: 0; background: var(--fl-surface); }
+  .fl-project-frame { grid-template-columns: minmax(0, 1fr); }
+  .fl-project-frame > .fl-workbench { grid-column: 1; }
+  .fl-project-tree { display: none; grid-column: 1; grid-row: 1; }
+  .fl-project-tree[data-open="true"] { display: flex; position: fixed; z-index: 29; top: var(--fl-vv-top, 0px); left: var(--fl-vv-left, 0px); width: min(18rem, calc(var(--fl-vv-width, 100vw) - 32px)); height: var(--fl-vv-height, 100dvh); max-height: none; border-radius: 0; }
+  .fl-project-tree-open { display: inline-flex; }
 }
