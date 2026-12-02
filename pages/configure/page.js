@@ -3,20 +3,27 @@
 import { CONFIGURATION_EXAMPLE, createConfigurationEditor } from "../../src/config-editor.js";
 import { DISPLAY_PREFERENCES_EVENT, createPreferencesSession } from "../../src/preferences.js";
 import { adoptPairs, planStructuralInput } from "../../src/config-structure.js";
+import { annotateChannels } from "../../src/channel-view.js";
 import { DRAFT_NOTICE, createDraftSession } from "../../src/draft-store.js";
+import { RuntimeError } from "../../src/errors.js";
+import { compileBoundSources, formatDiagnostic, readTimeoutMs } from "../../src/event-script.js";
+import { createScenarioBook, readEventSettings } from "../../src/scenario-book.js";
+import { browserDraftAccess } from "../browser-storage.js";
 import { mountCaretComplete } from "../caret-complete.js";
 import { mountCodePaint, paintConfiguration } from "../code-paint.js";
 import { createPlayback, intervalForSpeed, paintPlaybackButton } from "../debugger/playback.js";
 import { statusView, triggerView } from "../editor-status.js";
 import { pristineScenario } from "../event/defaults.js";
-import { mountEventSession } from "../event/session-ui.js";
+import { mountEventSession, openScenarioWorker } from "../event/session-ui.js";
+import { mountEventWorkbench } from "../event/workbench.js";
 import { mountVisibleViewport } from "../../ui/scripts/visible-viewport.js";
 import { createWorkViews } from "../../ui/scripts/workbench-views.js";
 import { downloadDraftFile, mountTopbarMenu } from "../topbar-menu.js";
 
+const engineHref = new URL("../../src/index.js", import.meta.url).href;
+const storageAccess = browserDraftAccess(window);
 const draft = createDraftSession({
-  local: window.localStorage,
-  session: window.sessionStorage,
+  ...storageAccess,
   pathname: window.location.pathname,
   slot: "workbench",
   pristineScenario,
@@ -30,7 +37,8 @@ const draft = createDraftSession({
 });
 const openedDraft = draft.load();
 const preferenceSession = createPreferencesSession({
-  local: window.localStorage,
+  local: storageAccess.local,
+  localError: storageAccess.localError,
   pathname: window.location.pathname,
 });
 const openedPreferences = preferenceSession.load();
@@ -74,9 +82,13 @@ const signalMode = document.querySelector("#signal-mode");
 const workbench = document.querySelector("[data-workbench]");
 let workPrimary = "code";
 let eventUi = null;
+let scenarioBook = null;
+let applyingSettings = false;
+let eventSlots = new Map();
 let eventPast = [""];
 let eventAt = 0;
 let eventWriting = false;
+let eventWorkbench = null;
 let views = null;
 
 let writing = false;
@@ -113,11 +125,27 @@ function initialSnapshot() {
   return { scheme: CONFIGURATION_EXAMPLE, scenario: pristineScenario() };
 }
 
-function currentSnapshot() {
+function catalog() {
+  const index = editor.index();
   return {
+    events: index.devices
+      .filter((device) => device.kind === "event" && device.id)
+      .map((device) => ({ id: device.id, name: device.name })),
+    networks: index.networks.map((network) => ({ id: network.id, name: network.name, color: network.color })),
+    settings(name) {
+      return readEventSettings(editor.text, name);
+    },
+  };
+}
+
+function currentSnapshot() {
+  if (scenarioBook && eventUi) scenarioBook.consumeForm(eventUi.scenarioSnapshot());
+  const snapshot = {
     scheme: editor.text,
     scenario: eventUi ? eventUi.scenarioSnapshot() : (openedDraft.scenario ?? pristineScenario()),
   };
+  if (scenarioBook) snapshot.book = scenarioBook.persistent();
+  return snapshot;
 }
 
 function showDraftNote(text) {
@@ -138,6 +166,7 @@ function storeDraft() {
 }
 
 function reportDraft(result) {
+  if (result?.ok && scenarioBook) scenarioBook.markSaved();
   if (!result || result.ok || result.code === "idle") {
     if (result?.ok || result?.code === "idle") showDraftNote("");
     return true;
@@ -186,8 +215,6 @@ function currentDiagnostics() {
 }
 
 function renderLines() {
-  const count = editor.text.split("\n").length;
-  gutter.textContent = Array.from({ length: count }, (_, index) => String(index + 1).padStart(2, "0")).join("\n");
   const items = currentDiagnostics();
   if (selectedDiagnostic >= items.length) selectedDiagnostic = 0;
   codePaint(items.map((item, index) => ({ ...item, selected: index === selectedDiagnostic })));
@@ -216,10 +243,13 @@ function renderSignals(bundle, runState) {
     return;
   }
   const filter = signalFilter.value.trim().toLowerCase();
+  const annotated = annotateChannels(bundle.networks.flatMap((network) => network.signals));
+  let cursor = 0;
   let shown = 0;
   for (const network of bundle.networks) {
+    const labeled = network.signals.map(() => annotated[cursor++]);
     const nameMatch = network.name.toLowerCase().includes(filter);
-    const signals = network.signals.filter((signal) => !filter || nameMatch || signal.name.toLowerCase().includes(filter));
+    const signals = labeled.filter((signal) => !filter || nameMatch || signal.label.toLowerCase().includes(filter));
     if (filter && signals.length === 0 && !nameMatch) continue;
     const label = `${network.name} · ${colorLabel(network.color)}`;
     if (signals.length === 0) {
@@ -240,13 +270,16 @@ function renderSignals(bundle, runState) {
       const row = document.createElement("tr");
       row.dataset.network = network.name;
       row.dataset.color = network.color || "";
-      row.dataset.signal = signal.name;
+      row.dataset.signal = signal.label;
+      row.dataset.type = signal.type;
+      row.dataset.quality = signal.quality;
+      row.dataset.channel = signal.name;
       row.dataset.value = String(signal.constant);
       row.dataset.run = runState;
       row.dataset.tick = String(bundle.tick);
       const name = cell("th", label);
       name.scope = "row";
-      row.append(name, cell("td", signal.name), cell("td", String(signal.constant)));
+      row.append(name, cell("td", signal.label), cell("td", String(signal.constant)));
       liveSignals.append(row);
       shown += 1;
     }
@@ -406,7 +439,24 @@ function renderStatus(view) {
   queueAnnouncement(model.summary, model.kind === "stopped");
 }
 
+function recordDuration(name, started) {
+  try {
+    performance.measure(name, { start: started, end: performance.now() });
+  } catch {
+    // Замер не меняет прогон.
+  }
+}
+
 function render() {
+  const started = performance.now();
+  try {
+    renderView();
+  } finally {
+    recordDuration("fl-editor-render", started);
+  }
+}
+
+function renderView() {
   const view = editor.view();
   if (document.activeElement !== source && source.value !== view.text) source.value = view.text;
   renderLines();
@@ -428,7 +478,10 @@ function render() {
   toolbar.setAttribute("aria-busy", playback.pending ? "true" : "false");
   tickValue.textContent = publication ? String(publication.tick) : "—";
   tickValue.dataset.current = publication ? "true" : "false";
-  paintSignalTable();
+  const pendingNote = document.querySelector("[data-run-pending]");
+  if (pendingNote) pendingNote.hidden = !(view.staleRun && !view.publication);
+  paintSignalTable(view);
+  eventWorkbench?.refresh();
 
   renderStatus(view);
 }
@@ -439,21 +492,35 @@ function rejected(message) {
   return error;
 }
 
+function eventLineRange(line) {
+  const text = eventUi?.source.value ?? "";
+  if (!Number.isInteger(line) || line < 1) return null;
+  const rows = text.split("\n");
+  if (line > rows.length) return null;
+  let start = 0;
+  for (let index = 0; index < line - 1; index += 1) start += rows[index].length + 1;
+  return { start, end: start + rows[line - 1].length };
+}
+
 function notePlaybackError(revision, error) {
   if (revision !== editor.revision || source.value !== editor.text) {
     clearPlaybackNote();
     return;
   }
-  playbackError = error instanceof Error ? error.message : "Запуск остановлен";
-  const phase = error?.phase === "init" || error?.phase === "main" ? error.phase : "";
-  const block = error && error.deviceId !== undefined && error.deviceId !== null && error.deviceId !== ""
+  const mapped = formatDiagnostic(error, editor.scriptBlocks());
+  playbackError = mapped.message || (error instanceof Error ? error.message : "Запуск остановлен");
+  const phase = mapped.phase || (error?.phase === "init" || error?.phase === "main" ? error.phase : "");
+  const block = mapped.deviceId || (error?.deviceId !== undefined && error?.deviceId !== null && error?.deviceId !== ""
     ? String(error.deviceId)
-    : "";
-  if (!phase && !block) {
+    : "");
+  const sourceLine = Number.isInteger(error?.sourceLine) ? error.sourceLine : mapped.sourceLine;
+  const selected = scenarioBook?.selected();
+  const range = sourceLine && (!block || !selected || selected.id === block) ? eventLineRange(sourceLine) : null;
+  if (!phase && !block && !range) {
     playbackItem = null;
     return;
   }
-  const code = typeof error?.code === "string" && error.code && error.code !== "rejected" ? error.code : "script-error";
+  const code = mapped.code && mapped.code !== "rejected" ? mapped.code : "script-error";
   playbackItem = {
     code,
     message: playbackError || "Сценарий остановился. Причина не распознана; проверьте init и main.",
@@ -461,31 +528,160 @@ function notePlaybackError(revision, error) {
     block,
     view: "events",
     phase,
-    binding: "block",
-    precise: false,
-    range: null,
+    binding: range ? "value" : "block",
+    precise: Boolean(range),
+    range,
+    tick: error?.tick ?? "",
+  };
+}
+
+function failureOf(result) {
+  const item = result?.diagnostics?.[0];
+  const error = rejected(result?.message || item?.message || "Запуск не выполнен");
+  error.code = result?.code || item?.code || "rejected";
+  const block = result?.deviceId || item?.block;
+  if (block) error.deviceId = block;
+  const phase = result?.phase || item?.phase;
+  if (phase === "init" || phase === "main") error.phase = phase;
+  const sourceLine = Number.isInteger(result?.sourceLine) ? result.sourceLine : item?.sourceLine;
+  if (Number.isInteger(sourceLine)) error.sourceLine = sourceLine;
+  return error;
+}
+
+function retireSchemeDraft() {
+  stopPlayback();
+  const pending = playback.pending;
+  const retire = () => {
+    editor.retireRun();
+    render();
+  };
+  if (pending) pending.then(retire, retire);
+  else if (editor.view().publication) retire();
+}
+
+function schemeRuntime() {
+  if (scenarioBook && eventUi) scenarioBook.consumeForm(eventUi.scenarioSnapshot());
+  const events = editor.index().devices.filter((device) => device.kind === "event" && device.id);
+  const blocks = events.map((device) => ({
+    id: device.id,
+    source: scenarioBook ? scenarioBook.sourceOf(device.id) : "",
+  }));
+  const compiled = compileBoundSources(blocks, engineHref);
+  if (!compiled.ok) {
+    return {
+      ok: false,
+      diagnostics: [{
+        code: compiled.code,
+        message: compiled.message,
+        field: null,
+        block: compiled.block ?? null,
+        view: "events",
+        binding: "block",
+        precise: false,
+        range: null,
+      }],
+    };
+  }
+  if (compiled.mode !== "worker") return { ok: true, mode: "plain" };
+  const timeout = readTimeoutMs(Number(eventUi?.scenarioSnapshot().timeoutMs));
+  if (!timeout.ok) {
+    return {
+      ok: false,
+      diagnostics: [{
+        code: timeout.code,
+        message: timeout.message,
+        field: null,
+        block: null,
+        view: "events",
+        binding: "document",
+        precise: false,
+        range: null,
+      }],
+    };
+  }
+  const moduleSource = compiled.moduleSource;
+  const scriptBlocks = compiled.blocks;
+  return {
+    ok: true,
+    mode: "worker",
+    blocks: scriptBlocks,
+    async open(circuit) {
+      const opened = await openScenarioWorker(moduleSource, timeout.timeoutMs);
+      let stopped = false;
+      const facade = {
+        replayInit: true,
+        prepare(request) {
+          return Promise.resolve(opened.executor.prepare(request)).then((response) => {
+            if (stopped) throw new RuntimeError("worker-stopped", "Исполнитель сценария остановлен");
+            return response;
+          });
+        },
+        stop() {
+          stopped = true;
+          opened.executor.stop?.();
+        },
+      };
+      try {
+        const simulation = await circuit.createSimulation({ executor: facade });
+        return {
+          simulation,
+          stop() {
+            stopped = true;
+            opened.executor.stop?.();
+            opened.release?.();
+          },
+        };
+      } catch (error) {
+        stopped = true;
+        opened.executor.stop?.();
+        opened.release?.();
+        throw error;
+      }
+    },
   };
 }
 
 async function perform() {
-  if (!editor.view().publication) {
-    const launched = await editor.launch();
-    if (!launched.applied) throw rejected(launched.diagnostics?.[0]?.message || "Запуск не выполнен");
-    return;
+  const started = performance.now();
+  try {
+    if (!editor.view().publication) {
+      if (scenarioBook) {
+        const gate = scenarioBook.launchGate(catalog());
+        if (gate.ok === false) throw rejected(gate.diagnostics[0]?.message || "Привязки сценария не готовы к запуску");
+      }
+      const launched = await editor.launch();
+      if (!launched.applied) throw failureOf(launched);
+      return;
+    }
+    const stepped = await editor.step();
+    if (!stepped.applied) throw failureOf(stepped);
+  } finally {
+    recordDuration("fl-editor-perform", started);
   }
-  const stepped = await editor.step();
-  if (!stepped.applied) throw rejected(stepped.diagnostics?.[0]?.message || stepped.message || "Шаг не выполнен");
+}
+
+let allowLeave = false;
+
+function draftNeedsConfirm(result) {
+  if (!result || result.ok || result.code === "idle") return false;
+  const previous = draft.savedSnapshot();
+  const current = currentSnapshot();
+  if (previous && draft.same(current, previous)) return false;
+  if (!previous && draft.same(current, initialSnapshot())) return false;
+  return true;
 }
 
 function leaveEditor(event) {
   const result = draft.flush();
-  if (reportDraft(result)) return;
-  const previous = draft.savedSnapshot();
-  const current = currentSnapshot();
-  if (previous && draft.same(current, previous)) return;
-  if (!previous && draft.same(current, initialSnapshot())) return;
+  if (!draftNeedsConfirm(result)) {
+    reportDraft(result);
+    allowLeave = true;
+    return;
+  }
+  reportDraft(result);
   const leave = window.confirm("Не удалось сохранить черновик. Уйти и потерять несохранённый текст?");
   if (!leave) event.preventDefault();
+  else allowLeave = true;
 }
 
 signalFilter.addEventListener("input", render);
@@ -516,7 +712,7 @@ source.addEventListener("beforeinput", (event) => {
     data: event.data,
     start: source.selectionStart,
     end: source.selectionEnd,
-  }, autoPairs, editor.formatting());
+  }, autoPairs, editor.formatting(), source.value === editor.text ? editor.reading() : null);
   if (!plan) return;
   event.preventDefault();
   applyStructural(plan);
@@ -536,6 +732,7 @@ source.addEventListener("input", (event) => {
     clearPlaybackNote();
     const replaced = editor.replace(source.value, { before, after, pairs: autoPairs });
     if (replaced?.pairs) autoPairs = replaced.pairs;
+    followScheme();
     storeDraft(editor.text);
     render();
   };
@@ -573,8 +770,10 @@ stepButton.addEventListener("click", async () => {
   checking = true;
   render();
   try {
-    if (!editor.view().publication) await editor.launch();
-    else await playback.step();
+    if (!editor.view().publication) {
+      const launched = await editor.launch();
+      if (!launched.applied) throw failureOf(launched);
+    } else await playback.step();
   } catch (error) {
     notePlaybackError(revision, error);
   }
@@ -724,15 +923,37 @@ function formatDocument() {
   source.scrollTop = Math.min(max, Math.max(0, scroll + (afterLine - beforeLine) * line));
 }
 
+function valuesMatch(left, right) {
+  if (!left || !right) return false;
+  if (left === right) return true;
+  try {
+    return JSON.stringify(JSON.parse(left)) === JSON.stringify(JSON.parse(right));
+  } catch {
+    return false;
+  }
+}
+
+function followScheme() {
+  if (applyingSettings || !scenarioBook || !eventUi) return;
+  scenarioBook.reconcile(catalog());
+  const patch = scenarioBook.formPatch(catalog());
+  if (!patch) return;
+  const current = eventUi.scenarioSnapshot();
+  if (current.everyTick === patch.everyTick
+    && current.inputChanged === patch.inputChanged
+    && (current.stateText === patch.stateText || valuesMatch(current.stateText, patch.stateText))) return;
+  eventUi.applyRunState(patch);
+}
+
 function restoreHistory(outcome) {
   autoPairs = outcome?.pairs ?? [];
-  storeDraft(editor.text);
   writing = true;
   source.focus();
   if (source.value !== editor.text) source.value = editor.text;
   placeCaret(outcome?.cursor);
   writing = false;
-  codePaint();
+  followScheme();
+  storeDraft(editor.text);
   render();
   placeCaret(outcome?.cursor);
 }
@@ -795,10 +1016,11 @@ function paintSnapshot(snapshot) {
   writing = false;
   eventWriting = true;
   eventUi.applyScenario(snapshot.scenario);
-  eventPast = [eventUi.source.value];
-  eventAt = 0;
+  openScenarioBook(true, snapshot.scenario, snapshot.book ?? null);
+  eventSlots = new Map();
+  eventWorkbench?.resetDiff();
+  useHistory();
   eventWriting = false;
-  codePaint();
   render();
   paintHistoryButtons();
 }
@@ -831,8 +1053,12 @@ document.querySelectorAll("a[href]").forEach((link) => {
 window.addEventListener("pagehide", () => {
   reportDraft(draft.flush());
 });
-window.addEventListener("beforeunload", () => {
-  draft.flush();
+window.addEventListener("beforeunload", (event) => {
+  if (allowLeave) return;
+  const result = draft.flush();
+  if (!draftNeedsConfirm(result)) return;
+  event.preventDefault();
+  event.returnValue = "";
 });
 
 mountCaretComplete(source, {
@@ -872,7 +1098,6 @@ mountCaretComplete(source, {
       area.setSelectionRange(cursor, cursor);
       writing = false;
       storeDraft(editor.text);
-      codePaint();
       render();
     }
     return { applied: outcome.applied === true, handled: reason === "tab", reason: outcome.reason };
@@ -895,7 +1120,6 @@ mountCaretComplete(source, {
     area.setSelectionRange(cursor.start, cursor.end);
     writing = false;
     storeDraft(editor.text);
-    codePaint();
     render();
   },
   commit(item, suggestion) {
@@ -933,52 +1157,16 @@ mountCaretComplete(source, {
     source.setSelectionRange(cursor, cursor);
     writing = false;
     storeDraft(editor.text);
-    codePaint();
     render();
     return { ...outcome, reopen: outcome.reopen === true };
   },
 });
 
-function eventSignalName(entry) {
-  const signal = entry.signal;
-  if (signal.quality && signal.quality !== "normal") {
-    return `${signal.type}/${signal.name}/${signal.quality}`;
-  }
-  return `${signal.type}/${signal.name}`;
-}
-
-function renderEventBundle(view) {
-  if (view.runId === null) {
-    renderSignals(null, "none");
-    return;
-  }
-  renderSignals({
-    tick: view.tick ?? 0,
-    networks: [
-      {
-        name: "red_1",
-        color: "red",
-        signals: view.red.map((entry) => ({ name: eventSignalName(entry), constant: entry.constant })),
-      },
-      {
-        name: "green_1",
-        color: "green",
-        signals: view.green.map((entry) => ({ name: eventSignalName(entry), constant: entry.constant })),
-      },
-    ],
-  }, "current");
-}
-
-function paintSignalTable() {
+function paintSignalTable(view = null) {
   const events = workPrimary === "events";
   signalMode.textContent = events ? "События" : "Схема";
   signalPanel.dataset.source = events ? "events" : "scheme";
-  if (events) {
-    staleNote.hidden = true;
-    renderEventBundle(eventUi.view());
-    return;
-  }
-  const current = editor.view();
+  const current = view ?? editor.view();
   if (current.publication) renderSignals(current.publication, "current");
   else if (current.staleRun) renderSignals(current.staleRun, "stale");
   else renderSignals(null, "none");
@@ -999,27 +1187,56 @@ function paintHistoryButtons() {
   redoButton.disabled = !editor.canRedo;
 }
 
+function historyKey() {
+  return scenarioBook?.selected()?.id || "pending";
+}
+
+function useHistory(id = historyKey()) {
+  let slot = eventSlots.get(id);
+  if (!slot) {
+    slot = { past: [eventUi.source.value], at: 0 };
+    eventSlots.set(id, slot);
+  }
+  eventPast = slot.past;
+  eventAt = slot.at;
+  return slot;
+}
+
+function rememberSlot() {
+  const slot = eventSlots.get(historyKey());
+  if (slot) slot.at = eventAt;
+}
+
 function rememberEventText(event) {
   if (eventWriting) return;
+  useHistory();
   const value = eventUi.source.value;
   if (eventPast[eventAt] === value) return;
   if (event?.inputType === "historyUndo" && eventPast[eventAt - 1] === value) {
     eventAt -= 1;
+    rememberSlot();
     paintHistoryButtons();
     return;
   }
   if (event?.inputType === "historyRedo" && eventPast[eventAt + 1] === value) {
     eventAt += 1;
+    rememberSlot();
     paintHistoryButtons();
     return;
   }
   eventPast = eventPast.slice(0, eventAt + 1);
   eventPast.push(value);
   eventAt = eventPast.length - 1;
+  const slot = eventSlots.get(historyKey());
+  if (slot) {
+    slot.past = eventPast;
+    slot.at = eventAt;
+  }
   paintHistoryButtons();
 }
 
 function applyEventHistory(action) {
+  useHistory();
   const next = eventAt + (action === "undo" ? -1 : 1);
   if (next < 0 || next >= eventPast.length) return;
   eventAt = next;
@@ -1030,25 +1247,81 @@ function applyEventHistory(action) {
   eventUi.source.setSelectionRange(end, end);
   eventUi.source.dispatchEvent(new InputEvent("input", { bubbles: true }));
   eventWriting = false;
+  rememberSlot();
   paintHistoryButtons();
 }
 
+function pushEventSettings(action) {
+  if (!action?.config) return;
+  const current = readEventSettings(editor.text, action.config.name);
+  const same = current
+    && current.everyTick === action.config.everyTick
+    && current.inputChanged === action.config.inputChanged
+    && valuesMatch(current.stateText, action.config.stateText);
+  if (same) return;
+  applyingSettings = true;
+  const result = editor.applyEventSettings(action.config.name, action.config);
+  if (result.ok && result.changed) {
+    writing = true;
+    if (source.value !== editor.text) source.value = editor.text;
+    writing = false;
+    scenarioBook.noteSettings(action.config.name, readEventSettings(editor.text, action.config.name));
+  }
+  applyingSettings = false;
+}
+
+function openScenarioBook(stored, scenario, book) {
+  scenarioBook = createScenarioBook();
+  const opened = scenarioBook.open({ stored, scenario, book, catalog: catalog() });
+  editor.setEventBindingSource(() => scenarioBook.launchGate(catalog()));
+  editor.setEventRuntime(schemeRuntime);
+  if (opened.form) eventUi.applyRunState(opened.form);
+  if (!stored) eventUi.setBaseline(eventUi.scenarioSnapshot());
+}
+
 eventUi = mountEventSession(document, {
+  embedded: true,
   suggest: "event-caret",
   initialScenario: openedDraft.scenario ?? undefined,
-  onChange() {
+  onChange(detail) {
+    if (detail?.settings && scenarioBook && !applyingSettings) {
+      pushEventSettings(scenarioBook.consumeForm(eventUi.scenarioSnapshot()));
+    }
+    if (detail?.source) retireSchemeDraft();
     storeDraft();
   },
-  paintNetworks(view) {
+  paintNetworks() {
     if (workPrimary !== "events") return;
-    signalMode.textContent = "События";
-    signalPanel.dataset.source = "events";
-    staleNote.hidden = true;
-    renderEventBundle(view);
+    paintSignalTable();
   },
 });
-eventPast = [eventUi.source.value];
-eventAt = 0;
+eventWorkbench = mountEventWorkbench(document, {
+  catalog,
+  book: () => scenarioBook,
+  schemeReady: () => source.value === editor.text && editor.diagnostics.length === 0,
+  publication: () => editor.view(),
+  device: (id) => editor.publishedEvent(id),
+  playbackIssue: () => playbackItem,
+  onQuietSource(text) {
+    eventWriting = true;
+    eventUi.showSource(text);
+    eventWriting = false;
+    useHistory();
+    paintHistoryButtons();
+  },
+  onBindings() {
+    retireSchemeDraft();
+    storeDraft();
+    render();
+  },
+  showCode() {
+    views?.show("code");
+    source.focus();
+  },
+});
+useHistory();
+openScenarioBook(openedDraft.status === "ok", eventUi.scenarioSnapshot(), openedDraft.book ?? null);
+useHistory();
 eventUi.source.addEventListener("input", rememberEventText);
 eventUi.source.addEventListener("compositionend", () => {
   storeDraft();

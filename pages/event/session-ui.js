@@ -26,7 +26,7 @@ function required(root, name) {
   return element;
 }
 
-async function openExecutor(moduleSource, timeoutMs) {
+export async function openScenarioWorker(moduleSource, timeoutMs) {
   const scriptUrl = URL.createObjectURL(new Blob([moduleSource], { type: "text/javascript" }));
   const worker = new Worker(workerUrl, { type: "module" });
   let failed = false;
@@ -56,47 +56,49 @@ async function openExecutor(moduleSource, timeoutMs) {
   }
 }
 
-export function mountEventSession(root, { paintNetworks, suggest = "caret", initialScenario, onChange } = {}) {
+export function mountEventSession(root, { paintNetworks, suggest = "caret", initialScenario, onChange, embedded = false } = {}) {
   const source = required(root, "source");
   const gutter = required(root, "gutter");
   const stateJson = required(root, "state");
   const everyTick = required(root, "every");
   const inputChanged = required(root, "changed");
-  const timeout = required(root, "timeout");
-  const checkButton = required(root, "check");
-  const stepButton = required(root, "step");
-  const resetButton = required(root, "reset");
-  const stopButton = required(root, "stop");
-  const status = required(root, "status");
-  const statusText = required(root, "status-text");
-  const tickValue = required(root, "tick");
-  const runMeta = required(root, "meta");
-  const className = required(root, "class");
+  const timeout = embedded ? root.querySelector("[data-event-timeout]") : required(root, "timeout");
+  const checkButton = embedded ? null : required(root, "check");
+  const stepButton = embedded ? null : required(root, "step");
+  const resetButton = embedded ? null : required(root, "reset");
+  const stopButton = embedded ? null : required(root, "stop");
+  const status = embedded ? null : required(root, "status");
+  const statusText = embedded ? null : required(root, "status-text");
+  const tickValue = embedded ? null : required(root, "tick");
+  const runMeta = embedded ? null : required(root, "meta");
+  const className = embedded ? null : required(root, "class");
   const editorStatus = required(root, "editor-status");
   const editStatus = required(root, "edit-status");
   const diagnostic = required(root, "diagnostic");
   const diagnosticToggle = required(root, "diagnostic-toggle");
   const messageBody = required(root, "messages");
   const deviceState = required(root, "device-state");
-  const alive = required(root, "alive");
-  const ping = required(root, "ping");
-  const rememberButton = required(root, "remember");
-  const restoreButton = required(root, "restore");
-  const snapshotSummary = required(root, "snapshot-summary");
-  const dialog = required(root, "dialog");
-  const openSnapshot = required(root, "open-snapshot");
+  const alive = embedded ? null : required(root, "alive");
+  const ping = embedded ? null : required(root, "ping");
+  const rememberButton = embedded ? null : required(root, "remember");
+  const restoreButton = embedded ? null : required(root, "restore");
+  const snapshotSummary = embedded ? null : required(root, "snapshot-summary");
+  const dialog = embedded ? null : required(root, "dialog");
+  const openSnapshot = embedded ? null : required(root, "open-snapshot");
   const errorIcon = required(root, "error-icon");
-  const toolbar = required(root, "toolbar");
+  const toolbar = embedded ? null : required(root, "toolbar");
   const demoExpect = root.querySelector("[data-event-demo]");
   if (demoExpect) demoExpect.textContent = EVENT_DEMO.expect;
 
   let diagnosticOpen = false;
   const openedScenario = initialScenario ?? pristineScenario();
+  let baseline = null;
+  let timeoutMs = openedScenario.timeoutMs;
   source.value = openedScenario.source;
   everyTick.checked = openedScenario.everyTick;
   inputChanged.checked = openedScenario.inputChanged;
   stateJson.value = openedScenario.stateText;
-  timeout.value = openedScenario.timeoutMs;
+  if (timeout) timeout.value = openedScenario.timeoutMs;
 
   let codePaint = () => {};
 
@@ -117,14 +119,12 @@ export function mountEventSession(root, { paintNetworks, suggest = "caret", init
   }
 
   function syncGutter() {
-    const lines = source.value.split("\n");
-    gutter.textContent = lines.map((_, index) => String(index + 1).padStart(2, "0")).join("\n");
     codePaint(scriptMarks());
   }
 
   const session = createEventScriptSession({
     engineHref: sourceUrl.href,
-    openExecutor,
+    openExecutor: openScenarioWorker,
   });
 
   function fillMessages(messages) {
@@ -203,6 +203,7 @@ export function mountEventSession(root, { paintNetworks, suggest = "caret", init
   }
 
   function render() {
+    if (embedded) return;
     const view = session.view();
     status.dataset.status = view.status;
     status.className = view.status === "failed"
@@ -247,7 +248,7 @@ export function mountEventSession(root, { paintNetworks, suggest = "caret", init
       everyTick: everyTick.checked,
       inputChanged: inputChanged.checked,
       stateText: stateJson.value,
-      timeoutMs: Number(timeout.value),
+      timeoutMs: Number(timeout ? timeout.value : timeoutMs),
     };
   }
 
@@ -278,7 +279,7 @@ export function mountEventSession(root, { paintNetworks, suggest = "caret", init
     syncGutter();
     session.noteEdit();
     render();
-    onChange?.();
+    onChange?.({ source: true });
   });
   mountCaretComplete(source, {
     suggest(selectionStart, selectionEnd) {
@@ -306,47 +307,52 @@ export function mountEventSession(root, { paintNetworks, suggest = "caret", init
     field.addEventListener("input", () => {
       session.noteEdit();
       render();
-      onChange?.();
+      onChange?.({ settings: true });
     });
     field.addEventListener("change", () => {
       session.noteEdit();
       render();
+      onChange?.({ settings: true });
+    });
+  }
+  if (timeout) {
+    timeout.addEventListener("input", () => {
+      const value = Number(timeout.value);
+      timeoutMs = timeout.value;
+      if (Number.isSafeInteger(value) && value >= 1) session.setTimeoutMs(value);
       onChange?.();
     });
   }
-  timeout.addEventListener("input", () => {
-    const value = Number(timeout.value);
-    if (Number.isSafeInteger(value) && value >= 1) session.setTimeoutMs(value);
-    onChange?.();
-  });
-  checkButton.addEventListener("click", () => launch(() => session.check(formInput())));
-  stepButton.addEventListener("click", () => launch(() => session.step()));
-  resetButton.addEventListener("click", () => launch(() => session.reset()));
-  stopButton.addEventListener("click", () => launch(() => session.stop()));
-  ping.addEventListener("click", () => {
-    alive.textContent = "Интерфейс: alive";
-  });
-  diagnosticToggle.addEventListener("click", () => {
-    diagnosticOpen = !diagnosticOpen;
-    render();
-  });
-  document.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape" || !diagnosticOpen || dialog.open) return;
-    if (document.activeElement !== diagnosticToggle && !diagnostic.contains(document.activeElement)) return;
-    event.preventDefault();
-    diagnosticOpen = false;
-    render();
-    diagnosticToggle.focus();
-  });
-  openSnapshot.addEventListener("click", () => {
-    dialog.showModal();
-  });
-  dialog.addEventListener("close", () => {
-    const active = document.activeElement;
-    if (active === document.body || active === dialog || !active) openSnapshot.focus();
-  });
-  rememberButton.addEventListener("click", () => launch(() => Promise.resolve(session.remember())));
-  restoreButton.addEventListener("click", () => launch(() => session.restore()));
+  if (!embedded) {
+    checkButton.addEventListener("click", () => launch(() => session.check(formInput())));
+    stepButton.addEventListener("click", () => launch(() => session.step()));
+    resetButton.addEventListener("click", () => launch(() => session.reset()));
+    stopButton.addEventListener("click", () => launch(() => session.stop()));
+    ping.addEventListener("click", () => {
+      alive.textContent = "Интерфейс: alive";
+    });
+    diagnosticToggle.addEventListener("click", () => {
+      diagnosticOpen = !diagnosticOpen;
+      render();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || !diagnosticOpen || dialog.open) return;
+      if (document.activeElement !== diagnosticToggle && !diagnostic.contains(document.activeElement)) return;
+      event.preventDefault();
+      diagnosticOpen = false;
+      render();
+      diagnosticToggle.focus();
+    });
+    openSnapshot.addEventListener("click", () => {
+      dialog.showModal();
+    });
+    dialog.addEventListener("close", () => {
+      const active = document.activeElement;
+      if (active === document.body || active === dialog || !active) openSnapshot.focus();
+    });
+    rememberButton.addEventListener("click", () => launch(() => Promise.resolve(session.remember())));
+    restoreButton.addEventListener("click", () => launch(() => session.restore()));
+  }
 
   codePaint = mountCodePaint(source, paintJavaScript, gutter);
   syncGutter();
@@ -358,8 +364,19 @@ export function mountEventSession(root, { paintNetworks, suggest = "caret", init
       everyTick: everyTick.checked,
       inputChanged: inputChanged.checked,
       stateText: stateJson.value,
-      timeoutMs: timeout.value,
+      timeoutMs: timeout ? timeout.value : timeoutMs,
     };
+  }
+
+  function showSource(text) {
+    source.value = text;
+    syncGutter();
+  }
+
+  function applyRunState(next) {
+    everyTick.checked = next.everyTick === true;
+    inputChanged.checked = next.inputChanged === true;
+    stateJson.value = next.stateText;
   }
 
   function applyScenario(next) {
@@ -368,16 +385,27 @@ export function mountEventSession(root, { paintNetworks, suggest = "caret", init
     everyTick.checked = next.everyTick === true;
     inputChanged.checked = next.inputChanged === true;
     stateJson.value = next.stateText;
-    timeout.value = next.timeoutMs;
+    timeoutMs = next.timeoutMs;
+    if (timeout) timeout.value = next.timeoutMs;
     diagnosticOpen = false;
-    if (dialog.open) dialog.close();
+    if (dialog?.open) dialog.close();
     syncGutter();
     render();
   }
 
+  function setBaseline(next = scenarioSnapshot()) {
+    baseline = {
+      source: next.source,
+      everyTick: next.everyTick === true,
+      inputChanged: next.inputChanged === true,
+      stateText: next.stateText,
+      timeoutMs: next.timeoutMs,
+    };
+  }
+
   function isPristine() {
     const current = scenarioSnapshot();
-    const initial = pristineScenario();
+    const initial = baseline ?? pristineScenario();
     return current.source === initial.source
       && current.everyTick === initial.everyTick
       && current.inputChanged === initial.inputChanged
@@ -394,7 +422,10 @@ export function mountEventSession(root, { paintNetworks, suggest = "caret", init
     isPristine,
     resetDraft,
     scenarioSnapshot,
+    showSource,
     applyScenario,
+    applyRunState,
+    setBaseline,
     check: () => run(() => session.check(formInput())),
     step: () => run(() => session.step()),
     reset: () => run(() => session.reset()),

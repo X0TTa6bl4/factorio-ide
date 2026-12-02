@@ -1,10 +1,11 @@
+import { annotateChannels } from "../../src/channel-view.js";
 import { DRAFT_NOTICE, createDraftSession } from "../../src/draft-store.js";
+import { browserDraftAccess } from "../browser-storage.js";
 import { pristineScenario } from "./defaults.js";
 import { mountEventSession } from "./session-ui.js";
 
 const stand = createDraftSession({
-  local: window.localStorage,
-  session: window.sessionStorage,
+  ...browserDraftAccess(window),
   pathname: window.location.pathname,
   slot: "event-stand",
   pristineScenario,
@@ -50,17 +51,10 @@ const layoutQuery = window.matchMedia("(max-width: 900px)");
 let networksOpen = true;
 let narrowView = "code";
 
-function signalLabel(entry) {
-  const signal = entry.signal;
-  if (signal.quality && signal.quality !== "normal") {
-    return `${signal.type}/${signal.name}/${signal.quality}`;
-  }
-  return `${signal.type}/${signal.name}`;
-}
-
 function fillSignals(body, signals) {
   body.replaceChildren();
-  if (signals.length === 0) {
+  const labeled = annotateChannels(signals);
+  if (labeled.length === 0) {
     const row = document.createElement("tr");
     const cell = document.createElement("td");
     cell.colSpan = 2;
@@ -69,11 +63,15 @@ function fillSignals(body, signals) {
     body.append(row);
     return;
   }
-  for (const entry of signals) {
+  for (const entry of labeled) {
     const row = document.createElement("tr");
+    row.dataset.signal = entry.label;
+    row.dataset.type = entry.type;
+    row.dataset.quality = entry.quality;
+    row.dataset.channel = entry.name;
     const name = document.createElement("th");
     name.scope = "row";
-    name.textContent = signalLabel(entry);
+    name.textContent = entry.label;
     const value = document.createElement("td");
     value.className = "fl-mono";
     value.textContent = String(entry.constant);
@@ -136,16 +134,39 @@ showStandNote(openedStand.notice);
 session.source.addEventListener("compositionend", () => {
   stand.note({ scenario: session.scenarioSnapshot() });
 });
+let allowLeave = false;
+
+function standNeedsConfirm(result) {
+  if (!result || result.ok || result.code === "idle") return false;
+  const current = { scenario: session.scenarioSnapshot() };
+  const previous = stand.savedSnapshot();
+  if (previous && stand.same(current, previous)) return false;
+  if (!previous && stand.same(current, { scenario: pristineScenario() })) return false;
+  return true;
+}
+
 for (const link of document.querySelectorAll("a[href]")) {
-  link.addEventListener("click", () => {
-    stand.flush();
+  link.addEventListener("click", (event) => {
+    const result = stand.flush();
+    if (!standNeedsConfirm(result)) {
+      allowLeave = true;
+      return;
+    }
+    showStandNote(DRAFT_NOTICE[result.code] ?? DRAFT_NOTICE.unavailable);
+    const leave = window.confirm("Не удалось сохранить черновик. Уйти и потерять несохранённый текст?");
+    if (!leave) event.preventDefault();
+    else allowLeave = true;
   });
 }
 window.addEventListener("pagehide", () => {
   stand.flush();
 });
-window.addEventListener("beforeunload", () => {
-  stand.flush();
+window.addEventListener("beforeunload", (event) => {
+  if (allowLeave) return;
+  const result = stand.flush();
+  if (!standNeedsConfirm(result)) return;
+  event.preventDefault();
+  event.returnValue = "";
 });
 
 window.__eventPage = {

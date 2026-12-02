@@ -1860,7 +1860,7 @@ test("кнопка форматирования и меню диагностик
     assert.ok(wrapped > 32, `перенос ${wrapped}`);
     await page.keyboard.press("Escape");
     await page.setViewportSize({ width: 1280, height: 900 });
-    await page.locator(".fl-diagnostic__badge").click();
+    await page.locator("#document-diagnostic .fl-diagnostic__badge").click();
     await page.waitForFunction(() => document.querySelector("#document-diagnostic")?.dataset.open === "true"
       && document.querySelector("#status-list")?.getAttribute("aria-expanded") === "true");
     const duration = await page.locator("#diagnostics").evaluate((node) => getComputedStyle(node).transitionDuration);
@@ -2328,6 +2328,68 @@ test("счётчик, скобка пропуска и курсор без вы�
     } finally {
       await opened.context.close();
     }
+  }
+});
+
+test("одноимённые crude-oil различимы в таблице, фильтре и шаге назад", { timeout: 60_000 }, async () => {
+  const { page, context, errors } = await openConfigure();
+  try {
+    const text = `Constant({
+  enabled: true,
+  red_output: red_1,
+  signals: [
+    { signal: Signal.Environment.crude_oil, constant: 2 },
+    { signal: Signal.Fluids.crude_oil, constant: 7 }
+  ]
+})
+Arithmetic({
+  red_input: red_1,
+  red_output: red_1,
+  left_operand: { red: true, green: false, signal: Signal.Fluids.crude_oil },
+  right_operand: { constant: -1 },
+  operation: Arithmetic.Operation.MUL,
+  return: Signal.Fluids.crude_oil
+})`;
+    await page.locator("#document").fill(text);
+    await page.waitForFunction(() => document.querySelector("#document-state")?.textContent === "Код проверен");
+    await page.locator("#step").click();
+    await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "0"
+      && document.querySelector("#live-signals tr[data-type='entity'][data-channel='crude-oil']")?.dataset.value === "2"
+      && document.querySelector("#live-signals tr[data-type='fluid'][data-channel='crude-oil']")?.dataset.value === "7");
+    const entity = page.locator("#live-signals tr[data-type='entity'][data-channel='crude-oil']");
+    const fluid = page.locator("#live-signals tr[data-type='fluid'][data-channel='crude-oil']");
+    assert.notEqual(await entity.getAttribute("data-signal"), await fluid.getAttribute("data-signal"));
+    assert.match(await entity.locator("td").first().textContent(), /entity/);
+    assert.match(await fluid.locator("td").first().textContent(), /fluid/);
+    await page.locator("#signal-filter").fill("entity");
+    await page.waitForFunction(() => document.querySelectorAll("#live-signals tr[data-channel='crude-oil']").length === 1
+      && document.querySelector("#live-signals tr[data-type='entity']"));
+    assert.equal(await page.evaluate(() => document.activeElement?.id), "signal-filter");
+    await page.locator("#signal-filter").fill("");
+    await page.locator("#step").click();
+    await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "1"
+      && document.querySelectorAll("#live-signals tr[data-channel='crude-oil']").length === 1
+      && document.querySelector("#live-signals tr[data-type='entity'][data-channel='crude-oil']")?.dataset.value === "2");
+    await page.locator("#back").click();
+    await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "0"
+      && document.querySelector("#live-signals tr[data-type='fluid'][data-channel='crude-oil']")?.dataset.value === "7"
+      && document.querySelector("#live-signals tr[data-type='entity'][data-channel='crude-oil']")?.dataset.value === "2");
+    await page.setViewportSize({ width: 390, height: 700 });
+    await page.waitForFunction(() => window.matchMedia("(max-width: 900px)").matches
+      && document.querySelector("#networks-column")?.hidden === true);
+    await page.locator('[data-work-view="networks"]').click();
+    await page.locator("#signal-filter").focus();
+    const metrics = await page.evaluate(() => ({
+      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      tableOverflow: getComputedStyle(document.querySelector("#signal-scroll")).overflow,
+      filter: document.activeElement?.id,
+    }));
+    assert.equal(metrics.filter, "signal-filter");
+    assert.ok(metrics.overflow <= 1);
+    assert.match(metrics.tableOverflow, /auto/);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
   }
 });
 

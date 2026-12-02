@@ -22,7 +22,7 @@ test("браузер исполняет сценарий в настоящем W
       const text = document.querySelector("#status")?.textContent ?? "";
       return text.startsWith("2,5,5,2") || text.startsWith("fail:");
     });
-    assert.equal(await page.locator("#status").textContent(), "2,5,5,2|async-main|timeout:0:alive");
+    assert.equal(await page.locator("#status").textContent(), "2,5,5,2|async-main|timeout:0:alive|0,0,4,0,9");
     assert.equal(await page.locator("#alive").textContent(), "alive");
     assert.deepEqual(errors, []);
   } finally {

@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { createConfigurationEditor, diagnoseOperand, Signal } from "../../../src/index.js";
+import { Arithmetic, Circuit, Constant, Quality, createConfigurationEditor, diagnoseOperand, Signal } from "../../../src/index.js";
+import { configurationCheckCount } from "../../../src/config-check.js";
+import { publishCount } from "../../../src/channel-view.js";
 
 const chest = "Signal.Logistic.wooden_chest";
 
@@ -985,4 +987,351 @@ test("правка снимает прежний диапазон неполно
   editor.replace("Arithmetic({ left_operand: { constant: 20 }, right_operand: { constant: 1 }, operation: Arithmetic.Operation.SUM })");
   assert.equal(editor.diagnostics.some((item) => item.code === "missing-field"), false);
   assert.equal(editor.diagnostics.some((item) => item.revision === stale.revision && item.field === stale.field), false);
+});
+
+test("два crude-oil и два качества остаются разными каналами в публикации, шаге назад и старом прогоне", async () => {
+  const text = `Constant({
+    enabled: true,
+    red_output: red_1,
+    signals: [
+      { signal: Signal.Environment.crude_oil, constant: 2 },
+      { signal: Signal.Fluids.crude_oil, constant: 7 },
+      { signal: Signal.Intermediate.iron_plate, constant: 4 },
+      { signal: Signal.Intermediate.iron_plate.withQuality(Quality.RARE), constant: 9 }
+    ]
+  })
+  Arithmetic({
+    red_input: red_1,
+    red_output: red_1,
+    left_operand: { red: true, green: false, signal: Signal.Fluids.crude_oil },
+    right_operand: { constant: -1 },
+    operation: Arithmetic.Operation.MUL,
+    return: Signal.Fluids.crude_oil
+  })`;
+  const editor = createConfigurationEditor({ profile: "space-age", text });
+  assert.equal(editor.diagnostics.map((item) => `${item.code}:${item.message}`).join("\n"), "");
+  await editor.launch();
+  const read = () => editor.publication().networks.find((item) => item.name === "red_1").signals;
+  const find = (signals, type, name, quality) => signals.find((item) => item.type === type && item.name === name && item.quality === quality);
+  let signals = read();
+  assert.equal(find(signals, "entity", "crude-oil", "normal").constant, 2);
+  assert.equal(find(signals, "fluid", "crude-oil", "normal").constant, 7);
+  assert.equal(find(signals, "item", "iron-plate", "normal").constant, 4);
+  assert.equal(find(signals, "item", "iron-plate", "rare").constant, 9);
+  await editor.step();
+  signals = read();
+  assert.equal(find(signals, "fluid", "crude-oil", "normal"), undefined);
+  assert.equal(find(signals, "entity", "crude-oil", "normal").constant, 2);
+  assert.equal(find(signals, "item", "iron-plate", "normal").constant, 4);
+  assert.equal(find(signals, "item", "iron-plate", "rare").constant, 9);
+  const back = await editor.back();
+  assert.equal(back.applied, true);
+  assert.equal(editor.publication().tick, 0);
+  signals = read();
+  assert.equal(find(signals, "fluid", "crude-oil", "normal").constant, 7);
+  assert.equal(find(signals, "entity", "crude-oil", "normal").constant, 2);
+  editor.replace(`${text}\n`);
+  assert.equal(editor.publication(), null);
+  const stale = editor.view().staleRun.networks.find((item) => item.name === "red_1").signals;
+  assert.equal(find(stale, "entity", "crude-oil", "normal").constant, 2);
+  assert.equal(find(stale, "fluid", "crude-oil", "normal").constant, 7);
+  assert.equal(find(stale, "item", "iron-plate", "rare").constant, 9);
+});
+
+function constantSource(constant) {
+  return `Constant({
+  enabled: true,
+  red_output: red_1,
+  signals: [{ signal: Signal.Signals.signal_A, constant: ${constant} }]
+})`;
+}
+
+function signalConstant(editor, networkName = "red_1", signalName = "signal-A") {
+  const network = editor.publication().networks.find((item) => item.name === networkName);
+  return network.signals.find((signal) => signal.name === signalName).constant;
+}
+
+function boundary(simulation, networks) {
+  return {
+    tick: simulation.tick,
+    history: simulation.historyTicks().length,
+    networks: [...networks].map((network) => ({
+      name: network.name,
+      color: network.color,
+      signals: simulation.present(network).map(publishCount),
+    })).sort((left, right) => (left.name < right.name ? -1 : 1)),
+  };
+}
+
+function editorBoundary(editor) {
+  const publication = editor.publication();
+  return {
+    tick: publication.tick,
+    history: publication.history,
+    networks: publication.networks.map((network) => ({
+      name: network.name,
+      color: network.color,
+      signals: network.signals.map((signal) => ({ ...signal })),
+    })).sort((left, right) => (left.name < right.name ? -1 : 1)),
+  };
+}
+
+test("повторные шаги и запуск одной ревизии не проверяют текст заново", async () => {
+  const editor = createConfigurationEditor({ text: constantSource(4) });
+  const ready = configurationCheckCount();
+  const stepped = await editor.step();
+  assert.equal(stepped.applied, true);
+  assert.equal(stepped.tick, 1);
+  assert.equal(stepped.revision, editor.revision);
+  await editor.launch();
+  await editor.step();
+  await editor.step();
+  const back = await editor.back();
+  const reset = await editor.reset();
+  assert.equal(back.applied, true);
+  assert.equal(reset.applied, true);
+  assert.equal(reset.tick, 0);
+  assert.equal(configurationCheckCount(), ready);
+  assert.equal(signalConstant(editor), 4);
+});
+
+test("правка, отмена, повтор, вставка, формат и импорт сверяют новую ревизию", async () => {
+  const editor = createConfigurationEditor({ text: constantSource(4) });
+  const edited = configurationCheckCount();
+  editor.replace(constantSource(8));
+  assert.equal(configurationCheckCount() - edited, 1);
+  assert.equal(editor.canLaunch, true);
+  const undone = configurationCheckCount();
+  assert.equal(editor.undo().applied, true);
+  assert.equal(configurationCheckCount() - undone, 1);
+  let at = configurationCheckCount();
+  assert.equal((await editor.launch()).applied, true);
+  assert.equal(configurationCheckCount(), at);
+  assert.equal(signalConstant(editor), 4);
+
+  const redone = configurationCheckCount();
+  assert.equal(editor.redo().applied, true);
+  assert.equal(configurationCheckCount() - redone, 1);
+  at = configurationCheckCount();
+  assert.equal((await editor.launch()).revision, editor.revision);
+  assert.equal(configurationCheckCount(), at);
+  assert.equal(signalConstant(editor), 8);
+
+  const imported = `Constant({
+  enabled: true,
+  red_output: red_2,
+  signals: [{ signal: Signal.Signals.signal_B, constant: 6 }]
+})`;
+  const importing = configurationCheckCount();
+  editor.replace(imported);
+  assert.equal(configurationCheckCount() - importing, 1);
+  at = configurationCheckCount();
+  assert.equal((await editor.launch()).applied, true);
+  assert.equal(configurationCheckCount(), at);
+  assert.equal(signalConstant(editor, "red_2", "signal-B"), 6);
+  assert.equal(editor.publication().networks.some((network) => network.name === "red_1"), false);
+
+  const compact = createConfigurationEditor({
+    text: "Constant({enabled:true,red_output:red_1,signals:[{signal:Signal.Signals.signal_A,constant:4}]})",
+  });
+  const formatting = configurationCheckCount();
+  const formatted = compact.format({ start: 0, end: 0 });
+  assert.equal(formatted.applied, true);
+  assert.equal(configurationCheckCount() - formatting, 1);
+  assert.match(compact.text, /enabled: true/);
+  at = configurationCheckCount();
+  assert.equal((await compact.launch()).applied, true);
+  assert.equal(configurationCheckCount(), at);
+  assert.equal(signalConstant(compact), 4);
+
+  const spliced = createConfigurationEditor({ text: constantSource(4) });
+  const offset = spliced.text.indexOf("constant: 4");
+  const splicing = configurationCheckCount();
+  assert.equal(spliced.splice({ start: offset, end: offset + "constant: 4".length }, "constant: 7").applied, true);
+  assert.equal(configurationCheckCount() - splicing, 1);
+  at = configurationCheckCount();
+  assert.equal((await spliced.launch()).applied, true);
+  await spliced.step();
+  assert.equal(configurationCheckCount(), at);
+  assert.equal(signalConstant(spliced), 7);
+});
+
+test("неверный текст не запускается и не проверяется повторно", async () => {
+  const editor = createConfigurationEditor({ text: constantSource(4) });
+  await editor.launch();
+  await editor.step();
+  const tick = editor.publication().tick;
+  editor.replace(constantSource("1.5"));
+  assert.equal(editor.canLaunch, false);
+  const diagnostic = editor.diagnostics[0];
+  assert.equal(diagnostic.code, "invalid-constant");
+  assert.equal(diagnostic.revision, editor.revision);
+  assert.equal(typeof diagnostic.range.start, "number");
+  const at = configurationCheckCount();
+  const launched = await editor.launch();
+  const stepped = await editor.step();
+  assert.equal(configurationCheckCount(), at);
+  assert.equal(launched.applied, false);
+  assert.equal(stepped.applied, false);
+  assert.equal(editor.publication(), null);
+  assert.equal(editor.view().staleRun.tick, tick);
+  assert.equal(editor.diagnostics[0].revision, editor.revision);
+  assert.equal(editor.diagnostics[0].message, diagnostic.message);
+});
+
+test("параллельный запуск и поздняя ошибка не меняют новую ревизию", async () => {
+  const editor = createConfigurationEditor({ text: constantSource(4) });
+  const first = editor.launch();
+  const second = editor.launch();
+  const [older, newer] = await Promise.all([first, second]);
+  assert.equal(older.stale, true);
+  assert.equal(newer.applied, true);
+  assert.equal(newer.revision, editor.revision);
+  assert.equal(editor.publication().tick, 0);
+  assert.equal((await editor.step()).tick, 1);
+
+  const occupied = `station stop = new Station({
+  depart: Signal.Signals.signal_D
+})
+train a = new Train({
+  route: [stop],
+  transit: 1,
+  at: 0
+})
+train b = new Train({
+  route: [stop],
+  transit: 1,
+  at: 0
+})`;
+  const failing = createConfigurationEditor({ text: occupied });
+  assert.equal(failing.canLaunch, true);
+  const pending = failing.launch();
+  failing.replace(constantSource(5));
+  const fresh = failing.launch();
+  const late = await pending;
+  const current = await fresh;
+  assert.equal(late.stale, true);
+  assert.equal(current.applied, true);
+  assert.equal(current.revision, failing.revision);
+  assert.equal(failing.diagnostics.length, 0);
+  assert.equal(failing.publication().tick, 0);
+  assert.equal(signalConstant(failing), 5);
+  assert.equal(failing.publication().networks.some((network) => network.name === "red_1"), true);
+});
+
+test("границы редактора совпадают с прямым runtime", async () => {
+  const text = `Constant({
+  enabled: true,
+  red_output: red_1,
+  signals: [{ signal: Signal.Signals.signal_A, constant: 3 }]
+})
+Arithmetic({
+  red_input: red_1,
+  green_output: green_1,
+  left_operand: { red: true, green: false, signal: Signal.Signals.signal_A },
+  right_operand: { constant: 2 },
+  operation: Arithmetic.Operation.SUM,
+  return: Signal.Signals.signal_A
+})`;
+  const editor = createConfigurationEditor({ text });
+  const circuit = new Circuit();
+  const red = circuit.network("red_1");
+  const green = circuit.network("green_1");
+  const signal = Signal.Signals.signal_A;
+  circuit.add(new Constant({
+    enabled: true,
+    red_output: red,
+    signals: [{ signal, constant: 3 }],
+  }));
+  circuit.add(new Arithmetic({
+    red_input: red,
+    green_output: green,
+    left_operand: { red: true, green: false, signal },
+    right_operand: { constant: 2 },
+    operation: Arithmetic.Operation.SUM,
+    return: signal,
+  }));
+  const simulation = await circuit.createSimulation();
+  assert.equal((await editor.launch()).applied, true);
+  assert.deepEqual(editorBoundary(editor), boundary(simulation, circuit.networks));
+  for (let index = 0; index < 3; index += 1) {
+    await editor.step();
+    await simulation.step();
+    assert.deepEqual(editorBoundary(editor), boundary(simulation, circuit.networks));
+  }
+  await editor.back();
+  await simulation.back();
+  assert.deepEqual(editorBoundary(editor), boundary(simulation, circuit.networks));
+  await editor.reset();
+  await simulation.reset();
+  assert.deepEqual(editorBoundary(editor), boundary(simulation, circuit.networks));
+  assert.equal(editor.publication().tick, 0);
+});
+
+test("исполнитель схемы открывается только явным запуском и старый ответ останавливается", async () => {
+  const editor = createConfigurationEditor({ text: constantSource(4) });
+  let opens = 0;
+  editor.setEventRuntime(() => ({
+    ok: true,
+    mode: "worker",
+    blocks: [{ id: "d1", className: "Relay", startLine: 3, userLines: 4 }],
+    async open(circuit) {
+      opens += 1;
+      const simulation = await circuit.createSimulation();
+      return { simulation, stop() {} };
+    },
+  }));
+  editor.view();
+  assert.equal(opens, 0);
+  assert.equal(editor.scriptBlocks(), null);
+  assert.equal((await editor.launch()).applied, true);
+  assert.equal(opens, 1);
+  assert.equal(editor.scriptBlocks()[0].className, "Relay");
+  assert.equal(editor.retireRun().retired, true);
+  assert.equal(editor.publication(), null);
+  assert.equal(opens, 1);
+  const refused = createConfigurationEditor({ text: constantSource(4) });
+  refused.setEventRuntime(() => ({
+    ok: false,
+    diagnostics: [{ code: "invalid-script", message: "Сценарий пуст", block: "d9" }],
+  }));
+  const blocked = await refused.launch();
+  assert.equal(blocked.applied, false);
+  assert.equal(blocked.deviceId, "d9");
+  assert.equal(refused.canLaunch, true);
+  assert.equal(refused.publication(), null);
+
+  let release;
+  const gate = new Promise((resolve) => {
+    release = resolve;
+  });
+  const racing = createConfigurationEditor({ text: constantSource(4) });
+  const stops = [];
+  let generation = 0;
+  racing.setEventRuntime(() => {
+    const id = ++generation;
+    return {
+      ok: true,
+      mode: "worker",
+      blocks: [],
+      async open(circuit) {
+        if (id === 1) await gate;
+        const simulation = await circuit.createSimulation();
+        return {
+          simulation,
+          stop() {
+            stops.push(id);
+          },
+        };
+      },
+    };
+  });
+  const first = racing.launch();
+  const second = racing.launch();
+  release();
+  const [older, newer] = await Promise.all([first, second]);
+  assert.equal(older.stale, true);
+  assert.equal(newer.applied, true);
+  assert.deepEqual(stops, [1]);
+  assert.equal(racing.publication().tick, 0);
 });

@@ -265,10 +265,6 @@ function renderTree() {
     }
     tree.append(details);
   }
-  const note = document.createElement("p");
-  note.className = "fl-docs__nav-note";
-  note.append("Общее правило — в одной статье.", document.createElement("br"), "В примерах — ссылка на него.");
-  tree.append(note);
   return tree;
 }
 
@@ -300,6 +296,10 @@ const fitReaders = () => root.querySelectorAll(".fl-editor--read").forEach(fitRe
 fitReaders();
 window.addEventListener("resize", fitReaders);
 document.addEventListener(DISPLAY_PREFERENCES_EVENT, fitReaders);
+root.addEventListener("fl-docs-article", () => {
+  fitReaders();
+  requestAnimationFrame(fitReaders);
+});
 
 for (const item of root.querySelectorAll("[data-doc-target]")) {
   if (!knownTarget(item.dataset.docTarget)) {

@@ -606,3 +606,58 @@ test("все статьи открываются на широком и узко
     await context.close();
   }
 });
+
+test("пример станции виден сразу по ссылке и после перехода", { timeout: 60_000 }, async () => {
+  async function sampleHeight(page) {
+    const area = page.locator("#event-entity-station").locator("xpath=following::textarea[1]");
+    await area.waitFor();
+    return area.evaluate((node) => {
+      const lines = node.value.split("\n").length;
+      return { height: node.getBoundingClientRect().height, lines, scroll: node.scrollHeight };
+    });
+  }
+  const direct = await browser.newContext({ viewport: { width: 390, height: 844 }, permissions: ["clipboard-read", "clipboard-write"] });
+  const page = await direct.newPage();
+  try {
+    await page.goto(`${origin("")}/pages/docs/#event-entity-station`);
+    await page.locator("[data-doc-article='event-entities']:not([hidden])").waitFor();
+    const first = await sampleHeight(page);
+    assert.ok(first.lines > 8, String(first.lines));
+    assert.ok(first.height > 120, `прямая ссылка ${first.height}`);
+    await page.evaluate(() => { location.hash = "#quick-start"; });
+    await page.locator("[data-doc-article='quick-start']:not([hidden])").waitFor();
+    await page.evaluate(() => { location.hash = "#event-entity-station"; });
+    await page.locator("[data-doc-article='event-entities']:not([hidden])").waitFor();
+    const linked = await sampleHeight(page);
+    assert.ok(Math.abs(linked.height - first.height) <= 2, `переход ${linked.height} ${first.height}`);
+    await page.goBack();
+    await page.locator("[data-doc-article='quick-start']:not([hidden])").waitFor();
+    const quick = await page.locator("[data-doc-article='quick-start'] textarea").first().evaluate((node) => node.getBoundingClientRect().height);
+    assert.ok(quick > 80, `быстрый старт ${quick}`);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.evaluate(() => { location.hash = "#event-entity-station"; });
+    await page.locator("[data-doc-article='event-entities']:not([hidden])").waitFor();
+    const wide = await sampleHeight(page);
+    assert.ok(wide.height > 120, `широкий ${wide.height}`);
+    const source = await page.locator("#event-entity-station").locator("xpath=following::textarea[1]").inputValue();
+    const copy = page.locator("#event-entity-station").locator("xpath=following::*[@data-doc-copy][1]");
+    await copy.click();
+    await page.waitForFunction(() => {
+      const button = document.querySelector("#event-entity-station")?.parentElement?.querySelector("[data-doc-copy]");
+      return button?.closest("[data-doc-code]")?.querySelector("[data-doc-copy-status]")?.textContent === "Код скопирован";
+    });
+    assert.equal(await page.evaluate(() => navigator.clipboard.readText()), source);
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.getByRole("button", { name: "Разделы" }).click();
+    const body = page.locator("[data-doc-dialog-body]");
+    await body.evaluate((node) => { node.scrollTop = node.scrollHeight; });
+    const close = await page.locator("[data-doc-close]").boundingBox();
+    assert.ok(close.y >= 0 && close.y + close.height <= 844);
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => document.querySelector("[data-doc-dialog]")?.open !== true);
+    assert.equal(await page.evaluate(() => document.activeElement === document.querySelector("[data-doc-menu]")), true);
+  } finally {
+    await direct.close();
+  }
+});

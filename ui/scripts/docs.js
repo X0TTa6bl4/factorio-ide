@@ -70,6 +70,7 @@ export function mountDocumentation(root) {
       article?.querySelectorAll("h2[data-doc-heading]").forEach(node => observer.observe(node));
     }
     mark(target);
+    root.dispatchEvent(new CustomEvent("fl-docs-article", { bubbles: true }));
     if (navigate) {
       const node = heading ?? missing.querySelector("h1");
       node.tabIndex = -1;

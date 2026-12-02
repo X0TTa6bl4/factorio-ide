@@ -1,5 +1,6 @@
 /** Редактор конфигурации: индекс подсказок, revision и полная сборка перед запуском. */
 
+import { startsFold } from "./compare.js";
 import { completionContext, pathChildren, structuralInsertion } from "./config-completion.js";
 import { adoptPairs } from "./config-structure.js";
 import { previewAround, previewConfiguration } from "./config-preview.js";
@@ -9,9 +10,13 @@ import { blocksFor } from "./config-blocks.js";
 import { checkConfiguration, buildPrepared, listSignalPaths, operationCatalog, qualityCatalog, signalAllowed, compareCatalog } from "./config-check.js";
 import { findNode } from "./config-grammar.js";
 import { Circuit } from "./circuit.js";
-import { ConfigError } from "./errors.js";
+import { ConfigError, RuntimeError } from "./errors.js";
+import { formatDiagnostic } from "./event-script.js";
 import { networkFinishChoice, nextNetworkName, parseNetworkName, spliceText, suggestionItems } from "./network-document.js";
+import { publishCount } from "./channel-view.js";
 import { openProfile } from "./signal-profile.js";
+import { writeEventSettings } from "./scenario-book.js";
+import { EventCombinator } from "./event.js";
 
 export const CONFIGURATION_EXAMPLE = `Constant({
   enabled: true,
@@ -81,8 +86,11 @@ export function createConfigurationEditor(options = {}) {
   }
   const profile = options.profile ?? "base";
   const text = options.text ?? CONFIGURATION_EXAMPLE;
+  let launchSerial = 0;
   if (typeof text !== "string") throw new ConfigError("invalid-document", "Документ должен быть строкой");
   let formats = normalizeFormats(options.formats);
+  let eventBindingSource = () => ({ ok: true, byId: new Map() });
+  let eventRuntime = () => ({ ok: true, mode: "plain" });
   const circuit = new Circuit({ profile });
   const editor = {
     get revision() {
@@ -128,6 +136,16 @@ export function createConfigurationEditor(options = {}) {
     blocks(revision = state.revision) {
       return blocksFor(state.structure, revision);
     },
+    reading() {
+      if (!state.tokens || !state.structure || state.structure.revision !== state.revision) return null;
+      if (state.readingText !== state.text) return null;
+      return {
+        revision: state.revision,
+        text: state.text,
+        tokens: state.tokens,
+        structure: state.structure,
+      };
+    },
     index() {
       return {
         revision: state.revision,
@@ -139,7 +157,11 @@ export function createConfigurationEditor(options = {}) {
         })),
         devices: state.statements
           .filter((item) => item.type === "device")
-          .map((item) => ({ name: item.name, kind: item.kind, id: item.identity ?? null })),
+          .map((item) => ({
+            name: item.name,
+            kind: item.kind,
+            id: item.identity ?? state.identities.find((known) => known.kind === item.kind && known.name === item.name)?.id ?? null,
+          })),
       };
     },
     replace(next, selection) {
@@ -195,7 +217,12 @@ export function createConfigurationEditor(options = {}) {
       const start = clampOffset(state.text, current.start);
       const end = clampOffset(state.text, current.end);
       const before = { start: Math.min(start, end), end: Math.max(start, end) };
-      const result = formatConfiguration(state.text, before, { formats });
+      const reading = editor.reading();
+      const result = formatConfiguration(state.text, before, {
+        formats,
+        tokens: reading?.tokens,
+        structure: reading?.structure,
+      });
       if (!result.changed) {
         return { applied: false, revision: state.revision, reason: result.reason, diagnostics: editor.diagnostics };
       }
@@ -217,7 +244,7 @@ export function createConfigurationEditor(options = {}) {
       }
       if (Number.isInteger(request.offset)) {
         const end = Number.isInteger(request.selectionEnd) ? request.selectionEnd : request.offset;
-        const context = completionContext(state.text, request.offset, end);
+        const context = completionContext(state.text, request.offset, end, editor.reading());
         const items = context.kind === "none" ? [] : suggest(contextRequest(context));
         return {
           applied: true,
@@ -257,7 +284,7 @@ export function createConfigurationEditor(options = {}) {
       }
       const selectionStart = request.selectionStart ?? request.anchor?.selectionStart ?? range.start;
       const selectionEnd = request.selectionEnd ?? request.anchor?.selectionEnd ?? range.end;
-      const context = completionContext(state.text, selectionStart, selectionEnd);
+      const context = completionContext(state.text, selectionStart, selectionEnd, editor.reading());
       let inserted = request.name ?? "";
       let cursor = selectionEnd;
       let reopen = false;
@@ -268,7 +295,7 @@ export function createConfigurationEditor(options = {}) {
         transact(() => {
           if (request.kind === "network") inserted = insertNetwork(request);
           const leaf = typeof request.leaf === "boolean" ? request.leaf : inferLeaf(request.kind, inserted);
-          const edit = structuralInsertion(state.text, context, { kind: request.kind, name: inserted, leaf });
+          const edit = structuralInsertion(state.text, context, { kind: request.kind, name: inserted, leaf }, editor.reading());
           const beforeText = state.text;
           const beforePairs = state.autoPairs;
           if (edit && edit.range.start >= 0 && edit.range.end <= state.text.length && edit.range.start <= edit.range.end) {
@@ -361,6 +388,49 @@ export function createConfigurationEditor(options = {}) {
     undo() {
       return travel(state.undo, state.redo);
     },
+    applyEventSettings(name, settings) {
+      const result = writeEventSettings(state.text, name, settings);
+      if (!result.ok) return { ...result, revision: state.revision };
+      if (result.text === state.text) return { ok: true, changed: false, revision: state.revision };
+      const replaced = editor.replace(result.text);
+      return { ok: true, changed: replaced.changed === true, revision: replaced.revision };
+    },
+    setEventBindingSource(source) {
+      eventBindingSource = typeof source === "function" ? source : () => ({ ok: true, byId: new Map() });
+    },
+    setEventRuntime(source) {
+      eventRuntime = typeof source === "function" ? source : () => ({ ok: true, mode: "plain" });
+    },
+    scriptBlocks() {
+      return state.scriptBlocks ? state.scriptBlocks.map((block) => ({ ...block })) : null;
+    },
+    publishedEvent(id) {
+      if (!state.simulation || typeof id !== "string" || id === "") return null;
+      const device = circuit.devices.find((item) => {
+        if (!(item instanceof EventCombinator)) return false;
+        try {
+          return circuit.deviceId(item) === id;
+        } catch {
+          return false;
+        }
+      });
+      if (!device) return null;
+      const view = state.simulation.device(device);
+      return {
+        tick: state.simulation.tick,
+        state: view.state,
+        messages: view.messages.map((message) => ({
+          type: message.type,
+          deliveryTick: message.deliveryTick,
+        })),
+      };
+    },
+    retireRun() {
+      if (!state.simulation) return { revision: state.revision, retired: false };
+      dropRun();
+      state.status = state.diagnostics.length > 0 ? "invalid" : "editing";
+      return { revision: state.revision, retired: true, publication: null };
+    },
     redo() {
       return travel(state.redo, state.undo);
     },
@@ -371,15 +441,17 @@ export function createConfigurationEditor(options = {}) {
     },
     async launch() {
       const revision = state.revision;
-      const checked = checkConfiguration(state.text, profile);
+      const serial = ++launchSerial;
+      let checked = validatedCheck(revision);
+      if (!checked) {
+        if (!ownsLaunch(revision, serial)) return staleLaunch();
+        checked = checkConfiguration(state.text, profile);
+        if (!ownsLaunch(revision, serial)) return staleLaunch();
+        rememberCheck(checked);
+        adoptCheck(checked, false);
+      }
+      if (!ownsLaunch(revision, serial)) return staleLaunch();
       state.cache = null;
-      state.structure = checked.structure ?? state.structure;
-      if (state.structure) state.structure.revision = state.revision;
-      state.diagnostics = checked.diagnostics.map((item) => ({
-        ...copyDiagnostic(item),
-        revision: state.revision,
-      }));
-      state.statements = checked.statements;
       if (checked.diagnostics.length > 0) {
         dropRun();
         state.model = null;
@@ -388,17 +460,58 @@ export function createConfigurationEditor(options = {}) {
       }
       const previous = snapshotRun();
       install(checked, true);
-      if (state.revision !== revision) return { applied: false, stale: true, revision: state.revision };
+      if (!ownsLaunch(revision, serial)) return staleLaunch();
+      const supplied = eventBindingSource() ?? { ok: true, byId: new Map() };
+      if (supplied.ok === false) {
+        dropRun();
+        state.status = "invalid";
+        state.diagnostics = (supplied.diagnostics ?? []).map((item) => copyDiagnostic({ ...item, revision }));
+        return { applied: false, revision, diagnostics: editor.diagnostics };
+      }
+      const byId = supplied.byId instanceof Map ? supplied.byId : new Map();
+      for (const device of circuit.devices) {
+        if (!(device instanceof EventCombinator)) continue;
+        circuit.setEventBindings(device, byId.get(circuit.deviceId(device)) ?? []);
+      }
+      const runtimePlan = eventRuntime() ?? { ok: true, mode: "plain" };
+      if (runtimePlan.ok === false) {
+        dropRun();
+        state.status = state.diagnostics.length > 0 ? "invalid" : "editing";
+        const item = runtimePlan.diagnostics?.[0];
+        return {
+          applied: false,
+          revision,
+          code: item?.code,
+          message: item?.message,
+          deviceId: item?.block ?? "",
+          diagnostics: runtimePlan.diagnostics ?? [],
+        };
+      }
+      let opened = null;
       try {
-        const simulation = await circuit.createSimulation();
-        if (state.revision !== revision) return { applied: false, stale: true, revision: state.revision };
+        let simulation;
+        if (runtimePlan.mode === "worker") {
+          opened = await runtimePlan.open(circuit);
+          if (!ownsLaunch(revision, serial)) {
+            await Promise.resolve(opened?.stop?.()).catch(() => {});
+            return staleLaunch();
+          }
+          simulation = opened.simulation;
+        } else {
+          simulation = await circuit.createSimulation();
+          if (!ownsLaunch(revision, serial)) return staleLaunch();
+        }
         state.simulation = simulation;
+        state.scriptBlocks = Array.isArray(runtimePlan.blocks) ? runtimePlan.blocks.map((block) => ({ ...block })) : null;
         state.runRevision = revision;
         state.staleRun = null;
         state.status = "ready";
         return { applied: true, revision, tick: simulation.tick };
       } catch (error) {
+        await Promise.resolve(opened?.stop?.()).catch(() => {});
+        if (!ownsLaunch(revision, serial)) return staleLaunch();
         state.simulation = null;
+        state.scriptBlocks = null;
         state.runRevision = null;
         if (previous) state.staleRun = previous;
         state.status = "invalid";
@@ -417,34 +530,34 @@ export function createConfigurationEditor(options = {}) {
             revision: state.revision,
           })];
         }
-        return { applied: false, revision: state.revision, diagnostics: editor.diagnostics };
+        const mapped = error instanceof RuntimeError || error instanceof ConfigError
+          ? formatDiagnostic(error, runtimePlan.blocks ?? null)
+          : null;
+        return {
+          applied: false,
+          revision: state.revision,
+          diagnostics: editor.diagnostics,
+          code: mapped?.code,
+          message: mapped?.message || (error instanceof Error ? error.message : ""),
+          deviceId: mapped?.deviceId ?? "",
+          phase: mapped?.phase ?? "",
+          sourceLine: mapped?.sourceLine ?? null,
+        };
       }
     },
     async step() {
       const revision = state.revision;
-      const checked = checkConfiguration(state.text, profile);
-      if (state.revision !== revision) return { applied: false, stale: true, revision: state.revision };
-      if (checked.diagnostics.length > 0) {
-        state.structure = checked.structure ?? state.structure;
-        if (state.structure) state.structure.revision = state.revision;
-        state.diagnostics = checked.diagnostics.map((item) => ({
-          ...copyDiagnostic(item),
-          revision: state.revision,
-        }));
-        state.statements = checked.statements;
-        state.model = null;
-        state.status = "invalid";
-        dropRun();
-        return { applied: false, revision, diagnostics: editor.diagnostics };
-      }
       if (!state.simulation || state.runRevision !== revision) {
         const launched = await editor.launch();
         if (!launched.applied) return launched;
+        if (!state.simulation || state.runRevision !== revision || state.revision !== revision) {
+          return staleLaunch();
+        }
       }
       const simulation = state.simulation;
       await simulation.step();
       if (state.simulation !== simulation || state.revision !== revision) {
-        return { applied: false, stale: true, revision: state.revision };
+        return staleLaunch();
       }
       state.status = "ready";
       return { applied: true, tick: simulation.tick, revision };
@@ -495,6 +608,7 @@ export function createConfigurationEditor(options = {}) {
     },
     clearRun() {
       state.simulation = null;
+      state.scriptBlocks = null;
       state.runRevision = null;
       state.staleRun = null;
       state.status = state.diagnostics.length > 0 ? "invalid" : "editing";
@@ -510,10 +624,7 @@ export function createConfigurationEditor(options = {}) {
           id: network.id,
           name: network.name,
           color: network.color,
-          signals: state.simulation.present(network).map((entry) => ({
-            name: entry.signal.name,
-            constant: entry.constant,
-          })),
+          signals: state.simulation.present(network).map(publishCount),
         })),
       };
     },
@@ -548,6 +659,7 @@ export function createConfigurationEditor(options = {}) {
     undo: [],
     redo: [],
     simulation: null,
+    scriptBlocks: null,
     runRevision: null,
     staleRun: null,
     status: "editing",
@@ -557,8 +669,11 @@ export function createConfigurationEditor(options = {}) {
     identities: [],
     boundText: null,
     structure: null,
+    tokens: null,
+    readingText: null,
     caret: null,
     autoPairs: [],
+    checked: null,
   };
 
   function snapshotRun() {
@@ -571,7 +686,12 @@ export function createConfigurationEditor(options = {}) {
         id: network.id,
         name: network.name,
         color: network.color,
-        signals: network.signals.map((signal) => ({ name: signal.name, constant: signal.constant })),
+        signals: network.signals.map((signal) => ({
+          type: signal.type,
+          name: signal.name,
+          quality: signal.quality,
+          constant: signal.constant,
+        })),
       })),
     };
   }
@@ -580,6 +700,7 @@ export function createConfigurationEditor(options = {}) {
     const snapshot = snapshotRun();
     if (snapshot) state.staleRun = snapshot;
     state.simulation = null;
+    state.scriptBlocks = null;
     state.runRevision = null;
   }
 
@@ -605,6 +726,7 @@ export function createConfigurationEditor(options = {}) {
     state.redo = [];
     if (run) state.staleRun = run;
     state.simulation = null;
+    state.scriptBlocks = null;
     state.runRevision = null;
     if (state.status === "ready") state.status = state.diagnostics.length > 0 ? "invalid" : "editing";
   }
@@ -623,6 +745,7 @@ export function createConfigurationEditor(options = {}) {
     state.revision += 1;
     if (run) state.staleRun = run;
     state.simulation = null;
+    state.scriptBlocks = null;
     state.runRevision = null;
     commit(false);
     return { applied: true, revision: state.revision, cursor: state.caret, pairs: copyPairs(state.autoPairs) };
@@ -672,10 +795,37 @@ export function createConfigurationEditor(options = {}) {
     state.autoPairs = copyPairs(snapshot.autoPairs);
   }
 
+  function ownsLaunch(revision, serial) {
+    return state.revision === revision && launchSerial === serial;
+  }
+
+  function staleLaunch() {
+    return { applied: false, stale: true, revision: state.revision };
+  }
+
+  function rememberCheck(checked) {
+    state.checked = { revision: state.revision, profile, result: checked };
+    state.tokens = checked?.tokens ?? null;
+    state.readingText = state.text;
+  }
+
+  function validatedCheck(revision) {
+    const held = state.checked;
+    if (!held || held.revision !== revision || held.profile !== profile || state.revision !== revision) return null;
+    return held.result;
+  }
+
   function commit(bumpUses) {
     const checked = checkConfiguration(state.text, profile);
+    rememberCheck(checked);
+    adoptCheck(checked, bumpUses);
+  }
+
+  function adoptCheck(checked, bumpUses) {
     state.structure = checked.structure ?? null;
     if (state.structure) state.structure.revision = state.revision;
+    state.tokens = checked.tokens ?? state.tokens;
+    state.readingText = state.text;
     state.diagnostics = checked.diagnostics.map((item) => ({
       ...copyDiagnostic(item),
       revision: state.revision,
@@ -811,7 +961,7 @@ export function createConfigurationEditor(options = {}) {
     if (state.text.slice(range.start, range.end) !== anchor.slice) return false;
     if (request.selectionStart !== undefined && request.selectionStart !== anchor.selectionStart) return false;
     if (request.selectionEnd !== undefined && request.selectionEnd !== anchor.selectionEnd) return false;
-    const now = completionContext(state.text, anchor.selectionStart, anchor.selectionEnd);
+    const now = completionContext(state.text, anchor.selectionStart, anchor.selectionEnd, editor.reading());
     return now.kind === anchor.kind
       && now.color === anchor.color
       && now.owner === anchor.owner
@@ -824,7 +974,7 @@ export function createConfigurationEditor(options = {}) {
     if (request.kind === "type") {
       const pool = request.mode === "new" ? NEW_TYPES : CALL_TYPES;
       return pool
-        .filter((item) => item.name.startsWith(query))
+        .filter((item) => startsFold(item.name, query))
         .map((item) => ({
           kind: "type",
           name: item.name,
@@ -835,7 +985,7 @@ export function createConfigurationEditor(options = {}) {
     }
     if (request.kind === "key") {
       return (request.keys ?? [])
-        .filter((name) => name.startsWith(query))
+        .filter((name) => startsFold(name, query))
         .map((name, index) => ({
           kind: "key",
           name,
@@ -848,7 +998,7 @@ export function createConfigurationEditor(options = {}) {
     }
     if (request.kind === "boolean") {
       return ["true", "false"]
-        .filter((name) => name.startsWith(query))
+        .filter((name) => startsFold(name, query))
         .map((name) => ({
           kind: "boolean",
           name,
@@ -892,7 +1042,7 @@ export function createConfigurationEditor(options = {}) {
         )
         : [];
       const items = [...signals, ...qualities];
-      if (request.nullable && (query === "" || "null".startsWith(query))) {
+      if (request.nullable && (query === "" || startsFold("null", query))) {
         items.push({ kind: "literal", name: "null", label: "не задан", mru: 0 });
       }
       return items.sort(byUse);
@@ -901,7 +1051,7 @@ export function createConfigurationEditor(options = {}) {
       const entries = operationCatalog()
         .filter((entry) => (request.owner ? entry.owner === request.owner : true))
         .filter((entry) => (request.group ? entry.group === request.group : true))
-        .filter((entry) => entry.path.startsWith(query));
+        .filter((entry) => startsFold(entry.path, query));
       const dotted = query.includes(".");
       const children = dotted
         ? pathChildren(entries.map((entry) => entry.path), query)
@@ -932,7 +1082,7 @@ export function createConfigurationEditor(options = {}) {
     }
     if (request.kind === "group") {
       return state.statements
-        .filter((item) => item.type === "group" && item.name?.startsWith(query))
+        .filter((item) => item.type === "group" && item.name && startsFold(item.name, query))
         .map((item) => ({
           kind: "group",
           name: item.name,
@@ -944,7 +1094,7 @@ export function createConfigurationEditor(options = {}) {
     const devices = state.statements.filter((item) => item.type === "device");
     const pool = request.kind === "peer" ? devices.filter((item) => item.kind === "event") : devices;
     return pool
-      .filter((item) => item.name && item.name.startsWith(query))
+      .filter((item) => item.name && startsFold(item.name, query))
       .map((item) => ({
         kind: request.kind,
         name: item.name,
@@ -1023,7 +1173,7 @@ function operationSign(entry) {
 
 function catalogItems(entries, query, kind, detailFor, mruFor) {
   const dotted = query.includes(".");
-  const pool = entries.filter((entry) => entry.path.startsWith(query));
+  const pool = entries.filter((entry) => startsFold(entry.path, query));
   const children = dotted
     ? pathChildren(pool.map((entry) => entry.path), query)
     : pool.map((entry) => ({ name: entry.path, label: "", leaf: true }));
@@ -1116,7 +1266,7 @@ function memoryKey(kind, name, use) {
 
 function literalMatches(option, query) {
   const bare = option.replaceAll("\"", "");
-  return option.startsWith(query) || bare.startsWith(query);
+  return startsFold(option, query) || startsFold(bare, query);
 }
 
 function editSpan(before, after) {
