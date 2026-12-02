@@ -1,5 +1,7 @@
 /** Подсказки страницы сценария: только поддержанный API событийного блока. */
 
+import { startsFold } from "./compare.js";
+
 const API = [
   { name: "this.tick", label: "опубликованная граница" },
   { name: "this.nextTick", label: "следующая граница" },
@@ -66,9 +68,9 @@ export function eventCompletion(text, start, end = start) {
 
 function matches(name, query) {
   if (query === "") return true;
-  if (name.startsWith(query)) return true;
+  if (startsFold(name, query)) return true;
   const member = name.startsWith("this.") ? name.slice(5) : name;
-  return !query.startsWith("this") && member.startsWith(query);
+  return !startsFold(query, "this") && startsFold(member, query);
 }
 
 function emptyContext(caret, from) {

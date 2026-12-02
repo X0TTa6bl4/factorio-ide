@@ -1,6 +1,7 @@
 /** Контекст автодополнения по курсору. Неполный текст допустим; разбор не исполняет документ. */
 
 import { analyzeBlocks } from "./config-blocks.js";
+import { equalsFold, startsFold } from "./compare.js";
 import { tokenize } from "./config-grammar.js";
 import { continueAfterValue, descriptorAt, editSite, emptyFieldText, frameRemainder, slotPlan } from "./config-structure.js";
 
@@ -14,21 +15,27 @@ const PORTS = new Map([
 const BOOLEAN_KEYS = new Set([
   "enabled", "red", "green", "every_tick", "input_changed", "active", "use_colors", "highest",
 ]);
-export function completionContext(text, start, end = start) {
-  const from = clamp(text, Math.min(start, end));
-  const to = clamp(text, Math.max(start, end));
-  const tokens = tokenize(text);
-  if (insideOpaque(text, tokens, to)) return none(text, from, to);
-  const span = pathAround(text, tokens, to);
-  const walk = walkStructure(text, tokens, to, span);
-  const context = decide(text, to, span, walk);
+export function completionContext(text, start, end = start, reading = null) {
+  const source = typeof text === "string" ? text : "";
+  const from = clamp(source, Math.min(start, end));
+  const to = clamp(source, Math.max(start, end));
+  const held = reading && reading.text === source && Array.isArray(reading.tokens) && reading.structure
+    ? reading
+    : null;
+  const tokens = held?.tokens ?? tokenize(source);
+  if (insideOpaque(source, tokens, to)) return none(source, from, to);
+  const span = pathAround(source, tokens, to);
+  const structure = held?.structure ?? analyzeBlocks(source, { tokens });
+  const walk = structure.contextAt(to, span);
+  const context = decide(source, to, span, walk);
   const merged = {
     ...context,
     ...splitPathQuery(context.query),
     selectionStart: from,
     selectionEnd: to,
   };
-  return { ...merged, suggest: wantsMenu(text, to, merged) };
+  const ready = { text: source, tokens, structure };
+  return { ...merged, suggest: wantsMenu(source, to, merged, ready) };
 }
 
 /** Уже введённый путь и текущий неполный сегмент. Точка на конце оставляет сегмент пустым. */
@@ -50,9 +57,9 @@ export function pathChildren(paths, query) {
   for (const path of paths) {
     const segs = path.split(".");
     if (segs.length <= prefix.length) continue;
-    if (prefix.some((part, index) => segs[index] !== part)) continue;
+    if (prefix.some((part, index) => !equalsFold(segs[index], part))) continue;
     const next = segs[prefix.length];
-    if (!next.startsWith(pathSegment)) continue;
+    if (!startsFold(next, pathSegment)) continue;
     const leaf = segs.length === prefix.length + 1;
     const name = segs.slice(0, prefix.length + 1).join(".");
     const current = seen.get(next);
@@ -115,7 +122,7 @@ function decide(text, caret, span, walk) {
     return { ...base, kind: "quality", field: "quality" };
   }
   if (walk.mode === "key" && !query.includes(".")) {
-    const keys = keyList(text, walk).filter((name) => name.startsWith(query));
+    const keys = keyList(text, walk).filter((name) => startsFold(name, query));
     return { ...base, kind: "key", keys, owner: walk.owner };
   }
   if (walk.mode === "value" && walk.valueKey) {
@@ -126,10 +133,10 @@ function decide(text, caret, span, walk) {
   if (operation && walk.mode !== "call-name" && walk.mode !== "legacy-name") {
     return { ...base, kind: "operation", owner: operation.owner, group: operation.group };
   }
-  if ((query === "Quality" || query.startsWith("Quality.")) && walk.mode !== "call-name") {
+  if (headQuery(query, "Quality") && walk.mode !== "call-name") {
     return { ...base, kind: "quality", field: "quality" };
   }
-  if ((query === "Signal" || query.startsWith("Signal.")) && walk.mode !== "call-name") {
+  if (headQuery(query, "Signal") && walk.mode !== "call-name") {
     const role = walk.owner ? signalRole(walk.owner, walk.frames, walk.valueKey) : "channel";
     return {
       ...base,
@@ -253,15 +260,15 @@ function containerOf(walk) {
 }
 
 /** Текст структурной вставки, диапазон, каретка и нужно ли сразу открыть следующее меню. */
-export function structuralInsertion(text, context, choice) {
+export function structuralInsertion(text, context, choice, reading = null) {
   const name = choice?.name ?? "";
   const kind = choice?.kind;
   if (!context?.range || typeof name !== "string" || !name) return null;
   if (!within(text, context.range)) return null;
   if (kind === "type" && context.kind === "type") return classScaffold(text, context, name);
-  if (kind === "key" && context.kind === "key") return fieldSlot(text, context, name);
+  if (kind === "key" && context.kind === "key") return fieldSlot(text, context, name, reading);
   if (choice.leaf === false && pathKind(kind) && pathContext(kind, context)) return continuePath(text, context, name);
-  if (choice.leaf !== false && valueContext(kind, context)) return advanceValue(text, context, name);
+  if (choice.leaf !== false && valueContext(kind, context)) return advanceValue(text, context, name, reading);
   return null;
 }
 
@@ -278,7 +285,7 @@ function classScaffold(text, context, name) {
   };
 }
 
-function fieldSlot(text, context, name) {
+function fieldSlot(text, context, name, reading = null) {
   const tail = fieldTail(text, context.range.end);
   if (!tail.empty) {
     return {
@@ -290,9 +297,9 @@ function fieldSlot(text, context, name) {
     };
   }
   const at = context.caret ?? context.range.end;
-  const planned = slotPlan(text, at, name);
+  const planned = slotPlan(text, at, name, reading);
   const trail = tail.beforeField ? "gap" : planned.trail;
-  const built = emptyFieldText(name, descriptorAt(text, at, name), {
+  const built = emptyFieldText(name, descriptorAt(text, at, name, reading), {
     lead: leadAt(text, context.range.start, planned.lead),
     trail,
   });
@@ -313,12 +320,12 @@ function leadAt(text, origin, lead) {
   return " ";
 }
 
-function wantsMenu(text, caret, context) {
+function wantsMenu(text, caret, context, reading = null) {
   if (!context || context.kind === "none") return false;
   if (context.query) return true;
   const at = context.range?.start ?? caret;
   if (/[.:][ \t]*$/u.test(String(text).slice(0, at))) return true;
-  const site = editSite(text, caret);
+  const site = editSite(text, caret, { reading });
   if (site.slot === "field" && context.kind === "key") return true;
   if (site.slot === "value" && context.kind !== "type") return true;
   return false;
@@ -335,7 +342,7 @@ function continuePath(text, context, name) {
   };
 }
 
-function advanceValue(text, context, name) {
+function advanceValue(text, context, name, reading = null) {
   if (context.container !== "object" && context.container !== "array") return null;
   const start = context.range.start;
   const end = valueTail(text, context.range.end);
@@ -352,7 +359,7 @@ function advanceValue(text, context, name) {
       pairs: [],
     };
   }
-  const continued = continueAfterValue(text, { start, end }, name);
+  const continued = continueAfterValue(text, { start, end }, name, reading);
   return {
     text: continued.text,
     range: { start, end },
@@ -420,14 +427,25 @@ function classOwner(owner) {
   return owner;
 }
 
+const PATH_OWNERS = ["Arithmetic", "Decider", "Selector", "Lamp"];
+const PATH_GROUPS = ["Operation", "Logic", "Sort", "Compare"];
+
 function operationFromQuery(query) {
-  const match = /^(Arithmetic|Decider|Selector|Lamp)(?:\.(Operation|Logic|Sort|Compare))?/.exec(query);
+  const match = /^(Arithmetic|Decider|Selector|Lamp)(?:\.(Operation|Logic|Sort|Compare))?/i.exec(query);
   if (!match) return null;
-  return { owner: match[1], group: match[2] ?? null };
+  const owner = foldName(PATH_OWNERS, match[1]);
+  const group = match[2] ? foldName(PATH_GROUPS, match[2]) : null;
+  if (!query.includes(".") && match[1] !== owner) return null;
+  return { owner, group };
 }
 
-function walkStructure(text, tokens, caret, span) {
-  return analyzeBlocks(text, { tokens }).contextAt(caret, span);
+function foldName(names, typed) {
+  const folded = typed.toLowerCase();
+  return names.find((name) => name.toLowerCase() === folded) ?? typed;
+}
+
+function headQuery(query, head) {
+  return equalsFold(query, head) || startsFold(query, `${head}.`);
 }
 
 function pathAround(text, tokens, caret) {
