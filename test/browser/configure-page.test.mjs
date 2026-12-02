@@ -999,10 +999,10 @@ test("иконки отмены и повтора, tooltip и область х�
     assert.equal(await area.inputValue(), mid);
     const editorPanel = page.locator("#scheme-view .fl-editor");
     assert.equal(await page.evaluate(() => document.activeElement?.id), "document");
-    assert.equal(await editorPanel.evaluate((node) => getComputedStyle(node).outlineStyle), "solid");
+    assert.equal(await editorPanel.evaluate((node) => getComputedStyle(node).outlineStyle), "none");
     await page.locator("#redo").click();
     assert.equal(await area.inputValue(), `${mid}C`);
-    assert.equal(await editorPanel.evaluate((node) => getComputedStyle(node).outlineStyle), "solid");
+    assert.equal(await editorPanel.evaluate((node) => getComputedStyle(node).outlineStyle), "none");
 
     await page.locator("#undo").focus();
     await page.keyboard.press("Shift+Tab");
@@ -2387,6 +2387,76 @@ Arithmetic({
     assert.equal(metrics.filter, "signal-filter");
     assert.ok(metrics.overflow <= 1);
     assert.match(metrics.tableOverflow, /auto/);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("подготовка прогона прерывается паузой, документация и Back не продолжают шаги", { timeout: 90_000 }, async () => {
+  const { page, context, errors } = await openConfigure();
+  try {
+    await page.evaluate(() => {
+      window.confirm = () => true;
+    });
+    await chooseSelect(page, "speed", "10");
+    await page.evaluate(() => {
+      document.querySelector("#play").click();
+      Object.defineProperty(document, "hidden", { configurable: true, get: () => true });
+      Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "hidden" });
+      document.dispatchEvent(new Event("visibilitychange"));
+      window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: false }));
+    });
+    await page.waitForFunction(() => document.querySelector("#toolbar")?.dataset.playback === "paused"
+      && document.querySelector("#toolbar")?.getAttribute("aria-busy") === "false"
+      && document.querySelector("#play")?.getAttribute("aria-label") === "Запустить"
+      && document.querySelector("#tick-value")?.textContent !== "—");
+    const tick = await page.locator("#tick-value").textContent();
+    await page.waitForTimeout(500);
+    assert.equal(await page.locator("#tick-value").textContent(), tick);
+    assert.equal(await page.locator("#speed").getAttribute("data-value"), "10");
+    await page.evaluate(() => {
+      delete document.hidden;
+      delete document.visibilityState;
+      document.dispatchEvent(new Event("visibilitychange"));
+      window.dispatchEvent(new FocusEvent("focus"));
+      window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+    });
+    await page.waitForTimeout(500);
+    assert.equal(await page.locator("#tick-value").textContent(), tick);
+    assert.equal(await page.locator("#toolbar").getAttribute("data-playback"), "paused");
+
+    await page.evaluate(() => {
+      document.querySelector('a[href*="docs"]').addEventListener("click", (event) => {
+        event.preventDefault();
+      });
+    });
+    await page.locator("#play").click();
+    await page.waitForFunction(() => document.querySelector("#toolbar")?.dataset.playback === "running");
+    await page.getByRole("button", { name: "Меню" }).click();
+    await page.getByRole("link", { name: "Документация" }).click();
+    await page.waitForTimeout(400);
+    assert.match(page.url(), /\/pages\/configure\/?$/);
+    assert.equal(await page.locator("#toolbar").getAttribute("data-playback"), "running");
+    await page.keyboard.press("Escape");
+    await page.locator("#play").click();
+    await page.waitForFunction(() => document.querySelector("#toolbar")?.dataset.playback === "paused");
+
+    await page.evaluate(() => {
+      document.querySelector('a[href*="docs"]').addEventListener("click", (event) => {
+        event.stopImmediatePropagation();
+      }, true);
+    });
+    await page.getByRole("button", { name: "Меню" }).click();
+    await Promise.all([
+      page.waitForURL(/\/pages\/docs\//),
+      page.getByRole("link", { name: "Документация" }).click(),
+    ]);
+    await page.goBack();
+    await page.waitForFunction(() => document.querySelector("#toolbar")?.dataset.playback === "paused"
+      && document.querySelector("#play")?.getAttribute("aria-label") === "Запустить");
+    await page.waitForTimeout(500);
+    assert.equal(await page.locator("#toolbar").getAttribute("data-playback"), "paused");
     assert.deepEqual(errors, []);
   } finally {
     await context.close();
