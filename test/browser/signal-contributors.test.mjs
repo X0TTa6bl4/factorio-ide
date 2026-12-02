@@ -372,3 +372,37 @@ test("панель показывает вклады, переход к выхо
     await context.close();
   }
 });
+
+test("свёрнутая верхняя группа сохраняет тик нижней и фокус источника", { timeout: 120_000 }, async () => {
+  const { context, page, errors } = await openEditor(1440, 900);
+  try {
+    await showSignals(page);
+    await reach(page, "1");
+    const globalToggle = page.locator("[data-signal-group='global']");
+    const localToggle = page.locator("[data-signal-group='local']");
+    await globalToggle.click();
+    assert.equal(await globalToggle.getAttribute("aria-expanded"), "false");
+    assert.equal(await page.locator("#signal-band-global").isHidden(), true);
+    await reach(page, "2");
+    assert.equal(await globalToggle.getAttribute("aria-expanded"), "false");
+    assert.equal(await localToggle.getAttribute("aria-expanded"), "true");
+    await globalToggle.focus();
+    assert.equal(await page.evaluate(() => document.activeElement?.id), "signal-group-global");
+
+    await page.locator(".fl-tree-node__name", { hasText: "Южная" }).click();
+    await page.locator("#live-signals tr[data-scope='local']").first().waitFor();
+    const shownTick = await page.locator("#tick-value").textContent();
+    assert.equal(await page.locator("#live-signals tr[data-scope='local']").first().getAttribute("data-tick"), shownTick);
+    await globalToggle.click();
+    await openSources(page, "signal-A");
+    assert.equal(await page.locator("[data-source-tick]").innerText(), shownTick);
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => document.activeElement?.dataset?.sourceValue === "true");
+    const focusedTick = await page.evaluate(() => document.activeElement?.closest("tr")?.dataset.tick ?? "");
+    assert.equal(focusedTick, shownTick);
+    assert.equal(await page.locator("[data-signal-group='global']").getAttribute("aria-expanded"), "true");
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});

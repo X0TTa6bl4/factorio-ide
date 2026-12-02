@@ -203,7 +203,7 @@ test("группы значений, узкий обзор и черновик �
     });
     assert.equal(await page.locator("#signal-scroll").getAttribute("data-signal-layout"), "top");
     await page.locator(".fl-tree-node__name", { hasText: "Северная" }).click();
-    await page.locator("[data-network-group='global']").waitFor();
+    await page.locator("#live-signals tr[data-scope='global']").first().waitFor();
     const globals = await page.locator("#live-signals tr[data-scope='global']").evaluateAll((nodes) => nodes.map((node) => node.dataset.network));
     assert.equal(globals.includes("green_1"), true);
     assert.equal(globals.includes("red_1"), true);
@@ -281,5 +281,191 @@ test("группы значений, узкий обзор и черновик �
     assert.deepEqual(errors, []);
   } finally {
     await context.close();
+  }
+});
+
+test("одноимённые локальные сети, фильтр, прокрутка и 390 px", { timeout: 180_000 }, async () => {
+  const tree = [
+    section({
+      id: "s2",
+      type: "section",
+      name: "Северная",
+      scheme: `${constant("north", "red_1", 2)}\n${constant("shared", "green_1", 5)}\n${many("red", 40, 2)}`,
+    }),
+    section({ id: "s3", type: "section", name: "Южная", scheme: constant("south", "red_1", 3) }),
+    section({
+      id: "s4",
+      type: "global-section",
+      name: "Диспетчерская",
+      scheme: `${constant("hub", "green_1", 7)}\n${many("green", 40, 2)}`,
+    }),
+  ];
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  try {
+    await context.addInitScript((payload) => {
+      localStorage.setItem(payload.key, payload.raw);
+    }, { key: draftStorageKey("/"), raw: draftBody(tree, "s2") });
+    const { page, errors } = await openPage(context);
+    assert.match(await page.locator("[data-signal-body='global']").innerText(), /Симуляция ещё не запущена/);
+    assert.match(await page.locator("[data-signal-body='local']").innerText(), /Симуляция ещё не запущена/);
+    await page.locator("#step").click();
+    await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "0");
+    const north = await page.locator("#live-signals tr[data-network]").evaluateAll((nodes) => nodes.map((node) => ({
+      scope: node.dataset.scope,
+      network: node.dataset.network,
+      value: node.dataset.value,
+    })));
+    const northGlobal = north.filter((row) => row.scope === "global").map((row) => row.network);
+    const northLocal = north.filter((row) => row.scope === "local");
+    assert.equal(northGlobal.includes("green_1"), true);
+    assert.equal(northGlobal.includes("red_1"), false);
+    assert.equal(northGlobal.filter((name) => name === "green_1").length, 1);
+    assert.equal(northLocal.filter((row) => row.network === "red_1").length, 1);
+    assert.equal(northLocal.find((row) => row.network === "red_1")?.value, "2");
+    assert.equal(northLocal.some((row) => row.network === "green_1"), false);
+
+    const beforeScroll = await page.evaluate(() => {
+      const localBand = document.querySelector("[data-signal-band='local'] .fl-signal-band__scroll");
+      localBand.scrollTop = 48;
+      return localBand.scrollTop;
+    });
+    assert.ok(beforeScroll > 20, `прокрутка ${beforeScroll}`);
+    await page.locator("#step").click();
+    await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "1");
+    const afterScroll = await page.evaluate(() => document.querySelector("[data-signal-band='local'] .fl-signal-band__scroll").scrollTop);
+    assert.equal(afterScroll, beforeScroll);
+    const fit = await page.evaluate(() => {
+      const panel = document.querySelector("#signal-panel").getBoundingClientRect().height;
+      const globalBand = document.querySelector("[data-signal-band='global'] .fl-signal-band__scroll");
+      const localBand = document.querySelector("[data-signal-band='local'] .fl-signal-band__scroll");
+      const value = document.querySelector("#live-signals tr[data-value] td:last-child");
+      return {
+        globalShare: globalBand.getBoundingClientRect().height / panel,
+        globalScrolls: globalBand.scrollHeight > globalBand.clientHeight + 1,
+        localScrolls: localBand.scrollHeight > localBand.clientHeight + 1,
+        align: getComputedStyle(value).textAlign,
+        pad: getComputedStyle(value).padding,
+      };
+    });
+    assert.ok(fit.globalShare <= 0.45, `доля глобальных ${fit.globalShare}`);
+    assert.equal(fit.globalScrolls, true);
+    assert.equal(fit.localScrolls, true);
+    assert.equal(fit.align, "right");
+    assert.equal(fit.pad, "4px 8px");
+
+    await page.locator(".fl-tree-node__name", { hasText: "Южная" }).click();
+    await page.locator("#live-signals tr[data-scope='local'][data-network='red_1'][data-value='3']").waitFor();
+    assert.equal(await page.locator("#live-signals tr[data-scope='local'][data-network='red_2']").count(), 0);
+    assert.equal(await page.locator("#live-signals tr[data-scope='global'][data-network='green_1']").count(), 1);
+    await page.locator("#signal-filter").fill("red_1");
+    await page.waitForFunction(() => document.querySelectorAll("#live-signals tr[data-scope='global'][data-network]").length === 0
+      && document.querySelectorAll("#live-signals tr[data-scope='local'][data-network]").length === 1);
+    assert.equal(await page.locator("#live-signals tr[data-scope='local'][data-network='red_1']").count(), 1);
+    await page.locator("#signal-filter").fill("");
+
+    await page.locator("[data-signal-group='global']").click();
+    await page.locator("[data-signal-group='local']").click();
+    const collapsed = await page.evaluate(() => {
+      const bands = [...document.querySelectorAll("#signal-panel [data-signal-band]")];
+      const first = bands[0].getBoundingClientRect();
+      const second = bands[1].getBoundingClientRect();
+      const button = bands[0].querySelector("button").getBoundingClientRect();
+      return {
+        gap: second.top - first.bottom,
+        onlyHeader: Math.abs(first.height - button.height) < 2,
+      };
+    });
+    assert.ok(Math.abs(collapsed.gap - 8) < 1.5, `промежуток ${collapsed.gap}`);
+    assert.equal(collapsed.onlyHeader, true);
+    await page.locator("[data-signal-group='global']").click();
+    await page.locator("[data-signal-group='local']").click();
+
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.locator("[data-work-view='networks']").click();
+    await page.locator("#live-signals tr[data-scope='global'][data-network='green_2']").waitFor();
+    const phone = await page.evaluate(() => {
+      const localBand = document.querySelector("[data-signal-band='local'] .fl-signal-band__scroll");
+      const globalBand = document.querySelector("[data-signal-band='global'] .fl-signal-band__scroll");
+      return {
+        pad: getComputedStyle(document.querySelector("#signal-panel .fl-table td")).padding,
+        localScrolls: localBand.scrollHeight > localBand.clientHeight + 1,
+        globalScrolls: globalBand.scrollHeight > globalBand.clientHeight + 1,
+        overflow: document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1,
+      };
+    });
+    assert.equal(phone.pad, "4px 8px");
+    assert.equal(phone.globalScrolls, true);
+    assert.equal(phone.overflow, true);
+    assert.equal(await page.locator("#live-signals tr[data-scope='local'][data-network='red_1']").count(), 1);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("обзор глобального раздела возвращается из документации и не запускает прогон", { timeout: 180_000 }, async () => {
+  const tree = [
+    {
+      id: "f1",
+      type: "folder",
+      name: "Внешняя",
+      children: [{
+        id: "f2",
+        type: "folder",
+        name: "Внутренняя",
+        children: [section({ id: "s1", type: "global-section", name: "Диспетчерская", scheme: constant("hub", "green_1", 1) })],
+      }],
+    },
+    {
+      id: "f3",
+      type: "folder",
+      name: "Архив",
+      children: [section({ id: "s2", type: "section", name: "Северная", scheme: constant("north", "red_2", 2) })],
+    },
+  ];
+  for (const pathname of ["/", "/factorio-ide/"]) {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    try {
+      await context.addInitScript((payload) => {
+        localStorage.setItem(payload.key, payload.raw);
+      }, { key: draftStorageKey(pathname), raw: draftBody(tree, "s1") });
+      const page = await context.newPage();
+      const errors = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+      await page.goto(url(pathname));
+      await page.locator("#overview-view").waitFor();
+      assert.equal(await page.locator("#overview-view").isVisible(), true);
+      await page.locator("[data-work-view='overview']").click();
+      const archive = page.locator("[data-tree-node]", { hasText: "Архив" }).locator("[data-tree-toggle]").first();
+      await archive.click();
+      assert.equal(await archive.getAttribute("aria-expanded"), "false");
+      await page.locator("[data-signal-group='global']").click();
+      await page.waitForFunction(() => document.querySelector("#step")?.disabled === false);
+      await page.locator("#step").click();
+      await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "0");
+      assert.equal(await page.locator("[data-work-view='overview']").getAttribute("aria-expanded"), "true");
+      assert.equal(await page.locator("[data-signal-group='local']").getAttribute("aria-expanded"), "true");
+      await page.locator("[data-topbar-menu] summary").click();
+      await page.getByRole("link", { name: "Документация" }).click();
+      await page.locator("[data-docs]").waitFor();
+      await page.getByRole("button", { name: "Меню" }).click();
+      await page.getByRole("link", { name: "В редактор" }).click();
+      await page.locator("#overview-view").waitFor();
+      assert.equal(await page.locator("#overview-view").isVisible(), true);
+      assert.equal(await page.locator("[data-work-view='overview']").getAttribute("aria-expanded"), "true");
+      assert.equal(await page.locator("[data-signal-group='global']").getAttribute("aria-expanded"), "false");
+      assert.equal(await page.locator("[data-signal-group='local']").getAttribute("aria-expanded"), "true");
+      const folders = await page.evaluate(() => [...document.querySelectorAll("[data-tree-toggle]")].map((node) => ({
+        name: node.textContent,
+        open: node.getAttribute("aria-expanded"),
+      })));
+      assert.equal(folders.find((item) => item.name.includes("Внутренняя"))?.open, "true");
+      assert.equal(folders.find((item) => item.name.includes("Архив"))?.open, "false");
+      assert.equal(await page.locator("#toolbar").getAttribute("data-playback"), "paused");
+      assert.equal(await page.locator("#tick-value").textContent(), "—");
+      assert.equal(errors.length, 0, errors.join("\n"));
+    } finally {
+      await context.close();
+    }
   }
 });

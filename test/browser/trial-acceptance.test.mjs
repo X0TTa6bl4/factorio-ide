@@ -172,11 +172,11 @@ async function nameDialog(page, value, type) {
 }
 
 async function clickMenu(node) {
-  await node.locator(".fl-tree-row").first().locator("summary").click();
+  await node.locator(".fl-tree-row").first().locator("[data-tree-menu]").click();
 }
 
 function rowActions(node) {
-  return node.locator(".fl-tree-row").first();
+  return node.page().locator("#tree-row-menu");
 }
 
 function nodeOf(page, name) {
@@ -238,11 +238,14 @@ async function showEvents(page) {
   await page.locator("#event-source").waitFor();
 }
 
+async function openEventBindings(page) {
+  const button = page.locator("[data-event-edit-bindings]");
+  if (!(await button.isVisible())) await page.locator("[data-event-commands] summary").click();
+  await button.click();
+}
+
 async function bindCreatedOutput(page, name) {
-  const side = page.locator(".fl-event-side [data-event-edit-bindings]");
-  const narrow = page.locator(".fl-event-narrow-tools [data-event-edit-bindings]");
-  if (await side.isVisible()) await side.click();
-  else await narrow.click();
+  await openEventBindings(page);
   const dialog = page.locator("#event-bindings-dialog");
   await dialog.waitFor();
   await dialog.getByRole("button", { name: "Пишет в" }).click();
@@ -252,10 +255,7 @@ async function bindCreatedOutput(page, name) {
 }
 
 async function bindWires(page, inputs, outputs) {
-  const side = page.locator(".fl-event-side [data-event-edit-bindings]");
-  const narrow = page.locator(".fl-event-narrow-tools [data-event-edit-bindings]");
-  if (await side.isVisible()) await side.click();
-  else await narrow.click();
+  await openEventBindings(page);
   const dialog = page.locator("#event-bindings-dialog");
   await dialog.waitFor();
   if (inputs.length > 0) {
@@ -633,10 +633,7 @@ test("локальные 2 и 5 складываются в глобальную
 
     await openSection(page, "Северная");
     await showEvents(page);
-    const side = page.locator(".fl-event-side [data-event-edit-bindings]");
-    const narrow = page.locator(".fl-event-narrow-tools [data-event-edit-bindings]");
-    if (await side.isVisible()) await side.click();
-    else await narrow.click();
+    await openEventBindings(page);
     const wires = page.locator("#event-bindings-dialog");
     await wires.waitFor();
     await wires.getByRole("button", { name: "Новый провод green_2" }).click();
