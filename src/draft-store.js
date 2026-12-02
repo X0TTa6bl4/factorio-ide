@@ -8,6 +8,7 @@ export const LEGACY_DRAFT_KEY = "f-logic.editor-draft.v1";
 export const DRAFT_NOTICE = Object.freeze({
   quota: "Локальное хранилище переполнено. Текст остаётся на экране и не записан.",
   unavailable: "Локальное хранилище недоступно. Текст остаётся на экране и не записан.",
+  session: "Прежний черновик сессии недоступен. Локальная запись не изменена.",
   corrupt: "Запись черновика повреждена. Текст на экране не заменён, запись не изменена.",
   "unknown-version": "Запись черновика неизвестной версии. Текст на экране не заменён, запись не изменена.",
   conflict: "Черновик изменён в другой вкладке. Текущий ввод не заменён.",
@@ -44,16 +45,20 @@ export function sameSnapshot(left, right, slot = "workbench") {
     && a.everyTick === b.everyTick
     && a.inputChanged === b.inputChanged
     && a.stateText === b.stateText
-    && a.timeoutMs === b.timeoutMs;
+    && a.timeoutMs === b.timeoutMs
+    && sameBook(left.book, right.book);
 }
 
 export function encodeDraftFile(snapshot) {
-  return JSON.stringify({
+  const body = {
     format: DRAFT_FILE_FORMAT,
     version: DRAFT_FILE_VERSION,
     scheme: snapshot.scheme,
     scenario: scenarioOf(snapshot.scenario),
-  }, null, 2);
+  };
+  const book = bookOf(snapshot.book);
+  if (book) body.book = book;
+  return JSON.stringify(body, null, 2);
 }
 
 export function decodeDraftFile(text) {
@@ -75,7 +80,63 @@ export function decodeDraftFile(text) {
   if (typeof parsed.scheme !== "string") return { ok: false, code: "invalid" };
   const scenario = scenarioOf(parsed.scenario);
   if (!scenario) return { ok: false, code: "invalid" };
-  return { ok: true, snapshot: { scheme: parsed.scheme, scenario } };
+  if (Object.hasOwn(parsed, "book") && bookOf(parsed.book) === null) return { ok: false, code: "invalid" };
+  const snapshot = { scheme: parsed.scheme, scenario };
+  const book = bookOf(parsed.book);
+  if (book) snapshot.book = book;
+  return { ok: true, snapshot };
+}
+
+function sameBook(left, right) {
+  const a = bookOf(left);
+  const b = bookOf(right);
+  if (a === null || b === null) return false;
+  return JSON.stringify(a) === JSON.stringify(b);
+}
+
+function bookOf(value) {
+  if (value === undefined || value === null) return undefined;
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  if (typeof value.migrated !== "boolean") return null;
+  if (value.selected !== null && typeof value.selected !== "string") return null;
+  if (value.pending !== null && !scenarioOf(value.pending)) return null;
+  if (value.legacy !== null && !scenarioOf(value.legacy)) return null;
+  if (!Array.isArray(value.blocks) || !Array.isArray(value.seenNetworks)) return null;
+  if (!Number.isInteger(value.nextBinding) || value.nextBinding < 1) return null;
+  if (value.choice !== null && (!value.choice || typeof value.choice !== "object" || Array.isArray(value.choice))) return null;
+  if (value.blocks.some((block) => !block || typeof block !== "object" || typeof block.id !== "string" || typeof block.source !== "string")) {
+    return null;
+  }
+  if (value.seenNetworks.some((network) => !network || typeof network.id !== "string" || typeof network.name !== "string")) {
+    return null;
+  }
+  return {
+    migrated: value.migrated,
+    selected: value.selected,
+    pending: value.pending ? scenarioOf(value.pending) : null,
+    legacy: value.legacy ? scenarioOf(value.legacy) : null,
+    blocks: value.blocks.map((block) => ({
+      id: block.id,
+      name: block.name ?? null,
+      source: block.source,
+      stateEdit: typeof block.stateEdit === "string" ? block.stateEdit : null,
+      bindings: Array.isArray(block.bindings) ? block.bindings.map((binding) => ({
+        id: binding.id,
+        direction: binding.direction,
+        port: binding.port,
+        networkId: binding.networkId,
+        network: binding.network,
+        color: binding.color,
+      })) : [],
+    })),
+    nextBinding: value.nextBinding,
+    seenNetworks: value.seenNetworks.map((network) => ({
+      id: network.id,
+      name: network.name,
+      color: network.color,
+    })),
+    choice: value.choice ? JSON.parse(JSON.stringify(value.choice)) : null,
+  };
 }
 
 function scenarioOf(value) {
@@ -116,10 +177,13 @@ function classify(raw, slot) {
   if (!Number.isInteger(parsed.revision) || parsed.revision < 1) return { status: "corrupt" };
   const scenario = scenarioOf(parsed.scenario);
   if (!scenario) return { status: "corrupt" };
+  if (Object.hasOwn(parsed, "book") && bookOf(parsed.book) === null) return { status: "corrupt" };
   if (slot === "workbench" && typeof parsed.scheme !== "string") return { status: "corrupt" };
+  const book = bookOf(parsed.book);
   const snapshot = slot === "workbench"
     ? { scheme: parsed.scheme, scenario }
     : { scenario };
+  if (book) snapshot.book = book;
   return { status: "ok", revision: parsed.revision, snapshot };
 }
 
@@ -129,6 +193,8 @@ function payloadOf(slot, snapshot, revision) {
     revision,
     scenario: scenarioOf(snapshot.scenario),
   };
+  const book = bookOf(snapshot.book);
+  if (book) body.book = book;
   if (slot === "workbench") body.scheme = snapshot.scheme;
   return JSON.stringify(body);
 }
@@ -137,6 +203,8 @@ export function createDraftSession(options) {
   const slot = options.slot === "event-stand" ? "event-stand" : "workbench";
   const local = options.local;
   const session = options.session;
+  const localError = options.localError ?? null;
+  const sessionError = options.sessionError ?? null;
   const pathname = options.pathname;
   const key = draftStorageKey(pathname, slot);
   const migratedKey = migrationStorageKey(pathname);
@@ -153,6 +221,7 @@ export function createDraftSession(options) {
   let opened = false;
 
   function readRaw(storage, itemKey) {
+    if (!storage) return { ok: false, code: "unavailable" };
     try {
       return { ok: true, value: storage.getItem(itemKey) };
     } catch (error) {
@@ -160,7 +229,14 @@ export function createDraftSession(options) {
     }
   }
 
+  function readLocal(itemKey) {
+    if (localError) return { ok: false, code: storageCode(localError) };
+    return readRaw(local, itemKey);
+  }
+
   function writeRaw(itemKey, value) {
+    if (localError) return { ok: false, code: storageCode(localError) };
+    if (!local) return { ok: false, code: "unavailable" };
     try {
       local.setItem(itemKey, value);
       return { ok: true };
@@ -170,7 +246,9 @@ export function createDraftSession(options) {
   }
 
   function legacyText() {
-    if (!session || slot !== "workbench") return { ok: true, value: null };
+    if (slot !== "workbench") return { ok: true, value: null };
+    if (sessionError) return { ok: false, code: storageCode(sessionError) };
+    if (!session) return { ok: true, value: null };
     return readRaw(session, LEGACY_DRAFT_KEY);
   }
 
@@ -181,7 +259,7 @@ export function createDraftSession(options) {
 
   function isMigrated() {
     if (slot !== "workbench") return true;
-    const marker = readRaw(local, migratedKey);
+    const marker = readLocal(migratedKey);
     if (!marker.ok) return false;
     return marker.value === "1";
   }
@@ -198,10 +276,15 @@ export function createDraftSession(options) {
     if (!scenario || (slot === "workbench" && typeof snapshot?.scheme !== "string")) {
       return { ok: false, code: "invalid" };
     }
+    if (snapshot?.book !== undefined && snapshot?.book !== null && bookOf(snapshot.book) === null) {
+      return { ok: false, code: "invalid" };
+    }
+    const book = bookOf(snapshot?.book);
     const normalized = slot === "workbench"
       ? { scheme: snapshot.scheme, scenario }
       : { scenario };
-    const currentRaw = readRaw(local, key);
+    if (book) normalized.book = book;
+    const currentRaw = readLocal(key);
     if (!currentRaw.ok) return { ok: false, code: currentRaw.code };
     const current = classify(currentRaw.value, slot);
     if (BLOCKED.has(current.status) && !replaceBlocked) {
@@ -223,7 +306,7 @@ export function createDraftSession(options) {
   }
 
   function readState() {
-    const currentRaw = readRaw(local, key);
+    const currentRaw = readLocal(key);
     if (!currentRaw.ok) {
       const legacy = legacyText();
       return {
@@ -263,7 +346,8 @@ export function createDraftSession(options) {
     }
     const legacy = legacyText();
     if (!legacy.ok) {
-      return { status: legacy.code, scheme: null, scenario: null, notice: DRAFT_NOTICE[legacy.code] };
+      opened = true;
+      return { status: "empty", scheme: null, scenario: null, notice: DRAFT_NOTICE.session };
     }
     if (legacy.value === null) {
       opened = true;
@@ -360,9 +444,14 @@ export function createDraftSession(options) {
       if (!scenario || (slot === "workbench" && typeof snapshot?.scheme !== "string")) {
         return { ok: false, code: "invalid" };
       }
+      if (snapshot?.book !== undefined && snapshot?.book !== null && bookOf(snapshot.book) === null) {
+        return { ok: false, code: "invalid" };
+      }
+      const book = bookOf(snapshot?.book);
       const normalized = slot === "workbench"
         ? { scheme: snapshot.scheme, scenario }
         : { scenario };
+      if (book) normalized.book = book;
       remember(normalized, revision);
       opened = true;
       return { ok: true, snapshot: normalized };

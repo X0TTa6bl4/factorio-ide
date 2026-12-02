@@ -9,6 +9,7 @@ import {
   createPreferencesSession,
   normalizePreferences,
 } from "../src/preferences.js";
+import { browserDraftAccess } from "./browser-storage.js";
 
 const FORMAT_MODE_LABELS = Object.freeze([
   ["default", "Обычный"],
@@ -16,26 +17,6 @@ const FORMAT_MODE_LABELS = Object.freeze([
   ["fields", "По полю на строку"],
   ["custom", "Свои переносы"],
 ]);
-
-function memoryLocal() {
-  const data = new Map();
-  return {
-    getItem(key) {
-      return data.has(key) ? data.get(key) : null;
-    },
-    setItem(key, value) {
-      data.set(key, String(value));
-    },
-  };
-}
-
-function browserLocal() {
-  try {
-    return window.localStorage;
-  } catch {
-    return memoryLocal();
-  }
-}
 
 export function applyDisplayPreferences(preferences, root = document.documentElement) {
   const next = normalizePreferences(preferences);
@@ -331,8 +312,10 @@ export function mountDisplaySettings(options = {}) {
   const items = menu.querySelector(".fl-menu__items");
   if (!items) return null;
 
+  const access = browserDraftAccess(window);
   const session = options.session ?? createPreferencesSession({
-    local: options.local ?? browserLocal(),
+    local: options.local ?? access.local,
+    localError: options.local ? null : access.localError,
     pathname: options.pathname ?? window.location.pathname,
   });
   const { form, title } = createDisplaySettingsForm(session);

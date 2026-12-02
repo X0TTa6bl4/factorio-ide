@@ -44,6 +44,7 @@ function emptyRuntime(state, rng = null) {
     seenInputs: null,
     wakes: new Set(),
     messages: [],
+    wires: new Map(),
   };
 }
 
@@ -101,7 +102,38 @@ function cloneRuntime(runtime) {
     seenInputs: runtime.seenInputs,
     wakes: new Set(runtime.wakes),
     messages: runtime.messages.map(cloneMessage),
+    wires: cloneWires(runtime.wires),
   };
+}
+
+function cloneWires(wires) {
+  const copy = new Map();
+  if (!wires) return copy;
+  for (const [id, wire] of wires) {
+    copy.set(id, {
+      held: cloneTable(wire.held),
+      output: cloneTable(wire.output),
+      pulses: wire.pulses.map((pulse) => ({
+        start: pulse.start,
+        end: pulse.end,
+        signals: cloneTable(pulse.signals),
+      })),
+    });
+  }
+  return copy;
+}
+
+function compareId(left, right) {
+  if (left === right) return 0;
+  return left < right ? -1 : 1;
+}
+
+function namedInputs(record) {
+  if (!Array.isArray(record.bindings)) return [];
+  return record.bindings
+    .filter((binding) => binding.direction === "in")
+    .slice()
+    .sort((left, right) => compareId(left.id, right.id));
 }
 
 function cloneCheckpoint(checkpoint) {
@@ -173,6 +205,18 @@ function resolveWire(runtime, boundary) {
   }
   runtime.output = { red, green };
   runtime.pulses = runtime.pulses.filter((pulse) => pulse.end > boundary);
+  if (!runtime.wires) return;
+  for (const wire of runtime.wires.values()) {
+    const output = cloneTable(wire.held);
+    const active = [];
+    for (const pulse of wire.pulses) {
+      if (pulse.end <= boundary) continue;
+      for (const entry of pulse.signals.values()) addToTable(output, entry.token, entry.value);
+      active.push(pulse);
+    }
+    wire.output = output;
+    wire.pulses = active;
+  }
 }
 
 function historyLimitOf(options) {
@@ -418,6 +462,7 @@ class Simulation {
 
   async reset() {
     this.#runId += 1;
+    const runId = this.#runId;
     this.#inflight = null;
     if (this.#executor.replayInit !== true) {
       this.#published = cloneCheckpoint(this.#origin);
@@ -432,11 +477,13 @@ class Simulation {
     try {
       await this.#init();
     } catch (error) {
-      this.#replaceHistory = false;
+      if (this.#runId === runId) this.#replaceHistory = false;
       throw error;
     } finally {
-      this.#preparing = null;
-      if (this.#inflight === "reset") this.#inflight = null;
+      if (this.#runId === runId) {
+        this.#preparing = null;
+        if (this.#inflight === "reset") this.#inflight = null;
+      }
     }
   }
 
@@ -461,8 +508,42 @@ class Simulation {
           messages: runtime.messages.map(cloneMessage),
           output: { red: counts(runtime.output.red), green: counts(runtime.output.green) },
           held: { red: counts(runtime.held.red), green: counts(runtime.held.green) },
+          ...(Array.isArray(record.bindings) && record.bindings.length > 0
+            ? {
+              bindings: record.bindings.map((binding) => ({
+                id: binding.id,
+                direction: binding.direction,
+                port: binding.port,
+                networkId: binding.networkId,
+                color: binding.color,
+              })),
+            }
+            : {}),
           pulses: runtime.pulses.map((pulse) => ({
             color: pulse.color,
+            start: pulse.start,
+            end: pulse.end,
+            signals: counts(pulse.signals),
+          })),
+          ...this.#captureWires(record, runtime, counts),
+        };
+      }),
+    };
+  }
+
+  #captureWires(record, runtime, counts) {
+    if (!Array.isArray(record.bindings)) return {};
+    const outputs = record.bindings.filter((binding) => binding.direction === "out");
+    if (outputs.length === 0) return {};
+    return {
+      wires: outputs.map((binding) => {
+        const wire = runtime.wires.get(binding.id);
+        const held = wire ? wire.held : createTable();
+        const pulses = wire ? wire.pulses : [];
+        return {
+          id: binding.id,
+          held: counts(held),
+          pulses: pulses.map((pulse) => ({
             start: pulse.start,
             end: pulse.end,
             signals: counts(pulse.signals),
@@ -485,9 +566,17 @@ class Simulation {
   }
 
   async #init() {
+    const runId = this.#runId;
     const stepId = ++this.#requestSeq;
-    const request = this.#request("init", this.#runId, stepId);
-    const response = await this.#executor.prepare(request);
+    const request = this.#request("init", runId, stepId);
+    let response;
+    try {
+      response = await this.#executor.prepare(request);
+    } catch (error) {
+      if (this.#runId !== runId) throw new RuntimeError("step-cancelled", "Шаг отменён сбросом");
+      throw error;
+    }
+    if (this.#runId !== runId) throw new RuntimeError("step-cancelled", "Шаг отменён сбросом");
     this.#commit(request, response, "init");
   }
 
@@ -531,6 +620,27 @@ class Simulation {
         end: pulse.end,
         signals: this.#countTable(pulse.signals),
       }));
+      runtime.wires = new Map();
+      if (Array.isArray(entry.wires)) {
+        const record = this.#byId.get(entry.id);
+        for (const wire of entry.wires) {
+          this.#assertOutputWire(record, wire.id, "invalid-snapshot");
+          const pulses = wire.pulses.map((pulse) => ({
+            start: pulse.start,
+            end: pulse.end,
+            signals: this.#countTable(pulse.signals),
+          }));
+          const held = this.#countTable(wire.held);
+          const output = cloneTable(held);
+          const active = [];
+          for (const pulse of pulses) {
+            if (pulse.end <= plain.tick) continue;
+            for (const item of pulse.signals.values()) addToTable(output, item.token, item.value);
+            active.push(pulse);
+          }
+          runtime.wires.set(wire.id, { held, output, pulses: active });
+        }
+      }
       devices.set(entry.id, runtime);
     }
     this.#published = { tick: plain.tick, tables, devices };
@@ -572,10 +682,33 @@ class Simulation {
       run: record.run ?? null,
       receiverId: record.receiverId ?? null,
     };
+    if (Array.isArray(record.bindings) && record.bindings.length > 0) {
+      view.bindings = record.bindings.map((binding) => ({
+        id: binding.id,
+        direction: binding.direction,
+        port: binding.port,
+        networkId: binding.networkId,
+        network: binding.network,
+        color: binding.color,
+      }));
+    }
     if (phase === "step") {
+      const named = namedInputs(record);
       view.inputs = {
         red: this.#presentPort(record.ports.red_input),
         green: this.#presentPort(record.ports.green_input),
+        ...(named.length > 0
+          ? {
+            named: named.map((binding) => {
+              const table = binding.target ? this.#source().tables.get(binding.target) : null;
+              return {
+                id: binding.id,
+                port: binding.port,
+                signals: table ? presentTable(table) : [],
+              };
+            }),
+          }
+          : {}),
       };
       const signature = this.#inputSignature(record);
       view.inputChanged = runtime.seenInputs === null || runtime.seenInputs !== signature;
@@ -591,14 +724,18 @@ class Simulation {
   #wireSignature(record, tables) {
     const encode = (network) => {
       if (!network) return "";
-      return presentTable(tables.get(network))
+      const table = tables.get(network);
+      if (!table) return "";
+      return presentTable(table)
         .map((entry) => `${entry.signal.type}/${entry.signal.name}/${entry.signal.quality}=${entry.constant}`)
         .join(",");
     };
-    return JSON.stringify([
+    const parts = [
       encode(record.ports.red_input),
       encode(record.ports.green_input),
-    ]);
+    ];
+    for (const binding of namedInputs(record)) parts.push(`${binding.id}=${encode(binding.target)}`);
+    return JSON.stringify(parts);
   }
 
   #inputSignature(record) {
@@ -649,8 +786,9 @@ class Simulation {
       const runtime = devices.get(record.id);
       this.#writePort(tables, record.ports.red_output, runtime.output.red);
       this.#writePort(tables, record.ports.green_output, runtime.output.green);
+      this.#writeWires(tables, record, runtime);
     }
-    if (phase === "step" && this.#runId !== request.runId) {
+    if (this.#runId !== request.runId) {
       throw new RuntimeError("step-cancelled", "Шаг отменён сбросом");
     }
     if (seen) {
@@ -913,30 +1051,47 @@ class Simulation {
 
   #publishParticipant(record, patch, phase, tick, boundary) {
     const runtime = cloneRuntime(this.#source().devices.get(record.id));
-    const sends = this.#applyPatch(runtime, patch, phase, tick, boundary);
+    const sends = this.#applyPatch(record, runtime, patch, phase, tick, boundary);
     resolveWire(runtime, boundary);
     return { runtime, sends };
   }
 
-  #applyPatch(runtime, patch, phase, tick, boundary) {
+  #applyPatch(record, runtime, patch, phase, tick, boundary) {
     if (!patch) return [];
     if (Object.hasOwn(patch, "state")) runtime.state = cloneRuntimeJson(patch.state);
     if (Object.hasOwn(patch, "rng")) runtime.rng = readRng(patch.rng);
-    if (Object.hasOwn(patch, "clear")) this.#applyClear(runtime, patch.clear);
-    if (Object.hasOwn(patch, "held")) this.#applyHeld(runtime, patch.held);
-    if (Object.hasOwn(patch, "pulses")) this.#applyPulses(runtime, patch.pulses, boundary);
+    if (Object.hasOwn(patch, "clear")) this.#applyClear(record, runtime, patch.clear);
+    if (Object.hasOwn(patch, "held")) this.#applyHeld(record, runtime, patch.held);
+    if (Object.hasOwn(patch, "pulses")) this.#applyPulses(record, runtime, patch.pulses, boundary);
     if (Object.hasOwn(patch, "wake")) this.#applyWake(runtime, patch.wake, phase, tick);
     if (Object.hasOwn(patch, "cancelWake")) this.#applyCancel(runtime, patch.cancelWake);
     return this.#readSends(patch, phase);
   }
 
-  #applyClear(runtime, clear) {
-    assertPlain(clear, "invalid-result", "clear должен быть объектом цветов");
-    const keys = Object.keys(clear);
-    if (keys.length === 0 || keys.some((key) => key !== "red" && key !== "green")) {
-      throw new RuntimeError("invalid-result", "clear содержит только red и green");
+  #assertOutputWire(record, id, code = "invalid-result") {
+    const bindings = Array.isArray(record.bindings) ? record.bindings : [];
+    const binding = bindings.find((item) => item.id === id && item.direction === "out");
+    if (!binding) throw new RuntimeError(code, "Выход указывает на неизвестную привязку");
+    return binding;
+  }
+
+  #ensureWire(runtime, id) {
+    let wire = runtime.wires.get(id);
+    if (!wire) {
+      wire = { held: createTable(), output: createTable(), pulses: [] };
+      runtime.wires.set(id, wire);
     }
-    for (const key of keys) {
+    return wire;
+  }
+
+  #applyClear(record, runtime, clear) {
+    assertPlain(clear, "invalid-result", "clear должен быть объектом");
+    const keys = Object.keys(clear);
+    if (keys.length === 0 || keys.some((key) => key !== "red" && key !== "green" && key !== "wires")) {
+      throw new RuntimeError("invalid-result", "clear содержит только red, green и wires");
+    }
+    for (const key of ["red", "green"]) {
+      if (!Object.hasOwn(clear, key)) continue;
       if (typeof clear[key] !== "boolean") {
         throw new RuntimeError("invalid-result", "Флаги clear должны быть boolean");
       }
@@ -949,16 +1104,37 @@ class Simulation {
       runtime.held.green = createTable();
       runtime.pulses = runtime.pulses.filter((pulse) => pulse.color !== "green");
     }
+    if (!Object.hasOwn(clear, "wires")) return;
+    if (!Array.isArray(clear.wires) || clear.wires.some((id) => typeof id !== "string")) {
+      throw new RuntimeError("invalid-result", "clear.wires должен быть массивом идентификаторов");
+    }
+    for (const id of clear.wires) {
+      this.#assertOutputWire(record, id);
+      const wire = this.#ensureWire(runtime, id);
+      wire.held = createTable();
+      wire.pulses = [];
+    }
   }
 
-  #applyHeld(runtime, held) {
-    assertPlain(held, "invalid-result", "held должен быть объектом цветов");
+  #applyHeld(record, runtime, held) {
+    assertPlain(held, "invalid-result", "held должен быть объектом");
     const keys = Object.keys(held);
-    if (keys.length === 0 || keys.some((key) => key !== "red" && key !== "green")) {
-      throw new RuntimeError("invalid-result", "held содержит только red и green");
+    if (keys.length === 0 || keys.some((key) => key !== "red" && key !== "green" && key !== "wires")) {
+      throw new RuntimeError("invalid-result", "held содержит только red, green и wires");
     }
     if (Object.hasOwn(held, "red")) runtime.held.red = this.#countTable(held.red);
     if (Object.hasOwn(held, "green")) runtime.held.green = this.#countTable(held.green);
+    if (!Object.hasOwn(held, "wires")) return;
+    if (!Array.isArray(held.wires)) throw new RuntimeError("invalid-result", "held.wires должен быть массивом");
+    for (const entry of held.wires) {
+      assertPlain(entry, "invalid-result", "Удерживаемый выход сети должен быть объектом");
+      assertExactKeys(entry, ["id", "signals"], "invalid-result", "Удерживаемый выход сети содержит id и signals");
+      if (typeof entry.id !== "string") {
+        throw new RuntimeError("invalid-result", "Идентификатор выхода должен быть строкой");
+      }
+      this.#assertOutputWire(record, entry.id);
+      this.#ensureWire(runtime, entry.id).held = this.#countTable(entry.signals);
+    }
   }
 
   #countTable(counts) {
@@ -968,18 +1144,32 @@ class Simulation {
     return tableFromCounts(counts, this.#profile);
   }
 
-  #applyPulses(runtime, pulses, boundary) {
+  #applyPulses(record, runtime, pulses, boundary) {
     if (!Array.isArray(pulses)) {
       throw new RuntimeError("invalid-pulse", "pulses должен быть массивом");
     }
     for (const pulse of pulses) {
       assertPlain(pulse, "invalid-pulse", "Импульс должен быть объектом");
+      if (!Number.isSafeInteger(pulse.duration) || pulse.duration < 1) {
+        throw new RuntimeError("invalid-pulse", "Длительность импульса должна быть целым числом от 1");
+      }
+      if (Object.hasOwn(pulse, "id")) {
+        assertExactKeys(pulse, ["duration", "id", "signals"], "invalid-pulse", "Импульс сети содержит id, signals и duration");
+        if (typeof pulse.id !== "string") {
+          throw new RuntimeError("invalid-pulse", "Идентификатор импульса должен быть строкой");
+        }
+        this.#assertOutputWire(record, pulse.id);
+        const signals = this.#countTable(pulse.signals);
+        this.#ensureWire(runtime, pulse.id).pulses.push({
+          start: boundary,
+          end: boundary + pulse.duration,
+          signals,
+        });
+        continue;
+      }
       assertExactKeys(pulse, PULSE_KEYS, "invalid-pulse", "Импульс содержит red, green, signals и duration");
       if (typeof pulse.red !== "boolean" || typeof pulse.green !== "boolean") {
         throw new RuntimeError("invalid-pulse", "Цвета импульса должны быть boolean");
-      }
-      if (!Number.isSafeInteger(pulse.duration) || pulse.duration < 1) {
-        throw new RuntimeError("invalid-pulse", "Длительность импульса должна быть целым числом от 1");
       }
       const signals = this.#countTable(pulse.signals);
       if (pulse.red) {
@@ -1076,9 +1266,17 @@ class Simulation {
   }
 
   #writePort(tables, network, table) {
-    if (!network) return;
+    if (!network || !table) return;
     const target = tables.get(network);
     for (const entry of table.values()) addToTable(target, entry.token, entry.value);
+  }
+
+  #writeWires(tables, record, runtime) {
+    if (!runtime.wires || runtime.wires.size === 0 || !Array.isArray(record.bindings)) return;
+    for (const [id, wire] of runtime.wires) {
+      const binding = record.bindings.find((item) => item.id === id);
+      this.#writePort(tables, binding ? binding.target : null, wire.output);
+    }
   }
 
   #tableOf(network) {

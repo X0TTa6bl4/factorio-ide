@@ -512,6 +512,120 @@ function namesOf(editor) {
   return editor.index().networks.map((item) => item.name);
 }
 
+test("префикс типа, сигнала и события не зависит от регистра", () => {
+  for (const prefix of ["Ari", "ari", "ARI", "aRi", "aRiTh"]) {
+    const editor = createConfigurationEditor({ text: prefix });
+    const found = editor.suggestions({ offset: prefix.length });
+    assert.equal(found.applied, true);
+    assert.equal(found.context.kind, "type");
+    assert.equal(editor.text, prefix);
+    assert.equal(editor.index().devices.length, 0);
+    const choice = found.items.find((item) => item.name === "Arithmetic");
+    assert.equal(choice.insert, "Arithmetic");
+    assert.equal(choice.display, "Arithmetic");
+    const applied = editor.applySuggestion({
+      revision: found.revision,
+      kind: "type",
+      choice: "item",
+      name: choice.insert,
+      range: found.context.range,
+      anchor: found.anchor,
+      selectionStart: prefix.length,
+      selectionEnd: prefix.length,
+    });
+    assert.equal(applied.applied, true);
+    assert.equal(editor.text, "Arithmetic({\n\t\n})");
+    assert.equal(editor.text.indexOf("Arithmetic"), editor.text.lastIndexOf("Arithmetic"));
+    assert.equal(editor.undo().applied, true);
+    assert.equal(editor.text, prefix);
+  }
+
+  const beside = "ari({ green_output: green_1 })";
+  const neighbor = createConfigurationEditor({ text: beside });
+  const atType = neighbor.suggestions({ offset: "ari".length });
+  neighbor.applySuggestion({
+    revision: atType.revision,
+    kind: "type",
+    choice: "item",
+    name: "Arithmetic",
+    range: atType.context.range,
+    anchor: atType.anchor,
+    selectionStart: "ari".length,
+    selectionEnd: "ari".length,
+  });
+  assert.equal(neighbor.text, "Arithmetic({ green_output: green_1 })");
+  assert.equal((neighbor.text.match(/green_output/g) ?? []).length, 1);
+  assert.equal(neighbor.undo().applied, true);
+  assert.equal(neighbor.text, beside);
+
+  const canonical = listed("Arithmetic({\n  left_operand: { signal: Signal.Logistic.wood|\n");
+  const folded = listed("Arithmetic({\n  left_operand: { signal: signal.logistic.wood|\n");
+  assert.equal(folded.context.kind, "signal");
+  assert.deepEqual(folded.items.map((item) => item.insert), canonical.items.map((item) => item.insert));
+  const chestItem = folded.items.find((item) => item.insert === chest);
+  assert.equal(chestItem.display, "wooden_chest");
+  assert.equal(folded.editor.text.includes("signal.logistic.wood"), true);
+
+  const typed = "Arithmetic({ return: signal.logistic.wood, green_output: green_1 })";
+  const signal = createConfigurationEditor({ text: typed });
+  const offset = typed.indexOf("wood") + "wood".length;
+  const open = signal.suggestions({ offset });
+  assert.equal(signal.text, typed);
+  assert.equal(open.items.some((item) => item.insert === chest), true);
+  const inserted = signal.applySuggestion({
+    revision: open.revision,
+    kind: "signal",
+    choice: "item",
+    name: chest,
+    leaf: true,
+    range: open.context.range,
+    anchor: open.anchor,
+    selectionStart: offset,
+    selectionEnd: offset,
+  });
+  assert.equal(inserted.applied, true);
+  assert.equal(signal.text.includes(chest), true);
+  assert.equal(signal.text.includes("signal.logistic"), false);
+  assert.equal((signal.text.match(/green_output/g) ?? []).length, 1);
+  assert.equal(signal.undo().applied, true);
+  assert.equal(signal.text, typed);
+
+  const each = listed("Arithmetic({\n  left_operand: { signal: signal.meta.|\n})");
+  assert.deepEqual(each.items.map((item) => item.name), ["Signal.Meta.signal_each"]);
+  const blocked = listed("Decider({\n  conditions: [{ right_operand: { signal: SIGNAL.META.|\n}]})");
+  assert.equal(blocked.items.some((item) => item.name.includes("signal_")), false);
+
+  const keys = listed("Arithmetic({\n  LEF|\n})");
+  assert.deepEqual(keys.items.map((item) => item.name), ["left_operand"]);
+  const flag = listed("Constant({\n  enabled: TRU|\n})");
+  assert.deepEqual(flag.items.map((item) => item.name), ["true"]);
+  const sum = listed("Arithmetic({\n  operation: arithmetic.operation.su|\n");
+  assert.equal(sum.context.kind, "operation");
+  assert.equal(sum.items.some((item) => item.insert === "Arithmetic.Operation.SUM"), true);
+  assert.equal(sum.items.every((item) => item.insert.startsWith("Arithmetic.Operation.")), true);
+  const foreign = listed("Arithmetic({\n  operation: decider.operation.|\n})");
+  assert.equal(foreign.items.length, 0);
+
+  const ports = createConfigurationEditor({ text: "" });
+  const red = ports.suggestions({ kind: "network", color: "red", query: "RED_" }).items;
+  assert.equal(red.some((item) => item.name === "red_new"), true);
+  assert.equal(red.some((item) => item.name.startsWith("green_")), false);
+  const absent = ports.suggestions({ kind: "network", color: "red", query: "NU" }).items;
+  assert.equal(absent.some((item) => item.name === "null"), true);
+  assert.equal(absent.some((item) => item.name === "red_new"), false);
+
+  for (const source of ["this.pul", "THIS.PUL", "this.PUL", "PUL"]) {
+    const found = eventCompletion(source, source.length);
+    assert.equal(found.items.some((item) => item.name === "this.pulse"), true);
+    assert.equal(found.context.query, source);
+    assert.equal(found.context.slice, source);
+  }
+  const member = eventCompletion("  SETOU", "  SETOU".length);
+  assert.equal(member.context.slice, "SETOU");
+  assert.equal(member.items.some((item) => item.name === "this.setOutput"), true);
+  assert.equal(member.items.some((item) => item.name === "Arithmetic"), false);
+});
+
 test("показ вложенной конфигурации отличается от вставляемого текста", () => {
   const found = listed(`Arithmetic({
   left_operand: { red: true, green: false, signal: ${chest} },
@@ -628,4 +742,40 @@ test("необязательное поле не заставляет продо
   assert.match(found.editor.text, /enabled: false, signals: \[\{\}\]\}/);
   assert.equal(found.editor.text.includes("signals: [{}],"), false);
   assert.equal(applied.reopen, true);
+});
+
+test("подсказки Selector следуют полю operation, а не комментарию", () => {
+  const names = (source) => listed(source).items.map((item) => item.name);
+  const count = names("Selector({\n\t/* Selector.Operation.SELECT */\n\toperation: Selector.Operation.COUNT,\n\t|})");
+  const plain = names("Selector({\n\toperation: Selector.Operation.COUNT,\n\t|})");
+  assert.deepEqual(count, plain);
+  assert.equal(count.includes("signal"), true);
+  assert.equal(count.includes("sort"), false);
+  assert.equal(count.includes("index"), false);
+
+  const select = names("Selector({\n\toperation: Selector.Operation.SELECT,\n\t|})");
+  assert.equal(select.includes("sort"), true);
+  assert.equal(select.includes("index"), true);
+  assert.equal(select.includes("compare"), true);
+  assert.equal(select.includes("signal"), false);
+
+  const time = names("Selector({\n\toperation: Selector.Operation.TIME,\n\t|})");
+  assert.equal(time.includes("game_tick"), true);
+  assert.equal(time.includes("day_tick"), true);
+  assert.equal(time.includes("sort"), false);
+
+  const open = names("Selector({\n\toperation: Selector.Operation,\n\t|})");
+  assert.equal(open.includes("sort"), true);
+  assert.equal(open.includes("signal"), true);
+  assert.equal(open.includes("interval"), true);
+  assert.equal(open.includes("game_tick"), true);
+
+  const nested = names(`Selector({
+  operation: Selector.Operation.COUNT,
+  signal: Signal.Signals.signal_A,
+  index: { note: "Selector.Operation.SELECT" },
+  |
+})`);
+  assert.equal(nested.includes("sort"), false);
+  assert.equal(nested.includes("compare"), false);
 });

@@ -328,3 +328,63 @@ test("стенд хранится отдельно и не подменяет с
   assert.equal(JSON.parse(local.getItem(workbench.draft.key)).scheme, "scheme");
   assert.equal(JSON.parse(local.getItem(other.draft.key)).scheme, "other");
 });
+
+test("отказ local и session не смешивает перенос и запись", () => {
+  const localError = Object.assign(new Error("blocked"), { name: "SecurityError" });
+  const session = memoryStorage({ [LEGACY_DRAFT_KEY]: "from-session" });
+  const blocked = sessionFor(null, session, "/", "workbench", clock(), { localError });
+  const loaded = blocked.draft.load();
+  assert.equal(loaded.status, "unavailable");
+  assert.equal(loaded.scheme, "from-session");
+  assert.equal(loaded.notice, DRAFT_NOTICE.unavailable);
+  assert.notEqual(loaded.notice, DRAFT_NOTICE.quota);
+  assert.notEqual(loaded.notice, DRAFT_NOTICE.session);
+  blocked.draft.note({ scheme: "typed", scenario: pristine() });
+  assert.equal(blocked.draft.flush().code, "unavailable");
+  assert.equal(session.getItem(LEGACY_DRAFT_KEY), "from-session");
+  assert.equal(blocked.draft.load().scheme, "from-session");
+
+  const local = memoryStorage();
+  const sessionError = Object.assign(new Error("blocked"), { name: "SecurityError" });
+  const sessionOnly = sessionFor(local, null, "/", "workbench", clock(), { sessionError });
+  const empty = sessionOnly.draft.load();
+  assert.equal(empty.status, "empty");
+  assert.equal(empty.notice, DRAFT_NOTICE.session);
+  assert.equal(local.getItem(migrationStorageKey("/")), null);
+  assert.equal(local.getItem(draftStorageKey("/")), null);
+  sessionOnly.draft.note({ scheme: "kept-local", scenario: pristine() });
+  assert.equal(sessionOnly.draft.flush().ok, true);
+  assert.match(local.getItem(draftStorageKey("/")), /kept-local/);
+  assert.equal(local.getItem(migrationStorageKey("/")), null);
+
+  const throwingSession = {
+    getItem() {
+      throw new DOMException("denied", "SecurityError");
+    },
+    setItem() {},
+    removeItem() {
+      throw new Error("нельзя стереть");
+    },
+  };
+  const readable = memoryStorage();
+  const method = sessionFor(readable, throwingSession);
+  assert.equal(method.draft.load().notice, DRAFT_NOTICE.session);
+  assert.equal(readable.getItem(migrationStorageKey("/")), null);
+  method.draft.note({ scheme: "after-get", scenario: pristine() });
+  assert.equal(method.draft.flush().code, "ok");
+
+  const occupied = memoryStorage({
+    [draftStorageKey("/")]: JSON.stringify({
+      version: 1,
+      revision: 2,
+      scheme: "local-scheme",
+      scenario: pristine(),
+    }),
+  });
+  const kept = sessionFor(occupied, null, "/", "workbench", clock(), { sessionError });
+  const ready = kept.draft.load();
+  assert.equal(ready.status, "ok");
+  assert.equal(ready.scheme, "local-scheme");
+  assert.equal(ready.notice, "");
+  assert.equal(occupied.getItem(migrationStorageKey("/")), "1");
+});

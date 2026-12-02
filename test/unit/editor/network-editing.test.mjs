@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { annotateChannels } from "../../../src/channel-view.js";
 import { Circuit, createNetworkEditor } from "../../../src/index.js";
 import { throwsCode } from "../signals/support.mjs";
 
@@ -480,4 +481,44 @@ test("точное имя выше префикса, служебный пунк
   assert.deepEqual(greenN, ["green_new"]);
   assert.equal(editor.suggestions({ color: "red", query: "red_" }).items.at(-1).name, "red_new");
   assert.equal(editor.suggestions({ color: "green", query: "" }).items.some((item) => item.kind === "create"), false);
+});
+
+test("публикация сетей сохраняет тип и качество одноимённых каналов", async () => {
+  const ambiguous = createNetworkEditor({
+    text: "constant source {\n  red_output: null\n  signal crude_oil 2\n}\n",
+  });
+  assert.equal(ambiguous.diagnostics.some((item) => item.code === "invalid-signal" && item.message.includes("неоднозначно")), true);
+
+  const baseQuality = createNetworkEditor({
+    text: "constant source {\n  red_output: null\n  signal item iron_plate rare 1\n}\n",
+  });
+  assert.equal(baseQuality.diagnostics.some((item) => item.code === "unavailable-quality"), true);
+
+  const editor = createNetworkEditor({
+    profile: "space-age",
+    text: `constant source {
+  red_output: red_1
+  signal entity crude_oil 2
+  signal fluid crude_oil 7
+  signal item iron_plate 4
+  signal item iron_plate rare 9
+}
+`,
+  });
+  editor.load(editor.text);
+  assert.equal(editor.diagnostics.map((item) => item.message).join("\n"), "");
+  await editor.launch();
+  const signals = editor.publication().networks.find((item) => item.name === "red_1").signals;
+  const labeled = annotateChannels(signals);
+  const found = (type, quality) => labeled.find((item) => item.type === type && item.quality === quality);
+  assert.equal(found("entity", "normal").constant, 2);
+  assert.equal(found("entity", "normal").name, "crude-oil");
+  assert.equal(found("entity", "normal").label, "entity/crude-oil");
+  assert.equal(found("fluid", "normal").constant, 7);
+  assert.equal(found("fluid", "normal").label, "fluid/crude-oil");
+  assert.equal(found("item", "normal").constant, 4);
+  assert.equal(found("item", "normal").label, "iron-plate/normal");
+  assert.equal(found("item", "rare").constant, 9);
+  assert.equal(found("item", "rare").label, "iron-plate/rare");
+  assert.equal(labeled.filter((item) => item.name === "crude-oil").length, 2);
 });

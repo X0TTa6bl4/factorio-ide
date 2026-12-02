@@ -1,5 +1,6 @@
 /** Сессия редактирования сетей: индекс, MRU, транзакции и сборка Circuit. Без DOM и таймера. */
 
+import { publishCount } from "./channel-view.js";
 import { Circuit } from "./circuit.js";
 import { Constant } from "./constant.js";
 import { ConfigError } from "./errors.js";
@@ -11,8 +12,8 @@ import {
   spliceText,
   suggestionItems,
 } from "./network-document.js";
-import { openProfile } from "./signal-profile.js";
-import { isMetaToken, isSignalToken } from "./signal-token.js";
+import { openProfile, Quality } from "./signal-profile.js";
+import { isMetaToken, isQualityToken, isSignalToken } from "./signal-token.js";
 
 const EXAMPLE = `// Имя в комментарии не является сетью.
 constant source {
@@ -154,10 +155,7 @@ class NetworkEditor {
       networks: this.#circuit.networks.map((network) => ({
         id: network.id,
         name: network.name,
-        signals: this.#simulation.present(network).map((entry) => ({
-          name: entry.signal.name,
-          constant: entry.constant,
-        })),
+        signals: this.#simulation.present(network).map(publishCount),
       })),
     };
   }
@@ -717,17 +715,19 @@ class NetworkEditor {
       return;
     }
     const found = this.#findSignals(signal.name);
-    if (found.length !== 1) {
+    const matches = signal.type ? found.filter((token) => token.type === signal.type) : found;
+    if (matches.length !== 1) {
       diagnostics.push(issue(
         "invalid-signal",
-        found.length === 0 ? "Сигнал не найден в профиле" : "Имя сигнала неоднозначно",
+        matches.length === 0 ? "Сигнал не найден в профиле" : "Имя сигнала неоднозначно",
         device,
         "signal",
         signal.range,
       ));
       return;
     }
-    if (isMetaToken(found[0])) {
+    let token = matches[0];
+    if (isMetaToken(token)) {
       diagnostics.push(issue(
         "meta-signal",
         "Метасигнал не является каналом",
@@ -737,7 +737,32 @@ class NetworkEditor {
       ));
       return;
     }
-    signal.token = found[0];
+    if (signal.quality) {
+      const quality = Quality[signal.quality.toUpperCase()];
+      if (!isQualityToken(quality) || quality.name !== signal.quality) {
+        diagnostics.push(issue(
+          "unknown-quality",
+          "Качество не найдено в каталоге",
+          device,
+          "signal",
+          signal.range,
+        ));
+        return;
+      }
+      try {
+        token = token.withQuality(quality);
+      } catch (error) {
+        diagnostics.push(issue(
+          error.code ?? "invalid-signal",
+          error.message,
+          device,
+          "signal",
+          signal.range,
+        ));
+        return;
+      }
+    }
+    signal.token = token;
     signal.constant = constant;
   }
 

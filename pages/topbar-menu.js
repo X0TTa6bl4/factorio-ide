@@ -8,6 +8,7 @@ import {
   encodeDraftFile,
   sameSnapshot,
 } from "../src/draft-store.js";
+import { browserDraftAccess } from "./browser-storage.js";
 import { pristineScenario } from "./event/defaults.js";
 import { mountDetailsMenu } from "../ui/scripts/details-menu.js";
 import "./display-settings.js";
@@ -19,8 +20,7 @@ export const IMPORT_APPLIED = "Черновик заменён текстом и
 
 function browserSession(slot = "workbench") {
   return createDraftSession({
-    local: window.localStorage,
-    session: window.sessionStorage,
+    ...browserDraftAccess(window),
     pathname: window.location.pathname,
     slot,
     pristineScenario,

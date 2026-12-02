@@ -6,6 +6,7 @@ import { createPlayback, intervalForSpeed, paintPlaybackButton } from "./playbac
 import { ensureSelectOption, setSelectOptions } from "../../ui/scripts/widgets.js";
 import { buildScheme, schemeMeta } from "./schemes.js";
 import { diffRows, indexOutput, indexSignals } from "./signals.js";
+import { debuggerBoundaryTitle, showBoundaryNotice } from "../boundary-notice.js";
 
 const KIND = new Map([
   [Constant, { symbol: "=", title: "Постоянный" }],
@@ -233,41 +234,8 @@ async function openScheme(id) {
   }
 }
 
-function titleFor(code) {
-  if (code === "unsupported-case" || code === "unsupported-mode" || code === "unsupported-operation") {
-    return "Неподдержанный режим";
-  }
-  if (code.startsWith("invalid-") || code === "mixed-operand" || code === "missing-operand") {
-    return "Неверная конфигурация";
-  }
-  return "Ошибка прогона";
-}
-
 function showDiagnostic(item) {
-  diagnostic.replaceChildren();
-  if (!item) {
-    const note = document.createElement("p");
-    note.className = "fl-muted";
-    note.textContent = "Ошибок опубликованной границы нет.";
-    diagnostic.append(note);
-    return;
-  }
-  const notice = document.createElement("div");
-  notice.className = "fl-notice fl-notice--error";
-  const body = document.createElement("div");
-  const title = document.createElement("h3");
-  title.textContent = titleFor(item.code);
-  const meta = document.createElement("p");
-  meta.className = "fl-notice__meta";
-  const parts = [`код ${item.code}`];
-  if (item.deviceId) parts.push(`блок ${item.deviceId}`);
-  if (item.tick !== "") parts.push(`тик ${item.tick}`);
-  meta.textContent = parts.join(" · ");
-  const message = document.createElement("p");
-  message.textContent = item.message;
-  body.append(title, meta, message);
-  notice.append(errorIcon.content.cloneNode(true), body);
-  diagnostic.append(notice);
+  showBoundaryNotice(diagnostic, item, { icon: errorIcon, titleFor: debuggerBoundaryTitle });
 }
 
 function cell(text, className) {
@@ -298,6 +266,9 @@ function fillRows(body, rows, emptyText, labelOf) {
     const row = document.createElement("tr");
     row.dataset.signal = entry.name;
     row.dataset.change = entry.change;
+    if (entry.type) row.dataset.type = entry.type;
+    if (entry.quality) row.dataset.quality = entry.quality;
+    if (entry.signalName) row.dataset.channel = entry.signalName;
     if (entry.value !== null) row.dataset.value = String(entry.value);
     const title = document.createElement("th");
     title.scope = "row";
@@ -589,6 +560,16 @@ schemeSelect.addEventListener("change", () => {
 networkSelect.addEventListener("change", () => {
   selectedNetwork = networkSelect.value;
   render();
+});
+
+const timelinePanel = document.querySelector("#timeline-panel");
+const shortScreen = window.matchMedia("(max-height: 520px)");
+if (timelinePanel && shortScreen.matches) timelinePanel.open = false;
+shortScreen.addEventListener("change", () => {
+  if (timelinePanel && timelinePanel.dataset.timelineTouched !== "true") timelinePanel.open = !shortScreen.matches;
+});
+timelinePanel?.querySelector("summary")?.addEventListener("click", () => {
+  timelinePanel.dataset.timelineTouched = "true";
 });
 
 render();

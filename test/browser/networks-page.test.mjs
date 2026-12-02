@@ -172,3 +172,74 @@ test("поле сети завершает введённое имя по Esc и
     await page.close();
   }
 });
+
+test("одноимённые каналы различимы в таблице, фильтре и узкой прокрутке", { timeout: 60_000 }, async () => {
+  const { page, errors } = await openNetworks();
+  try {
+    await chooseSelect(page, "port", "source.red_output");
+    await page.locator("#network-query").fill("r");
+    await page.locator("#network-results [data-choice='new']").click();
+    await page.locator("#document").fill(`constant source {
+  red_output: red_1
+  signal entity crude_oil 2
+  signal fluid crude_oil 7
+}
+wire reader {
+  red_input: red_1
+}
+`);
+    await page.locator("#launch").click();
+    await page.waitForFunction(() => document.querySelector("#tick-value")?.dataset.current === "true"
+      && document.querySelector("#live-signals tr[data-type='entity'][data-channel='crude-oil']")?.dataset.value === "2"
+      && document.querySelector("#live-signals tr[data-type='fluid'][data-channel='crude-oil']")?.dataset.value === "7");
+    const entity = page.locator("#live-signals tr[data-type='entity'][data-channel='crude-oil']");
+    const fluid = page.locator("#live-signals tr[data-type='fluid'][data-channel='crude-oil']");
+    assert.notEqual(await entity.getAttribute("data-signal"), await fluid.getAttribute("data-signal"));
+    assert.match(await entity.textContent(), /entity\/crude-oil/);
+    assert.match(await fluid.textContent(), /fluid\/crude-oil/);
+    await page.locator("#signal-filter").focus();
+    await page.keyboard.type("entity");
+    await page.waitForFunction(() => document.querySelectorAll("#live-signals tr[data-channel='crude-oil']").length === 1);
+    assert.equal(await page.evaluate(() => document.activeElement?.id), "signal-filter");
+    await page.locator("#signal-filter").fill("");
+    await page.waitForFunction(() => document.querySelectorAll("#live-signals tr[data-channel='crude-oil']").length === 2);
+    await page.setViewportSize({ width: 320, height: 900 });
+    const metrics = await page.evaluate(() => ({
+      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      tableOverflow: getComputedStyle(document.querySelector("#signal-scroll")).overflow,
+    }));
+    assert.ok(metrics.overflow <= 1, `документ ${metrics.overflow}px`);
+    assert.match(metrics.tableOverflow, /auto/);
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});
+
+test("закрытый реестр не занимает место, подключение возвращает документ", { timeout: 60_000 }, async () => {
+  const { page, errors } = await openNetworks();
+  try {
+    for (const [width, height] of [[320, 568], [390, 844], [844, 390]]) {
+      await page.setViewportSize({ width, height });
+      const closed = await page.locator("#registry-pane").evaluate((node) => node.getBoundingClientRect().height);
+      assert.equal(closed, 0, `${width}x${height} registry ${closed}`);
+      await page.locator("[aria-controls='connect-pane']").click();
+      await page.waitForFunction(() => document.querySelector("#connect-pane")?.dataset.open === "true");
+      const open = await page.locator("#port").boundingBox();
+      assert.ok(open && open.height > 12, `${width} port`);
+      await page.locator("[aria-controls='connect-pane']").click();
+      await page.waitForFunction(() => document.querySelector("#connect-pane")?.dataset.open !== "true");
+      const documentBox = await page.locator("#document").boundingBox();
+      assert.ok(documentBox && documentBox.height > 24, `${width} document ${documentBox?.height}`);
+    }
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const columns = await page.evaluate(() => ["#registry-pane", "#document", "#connect-pane"].map((selector) => {
+      const rect = document.querySelector(selector).getBoundingClientRect();
+      return rect.width > 40 && rect.height > 40;
+    }));
+    assert.deepEqual(columns, [true, true, true]);
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});

@@ -8,6 +8,7 @@ import { ConfigError, RuntimeError } from "../../../src/errors.js";
 import { INT32_MAX } from "../../../src/int32.js";
 import { itemFacts } from "../../../src/item-facts.js";
 import { Selector } from "../../../src/selector.js";
+import { SELECTOR_MODES } from "../../../src/selector-modes.js";
 import { Quality, Signal, openProfile } from "../../../src/signal-profile.js";
 import { OperationToken } from "../../../src/signal-token.js";
 import { throwsCode } from "../signals/support.mjs";
@@ -170,6 +171,59 @@ test("конфигурация Selector отклоняется атомарно"
   assert.equal(new Selector(select()).red_input, null);
   circuit.add(new Selector(select({ red_output: red })));
   assert.equal(circuit.devices.length, 2);
+});
+
+test("матрица режимов совпадает с обязательными полями конструктора", () => {
+  assert.deepEqual(SELECTOR_MODES.map((mode) => mode.token), Object.keys(OP));
+  const samples = {
+    sort: SORT.DESC,
+    index: { constant: 0 },
+    compare: CMP.EQ,
+    signal: A,
+    interval: 1,
+    quality: Quality.NORMAL,
+    source: Quality.RARE,
+    destination: A,
+    highest: true,
+    game_tick: T,
+    day_tick: null,
+    day_length: null,
+  };
+  const codes = {
+    sort: "missing-sort",
+    index: "missing-index",
+    compare: "missing-compare",
+    signal: "missing-signal",
+    interval: "missing-interval",
+    quality: "missing-quality",
+    source: "missing-source",
+    destination: "missing-destination",
+    highest: "missing-highest",
+  };
+  for (const mode of SELECTOR_MODES) {
+    const config = { operation: OP[mode.token] };
+    const present = mode.anyOf ? [mode.anyOf[0]] : mode.fields;
+    for (const name of present) config[name] = samples[name];
+    if (mode.anyOf) {
+      for (const name of mode.anyOf) if (!Object.hasOwn(config, name)) config[name] = null;
+    }
+    const device = new Selector(config);
+    assert.equal(device.usesRandom(), mode.name === "random");
+    assert.equal(device.usesClock(), mode.name === "time");
+    for (const name of mode.required) {
+      const omitted = { ...config };
+      delete omitted[name];
+      throwsCode(() => new Selector(omitted), codes[name]);
+    }
+    if (mode.anyOf) {
+      const empty = { operation: OP[mode.token] };
+      for (const name of mode.anyOf) empty[name] = null;
+      throwsCode(() => new Selector(empty), "missing-output");
+      throwsCode(() => new Selector({ operation: OP[mode.token] }), "missing-output");
+    }
+    const foreign = mode.fields.includes("signal") ? "sort" : "signal";
+    throwsCode(() => new Selector({ ...config, [foreign]: samples[foreign] }), "invalid-selector-config");
+  }
 });
 
 test("контекст мира проверяется при создании схемы", () => {

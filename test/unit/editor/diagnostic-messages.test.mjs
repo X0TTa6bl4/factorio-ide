@@ -3,6 +3,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { checkConfiguration } from "../../../src/config-check.js";
+import { DEVICE_FIELDS } from "../../../src/config-schema.js";
+import { SELECTOR_MODES } from "../../../src/selector-modes.js";
 import { paintConfiguration } from "../../../pages/code-paint.js";
 import { presentDiagnostic } from "../../../pages/editor-status.js";
 
@@ -203,3 +205,115 @@ Constant({ enabled: true, red_output: red_main, signals: [{ signal: ${chest}, co
   assert.match(presented.sentence, /подключением порта/);
   assert.equal(presented.sentence.includes("Объявите сеть"), false);
 });
+
+const signal = "Signal.Signals.signal_A";
+
+function selectorText(body) {
+  return `Selector({ ${body} })`;
+}
+
+function mentions(text, name, profile = "base") {
+  return checkConfiguration(text, profile).diagnostics.some((item) => item.field?.endsWith(`.${name}`));
+}
+
+test("комментарий, строка и вложенный объект не задают режим Selector", () => {
+  const plain = selectorText(`operation: Selector.Operation.COUNT, signal: ${signal}`);
+  const positions = [
+    selectorText(`/* Selector.Operation.SELECT */ operation: Selector.Operation.COUNT, signal: ${signal}`),
+    selectorText(`operation: /* Selector.Operation.SELECT */ Selector.Operation.COUNT, signal: ${signal}`),
+    selectorText(`operation: Selector./* Selector.Operation.SELECT */Operation.COUNT, signal: ${signal}`),
+    selectorText(`operation: Selector.Operation.COUNT, /* Selector.Operation.SELECT */ signal: ${signal}`),
+    selectorText(`operation: Selector.Operation.COUNT, signal: ${signal} /* Selector.Operation.SELECT */`),
+    `/* Selector.Operation.SELECT */\n${plain}`,
+  ];
+  const clean = checkConfiguration(plain);
+  assert.equal(clean.diagnostics.length, 0);
+  assert.ok(clean.model);
+  for (const text of positions) {
+    const checked = checkConfiguration(text);
+    assert.equal(checked.diagnostics.length, 0, text);
+    assert.ok(checked.model);
+    assert.equal(checked.prepared.length, 1);
+    assert.equal(checked.prepared[0].device.usesRandom(), false);
+    assert.equal(checked.prepared[0].device.usesClock(), false);
+  }
+  assert.equal(mentions(selectorText("/* Selector.Operation.SELECT */ operation: Selector.Operation.COUNT"), "signal"), true);
+  assert.equal(mentions(selectorText("/* Selector.Operation.SELECT */ operation: Selector.Operation.COUNT"), "sort"), false);
+  assert.equal(mentions(selectorText("operation: Selector./* Selector.Operation.SELECT */Operation.COUNT"), "signal"), true);
+  assert.equal(mentions(selectorText("operation: Selector.Operation.SELECT"), "sort"), true);
+  assert.equal(mentions(selectorText("operation: Selector.Operation.SELECT"), "signal"), false);
+
+  const quoted = selectorText(`operation: "Selector.Operation.SELECT", signal: ${signal}`);
+  assert.equal(checkConfiguration(quoted).diagnostics.some((item) => item.code === "invalid-operation"), true);
+  assert.equal(mentions(quoted, "sort"), false);
+  assert.equal(mentions(quoted, "index"), false);
+  assert.equal(mentions(quoted, "compare"), false);
+
+  const nested = selectorText(`index: { note: "Selector.Operation.SELECT" }, operation: Selector.Operation.COUNT, signal: ${signal}`);
+  const nestedCheck = checkConfiguration(nested);
+  assert.equal(nestedCheck.diagnostics.some((item) => item.code === "invalid-selector-config"), true);
+  assert.equal(mentions(nested, "sort"), false);
+  assert.equal(mentions(nested, "compare"), false);
+
+  const inside = selectorText(`index: { /* Selector.Operation.COUNT */ constant: 0 }, operation: Selector.Operation.SELECT, sort: Selector.Sort.DESC, compare: Selector.Compare.EQ`);
+  assert.equal(checkConfiguration(inside).diagnostics.length, 0);
+});
+
+test("смена operation меняет обязательные поля, TIME требует один выход", () => {
+  assert.equal(mentions(selectorText("operation: Selector.Operation.COUNT"), "signal"), true);
+  assert.equal(mentions(selectorText("operation: Selector.Operation.COUNT"), "sort"), false);
+  assert.equal(mentions(selectorText("operation: Selector.Operation.SELECT"), "sort"), true);
+  assert.equal(mentions(selectorText("operation: Selector.Operation.SELECT"), "index"), true);
+  assert.equal(mentions(selectorText("operation: Selector.Operation.SELECT"), "compare"), true);
+  assert.equal(mentions(selectorText("operation: Selector.Operation.SELECT"), "signal"), false);
+  assert.equal(checkConfiguration(selectorText("operation: Selector.Operation.STACK_SIZE")).diagnostics.length, 0);
+  const time = checkConfiguration(selectorText("operation: Selector.Operation.TIME"));
+  assert.equal(time.diagnostics.some((item) => item.code === "missing-output"), true);
+  assert.equal(time.diagnostics.some((item) => item.code === "missing-field"), false);
+  const partial = checkConfiguration(selectorText(`operation: Selector.Operation.TIME, game_tick: ${signal}, day_tick: null, day_length: null`));
+  assert.equal(partial.diagnostics.length, 0);
+  assert.equal(partial.prepared[0].device.usesClock(), true);
+
+  for (const mode of SELECTOR_MODES) {
+    for (const name of mode.fields) assert.equal(DEVICE_FIELDS.Selector.includes(name), true, name);
+    const profile = mode.name.startsWith("quality") ? "space-age" : "base";
+    const body = modeBody(mode);
+    const partial = checkConfiguration(selectorText(body.partial), profile);
+    if (mode.anyOf) {
+      assert.equal(partial.diagnostics.some((item) => item.code === "missing-output"), true, mode.token);
+      assert.equal(partial.diagnostics.some((item) => item.code === "missing-field"), false, mode.token);
+    } else {
+      for (const name of body.missing) {
+        assert.equal(partial.diagnostics.some((item) => item.field?.endsWith(`.${name}`)), true, `${mode.token} ${name}`);
+      }
+      assert.equal(partial.diagnostics.some((item) => item.code === "missing-output"), false, mode.token);
+    }
+    const ready = checkConfiguration(selectorText(body.ready), profile);
+    assert.equal(ready.diagnostics.some((item) => item.code === "missing-field" || item.code === "missing-output"), false, mode.token);
+    assert.equal(ready.prepared.length, 1, mode.token);
+  }
+});
+
+function modeBody(mode) {
+  const values = {
+    sort: "Selector.Sort.DESC",
+    index: "{ constant: 0 }",
+    compare: "Selector.Compare.EQ",
+    signal,
+    interval: "1",
+    quality: "Quality.NORMAL",
+    source: "Quality.RARE",
+    destination: signal,
+    highest: "true",
+    game_tick: signal,
+    day_tick: "null",
+    day_length: "null",
+  };
+  const readyFields = mode.anyOf ? [mode.anyOf[0]] : mode.fields;
+  const ready = [`operation: Selector.Operation.${mode.token}`, ...readyFields.map((name) => `${name}: ${values[name]}`)].join(", ");
+  return {
+    partial: `operation: Selector.Operation.${mode.token}`,
+    ready,
+    missing: mode.anyOf ? [] : [...mode.required].sort(),
+  };
+}

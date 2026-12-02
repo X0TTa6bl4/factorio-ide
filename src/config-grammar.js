@@ -139,12 +139,18 @@ function numberToken(start, raw) {
 }
 
 class Parser {
-  constructor(text) {
+  constructor(text, tokens = null) {
     this.text = text;
-    this.tokens = tokenize(text).filter((token) => token.type !== "comment");
+    const all = tokens ?? tokenize(text);
     this.index = 0;
     this.diagnostics = [];
     this.statements = [];
+    for (const token of all) {
+      if (token.type === "comment" && token.unclosed) {
+        this.diagnostics.push(issue("syntax", "Комментарий не закрыт", token));
+      }
+    }
+    this.tokens = all.filter((token) => token.type !== "comment");
   }
 
   peek() {
@@ -191,9 +197,6 @@ class Parser {
 
   parse() {
     for (const token of this.tokens) {
-      if (token.type === "comment" && token.unclosed) {
-        this.diagnostics.push(issue("syntax", "Комментарий не закрыт", token));
-      }
       if (token.type === "string" && token.closed === false) {
         this.diagnostics.push(issue("syntax", "Строка не закрыта", token, { expected: "string" }));
       }
@@ -565,14 +568,15 @@ class Parser {
   }
 }
 
-export function parseConfiguration(text) {
+export function parseConfiguration(text, options = {}) {
   if (typeof text !== "string") {
     return {
       statements: [],
       diagnostics: [issue("syntax", "Документ конфигурации должен быть строкой", null, { expected: "string" })],
     };
   }
-  return new Parser(text).parse();
+  const tokens = Array.isArray(options?.tokens) ? options.tokens : null;
+  return new Parser(text, tokens).parse();
 }
 
 export function findNode(statement, path) {

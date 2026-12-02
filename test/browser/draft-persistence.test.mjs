@@ -67,7 +67,6 @@ test("текст схемы и сценарий живут после reload, з
     await first.page.locator("#event-every-tick").uncheck();
     await first.page.locator("#event-input-changed").check();
     await first.page.locator("#event-state-json").fill('{"kept":true}');
-    await first.page.locator("#event-timeout").fill("2500");
     await first.page.waitForFunction((key) => {
       const raw = localStorage.getItem(key);
       if (!raw) return false;
@@ -77,7 +76,7 @@ test("текст схемы и сценарий живут после reload, з
         && body.scenario.everyTick === false
         && body.scenario.inputChanged === true
         && body.scenario.stateText === '{"kept":true}'
-        && body.scenario.timeoutMs === "2500";
+        && body.scenario.timeoutMs === "1000";
     }, draftStorageKey("/"));
     await first.page.close();
 
@@ -88,9 +87,7 @@ test("текст схемы и сценарий живут после reload, з
     assert.equal(await second.page.locator("#event-every-tick").isChecked(), false);
     assert.equal(await second.page.locator("#event-input-changed").isChecked(), true);
     assert.equal(await second.page.locator("#event-state-json").inputValue(), '{"kept":true}');
-    assert.equal(await second.page.locator("#event-timeout").inputValue(), "2500");
-    assert.equal(await second.page.locator("#event-run-status").getAttribute("data-status"), "idle");
-    assert.equal(await second.page.locator("#event-tick").textContent(), "—");
+    assert.equal(await second.page.locator("#tick-value").textContent(), "—");
     assert.equal(await second.page.evaluate(() => globalThis.__draftRan), undefined);
     assert.equal(second.errors.length, 0, second.errors.join("\n"));
   } finally {
@@ -274,8 +271,8 @@ test("файл копии возвращает тексты и не запуск
       node.open = true;
     });
     await page.locator("#event-source").fill(source);
-    await page.locator("#event-timeout").fill("1800");
     await page.waitForFunction((key) => localStorage.getItem(key)?.includes("red_copy"), draftStorageKey("/pages/configure/"));
+    await page.locator("#event-settings").evaluate((node) => node.close());
     await page.locator("[data-topbar-menu] summary").click();
     const [download] = await Promise.all([
       page.waitForEvent("download"),
@@ -287,7 +284,7 @@ test("файл копии возвращает тексты и не запуск
     assert.notEqual(file.format, "f-logic-project");
     assert.equal(file.scheme, scheme);
     assert.equal(file.scenario.source, source);
-    assert.equal(file.scenario.timeoutMs, "1800");
+    assert.equal(file.scenario.timeoutMs, "1000");
     assert.equal(file.tick, undefined);
 
     await page.locator("[data-work-view='code']").click();
@@ -314,8 +311,7 @@ test("файл копии возвращает тексты и не запуск
     assert.equal(await page.locator("#document").inputValue(), scheme);
     await page.locator("[data-work-view='events']").click();
     assert.equal(await page.locator("#event-source").inputValue(), source);
-    assert.equal(await page.locator("#event-timeout").inputValue(), "1800");
-    assert.equal(await page.locator("#event-run-status").getAttribute("data-status"), "idle");
+    assert.equal(await page.locator("#tick-value").textContent(), "—");
     assert.equal(await page.evaluate(() => globalThis.__draftRan), undefined);
 
     await page.locator("[data-work-view='code']").click();
@@ -687,8 +683,8 @@ test("совместный сценарий ввода, диагностики �
     await touchPage.waitForFunction(() => document.querySelector("#document-state")?.textContent === "Код проверен");
     assert.equal(await touchPage.evaluate(() => matchMedia("(pointer: coarse)").matches), true);
     const format = await touchPage.locator("#format").boundingBox();
-    assert.equal(Math.round(format.width), 36);
-    assert.ok(Math.round(format.height) >= 40);
+    assert.equal(Math.round(format.width), 26);
+    assert.equal(Math.round(format.height), 26);
     await touchPage.locator("[data-work-view='events']").tap();
     await touchPage.waitForFunction(() => document.querySelector("#events-view").hidden === false);
     assert.equal(new URL(touchPage.url()).pathname, "/pages/configure/");

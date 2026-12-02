@@ -377,3 +377,59 @@ test("HIST-6 очередь читается из снимка, reset остав
   assert.deepEqual(displacedRun.historyTicks(), [0]);
   assert.equal(displacedRun.read(displaced.green, A), 0);
 });
+
+test("поздний reset не добавляет вторую границу 0 и не стирает историю актуальной ошибки", async () => {
+  const circuit = new Circuit();
+  const block = { participate: true, state: { n: 0 } };
+  circuit.add(block);
+  const id = circuit.deviceId(block);
+  const inits = [];
+  const executor = {
+    replayInit: true,
+    prepare(request) {
+      if (request.phase === "step") return echo(request, [{ id, state: { n: request.tick + 1 } }]);
+      let resolve;
+      let reject;
+      const promise = new Promise((done, fail) => {
+        resolve = done;
+        reject = fail;
+      });
+      inits.push({ request, resolve, reject, promise });
+      return promise;
+    },
+  };
+  const starting = circuit.createSimulation({ executor, historyLimit: 4 });
+  inits[0].resolve(echo(inits[0].request, [{ id, state: { n: 1 } }]));
+  const simulation = await starting;
+  await simulation.step();
+  assert.deepEqual(simulation.historyTicks(), [0, 1]);
+
+  const older = simulation.reset();
+  const newer = simulation.reset();
+  inits[1].reject(new Error("old-init"));
+  await rejectsRuntime(older, "step-cancelled");
+  assert.deepEqual(simulation.historyTicks(), [0, 1]);
+  inits[2].resolve(echo(inits[2].request, [{ id, state: { n: inits[2].request.runId } }]));
+  await newer;
+  assert.deepEqual(simulation.historyTicks(), [0]);
+  assert.equal(simulation.device(block).state.n, 3);
+
+  const startingAgain = circuit.createSimulation({ executor, historyLimit: 4 });
+  const fresh = inits[inits.length - 1];
+  fresh.resolve(echo(fresh.request, [{ id, state: { n: 1 } }]));
+  const again = await startingAgain;
+  await again.step();
+  const kept = again.capture();
+  const failed = again.reset();
+  const pending = inits[inits.length - 1];
+  pending.reject(new Error("init-broke"));
+  await assert.rejects(failed, (error) => error.message === "init-broke");
+  assert.deepEqual(again.historyTicks(), [0, 1]);
+  assert.deepEqual(again.capture(), kept);
+  const recovered = again.reset();
+  const recovery = inits[inits.length - 1];
+  recovery.resolve(echo(recovery.request, [{ id, state: { n: recovery.request.runId } }]));
+  await recovered;
+  assert.deepEqual(again.historyTicks(), [0]);
+  assert.equal(again.tick, 0);
+});

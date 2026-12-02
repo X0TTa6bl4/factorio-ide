@@ -1,5 +1,8 @@
 /** Именованные формы объектов конфигурации. Подсказки, формат и проверка читают один каталог. */
 
+import { tokenize } from "./config-grammar.js";
+import { SELECTOR_MODES, selectorMode } from "./selector-modes.js";
+
 const prop = (name, value, extra = {}) => ({
   name,
   value,
@@ -308,19 +311,8 @@ export const DEVICE_FIELDS = Object.fromEntries(
 
 export const PEER_FIELDS = ["receiver"];
 
-const SELECTOR_FIELDS = {
-  SELECT: ["sort", "index", "compare"],
-  COUNT: ["signal"],
-  RANDOM: ["interval"],
-  STACK_SIZE: [],
-  ROCKET_CAPACITY: [],
-  QUALITY_FILTER: ["quality", "compare"],
-  QUALITY_TRANSFER: ["source", "destination"],
-  QUALITY_SELECT: ["highest"],
-  TIME: ["game_tick", "day_tick", "day_length"],
-};
-
 const SELECTOR_PORTS = ["red_input", "green_input", "red_output", "green_output", "operation"];
+const SELECTOR_EXTRA = [...new Set(SELECTOR_MODES.flatMap((item) => item.fields))];
 
 const PEER_DESCRIPTORS = OBJECT_TYPES.Peers.fields;
 
@@ -344,29 +336,58 @@ export function fieldSlot(owner, key) {
   };
 }
 
-/** Первое Selector.Operation.<ИМЯ> в тексте объекта. Нет совпадения — полный список полей. */
-export function selectorOperation(text) {
-  const match = /Selector\.Operation\.([A-Z0-9_]+)/.exec(text ?? "");
-  return match?.[1] ?? null;
+/**
+ * Режим по полю operation этого объекта.
+ * Комментарий, строка и вложенный объект не считаются. Нет целого пути — null, список полей остаётся полным.
+ */
+export function selectorOperation(text, fields) {
+  const field = (fields ?? []).find((item) => item?.name === "operation");
+  if (!field || field.reliable === false) return null;
+  if (field.status === "ambiguous" || field.status === "incomplete" || field.status === "missing-value") return null;
+  return operationName(text, field);
+}
+
+function operationName(text, field) {
+  const value = field.value;
+  if (!value) return null;
+  if (value.type === "path") {
+    const parts = value.parts ?? [];
+    if (value.quality || parts.length !== 3 || parts[0] !== "Selector" || parts[1] !== "Operation") return null;
+    return parts[2];
+  }
+  if (value.type) return null;
+  if (value.kind !== "atom") return null;
+  const range = field.valueRange ?? value.range;
+  if (!range || !Number.isInteger(range.start) || !Number.isInteger(range.end) || range.end < range.start) return null;
+  return operationFromTokens(text, range);
+}
+
+function operationFromTokens(text, range) {
+  const tokens = tokenize(text.slice(range.start, range.end)).filter((token) => token.type !== "comment");
+  const expect = ["ident", ".", "ident", ".", "ident"];
+  if (tokens.length !== expect.length) return null;
+  for (let index = 0; index < expect.length; index += 1) {
+    const token = tokens[index];
+    if (expect[index] === ".") {
+      if (token.type !== ".") return null;
+      continue;
+    }
+    if (token.type !== "ident") return null;
+  }
+  if (tokens[0].value !== "Selector" || tokens[2].value !== "Operation") return null;
+  return tokens[4].value;
 }
 
 export function selectorFieldList(operation) {
-  const extra = operation != null && Object.hasOwn(SELECTOR_FIELDS, operation)
-    ? SELECTOR_FIELDS[operation]
-    : [...new Set(Object.values(SELECTOR_FIELDS).flat())];
-  return [...SELECTOR_PORTS, ...extra];
+  const mode = selectorMode(operation);
+  return [...SELECTOR_PORTS, ...(mode ? mode.fields : SELECTOR_EXTRA)];
 }
 
-const SELECTOR_MODE_REQUIRED = {
-  SELECT: ["sort", "index", "compare"],
-  COUNT: ["signal"],
-  RANDOM: ["interval"],
-  STACK_SIZE: [],
-  ROCKET_CAPACITY: [],
-  QUALITY_FILTER: ["quality", "compare"],
-  QUALITY_TRANSFER: ["source", "destination"],
-  QUALITY_SELECT: ["highest"],
-};
+function selectorRequirements(operation) {
+  const mode = selectorMode(operation);
+  if (!mode) return { required: [], anyOf: null };
+  return { required: mode.required, anyOf: mode.anyOf ? mode.anyOf.slice() : null };
+}
 
 /** Обязательные пропуски по контракту. Режим Selector не делает все его поля обязательными. */
 export function absentRequired(schema, seen, choice = {}) {
@@ -390,11 +411,10 @@ export function absentRequired(schema, seen, choice = {}) {
     }
   }
   let anyOf = null;
-  if (choice.selector && choice.operation === "TIME") {
-    const channels = SELECTOR_FIELDS.TIME;
-    if (!channels.some((name) => present.has(name))) anyOf = channels.slice();
-  } else if (choice.selector && choice.operation && Object.hasOwn(SELECTOR_MODE_REQUIRED, choice.operation)) {
-    for (const name of SELECTOR_MODE_REQUIRED[choice.operation]) {
+  if (choice.selector) {
+    const requirements = selectorRequirements(choice.operation);
+    if (requirements.anyOf && !requirements.anyOf.some((name) => present.has(name))) anyOf = requirements.anyOf;
+    for (const name of requirements.required) {
       if (!present.has(name) && !missing.includes(name)) missing.push(name);
     }
   }

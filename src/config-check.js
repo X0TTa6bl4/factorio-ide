@@ -4,7 +4,7 @@ import { Arithmetic } from "./arithmetic.js";
 import { compareText } from "./compare.js";
 import { Constant } from "./constant.js";
 import { analyzeBlocks } from "./config-blocks.js";
-import { parseConfiguration } from "./config-grammar.js";
+import { parseConfiguration, tokenize } from "./config-grammar.js";
 import { absentRequired, elementSchema, objectType, schemaFor, selectorOperation } from "./config-schema.js";
 import { Decider } from "./decider.js";
 import { Lamp } from "./lamp.js";
@@ -841,17 +841,16 @@ function absentAnchor(text, block, parent) {
   return { start: at, end: at };
 }
 
-function reportAbsent(text, structure, statement, field, diagnostics) {
+function reportAbsent(text, parent, blocks, statement, field, diagnostics) {
   if (!statement?.range || statement.range.end <= statement.range.start) return;
-  const { parent, list } = indexBlocks(structure?.blocks);
-  for (const block of list) {
+  for (const block of blocks) {
     if (block.kind !== "object" || block.boundary !== "exact" || block.reliable === false) continue;
     if (block.range.start < statement.range.start || block.range.end > statement.range.end) continue;
     const schema = block.element ? elementSchema(block.owner, block.key) : schemaFor(block.owner, block.key);
     if (!schema || schema.kind === "unknown" || schema.kind === "union" || !schema.descriptors?.length) continue;
     const seen = new Set((block.fields ?? []).filter((item) => item.name).map((item) => item.name));
     const selector = block.owner === "Selector" && !block.key && !block.element;
-    const operation = selector ? selectorOperation(text.slice(block.range.start, block.range.end)) : null;
+    const operation = selector ? selectorOperation(text, block.fields) : null;
     const gaps = absentRequired(schema, seen, { selector, operation });
     if (gaps.missing.length === 0 && !gaps.anyOf) continue;
     const path = objectPath(block, parent, field);
@@ -881,7 +880,15 @@ function reportAbsent(text, structure, statement, field, diagnostics) {
   }
 }
 
+let documentIndexes = 0;
+
+/** Сколько раз построен общий индекс блоков. Один раз на проверку, не на statement. */
+export function documentIndexCount() {
+  return documentIndexes;
+}
+
 function indexBlocks(blocks) {
+  documentIndexes += 1;
   const parent = new Map();
   const list = [];
   const walk = (nodes, owner) => {
@@ -893,6 +900,30 @@ function indexBlocks(blocks) {
   };
   walk(blocks, null);
   return { parent, list };
+}
+
+function blocksByStatement(statements, list) {
+  const owners = [];
+  for (const statement of statements) {
+    if (statement?.type !== "device" || !statement.range) continue;
+    if (!Number.isInteger(statement.range.start) || !Number.isInteger(statement.range.end)) continue;
+    if (statement.range.end <= statement.range.start) continue;
+    owners.push(statement);
+  }
+  owners.sort((left, right) => left.range.start - right.range.start || left.range.end - right.range.end);
+  const buckets = new Map();
+  for (const statement of owners) buckets.set(statement, []);
+  let cursor = 0;
+  for (const block of list) {
+    const start = block?.range?.start;
+    const end = block?.range?.end;
+    if (!Number.isInteger(start) || !Number.isInteger(end)) continue;
+    while (cursor < owners.length && start >= owners[cursor].range.end) cursor += 1;
+    const statement = owners[cursor];
+    if (!statement || start < statement.range.start || end > statement.range.end) continue;
+    buckets.get(statement).push(block);
+  }
+  return buckets;
 }
 
 function objectPath(block, parent, root) {
@@ -1065,7 +1096,15 @@ function suppressCascade(diagnostics, statements) {
   });
 }
 
+let configurationChecks = 0;
+
+/** Сколько раз реально вызвана полная проверка текста. Наблюдение границы, не флаг редактора. */
+export function configurationCheckCount() {
+  return configurationChecks;
+}
+
 export function checkConfiguration(text, profileName = "base") {
+  configurationChecks += 1;
   const previousIndex = spanIndex;
   const previousNames = nameSpans;
   const previousSource = spanSource;
@@ -1083,8 +1122,12 @@ export function checkConfiguration(text, profileName = "base") {
 
 function checkConfigurationNow(text, profileName = "base") {
   const profile = openProfile(profileName);
-  const parsed = parseConfiguration(text);
-  const structure = analyzeBlocks(text);
+  const source = typeof text === "string" ? text : "";
+  const tokens = tokenize(source);
+  const parsed = typeof text === "string" ? parseConfiguration(text, { tokens }) : parseConfiguration(text);
+  const structure = analyzeBlocks(source, { tokens });
+  const indexed = indexBlocks(structure?.blocks);
+  const ownedBlocks = blocksByStatement(parsed.statements, indexed.list);
   const diagnostics = parsed.diagnostics.map((item) => adoptParsed(item));
   absorbStructure(diagnostics, structure);
   const names = new Set();
@@ -1216,7 +1259,7 @@ function checkConfigurationNow(text, profileName = "base") {
       if (statement.kind === "train") config = linkTrain(config, field, declaredKinds, local);
     }
     const gaps = [];
-    reportAbsent(text, structure, statement, field, gaps);
+    reportAbsent(text, indexed.parent, ownedBlocks.get(statement) ?? [], statement, field, gaps);
     diagnostics.push(...local);
     summaries.push({
       name: statement.name,
@@ -1251,7 +1294,7 @@ function checkConfigurationNow(text, profileName = "base") {
     for (const item of deferredTrains) {
       const built = catchConstruct(item.kind, item.config, stubs, groups, item.name, byName);
       if (built.error) diagnostics.push(withHeader(text, statementFor(parsed.statements, item), built.error));
-      else prepared.push({ name: item.name, kind: item.kind, config: item.config, device: built.device, seq: item.seq });
+        else prepared.push({ name: item.name, key: item.key, kind: item.kind, config: item.config, device: built.device, seq: item.seq });
     }
     prepared.sort((left, right) => left.seq - right.seq);
   }
@@ -1302,6 +1345,7 @@ function checkConfigurationNow(text, profileName = "base") {
     groups,
     profile,
     structure,
+    tokens,
   };
 }
 

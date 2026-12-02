@@ -1,5 +1,6 @@
 /** Страница сетей: подсказки и транзакции редактора, шаг — тот же runtime. */
 
+import { annotateChannels } from "../../src/channel-view.js";
 import { createNetworkEditor } from "../../src/network-editor.js";
 import { networkFinishChoice } from "../../src/network-document.js";
 import { ConfigError } from "../../src/errors.js";
@@ -43,6 +44,7 @@ const source = document.querySelector("#document");
 const gutter = document.querySelector("#gutter");
 const documentState = document.querySelector("#document-state");
 const liveSignals = document.querySelector("#live-signals");
+const signalFilter = document.querySelector("#signal-filter");
 const retainedNote = document.querySelector("#retained");
 const diagnostics = document.querySelector("#diagnostics");
 const renameDialog = document.querySelector("#rename-dialog");
@@ -176,8 +178,6 @@ function render() {
   redoButton.disabled = !editor.canRedo;
   documentState.textContent = view.canLaunch ? "Разбор выполнен" : "Запуск заблокирован";
 
-  const lines = source.value.split("\n").length;
-  gutter.textContent = Array.from({ length: lines }, (_, index) => String(index + 1).padStart(2, "0")).join("\n");
   codePaint();
 
   const networkValue = selectedNetwork();
@@ -236,24 +236,37 @@ function render() {
   } else if (view.publication.networks.every((network) => network.signals.length === 0)) {
     liveSignals.append(emptyRow("Нет сигналов"));
   } else {
+    const filter = signalFilter.value.trim().toLowerCase();
+    const rows = [];
     for (const network of view.publication.networks) {
-      for (const signal of network.signals) {
-        const row = document.createElement("tr");
-        row.dataset.network = network.name;
-        row.dataset.signal = signal.name;
-        row.dataset.value = String(signal.constant);
-        const name = document.createElement("th");
-        name.scope = "row";
-        name.textContent = `${network.name} · ${network.id}`;
-        const signalCell = document.createElement("td");
-        signalCell.textContent = signal.name;
-        const valueCell = document.createElement("td");
-        valueCell.className = "fl-mono";
-        valueCell.textContent = String(signal.constant);
-        row.append(name, signalCell, valueCell);
-        liveSignals.append(row);
-      }
+      for (const signal of network.signals) rows.push({ network, signal });
     }
+    const labeled = annotateChannels(rows.map((row) => row.signal));
+    let shown = 0;
+    labeled.forEach((signal, index) => {
+      const network = rows[index].network;
+      const networkMatch = network.name.toLowerCase().includes(filter);
+      if (filter && !networkMatch && !signal.label.toLowerCase().includes(filter)) return;
+      const row = document.createElement("tr");
+      row.dataset.network = network.name;
+      row.dataset.signal = signal.label;
+      row.dataset.type = signal.type;
+      row.dataset.quality = signal.quality;
+      row.dataset.channel = signal.name;
+      row.dataset.value = String(signal.constant);
+      const name = document.createElement("th");
+      name.scope = "row";
+      name.textContent = `${network.name} · ${network.id}`;
+      const signalCell = document.createElement("td");
+      signalCell.textContent = signal.label;
+      const valueCell = document.createElement("td");
+      valueCell.className = "fl-mono";
+      valueCell.textContent = String(signal.constant);
+      row.append(name, signalCell, valueCell);
+      liveSignals.append(row);
+      shown += 1;
+    });
+    if (shown === 0) liveSignals.append(emptyRow("Нет сигналов по фильтру"));
   }
 
   const held = view.retained;
@@ -331,6 +344,7 @@ query.addEventListener("input", () => {
   networkQuerySettled = false;
   render();
 });
+signalFilter.addEventListener("input", render);
 query.addEventListener("keydown", (event) => {
   if (event.key === "ArrowDown") {
     const first = results.querySelector("button");

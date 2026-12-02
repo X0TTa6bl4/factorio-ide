@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { ConfigError, RuntimeError } from "../../../src/errors.js";
 import { INT32_MAX, INT32_MIN, addInt32 } from "../../../src/int32.js";
-import { Circuit, OperationToken, Signal, openProfile } from "../../../src/index.js";
+import { Circuit, Constant, OperationToken, Signal, openProfile } from "../../../src/index.js";
 import { rejectsCode, throwsCode } from "../signals/support.mjs";
 
 const A = Signal.Signals.signal_A;
@@ -1155,4 +1155,241 @@ test("оба цвета выхода вычислителя независимы
     simulation.device(circuit.devices[0]).output.green.map((entry) => entry.constant),
     [4],
   );
+});
+
+function heldExecutor() {
+  let resolve;
+  let reject;
+  const gate = new Promise((done, fail) => {
+    resolve = done;
+    reject = fail;
+  });
+  return {
+    executor: {
+      prepare(request) {
+        return gate.then(() => accept(request));
+      },
+    },
+    release() {
+      resolve();
+    },
+    reject(error) {
+      reject(error);
+    },
+  };
+}
+
+test("пересекающиеся запуски читают свой снимок в обоих порядках", async () => {
+  for (const secondFirst of [false, true]) {
+    const circuit = new Circuit();
+    const red = circuit.network("red_1");
+    const device = source({ red_output: red }, [count(A, 1)]);
+    circuit.add(device);
+    const firstGate = heldExecutor();
+    const first = circuit.createSimulation({ executor: firstGate.executor });
+    device.signals = [count(A, 9)];
+    const secondGate = heldExecutor();
+    const second = circuit.createSimulation({ executor: secondGate.executor });
+    device.signals = [count(A, 5)];
+    if (secondFirst) {
+      secondGate.release();
+      assert.equal((await second).read(red, A), 9);
+      firstGate.release();
+      assert.equal((await first).read(red, A), 1);
+    } else {
+      firstGate.release();
+      assert.equal((await first).read(red, A), 1);
+      secondGate.release();
+      assert.equal((await second).read(red, A), 9);
+    }
+    assert.equal(circuit.network("red_1"), red);
+  }
+});
+
+test("снимок Constant и замена устройства не следуют за правками ожидания", async () => {
+  const circuit = new Circuit();
+  const red = circuit.network("red_1");
+  const device = new Constant({
+    enabled: true,
+    red_output: red,
+    signals: [{ signal: A, constant: 6 }],
+  });
+  circuit.add(device);
+  const firstGate = heldExecutor();
+  const first = circuit.createSimulation({ executor: firstGate.executor });
+  device.enabled = false;
+  const rebuilt = source({ red_output: red }, [count(A, 7)]);
+  circuit.replaceDevice(device, rebuilt);
+  const secondGate = heldExecutor();
+  const second = circuit.createSimulation({ executor: secondGate.executor });
+  secondGate.release();
+  const later = await second;
+  assert.equal(later.read(red, A), 7);
+  throwsCode(() => later.device(device), "not-in-simulation");
+  firstGate.release();
+  const earlier = await first;
+  assert.equal(earlier.read(red, A), 6);
+  assert.equal(earlier.device(device).output.red[0].constant, 6);
+  throwsCode(() => earlier.device(rebuilt), "not-in-simulation");
+  assert.equal(circuit.network("red_1"), red);
+});
+
+function publishInit(gate, id) {
+  gate.resolve(accept(gate.request, [{ id, state: { n: gate.request.runId } }]));
+}
+
+function openReplay(options = {}) {
+  const circuit = new Circuit();
+  const block = { participate: true, state: { n: 0 } };
+  circuit.add(block);
+  const id = circuit.deviceId(block);
+  const inits = [];
+  const steps = [];
+  const executor = {
+    replayInit: true,
+    prepare(request) {
+      if (request.phase === "step") {
+        if (options.holdSteps === true) {
+          const gate = deferred();
+          gate.request = request;
+          steps.push(gate);
+          return gate.promise;
+        }
+        return accept(request, [{ id, state: { n: request.runId, step: request.tick + 1 } }]);
+      }
+      const gate = deferred();
+      gate.request = request;
+      inits.push(gate);
+      return gate.promise;
+    },
+  };
+  return { circuit, block, id, inits, steps, executor };
+}
+
+async function startedReplay(options) {
+  const opened = openReplay(options);
+  const pending = opened.circuit.createSimulation({
+    executor: opened.executor,
+    historyLimit: 4,
+  });
+  publishInit(opened.inits[0], opened.id);
+  const simulation = await pending;
+  return { ...opened, simulation };
+}
+
+test("поздний успешный init старого reset не заменяет состояние нового", async () => {
+  const run = await startedReplay();
+  await run.simulation.step();
+  assert.deepEqual(run.simulation.historyTicks(), [0, 1]);
+  const older = run.simulation.reset();
+  const newer = run.simulation.reset();
+  assert.equal(run.simulation.runId, 3);
+  await rejectsRuntime(run.simulation.step(), "step-busy");
+  await rejectsRuntime(run.simulation.restore(run.simulation.capture()), "step-busy");
+  publishInit(run.inits[2], run.id);
+  await newer;
+  assert.equal(run.simulation.device(run.block).state.n, 3);
+  assert.equal(run.simulation.tick, 0);
+  assert.deepEqual(run.simulation.historyTicks(), [0]);
+  publishInit(run.inits[1], run.id);
+  await rejectsRuntime(older, "step-cancelled");
+  assert.equal(run.simulation.device(run.block).state.n, 3);
+  assert.equal(run.simulation.runId, 3);
+  assert.equal(run.simulation.tick, 0);
+  assert.deepEqual(run.simulation.historyTicks(), [0]);
+  await run.simulation.step();
+  assert.deepEqual(run.simulation.historyTicks(), [0, 1]);
+});
+
+test("ошибка старого init не снимает занятость нового reset", async () => {
+  const run = await startedReplay();
+  await run.simulation.step();
+  const older = run.simulation.reset();
+  const newer = run.simulation.reset();
+  run.inits[1].reject(new Error("old-init"));
+  await rejectsRuntime(older, "step-cancelled");
+  await rejectsRuntime(run.simulation.step(), "step-busy");
+  await rejectsRuntime(run.simulation.restore(run.simulation.capture()), "step-busy");
+  assert.equal(run.simulation.tick, 1);
+  assert.deepEqual(run.simulation.historyTicks(), [0, 1]);
+  publishInit(run.inits[2], run.id);
+  await newer;
+  assert.equal(run.simulation.device(run.block).state.n, 3);
+  assert.equal(run.simulation.tick, 0);
+  assert.deepEqual(run.simulation.historyTicks(), [0]);
+});
+
+test("ошибка актуального init сохраняет границу, следующий reset публикует одну 0", async () => {
+  const run = await startedReplay();
+  await run.simulation.step();
+  const captured = run.simulation.capture();
+  const older = run.simulation.reset();
+  const newer = run.simulation.reset();
+  publishInit(run.inits[1], run.id);
+  await rejectsRuntime(older, "step-cancelled");
+  await rejectsRuntime(run.simulation.step(), "step-busy");
+  assert.equal(run.simulation.tick, 1);
+  assert.deepEqual(run.simulation.historyTicks(), [0, 1]);
+  run.inits[2].reject(new Error("init-broke"));
+  await assert.rejects(newer, (error) => error.message === "init-broke");
+  assert.deepEqual(run.simulation.capture(), captured);
+  assert.deepEqual(run.simulation.historyTicks(), [0, 1]);
+  assert.deepEqual(run.simulation.device(run.block).state, { n: 1, step: 1 });
+  const again = run.simulation.reset();
+  publishInit(run.inits[3], run.id);
+  await again;
+  assert.equal(run.simulation.runId, 4);
+  assert.equal(run.simulation.tick, 0);
+  assert.deepEqual(run.simulation.historyTicks(), [0]);
+  assert.equal(run.simulation.device(run.block).state.n, 4);
+  await run.simulation.step();
+  assert.deepEqual(run.simulation.historyTicks(), [0, 1]);
+});
+
+test("reset во время шага и второго reset отменяет старые ответы", async () => {
+  const run = await startedReplay({ holdSteps: true });
+  const firstStep = run.simulation.step();
+  const older = run.simulation.reset();
+  await rejectsRuntime(run.simulation.step(), "step-busy");
+  await rejectsRuntime(run.simulation.restore(run.simulation.capture()), "step-busy");
+  const newer = run.simulation.reset();
+  await rejectsRuntime(run.simulation.restore(run.simulation.capture()), "step-busy");
+  publishInit(run.inits[2], run.id);
+  await newer;
+  assert.equal(run.simulation.device(run.block).state.n, 3);
+  assert.deepEqual(run.simulation.historyTicks(), [0]);
+  publishInit(run.inits[1], run.id);
+  await rejectsRuntime(older, "step-cancelled");
+  run.steps[0].resolve(accept(run.steps[0].request, [{ id: run.id, state: { n: 99 } }]));
+  await rejectsRuntime(firstStep, "step-cancelled");
+  assert.equal(run.simulation.device(run.block).state.n, 3);
+  assert.equal(run.simulation.tick, 0);
+  assert.deepEqual(run.simulation.historyTicks(), [0]);
+  const next = run.simulation.step();
+  run.steps[1].resolve(accept(run.steps[1].request, [{ id: run.id, state: { n: 4 } }]));
+  await next;
+  assert.equal(run.simulation.tick, 1);
+  assert.equal(run.simulation.runId, 3);
+  assert.equal(run.simulation.device(run.block).state.n, 4);
+});
+
+test("поздний init старого reset не мешает продолжающемуся шагу", async () => {
+  const run = await startedReplay({ holdSteps: true });
+  const older = run.simulation.reset();
+  const newer = run.simulation.reset();
+  publishInit(run.inits[2], run.id);
+  await newer;
+  const step = run.simulation.step();
+  publishInit(run.inits[1], run.id);
+  await rejectsRuntime(older, "step-cancelled");
+  await rejectsRuntime(run.simulation.step(), "step-busy");
+  await rejectsRuntime(run.simulation.restore(run.simulation.capture()), "step-busy");
+  assert.equal(run.simulation.device(run.block).state.n, 3);
+  assert.equal(run.simulation.tick, 0);
+  assert.deepEqual(run.simulation.historyTicks(), [0]);
+  run.steps[0].resolve(accept(run.steps[0].request, [{ id: run.id, state: { n: 8 } }]));
+  await step;
+  assert.equal(run.simulation.tick, 1);
+  assert.equal(run.simulation.device(run.block).state.n, 8);
+  assert.deepEqual(run.simulation.historyTicks(), [0, 1]);
 });

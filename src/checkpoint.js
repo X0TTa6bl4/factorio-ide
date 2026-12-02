@@ -154,9 +154,69 @@ export function readSelectorMemory(value, profile, code) {
   }
 }
 
+function snapshotDeviceKeys(value) {
+  const keys = DEVICE_KEYS.slice();
+  if (Object.hasOwn(value, "bindings")) keys.push("bindings");
+  if (Object.hasOwn(value, "wires")) keys.push("wires");
+  return keys;
+}
+
+function readWirePulse(value, profile) {
+  plain(value, "Импульс привязки в снимке должен быть объектом");
+  exactKeys(value, ["end", "signals", "start"], "Импульс привязки в снимке содержит start, end и signals");
+  if (!isWhole(value.start) || !isWhole(value.end) || value.end < value.start) {
+    invalid("Границы импульса привязки должны быть целыми, end не меньше start");
+  }
+  return {
+    start: value.start,
+    end: value.end,
+    signals: readCounts(value.signals, profile, "Импульс привязки"),
+  };
+}
+
+function readWireList(value, profile) {
+  if (!Array.isArray(value)) invalid("Выходы привязок в снимке должны быть массивом");
+  const seen = new Set();
+  return value.map((wire) => {
+    plain(wire, "Выход привязки в снимке должен быть объектом");
+    exactKeys(wire, ["held", "id", "pulses"], "Выход привязки в снимке содержит id, held и pulses");
+    if (typeof wire.id !== "string" || wire.id === "") {
+      invalid("Идентификатор выхода в снимке должен быть непустой строкой");
+    }
+    if (seen.has(wire.id)) invalid("Выход привязки повторяется в снимке");
+    seen.add(wire.id);
+    if (!Array.isArray(wire.pulses)) invalid("Импульсы выхода в снимке должны быть массивом");
+    return {
+      id: wire.id,
+      held: readCounts(wire.held, profile, "Выход привязки"),
+      pulses: wire.pulses.map((pulse) => readWirePulse(pulse, profile)),
+    };
+  });
+}
+
+function readBindingList(value) {
+  if (!Array.isArray(value)) invalid("Привязки в снимке должны быть массивом");
+  return value.map((binding) => {
+    plain(binding, "Привязка в снимке должна быть объектом");
+    exactKeys(binding, ["color", "direction", "id", "networkId", "port"], "Привязка в снимке содержит id, direction, port, networkId и color");
+    if (typeof binding.id !== "string" || typeof binding.port !== "string" || typeof binding.networkId !== "string") {
+      invalid("id, port и networkId привязки должны быть строками");
+    }
+    if (binding.direction !== "in" && binding.direction !== "out") invalid("Направление привязки — in или out");
+    if (binding.color !== "red" && binding.color !== "green") invalid("Цвет привязки — red или green");
+    return {
+      id: binding.id,
+      direction: binding.direction,
+      port: binding.port,
+      networkId: binding.networkId,
+      color: binding.color,
+    };
+  });
+}
+
 function readDevice(value, profile, expected) {
   plain(value, "Устройство в снимке должно быть объектом");
-  exactKeys(value, DEVICE_KEYS, "Устройство в снимке содержит неверный набор полей");
+  exactKeys(value, snapshotDeviceKeys(value), "Устройство в снимке содержит неверный набор полей");
   if (typeof value.id !== "string" || !expected.devices.has(value.id)) {
     invalid("Неизвестное устройство в снимке");
   }
@@ -179,7 +239,7 @@ function readDevice(value, profile, expected) {
   }
   if (!Array.isArray(value.messages)) invalid("messages должен быть массивом");
   if (!Array.isArray(value.pulses)) invalid("pulses должен быть массивом");
-  return {
+  const device = {
     id: value.id,
     state,
     rng: value.rng,
@@ -190,6 +250,9 @@ function readDevice(value, profile, expected) {
     held: readSides(value.held, profile, "held"),
     pulses: value.pulses.map((pulse) => readPulse(pulse, profile)),
   };
+  if (Object.hasOwn(value, "bindings")) device.bindings = readBindingList(value.bindings);
+  if (Object.hasOwn(value, "wires")) device.wires = readWireList(value.wires, profile);
+  return device;
 }
 
 export function readSnapshot(snapshot, expected) {

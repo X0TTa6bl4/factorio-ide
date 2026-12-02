@@ -1,4 +1,6 @@
+import { annotateChannels } from "../../src/channel-view.js";
 import { Arithmetic, Circuit, Constant, EventCombinator, Signal } from "../../src/index.js";
+import { circuitBoundaryTitle, showBoundaryNotice } from "../boundary-notice.js";
 import { ConfigError, RuntimeError } from "../../src/errors.js";
 import { createWorkerExecutor } from "../../src/event-host.js";
 import { compileScenarioSource, formatDiagnostic, readTimeoutMs } from "../../src/event-script.js";
@@ -84,18 +86,12 @@ const facade = {
   },
 };
 
-function signalName(signal) {
-  return signal.quality && signal.quality !== "normal"
-    ? `${signal.name}/${signal.quality}`
-    : signal.name;
-}
-
 function listed(signals) {
-  return signals.map((entry) => ({ name: signalName(entry.signal), constant: entry.constant, signal: entry.signal }));
+  return annotateChannels(signals);
 }
 
 function indexSignals(signals) {
-  return new Map(signals.map((entry) => [entry.name, entry.constant]));
+  return new Map(signals.map((entry) => [entry.key, entry]));
 }
 
 async function openExecutor(moduleSource, timeoutMs) {
@@ -283,40 +279,18 @@ async function reset() {
 }
 
 function showDiagnostic(item) {
-  diagnostic.replaceChildren();
-  if (!item) {
-    const note = document.createElement("p");
-    note.className = "fl-muted";
-    note.textContent = "Ошибок опубликованной границы нет.";
-    diagnostic.append(note);
-    return;
-  }
-  const notice = document.createElement("div");
-  notice.className = "fl-notice fl-notice--error";
-  const body = document.createElement("div");
-  const title = document.createElement("h3");
-  title.textContent = item.code === "unsupported-mode"
-    || item.code === "unsupported-operation"
-    || item.code === "unsupported-case"
-    ? "Неподдержанный режим"
-    : "Ошибка прогона";
-  const meta = document.createElement("p");
-  meta.className = "fl-notice__meta";
-  const parts = [`код ${item.code}`];
-  if (item.deviceId) parts.push(`блок ${item.deviceId}`);
-  if (item.tick !== "") parts.push(`тик ${item.tick}`);
-  meta.textContent = parts.join(" · ");
-  const message = document.createElement("p");
-  message.textContent = item.message;
-  body.append(title, meta, message);
-  notice.append(errorIcon.content.cloneNode(true), body);
-  diagnostic.append(notice);
+  showBoundaryNotice(diagnostic, item, { icon: errorIcon, titleFor: circuitBoundaryTitle });
 }
 
 function fillNetwork(body, signals, prior, showPrior) {
   body.replaceChildren();
-  const names = [...new Set([...prior.keys(), ...signals.map((entry) => entry.name)])].sort();
-  if (names.length === 0) {
+  const merged = new Map(signals.map((entry) => [entry.key, entry]));
+  for (const [key, entry] of prior) {
+    if (!merged.has(key)) merged.set(key, { ...entry, constant: 0 });
+  }
+  const labeled = annotateChannels([...merged.values()]);
+  labeled.sort((left, right) => (left.label < right.label ? -1 : left.label > right.label ? 1 : 0));
+  if (labeled.length === 0) {
     const row = document.createElement("tr");
     const cell = document.createElement("td");
     cell.colSpan = 4;
@@ -325,12 +299,16 @@ function fillNetwork(body, signals, prior, showPrior) {
     body.append(row);
     return;
   }
-  for (const name of names) {
-    const current = signals.find((entry) => entry.name === name)?.constant ?? 0;
+  for (const entry of labeled) {
+    const current = entry.constant;
     const row = document.createElement("tr");
+    row.dataset.signal = entry.label;
+    row.dataset.type = entry.type;
+    row.dataset.quality = entry.quality;
+    row.dataset.channel = entry.name;
     const title = document.createElement("th");
     title.scope = "row";
-    title.textContent = name;
+    title.textContent = entry.label;
     const before = document.createElement("td");
     before.className = "fl-mono";
     const now = document.createElement("td");
@@ -342,7 +320,7 @@ function fillNetwork(body, signals, prior, showPrior) {
       delta.textContent = "—";
       delta.className = "fl-muted";
     } else {
-      const earlier = prior.get(name) ?? 0;
+      const earlier = prior.get(entry.key)?.constant ?? 0;
       before.textContent = String(earlier);
       const diff = current - earlier;
       delta.textContent = diff > 0 ? `+${diff}` : String(diff);
@@ -370,7 +348,7 @@ function fillOutput(rows) {
     color.scope = "row";
     color.textContent = entry.color;
     const name = document.createElement("td");
-    name.textContent = entry.name;
+    name.textContent = entry.label;
     const value = document.createElement("td");
     value.className = "fl-mono";
     value.textContent = String(entry.constant);
@@ -419,10 +397,12 @@ function renderDevices() {
 function selectedRows() {
   if (!simulation || !devices) return [];
   const output = simulation.device(devices[selected]).output;
-  return [
-    ...output.red.map((entry) => ({ color: "красный", name: signalName(entry.signal), constant: entry.constant })),
-    ...output.green.map((entry) => ({ color: "зелёный", name: signalName(entry.signal), constant: entry.constant })),
+  const tagged = [
+    ...output.red.map((entry) => ({ entry, color: "красный" })),
+    ...output.green.map((entry) => ({ entry, color: "зелёный" })),
   ];
+  const labeled = annotateChannels(tagged.map((item) => item.entry));
+  return labeled.map((signal, index) => ({ ...signal, color: tagged[index].color }));
 }
 
 function render() {

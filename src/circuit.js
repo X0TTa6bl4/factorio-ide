@@ -343,6 +343,38 @@ export class Circuit {
     return network;
   }
 
+  setEventBindings(device, bindings) {
+    const record = this.#byDevice.get(device);
+    if (!record) throw new ConfigError("not-registered", "Устройство не зарегистрировано");
+    if (!(device instanceof EventCombinator)) {
+      throw new ConfigError("invalid-binding", "Привязки сценария задаются событийному блоку");
+    }
+    if (!Array.isArray(bindings)) throw new ConfigError("invalid-binding", "Привязки сценария должны быть массивом");
+    record.bindings = bindings.map((binding) => {
+      if (!binding || typeof binding !== "object" || Array.isArray(binding)) {
+        throw new ConfigError("invalid-binding", "Привязка должна быть объектом");
+      }
+      if (binding.direction !== "in" && binding.direction !== "out") {
+        throw new ConfigError("invalid-binding", "Направление привязки — in или out");
+      }
+      if (binding.color !== "red" && binding.color !== "green") {
+        throw new ConfigError("invalid-binding", "Цвет привязки — red или green");
+      }
+      if (typeof binding.id !== "string" || typeof binding.port !== "string" || typeof binding.networkId !== "string") {
+        throw new ConfigError("invalid-binding", "У привязки должны быть id, port и networkId");
+      }
+      return {
+        id: binding.id,
+        direction: binding.direction,
+        port: binding.port,
+        networkId: binding.networkId,
+        network: typeof binding.network === "string" ? binding.network : binding.port,
+        color: binding.color,
+      };
+    });
+    return device;
+  }
+
   deviceId(device) {
     const record = this.#byDevice.get(device);
     if (!record) throw new ConfigError("not-registered", "Устройство не зарегистрировано");
@@ -475,11 +507,30 @@ export class Circuit {
       captured,
       Object.keys(runtimeOptions).length > 0 ? runtimeOptions : undefined,
     );
-    for (const network of captured.unused) {
+    this.#releaseUnused(captured.unused);
+    return simulation;
+  }
+
+  #referencedNetworks() {
+    const seen = new Set();
+    for (const device of this.#order) {
+      for (const [field] of PORTS) {
+        if (!Object.hasOwn(device, field)) continue;
+        const value = device[field];
+        if (value instanceof Network) seen.add(value);
+      }
+    }
+    return seen;
+  }
+
+  #releaseUnused(candidates) {
+    const referenced = this.#referencedNetworks();
+    for (const network of candidates) {
+      if (this.#byName.get(network.name) !== network) continue;
+      if (referenced.has(network)) continue;
       this.#byName.delete(network.name);
       network.detach();
     }
-    return simulation;
   }
 
   #claimId(prefix, id) {
@@ -523,6 +574,13 @@ export class Circuit {
     const receiver = this.#peers.get(device);
     if (!receiver) return null;
     return this.#byDevice.get(receiver).id;
+  }
+
+  #attachedNetwork(id) {
+    for (const network of this.#byName.values()) {
+      if (network.id === id) return network;
+    }
+    return null;
   }
 
   #assertOwn(network) {
@@ -570,9 +628,10 @@ export class Circuit {
         state = initialTrainState(route, inspected.at, inspected.transit);
       }
       const event = device instanceof EventCombinator;
-      records.push({
+      const stored = this.#byDevice.get(device);
+      const record = {
         device,
-        id: this.#byDevice.get(device).id,
+        id: stored.id,
         kind: inspected.kind,
         ports: inspected.ports,
         entries: inspected.entries.map((entry) => ({ signal: entry.signal, constant: entry.constant })),
@@ -588,7 +647,16 @@ export class Circuit {
         random: device instanceof Selector && device.usesRandom(),
         run: event ? device.runMode : null,
         receiverId: this.#receiverId(device),
-      });
+      };
+      if (event && Array.isArray(stored.bindings) && stored.bindings.length > 0) {
+        record.bindings = stored.bindings.map((binding) => {
+          const target = this.#attachedNetwork(binding.networkId);
+          const live = target && target.color === binding.color ? target : null;
+          if (live) seen.add(live);
+          return { ...binding, target: live };
+        });
+      }
+      records.push(record);
     }
     const occupied = new Map();
     for (const record of records) {

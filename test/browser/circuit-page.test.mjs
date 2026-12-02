@@ -126,3 +126,34 @@ test("зависание Worker не публикует B и оставляет 
     await page.close();
   }
 });
+
+test("после шага читается собственный выход", { timeout: 60_000 }, async () => {
+  const { page, errors } = await openCircuit();
+  try {
+    await page.locator("#step").click();
+    await page.waitForFunction(() => (document.querySelector("#output-body")?.textContent ?? "").includes("signal-B"));
+    for (const [width, height] of [[390, 844], [844, 390], [1440, 900]]) {
+      await page.setViewportSize({ width, height });
+      const row = await page.locator("#output-body tr", { hasText: "signal-B" }).evaluate((node) => {
+        node.scrollIntoView({ block: "nearest" });
+        const rect = node.getBoundingClientRect();
+        const wrap = node.closest(".fl-table-wrap").getBoundingClientRect();
+        return {
+          text: node.textContent,
+          inside: rect.height > 12 && rect.top >= wrap.top - 1 && rect.bottom <= wrap.bottom + 1,
+          wrapHeight: wrap.height,
+        };
+      });
+      assert.match(row.text, /зелёный/);
+      assert.match(row.text, /signal-B/);
+      assert.match(row.text, /5/);
+      assert.equal(row.inside, true, `${width}x${height} wrap ${row.wrapHeight}`);
+    }
+    await page.locator("[data-device='constant']").evaluate((node) => node.click());
+    await page.waitForFunction(() => !(document.querySelector("#output-body")?.textContent ?? "").includes("signal-B"));
+    assert.match(await page.locator("#output-body").textContent(), /signal-A/);
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});

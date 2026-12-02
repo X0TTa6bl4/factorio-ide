@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { Signal } from "../../../src/index.js";
+import { Arithmetic, Circuit, Constant, Quality, Signal, channelKey, openProfile } from "../../../src/index.js";
 import { createPlayback, intervalForSpeed } from "../../../pages/debugger/playback.js";
 import { buildScheme } from "../../../pages/debugger/schemes.js";
-import { diffRows, indexSignals } from "../../../pages/debugger/signals.js";
+import { diffRows, indexOutput, indexSignals } from "../../../pages/debugger/signals.js";
 
 const A = Signal.Signals.signal_A;
 const B = Signal.Signals.signal_B;
@@ -212,4 +212,68 @@ test("агрегат сети и собственный выход не смеш
   assert.equal(amount(simulation.device(iron).output.red, A), 5);
   assert.equal(amount(simulation.device(extra).output.red, A), 2);
   assert.equal(amount(simulation.device(inverter).output.red, A), -7);
+});
+
+test("история и текущий токен различают crude-oil и качества, соседний канал не задет", async () => {
+  const space = openProfile("space-age");
+  const oilEntity = space.tree.Environment.crude_oil;
+  const oilFluid = space.tree.Fluids.crude_oil;
+  const plate = space.tree.Intermediate.iron_plate;
+  const rare = plate.withQuality(Quality.RARE);
+  assert.equal(oilEntity.name, "crude-oil");
+  assert.equal(oilFluid.name, "crude-oil");
+  assert.equal(channelKey(oilEntity), JSON.stringify([oilEntity.type, oilEntity.name, oilEntity.quality]));
+  assert.notEqual(channelKey(oilEntity), channelKey(oilFluid));
+  assert.notEqual(channelKey(plate), channelKey(rare));
+
+  const circuit = new Circuit({ profile: "space-age" });
+  const red = circuit.network("red_1");
+  const source = new Constant({
+    enabled: true,
+    red_output: red,
+    signals: [
+      { signal: oilEntity, constant: 2 },
+      { signal: oilFluid, constant: 7 },
+      { signal: plate, constant: 4 },
+      { signal: rare, constant: 9 },
+    ],
+  });
+  circuit.add(source);
+  circuit.add(new Arithmetic({
+    red_input: red,
+    red_output: red,
+    left_operand: { red: true, green: false, signal: oilFluid },
+    right_operand: { constant: -1 },
+    operation: Arithmetic.Operation.MUL,
+    return: oilFluid,
+  }));
+  const simulation = await circuit.createSimulation();
+  await simulation.step();
+  const history = simulation.historySnapshot(0);
+  const stored = history.networks.find((item) => item.id === red.id);
+  assert.equal(typeof stored.signals[0].signal.withQuality, "undefined");
+  const rows = diffRows(indexSignals(stored.signals), indexSignals(simulation.present(red)), true);
+  const row = (type, quality, name = type === "item" ? "iron-plate" : "crude-oil") => rows.find((item) => item.type === type && item.signalName === name && item.quality === quality);
+  const entity = row("entity", "normal");
+  const fluid = row("fluid", "normal");
+  const normalPlate = row("item", "normal");
+  const rarePlate = row("item", "rare");
+  assert.equal(entity.change, "same");
+  assert.equal(entity.value, 2);
+  assert.equal(entity.name, "entity/crude-oil");
+  assert.equal(fluid.change, "gone");
+  assert.equal(fluid.before, 7);
+  assert.equal(fluid.name, "fluid/crude-oil");
+  assert.equal(normalPlate.change, "same");
+  assert.equal(normalPlate.value, 4);
+  assert.equal(normalPlate.name, "iron-plate/normal");
+  assert.equal(rarePlate.change, "same");
+  assert.equal(rarePlate.value, 9);
+  assert.equal(rarePlate.name, "iron-plate/rare");
+
+  const pastOutput = history.devices.find((item) => item.id === circuit.deviceId(source)).output;
+  const ownRows = diffRows(indexOutput(pastOutput), indexOutput(simulation.device(source).output), true);
+  assert.equal(ownRows.length, 4);
+  assert.equal(ownRows.every((item) => item.change === "same"), true);
+  assert.equal(new Set(ownRows.map((item) => item.name)).size, 4);
 });

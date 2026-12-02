@@ -101,6 +101,7 @@ function copyPreferences(preferences) {
 
 export function createPreferencesSession(options) {
   const local = options.local;
+  const localError = options.localError ?? null;
   const key = preferencesStorageKey(options.pathname);
   const listeners = new Set();
   let current = defaultPreferences();
@@ -113,6 +114,8 @@ export function createPreferencesSession(options) {
   }
 
   function readRaw() {
+    if (localError) return { ok: false, code: storageCode(localError) };
+    if (!local) return { ok: false, code: "unavailable" };
     try {
       return { ok: true, value: local.getItem(key) };
     } catch (error) {
@@ -121,6 +124,8 @@ export function createPreferencesSession(options) {
   }
 
   function writeRaw(value) {
+    if (localError) return { ok: false, code: storageCode(localError) };
+    if (!local) return { ok: false, code: "unavailable" };
     try {
       local.setItem(key, value);
       return { ok: true };

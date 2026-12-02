@@ -8,6 +8,13 @@ import { absentRequired, OBJECT_TYPES, fieldSlot as schemaFieldSlot, remainingFi
 const OPEN_CLOSER = { "(": ")", "[": "]", "{": "}" };
 const CLOSER_OPEN = { ")": "(", "]": "[", "}": "{" };
 
+function openReading(text, reading, revision = null) {
+  const source = typeof text === "string" ? text : "";
+  if (reading && reading.text === source && Array.isArray(reading.tokens) && reading.structure) return reading;
+  const tokens = tokenize(source);
+  return { text: source, tokens, structure: analyzeBlocks(source, { revision, tokens }) };
+}
+
 /** Заготовка значения известного поля. Скаляр пару скобок не получает. */
 export function fieldScaffold(descriptor) {
   if (!descriptor || descriptor.value !== "object") return null;
@@ -51,14 +58,14 @@ export function emptyFieldText(name, descriptor, hint = null) {
 }
 
 /** Оставшиеся поля объекта и нужно ли его продолжать. `extraName` считается уже выбранным. */
-export function frameRemainder(text, frame, extraName = null) {
+export function frameRemainder(text, frame, extraName = null, fields = null) {
   if (!frame?.schema || frame.schema.kind === "unknown" || !frame.schema.descriptors?.length) {
     return { remaining: [], required: [], mode: "continue", anyOf: null };
   }
   const seen = new Set(frame.seen ?? []);
   if (extraName) seen.add(extraName);
   const selector = frame.owner === "Selector" && frame.key == null;
-  const operation = selector ? selectorOperation(text.slice(frame.start, objectEnd(text, frame.start))) : null;
+  const operation = selector ? selectorOperation(text, fieldsAt(text, frame, fields)) : null;
   let remaining = remainingFields(frame.schema, seen);
   if (selector) {
     const allowed = new Set(selectorFieldList(operation));
@@ -72,14 +79,16 @@ export function frameRemainder(text, frame, extraName = null) {
 }
 
 /** Активный объект, слот и соседние знаки вокруг каретки. Повторно текст не разбирает своим парсером. */
-export function editSite(text, caret, { revision = null } = {}) {
+export function editSite(text, caret, { revision = null, reading = null } = {}) {
   const source = typeof text === "string" ? text : "";
   const at = clamp(source, caret);
-  const analysis = analyzeBlocks(source, { revision });
+  const held = openReading(source, reading, revision);
+  const analysis = held.structure;
   const walk = analysis.contextAt(at);
   const frame = [...walk.frames].reverse().find((item) => item.kind === "object") ?? null;
-  const remainder = frame ? frameRemainder(source, frame) : { remaining: [], required: [], mode: "continue", anyOf: null };
-  const tokens = tokenize(source);
+  const block = frame ? blockByOpen(analysis, frame.start) : null;
+  const remainder = frame ? frameRemainder(source, frame, null, block?.fields ?? []) : { remaining: [], required: [], mode: "continue", anyOf: null };
+  const tokens = held.tokens;
   let previous = null;
   let next = null;
   for (const token of tokens) {
@@ -101,7 +110,7 @@ export function editSite(text, caret, { revision = null } = {}) {
     && previous?.type === ":"
     && /^[ \t]*$/u.test(gap)
     && closer;
-  const compact = frame ? !source.slice(frame.start, objectEnd(source, frame.start)).includes("\n") : false;
+  const compact = frame ? !source.slice(frame.start, block?.range?.end ?? objectEnd(source, frame.start)).includes("\n") : false;
   return {
     revision: analysis.revision,
     owner: frame?.owner ?? walk.owner ?? null,
@@ -125,15 +134,17 @@ export function editSite(text, caret, { revision = null } = {}) {
 }
 
 /** Пробел, запятая и продолжение для выбранного имени поля. */
-export function slotPlan(text, caret, name) {
+export function slotPlan(text, caret, name, reading = null) {
   const source = typeof text === "string" ? text : "";
   const at = clamp(source, caret);
-  const ident = tokenize(source).find((token) => token.type === "ident" && token.start < at && token.end === at);
+  const held = openReading(source, reading);
+  const ident = held.tokens.find((token) => token.type === "ident" && token.start < at && token.end === at);
   const origin = ident ? ident.start : at;
-  const analysis = analyzeBlocks(source);
+  const analysis = held.structure;
   const frame = [...analysis.contextAt(origin).frames].reverse().find((item) => item.kind === "object") ?? null;
-  const mode = frame ? frameRemainder(source, frame, name).mode : "continue";
-  const site = editSite(source, origin);
+  const fields = frame ? blockByOpen(analysis, frame.start)?.fields ?? [] : [];
+  const mode = frame ? frameRemainder(source, frame, name, fields).mode : "continue";
+  const site = editSite(source, origin, { reading: held });
   const previous = site.previous?.type ?? "";
   const broken = previous !== "" && previous !== "," && previous !== "{" && previous !== "[" && previous !== "(" && previous !== ":";
   let lead = "";
@@ -146,25 +157,26 @@ export function slotPlan(text, caret, name) {
  * Правка по beforeinput. `null` — оставить ввод браузеру.
  * Пары — автоматически созданные скобки; close указывает на закрывающую.
  */
-export function planStructuralInput(text, action, pairs = [], formats = null) {
+export function planStructuralInput(text, action, pairs = [], formats = null, reading = null) {
   const source = typeof text === "string" ? text : "";
   const start = clamp(source, action?.start);
   const end = clamp(source, action?.end);
   const type = action?.inputType ?? "";
   const data = typeof action?.data === "string" ? action.data : "";
   if (action?.composing) return null;
+  const held = openReading(source, reading);
   if (type === "deleteContentBackward" && start === end) return planBackspace(source, start, pairs);
   if ((type === "insertLineBreak" || type === "insertParagraph") && start === end) {
-    const planned = planEnter(source, start, formats);
+    const planned = planEnter(held, start, formats);
     if (!planned) return null;
     return finishPlan(source, planned, pairs);
   }
   if (type !== "insertText" || data.length !== 1 || start !== end) return null;
-  if (opaqueAt(source, start)) return null;
-  if (data === ",") return planComma(source, start, pairs);
+  if (opaqueAt(held, start)) return null;
+  if (data === ",") return planComma(source, start, pairs, held);
   if (Object.hasOwn(OPEN_CLOSER, data)) return planOpener(source, start, data, pairs);
   if (Object.hasOwn(CLOSER_OPEN, data)) return planCloser(source, start, data, pairs);
-  if (data === ":") return planColon(source, start, pairs);
+  if (data === ":") return planColon(held, start, pairs);
   return null;
 }
 
@@ -198,13 +210,14 @@ export function adoptPairs(pairs, oldText, newText, created = []) {
 }
 
 /** Как продолжить объект после принятого значения. */
-export function continueAfterValue(text, range, name) {
-  const analysis = analyzeBlocks(text);
+export function continueAfterValue(text, range, name, reading = null) {
+  const held = openReading(text, reading);
+  const analysis = held.structure;
   const walk = analysis.contextAt(range.start);
   const frame = [...walk.frames].reverse().find((item) => item.kind === "object");
   if (!frame) return multilineValue(text, range, name);
   const block = blockByOpen(analysis, frame.start);
-  const mode = continuationMode(text, frame);
+  const mode = continuationMode(text, frame, block?.fields ?? []);
   if (mode === "close" && block?.close && block.close.start >= range.end) {
     const delta = name.length - (range.end - range.start);
     return { text: name, caret: block.close.end + delta, reopen: false };
@@ -221,8 +234,9 @@ export function continueAfterValue(text, range, name) {
   return multilineValue(text, range, name);
 }
 
-export function descriptorAt(text, caret, name) {
-  const walk = analyzeBlocks(text).contextAt(caret);
+export function descriptorAt(text, caret, name, reading = null) {
+  const held = openReading(text, reading);
+  const walk = held.structure.contextAt(caret);
   const frame = [...walk.frames].reverse().find((item) => item.kind === "object");
   return frame?.schema?.descriptors?.find((item) => item.name === name) ?? null;
 }
@@ -261,15 +275,16 @@ function planBackspace(text, caret, pairs) {
   };
 }
 
-function planColon(text, caret, pairs) {
-  const tokens = tokenize(text);
+function planColon(held, caret, pairs) {
+  const text = held.text;
+  const tokens = held.tokens;
   const nameToken = tokens.find((token) => token.type === "ident" && token.end === caret);
   if (!nameToken) return null;
-  const walk = analyzeBlocks(text).contextAt(caret);
+  const walk = held.structure.contextAt(caret);
   if (walk.mode !== "key") return null;
   const name = text.slice(nameToken.start, nameToken.end);
   const descriptor = walk.frames.at(-1)?.schema?.descriptors?.find((item) => item.name === name);
-  const planned = slotPlan(text, caret, name);
+  const planned = slotPlan(text, caret, name, held);
   const built = emptyFieldText(name, descriptor, { lead: leadAt(text, nameToken.start, planned.lead), trail: planned.trail });
   if (!built.scaffold) return null;
   let index = caret;
@@ -288,14 +303,15 @@ function planColon(text, caret, pairs) {
   };
 }
 
-function planEnter(text, caret, formats = null) {
-  if (opaqueAt(text, caret) || midToken(text, caret)) return null;
-  const analysis = analyzeBlocks(text);
+function planEnter(held, caret, formats = null) {
+  const text = held.text;
+  if (opaqueAt(held, caret) || midToken(held, caret)) return null;
+  const analysis = held.structure;
   const block = blockAtCaret(analysis, caret);
   if (!block || (block.kind !== "object" && block.kind !== "array" && block.kind !== "paren")) return null;
   if (!block.close) return null;
   if (block.kind === "array") {
-    const gap = arrayGap(text, block, caret);
+    const gap = arrayGap(held, block, caret);
     if (gap.kind === "inside") return null;
     const objects = objectElementArray(block);
     const objectTail = gap.kind === "empty" || gap.kind === "object" || (gap.kind === "comma" && gap.prior === "}");
@@ -305,11 +321,12 @@ function planEnter(text, caret, formats = null) {
     const comma = gap.kind !== "comma" && gap.kind !== "empty";
     return breakLine(text, block, caret, { comma });
   }
-  return breakObject(text, block, caret);
+  return breakObject(held, block, caret);
 }
 
-function breakObject(text, block, caret) {
-  const place = tokenSituation(text, block, caret);
+function breakObject(held, block, caret) {
+  const text = held.text;
+  const place = tokenSituation(held, block, caret);
   if (place.kind === "inside") return null;
   const next = nextNonSpace(text, caret);
   const beforeCloser = next.index === block.close.start;
@@ -421,12 +438,18 @@ function finishPlan(text, planned, pairs) {
   };
 }
 
-function continuationMode(text, frame) {
-  return frameRemainder(text, frame).mode;
+function continuationMode(text, frame, fields = null) {
+  return frameRemainder(text, frame, null, fields).mode;
 }
 
-function planComma(text, caret, pairs) {
-  const site = editSite(text, caret);
+function fieldsAt(text, frame, fields) {
+  if (fields) return fields;
+  if (!frame || !Number.isInteger(frame.start)) return [];
+  return blockByOpen(analyzeBlocks(text), frame.start)?.fields ?? [];
+}
+
+function planComma(text, caret, pairs, held) {
+  const site = editSite(text, caret, { reading: held });
   const beforeComma = site.next?.type === "," && text.slice(caret, site.next.start).trim() === "";
   if (!site.separator && !site.pendingSeparator && !beforeComma) return null;
   return { text, caret, pairs: (pairs ?? []).map(copyPair) };
@@ -454,8 +477,9 @@ function objectElementArray(block) {
   return slot.types.every((name) => Object.hasOwn(OBJECT_TYPES, name));
 }
 
-function arrayGap(text, block, caret) {
-  const tokens = tokenize(text);
+function arrayGap(held, block, caret) {
+  const text = held.text;
+  const tokens = held.tokens;
   const prior = [];
   for (const token of tokens) {
     if (token.end <= block.open.end) continue;
@@ -473,8 +497,9 @@ function arrayGap(text, block, caret) {
   return { kind: "value" };
 }
 
-function tokenSituation(text, block, caret) {
-  const tokens = tokenize(text);
+function tokenSituation(held, block, caret) {
+  const text = held.text;
+  const tokens = held.tokens;
   const prior = [];
   for (const token of tokens) {
     if (token.end <= block.open.end) continue;
@@ -515,8 +540,9 @@ function blockByOpen(analysis, start) {
   return found;
 }
 
-function opaqueAt(text, caret) {
-  return tokenize(text).some((token) => {
+function opaqueAt(held, caret) {
+  const text = held.text;
+  return held.tokens.some((token) => {
     if (token.type === "string") {
       if (caret <= token.start || caret > token.end) return false;
       return token.closed === false || caret < token.end;
@@ -528,8 +554,8 @@ function opaqueAt(text, caret) {
   });
 }
 
-function midToken(text, caret) {
-  return tokenize(text).some((token) => token.type !== "comment" && token.start < caret && caret < token.end);
+function midToken(held, caret) {
+  return held.tokens.some((token) => token.type !== "comment" && token.start < caret && caret < token.end);
 }
 
 function nextNonSpace(text, caret) {

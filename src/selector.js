@@ -6,6 +6,7 @@ import { itemFacts } from "./item-facts.js";
 import { addInt32, INT32_MAX, isInt32 } from "./int32.js";
 import { xorshift32 } from "./rng.js";
 import { Quality } from "./signal-profile.js";
+import { SELECTOR_MODES, selectorModeByName } from "./selector-modes.js";
 import {
   OperationToken,
   assertChannel,
@@ -20,28 +21,7 @@ import {
 const PORTS = ["red_input", "green_input", "red_output", "green_output"];
 const BOTH = Object.freeze({ red: true, green: true });
 const ROCKET_LIFT = 1000000;
-const OPERATIONS = [
-  ["SELECT", "select"],
-  ["COUNT", "count"],
-  ["RANDOM", "random"],
-  ["STACK_SIZE", "stack-size"],
-  ["ROCKET_CAPACITY", "rocket-capacity"],
-  ["QUALITY_FILTER", "quality-filter"],
-  ["QUALITY_TRANSFER", "quality-transfer"],
-  ["QUALITY_SELECT", "quality-select"],
-  ["TIME", "time"],
-];
-const FIELDS = {
-  select: ["sort", "index", "compare"],
-  count: ["signal"],
-  random: ["interval"],
-  "stack-size": [],
-  "rocket-capacity": [],
-  "quality-filter": ["quality", "compare"],
-  "quality-transfer": ["source", "destination"],
-  "quality-select": ["highest"],
-  time: ["game_tick", "day_tick", "day_length"],
-};
+const OPERATIONS = SELECTOR_MODES.map((item) => [item.token, item.name]);
 const QUALITY_MODES = new Set(["quality-filter", "quality-transfer", "quality-select"]);
 const COMPARISONS = new Map([
   ["EQ", (left, right) => left === right],
@@ -77,7 +57,7 @@ function readWire(value, present) {
 function readOperation(value) {
   if (!isOperationToken(value)) fail("invalid-operation", "Нужна константа Selector.Operation");
   if (value.owner !== "selector") fail("foreign-operation", "Операция принадлежит другому комбинатору");
-  if (!Object.hasOwn(FIELDS, value.name)) fail("unsupported-operation", `Режим ${value.name} не поддержан`);
+  if (!selectorModeByName(value.name)) fail("unsupported-operation", `Режим ${value.name} не поддержан`);
   return value.name;
 }
 
@@ -141,7 +121,7 @@ function readChannel(value) {
 }
 
 function assertFields(config, mode) {
-  const allowed = new Set([...PORTS, "operation", ...FIELDS[mode]]);
+  const allowed = new Set([...PORTS, "operation", ...(selectorModeByName(mode)?.fields ?? [])]);
   for (const key of Object.keys(config)) {
     if (key === "sections" || key === "group" || key === "multiplier") {
       fail("unsupported-setting", `Настройка ${key} в этом контуре не поддерживается`);

@@ -15,6 +15,19 @@ const JS_WORDS = new Set([
   "import", "from", "of", "in", "instanceof", "typeof", "void", "async", "await", "static",
 ]);
 
+function markSignature(marks) {
+  if (!Array.isArray(marks) || marks.length === 0) return "";
+  return marks.map((item) => {
+    const range = item?.range;
+    const links = (item?.links ?? []).map((link) => (
+      `${link?.role ?? ""}@${link?.start ?? ""}:${link?.end ?? ""}`
+    )).join(",");
+    const selected = item?.selected === true ? "s" : "";
+    const precise = item?.precise === false ? "u" : "";
+    return `${item?.code ?? ""}:${item?.binding ?? ""}:${selected}${precise}:${range?.start ?? ""}:${range?.end ?? ""}:${links}`;
+  }).join("|");
+}
+
 function pushPart(parts, text, className) {
   if (!text) return;
   const last = parts.at(-1);
@@ -409,6 +422,8 @@ export function mountCodePaint(textarea, paint, gutter, options = {}) {
   let marks = [];
   let parts = [];
   let layoutKey = "";
+  let signature = null;
+  let builds = 0;
 
   const shownText = () => parts.map((part) => part.text).join("");
 
@@ -468,12 +483,18 @@ export function mountCodePaint(textarea, paint, gutter, options = {}) {
 
   const refresh = (diagnostics) => {
     if (!literal && Array.isArray(diagnostics)) marks = diagnostics;
+    const next = `${textarea.value}\u0000${literal ? "literal" : markSignature(marks)}`;
+    if (next === signature) return;
+    signature = next;
+    builds += 1;
+    layer.dataset.builds = String(builds);
     parts = paint(textarea.value, literal ? [] : marks);
     if (!literal && textarea.value.endsWith("\n")) parts.push({ text: "\n", className: "" });
     layoutKey = "";
     layout();
     align();
   };
+  // Слой и номера пишет только refresh. input обновляет текст; повтор того же текста и отметок не пересоздаёт DOM.
   // Координаты задаёт textarea. Жесты над номерами переводит в неё mountEditor.
   const align = () => {
     layer.style.transform = `translate(${-textarea.scrollLeft}px, ${-textarea.scrollTop}px)`;

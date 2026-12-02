@@ -628,3 +628,49 @@ test("профиль применяется явным форматирован�
   assert.equal(editor.undo().applied, true);
   assert.equal(editor.text, source);
 });
+
+test("форматирование Selector сохраняет режим поля operation и комментарий", () => {
+  const source = `Selector({
+  sort: Selector.Sort.DESC,
+  signal: Signal.Signals.signal_A,
+  /* Selector.Operation.SELECT */
+  operation: Selector.Operation.COUNT
+})`;
+  const formatted = formatConfiguration(source);
+  assert.equal(formatted.text.includes("/* Selector.Operation.SELECT */"), true);
+  assert.ok(formatted.text.indexOf("operation:") < formatted.text.indexOf("signal:"));
+  assert.ok(formatted.text.indexOf("signal:") < formatted.text.indexOf("sort:"));
+  assert.equal(formatConfiguration(formatted.text).text, formatted.text);
+  const editor = createConfigurationEditor({ text: source });
+  assert.equal(editor.format({ start: 0, end: 0 }).applied, true);
+  assert.equal(editor.text, formatted.text);
+  assert.equal(editor.undo().applied, true);
+  assert.equal(editor.text, source);
+
+  const nested = formatConfiguration(`Selector({
+  index: { note: "Selector.Operation.SELECT" },
+  signal: Signal.Signals.signal_A,
+  operation: Selector.Operation.COUNT
+})`);
+  assert.ok(nested.text.indexOf("signal:") < nested.text.indexOf("index:"));
+  assert.equal(formatConfiguration(nested.text).text, nested.text);
+
+  const quoted = formatConfiguration(`Selector({
+  interval: 1,
+  signal: Signal.Signals.signal_A,
+  sort: Selector.Sort.DESC,
+  operation: "Selector.Operation.SELECT"
+})`);
+  assert.ok(quoted.text.indexOf("sort:") < quoted.text.indexOf("signal:"));
+  assert.ok(quoted.text.indexOf("signal:") < quoted.text.indexOf("interval:"));
+  assert.equal(formatConfiguration(quoted.text).text, quoted.text);
+
+  const open = `Selector({
+	operation: Selector.Operation,
+	// keep
+	signal: Signal.Signals.signal_A
+})`;
+  const once = formatConfiguration(open);
+  assert.equal(once.text.includes("// keep"), true);
+  assert.equal(formatConfiguration(once.text).text, once.text);
+});

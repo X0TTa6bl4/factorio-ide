@@ -3,7 +3,7 @@ import test from "node:test";
 import { createConfigurationEditor } from "../../../src/config-editor.js";
 import { completionContext, structuralInsertion } from "../../../src/config-completion.js";
 import { formatConfiguration } from "../../../src/config-format.js";
-import { planStructuralInput } from "../../../src/config-structure.js";
+import { editSite, planStructuralInput } from "../../../src/config-structure.js";
 
 function place(source) {
   const offset = source.indexOf("|");
@@ -280,4 +280,34 @@ test("повторная запятая не дублирует разделит
   const before = text.indexOf(",");
   const held = planStructuralInput(text, { inputType: "insertText", data: ",", start: before, end: before });
   assert.equal(held.text, text);
+});
+
+test("структурный ввод Selector читает operation своего поля", () => {
+  function remainder(source) {
+    const { text, offset } = place(source);
+    const site = editSite(text, offset);
+    assert.equal(site.owner, "Selector");
+    return site;
+  }
+  const count = remainder("Selector({\n\t/* Selector.Operation.SELECT */\n\toperation: Selector.Operation.COUNT,\n\t|})");
+  const plain = remainder("Selector({\n\toperation: Selector.Operation.COUNT,\n\t|})");
+  assert.deepEqual(count.remaining, plain.remaining);
+  assert.equal(count.remaining.includes("signal"), true);
+  assert.equal(count.remaining.includes("sort"), false);
+  assert.deepEqual(count.required, ["signal"]);
+
+  const select = remainder("Selector({\n\toperation: Selector.Operation.SELECT,\n\t|})");
+  assert.deepEqual(select.required, ["sort", "index", "compare"]);
+  assert.equal(select.remaining.includes("signal"), false);
+
+  const time = remainder("Selector({\n\toperation: Selector.Operation.TIME,\n\t|})");
+  assert.deepEqual(time.anyOf, ["game_tick", "day_tick", "day_length"]);
+  assert.deepEqual(time.required, []);
+  assert.equal(time.continuation, "continue");
+
+  const open = remainder("Selector({\n\toperation: Selector.Operation,\n\t|})");
+  assert.equal(open.remaining.includes("sort"), true);
+  assert.equal(open.remaining.includes("signal"), true);
+  assert.equal(open.remaining.includes("game_tick"), true);
+  assert.equal(open.continuation, "stay");
 });

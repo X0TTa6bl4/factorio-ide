@@ -21,7 +21,8 @@ export function formatConfiguration(text, caret = { start: 0, end: 0 }, options 
   if (typeof text !== "string") {
     return { text: source, changed: false, reason: "syntax", caret: place };
   }
-  const parsed = parseConfiguration(source);
+  const tokens = Array.isArray(options?.tokens) ? options.tokens : tokenize(source);
+  const parsed = parseConfiguration(source, { tokens });
   const forbidden = parsed.diagnostics.find((item) => item.code === "forbidden-effect");
   if (forbidden) {
     return { text: source, changed: false, reason: "forbidden-effect", caret: place };
@@ -29,10 +30,9 @@ export function formatConfiguration(text, caret = { start: 0, end: 0 }, options 
   if (parsed.diagnostics.some((item) => item.code === "removed-wire")) {
     return { text: source, changed: false, reason: "removed-wire", caret: place };
   }
-  const structure = analyzeBlocks(source);
+  const structure = options?.structure ?? analyzeBlocks(source, { tokens });
   const syntax = parsed.diagnostics.some((item) => item.code === "syntax");
   const partial = syntax || !structure.reliable;
-  const tokens = tokenize(source);
   const names = new Map();
   visitBlocks(structure.blocks, (block) => {
     for (const field of block.fields ?? []) {
@@ -167,7 +167,7 @@ function printCallBody(printer, text, tokens, statement, owner) {
 function printObject(printer, text, tokens, node, level, owner, key, element, prelude = [], typed = true) {
   const open = node.range.start;
   const close = node.range.end - 1;
-  const operation = !key && owner === "Selector" ? selectorOperation(text.slice(open, node.range.end)) : null;
+  const operation = !key && owner === "Selector" ? selectorOperation(text, node.fields) : null;
   const present = node.fields.map((field) => field.name);
   const names = fieldList(owner, key, { element, operation, present });
   const { items, endComments } = bindPieces(text, tokens, open + 1, close, node.fields);
@@ -517,13 +517,35 @@ function orderFields(items, names) {
     .map((entry) => entry.item);
 }
 
+function firstTokenAt(tokens, offset) {
+  let low = 0;
+  let high = tokens.length;
+  while (low < high) {
+    const mid = (low + high) >> 1;
+    if (tokens[mid].start < offset) low = mid + 1;
+    else high = mid;
+  }
+  return low;
+}
+
 function commentsBetween(tokens, from, to) {
   if (!(to > from)) return [];
-  return tokens.filter((token) => token.type === "comment" && token.start >= from && token.start < to);
+  const found = [];
+  for (let index = firstTokenAt(tokens, from); index < tokens.length; index += 1) {
+    const token = tokens[index];
+    if (token.start >= to) break;
+    if (token.type === "comment") found.push(token);
+  }
+  return found;
 }
 
 function identBetween(tokens, value, from, to) {
-  return tokens.find((token) => token.type === "ident" && token.value === value && token.start >= from && token.start < to) ?? null;
+  for (let index = firstTokenAt(tokens, from); index < tokens.length; index += 1) {
+    const token = tokens[index];
+    if (token.start >= to) break;
+    if (token.type === "ident" && token.value === value) return token;
+  }
+  return null;
 }
 
 function braced(text, statement) {

@@ -3,6 +3,7 @@ import test from "node:test";
 import { INT32_MAX, INT32_MIN } from "../../../src/int32.js";
 import {
   Circuit,
+  Constant,
   OperationToken,
   Quality,
   Signal,
@@ -484,4 +485,151 @@ test("маски и выбор сетей отклоняют неверную ф
   throwsCode(() => simulation.read(red, 1), "invalid-signal");
   throwsCode(() => simulation.presentMask(ports, { red: false, green: 1 }), "invalid-mask");
   assert.equal(simulation.readMask({ red: null, green: null }, neither, A), 0);
+});
+
+function heldExecutor() {
+  let resolve;
+  let reject;
+  const gate = new Promise((done, fail) => {
+    resolve = done;
+    reject = fail;
+  });
+  return {
+    executor: {
+      prepare(request) {
+        return gate.then(() => ({
+          runId: request.runId,
+          revision: request.revision,
+          stepId: request.stepId,
+          phase: request.phase,
+          tick: request.tick,
+          devices: [],
+        }));
+      },
+    },
+    release() {
+      resolve();
+    },
+    reject(error) {
+      reject(error);
+    },
+  };
+}
+
+function constant(red, value) {
+  return new Constant({
+    enabled: true,
+    red_output: red,
+    signals: [{ signal: A, constant: value }],
+  });
+}
+
+test("подключение во время init сохраняет сеть для следующего запуска", async () => {
+  const circuit = new Circuit();
+  const red = circuit.network("red_1");
+  const pending = circuit.createSimulation();
+  circuit.add(constant(red, 2));
+  const started = await pending;
+  throwsCode(() => started.read(red, A), "not-in-simulation");
+  assert.equal(circuit.network("red_1"), red);
+  assert.equal(red.circuit, circuit);
+  const next = await circuit.createSimulation();
+  assert.equal(next.read(red, A), 2);
+});
+
+test("долгий init не снимает сеть, подключённую во время ожидания", async () => {
+  const circuit = new Circuit();
+  const red = circuit.network("red_1");
+  const gate = heldExecutor();
+  const pending = circuit.createSimulation({ executor: gate.executor });
+  circuit.detachNetwork(red);
+  circuit.restoreNetwork(red);
+  circuit.add(constant(red, 4));
+  gate.release();
+  const started = await pending;
+  throwsCode(() => started.read(red, A), "not-in-simulation");
+  assert.equal(circuit.network("red_1"), red);
+  const next = await circuit.createSimulation();
+  assert.equal(next.read(red, A), 4);
+});
+
+test("переименование и восстановление не удаляют новый объект прежнего имени", async () => {
+  const circuit = new Circuit();
+  const spare = circuit.network("red_spare");
+  const gate = heldExecutor();
+  const pending = circuit.createSimulation({ executor: gate.executor });
+  circuit.renameNetwork(spare, "red_later");
+  const replacement = circuit.network("red_spare");
+  circuit.detachNetwork(spare);
+  circuit.restoreNetwork(spare, "red_later");
+  gate.release();
+  await pending;
+  assert.equal(spare.circuit, null);
+  assert.equal(circuit.networks.includes(spare), false);
+  assert.equal(circuit.network("red_spare"), replacement);
+  assert.equal(replacement.circuit, circuit);
+});
+
+test("оба порядка двух запусков оставляют сеть, занявшую прежнее имя", async () => {
+  const finishLateFirst = async (lateFirst) => {
+    const circuit = new Circuit();
+    const red = circuit.network("red_1");
+    const earlyGate = heldExecutor();
+    const lateGate = heldExecutor();
+    const early = circuit.createSimulation({ executor: earlyGate.executor });
+    const late = circuit.createSimulation({ executor: lateGate.executor });
+    const gates = lateFirst ? [lateGate, earlyGate] : [earlyGate, lateGate];
+    const runs = lateFirst ? [late, early] : [early, late];
+    gates[0].release();
+    await runs[0];
+    assert.equal(red.circuit, null);
+    const replacement = circuit.network("red_1");
+    gates[1].release();
+    await runs[1];
+    assert.equal(circuit.network("red_1"), replacement);
+    assert.equal(replacement.circuit, circuit);
+  };
+  await finishLateFirst(false);
+  await finishLateFirst(true);
+});
+
+test("свободная сеть снимка очищается, сеть освободившаяся позже остаётся", async () => {
+  const circuit = new Circuit();
+  const unused = circuit.network("red_unused");
+  const red = circuit.network("red_1");
+  const device = source({ red_output: red }, [count(A, 1)]);
+  circuit.add(device);
+  const gate = heldExecutor();
+  const pending = circuit.createSimulation({ executor: gate.executor });
+  const extra = circuit.network("red_extra");
+  circuit.remove(device);
+  gate.release();
+  const started = await pending;
+  assert.equal(started.read(red, A), 1);
+  assert.equal(unused.circuit, null);
+  assert.equal(circuit.network("red_1"), red);
+  assert.equal(circuit.network("red_extra"), extra);
+  await circuit.createSimulation();
+  assert.notEqual(circuit.network("red_1").id, red.id);
+  assert.notEqual(circuit.network("red_extra").id, extra.id);
+});
+
+test("ошибка отложенного init сохраняет описание и правки ожидания", async () => {
+  const circuit = new Circuit();
+  const red = circuit.network("red_1");
+  const spare = circuit.network("red_spare");
+  const gate = heldExecutor();
+  const pending = circuit.createSimulation({ executor: gate.executor });
+  circuit.add(constant(red, 3));
+  circuit.renameNetwork(spare, "red_kept");
+  gate.reject(new Error("init-boom"));
+  await assert.rejects(pending, (error) => {
+    assert.equal(error.message, "init-boom");
+    return true;
+  });
+  assert.equal(circuit.network("red_1"), red);
+  assert.equal(circuit.network("red_kept"), spare);
+  const next = await circuit.createSimulation();
+  assert.equal(next.read(red, A), 3);
+  assert.equal(spare.circuit, null);
 });

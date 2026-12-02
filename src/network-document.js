@@ -1,6 +1,6 @@
 /** Разбор подмножества документа сетей. Не исполняет текст и не обращается к DOM. */
 
-import { compareText } from "./compare.js";
+import { compareText, equalsFold, startsFold } from "./compare.js";
 
 const KINDS = new Set(["constant", "wire"]);
 const PORTS = new Map([
@@ -42,9 +42,9 @@ export function networkFinishChoice(color, typed, known) {
 export function suggestionItems({ color, query = "", entries }) {
   const prefix = query;
   const ranked = entries
-    .filter((entry) => entry.color === color && entry.name.startsWith(prefix))
+    .filter((entry) => entry.color === color && startsFold(entry.name, prefix))
     .sort((left, right) => {
-      const exact = Number(right.name === prefix) - Number(left.name === prefix);
+      const exact = Number(equalsFold(right.name, prefix)) - Number(equalsFold(left.name, prefix));
       if (exact !== 0) return exact;
       return (right.mru ?? 0) - (left.mru ?? 0) || compareText(left.name, right.name);
     });
@@ -56,10 +56,10 @@ export function suggestionItems({ color, query = "", entries }) {
     mru: entry.mru,
   }));
   const service = `${color}_new`;
-  if (service.startsWith(prefix)) {
+  if (startsFold(service, prefix)) {
     items.push({ kind: "new", name: service, label: "Новая сеть" });
   }
-  if (prefix === "" || "null".startsWith(prefix)) {
+  if (prefix === "" || startsFold("null", prefix)) {
     items.push({ kind: "null", name: "null", label: "Не подключено" });
   }
   return items;
@@ -72,6 +72,23 @@ export function spliceText(text, edits) {
     next = next.slice(0, edit.start) + edit.text + next.slice(edit.end);
   }
   return next;
+}
+
+function readSignal(take, peek) {
+  const first = take();
+  if (!first || first.type !== "ident") return { ok: false };
+  const second = peek();
+  if (second && second.type === "number") {
+    return { ok: true, type: null, name: first.value, quality: null, amount: take() };
+  }
+  if (!second || second.type !== "ident") return { ok: false };
+  const type = first.value;
+  const name = take().value;
+  let quality = null;
+  if (peek()?.type === "ident") quality = take().value;
+  const amount = peek();
+  if (!amount || amount.type !== "number") return { ok: false };
+  return { ok: true, type, name, quality, amount: take() };
 }
 
 function syntaxIssue(message, token) {
@@ -217,16 +234,17 @@ export function parseNetworkDocument(text) {
         break;
       }
       if (field.value === "signal") {
-        const signalName = take();
-        const amount = take();
-        if (!signalName || signalName.type !== "ident" || !amount || amount.type !== "number") {
+        const parsedSignal = readSignal(take, peek);
+        if (!parsedSignal.ok) {
           syntax.push(syntaxIssue("Сигнал записывается как signal имя количество", field));
           break;
         }
         device.signals.push({
-          name: signalName.value,
-          raw: amount.value,
-          range: { start: field.start, end: amount.end },
+          type: parsedSignal.type,
+          name: parsedSignal.name,
+          quality: parsedSignal.quality,
+          raw: parsedSignal.amount.value,
+          range: { start: field.start, end: parsedSignal.amount.end },
         });
         continue;
       }

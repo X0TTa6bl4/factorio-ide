@@ -148,4 +148,21 @@ test("отказ хранилища оставляет выбранный вид
   assert.equal(loaded.status, "unavailable");
   assert.equal(loaded.preferences.fontSize, 12);
   assert.equal(loaded.notice, PREFERENCES_NOTICE.unavailable);
+
+  const blocked = createPreferencesSession({
+    local: null,
+    localError: Object.assign(new Error("blocked"), { name: "SecurityError" }),
+    pathname: "/",
+  });
+  const opened = blocked.load();
+  assert.equal(opened.status, "unavailable");
+  assert.equal(opened.notice, PREFERENCES_NOTICE.unavailable);
+  const chosen = blocked.update({ fontSize: 18, wrap: true });
+  assert.equal(chosen.ok, false);
+  assert.equal(chosen.code, "unavailable");
+  assert.notEqual(chosen.code, "quota");
+  assert.equal(chosen.preferences.fontSize, 18);
+  assert.equal(chosen.preferences.wrap, true);
+  assert.match(chosen.notice, /недоступно/);
+  assert.doesNotMatch(chosen.notice, /переполнено/);
 });
