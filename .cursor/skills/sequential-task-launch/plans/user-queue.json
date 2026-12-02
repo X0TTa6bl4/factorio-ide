@@ -1,0 +1,24 @@
+{
+  "description": "Очередь после merge mobile-settings: эпик 0005 → 0002/0007 → 0006 → 0008.",
+  "phases": [
+    {
+      "epic": "0005",
+      "mode": "remaining",
+      "order": "epic"
+    },
+    {
+      "epic": "0002",
+      "tasks": ["0007"],
+      "mode": "explicit"
+    },
+    {
+      "epic": "0006",
+      "mode": "remaining",
+      "order": "epic"
+    },
+    {
+      "top": "0008",
+      "mode": "task"
+    }
+  ]
+}

@@ -14,6 +14,8 @@ description: >-
 Передавай одну задачу одному субагенту и жди её завершения перед следующей.
 Порядок работы — [launch.md](launch.md), готовые реплики — [prompts.ru.md](prompts.ru.md).
 
+Очередь и handoff без вопросов «какой эпик»: `python3 .cursor/scripts/task_queue.py` (`list` | `next` | `prompt`), план по умолчанию — `plans/user-queue.json`. Статусы и прочие поля — `task_status.py` / `task_flags.py` (см. `.cursor/scripts/README.md`). Область и порядок — только планом или параметрами, не диалогом.
+
 ## Обязательные условия
 
 1. Модель управляющего чата — **Composer 2.5** (`composer-2.5`). При другой или неподтверждённой модели не запускай очередь.
