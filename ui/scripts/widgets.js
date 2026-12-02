@@ -703,12 +703,25 @@ function bindGutterGestures(gutter, area, syncScroll) {
   gutter.addEventListener("pointercancel", finish);
 }
 
+let pointerIntent = false;
+let pointerIntentBound = false;
+
+function ensurePointerIntent() {
+  if (pointerIntentBound) return;
+  pointerIntentBound = true;
+  document.addEventListener("pointerdown", () => { pointerIntent = true; }, true);
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Tab") pointerIntent = false;
+  }, true);
+}
+
 export function bindEditorFocus(editor, area = editor.querySelector("textarea")) {
   if (!area || editor.dataset.focusReady === "true") return;
   editor.dataset.focusReady = "true";
+  ensurePointerIntent();
   area.addEventListener("pointerdown", () => { editor.dataset.focusSource = "pointer"; });
   area.addEventListener("focusin", () => {
-    if (editor.dataset.focusSource !== "pointer") editor.dataset.focusSource = "keyboard";
+    editor.dataset.focusSource = pointerIntent ? "pointer" : "keyboard";
   });
   area.addEventListener("focusout", (event) => {
     if (!editor.contains(event.relatedTarget)) delete editor.dataset.focusSource;

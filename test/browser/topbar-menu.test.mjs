@@ -106,7 +106,10 @@ test("клавиатура, клик снаружи, resize и меню на у�
     const summary = page.locator("[data-topbar-menu] summary");
     await summary.focus();
     await page.keyboard.press("Enter");
-    await page.waitForFunction(() => document.querySelector("[data-topbar-menu]")?.open === true);
+    await page.waitForFunction(() => {
+      const menu = document.querySelector("[data-topbar-menu]");
+      return menu?.open === true && document.activeElement?.classList.contains("fl-menu__drawer");
+    });
     await page.keyboard.press("Escape");
     await page.waitForFunction(() => document.querySelector("[data-topbar-menu]")?.open !== true);
     assert.equal(await summary.evaluate((node) => document.activeElement === node), true);
@@ -239,7 +242,7 @@ test("подтверждение очищает оба режима, остан�
       await page.waitForSelector("h1");
       assert.match(await page.evaluate((key) => localStorage.getItem(key), draftStorageKey(pathname)), /wooden_chest/);
       await page.goBack();
-      await page.waitForSelector("#document");
+      await page.waitForSelector("#document", { state: "attached" });
       await page.reload();
       await page.waitForFunction(() => document.querySelector("#document")?.value.includes("wooden_chest"));
       assert.equal(await page.locator("#document").inputValue(), CONFIGURATION_EXAMPLE);
@@ -367,8 +370,10 @@ test("боковая панель не сдвигает кнопку и зави
       return node.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2));
     }), true);
     assert.equal(await page.evaluate(() => document.activeElement?.classList.contains("fl-menu__drawer")), true);
+    assert.equal(await page.locator("[data-drawer-close]").count(), 0);
     await page.keyboard.press("Tab");
-    assert.equal(await page.locator("[data-drawer-close]").evaluate((node) => document.activeElement === node), true);
+    const firstItem = page.locator(".fl-menu__drawer .fl-menu__items a, .fl-menu__drawer .fl-menu__items button").first();
+    assert.equal(await firstItem.evaluate((node) => document.activeElement === node), true);
     await page.keyboard.press("Shift+Tab");
     assert.equal(await summary.evaluate((node) => document.activeElement === node), true);
     await summary.click();
@@ -376,7 +381,7 @@ test("боковая панель не сдвигает кнопку и зави
     assert.equal(await summary.evaluate((node) => document.activeElement === node), true);
 
     await openMenu(page);
-    await page.locator("[data-drawer-close]").click();
+    await page.mouse.click(24, 220);
     await page.waitForFunction(() => {
       const menu = document.querySelector("[data-topbar-menu]");
       return menu?.open !== true && document.activeElement === menu?.querySelector("summary");
@@ -531,6 +536,99 @@ test("сбой записи хранилища не показывает усп�
     assert.equal(await page.locator("#document").inputValue(), "temporary draft");
     assert.match(await page.evaluate((key) => localStorage.getItem(key), draftStorageKey("/pages/configure/")), /temporary draft/);
     assert.equal(errors.length, 0, errors.join("\n"));
+  } finally {
+    await context.close();
+  }
+});
+
+const DRAWER_HEADERS = [
+  ["/", "редактор"],
+  ["/pages/docs/", "документация"],
+  ["/pages/event/", "стенд"],
+  ["/ui/compact.html", "компактный образец"],
+  ["/ui/docs.html", "образец документации"],
+];
+
+async function readyMenu(page) {
+  await page.waitForFunction(() => document.querySelector("[data-topbar-menu]")?.dataset.menuReady === "true");
+}
+
+async function drawerMetrics(page) {
+  return page.evaluate(() => {
+    const drawer = document.querySelector(".fl-menu__drawer");
+    const title = drawer.querySelector(".fl-menu__drawer-head strong");
+    const head = drawer.querySelector(".fl-menu__drawer-head");
+    const items = [...drawer.querySelectorAll(".fl-menu__items a[href], .fl-menu__items button:not([disabled])")];
+    const last = items.at(-1);
+    last.focus();
+    const lastBox = last.getBoundingClientRect();
+    const drawerBox = drawer.getBoundingClientRect();
+    const drawerStyle = getComputedStyle(drawer);
+    return {
+      close: document.querySelectorAll("[data-drawer-close]").length,
+      title: title.textContent,
+      lineHeight: getComputedStyle(title).lineHeight,
+      marginBottom: getComputedStyle(head).marginBottom,
+      paddingTop: drawerStyle.paddingTop,
+      reserve: Math.max(parseFloat(drawerStyle.paddingLeft), parseFloat(drawerStyle.paddingRight)),
+      overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+      lastInside: lastBox.top >= drawerBox.top - 1
+        && lastBox.bottom <= drawerBox.bottom + 1
+        && lastBox.right <= window.innerWidth + 1,
+    };
+  });
+}
+
+test("меню без крестика закрывается с каждой шапки", { timeout: 180_000 }, async () => {
+  for (const [pathname, name] of DRAWER_HEADERS) {
+    const opened = await openPage("", pathname, { width: 1440, height: 900 });
+    try {
+      await readyMenu(opened.page);
+      for (const [width, height] of [[1440, 900], [320, 700]]) {
+        await opened.page.setViewportSize({ width, height });
+        await openMenu(opened.page);
+        const metrics = await drawerMetrics(opened.page);
+        assert.equal(metrics.close, 0, `${name} ${width}`);
+        assert.equal(metrics.title, "Меню", name);
+        assert.equal(metrics.lineHeight, "20px", name);
+        assert.equal(metrics.marginBottom, "8px", name);
+        assert.equal(metrics.paddingTop, "12px", name);
+        assert.equal(metrics.reserve, 64, `${name} ${width}`);
+        assert.equal(metrics.overflow, false, `${name} ${width}`);
+        assert.equal(metrics.lastInside, true, `${name} ${width}`);
+        await opened.page.keyboard.press("Escape");
+        await opened.page.waitForFunction(() => {
+          const menu = document.querySelector("[data-topbar-menu]");
+          return menu?.open !== true && document.activeElement === menu.querySelector("summary");
+        });
+      }
+      assert.equal(opened.errors.length, 0, opened.errors.join("\n"));
+    } finally {
+      await opened.context.close();
+    }
+  }
+
+  const context = await browser.newContext({ viewport: { width: 390, height: 800 }, hasTouch: true });
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  try {
+    for (const [pathname, name] of DRAWER_HEADERS) {
+      await page.goto(`${origin("")}${pathname}`);
+      await readyMenu(page);
+      const summary = page.locator("[data-topbar-menu] summary");
+      await summary.tap();
+      await page.waitForFunction(() => document.querySelector("[data-topbar-menu]")?.open === true);
+      assert.equal(await page.locator("[data-drawer-close]").count(), 0, name);
+      await summary.tap();
+      await page.waitForFunction(() => {
+        const menu = document.querySelector("[data-topbar-menu]");
+        return menu?.open !== true && document.activeElement === menu.querySelector("summary");
+      });
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+      assert.equal(overflow, false, name);
+    }
+    assert.deepEqual(errors, []);
   } finally {
     await context.close();
   }

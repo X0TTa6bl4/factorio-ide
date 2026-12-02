@@ -243,13 +243,13 @@ test("сквозной сценарий workbench на обоих адресах
       const script = await page.locator("#event-source").inputValue();
       await page.locator("#event-source").fill(`${script}\n// round2`);
       assert.equal(await page.locator("#live-signals").count(), 1);
-      assert.equal(await page.locator("#signal-mode").textContent(), "События");
+      assert.equal(await page.locator("#signal-mode").count(), 0);
       assert.equal(await page.locator("#signal-panel").getAttribute("data-source"), "events");
       const eventTick = await page.locator("#tick-value").textContent();
 
       await page.locator("[data-work-view='code']").click();
       assert.equal(new URL(page.url()).pathname, address, pathname);
-      assert.equal(await page.locator("#signal-mode").textContent(), "Схема");
+      assert.equal(await page.locator("#signal-mode").count(), 0);
       assert.equal(await page.locator("#signal-panel").getAttribute("data-source"), "scheme");
       assert.equal(await page.locator("#document").inputValue(), edited);
       assert.equal(await page.locator("#tick-value").textContent(), eventTick);

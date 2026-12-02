@@ -78,10 +78,24 @@ export function mountDocumentation(root) {
       node.focus({ preventScroll: true });
     }
   }
+  function aliasTarget(target) {
+    const raw = root.dataset.docRedirects;
+    if (!raw) return target;
+    try {
+      const map = JSON.parse(raw);
+      return Object.hasOwn(map, target) ? map[target] : target;
+    } catch { return target; }
+  }
   function route(navigate = false) {
     let target;
     try { target = decodeURIComponent(location.hash.slice(1)) || home; }
     catch { target = "unknown"; }
+    const canonical = aliasTarget(target);
+    if (canonical !== target) {
+      target = canonical;
+      const hash = `#${target}`;
+      if (location.hash !== hash) history.replaceState(null, "", hash);
+    }
     if (root.classList.contains("fl-docs--catalog") && !targets.has(target)) {
       if (current) return;
       target = home;

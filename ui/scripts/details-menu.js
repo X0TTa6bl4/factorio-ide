@@ -99,21 +99,9 @@ function ensureChrome(menu) {
   title.id = `${drawer.id}-title`;
   title.textContent = "Меню";
   drawer.setAttribute("aria-labelledby", title.id);
-  const close = doc.createElement("button");
-  close.type = "button";
-  close.className = "fl-button fl-button--icon";
-  close.dataset.drawerClose = "true";
-  close.setAttribute("aria-label", "Закрыть меню");
-  const icon = doc.createElementNS("http://www.w3.org/2000/svg", "svg");
-  icon.setAttribute("aria-hidden", "true");
-  icon.setAttribute("viewBox", "0 0 24 24");
-  const path = doc.createElementNS("http://www.w3.org/2000/svg", "path");
-  path.setAttribute("d", "M6 6 18 18M18 6 6 18");
-  icon.append(path);
-  close.append(icon);
   const head = doc.createElement("div");
   head.className = "fl-menu__drawer-head";
-  head.append(title, close);
+  head.append(title);
   const backdrop = doc.createElement("div");
   backdrop.className = "fl-menu__backdrop";
   backdrop.dataset.drawerBackdrop = "true";
@@ -204,6 +192,8 @@ export function mountDetailsMenu(menu) {
       menu.open = false;
       locking = false;
       summary.setAttribute("aria-expanded", "false");
+      setInert(false);
+      lockScroll(false);
       return;
     }
     applyOpen(menu.open);
@@ -214,9 +204,6 @@ export function mountDetailsMenu(menu) {
     if (event.key === "Enter" || event.key === " ") placeSide(menu);
   });
 
-  drawer.querySelector("[data-drawer-close]")?.addEventListener("click", () => {
-    menu.open = false;
-  });
   menu.querySelector("[data-drawer-backdrop]")?.addEventListener("click", () => {
     menu.open = false;
   });
@@ -242,6 +229,7 @@ export function mountDetailsMenu(menu) {
     if (doc.querySelector("dialog[open]")) return;
     if (doc.querySelector("[data-select][data-open='true']")) return;
     event.preventDefault();
+    summary.focus({ preventScroll: true });
     menu.open = false;
   });
 
