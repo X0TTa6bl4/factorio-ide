@@ -3,6 +3,7 @@
 import { Arithmetic, Constant, Decider, EventCombinator, Selector } from "../../src/index.js";
 import { formatDiagnostic } from "../../src/event-script.js";
 import { createPlayback, intervalForSpeed, paintPlaybackButton } from "./playback.js";
+import { bindPlaybackLeave } from "./playback-leave.js";
 import { ensureSelectOption, setSelectOptions } from "../../ui/scripts/widgets.js";
 import { buildScheme, schemeMeta } from "./schemes.js";
 import { diffRows, indexOutput, indexSignals } from "./signals.js";
@@ -84,6 +85,7 @@ const playback = createPlayback({
   interval: () => speedMs,
   onChange: () => render(),
 });
+bindPlaybackLeave(playback);
 
 function describe(device) {
   return KIND.get(device.constructor) ?? { symbol: "?", title: "Устройство" };
@@ -391,10 +393,11 @@ function syncDevices() {
     if (!model) return;
     model.devices.forEach((item, index) => {
       const kind = describe(item.device);
+      const itemWrap = document.createElement("div");
+      itemWrap.setAttribute("role", "listitem");
       const button = document.createElement("button");
       button.type = "button";
       button.className = "fl-device";
-      button.setAttribute("role", "listitem");
       button.dataset.deviceId = model.circuit.deviceId(item.device);
       const row = document.createElement("div");
       row.className = "fl-row";
@@ -415,7 +418,8 @@ function syncDevices() {
         selectedIndex = index;
         render();
       });
-      deviceList.append(button);
+      itemWrap.append(button);
+      deviceList.append(itemWrap);
     });
   }
   const buttons = [...deviceList.querySelectorAll("button")];

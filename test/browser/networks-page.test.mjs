@@ -243,3 +243,41 @@ test("закрытый реестр не занимает место, подкл
     await page.close();
   }
 });
+
+test("клик в поле оставляет просмотр, потеря фокуса окна ставит паузу", { timeout: 60_000 }, async () => {
+  const { page, errors } = await openNetworks();
+  try {
+    await page.locator("#launch").click();
+    await page.waitForFunction(() => document.querySelector("#tick-value")?.dataset.current === "true");
+    await page.locator("#play").click();
+    await page.waitForFunction(() => document.querySelector("#toolbar")?.dataset.playback === "running"
+      && Number(document.querySelector("#tick-value")?.textContent) >= 1);
+    const before = Number(await page.locator("#tick-value").textContent());
+    await page.locator("#document").click();
+    await page.waitForFunction((current) => document.querySelector("#toolbar")?.dataset.playback === "running"
+      && Number(document.querySelector("#tick-value")?.textContent) > current, before);
+    await page.evaluate(() => window.dispatchEvent(new FocusEvent("blur")));
+    await page.waitForFunction(() => document.querySelector("#toolbar")?.dataset.playback === "paused"
+      && document.querySelector("#toolbar")?.getAttribute("aria-busy") === "false"
+      && document.querySelector("#play")?.getAttribute("aria-label") === "Просмотр");
+    const tick = await page.locator("#tick-value").textContent();
+    await page.waitForTimeout(500);
+    assert.equal(await page.locator("#tick-value").textContent(), tick);
+    await page.evaluate(() => {
+      window.dispatchEvent(new FocusEvent("focus"));
+      window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+    });
+    await page.waitForTimeout(400);
+    assert.equal(await page.locator("#tick-value").textContent(), tick);
+    await page.locator("#step").click();
+    await page.waitForFunction((current) => document.querySelector("#tick-value")?.textContent === String(Number(current) + 1)
+      && document.querySelector("#toolbar")?.dataset.playback === "paused", tick);
+    await page.waitForTimeout(400);
+    assert.equal(await page.locator("#tick-value").textContent(), String(Number(tick) + 1));
+    await page.locator("#play").click();
+    await page.waitForFunction((current) => Number(document.querySelector("#tick-value")?.textContent) >= Number(current) + 2, tick);
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});

@@ -7,6 +7,7 @@ import { ConfigError } from "../../src/errors.js";
 import { mountCodePaint, paintConfiguration } from "../code-paint.js";
 import { setSelectOptions } from "../../ui/scripts/widgets.js";
 import { createPlayback, paintPlaybackButton } from "../debugger/playback.js";
+import { bindPlaybackLeave } from "../debugger/playback-leave.js";
 
 const STATUS_TEXT = {
   editing: "Черновик",
@@ -68,6 +69,7 @@ const playback = createPlayback({
   interval: () => 100,
   onChange: render,
 });
+bindPlaybackLeave(playback);
 
 function selectedNetwork() {
   return networkSelect.value || null;

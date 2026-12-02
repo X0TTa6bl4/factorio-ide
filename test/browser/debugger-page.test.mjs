@@ -298,3 +298,169 @@ test("на низком экране шаг оставляет сети и ус�
     await page.close();
   }
 });
+
+async function runFast(page) {
+  await choose(page, "counter");
+  await chooseSelect(page, "speed", "10");
+  await page.locator("#play").click();
+  await page.waitForFunction(() => document.querySelector("#toolbar")?.dataset.playback === "running"
+    && Number(document.querySelector("#tick-value")?.textContent) >= 2);
+}
+
+async function settledTick(page) {
+  await page.waitForFunction(() => document.querySelector("#toolbar")?.dataset.playback === "paused"
+    && document.querySelector("#toolbar")?.getAttribute("aria-busy") === "false"
+    && document.querySelector("#play")?.getAttribute("aria-label") === "Запустить");
+  return page.locator("#tick-value").textContent();
+}
+
+test("клик в поле не останавливает прогон, потеря фокуса окна ставит паузу", { timeout: 60_000 }, async () => {
+  const { page, errors } = await openDebugger();
+  try {
+    await runFast(page);
+    const before = Number(await page.locator("#tick-value").textContent());
+    await page.locator("#device-list button").first().click();
+    await page.evaluate(() => {
+      document.querySelector("#speed .fl-selectbox__control").dispatchEvent(new FocusEvent("blur"));
+    });
+    await page.waitForFunction((current) => document.querySelector("#toolbar")?.dataset.playback === "running"
+      && Number(document.querySelector("#tick-value")?.textContent) > current, before);
+    assert.equal(await page.evaluate(() => document.visibilityState), "visible");
+    await page.evaluate(() => window.dispatchEvent(new FocusEvent("blur")));
+    const tick = await settledTick(page);
+    assert.equal(await page.locator("#speed").getAttribute("data-value"), "10");
+    await page.waitForTimeout(500);
+    assert.equal(await page.locator("#tick-value").textContent(), tick);
+    await page.evaluate(() => {
+      window.dispatchEvent(new FocusEvent("focus"));
+      window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+    });
+    await page.waitForTimeout(500);
+    assert.equal(await page.locator("#tick-value").textContent(), tick);
+    assert.equal(await page.locator("#play").getAttribute("aria-label"), "Запустить");
+    await page.locator("#play").click();
+    await page.waitForFunction((current) => Number(document.querySelector("#tick-value")?.textContent) >= Number(current) + 2, tick);
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});
+
+test("скрытие вкладки держит границу, явный запуск продолжает шаги", { timeout: 60_000 }, async () => {
+  const { page, errors } = await openDebugger();
+  try {
+    await choose(page, "counter");
+    await chooseSelect(page, "speed", "10");
+    await page.evaluate(() => {
+      document.querySelector("#play").click();
+      Object.defineProperty(document, "hidden", { configurable: true, get: () => true });
+      Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "hidden" });
+      document.dispatchEvent(new Event("visibilitychange"));
+      window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: false }));
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    const tick = await settledTick(page);
+    await page.waitForTimeout(500);
+    assert.equal(await page.locator("#tick-value").textContent(), tick);
+    await page.evaluate(() => {
+      delete document.hidden;
+      delete document.visibilityState;
+      document.dispatchEvent(new Event("visibilitychange"));
+      window.dispatchEvent(new FocusEvent("focus"));
+      window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+    });
+    await page.waitForTimeout(500);
+    assert.equal(await page.locator("#tick-value").textContent(), tick);
+    assert.equal(await page.locator("#toolbar").getAttribute("data-playback"), "paused");
+    await page.locator("#play").click();
+    await page.waitForFunction((current) => document.querySelector("#toolbar")?.dataset.playback === "running"
+      && Number(document.querySelector("#tick-value")?.textContent) >= Number(current) + 2, tick);
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});
+
+test("отменённый уход в документацию не ставит паузу, возврат назад остаётся на паузе", { timeout: 60_000 }, async () => {
+  const { page, errors } = await openDebugger();
+  try {
+    await page.evaluate(() => {
+      document.querySelector('a[href*="docs"]').addEventListener("click", (event) => {
+        event.preventDefault();
+      });
+    });
+    await runFast(page);
+    await page.getByRole("button", { name: "Меню" }).click();
+    await page.getByRole("link", { name: "Документация" }).click();
+    await page.waitForTimeout(400);
+    assert.match(page.url(), /\/pages\/debugger\/?$/);
+    assert.equal(await page.locator("#toolbar").getAttribute("data-playback"), "running");
+    await page.keyboard.press("Escape");
+
+    await page.evaluate(() => {
+      document.querySelector('a[href*="docs"]').addEventListener("click", (event) => {
+        event.stopImmediatePropagation();
+      }, true);
+    });
+    await page.getByRole("button", { name: "Меню" }).click();
+    await Promise.all([
+      page.waitForURL(/\/pages\/docs\//),
+      page.getByRole("link", { name: "Документация" }).click(),
+    ]);
+    await page.goBack();
+    await page.waitForFunction(() => document.querySelector("#toolbar")?.dataset.playback === "paused"
+      && document.querySelector("#play")?.getAttribute("aria-label") === "Запустить");
+    await page.waitForTimeout(500);
+    assert.equal(await page.locator("#toolbar").getAttribute("data-playback"), "paused");
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});
+
+test("Enter выбирает устройство внутри пункта списка", { timeout: 60_000 }, async () => {
+  const { page, errors } = await openDebugger();
+  try {
+    const structure = await page.evaluate(() => {
+      const list = document.querySelector("#device-list");
+      const item = list.querySelector("[role='listitem']");
+      const button = item?.querySelector("button");
+      return {
+        list: list.getAttribute("role"),
+        item: item?.getAttribute("role") ?? "",
+        buttonRole: button?.getAttribute("role"),
+        pressed: button?.getAttribute("aria-pressed"),
+        buttonIsItem: button?.getAttribute("role") === "listitem",
+      };
+    });
+    assert.equal(structure.list, "list");
+    assert.equal(structure.item, "listitem");
+    assert.equal(structure.buttonRole, null);
+    assert.equal(structure.pressed, "true");
+    assert.equal(structure.buttonIsItem, false);
+
+    const second = page.locator("#device-list [role='listitem']").nth(1).locator("button");
+    await second.focus();
+    await page.keyboard.press("Enter");
+    assert.equal(await second.getAttribute("aria-pressed"), "true");
+    assert.equal(await page.locator("#device-list button").first().getAttribute("aria-pressed"), "false");
+    const selected = await second.evaluate((node) => {
+      const style = getComputedStyle(node);
+      return {
+        border: style.borderTopColor,
+        shadow: style.boxShadow,
+      };
+    });
+    assert.equal(selected.border, "rgb(231, 182, 108)");
+    assert.match(selected.shadow, /inset/);
+    assert.match(selected.shadow, /3px/);
+    assert.match(selected.shadow, /rgb\(231, 182, 108\)/);
+
+    await page.locator("#device-list button").nth(2).click();
+    assert.equal(await page.locator("#device-list button").nth(2).getAttribute("aria-pressed"), "true");
+    assert.equal(await second.getAttribute("aria-pressed"), "false");
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});

@@ -116,6 +116,9 @@ export function createPlayback({ perform, schedule, interval, onChange }) {
       if (mode === "running") setMode("paused");
       stopFuture();
     },
+    refresh() {
+      notify();
+    },
     fail() {
       setMode("failed");
       stopFuture();
