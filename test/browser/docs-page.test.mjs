@@ -7,6 +7,7 @@ import { createRequire } from "node:module";
 import { startServer } from "../../dev/server.mjs";
 import { draftStorageKey } from "../../src/draft-store.js";
 import { DOC_SAMPLES, docArticles } from "../../pages/docs/content.js";
+import { STATION_SOURCE, TRAIN_SOURCE } from "../../pages/docs/event-entities.js";
 import { EVENT_SOURCE } from "../../pages/event/defaults.js";
 
 const require = createRequire(process.env.F_LOGIC_DEV_PACKAGE ?? "/opt/f-logic-dev/package.json");
@@ -330,7 +331,7 @@ test("очистка проекта в меню шапки спрашивает 
 });
 
 test("примеры руководства подсвечены и только читаются", { timeout: 180_000 }, async () => {
-  const stops = ["types-operand", "decider", "constant-example", "arithmetic-example", "event-example", "selector", "storage", "trains-example"];
+  const stops = ["types-operand", "decider", "constant-example", "arithmetic-example", "event-example", "selector", "storage", "event-entity-station", "event-entity-train"];
   for (const prefix of ["", "/factorio-ide"]) {
     const { context, page, errors } = await openPage(prefix, "/pages/docs/index.html#quick-start");
     try {
@@ -659,5 +660,71 @@ test("пример станции виден сразу по ссылке и п�
     assert.equal(await page.evaluate(() => document.activeElement === document.querySelector("[data-doc-menu]")), true);
   } finally {
     await direct.close();
+  }
+});
+
+test("оглавление и старые адреса станции открывают событийный сценарий", { timeout: 60_000 }, async () => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    permissions: ["clipboard-read", "clipboard-write"],
+  });
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  try {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(`${origin("")}/pages/docs/index.html#start`);
+    await page.locator("#start").waitFor();
+    const titles = await page.locator("[data-doc-tree] a").allTextContents();
+    assert.deepEqual(titles.filter((title) => /станц|поезд/i.test(title)), ["Станция, поезд и хранилище"]);
+    await page.locator("[data-doc-tree] a[data-doc-target='event-entities']").click();
+    await page.locator("[data-doc-article='event-entities']:not([hidden])").waitFor();
+    assert.equal(new URL(page.url()).hash, "#event-entities");
+    assert.equal(await page.locator("#event-entity-station").textContent(), "Станция");
+    assert.equal(await page.locator("#event-entity-train").textContent(), "Поезд");
+    assert.match(await page.locator("#event-entity-station").locator("xpath=following::figcaption[1]").innerText(), /JavaScript · сценарий станции/);
+    assert.match(await page.locator("#event-entity-train").locator("xpath=following::figcaption[1]").innerText(), /JavaScript · сценарий поезда/);
+    assert.match(await page.locator("#event-entity-station").locator("xpath=following::div[contains(@class,'fl-docs__result')][1]").innerText(), /3–6: signal-T = 1/);
+    assert.match(await page.locator("#event-entity-station").locator("xpath=following::div[contains(@class,'fl-docs__result')][1]").innerText(), /С границы 7: signal-T отсутствует/);
+    assert.match(await page.locator("#event-entity-train").locator("xpath=following::div[contains(@class,'fl-docs__result')][1]").innerText(), /0–2: стоянка, красный signal-T = 1/);
+    assert.match(await page.locator("#event-entity-train").locator("xpath=following::div[contains(@class,'fl-docs__result')][1]").innerText(), /3–6: движение, signal-T отсутствует/);
+    assert.match(await page.locator("#event-entity-train").locator("xpath=following::div[contains(@class,'fl-docs__result')][1]").innerText(), /С границы 7 снова стоянка/);
+
+    for (const [from, to] of [
+      ["trains", "event-entity-station"],
+      ["trains-example", "event-entity-station"],
+      ["trains-limits", "event-entity-limits"],
+    ]) {
+      await page.goto(`${origin("")}/pages/docs/index.html#${from}`);
+      await page.locator(`#${to}`).waitFor();
+      await page.waitForFunction((hash) => location.hash === hash, `#${to}`);
+      assert.equal(await page.locator("[data-doc-article='event-entities']:not([hidden])").count(), 1, from);
+      assert.equal(await page.locator(`#${to}`).isVisible(), true, from);
+    }
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`${origin("")}/pages/docs/index.html#event-entities`);
+    await page.locator("[data-doc-article='event-entities']:not([hidden])").waitFor();
+    const fit = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
+    assert.equal(fit, true);
+    for (const [id, source] of [["event-entity-station", STATION_SOURCE], ["event-entity-train", TRAIN_SOURCE]]) {
+      const area = page.locator(`#${id}`).locator("xpath=following::textarea[1]");
+      const box = await area.boundingBox();
+      assert.ok(box.height > 120, id);
+      assert.equal(await area.inputValue(), source);
+      await page.locator(`#${id}`).locator("xpath=following::*[@data-doc-copy][1]").click();
+      await page.waitForFunction((heading) => {
+        const button = document.querySelector(`#${heading}`)?.parentElement?.querySelector("[data-doc-copy]");
+        return button?.closest("[data-doc-code]")?.querySelector("[data-doc-copy-status]")?.textContent === "Код скопирован";
+      }, id);
+      assert.equal(await page.evaluate(() => navigator.clipboard.readText()), source);
+    }
+    const published = await page.evaluate(() => `${document.body.innerText}\n${[...document.querySelectorAll("textarea")].map((node) => node.value).join("\n")}`);
+    assert.equal(published.includes("new Station("), false);
+    assert.equal(published.includes("new Train("), false);
+    assert.equal(errors.length, 0, errors.join("\n"));
+  } finally {
+    await context.close();
   }
 });

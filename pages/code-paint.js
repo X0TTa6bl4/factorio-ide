@@ -235,6 +235,23 @@ export function blockMarkLines(text, diagnostics = []) {
   return lines;
 }
 
+function cssPx(value) {
+  return `${Math.round(value * 1000) / 1000}px`;
+}
+
+function lineUnit(style) {
+  const line = Number.parseFloat(style.lineHeight);
+  if (Number.isFinite(line) && line > 0) return line;
+  const fontSize = Number.parseFloat(style.fontSize);
+  if (Number.isFinite(fontSize) && fontSize > 0) return fontSize * 1.9;
+  return 22.8;
+}
+
+function boxEdge(style, edge) {
+  const value = Number.parseFloat(style[edge]);
+  return Number.isFinite(value) ? value : 0;
+}
+
 function paintGutter(gutter, text, diagnostics, heights = null, unit = 0) {
   const source = typeof text === "string" ? text : "";
   const marked = new Set(blockMarkLines(source, diagnostics));
@@ -246,9 +263,10 @@ function paintGutter(gutter, text, diagnostics, heights = null, unit = 0) {
     if (marked.has(index + 1)) row.className = "fl-gutter-mark";
     row.textContent = String(index + 1).padStart(2, "0");
     if (wrapping) {
+      const lines = unit > 0 ? Math.max(1, Math.round((heights[index] ?? unit) / unit)) : 1;
       row.style.flex = "none";
-      row.style.height = `${heights[index] ?? unit}px`;
-      row.style.lineHeight = `${unit}px`;
+      row.style.height = cssPx(lines * unit);
+      row.style.lineHeight = cssPx(unit);
     }
     gutter.append(row);
     if (index < count - 1) {
@@ -326,29 +344,47 @@ function nodesForRange(atoms, start, end, length, atEnd) {
   return nodes;
 }
 
-function lineBreaks(line, probe, unit) {
+function lineTop(node, index) {
+  const range = document.createRange();
+  range.setStart(node, index);
+  range.setEnd(node, index + 1);
+  return range.getBoundingClientRect().top;
+}
+
+function sameVisualLine(left, right) {
+  return Math.abs(left - right) <= 1;
+}
+
+function lineBreaks(line, probe) {
   if (line.length === 0) return [0];
-  probe.value = line;
-  if (probe.scrollHeight <= unit + 1) return [line.length];
+  probe.textContent = line;
+  const node = probe.firstChild;
+  if (!node || node.nodeType !== Node.TEXT_NODE) return [line.length];
+  const first = lineTop(node, 0);
+  if (sameVisualLine(first, lineTop(node, line.length - 1))) return [line.length];
   const ends = [];
   let start = 0;
   let guard = 0;
   while (start < line.length && guard <= line.length) {
     guard += 1;
-    let low = start + 1;
-    let high = line.length;
-    let best = start + 1;
+    const top = lineTop(node, start);
+    if (sameVisualLine(top, lineTop(node, line.length - 1))) {
+      ends.push(line.length);
+      break;
+    }
+    let low = start;
+    let high = line.length - 1;
+    let best = start;
     while (low <= high) {
       const mid = (low + high) >> 1;
-      probe.value = line.slice(start, mid);
-      if (probe.scrollHeight <= unit + 1) {
+      if (sameVisualLine(lineTop(node, mid), top)) {
         best = mid;
         low = mid + 1;
       } else high = mid - 1;
     }
-    if (best <= start) best = Math.min(line.length, start + 1);
-    ends.push(best);
-    start = best;
+    const end = Math.min(line.length, best + 1);
+    ends.push(end);
+    start = end > start ? end : start + 1;
   }
   return ends.length ? ends : [line.length];
 }
@@ -357,7 +393,7 @@ function measureSource(text, probe, unit) {
   const lines = text.split("\n");
   let offset = 0;
   const measured = lines.map((line, index) => {
-    const ends = lineBreaks(line, probe, unit);
+    const ends = lineBreaks(line, probe);
     let local = 0;
     const segments = ends.map((end) => {
       const segment = { start: offset + local, end: offset + end };
@@ -369,7 +405,7 @@ function measureSource(text, probe, unit) {
     offset += line.length + 1;
     return row;
   });
-  probe.value = "";
+  probe.textContent = "";
   return measured;
 }
 
@@ -381,8 +417,8 @@ function renderWrapped(layer, parts, lines, unit) {
     line.segments.forEach((segment, index) => {
       const row = document.createElement("span");
       row.className = "fl-editor__row";
-      row.style.height = `${unit}px`;
-      row.style.lineHeight = `${unit}px`;
+      row.style.height = cssPx(unit);
+      row.style.lineHeight = cssPx(unit);
       const atEnd = lineIndex === lines.length - 1 && index === line.segments.length - 1;
       row.append(...nodesForRange(atoms, segment.start, segment.end, length, atEnd));
       fragment.append(row);
@@ -397,10 +433,41 @@ function renderWrapped(layer, parts, lines, unit) {
   layer.replaceChildren(fragment);
 }
 
-function contentWidthOf(textarea) {
-  const style = getComputedStyle(textarea);
-  const pad = (Number.parseFloat(style.paddingLeft) || 0) + (Number.parseFloat(style.paddingRight) || 0);
+function contentWidthOf(textarea, style = getComputedStyle(textarea)) {
+  const pad = boxEdge(style, "paddingLeft") + boxEdge(style, "paddingRight");
   return Math.max(0, textarea.clientWidth - pad);
+}
+
+export function applyCodeWrap(area, wrapping) {
+  const next = wrapping ? "soft" : "off";
+  if (!area || area.wrap === next) return;
+  const start = area.selectionStart;
+  const end = area.selectionEnd;
+  const direction = area.selectionDirection;
+  const top = area.scrollTop;
+  area.wrap = next;
+  if (Number.isInteger(start) && Number.isInteger(end)) {
+    area.setSelectionRange(start, end, direction);
+  }
+  if (area.scrollTop !== top) area.scrollTop = top;
+}
+
+function syncProbe(probe, textarea, style) {
+  probe.style.boxSizing = "border-box";
+  probe.style.width = cssPx(textarea.clientWidth);
+  probe.style.height = "auto";
+  probe.style.overflow = "visible";
+  probe.style.font = style.font;
+  probe.style.lineHeight = style.lineHeight;
+  probe.style.letterSpacing = style.letterSpacing;
+  probe.style.tabSize = style.tabSize || "2";
+  probe.style.paddingTop = style.paddingTop;
+  probe.style.paddingRight = style.paddingRight;
+  probe.style.paddingBottom = style.paddingBottom;
+  probe.style.paddingLeft = style.paddingLeft;
+  probe.style.whiteSpace = style.whiteSpace;
+  probe.style.overflowWrap = style.overflowWrap;
+  probe.style.wordBreak = style.wordBreak;
 }
 
 export function mountCodePaint(textarea, paint, gutter, options = {}) {
@@ -415,11 +482,8 @@ export function mountCodePaint(textarea, paint, gutter, options = {}) {
   textarea.before(sheet);
   sheet.append(layer, textarea);
 
-  const probe = document.createElement("textarea");
+  const probe = document.createElement("div");
   probe.className = "fl-editor__probe";
-  probe.tabIndex = -1;
-  probe.readOnly = true;
-  probe.wrap = "soft";
   probe.setAttribute("aria-hidden", "true");
   document.body.append(probe);
 
@@ -441,31 +505,27 @@ export function mountCodePaint(textarea, paint, gutter, options = {}) {
 
   const layout = (depth = 0) => {
     const wrapping = document.documentElement.dataset.codeWrap === "on";
-    textarea.wrap = wrapping ? "soft" : "off";
+    applyCodeWrap(textarea, wrapping);
     if (!wrapping) {
       if (layoutKey !== "off") {
         layoutKey = "off";
-        probe.value = "";
+        probe.textContent = "";
         paintFlat();
       }
       return;
     }
-    const width = contentWidthOf(textarea);
+    const style = getComputedStyle(textarea);
+    const width = contentWidthOf(textarea, style);
     if (width < 1) {
       layoutKey = "";
       paintFlat();
       return;
     }
-    const style = getComputedStyle(textarea);
-    probe.style.width = `${width}px`;
-    probe.style.font = style.font;
-    probe.style.lineHeight = style.lineHeight;
-    probe.style.letterSpacing = style.letterSpacing;
-    probe.style.tabSize = style.tabSize || "2";
-    probe.value = "0";
-    const unit = probe.scrollHeight || Number.parseFloat(style.lineHeight) || 22;
+    const unit = lineUnit(style);
+    const pad = boxEdge(style, "paddingTop") + boxEdge(style, "paddingBottom");
+    syncProbe(probe, textarea, style);
     const shown = shownText();
-    const key = `${shown}\u0000${width}\u0000${unit}`;
+    const key = `${shown}\u0000${cssPx(textarea.clientWidth)}\u0000${cssPx(unit)}\u0000${style.fontSize}\u0000${style.tabSize}\u0000${cssPx(pad)}`;
     if (key === layoutKey) return;
     layoutKey = key;
     layer.style.width = `${textarea.clientWidth}px`;
@@ -477,9 +537,9 @@ export function mountCodePaint(textarea, paint, gutter, options = {}) {
       const source = shown === textarea.value ? painted : measureSource(textarea.value, probe, unit);
       paintGutter(gutter, textarea.value, marks, source.map((line) => line.height), unit);
     }
-    probe.value = "";
+    probe.textContent = "";
     const again = contentWidthOf(textarea);
-    if (depth < 2 && again > 0 && again !== width) {
+    if (depth < 2 && again > 0 && cssPx(again) !== cssPx(width)) {
       layoutKey = "";
       layout(depth + 1);
     }

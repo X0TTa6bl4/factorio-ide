@@ -6,6 +6,7 @@ import { mkdir } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { startServer } from "../../dev/server.mjs";
 import { preferencesStorageKey } from "../../src/preferences.js";
+import { chooseSelectIn } from "./choose-select.mjs";
 
 const require = createRequire(process.env.F_LOGIC_DEV_PACKAGE ?? "/opt/f-logic-dev/package.json");
 const { chromium } = require("playwright");
@@ -58,8 +59,8 @@ test("настройка типа, предпросмотр, формат, от�
       assert.equal(await undo.isDisabled(), true);
 
       const dialog = await openSettings(page);
-      const type = dialog.locator("select[name='format-type']");
-      const names = await type.locator("option").allTextContents();
+      const type = dialog.locator("[data-format-type]");
+      const names = await type.locator("[role='option']").allTextContents();
       assert.ok(names.includes("Operand"));
       assert.ok(names.includes("OperandConst"));
       assert.ok(names.includes("SignalCount"));
@@ -67,7 +68,7 @@ test("настройка типа, предпросмотр, формат, от�
       assert.equal(names.includes("Arithmetic"), false);
       assert.equal(names.includes("EventOutput"), false);
       assert.equal(new Set(names).size, names.length);
-      await type.selectOption("Operand");
+      await chooseSelectIn(type, "Operand");
       const preview = dialog.locator("[data-format-preview]");
       const ordinary = await preview.innerText();
       await dialog.getByRole("radio", { name: "Свои переносы" }).check();
@@ -116,9 +117,9 @@ test("настройка типа, предпросмотр, формат, от�
       const stored = await page.evaluate((key) => localStorage.getItem(key), preferencesStorageKey("/factorio-ide/pages/configure/"));
       assert.match(stored, /"Operand":\{"mode":"fields"\}/);
       const again = await openSettings(page);
-      await again.locator("select[name='format-type']").selectOption("Operand");
+      await chooseSelectIn(again.locator("[data-format-type]"), "Operand");
       assert.equal(await again.getByRole("radio", { name: "По полю на строку" }).isChecked(), true);
-      await again.getByRole("button", { name: "Обычные переносы" }).click();
+      await again.getByRole("button", { name: "Сбросить настройки" }).click();
       assert.equal(await page.locator("#document").inputValue(), byButton);
       await page.keyboard.press("Escape");
       await page.locator("#format").click();
