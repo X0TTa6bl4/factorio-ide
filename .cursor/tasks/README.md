@@ -25,6 +25,6 @@
 
 - [Событийные сценарии на проводах рабочей схемы](0006-epic-_-event-scenarios-on-scheme/0000-event-scenarios-on-scheme.md) — эпик `done` (02.12.2026): задачи 0001–0005 выполнены. Приёмка двух станций — [0005](0006-epic-_-event-scenarios-on-scheme/0005-task-_-two-stations-acceptance/media/verification.md).
 
-Номер 0007 зарезервирован за экспериментальным эпиком «Разделы проекта» в ветке `codex/project-sections`.
+- [Разделы проекта](0007-epic-_-project-sections/0000-project-sections.md) — экспериментальный эпик 0007 в ветке `codex/project-sections`.
 
 - [Компактные панели управления на телефоне](0008-task-_-mobile-control-layout/0000-mobile-control-layout.md) — задача 0008, `planned`. Пульт, видимость результатов шага и раскладка экранов по итогам аудита.
