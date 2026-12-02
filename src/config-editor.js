@@ -91,6 +91,7 @@ export function createConfigurationEditor(options = {}) {
   let formats = normalizeFormats(options.formats);
   let eventBindingSource = () => ({ ok: true, byId: new Map() });
   let eventRuntime = () => ({ ok: true, mode: "plain" });
+  let readWireScope = () => ({ reserved: [], shared: [] });
   const circuit = new Circuit({ profile });
   const editor = {
     get revision() {
@@ -353,7 +354,7 @@ export function createConfigurationEditor(options = {}) {
         return { applied: false, revision: state.revision };
       }
       const typed = request.name ?? state.text.slice(range.start, range.end);
-      const choice = networkFinishChoice(request.color, typed, new Set(state.live.keys()));
+      const choice = networkFinishChoice(request.color, typed, knownWireNames());
       const tab = request.tab === true;
       if (!choice && !tab) return { applied: false, revision: state.revision, reason: "ignored" };
       if (!choice) {
@@ -410,6 +411,9 @@ export function createConfigurationEditor(options = {}) {
       if (result.text === state.text) return { ok: true, changed: false, revision: state.revision };
       const replaced = editor.replace(result.text);
       return { ok: true, changed: replaced.changed === true, revision: replaced.revision };
+    },
+    setWireScope(source) {
+      readWireScope = typeof source === "function" ? source : () => ({ reserved: [], shared: [] });
     },
     setEventBindingSource(source) {
       eventBindingSource = typeof source === "function" ? source : () => ({ ok: true, byId: new Map() });
@@ -938,6 +942,27 @@ export function createConfigurationEditor(options = {}) {
     }
   }
 
+  function wireScopeNow() {
+    try {
+      const value = readWireScope() ?? {};
+      const reserved = Array.isArray(value.reserved)
+        ? value.reserved.filter((name) => typeof name === "string")
+        : [];
+      const shared = Array.isArray(value.shared)
+        ? value.shared.filter((item) => item && typeof item.name === "string" && (item.color === "red" || item.color === "green"))
+        : [];
+      return { reserved, shared };
+    } catch {
+      return { reserved: [], shared: [] };
+    }
+  }
+
+  function knownWireNames() {
+    const names = new Set(state.live.keys());
+    for (const item of wireScopeNow().shared) names.add(item.name);
+    return names;
+  }
+
   function insertNetwork(request) {
     const color = request.color;
     if (color !== "red" && color !== "green") {
@@ -945,7 +970,8 @@ export function createConfigurationEditor(options = {}) {
     }
     if (request.choice === "null") return "null";
     if (request.choice === "new") {
-      const name = nextNetworkName(color, [...state.live.keys()]);
+      const blocked = new Set([...state.live.keys(), ...wireScopeNow().reserved]);
+      const name = nextNetworkName(color, [...blocked]);
       const network = circuit.network(name);
       state.live.set(name, network);
       return name;
@@ -961,7 +987,16 @@ export function createConfigurationEditor(options = {}) {
       return request.name;
     }
     if (request.choice === "network") {
-      if (!state.live.has(request.name)) throw new ConfigError("missing-network", "Сеть не создана");
+      if (!state.live.has(request.name)) {
+        const shared = wireScopeNow().shared.find((item) => item.name === request.name);
+        const parsed = parseNetworkName(request.name);
+        if (!shared || !parsed || parsed.color !== color || shared.color !== color) {
+          throw new ConfigError("missing-network", "Сеть не создана");
+        }
+        const network = circuit.network(request.name);
+        state.live.set(request.name, network);
+        return request.name;
+      }
       const network = state.live.get(request.name);
       if (network.color !== color) throw new ConfigError("wrong-color", "Цвет сети не соответствует порту");
       return request.name;
@@ -1029,15 +1064,41 @@ export function createConfigurationEditor(options = {}) {
         .map((name) => ({ kind: "literal", name, label: "значение", mru: 0 }));
     }
     if (request.kind === "network") {
+      const scope = wireScopeNow();
+      const sharedByName = new Map(
+        scope.shared.filter((item) => item.color === request.color).map((item) => [item.name, item]),
+      );
       const entries = [...state.live].map(([name, network]) => ({
         name,
         color: network.color,
         mru: state.mru.get(`network:${name}`) ?? 0,
+        label: sharedByName.has(name) ? "Глобальная сеть" : undefined,
       }));
-      return suggestionItems({ color: request.color, query, entries }).map((item) => ({
-        ...item,
-        kind: item.kind,
-      }));
+      const seen = new Set(entries.map((entry) => entry.name));
+      for (const item of sharedByName.values()) {
+        if (seen.has(item.name)) continue;
+        entries.push({
+          name: item.name,
+          color: item.color,
+          mru: 0,
+          id: item.id,
+          label: "Глобальная сеть",
+        });
+      }
+      const suggested = nextNetworkName(request.color, [...scope.reserved, ...state.live.keys()]);
+      return suggestionItems({ color: request.color, query, entries }).map((item) => {
+        if (item.kind === "new") {
+          return {
+            ...item,
+            caption: `Новый провод ${suggested}`,
+            label: "",
+            scope: "local",
+            color: request.color,
+          };
+        }
+        const shared = item.label === "Глобальная сеть";
+        return { ...item, scope: shared ? "global" : "local", color: request.color };
+      });
     }
     if (request.kind === "signal" || request.kind === "source") {
       const signals = catalogItems(

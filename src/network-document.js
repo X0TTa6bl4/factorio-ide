@@ -52,7 +52,7 @@ export function suggestionItems({ color, query = "", entries }) {
     kind: "network",
     name: entry.name,
     id: entry.id,
-    label: "Сеть",
+    label: typeof entry.label === "string" && entry.label !== "" ? entry.label : "Сеть",
     mru: entry.mru,
   }));
   const service = `${color}_new`;
