@@ -11,6 +11,7 @@ import {
 import { browserDraftAccess } from "./browser-storage.js";
 import { pristineScenario } from "./event/defaults.js";
 import { mountDetailsMenu } from "../ui/scripts/details-menu.js";
+import { forgetDocsPlaceOnReload, holdDocsScroll } from "./docs/place.js";
 import "./display-settings.js";
 
 export const CLEAR_MESSAGE = "Очистить рабочий черновик? Правки схемы и сценария будут удалены из этого браузера для текущего адреса сайта. Сохранённые схемы не удаляются.";
@@ -147,7 +148,7 @@ export function mountTopbarMenu(options = {}) {
     }
     const decoded = decodeDraftFile(text);
     if (!decoded.ok) {
-      notify(options, DRAFT_NOTICE[decoded.code] ?? DRAFT_NOTICE.invalid);
+      notify(options, decoded.message || DRAFT_NOTICE[decoded.code] || DRAFT_NOTICE.invalid);
       return;
     }
     const current = snapshot();
@@ -184,6 +185,9 @@ export function mountTopbarMenu(options = {}) {
 export function downloadDraftFile(snapshot) {
   if (snapshot) downloadSnapshot(snapshot);
 }
+
+holdDocsScroll();
+forgetDocsPlaceOnReload();
 
 const topbarMenu = document.querySelector("[data-topbar-menu]");
 if (topbarMenu && !topbarMenu.hasAttribute("data-topbar-owner")) mountTopbarMenu();

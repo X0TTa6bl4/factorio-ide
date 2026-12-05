@@ -1,12 +1,11 @@
 /** Публичное руководство: дерево и статьи из реестра, поведение — из библиотеки. */
 
 import { mountDocumentation } from "../../ui/scripts/docs.js";
-import { bindEditorFocus } from "../../ui/scripts/widgets.js";
-import { applyCodeWrap, fillPaint, mountCodePaint } from "../code-paint.js";
-import { DISPLAY_PREFERENCES_EVENT } from "../../src/preferences.js";
+import { fillPaint } from "../code-paint.js";
 import { DOC_ALIASES, DOC_GROUPS, DOC_HOME, DOC_SAMPLES, docArticles } from "./content.js";
 import { mountDocExamples, renderDocExample } from "./examples.js";
 import { exampleLanguage, painterFor } from "./highlight.js";
+import { installDocsPlace } from "./place.js";
 
 const articles = docArticles();
 const bySlug = new Map(articles.map((article) => [article.slug, article]));
@@ -18,6 +17,10 @@ function sectionIds(article) {
 function knownTarget(target) {
   if (bySlug.has(target)) return true;
   return articles.some((article) => sectionIds(article).includes(target) || `${article.slug}-also` === target);
+}
+
+function rememberedTarget(target) {
+  return knownTarget(target) || Object.hasOwn(DOC_ALIASES, target);
 }
 
 function link(item) {
@@ -66,58 +69,24 @@ function figure(block) {
 }
 
 function readOnlyCode(text, label, language) {
+  const pre = document.createElement("pre");
+  pre.tabIndex = 0;
+  pre.setAttribute("aria-label", label);
+  const code = document.createElement("code");
   const paint = painterFor(language);
-  if (!paint) {
-    const pre = document.createElement("pre");
-    pre.tabIndex = 0;
-    pre.setAttribute("aria-label", label);
-    const code = document.createElement("code");
+  if (paint) {
+    fillPaint(code, paint(text));
+    code.classList.add("fl-docs__token");
+  } else {
     code.textContent = text;
-    pre.append(code);
-    return pre;
   }
-  const editor = document.createElement("div");
-  editor.className = "fl-editor fl-editor--read";
-  const area = document.createElement("textarea");
-  area.className = "fl-textarea";
-  area.readOnly = true;
-  area.spellcheck = false;
-  area.wrap = "off";
-  area.autocomplete = "off";
-  area.autocapitalize = "off";
-  area.rows = Math.max(1, text.split("\n").length);
-  area.value = text;
-  area.setAttribute("aria-label", label);
-  area.setAttribute("aria-readonly", "true");
-  editor.append(area);
-  bindEditorFocus(editor, area);
-  mountCodePaint(area, paint, null, { literal: true });
-  return editor;
-}
-
-function fitReadCode(editor) {
-  const area = editor.querySelector("textarea");
-  const sheet = editor.querySelector(".fl-editor__sheet");
-  if (!area || !sheet) return;
-  applyCodeWrap(area, document.documentElement.dataset.codeWrap === "on");
-  const style = getComputedStyle(area);
-  const fontSize = parseFloat(style.fontSize);
-  const parsedLine = parseFloat(style.lineHeight);
-  const line = Number.isFinite(parsedLine) && parsedLine > 0
-    ? parsedLine
-    : (Number.isFinite(fontSize) ? fontSize * 1.9 : 22.8);
-  const pad = (parseFloat(style.paddingTop) || 0) + (parseFloat(style.paddingBottom) || 0);
-  area.style.height = "0px";
-  const full = Math.max(area.scrollHeight, line + pad);
-  const cap = Math.min(window.innerHeight * 0.7, 28 * 16);
-  const height = Math.max(line + pad, Math.min(full, cap));
-  area.style.height = `${height}px`;
-  sheet.style.height = `${height}px`;
+  pre.append(code);
+  return pre;
 }
 
 function paintSnippets(root) {
   for (const code of root.querySelectorAll(".fl-docs__article code")) {
-    if (code.closest(".fl-editor") || code.classList.contains("fl-docs__token")) continue;
+    if (code.closest("pre") || code.classList.contains("fl-docs__token")) continue;
     const language = exampleLanguage(code.textContent);
     const paint = painterFor(language);
     if (!paint) continue;
@@ -293,20 +262,13 @@ const host = root.querySelector("[data-doc-articles]");
 articles.forEach((article, index) => host.append(renderArticle(article, index, articles)));
 host.append(renderMissing());
 paintSnippets(root);
-const fitReaders = () => root.querySelectorAll(".fl-editor--read").forEach(fitReadCode);
-fitReaders();
-window.addEventListener("resize", fitReaders);
-document.addEventListener(DISPLAY_PREFERENCES_EVENT, fitReaders);
-root.addEventListener("fl-docs-article", () => {
-  fitReaders();
-  requestAnimationFrame(fitReaders);
-});
-
 for (const item of root.querySelectorAll("[data-doc-target]")) {
   if (!knownTarget(item.dataset.docTarget)) {
     throw new Error(`Неизвестный якорь руководства: ${item.dataset.docTarget}`);
   }
 }
 
+const docsPlace = installDocsPlace(root, { knownTarget: rememberedTarget });
 mountDocumentation(root);
 mountDocExamples(root);
+docsPlace.finish();
