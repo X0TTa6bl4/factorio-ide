@@ -29,4 +29,10 @@
 
 - [Компактные панели управления на телефоне](0008-task-_-mobile-control-layout/0000-mobile-control-layout.md) — задача 0008, `done` (02.12.2026). Пульт, видимость результатов шага и раскладка по итогам аудита; проверка — [media/verification.md](0008-task-_-mobile-control-layout/media/verification.md).
 
-- [Правки workbench, дерева и настроек](0009-epic-_-workbench-ui-polish/0000-workbench-ui-polish.md) — эпик 0009, `planned`. Подготовлены 13 дочерних задач, включая событийные примеры в документации и сквозную приёмку. Исходный список правок — [media/review-2026-12-02.md](0009-epic-_-workbench-ui-polish/media/review-2026-12-02.md) (28 пунктов, обзор в Chrome 02.12.2026).
+- [Правки workbench, дерева и настроек](0009-epic-_-workbench-ui-polish/0000-workbench-ui-polish.md) — все 13 дочерних задач завершены. Эпик остаётся `planned` по итогам [сквозной приёмки](0009-epic-_-workbench-ui-polish/0013-task-_-ui-acceptance/0000-ui-acceptance.md): зафиксированы два падения тестов редактора и одно падение сценария станций.
+
+- [Правки workbench, сетей и шаблона схемы](0010-epic-_-workbench-ux-review/0000-workbench-ux-review.md) — эпик `done` (04.12.2026): задачи 0001–0007 выполнены. Стартовый таймер — [0007](0010-epic-_-workbench-ux-review/0007-task-_-starter-clock/media/verification.md).
+
+- [Переработка событий и упрощение панели «Сети»](0011-epic-_-event-and-network-cleanup/0000-event-and-network-cleanup.md) — эпик 0011, `done` (04.12.2026): задачи 0001–0007 выполнены. Сквозная приёмка — [0007](0011-epic-_-event-and-network-cleanup/0007-task-_-event-integration-acceptance/media/verification.md).
+
+- [Именованные блоки событий и наблюдение за сигналами](0012-epic-_-named-events-and-run-inspection/0000-named-events-and-run-inspection.md) — эпик 0012, `draft`: задачи 0001–0010 описаны. Открыто правило нескольких сообщений на одном тике.

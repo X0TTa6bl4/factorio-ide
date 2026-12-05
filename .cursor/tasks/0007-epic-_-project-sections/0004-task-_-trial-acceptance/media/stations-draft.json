@@ -14,40 +14,33 @@
     {
       "id": "s1",
       "type": "section",
-      "name": "Основная схема",
-      "scheme": "Constant({\n  enabled: true,\n  red_output: red_1,\n  signals: [{ signal: Signal.Logistic.wooden_chest, constant: 3 }]\n})\n\nArithmetic({\n  red_input: red_1,\n  green_output: green_1,\n  left_operand: { red: true, green: true, signal: Signal.Logistic.wooden_chest },\n  right_operand: { constant: 2 },\n  operation: Arithmetic.Operation.SUM,\n  return: Signal.Logistic.wooden_chest\n})\n\nDecider({\n  red_input: red_1,\n  conditions: [{\n    left_operand: { red: true, green: false, signal: Signal.Logistic.wooden_chest },\n    right_operand: { constant: 0 },\n    operation: Decider.Operation.GT\n  }],\n  when_true: [{ signal: Signal.Logistic.wooden_chest, constant: 1 }]\n})\n\nSelector({\n  red_input: red_1,\n  operation: Selector.Operation.SELECT,\n  sort: Selector.Sort.DESC,\n  index: { constant: 0 },\n  compare: Selector.Compare.EQ\n})\n\nevent clock = new EventCombinator({\n  run: { every_tick: true, input_changed: false },\n  state: { started: false }\n})\n",
+      "name": "Main",
+      "scheme": "Constant({\n\tenabled: true,\n\tsignals: [{ signal: Signal.Signals.signal_clock, constant: 1 }],\n\tred_output: red_1\n})\n\nDecider({\n\tred_input: red_1,\n\tred_output: red_1,\n\tconditions: [{\n\t\tleft_operand: { red: true, green: false, signal: Signal.Signals.signal_clock },\n\t\tright_operand: { constant: 60 },\n\t\toperation: Decider.Operation.LTE\n\t}],\n\twhen_true: [{ red: true, green: false, signal: Signal.Signals.signal_clock }]\n})\n",
       "scenario": {
         "source": "export class Arrival extends EventCombinator {\n  init() {\n    this.state.arrived = false;\n  }\n\n  main() {\n    if (this.nextTick === 1) {\n      this.state.arrived = true;\n      this.setOutput({\n        red: true,\n        green: false,\n        signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]\n      });\n    }\n  }\n}\n",
         "everyTick": true,
         "inputChanged": false,
-        "stateText": "{\"started\":false}",
+        "stateText": "{}",
         "timeoutMs": "1000"
       },
       "book": {
         "migrated": true,
-        "selected": "d5",
-        "pending": null,
+        "selected": null,
+        "pending": {
+          "source": "export class Arrival extends EventCombinator {\n  init() {\n    this.state.arrived = false;\n  }\n\n  main() {\n    if (this.nextTick === 1) {\n      this.state.arrived = true;\n      this.setOutput({\n        red: true,\n        green: false,\n        signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]\n      });\n    }\n  }\n}\n",
+          "everyTick": true,
+          "inputChanged": false,
+          "stateText": "{}",
+          "timeoutMs": "1000"
+        },
         "legacy": null,
-        "blocks": [
-          {
-            "id": "d5",
-            "name": "clock",
-            "source": "export class Arrival extends EventCombinator {\n  init() {\n    this.state.arrived = false;\n  }\n\n  main() {\n    if (this.nextTick === 1) {\n      this.state.arrived = true;\n      this.setOutput({\n        red: true,\n        green: false,\n        signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]\n      });\n    }\n  }\n}\n",
-            "stateEdit": null,
-            "bindings": []
-          }
-        ],
+        "blocks": [],
         "nextBinding": 1,
         "seenNetworks": [
           {
             "id": "n1",
             "name": "red_1",
             "color": "red"
-          },
-          {
-            "id": "n2",
-            "name": "green_1",
-            "color": "green"
           }
         ],
         "choice": null
@@ -56,7 +49,7 @@
     {
       "id": "s2",
       "type": "section",
-      "name": "Северная станция",
+      "name": "NorthStation",
       "scheme": "Constant({\n  enabled: true,\n  green_output: green_ready,\n  signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]\n})\n\nDecider({\n  red_input: red_pick,\n  green_output: green_seen,\n  conditions: [{\n    left_operand: { red: true, green: false, signal: Signal.Signals.signal_C },\n    right_operand: { constant: 0 },\n    operation: Decider.Operation.GT\n  }],\n  when_true: [{ signal: Signal.Signals.signal_B, constant: 1 }]\n})\n\nevent choose = new EventCombinator({\n  run: { every_tick: true, input_changed: false },\n  state: {}\n})\n",
       "scenario": {
         "source": "export class StationGate extends EventCombinator {\n  main() {\n    \n    const ready = this.readSignal(Signal.Signals.signal_A, \"green_ready\");\n    if (ready !== 0) {\n      this.setOutput({\n        network: \"red_pick\",\n        signals: [{ signal: Signal.Signals.signal_C, constant: 1 }]\n      });\n    }\n  }\n}\n",
@@ -67,12 +60,12 @@
       },
       "book": {
         "migrated": true,
-        "selected": "d33",
+        "selected": "d30",
         "pending": null,
         "legacy": null,
         "blocks": [
           {
-            "id": "d33",
+            "id": "d30",
             "name": "choose",
             "source": "export class StationGate extends EventCombinator {\n  main() {\n    \n    const ready = this.readSignal(Signal.Signals.signal_A, \"green_ready\");\n    if (ready !== 0) {\n      this.setOutput({\n        network: \"red_pick\",\n        signals: [{ signal: Signal.Signals.signal_C, constant: 1 }]\n      });\n    }\n  }\n}\n",
             "stateEdit": null,
@@ -81,7 +74,7 @@
                 "id": "b1",
                 "direction": "in",
                 "port": "green_ready",
-                "networkId": "n10",
+                "networkId": "n9",
                 "network": "green_ready",
                 "color": "green"
               },
@@ -89,7 +82,7 @@
                 "id": "b2",
                 "direction": "out",
                 "port": "red_pick",
-                "networkId": "n11",
+                "networkId": "n10",
                 "network": "red_pick",
                 "color": "red"
               }
@@ -99,17 +92,17 @@
         "nextBinding": 3,
         "seenNetworks": [
           {
-            "id": "n10",
+            "id": "n9",
             "name": "green_ready",
             "color": "green"
           },
           {
-            "id": "n11",
+            "id": "n10",
             "name": "red_pick",
             "color": "red"
           },
           {
-            "id": "n12",
+            "id": "n11",
             "name": "green_seen",
             "color": "green"
           },
@@ -125,7 +118,7 @@
     {
       "id": "s3",
       "type": "section",
-      "name": "Южная станция",
+      "name": "SouthStation",
       "scheme": "Constant({\n  enabled: true,\n  green_output: green_ready,\n  signals: []\n})\n\nDecider({\n  red_input: red_pick,\n  green_output: green_seen,\n  conditions: [{\n    left_operand: { red: true, green: false, signal: Signal.Signals.signal_C },\n    right_operand: { constant: 0 },\n    operation: Decider.Operation.GT\n  }],\n  when_true: [{ signal: Signal.Signals.signal_B, constant: 1 }]\n})\n\nevent choose = new EventCombinator({\n  run: { every_tick: true, input_changed: false },\n  state: {}\n})\n",
       "scenario": {
         "source": "export class StationGate extends EventCombinator {\n  main() {\n    // правка южного сценария\n    const ready = this.readSignal(Signal.Signals.signal_A, \"green_ready\");\n    if (ready !== 0) {\n      this.setOutput({\n        network: \"red_pick\",\n        signals: [{ signal: Signal.Signals.signal_C, constant: 1 }]\n      });\n    }\n  }\n}\n",
@@ -136,12 +129,12 @@
       },
       "book": {
         "migrated": true,
-        "selected": "d36",
+        "selected": "d33",
         "pending": null,
         "legacy": null,
         "blocks": [
           {
-            "id": "d36",
+            "id": "d33",
             "name": "choose",
             "source": "export class StationGate extends EventCombinator {\n  main() {\n    // правка южного сценария\n    const ready = this.readSignal(Signal.Signals.signal_A, \"green_ready\");\n    if (ready !== 0) {\n      this.setOutput({\n        network: \"red_pick\",\n        signals: [{ signal: Signal.Signals.signal_C, constant: 1 }]\n      });\n    }\n  }\n}\n",
             "stateEdit": null,
@@ -150,7 +143,7 @@
                 "id": "b1",
                 "direction": "in",
                 "port": "green_ready",
-                "networkId": "n10",
+                "networkId": "n9",
                 "network": "green_ready",
                 "color": "green"
               },
@@ -158,7 +151,7 @@
                 "id": "b2",
                 "direction": "out",
                 "port": "red_pick",
-                "networkId": "n11",
+                "networkId": "n10",
                 "network": "red_pick",
                 "color": "red"
               }
@@ -168,17 +161,17 @@
         "nextBinding": 3,
         "seenNetworks": [
           {
-            "id": "n10",
+            "id": "n9",
             "name": "green_ready",
             "color": "green"
           },
           {
-            "id": "n11",
+            "id": "n10",
             "name": "red_pick",
             "color": "red"
           },
           {
-            "id": "n12",
+            "id": "n11",
             "name": "green_seen",
             "color": "green"
           },
@@ -194,10 +187,10 @@
     {
       "id": "s4",
       "type": "global-section",
-      "name": "Связь",
+      "name": "Link",
       "scheme": "constant link = new Constant({\n  enabled: true,\n  green_output: green_link,\n  signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]\n})",
       "scenario": {
-        "source": "export class StationGate extends EventCombinator {\n  main() {\n    // правка южного сценария\n    const ready = this.readSignal(Signal.Signals.signal_A, \"green_ready\");\n    if (ready !== 0) {\n      this.setOutput({\n        network: \"red_pick\",\n        signals: [{ signal: Signal.Signals.signal_C, constant: 1 }]\n      });\n    }\n  }\n}\n",
+        "source": "",
         "everyTick": true,
         "inputChanged": false,
         "stateText": "{}",
@@ -207,7 +200,7 @@
         "migrated": true,
         "selected": null,
         "pending": {
-          "source": "export class StationGate extends EventCombinator {\n  main() {\n    // правка южного сценария\n    const ready = this.readSignal(Signal.Signals.signal_A, \"green_ready\");\n    if (ready !== 0) {\n      this.setOutput({\n        network: \"red_pick\",\n        signals: [{ signal: Signal.Signals.signal_C, constant: 1 }]\n      });\n    }\n  }\n}\n",
+          "source": "",
           "everyTick": true,
           "inputChanged": false,
           "stateText": "{}",
@@ -218,7 +211,7 @@
         "nextBinding": 1,
         "seenNetworks": [
           {
-            "id": "n9",
+            "id": "n8",
             "name": "green_link",
             "color": "green"
           }
@@ -229,12 +222,12 @@
   ],
   "book": {
     "migrated": true,
-    "selected": "d36",
+    "selected": "d33",
     "pending": null,
     "legacy": null,
     "blocks": [
       {
-        "id": "d36",
+        "id": "d33",
         "name": "choose",
         "source": "export class StationGate extends EventCombinator {\n  main() {\n    // правка южного сценария\n    const ready = this.readSignal(Signal.Signals.signal_A, \"green_ready\");\n    if (ready !== 0) {\n      this.setOutput({\n        network: \"red_pick\",\n        signals: [{ signal: Signal.Signals.signal_C, constant: 1 }]\n      });\n    }\n  }\n}\n",
         "stateEdit": null,
@@ -243,7 +236,7 @@
             "id": "b1",
             "direction": "in",
             "port": "green_ready",
-            "networkId": "n10",
+            "networkId": "n9",
             "network": "green_ready",
             "color": "green"
           },
@@ -251,7 +244,7 @@
             "id": "b2",
             "direction": "out",
             "port": "red_pick",
-            "networkId": "n11",
+            "networkId": "n10",
             "network": "red_pick",
             "color": "red"
           }
@@ -261,17 +254,17 @@
     "nextBinding": 3,
     "seenNetworks": [
       {
-        "id": "n10",
+        "id": "n9",
         "name": "green_ready",
         "color": "green"
       },
       {
-        "id": "n11",
+        "id": "n10",
         "name": "red_pick",
         "color": "red"
       },
       {
-        "id": "n12",
+        "id": "n11",
         "name": "green_seen",
         "color": "green"
       },

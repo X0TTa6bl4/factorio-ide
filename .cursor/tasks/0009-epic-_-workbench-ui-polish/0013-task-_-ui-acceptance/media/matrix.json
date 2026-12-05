@@ -49,10 +49,10 @@
   "project": {
     "route": "/",
     "sections": [
-      "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
-      "Южная",
-      "Связь",
-      "Пустой"
+      "LongNorthernNameForNarrowHeaderEllipsisCheck0013",
+      "South",
+      "Link",
+      "Empty"
     ],
     "folders": [
       "Станции",
@@ -88,11 +88,7 @@
           "height": 0,
           "hidden": true
         },
-        "eventSide": {
-          "width": 0,
-          "height": 0,
-          "hidden": true
-        },
+        "eventSide": null,
         "eventLayout": "split",
         "networksColumn": {
           "width": 0,
@@ -101,10 +97,10 @@
         },
         "codeField": {
           "width": 284,
-          "height": 558,
+          "height": 594,
           "hidden": false
         },
-        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedName": "LongNorthernNameForNarrowHeaderEllipsisCheck0013",
         "selectedReachable": true,
         "statusHeight": 0
       },
@@ -118,7 +114,7 @@
         "primary": "code",
         "center": {
           "width": 304,
-          "height": 72,
+          "height": 36,
           "hidden": false
         },
         "events": {
@@ -131,15 +127,11 @@
           "height": 0,
           "hidden": true
         },
-        "eventSide": {
-          "width": 0,
-          "height": 0,
-          "hidden": true
-        },
+        "eventSide": null,
         "eventLayout": "split",
         "networksColumn": {
           "width": 304,
-          "height": 542,
+          "height": 578,
           "hidden": false
         },
         "codeField": {
@@ -147,7 +139,7 @@
           "height": 0,
           "hidden": true
         },
-        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedName": "LongNorthernNameForNarrowHeaderEllipsisCheck0013",
         "selectedReachable": false,
         "statusHeight": 0
       },
@@ -174,11 +166,7 @@
           "height": 0,
           "hidden": true
         },
-        "eventSide": {
-          "width": 0,
-          "height": 0,
-          "hidden": true
-        },
+        "eventSide": null,
         "eventLayout": "split",
         "networksColumn": {
           "width": 0,
@@ -187,10 +175,10 @@
         },
         "codeField": {
           "width": 284,
-          "height": 558,
+          "height": 594,
           "hidden": false
         },
-        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedName": "LongNorthernNameForNarrowHeaderEllipsisCheck0013",
         "selectedReachable": false,
         "statusHeight": 0
       },
@@ -209,19 +197,15 @@
         },
         "events": {
           "width": 302,
-          "height": 558,
+          "height": 594,
           "hidden": false
         },
         "eventField": {
           "width": 284,
-          "height": 519,
+          "height": 555,
           "hidden": false
         },
-        "eventSide": {
-          "width": 0,
-          "height": 0,
-          "hidden": true
-        },
+        "eventSide": null,
         "eventLayout": "stack",
         "networksColumn": {
           "width": 0,
@@ -233,7 +217,7 @@
           "height": 0,
           "hidden": true
         },
-        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedName": "LongNorthernNameForNarrowHeaderEllipsisCheck0013",
         "selectedReachable": false,
         "statusHeight": 0
       },
@@ -247,7 +231,7 @@
         "primary": "events",
         "center": {
           "width": 304,
-          "height": 72,
+          "height": 36,
           "hidden": false
         },
         "events": {
@@ -260,15 +244,11 @@
           "height": 0,
           "hidden": true
         },
-        "eventSide": {
-          "width": 0,
-          "height": 0,
-          "hidden": true
-        },
+        "eventSide": null,
         "eventLayout": "stack",
         "networksColumn": {
           "width": 304,
-          "height": 542,
+          "height": 578,
           "hidden": false
         },
         "codeField": {
@@ -276,7 +256,7 @@
           "height": 0,
           "hidden": true
         },
-        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedName": "LongNorthernNameForNarrowHeaderEllipsisCheck0013",
         "selectedReachable": false,
         "statusHeight": 0
       },
@@ -290,7 +270,7 @@
         "primary": "events",
         "center": {
           "width": 304,
-          "height": 72,
+          "height": 36,
           "hidden": false
         },
         "events": {
@@ -303,15 +283,11 @@
           "height": 0,
           "hidden": true
         },
-        "eventSide": {
-          "width": 0,
-          "height": 0,
-          "hidden": true
-        },
+        "eventSide": null,
         "eventLayout": "stack",
         "networksColumn": {
           "width": 304,
-          "height": 542,
+          "height": 578,
           "hidden": false
         },
         "codeField": {
@@ -319,7 +295,7 @@
           "height": 0,
           "hidden": true
         },
-        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedName": "LongNorthernNameForNarrowHeaderEllipsisCheck0013",
         "selectedReachable": false,
         "statusHeight": 0
       },
@@ -340,7 +316,7 @@
         "primary": "events",
         "center": {
           "width": 374,
-          "height": 72,
+          "height": 36,
           "hidden": false
         },
         "events": {
@@ -353,15 +329,11 @@
           "height": 0,
           "hidden": true
         },
-        "eventSide": {
-          "width": 0,
-          "height": 0,
-          "hidden": true
-        },
+        "eventSide": null,
         "eventLayout": "stack",
         "networksColumn": {
           "width": 374,
-          "height": 542,
+          "height": 578,
           "hidden": false
         },
         "codeField": {
@@ -369,7 +341,7 @@
           "height": 0,
           "hidden": true
         },
-        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedName": "LongNorthernNameForNarrowHeaderEllipsisCheck0013",
         "selectedReachable": true,
         "statusHeight": 0
       },
@@ -383,7 +355,7 @@
         "primary": "code",
         "center": {
           "width": 374,
-          "height": 72,
+          "height": 36,
           "hidden": false
         },
         "events": {
@@ -396,15 +368,11 @@
           "height": 0,
           "hidden": true
         },
-        "eventSide": {
-          "width": 0,
-          "height": 0,
-          "hidden": true
-        },
+        "eventSide": null,
         "eventLayout": "stack",
         "networksColumn": {
           "width": 374,
-          "height": 542,
+          "height": 578,
           "hidden": false
         },
         "codeField": {
@@ -412,7 +380,7 @@
           "height": 0,
           "hidden": true
         },
-        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedName": "LongNorthernNameForNarrowHeaderEllipsisCheck0013",
         "selectedReachable": false,
         "statusHeight": 0
       },
@@ -439,11 +407,7 @@
           "height": 0,
           "hidden": true
         },
-        "eventSide": {
-          "width": 0,
-          "height": 0,
-          "hidden": true
-        },
+        "eventSide": null,
         "eventLayout": "stack",
         "networksColumn": {
           "width": 0,
@@ -452,10 +416,10 @@
         },
         "codeField": {
           "width": 354,
-          "height": 558,
+          "height": 594,
           "hidden": false
         },
-        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedName": "LongNorthernNameForNarrowHeaderEllipsisCheck0013",
         "selectedReachable": false,
         "statusHeight": 0
       },
@@ -474,19 +438,15 @@
         },
         "events": {
           "width": 372,
-          "height": 558,
+          "height": 594,
           "hidden": false
         },
         "eventField": {
           "width": 354,
-          "height": 519,
+          "height": 555,
           "hidden": false
         },
-        "eventSide": {
-          "width": 0,
-          "height": 0,
-          "hidden": true
-        },
+        "eventSide": null,
         "eventLayout": "stack",
         "networksColumn": {
           "width": 0,
@@ -498,7 +458,7 @@
           "height": 0,
           "hidden": true
         },
-        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedName": "LongNorthernNameForNarrowHeaderEllipsisCheck0013",
         "selectedReachable": false,
         "statusHeight": 0
       },
@@ -512,7 +472,7 @@
         "primary": "events",
         "center": {
           "width": 374,
-          "height": 72,
+          "height": 36,
           "hidden": false
         },
         "events": {
@@ -525,15 +485,11 @@
           "height": 0,
           "hidden": true
         },
-        "eventSide": {
-          "width": 0,
-          "height": 0,
-          "hidden": true
-        },
+        "eventSide": null,
         "eventLayout": "stack",
         "networksColumn": {
           "width": 374,
-          "height": 542,
+          "height": 578,
           "hidden": false
         },
         "codeField": {
@@ -541,7 +497,7 @@
           "height": 0,
           "hidden": true
         },
-        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedName": "LongNorthernNameForNarrowHeaderEllipsisCheck0013",
         "selectedReachable": false,
         "statusHeight": 0
       },
@@ -555,7 +511,7 @@
         "primary": "events",
         "center": {
           "width": 374,
-          "height": 72,
+          "height": 36,
           "hidden": false
         },
         "events": {
@@ -568,15 +524,11 @@
           "height": 0,
           "hidden": true
         },
-        "eventSide": {
-          "width": 0,
-          "height": 0,
-          "hidden": true
-        },
+        "eventSide": null,
         "eventLayout": "stack",
         "networksColumn": {
           "width": 374,
-          "height": 542,
+          "height": 578,
           "hidden": false
         },
         "codeField": {
@@ -584,7 +536,7 @@
           "height": 0,
           "hidden": true
         },
-        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedName": "LongNorthernNameForNarrowHeaderEllipsisCheck0013",
         "selectedReachable": false,
         "statusHeight": 0
       },
@@ -605,7 +557,7 @@
         "primary": "events",
         "center": {
           "width": 884,
-          "height": 72,
+          "height": 36,
           "hidden": false
         },
         "events": {
@@ -618,15 +570,11 @@
           "height": 0,
           "hidden": true
         },
-        "eventSide": {
-          "width": 0,
-          "height": 0,
-          "hidden": true
-        },
+        "eventSide": null,
         "eventLayout": "stack",
         "networksColumn": {
           "width": 884,
-          "height": 742,
+          "height": 778,
           "hidden": false
         },
         "codeField": {
@@ -634,7 +582,7 @@
           "height": 0,
           "hidden": true
         },
-        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedName": "LongNorthernNameForNarrowHeaderEllipsisCheck0013",
         "selectedReachable": true,
         "statusHeight": 0
       },
@@ -648,7 +596,7 @@
         "primary": "code",
         "center": {
           "width": 884,
-          "height": 72,
+          "height": 36,
           "hidden": false
         },
         "events": {
@@ -661,15 +609,11 @@
           "height": 0,
           "hidden": true
         },
-        "eventSide": {
-          "width": 0,
-          "height": 0,
-          "hidden": true
-        },
+        "eventSide": null,
         "eventLayout": "stack",
         "networksColumn": {
           "width": 884,
-          "height": 742,
+          "height": 778,
           "hidden": false
         },
         "codeField": {
@@ -677,7 +621,7 @@
           "height": 0,
           "hidden": true
         },
-        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedName": "LongNorthernNameForNarrowHeaderEllipsisCheck0013",
         "selectedReachable": false,
         "statusHeight": 0
       },
@@ -704,11 +648,7 @@
           "height": 0,
           "hidden": true
         },
-        "eventSide": {
-          "width": 0,
-          "height": 0,
-          "hidden": true
-        },
+        "eventSide": null,
         "eventLayout": "stack",
         "networksColumn": {
           "width": 0,
@@ -717,10 +657,10 @@
         },
         "codeField": {
           "width": 864,
-          "height": 758,
+          "height": 794,
           "hidden": false
         },
-        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedName": "LongNorthernNameForNarrowHeaderEllipsisCheck0013",
         "selectedReachable": false,
         "statusHeight": 0
       },
@@ -739,19 +679,15 @@
         },
         "events": {
           "width": 882,
-          "height": 758,
+          "height": 794,
           "hidden": false
         },
         "eventField": {
           "width": 616,
-          "height": 719,
+          "height": 755,
           "hidden": false
         },
-        "eventSide": {
-          "width": 240,
-          "height": 758,
-          "hidden": false
-        },
+        "eventSide": null,
         "eventLayout": "split",
         "networksColumn": {
           "width": 0,
@@ -763,7 +699,7 @@
           "height": 0,
           "hidden": true
         },
-        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedName": "LongNorthernNameForNarrowHeaderEllipsisCheck0013",
         "selectedReachable": false,
         "statusHeight": 0
       },
@@ -777,7 +713,7 @@
         "primary": "events",
         "center": {
           "width": 884,
-          "height": 72,
+          "height": 36,
           "hidden": false
         },
         "events": {
@@ -790,15 +726,11 @@
           "height": 0,
           "hidden": true
         },
-        "eventSide": {
-          "width": 0,
-          "height": 0,
-          "hidden": true
-        },
+        "eventSide": null,
         "eventLayout": "split",
         "networksColumn": {
           "width": 884,
-          "height": 742,
+          "height": 778,
           "hidden": false
         },
         "codeField": {
@@ -806,7 +738,7 @@
           "height": 0,
           "hidden": true
         },
-        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedName": "LongNorthernNameForNarrowHeaderEllipsisCheck0013",
         "selectedReachable": false,
         "statusHeight": 0
       },
@@ -820,7 +752,7 @@
         "primary": "events",
         "center": {
           "width": 884,
-          "height": 72,
+          "height": 36,
           "hidden": false
         },
         "events": {
@@ -833,15 +765,11 @@
           "height": 0,
           "hidden": true
         },
-        "eventSide": {
-          "width": 0,
-          "height": 0,
-          "hidden": true
-        },
+        "eventSide": null,
         "eventLayout": "split",
         "networksColumn": {
           "width": 884,
-          "height": 742,
+          "height": 778,
           "hidden": false
         },
         "codeField": {
@@ -849,7 +777,7 @@
           "height": 0,
           "hidden": true
         },
-        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedName": "LongNorthernNameForNarrowHeaderEllipsisCheck0013",
         "selectedReachable": false,
         "statusHeight": 0
       },
@@ -875,19 +803,15 @@
         },
         "events": {
           "width": 363,
-          "height": 697,
+          "height": 727,
           "hidden": false
         },
         "eventField": {
           "width": 345,
-          "height": 648,
+          "height": 678,
           "hidden": false
         },
-        "eventSide": {
-          "width": 0,
-          "height": 0,
-          "hidden": true
-        },
+        "eventSide": null,
         "eventLayout": "stack",
         "networksColumn": {
           "width": 256,
@@ -899,7 +823,7 @@
           "height": 0,
           "hidden": true
         },
-        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedName": "LongNorthernNameForNarrowHeaderEllipsisCheck0013",
         "selectedReachable": true,
         "statusHeight": 0
       },
@@ -926,11 +850,7 @@
           "height": 0,
           "hidden": true
         },
-        "eventSide": {
-          "width": 0,
-          "height": 0,
-          "hidden": true
-        },
+        "eventSide": null,
         "eventLayout": "stack",
         "networksColumn": {
           "width": 256,
@@ -939,10 +859,10 @@
         },
         "codeField": {
           "width": 345,
-          "height": 697,
+          "height": 727,
           "hidden": false
         },
-        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedName": "LongNorthernNameForNarrowHeaderEllipsisCheck0013",
         "selectedReachable": true,
         "statusHeight": 0
       },
@@ -969,11 +889,7 @@
           "height": 0,
           "hidden": true
         },
-        "eventSide": {
-          "width": 0,
-          "height": 0,
-          "hidden": true
-        },
+        "eventSide": null,
         "eventLayout": "stack",
         "networksColumn": {
           "width": 0,
@@ -982,10 +898,10 @@
         },
         "codeField": {
           "width": 617,
-          "height": 697,
+          "height": 727,
           "hidden": false
         },
-        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedName": "LongNorthernNameForNarrowHeaderEllipsisCheck0013",
         "selectedReachable": true,
         "statusHeight": 0
       },
@@ -1004,19 +920,15 @@
         },
         "events": {
           "width": 635,
-          "height": 697,
+          "height": 727,
           "hidden": false
         },
         "eventField": {
           "width": 617,
-          "height": 648,
+          "height": 678,
           "hidden": false
         },
-        "eventSide": {
-          "width": 0,
-          "height": 0,
-          "hidden": true
-        },
+        "eventSide": null,
         "eventLayout": "stack",
         "networksColumn": {
           "width": 0,
@@ -1028,7 +940,7 @@
           "height": 0,
           "hidden": true
         },
-        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedName": "LongNorthernNameForNarrowHeaderEllipsisCheck0013",
         "selectedReachable": true,
         "statusHeight": 0
       },
@@ -1047,19 +959,15 @@
         },
         "events": {
           "width": 363,
-          "height": 697,
+          "height": 727,
           "hidden": false
         },
         "eventField": {
           "width": 345,
-          "height": 648,
+          "height": 678,
           "hidden": false
         },
-        "eventSide": {
-          "width": 0,
-          "height": 0,
-          "hidden": true
-        },
+        "eventSide": null,
         "eventLayout": "stack",
         "networksColumn": {
           "width": 256,
@@ -1071,7 +979,7 @@
           "height": 0,
           "hidden": true
         },
-        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedName": "LongNorthernNameForNarrowHeaderEllipsisCheck0013",
         "selectedReachable": true,
         "statusHeight": 0
       },
@@ -1090,19 +998,15 @@
         },
         "events": {
           "width": 363,
-          "height": 697,
+          "height": 727,
           "hidden": false
         },
         "eventField": {
           "width": 345,
-          "height": 648,
+          "height": 678,
           "hidden": false
         },
-        "eventSide": {
-          "width": 0,
-          "height": 0,
-          "hidden": true
-        },
+        "eventSide": null,
         "eventLayout": "stack",
         "networksColumn": {
           "width": 256,
@@ -1114,7 +1018,7 @@
           "height": 0,
           "hidden": true
         },
-        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedName": "LongNorthernNameForNarrowHeaderEllipsisCheck0013",
         "selectedReachable": true,
         "statusHeight": 0
       },
@@ -1140,19 +1044,15 @@
         },
         "events": {
           "width": 486,
-          "height": 697,
+          "height": 727,
           "hidden": false
         },
         "eventField": {
           "width": 468,
-          "height": 648,
+          "height": 678,
           "hidden": false
         },
-        "eventSide": {
-          "width": 0,
-          "height": 0,
-          "hidden": true
-        },
+        "eventSide": null,
         "eventLayout": "stack",
         "networksColumn": {
           "width": 256,
@@ -1164,7 +1064,7 @@
           "height": 0,
           "hidden": true
         },
-        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedName": "LongNorthernNameForNarrowHeaderEllipsisCheck0013",
         "selectedReachable": true,
         "statusHeight": 0
       },
@@ -1191,11 +1091,7 @@
           "height": 0,
           "hidden": true
         },
-        "eventSide": {
-          "width": 0,
-          "height": 0,
-          "hidden": true
-        },
+        "eventSide": null,
         "eventLayout": "stack",
         "networksColumn": {
           "width": 256,
@@ -1204,10 +1100,10 @@
         },
         "codeField": {
           "width": 468,
-          "height": 697,
+          "height": 727,
           "hidden": false
         },
-        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedName": "LongNorthernNameForNarrowHeaderEllipsisCheck0013",
         "selectedReachable": true,
         "statusHeight": 0
       },
@@ -1234,11 +1130,7 @@
           "height": 0,
           "hidden": true
         },
-        "eventSide": {
-          "width": 0,
-          "height": 0,
-          "hidden": true
-        },
+        "eventSide": null,
         "eventLayout": "stack",
         "networksColumn": {
           "width": 0,
@@ -1247,10 +1139,10 @@
         },
         "codeField": {
           "width": 740,
-          "height": 697,
+          "height": 727,
           "hidden": false
         },
-        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedName": "LongNorthernNameForNarrowHeaderEllipsisCheck0013",
         "selectedReachable": true,
         "statusHeight": 0
       },
@@ -1269,19 +1161,15 @@
         },
         "events": {
           "width": 758,
-          "height": 697,
+          "height": 727,
           "hidden": false
         },
         "eventField": {
           "width": 492,
-          "height": 648,
+          "height": 678,
           "hidden": false
         },
-        "eventSide": {
-          "width": 240,
-          "height": 697,
-          "hidden": false
-        },
+        "eventSide": null,
         "eventLayout": "split",
         "networksColumn": {
           "width": 0,
@@ -1293,7 +1181,7 @@
           "height": 0,
           "hidden": true
         },
-        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedName": "LongNorthernNameForNarrowHeaderEllipsisCheck0013",
         "selectedReachable": true,
         "statusHeight": 0
       },
@@ -1312,19 +1200,15 @@
         },
         "events": {
           "width": 486,
-          "height": 697,
+          "height": 727,
           "hidden": false
         },
         "eventField": {
           "width": 468,
-          "height": 648,
+          "height": 678,
           "hidden": false
         },
-        "eventSide": {
-          "width": 0,
-          "height": 0,
-          "hidden": true
-        },
+        "eventSide": null,
         "eventLayout": "stack",
         "networksColumn": {
           "width": 256,
@@ -1336,7 +1220,7 @@
           "height": 0,
           "hidden": true
         },
-        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedName": "LongNorthernNameForNarrowHeaderEllipsisCheck0013",
         "selectedReachable": true,
         "statusHeight": 0
       },
@@ -1355,19 +1239,15 @@
         },
         "events": {
           "width": 486,
-          "height": 697,
+          "height": 727,
           "hidden": false
         },
         "eventField": {
           "width": 468,
-          "height": 648,
+          "height": 678,
           "hidden": false
         },
-        "eventSide": {
-          "width": 0,
-          "height": 0,
-          "hidden": true
-        },
+        "eventSide": null,
         "eventLayout": "stack",
         "networksColumn": {
           "width": 256,
@@ -1379,7 +1259,7 @@
           "height": 0,
           "hidden": true
         },
-        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedName": "LongNorthernNameForNarrowHeaderEllipsisCheck0013",
         "selectedReachable": true,
         "statusHeight": 0
       },
@@ -1405,19 +1285,15 @@
         },
         "events": {
           "width": 771,
-          "height": 697,
+          "height": 727,
           "hidden": false
         },
         "eventField": {
           "width": 505,
-          "height": 648,
+          "height": 678,
           "hidden": false
         },
-        "eventSide": {
-          "width": 240,
-          "height": 697,
-          "hidden": false
-        },
+        "eventSide": null,
         "eventLayout": "split",
         "networksColumn": {
           "width": 387,
@@ -1429,7 +1305,7 @@
           "height": 0,
           "hidden": true
         },
-        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedName": "LongNorthernNameForNarrowHeaderEllipsisCheck0013",
         "selectedReachable": true,
         "statusHeight": 0
       },
@@ -1456,11 +1332,7 @@
           "height": 0,
           "hidden": true
         },
-        "eventSide": {
-          "width": 0,
-          "height": 0,
-          "hidden": true
-        },
+        "eventSide": null,
         "eventLayout": "split",
         "networksColumn": {
           "width": 387,
@@ -1469,10 +1341,10 @@
         },
         "codeField": {
           "width": 753,
-          "height": 697,
+          "height": 727,
           "hidden": false
         },
-        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedName": "LongNorthernNameForNarrowHeaderEllipsisCheck0013",
         "selectedReachable": true,
         "statusHeight": 0
       },
@@ -1499,11 +1371,7 @@
           "height": 0,
           "hidden": true
         },
-        "eventSide": {
-          "width": 0,
-          "height": 0,
-          "hidden": true
-        },
+        "eventSide": null,
         "eventLayout": "split",
         "networksColumn": {
           "width": 0,
@@ -1512,10 +1380,10 @@
         },
         "codeField": {
           "width": 1156,
-          "height": 697,
+          "height": 727,
           "hidden": false
         },
-        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedName": "LongNorthernNameForNarrowHeaderEllipsisCheck0013",
         "selectedReachable": true,
         "statusHeight": 0
       },
@@ -1534,19 +1402,15 @@
         },
         "events": {
           "width": 1174,
-          "height": 697,
+          "height": 727,
           "hidden": false
         },
         "eventField": {
           "width": 908,
-          "height": 648,
+          "height": 678,
           "hidden": false
         },
-        "eventSide": {
-          "width": 240,
-          "height": 697,
-          "hidden": false
-        },
+        "eventSide": null,
         "eventLayout": "split",
         "networksColumn": {
           "width": 0,
@@ -1558,7 +1422,7 @@
           "height": 0,
           "hidden": true
         },
-        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedName": "LongNorthernNameForNarrowHeaderEllipsisCheck0013",
         "selectedReachable": true,
         "statusHeight": 0
       },
@@ -1577,19 +1441,15 @@
         },
         "events": {
           "width": 771,
-          "height": 697,
+          "height": 727,
           "hidden": false
         },
         "eventField": {
           "width": 505,
-          "height": 648,
+          "height": 678,
           "hidden": false
         },
-        "eventSide": {
-          "width": 240,
-          "height": 697,
-          "hidden": false
-        },
+        "eventSide": null,
         "eventLayout": "split",
         "networksColumn": {
           "width": 387,
@@ -1601,7 +1461,7 @@
           "height": 0,
           "hidden": true
         },
-        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedName": "LongNorthernNameForNarrowHeaderEllipsisCheck0013",
         "selectedReachable": true,
         "statusHeight": 0
       },
@@ -1620,19 +1480,15 @@
         },
         "events": {
           "width": 771,
-          "height": 697,
+          "height": 727,
           "hidden": false
         },
         "eventField": {
           "width": 505,
-          "height": 648,
+          "height": 678,
           "hidden": false
         },
-        "eventSide": {
-          "width": 240,
-          "height": 697,
-          "hidden": false
-        },
+        "eventSide": null,
         "eventLayout": "split",
         "networksColumn": {
           "width": 387,
@@ -1644,7 +1500,7 @@
           "height": 0,
           "hidden": true
         },
-        "selectedName": "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013",
+        "selectedName": "LongNorthernNameForNarrowHeaderEllipsisCheck0013",
         "selectedReachable": true,
         "statusHeight": 0
       },
@@ -1685,7 +1541,7 @@
   },
   "retype": {
     "route": "/",
-    "section": "Пустой",
+    "section": "Empty",
     "escapeKeepsLocal": true,
     "appliedBothWays": true,
     "typeDialogModal": true
@@ -1782,22 +1638,6 @@
           "width": "1px"
         }
       ],
-      "debugTabs": [
-        {
-          "pressed": "false",
-          "color": "rgb(168, 177, 159)",
-          "border": "rgb(62, 69, 59)",
-          "background": "rgb(41, 46, 40)",
-          "width": "1px"
-        },
-        {
-          "pressed": "true",
-          "color": "rgb(231, 182, 108)",
-          "border": "rgb(231, 182, 108)",
-          "background": "rgb(41, 46, 40)",
-          "width": "1px"
-        }
-      ],
       "focused": {
         "outline": "1px",
         "offset": "1px",
@@ -1847,22 +1687,6 @@
         "border": "1px solid rgb(62, 69, 59)"
       },
       "direction": [
-        {
-          "pressed": "false",
-          "color": "rgb(168, 177, 159)",
-          "border": "rgb(62, 69, 59)",
-          "background": "rgb(41, 46, 40)",
-          "width": "1px"
-        },
-        {
-          "pressed": "true",
-          "color": "rgb(231, 182, 108)",
-          "border": "rgb(231, 182, 108)",
-          "background": "rgb(41, 46, 40)",
-          "width": "1px"
-        }
-      ],
-      "debugTabs": [
         {
           "pressed": "false",
           "color": "rgb(168, 177, 159)",

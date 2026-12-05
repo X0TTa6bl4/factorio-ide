@@ -1,14 +1,14 @@
 {
   "seed": 1,
   "beforeOrder": [
-    "Основная схема",
-    "Северная",
-    "Южная"
+    "Main",
+    "North",
+    "South"
   ],
   "afterOrder": [
-    "Основная схема",
-    "Южная",
-    "Северная"
+    "Main",
+    "South",
+    "North"
   ],
   "devices": [
     {

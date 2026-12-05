@@ -1,25 +1,33 @@
 {
-  "description": "Эпик 0009 — workbench-ui-polish (ветка main).",
+  "description": "Эпики 0010 (workbench-ux-review) и 0011 (event-and-network-cleanup).",
   "phases": [
     {
-      "epic": "0009",
+      "epic": "0010",
+      "mode": "remaining",
+      "order": "explicit",
       "tasks": [
         "0001",
         "0002",
-        "0004",
         "0003",
+        "0004",
         "0005",
-        "0007",
-        "0008",
         "0006",
-        "0009",
-        "0010",
-        "0012",
-        "0011",
-        "0013"
-      ],
+        "0007"
+      ]
+    },
+    {
+      "epic": "0011",
       "mode": "remaining",
-      "order": "explicit"
+      "order": "explicit",
+      "tasks": [
+        "0001",
+        "0002",
+        "0003",
+        "0004",
+        "0005",
+        "0006",
+        "0007"
+      ]
     }
   ]
 }
