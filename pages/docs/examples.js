@@ -119,7 +119,7 @@ function editExample() {
       tipButton("docs-demo-redo", "Повторить правку", labels.redo, REDO, true),
     ]),
     editRow("События", "Форматирование сценария", [
-      tipButton("docs-demo-format-events", "Форматировать код", labels.format, FORMAT, true),
+      tipButton("docs-demo-format-events", "Форматировать код", labels.format, FORMAT),
     ]),
   );
   return stack;
