@@ -1,0 +1,18 @@
+<section class="fl-panel" aria-labelledby="event-block-editor-title">
+  <div class="fl-panel__head"><h3 id="event-block-editor-title">События</h3></div>
+  <div class="fl-panel__body">
+    <label class="fl-sr" for="event-block-sample">Код событий</label>
+    <div class="fl-editor">
+      <div class="fl-editor__gutter" aria-hidden="true">01<br>02<br>03<br>04<br>05<br>06<br>07<br>08<br>09</div>
+      <textarea id="event-block-sample" class="fl-textarea" rows="9" spellcheck="false" wrap="off">Arrivals {
+  public arrivedTrains = [];
+  after() {
+    const message = this.messages.getNew();
+    if (message?.type === "прибыл") {
+      this.state.arrivedTrains.push(message.data.train);
+    }
+  }
+}</textarea>
+    </div>
+  </div>
+</section>

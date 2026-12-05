@@ -1,0 +1,20 @@
+<section class="fl-panel" aria-labelledby="section-name-title">
+  <div class="fl-panel__head"><h3 id="section-name-title">Имя раздела</h3></div>
+  <div class="fl-panel__body fl-stack">
+    <div class="fl-field">
+      <label for="section-name-valid">Имя раздела</label>
+      <input class="fl-input" id="section-name-valid" value="NorthStation" aria-describedby="section-name-help" spellcheck="false">
+      <p class="fl-field__hint" id="section-name-help">Английское имя в PascalCase. Оно должно быть уникальным во всём проекте.</p>
+    </div>
+    <div class="fl-field">
+      <label for="section-name-conflict">Имя раздела</label>
+      <input class="fl-input" id="section-name-conflict" value="NorthStation" aria-invalid="true" aria-describedby="section-name-error" spellcheck="false">
+      <p class="fl-field__error fl-red" id="section-name-error">Раздел NorthStation уже есть в проекте.</p>
+    </div>
+    <div class="fl-field">
+      <label for="section-name-format">Имя раздела</label>
+      <input class="fl-input" id="section-name-format" value="north station" aria-invalid="true" aria-describedby="section-name-format-error" spellcheck="false">
+      <p class="fl-field__error fl-red" id="section-name-format-error">Напишите имя латиницей в PascalCase, например NorthStation.</p>
+    </div>
+  </div>
+</section>

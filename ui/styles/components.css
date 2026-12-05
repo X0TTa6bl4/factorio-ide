@@ -46,6 +46,7 @@ svg { width: 18px; height: 18px; flex: 0 0 auto; fill: none; stroke: currentColo
 .fl-panel__foot { padding: 12px 20px; border-top: 1px solid var(--fl-border); color: var(--fl-muted); font-size: 12px; }
 .fl-field { display: grid; gap: 6px; min-width: 0; font-weight: 500; }
 .fl-field__hint { color: var(--fl-muted); font-size: 12px; font-weight: 400; }
+.fl-field__error { margin: 0; font-size: 12px; font-weight: 400; }
 .fl-input, .fl-select, .fl-textarea { width: 100%; min-width: 0; min-height: 42px; border: 1px solid var(--fl-border); border-radius: 5px; background: var(--fl-inset); color: var(--fl-text); padding: 9px 11px; }
 .fl-input::placeholder, .fl-textarea::placeholder { color: var(--fl-muted); opacity: .8; }
 .fl-input[aria-invalid="true"] { border-color: var(--fl-red); }
@@ -215,6 +216,8 @@ html.fl-drawer-open, html.fl-drawer-open body { overflow: hidden; }
 .fl-editor__paint .type,
 .fl-docs__token .kw,
 .fl-docs__token .type { color: var(--fl-accent); }
+.fl-editor__paint .method,
+.fl-docs__token .method,
 .fl-editor__paint .prop,
 .fl-docs__token .prop { color: var(--fl-blue); }
 .fl-editor__paint .str,
@@ -270,6 +273,34 @@ html.fl-drawer-open, html.fl-drawer-open body { overflow: hidden; }
   text-decoration-color: var(--fl-red);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
+}
+.fl-editor__paint .fl-index-anchor {
+  position: relative;
+  display: inline-block;
+  width: 0;
+  height: 1em;
+  vertical-align: text-bottom;
+  overflow: visible;
+  pointer-events: none;
+  user-select: none;
+}
+.fl-editor__row:has(.fl-index-anchor) { overflow: visible; }
+.fl-editor__paint .fl-index-anchor > .fl-combinator-index {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  display: inline-block;
+  margin-inline-start: 6px;
+  padding-inline: 5px;
+  border-radius: 4px;
+  background: var(--fl-raised);
+  color: var(--fl-muted);
+  font: inherit;
+  line-height: 1.4;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
 }
 .fl-editor__sample {
   position: relative;
@@ -378,8 +409,14 @@ html[data-code-wrap="on"] .fl-editor__gutter { display: flex; flex-direction: co
 .fl-settings .fl-panel__head,
 .fl-settings .fl-panel__foot { min-width: 0; }
 .fl-settings .fl-panel__body { display: grid; gap: 12px; }
-.fl-settings .fl-panel__foot { display: flex; justify-content: flex-end; margin-top: auto; }
-.fl-settings .fl-panel__foot .fl-button { min-width: 0; white-space: normal; }
+.fl-settings .fl-panel__foot { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; margin-top: auto; }
+.fl-settings .fl-panel__foot [data-settings-reset] { margin-right: auto; }
+.fl-settings .fl-panel__foot .fl-button { min-width: 0; font-size: 14px; white-space: normal; }
+.fl-dialog > form.fl-settings { flex: 1 1 auto; overflow: hidden; }
+.fl-dialog > form.fl-settings > .fl-panel__head,
+.fl-dialog > form.fl-settings > .fl-panel__foot { flex: none; background: var(--fl-surface); }
+.fl-dialog > form.fl-settings > .fl-panel__head { position: static; }
+.fl-dialog > form.fl-settings > .fl-panel__body { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; }
 .fl-settings__group,
 .fl-settings__field,
 .fl-settings__sizes,

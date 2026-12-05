@@ -20,6 +20,15 @@
 
 ## Расположение
 
+Образцы для эпика 0012 в [каталоге](index.html#run-inspection):
+
+- [Редактор событий](index.html#event-block-sample-preview) и [HTML](components/event-block-editor.html) показывают именованный блок в коде и компактную шапку.
+- [Имя раздела](index.html#section-name-preview) и [HTML](components/section-name-field.html) показывают подсказку формата и состояние конфликта.
+- [Индексы комбинаторов](index.html#runtime-index-preview) и [HTML](components/runtime-combinator-index.html) показывают строку до запуска и метки во время прогона.
+- [Сигналы и вклады](index.html#live-signals-preview) и [HTML](components/live-signal-table.html) показывают границы сетей и раскрытие нулевой суммы. Нажатие на `signal-A` показывает `Test1.A1 +1` и `Test2.D2 −1`.
+
+Таблица и метки используют [общие стили](styles/run-inspection.css). Каталог показывает состояния на демонстрационных данных.
+
 ```text
 ui/
   components/          # Канонические HTML-фрагменты

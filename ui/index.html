@@ -7,13 +7,14 @@
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./styles/tokens.css"><link rel="stylesheet" href="./styles/components.css"><link rel="stylesheet" href="./styles/layout.css">
   <link rel="stylesheet" href="./styles/docs.css"><link rel="stylesheet" href="./styles/compact.css">
+  <link rel="stylesheet" href="./styles/run-inspection.css">
   <script type="module" src="./scripts/catalog.js"></script>
 </head>
 <body>
   <a class="fl-skip" href="#main">Перейти к содержимому</a>
   <header class="fl-topbar"><a class="fl-brand" href="./index.html"><span class="fl-brand__mark" aria-hidden="true">ƒ.</span>f logic</a><span class="fl-badge">UI / 0.1</span><nav class="fl-topnav" aria-label="Основная навигация"><a href="../index.html">Редактор</a><a href="../pages/examples/index.html">Примеры</a><a href="./index.html" aria-current="page">Библиотека</a><a href="./workspace.html">Пример страницы <span aria-hidden="true">↗</span></a></nav></header>
   <div class="fl-library">
-    <aside class="fl-sidebar"><details class="fl-sidebar__fold" open><summary>Разделы</summary><span class="fl-sidebar__label">Компоненты</span><nav aria-label="Разделы библиотеки"><a href="#foundation"><span>01</span>Основа</a><a href="#actions"><span>02</span>Действия</a><a href="#forms"><span>03</span>Формы</a><a href="#networks"><span>04</span>Сети и сигналы</a><a href="#devices"><span>05</span>Комбинаторы</a><a href="#runtime"><span>06</span>Симуляция</a><a href="#editor"><span>07</span>Редактор</a><a href="#feedback"><span>08</span>Обратная связь</a><a href="#overlays"><span>09</span>Диалоги</a><a href="#release"><span>10</span>Выпуск</a><a href="#project"><span>11</span>Схема</a><a href="#documentation"><span>12</span>Документация</a><a href="#compact"><span>13</span>Компактный UI</a></nav><hr class="fl-divider"><p class="fl-field__hint" style="padding-inline: 12px">HTML + CSS<br>Нативные ES-модули<br>Без внешних ресурсов</p></details></aside>
+    <aside class="fl-sidebar"><details class="fl-sidebar__fold" open><summary>Разделы</summary><span class="fl-sidebar__label">Компоненты</span><nav aria-label="Разделы библиотеки"><a href="#foundation"><span>01</span>Основа</a><a href="#actions"><span>02</span>Действия</a><a href="#forms"><span>03</span>Формы</a><a href="#networks"><span>04</span>Сети и сигналы</a><a href="#devices"><span>05</span>Комбинаторы</a><a href="#runtime"><span>06</span>Симуляция</a><a href="#editor"><span>07</span>Редактор</a><a href="#feedback"><span>08</span>Обратная связь</a><a href="#overlays"><span>09</span>Диалоги</a><a href="#release"><span>10</span>Выпуск</a><a href="#project"><span>11</span>Схема</a><a href="#documentation"><span>12</span>Документация</a><a href="#compact"><span>13</span>Компактный UI</a><a href="#run-inspection">События и сигналы прогона</a></nav><hr class="fl-divider"><p class="fl-field__hint" style="padding-inline: 12px">HTML + CSS<br>Нативные ES-модули<br>Без внешних ресурсов</p></details></aside>
     <main class="fl-main" id="main">
       <div class="fl-hero"><h1>Библиотека</h1><p class="fl-hero__text">Элементы рабочих страниц. Описание разделов и исходники прокручиваются в этой колонке.</p><div class="fl-row"><a class="fl-button fl-button--primary" href="./workspace.html">Пример страницы</a><a class="fl-button" href="#networks">Элементы</a></div></div>
 
@@ -30,6 +31,16 @@
       <section class="fl-section" id="runtime"><div class="fl-section__head"><div><h2><span class="fl-section__number">06</span>Симуляция и наблюдение</h2><p>Пульт управления, агрегат сети и выбор тика. Значения ниже демонстрационные.</p></div></div><div class="fl-stack"><div data-ui="simulation-toolbar" data-show-source></div><div class="fl-grid"><div data-ui="signal-table" data-show-source></div><div data-ui="timeline" data-show-source></div></div></div></section>
 
       <section class="fl-section" id="editor"><div class="fl-section__head"><div><h2><span class="fl-section__number">07</span>Редактор</h2><p>Редактор, меню подсказок, правая колонка и сворачиваемые панели. Клик в код не рисует рамку; клавиатурный фокус остаётся на каркасе. Разбор текста подключают рабочие страницы.</p></div></div><div data-ui="code-editor" data-show-source></div><div data-ui="display-settings" data-show-source></div><div data-ui="editor-inspector" data-show-source></div><div class="fl-grid" style="margin-top: 16px"><div data-ui="suggest" data-show-source></div><div data-ui="panel" data-show-source></div></div></section>
+
+      <section class="fl-section" id="run-inspection">
+        <div class="fl-section__head"><h2>События и сигналы прогона</h2></div>
+        <div class="fl-stack">
+          <div id="event-block-sample-preview" data-ui="event-block-editor" data-show-source></div>
+          <div id="section-name-preview" data-ui="section-name-field" data-show-source></div>
+          <div id="runtime-index-preview" data-ui="runtime-combinator-index" data-show-source></div>
+          <div id="live-signals-preview" data-ui="live-signal-table" data-show-source></div>
+        </div>
+      </section>
 
       <section class="fl-section" id="feedback"><div class="fl-section__head"><div><h2><span class="fl-section__number">08</span>Обратная связь</h2><p>Строка диагностики: успех, одна ошибка, несколько и открытый список. Ниже — карточки уведомлений.</p></div></div><div class="fl-grid"><div data-ui="diagnostics" data-show-source></div><div data-ui="empty-loading" data-show-source></div></div></section>
 

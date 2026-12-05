@@ -160,7 +160,7 @@ function wireDemo() {
         if (first && !list.hidden) { event.preventDefault(); first.focus(); }
       }
     });
-    document.addEventListener("pointerdown", event => {
+    document.addEventListener("click", event => {
       if (root.contains(event.target)) return;
       finish("клику");
     });
@@ -243,5 +243,12 @@ if (results.some(result => result.status === "rejected")) {
   wireDemo();
   mountCompact(document);
   document.querySelectorAll("[data-docs]").forEach(mountDocumentation);
+  document.querySelectorAll("[data-signal-disclosure]").forEach(button => {
+    const row = document.getElementById(button.getAttribute("aria-controls"));
+    button.addEventListener("click", () => {
+      row.hidden = !row.hidden;
+      button.setAttribute("aria-expanded", String(!row.hidden));
+    });
+  });
   document.documentElement.dataset.uiReady = "true";
 }

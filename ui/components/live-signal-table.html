@@ -1,0 +1,28 @@
+<section class="fl-panel" aria-labelledby="live-signals-sample-title">
+  <div class="fl-panel__head"><h3 id="live-signals-sample-title">Сети</h3></div>
+  <div class="fl-table-wrap">
+    <table class="fl-table fl-live-signals">
+      <caption class="fl-sr">Сигналы и вклады комбинаторов</caption>
+      <thead><tr><th scope="col">Сеть</th><th scope="col">Сигнал</th><th scope="col">Значение</th></tr></thead>
+      <tbody>
+        <tr class="fl-live-signals__row">
+          <th scope="rowgroup">green_1</th>
+          <td><button type="button" class="fl-live-signals__toggle" data-signal-disclosure aria-expanded="false" aria-controls="signal-a-sources"><span class="fl-live-signals__chevron" aria-hidden="true"></span>signal-A</button></td>
+          <td class="fl-live-signals__value">0</td>
+        </tr>
+        <tr id="signal-a-sources" hidden><td></td><td colspan="2">
+          <dl class="fl-live-signals__sources" aria-label="Вклады в signal-A">
+            <div><dt>Test1.A1</dt><dd>+1</dd></div>
+            <div><dt>Test2.D2</dt><dd>−1</dd></div>
+          </dl>
+        </td></tr>
+        <tr class="fl-live-signals__row"><td></td><td><button type="button" class="fl-live-signals__toggle" data-signal-disclosure aria-expanded="false" aria-controls="signal-b-sources"><span class="fl-live-signals__chevron" aria-hidden="true"></span>signal-B</button></td><td class="fl-live-signals__value">2</td></tr>
+        <tr id="signal-b-sources" hidden><td></td><td colspan="2"><dl class="fl-live-signals__sources" aria-label="Вклады в signal-B"><div><dt>Test1.C3</dt><dd>+2</dd></div></dl></td></tr>
+      </tbody>
+      <tbody>
+        <tr class="fl-live-signals__row"><th scope="rowgroup">green_2</th><td><button type="button" class="fl-live-signals__toggle" data-signal-disclosure aria-expanded="false" aria-controls="signal-c-sources"><span class="fl-live-signals__chevron" aria-hidden="true"></span>signal-C</button></td><td class="fl-live-signals__value">7</td></tr>
+        <tr id="signal-c-sources" hidden><td></td><td colspan="2"><dl class="fl-live-signals__sources" aria-label="Вклады в signal-C"><div><dt>Test2.C3</dt><dd>+7</dd></div></dl></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
