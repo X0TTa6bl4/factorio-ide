@@ -128,7 +128,13 @@ export function createDisplaySettingsForm(session) {
   reset.className = "fl-button";
   reset.dataset.settingsReset = "true";
   reset.textContent = "Сбросить настройки";
-  foot.append(reset);
+  const done = document.createElement("button");
+  done.type = "submit";
+  done.value = "ok";
+  done.className = "fl-button fl-button--primary";
+  done.dataset.settingsDone = "true";
+  done.textContent = "Готово";
+  foot.append(reset, done);
 
   extra.append(formatSection.section);
   body.append(sizes, wrapGroup, notice, extra);

@@ -32,7 +32,7 @@ const ACTION = {
   "mixed-output": "Оставьте один вид выхода: constant либо red и green.",
   "mixed-source": "Оставьте у секции либо группу, либо filters.",
   "unknown-station": "Укажите объявленную станцию этой схемы.",
-  "script-error": "Проверьте init и main; произвольное исключение JavaScript сюда не расшифровывается.",
+  "script-error": "Проверьте указанное место в сценарии.",
   "invalid-run": "run содержит только every_tick и input_changed со значениями boolean.",
   "invalid-event-config": "Оставьте у событийного блока известные параметры.",
   "missing-field": "Добавьте это поле.",

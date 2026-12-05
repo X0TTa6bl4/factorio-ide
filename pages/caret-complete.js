@@ -23,7 +23,8 @@ export function mountCaretComplete(textarea, provider, { suggest = "caret" } = {
   let active = 0;
   let suppress = false;
   let composing = false;
-  let breakHandled = false;
+  let lineBreakFromKey = false;
+  let lineBreakConsumed = false;
   const limit = 80;
 
   function read() {
@@ -242,9 +243,14 @@ export function mountCaretComplete(textarea, provider, { suggest = "caret" } = {
   textarea.addEventListener("beforeinput", (event) => {
     if (composing || event.isComposing) return;
     if (event.inputType !== "insertLineBreak" && event.inputType !== "insertParagraph") return;
-    if (breakHandled) {
-      breakHandled = false;
+    if (lineBreakConsumed) {
+      lineBreakConsumed = false;
+      lineBreakFromKey = false;
       event.preventDefault();
+      return;
+    }
+    if (lineBreakFromKey) {
+      lineBreakFromKey = false;
       return;
     }
     if (!open) return;
@@ -254,7 +260,15 @@ export function mountCaretComplete(textarea, provider, { suggest = "caret" } = {
 
   textarea.addEventListener("keydown", (event) => {
     if (composing || event.isComposing) return;
-    if (event.key === "Enter") breakHandled = true;
+    if (event.key === "Enter") {
+      lineBreakFromKey = true;
+      if (open) {
+        lineBreakConsumed = true;
+        event.preventDefault();
+        accept();
+        return;
+      }
+    }
     const shortcut = (event.ctrlKey || event.metaKey) && event.key === " " && !event.altKey;
     if (shortcut) {
       event.preventDefault();
@@ -263,6 +277,10 @@ export function mountCaretComplete(textarea, provider, { suggest = "caret" } = {
     }
     if (event.key === "Tab" && !event.shiftKey) {
       event.preventDefault();
+      if (open && provider.acceptOnTab) {
+        accept();
+        return;
+      }
       const outcome = runFinish("tab");
       if (open) close("tab");
       if (outcome.handled) return;
@@ -298,14 +316,12 @@ export function mountCaretComplete(textarea, provider, { suggest = "caret" } = {
     } else if (event.key === "End") {
       event.preventDefault();
       moveTo(-1);
-    } else if (event.key === "Enter") {
-      breakHandled = true;
-      event.preventDefault();
-      accept();
     }
   });
   textarea.addEventListener("keyup", (event) => {
-    if (event.key === "Enter") breakHandled = false;
+    if (event.key !== "Enter") return;
+    lineBreakFromKey = false;
+    lineBreakConsumed = false;
   });
 
   menu.addEventListener("mousedown", (event) => {

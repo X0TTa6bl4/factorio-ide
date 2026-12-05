@@ -5,8 +5,11 @@ import {
   addDraftFolder,
   addDraftSection,
   moveDraftNode,
+  removeDraftNode,
   renameDraftNode,
   retypeDraftSection,
+  SECTION_NAME_HINT,
+  sectionNameProblem,
 } from "../../src/project-sections.js";
 import { previewTypeChange } from "../../src/section-compile.js";
 import { showPageDialog } from "../../ui/scripts/page-dialog.js";
@@ -24,6 +27,17 @@ function locate(nodes, id, parentId = null) {
     if (node.id === id) return { node, parentId, index };
     if (Array.isArray(node.children)) {
       const nested = locate(node.children, id, node.id);
+      if (nested) return nested;
+    }
+  }
+  return null;
+}
+
+function ancestorIds(nodes, id, trail = []) {
+  for (const node of nodes ?? []) {
+    if (node.id === id) return trail;
+    if (Array.isArray(node.children)) {
+      const nested = ancestorIds(node.children, id, [...trail, node.id]);
       if (nested) return nested;
     }
   }
@@ -80,16 +94,18 @@ export function mountProjectTree(doc, options) {
         <h2 id="tree-name-title">Название</h2>
       </div>
       <div class="fl-panel__body fl-stack">
-        <label class="fl-field">Название
+        <div class="fl-field">
+          <label id="tree-name-label" for="tree-name-input">Название</label>
           <input class="fl-input" id="tree-name-input" name="name" type="text" maxlength="120" autocomplete="off" spellcheck="false">
-        </label>
+          <p class="fl-field__hint" id="tree-name-hint" hidden>${SECTION_NAME_HINT}</p>
+          <p class="fl-field__error fl-red" id="tree-name-error" hidden></p>
+        </div>
         <fieldset class="fl-stack" id="tree-create-type" hidden>
           <legend>Тип раздела</legend>
           <label class="fl-check"><input type="radio" name="create-type" value="section" checked>Локальный</label>
           <label class="fl-check"><input type="radio" name="create-type" value="global-section">Глобальный</label>
           <p class="fl-field__hint" id="tree-create-hint">Все провода раздела доступны во всём проекте. Провода с такими же именами объединяются.</p>
         </fieldset>
-        <p class="fl-field__hint" id="tree-name-error" hidden></p>
       </div>
       <div class="fl-panel__foot fl-dialog__actions">
         <button class="fl-button fl-button--primary" id="tree-name-submit" type="submit" value="ok">Сохранить</button>
@@ -132,7 +148,28 @@ export function mountProjectTree(doc, options) {
         <button class="fl-button fl-button--primary" id="tree-type-apply" type="button">Применить</button>
       </div>
     </form>`;
-  doc.body.append(nameDialog, moveDialog, typeDialog);
+  const deleteDialog = doc.createElement("dialog");
+  deleteDialog.id = "tree-delete-dialog";
+  deleteDialog.className = "fl-dialog fl-dialog--name";
+  deleteDialog.setAttribute("aria-labelledby", "tree-delete-title");
+  deleteDialog.innerHTML = `
+    <form method="dialog">
+      <div class="fl-panel__head">
+        <h2 id="tree-delete-title">Удалить</h2>
+      </div>
+      <div class="fl-panel__body fl-stack">
+        <p id="tree-delete-prompt">Введите имя, чтобы подтвердить удаление.</p>
+        <label class="fl-field">Имя
+          <input class="fl-input" id="tree-delete-input" name="name" type="text" maxlength="120" autocomplete="off" spellcheck="false">
+        </label>
+        <p class="fl-field__hint" id="tree-delete-error" hidden></p>
+      </div>
+      <div class="fl-panel__foot fl-dialog__actions">
+        <button class="fl-button" id="tree-delete-submit" type="submit" value="ok">Удалить</button>
+        <button class="fl-button" type="submit" value="cancel" formnovalidate>Отмена</button>
+      </div>
+    </form>`;
+  doc.body.append(nameDialog, moveDialog, typeDialog, deleteDialog);
   const rowMenu = doc.createElement("div");
   rowMenu.id = "tree-row-menu";
   rowMenu.className = "fl-tree-menu";
@@ -143,11 +180,14 @@ export function mountProjectTree(doc, options) {
   let menuNodeId = null;
   let focusRowId = null;
   const nameTitle = nameDialog.querySelector("#tree-name-title");
+  const nameLabel = nameDialog.querySelector("#tree-name-label");
   const nameInput = nameDialog.querySelector("#tree-name-input");
+  const nameHint = nameDialog.querySelector("#tree-name-hint");
   const nameError = nameDialog.querySelector("#tree-name-error");
   const nameForm = nameDialog.querySelector("form");
   const nameSubmit = nameDialog.querySelector("#tree-name-submit");
   const createType = nameDialog.querySelector("#tree-create-type");
+  let nameCheck = { section: false, exceptId: null };
   const typePreview = typeDialog.querySelector("#tree-type-preview");
   const typeError = typeDialog.querySelector("#tree-type-error");
   const typeJump = typeDialog.querySelector("#tree-type-jump");
@@ -158,6 +198,11 @@ export function mountProjectTree(doc, options) {
   const moveTarget = moveDialog.querySelector("#tree-move-target");
   const moveError = moveDialog.querySelector("#tree-move-error");
   let moveChoice = null;
+  const deleteTitle = deleteDialog.querySelector("#tree-delete-title");
+  const deleteInput = deleteDialog.querySelector("#tree-delete-input");
+  const deleteError = deleteDialog.querySelector("#tree-delete-error");
+  const deleteForm = deleteDialog.querySelector("form");
+  let deleteExpected = "";
 
   function tree() {
     return options.nodes?.() ?? options.snapshot()?.tree ?? [];
@@ -368,10 +413,21 @@ export function mountProjectTree(doc, options) {
       ["move", "Переместить…"],
     ];
     if (node.type !== "folder") actions.push(["retype", "Изменить тип…"]);
-    rowMenu.replaceChildren(...actions.map(([action, label]) => button("", label, {
+    const items = actions.map(([action, label]) => button("", label, {
       "data-tree-action": action,
       role: "menuitem",
-    })));
+    }));
+    const block = removalBlock(node);
+    const remove = button("", "Удалить", {
+      "data-tree-action": "delete",
+      role: "menuitem",
+    });
+    if (block) {
+      remove.setAttribute("aria-disabled", "true");
+      remove.title = block;
+      remove.setAttribute("aria-label", `Удалить. ${block}`);
+    }
+    rowMenu.replaceChildren(...items, remove);
     rowMenu.hidden = false;
     placeRowMenu(trigger);
     rowMenu.querySelector("button")?.focus();
@@ -398,7 +454,7 @@ export function mountProjectTree(doc, options) {
     view.requestAnimationFrame(() => view.requestAnimationFrame(applyFocus));
   }
 
-  function renderNodes(nodes, full) {
+  function renderNodes(nodes, full, pathIds) {
     const list = doc.createElement("ul");
     list.className = "fl-tree-list";
     for (const node of nodes) {
@@ -407,6 +463,7 @@ export function mountProjectTree(doc, options) {
       item.dataset.nodeType = node.type;
       const row = doc.createElement("div");
       row.className = "fl-tree-row";
+      if (pathIds.has(node.id)) row.dataset.treePath = "true";
       if (node.type === "folder") {
         const open = expanded.has(node.id);
         const toggle = button("", "", {
@@ -421,7 +478,7 @@ export function mountProjectTree(doc, options) {
         row.append(toggle, rowActions(node));
         item.append(row);
         if (Array.isArray(node.children) && node.children.length > 0) {
-          const nested = renderNodes(node.children, full);
+          const nested = renderNodes(node.children, full, pathIds);
           nested.hidden = !open;
           item.append(nested);
         }
@@ -432,18 +489,29 @@ export function mountProjectTree(doc, options) {
           title: path,
           "aria-description": path,
         });
-        if (node.id === options.active()) openSection.setAttribute("aria-current", "true");
+        const current = node.id === options.active();
+        if (current) openSection.setAttribute("aria-current", "true");
         openSection.append(typeIcon(node.type));
         const label = doc.createElement("span");
         label.className = "fl-tree-node__name";
         label.textContent = node.name;
+        if (current) label.dataset.sectionName = "";
         openSection.append(label);
         if (node.type === "global-section") {
           const status = doc.createElement("span");
           status.className = "fl-sr";
           status.textContent = "Глобальный раздел";
+          if (current) status.dataset.sectionKind = "";
           openSection.append(status);
-        } else openSection.setAttribute("aria-description", path ? `Локальный раздел. ${path}` : "Локальный раздел");
+        } else {
+          openSection.setAttribute("aria-description", path ? `Локальный раздел. ${path}` : "Локальный раздел");
+          if (current) {
+            const kind = doc.createElement("span");
+            kind.dataset.sectionKind = "";
+            kind.hidden = true;
+            openSection.append(kind);
+          }
+        }
         row.append(openSection, rowActions(node));
         item.append(row);
       }
@@ -462,7 +530,12 @@ export function mountProjectTree(doc, options) {
       empty.className = "fl-muted";
       empty.textContent = "В проекте нет разделов";
       body.append(empty);
-    } else body.append(renderNodes(nodes, nodes));
+    } else {
+      const activeId = options.active();
+      const pathIds = new Set(ancestorIds(nodes, activeId) ?? []);
+      if (activeId) pathIds.add(activeId);
+      body.append(renderNodes(nodes, nodes, pathIds));
+    }
     if (!reportFolders) return;
     reportFolders = false;
     options.onFolders?.(folderIds(nodes));
@@ -474,21 +547,37 @@ export function mountProjectTree(doc, options) {
     return true;
   }
 
-  function askName(title, initial, hint, kind) {
+  function showNameError(message) {
+    const invalid = Boolean(message);
+    nameError.hidden = !invalid;
+    nameError.textContent = message ?? "";
+    if (invalid) nameInput.setAttribute("aria-invalid", "true");
+    else nameInput.removeAttribute("aria-invalid");
+    const described = [];
+    if (!nameHint.hidden) described.push(nameHint.id);
+    if (invalid) described.push(nameError.id);
+    if (described.length > 0) nameInput.setAttribute("aria-describedby", described.join(" "));
+    else nameInput.removeAttribute("aria-describedby");
+  }
+
+  function askName(title, initial, hint, kind, exceptId) {
     nameTitle.textContent = title;
     nameInput.value = initial ?? "";
-    nameError.hidden = !hint;
-    nameError.textContent = hint ?? "";
-    const section = kind === "section";
-    createType.hidden = !section;
-    nameSubmit.textContent = section ? "Создать" : "Сохранить";
-    if (section) {
+    const creating = kind === "section";
+    const section = creating || kind === "rename-section";
+    nameCheck = { section, exceptId: exceptId ?? null };
+    nameLabel.textContent = section ? "Имя раздела" : "Название";
+    nameHint.hidden = !section;
+    createType.hidden = !creating;
+    nameSubmit.textContent = creating ? "Создать" : "Сохранить";
+    if (creating) {
       for (const radio of createType.querySelectorAll("input")) radio.checked = radio.value === "section";
     }
+    showNameError(hint);
     nameDialog.returnValue = "";
     showPageDialog(nameDialog);
     nameInput.focus();
-    nameInput.select();
+    if (!hint) nameInput.select();
     return new Promise((resolve) => {
       const finish = () => {
         nameDialog.removeEventListener("close", finish);
@@ -503,25 +592,46 @@ export function mountProjectTree(doc, options) {
     if (submitter?.value !== "ok") return;
     event.preventDefault();
     // Повторная отправка method=dialog в этом окне закрывает диалог без события close.
-    if (!validName(nameInput.value)) {
-      nameError.hidden = false;
-      nameError.textContent = "Имя — строка от 1 до 120 символов без управляющих знаков";
+    const value = nameInput.value;
+    if (nameCheck.section) {
+      const problem = sectionNameProblem(value, tree(), { exceptId: nameCheck.exceptId });
+      if (problem) {
+        showNameError(problem.message);
+        nameInput.focus();
+        return;
+      }
+    } else if (!validName(value)) {
+      showNameError("Имя — строка от 1 до 120 символов без управляющих знаков");
+      nameInput.focus();
       return;
     }
     nameDialog.close("ok");
+  });
+
+  deleteForm.addEventListener("submit", (event) => {
+    const submitter = event.submitter;
+    if (submitter?.value !== "ok") return;
+    event.preventDefault();
+    if (deleteInput.value !== deleteExpected) {
+      deleteError.hidden = false;
+      deleteError.textContent = "Имя не совпадает";
+      deleteInput.focus();
+      return;
+    }
+    deleteDialog.close("ok");
   });
 
   function chosenType() {
     return createType.querySelector("input:checked")?.value === "global-section" ? "global-section" : "section";
   }
 
-  async function commit(title, initial, change, kind) {
+  async function commit(title, initial, change, kind, exceptId) {
     const rowId = focusRowId;
     focusRowId = null;
     let value = initial;
     let hint = "";
     while (true) {
-      const answer = await askName(title, value, hint, kind);
+      const answer = await askName(title, value, hint, kind, exceptId);
       if (answer === null) {
         scheduleRowFocus(rowId);
         return;
@@ -552,9 +662,20 @@ export function mountProjectTree(doc, options) {
     });
   }
 
+  function suggestSectionName(nodes) {
+    const taken = new Set();
+    walk(nodes, (node) => {
+      if (node.type === "section" || node.type === "global-section") taken.add(node.name);
+    });
+    if (!taken.has("Section")) return "Section";
+    let index = 2;
+    while (taken.has(`Section${index}`)) index += 1;
+    return `Section${index}`;
+  }
+
   function createSection(parentId, index) {
     if (parentId) expanded.add(parentId);
-    return commit("Новый раздел", "Новый раздел", (name) => {
+    return commit("Новый раздел", suggestSectionName(tree()), (name) => {
       const next = addDraftSection(options.snapshot(), {
         name,
         type: chosenType(),
@@ -569,7 +690,14 @@ export function mountProjectTree(doc, options) {
   function rename(id) {
     const current = locate(tree(), id);
     if (!current) return;
-    return commit("Переименовать", current.node.name, (name) => renameDraftNode(options.snapshot(), id, name));
+    const section = current.node.type === "section" || current.node.type === "global-section";
+    return commit(
+      "Переименовать",
+      current.node.name,
+      (name) => renameDraftNode(options.snapshot(), id, name),
+      section ? "rename-section" : undefined,
+      section ? id : null,
+    );
   }
 
   function destinationOptions(id) {
@@ -648,6 +776,69 @@ export function mountProjectTree(doc, options) {
     }
   }
 
+  function removalBlock(node) {
+    if (!node) return "Узел не найден";
+    if (node.type === "folder") {
+      return Array.isArray(node.children) && node.children.length > 0 ? "Сначала освободите папку" : "";
+    }
+    let count = 0;
+    walk(tree(), (item) => {
+      if (item.type === "section" || item.type === "global-section") count += 1;
+    });
+    return count <= 1 ? "Нельзя удалить последний раздел" : "";
+  }
+
+  function askDelete(name) {
+    deleteExpected = name;
+    deleteTitle.textContent = `Удалить «${name}»`;
+    deleteInput.value = "";
+    deleteError.hidden = true;
+    deleteError.textContent = "";
+    deleteDialog.returnValue = "";
+    showPageDialog(deleteDialog);
+    deleteInput.focus();
+    return new Promise((resolve) => {
+      const finish = () => {
+        deleteDialog.removeEventListener("close", finish);
+        resolve(deleteDialog.returnValue === "ok");
+      };
+      deleteDialog.addEventListener("close", finish);
+    });
+  }
+
+  async function removeSelected(id) {
+    const rowId = focusRowId;
+    focusRowId = null;
+    const placed = locate(tree(), id);
+    if (!placed || removalBlock(placed.node)) {
+      scheduleRowFocus(rowId);
+      return;
+    }
+    const activeId = options.active();
+    const parentId = placed.parentId;
+    const confirmed = await askDelete(placed.node.name);
+    if (!confirmed) {
+      scheduleRowFocus(rowId || id);
+      return;
+    }
+    try {
+      const next = removeDraftNode(options.snapshot(), id);
+      if (!next) {
+        scheduleRowFocus(rowId || id);
+        return;
+      }
+      const focusId = placed.node.type === "folder" || activeId !== id
+        ? (parentId || next.active)
+        : next.active;
+      for (const folderId of ancestorIds(next.tree, focusId) ?? []) expanded.add(folderId);
+      apply(next);
+      scheduleRowFocus(focusId);
+    } catch (error) {
+      if (!(error instanceof ConfigError) && !(error instanceof Error)) throw error;
+      scheduleRowFocus(rowId || id);
+    }
+  }
+
   function perform(id, action) {
     const placed = locate(tree(), id);
     if (!placed) return;
@@ -660,6 +851,7 @@ export function mountProjectTree(doc, options) {
     else if (action === "rename") rename(id);
     else if (action === "move") move(id);
     else if (action === "retype") changeType(id);
+    else if (action === "delete") removeSelected(id);
   }
 
   function collapseAll() {
@@ -698,8 +890,10 @@ export function mountProjectTree(doc, options) {
     const action = event.target.closest("[data-tree-action]");
     if (!action || !rowMenu.contains(action)) return;
     const id = menuNodeId;
-    closeRowMenu(false);
-    if (id) perform(id, action.dataset.treeAction);
+    const blocked = action.getAttribute("aria-disabled") === "true";
+    closeRowMenu(blocked);
+    if (blocked || !id) return;
+    perform(id, action.dataset.treeAction);
   });
   rowMenu.addEventListener("keydown", (event) => {
     const items = [...rowMenu.querySelectorAll("button")];

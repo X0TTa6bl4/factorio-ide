@@ -1,29 +1,12 @@
-/** Экран «События» редактора: блок, провода, пример и сигналы общего прогона. */
+/** Экран «События» редактора: блок, провода и пример. */
 
-import { annotateChannels } from "../../src/channel-view.js";
-import { compileScenarioSource } from "../../src/event-script.js";
+import { parseEventDeclarations } from "../../src/event-declarations.js";
+import { inspectEventSource } from "../../src/event-editing.js";
+import { SECTION_SCENARIO_SOURCE } from "./defaults.js";
 import { scenarioTemplate } from "../../src/scenario-examples.js";
 import { suggestLocalWireName } from "../../src/wire-scope.js";
+import { countLabel, presentDiagnostic, triggerView } from "../editor-status.js";
 import { setSelectOptions } from "../../ui/scripts/widgets.js";
-
-const ENGINE = "https://f-logic.invalid/engine.js";
-
-function inspectSyntax(source) {
-  if (typeof source !== "string" || source.trim() === "") return { ok: true };
-  const prepared = compileScenarioSource(source, ENGINE);
-  if (!prepared.ok) return prepared;
-  const text = source.replace(/^([ \t]*)export([ \t]+class\b)/m, "$1class");
-  try {
-    new Function(`"use strict";\n${text}\n`);
-    return { ok: true };
-  } catch (error) {
-    return {
-      ok: false,
-      code: "invalid-script",
-      message: error instanceof Error ? error.message : "Синтаксическая ошибка",
-    };
-  }
-}
 
 function colorWord(color) {
   if (color === "red") return "Красный";
@@ -54,6 +37,7 @@ export function mountEventWorkbench(root, options) {
   const empty = root.querySelector("[data-event-empty]");
   const work = root.querySelector("[data-event-work]");
   const summary = root.querySelector("[data-event-wire-summary]");
+  const settingsButton = root.querySelector("[data-event-open-settings]");
   const wireList = root.querySelector("[data-event-wire-list]");
   const wireSearch = root.querySelector("[data-event-wire-search]");
   const wireMissing = root.querySelector("[data-event-wire-missing]");
@@ -68,10 +52,6 @@ export function mountEventWorkbench(root, options) {
   const insertExample = root.querySelector("[data-event-insert-example]");
   const stateError = root.querySelector("[data-event-state-error]");
   const stateJson = root.querySelector("[data-event-state]");
-  const debugEmpty = root.querySelector("[data-event-debug-empty]");
-  const deviceState = root.querySelector("[data-event-device-state]");
-  const messageWrap = root.querySelector("[data-event-message-wrap]");
-  const messageBody = root.querySelector("[data-event-messages]");
   const diagnosticRoot = root.querySelector("[data-event-diagnostic-root]");
   const editStatus = root.querySelector("[data-event-edit-status]");
   const diagnosticToggle = root.querySelector("[data-event-diagnostic-toggle]");
@@ -82,29 +62,20 @@ export function mountEventWorkbench(root, options) {
   const editorStatus = root.querySelector("[data-event-editor-status]");
   const sheets = [...root.querySelectorAll("[data-event-sheet], [data-event-settings]")];
   const directionButtons = [...root.querySelectorAll("[data-event-direction]")];
-  const debugTabs = [...root.querySelectorAll("[data-event-debug-tab]")];
   const eventsView = root.querySelector("#events-view");
   const codehead = root.querySelector("[data-event-codehead]");
   const actionRow = root.querySelector("[data-event-actions]");
   const actionButtons = [...root.querySelectorAll("[data-event-codehead] [data-event-action]")];
   const menuOverflow = root.querySelector("[data-event-menu-overflow]");
-  const signalPanel = root.querySelector("#signal-panel");
-  const signalScroll = root.querySelector("#signal-scroll");
-  const bindingsView = root.querySelector("[data-event-bindings-view]");
-  const signalModeSwitch = root.querySelector("[data-signal-mode-switch]");
 
   const carets = new Map();
   const actionWidth = new Map();
   let shownId = null;
   let direction = "in";
-  let debugTab = "state";
-  let signalMode = "section";
   let diagnosticOpen = false;
+  let diagnosticIndex = 0;
   let opener = null;
   let pendingFocus = null;
-  let prior = null;
-  let lastDiff = new Map();
-  let lastTick = null;
 
   function book() {
     return options.book();
@@ -147,63 +118,12 @@ export function mountEventWorkbench(root, options) {
     dialog.querySelector("[data-event-wire-search], [data-event-state], button")?.focus();
   }
 
-  function bundle() {
-    const view = options.publication?.() ?? null;
-    if (!view) return null;
-    if (view.publication) return { run: "current", data: view.publication };
-    if (view.staleRun) return { run: "stale", data: view.staleRun };
-    return null;
-  }
-
-  function signalMap(data) {
-    const values = new Map();
-    for (const network of data?.networks ?? []) {
-      for (const signal of network.signals ?? []) {
-        values.set(`${network.name}:${signal.type}:${signal.name}:${signal.quality}`, {
-          network: network.name,
-          color: network.color,
-          type: signal.type,
-          name: signal.name,
-          quality: signal.quality,
-          constant: signal.constant,
-        });
-      }
-    }
-    return values;
-  }
-
-  function diffFor(data) {
-    const tick = data?.tick ?? null;
-    if (tick === lastTick) return lastDiff;
-    const current = signalMap(data);
-    const next = new Map();
-    if (prior && data) {
-      const keys = new Set([...prior.values.keys(), ...current.keys()]);
-      for (const key of keys) {
-        const before = prior.values.get(key)?.constant ?? 0;
-        const after = current.get(key)?.constant ?? 0;
-        if (before === after) continue;
-        const sample = current.get(key) ?? prior.values.get(key);
-        next.set(key, { ...sample, before, after });
-      }
-    }
-    prior = data ? { tick, values: current } : null;
-    lastDiff = next;
-    lastTick = tick;
-    return next;
-  }
-
-  function resetDiff() {
-    prior = null;
-    lastDiff = new Map();
-    lastTick = null;
-  }
-
   function bound(block, dir) {
     return (block?.bindings ?? []).filter((item) => item.direction === dir).sort((left, right) => left.network.localeCompare(right.network));
   }
 
   function paintSummary(block) {
+    if (!summary) return;
     summary.replaceChildren();
     summary.append(wireGroup("Читает из", bound(block, "in")), wireGroup("Пишет в", bound(block, "out")));
   }
@@ -390,130 +310,91 @@ export function mountEventWorkbench(root, options) {
     queueMicrotask(() => source.focus());
   }
 
-  function labeled(data, names) {
-    const rows = [];
-    for (const network of data?.networks ?? []) {
-      if (!names.has(network.name)) continue;
-      const annotated = annotateChannels(network.signals ?? []);
-      if (annotated.length === 0) {
-        rows.push({ network: network.name, color: network.color, label: "пусто", value: "—", key: "" });
-        continue;
-      }
-      for (const signal of annotated) {
-        rows.push({
-          network: network.name,
-          color: network.color,
-          label: signal.label,
-          value: String(signal.constant),
-          key: `${network.name}:${signal.type}:${signal.name}:${signal.quality}`,
-          constant: signal.constant,
-        });
-      }
-    }
-    return rows;
-  }
-
-  function paintSignals(block) {
-    const names = new Set((block?.bindings ?? []).map((item) => item.network));
-    const published = bundle();
-    const notes = [...root.querySelectorAll("[data-event-signal-note]")];
-    const bodies = [...root.querySelectorAll("[data-event-signals]")];
-    let note = "Запустите схему, чтобы увидеть сигналы";
-    let rows = [];
-    let changes = [];
-    if (!block || names.size === 0) note = "Нет подключённых сетей";
-    else if (published?.data) {
-      const diff = diffFor(published.data);
-      rows = labeled(published.data, names);
-      changes = [...diff.values()].filter((item) => names.has(item.network));
-      const filter = root.querySelector("#signal-filter")?.value.trim().toLowerCase() ?? "";
-      if (filter) {
-        rows = rows.filter((row) => `${row.network} ${row.label}`.toLowerCase().includes(filter));
-        changes = changes.filter((item) => `${item.network} ${item.name ?? ""}`.toLowerCase().includes(filter));
-      }
-      if (rows.length === 0 && filter) note = "Нет сигналов по фильтру";
-      else note = changes.length === 0 ? "Без изменений" : "";
-    } else resetDiff();
-    for (const item of notes) {
-      item.hidden = note === "";
-      item.textContent = note;
-    }
-    for (const body of bodies) {
-      body.replaceChildren();
-      if (!published?.data || names.size === 0) continue;
-      for (const row of rows) {
-        const line = document.createElement("tr");
-        const change = row.key ? lastDiff.get(row.key) : null;
-        if (change) line.className = "fl-event-signal--changed";
-        const network = document.createElement("th");
-        network.scope = "row";
-        network.textContent = row.network;
-        const signal = document.createElement("td");
-        signal.textContent = row.label;
-        const value = document.createElement("td");
-        value.className = "fl-mono";
-        value.textContent = change ? `${change.before} → ${change.after}` : row.value;
-        line.append(network, signal, value);
-        body.append(line);
-      }
-    }
-  }
-
-  function paintDebug(block) {
-    const view = block ? options.device?.(block.id) : null;
-    const running = Boolean(view);
-    debugEmpty.hidden = running;
-    debugEmpty.textContent = "Запустите схему, чтобы увидеть состояние";
-    const showState = running && debugTab === "state";
-    const showMessages = running && debugTab === "messages";
-    deviceState.hidden = !showState;
-    messageWrap.hidden = !showMessages;
-    if (!running) return;
-    deviceState.textContent = view.state === null ? "—" : JSON.stringify(view.state, null, 2);
-    messageBody.replaceChildren();
-    const messages = view.messages ?? [];
-    if (messages.length === 0) {
-      const row = document.createElement("tr");
-      const cell = document.createElement("td");
-      cell.colSpan = 2;
-      cell.textContent = "Нет сообщений";
-      row.append(cell);
-      messageBody.append(row);
-      return;
-    }
-    for (const message of messages) {
-      const row = document.createElement("tr");
-      const type = document.createElement("th");
-      type.scope = "row";
-      type.textContent = message.type;
-      const delivery = document.createElement("td");
-      delivery.className = "fl-mono";
-      delivery.textContent = String(message.deliveryTick);
-      row.append(type, delivery);
-      messageBody.append(row);
-    }
-  }
+  let inspectedSource = null;
+  let sourceIssues = [];
 
   function issuesFor(block) {
+    if (inspectedSource !== source.value) {
+      inspectedSource = source.value;
+      sourceIssues = inspectEventSource(inspectedSource);
+    }
     const list = [];
-    const syntax = inspectSyntax(source.value);
-    if (!syntax.ok) list.push({ message: syntax.message, range: null, title: "Ошибка сценария" });
+    for (const item of sourceIssues) {
+      list.push({
+        ...item,
+        block: item.block ?? null,
+        view: "events",
+        binding: item.binding ?? (item.range ? "value" : "document"),
+        precise: Boolean(item.range),
+      });
+    }
     for (const item of book()?.diagnostics(catalog()) ?? []) {
       if (block && item.block && item.block !== block.id) continue;
-      list.push({ message: item.message, range: null, title: block?.name || "Сценарий" });
+      list.push({
+        code: item.code ?? "",
+        message: item.message,
+        range: null,
+        block: block?.name || item.field || null,
+        view: "events",
+        binding: item.binding ?? "block",
+        precise: false,
+      });
     }
     const playback = options.playbackIssue?.() ?? null;
     if (playback && (!block || !playback.block || playback.block === block.id)) {
-      const bits = [block?.name || playback.block || "Сценарий"];
-      if (playback.tick !== undefined && playback.tick !== null && playback.tick !== "") bits.push(`тик ${playback.tick}`);
-      list.push({ message: playback.message, range: playback.range ?? null, title: bits.join(" · ") });
+      list.push({
+        code: playback.code ?? "script-error",
+        message: playback.message,
+        range: playback.range ?? null,
+        block: block?.name || playback.block || null,
+        view: "events",
+        phase: playback.phase,
+        binding: playback.binding,
+        precise: playback.precise,
+        tick: playback.tick,
+      });
     }
     return list;
   }
 
+  function jumpTo(range) {
+    const start = range?.start ?? 0;
+    const end = range?.end ?? start;
+    source.focus();
+    source.setSelectionRange(start, end);
+    const line = source.value.slice(0, start).split("\n").length;
+    const unit = Number.parseFloat(getComputedStyle(source).lineHeight);
+    const step = Number.isFinite(unit) && unit > 0 ? unit : 22;
+    source.scrollTop = Math.max(0, (line - 3) * step);
+  }
+
+  function issueMarks(items, active) {
+    return items.map((item, index) => {
+      if (!item.range) return null;
+      const blockBinding = item.binding === "block" || item.precise === false;
+      return {
+        range: item.range,
+        precise: !blockBinding,
+        selected: index === active,
+        binding: item.binding ?? "value",
+        links: blockBinding ? [{ role: "block", start: item.range.start, end: item.range.end }] : [],
+      };
+    }).filter(Boolean);
+  }
+
   function paintDiagnostics(block) {
-    const list = issuesFor(block);
+    const raw = issuesFor(block);
+    const list = raw.map((item) => {
+      const shown = presentDiagnostic(item, source.value);
+      if (item.tick !== undefined && item.tick !== null && item.tick !== "") {
+        shown.place = `${shown.place} · тик ${item.tick}`;
+      }
+      return shown;
+    });
+    if (diagnosticIndex >= list.length) diagnosticIndex = 0;
     const open = list.length > 0 && diagnosticOpen;
+    const active = document.activeElement;
+    const focused = [...diagnosticList.querySelectorAll("[data-notice]")].indexOf(active?.closest?.("[data-notice]") ?? active);
     diagnosticRoot.dataset.count = String(list.length);
     diagnosticRoot.dataset.open = String(open);
     editorStatus.hidden = list.length === 0;
@@ -524,29 +405,49 @@ export function mountEventWorkbench(root, options) {
     diagnosticToggle.setAttribute("aria-expanded", String(open));
     diagnostic.hidden = !open;
     diagnosticCount.textContent = String(list.length);
-    statusLine.textContent = list.length === 1 ? "Ошибки · 1" : `Ошибки · ${list.length}`;
+    const summary = list.length === 1
+      ? (list[0].line ? `Строка ${list[0].line}: ${list[0].sentence}` : list[0].sentence)
+      : countLabel(list.length);
+    const face = triggerView({
+      kind: list.length === 1 ? "error" : "errors",
+      count: list.length,
+      summary,
+      list: list.length > 0,
+    });
+    statusLine.hidden = face.text === "";
+    statusLine.textContent = face.text;
+    diagnosticToggle.setAttribute("aria-label", list.length > 0 ? face.label : "Замечания");
     diagnosticList.replaceChildren();
-    for (const item of list) {
-      const title = document.createElement("p");
-      title.textContent = item.title;
-      const message = document.createElement("p");
-      message.textContent = item.message;
-      diagnosticList.append(title, message);
-      if (!item.range) continue;
-      const jump = document.createElement("button");
-      jump.type = "button";
-      jump.className = "fl-button fl-button--small";
-      jump.textContent = "К месту";
-      jump.addEventListener("click", () => {
-        const start = item.range.start ?? 0;
-        const end = item.range.end ?? start;
-        source.focus();
-        source.setSelectionRange(start, end);
-        const line = source.value.slice(0, start).split("\n").length;
-        source.scrollTop = Math.max(0, (line - 3) * 22);
-      });
-      diagnosticList.append(jump);
-    }
+    list.forEach((item, index) => {
+      const notice = document.createElement("div");
+      notice.className = "fl-notice fl-notice--error";
+      notice.dataset.notice = "true";
+      notice.dataset.code = raw[index].code;
+      notice.tabIndex = 0;
+      if (index === diagnosticIndex) notice.classList.add("fl-notice--selected");
+      const meta = document.createElement("p");
+      meta.className = "fl-notice__meta";
+      meta.textContent = item.place || (item.line ? `Строка ${item.line}` : "События");
+      const text = document.createElement("p");
+      text.textContent = item.sentence;
+      notice.append(meta, text);
+      if (item.range) {
+        const jump = document.createElement("button");
+        jump.type = "button";
+        jump.className = "fl-button fl-button--small";
+        jump.dataset.jump = "true";
+        jump.textContent = item.jumpLabel || "К месту";
+        jump.addEventListener("click", () => {
+          diagnosticIndex = index;
+          jumpTo(item.range);
+          paintDiagnostics(selected());
+        });
+        notice.append(jump);
+      }
+      diagnosticList.append(notice);
+    });
+    options.paintIssues?.(issueMarks(list, diagnosticIndex));
+    if (focused >= 0 && open) diagnosticList.querySelectorAll("[data-notice]")[focused]?.focus();
   }
 
   function paintStateError() {
@@ -610,27 +511,22 @@ export function mountEventWorkbench(root, options) {
     fitActions();
   }
 
-  function paintSignalMode() {
-    const events = signalPanel?.dataset.source === "events";
-    const bindings = events && signalMode === "bindings";
-    if (signalModeSwitch) signalModeSwitch.hidden = !events;
-    if (signalScroll) signalScroll.hidden = bindings;
-    if (bindingsView) bindingsView.hidden = !bindings;
-    if (signalPanel) signalPanel.dataset.mode = bindings ? "bindings" : "section";
-    for (const button of root.querySelectorAll("[data-signal-mode]")) {
-      const on = button.dataset.signalMode === (bindings ? "bindings" : "section");
-      button.setAttribute("aria-pressed", String(on));
-    }
-  }
-
   function refresh() {
     const currentBook = book();
     if (!currentBook) return;
     const block = currentBook.ensure(catalog());
     const events = catalog().events ?? [];
-    const showEmpty = options.schemeReady?.() === true && events.length === 0;
-    empty.hidden = !showEmpty;
-    work.hidden = false;
+    const sectionMode = events.length === 0;
+    if (codehead) codehead.hidden = sectionMode;
+    if (sectionMode && document.activeElement !== source) {
+      const text = options.sectionSource?.();
+      if (typeof text === "string" && source.value !== text) options.onQuietSource?.(text);
+    }
+    const blank = sectionMode && source.value.trim() === "" && document.activeElement !== source;
+    if (empty) empty.hidden = !blank;
+    if (work) work.hidden = blank;
+    if (select) select.hidden = sectionMode;
+    if (settingsButton) settingsButton.hidden = sectionMode;
     fillSelect(events, block?.id ?? "");
     if (block && block.id !== shownId) {
       shownId = block.id;
@@ -648,10 +544,7 @@ export function mountEventWorkbench(root, options) {
     paintSummary(block);
     paintWireList(block);
     paintExample(block);
-    paintSignalMode();
-    paintSignals(block);
     layoutEvents();
-    paintDebug(block);
     paintDiagnostics(block);
     paintStateError();
   }
@@ -685,11 +578,17 @@ export function mountEventWorkbench(root, options) {
   for (const button of root.querySelectorAll("[data-event-open-settings]")) {
     button.addEventListener("click", () => openSheet(root.querySelector("#event-settings"), button));
   }
-  for (const button of root.querySelectorAll("[data-event-open-debug]")) {
-    button.addEventListener("click", () => openSheet(root.querySelector("#event-debug-dialog"), button));
-  }
   root.querySelector("[data-event-example-bindings]")?.addEventListener("click", (event) => {
     openSheet(root.querySelector("#event-bindings-dialog"), event.currentTarget);
+  });
+  root.querySelector("[data-event-create]")?.addEventListener("click", () => {
+    closeSheets();
+    source.value = SECTION_SCENARIO_SOURCE;
+    source.focus();
+    source.dispatchEvent(new InputEvent("input", { bubbles: true }));
+    const nameAt = source.value.indexOf("Block");
+    source.focus();
+    source.setSelectionRange(nameAt, nameAt + "Block".length);
   });
   for (const button of root.querySelectorAll("[data-event-add], [data-event-open-scheme]")) {
     button.addEventListener("click", () => {
@@ -704,27 +603,34 @@ export function mountEventWorkbench(root, options) {
       paintWireList(selected());
     });
   }
-  for (const button of debugTabs) {
-    button.addEventListener("click", () => {
-      debugTab = button.dataset.eventDebugTab;
-      for (const item of debugTabs) item.setAttribute("aria-pressed", String(item === button));
-      paintDebug(selected());
-    });
-  }
-  for (const button of root.querySelectorAll("[data-signal-mode]")) {
-    button.addEventListener("click", () => {
-      signalMode = button.dataset.signalMode === "bindings" ? "bindings" : "section";
-      paintSignalMode();
-      paintSignals(selected());
-    });
-  }
-  wireSearch.addEventListener("input", () => paintWireList(selected()));
+  wireSearch?.addEventListener("input", () => paintWireList(selected()));
   exampleOutput.addEventListener("change", () => paintExample(selected()));
   exampleTemplate?.addEventListener("change", () => paintExample(selected()));
   insertExample.addEventListener("click", placeExample);
   diagnosticToggle.addEventListener("click", () => {
     diagnosticOpen = !diagnosticOpen;
+    diagnosticIndex = 0;
     paintDiagnostics(selected());
+  });
+  diagnosticList.addEventListener("keydown", (event) => {
+    const items = [...diagnosticList.querySelectorAll("[data-notice]")];
+    if (items.length === 0) return;
+    if (!["ArrowDown", "ArrowUp", "Home", "End", "Enter"].includes(event.key)) return;
+    const current = document.activeElement?.closest("[data-notice]");
+    const index = Math.max(0, items.indexOf(current));
+    event.preventDefault();
+    let next = index;
+    if (event.key === "ArrowDown") next = Math.min(items.length - 1, index + 1);
+    if (event.key === "ArrowUp") next = Math.max(0, index - 1);
+    if (event.key === "Home") next = 0;
+    if (event.key === "End") next = items.length - 1;
+    diagnosticIndex = next;
+    if (event.key === "Enter") {
+      items[next].querySelector("[data-jump]")?.click();
+      return;
+    }
+    paintDiagnostics(selected());
+    diagnosticList.querySelectorAll("[data-notice]")[next]?.focus();
   });
   stateJson.addEventListener("input", paintStateError);
   source.addEventListener("input", () => {
@@ -737,6 +643,7 @@ export function mountEventWorkbench(root, options) {
   source.addEventListener("blur", () => {
     const current = selected();
     if (current) saveCaret(current.id);
+    refresh();
   });
   for (const sheet of sheets) {
     sheet.addEventListener("close", () => {
@@ -781,15 +688,10 @@ export function mountEventWorkbench(root, options) {
 
   function focusOutput(port) {
     refresh();
-    const chosen = [...summary.querySelectorAll("[data-event-port]")].find((item) => (
-      item.dataset.eventPort === port && item.dataset.eventDirection === "out"
-    ));
-    if (!chosen) return;
-    for (const item of summary.querySelectorAll(".fl-port--current")) item.classList.remove("fl-port--current");
-    chosen.classList.add("fl-port--current");
-    chosen.tabIndex = 0;
-    chosen.focus();
+    source.dataset.eventPort = port;
+    source.dataset.eventDirection = "out";
+    source.focus();
   }
 
-  return { refresh, resetDiff, rememberCaret, forgetBlock, focusOutput };
+  return { refresh, rememberCaret, forgetBlock, focusOutput };
 }

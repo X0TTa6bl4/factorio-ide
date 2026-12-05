@@ -12,7 +12,7 @@ const JS_WORDS = new Set([
   "export", "class", "extends", "function", "return", "if", "else", "for", "while",
   "do", "const", "let", "var", "new", "this", "true", "false", "null", "undefined",
   "break", "continue", "switch", "case", "default", "throw", "try", "catch", "finally",
-  "import", "from", "of", "in", "instanceof", "typeof", "void", "async", "await", "static",
+  "import", "from", "public", "of", "in", "instanceof", "typeof", "void", "async", "await", "static",
 ]);
 
 function markSignature(marks) {
@@ -48,7 +48,7 @@ export function paintConfiguration(text, diagnostics = [], options = {}) {
     cursor = token.end;
   });
   pushPart(parts, text.slice(cursor), "");
-  return markDiagnostics(parts, diagnostics, text.length);
+  return placeIndexMarks(markDiagnostics(parts, diagnostics, text.length), options.indexes, text.length);
 }
 
 function markDiagnostics(parts, diagnostics, length) {
@@ -119,6 +119,57 @@ function markDiagnostics(parts, diagnostics, length) {
   }
   emitPoint(offset);
   for (const point of [...visiblePoints].sort((left, right) => left.at - right.at)) emitPoint(point.at);
+  return out;
+}
+
+function indexMark(part) {
+  return part.text.length === 0 && String(part.className).split(/\s+/u).includes("fl-index-anchor");
+}
+
+function placeIndexMarks(parts, indexes, length) {
+  const marks = [];
+  for (const item of indexes ?? []) {
+    if (!item || !Number.isInteger(item.anchor) || typeof item.label !== "string" || item.label === "") continue;
+    marks.push({
+      anchor: Math.max(0, Math.min(length, item.anchor)),
+      label: item.label,
+    });
+  }
+  if (marks.length === 0) return parts;
+  marks.sort((left, right) => left.anchor - right.anchor || (left.label < right.label ? -1 : left.label > right.label ? 1 : 0));
+  const out = [];
+  let offset = 0;
+  let cursor = 0;
+  const emit = (at) => {
+    while (cursor < marks.length && marks[cursor].anchor === at) {
+      out.push({ text: "", className: "fl-index-anchor", label: marks[cursor].label });
+      cursor += 1;
+    }
+  };
+  emit(0);
+  for (const part of parts) {
+    if (!part.text) {
+      emit(offset);
+      out.push(part);
+      continue;
+    }
+    let local = 0;
+    while (local < part.text.length) {
+      emit(offset + local);
+      const rest = part.text.length - local;
+      const distance = cursor < marks.length ? marks[cursor].anchor - (offset + local) : rest;
+      const take = Math.min(rest, distance);
+      if (take <= 0) {
+        out.push({ text: part.text.slice(local), className: part.className });
+        local = part.text.length;
+        break;
+      }
+      out.push({ text: part.text.slice(local, local + take), className: part.className });
+      local += take;
+    }
+    offset += part.text.length;
+  }
+  emit(offset);
   return out;
 }
 
@@ -209,6 +260,7 @@ export function paintJavaScript(text, diagnostics = []) {
       let className = "";
       if (JS_WORDS.has(word)) className = "kw";
       else if (/^\s*:/u.test(text.slice(index + word.length))) className = "prop";
+      else if (/^\s*\(/u.test(text.slice(index + word.length))) className = "method";
       else if (text[index - 1] === ".") className = "path";
       else if (/^[A-Z]/u.test(word)) className = "type";
       pushPart(parts, word, className);
@@ -280,8 +332,19 @@ function paintGutter(gutter, text, diagnostics, heights = null, unit = 0) {
   }
 }
 
+function indexNode(part) {
+  const anchor = document.createElement("span");
+  anchor.className = part.className;
+  const badge = document.createElement("span");
+  badge.className = "fl-combinator-index";
+  badge.textContent = part.label ?? "";
+  anchor.append(badge);
+  return anchor;
+}
+
 export function fillPaint(layer, parts) {
   layer.replaceChildren(...parts.map((part) => {
+    if (indexMark(part)) return indexNode(part);
     if (!part.className) return document.createTextNode(part.text);
     const span = document.createElement("span");
     span.className = part.className;
@@ -300,6 +363,10 @@ function atomsOf(parts) {
   const atoms = [];
   let offset = 0;
   for (const part of parts) {
+    if (indexMark(part)) {
+      atoms.push({ kind: "index", className: part.className, label: part.label, at: offset });
+      continue;
+    }
     const point = part.text.length === 0 && String(part.className).split(/\s+/u).includes("err-point");
     if (point) {
       atoms.push({ kind: "point", className: part.className, at: offset });
@@ -318,9 +385,16 @@ function atomsOf(parts) {
   return atoms;
 }
 
-function nodesForRange(atoms, start, end, length, atEnd) {
+function nodesForRange(atoms, start, end, length, atEnd, first = false) {
   const nodes = [];
   for (const atom of atoms) {
+    if (atom.kind === "index") {
+      const show = atom.at === end
+        || (atom.at > start && atom.at < end)
+        || (first && atom.at === start && atom.at !== end);
+      if (show) nodes.push(indexNode(atom));
+      continue;
+    }
     if (atom.kind === "point") {
       const inside = start === end
         ? atom.at === start
@@ -420,7 +494,8 @@ function renderWrapped(layer, parts, lines, unit) {
       row.style.height = cssPx(unit);
       row.style.lineHeight = cssPx(unit);
       const atEnd = lineIndex === lines.length - 1 && index === line.segments.length - 1;
-      row.append(...nodesForRange(atoms, segment.start, segment.end, length, atEnd));
+      const first = lineIndex === 0 && index === 0;
+      row.append(...nodesForRange(atoms, segment.start, segment.end, length, atEnd, first));
       fragment.append(row);
     });
     if (line.newline) {
@@ -481,6 +556,13 @@ export function mountCodePaint(textarea, paint, gutter, options = {}) {
   editor.classList.add("fl-editor--paint");
   textarea.before(sheet);
   sheet.append(layer, textarea);
+  if (!literal) {
+    sheet.addEventListener("mousedown", (event) => {
+      if (event.button !== 0 || event.target === textarea) return;
+      event.preventDefault();
+      textarea.focus({ preventScroll: true });
+    });
+  }
 
   const probe = document.createElement("div");
   probe.className = "fl-editor__probe";
@@ -545,9 +627,10 @@ export function mountCodePaint(textarea, paint, gutter, options = {}) {
     }
   };
 
+  const noteOf = () => (typeof options.signature === "function" ? options.signature() : "");
   const refresh = (diagnostics) => {
     if (!literal && Array.isArray(diagnostics)) marks = diagnostics;
-    const next = `${textarea.value}\u0000${literal ? "literal" : markSignature(marks)}`;
+    const next = `${textarea.value}\u0000${literal ? "literal" : markSignature(marks)}\u0000${noteOf()}`;
     if (next === signature) return;
     signature = next;
     builds += 1;

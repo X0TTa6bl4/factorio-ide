@@ -1,4 +1,4 @@
-/** Исходные текст и настройки событийного сценария. Общие для редактора и стенда. */
+/** Исходные тексты и настройки событийного сценария. Проект и стенд держат разные тексты. */
 
 export const EVENT_SOURCE = `export class Arrival extends EventCombinator {
   init() {
@@ -18,12 +18,31 @@ export const EVENT_SOURCE = `export class Arrival extends EventCombinator {
 }
 `;
 
-export function pristineScenario() {
+export const SECTION_SCENARIO_SOURCE = `Block {
+  before() {
+  }
+
+  after() {
+  }
+}
+`;
+
+function scenarioSettings(source) {
   return {
-    source: EVENT_SOURCE,
+    source,
     everyTick: true,
     inputChanged: false,
     stateText: "{}",
     timeoutMs: "1000",
   };
+}
+
+/** Стартовый сценарий проекта: новый черновик и «Очистить проект». */
+export function pristineScenario() {
+  return scenarioSettings(SECTION_SCENARIO_SOURCE);
+}
+
+/** Начальный текст прямой страницы pages/event/. */
+export function standScenario() {
+  return scenarioSettings(EVENT_SOURCE);
 }

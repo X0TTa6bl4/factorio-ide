@@ -54,7 +54,6 @@ export function editorMarkup({ home, docs }) {
         </div>
         <span class="fl-sr" id="playback-status" role="status">Приостановлено</span>
       </div>
-      <p class="fl-screen__pending" data-run-pending hidden>Есть изменения для следующего запуска</p>
     </section>
 
     <div class="fl-screen__stage">
@@ -74,15 +73,6 @@ export function editorMarkup({ home, docs }) {
       <section class="fl-panel fl-workbench" data-workbench aria-label="Рабочая область редактора">
         <div class="fl-editor-stage">
           <section class="fl-panel" id="code-panel" aria-labelledby="document-title">
-            <div class="fl-section-bar">
-              <p class="fl-section-title" id="section-title"><svg class="fl-tree-globe" data-section-globe hidden aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.4 2.6 2.4 13.4 0 16M12 4c-2.4 2.6-2.4 13.4 0 16"/></svg><span data-section-name></span><span data-section-kind hidden>Глобальный раздел</span></p>
-              <details class="fl-menu fl-menu--static fl-section-menu" data-section-menu>
-                <summary role="button" aria-label="Действия раздела"><span class="fl-button fl-button--icon" aria-hidden="true">⋯</span><span class="fl-sr">Действия раздела</span></summary>
-                <div class="fl-menu__items">
-                  <button type="button" data-section-retype>Изменить тип…</button>
-                </div>
-              </details>
-            </div>
             <div class="fl-panel__head">
               <div class="fl-work-views">
                 <div role="group" aria-label="Рабочие панели">
@@ -156,30 +146,20 @@ export function editorMarkup({ home, docs }) {
             </div>
             <div id="events-view" class="fl-work-body" role="region" aria-label="Событийный сценарий" hidden>
               <div class="fl-event-empty" data-event-empty hidden>
-                <p>В схеме нет событийных блоков</p>
-                <button class="fl-button fl-button--primary" type="button" data-event-add>Добавить в схему</button>
+                <p>Сценария раздела ещё нет</p>
+                <button class="fl-button fl-button--primary" type="button" data-event-create>Создать сценарий</button>
               </div>
               <div class="fl-event-work" data-event-work data-event-layout="stack">
                 <div class="fl-event-main">
                   <div class="fl-event-codehead" data-event-codehead>
                     <div id="event-block" class="fl-selectbox fl-event-block-select" data-select data-event-block data-label="Событийный блок" data-placeholder="Блок"></div>
                     <div class="fl-event-codehead__actions" data-event-actions>
-                      <button class="fl-button" type="button" data-event-edit-bindings data-event-action="bindings">Подключения</button>
-                      <button class="fl-button" type="button" data-event-example data-event-action="example">Пример</button>
+                      <button class="fl-button" type="button" data-event-open-settings hidden>Настройки блока</button>
                     </div>
-                    <details class="fl-menu" data-event-commands>
-                      <summary role="button" aria-label="Ещё"><span class="fl-button fl-button--icon" aria-hidden="true">⋯</span><span class="fl-sr">Ещё</span></summary>
-                      <div class="fl-menu__items">
-                        <div data-event-menu-overflow></div>
-                        <button type="button" data-event-open-settings>Настройки блока</button>
-                        <button type="button" data-event-open-debug>Отладка</button>
-                        <a data-event-help href="${docs}#event-editor">Справка</a>
-                      </div>
-                    </details>
                   </div>
                   <div class="fl-editor">
                     <div class="fl-editor__gutter" id="event-gutter" data-event-gutter aria-hidden="true">01</div>
-                    <label class="fl-sr" for="event-source">JavaScript сценария, класс extends EventCombinator</label>
+                    <label class="fl-sr" for="event-source">Код событий</label>
                     <textarea id="event-source" data-event-source class="fl-textarea" wrap="off" spellcheck="false" autocomplete="off"></textarea>
                   </div>
                   <div class="fl-editor__status" id="event-editor-status" data-event-editor-status data-kind="ok" hidden>
@@ -195,9 +175,6 @@ export function editorMarkup({ home, docs }) {
                     </div>
                   </div>
                 </div>
-                <aside class="fl-event-side" aria-label="Сводка подключений">
-                  <div class="fl-event-wires__body" data-event-wire-summary></div>
-                </aside>
               </div>
             </div>
           </section>
@@ -208,19 +185,6 @@ export function editorMarkup({ home, docs }) {
                 <label class="fl-field">Фильтр
                   <input class="fl-input" id="signal-filter" type="text" autocomplete="off" spellcheck="false" placeholder="Сеть или сигнал">
                 </label>
-                <p class="fl-field__hint" id="stale-note" hidden></p>
-                <div class="fl-row fl-event-choice-row" role="group" aria-label="Состав сетей" data-signal-mode-switch hidden>
-                  <button class="fl-button" type="button" data-signal-mode="section" aria-pressed="true">Сети раздела</button>
-                  <button class="fl-button" type="button" data-signal-mode="bindings" aria-pressed="false">Подключения блока</button>
-                </div>
-                <div class="fl-table-wrap" data-event-bindings-view hidden>
-                  <p class="fl-field__hint" data-event-signal-note>Запустите схему, чтобы увидеть сигналы</p>
-                  <table class="fl-table">
-                    <caption class="fl-sr">Сеть, сигнал и значение подключённого блока</caption>
-                    <thead><tr><th scope="col">Сеть</th><th scope="col">Сигнал</th><th scope="col">Значение</th></tr></thead>
-                    <tbody class="fl-event-signals" data-event-signals></tbody>
-                  </table>
-                </div>
                 <div class="fl-table-wrap fl-signal-scroll" id="signal-scroll" tabindex="0" role="region" aria-label="Сигналы сетей" data-split="false">
                   <div id="live-signals" class="fl-signal-split">
                     <div class="fl-signal-band" data-signal-band="global" data-open="true">
@@ -229,7 +193,7 @@ export function editorMarkup({ home, docs }) {
                         <span>Глобальные сети</span>
                       </button>
                       <div class="fl-signal-band__scroll" id="signal-band-global" tabindex="0" role="region" aria-labelledby="signal-group-global">
-                        <table class="fl-table">
+                        <table class="fl-table fl-live-signals" data-signal-table="global">
                           <caption class="fl-sr">Глобальные сети: имя, сигнал и значение</caption>
                           <thead><tr><th scope="col">Сеть</th><th scope="col">Сигнал</th><th scope="col">Значение</th></tr></thead>
                           <tbody data-signal-body="global"></tbody>
@@ -242,7 +206,7 @@ export function editorMarkup({ home, docs }) {
                         <span>Сети раздела</span>
                       </button>
                       <div class="fl-signal-band__scroll" id="signal-band-local" tabindex="0" role="region" aria-labelledby="signal-group-local">
-                        <table class="fl-table">
+                        <table class="fl-table fl-live-signals" data-signal-table="local">
                           <caption class="fl-sr">Сети раздела: имя, сигнал и значение</caption>
                           <thead><tr><th scope="col">Сеть</th><th scope="col">Сигнал</th><th scope="col">Значение</th></tr></thead>
                           <tbody data-signal-body="local"></tbody>
@@ -325,48 +289,6 @@ export function editorMarkup({ home, docs }) {
       </div>
     </form>
   </dialog>
-  <dialog class="fl-dialog fl-event-sheet" id="event-debug-dialog" data-event-sheet="debug" aria-labelledby="event-debug-title">
-    <form method="dialog">
-      <div class="fl-panel__head">
-        <h2 id="event-debug-title">Отладка</h2>
-        <button class="fl-button" type="submit" value="cancel">Закрыть</button>
-      </div>
-      <div class="fl-event-sheet__tools">
-        <div class="fl-row fl-event-choice-row" role="group" aria-label="Раздел отладки">
-          <button class="fl-button" type="button" data-event-debug-tab="state" aria-pressed="true">Состояние</button>
-          <button class="fl-button" type="button" data-event-debug-tab="messages" aria-pressed="false">Сообщения</button>
-        </div>
-      </div>
-      <div class="fl-event-sheet__body">
-        <p data-event-debug-empty>Запустите схему, чтобы увидеть состояние</p>
-        <pre class="fl-code" id="event-device-state" data-event-device-state tabindex="0" hidden>{}</pre>
-        <div class="fl-table-wrap" data-event-message-wrap tabindex="0" role="region" aria-label="Сообщения блока" hidden>
-          <table class="fl-table">
-            <caption class="fl-sr">Сообщения выбранного блока</caption>
-            <thead><tr><th scope="col">Тип</th><th scope="col">Доставка</th></tr></thead>
-            <tbody id="event-messages" data-event-messages></tbody>
-          </table>
-        </div>
-      </div>
-    </form>
-  </dialog>
   <template id="event-error-icon" data-event-error-icon><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg></template>
-  <dialog class="fl-dialog fl-dialog--wide" id="signal-sources" aria-labelledby="signal-sources-title">
-    <form method="dialog">
-      <div class="fl-panel__head">
-        <h2 id="signal-sources-title">Источники сигнала</h2>
-        <button class="fl-button" type="submit" value="cancel">Закрыть</button>
-      </div>
-      <div class="fl-panel__body fl-stack">
-        <p class="fl-source-meta" data-source-meta>
-          <span data-source-network></span>
-          <span data-source-signal></span>
-          <span>тик <span data-source-tick></span></span>
-          <span>итог <span data-source-total></span></span>
-        </p>
-        <div data-source-list></div>
-      </div>
-    </form>
-  </dialog>
 `;
 }

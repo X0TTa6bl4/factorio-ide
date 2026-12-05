@@ -1,14 +1,14 @@
 import { annotateChannels } from "../../src/channel-view.js";
 import { DRAFT_NOTICE, createDraftSession } from "../../src/draft-store.js";
 import { browserDraftAccess } from "../browser-storage.js";
-import { pristineScenario } from "./defaults.js";
+import { standScenario } from "./defaults.js";
 import { mountEventSession } from "./session-ui.js";
 
 const stand = createDraftSession({
   ...browserDraftAccess(window),
   pathname: window.location.pathname,
   slot: "event-stand",
-  pristineScenario,
+  pristineScenario: standScenario,
   onResult(result) {
     if (!result || result.ok || result.code === "idle") {
       showStandNote("");
@@ -121,6 +121,7 @@ layoutQuery.addEventListener("change", () => {
 paintWorkbench();
 
 const session = mountEventSession(document, {
+  pristine: standScenario,
   initialScenario: openedStand.scenario ?? undefined,
   onChange() {
     stand.note({ scenario: session.scenarioSnapshot() });
@@ -141,7 +142,7 @@ function standNeedsConfirm(result) {
   const current = { scenario: session.scenarioSnapshot() };
   const previous = stand.savedSnapshot();
   if (previous && stand.same(current, previous)) return false;
-  if (!previous && stand.same(current, { scenario: pristineScenario() })) return false;
+  if (!previous && stand.same(current, { scenario: standScenario() })) return false;
   return true;
 }
 

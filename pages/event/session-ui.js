@@ -1,6 +1,7 @@
 /** Сессия событийного сценария. Монтируется в свой документ и не ищет чужие id страницы. */
 
 import { eventCompletion } from "../../src/event-complete.js";
+import { eventLineBreak, formatEventSource, inspectEventSource } from "../../src/event-editing.js";
 import { createWorkerExecutor } from "../../src/event-host.js";
 import { createEventScriptSession } from "../../src/event-script.js";
 import { mountCaretComplete } from "../caret-complete.js";
@@ -56,7 +57,17 @@ export async function openScenarioWorker(moduleSource, timeoutMs) {
   }
 }
 
-export function mountEventSession(root, { paintNetworks, suggest = "caret", initialScenario, onChange, embedded = false } = {}) {
+export function mountEventSession(root, {
+  paintNetworks,
+  suggest = "caret",
+  initialScenario,
+  onChange,
+  pristine = pristineScenario,
+  embedded = false,
+  networks,
+  onCreateNetwork,
+  addresses,
+} = {}) {
   const source = required(root, "source");
   const gutter = required(root, "gutter");
   const stateJson = required(root, "state");
@@ -76,8 +87,8 @@ export function mountEventSession(root, { paintNetworks, suggest = "caret", init
   const editStatus = required(root, "edit-status");
   const diagnostic = required(root, "diagnostic");
   const diagnosticToggle = required(root, "diagnostic-toggle");
-  const messageBody = required(root, "messages");
-  const deviceState = required(root, "device-state");
+  const messageBody = embedded ? root.querySelector("[data-event-messages]") : required(root, "messages");
+  const deviceState = embedded ? root.querySelector("[data-event-device-state]") : required(root, "device-state");
   const alive = embedded ? null : required(root, "alive");
   const ping = embedded ? null : required(root, "ping");
   const rememberButton = embedded ? null : required(root, "remember");
@@ -91,7 +102,8 @@ export function mountEventSession(root, { paintNetworks, suggest = "caret", init
   if (demoExpect) demoExpect.textContent = EVENT_DEMO.expect;
 
   let diagnosticOpen = false;
-  const openedScenario = initialScenario ?? pristineScenario();
+  let issueMarks = [];
+  const openedScenario = initialScenario ?? pristine();
   let baseline = null;
   let timeoutMs = openedScenario.timeoutMs;
   source.value = openedScenario.source;
@@ -101,6 +113,36 @@ export function mountEventSession(root, { paintNetworks, suggest = "caret", init
   if (timeout) timeout.value = openedScenario.timeoutMs;
 
   let codePaint = () => {};
+  let checkedSource = null;
+  let sourceIssue = null;
+
+  function currentIssue() {
+    return session.view().diagnostic ?? sourceIssue;
+  }
+
+  function checkSource() {
+    if (embedded || checkedSource === source.value) return;
+    checkedSource = source.value;
+    sourceIssue = inspectEventSource(checkedSource)[0] ?? null;
+  }
+
+  function replaceText(start, end, value, cursor = start + value.length, selectionEnd = cursor) {
+    source.focus();
+    source.setSelectionRange(start, end);
+    if (!document.execCommand("insertText", false, value)) {
+      source.setRangeText(value, start, end, "end");
+      source.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertText", data: value }));
+    }
+    source.setSelectionRange(cursor, selectionEnd);
+  }
+
+  function formatSource() {
+    const formatted = formatEventSource(source.value, { start: source.selectionStart, end: source.selectionEnd });
+    if (formatted.text === source.value) return;
+    const scroll = source.scrollTop;
+    replaceText(0, source.value.length, formatted.text, formatted.start, formatted.end);
+    source.scrollTop = scroll;
+  }
 
   function lineRange(text, line) {
     if (!Number.isInteger(line) || line < 1) return null;
@@ -112,10 +154,10 @@ export function mountEventSession(root, { paintNetworks, suggest = "caret", init
   }
 
   function scriptMarks() {
-    const item = session.view().diagnostic;
-    const range = item ? lineRange(source.value, item.sourceLine) : null;
-    if (!range) return [];
-    return [{ range, precise: true, selected: true, links: [] }];
+    const item = currentIssue();
+    const range = item?.range ?? lineRange(source.value, item?.sourceLine);
+    const runtime = range ? [{ range, precise: true, selected: issueMarks.length === 0, links: [] }] : [];
+    return [...issueMarks, ...runtime];
   }
 
   function syncGutter() {
@@ -128,6 +170,7 @@ export function mountEventSession(root, { paintNetworks, suggest = "caret", init
   });
 
   function fillMessages(messages) {
+    if (!messageBody) return;
     messageBody.replaceChildren();
     if (messages.length === 0) {
       const row = document.createElement("tr");
@@ -166,7 +209,7 @@ export function mountEventSession(root, { paintNetworks, suggest = "caret", init
     title.textContent = "Ошибка сценария";
     const meta = document.createElement("p");
     meta.className = "fl-notice__meta";
-    const range = lineRange(source.value, item.sourceLine);
+    const range = item.range ?? lineRange(source.value, item.sourceLine);
     const presented = presentDiagnostic({
       code: item.code,
       message: item.message,
@@ -179,7 +222,7 @@ export function mountEventSession(root, { paintNetworks, suggest = "caret", init
       precise: Boolean(range),
     }, source.value);
     const bits = [`код ${item.code || "script-error"}`, presented.place];
-    if (item.tick !== "") bits.push(`тик ${item.tick}`);
+    if (item.tick !== undefined && item.tick !== "") bits.push(`тик ${item.tick}`);
     meta.textContent = bits.join(" · ");
     const message = document.createElement("p");
     message.textContent = presented.sentence;
@@ -219,7 +262,9 @@ export function mountEventSession(root, { paintNetworks, suggest = "caret", init
     const runId = view.runId === null ? "—" : String(view.runId);
     runMeta.textContent = `Ревизия сценария ${revision} · прогон ${runId}. Лимит исполнителя не меняет номер тика.`;
     className.textContent = view.className === "" ? "—" : view.className;
-    const summary = view.diagnostic?.message ?? "";
+    checkSource();
+    const issue = currentIssue();
+    const summary = issue?.message ?? "";
     editStatus.textContent = summary !== ""
       ? summary
       : view.dirty
@@ -237,8 +282,9 @@ export function mountEventSession(root, { paintNetworks, suggest = "caret", init
       ? "Снимок ещё не запомнен."
       : `Запомнен тик ${view.rememberedTick}. Восстановление не вызывает init.`;
     fillMessages(view.messages);
-    deviceState.textContent = view.state === null ? "—" : JSON.stringify(view.state, null, 2);
-    showDiagnostic(view.diagnostic);
+    if (deviceState) deviceState.textContent = view.state === null ? "—" : JSON.stringify(view.state, null, 2);
+    syncGutter();
+    showDiagnostic(issue);
     paintNetworks?.(view);
   }
 
@@ -281,9 +327,20 @@ export function mountEventSession(root, { paintNetworks, suggest = "caret", init
     render();
     onChange?.({ source: true });
   });
+  function sectionWires() {
+    const listed = typeof networks === "function" ? networks() : networks;
+    return Array.isArray(listed) ? listed : [];
+  }
+
+  function addressCatalog() {
+    const listed = typeof addresses === "function" ? addresses() : addresses;
+    return listed && typeof listed === "object" ? listed : null;
+  }
+
   mountCaretComplete(source, {
+    acceptOnTab: true,
     suggest(selectionStart, selectionEnd) {
-      return eventCompletion(source.value, selectionStart, selectionEnd);
+      return eventCompletion(source.value, selectionStart, selectionEnd, sectionWires(), addressCatalog());
     },
     commit(item, suggestion) {
       const anchor = suggestion.anchor;
@@ -293,16 +350,56 @@ export function mountEventSession(root, { paintNetworks, suggest = "caret", init
       if (source.value.slice(anchor.range.start, anchor.range.end) !== anchor.slice) {
         return { applied: false, reason: "stale" };
       }
-      const now = eventCompletion(source.value, anchor.selectionStart, anchor.selectionEnd);
+      const now = eventCompletion(source.value, anchor.selectionStart, anchor.selectionEnd, sectionWires(), addressCatalog());
       if (now.context.kind !== anchor.kind) return { applied: false, reason: "stale" };
-      const token = item.value ?? item.name;
-      source.focus();
-      source.setSelectionRange(anchor.range.start, anchor.range.end);
-      const inserted = document.execCommand("insertText", false, token);
-      if (!inserted) source.setRangeText(token, anchor.range.start, anchor.range.end, "end");
-      return { applied: true, text: token };
+      if (item.kind === "create") {
+        const created = onCreateNetwork?.(item.value ?? item.insert);
+        if (created === false) return { applied: false, reason: "create" };
+      }
+      let token = item.value ?? item.insert ?? item.name;
+      let cursor = token.length;
+      let selectionEnd = cursor;
+      const start = anchor.range.start;
+      const end = anchor.range.end;
+      const following = source.value.slice(end);
+      if (item.reopen) token += ".";
+      if (item.snippet === "method" && !/^[ \t]*\(/u.test(following)) {
+        const prefix = source.value.slice(source.value.lastIndexOf("\n", start - 1) + 1, start);
+        const indent = /^[ \t]*/u.exec(prefix)[0];
+        token += `() {\n${indent}\t`;
+        cursor = selectionEnd = token.length;
+        token += `\n${indent}}`;
+      } else if (item.snippet === "field") {
+        cursor = token.lastIndexOf("null");
+        selectionEnd = cursor + 4;
+      } else if (item.call && !/^[ \t]*\(/u.test(following)) {
+        token += "()";
+        cursor = selectionEnd = token.length - Number(item.arguments === true);
+      } else {
+        cursor = selectionEnd = token.length;
+      }
+      replaceText(start, end, token, start + cursor, start + selectionEnd);
+      return { applied: true, text: token, reopen: item.reopen === true };
+    },
+    insertTab() {
+      replaceText(source.selectionStart, source.selectionEnd, "\t");
     },
   }, { suggest });
+  source.addEventListener("beforeinput", (event) => {
+    if (event.defaultPrevented || event.isComposing || !event.cancelable) return;
+    if (event.inputType !== "insertLineBreak" && event.inputType !== "insertParagraph") return;
+    event.preventDefault();
+    const start = source.selectionStart;
+    const edit = eventLineBreak(source.value, start, source.selectionEnd);
+    replaceText(start, edit.end, edit.value, start + edit.cursor);
+  });
+  source.addEventListener("keydown", (event) => {
+    if (event.isComposing || event.shiftKey || !event.altKey || event.metaKey === event.ctrlKey) return;
+    if (event.code !== "KeyL" && event.key.toLowerCase() !== "l") return;
+    event.preventDefault();
+    formatSource();
+  });
+  root.querySelector("[data-event-format]")?.addEventListener("click", formatSource);
   for (const field of [everyTick, inputChanged, stateJson]) {
     field.addEventListener("input", () => {
       session.noteEdit();
@@ -405,7 +502,7 @@ export function mountEventSession(root, { paintNetworks, suggest = "caret", init
 
   function isPristine() {
     const current = scenarioSnapshot();
-    const initial = baseline ?? pristineScenario();
+    const initial = baseline ?? pristine();
     return current.source === initial.source
       && current.everyTick === initial.everyTick
       && current.inputChanged === initial.inputChanged
@@ -414,7 +511,7 @@ export function mountEventSession(root, { paintNetworks, suggest = "caret", init
   }
 
   function resetDraft() {
-    applyScenario(pristineScenario());
+    applyScenario(pristine());
   }
 
   return {
@@ -423,6 +520,7 @@ export function mountEventSession(root, { paintNetworks, suggest = "caret", init
     resetDraft,
     scenarioSnapshot,
     showSource,
+    formatSource,
     applyScenario,
     applyRunState,
     setBaseline,
@@ -433,5 +531,9 @@ export function mountEventSession(root, { paintNetworks, suggest = "caret", init
     remember: () => run(() => Promise.resolve(session.remember())),
     restore: () => run(() => session.restore()),
     view: () => session.view(),
+    showIssues(marks) {
+      issueMarks = Array.isArray(marks) ? marks : [];
+      syncGutter();
+    },
   };
 }
