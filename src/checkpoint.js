@@ -12,6 +12,7 @@ const NETWORK_KEYS = ["id", "signals"];
 const DEVICE_KEYS = [
   "held",
   "id",
+  "lastMessage",
   "messages",
   "output",
   "pulses",
@@ -157,8 +158,107 @@ export function readSelectorMemory(value, profile, code) {
 function snapshotDeviceKeys(value) {
   const keys = DEVICE_KEYS.slice();
   if (Object.hasOwn(value, "bindings")) keys.push("bindings");
+  if (Object.hasOwn(value, "deferred")) keys.push("deferred");
   if (Object.hasOwn(value, "wires")) keys.push("wires");
   return keys;
+}
+
+function readDeferredClear(value) {
+  plain(value, "Отложенная очистка должна быть объектом");
+  const keys = Object.keys(value);
+  if (keys.length === 0 || keys.some((key) => key !== "red" && key !== "green" && key !== "wires")) {
+    invalid("Отложенная очистка содержит red, green и wires");
+  }
+  const clear = {};
+  if (Object.hasOwn(value, "red")) {
+    if (value.red !== true) invalid("Флаг отложенной очистки должен быть true");
+    clear.red = true;
+  }
+  if (Object.hasOwn(value, "green")) {
+    if (value.green !== true) invalid("Флаг отложенной очистки должен быть true");
+    clear.green = true;
+  }
+  if (Object.hasOwn(value, "wires")) {
+    if (!Array.isArray(value.wires) || value.wires.some((id) => typeof id !== "string" || id === "")) {
+      invalid("Отложенная очистка сетей должна быть массивом идентификаторов");
+    }
+    clear.wires = value.wires.slice();
+  }
+  return clear;
+}
+
+function readDeferredHeld(value, profile) {
+  plain(value, "Отложенное удержание должно быть объектом");
+  const keys = Object.keys(value);
+  if (keys.length === 0 || keys.some((key) => key !== "red" && key !== "green" && key !== "wires")) {
+    invalid("Отложенное удержание содержит red, green и wires");
+  }
+  const held = {};
+  if (Object.hasOwn(value, "red")) held.red = readCounts(value.red, profile, "Отложенное удержание");
+  if (Object.hasOwn(value, "green")) held.green = readCounts(value.green, profile, "Отложенное удержание");
+  if (Object.hasOwn(value, "wires")) {
+    if (!Array.isArray(value.wires)) invalid("Отложенные выходы сетей должны быть массивом");
+    held.wires = value.wires.map((wire) => {
+      plain(wire, "Отложенный выход сети должен быть объектом");
+      exactKeys(wire, ["id", "signals"], "Отложенный выход сети содержит id и signals");
+      if (typeof wire.id !== "string" || wire.id === "") invalid("Идентификатор отложенного выхода должен быть строкой");
+      return { id: wire.id, signals: readCounts(wire.signals, profile, "Отложенный выход сети") };
+    });
+  }
+  return held;
+}
+
+function readDeferredPulse(value, profile) {
+  plain(value, "Отложенный импульс должен быть объектом");
+  if (!isWhole(value.duration) || value.duration < 1) {
+    invalid("Длительность отложенного импульса должна быть целым числом от 1");
+  }
+  if (Object.hasOwn(value, "id")) {
+    exactKeys(value, ["duration", "id", "signals"], "Отложенный импульс сети содержит id, signals и duration");
+    if (typeof value.id !== "string" || value.id === "") invalid("Идентификатор отложенного импульса должен быть строкой");
+    return {
+      id: value.id,
+      duration: value.duration,
+      signals: readCounts(value.signals, profile, "Отложенный импульс"),
+    };
+  }
+  exactKeys(value, ["duration", "green", "red", "signals"], "Отложенный импульс содержит red, green, signals и duration");
+  if (typeof value.red !== "boolean" || typeof value.green !== "boolean") {
+    invalid("Цвета отложенного импульса должны быть boolean");
+  }
+  return {
+    red: value.red,
+    green: value.green,
+    duration: value.duration,
+    signals: readCounts(value.signals, profile, "Отложенный импульс"),
+  };
+}
+
+function readDeferredStep(value, profile) {
+  plain(value, "Отложенная запись должна быть объектом");
+  const keys = Object.keys(value);
+  if (keys.length === 0 || keys.some((key) => key !== "clear" && key !== "held" && key !== "pulses")) {
+    invalid("Отложенная запись содержит clear, held и pulses");
+  }
+  const deferred = {};
+  if (Object.hasOwn(value, "clear")) deferred.clear = readDeferredClear(value.clear);
+  if (Object.hasOwn(value, "held")) deferred.held = readDeferredHeld(value.held, profile);
+  if (Object.hasOwn(value, "pulses")) {
+    if (!Array.isArray(value.pulses)) invalid("Отложенные импульсы должны быть массивом");
+    deferred.pulses = value.pulses.map((pulse) => readDeferredPulse(pulse, profile));
+  }
+  return deferred;
+}
+
+function readDeferred(value, profile) {
+  plain(value, "Отложенная запись должна быть объектом");
+  if (Object.keys(value).length === 1 && Array.isArray(value.steps)) {
+    if (value.steps.length === 0 || value.steps.some((step) => !step || typeof step !== "object" || Array.isArray(step))) {
+      invalid("Отложенная запись содержит шаги clear, held и pulses");
+    }
+    return { steps: value.steps.map((step) => readDeferredStep(step, profile)) };
+  }
+  return { steps: [readDeferredStep(value, profile)] };
 }
 
 function readWirePulse(value, profile) {
@@ -238,6 +338,9 @@ function readDevice(value, profile, expected) {
     invalid("wakes должен быть массивом целых границ от 0");
   }
   if (!Array.isArray(value.messages)) invalid("messages должен быть массивом");
+  if (value.lastMessage !== null && (typeof value.lastMessage !== "object" || Array.isArray(value.lastMessage))) {
+    invalid("Последнее сообщение в снимке должно быть объектом или null");
+  }
   if (!Array.isArray(value.pulses)) invalid("pulses должен быть массивом");
   const device = {
     id: value.id,
@@ -246,11 +349,13 @@ function readDevice(value, profile, expected) {
     seenInputs: value.seenInputs,
     wakes: value.wakes.slice(),
     messages: value.messages.map(readMessage),
+    lastMessage: value.lastMessage === null ? null : readMessage(value.lastMessage),
     output: readSides(value.output, profile, "output"),
     held: readSides(value.held, profile, "held"),
     pulses: value.pulses.map((pulse) => readPulse(pulse, profile)),
   };
   if (Object.hasOwn(value, "bindings")) device.bindings = readBindingList(value.bindings);
+  if (Object.hasOwn(value, "deferred")) device.deferred = readDeferred(value.deferred, profile);
   if (Object.hasOwn(value, "wires")) device.wires = readWireList(value.wires, profile);
   return device;
 }

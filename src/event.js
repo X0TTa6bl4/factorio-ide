@@ -1,9 +1,11 @@
 /** EventCombinator: синхронный сценарий поверх транзакции тика. */
 
+import { addressId, focusAddress } from "./event-addresses.js";
 import { ConfigError, RuntimeError } from "./errors.js";
 import { cloneConfigJson, cloneRuntimeJson } from "./json-value.js";
 import { xorshift32 } from "./rng.js";
 import { readSignalCount } from "./signal-count.js";
+import { channelKey } from "./signal-token.js";
 import {
   addToTable,
   combineMasked,
@@ -20,6 +22,7 @@ const NAMED_OUTPUT_KEYS = ["network", "signals"];
 const NAMED_CLEAR_KEYS = ["network"];
 const MESSAGE_KEYS = ["type", "data"];
 const sessions = new WeakMap();
+const activeSessions = [];
 
 function fail(code, message) {
   throw new RuntimeError(code, message);
@@ -63,7 +66,7 @@ function readRun(config) {
 
 function sessionOf(device) {
   const session = sessions.get(device);
-  if (!session) fail("inactive-script", "Метод сценария доступен только во время init и main");
+  if (!session) fail("inactive-script", "Метод сценария доступен только во время init, before, after и main");
   return session;
 }
 
@@ -143,7 +146,8 @@ function freezeJson(value) {
 }
 
 function freezeMessages(messages) {
-  const frozen = messages.map((message) => Object.freeze({
+  const list = Array.isArray(messages) ? messages : [];
+  const frozen = list.map((message) => Object.freeze({
     from: message.from,
     to: message.to,
     sentTick: message.sentTick,
@@ -153,6 +157,34 @@ function freezeMessages(messages) {
     data: freezeJson(cloneRuntimeJson(message.data)),
   }));
   return Object.freeze(frozen);
+}
+
+function inboxOf(messages, lastMessage) {
+  const fresh = freezeMessages(messages);
+  const lastNew = fresh.length > 0 ? fresh[fresh.length - 1] : null;
+  const last = lastNew ?? (lastMessage ? freezeMessages([lastMessage])[0] : null);
+  return Object.freeze({
+    getNew() {
+      return lastNew;
+    },
+    getLast() {
+      return last;
+    },
+    getAll() {
+      return fresh;
+    },
+  });
+}
+
+function recipientId(session, target) {
+  const direct = session.ids.get(target);
+  if (typeof direct === "string") return direct;
+  const addressed = addressId(target);
+  if (typeof addressed !== "string") return null;
+  for (const id of session.ids.values()) {
+    if (id === addressed) return addressed;
+  }
+  return null;
 }
 
 function inputsOf(view, profile) {
@@ -219,19 +251,113 @@ function wireOp(session, id) {
   return wire;
 }
 
+function assignCount(table, signal, value, profile) {
+  const count = readSignalCount({ signal, constant: value }, profile);
+  const key = channelKey(count.signal);
+  if (count.constant === 0) {
+    table.delete(key);
+    return;
+  }
+  table.set(key, { token: count.signal, value: count.constant });
+}
+
+function networkCatalog(view, profile) {
+  const map = new Map();
+  const list = view && Array.isArray(view.networks) ? view.networks : [];
+  for (const item of list) {
+    if (!item || typeof item.name !== "string" || typeof item.id !== "string") continue;
+    map.set(item.name, {
+      id: item.id,
+      color: item.color,
+      signals: countsFrom(Array.isArray(item.signals) ? item.signals : [], profile),
+      held: countsFrom(Array.isArray(item.held) ? item.held : [], profile),
+    });
+  }
+  return map;
+}
+
+function openWire(name) {
+  const session = activeSessions.at(-1);
+  if (!session) fail("inactive-script", "Network доступен только во время init, before, after и main");
+  if (typeof name !== "string" || name === "") {
+    fail("unknown-network", "Имя сети должно быть непустой строкой");
+  }
+  const wire = session.networks.get(name);
+  if (!wire) fail("unknown-network", `Сеть ${name} не входит в область сценария`);
+  return { session, wire };
+}
+
+function requireNetworkRead(session) {
+  if (session.phase === "init") fail("forbidden-read", "init не читает входные сети");
+}
+
+function heldTable(session, wire) {
+  const op = wireOp(session, wire.id);
+  if (!op.touched) {
+    op.held = cloneTable(wire.held);
+    op.touched = true;
+  }
+  return op.held;
+}
+
+function networkApi(name) {
+  return {
+    get(signal) {
+      const { session, wire } = openWire(name);
+      requireNetworkRead(session);
+      return readTable(wire.signals, signal);
+    },
+    read() {
+      const { session, wire } = openWire(name);
+      requireNetworkRead(session);
+      const rows = presentTable(wire.signals)
+        .map((entry) => Object.freeze({ signal: entry.signal, constant: entry.constant }));
+      return Object.freeze(rows);
+    },
+    set(signal, value) {
+      const { session, wire } = openWire(name);
+      assignCount(heldTable(session, wire), signal, value, session.profile);
+    },
+    pulse(signal, value, duration = 1) {
+      const { session, wire } = openWire(name);
+      const length = readDuration(duration);
+      const table = createTable();
+      assignCount(table, signal, value, session.profile);
+      wireOp(session, wire.id).pulses.push({ signals: presentTable(table), duration: length });
+    },
+    clear() {
+      const { session, wire } = openWire(name);
+      const op = wireOp(session, wire.id);
+      op.held = createTable();
+      op.touched = true;
+      op.clear = true;
+      op.pulses = [];
+    },
+  };
+}
+
+/** Имя провода раздела: методы читают снимок фазы и пишут вклад текущего сценария. */
+export const Network = new Proxy(Object.create(null), {
+  get(_target, property) {
+    if (typeof property !== "string" || property === "then") return undefined;
+    return networkApi(property);
+  },
+  has() {
+    return false;
+  },
+  ownKeys() {
+    return [];
+  },
+  getOwnPropertyDescriptor() {
+    return undefined;
+  },
+});
+
 function compareId(left, right) {
   if (left === right) return 0;
   return left < right ? -1 : 1;
 }
 
-function peersOf(receiverId, byId) {
-  const peers = {};
-  if (receiverId) {
-    const peer = byId.get(receiverId);
-    if (peer) peers.receiver = peer;
-  }
-  return Object.freeze(peers);
-}
 
 function touch(session, color, table) {
   session.held[color] = table;
@@ -250,8 +376,14 @@ function isThenable(value) {
     && typeof value.then === "function";
 }
 
+function shownPhase(phase) {
+  if (phase === "step" || phase === "main") return "main";
+  if (phase === "init" || phase === "before" || phase === "after") return phase;
+  return "";
+}
+
 function annotate(error, id, tick, phase) {
-  const shown = phase === "init" ? "init" : phase === "step" || phase === "main" ? "main" : "";
+  const shown = shownPhase(phase);
   if (error instanceof ConfigError || error instanceof RuntimeError) {
     if (!Object.hasOwn(error, "deviceId")) error.deviceId = id;
     if (!Object.hasOwn(error, "tick")) error.tick = tick;
@@ -259,7 +391,7 @@ function annotate(error, id, tick, phase) {
     return error;
   }
   const text = error instanceof Error ? error.message : String(error);
-  const wrapped = new RuntimeError("script-error", text ? `Сценарий ${id} на тике ${tick}: ${text}` : "Сценарий остановился. Причина не распознана; проверьте init и main.");
+  const wrapped = new RuntimeError("script-error", text ? `Сценарий ${id} на тике ${tick}: ${text}` : "Сценарий остановился. Причина не распознана; проверьте init, before и after.");
   wrapped.deviceId = id;
   wrapped.tick = tick;
   if (shown) wrapped.phase = shown;
@@ -383,18 +515,13 @@ export class EventCombinator {
     fail("readonly", "messages доступны только для чтения");
   }
 
-  get peers() {
-    return sessionOf(this).peers;
-  }
-
-  set peers(value) {
-    void value;
-    fail("readonly", "peers доступны только для чтения");
-  }
-
   init() {}
 
+  before() {}
+
   main() {}
+
+  after() {}
 
   readSignal(signal, mask) {
     const session = sessionOf(this);
@@ -490,9 +617,9 @@ export class EventCombinator {
   send(target, message) {
     const session = sessionOf(this);
     if (session.phase === "init") fail("forbidden-send", "init не отправляет сообщения");
-    const id = session.ids.get(target);
-    if (typeof id !== "string") {
-      fail("invalid-message", "Получатель сообщения должен быть событийным блоком этой схемы");
+    const id = recipientId(session, target);
+    if (id === null) {
+      fail("invalid-message", "Получатель сообщения должен быть событийным блоком этого прогона");
     }
     const payload = readPayload(message);
     session.sends.push({ to: id, type: payload.type, data: payload.data });
@@ -512,6 +639,21 @@ function cloneTable(table) {
   return copy;
 }
 
+function readsInputs(phase) {
+  return phase === "step" || phase === "before" || phase === "after";
+}
+
+function methodName(phase) {
+  if (phase === "init" || phase === "before" || phase === "after") return phase;
+  return "main";
+}
+
+export function declaresPhase(device, name) {
+  if (name !== "before" && name !== "after") return false;
+  const method = device?.[name];
+  return typeof method === "function" && method !== EventCombinator.prototype[name];
+}
+
 export function runScript(device, spec) {
   const view = spec.view;
   const session = {
@@ -521,12 +663,12 @@ export function runScript(device, spec) {
     profile: spec.profile,
     state: cloneRuntimeJson(view.state),
     rng: view.rng,
-    messages: freezeMessages(view.messages),
-    peers: peersOf(view.receiverId, spec.byId),
+    messages: inboxOf(view.messages, view.lastMessage),
     ids: spec.ids,
-    inputs: spec.phase === "step" ? inputsOf(view, spec.profile) : null,
-    namedInputs: spec.phase === "step" ? namedTables(view, spec.profile) : new Map(),
+    inputs: readsInputs(spec.phase) ? inputsOf(view, spec.profile) : null,
+    namedInputs: readsInputs(spec.phase) ? namedTables(view, spec.profile) : new Map(),
     bindings: copyBindings(view),
+    networks: networkCatalog(view, spec.profile),
     wireOps: new Map(),
     held: { red: null, green: null },
     touched: { red: false, green: false },
@@ -537,15 +679,20 @@ export function runScript(device, spec) {
     sends: [],
   };
   sessions.set(device, session);
+  activeSessions.push(session);
+  focusAddress(spec.id);
   let outcome;
   try {
-    const result = spec.phase === "init" ? device.init() : device.main();
-    if (isThenable(result)) fail("async-main", "init и main должны завершаться синхронно");
+    const result = device[methodName(spec.phase)]();
+    if (isThenable(result)) fail("async-main", "init, before, after и main должны завершаться синхронно");
     outcome = { ok: true, value: finish(session, spec.id) };
   } catch (error) {
     outcome = { ok: false, error: annotate(error, spec.id, spec.tick, spec.phase) };
+  } finally {
+    focusAddress(null);
+    activeSessions.pop();
+    sessions.delete(device);
   }
-  sessions.delete(device);
   if (!outcome.ok) throw outcome.error;
   return outcome.value;
 }

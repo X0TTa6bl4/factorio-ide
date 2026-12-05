@@ -130,7 +130,7 @@ function signalsOf(ready, station) {
   return "[{ signal: Signal.Signals.signal_A, constant: 1 }]";
 }
 
-export function twoStationScheme(ready = "a") {
+export function twoStationScheme(ready = "a", { includeLegacyEvent = true } = {}) {
   if (ready !== "a" && ready !== "b") {
     throw new Error("Готовность станции задаётся как a или b");
   }
@@ -211,12 +211,12 @@ Decider({
   }],
   when_true: [{ signal: Signal.Signals.signal_B, constant: 1 }]
 })
-
+${includeLegacyEvent ? `
 event dispatcher = new EventCombinator({
   run: { every_tick: true, input_changed: false },
   state: {}
 })
-`;
+` : ""}`;
 }
 
 export const TWO_STATION_SCHEME = twoStationScheme("a");

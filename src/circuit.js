@@ -11,6 +11,8 @@ import { Storage } from "./storage.js";
 import { Station, Train, initialTrainState } from "./train.js";
 import { isInt32 } from "./int32.js";
 import { cloneConfigJson } from "./json-value.js";
+import { parseNetworkName } from "./network-document.js";
+import { isSectionName } from "./project-sections.js";
 import { assertSimulationOptions, createRuntime } from "./runtime.js";
 import { Selector } from "./selector.js";
 import { createScenarioExecutor } from "./scenario.js";
@@ -140,6 +142,13 @@ function classifyDevice(device) {
   return "inert";
 }
 
+function readAddressNames(value) {
+  if (!Array.isArray(value) || value.some((name) => typeof name !== "string" || !/^[A-Za-z_$][\w$]*$/u.test(name))) {
+    throw new ConfigError("invalid-address", "Список полей адреса должен содержать имена");
+  }
+  return value.slice();
+}
+
 function readInitialState(device) {
   if (!Object.hasOwn(device, "state") && device.state === undefined) return {};
   return cloneConfigJson(device.state);
@@ -262,6 +271,7 @@ export class Circuit {
   #networkIds = new Set();
   #deviceIds = new Set();
   #retiredDevices = new Set();
+  #eventOrder = null;
 
   constructor(options = {}) {
     const selected = readOptions(options);
@@ -350,6 +360,7 @@ export class Circuit {
       throw new ConfigError("invalid-binding", "Привязки сценария задаются событийному блоку");
     }
     if (!Array.isArray(bindings)) throw new ConfigError("invalid-binding", "Привязки сценария должны быть массивом");
+    const networkIds = new Set((record.networks ?? []).map((item) => item.networkId));
     record.bindings = bindings.map((binding) => {
       if (!binding || typeof binding !== "object" || Array.isArray(binding)) {
         throw new ConfigError("invalid-binding", "Привязка должна быть объектом");
@@ -363,6 +374,9 @@ export class Circuit {
       if (typeof binding.id !== "string" || typeof binding.port !== "string" || typeof binding.networkId !== "string") {
         throw new ConfigError("invalid-binding", "У привязки должны быть id, port и networkId");
       }
+      if (networkIds.has(binding.id)) {
+        throw new ConfigError("invalid-binding", "Идентификатор привязки совпадает с сетью сценария");
+      }
       return {
         id: binding.id,
         direction: binding.direction,
@@ -372,6 +386,69 @@ export class Circuit {
         color: binding.color,
       };
     });
+    return device;
+  }
+
+  setEventNetworks(device, networks) {
+    const record = this.#byDevice.get(device);
+    if (!record) throw new ConfigError("not-registered", "Устройство не зарегистрировано");
+    if (!(device instanceof EventCombinator)) {
+      throw new ConfigError("invalid-network", "Каталог сетей задаётся событийному блоку");
+    }
+    if (!Array.isArray(networks)) {
+      throw new ConfigError("invalid-network", "Каталог сетей сценария должен быть массивом");
+    }
+    const names = new Set();
+    const ids = new Set();
+    const bindingIds = new Set((record.bindings ?? []).map((binding) => binding.id));
+    record.networks = networks.map((item) => {
+      if (!item || typeof item !== "object" || Array.isArray(item)) {
+        throw new ConfigError("invalid-network", "Сеть сценария должна быть объектом");
+      }
+      const parsed = parseNetworkName(item.name);
+      if (!parsed) {
+        throw new ConfigError("invalid-network", "Имя сети сценария должно быть red_* или green_*");
+      }
+      this.#assertOwn(item.network);
+      if (item.network.color !== parsed.color) {
+        throw new ConfigError("wrong-color", "Цвет имени не совпадает с сетью");
+      }
+      if (names.has(item.name)) {
+        throw new ConfigError("invalid-network", `Имя ${item.name} повторяется в каталоге сценария`);
+      }
+      if (ids.has(item.network.id) || bindingIds.has(item.network.id)) {
+        throw new ConfigError("invalid-network", "Идентификатор сети пересекается с другой записью сценария");
+      }
+      names.add(item.name);
+      ids.add(item.network.id);
+      return { name: item.name, networkId: item.network.id, color: parsed.color };
+    });
+    return device;
+  }
+
+  setEventAddress(device, address) {
+    const record = this.#byDevice.get(device);
+    if (!record) throw new ConfigError("not-registered", "Устройство не зарегистрировано");
+    if (!(device instanceof EventCombinator)) {
+      throw new ConfigError("invalid-address", "Адрес задаётся событийному блоку");
+    }
+    if (!address || typeof address !== "object" || Array.isArray(address)) {
+      throw new ConfigError("invalid-address", "Адрес блока должен быть объектом");
+    }
+    if (!isSectionName(address.sectionName) || !isSectionName(address.blockName)) {
+      throw new ConfigError("invalid-address", "Имя раздела и блока пишется в PascalCase");
+    }
+    const fields = readAddressNames(address.fields);
+    const publicFields = readAddressNames(address.publicFields);
+    if (publicFields.some((name) => !fields.includes(name))) {
+      throw new ConfigError("invalid-address", "Публичное поле должно входить в список полей");
+    }
+    record.address = {
+      sectionName: address.sectionName,
+      blockName: address.blockName,
+      fields,
+      publicFields,
+    };
     return device;
   }
 
@@ -484,6 +561,13 @@ export class Circuit {
     }
     this.#peers.set(event, peers.receiver);
     return event;
+  }
+
+  setEventPhaseOrder(ids) {
+    if (!Array.isArray(ids) || ids.some((id) => typeof id !== "string" || id === "")) {
+      throw new ConfigError("invalid-id", "Порядок фаз задаётся списком идентификаторов");
+    }
+    this.#eventOrder = ids.slice();
   }
 
   receiverOf(event) {
@@ -647,6 +731,12 @@ export class Circuit {
         random: device instanceof Selector && device.usesRandom(),
         run: event ? device.runMode : null,
         receiverId: this.#receiverId(device),
+        address: event && stored.address ? {
+          sectionName: stored.address.sectionName,
+          blockName: stored.address.blockName,
+          fields: stored.address.fields.slice(),
+          publicFields: stored.address.publicFields.slice(),
+        } : null,
       };
       if (event && Array.isArray(stored.bindings) && stored.bindings.length > 0) {
         record.bindings = stored.bindings.map((binding) => {
@@ -655,6 +745,17 @@ export class Circuit {
           if (live) seen.add(live);
           return { ...binding, target: live };
         });
+      }
+      if (event && Array.isArray(stored.networks) && stored.networks.length > 0) {
+        const networks = [];
+        for (const item of stored.networks) {
+          const target = this.#attachedNetwork(item.networkId);
+          const live = target && target.color === item.color ? target : null;
+          if (!live) continue;
+          seen.add(live);
+          networks.push({ name: item.name, id: item.networkId, color: item.color, target: live });
+        }
+        if (networks.length > 0) record.networks = networks;
       }
       records.push(record);
     }
@@ -678,6 +779,7 @@ export class Circuit {
       profile: this.#profile.name,
       gameVersion: this.#profile.gameVersion,
       records,
+      eventOrder: this.#eventOrder ? this.#eventOrder.slice() : null,
       networks: [...seen],
       unused,
       isNetwork: (value) => value instanceof Network,

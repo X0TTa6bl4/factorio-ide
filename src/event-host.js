@@ -1,7 +1,7 @@
 /** Граница Worker: снимок prepare уходит в сценарий, назад возвращаются правки. */
 
 import { ConfigError, RuntimeError } from "./errors.js";
-import { EventCombinator } from "./event.js";
+import { declaresPhase, EventCombinator } from "./event.js";
 import { cloneRuntimeJson } from "./json-value.js";
 import { runPrepare } from "./scenario.js";
 import { deserializeCounts, serializeCounts } from "./signal-codec.js";
@@ -25,7 +25,9 @@ function restoreError(message) {
     : new RuntimeError(message.name === "RuntimeError" ? (message.code || "script-error") : "script-error", text);
   if (message.deviceId !== undefined) error.deviceId = message.deviceId;
   if (message.tick !== undefined) error.tick = message.tick;
-  if (message.phase === "init" || message.phase === "main") error.phase = message.phase;
+  if (message.phase === "init" || message.phase === "main" || message.phase === "before" || message.phase === "after") {
+    error.phase = message.phase;
+  }
   if (typeof message.location === "string" && message.location !== "") error.location = message.location;
   return error;
 }
@@ -44,7 +46,9 @@ function errorPayload(id, error) {
   }
   if (error && error.deviceId !== undefined) payload.deviceId = error.deviceId;
   if (error && error.tick !== undefined) payload.tick = error.tick;
-  if (error && (error.phase === "init" || error.phase === "main")) payload.phase = error.phase;
+  if (error && (error.phase === "init" || error.phase === "main" || error.phase === "before" || error.phase === "after")) {
+    payload.phase = error.phase;
+  }
   const location = scriptLocation(error);
   if (location !== "") payload.location = location;
   return payload;
@@ -61,6 +65,16 @@ function copyBinding(binding) {
   };
 }
 
+function copyNetwork(network, signals) {
+  return {
+    name: network.name,
+    id: network.id,
+    color: network.color,
+    signals: signals(network.signals),
+    held: signals(network.held),
+  };
+}
+
 function copyMessage(message) {
   return {
     from: message.from,
@@ -73,6 +87,20 @@ function copyMessage(message) {
   };
 }
 
+function copyLastMessage(message) {
+  return message ? copyMessage(message) : null;
+}
+
+function copyAddress(item) {
+  return {
+    id: item.id,
+    sectionName: item.sectionName,
+    blockName: item.blockName,
+    publicFields: Array.isArray(item.publicFields) ? item.publicFields.slice() : [],
+    fields: Array.isArray(item.fields) ? item.fields.slice() : [],
+  };
+}
+
 export function serializeRequest(request) {
   return {
     runId: request.runId,
@@ -81,11 +109,15 @@ export function serializeRequest(request) {
     phase: request.phase,
     tick: request.tick,
     nextTick: request.nextTick,
+    addressToken: request.addressToken ?? 0,
+    addresses: Array.isArray(request.addresses) ? request.addresses.map(copyAddress) : [],
+    ...(Array.isArray(request.eventOrder) ? { eventOrder: request.eventOrder.filter((id) => typeof id === "string") } : {}),
     devices: request.devices.map((view) => {
       const copy = {
         id: view.id,
         state: cloneRuntimeJson(view.state),
         messages: view.messages.map(copyMessage),
+        lastMessage: copyLastMessage(view.lastMessage),
         wakes: view.wakes.slice(),
         held: {
           red: serializeCounts(view.held.red),
@@ -104,6 +136,7 @@ export function serializeRequest(request) {
         receiverId: view.receiverId ?? null,
       };
       if (Array.isArray(view.bindings)) copy.bindings = view.bindings.map(copyBinding);
+      if (Array.isArray(view.networks)) copy.networks = view.networks.map((network) => copyNetwork(network, serializeCounts));
       if (Object.hasOwn(view, "inputs")) {
         copy.inputs = {
           red: serializeCounts(view.inputs.red),
@@ -139,12 +172,16 @@ export function deserializeRequest(payload, profile) {
     phase: payload.phase,
     tick: payload.tick,
     nextTick: payload.nextTick,
+    addressToken: payload.addressToken ?? 0,
+    addresses: Array.isArray(payload.addresses) ? payload.addresses.map(copyAddress) : [],
+    ...(Array.isArray(payload.eventOrder) ? { eventOrder: payload.eventOrder.filter((id) => typeof id === "string") } : {}),
     profile,
     devices: payload.devices.map((view) => {
       const copy = {
         id: view.id,
         state: cloneRuntimeJson(view.state),
         messages: view.messages.map(copyMessage),
+        lastMessage: copyLastMessage(view.lastMessage),
         wakes: view.wakes.slice(),
         held: {
           red: countList(view.held.red, profile),
@@ -163,6 +200,9 @@ export function deserializeRequest(payload, profile) {
         receiverId: view.receiverId ?? null,
       };
       if (Array.isArray(view.bindings)) copy.bindings = view.bindings.map(copyBinding);
+      if (Array.isArray(view.networks)) {
+        copy.networks = view.networks.map((network) => copyNetwork(network, (signals) => countList(signals, profile)));
+      }
       if (Object.hasOwn(view, "inputs")) {
         copy.inputs = {
           red: countList(view.inputs.red, profile),
@@ -317,7 +357,14 @@ async function bindScripts(state, message, importModule) {
     shadows.push(device);
   }
   state.shadows = shadows;
-  return { kind: "bound", id: message.id };
+  return {
+    kind: "bound",
+    id: message.id,
+    phases: shadows.map((device) => ({
+      before: declaresPhase(device, "before"),
+      after: declaresPhase(device, "after"),
+    })),
+  };
 }
 
 function prepareScripts(state, message) {
@@ -455,9 +502,16 @@ export async function createWorkerExecutor(worker, options) {
   }
   const settings = readWorkerOptions(options);
   const bridge = createBridge(worker, settings.timeoutMs);
-  await bridge.roundTrip({ kind: "bind", url: settings.scriptUrl });
+  const bound = await bridge.roundTrip({ kind: "bind", url: settings.scriptUrl });
+  const phases = Array.isArray(bound?.phases)
+    ? bound.phases.map((item) => ({
+      before: item?.before === true,
+      after: item?.after === true,
+    }))
+    : null;
   return {
     replayInit: true,
+    ...(phases ? { phases } : {}),
     prepare(request) {
       return bridge.roundTrip({
         kind: "prepare",

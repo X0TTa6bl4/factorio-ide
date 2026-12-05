@@ -2,6 +2,8 @@
 
 import { Circuit } from "./circuit.js";
 import { ConfigError, RuntimeError } from "./errors.js";
+import { addressPrelude } from "./event-addresses.js";
+import { parseEventDeclarations, rewriteDeclarationHeaders } from "./event-declarations.js";
 import { EventCombinator } from "./event.js";
 import { cloneRuntimeJson } from "./json-value.js";
 
@@ -140,7 +142,7 @@ function maskTrivia(source) {
   return text;
 }
 
-function prepareScenarioClass(source) {
+export function prepareScenarioClass(source) {
   if (typeof source !== "string") return failResult("invalid-script", "Текст сценария должен быть строкой");
   if (source.trim() === "") return failResult("invalid-script", "Сценарий пуст");
   const masked = maskTrivia(source);
@@ -163,7 +165,40 @@ function prepareScenarioClass(source) {
 }
 
 function moduleFooter(engineHref) {
-  return `import { EventCombinator, Signal } from ${JSON.stringify(engineHref)};\n//# sourceURL=scenario.js\n`;
+  return `import { EventCombinator, Network, Signal } from ${JSON.stringify(engineHref)};\n//# sourceURL=scenario.js\n`;
+}
+
+export function compileDeclarationModule(source, devices, engineHref, sectionNames = []) {
+  if (typeof engineHref !== "string" || engineHref === "") {
+    return failResult("invalid-script", "Адрес движка должен быть непустой строкой");
+  }
+  const parsed = parseEventDeclarations(source);
+  if (parsed.kind !== "declarations") return failResult("invalid-script", "Нужны объявления блоков");
+  if (!parsed.ok) {
+    const item = parsed.diagnostics[0];
+    return { ok: false, code: item.code, message: item.message, diagnostics: parsed.diagnostics };
+  }
+  if (!Array.isArray(devices) || devices.length !== parsed.declarations.length) {
+    return failResult("invalid-script", "Число блоков не совпало с объявлениями");
+  }
+  const rewritten = rewriteDeclarationHeaders(source, parsed.declarations);
+  const names = parsed.declarations.map((item) => item.name);
+  const moduleSource = `${rewritten}\n${addressPrelude(sectionNames)}export const devices = [${names.join(", ")}];\n${moduleFooter(engineHref)}`;
+  return {
+    ok: true,
+    mode: "worker",
+    moduleSource,
+    blocks: devices.map((device, index) => {
+      const declaration = parsed.declarations[index];
+      return {
+        id: device.id,
+        className: declaration.name,
+        startLine: declaration.startLine,
+        userLines: declaration.lineCount,
+        lineBase: 0,
+      };
+    }),
+  };
 }
 
 export function compileScenarioSource(source, engineHref) {
@@ -182,7 +217,7 @@ function countedLines(text) {
   return text.split("\n").length - (text.endsWith("\n") ? 1 : 0);
 }
 
-export function compileBoundSources(blocks, engineHref) {
+export function compileBoundSources(blocks, engineHref, sectionNames = []) {
   if (!Array.isArray(blocks)) return failResult("invalid-script", "Список сценариев должен быть массивом");
   if (typeof engineHref !== "string" || engineHref === "") {
     return failResult("invalid-script", "Адрес движка должен быть непустой строкой");
@@ -192,38 +227,105 @@ export function compileBoundSources(blocks, engineHref) {
     if (!block || typeof block.id !== "string" || block.id === "") {
       return failResult("invalid-script", "У сценария нет идентификатора блока");
     }
+    if (block.declaration) {
+      if (typeof block.source !== "string" || typeof block.documentKey !== "string" || typeof block.declaration.name !== "string") {
+        return failResult("invalid-script", "У объявления блока нет раздела");
+      }
+      prepared.push({
+        id: block.id,
+        kind: "declaration",
+        source: block.source,
+        documentKey: block.documentKey,
+        declaration: block.declaration,
+      });
+      continue;
+    }
     if (block.source == null || (typeof block.source === "string" && block.source.trim() === "")) {
-      prepared.push({ id: block.id, shell: true });
+      prepared.push({ id: block.id, kind: "shell" });
       continue;
     }
     const scenario = prepareScenarioClass(block.source);
     if (!scenario.ok) return { ...scenario, block: block.id };
-    prepared.push({ id: block.id, shell: false, ...scenario });
+    prepared.push({ id: block.id, kind: "class", ...scenario });
   }
-  if (!prepared.some((entry) => entry.shell === false)) {
+  if (!prepared.some((entry) => entry.kind !== "shell")) {
     return { ok: true, mode: "plain", blocks: [], moduleSource: "" };
   }
+  const groups = [];
+  prepared.forEach((entry, index) => {
+    if (entry.kind === "declaration") {
+      const last = groups[groups.length - 1];
+      if (last?.kind === "document" && last.key === entry.documentKey && last.source === entry.source) {
+        last.items.push(entry);
+        return;
+      }
+      groups.push({ kind: "document", key: entry.documentKey, source: entry.source, items: [entry] });
+      return;
+    }
+    groups.push({ kind: entry.kind, entry, index });
+  });
   const header = "const __fLogicDevices = [];\nfunction __fLogicAdd(Class) { __fLogicDevices.push(Class); }\n";
   let line = countedLines(header) + 1;
   const chunks = [header];
   const mapped = [];
-  prepared.forEach((entry, index) => {
-    const className = entry.shell ? `Shell_${index}` : entry.className;
-    const body = entry.shell ? `class ${className} extends EventCombinator {}\n` : entry.body;
-    const startLine = line + 1;
-    const chunk = `{\n${body}\n__fLogicAdd(${className});\n}\n`;
-    chunks.push(chunk);
-    if (!entry.shell) {
+  for (const group of groups) {
+    if (group.kind === "shell") {
+      const className = `Shell_${group.index}`;
+      const chunk = `{\nclass ${className} extends EventCombinator {}\n__fLogicAdd(${className});\n}\n`;
+      chunks.push(chunk);
+      line += countedLines(chunk);
+      continue;
+    }
+    if (group.kind === "class") {
+      const entry = group.entry;
+      const startLine = line + 1;
+      const chunk = `{\n${entry.body}\n__fLogicAdd(${entry.className});\n}\n`;
+      chunks.push(chunk);
       mapped.push({
         id: entry.id,
         className: entry.className,
         startLine,
         userLines: entry.userLines,
       });
+      line += countedLines(chunk);
+      continue;
     }
+    const parsed = parseEventDeclarations(group.source);
+    if (!parsed.ok || parsed.kind !== "declarations") {
+      const item = parsed.diagnostics[0];
+      return {
+        ok: false,
+        code: item?.code ?? "invalid-script",
+        message: item?.message ?? "Объявления блоков не собраны",
+        block: group.items[0].id,
+      };
+    }
+    const rewritten = rewriteDeclarationHeaders(group.source, parsed.declarations);
+    const adds = group.items.map((item) => `__fLogicAdd(${item.declaration.name});`).join("\n");
+    const chunk = `{\n${rewritten}\n${adds}\n}\n`;
+    const openLine = line;
+    for (const item of group.items) {
+      mapped.push({
+        id: item.id,
+        className: item.declaration.name,
+        startLine: openLine + item.declaration.startLine,
+        userLines: item.declaration.lineCount,
+        lineBase: openLine,
+      });
+    }
+    chunks.push(chunk);
     line += countedLines(chunk);
-  });
-  chunks.push(`export const devices = __fLogicDevices;\n${moduleFooter(engineHref)}`);
+  }
+  const names = [];
+  for (const name of sectionNames) {
+    if (typeof name === "string" && name !== "" && !names.includes(name)) names.push(name);
+  }
+  for (const block of blocks) {
+    if (typeof block?.sectionName === "string" && block.sectionName !== "" && !names.includes(block.sectionName)) {
+      names.push(block.sectionName);
+    }
+  }
+  chunks.push(`${addressPrelude(names)}export const devices = __fLogicDevices;\n${moduleFooter(engineHref)}`);
   return { ok: true, mode: "worker", moduleSource: chunks.join(""), blocks: mapped };
 }
 
@@ -261,6 +363,11 @@ export function locateScenario(error, blocks) {
   if (line == null) return null;
   const block = blocks.find((item) => line >= item.startLine && line < item.startLine + item.userLines);
   if (!block) return null;
+  if (Number.isInteger(block.lineBase)) {
+    const sourceLine = line - block.lineBase;
+    if (sourceLine < 1) return null;
+    return { deviceId: block.id, sourceLine };
+  }
   return { deviceId: block.id, sourceLine: line - block.startLine + 1 };
 }
 
@@ -300,11 +407,13 @@ export function formatDiagnostic(error, userLines = null) {
   const raw = error instanceof Error
     ? error.message
     : (error && typeof error.message === "string" ? error.message : "");
-  const message = raw.trim() || "Сценарий остановился. Причина не распознана; проверьте init и main.";
+  const message = raw.trim() || "Сценарий остановился. Причина не распознана; проверьте init, before и after.";
   let deviceId = error && error.deviceId !== undefined && error.deviceId !== null ? String(error.deviceId) : "";
   const tick = error && error.tick !== undefined && error.tick !== null ? String(error.tick) : "";
   const location = error && typeof error.location === "string" ? error.location : "";
-  const phase = error?.phase === "init" || error?.phase === "main" ? error.phase : "";
+  const phase = error?.phase === "init" || error?.phase === "main" || error?.phase === "before" || error?.phase === "after"
+    ? error.phase
+    : "";
   const located = Array.isArray(userLines) ? locateScenario(error, userLines) : null;
   let sourceLine = Array.isArray(userLines) ? null : scenarioSourceLine(error, userLines);
   if (located && (deviceId === "" || deviceId === located.deviceId)) {

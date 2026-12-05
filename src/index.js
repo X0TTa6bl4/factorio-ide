@@ -14,9 +14,13 @@ export {
 export {
   DEFAULT_SECTION_NAME,
   addProjectSection,
+  explainSectionNames,
   findTreeNode,
+  isSectionName,
+  sectionNameProblem,
   moveTreeNode,
   projectSectionBody,
+  removeTreeNode,
   renameTreeNode,
   retypeTreeNode,
 } from "./project-sections.js";
@@ -27,6 +31,8 @@ export {
   previewSectionWires,
   previewTypeChange,
   projectWireCatalog,
+  resolveBlockAddress,
+  resolveSectionWire,
   sectionSourceKey,
 } from "./section-compile.js";
 export { INT32_MAX, INT32_MIN, addInt32, isInt32 } from "./int32.js";
@@ -42,7 +48,7 @@ export { Lamp } from "./lamp.js";
 export { Selector } from "./selector.js";
 export { Station, Train } from "./train.js";
 export { Storage } from "./storage.js";
-export { EventCombinator } from "./event.js";
+export { EventCombinator, Network } from "./event.js";
 export { createWorkerExecutor } from "./event-host.js";
 export { Quality, Signal, openProfile } from "./signal-profile.js";
 export {
