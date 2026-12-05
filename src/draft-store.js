@@ -1,6 +1,6 @@
 /** Автосохранение черновика редактора. Не хранит Worker, тик и историю прогона. Именованные схемы не читает и не удаляет. */
 
-import { findTreeNode, normalizeDraftSnapshot } from "./project-sections.js";
+import { explainSectionNames, findTreeNode, normalizeDraftSnapshot } from "./project-sections.js";
 
 export const DRAFT_DELAY_MS = 400;
 export const DRAFT_FILE_FORMAT = "f-logic-draft";
@@ -90,6 +90,10 @@ export function decodeDraftFile(text) {
     return { ok: false, code: "unsupported-version" };
   }
   if (typeof parsed.scheme !== "string" && parsed.tree === undefined) return { ok: false, code: "invalid" };
+  if (Array.isArray(parsed.tree)) {
+    const issue = explainSectionNames(parsed.tree);
+    if (issue) return { ok: false, code: issue.code, message: issue.message };
+  }
   const snapshot = packWorkbench({
     scheme: parsed.scheme,
     scenario: parsed.scenario,
@@ -114,6 +118,9 @@ function canonTree(nodes) {
     const scenario = scenarioOf(node.scenario);
     if (!scenario || typeof node.scheme !== "string") return null;
     const section = { id: node.id, type: node.type, name: node.name, scheme: node.scheme, scenario };
+    if (Array.isArray(node.networks) && node.networks.length > 0) {
+      section.networks = node.networks.map((item) => ({ name: item.name, color: item.color }));
+    }
     if (Object.hasOwn(node, "book")) {
       const book = bookOf(node.book);
       if (book === null) return null;

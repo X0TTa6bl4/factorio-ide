@@ -1,15 +1,18 @@
-/** Сборка всех разделов проекта в одну схему. Активный раздел и порядок дерева на прогон не влияют. */
+/** Сборка всех разделов проекта в одну схему. Идентификаторы и провода не зависят от активного раздела и порядка дерева. Порядок фаз событий следует дереву и исходнику. */
 
 import { compareText } from "./compare.js";
+import { indexCombinators } from "./combinator-index.js";
 import { buildPrepared, checkConfiguration } from "./config-check.js";
-import { signalContributors } from "./signal-contributors.js";
+import { describeNetworkSignals, signalContributors } from "./signal-contributors.js";
 import { Circuit } from "./circuit.js";
-import { publishCount } from "./channel-view.js";
 import { ConfigError } from "./errors.js";
-import { EventCombinator } from "./event.js";
-import { compileBoundSources } from "./event-script.js";
+import { EventCombinator, Network } from "./event.js";
+import { cloneConfigJson } from "./json-value.js";
+import { parseEventDeclarations, rewriteDeclarationHeaders } from "./event-declarations.js";
+import { addressPrelude } from "./event-addresses.js";
+import { compileBoundSources, compileScenarioSource } from "./event-script.js";
 import { parseNetworkName } from "./network-document.js";
-import { focusDraftSection, retypeDraftSection } from "./project-sections.js";
+import { focusDraftSection, isSectionName, retypeDraftSection } from "./project-sections.js";
 import { Signal } from "./signal-profile.js";
 
 const SECTION_TYPES = new Set(["section", "global-section"]);
@@ -55,6 +58,22 @@ function listSections(tree) {
   });
   sections.sort((left, right) => compareId(left.id, right.id));
   return sections;
+}
+
+function phaseOrderOf(tree, bundles) {
+  const bySection = new Map();
+  for (const bundle of bundles) {
+    if (Array.isArray(bundle.phaseIds) && bundle.phaseIds.length > 0) {
+      bySection.set(bundle.section.id, bundle.phaseIds.slice());
+    }
+  }
+  const order = [];
+  walk(tree, (node) => {
+    if (!SECTION_TYPES.has(node?.type)) return;
+    const ids = bySection.get(node.id);
+    if (ids) order.push(...ids);
+  });
+  return order;
 }
 
 function lineOf(text, range) {
@@ -127,6 +146,7 @@ function materialSections(snapshot) {
     const scheme = active && typeof snapshot.scheme === "string" ? snapshot.scheme : (section.scheme ?? "");
     const book = active && snapshot.book ? snapshot.book : (section.book ?? null);
     const scenario = active && snapshot.scenario ? snapshot.scenario : (section.scenario ?? null);
+    const listed = Array.isArray(section.networks) ? section.networks : [];
     return {
       id: section.id,
       type: section.type,
@@ -134,6 +154,7 @@ function materialSections(snapshot) {
       scheme: typeof scheme === "string" ? scheme : "",
       book,
       scenario,
+      networks: listed.map((item) => ({ name: item?.name, color: item?.color })),
     };
   });
   return { tree, sections };
@@ -245,6 +266,265 @@ function bindingUses(section, path, checked, events) {
   return { diagnostics, uses, scripts };
 }
 
+const SECTION_CLASS = /export[ \t]+class[ \t]+[A-Za-z_$][\w$]*[ \t]+extends[ \t]+EventCombinator\b/;
+
+function sectionScenarioSpec(section) {
+  const source = section.scenario?.source;
+  if (typeof source !== "string" || !SECTION_CLASS.test(source)) return null;
+  const checked = compileScenarioSource(source, "./index.js");
+  if (!checked.ok) return { ok: false, code: checked.code, message: checked.message };
+  const text = section.scenario?.stateText;
+  let state = {};
+  if (typeof text === "string" && text.trim() !== "") {
+    try {
+      state = cloneConfigJson(JSON.parse(text));
+    } catch {
+      return { ok: false, code: "invalid-state", message: "Начальное состояние не является JSON" };
+    }
+  }
+  return { ok: true, source, state };
+}
+
+export function attachSectionScenario(circuit, scenario, networkNames) {
+  if (circuit.devices.some((device) => device instanceof EventCombinator)) {
+    return { ok: true, attached: false };
+  }
+  const source = typeof scenario?.source === "string" ? scenario.source : "";
+  if (!SECTION_CLASS.test(source)) return { ok: true, attached: false };
+  const spec = sectionScenarioSpec({ scenario: { source, stateText: scenario?.stateText ?? "" } });
+  if (!spec?.ok) return spec ?? { ok: false, code: "invalid-script", message: "Сценарий раздела не собран" };
+  const device = new EventCombinator({
+    run: { every_tick: true, input_changed: false },
+    state: spec.state,
+  });
+  const id = circuit.reserveDeviceId();
+  circuit.add(device, id);
+  const names = [];
+  for (const network of circuit.networks) names.push(network.name);
+  for (const name of networkNames ?? []) {
+    if (typeof name === "string" && name !== "" && !names.includes(name)) names.push(name);
+  }
+  const catalog = [];
+  for (const name of names) {
+    if (!parseNetworkName(name)) continue;
+    const network = circuit.networks.find((item) => item.name === name) ?? circuit.network(name);
+    catalog.push({ name, network });
+  }
+  if (catalog.length > 0) circuit.setEventNetworks(device, catalog);
+  return { ok: true, attached: true, id, source: spec.source };
+}
+
+function eventCatalog(circuit, networkNames) {
+  const names = [];
+  for (const network of circuit.networks) names.push(network.name);
+  for (const name of networkNames ?? []) {
+    if (typeof name === "string" && name !== "" && !names.includes(name)) names.push(name);
+  }
+  const catalog = [];
+  for (const name of names) {
+    if (!parseNetworkName(name)) continue;
+    const network = circuit.networks.find((item) => item.name === name) ?? circuit.network(name);
+    catalog.push({ name, network });
+  }
+  return catalog;
+}
+
+export function attachSectionDeclarations(circuit, scenario, networkNames, address = {}) {
+  if (circuit.devices.some((device) => device instanceof EventCombinator)) {
+    return { ok: true, attached: false, devices: [] };
+  }
+  const source = typeof scenario?.source === "string" ? scenario.source : "";
+  const parsed = parseEventDeclarations(source);
+  if (parsed.kind !== "declarations") return { ok: true, attached: false, devices: [] };
+  if (!parsed.ok) {
+    const item = parsed.diagnostics[0];
+    return { ok: false, code: item.code, message: item.message, diagnostics: parsed.diagnostics };
+  }
+  const catalog = eventCatalog(circuit, networkNames);
+  const sectionName = typeof address.sectionName === "string" ? address.sectionName : "";
+  const devices = [];
+  for (const declaration of parsed.declarations) {
+    const device = new EventCombinator({
+      run: { every_tick: true, input_changed: false },
+      state: cloneConfigJson(declaration.state ?? {}),
+    });
+    const id = circuit.reserveDeviceId();
+    circuit.add(device, id);
+    if (isSectionName(sectionName)) {
+      circuit.setEventAddress(device, {
+        sectionName,
+        blockName: declaration.name,
+        fields: declaration.fieldNames ?? [],
+        publicFields: declaration.publicFields ?? [],
+      });
+    }
+    if (catalog.length > 0) circuit.setEventNetworks(device, catalog);
+    devices.push({
+      id,
+      name: declaration.name,
+      range: declaration.header,
+      startLine: declaration.startLine,
+      lineCount: declaration.lineCount,
+    });
+  }
+  return { ok: true, attached: true, source, devices };
+}
+
+function declaredUses(section) {
+  const uses = [];
+  for (const item of section.networks ?? []) {
+    const parsed = parseNetworkName(item?.name);
+    if (!parsed || item.color !== parsed.color) continue;
+    uses.push({ name: item.name, color: parsed.color });
+  }
+  return uses;
+}
+
+function identStart(char) {
+  return /[A-Za-z_$]/u.test(char ?? "");
+}
+
+function identChar(char) {
+  return /[A-Za-z0-9_$]/u.test(char ?? "");
+}
+
+function networkMentions(text) {
+  const found = [];
+  const source = typeof text === "string" ? text : "";
+  let index = 0;
+  let state = "code";
+  let exprDepth = 0;
+  while (index < source.length) {
+    if (state === "line") {
+      if (source[index] === "\n") state = "code";
+      index += 1;
+      continue;
+    }
+    if (state === "block") {
+      if (source.startsWith("*/", index)) {
+        state = "code";
+        index += 2;
+        continue;
+      }
+      index += 1;
+      continue;
+    }
+    if (state === "single" || state === "double" || state === "template") {
+      const quote = state === "single" ? "'" : state === "double" ? "\"" : "`";
+      if (source[index] === "\\") {
+        index += 2;
+        continue;
+      }
+      if (source[index] === quote) state = "code";
+      else if (state === "template" && source.startsWith("${", index)) {
+        state = "expr";
+        exprDepth = 1;
+        index += 2;
+        continue;
+      } else if ((state === "single" || state === "double") && source[index] === "\n") state = "code";
+      index += 1;
+      continue;
+    }
+    if (source.startsWith("//", index)) {
+      state = "line";
+      index += 2;
+      continue;
+    }
+    if (source.startsWith("/*", index)) {
+      state = "block";
+      index += 2;
+      continue;
+    }
+    if (source[index] === "'") {
+      state = "single";
+      index += 1;
+      continue;
+    }
+    if (source[index] === "\"") {
+      state = "double";
+      index += 1;
+      continue;
+    }
+    if (source[index] === "`") {
+      state = "template";
+      index += 1;
+      continue;
+    }
+    if (state === "expr") {
+      if (source[index] === "{") exprDepth += 1;
+      if (source[index] === "}") {
+        exprDepth -= 1;
+        if (exprDepth === 0) {
+          state = "template";
+          index += 1;
+          continue;
+        }
+      }
+    }
+    if ((state === "code" || state === "expr") && identStart(source[index])) {
+      const start = index;
+      index += 1;
+      while (index < source.length && identChar(source[index])) index += 1;
+      if (source.slice(start, index) === "Network" && source[index] === ".") {
+        const nameStart = index + 1;
+        let cursor = nameStart;
+        if (identStart(source[cursor])) {
+          cursor += 1;
+          while (cursor < source.length && identChar(source[cursor])) cursor += 1;
+          found.push({ name: source.slice(nameStart, cursor), range: { start, end: cursor } });
+          index = cursor;
+        }
+      }
+      continue;
+    }
+    index += 1;
+  }
+  return found;
+}
+
+function scenarioTexts(section) {
+  const texts = [];
+  const seen = new Set();
+  const push = (text, block) => {
+    if (typeof text !== "string" || text === "" || seen.has(text)) return;
+    seen.add(text);
+    texts.push({ text, block });
+  };
+  push(section.scenario?.source, null);
+  for (const block of blocksOf(section.book)) push(block.source, block.name ?? block.id ?? null);
+  return texts;
+}
+
+function diagnoseNetworkMentions(sections, tree, plan, diagnostics) {
+  for (const section of sections) {
+    const path = sectionPath(tree, section.id);
+    const allowed = new Set();
+    for (const wire of plan.wires ?? []) {
+      if (wire.scope === "global" || wire.sectionId === section.id) allowed.add(wire.name);
+    }
+    for (const source of scenarioTexts(section)) {
+      for (const mention of networkMentions(source.text)) {
+        const parsed = parseNetworkName(mention.name);
+        if (parsed && allowed.has(mention.name)) continue;
+        diagnostics.push(issue(
+          section,
+          path,
+          source.text,
+          "unknown-network",
+          parsed ? `Неизвестная сеть ${mention.name}` : `Неизвестное имя сети ${mention.name}`,
+          {
+            view: "events",
+            range: mention.range,
+            block: source.block,
+            field: mention.name,
+            binding: "value",
+          },
+        ));
+      }
+    }
+  }
+}
+
 function portUses(checked) {
   const uses = [];
   for (const name of checked.referenced ?? []) {
@@ -265,14 +545,19 @@ function emptyPlan() {
 
 function buildPlan(bundles) {
   const globalOwners = new Map();
+  const claimGlobal = (bundle, use) => {
+    if (bundle.section.type !== "global-section") return;
+    const key = colorNameKey(use.color, use.name);
+    const owners = globalOwners.get(key) ?? [];
+    if (!owners.includes(bundle.section.id)) owners.push(bundle.section.id);
+    globalOwners.set(key, owners);
+  };
   for (const bundle of bundles) {
     if (!bundle.valid || bundle.section.type !== "global-section") continue;
-    for (const use of bundle.uses) {
-      const key = colorNameKey(use.color, use.name);
-      const owners = globalOwners.get(key) ?? [];
-      if (!owners.includes(bundle.section.id)) owners.push(bundle.section.id);
-      globalOwners.set(key, owners);
-    }
+    for (const use of bundle.uses) claimGlobal(bundle, use);
+  }
+  for (const bundle of bundles) {
+    for (const use of declaredUses(bundle.section)) claimGlobal(bundle, use);
   }
   for (const owners of globalOwners.values()) owners.sort(compareId);
 
@@ -283,19 +568,23 @@ function buildPlan(bundles) {
 
   const localWires = [];
   const seenLocal = new Set();
+  const claimLocal = (bundle, use) => {
+    if (globalOwners.has(colorNameKey(use.color, use.name))) return;
+    const key = `${bundle.section.id}\u0000${colorNameKey(use.color, use.name)}`;
+    if (seenLocal.has(key)) return;
+    seenLocal.add(key);
+    localWires.push({
+      sectionId: bundle.section.id,
+      color: use.color,
+      name: use.name,
+    });
+  };
   for (const bundle of bundles) {
     if (!bundle.valid) continue;
-    for (const use of bundle.uses) {
-      if (globalOwners.has(colorNameKey(use.color, use.name))) continue;
-      const key = `${bundle.section.id}\u0000${colorNameKey(use.color, use.name)}`;
-      if (seenLocal.has(key)) continue;
-      seenLocal.add(key);
-      localWires.push({
-        sectionId: bundle.section.id,
-        color: use.color,
-        name: use.name,
-      });
-    }
+    for (const use of bundle.uses) claimLocal(bundle, use);
+  }
+  for (const bundle of bundles) {
+    for (const use of declaredUses(bundle.section)) claimLocal(bundle, use);
   }
   localWires.sort((left, right) => (
     compareId(left.sectionId, right.sectionId)
@@ -478,6 +767,22 @@ export function projectWireCatalog(snapshot, sectionId) {
       range: row.range,
     });
   }
+  for (const wire of inspected.plan.wires ?? []) {
+    const included = wire.scope === "global" ? wire.sections.includes(sectionId) : wire.sectionId === sectionId;
+    const key = `${wire.color}\u0000${wire.name}`;
+    if (!included || byKey.has(key)) continue;
+    byKey.set(key, {
+      color: wire.color,
+      name: wire.name,
+      scope: wire.scope,
+      owners: (wire.sections ?? []).map((id) => ({
+        id,
+        name: names.get(id) ?? id,
+        path: sectionPath(inspected.tree, id),
+      })),
+      uses: [],
+    });
+  }
   const wires = [...byKey.values()].sort((left, right) => (
     compareText(left.name, right.name) || compareText(left.color, right.color)
   ));
@@ -490,6 +795,71 @@ export function projectWireCatalog(snapshot, sectionId) {
     ok: inspected.diagnostics.length === 0,
     diagnostics: inspected.diagnostics.map((item) => ({ ...item })),
     wires,
+  };
+}
+
+function findSectionByName(nodes, name) {
+  let found = null;
+  walk(nodes, (node) => {
+    if (found || !SECTION_TYPES.has(node?.type) || node.name !== name) return;
+    found = node;
+  });
+  return found;
+}
+
+/** Разделы, блоки и публичные поля для подсказок адресов. */
+export function projectEventCatalog(snapshot) {
+  const { sections } = materialSections(snapshot ?? {});
+  const active = sections.find((section) => section.id === snapshot?.active);
+  return {
+    section: typeof active?.name === "string" ? active.name : "",
+    sections: sections.filter((section) => isSectionName(section.name)).map((section) => {
+      const source = typeof section.scenario?.source === "string" ? section.scenario.source : "";
+      const parsed = parseEventDeclarations(source);
+      const blocks = parsed.kind === "declarations"
+        ? parsed.declarations.map((item) => ({
+          name: item.name,
+          publicFields: Array.isArray(item.publicFields) ? item.publicFields.slice() : [],
+        }))
+        : [];
+      return { name: section.name, blocks };
+    }),
+  };
+}
+
+/** Адрес блока `Section.Block`. Папка и активный раздел на разрешение не влияют. */
+export function resolveBlockAddress(snapshot, address) {
+  if (typeof address !== "string") return null;
+  const dot = address.indexOf(".");
+  if (dot <= 0 || address.indexOf(".", dot + 1) !== -1) return null;
+  const sectionName = address.slice(0, dot);
+  const blockName = address.slice(dot + 1);
+  if (!isSectionName(sectionName) || !isSectionName(blockName)) return null;
+  const section = findSectionByName(snapshot?.tree, sectionName);
+  if (!section) return null;
+  return { sectionId: section.id, sectionName: section.name, blockName };
+}
+
+/** `green_1` и `Network.green_1` одного раздела — один провод плана. */
+export function resolveSectionWire(snapshot, sectionId, reference) {
+  if (typeof reference !== "string" || typeof sectionId !== "string") return null;
+  const name = reference.startsWith("Network.") ? reference.slice("Network.".length) : reference;
+  if (name.includes(".")) return null;
+  const parsed = parseNetworkName(name);
+  if (!parsed) return null;
+  const wire = (previewSectionWires(snapshot).plan?.wires ?? []).find((item) => (
+    item.name === name
+    && item.color === parsed.color
+    && (item.scope === "global" || item.sectionId === sectionId)
+  ));
+  if (!wire) return null;
+  return {
+    id: wire.id,
+    name: wire.name,
+    color: wire.color,
+    scope: wire.scope,
+    sectionId: wire.sectionId,
+    engineName: wire.engineName,
   };
 }
 
@@ -539,13 +909,16 @@ function sourceRecords(section) {
     })).sort((left, right) => compareText(`${left.direction}:${left.color}:${left.network}`, `${right.direction}:${right.color}:${right.network}`)),
   })).sort((left, right) => compareText(left.name, right.name) || compareText(left.source, right.source));
   const scenario = section.scenario && typeof section.scenario === "object" ? {
-    source: section.scenario.source ?? "",
+    source: blocks.length > 0 ? "" : (section.scenario.source ?? ""),
     everyTick: section.scenario.everyTick === true,
     inputChanged: section.scenario.inputChanged === true,
     stateText: section.scenario.stateText ?? "",
     timeoutMs: section.scenario.timeoutMs ?? "",
   } : null;
-  return { blocks, scenario };
+  const networks = (Array.isArray(section.networks) ? section.networks : [])
+    .map((item) => ({ name: item?.name ?? "", color: item?.color ?? "" }))
+    .sort((left, right) => compareText(left.name, right.name) || compareText(left.color, right.color));
+  return { blocks, scenario, networks };
 }
 
 export function sectionSourceKey(snapshot) {
@@ -602,7 +975,7 @@ function inspectSections(snapshot, options) {
       bundles.push({ section, path, checked, valid: false, uses: [], scripts: [], devices: [] });
       continue;
     }
-    const uses = [...portUses(checked), ...bindings.uses];
+    const uses = [...portUses(checked), ...bindings.uses, ...declaredUses(section)];
     bundles.push({
       section,
       path,
@@ -620,6 +993,7 @@ function inspectSections(snapshot, options) {
   for (const bundle of bundles) {
     if (!bundle.valid) continue;
     bundle.assigned = [];
+    bundle.phaseIds = [];
     for (const item of bundle.devices) {
       const id = `d${deviceNumber}`;
       deviceNumber += 1;
@@ -631,6 +1005,7 @@ function inspectSections(snapshot, options) {
       };
       bundle.assigned.push(record);
       devices.push(record);
+      if (item.kind === "event") bundle.phaseIds.push(id);
       const script = bundle.scripts.find((entry) => entry.name === item.name);
       if (item.kind === "event" && script) {
         eventPlan.push({
@@ -645,7 +1020,104 @@ function inspectSections(snapshot, options) {
         });
       }
     }
+    if (!bundle.devices.some((item) => item.kind === "event")) {
+      const declared = sectionDeclarations(bundle.section);
+      if (declared) {
+        if (!declared.ok) {
+          for (const item of declared.diagnostics) {
+            diagnostics.push(issue(
+              bundle.section,
+              bundle.path,
+              bundle.section.scenario?.source ?? "",
+              item.code,
+              item.message,
+              { view: "events", binding: item.binding ?? "value", range: item.range, block: item.block, field: item.block },
+            ));
+          }
+        } else {
+          bundle.declared = [];
+          for (const item of declared.declarations) {
+            const declaredId = `d${deviceNumber}`;
+            deviceNumber += 1;
+            const record = {
+              id: declaredId,
+              sectionId: bundle.section.id,
+              name: item.name,
+              kind: "event",
+            };
+            devices.push(record);
+            bundle.phaseIds.push(declaredId);
+            bundle.declared.push({
+              id: declaredId,
+              name: item.name,
+              state: item.state ?? {},
+              range: copyRange(item.header),
+              address: {
+                sectionName: bundle.section.name,
+                blockName: item.name,
+                fields: item.fieldNames ?? [],
+                publicFields: item.publicFields ?? [],
+              },
+            });
+            eventPlan.push({
+              id: declaredId,
+              sectionId: bundle.section.id,
+              name: item.name,
+              source: bundle.section.scenario.source,
+              bindings: [],
+              range: item.header,
+              path: bundle.path,
+              section: bundle.section,
+              implicit: true,
+              state: item.state ?? {},
+              declaration: {
+                name: item.name,
+                startLine: item.startLine,
+                lineCount: item.lineCount,
+              },
+            });
+          }
+        }
+      }
+      const implicit = declared ? null : sectionScenarioSpec(bundle.section);
+      if (implicit?.ok === false) {
+        diagnostics.push(issue(
+          bundle.section,
+          bundle.path,
+          bundle.section.scenario?.source ?? "",
+          implicit.code,
+          implicit.message,
+          { view: "events", binding: "document" },
+        ));
+      } else if (implicit?.ok) {
+        const implicitId = `d${deviceNumber}`;
+        deviceNumber += 1;
+        const record = {
+          id: implicitId,
+          sectionId: bundle.section.id,
+          name: null,
+          kind: "event",
+        };
+        bundle.assigned.push(record);
+        devices.push(record);
+        bundle.phaseIds.push(implicitId);
+        bundle.implicit = { id: implicitId, state: implicit.state };
+        eventPlan.push({
+          id: implicitId,
+          sectionId: bundle.section.id,
+          name: null,
+          source: implicit.source,
+          bindings: [],
+          range: null,
+          path: bundle.path,
+          section: bundle.section,
+          implicit: true,
+          state: implicit.state,
+        });
+      }
+    }
   }
+  plan.phaseOrder = phaseOrderOf(tree, bundles);
   plan.devices = devices;
   plan.outputs = outputLinks(bundles, plan.wires);
   plan.events = eventPlan.map((event) => ({
@@ -658,16 +1130,24 @@ function inspectSections(snapshot, options) {
 
   const engineHref = options.engineHref ?? "./index.js";
   if (eventPlan.length > 0) {
+    const sectionNames = [];
+    for (const bundle of bundles) {
+      if (isSectionName(bundle.section.name) && !sectionNames.includes(bundle.section.name)) {
+        sectionNames.push(bundle.section.name);
+      }
+    }
     const compiled = compileBoundSources(eventPlan.map((event) => ({
       id: event.id,
       source: event.source,
-    })), engineHref);
+      sectionName: event.section?.name ?? "",
+      ...(event.declaration ? { documentKey: event.sectionId, declaration: event.declaration } : {}),
+    })), engineHref, sectionNames);
     if (!compiled.ok) {
       const event = eventPlan.find((item) => item.id === compiled.block) ?? eventPlan[0];
       diagnostics.push(issue(
         event.section,
         event.path,
-        event.section.scheme,
+        event.declaration ? event.source : event.section.scheme,
         compiled.code,
         compiled.message,
         { block: event.name, range: event.range, view: "events" },
@@ -678,6 +1158,7 @@ function inspectSections(snapshot, options) {
   } else {
     plan.scripts = { ok: true, mode: "plain", blocks: [], moduleSource: "" };
   }
+  diagnoseNetworkMentions(sections, tree, plan, diagnostics);
   return { diagnostics, plan, bundles, tree, revision: sectionSourceKey(snapshot ?? {}), eventPlan };
 }
 
@@ -698,14 +1179,42 @@ function networkMap(bundle, wires) {
   return map;
 }
 
-function scriptClass(source) {
-  const body = source.trim().replace(/^export\s+/u, "return ");
-  return new Function("EventCombinator", "Signal", body)(EventCombinator, Signal);
+function sectionDeclarations(section) {
+  const source = section.scenario?.source;
+  if (typeof source !== "string" || source.trim() === "") return null;
+  const parsed = parseEventDeclarations(source);
+  if (parsed.kind !== "declarations") return null;
+  return parsed;
 }
 
-function adoptScript(circuit, deviceId, source) {
+function scriptClass(source) {
+  const body = source.trim().replace(/^export\s+/u, "return ");
+  return new Function("EventCombinator", "Signal", "Network", body)(EventCombinator, Signal, Network);
+}
+
+function declarationClass(source, name, sectionNames) {
+  const parsed = parseEventDeclarations(source);
+  if (!parsed.ok || parsed.kind !== "declarations") {
+    throw new ConfigError("invalid-script", `Блок ${name} не собран`);
+  }
+  const rewritten = rewriteDeclarationHeaders(source, parsed.declarations);
+  const names = parsed.declarations.map((item) => item.name);
+  const list = new Function(
+    "EventCombinator",
+    "Signal",
+    "Network",
+    `"use strict";\n${rewritten}\n${addressPrelude(sectionNames)}return [${names.join(", ")}];`,
+  )(EventCombinator, Signal, Network);
+  const found = list.find((item) => item.name === name);
+  if (!found) throw new ConfigError("invalid-script", `Блок ${name} не собран`);
+  return found;
+}
+
+function adoptScript(circuit, deviceId, source, name, sectionNames) {
   const previous = circuit.devices.find((device) => circuit.deviceId(device) === deviceId);
-  const next = new (scriptClass(source))({
+  const parsed = typeof source === "string" ? parseEventDeclarations(source) : null;
+  const Class = parsed?.kind === "declarations" ? declarationClass(source, name, sectionNames) : scriptClass(source);
+  const next = new Class({
     red_input: previous.red_input,
     green_input: previous.green_input,
     red_output: previous.red_output,
@@ -734,32 +1243,74 @@ function buildCircuit(bundles, plan, options) {
       added.push({ id, device: item.device, kind: bundle.assigned[index].kind, name: item.name });
     });
     for (const link of built.links) circuit.setPeers(link.event, { receiver: link.receiver });
+    if (bundle.implicit) {
+      const device = new EventCombinator({
+        run: { every_tick: true, input_changed: false },
+        state: bundle.implicit.state,
+      });
+      circuit.add(device, bundle.implicit.id);
+      added.push({ id: bundle.implicit.id, device, kind: "event", name: null });
+    }
+    for (const item of bundle.declared ?? []) {
+      const device = new EventCombinator({
+        run: { every_tick: true, input_changed: false },
+        state: cloneConfigJson(item.state ?? {}),
+      });
+      circuit.add(device, item.id);
+      if (item.address && isSectionName(item.address.sectionName) && isSectionName(item.address.blockName)) {
+        circuit.setEventAddress(device, item.address);
+      }
+      added.push({ id: item.id, device, kind: "event", name: item.name });
+    }
   }
   for (const event of plan.events) {
     const device = added.find((item) => item.id === event.id)?.device;
-    if (!device || event.bindings.length === 0) continue;
-    const bindings = [];
-    for (const binding of event.bindings) {
-      const wire = resolvedWire(plan.wires, event, binding);
-      if (!wire) continue;
-      bindings.push({
-        id: binding.id,
-        direction: binding.direction,
-        port: binding.port,
-        networkId: wire.id,
-        network: binding.network,
-        color: binding.color,
-      });
+    if (!device) continue;
+    if (event.bindings.length > 0) {
+      const bindings = [];
+      for (const binding of event.bindings) {
+        const wire = resolvedWire(plan.wires, event, binding);
+        if (!wire) continue;
+        bindings.push({
+          id: binding.id,
+          direction: binding.direction,
+          port: binding.port,
+          networkId: wire.id,
+          network: binding.network,
+          color: binding.color,
+        });
+      }
+      if (bindings.length > 0) circuit.setEventBindings(device, bindings);
     }
-    if (bindings.length > 0) circuit.setEventBindings(device, bindings);
+    const catalog = visibleWires(plan, event.sectionId).map((wire) => ({
+      name: wire.name,
+      network: wire.network,
+    }));
+    if (catalog.length > 0) circuit.setEventNetworks(device, catalog);
+  }
+  if (Array.isArray(plan.phaseOrder) && plan.phaseOrder.length > 0) {
+    circuit.setEventPhaseOrder(plan.phaseOrder);
   }
   if (options.adoptScripts !== false) {
+    const sectionNames = [];
+    for (const bundle of bundles) {
+      if (isSectionName(bundle.section.name) && !sectionNames.includes(bundle.section.name)) {
+        sectionNames.push(bundle.section.name);
+      }
+    }
     for (const event of plan.events) {
       if (typeof event.source !== "string" || event.source.trim() === "") continue;
-      adoptScript(circuit, event.id, event.source);
+      adoptScript(circuit, event.id, event.source, event.name, sectionNames);
     }
   }
   return circuit;
+}
+
+function visibleWires(plan, sectionId) {
+  return plan.wires.filter((wire) => (
+    wire.network
+    && (wire.scope === "global" || wire.sectionId === sectionId)
+  ));
 }
 
 function resolvedWire(wires, event, binding) {
@@ -788,6 +1339,36 @@ function statementFor(checked, item, seen) {
     statement.type === "device" && statement.kind === item.kind && !statement.name
   ));
   return matches[index] ?? null;
+}
+
+function sectionWires(wires, sectionId) {
+  return wires.filter((wire) => wire.scope === "global" || wire.sectionId === sectionId);
+}
+
+function networkWriteLink(bundle, wire, event) {
+  const address = event.address;
+  return {
+    deviceId: event.deviceId,
+    sectionId: bundle.section.id,
+    path: bundle.path,
+    name: event.name ?? null,
+    kind: "event",
+    port: wire.name,
+    bindingId: wire.id,
+    networkId: wire.id,
+    color: wire.color,
+    view: "events",
+    range: event.range ? copyRange(event.range) : null,
+    address: address && typeof address.sectionName === "string" && typeof address.blockName === "string"
+      ? { sectionName: address.sectionName, blockName: address.blockName }
+      : null,
+  };
+}
+
+function appendNetworkWrites(links, bundle, wires, event) {
+  for (const wire of sectionWires(wires, bundle.section.id)) {
+    links.push(networkWriteLink(bundle, wire, event));
+  }
 }
 
 function outputLinks(bundles, wires) {
@@ -819,6 +1400,14 @@ function outputLinks(bundles, wires) {
           range: fieldRange(statement, field),
         });
       }
+      if (item.kind === "event") {
+        appendNetworkWrites(links, bundle, wires, {
+          deviceId: assigned.id,
+          name: item.name ?? null,
+          range: statement?.range ?? null,
+          address: null,
+        });
+      }
     });
     for (const script of bundle.scripts ?? []) {
       const assigned = bundle.assigned.find((record) => record.kind === "event" && record.name === script.name);
@@ -842,6 +1431,22 @@ function outputLinks(bundles, wires) {
           range: statement?.range ? copyRange(statement.range) : null,
         });
       }
+    }
+    for (const item of bundle.declared ?? []) {
+      appendNetworkWrites(links, bundle, wires, {
+        deviceId: item.id,
+        name: item.name ?? null,
+        range: item.range ?? null,
+        address: item.address ?? null,
+      });
+    }
+    if (bundle.implicit?.id) {
+      appendNetworkWrites(links, bundle, wires, {
+        deviceId: bundle.implicit.id,
+        name: null,
+        range: null,
+        address: null,
+      });
     }
   }
   return links;
@@ -877,6 +1482,27 @@ function publicPlan(plan) {
   };
 }
 
+function indexSections(bundles) {
+  const sections = [];
+  for (const bundle of bundles ?? []) {
+    if (!bundle?.valid || !bundle.section) continue;
+    const prepared = bundle.devices ?? [];
+    const assigned = bundle.assigned ?? [];
+    sections.push({
+      id: bundle.section.id,
+      name: typeof bundle.section.name === "string" ? bundle.section.name : "",
+      text: typeof bundle.section.scheme === "string" ? bundle.section.scheme : "",
+      statements: bundle.checked?.statements ?? [],
+      devices: prepared.map((item, index) => ({
+        id: assigned[index]?.id ?? "",
+        kind: item.kind,
+        name: item.name ?? null,
+      })),
+    });
+  }
+  return sections;
+}
+
 function finish(inspected, options, circuit) {
   const plan = publicPlan(inspected.plan);
   const scripts = inspected.plan.scripts ?? { ok: true, mode: "plain", blocks: [], moduleSource: "" };
@@ -887,6 +1513,7 @@ function finish(inspected, options, circuit) {
     comparison: options.previous ? compareWirePlans(options.previous, plan) : [],
     revision: inspected.revision,
     circuit,
+    combinatorIndex: circuit ? indexCombinators(indexSections(inspected.bundles), inspected.revision) : null,
     devices: plan.devices,
     events: plan.events,
     mode: scripts.mode ?? "plain",
@@ -946,11 +1573,6 @@ export function openSectionIssue(snapshot, diagnostic) {
   };
 }
 
-function signalRows(simulation, network) {
-  if (!network) return [];
-  return simulation.present(network).map(publishCount);
-}
-
 export function createSectionRun(options = {}) {
   const profile = options.profile ?? "base";
   const seed = options.seed ?? 1;
@@ -962,23 +1584,26 @@ export function createSectionRun(options = {}) {
 
   function capture(current) {
     const simulation = current.simulation;
+    const snapshot = simulation.capture();
+    const signals = describeNetworkSignals(
+      snapshot,
+      current.compiled.plan.outputs ?? [],
+      current.combinatorIndex,
+    );
     return {
-      tick: simulation.tick,
+      tick: snapshot.tick,
       history: simulation.historyTicks().length,
       revision: current.compiled.revision,
-      networks: current.compiled.plan.wires.map((wire) => {
-        const network = current.compiled.circuit.networks.find((item) => item.id === wire.id);
-        return {
-          id: wire.id,
-          name: wire.name,
-          engineName: wire.engineName,
-          color: wire.color,
-          sectionId: wire.sectionId,
-          scope: wire.scope,
-          sections: wire.sections.slice(),
-          signals: signalRows(simulation, network),
-        };
-      }),
+      networks: current.compiled.plan.wires.map((wire) => ({
+        id: wire.id,
+        name: wire.name,
+        engineName: wire.engineName,
+        color: wire.color,
+        sectionId: wire.sectionId,
+        scope: wire.scope,
+        sections: wire.sections.slice(),
+        signals: signals.get(wire.id) ?? [],
+      })),
     };
   }
 
@@ -991,6 +1616,9 @@ export function createSectionRun(options = {}) {
     get sourceKey() {
       return live?.compiled.revision ?? null;
     },
+    get combinatorIndex() {
+      return live?.combinatorIndex ?? null;
+    },
     get publication() {
       return live ? capture(live) : null;
     },
@@ -999,10 +1627,16 @@ export function createSectionRun(options = {}) {
     },
     contributors(query) {
       const source = live
-        ? { snapshot: live.simulation.capture(), outputs: live.compiled.plan.outputs ?? [] }
+        ? {
+          snapshot: live.simulation.capture(),
+          outputs: live.compiled.plan.outputs ?? [],
+          indexes: live.combinatorIndex,
+        }
         : staleExplain;
       if (!source?.snapshot) return null;
-      return signalContributors(source.snapshot, source.outputs, query);
+      const report = signalContributors(source.snapshot, source.outputs, query, source.indexes);
+      if (report && source.indexes) report.indexes = source.indexes;
+      return report;
     },
     check(snapshot) {
       const compiled = compileProjectSections(snapshot, {
@@ -1075,6 +1709,7 @@ export function createSectionRun(options = {}) {
       live = {
         simulation: opened.simulation,
         compiled,
+        combinatorIndex: compiled.combinatorIndex,
         stop: typeof opened.stop === "function" ? opened.stop : null,
         generation: token,
       };
@@ -1127,6 +1762,7 @@ export function createSectionRun(options = {}) {
       staleExplain = {
         snapshot: live.simulation.capture(),
         outputs: live.compiled.plan.outputs ?? [],
+        indexes: live.combinatorIndex,
       };
       const previous = live;
       live = null;

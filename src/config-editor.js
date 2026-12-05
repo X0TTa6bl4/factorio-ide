@@ -17,43 +17,23 @@ import { publishCount } from "./channel-view.js";
 import { openProfile } from "./signal-profile.js";
 import { writeEventSettings } from "./scenario-book.js";
 import { EventCombinator } from "./event.js";
+import { indexCombinators } from "./combinator-index.js";
 
 export const CONFIGURATION_EXAMPLE = `Constant({
-  enabled: true,
-  red_output: red_1,
-  signals: [{ signal: Signal.Logistic.wooden_chest, constant: 3 }]
-})
-
-Arithmetic({
-  red_input: red_1,
-  green_output: green_1,
-  left_operand: { red: true, green: true, signal: Signal.Logistic.wooden_chest },
-  right_operand: { constant: 2 },
-  operation: Arithmetic.Operation.SUM,
-  return: Signal.Logistic.wooden_chest
+	enabled: true,
+	signals: [{ signal: Signal.Signals.signal_clock, constant: 1 }],
+	red_output: red_1
 })
 
 Decider({
-  red_input: red_1,
-  conditions: [{
-    left_operand: { red: true, green: false, signal: Signal.Logistic.wooden_chest },
-    right_operand: { constant: 0 },
-    operation: Decider.Operation.GT
-  }],
-  when_true: [{ signal: Signal.Logistic.wooden_chest, constant: 1 }]
-})
-
-Selector({
-  red_input: red_1,
-  operation: Selector.Operation.SELECT,
-  sort: Selector.Sort.DESC,
-  index: { constant: 0 },
-  compare: Selector.Compare.EQ
-})
-
-event clock = new EventCombinator({
-  run: { every_tick: true, input_changed: false },
-  state: { started: false }
+	red_input: red_1,
+	red_output: red_1,
+	conditions: [{
+		left_operand: { red: true, green: false, signal: Signal.Signals.signal_clock },
+		right_operand: { constant: 60 },
+		operation: Decider.Operation.LTE
+	}],
+	when_true: [{ red: true, green: false, signal: Signal.Signals.signal_clock }]
 })
 `;
 
@@ -74,7 +54,9 @@ function copyDiagnostic(item) {
     binding,
     block: item.block ?? null,
     view: item.view === "events" ? "events" : "code",
-    phase: item.phase === "init" || item.phase === "main" ? item.phase : null,
+    phase: item.phase === "init" || item.phase === "main" || item.phase === "before" || item.phase === "after"
+      ? item.phase
+      : null,
     revision: Number.isInteger(item.revision) ? item.revision : null,
     precise: binding === "block" || binding === "document" ? false : item.precise !== false && range != null,
   };
@@ -92,6 +74,7 @@ export function createConfigurationEditor(options = {}) {
   let eventBindingSource = () => ({ ok: true, byId: new Map() });
   let eventRuntime = () => ({ ok: true, mode: "plain" });
   let readWireScope = () => ({ reserved: [], shared: [] });
+  let sectionContext = () => ({ id: "", name: "" });
   const circuit = new Circuit({ profile });
   const editor = {
     get revision() {
@@ -413,7 +396,15 @@ export function createConfigurationEditor(options = {}) {
       return { ok: true, changed: replaced.changed === true, revision: replaced.revision };
     },
     setWireScope(source) {
-      readWireScope = typeof source === "function" ? source : () => ({ reserved: [], shared: [] });
+      readWireScope = typeof source === "function" ? source : () => ({ reserved: [], shared: [], local: [] });
+    },
+    setSectionContext(source) {
+      sectionContext = typeof source === "function" ? source : () => ({ id: "", name: "" });
+    },
+    combinatorIndex() {
+      const map = state.combinatorIndex;
+      if (!state.simulation || state.runRevision !== state.revision || !map || map.revision !== state.revision) return null;
+      return map;
     },
     setEventBindingSource(source) {
       eventBindingSource = typeof source === "function" ? source : () => ({ ok: true, byId: new Map() });
@@ -522,8 +513,15 @@ export function createConfigurationEditor(options = {}) {
           if (!ownsLaunch(revision, serial)) return staleLaunch();
         }
         state.simulation = simulation;
-        state.scriptBlocks = Array.isArray(runtimePlan.blocks) ? runtimePlan.blocks.map((block) => ({ ...block })) : null;
+        state.scriptBlocks = Array.isArray(runtimePlan.blocks) ? runtimePlan.blocks.map((block) => ({
+          id: block.id,
+          className: block.className,
+          startLine: block.startLine,
+          userLines: block.userLines,
+          ...(Number.isInteger(block.lineBase) ? { lineBase: block.lineBase } : {}),
+        })) : null;
         state.runRevision = revision;
+        state.combinatorIndex = combinatorIndexFor(revision);
         state.staleRun = null;
         state.status = "ready";
         return { applied: true, revision, tick: simulation.tick };
@@ -533,6 +531,7 @@ export function createConfigurationEditor(options = {}) {
         state.simulation = null;
         state.scriptBlocks = null;
         state.runRevision = null;
+        state.combinatorIndex = null;
         if (previous) state.staleRun = previous;
         state.status = "invalid";
         if (error instanceof ConfigError) {
@@ -630,6 +629,7 @@ export function createConfigurationEditor(options = {}) {
       state.simulation = null;
       state.scriptBlocks = null;
       state.runRevision = null;
+      state.combinatorIndex = null;
       state.staleRun = null;
       state.status = state.diagnostics.length > 0 ? "invalid" : "editing";
       return { revision: state.revision, publication: null };
@@ -681,6 +681,7 @@ export function createConfigurationEditor(options = {}) {
     simulation: null,
     scriptBlocks: null,
     runRevision: null,
+    combinatorIndex: null,
     staleRun: null,
     status: "editing",
     cache: null,
@@ -716,12 +717,29 @@ export function createConfigurationEditor(options = {}) {
     };
   }
 
+  function combinatorIndexFor(revision) {
+    const section = sectionContext() ?? {};
+    const statements = state.statements.filter((item) => item.type === "device");
+    return indexCombinators([{
+      id: typeof section.id === "string" ? section.id : "",
+      name: typeof section.name === "string" ? section.name : "",
+      text: state.text,
+      statements: state.statements,
+      devices: statements.map((statement) => ({
+        id: statement.identity ?? "",
+        kind: statement.kind,
+        name: statement.name ?? null,
+      })),
+    }], revision);
+  }
+
   function dropRun() {
     const snapshot = snapshotRun();
     if (snapshot) state.staleRun = snapshot;
     state.simulation = null;
     state.scriptBlocks = null;
     state.runRevision = null;
+    state.combinatorIndex = null;
   }
 
   function bump(key) {
@@ -748,6 +766,7 @@ export function createConfigurationEditor(options = {}) {
     state.simulation = null;
     state.scriptBlocks = null;
     state.runRevision = null;
+    state.combinatorIndex = null;
     if (state.status === "ready") state.status = state.diagnostics.length > 0 ? "invalid" : "editing";
   }
 
@@ -767,6 +786,7 @@ export function createConfigurationEditor(options = {}) {
     state.simulation = null;
     state.scriptBlocks = null;
     state.runRevision = null;
+    state.combinatorIndex = null;
     commit(false);
     return { applied: true, revision: state.revision, cursor: state.caret, pairs: copyPairs(state.autoPairs) };
   };
@@ -942,24 +962,34 @@ export function createConfigurationEditor(options = {}) {
     }
   }
 
+  function scopeList(list) {
+    if (!Array.isArray(list)) return [];
+    return list
+      .filter((item) => item && typeof item.name === "string" && (item.color === "red" || item.color === "green"))
+      .map((item) => ({
+        name: item.name,
+        color: item.color,
+        id: typeof item.id === "string" && item.id !== "" ? item.id : item.name,
+        scope: item.scope === "global" ? "global" : "local",
+      }));
+  }
+
   function wireScopeNow() {
     try {
       const value = readWireScope() ?? {};
       const reserved = Array.isArray(value.reserved)
         ? value.reserved.filter((name) => typeof name === "string")
         : [];
-      const shared = Array.isArray(value.shared)
-        ? value.shared.filter((item) => item && typeof item.name === "string" && (item.color === "red" || item.color === "green"))
-        : [];
-      return { reserved, shared };
+      return { reserved, shared: scopeList(value.shared), local: scopeList(value.local) };
     } catch {
-      return { reserved: [], shared: [] };
+      return { reserved: [], shared: [], local: [] };
     }
   }
 
   function knownWireNames() {
     const names = new Set(state.live.keys());
-    for (const item of wireScopeNow().shared) names.add(item.name);
+    const scope = wireScopeNow();
+    for (const item of [...scope.shared, ...scope.local]) names.add(item.name);
     return names;
   }
 
@@ -988,9 +1018,10 @@ export function createConfigurationEditor(options = {}) {
     }
     if (request.choice === "network") {
       if (!state.live.has(request.name)) {
-        const shared = wireScopeNow().shared.find((item) => item.name === request.name);
+        const scope = wireScopeNow();
+        const known = [...scope.shared, ...scope.local].find((item) => item.name === request.name);
         const parsed = parseNetworkName(request.name);
-        if (!shared || !parsed || parsed.color !== color || shared.color !== color) {
+        if (!known || !parsed || parsed.color !== color || known.color !== color) {
           throw new ConfigError("missing-network", "Сеть не создана");
         }
         const network = circuit.network(request.name);
@@ -1077,12 +1108,24 @@ export function createConfigurationEditor(options = {}) {
       const seen = new Set(entries.map((entry) => entry.name));
       for (const item of sharedByName.values()) {
         if (seen.has(item.name)) continue;
+        seen.add(item.name);
         entries.push({
           name: item.name,
           color: item.color,
           mru: 0,
           id: item.id,
           label: "Глобальная сеть",
+        });
+      }
+      for (const item of scope.local) {
+        if (item.color !== request.color || seen.has(item.name)) continue;
+        seen.add(item.name);
+        entries.push({
+          name: item.name,
+          color: item.color,
+          mru: 0,
+          id: item.id,
+          label: "Сеть",
         });
       }
       const suggested = nextNetworkName(request.color, [...scope.reserved, ...state.live.keys()]);

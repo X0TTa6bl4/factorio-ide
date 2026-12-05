@@ -168,8 +168,15 @@ export function planStructuralInput(text, action, pairs = [], formats = null, re
   if (type === "deleteContentBackward" && start === end) return planBackspace(source, start, pairs);
   if ((type === "insertLineBreak" || type === "insertParagraph") && start === end) {
     const planned = planEnter(held, start, formats);
-    if (!planned) return null;
-    return finishPlan(source, planned, pairs);
+    if (planned) return finishPlan(source, planned, pairs);
+    const indent = source.slice(lineStart(source, start), start);
+    if (!/^[ \t]+$/u.test(indent) || opaqueAt(held, start)) return null;
+    const insertion = `\n${indent}`;
+    return finishPlan(source, {
+      text: source.slice(0, start) + insertion + source.slice(start),
+      caret: start + insertion.length,
+      range: { start, end: start },
+    }, pairs);
   }
   if (type !== "insertText" || data.length !== 1 || start !== end) return null;
   if (opaqueAt(held, start)) return null;
@@ -217,6 +224,17 @@ export function continueAfterValue(text, range, name, reading = null) {
   const frame = [...walk.frames].reverse().find((item) => item.kind === "object");
   if (!frame) return multilineValue(text, range, name);
   const block = blockByOpen(analysis, frame.start);
+  const kept = fieldAfter(block?.fields, range.end);
+  if (kept) {
+    const slice = text.slice(range.start, range.end);
+    const commaAt = slice.indexOf(",");
+    const tail = commaAt >= 0 ? slice.slice(commaAt) : "";
+    return {
+      text: `${name}${tail}`,
+      caret: range.start + name.length,
+      reopen: false,
+    };
+  }
   const mode = continuationMode(text, frame, block?.fields ?? []);
   if (mode === "close" && block?.close && block.close.start >= range.end) {
     const delta = name.length - (range.end - range.start);
@@ -440,6 +458,14 @@ function finishPlan(text, planned, pairs) {
 
 function continuationMode(text, frame, fields = null) {
   return frameRemainder(text, frame, null, fields).mode;
+}
+
+function fieldAfter(fields, index) {
+  for (const field of fields ?? []) {
+    const start = field?.nameRange?.start;
+    if (field?.name && Number.isInteger(start) && start >= index) return field;
+  }
+  return null;
 }
 
 function fieldsAt(text, frame, fields) {

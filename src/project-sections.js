@@ -1,8 +1,13 @@
 /** Дерево папок и разделов одного проекта. Не исполняет схему и не зависит от DOM. */
 
 import { ConfigError } from "./errors.js";
+import { parseNetworkName } from "./network-document.js";
 
-export const DEFAULT_SECTION_NAME = "Основная схема";
+export const DEFAULT_SECTION_NAME = "Main";
+export const SECTION_NAME_HINT = "Английское имя в PascalCase. Оно должно быть уникальным во всём проекте.";
+export const SECTION_NAME_FORMAT_MESSAGE = "Напишите имя латиницей в PascalCase, например NorthStation.";
+
+const SECTION_NAME_PATTERN = /^[A-Z][A-Za-z0-9]*$/;
 
 const SECTION_TYPES = new Set(["section", "global-section"]);
 
@@ -25,6 +30,23 @@ function exactKeys(value, keys, path) {
     fail("invalid-project", `${path} содержит неверный набор полей`);
   }
   for (const key of present) reserved(key, path);
+}
+
+function readNetworks(value, path) {
+  if (value === undefined) return undefined;
+  if (!Array.isArray(value)) fail("invalid-project", `${path}.networks должен быть массивом`);
+  const seen = new Set();
+  return value.map((item, index) => {
+    const itemPath = `${path}.networks.${index}`;
+    exactKeys(item, ["color", "name"], itemPath);
+    const parsed = parseNetworkName(item.name);
+    if (!parsed || (item.color !== "red" && item.color !== "green") || parsed.color !== item.color) {
+      fail("invalid-name", `${itemPath} не называет провод red_* или green_* своего цвета`);
+    }
+    if (seen.has(item.name)) fail("invalid-project", `${itemPath}: сеть ${item.name} повторяется`);
+    seen.add(item.name);
+    return { name: item.name, color: item.color };
+  });
 }
 
 function allowedKeys(value, required, optional, path) {
@@ -55,6 +77,67 @@ function readNodeName(value, path) {
     fail("invalid-name", `${path}: имя — строка от 1 до 120 символов без управляющих знаков`);
   }
   return value;
+}
+
+export function isSectionName(value) {
+  return typeof value === "string"
+    && value.length >= 1
+    && value.length <= 120
+    && SECTION_NAME_PATTERN.test(value);
+}
+
+export function sectionNameTakenMessage(name) {
+  return `Раздел ${name} уже есть в проекте.`;
+}
+
+function collectSections(nodes, into = []) {
+  for (const node of nodes ?? []) {
+    if (!node || typeof node !== "object") continue;
+    if (SECTION_TYPES.has(node.type)) into.push(node);
+    if (Array.isArray(node.children)) collectSections(node.children, into);
+  }
+  return into;
+}
+
+/** Формат и единственность имени раздела. `exceptId` исключает переименовываемый раздел. */
+export function sectionNameProblem(name, nodes, { exceptId = null } = {}) {
+  if (!isSectionName(name)) return { code: "invalid-name", message: SECTION_NAME_FORMAT_MESSAGE };
+  for (const node of collectSections(nodes)) {
+    if (node.id === exceptId) continue;
+    if (node.name === name) return { code: "duplicate-name", message: sectionNameTakenMessage(name) };
+  }
+  return null;
+}
+
+function sectionNameLabel(node) {
+  if (typeof node?.name === "string" && node.name.length > 0 && node.name.length <= 120 && !/[\u0000-\u001f]/.test(node.name)) {
+    return node.name;
+  }
+  return typeof node?.id === "string" && node.id !== "" ? node.id : "без имени";
+}
+
+/** Первая ошибка имени раздела. Папки не проверяет. */
+export function explainSectionNames(nodes) {
+  if (!Array.isArray(nodes)) return null;
+  for (const node of collectSections(nodes)) {
+    const problem = sectionNameProblem(node.name, nodes, { exceptId: node.id });
+    if (!problem) continue;
+    const message = problem.code === "duplicate-name"
+      ? problem.message
+      : `Раздел ${sectionNameLabel(node)}: ${problem.message}`;
+    return {
+      code: problem.code,
+      message,
+      sectionId: typeof node.id === "string" ? node.id : null,
+      sectionName: typeof node.name === "string" ? node.name : "",
+    };
+  }
+  return null;
+}
+
+function enforceSectionNames(tree) {
+  const issue = explainSectionNames(tree);
+  if (issue) fail(issue.code, issue.message);
 }
 
 function claim(seen, id) {
@@ -187,6 +270,13 @@ function requireMapped(nodes, id, update) {
 }
 
 export function renameTreeNode(nodes, id, name) {
+  const current = findTreeNode(nodes, id);
+  if (!current) fail("missing-node", `Узел ${id} не найден`);
+  if (SECTION_TYPES.has(current.type)) {
+    const problem = sectionNameProblem(name, nodes, { exceptId: id });
+    if (problem) fail(problem.code, problem.message);
+    return requireMapped(nodes, id, (node) => ({ ...node, name }));
+  }
   const nextName = readNodeName(name, `tree.${id}`);
   return requireMapped(nodes, id, (node) => ({ ...node, name: nextName }));
 }
@@ -266,7 +356,12 @@ export function insertTreeNode(nodes, parentId, node, index) {
     fail("invalid-type", "Тип узла — folder, section или global-section");
   }
   readNodeId(copy.id, prefix, `tree.${copy.id ?? ""}`);
-  readNodeName(copy.name, `tree.${copy.id}`);
+  if (SECTION_TYPES.has(copy.type)) {
+    const problem = sectionNameProblem(copy.name, nodes);
+    if (problem) fail(problem.code, problem.message);
+  } else {
+    readNodeName(copy.name, `tree.${copy.id}`);
+  }
   if (copy.type === "folder" && !Array.isArray(copy.children)) {
     fail("invalid-project", `tree.${copy.id}.children должен быть массивом`);
   }
@@ -279,6 +374,36 @@ export function insertTreeNode(nodes, parentId, node, index) {
   const placed = placeInto(nodes, parentId, copy, index);
   if (!placed.found) fail("missing-node", `Папка ${parentId} не найдена`);
   return placed.nodes;
+}
+
+function sectionIdsInOrder(nodes) {
+  const ids = [];
+  walk(nodes, (node) => {
+    if (SECTION_TYPES.has(node.type)) ids.push(node.id);
+  });
+  return ids;
+}
+
+function nearestSectionId(nodes, id) {
+  const ids = sectionIdsInOrder(nodes);
+  const index = ids.indexOf(id);
+  if (index < 0) return firstSectionId(nodes);
+  return ids[index + 1] ?? ids[index - 1] ?? null;
+}
+
+export function removeTreeNode(nodes, id) {
+  const current = findTreeNode(nodes, id);
+  if (!current) fail("missing-node", `Узел ${id} не найден`);
+  if (current.type === "folder") {
+    if (!Array.isArray(current.children) || current.children.length > 0) {
+      fail("folder-not-empty", "Папка не пуста");
+    }
+  } else if (SECTION_TYPES.has(current.type)) {
+    if (sectionIdsInOrder(nodes).length <= 1) fail("last-section", "Нельзя удалить последний раздел");
+  } else fail("invalid-type", `Узел ${id} нельзя удалить`);
+  const detached = removeNode(nodes, id);
+  if (!detached.removed) fail("missing-node", `Узел ${id} не найден`);
+  return detached.nodes;
 }
 
 export function moveTreeNode(nodes, id, parentId, index) {
@@ -348,7 +473,7 @@ export function parseProjectTree(value, inspectInline) {
     }
     if (!SECTION_TYPES.has(item.type)) fail("invalid-type", `${path}: тип узла — folder, section или global-section`);
     const id = readNodeId(item.id, "s", path);
-    const name = readNodeName(item.name, path);
+    const name = item.name;
     if (item.primary === true) {
       exactKeys(item, ["id", "name", "primary", "type"], path);
       return { id, type: item.type, name, primary: true };
@@ -361,6 +486,7 @@ export function parseProjectTree(value, inspectInline) {
   walk(tree, (node) => {
     if (node.primary === true) primary += 1;
   });
+  enforceSectionNames(tree);
   if (primary !== 1) fail("invalid-project", "В дереве должен быть один основной раздел");
   return tree;
 }
@@ -377,17 +503,19 @@ function parseDraftNode(item, path) {
     };
   }
   if (!SECTION_TYPES.has(item.type)) fail("invalid-type", `${path}: тип узла — folder, section или global-section`);
-  allowedKeys(item, ["id", "name", "scenario", "scheme", "type"], ["book"], path);
+  allowedKeys(item, ["id", "name", "scenario", "scheme", "type"], ["book", "networks"], path);
   if (typeof item.scheme !== "string") fail("invalid-project", `${path}.scheme должен быть строкой`);
   const scenario = copyScenario(item.scenario);
   if (!scenario) fail("invalid-project", `${path}.scenario заполнен неверно`);
   const node = {
     id: readNodeId(item.id, "s", path),
     type: item.type,
-    name: readNodeName(item.name, path),
+    name: item.name,
     scheme: item.scheme,
     scenario,
   };
+  const networks = readNetworks(item.networks, path);
+  if (networks && networks.length > 0) node.networks = networks;
   if (Object.hasOwn(item, "book")) {
     if (!item.book || typeof item.book !== "object" || Array.isArray(item.book)) {
       fail("invalid-project", `${path}.book заполнен неверно`);
@@ -399,6 +527,7 @@ function parseDraftNode(item, path) {
 
 function parseDraftTree(value) {
   const tree = parseNodes(value, "tree", new Set(), parseDraftNode);
+  enforceSectionNames(tree);
   if (!firstSectionId(tree)) fail("invalid-project", "В дереве нужен хотя бы один раздел");
   return tree;
 }
@@ -416,6 +545,11 @@ function updateActive(nodes, active, snapshot) {
     if (Object.hasOwn(snapshot, "book")) {
       if (snapshot.book == null) delete next.book;
       else next.book = snapshot.book;
+    }
+    if (Object.hasOwn(snapshot, "networks")) {
+      const networks = readNetworks(snapshot.networks, "active");
+      if (networks && networks.length > 0) next.networks = networks;
+      else delete next.networks;
     }
     return next;
   });
@@ -450,6 +584,8 @@ export function normalizeDraftSnapshot(snapshot) {
         scenario,
       };
       if (snapshot.book != null) section.book = snapshot.book;
+      const networks = readNetworks(snapshot.networks, "section");
+      if (networks && networks.length > 0) section.networks = networks;
       return mirror([section], "s1");
     }
     const tree = parseDraftTree(snapshot.tree);
@@ -492,6 +628,8 @@ export function addDraftSection(snapshot, spec = {}) {
     scenario,
   };
   if (spec.book != null) node.book = spec.book;
+  const networks = readNetworks(spec.networks, "section");
+  if (networks && networks.length > 0) node.networks = networks;
   return mirror(insertTreeNode(base.tree, spec.parentId ?? null, node, spec.index), base.active);
 }
 
@@ -511,4 +649,33 @@ export function moveDraftNode(snapshot, id, parentId, index) {
   const base = normalizeDraftSnapshot(snapshot);
   if (!base) return null;
   return mirror(moveTreeNode(base.tree, id, parentId, index), base.active);
+}
+
+/** Явная сеть раздела. Старый черновик без поля `networks` не меняется. */
+export function declareDraftNetwork(snapshot, sectionId, name) {
+  const parsed = parseNetworkName(name);
+  if (!parsed || typeof sectionId !== "string") return null;
+  const base = normalizeDraftSnapshot(snapshot);
+  if (!base) return null;
+  const node = findTreeNode(base.tree, sectionId);
+  if (!node || !SECTION_TYPES.has(node.type)) return null;
+  const networks = Array.isArray(node.networks)
+    ? node.networks.map((item) => ({ name: item.name, color: item.color }))
+    : [];
+  if (!networks.some((item) => item.name === name)) networks.push({ name, color: parsed.color });
+  node.networks = networks;
+  return mirror(base.tree, base.active);
+}
+
+export function removeDraftNode(snapshot, id) {
+  const base = normalizeDraftSnapshot(snapshot);
+  if (!base) return null;
+  const current = findTreeNode(base.tree, id);
+  if (!current) fail("missing-node", `Узел ${id} не найден`);
+  let active = base.active;
+  if (SECTION_TYPES.has(current.type) && current.id === base.active) active = nearestSectionId(base.tree, id);
+  const tree = removeTreeNode(base.tree, id);
+  const nextActive = findTreeNode(tree, active);
+  if (!nextActive || !SECTION_TYPES.has(nextActive.type)) active = firstSectionId(tree);
+  return mirror(tree, active);
 }
