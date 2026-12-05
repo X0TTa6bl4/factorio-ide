@@ -63,7 +63,7 @@ test("SecurityError геттеров оставляет редактор, шаг
   try {
     await blockGetters(context, ["localStorage", "sessionStorage"]);
     const root = await open(context, "/", "#document");
-    assert.match(await root.page.locator("#document").inputValue(), /wooden_chest/);
+    assert.match(await root.page.locator("#document").inputValue(), /signal_clock/);
     assert.match(await root.page.locator("[data-draft-note]").innerText(), /Локальное хранилище недоступно/);
     assert.doesNotMatch(await root.page.locator("[data-draft-note]").innerText(), /сохран/);
     await root.page.waitForFunction(() => document.querySelector("#document-state")?.textContent === "Код проверен"
@@ -129,7 +129,7 @@ test("SecurityError геттеров оставляет редактор, шаг
     assert.equal(root.errors.length, 0, root.errors.join("\n"));
 
     const nested = await open(context, "/factorio-ide/", "#document");
-    assert.match(await nested.page.locator("#document").inputValue(), /wooden_chest/);
+    assert.match(await nested.page.locator("#document").inputValue(), /signal_clock/);
     assert.match(await nested.page.locator("[data-draft-note]").innerText(), /недоступно/);
     assert.equal(nested.errors.length, 0, nested.errors.join("\n"));
     await nested.page.close();
@@ -241,7 +241,7 @@ test("getItem, quota и повреждённая запись остаются �
     const errors = track(page);
     await page.goto(url("/pages/configure/"));
     await page.locator("#document").waitFor();
-    assert.match(await page.locator("#document").inputValue(), /wooden_chest/);
+    assert.match(await page.locator("#document").inputValue(), /signal_clock/);
     assert.match(await page.locator("[data-draft-note]").innerText(), /Локальное хранилище недоступно/);
     assert.doesNotMatch(await page.locator("[data-draft-note]").innerText(), /переполнено|повреждена/);
     assert.equal(errors.length, 0, errors.join("\n"));
@@ -284,7 +284,7 @@ test("getItem, quota и повреждённая запись остаются �
     const errors = track(page);
     await page.goto(url("/pages/configure/"));
     await page.locator("#document").waitFor();
-    assert.match(await page.locator("#document").inputValue(), /wooden_chest/);
+    assert.match(await page.locator("#document").inputValue(), /signal_clock/);
     assert.match(await page.locator("[data-draft-note]").innerText(), /повреждена/);
     assert.doesNotMatch(await page.locator("[data-draft-note]").innerText(), /недоступно|переполнено/);
     await page.locator("#document").fill("kept-in-memory");

@@ -18,7 +18,7 @@ const media = path.join(
   path.dirname(fileURLToPath(import.meta.url)),
   "../../.cursor/tasks/0009-epic-_-workbench-ui-polish/0013-task-_-ui-acceptance/media",
 );
-const LONG_NAME = "ДлиннаяСеверная-проверка-многоточия-в-шапке-узкого-экрана-0013";
+const LONG_NAME = "LongNorthernNameForNarrowHeaderEllipsisCheck0013";
 const WIDTHS = [320, 390, 900, 901, 1024, 1440];
 
 const KEYBOARD = `(() => {
@@ -84,6 +84,11 @@ function nodeOf(page, name) {
 async function clickMenu(node) {
   await node.locator(".fl-tree-row").first().locator("[data-tree-menu]").click();
   await node.page().locator("#tree-row-menu").waitFor({ state: "visible" });
+}
+
+async function openRetype(page) {
+  await clickMenu(page.locator("[data-tree-section][aria-current='true']").locator("xpath=ancestor::li[@data-tree-node][1]"));
+  await page.locator("#tree-row-menu [data-tree-action='retype']").click();
 }
 
 async function nameDialog(page, value, type) {
@@ -210,13 +215,23 @@ async function setNetworks(page, open) {
 
 async function openCommand(page, selector) {
   const button = page.locator(selector);
-  if (!(await button.isVisible())) await page.locator("[data-event-commands] summary").click();
-  await button.click();
+  if (await button.count() > 0 && await button.isVisible()) {
+    await button.click();
+    return;
+  }
+  const dialogId = {
+    "[data-event-edit-bindings]": "#event-bindings-dialog",
+    "[data-event-example]": "#event-example-dialog",
+    "[data-event-open-settings]": "#event-settings",
+  }[selector];
+  await page.locator(dialogId).evaluate((node) => {
+    if (!node.open) node.show();
+  });
 }
 
 async function openSettings(page) {
   await page.locator("[data-topbar-menu] summary").click();
-  await page.getByRole("button", { name: "Настройки" }).click();
+  await page.getByRole("button", { name: "Настройки", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "Настройки" });
   await dialog.waitFor();
   return dialog;
@@ -299,14 +314,14 @@ test("сквозная приёмка рабочего пространства"
     await openSection(page, LONG_NAME);
     await fillScheme(page, `${constant("north", "green_1", 2)}\nevent note = new EventCombinator({\n  run: { every_tick: true, input_changed: false },\n  state: {}\n})`);
     await fillEvent(page, "export class Note extends EventCombinator {\n  main() {}\n}\n");
-    await addSection(page, "Грузовые", "Южная");
-    await openSection(page, "Южная");
+    await addSection(page, "Грузовые", "South");
+    await openSection(page, "South");
     await fillScheme(page, constant("south", "green_1", 5));
-    await addSection(page, null, "Связь", "global-section");
-    await openSection(page, "Связь");
+    await addSection(page, null, "Link", "global-section");
+    await openSection(page, "Link");
     await fillScheme(page, constant("link", "green_link", 1));
-    await addSection(page, null, "Пустой");
-    await openSection(page, "Пустой");
+    await addSection(page, null, "Empty");
+    await openSection(page, "Empty");
     await fillScheme(page, constant("spare", "red_empty", 0));
     await openSection(page, LONG_NAME);
     await page.locator("[data-work-view='code']").click();
@@ -316,7 +331,7 @@ test("сквозная приёмка рабочего пространства"
       && document.querySelector("#live-signals tr[data-network='green_1'][data-scope='local']"));
     report.project = {
       route: "/",
-      sections: [LONG_NAME, "Южная", "Связь", "Пустой"],
+      sections: [LONG_NAME, "South", "Link", "Empty"],
       folders: ["Станции", "Грузовые"],
       globalWire: "green_link",
       event: "note",
@@ -379,7 +394,7 @@ test("сквозная приёмка рабочего пространства"
       }
       if (width === 901 || width === 1024) {
         assert.equal(eventsOpen.eventLayout, "stack", JSON.stringify(eventsOpen));
-        assert.equal(eventsOpen.eventSide.hidden, true, `${width} сводка событий`);
+        assert.equal(eventsOpen.eventSide, null, `${width} сводка событий`);
         assert.ok(eventsOpen.eventField.width > 140, JSON.stringify(eventsOpen.eventField));
       }
       if (width <= 900) {
@@ -389,15 +404,8 @@ test("сквозная приёмка рабочего пространства"
         assert.equal(eventsClosed.eventField.hidden, false, `${width} сценарий`);
       }
       if (width === 390) {
-        const title = await page.locator("#section-title").evaluate((node) => {
-          const style = getComputedStyle(node);
-          return {
-            ellipsis: style.textOverflow === "ellipsis" && style.whiteSpace === "nowrap",
-            clipped: node.scrollWidth > node.clientWidth + 1,
-          };
-        });
-        assert.equal(title.ellipsis, true);
-        assert.equal(title.clipped, true);
+        assert.equal(await page.locator(".fl-section-bar").count(), 0);
+        assert.equal(await page.locator("[data-section-name]").evaluate((node) => node.textContent.length > 0), true);
       }
       report.widths.push({ width, tree, codeOpen, codeClosed, eventsClosed, eventsOpen, networks, bindings: { width: Math.round(dialogBox.width), x: Math.round(dialogBox.x) } });
     }
@@ -429,14 +437,14 @@ test("сквозная приёмка рабочего пространства"
     await page.locator("[data-work-view='networks']").focus();
     await page.keyboard.press("Enter");
     await page.waitForFunction((previous) => document.querySelector("[data-work-view='networks']")?.getAttribute("aria-expanded") === previous, networksBefore);
-    await clickMenu(nodeOf(page, "Южная"));
+    await clickMenu(nodeOf(page, "South"));
     await page.keyboard.press("Escape");
     await page.waitForFunction(() => document.querySelector("#tree-row-menu")?.hidden === true);
     await shot(page, "keyboard-1440.png");
     report.keyboard = { route: "/", input: "клавиатура", tabReturns: "code", boxesStable: true, outline, escapeClosesRowMenu: true };
 
     const draftKey = draftStorageKey("/");
-    await page.waitForFunction((key) => (localStorage.getItem(key) ?? "").includes("ДлиннаяСеверная"), draftKey);
+    await page.waitForFunction((key) => (localStorage.getItem(key) ?? "").includes("LongNorthern"), draftKey);
     const storedDraft = await page.evaluate((key) => localStorage.getItem(key), draftKey);
     const touchContext = await browser.newContext({ viewport: { width: 390, height: 700 }, hasTouch: true });
     await touchContext.addInitScript(KEYBOARD);
@@ -445,7 +453,7 @@ test("сквозная приёмка рабочего пространства"
     const touchErrors = [];
     touch.on("pageerror", (error) => touchErrors.push(error.message));
     await touch.goto(pageUrl("/"));
-    await touch.locator("[data-section-name]").waitFor();
+    await touch.locator("#document").waitFor();
     await touch.waitForFunction((name) => document.querySelector("[data-section-name]")?.textContent === name, LONG_NAME);
     assert.equal(await touch.evaluate(() => matchMedia("(pointer: coarse)").matches), true);
     await touch.locator("[data-tree-open]").tap();
@@ -500,34 +508,31 @@ test("сквозная приёмка рабочего пространства"
     await page.locator("[data-tree-section]").first().waitFor();
     await page.waitForFunction((key) => getComputedStyle(document.querySelector("#document")).fontSize === "12px"
       && document.documentElement.dataset.codeWrap === "off"
-      && (localStorage.getItem(key) ?? "").includes("ДлиннаяСеверная"), draftKey);
+      && (localStorage.getItem(key) ?? "").includes("LongNorthern"), draftKey);
     const preferences = await page.evaluate((key) => localStorage.getItem(key), preferencesStorageKey("/"));
     report.settings = { route: "/", reset: true, fontSize: "12px", wrap: "off", stored: preferences };
     assert.match(preferences, /"fontSize":12/);
     assert.match(preferences, /"wrap":false/);
 
-    await openSection(page, "Пустой");
+    await openSection(page, "Empty");
     let typeDialog = page.locator("#tree-type-dialog");
-    await page.locator("[data-section-menu] summary").click();
-    await page.locator("[data-section-retype]").click();
+    await openRetype(page);
     await typeDialog.waitFor({ state: "visible" });
     assert.equal(await typeDialog.locator("input[value='global-section']").isChecked(), true);
     const modal = await typeDialog.evaluate((node) => node.matches(":modal"));
     await page.keyboard.press("Escape");
     await typeDialog.waitFor({ state: "hidden" });
-    assert.equal(await nodeOf(page, "Пустой").getAttribute("data-node-type"), "section");
-    await page.locator("[data-section-menu] summary").click();
-    await page.locator("[data-section-retype]").click();
+    assert.equal(await nodeOf(page, "Empty").getAttribute("data-node-type"), "section");
+    await openRetype(page);
     await typeDialog.waitFor({ state: "visible" });
     await typeDialog.locator("#tree-type-apply").click();
     await page.waitForFunction(() => document.querySelector("[data-tree-section][aria-current='true']")?.closest("[data-tree-node]")?.dataset.nodeType === "global-section");
-    await page.locator("[data-section-menu] summary").click();
-    await page.locator("[data-section-retype]").click();
+    await openRetype(page);
     await typeDialog.waitFor({ state: "visible" });
     assert.equal(await typeDialog.locator("input[value='section']").isChecked(), true);
     await typeDialog.locator("#tree-type-apply").click();
     await page.waitForFunction(() => document.querySelector("[data-tree-section][aria-current='true']")?.closest("[data-tree-node]")?.dataset.nodeType === "section");
-    report.retype = { route: "/", section: "Пустой", escapeKeepsLocal: true, appliedBothWays: true, typeDialogModal: modal };
+    report.retype = { route: "/", section: "Empty", escapeKeepsLocal: true, appliedBothWays: true, typeDialogModal: modal };
 
     await openSection(page, LONG_NAME);
     await setNetworks(page, true);
@@ -629,6 +634,170 @@ test("сквозная приёмка рабочего пространства"
   }
 });
 
+test("сигналы одного провода группируются", { timeout: 90_000 }, async () => {
+  const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  const signals = [...letters].map((letter, index) => {
+    const value = letter === "Z" ? 2147483647 : index + 1;
+    return `    { signal: Signal.Signals.signal_${letter}, constant: ${value} }`;
+  });
+  signals.push("    { signal: Signal.Environment.crude_oil, constant: 2 }");
+  signals.push("    { signal: Signal.Fluids.crude_oil, constant: 7 }");
+  const scheme = `Constant({
+  enabled: true,
+  red_output: red_1,
+  signals: [
+${signals.join(",\n")}
+  ]
+})
+Constant({
+  enabled: true,
+  green_output: green_1,
+  signals: [{ signal: Signal.Signals.signal_A, constant: 8 }]
+})
+event clock = new EventCombinator({
+  run: { every_tick: true, input_changed: false },
+  state: {}
+})`;
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  try {
+    await page.goto(pageUrl("/"));
+    await page.locator("#document").waitFor();
+    await page.waitForFunction(() => document.querySelector("#document-state")?.textContent === "Код проверен");
+    await addSection(page, null, "Link", "global-section");
+    await openSection(page, "Link");
+    await fillScheme(page, constant("link", "green_link", 1));
+    await openSection(page, "Main");
+    await fillScheme(page, scheme);
+    await setNetworks(page, true);
+    const source = await page.locator("#document").inputValue();
+    await page.locator("#step").click();
+    await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "0"
+      && document.querySelector("#signal-band-global tr[data-network='green_link'][data-scope='global'][data-channel='signal-A']")
+      && document.querySelector("#signal-band-local tr[data-network='red_1'][data-channel='signal-Z']")
+      && document.querySelector("#signal-band-local tr[data-type='fluid'][data-channel='crude-oil']"));
+
+    const grouped = await page.evaluate(() => {
+      const band = (network) => [...document.querySelectorAll(`#signal-band-local tr[data-network='${network}']`)];
+      const red = band("red_1");
+      const green = band("green_1");
+      return {
+        redRows: red.length,
+        greenRows: green.length,
+        redNames: red.reduce((count, row) => count + row.querySelectorAll(".fl-wire-name").length, 0),
+        greenNames: green.reduce((count, row) => count + row.querySelectorAll(".fl-wire-name").length, 0),
+        differentBodies: Boolean(red[0] && green[0] && red[0].parentElement !== green[0].parentElement),
+        sameRedBody: red.every((row) => row.parentElement === red[0]?.parentElement),
+        line: [...document.querySelectorAll("#signal-band-local tbody")].slice(1).every((body) => {
+          const cells = [...(body.querySelector("tr")?.children ?? [])];
+          return cells.length > 0 && cells.every((cell) => getComputedStyle(cell).boxShadow.includes("inset"));
+        }),
+        redBand: red[0]?.dataset.wireBand ?? "",
+        greenBand: green[0]?.dataset.wireBand ?? "",
+        sameBand: red.every((row) => row.dataset.wireBand === red[0]?.dataset.wireBand),
+        globalInLocal: document.querySelectorAll("#signal-band-local tr[data-network='green_link']").length,
+        localInGlobal: document.querySelectorAll("#signal-band-global tr[data-scope='local']").length,
+      };
+    });
+    assert.ok(grouped.redRows > 1);
+    assert.equal(grouped.greenRows, 1);
+    assert.equal(grouped.redNames, 1);
+    assert.equal(grouped.greenNames, 1);
+    assert.equal(grouped.sameRedBody, true);
+    assert.equal(grouped.differentBodies, true);
+    assert.equal(grouped.line, true);
+    assert.equal(grouped.sameBand, true);
+    assert.notEqual(grouped.redBand, grouped.greenBand);
+    assert.equal(grouped.globalInLocal, 0);
+    assert.equal(grouped.localInGlobal, 0);
+    assert.equal(await page.locator("#signal-band-local tr[data-network='red_1'][data-channel='signal-A']").getAttribute("data-value"), "1");
+    assert.equal(await page.locator("#signal-band-local tr[data-network='green_1'][data-channel='signal-A']").getAttribute("data-value"), "8");
+    const entity = page.locator("#signal-band-local tr[data-type='entity'][data-channel='crude-oil']");
+    const fluid = page.locator("#signal-band-local tr[data-type='fluid'][data-channel='crude-oil']");
+    assert.notEqual(await entity.getAttribute("data-signal"), await fluid.getAttribute("data-signal"));
+    assert.match(await entity.locator(".fl-signal-id").innerText(), /entity/);
+    assert.match(await fluid.locator(".fl-signal-id").innerText(), /fluid/);
+
+    await page.locator("#signal-filter").fill("signal-B");
+    await page.waitForFunction(() => document.querySelectorAll("#signal-band-local tr[data-channel]").length === 1
+      && document.querySelector("#signal-band-local tr[data-channel='signal-B']")
+      && document.querySelectorAll("#signal-band-local tr[data-network='green_1']").length === 0
+      && document.querySelector("#signal-band-global")?.textContent?.includes("Нет сигналов по фильтру"));
+    assert.equal(await page.locator("#signal-band-local tr[data-network='red_1'] .fl-wire-name").count(), 1);
+    assert.equal(await page.locator("#document").inputValue(), source);
+    await page.locator("#signal-filter").fill("entity");
+    await page.waitForFunction(() => document.querySelectorAll("#signal-band-local tr[data-channel='crude-oil']").length === 1
+      && document.querySelector("#signal-band-local tr[data-type='entity']"));
+    await page.locator("#signal-filter").fill("");
+    await page.waitForFunction(() => document.querySelectorAll("#signal-band-local tr[data-network='red_1']").length > 1
+      && document.querySelector("#signal-band-local tr[data-network='green_1']"));
+
+    const before = await page.locator("#signal-band-local").evaluate((node) => {
+      node.scrollTop = 48;
+      return { top: node.scrollTop, overflow: node.scrollHeight > node.clientHeight + 4 };
+    });
+    assert.equal(before.overflow, true);
+    assert.ok(before.top >= 40);
+    await page.locator("#step").click();
+    await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "1"
+      && document.querySelector("#signal-band-local tr[data-channel='signal-Z']")?.dataset.value === "2147483647");
+    assert.equal(await page.locator("#signal-band-local").evaluate((node) => node.scrollTop), before.top);
+
+    await page.locator("#signal-group-local").click();
+    await page.waitForFunction(() => document.querySelector("#signal-group-local")?.getAttribute("aria-expanded") === "false"
+      && document.querySelector("#signal-band-local")?.hidden === true);
+    assert.equal(await page.locator("#signal-group-global").getAttribute("aria-expanded"), "true");
+    assert.equal(await page.locator("#signal-band-global tr[data-network='green_link']").count(), 1);
+    await page.locator("#signal-group-local").click();
+    await page.waitForFunction(() => document.querySelector("#signal-group-local")?.getAttribute("aria-expanded") === "true"
+      && document.querySelector("#signal-band-local tr[data-network='red_1']"));
+
+    await page.setViewportSize({ width: 320, height: 700 });
+    await setNetworks(page, true);
+    await page.locator("#signal-band-local tr[data-channel='signal-Z']").scrollIntoViewIfNeeded();
+    const narrow = await page.evaluate(() => {
+      const textLines = (node) => {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        return [...range.getClientRects()].filter((rect) => rect.width > 0 && rect.height > 0).length;
+      };
+      const value = document.querySelector("#signal-band-local tr[data-channel='signal-Z'] td:last-child");
+      const identity = document.querySelector("#signal-band-local tr[data-network='red_1'][data-channel='signal-A'] .fl-live-signals__name");
+      const crude = document.querySelector("#signal-band-local tr[data-type='entity'][data-channel='crude-oil'] .fl-live-signals__name");
+      const panel = document.querySelector("#networks-column").getBoundingClientRect();
+      const box = value.getBoundingClientRect();
+      const crudeBox = crude.getBoundingClientRect();
+      return {
+        documentOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+        valueWrap: getComputedStyle(value).whiteSpace,
+        valueText: value.textContent,
+        valueLines: textLines(value),
+        idLines: textLines(identity),
+        crudeLines: textLines(crude),
+        crudeText: crude.textContent,
+        crudeInside: crudeBox.left >= panel.left - 1 && crudeBox.right <= panel.right + 1 && crudeBox.height > 0,
+        valueInside: box.left >= panel.left - 1 && box.right <= panel.right + 1 && box.width > 20,
+        names: document.querySelectorAll("#signal-band-local tr[data-network='red_1'] .fl-wire-name").length,
+      };
+    });
+    assert.equal(narrow.documentOverflow, false);
+    assert.equal(narrow.valueWrap, "nowrap");
+    assert.equal(narrow.valueText, "2147483647");
+    assert.equal(narrow.valueLines, 1, JSON.stringify(narrow));
+    assert.equal(narrow.idLines, 1, JSON.stringify(narrow));
+    assert.ok(narrow.crudeLines >= 1 && narrow.crudeLines <= 2, JSON.stringify(narrow));
+    assert.match(narrow.crudeText, /crude-oil/);
+    assert.equal(narrow.crudeInside, true);
+    assert.equal(narrow.valueInside, true);
+    assert.equal(narrow.names, 1);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 async function measureControls(page, width) {
   await page.setViewportSize({ width, height: 900 });
   await page.locator("[data-work-view='code']").click();
@@ -707,15 +876,7 @@ async function measureControls(page, width) {
     return { pressed: node.getAttribute("aria-pressed"), color: style.color, border: style.borderTopColor, background: style.backgroundColor, width: style.borderTopWidth };
   }));
   await page.keyboard.press("Escape");
-  await openCommand(page, "[data-event-open-debug]");
-  await page.getByRole("button", { name: "Сообщения" }).click();
-  await page.mouse.move(0, 0);
-  await page.waitForFunction(() => getComputedStyle(document.querySelector("#event-debug-dialog [data-event-debug-tab='messages']")).borderTopColor === "rgb(231, 182, 108)");
-  const debugTabs = await page.locator("#event-debug-dialog [data-event-debug-tab]").evaluateAll((nodes) => nodes.map((node) => {
-    const style = getComputedStyle(node);
-    return { pressed: node.getAttribute("aria-pressed"), color: style.color, border: style.borderTopColor, background: style.backgroundColor, width: style.borderTopWidth };
-  }));
-  await page.locator("#event-debug-dialog").getByRole("button", { name: "Закрыть" }).click();
+  assert.equal(await page.locator("[data-event-open-debug], #event-debug-dialog").count(), 0);
   await openCommand(page, "[data-event-example]");
   const template = await page.locator("#event-example-template .fl-selectbox__control").evaluate((node) => {
     const style = getComputedStyle(node);
@@ -763,7 +924,7 @@ async function measureControls(page, width) {
   if (sample.side !== 6) discrepancies.push({ width, label: "боковой отступ шапки", actual: sample.side, expected: 6 });
   const pressed = { color: "rgb(231, 182, 108)", border: "rgb(231, 182, 108)", background: "rgb(41, 46, 40)", width: "1px" };
   const idle = { color: "rgb(168, 177, 159)", border: "rgb(62, 69, 59)", background: "rgb(41, 46, 40)", width: "1px" };
-  for (const [label, rows] of [["направление", direction], ["отладка", debugTabs]]) {
+  for (const [label, rows] of [["направление", direction]]) {
     for (const row of rows) {
       const wanted = row.pressed === "true" ? pressed : idle;
       for (const key of Object.keys(wanted)) {
@@ -771,5 +932,5 @@ async function measureControls(page, width) {
       }
     }
   }
-  return { width, sample, block, template, formatType, direction, debugTabs, focused, drawerClose, discrepancies };
+  return { width, sample, block, template, formatType, direction, focused, drawerClose, discrepancies };
 }

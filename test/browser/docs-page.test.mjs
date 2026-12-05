@@ -7,8 +7,7 @@ import { createRequire } from "node:module";
 import { startServer } from "../../dev/server.mjs";
 import { draftStorageKey } from "../../src/draft-store.js";
 import { DOC_SAMPLES, docArticles } from "../../pages/docs/content.js";
-import { STATION_SOURCE, TRAIN_SOURCE } from "../../pages/docs/event-entities.js";
-import { EVENT_SOURCE } from "../../pages/event/defaults.js";
+import { ARRIVAL_SOURCE, STATION_SOURCE, TRAIN_SOURCE } from "../../pages/docs/event-entities.js";
 
 const require = createRequire(process.env.F_LOGIC_DEV_PACKAGE ?? "/opt/f-logic-dev/package.json");
 const { chromium } = require("playwright");
@@ -322,7 +321,7 @@ test("очистка проекта в меню шапки спрашивает 
       await page.getByRole("button", { name: "Меню" }).click();
       page.once("dialog", (dialog) => dialog.accept());
       await page.getByRole("button", { name: "Очистить проект" }).click();
-      await page.waitForFunction(() => document.querySelector("#document").value.includes("wooden_chest"));
+      await page.waitForFunction(() => document.querySelector("#document").value.includes("signal_clock"));
       assert.equal(errors.length, 0, errors.join("\n"));
     } finally {
       await context.close();
@@ -337,41 +336,36 @@ test("примеры руководства подсвечены и только
     try {
       await page.locator("#quick-start").waitFor();
       const blocks = await page.evaluate(() => [...document.querySelectorAll("[data-doc-code]")].map((block) => {
-        const area = block.querySelector("textarea");
-        const paint = block.querySelector(".fl-editor__paint");
+        const code = block.querySelector("pre > code");
         return {
           lang: block.dataset.docLang || "",
-          value: area?.value ?? "",
-          paint: paint?.textContent ?? "",
-          hidden: paint?.getAttribute("aria-hidden") ?? "",
-          readOnly: area?.readOnly === true,
+          value: code?.textContent ?? "",
+          editable: code?.isContentEditable || Boolean(block.querySelector("textarea")),
           buttons: [...block.querySelectorAll("button")].map((button) => button.textContent),
           extra: Boolean(block.querySelector(".err, .fl-editor__status, .fl-toolbar")),
-          height: area ? Number.parseFloat(area.style.height) : 0,
+          overflow: getComputedStyle(code.parentElement).overflow,
         };
       }));
       assert.ok(blocks.length > 10, String(blocks.length));
       assert.ok(blocks.some((block) => block.lang === "configuration"));
       assert.ok(blocks.some((block) => block.lang === "javascript"));
       for (const block of blocks) {
-        assert.equal(block.paint, block.value, block.lang);
-        assert.equal(block.hidden, "true");
-        assert.equal(block.readOnly, true);
+        assert.equal(block.editable, false);
         assert.deepEqual(block.buttons, ["Копировать"]);
         assert.equal(block.extra, false);
-        assert.ok(block.height > 20, String(block.height));
+        assert.equal(block.overflow, "visible");
       }
       const values = blocks.filter((block) => block.lang === "configuration").map((block) => block.value);
       for (const sample of Object.values(DOC_SAMPLES)) assert.ok(values.includes(sample.text));
-      assert.equal(blocks.find((block) => block.lang === "javascript").value, EVENT_SOURCE);
+      assert.equal(blocks.find((block) => block.lang === "javascript").value, ARRIVAL_SOURCE);
       const marks = await page.evaluate(() => ({
-        config: document.querySelector("[data-doc-lang='configuration'] .fl-editor__paint .kw")?.textContent ?? "",
-        script: document.querySelector("[data-doc-lang='javascript'] .fl-editor__paint .kw")?.textContent ?? "",
-        configColor: getComputedStyle(document.querySelector("[data-doc-lang='configuration'] .fl-editor__paint .kw")).color,
-        baseColor: getComputedStyle(document.querySelector("[data-doc-lang='configuration'] .fl-editor__paint")).color,
+        config: document.querySelector("[data-doc-lang='configuration'] pre code .kw")?.textContent ?? "",
+        script: document.querySelector("[data-doc-lang='javascript'] pre code .kw")?.textContent ?? "",
+        configColor: getComputedStyle(document.querySelector("[data-doc-lang='configuration'] pre code .kw")).color,
+        baseColor: getComputedStyle(document.querySelector("[data-doc-lang='configuration'] pre code")).color,
       }));
       assert.equal(marks.config, "true");
-      assert.equal(marks.script, "export");
+      assert.equal(marks.script, "public");
       assert.notEqual(marks.configColor, marks.baseColor);
       assert.equal(page.workers().length, 0);
 
@@ -388,38 +382,33 @@ test("примеры руководства подсвечены и только
       assert.equal(await plain.locator("span").count(), 0);
       assert.equal(await plain.evaluate((node) => node.textContent), "SignalCount");
 
-      const area = page.locator("[data-doc-article='quick-start'] textarea").first();
-      const before = await area.inputValue();
+      const area = page.locator("[data-doc-article='quick-start'] pre code").first();
+      const before = await area.textContent();
       assert.match(before, /\n {2}enabled: true/);
-      await area.focus();
-      const outline = await area.evaluate((node) => getComputedStyle(node.closest(".fl-editor")).outlineStyle);
-      assert.equal(outline, "solid");
-      await page.keyboard.press("Control+A");
-      const selected = await area.evaluate((node) => node.value.slice(node.selectionStart, node.selectionEnd));
+      const selected = await area.evaluate((node) => {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        getSelection().removeAllRanges();
+        getSelection().addRange(range);
+        return getSelection().toString();
+      });
       assert.equal(selected, before);
-      await area.press("x");
-      assert.equal(await area.inputValue(), before);
       await page.locator("[data-doc-article='quick-start'] [data-doc-copy]").first().click();
       await page.waitForFunction(() => document.querySelector("[data-doc-article='quick-start'] [data-doc-copy-status]")?.textContent === "Код скопирован");
       assert.equal(await page.evaluate(() => navigator.clipboard.readText()), before);
 
       await page.setViewportSize({ width: 390, height: 800 });
-      const scrolled = await area.evaluate((node) => {
-        node.scrollLeft = 48;
-        return {
-          overflow: getComputedStyle(node).overflowX,
-          wide: node.scrollWidth > node.clientWidth + 1,
-          left: node.scrollLeft,
-        };
-      });
-      assert.match(scrolled.overflow, /auto|scroll/);
-      assert.equal(scrolled.wide, true);
-      assert.ok(scrolled.left > 0);
-      await page.waitForFunction(() => {
-        const field = document.querySelector("[data-doc-article='quick-start'] textarea");
-        const paint = field?.closest(".fl-editor")?.querySelector(".fl-editor__paint");
-        return paint?.style.transform === `translate(${-field.scrollLeft}px, ${-field.scrollTop}px)`;
-      });
+      const pre = area.locator("..");
+      await pre.scrollIntoViewIfNeeded();
+      await pre.hover();
+      const y = await page.evaluate(() => window.scrollY);
+      await page.mouse.wheel(0, 240);
+      await page.waitForFunction((before) => window.scrollY > before, y);
+      const scroll = await pre.evaluate((node) => ({
+        horizontal: node.scrollWidth - node.clientWidth,
+        vertical: node.scrollHeight - node.clientHeight,
+      }));
+      assert.ok(scroll.horizontal <= 1 && scroll.vertical <= 1, JSON.stringify(scroll));
       const fit = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
       assert.equal(fit, true, prefix);
 
@@ -514,7 +503,7 @@ test("макеты руководства реагируют локально и
     await docs.locator("[data-doc-toc] a[data-doc-target='editor-format']").click();
     await docs.locator("[data-doc-example='edit']").waitFor();
     const format = docs.locator("#docs-demo-format");
-    const sources = await docs.evaluate(() => [...document.querySelectorAll("textarea")].map((node) => node.value).join("\n"));
+    const sources = await docs.evaluate(() => [...document.querySelectorAll("[data-doc-code] pre code")].map((node) => node.textContent).join("\n"));
     await docs.evaluate(() => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true })));
     await format.focus();
     await docs.waitForFunction(() => document.querySelector("#docs-demo-format-tip")?.dataset.open === "true");
@@ -530,9 +519,9 @@ test("макеты руководства реагируют локально и
     await docs.waitForFunction(() => document.querySelector("#docs-demo-undo-tip")?.dataset.open === "true");
     assert.equal(await docs.locator("#docs-demo-undo").isDisabled(), true);
     assert.equal(await docs.locator("#docs-demo-redo").isDisabled(), true);
-    assert.equal(await docs.locator("#docs-demo-format-events").isDisabled(), true);
+    assert.equal(await docs.locator("#docs-demo-format-events").isDisabled(), false);
     await format.click();
-    assert.equal(await docs.evaluate(() => [...document.querySelectorAll("textarea")].map((node) => node.value).join("\n")), sources);
+    assert.equal(await docs.evaluate(() => [...document.querySelectorAll("[data-doc-code] pre code")].map((node) => node.textContent).join("\n")), sources);
 
     await docs.locator("[data-doc-toc] a[data-doc-target='editor-errors']").click();
     const diagnostic = docs.locator("[data-doc-example='diagnostic'] [data-diagnostic]");
@@ -610,10 +599,10 @@ test("все статьи открываются на широком и узко
 
 test("пример станции виден сразу по ссылке и после перехода", { timeout: 60_000 }, async () => {
   async function sampleHeight(page) {
-    const area = page.locator("#event-entity-station").locator("xpath=following::textarea[1]");
+    const area = page.locator("[data-doc-article='event-entity-station'] pre code");
     await area.waitFor();
     return area.evaluate((node) => {
-      const lines = node.value.split("\n").length;
+      const lines = node.textContent.split("\n").length;
       return { height: node.getBoundingClientRect().height, lines, scroll: node.scrollHeight };
     });
   }
@@ -621,26 +610,26 @@ test("пример станции виден сразу по ссылке и п�
   const page = await direct.newPage();
   try {
     await page.goto(`${origin("")}/pages/docs/#event-entity-station`);
-    await page.locator("[data-doc-article='event-entities']:not([hidden])").waitFor();
+    await page.locator("[data-doc-article='event-entity-station']:not([hidden])").waitFor();
     const first = await sampleHeight(page);
     assert.ok(first.lines > 8, String(first.lines));
     assert.ok(first.height > 120, `прямая ссылка ${first.height}`);
     await page.evaluate(() => { location.hash = "#quick-start"; });
     await page.locator("[data-doc-article='quick-start']:not([hidden])").waitFor();
     await page.evaluate(() => { location.hash = "#event-entity-station"; });
-    await page.locator("[data-doc-article='event-entities']:not([hidden])").waitFor();
+    await page.locator("[data-doc-article='event-entity-station']:not([hidden])").waitFor();
     const linked = await sampleHeight(page);
     assert.ok(Math.abs(linked.height - first.height) <= 2, `переход ${linked.height} ${first.height}`);
     await page.goBack();
     await page.locator("[data-doc-article='quick-start']:not([hidden])").waitFor();
-    const quick = await page.locator("[data-doc-article='quick-start'] textarea").first().evaluate((node) => node.getBoundingClientRect().height);
+    const quick = await page.locator("[data-doc-article='quick-start'] pre code").first().evaluate((node) => node.getBoundingClientRect().height);
     assert.ok(quick > 80, `быстрый старт ${quick}`);
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.evaluate(() => { location.hash = "#event-entity-station"; });
-    await page.locator("[data-doc-article='event-entities']:not([hidden])").waitFor();
+    await page.locator("[data-doc-article='event-entity-station']:not([hidden])").waitFor();
     const wide = await sampleHeight(page);
     assert.ok(wide.height > 120, `широкий ${wide.height}`);
-    const source = await page.locator("#event-entity-station").locator("xpath=following::textarea[1]").inputValue();
+    const source = await page.locator("[data-doc-article='event-entity-station'] pre code").textContent();
     const copy = page.locator("#event-entity-station").locator("xpath=following::*[@data-doc-copy][1]");
     await copy.click();
     await page.waitForFunction(() => {
@@ -677,52 +666,110 @@ test("оглавление и старые адреса станции откр�
     await page.goto(`${origin("")}/pages/docs/index.html#start`);
     await page.locator("#start").waitFor();
     const titles = await page.locator("[data-doc-tree] a").allTextContents();
-    assert.deepEqual(titles.filter((title) => /станц|поезд/i.test(title)), ["Станция, поезд и хранилище"]);
-    await page.locator("[data-doc-tree] a[data-doc-target='event-entities']").click();
-    await page.locator("[data-doc-article='event-entities']:not([hidden])").waitFor();
-    assert.equal(new URL(page.url()).hash, "#event-entities");
-    assert.equal(await page.locator("#event-entity-station").textContent(), "Станция");
-    assert.equal(await page.locator("#event-entity-train").textContent(), "Поезд");
-    assert.match(await page.locator("#event-entity-station").locator("xpath=following::figcaption[1]").innerText(), /JavaScript · сценарий станции/);
-    assert.match(await page.locator("#event-entity-train").locator("xpath=following::figcaption[1]").innerText(), /JavaScript · сценарий поезда/);
-    assert.match(await page.locator("#event-entity-station").locator("xpath=following::div[contains(@class,'fl-docs__result')][1]").innerText(), /3–6: signal-T = 1/);
-    assert.match(await page.locator("#event-entity-station").locator("xpath=following::div[contains(@class,'fl-docs__result')][1]").innerText(), /С границы 7: signal-T отсутствует/);
-    assert.match(await page.locator("#event-entity-train").locator("xpath=following::div[contains(@class,'fl-docs__result')][1]").innerText(), /0–2: стоянка, красный signal-T = 1/);
-    assert.match(await page.locator("#event-entity-train").locator("xpath=following::div[contains(@class,'fl-docs__result')][1]").innerText(), /3–6: движение, signal-T отсутствует/);
-    assert.match(await page.locator("#event-entity-train").locator("xpath=following::div[contains(@class,'fl-docs__result')][1]").innerText(), /С границы 7 снова стоянка/);
-
+    assert.deepEqual(titles.filter((title) => /станц|поезд/i.test(title)), ["Станция", "Поезд"]);
+    assert.ok(titles.includes("Лампа") && titles.includes("Хранилище"));
     for (const [from, to] of [
       ["trains", "event-entity-station"],
       ["trains-example", "event-entity-station"],
       ["trains-limits", "event-entity-limits"],
+      ["lamp-condition", "event-entity-lamp"],
+      ["storage-example", "event-entity-storage"],
     ]) {
       await page.goto(`${origin("")}/pages/docs/index.html#${from}`);
       await page.locator(`#${to}`).waitFor();
       await page.waitForFunction((hash) => location.hash === hash, `#${to}`);
-      assert.equal(await page.locator("[data-doc-article='event-entities']:not([hidden])").count(), 1, from);
-      assert.equal(await page.locator(`#${to}`).isVisible(), true, from);
     }
 
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto(`${origin("")}/pages/docs/index.html#event-entities`);
-    await page.locator("[data-doc-article='event-entities']:not([hidden])").waitFor();
-    const fit = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
-    assert.equal(fit, true);
     for (const [id, source] of [["event-entity-station", STATION_SOURCE], ["event-entity-train", TRAIN_SOURCE]]) {
-      const area = page.locator(`#${id}`).locator("xpath=following::textarea[1]");
-      const box = await area.boundingBox();
-      assert.ok(box.height > 120, id);
-      assert.equal(await area.inputValue(), source);
-      await page.locator(`#${id}`).locator("xpath=following::*[@data-doc-copy][1]").click();
-      await page.waitForFunction((heading) => {
-        const button = document.querySelector(`#${heading}`)?.parentElement?.querySelector("[data-doc-copy]");
-        return button?.closest("[data-doc-code]")?.querySelector("[data-doc-copy-status]")?.textContent === "Код скопирован";
-      }, id);
+      await page.goto(`${origin("")}/pages/docs/index.html#${id}`);
+      const article = page.locator(`[data-doc-article="${id}"]:not([hidden])`);
+      await article.waitFor();
+      assert.equal(await article.locator("pre code").textContent(), source);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true);
+      await article.locator("[data-doc-copy]").click();
+      await article.locator("[data-doc-copy-status]", { hasText: "Код скопирован" }).waitFor();
       assert.equal(await page.evaluate(() => navigator.clipboard.readText()), source);
     }
-    const published = await page.evaluate(() => `${document.body.innerText}\n${[...document.querySelectorAll("textarea")].map((node) => node.value).join("\n")}`);
+    const published = await page.evaluate(() => `${document.body.innerText}\n${[...document.querySelectorAll("[data-doc-code] pre code")].map((node) => node.textContent).join("\n")}`);
     assert.equal(published.includes("new Station("), false);
     assert.equal(published.includes("new Train("), false);
+    assert.equal(errors.length, 0, errors.join("\n"));
+  } finally {
+    await context.close();
+  }
+});
+
+async function openMenuLink(page, name) {
+  await page.waitForFunction(() => document.querySelector("[data-topbar-menu]")?.dataset.menuReady === "true");
+  await page.locator("[data-topbar-menu] summary").click();
+  await page.waitForFunction(() => document.querySelector("[data-topbar-menu]")?.open === true);
+  await page.locator("[data-topbar-menu]").getByRole("link", { name }).click();
+}
+
+test("возврат из редактора открывает то же место, перезагрузка его сбрасывает", { timeout: 120_000 }, async () => {
+  const { context, page, errors } = await openPage("", "/pages/docs/index.html#decider-fixed");
+  try {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const heading = page.locator("#decider-fixed");
+    await heading.waitFor();
+    await page.waitForFunction(() => {
+      const area = document.querySelector("[data-doc-article='decider'] pre code");
+      return area && area.getBoundingClientRect().height > 40;
+    });
+    const marks = await page.evaluate(() => {
+      document.querySelector("#decider-fixed").scrollIntoView({ block: "start" });
+      const atHeading = window.scrollY;
+      window.scrollBy(0, 420);
+      return {
+        atHeading,
+        y: window.scrollY,
+        top: document.querySelector("#decider-fixed").getBoundingClientRect().top,
+      };
+    });
+    assert.ok(marks.y > marks.atHeading + 200, `${marks.y} после ${marks.atHeading}`);
+
+    await openMenuLink(page, "В редактор");
+    await page.locator("#play").waitFor();
+    await openMenuLink(page, "Документация");
+    await page.locator("[data-doc-article='decider']:not([hidden])").waitFor();
+    await page.waitForFunction((y) => Math.abs(window.scrollY - y) <= 16, marks.y);
+    await page.evaluate(() => new Promise((resolve) => {
+      requestAnimationFrame(() => requestAnimationFrame(resolve));
+    }));
+    const back = await page.evaluate(() => ({
+      hash: location.hash,
+      y: window.scrollY,
+      top: document.querySelector("#decider-fixed").getBoundingClientRect().top,
+    }));
+    assert.equal(back.hash, "#decider-fixed");
+    assert.ok(Math.abs(back.y - marks.y) <= 16, `возврат ${back.y}, было ${marks.y}`);
+    assert.ok(Math.abs(back.top - marks.top) <= 16, `заголовок ${back.top}, было ${marks.top}`);
+
+    await page.reload();
+    await heading.waitFor();
+    await page.evaluate(() => new Promise((resolve) => {
+      requestAnimationFrame(() => requestAnimationFrame(resolve));
+    }));
+    const reloaded = await page.evaluate(() => ({
+      hash: location.hash,
+      y: window.scrollY,
+      top: document.querySelector("#decider-fixed").getBoundingClientRect().top,
+    }));
+    assert.equal(reloaded.hash, "#decider-fixed");
+    assert.ok(Math.abs(reloaded.y - marks.atHeading) <= 32, `перезагрузка ${reloaded.y}, якорь ${marks.atHeading}`);
+    assert.ok(reloaded.y < marks.y - 100, `перезагрузка сохранила смещение ${reloaded.y}`);
+
+    await openMenuLink(page, "В редактор");
+    await page.locator("#play").waitFor();
+    await page.reload();
+    await page.locator("#play").waitFor();
+    await openMenuLink(page, "Документация");
+    await page.locator("#start").waitFor();
+    assert.equal(new URL(page.url()).hash, "");
+    assert.equal(await page.locator("h1").first().textContent(), "Что делает f logic");
+    assert.equal(await page.locator("[data-doc-article='decider']:not([hidden])").count(), 0);
+    const top = await page.evaluate(() => window.scrollY);
+    assert.ok(top < 40, `после перезагрузки редактора ${top}`);
     assert.equal(errors.length, 0, errors.join("\n"));
   } finally {
     await context.close();

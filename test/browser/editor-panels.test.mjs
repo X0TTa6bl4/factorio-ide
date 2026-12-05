@@ -247,9 +247,10 @@ test("три представления одной страницы держат
         node.open = true;
       });
       await page.locator("#event-every-tick").uncheck();
+      assert.equal(await page.locator("#event-every-tick").isChecked(), false);
       const withRun = await page.locator("#document").inputValue();
-      assert.match(withRun, /every_tick: false/);
-      assert.match(withRun, /Q$/);
+      assert.equal(withRun, editedScheme);
+      assert.equal(withRun.includes("every_tick"), false);
       await page.locator("#event-source").fill(`${script}\n// mark`);
       await page.locator("#undo").click();
       assert.equal(await page.locator("#event-source").inputValue(), script);
@@ -261,24 +262,22 @@ test("три представления одной страницы держат
       assert.equal(page.url(), address);
       assert.equal(await page.locator("#signal-mode").count(), 0);
       assert.equal(await page.locator("#signal-panel").getAttribute("data-source"), "scheme");
-      assert.equal(await page.locator("#document").inputValue(), withRun);
-      await page.locator("#undo").click();
       assert.equal(await page.locator("#document").inputValue(), editedScheme);
-      assert.equal(await page.locator("#event-every-tick").isChecked(), true);
       await page.locator("#undo").click();
       assert.equal(await page.locator("#document").inputValue(), scheme);
+      assert.equal(await page.locator("#event-every-tick").isChecked(), false);
       assert.match(await page.locator("#event-source").inputValue(), /\/\/ mark/);
       await page.locator("[data-work-view='events']").click();
-      await page.locator("#event-every-tick").uncheck();
       const savedScheme = await page.locator("#document").inputValue();
-      assert.match(savedScheme, /every_tick: false/);
+      assert.match(savedScheme, /signal_clock/);
+      assert.equal(savedScheme.includes("every_tick"), false);
 
       const draftKey = "f-logic.draft.v1:/:workbench";
       await page.waitForFunction((key) => {
         const raw = localStorage.getItem(key);
         if (!raw) return false;
         const stored = JSON.parse(raw);
-        return stored.scheme?.includes("constant: 3")
+        return stored.scheme?.includes("signal_clock")
           && stored.scenario?.source?.includes("// mark")
           && stored.scenario?.everyTick === false;
       }, draftKey);
@@ -344,7 +343,7 @@ test("шапки колонок, значки представлений и кн
       const geometry = await page.evaluate(() => {
         const box = (selector) => document.querySelector(selector).getBoundingClientRect();
         const styleOf = (selector) => getComputedStyle(document.querySelector(selector));
-        const titles = ["#project-tree .fl-project-tree__title", "#section-title", "#signals-title"].map((selector) => {
+        const titles = ["#project-tree .fl-project-tree__title", "#signals-title"].map((selector) => {
           const node = document.querySelector(selector);
           const rect = node.getBoundingClientRect();
           const style = getComputedStyle(node);
@@ -443,12 +442,7 @@ test("шапки колонок, значки представлений и кн
   try {
     for (const width of [320, 390]) {
       await page.setViewportSize({ width, height: 700 });
-      await page.locator("[data-section-name]").evaluate((node) => {
-        node.textContent = "Северная станция грузового контура ".repeat(4);
-      });
       const narrow = await page.evaluate(() => {
-        const title = document.querySelector("#section-title");
-        const menu = document.querySelector(".fl-section-menu summary").getBoundingClientRect();
         const buttons = [...document.querySelectorAll("#code-panel > .fl-panel__head button")]
           .filter((node) => node.offsetParent)
           .map((node) => {
@@ -456,23 +450,19 @@ test("шапки колонок, значки представлений и кн
             return { name: node.getAttribute("aria-label"), right: rect.right, width: rect.width, height: rect.height };
           });
         return {
-          ellipsis: getComputedStyle(title).textOverflow === "ellipsis" && getComputedStyle(title).whiteSpace === "nowrap",
-          clipped: title.scrollWidth > title.clientWidth + 1,
-          menuRight: menu.right,
+          bar: document.querySelector(".fl-section-bar") !== null,
           buttons,
           treeName: document.querySelector("[data-tree-section][aria-current='true']")?.textContent ?? "",
         };
       });
-      assert.equal(narrow.ellipsis, true, `${width}`);
-      assert.equal(narrow.clipped, true, `${width}`);
-      assert.ok(narrow.menuRight <= width + 1, `${width} menu ${narrow.menuRight}`);
+      assert.equal(narrow.bar, false, `${width}`);
       assert.deepEqual(narrow.buttons.map((button) => button.name), ["Код", "Сети", "События", "Дерево", "Форматировать код", "Отменить правку", "Повторить правку"], `${width}`);
       for (const button of narrow.buttons) {
         assert.equal(button.width, 26, `${width} ${button.name}`);
         assert.equal(button.height, 26, `${width} ${button.name}`);
         assert.ok(button.right <= width + 1, `${width} ${button.name}`);
       }
-      assert.match(narrow.treeName, /Основная схема|Северная/);
+      assert.match(narrow.treeName, /Main|North/);
     }
 
     await page.setViewportSize({ width: 220, height: 700 });
@@ -504,9 +494,22 @@ test("группы сетей раскрыты, шаг и документаци
     assert.equal(await localToggle.getAttribute("aria-expanded"), "true");
     assert.equal(await globalToggle.getAttribute("aria-controls"), "signal-band-global");
     assert.equal(await localToggle.getAttribute("aria-controls"), "signal-band-local");
-    assert.equal(await page.locator("#signal-mode").count(), 0);
-    assert.match(await page.locator("[data-signal-body='global']").innerText(), /Глобальных сетей пока нет/);
-    assert.match(await page.locator("[data-signal-body='local']").innerText(), /Нет прогона/);
+    assert.equal(await page.locator("#signal-mode, [data-signal-mode], [data-signal-mode-switch]").count(), 0);
+    assert.equal(await page.locator("[data-network-group='local']").innerText(), "Сети раздела");
+    assert.doesNotMatch(await page.locator("#signal-panel").innerText(), /Глобальных сетей пока нет|Нет прогона/);
+    const beforeRun = await page.evaluate(() => {
+      const rows = [...document.querySelectorAll("#live-signals tr[data-quiet]")].map((node) => ({
+        text: node.innerText.replace(/\u00a0/g, "").trim(),
+        height: Math.round(node.getBoundingClientRect().height),
+      }));
+      return {
+        rows,
+        stage: document.querySelector(".fl-screen__stage").getBoundingClientRect().top,
+      };
+    });
+    assert.equal(beforeRun.rows.length, 2);
+    assert.deepEqual(beforeRun.rows.map((row) => row.text), ["", ""]);
+    assert.ok(beforeRun.rows[0].height > 0 && beforeRun.rows[0].height === beforeRun.rows[1].height);
     const padding = await page.locator("#signal-panel .fl-table td").first().evaluate((node) => getComputedStyle(node).padding);
     assert.equal(padding, "4px 8px");
 
@@ -520,6 +523,16 @@ test("группы сетей раскрыты, шаг и документаци
     assert.equal(await page.locator("#signal-filter").inputValue(), "red");
     assert.equal(await localToggle.getAttribute("aria-expanded"), "false");
     assert.equal(await globalToggle.getAttribute("aria-expanded"), "true");
+    const afterStep = await page.evaluate(() => document.querySelector(".fl-screen__stage").getBoundingClientRect().top);
+    assert.equal(afterStep, beforeRun.stage);
+    await page.locator("[data-work-view='events']").click();
+    await page.locator("#event-source").waitFor();
+    assert.equal(await page.locator("[data-signal-mode], [data-signal-mode-switch]").count(), 0);
+    assert.equal(await page.locator("#signal-scroll").isVisible(), true);
+    assert.equal(await page.locator("#signal-filter").inputValue(), "red");
+    assert.equal(await page.evaluate(() => document.querySelector(".fl-screen__stage").getBoundingClientRect().top), beforeRun.stage);
+    await page.locator("[data-work-view='code']").click();
+    await page.locator("#document").waitFor();
 
     await page.locator("[data-topbar-menu] summary").click();
     await page.getByRole("link", { name: "Документация" }).click();

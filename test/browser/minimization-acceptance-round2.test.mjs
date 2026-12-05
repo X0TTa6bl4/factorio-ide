@@ -230,7 +230,7 @@ test("сквозной сценарий workbench на обоих адресах
       assertVisible(await visibleControls(page), `${pathname} старт`);
 
       const original = await page.locator("#document").inputValue();
-      const edited = original.replace("constant: 3", "constant: 9");
+      const edited = original.replace("constant: 1", "constant: 9");
       assert.notEqual(edited, original);
       await page.locator("#document").fill(edited);
       await page.waitForFunction(() => document.querySelector("#document-state")?.textContent === "Код проверен");
@@ -254,12 +254,12 @@ test("сквозной сценарий workbench на обоих адресах
       assert.equal(await page.locator("#document").inputValue(), edited);
       assert.equal(await page.locator("#tick-value").textContent(), eventTick);
       await page.locator("#undo").click();
-      await page.waitForFunction(() => document.querySelector("#document").value.includes("constant: 3"));
+      await page.waitForFunction(() => document.querySelector("#document").value.includes("constant: 1"));
       assert.match(await page.locator("#event-source").inputValue(), /\/\/ round2/);
       await page.locator("#redo").click();
       await page.waitForFunction(() => document.querySelector("#document").value.includes("constant: 9"));
 
-      const broken = edited.replace("Signal.Logistic.wooden_chest", "Signal.Logistic.not_real_round2");
+      const broken = edited.replace("Signal.Signals.signal_clock", "Signal.Signals.not_real_round2");
       await page.locator("#document").fill(broken);
       await page.waitForFunction(() => {
         const trigger = document.querySelector("#status-list");
@@ -315,7 +315,7 @@ test("сквозной сценарий workbench на обоих адресах
       await openMenu(page);
       page.once("dialog", (dialog) => dialog.accept());
       await page.getByRole("button", { name: "Очистить проект" }).click();
-      await page.waitForFunction(() => document.querySelector("#document")?.value.includes("wooden_chest"));
+      await page.waitForFunction(() => document.querySelector("#document")?.value.includes("signal_clock"));
       assert.equal(await page.locator("#document").inputValue(), CONFIGURATION_EXAMPLE);
       await page.locator("[data-work-view='events']").click();
       assert.equal((await page.locator("#event-source").inputValue()).includes("// round2"), false);
@@ -323,7 +323,7 @@ test("сквозной сценарий workbench на обоих адресах
       assert.equal(await page.evaluate(() => localStorage.getItem("f-logic.projects.v1")), NAMED_INDEX);
       assert.equal(await page.evaluate(() => localStorage.getItem("f-logic.project.v1.p9")), NAMED_BODY);
       await page.reload();
-      await page.waitForFunction(() => document.querySelector("#document")?.value.includes("wooden_chest"));
+      await page.waitForFunction(() => document.querySelector("#document")?.value.includes("signal_clock"));
       assert.equal(await page.locator("#document").inputValue(), CONFIGURATION_EXAMPLE);
       assert.doesNotMatch(await page.locator("#document").inputValue(), /not_real_round2/);
       assert.equal(await page.evaluate(() => localStorage.getItem("f-logic.projects.v1")), NAMED_INDEX);

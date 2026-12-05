@@ -64,16 +64,19 @@ test("запуск, шаг и отказ ошибочной схемы", { timeo
   try {
     await page.locator("#step").click();
     await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "0"
-      && document.querySelector("#live-signals [data-value='3']"));
+      && document.querySelector("#live-signals [data-network='red_1'][data-channel='signal-clock']")?.dataset.value === "1");
     await page.locator("#step").click();
-    await page.waitForFunction(() => document.querySelector("#live-signals [data-network='green_1'][data-value='5']"));
+    await page.waitForFunction(() => document.querySelector("#live-signals [data-network='red_1'][data-channel='signal-clock']")?.dataset.value === "2");
 
     const current = await page.locator("#document").inputValue();
-    await page.locator("#document").fill(current.replace("constant: 2", "constant: 1.5"));
+    await page.locator("#document").fill(current.replace("constant: 60", "constant: 1.5"));
     await page.waitForFunction(() => document.querySelector("#diagnostics [data-code='invalid-constant']")?.dataset.expected === "int32");
     assert.equal(await page.locator("#play").isDisabled(), true);
-    assert.equal(await page.locator("#tick-value").textContent(), "—");
+    assert.equal(await page.locator("#tick-value").textContent(), "1");
+    assert.equal(await page.locator("#tick-value").getAttribute("data-current"), "false");
     assert.equal(await page.locator("#signal-panel").getAttribute("data-run"), "stale");
+    assert.equal(await page.locator("#live-signals [data-value]").count(), 0);
+    assert.equal(await page.locator("#stale-note, [data-run-pending]").count(), 0);
     assert.deepEqual(errors, []);
   } finally {
     await context.close();
@@ -87,9 +90,9 @@ test("редактор подсвечивает слова конфигурац�
     const types = await page.locator(".fl-editor__paint .type").allTextContents();
     const paths = await page.locator(".fl-editor__paint .path").allTextContents();
     assert.ok(types.includes("Constant"));
-    assert.ok(types.includes("Arithmetic"));
-    assert.ok(words.includes("new"));
-    assert.ok(paths.includes("wooden_chest"));
+    assert.ok(types.includes("Decider"));
+    assert.ok(words.includes("true"));
+    assert.ok(paths.includes("signal_clock"));
     const keyword = await page.locator(".fl-editor__paint .kw").first().evaluate((node) => getComputedStyle(node).color);
     const field = await page.locator("#document").evaluate((node) => getComputedStyle(node).color);
     assert.notEqual(keyword, field);
@@ -311,7 +314,7 @@ test("ошибка открывает место в тексте, чернови
   try {
     await broken.page.locator("#step").click();
     await broken.page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "0");
-    await broken.page.locator("#document").fill(await broken.page.locator("#document").inputValue().then((text) => text.replace("constant: 2", "constant: 1.5")));
+    await broken.page.locator("#document").fill(await broken.page.locator("#document").inputValue().then((text) => text.replace("constant: 60", "constant: 1.5")));
     await broken.page.waitForFunction(() => document.querySelector("#status-list") && !document.querySelector("#status-list").hidden);
     await broken.page.locator("#status-list").click();
     await broken.page.locator("#status-jump").focus();
@@ -372,7 +375,10 @@ test("набор в незаконченном тексте принимает �
 
     await area.fill("");
     await area.pressSequentially("Arithmetic({ red_input: red_", { delay: 10 });
-    await page.waitForFunction(() => document.querySelector("[data-suggest='caret'] [data-active='true']")?.textContent?.includes("red_new"));
+    await page.waitForFunction(() => {
+      const active = document.querySelector("[data-suggest='caret'] [data-active='true']");
+      return active?.dataset.value === "red_new";
+    });
     await page.keyboard.press("Enter");
     assert.match(await area.inputValue(), /red_input: red_\d+/);
     assert.equal((await area.inputValue()).includes("red_new"), false);
@@ -414,7 +420,7 @@ test("набор в незаконченном тексте принимает �
     assert.equal(completed.includes("return: Signal.Logistic.wooden_chest, green_output: green_1 }"), true);
     assert.equal(completed.split("green_output").length, 2);
     const caret = await area.evaluate((node) => node.selectionStart);
-    assert.equal(completed.slice(caret), "green_output: green_1 })");
+    assert.equal(completed.slice(caret), ", green_output: green_1 })");
 
     await area.fill(`${"// row\n".repeat(40)}Arit`);
     await area.evaluate((node) => {
@@ -909,8 +915,8 @@ async function assertHistoryChrome(page, labels) {
   assert.equal(await page.locator("#format-tip").getAttribute("role"), "tooltip");
   assert.equal((await page.locator("#format-tip").textContent()).trim(), labels.format);
   assert.equal(await format.isDisabled(), false);
-  const head = await page.locator(".fl-work-edit button").evaluateAll((nodes) => nodes.map((node) => node.id));
-  assert.deepEqual(head, ["format", "undo", "redo"]);
+  const head = await page.locator(".fl-work-edit button").evaluateAll((nodes) => nodes.map((node) => node.id || node.getAttribute("aria-label")));
+  assert.deepEqual(head, ["Дерево", "format", "undo", "redo"]);
   const formatBox = await format.boundingBox();
   const undoBox = await page.locator("#undo").boundingBox();
   assert.ok(formatBox.x < undoBox.x);

@@ -70,12 +70,14 @@ test("автозапуск, пауза, шаг назад, сброс и пра�
       const area = document.querySelector("#document");
       area.focus();
       document.querySelector("#play").click();
-      area.value = area.value.replace("constant: 2", "constant: 1.5");
+      area.value = area.value.replace("constant: 60", "constant: 1.5");
       area.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertText", data: "1.5" }));
     });
     await page.waitForFunction(() => document.querySelector("[data-code='invalid-constant']")
-      && document.querySelector("#tick-value")?.textContent === "—"
+      && document.querySelector("#tick-value")?.textContent !== "—"
+      && document.querySelector("#tick-value")?.dataset.current === "false"
       && document.querySelector("#signal-panel")?.getAttribute("data-run") === "stale"
+      && !document.querySelector("#live-signals [data-value]")
       && document.querySelector("#play")?.disabled === true
       && document.querySelector("#toolbar")?.dataset.playback !== "running");
     assert.deepEqual(errors, []);
@@ -96,8 +98,7 @@ test("perform и render схемы из 200 и 1000 блоков", { timeout: 18
         area.value = source;
         area.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertFromPaste", data: source }));
       }, text);
-      await page.waitForFunction(() => document.querySelector("#play")?.disabled === false
-        && document.querySelector("#tick-value")?.textContent === "—");
+      await page.waitForFunction(() => document.querySelector("#play")?.disabled === false);
       await page.evaluate(() => performance.clearMeasures());
       await page.locator("#play").click();
       await page.waitForFunction(() => performance.getEntriesByName("fl-editor-perform").length >= 1 + 5 + 17);

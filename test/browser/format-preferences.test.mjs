@@ -96,7 +96,7 @@ test("настройка типа, предпросмотр, формат, от�
       const byButton = await area.inputValue();
       assert.notEqual(byButton, before);
       assert.match(byButton, /left_operand: \{\n/);
-      assert.match(byButton, /right_operand: \{ constant: 2 \}/);
+      assert.match(byButton, /right_operand: \{ constant: 60 \}/);
       assert.equal(await undo.isDisabled(), false);
       await undo.click();
       assert.equal(await area.inputValue(), before);
@@ -124,7 +124,7 @@ test("настройка типа, предпросмотр, формат, от�
       await page.keyboard.press("Escape");
       await page.locator("#format").click();
       const restored = await page.locator("#document").inputValue();
-      assert.match(restored, /left_operand: \{ red: true, green: true, signal: Signal\.Logistic\.wooden_chest \}/);
+      assert.match(restored, /left_operand: \{ red: true, green: false, signal: Signal\.Signals\.signal_clock \}/);
       formatted.push(byButton);
       assert.deepEqual(errors, []);
     } finally {

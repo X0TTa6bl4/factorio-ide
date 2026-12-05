@@ -29,6 +29,15 @@ function url(pathname) {
   return `http://127.0.0.1:${port}${pathname}`;
 }
 
+async function openRetype(page) {
+  if (await page.locator("#project-tree").isHidden()) {
+    await page.locator("[data-tree-open]").click();
+    await page.locator("#project-tree").waitFor({ state: "visible" });
+  }
+  await page.locator("[data-tree-section][aria-current='true']").locator("xpath=ancestor::li[@data-tree-node][1]").locator("[data-tree-menu]").click();
+  await page.locator("#tree-row-menu [data-tree-action='retype']").click();
+}
+
 function scenario() {
   return { source: "", everyTick: true, inputChanged: false, stateText: "{}", timeoutMs: "1000" };
 }
@@ -101,11 +110,11 @@ test("создание, обзор, цвет имени и смена типа �
     await dialog.waitFor({ state: "visible" });
     assert.equal(await dialog.locator("input[value='section']").isChecked(), true);
     assert.match(await dialog.innerText(), /Все провода раздела доступны во всём проекте/);
-    await dialog.locator("#tree-name-input").fill("Диспетчерская");
+    await dialog.locator("#tree-name-input").fill("Dispatch");
     await dialog.locator("input[value='global-section']").check();
     await dialog.locator("button[value='ok']").click();
     await dialog.waitFor({ state: "hidden" });
-    await page.locator(".fl-tree-node__name", { hasText: "Диспетчерская" }).click();
+    await page.locator(".fl-tree-node__name", { hasText: "Dispatch" }).click();
     assert.match(await page.locator("[data-section-kind]").innerText(), /Глобальный раздел/);
     const current = page.locator("[data-tree-section][aria-current='true']");
     assert.equal(await current.locator(".fl-tree-globe").count(), 1);
@@ -134,8 +143,7 @@ test("создание, обзор, цвет имени и смена типа �
     assert.match(await page.locator("#document").inputValue(), /green_1/);
     await page.locator(".fl-editor__paint .net-global").first().waitFor();
 
-    await page.locator("[data-section-menu] summary").click();
-    await page.locator("[data-section-retype]").click();
+    await openRetype(page);
     const typeDialog = page.locator("#tree-type-dialog");
     await typeDialog.waitFor({ state: "visible" });
     const localRadio = typeDialog.locator("input[value='section']");
@@ -152,8 +160,7 @@ test("создание, обзор, цвет имени и смена типа �
     assert.match(await page.locator("[data-section-kind]").innerText(), /Глобальный раздел/);
     assert.match(await page.locator("#document").inputValue(), /green_output:\s*green_1/);
 
-    await page.locator("[data-section-menu] summary").click();
-    await page.locator("[data-section-retype]").click();
+    await openRetype(page);
     await typeDialog.waitFor({ state: "visible" });
     await page.locator("#tree-type-apply").focus();
     await page.keyboard.press("Enter");
@@ -163,8 +170,7 @@ test("создание, обзор, цвет имени и смена типа �
     assert.match(await page.locator("#document").inputValue(), /green_1/);
     assert.match(await page.locator("#document").inputValue(), /red_1/);
 
-    await page.locator("[data-section-menu] summary").click();
-    await page.locator("[data-section-retype]").click();
+    await openRetype(page);
     await typeDialog.waitFor({ state: "visible" });
     assert.equal(await globalRadio.isChecked(), true);
     assert.match(await typeDialog.innerText(), /Станут глобальными/);
@@ -180,9 +186,9 @@ test("создание, обзор, цвет имени и смена типа �
 
 test("группы значений, узкий обзор и черновик при прогоне", { timeout: 180_000 }, async () => {
   const tree = [
-    section({ id: "s2", type: "section", name: "Северная", scheme: many("green", 20, 2) }),
-    section({ id: "s3", type: "section", name: "Южная", scheme: constant("south", "green_3", 3) }),
-    section({ id: "s4", type: "global-section", name: "Диспетчерская", scheme: `${constant("hub", "green_1", 7)}\n${constant("lamp", "red_1", 1)}\n${many("red", 18, 2)}` }),
+    section({ id: "s2", type: "section", name: "North", scheme: many("green", 20, 2) }),
+    section({ id: "s3", type: "section", name: "South", scheme: constant("south", "green_3", 3) }),
+    section({ id: "s4", type: "global-section", name: "Dispatch", scheme: `${constant("hub", "green_1", 7)}\n${constant("lamp", "red_1", 1)}\n${many("red", 18, 2)}` }),
   ];
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   try {
@@ -190,8 +196,8 @@ test("группы значений, узкий обзор и черновик �
       localStorage.setItem(payload.key, payload.raw);
     }, { key: draftStorageKey("/"), raw: draftBody(tree, "s2") });
     const { page, errors } = await openPage(context);
-    assert.equal(await page.locator("[data-section-name]").innerText(), "Северная");
-    await page.locator(".fl-tree-node__name", { hasText: "Диспетчерская" }).click();
+    assert.equal(await page.locator("[data-section-name]").innerText(), "North");
+    await page.locator(".fl-tree-node__name", { hasText: "Dispatch" }).click();
     assert.equal(await page.locator("#overview-view").isVisible(), true);
     await page.locator("#overview-filter").fill("green_1");
     await page.waitForFunction(() => document.querySelectorAll("[data-overview-wire]").length === 1);
@@ -202,7 +208,7 @@ test("группы значений, узкий обзор и черновик �
       return tick !== "" && tick !== "—";
     });
     assert.equal(await page.locator("#signal-scroll").getAttribute("data-signal-layout"), "top");
-    await page.locator(".fl-tree-node__name", { hasText: "Северная" }).click();
+    await page.locator(".fl-tree-node__name", { hasText: "North" }).click();
     await page.locator("#live-signals tr[data-scope='global']").first().waitFor();
     const globals = await page.locator("#live-signals tr[data-scope='global']").evaluateAll((nodes) => nodes.map((node) => node.dataset.network));
     assert.equal(globals.includes("green_1"), true);
@@ -232,7 +238,7 @@ test("группы значений, узкий обзор и черновик �
     for (const width of [390, 320]) {
       await page.setViewportSize({ width, height: 700 });
       await page.locator("[data-tree-open]").click();
-      await page.locator(".fl-tree-node__name", { hasText: "Диспетчерская" }).click();
+      await page.locator(".fl-tree-node__name", { hasText: "Dispatch" }).click();
       await page.keyboard.press("Escape");
       await page.locator("[data-work-view='overview']").click();
       const wires = page.locator("#overview-wires");
@@ -260,24 +266,33 @@ test("группы значений, узкий обзор и черновик �
 
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.locator("[data-work-view='code']").click();
-    await page.locator("[data-section-menu] summary").click();
-    await page.locator("[data-section-retype]").click();
+    await openRetype(page);
     const typeDialog = page.locator("#tree-type-dialog");
     await typeDialog.waitFor({ state: "visible" });
     await typeDialog.locator("button[value='cancel']").click();
     await typeDialog.waitFor({ state: "hidden" });
     assert.match(await page.locator("[data-section-kind]").innerText(), /Глобальный раздел/);
-    await page.locator("[data-section-menu] summary").click();
-    await page.locator("[data-section-retype]").click();
+    await openRetype(page);
     await typeDialog.waitFor({ state: "visible" });
+    const tickBefore = await page.locator("#tick-value").textContent();
+    const stageTop = await page.locator(".fl-screen__stage").evaluate((node) => node.getBoundingClientRect().top);
+    const valueHeight = await page.locator("#live-signals tr[data-network='red_1']").first().evaluate((node) => Math.round(node.getBoundingClientRect().height));
     await page.locator("#tree-type-apply").click();
     await typeDialog.waitFor({ state: "hidden" });
-    await page.locator("#stale-note").waitFor();
-    assert.match(await page.locator("#stale-note").innerText(), /Схема изменена\. Значения предыдущего запуска/);
-    assert.match(await page.locator("#stale-note").innerText(), /Старый прогон/);
-    assert.equal(await page.locator("#live-signals tr[data-network='red_1']").first().getAttribute("data-value"), "1");
+    await page.waitForFunction(() => document.querySelector("#signal-panel")?.dataset.run === "stale"
+      && !document.querySelector("#live-signals [data-value]")
+      && document.querySelector("#live-signals tr[data-quiet]"));
+    assert.equal(await page.locator("#stale-note, [data-run-pending]").count(), 0);
+    assert.equal(await page.locator("#tick-value").textContent(), tickBefore);
+    assert.equal(await page.locator("#tick-value").getAttribute("data-current"), "false");
+    assert.doesNotMatch(await page.locator("#signal-panel").innerText(), /\{|Старый прогон|Симуляция ещё не запущена/);
+    const quietHeight = await page.locator("#live-signals tr[data-quiet]").first().evaluate((node) => Math.round(node.getBoundingClientRect().height));
+    assert.equal(quietHeight, valueHeight);
+    const stageAfter = await page.locator(".fl-screen__stage").evaluate((node) => node.getBoundingClientRect().top);
+    assert.equal(stageAfter, stageTop);
     await page.locator("#play").click();
-    await page.waitForFunction(() => document.querySelector("#stale-note")?.hidden === true);
+    await page.waitForFunction(() => document.querySelector("#signal-panel")?.dataset.run === "current"
+      && document.querySelector("#live-signals [data-value]"));
     assert.deepEqual(errors, []);
   } finally {
     await context.close();
@@ -289,14 +304,14 @@ test("одноимённые локальные сети, фильтр, прок
     section({
       id: "s2",
       type: "section",
-      name: "Северная",
+      name: "North",
       scheme: `${constant("north", "red_1", 2)}\n${constant("shared", "green_1", 5)}\n${many("red", 40, 2)}`,
     }),
-    section({ id: "s3", type: "section", name: "Южная", scheme: constant("south", "red_1", 3) }),
+    section({ id: "s3", type: "section", name: "South", scheme: constant("south", "red_1", 3) }),
     section({
       id: "s4",
       type: "global-section",
-      name: "Диспетчерская",
+      name: "Dispatch",
       scheme: `${constant("hub", "green_1", 7)}\n${many("green", 40, 2)}`,
     }),
   ];
@@ -306,10 +321,19 @@ test("одноимённые локальные сети, фильтр, прок
       localStorage.setItem(payload.key, payload.raw);
     }, { key: draftStorageKey("/"), raw: draftBody(tree, "s2") });
     const { page, errors } = await openPage(context);
-    assert.match(await page.locator("[data-signal-body='global']").innerText(), /Симуляция ещё не запущена/);
-    assert.match(await page.locator("[data-signal-body='local']").innerText(), /Симуляция ещё не запущена/);
+    const quiet = await page.locator("[data-signal-body='global'] tr[data-quiet], [data-signal-body='local'] tr[data-quiet]").evaluateAll((nodes) => nodes.map((node) => ({
+      text: node.innerText.replace(/\u00a0/g, "").trim(),
+      height: Math.round(node.getBoundingClientRect().height),
+    })));
+    assert.equal(quiet.length, 2);
+    assert.deepEqual(quiet.map((row) => row.text), ["", ""]);
+    assert.ok(quiet[0].height > 0 && quiet[0].height === quiet[1].height);
+    assert.doesNotMatch(await page.locator("#live-signals").innerText(), /Симуляция ещё не запущена/);
+    assert.equal(await page.locator("#stale-note, [data-run-pending]").count(), 0);
     await page.locator("#step").click();
     await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "0");
+    const dataHeight = await page.locator("#live-signals tr[data-value]").first().evaluate((node) => Math.round(node.getBoundingClientRect().height));
+    assert.equal(dataHeight, quiet[0].height);
     const north = await page.locator("#live-signals tr[data-network]").evaluateAll((nodes) => nodes.map((node) => ({
       scope: node.dataset.scope,
       network: node.dataset.network,
@@ -353,7 +377,7 @@ test("одноимённые локальные сети, фильтр, прок
     assert.equal(fit.align, "right");
     assert.equal(fit.pad, "4px 8px");
 
-    await page.locator(".fl-tree-node__name", { hasText: "Южная" }).click();
+    await page.locator(".fl-tree-node__name", { hasText: "South" }).click();
     await page.locator("#live-signals tr[data-scope='local'][data-network='red_1'][data-value='3']").waitFor();
     assert.equal(await page.locator("#live-signals tr[data-scope='local'][data-network='red_2']").count(), 0);
     assert.equal(await page.locator("#live-signals tr[data-scope='global'][data-network='green_1']").count(), 1);
@@ -413,14 +437,14 @@ test("обзор глобального раздела возвращается 
         id: "f2",
         type: "folder",
         name: "Внутренняя",
-        children: [section({ id: "s1", type: "global-section", name: "Диспетчерская", scheme: constant("hub", "green_1", 1) })],
+        children: [section({ id: "s1", type: "global-section", name: "Dispatch", scheme: constant("hub", "green_1", 1) })],
       }],
     },
     {
       id: "f3",
       type: "folder",
       name: "Архив",
-      children: [section({ id: "s2", type: "section", name: "Северная", scheme: constant("north", "red_2", 2) })],
+      children: [section({ id: "s2", type: "section", name: "North", scheme: constant("north", "red_2", 2) })],
     },
   ];
   for (const pathname of ["/", "/factorio-ide/"]) {

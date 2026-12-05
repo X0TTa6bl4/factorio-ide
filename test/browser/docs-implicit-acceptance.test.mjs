@@ -134,43 +134,33 @@ async function walkGuide(prefix, shots) {
     });
     assert.deepEqual(duplicateIds, [], prefix);
     const highlighted = await guide.locator("[data-doc-lang='configuration']").first().evaluate((node) => {
-      const area = node.querySelector("textarea");
-      const paint = node.querySelector(".fl-editor__paint");
-      const word = paint?.querySelector(".kw");
+      const code = node.querySelector("pre code");
+      const word = code.querySelector(".kw");
       return {
-        value: area?.value ?? "",
-        paint: paint?.textContent ?? "",
-        readOnly: area?.readOnly === true,
+        value: code.textContent,
         word: word?.textContent ?? "",
         wordColor: word ? getComputedStyle(word).color : "",
-        baseColor: paint ? getComputedStyle(paint).color : "",
+        baseColor: getComputedStyle(code).color,
       };
     });
-    assert.equal(highlighted.paint, highlighted.value, prefix);
-    assert.equal(highlighted.readOnly, true, prefix);
     assert.equal(highlighted.word, "true", prefix);
     assert.notEqual(highlighted.wordColor, highlighted.baseColor, prefix);
     assert.doesNotMatch(highlighted.value, /\bwire\b/, prefix);
-    const sample = guide.locator("[data-doc-article='quick-start'] textarea").first();
-    const before = await sample.inputValue();
+    const sample = guide.locator("[data-doc-article='quick-start'] pre").first();
     await sample.focus();
-    const outline = await sample.evaluate((node) => getComputedStyle(node.closest(".fl-editor")).outlineStyle);
-    assert.equal(outline, "solid", prefix);
-    await guide.keyboard.press("Control+A");
-    await sample.press("x");
-    assert.equal(await sample.inputValue(), before, prefix);
-    const listings = await guide.evaluate(() => [...document.querySelectorAll("[data-doc-lang='configuration'] textarea")].map((node) => node.value));
+    assert.equal(await sample.evaluate((node) => getComputedStyle(node).outlineStyle), "solid", prefix);
+    const listings = await guide.evaluate(() => [...document.querySelectorAll("[data-doc-lang='configuration'] pre code")].map((node) => node.textContent));
     assert.ok(listings.length > 5, `${prefix} ${listings.length}`);
     for (const listing of listings) assert.doesNotMatch(listing, /\bwire\b/, prefix);
     assert.equal(guide.workers().length, 0, prefix);
 
     await guide.goto(pageUrl(prefix, "/pages/docs/index.html#arithmetic-example"));
     await guide.locator("#arithmetic-example").waitFor();
-    const arithmetic = await guide.locator("[data-doc-article='arithmetic'] textarea").first().inputValue();
+    const arithmetic = await guide.locator("[data-doc-article='arithmetic'] pre code").first().textContent();
     assert.match(arithmetic, /red_output: red_1/, prefix);
     assert.doesNotMatch(arithmetic, /\bwire\b/, prefix);
     if (shots) {
-      await guide.locator("[data-doc-article='arithmetic'] textarea").first().scrollIntoViewIfNeeded();
+      await guide.locator("[data-doc-article='arithmetic'] pre code").first().scrollIntoViewIfNeeded();
       await shot(guide, "docs-wide-1440.png");
     }
     await guide.goto(pageUrl(prefix, "/pages/docs/index.html#types-operand"));
@@ -200,15 +190,9 @@ async function walkGuide(prefix, shots) {
       await sample.scrollIntoViewIfNeeded();
       assert.equal(await fits(guide), true, `${prefix} ${width}`);
       if (shots && width === 320) await shot(guide, "docs-320.png");
-      await sample.evaluate((node) => { node.scrollLeft = 64; });
-      await guide.waitForFunction(() => {
-        const field = document.querySelector("[data-doc-article='quick-start'] textarea");
-        const paint = field?.closest(".fl-editor")?.querySelector(".fl-editor__paint");
-        return paint?.style.transform === `translate(${-field.scrollLeft}px, ${-field.scrollTop}px)`;
-      });
-      const left = await sample.evaluate((node) => node.scrollLeft);
-      assert.ok(left > 0, `${prefix} ${width}`);
-      narrow[width] = { fit: true, scrollLeft: left };
+      const innerOverflow = await sample.evaluate((node) => node.scrollWidth - node.clientWidth);
+      assert.ok(innerOverflow <= 1, `${prefix} ${width}`);
+      narrow[width] = { fit: true, innerOverflow };
       if (shots) await shot(guide, `docs-scroll-${width}.png`);
     }
 
@@ -256,10 +240,10 @@ async function walkGuide(prefix, shots) {
     await guide.setViewportSize({ width: 1280, height: 800 });
     await guide.goto(pageUrl(prefix, "/pages/docs/index.html#editor-format"));
     await guide.locator("#docs-demo-format").waitFor();
-    const sources = await guide.evaluate(() => [...document.querySelectorAll("textarea")].map((node) => node.value).join("\n"));
+    const sources = await guide.evaluate(() => [...document.querySelectorAll("[data-doc-code] pre code")].map((node) => node.textContent).join("\n"));
     await guide.locator("#docs-demo-format").click();
-    assert.equal(await guide.evaluate(() => [...document.querySelectorAll("textarea")].map((node) => node.value).join("\n")), sources, prefix);
-    assert.equal(await guide.locator("#docs-demo-format-events").isDisabled(), true, prefix);
+    assert.equal(await guide.evaluate(() => [...document.querySelectorAll("[data-doc-code] pre code")].map((node) => node.textContent).join("\n")), sources, prefix);
+    assert.equal(await guide.locator("#docs-demo-format-events").isDisabled(), false, prefix);
 
     await guide.setViewportSize({ width: 390, height: 800 });
     await guide.goto(pageUrl(prefix, "/pages/docs/index.html#editor-errors"));
@@ -380,13 +364,13 @@ async function openLegacyDraft(prefix, shots) {
     await page.getByRole("button", { name: "Очистить проект" }).click();
     await page.waitForFunction(() => {
       const value = document.querySelector("#document")?.value ?? "";
-      return value.includes("wooden_chest") && !/\bwire\b/.test(value)
+      return value.includes("signal_clock") && !/\bwire\b/.test(value)
         && document.querySelector("#document-state")?.textContent === "Код проверен";
     });
     assert.doesNotMatch(await page.locator("#document").inputValue(), /\bwire\b/, prefix);
     await page.locator("#step").click();
-    await page.waitForFunction(() => document.querySelector("#live-signals [data-network='red_1']"));
-    await page.waitForFunction(() => document.querySelector("#live-signals [data-network='green_1']"));
+    await page.waitForFunction(() => document.querySelector("#live-signals [data-network='red_1'][data-channel='signal-clock']"));
+    assert.equal(await page.locator("#live-signals [data-network='green_1']").count(), 0);
     assert.deepEqual(errors, [], errors.join("\n"));
     return { kept: true, fixed: true, clearedWithoutWire: true };
   } finally {

@@ -125,7 +125,7 @@ test("дерево переключает раздел, возвращает ч�
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   try {
     const { page, errors } = await openPage(context);
-    assert.equal(await page.locator("[data-section-name]").innerText(), "Основная схема");
+    assert.equal(await page.locator("[data-section-name]").innerText(), "Main");
     assert.equal(await page.locator("[data-tree-open]").isVisible(), false);
     assert.equal(await page.locator("#project-tree").isVisible(), true);
     const parked = await shell(page);
@@ -143,13 +143,13 @@ test("дерево переключает раздел, возвращает ч�
     assert.equal(await cargo.locator("[data-tree-toggle]").getAttribute("aria-expanded"), "true");
     await cargo.locator("[data-tree-menu]").click();
     const actions = await page.locator("#tree-row-menu [data-tree-action]").allTextContents();
-    assert.deepEqual(actions.map((item) => item.trim()), ["Новая папка", "Новый раздел", "Переименовать", "Переместить…"]);
+    assert.deepEqual(actions.map((item) => item.trim()), ["Новая папка", "Новый раздел", "Переименовать", "Переместить…", "Удалить"]);
     await page.locator("#tree-row-menu [data-tree-action='section']").click();
-    await nameDialog(page, "Северная");
+    await nameDialog(page, "North");
 
     const beforeSwitch = await shell(page);
-    await page.locator(".fl-tree-node__name", { hasText: "Северная" }).click();
-    assert.equal(await page.locator("[data-section-name]").innerText(), "Северная");
+    await page.locator(".fl-tree-node__name", { hasText: "North" }).click();
+    assert.equal(await page.locator("[data-section-name]").innerText(), "North");
     assert.equal(await page.locator("#document").inputValue(), "");
     const afterSwitch = await shell(page);
     assert.deepEqual(afterSwitch.tools, beforeSwitch.tools);
@@ -165,10 +165,10 @@ test("дерево переключает раздел, возвращает ч�
       node.scrollTop = node.scrollHeight > node.clientHeight + 30 ? 96 : 0;
       return { start: node.selectionStart, end: node.selectionEnd, scroll: node.scrollTop };
     });
-    await page.locator(".fl-tree-node__name", { hasText: "Основная схема" }).click();
-    assert.match(await area.inputValue(), /Arithmetic/);
-    await page.locator(".fl-tree-node__name", { hasText: "Северная" }).click();
-    assert.equal(await page.locator("[data-section-name]").innerText(), "Северная");
+    await page.locator(".fl-tree-node__name", { hasText: "Main" }).click();
+    assert.match(await area.inputValue(), /signal_clock/);
+    await page.locator(".fl-tree-node__name", { hasText: "North" }).click();
+    assert.equal(await page.locator("[data-section-name]").innerText(), "North");
     const restored = await area.evaluate((node) => ({
       value: node.value,
       start: node.selectionStart,
@@ -180,11 +180,11 @@ test("дерево переключает раздел, возвращает ч�
     assert.equal(restored.end, place.end);
     assert.equal(restored.scroll, place.scroll);
     await page.locator("[data-work-view='events']").click();
-    assert.equal(await page.locator("[data-section-name]").innerText(), "Северная");
+    assert.equal(await page.locator("[data-section-name]").innerText(), "North");
     assert.equal(await page.locator("#events-view").isVisible(), true);
-    await page.locator(".fl-tree-node__name", { hasText: "Основная схема" }).click();
-    assert.equal(await page.locator("[data-section-name]").innerText(), "Основная схема");
-    await page.locator(".fl-tree-node__name", { hasText: "Северная" }).click();
+    await page.locator(".fl-tree-node__name", { hasText: "Main" }).click();
+    assert.equal(await page.locator("[data-section-name]").innerText(), "Main");
+    await page.locator(".fl-tree-node__name", { hasText: "North" }).click();
     await page.locator("[data-work-view='code']").click();
     assert.equal(await area.evaluate((node) => node.scrollTop), place.scroll);
 
@@ -199,25 +199,25 @@ test("дерево переключает раздел, возвращает ч�
     await options.nth(1).click();
     const picked = await page.locator("#event-block [role='option'][aria-selected='true']").innerText();
     assert.notEqual(picked, firstBlock);
-    await page.locator(".fl-tree-node__name", { hasText: "Основная схема" }).click();
-    await page.locator(".fl-tree-node__name", { hasText: "Северная" }).click();
+    await page.locator(".fl-tree-node__name", { hasText: "Main" }).click();
+    await page.locator(".fl-tree-node__name", { hasText: "North" }).click();
     assert.equal(await page.locator("#event-block [role='option'][aria-selected='true']").innerText(), picked);
-    assert.equal(await page.locator("[data-section-name]").innerText(), "Северная");
+    assert.equal(await page.locator("[data-section-name]").innerText(), "North");
 
     await page.locator("[data-tree-root='folder']").click();
     await nameDialog(page, "Архив");
-    const northern = nodeOf(page, "Северная");
+    const northern = nodeOf(page, "North");
     await northern.locator("[data-tree-menu]").click();
     await page.locator("#tree-row-menu [data-tree-action='move']").click();
     await page.locator("#tree-move-dialog").getByRole("button", { name: "Архив", exact: true }).click();
     await page.waitForFunction(() => {
-      const row = [...document.querySelectorAll(".fl-tree-node__name")].find((node) => node.textContent === "Северная");
+      const row = [...document.querySelectorAll(".fl-tree-node__name")].find((node) => node.textContent === "North");
       const parent = row?.closest("[data-tree-node]")?.parentElement?.closest("[data-tree-node]");
       return parent?.querySelector("[data-tree-toggle]")?.textContent === "Архив";
     });
     await northern.locator("[data-tree-menu]").click();
     await page.locator("#tree-row-menu [data-tree-action='rename']").click();
-    const longName = `Северная ${"станция ".repeat(8)}контур`.slice(0, 100);
+    const longName = `North${"Station".repeat(8)}`;
     await nameDialog(page, longName);
     await page.waitForFunction((name) => document.querySelector("[data-section-name]")?.textContent === name, longName);
     assert.equal(await page.locator("[data-section-name]").innerText(), longName);
@@ -230,13 +230,7 @@ test("дерево переключает раздел, возвращает ч�
         return header?.classList.contains("fl-topbar--collapsed") || header?.classList.contains("fl-topbar--logo-off");
       }, width <= 900);
       const idle = await shell(page);
-      const truncated = await page.locator("#section-title").evaluate((node) => {
-        const style = getComputedStyle(node);
-        return style.textOverflow === "ellipsis"
-          && style.whiteSpace === "nowrap"
-          && node.scrollWidth > node.clientWidth + 1;
-      });
-      assert.equal(truncated, true, `${width}`);
+      assert.equal(await page.locator(".fl-section-bar").count(), 0, `${width}`);
       const opener = page.locator("[data-tree-open]");
       await opener.focus();
       await opener.click();
@@ -272,11 +266,11 @@ event gate = new EventCombinator({
       type: "folder",
       name: "Станции",
       children: [
-        section({ id: "s2", type: "section", name: "Северная", scheme: northScheme }),
-        section({ id: "s3", type: "section", name: "Южная", scheme: constant("south", "green_3", 3) }),
+        section({ id: "s2", type: "section", name: "North", scheme: northScheme }),
+        section({ id: "s3", type: "section", name: "South", scheme: constant("south", "green_3", 3) }),
       ],
     },
-    section({ id: "s4", type: "global-section", name: "Диспетчерская", scheme: constant("hub", "green_1", 7) }),
+    section({ id: "s4", type: "global-section", name: "Dispatch", scheme: constant("hub", "green_1", 7) }),
   ];
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   try {
@@ -284,10 +278,12 @@ event gate = new EventCombinator({
       localStorage.setItem(payload.key, payload.raw);
     }, { key: draftStorageKey("/"), raw: draftBody(tree, "s2") });
     const { page, errors } = await openPage(context);
-    assert.equal(await page.locator("[data-section-name]").innerText(), "Северная");
+    assert.equal(await page.locator("[data-section-name]").innerText(), "North");
 
     await page.locator("[data-work-view='events']").click();
-    await page.locator("[data-event-edit-bindings]:visible").click();
+    await page.locator("#event-bindings-dialog").evaluate((node) => {
+      if (!node.open) node.show();
+    });
     const wires = page.locator("[data-event-wire-list]");
     await wires.waitFor({ state: "visible" });
     const wireText = await wires.innerText();
@@ -347,7 +343,7 @@ event gate = new EventCombinator({
     assert.deepEqual(localNames, ["green_2"]);
     assert.equal(localNames.includes("green_3"), false);
 
-    await page.locator(".fl-tree-node__name", { hasText: "Южная" }).click();
+    await page.locator(".fl-tree-node__name", { hasText: "South" }).click();
     assert.equal(await page.locator("#tick-value").innerText(), tick);
     const south = await shell(page);
     assert.deepEqual(south.tools, running.tools);
@@ -367,8 +363,8 @@ test("диагностика открывает раздел и строку", {
   const broken = `${constant("kept", "red_1", 1)}
 ???`;
   const tree = [
-    section({ id: "s2", type: "section", name: "Северная", scheme: constant("north", "green_2", 2) }),
-    section({ id: "s5", type: "section", name: "Склад", scheme: broken }),
+    section({ id: "s2", type: "section", name: "North", scheme: constant("north", "green_2", 2) }),
+    section({ id: "s5", type: "section", name: "Store", scheme: broken }),
   ];
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   try {
@@ -377,8 +373,8 @@ test("диагностика открывает раздел и строку", {
     }, { key: draftStorageKey("/"), raw: draftBody(tree, "s2") });
     const { page, errors } = await openPage(context);
     await page.locator("#status-list").click();
-    await page.locator("[data-notice]", { hasText: "Склад" }).locator("[data-jump]").click();
-    assert.equal(await page.locator("[data-section-name]").innerText(), "Склад");
+    await page.locator("[data-notice]", { hasText: "Store" }).locator("[data-jump]").click();
+    assert.equal(await page.locator("[data-section-name]").innerText(), "Store");
     assert.equal(await page.locator("[data-work-view='code']").getAttribute("aria-expanded"), "true");
     const jumped = await page.locator("#document").evaluate((node) => ({
       value: node.value,
@@ -416,12 +412,12 @@ test("меню строки, место создания и свёрнутые �
     assert.equal(await folder.locator("[data-tree-toggle]").getAttribute("aria-description"), "Папка");
     await ownMenu(folder).click();
     await page.locator("#tree-row-menu [data-tree-action='section']").click();
-    await nameDialog(page, "Станция");
-    const station = nodeOf(page, "Станция");
+    await nameDialog(page, "Station");
+    const station = nodeOf(page, "Station");
     await station.locator(".fl-tree-sheet").waitFor();
     assert.match(await station.locator("[data-tree-section]").getAttribute("aria-description"), /Локальный раздел/);
 
-    const rootRow = nodeOf(page, "Основная схема");
+    const rootRow = nodeOf(page, "Main");
     const beforeRoot = await rootRow.boundingBox();
     const beforeFolder = await folder.boundingBox();
     await ownMenu(folder).click();
@@ -430,7 +426,7 @@ test("меню строки, место создания и свёрнутые �
     assert.equal(await firstMenu.getAttribute("aria-label"), "Действия, Папка");
     await ownMenu(station).click();
     assert.equal(await page.locator(".fl-tree-menu:visible").count(), 1);
-    assert.equal(await firstMenu.getAttribute("aria-label"), "Действия, Станция");
+    assert.equal(await firstMenu.getAttribute("aria-label"), "Действия, Station");
     assert.equal(await ownMenu(folder).getAttribute("aria-expanded"), "false");
     assert.equal(await ownMenu(station).getAttribute("aria-expanded"), "true");
     const afterRoot = await rootRow.boundingBox();
@@ -463,15 +459,15 @@ test("меню строки, место создания и свёрнутые �
     await page.locator("#tree-row-menu [data-tree-action='folder']").click();
     await nameDialog(page, "Рядом");
     await page.waitForFunction(() => {
-      const stationNode = [...document.querySelectorAll("[data-tree-section]")].find((node) => node.querySelector(".fl-tree-node__name")?.textContent === "Станция");
+      const stationNode = [...document.querySelectorAll("[data-tree-section]")].find((node) => node.querySelector(".fl-tree-node__name")?.textContent === "Station");
       const siblings = [...stationNode.closest("ul").children];
       return siblings.some((item) => item.querySelector("[data-tree-toggle]")?.textContent?.includes("Рядом"));
     });
     await ownMenu(folder).click();
     await page.locator("#tree-row-menu [data-tree-action='section']").click();
-    await nameDialog(page, "Внутри");
+    await nameDialog(page, "Inside");
     await page.waitForFunction(() => {
-      const created = [...document.querySelectorAll(".fl-tree-node__name")].find((node) => node.textContent === "Внутри");
+      const created = [...document.querySelectorAll(".fl-tree-node__name")].find((node) => node.textContent === "Inside");
       const folderNode = created?.closest("ul")?.parentElement?.closest("[data-tree-node]");
       return folderNode?.querySelector("[data-tree-toggle]")?.textContent?.includes("Папка") === true;
     });
@@ -484,13 +480,13 @@ test("меню строки, место создания и свёрнутые �
     await page.waitForFunction(() => {
       const active = document.activeElement;
       return active?.matches("[data-tree-menu]")
-        && active.closest("[data-tree-node]")?.querySelector(".fl-tree-node__name")?.textContent === "Станция";
+        && active.closest("[data-tree-node]")?.querySelector(".fl-tree-node__name")?.textContent === "Station";
     });
     await ownMenu(station).click();
     await page.locator(".fl-project-tree__title").click();
     await page.locator("#tree-row-menu").waitFor({ state: "hidden" });
 
-    assert.equal(await page.locator("[data-section-name]").innerText(), "Основная схема");
+    assert.equal(await page.locator("[data-section-name]").innerText(), "Main");
     await page.locator("[data-tree-collapse]").click();
     const folded = () => [...document.querySelectorAll("[data-tree-toggle]")].every((node) => node.getAttribute("aria-expanded") === "false");
     assert.equal(await page.evaluate(folded), true);
@@ -502,7 +498,7 @@ test("меню строки, место создания и свёрнутые �
       return value !== prev && value !== "—";
     }, beforeTick);
     assert.equal(await page.evaluate(folded), true);
-    assert.equal(await page.locator("[data-section-name]").innerText(), "Основная схема");
+    assert.equal(await page.locator("[data-section-name]").innerText(), "Main");
 
     await page.setViewportSize({ width: 390, height: 700 });
     await page.locator("[data-tree-open]").click();
@@ -542,7 +538,7 @@ test("пустой список папок сохраняется и сбрас�
     await page.locator("[data-topbar-menu] summary").click();
     page.once("dialog", (dialog) => dialog.accept());
     await page.getByRole("button", { name: "Очистить проект" }).click();
-    await page.waitForFunction(() => document.querySelector("#document")?.value.includes("wooden_chest")
+    await page.waitForFunction(() => document.querySelector("#document")?.value.includes("signal_clock")
       && document.querySelectorAll("[data-tree-toggle]").length === 0);
     const cleared = await page.evaluate((key) => JSON.parse(sessionStorage.getItem(key) ?? "null"), layoutStorageKey("/"));
     assert.equal(cleared?.folders, undefined);
@@ -561,10 +557,10 @@ test("переименование: слой страницы, Enter, ошибк
   try {
     const { page, errors } = await openPage(context);
     await page.locator("[data-tree-root='section']").click();
-    await nameDialog(page, "Северная");
-    await page.locator(".fl-tree-node__name", { hasText: "Северная" }).click();
-    assert.equal(await page.locator("[data-section-name]").innerText(), "Северная");
-    await nodeOf(page, "Северная").locator("[data-tree-menu]").click();
+    await nameDialog(page, "North");
+    await page.locator(".fl-tree-node__name", { hasText: "North" }).click();
+    assert.equal(await page.locator("[data-section-name]").innerText(), "North");
+    await nodeOf(page, "North").locator("[data-tree-menu]").click();
     await page.locator("#tree-row-menu [data-tree-action='rename']").click();
     const dialog = page.locator("#tree-name-dialog");
     await dialog.waitFor({ state: "visible" });
@@ -609,7 +605,7 @@ test("переименование: слой страницы, Enter, ошибк
     assert.equal(chrome.headButtons, 0);
     assert.deepEqual(chrome.actions, ["Отмена", "Сохранить"]);
     assert.equal(chrome.selected, true);
-    assert.equal(chrome.value, "Северная");
+    assert.equal(chrome.value, "North");
     assert.equal(chrome.fieldReachable, true);
     assert.equal(chrome.saveReachable, true);
 
@@ -622,26 +618,26 @@ test("переименование: слой страницы, Enter, ошибк
     assert.equal(await dialog.locator("#tree-name-input").inputValue(), "Север\u0001ная");
     assert.equal(await dialog.locator("#tree-name-error").isVisible(), true);
 
-    const longName = `Северная ${"станция ".repeat(6)}контур`;
+    const longName = `North${"Station".repeat(6)}`;
     await dialog.locator("#tree-name-input").fill(longName);
     await page.keyboard.press("Enter");
     await dialog.waitFor({ state: "hidden" });
     assert.equal(await page.locator(".fl-tree-node__name", { hasText: longName }).innerText(), longName);
-    assert.match(await page.locator("#section-title").innerText(), new RegExp(longName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
-    await page.locator(".fl-tree-node__name", { hasText: "Основная схема" }).click();
-    assert.equal(await page.locator("[data-section-name]").innerText(), "Основная схема");
+    assert.equal(await page.locator("[data-section-name]").innerText(), longName);
+    await page.locator(".fl-tree-node__name", { hasText: "Main" }).click();
+    assert.equal(await page.locator("[data-section-name]").innerText(), "Main");
     await page.locator(".fl-tree-node__name", { hasText: longName }).click();
-    assert.match(await page.locator("#section-title").innerText(), new RegExp(longName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+    assert.equal(await page.locator("[data-section-name]").innerText(), longName);
 
     await page.setViewportSize({ width: 390, height: 700 });
     await page.locator("[data-tree-open]").click();
     await page.waitForFunction(() => document.querySelector("#project-tree")?.dataset.open === "true");
-    const narrowTitle = await page.locator("#section-title").evaluate((node, name) => ({
-      text: node.textContent.includes(name),
-      ellipsis: getComputedStyle(node).textOverflow === "ellipsis" && getComputedStyle(node).whiteSpace === "nowrap",
+    const narrowTitle = await page.locator("[data-section-name]").evaluate((node, name) => ({
+      text: node.textContent === name,
+      bar: document.querySelector(".fl-section-bar") !== null,
     }), longName);
     assert.equal(narrowTitle.text, true);
-    assert.equal(narrowTitle.ellipsis, true);
+    assert.equal(narrowTitle.bar, false);
     await page.locator("#project-tree [data-tree-section][aria-current='true']").locator("xpath=ancestor::li[@data-tree-node][1]").locator("[data-tree-menu]").click();
     await page.locator("#tree-row-menu [data-tree-action='rename']").click();
     await dialog.waitFor({ state: "visible" });
@@ -649,7 +645,7 @@ test("переименование: слой страницы, Enter, ошибк
     await page.keyboard.press("Escape");
     await dialog.waitFor({ state: "hidden" });
     assert.equal(await page.locator("#project-tree").isVisible(), true);
-    assert.match(await page.locator("#section-title").innerText(), new RegExp(longName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+    assert.equal(await page.locator("[data-section-name]").innerText(), longName);
     await page.waitForFunction((name) => {
       const active = document.activeElement;
       return active?.matches("[data-tree-menu]")
@@ -662,9 +658,208 @@ test("переименование: слой страницы, Enter, ошибк
     await dialog.locator("#tree-name-input").fill("Черновик");
     await dialog.getByRole("button", { name: "Отмена" }).click();
     await dialog.waitFor({ state: "hidden" });
-    assert.match(await page.locator("#section-title").innerText(), new RegExp(longName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+    assert.equal(await page.locator("[data-section-name]").innerText(), longName);
     assert.deepEqual(errors, []);
   } finally {
     await context.close();
+  }
+});
+
+function rowPath(node) {
+  return node.locator("> .fl-tree-row").getAttribute("data-tree-path");
+}
+
+async function menuBox(page, name) {
+  const button = ownMenu(nodeOf(page, name));
+  await button.click();
+  await page.locator("#tree-row-menu").waitFor({ state: "visible" });
+  await page.keyboard.press("Escape");
+  await page.locator("#tree-row-menu").waitFor({ state: "hidden" });
+  return button.evaluate((node) => {
+    const style = getComputedStyle(node);
+    const rect = node.getBoundingClientRect();
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    const ink = range.getBoundingClientRect();
+    return {
+      width: rect.width,
+      height: rect.height,
+      justify: style.justifyContent,
+      align: style.alignItems,
+      padding: style.padding,
+      border: style.borderTopWidth,
+      dx: Math.abs((ink.left + ink.right) / 2 - (rect.left + rect.right) / 2),
+      dy: Math.abs((ink.top + ink.bottom) / 2 - (rect.top + rect.bottom) / 2),
+      focused: document.activeElement === node,
+      focusVisible: node.matches(":focus-visible"),
+      outline: style.outlineStyle,
+      outlineWidth: style.outlineWidth,
+    };
+  });
+}
+
+async function openDelete(page, name) {
+  await ownMenu(nodeOf(page, name)).click();
+  await page.locator("#tree-row-menu [data-tree-action='delete']").click();
+  await page.locator("#tree-delete-dialog").waitFor({ state: "visible" });
+}
+
+test("подсветка пути, кнопка меню и удаление по имени", { timeout: 180_000 }, async () => {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  try {
+    const { page, errors } = await openPage(context);
+    assert.equal(await page.locator(".fl-section-bar").count(), 0);
+    await ownMenu(nodeOf(page, "Main")).click();
+    const blocked = page.locator("#tree-row-menu [data-tree-action='delete']");
+    assert.equal(await blocked.getAttribute("aria-disabled"), "true");
+    assert.match(await blocked.getAttribute("aria-label"), /последний раздел/);
+    await blocked.click({ force: true });
+    assert.equal(await page.locator("#tree-delete-dialog").isVisible(), false);
+    assert.equal(await page.locator("[data-section-name]").innerText(), "Main");
+    const wideMenu = await menuBox(page, "Main");
+    assert.equal(wideMenu.width, 32);
+    assert.equal(wideMenu.height, 32);
+    assert.equal(wideMenu.justify, "center");
+    assert.equal(wideMenu.align, "center");
+    assert.equal(wideMenu.padding, "0px");
+    assert.equal(wideMenu.border, "0px");
+    assert.ok(wideMenu.dx <= 2 && wideMenu.dy <= 2, JSON.stringify(wideMenu));
+    assert.equal(wideMenu.focused, true);
+    assert.equal(wideMenu.focusVisible, true);
+    assert.equal(wideMenu.outline, "solid");
+    assert.notEqual(wideMenu.outlineWidth, "0px");
+
+    await page.locator("[data-tree-root='folder']").click();
+    await nameDialog(page, "Станции");
+    await ownMenu(nodeOf(page, "Станции")).click();
+    await page.locator("#tree-row-menu [data-tree-action='folder']").click();
+    await nameDialog(page, "Грузовые");
+    await ownMenu(nodeOf(page, "Грузовые")).click();
+    await page.locator("#tree-row-menu [data-tree-action='section']").click();
+    await nameDialog(page, "North");
+    await ownMenu(nodeOf(page, "Станции")).click();
+    await page.locator("#tree-row-menu [data-tree-action='section']").click();
+    await nameDialog(page, "South");
+    await page.locator("[data-tree-root='section']").click();
+    await nameDialog(page, "Tail");
+
+    await page.locator(".fl-tree-node__name", { hasText: "North" }).click();
+    assert.equal(await rowPath(nodeOf(page, "Станции")), "true");
+    assert.equal(await rowPath(nodeOf(page, "Грузовые")), "true");
+    assert.equal(await rowPath(nodeOf(page, "North")), "true");
+    assert.equal(await rowPath(nodeOf(page, "South")), null);
+    assert.equal(await rowPath(nodeOf(page, "Main")), null);
+    await page.locator(".fl-tree-node__name", { hasText: "Main" }).click();
+    assert.equal(await rowPath(nodeOf(page, "Станции")), null);
+    assert.equal(await rowPath(nodeOf(page, "Грузовые")), null);
+    assert.equal(await rowPath(nodeOf(page, "Main")), "true");
+    assert.equal(await page.locator("[data-section-name]").innerText(), "Main");
+
+    await page.locator("[data-tree-root='folder']").click();
+    await nameDialog(page, "Пустая");
+    await openDelete(page, "Пустая");
+    await page.locator("#tree-delete-input").fill("чужое");
+    await page.locator("#tree-delete-submit").click();
+    assert.equal(await page.locator("#tree-delete-dialog").isVisible(), true);
+    assert.equal(await page.locator("#tree-delete-error").isVisible(), true);
+    await page.locator("#tree-delete-dialog button[value='cancel']").click();
+    await page.locator("#tree-delete-dialog").waitFor({ state: "hidden" });
+    assert.equal(await nodeOf(page, "Пустая").count(), 1);
+    await openDelete(page, "Пустая");
+    await page.locator("#tree-delete-input").fill("Пустая");
+    await page.locator("#tree-delete-submit").click();
+    await page.locator("#tree-delete-dialog").waitFor({ state: "hidden" });
+    await page.waitForFunction(() => [...document.querySelectorAll(".fl-tree-node__name, [data-tree-toggle]")].every((node) => !node.textContent.includes("Пустая")));
+    assert.equal(await page.evaluate(() => document.activeElement?.closest("#project-tree") !== null), true);
+
+    await ownMenu(nodeOf(page, "Станции")).click();
+    const folderDelete = page.locator("#tree-row-menu [data-tree-action='delete']");
+    assert.equal(await folderDelete.getAttribute("aria-disabled"), "true");
+    assert.match(await folderDelete.getAttribute("aria-label"), /освободите папку/);
+    await page.keyboard.press("Escape");
+
+    await page.locator(".fl-tree-node__name", { hasText: "North" }).click();
+    await page.locator("#document").fill("north-marker");
+    await page.waitForFunction((key) => (localStorage.getItem(key) ?? "").includes("north-marker"), draftStorageKey("/"));
+    await page.locator(".fl-tree-node__name", { hasText: "South" }).click();
+    await page.locator("#document").fill("south-marker");
+    await page.waitForFunction((key) => (localStorage.getItem(key) ?? "").includes("south-marker"), draftStorageKey("/"));
+    await page.locator(".fl-tree-node__name", { hasText: "Tail" }).click();
+    await openDelete(page, "Tail");
+    await page.keyboard.press("Escape");
+    await page.locator("#tree-delete-dialog").waitFor({ state: "hidden" });
+    assert.equal(await page.locator("[data-section-name]").innerText(), "Tail");
+    assert.equal(await nodeOf(page, "Tail").count(), 1);
+    await openDelete(page, "Tail");
+    await page.locator("#tree-delete-input").fill("Tail");
+    await page.locator("#tree-delete-submit").click();
+    await page.locator("#tree-delete-dialog").waitFor({ state: "hidden" });
+    await page.waitForFunction(() => document.querySelector("[data-section-name]")?.textContent === "South"
+      && document.activeElement?.matches("[data-tree-menu]")
+      && document.activeElement.closest("[data-tree-node]")?.querySelector(".fl-tree-node__name")?.textContent === "South");
+    assert.equal(await page.locator("#document").inputValue(), "south-marker");
+    assert.equal(await rowPath(nodeOf(page, "Станции")), "true");
+    assert.equal(await rowPath(nodeOf(page, "South")), "true");
+    assert.equal(await rowPath(nodeOf(page, "Грузовые")), null);
+
+    await openDelete(page, "North");
+    await page.locator("#tree-delete-dialog button[value='cancel']").click();
+    await page.locator(".fl-tree-node__name", { hasText: "North" }).click();
+    assert.equal(await page.locator("#document").inputValue(), "north-marker");
+    await page.locator(".fl-tree-node__name", { hasText: "South" }).click();
+    await openDelete(page, "North");
+    await page.locator("#tree-delete-input").fill("North");
+    await page.locator("#tree-delete-submit").click();
+    await page.waitForFunction(() => document.querySelector("[data-section-name]")?.textContent === "South"
+      && ![...document.querySelectorAll(".fl-tree-node__name")].some((node) => node.textContent === "North"));
+    assert.equal(await page.locator("#document").inputValue(), "south-marker");
+    await page.waitForFunction((key) => {
+      const raw = localStorage.getItem(key) ?? "";
+      return raw.includes("south-marker") && !raw.includes("North") && !raw.includes("Tail") && !raw.includes("Пустая");
+    }, draftStorageKey("/"));
+
+    await page.reload();
+    await page.locator("#document").waitFor();
+    await page.locator("[data-section-name]").waitFor();
+    assert.equal(await page.locator("[data-section-name]").innerText(), "South");
+    assert.equal(await page.locator("#document").inputValue(), "south-marker");
+    assert.equal(await page.locator(".fl-tree-node__name", { hasText: "North" }).count(), 0);
+    assert.equal(await page.locator(".fl-tree-node__name", { hasText: "Tail" }).count(), 0);
+    assert.equal(await rowPath(nodeOf(page, "Станции")), "true");
+
+    await page.setViewportSize({ width: 390, height: 700 });
+    await page.locator("[data-tree-open]").click();
+    await page.waitForFunction(() => document.querySelector("#project-tree")?.dataset.open === "true");
+    assert.equal(await rowPath(nodeOf(page, "Станции")), "true");
+    assert.equal(await rowPath(nodeOf(page, "South")), "true");
+    const narrowMenu = await menuBox(page, "South");
+    assert.equal(narrowMenu.justify, "center");
+    assert.equal(narrowMenu.align, "center");
+    assert.ok(narrowMenu.width >= 32 && narrowMenu.height >= 32);
+    assert.ok(narrowMenu.dx <= 2 && narrowMenu.dy <= 2, JSON.stringify(narrowMenu));
+    await openDelete(page, "Main");
+    await page.locator("#tree-delete-dialog button[value='cancel']").click();
+    assert.equal(await nodeOf(page, "Main").count(), 1);
+    assert.equal(await page.locator("[data-section-name]").innerText(), "South");
+    await page.waitForFunction(() => document.activeElement?.closest("#project-tree") !== null);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+
+  const touchContext = await browser.newContext({ viewport: { width: 390, height: 700 }, hasTouch: true });
+  try {
+    const touch = await touchContext.newPage();
+    await touch.goto(url("/"));
+    await touch.locator("#document").waitFor();
+    await touch.locator("[data-tree-open]").tap();
+    await touch.locator("#project-tree[data-open='true']").waitFor();
+    const coarse = await menuBox(touch, "Main");
+    assert.equal(await touch.evaluate(() => matchMedia("(pointer: coarse)").matches), true);
+    assert.ok(coarse.width >= 40 && coarse.height >= 40, JSON.stringify(coarse));
+    assert.equal(coarse.justify, "center");
+    assert.ok(coarse.dx <= 2 && coarse.dy <= 2, JSON.stringify(coarse));
+  } finally {
+    await touchContext.close();
   }
 });

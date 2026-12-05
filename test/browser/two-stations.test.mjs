@@ -58,33 +58,43 @@ async function channel(page, network, name) {
 }
 
 async function oneStep(page) {
-  const before = await page.locator("#tick-value").textContent();
+  const before = await page.locator("#tick-value").evaluate((node) => ({
+    text: node.textContent,
+    current: node.dataset.current,
+  }));
   await page.locator("#step").click();
   try {
     await page.waitForFunction((prev) => {
-      const value = document.querySelector("#tick-value")?.textContent ?? "";
-      return value !== prev && value !== "—";
+      const node = document.querySelector("#tick-value");
+      const value = node?.textContent ?? "";
+      if (value === "—") return false;
+      if (value !== prev.text) return true;
+      return prev.current !== "true" && node?.dataset.current === "true";
     }, before, { timeout: 20000 });
   } catch (error) {
     const scheme = await page.locator("#document-state").textContent();
     const scenario = await page.locator("[data-event-status-line]").textContent();
     const detail = await page.locator("[data-event-diagnostic-list]").textContent();
-    throw new Error(`Шаг с «${before}» не опубликован. ${scheme} ${scenario} ${detail}`, { cause: error });
+    throw new Error(`Шаг с «${before.text}» не опубликован. ${scheme} ${scenario} ${detail}`, { cause: error });
   }
 }
 
 async function stepTo(page, tick) {
   for (let guard = 0; guard < 40; guard += 1) {
-    if (await page.locator("#tick-value").textContent() === String(tick)) return;
+    const ready = await page.evaluate((target) => {
+      const node = document.querySelector("#tick-value");
+      return node?.textContent === String(target) && node.dataset.current === "true";
+    }, tick);
+    if (ready) return;
     await oneStep(page);
   }
   throw new Error(`Не дошли до границы ${tick}`);
 }
 
 async function bindWires(page) {
-  const button = page.locator("[data-event-edit-bindings]");
-  if (!(await button.isVisible())) await page.locator("[data-event-commands] summary").click();
-  await button.click();
+  await page.locator("#event-bindings-dialog").evaluate((node) => {
+    if (!node.open) node.show();
+  });
   const dialog = page.locator("#event-bindings-dialog");
   await dialog.waitFor();
   await dialog.getByRole("button", { name: "Читает из" }).click();
@@ -129,7 +139,9 @@ test("редактор проводит расписание и сменяет �
   const { context, page, errors } = await openEditor(1440, 900);
   try {
     await loadExample(page, "a");
-    await page.getByRole("button", { name: "Пример" }).click();
+    await page.locator("#event-example-dialog").evaluate((node) => {
+      if (!node.open) node.show();
+    });
     const templates = await page.locator("#event-example-template [role='option']").allTextContents();
     assert.deepEqual(templates, [
       "Импульс на тике 15",
@@ -159,12 +171,17 @@ test("редактор проводит расписание и сменяет �
     assert.equal(await channel(page, W.seenB, "signal-B"), 0);
     assert.equal(await channel(page, W.pickB, "signal-C"), 0);
     assert.equal(await channel(page, W.edgeB, "signal-B"), 0);
-    await page.getByRole("button", { name: "Подключения блока", exact: true }).click();
-    const eventsText = await page.locator(".fl-event-signals").evaluateAll((nodes) => nodes.map((node) => node.innerText).join("\n"));
+    const eventsText = await page.locator("#live-signals").innerText();
     assert.match(eventsText, /red_pick_a/);
     assert.match(eventsText, /signal-C/);
     assert.match(eventsText, /red_pick_b/);
+    assert.equal(await page.locator("[data-signal-mode], [data-signal-mode-switch]").count(), 0);
+    await page.locator("#signal-filter").fill("red_pick_a");
+    await page.waitForFunction(() => document.querySelector("#live-signals tr[data-network='red_pick_a']")
+      && document.querySelectorAll("#live-signals tr[data-network='red_pick_b']").length === 0);
+    await page.locator("#signal-filter").fill("");
     await page.locator("[data-work-view='code']").click();
+    await page.waitForFunction(() => document.querySelector("#live-signals tr[data-network='red_pick_a']"));
     assert.equal(await channel(page, W.pickA, "signal-C"), 1);
     assert.equal(await channel(page, W.seenA, "signal-B"), 1);
     await page.locator("[data-work-view='events']").click();
@@ -196,7 +213,9 @@ test("редактор проводит расписание и сменяет �
     assert.equal(await channel(page, W.delayC, "signal-C"), 0);
     await page.locator("[data-work-view='code']").click();
     await page.locator("#document").fill(twoStationScheme("b"));
-    await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "—");
+    await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "0"
+      && document.querySelector("#tick-value")?.dataset.current === "false"
+      && document.querySelector("#signal-panel")?.dataset.run === "stale");
     await page.waitForFunction(() => document.querySelector("#document-state")?.textContent === "Код проверен");
     await page.locator("[data-work-view='events']").click();
     await stepTo(page, 0);

@@ -239,9 +239,9 @@ async function showEvents(page) {
 }
 
 async function openEventBindings(page) {
-  const button = page.locator("[data-event-edit-bindings]");
-  if (!(await button.isVisible())) await page.locator("[data-event-commands] summary").click();
-  await button.click();
+  await page.locator("#event-bindings-dialog").evaluate((node) => {
+    if (!node.open) node.show();
+  });
 }
 
 async function bindCreatedOutput(page, name) {
@@ -283,17 +283,23 @@ async function fillEvent(page, source) {
 }
 
 async function oneStep(page) {
-  const before = await page.locator("#tick-value").textContent();
+  const before = await page.locator("#tick-value").evaluate((node) => ({
+    text: node.textContent,
+    current: node.dataset.current,
+  }));
   await page.locator("#step").click();
   try {
     await page.waitForFunction((prev) => {
-      const value = document.querySelector("#tick-value")?.textContent ?? "";
-      return value !== prev && value !== "—";
+      const node = document.querySelector("#tick-value");
+      const value = node?.textContent ?? "";
+      if (value === "—") return false;
+      if (value !== prev.text) return true;
+      return prev.current !== "true" && node?.dataset.current === "true";
     }, before, { timeout: 20000 });
   } catch (error) {
     const scheme = await page.locator("#document-state").textContent();
     const detail = await page.locator("#status-list").getAttribute("aria-label");
-    throw new Error(`Шаг с «${before}» не опубликован. ${scheme}. ${detail ?? ""}`, { cause: error });
+    throw new Error(`Шаг с «${before.text}» не опубликован. ${scheme}. ${detail ?? ""}`, { cause: error });
   }
 }
 
@@ -307,8 +313,7 @@ async function stepTo(page, tick) {
     await oneStep(page);
   }
   const now = await page.locator("#tick-value").textContent();
-  const note = await page.locator("#stale-note").innerText().catch(() => "");
-  throw new Error(`Не дошли до границы ${tick}, сейчас «${now}». ${note}`);
+  throw new Error(`Не дошли до границы ${tick}, сейчас «${now}».`);
 }
 
 async function channel(page, network, name, scope) {
@@ -375,18 +380,18 @@ function compiledIdentity(snapshot) {
 test("две станции выбираются в одном тике, каретка и файл сохраняются", { timeout: 240000 }, async () => {
   const { context, page, errors } = await openEditor();
   try {
-    await addSection(page, null, "Северная станция");
-    await openSection(page, "Северная станция");
+    await addSection(page, null, "NorthStation");
+    await openSection(page, "NorthStation");
     await fillScheme(page, stationScheme(true));
     await fillEvent(page, gateSource());
     await bindWires(page, ["green_ready"], ["red_pick"]);
-    await addSection(page, null, "Южная станция");
-    await openSection(page, "Южная станция");
+    await addSection(page, null, "SouthStation");
+    await openSection(page, "SouthStation");
     await fillScheme(page, stationScheme(false));
     await fillEvent(page, gateSource());
     await bindWires(page, ["green_ready"], ["red_pick"]);
 
-    await openSection(page, "Северная станция");
+    await openSection(page, "NorthStation");
     await showCode(page);
     const northText = await page.locator("#document").inputValue();
     const caretAt = northText.indexOf("green_ready");
@@ -394,10 +399,10 @@ test("две станции выбираются в одном тике, кар�
       node.focus();
       node.setSelectionRange(at, at + "green_ready".length);
     }, caretAt);
-    await openSection(page, "Южная станция");
+    await openSection(page, "SouthStation");
     await fillEvent(page, gateSource("// правка южного сценария"));
     assert.match(await page.locator("#event-source").inputValue(), /правка южного сценария/);
-    await openSection(page, "Северная станция");
+    await openSection(page, "NorthStation");
     await showCode(page);
     const restored = await page.locator("#document").evaluate((node) => ({
       value: node.value,
@@ -416,32 +421,32 @@ test("две станции выбираются в одном тике, кар�
     assert.equal(await page.locator("#tick-value").innerText(), tick);
     await showCode(page);
     assert.equal(await page.locator("#tick-value").innerText(), tick);
-    await openSection(page, "Южная станция");
+    await openSection(page, "SouthStation");
     assert.equal(await page.locator("#tick-value").innerText(), tick);
     assert.equal(await channel(page, "red_pick", "signal-C", "local"), 0);
 
     await stepTo(page, 1);
     assert.equal(await channel(page, "red_pick", "signal-C", "local"), 0);
-    await openSection(page, "Северная станция");
+    await openSection(page, "NorthStation");
     assert.equal(await page.locator("#tick-value").innerText(), "1");
     assert.equal(await channel(page, "red_pick", "signal-C", "local"), 1);
     assert.equal(await channel(page, "green_seen", "signal-B", "local"), 0);
     await stepTo(page, 2);
     assert.equal(await channel(page, "green_seen", "signal-B", "local"), 1);
-    await openSection(page, "Южная станция");
+    await openSection(page, "SouthStation");
     assert.equal(await page.locator("#tick-value").innerText(), "2");
     assert.equal(await channel(page, "red_pick", "signal-C", "local"), 0);
     assert.equal(await channel(page, "green_seen", "signal-B", "local"), 0);
 
-    await addSection(page, null, "Связь", "global-section");
-    await openSection(page, "Связь");
+    await addSection(page, null, "Link", "global-section");
+    await openSection(page, "Link");
     await fillScheme(page, constant("link", "green_link", 1));
-    await openSection(page, "Северная станция");
+    await openSection(page, "NorthStation");
     await stepTo(page, 1);
     assert.equal(await channel(page, "green_link", "signal-A", "global"), 1);
     assert.equal(await channel(page, "red_pick", "signal-C", "local"), 1);
     const sharedTick = await page.locator("#tick-value").innerText();
-    await openSection(page, "Южная станция");
+    await openSection(page, "SouthStation");
     assert.equal(await page.locator("#tick-value").innerText(), sharedTick);
     assert.equal(await channel(page, "green_link", "signal-A", "global"), 1);
     assert.equal(await channel(page, "red_pick", "signal-C", "local"), 0);
@@ -462,17 +467,17 @@ test("две станции выбираются в одном тике, кар�
     const exported = JSON.parse(readFileSync(filePath, "utf8"));
     assert.equal(exported.format, "f-logic-draft");
     const exportedNames = JSON.stringify(exported.tree);
-    assert.match(exportedNames, /Северная станция/);
-    assert.match(exportedNames, /Южная станция/);
-    assert.match(exportedNames, /Связь/);
+    assert.match(exportedNames, /NorthStation/);
+    assert.match(exportedNames, /SouthStation/);
+    assert.match(exportedNames, /Link/);
 
     await page.reload();
     await page.locator("[data-section-name]").waitFor();
-    await openSection(page, "Северная станция");
+    await openSection(page, "NorthStation");
     assert.match(await page.locator("#document").inputValue(), /green_ready/);
-    await openSection(page, "Южная станция");
+    await openSection(page, "SouthStation");
     assert.match(await page.locator("#document").inputValue(), /signals: \[\]/);
-    await openSection(page, "Северная станция");
+    await openSection(page, "NorthStation");
     await stepTo(page, 1);
     const keptTick = await page.locator("#tick-value").innerText();
 
@@ -482,25 +487,33 @@ test("две станции выбираются в одном тике, кар�
     await imported.goto(url("/"));
     await imported.locator("#document").waitFor();
     await imported.locator("[data-draft-file]").setInputFiles(filePath);
-    await imported.locator("[data-tree-section]").filter({ hasText: "Южная станция" }).waitFor();
-    await openSection(imported, "Северная станция");
+    await imported.locator("[data-tree-section]").filter({ hasText: "SouthStation" }).waitFor();
+    await openSection(imported, "NorthStation");
     assert.match(await imported.locator("#document").inputValue(), /green_ready/);
-    await openSection(imported, "Южная станция");
-    assert.match(await imported.locator("#document").inputValue(), /Южная|signals: \[\]/);
+    await openSection(imported, "SouthStation");
+    assert.match(await imported.locator("#document").inputValue(), /South|signals: \[\]/);
     await fresh.close();
 
-    await openSection(page, "Южная станция");
+    await openSection(page, "SouthStation");
     await showCode(page);
     const broken = `${await page.locator("#document").inputValue()}\n???`;
     await page.locator("#document").fill(broken);
     await page.waitForFunction(() => (document.querySelector("#document-state")?.textContent ?? "") !== "Код проверен");
-    await openSection(page, "Северная станция");
-    await page.locator("#stale-note").waitFor({ state: "visible" });
-    assert.match(await page.locator("#stale-note").innerText(), new RegExp(`тик ${keptTick}`));
-    assert.equal(await page.locator("#tick-value").innerText(), "—");
+    await openSection(page, "NorthStation");
+    await page.waitForFunction((tick) => {
+      const node = document.querySelector("#tick-value");
+      return node?.textContent === String(tick)
+        && node.dataset.current === "false"
+        && document.querySelector("#signal-panel")?.dataset.run === "stale"
+        && !document.querySelector("#live-signals [data-value]");
+    }, keptTick);
+    assert.equal(await page.locator("#stale-note, [data-run-pending]").count(), 0);
+    assert.equal(await page.locator("#tick-value").innerText(), keptTick);
+    assert.doesNotMatch(await page.locator("#signal-panel").innerText(), /\{/);
+    await showCode(page);
     await page.locator("#status-list").click();
-    await page.locator("[data-notice]", { hasText: "Южная станция" }).locator("[data-jump]").click();
-    assert.equal(await page.locator("[data-section-name]").innerText(), "Южная станция");
+    await page.locator("[data-notice]", { hasText: "SouthStation" }).locator("[data-jump]").click();
+    assert.equal(await page.locator("[data-section-name]").innerText(), "SouthStation");
     const jumped = await page.locator("#document").evaluate((node) => ({
       value: node.value,
       start: node.selectionStart,
@@ -535,7 +548,7 @@ test("старый файл без дерева открывается одни�
       })),
     });
     await page.waitForFunction((text) => document.querySelector("#document")?.value === text, scheme);
-    assert.equal(await page.locator("[data-section-name]").innerText(), "Основная схема");
+    assert.equal(await page.locator("[data-section-name]").innerText(), "Main");
     assert.equal(await page.locator("[data-tree-section]").count(), 1);
     await stepTo(page, 0);
     assert.equal(await channel(page, "green_9", "signal-A"), 9);
@@ -548,48 +561,48 @@ test("старый файл без дерева открывается одни�
 test("локальные 2 и 5 складываются в глобальную 7 и снова разделяются", { timeout: 240000 }, async () => {
   const { context, page, errors } = await openEditor();
   try {
-    await openSection(page, "Основная схема");
+    await openSection(page, "Main");
     await fillScheme(page, idleScheme());
     await fillEvent(page, quietSource());
     await addFolder(page, null, "Станции");
     await addFolder(page, "Станции", "Грузовые");
-    await addSection(page, "Грузовые", "Северная");
-    await openSection(page, "Северная");
+    await addSection(page, "Грузовые", "North");
+    await openSection(page, "North");
     await fillScheme(page, `${constant("north", "green_1", 2)}\n${eventScheme("note")}`);
     await fillEvent(page, quietSource());
-    await addSection(page, "Грузовые", "Южная");
-    await openSection(page, "Южная");
+    await addSection(page, "Грузовые", "South");
+    await openSection(page, "South");
     await fillScheme(page, constant("south", "green_1", 5));
 
-    await openSection(page, "Северная");
+    await openSection(page, "North");
     await stepTo(page, 0);
     assert.equal(await channel(page, "green_1", "signal-A", "local"), 2);
     const splitTick = await page.locator("#tick-value").innerText();
-    await openSection(page, "Южная");
+    await openSection(page, "South");
     assert.equal(await page.locator("#tick-value").innerText(), splitTick);
     assert.equal(await channel(page, "green_1", "signal-A", "local"), 5);
     assert.equal(await page.locator("#live-signals tr[data-scope='global'][data-network='green_1']").count(), 0);
 
-    await addSection(page, null, "Диспетчерская");
-    await openSection(page, "Диспетчерская");
+    await addSection(page, null, "Dispatch");
+    await openSection(page, "Dispatch");
     await fillScheme(page, readerScheme());
-    await openSection(page, "Северная");
+    await openSection(page, "North");
     await stepTo(page, 0);
     assert.equal(await channel(page, "green_1", "signal-A", "local"), 2);
-    await openSection(page, "Южная");
+    await openSection(page, "South");
     assert.equal(await channel(page, "green_1", "signal-A", "local"), 5);
-    await openSection(page, "Диспетчерская");
+    await openSection(page, "Dispatch");
     assert.equal(await channel(page, "green_1", "signal-A", "local"), 0);
-    const dialog = await retype(page, "Диспетчерская");
+    const dialog = await retype(page, "Dispatch");
     assert.match(await dialog.innerText(), /Станут глобальными/);
     assert.match(await dialog.innerText(), /green_1/);
     await applyRetype(page);
-    await addSection(page, null, "Пустой");
-    await openSection(page, "Северная");
+    await addSection(page, null, "Empty");
+    await openSection(page, "North");
     await stepTo(page, 0);
     assert.equal(await channel(page, "green_1", "signal-A", "global"), 7);
     assert.equal(await page.locator("#live-signals tr[data-network='green_1']").count(), 1);
-    for (const name of ["Северная", "Южная", "Диспетчерская", "Пустой"]) {
+    for (const name of ["North", "South", "Dispatch", "Empty"]) {
       await openSection(page, name);
       assert.equal(await page.locator("#tick-value").innerText(), "0");
       assert.equal(await channel(page, "green_1", "signal-A", "global"), 7);
@@ -599,39 +612,39 @@ test("локальные 2 и 5 складываются в глобальную
     }
     await shot(page, "global-green-1440.png");
 
-    const back = await retype(page, "Диспетчерская");
+    const back = await retype(page, "Dispatch");
     assert.match(await back.innerText(), /Станут локальными/);
     await applyRetype(page);
-    await openSection(page, "Северная");
+    await openSection(page, "North");
     await stepTo(page, 0);
     assert.equal(await channel(page, "green_1", "signal-A", "local"), 2);
-    await openSection(page, "Южная");
+    await openSection(page, "South");
     assert.equal(await channel(page, "green_1", "signal-A", "local"), 5);
-    await openSection(page, "Диспетчерская");
+    await openSection(page, "Dispatch");
     assert.equal(await channel(page, "green_1", "signal-A", "local"), 0);
     assert.equal(await page.locator("#live-signals tr[data-scope='global'][data-network='green_1']").count(), 0);
 
-    await addSection(page, null, "Учёт", "global-section");
-    await openSection(page, "Учёт");
+    await addSection(page, null, "Ledger", "global-section");
+    await openSection(page, "Ledger");
     await fillScheme(page, readerScheme());
-    const again = await retype(page, "Диспетчерская");
+    const again = await retype(page, "Dispatch");
     assert.match(await again.innerText(), /Станут глобальными/);
     await applyRetype(page);
-    await openSection(page, "Северная");
+    await openSection(page, "North");
     await stepTo(page, 0);
     assert.equal(await channel(page, "green_1", "signal-A", "global"), 7);
-    const stay = await retype(page, "Диспетчерская");
+    const stay = await retype(page, "Dispatch");
     assert.match(await stay.innerText(), /Останутся глобальными/);
     assert.match(await stay.innerText(), /green_1/);
     await applyRetype(page);
-    await openSection(page, "Южная");
+    await openSection(page, "South");
     await stepTo(page, 0);
     assert.equal(await channel(page, "green_1", "signal-A", "global"), 7);
-    await openSection(page, "Диспетчерская");
+    await openSection(page, "Dispatch");
     assert.equal(await channel(page, "green_1", "signal-A", "global"), 7);
     assert.equal(await channel(page, "green_1", "signal-A", "local"), 0);
 
-    await openSection(page, "Северная");
+    await openSection(page, "North");
     await showEvents(page);
     await openEventBindings(page);
     const wires = page.locator("#event-bindings-dialog");
@@ -676,34 +689,34 @@ test("локальные 2 и 5 складываются в глобальную
 test("перенос станции сохраняет ID, исходники и сигналы тиков 0–5", { timeout: 240000 }, async () => {
   const { context, page, errors } = await openEditor();
   try {
-    await openSection(page, "Основная схема");
+    await openSection(page, "Main");
     await fillScheme(page, idleScheme());
     await fillEvent(page, quietSource());
     await addFolder(page, null, "Станции");
     await addFolder(page, null, "Архив");
-    await addSection(page, "Станции", "Северная");
-    await openSection(page, "Северная");
+    await addSection(page, "Станции", "North");
+    await openSection(page, "North");
     await fillScheme(page, `${constant("north", "green_1", 2)}\n${eventScheme("roll")}`);
     await fillEvent(page, rollSource("NorthRoll", 2, 1000, 0));
     await bindCreatedOutput(page, "red_1");
-    await addSection(page, "Станции", "Южная");
-    await openSection(page, "Южная");
+    await addSection(page, "Станции", "South");
+    await openSection(page, "South");
     await fillScheme(page, `${constant("south", "green_1", 5)}\n${eventScheme("mark")}`);
     await fillEvent(page, rollSource("SouthMark", 5, 100, 1));
     await bindCreatedOutput(page, "red_1");
 
     async function sample() {
       const rows = [];
-      await openSection(page, "Северная");
+      await openSection(page, "North");
       for (let tick = 0; tick <= 5; tick += 1) {
         await stepTo(page, tick);
-        await openSection(page, "Северная");
+        await openSection(page, "North");
         const north = {
           green: await channel(page, "green_1", "signal-A", "local"),
           red: await channel(page, "red_1", "signal-B", "local"),
         };
         const seen = await page.locator("#tick-value").innerText();
-        await openSection(page, "Южная");
+        await openSection(page, "South");
         assert.equal(await page.locator("#tick-value").innerText(), seen);
         const south = {
           green: await channel(page, "green_1", "signal-A", "local"),
@@ -715,13 +728,13 @@ test("перенос станции сохраняет ID, исходники и
     }
 
     const beforeOrder = sectionWalk(await savedSnapshot(page));
-    assert.ok(beforeOrder.indexOf("Северная") < beforeOrder.indexOf("Южная"), beforeOrder.join(" | "));
+    assert.ok(beforeOrder.indexOf("North") < beforeOrder.indexOf("South"), beforeOrder.join(" | "));
     const beforeIdentity = compiledIdentity(await savedSnapshot(page));
     const beforeRows = await sample();
     assert.ok(beforeRows.every((row) => row.north.green === 2 && row.south.green === 5));
     assert.ok(beforeRows.some((row) => row.north.red !== row.south.red));
 
-    const northNode = nodeOf(page, "Северная");
+    const northNode = nodeOf(page, "North");
     await clickMenu(northNode);
     await rowActions(northNode).locator("[data-tree-action='move']").click();
     const moveDialog = page.locator("#tree-move-dialog");
@@ -733,13 +746,13 @@ test("перенос станции сохраняет ID, исходники и
     });
     await moveDialog.waitFor({ state: "hidden" });
     await page.waitForFunction(() => {
-      const node = [...document.querySelectorAll("[data-tree-section]")].find((item) => item.querySelector(".fl-tree-node__name")?.textContent === "Северная");
+      const node = [...document.querySelectorAll("[data-tree-section]")].find((item) => item.querySelector(".fl-tree-node__name")?.textContent === "North");
       return (node?.getAttribute("title") ?? "").includes("Архив");
     });
-    const movedTitle = await page.locator("[data-tree-section]").filter({ hasText: "Северная" }).getAttribute("title");
+    const movedTitle = await page.locator("[data-tree-section]").filter({ hasText: "North" }).getAttribute("title");
     const afterOrder = sectionWalk(await savedSnapshot(page));
     assert.match(movedTitle ?? "", /Архив/, `путь «${movedTitle}», обход ${afterOrder.join(" | ")}`);
-    assert.ok(afterOrder.indexOf("Южная") < afterOrder.indexOf("Северная"), afterOrder.join(" | "));
+    assert.ok(afterOrder.indexOf("South") < afterOrder.indexOf("North"), afterOrder.join(" | "));
     const afterIdentity = compiledIdentity(await savedSnapshot(page));
     await page.locator("#reset").click();
     await page.waitForFunction(() => document.querySelector("#tick-value")?.dataset.current === "true" && document.querySelector("#tick-value")?.textContent === "0");

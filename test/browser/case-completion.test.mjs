@@ -153,3 +153,112 @@ test("касание на узком экране вставляет Arithmetic"
     await context.close();
   }
 });
+
+test("принятие false не открывает подсказку уже заданного signal", { timeout: 60_000 }, async () => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const { page, errors } = await openEditor(context);
+  const area = page.locator("#document");
+  const menu = page.locator("[data-suggest='caret']");
+  const source = "Decider({ when_true: [{ red: true, green: , signal: Signal.Signals.signal_clock }] })";
+  try {
+    await area.fill(source);
+    await area.evaluate((node) => {
+      const caret = node.value.indexOf("green: ") + "green: ".length;
+      node.focus();
+      node.setSelectionRange(caret, caret);
+    });
+    await area.pressSequentially("fal", { delay: 30 });
+    await page.waitForFunction(() => document.querySelector("[data-suggest='caret'] [data-value='false']"));
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => {
+      const value = document.querySelector("#document")?.value ?? "";
+      const list = document.querySelector("[data-suggest='caret']");
+      return value === "Decider({ when_true: [{ red: true, green: false, signal: Signal.Signals.signal_clock }] })"
+        && list
+        && !list.matches(":popover-open");
+    });
+    assert.equal((await area.inputValue()).match(/signal:/g)?.length, 1);
+
+    await area.evaluate((node) => {
+      const caret = node.value.indexOf("signal_clock") + "signal_cl".length;
+      node.focus();
+      node.setSelectionRange(caret, caret);
+    });
+    await page.keyboard.press("Control+Space");
+    await page.waitForFunction(() => {
+      const option = [...document.querySelectorAll("[data-suggest='caret'] [role='option']")]
+        .find((item) => item.dataset.value === "Signal.Signals.signal_clock");
+      return Boolean(option);
+    });
+    assert.equal(await menu.evaluate((node) => node.matches(":popover-open")), true);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("контекст Decider принимает операцию и сигнал, не трогая соседа", { timeout: 60_000 }, async () => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const { page, errors } = await openEditor(context);
+  const area = page.locator("#document");
+  const source = [
+    "Decider({",
+    "\tconditions: [{ operation: , logic: Decider.Logic.AND }],",
+    "\twhen_true: [{ signal: Signal.Sig, constant: 1 }]",
+    "})",
+  ].join("\n");
+  try {
+    await area.fill(source);
+    await page.keyboard.press("Escape");
+    await area.evaluate((node) => {
+      const caret = node.value.indexOf("operation: ") + "operation: ".length;
+      node.focus();
+      node.setSelectionRange(caret, caret);
+    });
+    await area.pressSequentially("Decider.Op", { delay: 30 });
+    await page.waitForFunction(() => {
+      const options = [...document.querySelectorAll("[data-suggest='caret'] [role='option']")];
+      return options.some((item) => item.dataset.value === "Decider.Operation")
+        && options.every((item) => !String(item.dataset.value).includes("Logic"));
+    });
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => {
+      const value = document.querySelector("#document")?.value ?? "";
+      const option = document.querySelector("[data-suggest='caret'] [data-value='Decider.Operation.EQ']");
+      return value.includes("operation: Decider.Operation.")
+        && value.includes("logic: Decider.Logic.AND")
+        && (value.match(/logic:/g) ?? []).length === 1
+        && option;
+    });
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => document.querySelector("[data-suggest='caret']")?.matches(":popover-open") !== true);
+
+    await area.evaluate((node) => {
+      const caret = node.value.indexOf("Signal.Sig") + "Signal.Sig".length;
+      node.focus();
+      node.setSelectionRange(caret, caret);
+    });
+    await page.keyboard.press("Control+Space");
+    await page.waitForFunction(() => {
+      const options = [...document.querySelectorAll("[data-suggest='caret'] [role='option']")];
+      return options.some((item) => item.dataset.value === "Signal.Signals")
+        && options.every((item) => !String(item.dataset.value).startsWith("Decider."));
+    });
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => {
+      const value = document.querySelector("#document")?.value ?? "";
+      const list = document.querySelector("[data-suggest='caret']");
+      const option = [...document.querySelectorAll("[data-suggest='caret'] [role='option']")]
+        .some((item) => String(item.dataset.value).startsWith("Signal.Signals."));
+      return value.includes("signal: Signal.Signals.")
+        && value.includes("constant: 1")
+        && (value.match(/constant:/g) ?? []).length === 1
+        && (value.match(/logic:/g) ?? []).length === 1
+        && list?.matches(":popover-open") === true
+        && option;
+    });
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});

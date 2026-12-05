@@ -210,7 +210,7 @@ test("уход до задержки, очистка и вторичная ст�
     await page.locator("[data-topbar-menu] summary").click();
     page.once("dialog", (dialog) => dialog.accept());
     await page.getByRole("button", { name: "Очистить проект" }).click();
-    await page.waitForFunction(() => document.querySelector("#document")?.value.includes("wooden_chest"));
+    await page.waitForFunction(() => document.querySelector("#document")?.value.includes("signal_clock"));
     await page.evaluate(() => {
       window.dispatchEvent(new PageTransitionEvent("pagehide"));
     });
@@ -244,7 +244,7 @@ test("уход до задержки, очистка и вторичная ст�
     assert.equal(await page.locator("#script-source").inputValue(), "stand-survives");
     assert.equal(await page.evaluate(() => localStorage.getItem("f-logic.projects.v1")), "{\"kept\":1}");
     assert.equal(await page.evaluate(() => sessionStorage.getItem("f-logic.editor-draft.v1")), null);
-    assert.match(await stored(page, "/pages/event/"), /wooden_chest/);
+    assert.match(await stored(page, "/pages/event/"), /signal_clock/);
     assert.match(await stored(page, "/pages/event/", "event-stand"), /stand-survives/);
     await page.reload();
     await page.locator("#script-source").waitFor();
@@ -751,13 +751,14 @@ Constant({ enabled: true, red_output: red_main, signals: [{ signal: Signal.Signa
     await page.getByRole("button", { name: "Очистить проект" }).click();
     await page.waitForFunction(() => {
       const value = document.querySelector("#document")?.value ?? "";
-      return value.includes("wooden_chest") && !value.includes("wire ")
+      return value.includes("signal_clock") && !value.includes("wire ")
         && document.querySelector("#document-state")?.textContent === "Код проверен";
     });
     assert.equal(await page.locator("#document").inputValue(), CONFIGURATION_EXAMPLE);
+    assert.match(await page.locator("#event-source").inputValue(), /^Block \{\n  before\(\) \{\n  \}\n\n  after\(\) \{\n  \}\n\}\n/);
     await page.locator("#step").click();
-    await page.waitForFunction(() => document.querySelector("#live-signals [data-network='red_1']"));
-    await page.waitForFunction(() => document.querySelector("#live-signals [data-network='green_1']"));
+    await page.waitForFunction(() => document.querySelector("#live-signals [data-network='red_1'][data-channel='signal-clock']"));
+    assert.equal(await page.locator("#live-signals [data-network='green_1']").count(), 0);
     const shared = await page.locator("#live-signals [data-network='red_1']").count();
     assert.equal(shared, 1);
     assert.equal(errors.length, 0, errors.join("\n"));
@@ -832,7 +833,6 @@ test("раскладка живёт после документации, Back, �
     await page.locator("[data-signal-group='global']").click();
     await page.locator("[data-work-view='networks']").click();
     await page.locator("[data-work-view='events']").click();
-    await page.locator("[data-section-menu] summary").click();
     await page.waitForFunction(() => document.querySelector("#step")?.disabled === false);
     await page.locator("#step").click();
     await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "0");
@@ -937,7 +937,7 @@ test("список диагностики возвращается только 
     tree: [{
       id: "s1",
       type: "section",
-      name: "Основная схема",
+      name: "Main",
       scheme: broken,
       scenario,
     }],

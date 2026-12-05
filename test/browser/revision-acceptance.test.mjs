@@ -54,8 +54,11 @@ test("корень, события и смешанная схема проход
     await page.goto(`http://127.0.0.1:${port}/`);
     await page.waitForSelector("#document");
     const opened = await page.locator("#document").inputValue();
-    assert.match(opened, /Arithmetic\(\{/);
+    assert.match(opened, /Signal\.Signals\.signal_clock/);
+    assert.match(opened, /Constant\(\{/);
+    assert.match(opened, /Decider\(\{/);
     assert.equal(opened.includes("new Arithmetic"), false);
+    assert.equal(opened.includes("new Constant"), false);
     assert.equal(opened.includes("wire "), false);
     assert.equal(await page.locator("#demo-rows").count(), 0);
     assert.equal(await page.locator("h1").textContent(), "Редактор");
@@ -102,11 +105,21 @@ test("корень, события и смешанная схема проход
     await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "1"
       && document.querySelector("#live-signals tr[data-network='green_1'][data-value='5']"));
 
+    const stageTop = await page.locator(".fl-screen__stage").evaluate((node) => node.getBoundingClientRect().top);
+    const rowHeight = await page.locator("#live-signals tr[data-network='green_1'][data-value='5']").evaluate((node) => Math.round(node.getBoundingClientRect().height));
     await page.locator("#document").fill(published.replace("constant: 2", "constant: 1.5"));
     await page.waitForFunction(() => document.querySelector("#play")?.disabled === true
       && document.querySelector("#signal-panel")?.dataset.run === "stale"
-      && document.querySelector("#live-signals tr[data-network='green_1'][data-value='5']"));
-    assert.match(await page.locator("#stale-note").textContent(), /Старый прогон/);
+      && document.querySelector("#tick-value")?.textContent === "1"
+      && document.querySelector("#tick-value")?.dataset.current === "false"
+      && !document.querySelector("#live-signals [data-value]")
+      && document.querySelector("#live-signals tr[data-quiet]"));
+    assert.equal(await page.locator("#stale-note, [data-run-pending]").count(), 0);
+    const quietHeight = await page.locator("#live-signals tr[data-quiet]").first().evaluate((node) => Math.round(node.getBoundingClientRect().height));
+    assert.equal(quietHeight, rowHeight);
+    const stageAfter = await page.locator(".fl-screen__stage").evaluate((node) => node.getBoundingClientRect().top);
+    assert.equal(stageAfter, stageTop);
+    assert.doesNotMatch(await page.locator("#signal-panel").innerText(), /\{|Старый прогон/);
 
     for (const pathname of ["/", "/factorio-ide/", "/pages/configure/", "/factorio-ide/pages/event/", "/pages/project/"]) {
       const response = await page.goto(`http://127.0.0.1:${port}${pathname}`);

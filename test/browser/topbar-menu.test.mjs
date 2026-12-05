@@ -198,7 +198,7 @@ test("отмена сохраняет черновик, настройки, ис
     await page.getByRole("button", { name: "Очистить проект" }).click();
     assert.equal(await page.locator("#document").inputValue(), "alpha draft");
     await page.locator("#undo").click();
-    await page.waitForFunction(() => document.querySelector("#document").value.includes("wooden_chest"));
+    await page.waitForFunction(() => document.querySelector("#document").value.includes("signal_clock"));
     assert.equal(errors.length, 0, errors.join("\n"));
   } finally {
     await context.close();
@@ -226,25 +226,25 @@ test("подтверждение очищает оба режима, остан�
       await openMenu(page);
       page.once("dialog", (dialog) => dialog.accept());
       await page.getByRole("button", { name: "Очистить проект" }).click();
-      await page.waitForFunction(() => document.querySelector("#document").value.includes("wooden_chest"));
+      await page.waitForFunction(() => document.querySelector("#document").value.includes("signal_clock"));
       assert.equal(await page.locator("#document").inputValue(), CONFIGURATION_EXAMPLE);
       await page.locator("[data-work-view='events']").click();
-      assert.match(await page.locator("#event-source").inputValue(), /arrived = false/);
+      assert.match(await page.locator("#event-source").inputValue(), /^Block \{\n  before\(\) \{\n  \}\n\n  after\(\) \{\n  \}\n\}\n/);
       assert.equal(await page.locator("#event-every-tick").isChecked(), true);
       assert.equal(await page.locator("#event-state-json").inputValue(), "{}");
       assert.equal(await page.locator("#tick-value").textContent(), "—");
       assert.equal(await page.locator("#undo").isDisabled(), true);
       assert.equal(await page.evaluate(() => localStorage.getItem("f-logic.projects.v1")), "{\"kept\":1}");
       assert.equal(await page.evaluate(() => sessionStorage.getItem("f-logic.editor-draft.v1")), null);
-      assert.match(await page.evaluate((key) => localStorage.getItem(key), draftStorageKey(pathname)), /wooden_chest/);
+      assert.match(await page.evaluate((key) => localStorage.getItem(key), draftStorageKey(pathname)), /signal_clock/);
       await openMenu(page);
       await page.getByRole("link", { name: "Документация" }).click();
       await page.waitForSelector("h1");
-      assert.match(await page.evaluate((key) => localStorage.getItem(key), draftStorageKey(pathname)), /wooden_chest/);
+      assert.match(await page.evaluate((key) => localStorage.getItem(key), draftStorageKey(pathname)), /signal_clock/);
       await page.goBack();
       await page.waitForSelector("#document", { state: "attached" });
       await page.reload();
-      await page.waitForFunction(() => document.querySelector("#document")?.value.includes("wooden_chest"));
+      await page.waitForFunction(() => document.querySelector("#document")?.value.includes("signal_clock"));
       assert.equal(await page.locator("#document").inputValue(), CONFIGURATION_EXAMPLE);
       assert.doesNotMatch(await page.locator("#document").inputValue(), /temporary draft/);
       assert.equal(errors.length, 0, errors.join("\n"));
@@ -285,7 +285,7 @@ test("вторичная страница очищает черновик ред
     assert.equal(eventPage.page.url().includes("/pages/event/"), true);
     assert.equal(await eventPage.page.locator("#script-source").inputValue(), "local-stand-marker");
     assert.equal(await eventPage.page.evaluate(() => sessionStorage.getItem("f-logic.editor-draft.v1")), null);
-    assert.match(await eventPage.page.evaluate((key) => localStorage.getItem(key), draftStorageKey("/pages/event/")), /wooden_chest/);
+    assert.match(await eventPage.page.evaluate((key) => localStorage.getItem(key), draftStorageKey("/pages/event/")), /signal_clock/);
     assert.equal(eventPage.errors.length, 0, eventPage.errors.join("\n"));
   } finally {
     await eventPage.context.close();
@@ -303,7 +303,7 @@ test("вторичная страница очищает черновик ред
     assert.equal(project.page.url().includes("/pages/project/"), true);
     assert.equal(await project.page.evaluate(() => localStorage.getItem("f-logic.projects.v1")), "{\"named\":1}");
     assert.equal(await project.page.evaluate(() => sessionStorage.getItem("f-logic.editor-draft.v1")), null);
-    assert.match(await project.page.evaluate((key) => localStorage.getItem(key), draftStorageKey("/pages/project/")), /wooden_chest/);
+    assert.match(await project.page.evaluate((key) => localStorage.getItem(key), draftStorageKey("/pages/project/")), /signal_clock/);
     assert.equal(project.errors.length, 0, project.errors.join("\n"));
   } finally {
     await project.context.close();
@@ -318,7 +318,7 @@ test("вторичная страница очищает черновик ред
     await networks.page.getByRole("button", { name: "Очистить проект" }).click();
     assert.equal(await networks.page.locator("#document").inputValue(), "network-local-text");
     assert.equal(await networks.page.evaluate(() => sessionStorage.getItem("f-logic.editor-draft.v1")), null);
-    assert.match(await networks.page.evaluate((key) => localStorage.getItem(key), draftStorageKey("/pages/networks/")), /wooden_chest/);
+    assert.match(await networks.page.evaluate((key) => localStorage.getItem(key), draftStorageKey("/pages/networks/")), /signal_clock/);
     assert.equal(networks.errors.length, 0, networks.errors.join("\n"));
   } finally {
     await networks.context.close();
@@ -329,7 +329,7 @@ test("вторичная страница очищает черновик ред
     await editor.page.waitForSelector("#document");
     assert.equal(await editor.page.locator("#document").inputValue(), CONFIGURATION_EXAMPLE);
     await editor.page.reload();
-    await editor.page.waitForFunction(() => document.querySelector("#document")?.value.includes("wooden_chest"));
+    await editor.page.waitForFunction(() => document.querySelector("#document")?.value.includes("signal_clock"));
     assert.doesNotMatch(await editor.page.locator("#document").inputValue(), /custom-draft-text/);
     assert.equal(editor.errors.length, 0, editor.errors.join("\n"));
   } finally {
