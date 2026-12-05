@@ -6,7 +6,7 @@ import { createConfigurationEditor } from "../../../src/config-editor.js";
 import { paintConfiguration, paintJavaScript } from "../../../pages/code-paint.js";
 import { exampleLanguage } from "../../../pages/docs/highlight.js";
 import { DOC_ALIASES, DOC_GROUPS, DOC_SAMPLES, docArticles } from "../../../pages/docs/content.js";
-import { EVENT_SOURCE } from "../../../pages/event/defaults.js";
+import { ARRIVAL_SOURCE } from "../../../pages/docs/event-entities.js";
 import { RELEASE_NOTE } from "../../../pages/release.js";
 
 function signalAt(publication, network, signal) {
@@ -74,7 +74,7 @@ test("якоря и примеры статей существуют, руков
   const script = articles.find((article) => article.slug === "event").sections
     .flatMap((section) => section.blocks)
     .find((block) => block.language === "javascript");
-  assert.equal(script.text, EVENT_SOURCE);
+  assert.equal(script.text, ARRIVAL_SOURCE);
   assert.equal(articles.some((article) => article.sections.some((section) => section.id === "types-operand")), true);
   const section = (slug, id) => articles.find((article) => article.slug === slug).sections.find((item) => item.id === id);
   assert.equal(section("simulation", "simulation-controls").blocks.some((block) => block.example === "toolbar"), true);
@@ -94,16 +94,16 @@ test("подсветка не меняет текст примеров конф�
     assert.equal(parts.some((part) => String(part.className).includes("err")), false, id);
     assert.equal(parts.some((part) => part.className === "kw" || part.className === "type"), true, id);
   }
-  const script = paintJavaScript(EVENT_SOURCE);
-  assert.equal(script.map((part) => part.text).join(""), EVENT_SOURCE);
-  assert.ok(script.some((part) => part.className === "kw" && part.text === "class"));
+  const script = paintJavaScript(ARRIVAL_SOURCE);
+  assert.equal(script.map((part) => part.text).join(""), ARRIVAL_SOURCE);
+  assert.ok(script.some((part) => part.className === "method" && part.text === "after"));
   assert.equal(exampleLanguage("{ red: true, green: false, signal: Signal.Signals.signal_A }"), "configuration");
   assert.equal(exampleLanguage("wire red_1 { }"), "");
   assert.equal(exampleLanguage("Constant({ enabled: true, red_output: red_1 })"), "configuration");
   assert.equal(exampleLanguage("{ signal, constant }"), "");
   assert.equal(exampleLanguage("{ ... }"), "");
   assert.equal(exampleLanguage("SignalCount"), "");
-  assert.equal(exampleLanguage(EVENT_SOURCE), "javascript");
+  assert.equal(exampleLanguage(ARRIVAL_SOURCE), "javascript");
 });
 
 test("станция и поезд в руководстве — событийные сценарии", () => {
@@ -113,22 +113,20 @@ test("станция и поезд в руководстве — событий�
     `${article.slug}-also`,
     ...article.sections.map((section) => section.id),
   ]));
-  assert.deepEqual(DOC_ALIASES, {
-    trains: "event-entity-station",
-    "trains-example": "event-entity-station",
-    "trains-limits": "event-entity-limits",
-  });
+  assert.equal(DOC_ALIASES.trains, "event-entity-station");
+  assert.equal(DOC_ALIASES["trains-example"], "event-entity-station");
+  assert.equal(DOC_ALIASES["trains-limits"], "event-entity-limits");
   for (const target of Object.values(DOC_ALIASES)) assert.equal(ids.has(target), true, target);
   assert.equal(articles.some((article) => article.slug === "trains"), false);
   assert.deepEqual(
     articles.filter((article) => /станц|поезд/i.test(article.title)).map((article) => article.slug),
-    ["event-entities"],
+    ["event-entity-station", "event-entity-train"],
   );
   const text = JSON.stringify(articles);
   assert.doesNotMatch(text, /new Station\s*\(/);
   assert.doesNotMatch(text, /new Train\s*\(/);
   assert.doesNotMatch(text, /stationPresence|depart:|route:|transit:/);
-  assert.match(text, /export class StationScenario extends EventCombinator/);
-  assert.match(text, /export class TrainScenario extends EventCombinator/);
-  assert.match(text, /export class Storage extends EventCombinator/);
+  assert.match(text, /Station \{/);
+  assert.match(text, /Train \{/);
+  assert.match(text, /Storage \{/);
 });

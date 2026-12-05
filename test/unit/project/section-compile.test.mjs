@@ -2,21 +2,26 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { Signal } from "../../../src/index.js";
+import { EventCombinator, Signal } from "../../../src/index.js";
 import { runPrepare } from "../../../src/scenario.js";
+import { decodeDraftFile, encodeDraftFile } from "../../../src/draft-store.js";
 import {
   compareWirePlans,
   compileProjectSections,
   createSectionRun,
   previewSectionWires,
+  projectWireCatalog,
+  resolveSectionWire,
   sectionSourceKey,
 } from "../../../src/section-compile.js";
 import {
+  declareDraftNetwork,
   focusDraftSection,
   moveDraftNode,
   normalizeDraftSnapshot,
   retypeDraftSection,
 } from "../../../src/project-sections.js";
+import { projectWireScope } from "../../../src/wire-scope.js";
 
 const A = Signal.Signals.signal_A;
 const B = Signal.Signals.signal_B;
@@ -99,6 +104,7 @@ function section(spec) {
     scenario: spec.scenario ?? scenario(),
   };
   if (spec.book) node.book = spec.book;
+  if (spec.networks) node.networks = spec.networks;
   return node;
 }
 
@@ -165,13 +171,13 @@ function stations() {
         section({
           id: "s1",
           type: "global-section",
-          name: "Северная",
+          name: "North",
           scheme: constant("north", "green_1", 5),
         }),
         section({
           id: "s2",
           type: "section",
-          name: "Южная",
+          name: "South",
           scheme: eventText("mark"),
           book: book("mark", MARK_SOURCE, "red_1", [{ id: "n8", name: "red_9", color: "red" }]),
         }),
@@ -185,7 +191,7 @@ function stations() {
         section({
           id: "s3",
           type: "section",
-          name: "Диспетчер",
+          name: "Desk",
           scheme: constant("desk", "green_2", 1),
         }),
       ],
@@ -229,8 +235,8 @@ test("обычный и событийный блоки разных разде�
 
 test("одинаковые локальные провода изолированы, пока нет глобального совпадения", async () => {
   const local = project([
-    section({ id: "s1", type: "section", name: "Северная", scheme: constant("north", "green_1", 3) }),
-    section({ id: "s2", type: "section", name: "Южная", scheme: constant("south", "green_1", 4) }),
+    section({ id: "s1", type: "section", name: "North", scheme: constant("north", "green_1", 3) }),
+    section({ id: "s2", type: "section", name: "South", scheme: constant("south", "green_1", 4) }),
   ], "s1");
   const isolated = compileProjectSections(local, { seed: 3 });
   assert.equal(isolated.ok, true);
@@ -265,8 +271,8 @@ test("одинаковые локальные провода изолирова�
 
 test("два глобальных раздела сразу складывают одноимённый провод", async () => {
   const snapshot = project([
-    section({ id: "s1", type: "global-section", name: "Северная", scheme: constant("north", "green_1", 3) }),
-    section({ id: "s2", type: "global-section", name: "Южная", scheme: `${constant("south", "green_1", 4)}\n${constant("lamp", "red_1", 1, "signal_B")}` }),
+    section({ id: "s1", type: "global-section", name: "North", scheme: constant("north", "green_1", 3) }),
+    section({ id: "s2", type: "global-section", name: "South", scheme: `${constant("south", "green_1", 4)}\n${constant("lamp", "red_1", 1, "signal_B")}` }),
   ], "s1");
   const compiled = compileProjectSections(snapshot, { seed: 3 });
   assert.equal(compiled.ok, true);
@@ -286,13 +292,13 @@ test("привязка события создаёт провод, просмо�
     section({
       id: "s1",
       type: "global-section",
-      name: "Северная",
+      name: "North",
       scheme: eventText("clock"),
       book: book("clock", "export class Clock extends EventCombinator {}", "green_1", [
         { id: "n4", name: "red_9", color: "red" },
       ]),
     }),
-    section({ id: "s2", type: "section", name: "Южная", scheme: constant("south", "green_1", 6) }),
+    section({ id: "s2", type: "section", name: "South", scheme: constant("south", "green_1", 6) }),
   ], "s2");
   const compiled = compileProjectSections(snapshot, { seed: 1 });
   assert.equal(compiled.ok, true, compiled.diagnostics.map((item) => item.message).join("\n"));
@@ -309,16 +315,16 @@ test("невалидный глобальный раздел не объявля
     section({
       id: "s1",
       type: "global-section",
-      name: "Северная",
+      name: "North",
       scheme: "constant broken = new Constant({\n  green_output: green_1",
     }),
-    section({ id: "s2", type: "section", name: "Южная", scheme: constant("south", "green_1", 4) }),
+    section({ id: "s2", type: "section", name: "South", scheme: constant("south", "green_1", 4) }),
   ], "s2");
   const preview = previewSectionWires(snapshot);
   assert.equal(preview.ok, false);
   const issue = preview.diagnostics.find((item) => item.sectionId === "s1");
   assert.ok(issue);
-  assert.match(issue.path, /Северная/);
+  assert.match(issue.path, /North/);
   assert.equal(typeof issue.line, "number");
   const green = preview.plan.wires.find((wire) => wire.name === "green_1");
   assert.equal(green.scope, "local");
@@ -327,8 +333,8 @@ test("невалидный глобальный раздел не объявля
 
 test("ошибка скрытого раздела хранит раздел и строку и не стирает границу", async () => {
   const good = project([
-    section({ id: "s1", type: "section", name: "Северная", scheme: constant("north", "green_1", 3) }),
-    section({ id: "s2", type: "section", name: "Южная", scheme: constant("south", "red_1", 4, "signal_B") }),
+    section({ id: "s1", type: "section", name: "North", scheme: constant("north", "green_1", 3) }),
+    section({ id: "s2", type: "section", name: "South", scheme: constant("south", "red_1", 4, "signal_B") }),
   ], "s1");
   const run = createSectionRun({ seed: 5 });
   const launched = await run.launch(good);
@@ -338,11 +344,11 @@ test("ошибка скрытого раздела хранит раздел и 
   const kept = run.publication;
   assert.equal(kept.tick, 2);
   const broken = project([
-    section({ id: "s1", type: "section", name: "Северная", scheme: constant("north", "green_1", 3) }),
+    section({ id: "s1", type: "section", name: "North", scheme: constant("north", "green_1", 3) }),
     section({
       id: "s2",
       type: "section",
-      name: "Южная",
+      name: "South",
       scheme: `${constant("source", "red_1", 4, "signal_B")}\n${constant("source", "red_2", 1, "signal_B")}`,
     }),
   ], "s1");
@@ -350,7 +356,7 @@ test("ошибка скрытого раздела хранит раздел и 
   assert.equal(checked.ok, false);
   const issue = checked.diagnostics.find((item) => item.sectionId === "s2");
   assert.ok(issue);
-  assert.match(issue.path, /Южная/);
+  assert.match(issue.path, /South/);
   assert.equal(issue.block, "source");
   assert.ok(issue.line >= 1);
   const opened = run.openIssue(broken, issue);
@@ -366,11 +372,11 @@ test("ошибка скрытого раздела хранит раздел и 
 
 test("повторный запуск после разделения сети не переносит старые суммы и Worker", async () => {
   const both = project([
-    section({ id: "s1", type: "global-section", name: "Северная", scheme: constant("north", "green_1", 3) }),
+    section({ id: "s1", type: "global-section", name: "North", scheme: constant("north", "green_1", 3) }),
     section({
       id: "s2",
       type: "global-section",
-      name: "Южная",
+      name: "South",
       scheme: `${constant("south", "green_1", 4)}\n${eventText("mark")}`,
       book: book("mark", "export class Mark extends EventCombinator {}", "red_1"),
     }),
@@ -432,14 +438,14 @@ test("имена устройств уникальны внутри раздел
     section({
       id: "s1",
       type: "section",
-      name: "Северная",
+      name: "North",
       scheme: `${constant("source", "red_1", 1)}\n${constant("source", "red_2", 2)}`,
     }),
   ], "s1");
   const names = compileProjectSections(duplicated);
   assert.equal(names.ok, false);
   const clash = names.diagnostics.find((item) => item.code === "duplicate-device");
-  assert.match(clash.path, /Северная/);
+  assert.match(clash.path, /North/);
   assert.equal(clash.block, "source");
   assert.ok(clash.line > 1);
 
@@ -447,13 +453,13 @@ test("имена устройств уникальны внутри раздел
     section({
       id: "s1",
       type: "section",
-      name: "Северная",
+      name: "North",
       scheme: `${eventText("clock")}\npeers clock { receiver: other }`,
     }),
     section({
       id: "s2",
       type: "section",
-      name: "Южная",
+      name: "South",
       scheme: eventText("other"),
     }),
   ], "s1");
@@ -461,12 +467,12 @@ test("имена устройств уникальны внутри раздел
   const link = peers.diagnostics.find((item) => item.code === "invalid-peers");
   const peerLine = paired.tree[0].scheme.split("\n").findIndex((line) => line.includes("peers")) + 1;
   assert.equal(link.sectionId, "s1");
-  assert.match(link.path, /Северная/);
+  assert.match(link.path, /North/);
   assert.equal(link.line, peerLine);
   assert.equal(link.block, "clock");
   const repeated = project([
-    section({ id: "s1", type: "section", name: "Северная", scheme: constant("source", "green_1", 1) }),
-    section({ id: "s2", type: "section", name: "Южная", scheme: constant("source", "green_1", 2) }),
+    section({ id: "s1", type: "section", name: "North", scheme: constant("source", "green_1", 1) }),
+    section({ id: "s2", type: "section", name: "South", scheme: constant("source", "green_1", 2) }),
   ], "s1");
   const allowed = compileProjectSections(repeated);
   assert.equal(allowed.ok, true, allowed.diagnostics.map((item) => item.message).join("\n"));
@@ -486,4 +492,416 @@ test("активный раздел и порядок дерева не меня
   assert.deepEqual(compareWirePlans(first.plan, second.plan), []);
   assert.equal(sectionSourceKey(original), sectionSourceKey(focused));
   assert.equal(sectionSourceKey(original), sectionSourceKey(shuffled));
+});
+
+test("green_1 и Network.green_1 — один провод, неизвестное имя диагностируется", () => {
+  const old = project([
+    section({
+      id: "s1",
+      type: "section",
+      name: "North",
+      scheme: constant("north", "green_1", 3),
+      scenario: scenario("const seen = Network.green_1;\n// Network.green_9\nconst label = \"Network.green_8\";\n"),
+    }),
+  ], "s1");
+  assert.equal(Object.hasOwn(old.tree[0], "networks"), false);
+  const compiled = compileProjectSections(old, { seed: 1 });
+  assert.equal(compiled.ok, true, compiled.diagnostics.map((item) => item.message).join("\n"));
+  const plain = resolveSectionWire(old, "s1", "green_1");
+  const member = resolveSectionWire(old, "s1", "Network.green_1");
+  assert.equal(plain.id, member.id);
+  assert.equal(plain.engineName, member.engineName);
+  assert.equal(projectWireCatalog(old, "s1").wires.some((wire) => wire.name === "green_1"), true);
+
+  const unknown = project([
+    section({
+      id: "s1",
+      type: "section",
+      name: "North",
+      scheme: constant("north", "green_1", 3),
+      scenario: scenario("const missing = Network.green_9;\nconst bad = Network.not_a_wire;\n"),
+    }),
+  ], "s1");
+  const refused = compileProjectSections(unknown, { seed: 1 });
+  assert.equal(refused.ok, false);
+  assert.equal(refused.diagnostics.some((item) => item.code === "unknown-network" && item.message === "Неизвестная сеть green_9" && item.view === "events"), true);
+  assert.equal(refused.diagnostics.some((item) => item.code === "unknown-network" && item.message === "Неизвестное имя сети not_a_wire"), true);
+  assert.equal(refused.plan.wires.some((wire) => wire.name === "green_9"), false);
+  assert.ok(resolveSectionWire(unknown, "s1", "green_1"));
+  assert.equal(resolveSectionWire(unknown, "s1", "Network.green_9"), null);
+});
+
+test("локальные одноимённые провода различаются, глобальные совпадают", () => {
+  const local = project([
+    section({
+      id: "s1",
+      type: "section",
+      name: "North",
+      scheme: constant("north", "green_1", 3),
+      scenario: scenario("const north = Network.green_1;\n"),
+    }),
+    section({
+      id: "s2",
+      type: "section",
+      name: "South",
+      scheme: constant("south", "green_1", 4),
+      scenario: scenario("const south = Network.green_1;\n"),
+    }),
+  ], "s1");
+  const north = resolveSectionWire(local, "s1", "Network.green_1");
+  const south = resolveSectionWire(local, "s2", "green_1");
+  assert.notEqual(north.id, south.id);
+  assert.equal(north.id, resolveSectionWire(local, "s1", "green_1").id);
+
+  const global = project([
+    section({
+      id: "s1",
+      type: "global-section",
+      name: "North",
+      scheme: constant("north", "green_1", 3),
+    }),
+    section({
+      id: "s2",
+      type: "section",
+      name: "South",
+      scheme: constant("south", "red_1", 1, "signal_B"),
+      scenario: scenario("const shared = Network.green_1;\n"),
+    }),
+  ], "s2");
+  const shared = resolveSectionWire(global, "s2", "Network.green_1");
+  assert.equal(shared.scope, "global");
+  assert.equal(shared.id, resolveSectionWire(global, "s1", "green_1").id);
+  assert.equal(compileProjectSections(global, { seed: 1 }).ok, true);
+});
+
+test("созданная сеть хранится в черновике и видна каталогу без ссылки в схеме", () => {
+  const base = project([
+    section({ id: "s1", type: "section", name: "North", scheme: constant("north", "red_1", 1, "signal_B") }),
+    section({ id: "s2", type: "section", name: "South", scheme: constant("south", "red_1", 2, "signal_B") }),
+  ], "s1");
+  const declared = declareDraftNetwork(base, "s1", "green_1");
+  assert.ok(declared);
+  const wire = resolveSectionWire(declared, "s1", "Network.green_1");
+  assert.equal(wire.name, "green_1");
+  assert.equal(wire.scope, "local");
+  assert.equal(resolveSectionWire(declared, "s2", "Network.green_1"), null);
+  assert.equal(projectWireCatalog(declared, "s1").wires.some((item) => item.name === "green_1" && item.uses.length === 0), true);
+  assert.equal(projectWireScope(declared, "s1").local.some((item) => item.name === "green_1"), true);
+  assert.equal(projectWireScope(declared, "s2").local.some((item) => item.name === "green_1"), false);
+
+  const decoded = decodeDraftFile(encodeDraftFile(declared));
+  assert.equal(decoded.ok, true);
+  const restored = resolveSectionWire(decoded.snapshot, "s1", "green_1");
+  assert.equal(restored.id, wire.id);
+  assert.equal(restored.scope, "local");
+  const reopened = compileProjectSections(decoded.snapshot, { seed: 1 });
+  assert.equal(reopened.ok, true, reopened.diagnostics.map((item) => item.message).join("\n"));
+
+  const broken = {
+    ...declared,
+    scheme: "constant broken = new Constant({\n  green_output:",
+    scenario: scenario("const wire = Network.green_1;\n"),
+  };
+  const checked = compileProjectSections(broken, { seed: 1 });
+  assert.equal(checked.diagnostics.some((item) => item.message === "Неизвестная сеть green_1"), false);
+  assert.equal(resolveSectionWire(broken, "s1", "Network.green_1")?.name, "green_1");
+});
+
+function networkClass(name, added) {
+  return scenario(`export class ${name} extends EventCombinator {
+  before() {
+    this.state.seen = Network.green_1.get(Signal.Signals.signal_A);
+    if (this.tick === 1) Network.green_1.set(Signal.Signals.signal_A, ${added});
+  }
+}`);
+}
+
+test("сценарии разделов пишут свой Network.green_1, глобальное имя складывается", async () => {
+  const local = project([
+    section({
+      id: "s1",
+      type: "section",
+      name: "North",
+      scheme: `${constant("feed", "green_1", 3)}\n${eventText("north")}`,
+      scenario: networkClass("North", 1),
+    }),
+    section({
+      id: "s2",
+      type: "section",
+      name: "South",
+      scheme: `${constant("feed", "green_1", 4)}\n${eventText("south")}`,
+      scenario: networkClass("South", 1),
+    }),
+  ], "s1");
+  const isolated = compileProjectSections(local, { seed: 4 });
+  assert.equal(isolated.ok, true, isolated.diagnostics.map((item) => item.message).join("\n"));
+  const north = wireOf(isolated, "s1", "green_1");
+  const south = wireOf(isolated, "s2", "green_1");
+  const simulation = await isolated.circuit.createSimulation();
+  await simulation.step();
+  assert.equal(simulation.read(north.network, A), 3);
+  assert.equal(simulation.read(south.network, A), 4);
+  const events = isolated.circuit.devices.filter((device) => device instanceof EventCombinator);
+  assert.deepEqual(events.map((device) => simulation.device(device).state.seen), [3, 4]);
+  await simulation.step();
+  assert.equal(simulation.read(north.network, A), 4);
+  assert.equal(simulation.read(south.network, A), 5);
+
+  const shared = project([
+    section({
+      id: "s1",
+      type: "global-section",
+      name: "North",
+      scheme: `${constant("feed", "green_1", 3)}\n${eventText("north")}`,
+      scenario: networkClass("North", 1),
+    }),
+    section({
+      id: "s2",
+      type: "section",
+      name: "South",
+      scheme: eventText("south"),
+      scenario: networkClass("South", 4),
+    }),
+  ], "s1");
+  const joined = compileProjectSections(shared, { seed: 4 });
+  assert.equal(joined.ok, true, joined.diagnostics.map((item) => item.message).join("\n"));
+  const wire = wireOf(joined, "s2", "green_1");
+  assert.equal(wire.wire.scope, "global");
+  const run = await joined.circuit.createSimulation();
+  await run.step();
+  assert.equal(run.read(wire.network, A), 3);
+  await run.step();
+  assert.equal(run.read(wire.network, A), 8);
+});
+
+const SECTION_CLASS = `export class SectionScenario extends EventCombinator {
+  before() {
+    if (this.tick === 1) Network.green_1.set(Signal.Signals.signal_A, 1);
+  }
+  after() {
+    this.state.b = Network.green_1.get(Signal.Signals.signal_B);
+  }
+}`;
+
+const DOUBLE = `arithmetic double = new Arithmetic({
+  green_input: green_1,
+  green_output: green_1,
+  left_operand: { red: false, green: true, signal: Signal.Signals.signal_A },
+  right_operand: { constant: 2 },
+  operation: Arithmetic.Operation.MUL,
+  return: Signal.Signals.signal_B
+})`;
+
+test("сценарий раздела запускается без декларации event и не меняет текст схемы", async () => {
+  const snapshot = project([
+    section({
+      id: "s1",
+      type: "section",
+      name: "North",
+      scheme: DOUBLE,
+      scenario: scenario(SECTION_CLASS),
+    }),
+  ], "s1");
+  const scheme = snapshot.scheme;
+  const compiled = compileProjectSections(snapshot, { seed: 1 });
+  assert.equal(compiled.ok, true, compiled.diagnostics.map((item) => item.message).join("\n"));
+  assert.equal(snapshot.scheme, scheme);
+  assert.equal(scheme.includes("event "), false);
+  assert.equal(compiled.events.length, 1);
+  assert.equal(compiled.events[0].name, null);
+  assert.equal(compiled.events[0].bindings.length, 0);
+  const simulation = await compiled.circuit.createSimulation();
+  await simulation.step();
+  const wire = wireOf(compiled, "s1", "green_1");
+  assert.equal(simulation.tick, 1);
+  assert.equal(simulation.read(wire.network, A), 0);
+  assert.equal(simulation.read(wire.network, B), 0);
+  const event = compiled.circuit.devices.find((device) => device instanceof EventCombinator);
+  assert.equal(simulation.device(event).state.b, 0);
+  await simulation.step();
+  assert.equal(simulation.read(wire.network, A), 1);
+  assert.equal(simulation.read(wire.network, B), 2);
+  assert.equal(simulation.device(event).state.b, 2);
+
+  const fragment = project([
+    section({
+      id: "s1",
+      type: "section",
+      name: "North",
+      scheme: constant("feed", "green_1", 1),
+      scenario: scenario("const wire = Network.green_1;\n"),
+    }),
+  ], "s1");
+  const plain = compileProjectSections(fragment, { seed: 1 });
+  assert.equal(plain.ok, true, plain.diagnostics.map((item) => item.message).join("\n"));
+  assert.equal(plain.circuit.devices.some((device) => device instanceof EventCombinator), false);
+});
+
+test("старый проект с несколькими блоками сохраняет исходники, привязки и начальное состояние", () => {
+  const east = "export class East extends EventCombinator {\n  main() { this.state.n = 1; }\n}\n";
+  const west = "export class West extends EventCombinator {\n  main() { this.state.n = 2; }\n}\n";
+  const scheme = `event east = new EventCombinator({
+  run: { every_tick: true, input_changed: false },
+  state: { armed: 1 }
+})
+event west = new EventCombinator({
+  run: { every_tick: false, input_changed: true },
+  state: { ready: true }
+})
+`;
+  const legacyBook = {
+    migrated: true,
+    selected: "d1",
+    pending: null,
+    legacy: null,
+    blocks: [
+      {
+        id: "d1",
+        name: "east",
+        source: east,
+        stateEdit: null,
+        bindings: [{
+          id: "b1",
+          direction: "out",
+          port: "green_1",
+          networkId: "n1",
+          network: "green_1",
+          color: "green",
+        }],
+      },
+      {
+        id: "d2",
+        name: "west",
+        source: west,
+        stateEdit: null,
+        bindings: [{
+          id: "b2",
+          direction: "in",
+          port: "red_2",
+          networkId: "n2",
+          network: "red_2",
+          color: "red",
+        }],
+      },
+    ],
+    nextBinding: 3,
+    seenNetworks: [],
+    choice: null,
+  };
+  const snapshot = project([
+    section({
+      id: "s1",
+      type: "section",
+      name: "North",
+      scheme,
+      scenario: scenario(east),
+      book: legacyBook,
+    }),
+  ], "s1");
+  const compiled = compileProjectSections(snapshot, { seed: 1 });
+  assert.equal(compiled.ok, true, compiled.diagnostics.map((item) => item.message).join("\n"));
+  assert.equal(snapshot.scheme, scheme);
+  assert.equal(compiled.events.length, 2);
+  assert.equal(compiled.events[0].name, "east");
+  assert.equal(compiled.events[0].source, east);
+  assert.equal(compiled.events[0].bindings[0].network, "green_1");
+  assert.equal(compiled.events[0].bindings[0].direction, "out");
+  assert.equal(compiled.events[1].name, "west");
+  assert.equal(compiled.events[1].source, west);
+  assert.equal(compiled.events[1].bindings[0].network, "red_2");
+  assert.equal(compiled.events[1].bindings[0].direction, "in");
+  const devices = compiled.circuit.devices.filter((device) => device instanceof EventCombinator);
+  assert.equal(devices.length, 2);
+  assert.deepEqual(devices[0].state, { armed: 1 });
+  assert.deepEqual(devices[1].state, { ready: true });
+  assert.equal(devices[1].runMode.input_changed, true);
+  assert.equal(devices[1].runMode.every_tick, false);
+});
+
+const NAMED_BLOCKS = `Arrivals {
+  main() {
+    const text = "Departures {";
+    const obj = { a: { b: 1 } };
+    this.state.n = text.length + obj.a.b;
+  }
+}
+
+Departures {
+  main() { this.state.n = 2; }
+}
+`;
+
+test("два объявления дают два экземпляра в порядке текста и не пишут event в схему", async () => {
+  const scheme = constant("feed", "green_1", 1);
+  const snapshot = project([
+    section({
+      id: "s1",
+      type: "section",
+      name: "North",
+      scheme,
+      scenario: scenario(NAMED_BLOCKS),
+    }),
+  ], "s1");
+  const compiled = compileProjectSections(snapshot, { seed: 1 });
+  assert.equal(compiled.ok, true, compiled.diagnostics.map((item) => item.message).join("\n"));
+  assert.equal(snapshot.scheme, scheme);
+  assert.equal(snapshot.scheme.includes("event "), false);
+  assert.deepEqual(compiled.events.map((event) => event.name), ["Arrivals", "Departures"]);
+  assert.equal(compiled.events[0].sectionId, "s1");
+  assert.equal(compiled.events[1].source, NAMED_BLOCKS);
+  const simulation = await compiled.circuit.createSimulation();
+  await simulation.step();
+  const events = compiled.circuit.devices.filter((device) => device instanceof EventCombinator);
+  assert.deepEqual(events.map((device) => simulation.device(device).state.n), ["Departures {".length + 1, 2]);
+
+  const opened = decodeDraftFile(encodeDraftFile(snapshot));
+  assert.equal(opened.ok, true);
+  assert.equal(opened.snapshot.tree[0].scenario.source, NAMED_BLOCKS);
+  assert.ok(opened.snapshot.tree[0].scenario.source.indexOf("Arrivals") < opened.snapshot.tree[0].scenario.source.indexOf("Departures"));
+});
+
+test("одно имя допустимо в другом разделе, а повтор в том же разделе отмечается на заголовке", async () => {
+  const gate = (value) => `Gate {\n  main() { this.state.n = ${value}; }\n}\n`;
+  const shared = project([
+    section({
+      id: "s1",
+      type: "section",
+      name: "North",
+      scheme: constant("feed", "green_1", 1),
+      scenario: scenario(gate(1)),
+    }),
+    section({
+      id: "s2",
+      type: "section",
+      name: "South",
+      scheme: constant("other", "green_2", 1),
+      scenario: scenario(gate(2)),
+    }),
+  ], "s1");
+  const compiled = compileProjectSections(shared, { seed: 1 });
+  assert.equal(compiled.ok, true, compiled.diagnostics.map((item) => item.message).join("\n"));
+  assert.deepEqual(compiled.events.map((event) => [event.sectionId, event.name]), [["s1", "Gate"], ["s2", "Gate"]]);
+  const simulation = await compiled.circuit.createSimulation();
+  await simulation.step();
+  const events = compiled.circuit.devices.filter((device) => device instanceof EventCombinator);
+  assert.deepEqual(events.map((device) => simulation.device(device).state.n), [1, 2]);
+
+  const duplicate = `Gate {\n  main() {}\n}\n\nGate {\n  main() {}\n}\n`;
+  const again = project([
+    section({
+      id: "s1",
+      type: "section",
+      name: "North",
+      scheme: constant("feed", "green_1", 1),
+      scenario: scenario(duplicate),
+    }),
+  ], "s1");
+  const rejected = compileProjectSections(again, { seed: 1 });
+  assert.equal(rejected.ok, false);
+  const clash = rejected.diagnostics.find((item) => item.code === "duplicate-name");
+  assert.ok(clash);
+  assert.equal(clash.view, "events");
+  assert.equal(clash.line, duplicate.slice(0, clash.range.start).split("\n").length);
+  assert.equal(duplicate.slice(clash.range.start, clash.range.end), "Gate");
+  assert.equal(duplicate.indexOf("Gate", clash.range.start + 1), -1);
 });

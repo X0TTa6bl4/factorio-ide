@@ -57,9 +57,9 @@ function find(nodes, id) {
 test("обзор показывает сеть один раз и чужие подключения", () => {
   const hub = `${constant("ready", "green_1", 7)}\n${constant("lamp", "red_1", 1)}`;
   const tree = [
-    section({ id: "s2", type: "section", name: "Северная", scheme: constant("north", "green_1", 2) }),
-    section({ id: "s3", type: "section", name: "Южная", scheme: constant("south", "green_1", 3) }),
-    section({ id: "s4", type: "global-section", name: "Диспетчерская", scheme: hub }),
+    section({ id: "s2", type: "section", name: "North", scheme: constant("north", "green_1", 2) }),
+    section({ id: "s3", type: "section", name: "South", scheme: constant("south", "green_1", 3) }),
+    section({ id: "s4", type: "global-section", name: "Dispatch", scheme: hub }),
   ];
   const catalog = projectWireCatalog(snapshot(tree, "s4"), "s4");
   assert.equal(catalog.ok, true);
@@ -68,14 +68,14 @@ test("обзор показывает сеть один раз и чужие п�
   assert.equal(green.scope, "global");
   assert.equal(green.color, "green");
   assert.deepEqual(green.uses.map((use) => use.block).sort(), ["north", "ready", "south"]);
-  assert.deepEqual(green.owners.map((owner) => owner.name), ["Диспетчерская"]);
+  assert.deepEqual(green.owners.map((owner) => owner.name), ["Dispatch"]);
   assert.equal(green.uses.every((use) => use.direction === "out" && use.port === "Выход"), true);
   assert.equal(catalog.wires[1].color, "red");
 });
 
 test("пустой раздел меняет тип, отмена не записывает топологию, два глобальных источника сохраняют сеть", () => {
   const empty = snapshot([
-    section({ id: "s1", type: "section", name: "Пустой", scheme: "" }),
+    section({ id: "s1", type: "section", name: "Empty", scheme: "" }),
   ], "s1");
   const clear = previewTypeChange(empty, "s1", "global-section");
   assert.equal(clear.ok, true);
@@ -83,8 +83,8 @@ test("пустой раздел меняет тип, отмена не запи�
   assert.equal(retypeDraftSection(empty, "s1", "section").tree[0].type, "section");
 
   const tree = [
-    section({ id: "s2", type: "global-section", name: "Северная", scheme: constant("north", "green_1", 2) }),
-    section({ id: "s4", type: "global-section", name: "Диспетчерская", scheme: `${constant("hub", "green_1", 7)}\n${constant("lamp", "red_1", 1)}` }),
+    section({ id: "s2", type: "global-section", name: "North", scheme: constant("north", "green_1", 2) }),
+    section({ id: "s4", type: "global-section", name: "Dispatch", scheme: `${constant("hub", "green_1", 7)}\n${constant("lamp", "red_1", 1)}` }),
   ];
   const current = snapshot(tree, "s4");
   const local = previewTypeChange(current, "s4", "section");
@@ -92,11 +92,11 @@ test("пустой раздел меняет тип, отмена не запи�
   assert.equal(local.groups.becomeLocal.some((row) => row.name === "red_1"), true);
   const stayed = local.groups.stayGlobal.find((row) => row.name === "green_1");
   assert.ok(stayed);
-  assert.deepEqual(stayed.others, ["Северная"]);
+  assert.deepEqual(stayed.others, ["North"]);
   assert.equal(current.tree.find((node) => node.id === "s4").type, "global-section");
 
   const broken = snapshot([
-    section({ id: "s9", type: "section", name: "Склад", scheme: "???" }),
+    section({ id: "s9", type: "section", name: "Store", scheme: "???" }),
   ], "s9");
   const failed = previewTypeChange(broken, "s9", "global-section");
   assert.equal(failed.ok, false);

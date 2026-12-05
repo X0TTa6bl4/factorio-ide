@@ -36,9 +36,9 @@ function section(spec) {
 test("green_3 предлагается при глобальной green_1 и своей green_2, чужая green_3 свободна", () => {
   const north = constant("north", "green_2", 2);
   const tree = [
-    section({ id: "s4", type: "global-section", name: "Диспетчерская", scheme: constant("hub", "green_1", 7) }),
-    section({ id: "s2", type: "section", name: "Северная", scheme: north }),
-    section({ id: "s3", type: "section", name: "Южная", scheme: constant("south", "green_3", 3) }),
+    section({ id: "s4", type: "global-section", name: "Dispatch", scheme: constant("hub", "green_1", 7) }),
+    section({ id: "s2", type: "section", name: "North", scheme: north }),
+    section({ id: "s3", type: "section", name: "South", scheme: constant("south", "green_3", 3) }),
   ];
   const snapshot = normalizeDraftSnapshot({ scheme: north, scenario: scenario(), active: "s2", tree });
   const scope = projectWireScope(snapshot, "s2");

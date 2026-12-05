@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { Circuit, ConfigError, Constant, EventCombinator, RuntimeError, Signal } from "../../../src/index.js";
+import { Arithmetic, Circuit, ConfigError, Constant, EventCombinator, RuntimeError, Signal } from "../../../src/index.js";
 import { bootEventWorker } from "../../../src/event-worker.js";
 import {
   createWorkerExecutor,
@@ -389,12 +389,12 @@ test("сообщение и отмена пробуждения проходят
       this.cancelWake(4);
       this.wakeAt(this.tick + 3);
       this.wakeAt(this.tick + 5);
-      this.send(this.peers.receiver, { type: "ping", data: { n: 1, items: [1, { ok: true }] } });
+      this.send(globalThis.__fLogicAddresses.self.Inbox, { type: "ping", data: { n: 1, items: [1, { ok: true }] } });
     }
   }
   class Receiver extends EventCombinator {
     main() {
-      this.state.got = this.messages[0].type;
+      this.state.got = this.messages.getNew().type;
     }
   }
   const { worker } = linkedWorker(async () => ({ devices: [Sender, Receiver] }));
@@ -404,7 +404,8 @@ test("сообщение и отмена пробуждения проходят
   const receiver = new Receiver({ run: { every_tick: false, input_changed: false } });
   circuit.add(sender);
   circuit.add(receiver);
-  circuit.setPeers(sender, { receiver });
+  circuit.setEventAddress(sender, { sectionName: "Main", blockName: "Sender", fields: [], publicFields: [] });
+  circuit.setEventAddress(receiver, { sectionName: "Main", blockName: "Inbox", fields: [], publicFields: [] });
   const simulation = await circuit.createSimulation({ executor });
   await simulation.step();
   assert.equal(simulation.device(receiver).messages[0].type, "ping");
@@ -839,4 +840,154 @@ test("Worker двух блоков указывает сбойный блок и
   executor.stop();
   await assert.rejects(simulation.step(), (error) => error.code === "worker-stopped");
   assert.equal(simulation.tick, 0);
+});
+
+test("Worker вызывает before и after один раз и откладывает запись after", async () => {
+  const redMask = { red: true, green: false };
+  const { worker } = linkedWorker(async () => ({
+    devices: [class Phase extends EventCombinator {
+      init() {
+        this.state.log = [];
+        this.state.beforeB = null;
+        this.state.afterB = null;
+      }
+
+      before() {
+        this.state.log.push(`before:${this.tick}`);
+        this.state.beforeB = this.readSignal(B, redMask);
+        if (this.tick === 10) {
+          this.setOutput({ red: true, green: false, signals: [{ signal: A, constant: 1 }] });
+        }
+      }
+
+      after() {
+        this.state.log.push(`after:${this.tick}`);
+        this.state.afterB = this.readSignal(B, redMask);
+        if (this.tick === 10) {
+          this.setOutput({ red: false, green: true, signals: [{ signal: Signal.Signals.signal_C, constant: 5 }] });
+        }
+      }
+    }],
+  }));
+  const executor = await createWorkerExecutor(worker, { scriptUrl: "phases", timeoutMs: 1000 });
+  const circuit = new Circuit();
+  const red = circuit.network("red_1");
+  const later = circuit.network("green_1");
+  const follow = circuit.network("green_2");
+  const event = circuit.add(new EventCombinator({ red_input: red, red_output: red, green_output: later }));
+  circuit.add(new Arithmetic({
+    red_input: red,
+    red_output: red,
+    left_operand: { red: true, green: false, signal: A },
+    right_operand: { constant: 2 },
+    operation: Arithmetic.Operation.MUL,
+    return: B,
+  }));
+  circuit.add(new Arithmetic({
+    red_input: red,
+    green_output: follow,
+    left_operand: { red: true, green: false, signal: B },
+    right_operand: { constant: 3 },
+    operation: Arithmetic.Operation.MUL,
+    return: Signal.Signals.signal_C,
+  }));
+  const simulation = await circuit.createSimulation({ executor });
+  for (let step = 0; step < 10; step += 1) await simulation.step();
+  const state = simulation.device(event).state;
+  assert.deepEqual(state.log.filter((item) => item.endsWith(":10")), ["before:10", "after:10"]);
+  assert.equal(state.beforeB, 0);
+  assert.equal(state.afterB, 0);
+  assert.equal(simulation.read(red, A), 0);
+  assert.equal(simulation.read(red, B), 0);
+  assert.equal(simulation.read(follow, Signal.Signals.signal_C), 0);
+  assert.equal(simulation.read(later, Signal.Signals.signal_C), 0);
+  const saved = simulation.capture();
+  await simulation.step();
+  assert.equal(simulation.read(red, B), 2);
+  assert.equal(simulation.read(follow, Signal.Signals.signal_C), 0);
+  assert.equal(simulation.read(later, Signal.Signals.signal_C), 5);
+  await simulation.restore(saved);
+  assert.equal(simulation.tick, 10);
+  assert.equal(simulation.read(later, Signal.Signals.signal_C), 0);
+  assert.equal(simulation.read(red, B), 0);
+  await simulation.step();
+  assert.equal(simulation.read(later, Signal.Signals.signal_C), 5);
+  assert.equal(simulation.read(red, B), 2);
+  assert.equal(simulation.read(follow, Signal.Signals.signal_C), 0);
+  executor.stop();
+});
+
+test("ошибка before в Worker не публикует тик", async () => {
+  const { worker } = linkedWorker(async () => ({
+    devices: [class Boom extends EventCombinator {
+      before() {
+        this.state.n = 1;
+        throw new Error("сбой before");
+      }
+    }],
+  }));
+  const executor = await createWorkerExecutor(worker, { scriptUrl: "boom", timeoutMs: 1000 });
+  const circuit = new Circuit();
+  const red = circuit.network("red_1");
+  const event = circuit.add(new EventCombinator({ red_output: red }));
+  const simulation = await circuit.createSimulation({ executor });
+  await assert.rejects(simulation.step(), (error) => {
+    assert.equal(error.code, "script-error");
+    assert.equal(error.phase, "before");
+    assert.equal(error.tick, 1);
+    assert.equal(error.deviceId, circuit.deviceId(event));
+    return true;
+  });
+  assert.equal(simulation.tick, 0);
+  assert.equal(simulation.device(event).state.n, undefined);
+  assert.equal(simulation.read(red, A), 0);
+  executor.stop();
+});
+
+test("Worker выполняет get, read, set, pulse и clear сети", async () => {
+  const engineHref = new URL("../../../src/index.js", import.meta.url).href;
+  const source = `export class Feed extends EventCombinator {
+  before() {
+    const rows = Network.green_1.read();
+    this.state.seen = Network.green_1.get(Signal.Signals.signal_A);
+    this.state.names = rows.map((row) => row.signal.name);
+    if (this.tick === 1) {
+      Network.green_1.set(Signal.Signals.signal_A, 1);
+      Network.green_1.pulse(Signal.Signals.signal_B, 4, 1);
+    }
+    if (this.tick === 2) Network.green_1.clear();
+  }
+}
+`;
+  const circuit = new Circuit();
+  const green = circuit.network("green_1");
+  circuit.add(new Constant({
+    enabled: true,
+    green_output: green,
+    signals: [{ signal: A, constant: 3 }],
+  }));
+  const event = circuit.add(new EventCombinator({}));
+  circuit.setEventNetworks(event, [{ name: "green_1", network: green }]);
+  const compiled = compileBoundSources([{ id: circuit.deviceId(event), source }], engineHref);
+  assert.equal(compiled.ok, true);
+  const { worker } = linkedWorker();
+  const executor = await createWorkerExecutor(worker, {
+    scriptUrl: `data:text/javascript,${encodeURIComponent(compiled.moduleSource)}`,
+    timeoutMs: 1000,
+  });
+  const simulation = await circuit.createSimulation({ executor });
+  await simulation.step();
+  assert.equal(simulation.device(event).state.seen, 3);
+  assert.deepEqual(simulation.device(event).state.names, ["signal-A"]);
+  assert.equal(simulation.read(green, A), 3);
+  assert.equal(simulation.read(green, B), 0);
+  await simulation.step();
+  assert.equal(simulation.device(event).state.seen, 4);
+  assert.equal(simulation.read(green, A), 4);
+  assert.equal(simulation.read(green, B), 4);
+  await simulation.step();
+  assert.equal(simulation.device(event).state.seen, 3);
+  assert.equal(simulation.read(green, A), 3);
+  assert.equal(simulation.read(green, B), 0);
+  executor.stop();
 });

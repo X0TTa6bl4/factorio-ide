@@ -779,3 +779,189 @@ test("подсказки Selector следуют полю operation, а не к�
   assert.equal(nested.includes("sort"), false);
   assert.equal(nested.includes("compare"), false);
 });
+
+test("принятие false сохраняет уже заданный signal и не открывает его подсказку", () => {
+  const source = "Decider({ when_true: [{ red: true, green: fal|, signal: Signal.Signals.signal_clock }] })";
+  const place = at(source);
+  const editor = createConfigurationEditor({ text: place.text });
+  const found = editor.suggestions({ offset: place.offset, selectionEnd: place.offset });
+  assert.equal(found.context.kind, "boolean");
+  assert.equal(found.context.field, "green");
+  const applied = editor.applySuggestion({
+    revision: found.revision,
+    kind: "boolean",
+    choice: "item",
+    name: "false",
+    leaf: true,
+    range: found.context.range,
+    anchor: found.anchor,
+    selectionStart: place.offset,
+    selectionEnd: place.offset,
+  });
+  assert.equal(applied.applied, true);
+  assert.equal(applied.reopen, false);
+  assert.equal(
+    editor.text,
+    "Decider({ when_true: [{ red: true, green: false, signal: Signal.Signals.signal_clock }] })",
+  );
+  assert.equal(editor.text.slice(0, applied.cursor).endsWith("false"), true);
+  assert.equal(editor.text.slice(applied.cursor).startsWith(", signal:"), true);
+  assert.equal((editor.text.match(/signal:/g) ?? []).length, 1);
+
+  const clock = editor.text.indexOf("signal_clock");
+  const edited = editor.suggestions({
+    offset: clock + "signal_cl".length,
+    selectionEnd: clock + "signal_cl".length,
+  });
+  assert.equal(edited.context.kind, "signal");
+  assert.equal(edited.context.field, "signal");
+  assert.equal(edited.items.some((item) => item.name === "Signal.Signals.signal_clock"), true);
+});
+
+test("контексты Decider следуют каретке, типу значения и уже заполненным полям", () => {
+  const names = (source) => listed(source).items.map((item) => item.name);
+
+  const type = listed("Deci|");
+  assert.equal(type.context.kind, "type");
+  assert.deepEqual(names("Deci|"), ["Decider"]);
+
+  assert.deepEqual(names("Decider({|})"), [
+    "red_input", "green_input", "red_output", "green_output", "conditions", "when_true", "when_false",
+  ]);
+  const ports = names("Decider({ red_input: red_1, |})");
+  assert.equal(ports.includes("red_input"), false);
+  assert.equal(ports.includes("conditions"), true);
+  assert.equal(ports.includes("left_operand"), false);
+
+  const red = listed("Decider({ green_output: green_1, red_input: |})");
+  assert.equal(red.context.kind, "network");
+  assert.equal(red.context.color, "red");
+  assert.deepEqual(red.items.map((item) => item.name), ["red_new", "null"]);
+  const green = listed("Decider({ green_output: gree|})");
+  assert.equal(green.context.color, "green");
+  assert.equal(green.items.some((item) => item.name.startsWith("red_")), false);
+  assert.equal(green.items.some((item) => item.name === "green_new"), true);
+
+  assert.deepEqual(names("Decider({ conditions: [{|}] })"), ["left_operand", "right_operand", "operation", "logic"]);
+  assert.deepEqual(names("Decider({ when_true: [{|}] })"), ["red", "green", "signal", "constant"]);
+  assert.deepEqual(names("Decider({ conditions: [{ left_operand: { red: true, |} }] })"), ["green", "signal"]);
+  assert.deepEqual(names(`Decider({
+	conditions: [{
+		left_operand: { red: true, green: false, signal: Signal.Signals.signal_A },
+		|
+`), ["right_operand", "operation", "logic"]);
+
+  const leftMeta = listed("Decider({ conditions: [{ left_operand: { signal: Signal.Meta.| }] })");
+  assert.equal(leftMeta.context.kind, "signal");
+  assert.equal(leftMeta.context.role, "decider-left");
+  assert.equal(leftMeta.items.some((item) => item.name === "Signal.Meta.signal_each"), true);
+  const rightMeta = listed("Decider({ conditions: [{ right_operand: { signal: Signal.Meta.| }] })");
+  assert.equal(rightMeta.context.role, "decider-right");
+  assert.equal(rightMeta.items.length, 0);
+  const output = listed("Decider({ when_false: [{ signal: Signal.| }] })");
+  assert.equal(output.context.role, "decider-output");
+  assert.equal(output.items.some((item) => item.name === "Signal.Signals"), true);
+  assert.equal(output.items.some((item) => item.name === "Signal.Meta"), true);
+  assert.equal(names("Decider({ conditions: [{ left_operand: { signal: Decider.| }] })").length, 0);
+  assert.equal(names("Decider({ conditions: [{ operation: Signal.| }] })").length, 0);
+
+  const operation = listed("Decider({ conditions: [{ operation: Decider.| }] })");
+  assert.equal(operation.context.kind, "operation");
+  assert.equal(operation.context.group, "Operation");
+  assert.deepEqual(operation.items.map((item) => item.name), ["Decider.Operation"]);
+  const logic = listed("Decider({ conditions: [{ logic: Decider.| }] })");
+  assert.equal(logic.context.group, "Logic");
+  assert.deepEqual(logic.items.map((item) => item.name), ["Decider.Logic"]);
+  assert.equal(names("Decider({ conditions: [{ operation: Decider.Logic.| }] })").length, 0);
+  const folded = listed("Decider({ conditions: [{ operation: decider.operation.gt| }] })");
+  assert.deepEqual(folded.items.map((item) => item.insert), ["Decider.Operation.GT", "Decider.Operation.GTE"]);
+  const partial = listed("Decider({ conditions: [{ operation: Decider.Operation.G|");
+  assert.equal(partial.context.kind, "operation");
+  assert.deepEqual(partial.items.map((item) => item.insert), ["Decider.Operation.GT", "Decider.Operation.GTE"]);
+
+  const afterOperation = names("Decider({ conditions: [{ operation: Decider.Operation.GT, | }] })");
+  assert.equal(afterOperation.includes("operation"), false);
+  assert.deepEqual(afterOperation, ["left_operand", "right_operand", "logic"]);
+  assert.deepEqual(names("Decider({ when_true: [{ red: true, green: false, |}] })"), ["signal", "constant"]);
+  assert.deepEqual(
+    names("Decider({ when_false: [{ signal: Signal.Signals.signal_clock, constant: 1, | }] })"),
+    ["red", "green"],
+  );
+  assert.deepEqual(names("Decider({ conditions: [{ right_operand: {|}] })"), ["red", "green", "signal", "constant"]);
+  assert.deepEqual(names("Decider({ conditions: [{ right_operand: { red: true, |} }] })"), ["green", "signal"]);
+  const constantOnly = listed("Decider({ conditions: [{ right_operand: { constant: 1, |} }] })");
+  assert.equal(constantOnly.context.kind, "key");
+  assert.deepEqual(constantOnly.items, []);
+  assert.equal(constantOnly.context.suggest, false);
+  assert.deepEqual(names("Decider({ conditions: [{ left_operand: {|}] })"), ["red", "green", "signal"]);
+  assert.deepEqual(names("Decider({ conditions: [{ left_operand: { con| }] })"), []);
+});
+
+test("принятие подсказки Decider сохраняет соседний код и каретку", () => {
+  const beside = createConfigurationEditor({ text: "Deci Arithmetic({ red_input: red_1 })" });
+  const typed = acceptAt(beside, "Deci".length, { kind: "type", name: "Decider" });
+  assert.equal(beside.text, "Decider({\n\t\n}) Arithmetic({ red_input: red_1 })");
+  assert.equal(typed.cursor, "Decider({\n\t".length);
+  assert.equal((beside.text.match(/red_input/g) ?? []).length, 1);
+
+  const condition = "Decider({ conditions: [{ left_op, operation: Decider.Operation.GT }] })";
+  const field = createConfigurationEditor({ text: condition });
+  const inserted = acceptAt(field, condition.indexOf("left_op") + "left_op".length, { kind: "key", name: "left_operand" });
+  assert.equal(field.text, "Decider({ conditions: [{ left_operand: {}, operation: Decider.Operation.GT }] })");
+  assert.equal(field.text[inserted.cursor], "}");
+  assert.equal((field.text.match(/operation:/g) ?? []).length, 1);
+
+  const compare = "Decider({ conditions: [{ operation: decider.operation.gt, logic: Decider.Logic.AND }] })";
+  const sign = createConfigurationEditor({ text: compare });
+  const accepted = acceptAt(sign, compare.indexOf("gt") + "gt".length, {
+    kind: "operation",
+    name: "Decider.Operation.GT",
+    leaf: true,
+  });
+  assert.equal(sign.text, "Decider({ conditions: [{ operation: Decider.Operation.GT, logic: Decider.Logic.AND }] })");
+  assert.equal(sign.text.slice(0, accepted.cursor).endsWith("GT"), true);
+  assert.equal(sign.text.slice(accepted.cursor).startsWith(", logic:"), true);
+  assert.equal(accepted.reopen, false);
+
+  const branch = "Decider({ when_true: [{ signal: Signal.Signals.signal_c, constant: 1 }] })";
+  const signal = createConfigurationEditor({ text: branch });
+  const clock = acceptAt(signal, branch.indexOf("signal_c") + "signal_c".length, {
+    kind: "signal",
+    name: "Signal.Signals.signal_clock",
+    leaf: true,
+  });
+  assert.equal(signal.text, "Decider({ when_true: [{ signal: Signal.Signals.signal_clock, constant: 1 }] })");
+  assert.equal(signal.text.slice(0, clock.cursor).endsWith("signal_clock"), true);
+  assert.equal(signal.text.slice(clock.cursor).startsWith(", constant:"), true);
+  assert.equal((signal.text.match(/constant:/g) ?? []).length, 1);
+
+  const wires = listed("Decider({ red_input: red_|, green_output: green_1 })");
+  const created = wires.editor.applySuggestion({
+    revision: wires.revision,
+    kind: "network",
+    choice: "new",
+    color: "red",
+    name: "red_new",
+    range: wires.context.range,
+    anchor: wires.anchor,
+    selectionStart: wires.offset,
+    selectionEnd: wires.offset,
+  });
+  assert.equal(created.applied, true);
+  assert.equal(created.reopen, false);
+  assert.equal(wires.editor.text, "Decider({ red_input: red_1, green_output: green_1 })");
+  assert.equal(wires.editor.text.slice(0, created.cursor).endsWith("red_1"), true);
+  assert.equal(wires.editor.text.slice(created.cursor).startsWith(", green_output:"), true);
+  assert.equal(wires.editor.text.includes("red_new"), false);
+
+  const open = "Decider({ conditions: [{ operation: Decider.Operation.G";
+  const unfinished = createConfigurationEditor({ text: open });
+  const continued = acceptAt(unfinished, open.length, {
+    kind: "operation",
+    name: "Decider.Operation.GT",
+    leaf: true,
+  });
+  assert.equal(unfinished.text, "Decider({ conditions: [{ operation: Decider.Operation.GT,\n");
+  assert.equal(continued.cursor, unfinished.text.length);
+  assert.equal(continued.reopen, true);
+});

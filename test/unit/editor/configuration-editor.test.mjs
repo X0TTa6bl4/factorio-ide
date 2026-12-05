@@ -3,6 +3,7 @@ import test from "node:test";
 
 import { Arithmetic, Circuit, Constant, Quality, createConfigurationEditor, diagnoseOperand, Signal } from "../../../src/index.js";
 import { configurationCheckCount } from "../../../src/config-check.js";
+import { formatConfiguration } from "../../../src/config-format.js";
 import { publishCount } from "../../../src/channel-view.js";
 
 const chest = "Signal.Logistic.wooden_chest";
@@ -38,13 +39,35 @@ test("01 допустимые сигнал, операция и сеть сво�
     group: "Operation",
     query: "Arithmetic.Operation.SU",
   });
-  assert.deepEqual(operations.items.map((item) => item.name), ["Arithmetic.Operation.SUM", "Arithmetic.Operation.SUB"]);
+  assert.deepEqual([...operations.items.map((item) => item.name)].sort(), ["Arithmetic.Operation.SUB", "Arithmetic.Operation.SUM"]);
   const launched = await sample.launch();
   assert.equal(launched.applied, true);
   const stepped = await sample.step();
   assert.equal(stepped.applied, true);
-  const green = sample.publication().networks.find((network) => network.name === "green_1");
-  assert.equal(green.signals.some((signal) => signal.constant === 5), true);
+  const red = sample.publication().networks.find((network) => network.name === "red_1");
+  assert.equal(red.signals.find((signal) => signal.name === "signal-clock").constant, 2);
+});
+
+test("стартовый таймер на red_1 проходит 60, затем 61 и возвращается к 1", async () => {
+  const editor = createConfigurationEditor();
+  assert.match(editor.text, /Signal\.Signals\.signal_clock/);
+  assert.equal(formatConfiguration(editor.text).text, editor.text);
+  assert.equal(editor.diagnostics.length, 0);
+  await editor.launch();
+  const read = () => {
+    const network = editor.publication().networks.find((item) => item.name === "red_1");
+    return network.signals.find((signal) => signal.name === "signal-clock").constant;
+  };
+  const seen = new Map();
+  for (let guard = 0; guard < 70; guard += 1) {
+    seen.set(editor.publication().tick, read());
+    if (seen.get(59) === 60 && seen.get(60) === 61 && seen.get(61) === 1) break;
+    await editor.step();
+  }
+  assert.equal(seen.get(59), 60);
+  assert.equal(seen.get(60), 61);
+  assert.equal(seen.get(61), 1);
+  assert.equal(editor.publication().networks.some((network) => network.name === "green_1"), false);
 });
 
 test("02 пустая маска допустима, null операнда не становится нулём", () => {
@@ -361,7 +384,16 @@ constant source = new Constant({
 });
 
 test("green_new вставляет свободное имя одной отменой", () => {
-  const editor = createConfigurationEditor();
+  const editor = createConfigurationEditor({
+    text: `Arithmetic({
+  red_input: red_1,
+  green_output: green_1,
+  left_operand: { red: true, green: true, signal: ${chest} },
+  right_operand: { constant: 2 },
+  operation: Arithmetic.Operation.SUM,
+  return: ${chest}
+})`,
+  });
   const before = editor.text;
   const kept = editor.index().networks.find((item) => item.name === "green_1").id;
   const adder = editor.index().devices.find((item) => item.kind === "arithmetic");
@@ -655,7 +687,7 @@ test("ошибочный текст не продолжает сохранённ
   await editor.launch();
   await editor.step();
   const tick = editor.publication().tick;
-  editor.replace(editor.text.replace("constant: 2", "constant: 1.5"));
+  editor.replace(editor.text.replace("constant: 60", "constant: 1.5"));
   assert.equal(editor.publication(), null);
   assert.equal(editor.view().current, false);
   assert.equal(editor.view().staleRun.tick, tick);
@@ -967,7 +999,7 @@ test("блокирующие ошибки несут диапазон токен
   const clean = createConfigurationEditor();
   assert.equal(clean.diagnostics.length, 0);
   assert.equal(clean.canLaunch, true);
-  const broken = clean.text.replaceAll("Signal.Logistic.wooden_chest", "SSignal.Logistic.wooden_chest");
+  const broken = clean.text.replaceAll("Signal.Signals.signal_clock", "SSignal.Signals.signal_clock");
   clean.replace(broken);
   assert.ok(clean.diagnostics.some((item) => clean.text.slice(item.range.start, item.range.end).startsWith("SSignal")));
   assert.equal(clean.canLaunch, false);

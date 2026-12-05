@@ -206,14 +206,15 @@ test("FIRST-2 событие и Constant складываются на t0 нез
 });
 
 test("сообщение видно на следующей границе, перестановка устройств сохраняет трассу", async () => {
+  const targets = new WeakMap();
   class Sender extends EventCombinator {
     main() {
-      if (this.tick === 0) this.send(this.peers.receiver, { type: "go", data: { n: 1 } });
+      if (this.tick === 0) this.send(targets.get(this), { type: "go", data: { n: 1 } });
     }
   }
   class Receiver extends EventCombinator {
     main() {
-      if (this.messages.length === 0) return;
+      if (this.messages.getNew() === null) return;
       this.setOutput(output(true, false, [count(A, 3)]));
     }
   }
@@ -232,8 +233,8 @@ test("сообщение видно на следующей границе, пе
       return: B,
     });
     const devices = { sender, receiver, arithmetic };
+    targets.set(sender, receiver);
     for (const name of order) circuit.add(devices[name]);
-    circuit.setPeers(sender, { receiver });
     const simulation = await circuit.createSimulation();
     const points = [];
     for (let index = 0; index < 4; index += 1) {

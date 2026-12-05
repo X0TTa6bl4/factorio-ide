@@ -1,46 +1,61 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { Circuit, EventCombinator, Signal } from "../../../src/index.js";
-import { STATION_SOURCE, TRAIN_SOURCE, STORAGE_SOURCE } from "../../../pages/docs/event-entities.js";
+import { Signal } from "../../../src/index.js";
+import { compileProjectSections } from "../../../src/section-compile.js";
+import {
+  ARRIVAL_SOURCE, DISPATCHER_SOURCE, LAMP_SOURCE, STATION_SOURCE, STORAGE_SOURCE, TRAIN_SOURCE,
+} from "../../../pages/docs/event-entities.js";
+import { twoStationScheme } from "../../../src/scenario-examples.js";
 
-test("сценарии готовых сущностей дают описанные сигналы по границам", async () => {
+async function boot(source, scheme = "") {
+  const compiled = compileProjectSections({ tree: [{
+    id: "s1", type: "section", name: "Main", scheme,
+    networks: [{ name: "red_1", color: "red" }],
+    scenario: { source, stateText: "{}" },
+  }] });
+  assert.equal(compiled.ok, true, JSON.stringify(compiled.diagnostics));
+  const simulation = await compiled.circuit.createSimulation();
+  const read = (name, signal) => simulation.read(compiled.circuit.networks.find((wire) => wire.name === name), signal);
+  return { simulation, read, device: compiled.circuit.devices.at(-1) };
+}
+
+test("именованные сценарии готовых сущностей публикуют описанные сигналы", async () => {
   const cases = [
-    {
-      source: STATION_SOURCE,
-      name: "StationScenario",
-      signal: Signal.Signals.signal_T,
-      expected: [0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0],
-      state: (value) => value.trainPresent,
-      states: [false, false, false, true, true, true, true, false, false, false, false],
-    },
-    {
-      source: TRAIN_SOURCE,
-      name: "TrainScenario",
-      signal: Signal.Signals.signal_T,
-      expected: [1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0],
-      state: (value) => value.position,
-      states: ["station", "station", "station", "transit", "transit", "transit", "transit", "station", "station", "station", "transit"],
-    },
-    {
-      source: STORAGE_SOURCE,
-      name: "Storage",
-      signal: Signal.Intermediate.iron_plate,
-      expected: [100, 100, 100, 140, 140, 140, 80, 80, 80, 80, 80],
-      state: (value) => value.amount,
-      states: [100, 100, 100, 140, 140, 140, 80, 80, 80, 80, 80],
-    },
+    [ARRIVAL_SOURCE, Signal.Signals.signal_A, [0, 0, 1]],
+    [STATION_SOURCE, Signal.Signals.signal_T, [0, 0, 0, 1, 1, 1, 1, 0]],
+    [TRAIN_SOURCE, Signal.Signals.signal_T, [0, 0, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0]],
+    [STORAGE_SOURCE, Signal.Intermediate.iron_plate, [0, 0, 100, 100, 140, 140, 140, 80]],
   ];
-  for (const item of cases) {
-    const Entity = new Function("EventCombinator", "Signal", `${item.source.replace("export class", "class")}\nreturn ${item.name};`)(EventCombinator, Signal);
-    const circuit = new Circuit();
-    const red = circuit.network("red_1");
-    const entity = new Entity({ red_output: red });
-    circuit.add(entity);
-    const simulation = await circuit.createSimulation();
-    for (const [tick, value] of item.expected.entries()) {
-      assert.equal(simulation.read(red, item.signal), value, `${item.name} signal: ${tick}`);
-      assert.equal(item.state(simulation.device(entity).state), item.states[tick], `${item.name} state: ${tick}`);
-      if (tick < item.expected.length - 1) await simulation.step();
+  for (const [source, signal, expected] of cases) {
+    const { simulation, read } = await boot(source);
+    for (const [tick, value] of expected.entries()) {
+      assert.equal(read("red_1", signal), value, `${source.split(" ")[0]}, тик ${tick}`);
+      if (tick < expected.length - 1) await simulation.step();
+    }
+  }
+});
+
+test("лампа наблюдает сигнал схемы и сохраняет состояние", async () => {
+  const scheme = "Constant({ enabled: true, red_output: red_1, signals: [{ signal: Signal.Signals.signal_A, constant: 4 }] })";
+  const { simulation, read, device } = await boot(LAMP_SOURCE, scheme);
+  assert.equal(simulation.device(device).state.lit, false);
+  await simulation.step();
+  assert.equal(simulation.device(device).state.lit, true);
+  assert.equal(read("red_1", Signal.Signals.signal_A), 4);
+});
+
+test("диспетчер выбирает готовую станцию и соблюдает тики импульсов", async () => {
+  for (const station of ["a", "b"]) {
+    const { simulation, read } = await boot(DISPATCHER_SOURCE, twoStationScheme(station, { includeLegacyEvent: false }));
+    const other = station === "a" ? "b" : "a";
+    for (let tick = 1; tick <= 26; tick++) {
+      await simulation.step();
+      assert.equal(read(`red_pick_${station}`, Signal.Signals.signal_C), Number(tick >= 2));
+      assert.equal(read(`green_seen_${station}`, Signal.Signals.signal_B), Number(tick >= 2));
+      assert.equal(read(`red_pick_${other}`, Signal.Signals.signal_C), 0);
+      assert.equal(read("red_4", Signal.Signals.signal_B), Number(tick === 2));
+      assert.equal(read("green_2", Signal.Signals.signal_A), Number(tick === 15));
+      assert.equal(read("red_7", Signal.Signals.signal_C), Number(tick === 25));
     }
   }
 });

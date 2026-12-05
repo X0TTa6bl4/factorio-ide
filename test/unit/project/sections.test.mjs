@@ -5,6 +5,7 @@ import {
   DEFAULT_SECTION_NAME,
   Signal,
   addProjectSection,
+  CONFIGURATION_EXAMPLE,
   createProjectSession,
   draftProject,
   exampleProject,
@@ -29,9 +30,12 @@ import {
   focusDraftSection,
   moveDraftNode,
   normalizeDraftSnapshot,
+  removeDraftNode,
   renameDraftNode,
   retypeDraftSection,
+  sectionNameProblem,
 } from "../../../src/project-sections.js";
+import { resolveBlockAddress, sectionPath } from "../../../src/section-compile.js";
 
 const signal = { kind: "signal", type: "virtual", name: "signal-A", quality: "normal" };
 
@@ -221,22 +225,22 @@ test("два раздела, вложенная папка и смена тип�
   const inner = addProjectFolder(tree, { name: "Грузовые", parentId: outer.id });
   tree = inner.tree;
   tree = moveTreeNode(tree, "s1", inner.id);
-  tree = renameTreeNode(tree, "s1", "Северная");
+  tree = renameTreeNode(tree, "s1", "North");
   const south = addProjectSection(tree, {
     type: "global-section",
-    name: "Южная",
+    name: "South",
     parentId: inner.id,
     ...southSection(),
   });
   tree = retypeTreeNode(south.tree, south.id, "section");
   tree = retypeTreeNode(tree, south.id, "global-section");
-  tree = renameTreeNode(tree, south.id, "Южный контур");
+  tree = renameTreeNode(tree, south.id, "SouthLoop");
   const draft = draftProject(loaded.document, (project) => { project.tree = tree; });
   const again = readProject(JSON.stringify(readProject(draft).document));
   const north = findTreeNode(again.document.tree, "s1");
   const savedSouth = findTreeNode(again.document.tree, south.id);
   const folder = findTreeNode(again.document.tree, inner.id);
-  assert.equal(north.name, "Северная");
+  assert.equal(north.name, "North");
   assert.equal(north.type, "section");
   assert.equal(north.id, "s1");
   assert.deepEqual(folder.children.map((item) => item.id), ["s1", south.id]);
@@ -254,8 +258,8 @@ test("два раздела, вложенная папка и смена тип�
   assert.throws(
     () => readProject(draftProject(again.document, (project) => {
       project.tree = [
-        { id: "s1", type: "section", name: "Северная", primary: true },
-        { id: "s1", type: "global-section", name: "Копия", networks: [], groups: [], devices: [] },
+        { id: "s1", type: "section", name: "North", primary: true },
+        { id: "s1", type: "global-section", name: "Copy", networks: [], groups: [], devices: [] },
       ];
     })),
     (error) => error.code === "duplicate-id",
@@ -273,24 +277,24 @@ test("черновик хранит оба типа, активный разде
   const parentId = nodeByName(nested.tree, "Грузовые").id;
   snap = addDraftSection(nested, {
     type: "section",
-    name: "Северная",
+    name: "North",
     parentId,
     scheme: "north-code",
     scenario: scenario("export class North {}"),
     book: northBook,
   });
-  snap = renameDraftNode(snap, "s1", "Основная");
-  const created = nodeByName(snap.tree, "Северная");
+  snap = renameDraftNode(snap, "s1", "Primary");
+  const created = nodeByName(snap.tree, "North");
   snap = retypeDraftSection(snap, created.id, "global-section");
   snap = addDraftSection(snap, {
     type: "global-section",
-    name: "Южная",
+    name: "South",
     parentId,
     scheme: "south-code",
     scenario: scenario("export class South {}"),
     book: southBook,
   });
-  const south = nodeByName(snap.tree, "Южная");
+  const south = nodeByName(snap.tree, "South");
   snap = focusDraftSection(snap, south.id);
   const file = encodeDraftFile(snap);
   const decoded = decodeDraftFile(file);
@@ -298,13 +302,13 @@ test("черновик хранит оба типа, активный разде
   assert.equal(JSON.parse(file).format, DRAFT_FILE_FORMAT);
   assert.equal(decoded.snapshot.active, south.id);
   assert.equal(decoded.snapshot.scheme, "south-code");
-  assert.equal(nodeByName(decoded.snapshot.tree, "Южная").type, "global-section");
-  assert.equal(nodeByName(decoded.snapshot.tree, "Южная").book.blocks[0].id, "d7");
-  assert.equal(nodeByName(decoded.snapshot.tree, "Южная").book.blocks[0].bindings[0].port, "green_1");
-  assert.equal(nodeByName(decoded.snapshot.tree, "Северная").scheme, "north-code");
-  assert.equal(nodeByName(decoded.snapshot.tree, "Северная").id, created.id);
-  assert.equal(nodeByName(decoded.snapshot.tree, "Северная").book.blocks[0].source, "export class North {}");
-  assert.equal(nodeByName(decoded.snapshot.tree, "Северная").book.blocks[0].bindings[0].port, "red_4");
+  assert.equal(nodeByName(decoded.snapshot.tree, "South").type, "global-section");
+  assert.equal(nodeByName(decoded.snapshot.tree, "South").book.blocks[0].id, "d7");
+  assert.equal(nodeByName(decoded.snapshot.tree, "South").book.blocks[0].bindings[0].port, "green_1");
+  assert.equal(nodeByName(decoded.snapshot.tree, "North").scheme, "north-code");
+  assert.equal(nodeByName(decoded.snapshot.tree, "North").id, created.id);
+  assert.equal(nodeByName(decoded.snapshot.tree, "North").book.blocks[0].source, "export class North {}");
+  assert.equal(nodeByName(decoded.snapshot.tree, "North").book.blocks[0].bindings[0].port, "red_4");
 
   const old = JSON.stringify({
     format: DRAFT_FILE_FORMAT,
@@ -327,10 +331,216 @@ test("черновик хранит оба типа, активный разде
   const opened = second.load();
   assert.equal(opened.active, south.id);
   assert.equal(opened.scheme, "south-code");
-  assert.equal(nodeByName(opened.tree, "Северная").scheme, "north-code");
+  assert.equal(nodeByName(opened.tree, "North").scheme, "north-code");
   assert.equal(opened.book.blocks[0].source, "export class South {}");
   assert.throws(
     () => moveDraftNode(opened, nodeByName(opened.tree, "Станции").id, nodeByName(opened.tree, "Грузовые").id),
     (error) => error instanceof ConfigError && error.code === "invalid-move",
   );
+});
+
+test("удаление защищает последний раздел и непустую папку и выбирает ближайший", () => {
+  let snap = normalizeDraftSnapshot({ scheme: "main", scenario: scenario("main") });
+  assert.throws(
+    () => removeDraftNode(snap, "s1"),
+    (error) => error instanceof ConfigError && error.code === "last-section",
+  );
+  assert.equal(snap.tree.length, 1);
+  assert.equal(snap.active, "s1");
+
+  const stations = addDraftFolder(snap, { name: "Станции" });
+  const folderId = nodeByName(stations.tree, "Станции").id;
+  snap = addDraftSection(stations, {
+    type: "section",
+    name: "North",
+    parentId: folderId,
+    scheme: "north",
+    scenario: scenario("north"),
+  });
+  const northId = nodeByName(snap.tree, "North").id;
+  snap = addDraftSection(snap, {
+    type: "section",
+    name: "South",
+    parentId: folderId,
+    scheme: "south",
+    scenario: scenario("south"),
+  });
+  const southId = nodeByName(snap.tree, "South").id;
+  snap = addDraftSection(snap, {
+    type: "global-section",
+    name: "Tail",
+    scheme: "tail",
+    scenario: scenario("tail"),
+  });
+  const tailId = nodeByName(snap.tree, "Tail").id;
+
+  assert.throws(
+    () => removeDraftNode(snap, folderId),
+    (error) => error instanceof ConfigError && error.code === "folder-not-empty",
+  );
+  assert.equal(nodeByName(snap.tree, "Станции").children.map((item) => item.name).join(","), "North,South");
+
+  const withoutNorth = removeDraftNode(snap, northId);
+  assert.equal(withoutNorth.active, "s1");
+  assert.equal(withoutNorth.scheme, "main");
+  assert.equal(nodeByName(withoutNorth.tree, "North"), null);
+  assert.equal(nodeByName(withoutNorth.tree, "South").scheme, "south");
+  assert.equal(nodeByName(snap.tree, "North").scheme, "north");
+
+  const afterMain = removeDraftNode(snap, "s1");
+  assert.equal(afterMain.active, northId);
+  assert.equal(afterMain.scheme, "north");
+
+  const afterNorth = removeDraftNode(focusDraftSection(snap, northId), northId);
+  assert.equal(afterNorth.active, southId);
+  assert.equal(afterNorth.scheme, "south");
+
+  const afterSouth = removeDraftNode(focusDraftSection(snap, southId), southId);
+  assert.equal(afterSouth.active, tailId);
+  assert.equal(afterSouth.scheme, "tail");
+
+  const afterTail = removeDraftNode(focusDraftSection(snap, tailId), tailId);
+  assert.equal(afterTail.active, southId);
+  assert.equal(afterTail.scheme, "south");
+
+  const dirty = { ...focusDraftSection(snap, northId), scheme: "north-dirty" };
+  const kept = removeDraftNode(dirty, southId);
+  assert.equal(kept.active, northId);
+  assert.equal(kept.scheme, "north-dirty");
+  assert.equal(nodeByName(kept.tree, "North").scheme, "north-dirty");
+  assert.equal(nodeByName(kept.tree, "South"), null);
+  assert.equal(nodeByName(snap.tree, "South").scheme, "south");
+
+  const empty = addDraftFolder(snap, { name: "Пустая" });
+  const emptyId = nodeByName(empty.tree, "Пустая").id;
+  const cleared = removeDraftNode(empty, emptyId);
+  assert.equal(nodeByName(cleared.tree, "Пустая"), null);
+  assert.equal(cleared.active, empty.active);
+  assert.equal(cleared.scheme, empty.scheme);
+  assert.equal(nodeByName(empty.tree, "Пустая").id, emptyId);
+
+  assert.throws(
+    () => removeDraftNode(snap, "s99"),
+    (error) => error instanceof ConfigError && error.code === "missing-node",
+  );
+});
+
+test("новый проект держит таймер в основной схеме, новый раздел пуст, сохранённый исходник остаётся", () => {
+  const fresh = normalizeDraftSnapshot({ scheme: CONFIGURATION_EXAMPLE, scenario: scenario("") });
+  assert.equal(fresh.tree[0].name, DEFAULT_SECTION_NAME);
+  assert.match(fresh.scheme, /Signal\.Signals\.signal_clock/);
+  const added = addDraftSection(fresh, { name: "Workshop", type: "section" });
+  assert.match(findTreeNode(added.tree, added.active).scheme, /signal_clock/);
+  const extra = added.tree.find((node) => node.name === "Workshop");
+  assert.equal(extra.scheme, "");
+  const saved = normalizeDraftSnapshot({
+    scheme: "Constant({ enabled: true, signals: [] })",
+    scenario: scenario(""),
+  });
+  assert.equal(saved.scheme.includes("signal_clock"), false);
+  assert.equal(saved.tree[0].name, DEFAULT_SECTION_NAME);
+});
+
+test("имя раздела уникально в PascalCase и адрес не зависит от папки", () => {
+  const loaded = readProject(exampleProject());
+  let tree = loaded.document.tree;
+  assert.equal(findTreeNode(tree, "s1").name, "Main");
+  assert.equal(sectionNameProblem("NorthStation", tree), null);
+  assert.equal(sectionNameProblem("Test1", tree), null);
+  assert.equal(sectionNameProblem("north station", tree)?.code, "invalid-name");
+  assert.equal(sectionNameProblem("Северная", tree)?.code, "invalid-name");
+  assert.match(sectionNameProblem("1Station", tree)?.message ?? "", /PascalCase/);
+
+  tree = renameTreeNode(tree, "s1", "NorthStation");
+  const folder = addProjectFolder(tree, { name: "Станции" });
+  tree = folder.tree;
+  tree = moveTreeNode(tree, "s1", folder.id);
+  assert.equal(findTreeNode(tree, "s1").name, "NorthStation");
+  assert.match(sectionPath(tree, "s1"), /Станции/);
+  assert.doesNotMatch(sectionPath(tree, "s1"), /^NorthStation$/);
+
+  const south = addProjectSection(tree, {
+    type: "global-section",
+    name: "South",
+    parentId: null,
+    networks: [],
+    groups: [],
+    devices: [],
+  });
+  tree = moveTreeNode(south.tree, south.id, folder.id);
+  assert.throws(
+    () => addProjectSection(tree, {
+      type: "section",
+      name: "NorthStation",
+      networks: [],
+      groups: [],
+      devices: [],
+    }),
+    (error) => error instanceof ConfigError && error.code === "duplicate-name" && /NorthStation/.test(error.message),
+  );
+  assert.equal(renameTreeNode(tree, "s1", "NorthStation").length > 0, true);
+  assert.throws(
+    () => renameTreeNode(tree, south.id, "NorthStation"),
+    (error) => error.code === "duplicate-name",
+  );
+
+  const snapshot = { tree, active: south.id, scheme: "", scenario: scenario() };
+  const before = resolveBlockAddress(snapshot, "NorthStation.Arrivals");
+  assert.deepEqual(before, { sectionId: "s1", sectionName: "NorthStation", blockName: "Arrivals" });
+  const moved = moveTreeNode(tree, "s1", null);
+  const afterMove = resolveBlockAddress({ ...snapshot, tree: moved, active: "s1" }, "NorthStation.Arrivals");
+  assert.deepEqual(afterMove, before);
+  assert.equal(findTreeNode(moved, "s1").name, "NorthStation");
+  assert.equal(resolveBlockAddress(snapshot, "Missing.Arrivals"), null);
+  assert.equal(resolveBlockAddress(snapshot, "NorthStation.arrivals"), null);
+
+  const bad = draftProject(loaded.document, (project) => {
+    project.tree = [
+      { id: "s1", type: "section", name: "north station", primary: true },
+    ];
+  });
+  assert.throws(
+    () => readProject(bad),
+    (error) => error.code === "invalid-name" && /north station/.test(error.message) && /PascalCase/.test(error.message),
+  );
+  const clash = draftProject(loaded.document, (project) => {
+    project.tree = [
+      { id: "s1", type: "section", name: "NorthStation", primary: true },
+      { id: "s2", type: "global-section", name: "NorthStation", networks: [], groups: [], devices: [] },
+    ];
+  });
+  assert.throws(
+    () => readProject(clash),
+    (error) => error.code === "duplicate-name" && error.message === "Раздел NorthStation уже есть в проекте.",
+  );
+
+  const duplicated = decodeDraftFile(JSON.stringify({
+    format: DRAFT_FILE_FORMAT,
+    version: 1,
+    scheme: "kept",
+    scenario: scenario(),
+    active: "s1",
+    tree: [
+      { id: "s1", type: "section", name: "Workshop", scheme: "kept", scenario: scenario() },
+      { id: "s2", type: "section", name: "Workshop", scheme: "", scenario: scenario() },
+    ],
+  }));
+  assert.equal(duplicated.ok, false);
+  assert.equal(duplicated.code, "duplicate-name");
+  assert.equal(duplicated.message, "Раздел Workshop уже есть в проекте.");
+  const decoded = decodeDraftFile(JSON.stringify({
+    format: DRAFT_FILE_FORMAT,
+    version: 1,
+    scheme: "kept",
+    scenario: scenario(),
+    active: "s2",
+    tree: [
+      { id: "s1", type: "section", name: "NorthStation", scheme: "kept", scenario: scenario() },
+      { id: "s2", type: "global-section", name: "north station", scheme: "", scenario: scenario() },
+    ],
+  }));
+  assert.equal(decoded.ok, false);
+  assert.equal(decoded.code, "invalid-name");
+  assert.match(decoded.message, /north station/);
+  assert.match(decoded.message, /PascalCase/);
 });

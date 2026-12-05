@@ -114,14 +114,14 @@ test("HIST-2 сообщения и пробуждения восстанавли
       main() {
         log.push(`ping:${this.tick}`);
         if (this.tick === 1) {
-          this.send(this.peers.receiver, { type: "ping", data: { n: 1 } });
+          this.send(pong, { type: "ping", data: { n: 1 } });
           this.wakeAt(3);
         }
       }
     }
     class Pong extends EventCombinator {
       main() {
-        log.push(`pong:${this.tick}:${this.messages.map((message) => message.type).join(",")}`);
+        log.push(`pong:${this.tick}:${this.messages.getAll().map((message) => message.type).join(",")}`);
       }
     }
     class Watch extends EventCombinator {
@@ -298,7 +298,7 @@ test("HIST-6 очередь читается из снимка, reset остав
 
     main() {
       log.push(`main:${this.tick}`);
-      if (this.tick === 1) this.send(this.peers.receiver, { type: "ping", data: { n: 4 } });
+      if (this.tick === 1) this.send(pong, { type: "ping", data: { n: 4 } });
     }
   }
   class Pong extends EventCombinator {

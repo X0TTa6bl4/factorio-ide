@@ -530,9 +530,10 @@ test("SCH-9 первая очередь считает два константн
 });
 
 test("SCH-10 полный и оптимизированный проходы совпадают на каждой границе", async () => {
+  const targets = new WeakMap();
   class Hold extends EventCombinator {
     main() {
-      const message = this.messages[0];
+      const message = this.messages.getNew();
       this.state = { heard: message ? message.type : null, seen: this.tick };
       if (this.tick === 0) this.setOutput({ red: true, green: false, signals: [count(K, 5)] });
     }
@@ -546,7 +547,7 @@ test("SCH-10 полный и оптимизированный проходы с�
       this.state = { n: (this.state.n ?? 0) + 1 };
       this.random();
       if (this.tick === 1) {
-        this.send(this.peers.receiver, { type: "go", data: { ok: true } });
+        this.send(targets.get(this), { type: "go", data: { ok: true } });
         this.pulse({ red: true, green: false, signals: [count(L, 2)] }, 1);
         this.wakeAt(4);
       }
@@ -621,7 +622,7 @@ test("SCH-10 полный и оптимизированный проходы с�
     const ping = new Ping({ red_output: events, run: quiet });
     circuit.add(hold);
     circuit.add(ping);
-    circuit.setPeers(ping, { receiver: hold });
+    targets.set(ping, hold);
     return circuit;
   }
   const full = await build().createSimulation({ scheduler: "full", historyLimit: 8 });

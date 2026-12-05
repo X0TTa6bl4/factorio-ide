@@ -131,7 +131,7 @@ export class Arrival extends EventCombinator {
   assert.equal(compiled.className, "Arrival");
   assert.match(compiled.moduleSource, /^class Arrival extends EventCombinator/m);
   assert.match(compiled.moduleSource, /export const devices = \[Arrival\]/);
-  assert.match(compiled.moduleSource, /import \{ EventCombinator, Signal \} from "https:\/\/example\.test\/src\/index\.js";\n\/\/# sourceURL=scenario\.js\n$/);
+  assert.match(compiled.moduleSource, /import \{ EventCombinator, Network, Signal \} from "https:\/\/example\.test\/src\/index\.js";\n\/\/# sourceURL=scenario\.js\n$/);
   assert.equal(readTimeoutMs(0).code, "invalid-executor");
   assert.equal(readTimeoutMs(1.5).ok, false);
   assert.equal(readTimeoutMs(1).timeoutMs, 1);
@@ -143,7 +143,7 @@ export class Arrival extends EventCombinator {
   assert.equal(readScenarioSettings({ everyTick: true, inputChanged: false, stateText: "1e309" }).code, "invalid-state");
   assert.deepEqual(formatDiagnostic(null), {
     code: "script-error",
-    message: "Сценарий остановился. Причина не распознана; проверьте init и main.",
+    message: "Сценарий остановился. Причина не распознана; проверьте init, before и after.",
     deviceId: "",
     tick: "",
     location: "",

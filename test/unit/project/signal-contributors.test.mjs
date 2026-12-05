@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { INT32_MAX, INT32_MIN } from "../../../src/int32.js";
+import { INT32_MAX, INT32_MIN, addInt32 } from "../../../src/int32.js";
 import { createSectionRun } from "../../../src/section-compile.js";
 import { normalizeDraftSnapshot } from "../../../src/project-sections.js";
 
@@ -184,11 +184,11 @@ function stations() {
       type: "folder",
       name: "Станции",
       children: [
-        section({ id: "s1", type: "section", name: "Северная", scheme: northScheme() }),
+        section({ id: "s1", type: "section", name: "North", scheme: northScheme() }),
         section({
           id: "s2",
           type: "section",
-          name: "Южная",
+          name: "South",
           scheme: southScheme(),
           book: book("feed", FEED, [binding("b1", "red_2", "red_2", "red")], [
             { id: "seen-b1", name: "red_2", color: "red" },
@@ -204,7 +204,7 @@ function stations() {
         section({
           id: "s3",
           type: "global-section",
-          name: "Диспетчерская",
+          name: "Dispatch",
           scheme: deskScheme(),
           book: book("router", ROUTER, [
             binding("b1", "north_out", "green_1"),
@@ -236,8 +236,8 @@ function faces(report) {
   }));
 }
 
-async function launched(snapshot) {
-  const run = createSectionRun({ seed: 1 });
+async function launched(snapshot, options = {}) {
+  const run = createSectionRun({ seed: 1, ...options });
   const result = await run.launch(snapshot);
   assert.equal(result.applied, true, (result.diagnostics ?? []).map((item) => item.message).join("\n") || result.message || "");
   return { run, publication: result.publication };
@@ -257,9 +257,10 @@ test("глобальный signal-A собирает выходы +2 и +5 и н
   assert.equal(report.total, 7);
   assert.equal(report.sum, report.total);
   assert.equal(row.constant, 7);
+  assert.deepEqual(row.sources, report.rows);
   assert.deepEqual(faces(report), [
-    { path: "Станции / Северная", label: "ready_north · Constant", port: "green_output", value: 2 },
-    { path: "Станции / Южная", label: "dispatch · Arithmetic", port: "green_output", value: 5 },
+    { path: "Станции / North", label: "North.C1", port: "green_output", value: 2 },
+    { path: "Станции / South", label: "South.A1", port: "green_output", value: 5 },
   ]);
   assert.equal(report.rows.some((item) => item.label.includes("watch")), false);
   assert.equal(report.rows.some((item) => item.port === "red_output"), false);
@@ -274,7 +275,7 @@ test("глобальный signal-A собирает выходы +2 и +5 и н
     quality: redSignal.quality,
   });
   assert.deepEqual(faces(redReport), [
-    { path: "Станции / Южная", label: "dispatch · Arithmetic", port: "red_output", value: 5 },
+    { path: "Станции / South", label: "South.A1", port: "red_output", value: 5 },
   ]);
   assert.equal(redReport.sum, redSignal.constant);
 
@@ -300,8 +301,8 @@ test("шаг меняет вклад +5 на −1, шаг назад и новы
   assert.equal(changed.total, 1);
   assert.equal(changed.sum, 1);
   assert.deepEqual(faces(changed), [
-    { path: "Станции / Северная", label: "ready_north · Constant", port: "green_output", value: 2 },
-    { path: "Станции / Южная", label: "dispatch · Arithmetic", port: "green_output", value: -1 },
+    { path: "Станции / North", label: "North.C1", port: "green_output", value: 2 },
+    { path: "Станции / South", label: "South.A1", port: "green_output", value: -1 },
   ]);
 
   await run.back();
@@ -332,10 +333,9 @@ test("два Constant различимы, именованный выход со
   assert.equal(sameType.sum, sameType.total);
   assert.equal(sameType.total, 7);
   assert.equal(sameType.rows.length, 2);
-  assert.equal(new Set(sameType.rows.map((row) => row.label)).size, 2);
-  assert.equal(sameType.rows.every((row) => row.label.includes("Constant")), true);
-  assert.equal(sameType.rows.some((row) => row.label.startsWith("marker ·")), true);
-  assert.equal(sameType.rows.some((row) => row.name === null && row.label.endsWith(row.deviceId)), true);
+  assert.deepEqual(sameType.rows.map((row) => row.label), ["North.C2", "North.C3"]);
+  assert.equal(sameType.rows.some((row) => row.name === "marker"), true);
+  assert.equal(sameType.rows.some((row) => row.name === null), true);
 
   const routed = channel(run.publication, "green_1", "signal-C");
   const eventRow = run.contributors({
@@ -345,7 +345,7 @@ test("два Constant различимы, именованный выход со
     quality: routed.row.quality,
   });
   assert.deepEqual(faces(eventRow), [
-    { path: "Управление / Диспетчерская", label: "router · EventCombinator", port: "north_out", value: 4 },
+    { path: "Управление / Dispatch", label: "router · EventCombinator", port: "north_out", value: 4 },
   ]);
   assert.equal(eventRow.rows.some((row) => row.port === "south_out"), false);
   const other = run.publication.networks.find((item) => item.name === "green_4");
@@ -365,7 +365,7 @@ test("одноимённые локальные сети не смешивают
     section({
       id: "s1",
       type: "section",
-      name: "Северная",
+      name: "North",
       scheme: `constant north = new Constant({
   enabled: true,
   green_output: green_1,
@@ -375,7 +375,7 @@ test("одноимённые локальные сети не смешивают
     section({
       id: "s2",
       type: "section",
-      name: "Южная",
+      name: "South",
       scheme: `constant south = new Constant({
   enabled: true,
   green_output: green_1,
@@ -395,7 +395,7 @@ test("одноимённые локальные сети не смешивают
     quality: signal.quality,
   });
   assert.deepEqual(faces(report), [
-    { path: "Северная", label: "north · Constant", port: "green_output", value: 3 },
+    { path: "North", label: "North.C1", port: "green_output", value: 3 },
   ]);
   assert.equal(report.sum, 3);
 });
@@ -405,7 +405,7 @@ test("удерживаемый выход и импульс складывают
     section({
       id: "s1",
       type: "global-section",
-      name: "Линия",
+      name: "Line",
       scheme: `event burst = new EventCombinator({
   run: { every_tick: true, input_changed: false },
   state: {}
@@ -439,7 +439,7 @@ test("удерживаемый выход и импульс складывают
     section({
       id: "s1",
       type: "global-section",
-      name: "Край",
+      name: "Edge",
       scheme: `constant left = new Constant({
   enabled: true,
   green_output: green_1,
@@ -464,4 +464,263 @@ constant right = new Constant({
   assert.equal(report.total, INT32_MIN);
   assert.equal(report.sum, INT32_MIN);
   assert.deepEqual(report.rows.map((row) => row.value).sort((left, right) => left - right), [1, INT32_MAX]);
+});
+
+function sourceSum(signal) {
+  let sum = 0;
+  for (const row of signal.sources ?? []) sum = addInt32(sum, row.value);
+  return sum;
+}
+
+function findSignal(publication, predicate) {
+  const network = publication.networks.find(predicate);
+  assert.ok(network, "сеть не найдена");
+  return network;
+}
+
+function signalOn(network, name, quality = "normal") {
+  return network.signals.find((item) => item.name === name && item.quality === quality) ?? null;
+}
+
+test("общая сеть хранит итог 0 и вклады Test1.A1 и Test2.D2 на одной границе", async () => {
+  const snapshot = project([
+    {
+      id: "f1",
+      type: "folder",
+      name: "Yard",
+      children: [
+        section({
+          id: "s1",
+          type: "section",
+          name: "Test1",
+          scheme: `arithmetic plus = new Arithmetic({
+  green_output: green_1,
+  left_operand: { constant: 1 },
+  right_operand: { constant: 0 },
+  operation: Arithmetic.Operation.SUM,
+  return: Signal.Signals.signal_A
+})`,
+        }),
+        section({
+          id: "s2",
+          type: "global-section",
+          name: "Test2",
+          scheme: `constant seed = new Constant({
+  enabled: true,
+  green_output: green_9,
+  signals: [{ signal: Signal.Signals.signal_B, constant: 1 }]
+})
+decider minus = new Decider({
+  green_input: green_9,
+  green_output: green_1,
+  conditions: [{
+    left_operand: { red: false, green: true, signal: Signal.Signals.signal_B },
+    operation: Decider.Operation.GT,
+    right_operand: { constant: 0 }
+  }],
+  when_true: [{ signal: Signal.Signals.signal_A, constant: -1 }]
+})`,
+        }),
+      ],
+    },
+  ], "s1");
+  const { run } = await launched(snapshot);
+  const before = findSignal(run.publication, (item) => item.scope === "global" && item.name === "green_1");
+  assert.equal(signalOn(before, "signal-A"), null);
+  await run.step();
+  const held = run.publication;
+  const network = findSignal(held, (item) => item.scope === "global" && item.name === "green_1");
+  const row = signalOn(network, "signal-A");
+  assert.equal(held.tick, 1);
+  assert.equal(row.constant, 0);
+  assert.equal(sourceSum(row), 0);
+  assert.deepEqual(row.sources.map((item) => ({ label: item.label, port: item.port, value: item.value })), [
+    { label: "Test1.A1", port: "green_output", value: 1 },
+    { label: "Test2.D2", port: "green_output", value: -1 },
+  ]);
+  assert.equal(row.sources.every((item) => item.path.startsWith("Yard / ")), true);
+  assert.equal(row.sources.every((item) => item.label.includes("Yard") === false), true);
+  const rare = signalOn(network, "signal-A", "rare");
+  assert.equal(rare, null);
+  const report = run.contributors({
+    networkId: network.id,
+    type: row.type,
+    name: row.name,
+    quality: row.quality,
+  });
+  assert.equal(report.tick, held.tick);
+  assert.equal(report.total, row.constant);
+  assert.deepEqual(report.rows, row.sources);
+
+  await run.step();
+  assert.equal(held.tick, 1);
+  assert.equal(signalOn(findSignal(held, (item) => item.id === network.id), "signal-A").constant, 0);
+  const later = findSignal(run.publication, (item) => item.id === network.id);
+  assert.equal(run.publication.tick, 2);
+  assert.equal(signalOn(later, "signal-A").constant, 0);
+  run.retire();
+  assert.equal(run.publication, null);
+  assert.equal(run.combinatorIndex, null);
+});
+
+test("качество и одноимённые сети не смешивают вклады", async () => {
+  const shared = project([
+    section({
+      id: "s1",
+      type: "section",
+      name: "Qual1",
+      scheme: `constant both = new Constant({
+  enabled: true,
+  green_output: green_1,
+  signals: [
+    { signal: Signal.Intermediate.iron_plate, constant: 1 },
+    { signal: Signal.Intermediate.iron_plate.withQuality(Quality.RARE), constant: 1 }
+  ]
+})`,
+    }),
+    section({
+      id: "s2",
+      type: "global-section",
+      name: "Qual2",
+      scheme: `constant rare = new Constant({
+  enabled: true,
+  green_output: green_1,
+  signals: [{ signal: Signal.Intermediate.iron_plate.withQuality(Quality.RARE), constant: -1 }]
+})`,
+    }),
+  ], "s1");
+  const qualities = await launched(shared, { profile: "space-age" });
+  const global = findSignal(qualities.run.publication, (item) => item.scope === "global" && item.name === "green_1");
+  const normal = signalOn(global, "iron-plate", "normal");
+  const rare = signalOn(global, "iron-plate", "rare");
+  assert.equal(normal.constant, 1);
+  assert.deepEqual(normal.sources.map((item) => item.label), ["Qual1.C1"]);
+  assert.equal(rare.constant, 0);
+  assert.equal(sourceSum(rare), 0);
+  assert.deepEqual(rare.sources.map((item) => ({ label: item.label, value: item.value })), [
+    { label: "Qual1.C1", value: 1 },
+    { label: "Qual2.C1", value: -1 },
+  ]);
+
+  const locals = project([
+    section({
+      id: "s1",
+      type: "section",
+      name: "Alpha",
+      scheme: `constant up = new Constant({
+  enabled: true,
+  green_output: green_1,
+  signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]
+})
+constant down = new Constant({
+  enabled: true,
+  green_output: green_1,
+  signals: [{ signal: Signal.Signals.signal_A, constant: -1 }]
+})`,
+    }),
+    section({
+      id: "s2",
+      type: "section",
+      name: "Beta",
+      scheme: `constant only = new Constant({
+  enabled: true,
+  green_output: green_1,
+  signals: [{ signal: Signal.Signals.signal_A, constant: 4 }]
+})`,
+    }),
+  ], "s1");
+  const split = await launched(locals);
+  const alpha = findSignal(split.run.publication, (item) => item.sectionId === "s1" && item.name === "green_1");
+  const beta = findSignal(split.run.publication, (item) => item.sectionId === "s2" && item.name === "green_1");
+  assert.notEqual(alpha.id, beta.id);
+  const cancelled = signalOn(alpha, "signal-A");
+  assert.equal(cancelled.constant, 0);
+  assert.deepEqual(cancelled.sources.map((item) => ({ label: item.label, value: item.value })), [
+    { label: "Alpha.C1", value: 1 },
+    { label: "Alpha.C2", value: -1 },
+  ]);
+  const kept = signalOn(beta, "signal-A");
+  assert.equal(kept.constant, 4);
+  assert.deepEqual(kept.sources.map((item) => item.label), ["Beta.C1"]);
+  assert.equal(kept.sources.some((item) => item.label.startsWith("Alpha")), false);
+});
+
+test("снятый вклад исчезает, адрес блока и второй выход остаются на своей границе", async () => {
+  const snapshot = project([
+    section({
+      id: "s1",
+      type: "global-section",
+      name: "Hold",
+      scheme: `constant side = new Constant({
+  enabled: true,
+  green_output: green_2,
+  signals: [{ signal: Signal.Signals.signal_C, constant: 1 }]
+})
+constant base = new Constant({
+  enabled: true,
+  green_output: green_1,
+  signals: [{ signal: Signal.Signals.signal_B, constant: 2 }]
+})
+arithmetic twin = new Arithmetic({
+  red_output: red_1,
+  green_output: green_3,
+  left_operand: { constant: 3 },
+  right_operand: { constant: 0 },
+  operation: Arithmetic.Operation.SUM,
+  return: Signal.Signals.signal_A
+})`,
+      scenario: scenario(`Pulse {
+  before() {
+    if (this.tick === 1) {
+      Network.green_1.set(Signal.Signals.signal_A, 5);
+      Network.green_2.set(Signal.Signals.signal_A, 8);
+    }
+    if (this.tick === 2) Network.green_1.set(Signal.Signals.signal_A, 0);
+  }
+}`),
+    }),
+  ], "s1");
+  const { run } = await launched(snapshot);
+  const quiet = findSignal(run.publication, (item) => item.name === "green_1");
+  assert.equal(signalOn(quiet, "signal-A"), null);
+  await run.step();
+  const arithmetic = run.publication;
+  assert.equal(arithmetic.tick, 1);
+  assert.equal(signalOn(findSignal(arithmetic, (item) => item.name === "green_1"), "signal-A"), null);
+  assert.equal(signalOn(findSignal(arithmetic, (item) => item.name === "green_3"), "signal-A").sources[0].port, "green_output");
+  assert.equal(signalOn(findSignal(arithmetic, (item) => item.name === "red_1"), "signal-A").sources[0].port, "red_output");
+  assert.equal(signalOn(findSignal(arithmetic, (item) => item.name === "green_3"), "signal-A").sources[0].label, "Hold.A3");
+  await run.step();
+  const first = run.publication;
+  const green = findSignal(first, (item) => item.name === "green_1");
+  const other = findSignal(first, (item) => item.name === "green_2");
+  const added = signalOn(green, "signal-A");
+  const copied = signalOn(other, "signal-A");
+  assert.equal(first.tick, 2);
+  assert.equal(added.constant, 5);
+  assert.deepEqual(added.sources.map((item) => ({ label: item.label, port: item.port, value: item.value })), [
+    { label: "Hold.Pulse", port: "green_1", value: 5 },
+  ]);
+  assert.equal(copied.constant, 8);
+  assert.deepEqual(copied.sources.map((item) => ({ label: item.label, port: item.port, value: item.value })), [
+    { label: "Hold.Pulse", port: "green_2", value: 8 },
+  ]);
+  assert.equal(arithmetic.tick, 1);
+
+  await run.step();
+  const second = run.publication;
+  assert.equal(first.tick, 2);
+  assert.equal(signalOn(findSignal(first, (item) => item.name === "green_1"), "signal-A").constant, 5);
+  assert.equal(second.tick, 3);
+  assert.equal(signalOn(findSignal(second, (item) => item.name === "green_1"), "signal-A"), null);
+  assert.equal(signalOn(findSignal(second, (item) => item.name === "green_2"), "signal-A").constant, 8);
+  assert.equal(signalOn(findSignal(second, (item) => item.name === "green_3"), "signal-A").sources[0].label, "Hold.A3");
+
+  await run.back();
+  const restored = findSignal(run.publication, (item) => item.name === "green_1");
+  assert.equal(run.publication.tick, 2);
+  assert.equal(signalOn(restored, "signal-A").constant, 5);
+  assert.equal(signalOn(restored, "signal-A").sources[0].label, "Hold.Pulse");
+  run.retire();
+  assert.equal(run.publication, null);
 });

@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { annotateChannels } from "../../../src/channel-view.js";
-import { Circuit, createNetworkEditor } from "../../../src/index.js";
+import { Circuit, createConfigurationEditor, createNetworkEditor } from "../../../src/index.js";
+import { eventCompletion } from "../../../src/event-complete.js";
 import { throwsCode } from "../signals/support.mjs";
 
 const LINKED = `// red_1
@@ -521,4 +522,57 @@ test("публикация сетей сохраняет тип и качест�
   assert.equal(found("item", "rare").constant, 9);
   assert.equal(found("item", "rare").label, "iron-plate/rare");
   assert.equal(labeled.filter((item) => item.name === "crude-oil").length, 2);
+});
+
+test("схема предлагает сеть из общего каталога раздела", () => {
+  const text = "constant lamp = new Constant({\n  green_output: \n})\n";
+  const editor = createConfigurationEditor({ text });
+  editor.setWireScope(() => ({
+    reserved: ["green_1", "red_1"],
+    shared: [{ name: "red_1", color: "red", id: "n2", scope: "global" }],
+    local: [{ name: "green_1", color: "green", id: "n1", scope: "local" }],
+  }));
+  const offset = editor.text.indexOf("green_output:") + "green_output:".length;
+  const listed = editor.suggestions({ offset, selectionEnd: offset });
+  assert.equal(listed.context.kind, "network");
+  assert.equal(listed.items.some((item) => item.name === "green_1"), true);
+  assert.equal(listed.items.some((item) => item.name === "red_1"), false);
+  const applied = editor.applySuggestion({
+    revision: listed.revision,
+    kind: "network",
+    choice: "network",
+    name: "green_1",
+    color: "green",
+    range: listed.context.range,
+    anchor: listed.anchor,
+    selectionStart: offset,
+    selectionEnd: offset,
+  });
+  assert.equal(applied.applied, true);
+  assert.match(editor.text, /green_output:\s*green_1/);
+});
+
+test("после Network. видны сети каталога и Создать сеть", () => {
+  const wires = [
+    { name: "green_1", color: "green", scope: "local", id: "n1" },
+    { name: "red_1", color: "red", scope: "global", id: "n2" },
+  ];
+  const open = eventCompletion("Network.", "Network.".length, "Network.".length, wires);
+  assert.equal(open.context.kind, "network");
+  assert.equal(open.context.suggest, true);
+  assert.equal(open.items.some((item) => item.kind === "network" && item.name === "green_1"), true);
+  assert.equal(open.items.some((item) => item.kind === "network" && item.name === "red_1" && item.label === "Глобальная сеть"), true);
+  const created = open.items.filter((item) => item.kind === "create");
+  assert.deepEqual(created.map((item) => item.display), ["Создать сеть", "Создать сеть"]);
+  assert.deepEqual(created.map((item) => item.value), ["green_2", "red_2"]);
+
+  const green = eventCompletion("Network.g", "Network.g".length, "Network.g".length, wires);
+  assert.equal(green.items.some((item) => item.name === "green_1"), true);
+  assert.equal(green.items.some((item) => item.name === "red_1"), false);
+  assert.equal(green.items.filter((item) => item.kind === "create").length, 1);
+  assert.equal(green.items.find((item) => item.kind === "create").value, "green_2");
+
+  const hidden = eventCompletion("// Network.", "// Network.".length, "// Network.".length, wires);
+  assert.equal(hidden.context.kind, "none");
+  assert.equal(hidden.items.length, 0);
 });

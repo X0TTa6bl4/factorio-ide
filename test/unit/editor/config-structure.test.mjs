@@ -165,6 +165,7 @@ test("Enter ставит запятую и отступ и не трогает �
   assert.equal(type("Arithmetic({\n\tred_input: nu|ll\n})", null, [], "insertLineBreak"), null);
   assert.equal(type("Arithmetic({\n\tred_input: |\n})", null, [], "insertLineBreak"), null);
   assert.equal(type("Arithmetic({\n\treturn: Signal.|\n})", null, [], "insertLineBreak"), null);
+  assert.equal(typed("Arithmetic({\n\t|", null, [], "insertLineBreak").shown, "Arithmetic({\n\t\n\t|");
 });
 
 test("Enter внутри объекта массива правит объект, после элемента создаёт следующий", () => {
