@@ -166,6 +166,8 @@ export function measureCaretRect(textarea, edge = "start") {
   mirror.style.font = style.font;
   mirror.style.lineHeight = style.lineHeight;
   mirror.style.letterSpacing = style.letterSpacing;
+  mirror.style.fontVariantLigatures = style.fontVariantLigatures;
+  mirror.style.fontFeatureSettings = style.fontFeatureSettings;
   mirror.style.tabSize = style.tabSize || "2";
   const caretAt = edge === "focus" && textarea.selectionDirection === "backward"
     ? textarea.selectionStart

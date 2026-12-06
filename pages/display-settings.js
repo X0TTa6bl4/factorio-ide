@@ -359,6 +359,9 @@ export function mountDisplaySettings(options = {}) {
 
   button.addEventListener("click", () => {
     menu.open = false;
+    // toggle у details приходит отдельной задачей. Снять inert меню нужно до окна,
+    // иначе после Escape поле схемы остаётся внутри inert и не принимает замену текста.
+    if (!menu.open) menu.dispatchEvent(new Event("toggle"));
     showPageDialog(dialog);
     const chosen = form.querySelector("input[name='code-font']:checked");
     (chosen ?? form.querySelector("input[name='code-font']"))?.focus();

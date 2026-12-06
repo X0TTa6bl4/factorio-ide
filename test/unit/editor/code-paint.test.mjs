@@ -90,6 +90,34 @@ test("сценарий отличает ключевые слова JavaScript �
   assert.deepEqual(marked(parts, "str"), ["\"a<b\""]);
 });
 
+test("методы сценария окрашены отдельно от имён, строки и комментария", () => {
+  const text = [
+    "Block {",
+    "\tbefore() {",
+    "\t\tif (this.tick === 2) quiet = 1",
+    "\t}",
+    "\tafter() {}",
+    "\tgate() {",
+    "\t\tconst note = \"before()\"",
+    "\t\t// after()",
+    "\t}",
+    "}",
+  ].join("\n");
+  const parts = paintJavaScript(text);
+  assert.equal(parts.map((part) => part.text).join(""), text);
+  assert.ok(parts.some((part) => part.className === "method" && part.text === "before"));
+  assert.ok(parts.some((part) => part.className === "method" && part.text === "after"));
+  assert.ok(parts.some((part) => part.className === "method" && part.text === "gate"));
+  assert.equal(parts.some((part) => part.className === "method" && part.text === "quiet"), false);
+  assert.equal(parts.some((part) => part.className === "method" && part.text === "note"), false);
+  assert.ok(parts.some((part) => part.className === "str" && part.text.includes("before()")));
+  assert.ok(parts.some((part) => part.className === "cmt" && part.text.includes("after()")));
+  const start = text.indexOf("quiet");
+  const marked = paintJavaScript(text, [{ range: { start, end: start + "quiet".length }, precise: true }]);
+  assert.equal(marked.map((part) => part.text).join(""), text);
+  assert.equal(marked.filter((part) => part.className.split(" ").includes("err")).map((part) => part.text).join(""), "quiet");
+});
+
 test("ошибка блока отмечает строку заголовка и не подчёркивает значение", () => {
   const text = "Decider({ conditions: [] })\nConstant({ enabled: true, signals: [] })";
   const header = text.indexOf("Decider");

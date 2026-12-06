@@ -86,6 +86,9 @@ async function layerState(page) {
     mirror.style.padding = areaStyle.padding;
     mirror.style.font = areaStyle.font;
     mirror.style.lineHeight = areaStyle.lineHeight;
+    mirror.style.letterSpacing = areaStyle.letterSpacing;
+    mirror.style.fontVariantLigatures = areaStyle.fontVariantLigatures;
+    mirror.style.fontFeatureSettings = areaStyle.fontFeatureSettings;
     mirror.style.tabSize = areaStyle.tabSize || "2";
     const mark = document.createElement("span");
     mark.textContent = "\u200b";
@@ -254,6 +257,9 @@ test("размер, перенос и слои на широком и узком
         mirror.style.padding = style.padding;
         mirror.style.font = style.font;
         mirror.style.lineHeight = style.lineHeight;
+        mirror.style.letterSpacing = style.letterSpacing;
+        mirror.style.fontVariantLigatures = style.fontVariantLigatures;
+        mirror.style.fontFeatureSettings = style.fontFeatureSettings;
         mirror.style.tabSize = style.tabSize || "2";
         const mark = document.createElement("span");
         mark.textContent = "\u200b";
@@ -414,7 +420,8 @@ async function metric(page, selector) {
     const gutterSum = numbers.reduce((sum, node) => sum + node.getBoundingClientRect().height, 0);
     const lastNumber = numbers.at(-1)?.getBoundingClientRect() ?? null;
     const marks = [...paint.querySelectorAll(".err, .err-point")].map((node) => node.getBoundingClientRect());
-    const probe = [...document.querySelectorAll(".fl-editor__probe")].find((node) => node.style.font);
+    const probe = [...document.querySelectorAll(".fl-editor__probe")].find((node) => node.style.fontSize === style.fontSize)
+      ?? document.querySelector(".fl-editor__probe");
     const probeStyle = probe ? getComputedStyle(probe) : null;
     return {
       unit,

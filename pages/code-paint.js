@@ -535,6 +535,7 @@ function syncProbe(probe, textarea, style) {
   probe.style.font = style.font;
   probe.style.lineHeight = style.lineHeight;
   probe.style.letterSpacing = style.letterSpacing;
+  probe.style.fontVariantLigatures = style.fontVariantLigatures;
   probe.style.tabSize = style.tabSize || "2";
   probe.style.paddingTop = style.paddingTop;
   probe.style.paddingRight = style.paddingRight;

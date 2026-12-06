@@ -1,5 +1,7 @@
 /** Боковое меню: та же кнопка, панель под ней, без верхнего слоя dialog. */
 
+import { inertRoots, retainInert } from "./inert-lock.js";
+
 const DOCK_QUERY = "(max-width: 900px), (max-height: 500px)";
 let panelSerial = 0;
 
@@ -126,28 +128,14 @@ export function mountDetailsMenu(menu) {
   placeSide(menu);
   syncDock(menu);
 
-  const inerted = [];
+  let releaseInert = () => {};
   let locking = false;
 
   function setInert(on) {
-    if (on) {
-      const path = new Set();
-      for (let node = menu; node && node !== doc.body; node = node.parentElement) path.add(node);
-      const walk = (parent) => {
-        for (const child of parent.children) {
-          if (child === menu || menu.contains(child)) continue;
-          if (path.has(child)) walk(child);
-          else if (!child.inert) {
-            child.inert = true;
-            inerted.push(child);
-          }
-        }
-      };
-      walk(doc.body);
-      return;
-    }
-    for (const child of inerted) child.inert = false;
-    inerted.length = 0;
+    releaseInert();
+    releaseInert = () => {};
+    if (!on) return;
+    releaseInert = retainInert(inertRoots(menu));
   }
 
   function lockScroll(on) {

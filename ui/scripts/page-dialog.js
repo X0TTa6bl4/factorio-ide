@@ -1,5 +1,7 @@
 /** Окно в слое страницы: фон, фокус и Escape без верхнего слоя showModal(). */
 
+import { inertRoots, retainInert } from "./inert-lock.js";
+
 const sessions = new WeakMap();
 
 function focusable(dialog) {
@@ -15,8 +17,8 @@ function release(dialog) {
   const doc = dialog.ownerDocument;
   const session = sessions.get(dialog);
   if (!session) return;
-  for (const child of session.inerted) child.inert = false;
-  session.inerted.length = 0;
+  session.releaseInert?.();
+  session.releaseInert = null;
   if (!doc.querySelector("dialog.fl-dialog--page[open]")) {
     doc.documentElement.classList.remove("fl-dialog-open");
   }
@@ -25,19 +27,8 @@ function release(dialog) {
 function hold(dialog) {
   const doc = dialog.ownerDocument;
   const session = sessions.get(dialog);
-  const path = new Set();
-  for (let node = dialog; node && node !== doc.body; node = node.parentElement) path.add(node);
-  const walk = (parent) => {
-    for (const child of parent.children) {
-      if (child === dialog || child === session.backdrop) continue;
-      if (path.has(child)) walk(child);
-      else if (!child.inert) {
-        child.inert = true;
-        session.inerted.push(child);
-      }
-    }
-  };
-  walk(doc.body);
+  session.releaseInert?.();
+  session.releaseInert = retainInert(inertRoots(dialog, [session.backdrop]));
   doc.documentElement.classList.add("fl-dialog-open");
 }
 
@@ -51,7 +42,7 @@ function ensure(dialog) {
   backdrop.hidden = true;
   backdrop.setAttribute("aria-hidden", "true");
   dialog.before(backdrop);
-  const session = { backdrop, inerted: [], opener: null };
+  const session = { backdrop, releaseInert: null, opener: null };
   sessions.set(dialog, session);
   dialog.classList.add("fl-dialog--page");
   dialog.addEventListener("close", () => {
@@ -70,7 +61,8 @@ function ensure(dialog) {
     if (dialog.querySelector("[data-select][data-open='true']")) return;
     event.preventDefault();
     event.stopPropagation();
-    dialog.close();
+    release(dialog);
+    if (dialog.open) dialog.close();
   }, true);
   dialog.addEventListener("keydown", (event) => {
     if (!dialog.open || event.key !== "Tab") return;

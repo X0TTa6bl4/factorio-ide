@@ -120,7 +120,8 @@ export function mountDocumentation(root) {
     const status = block.querySelector("[data-doc-copy-status]");
     try {
       const area = block.querySelector("textarea");
-      const source = area ? area.value : block.querySelector("code").textContent;
+      const code = block.querySelector("code");
+      const source = area ? area.value : (code?.dataset.docSource ?? code?.textContent ?? "");
       await navigator.clipboard.writeText(source);
       status.textContent = "Код скопирован";
     } catch { status.textContent = "Не удалось скопировать. Выделите код и скопируйте вручную."; }
