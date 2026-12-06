@@ -13,7 +13,7 @@ import { Circuit } from "./circuit.js";
 import { ConfigError, RuntimeError } from "./errors.js";
 import { formatDiagnostic } from "./event-script.js";
 import { networkFinishChoice, nextNetworkName, parseNetworkName, spliceText, suggestionItems } from "./network-document.js";
-import { publishCount } from "./channel-view.js";
+import { describeNetworkSignals } from "./signal-contributors.js";
 import { openProfile } from "./signal-profile.js";
 import { writeEventSettings } from "./scenario-book.js";
 import { EventCombinator } from "./event.js";
@@ -512,7 +512,13 @@ export function createConfigurationEditor(options = {}) {
           simulation = await circuit.createSimulation();
           if (!ownsLaunch(revision, serial)) return staleLaunch();
         }
+        const nextStop = typeof opened?.stop === "function" ? opened.stop : null;
+        const previousStop = state.runStop;
         state.simulation = simulation;
+        state.runStop = nextStop;
+        if (typeof previousStop === "function" && previousStop !== nextStop) {
+          void Promise.resolve().then(() => previousStop()).catch(() => {});
+        }
         state.scriptBlocks = Array.isArray(runtimePlan.blocks) ? runtimePlan.blocks.map((block) => ({
           id: block.id,
           className: block.className,
@@ -528,10 +534,7 @@ export function createConfigurationEditor(options = {}) {
       } catch (error) {
         await Promise.resolve(opened?.stop?.()).catch(() => {});
         if (!ownsLaunch(revision, serial)) return staleLaunch();
-        state.simulation = null;
-        state.scriptBlocks = null;
-        state.runRevision = null;
-        state.combinatorIndex = null;
+        releaseHeldRun();
         if (previous) state.staleRun = previous;
         state.status = "invalid";
         if (error instanceof ConfigError) {
@@ -626,25 +629,24 @@ export function createConfigurationEditor(options = {}) {
       return { revision: state.revision, publication: null };
     },
     clearRun() {
-      state.simulation = null;
-      state.scriptBlocks = null;
-      state.runRevision = null;
-      state.combinatorIndex = null;
-      state.staleRun = null;
-      state.status = state.diagnostics.length > 0 ? "invalid" : "editing";
-      return { revision: state.revision, publication: null };
+      return discardRun();
+    },
+    abandonRun() {
+      return discardRun();
     },
     publication() {
       if (!state.simulation) return null;
+      const snapshot = state.simulation.capture();
+      const described = describeNetworkSignals(snapshot, runOutputLinks(), state.combinatorIndex);
       return {
         current: true,
-        tick: state.simulation.tick,
+        tick: snapshot.tick,
         history: state.simulation.historyTicks().length,
         networks: circuit.networks.map((network) => ({
           id: network.id,
           name: network.name,
           color: network.color,
-          signals: state.simulation.present(network).map(publishCount),
+          signals: described.get(network.id) ?? [],
         })),
       };
     },
@@ -679,6 +681,7 @@ export function createConfigurationEditor(options = {}) {
     undo: [],
     redo: [],
     simulation: null,
+    runStop: null,
     scriptBlocks: null,
     runRevision: null,
     combinatorIndex: null,
@@ -696,6 +699,51 @@ export function createConfigurationEditor(options = {}) {
     autoPairs: [],
     checked: null,
   };
+
+  function copySpan(range) {
+    if (!range || !Number.isInteger(range.start)) return null;
+    return { start: range.start, end: Number.isInteger(range.end) ? range.end : range.start };
+  }
+
+  function fieldSpan(statement, field) {
+    const found = statement?.object?.fields?.find((item) => item.name === field);
+    return copySpan(found?.range) ?? copySpan(statement?.range);
+  }
+
+  function runOutputLinks() {
+    const section = sectionContext() ?? {};
+    const sectionId = typeof section.id === "string" ? section.id : "";
+    const statements = new Map();
+    for (const statement of state.statements) {
+      if (statement.type !== "device" || typeof statement.identity !== "string") continue;
+      statements.set(statement.identity, statement);
+    }
+    const seen = new Set();
+    const links = [];
+    for (const row of circuit.outputConnections()) {
+      const key = row.bindingId == null
+        ? `${row.deviceId}\0port\0${row.port}`
+        : `${row.deviceId}\0wire\0${row.bindingId}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const statement = statements.get(row.deviceId) ?? null;
+      links.push({
+        deviceId: row.deviceId,
+        sectionId,
+        path: "",
+        name: statement?.name ?? null,
+        kind: statement?.kind ?? "event",
+        port: row.port,
+        bindingId: row.bindingId,
+        networkId: row.networkId,
+        color: row.color,
+        view: row.view,
+        range: row.bindingId == null ? fieldSpan(statement, row.port) : copySpan(statement?.range),
+        address: row.address,
+      });
+    }
+    return links;
+  }
 
   function snapshotRun() {
     const current = editor.publication();
@@ -733,13 +781,29 @@ export function createConfigurationEditor(options = {}) {
     }], revision);
   }
 
-  function dropRun() {
-    const snapshot = snapshotRun();
-    if (snapshot) state.staleRun = snapshot;
+  function releaseHeldRun() {
+    const stop = state.runStop;
+    state.runStop = null;
     state.simulation = null;
     state.scriptBlocks = null;
     state.runRevision = null;
     state.combinatorIndex = null;
+    if (typeof stop !== "function") return;
+    void Promise.resolve().then(() => stop()).catch(() => {});
+  }
+
+  function discardRun() {
+    launchSerial += 1;
+    state.staleRun = null;
+    releaseHeldRun();
+    state.status = state.diagnostics.length > 0 ? "invalid" : "editing";
+    return { revision: state.revision, publication: null };
+  }
+
+  function dropRun() {
+    const snapshot = snapshotRun();
+    if (snapshot) state.staleRun = snapshot;
+    releaseHeldRun();
   }
 
   function bump(key) {
@@ -763,10 +827,7 @@ export function createConfigurationEditor(options = {}) {
     if (state.undo.length > 100) state.undo.shift();
     state.redo = [];
     if (run) state.staleRun = run;
-    state.simulation = null;
-    state.scriptBlocks = null;
-    state.runRevision = null;
-    state.combinatorIndex = null;
+    releaseHeldRun();
     if (state.status === "ready") state.status = state.diagnostics.length > 0 ? "invalid" : "editing";
   }
 
@@ -783,10 +844,7 @@ export function createConfigurationEditor(options = {}) {
     }
     state.revision += 1;
     if (run) state.staleRun = run;
-    state.simulation = null;
-    state.scriptBlocks = null;
-    state.runRevision = null;
-    state.combinatorIndex = null;
+    releaseHeldRun();
     commit(false);
     return { applied: true, revision: state.revision, cursor: state.caret, pairs: copyPairs(state.autoPairs) };
   };

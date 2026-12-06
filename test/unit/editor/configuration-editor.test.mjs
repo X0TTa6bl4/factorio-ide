@@ -5,6 +5,8 @@ import { Arithmetic, Circuit, Constant, Quality, createConfigurationEditor, diag
 import { configurationCheckCount } from "../../../src/config-check.js";
 import { formatConfiguration } from "../../../src/config-format.js";
 import { publishCount } from "../../../src/channel-view.js";
+import { INT32_MAX, INT32_MIN } from "../../../src/int32.js";
+import { attachSectionScenario } from "../../../src/section-compile.js";
 
 const chest = "Signal.Logistic.wooden_chest";
 
@@ -522,10 +524,10 @@ arithmetic adder = new Arithmetic({
   await named.step();
   assert.deepEqual(named.publication().networks.map((item) => ({
     name: item.name,
-    signals: item.signals,
+    signals: item.signals.map(({ type, name, quality, constant }) => ({ type, name, quality, constant })),
   })), current.publication().networks.map((item) => ({
     name: item.name,
-    signals: item.signals,
+    signals: item.signals.map(({ type, name, quality, constant }) => ({ type, name, quality, constant })),
   })));
   assert.match(named.text, /new Arithmetic/);
   assert.equal(named.index().devices.find((item) => item.kind === "arithmetic").name, "adder");
@@ -1052,15 +1054,27 @@ test("два crude-oil и два качества остаются разным�
   assert.equal(find(signals, "item", "iron-plate", "rare").constant, 9);
   await editor.step();
   signals = read();
-  assert.equal(find(signals, "fluid", "crude-oil", "normal"), undefined);
-  assert.equal(find(signals, "entity", "crude-oil", "normal").constant, 2);
-  assert.equal(find(signals, "item", "iron-plate", "normal").constant, 4);
-  assert.equal(find(signals, "item", "iron-plate", "rare").constant, 9);
+  const cancelled = find(signals, "fluid", "crude-oil", "normal");
+  assert.equal(cancelled.constant, 0);
+  assert.deepEqual(cancelled.sources.map((item) => item.value).sort((left, right) => left - right), [-7, 7]);
+  const entity = find(signals, "entity", "crude-oil", "normal");
+  assert.equal(entity.constant, 2);
+  assert.equal(entity.sources.length, 1);
+  assert.equal(entity.name, cancelled.name);
+  assert.notEqual(entity.type, cancelled.type);
+  const plainPlate = find(signals, "item", "iron-plate", "normal");
+  const rarePlate = find(signals, "item", "iron-plate", "rare");
+  assert.equal(plainPlate.constant, 4);
+  assert.equal(rarePlate.constant, 9);
+  assert.equal(plainPlate.sources[0].deviceId, rarePlate.sources[0].deviceId);
+  assert.notEqual(plainPlate.quality, rarePlate.quality);
   const back = await editor.back();
   assert.equal(back.applied, true);
   assert.equal(editor.publication().tick, 0);
   signals = read();
-  assert.equal(find(signals, "fluid", "crude-oil", "normal").constant, 7);
+  const restored = find(signals, "fluid", "crude-oil", "normal");
+  assert.equal(restored.constant, 7);
+  assert.deepEqual(restored.sources.map((item) => item.value), [7]);
   assert.equal(find(signals, "entity", "crude-oil", "normal").constant, 2);
   editor.replace(`${text}\n`);
   assert.equal(editor.publication(), null);
@@ -1083,6 +1097,10 @@ function signalConstant(editor, networkName = "red_1", signalName = "signal-A") 
   return network.signals.find((signal) => signal.name === signalName).constant;
 }
 
+function channelOrder(left, right) {
+  return `${left.type}/${left.name}/${left.quality}`.localeCompare(`${right.type}/${right.name}/${right.quality}`);
+}
+
 function boundary(simulation, networks) {
   return {
     tick: simulation.tick,
@@ -1090,7 +1108,7 @@ function boundary(simulation, networks) {
     networks: [...networks].map((network) => ({
       name: network.name,
       color: network.color,
-      signals: simulation.present(network).map(publishCount),
+      signals: simulation.present(network).map(publishCount).sort(channelOrder),
     })).sort((left, right) => (left.name < right.name ? -1 : 1)),
   };
 }
@@ -1103,7 +1121,15 @@ function editorBoundary(editor) {
     networks: publication.networks.map((network) => ({
       name: network.name,
       color: network.color,
-      signals: network.signals.map((signal) => ({ ...signal })),
+      signals: network.signals
+        .filter((signal) => signal.constant !== 0)
+        .map((signal) => ({
+          type: signal.type,
+          name: signal.name,
+          quality: signal.quality,
+          constant: signal.constant,
+        }))
+        .sort(channelOrder),
     })).sort((left, right) => (left.name < right.name ? -1 : 1)),
   };
 }
@@ -1366,4 +1392,238 @@ test("исполнитель схемы открывается только яв
   assert.equal(newer.applied, true);
   assert.deepEqual(stops, [1]);
   assert.equal(racing.publication().tick, 0);
+});
+
+function sourceFacts(signal) {
+  return signal.sources.map((item) => ({
+    label: item.label,
+    value: item.value,
+    deviceId: item.deviceId,
+    port: item.port,
+  }));
+}
+
+test("односекционный таймер раскрывает вклады C1 и D2 на одной границе", async () => {
+  const editor = createConfigurationEditor();
+  editor.setSectionContext(() => ({ id: "main", name: "Main" }));
+  assert.equal((await editor.launch()).applied, true);
+  const read = () => editor.publication().networks.find((item) => item.name === "red_1").signals
+    .find((item) => item.name === "signal-clock");
+  let clock = read();
+  assert.equal(editor.publication().tick, 0);
+  assert.equal(clock.constant, 1);
+  assert.equal(clock.type, "virtual");
+  assert.equal(clock.quality, "normal");
+  assert.deepEqual(sourceFacts(clock), [{
+    label: "Main.C1",
+    value: 1,
+    deviceId: clock.sources[0].deviceId,
+    port: "red_output",
+  }]);
+  const constantId = clock.sources[0].deviceId;
+  const constantRange = clock.sources[0].range;
+  assert.match(editor.text.slice(constantRange.start, constantRange.end), /red_output/);
+
+  assert.equal((await editor.step()).tick, 1);
+  clock = read();
+  assert.equal(clock.constant, 2);
+  assert.deepEqual(clock.sources.map((item) => item.label), ["Main.C1", "Main.D2"]);
+  assert.deepEqual(clock.sources.map((item) => item.value), [1, 1]);
+  assert.equal(clock.sources[0].deviceId, constantId);
+  assert.notEqual(clock.sources[0].deviceId, clock.sources[1].deviceId);
+  assert.match(editor.text.slice(clock.sources[1].range.start, clock.sources[1].range.end), /red_output/);
+  const badges = editor.combinatorIndex().entries.map((item) => `${item.sectionName}.${item.label}`);
+  assert.deepEqual(badges, ["Main.C1", "Main.D2"]);
+
+  assert.equal((await editor.back()).applied, true);
+  clock = read();
+  assert.equal(editor.publication().tick, 0);
+  assert.equal(clock.constant, 1);
+  assert.deepEqual(clock.sources.map((item) => ({ label: item.label, value: item.value, deviceId: item.deviceId })), [{
+    label: "Main.C1",
+    value: 1,
+    deviceId: constantId,
+  }]);
+});
+
+test("взаимно погашенные вклады оставляют нулевой итог", async () => {
+  const editor = createConfigurationEditor({
+    text: `Constant({
+  enabled: true,
+  red_output: red_1,
+  signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]
+})
+Constant({
+  enabled: true,
+  red_output: red_1,
+  signals: [{ signal: Signal.Signals.signal_A, constant: -1 }]
+})`,
+  });
+  editor.setSectionContext(() => ({ id: "main", name: "Main" }));
+  assert.equal((await editor.launch()).applied, true);
+  const signal = editor.publication().networks.find((item) => item.name === "red_1").signals
+    .find((item) => item.name === "signal-A");
+  assert.equal(signal.constant, 0);
+  assert.deepEqual(signal.sources.map((item) => item.value), [1, -1]);
+  assert.deepEqual(signal.sources.map((item) => item.label), ["Main.C1", "Main.C2"]);
+});
+
+test("вклад Network не дублирует порт и исчезает на следующей границе", async () => {
+  const editor = createConfigurationEditor({
+    text: `Constant({
+  enabled: true,
+  red_output: red_1,
+  signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]
+})`,
+  });
+  editor.setSectionContext(() => ({ id: "main", name: "Main" }));
+  editor.setEventRuntime(() => ({
+    ok: true,
+    mode: "worker",
+    blocks: [],
+    async open(circuit) {
+      const attached = attachSectionScenario(circuit, {
+        source: "export class Feed extends EventCombinator {\n  main() {}\n}\n",
+        stateText: "{}",
+      }, ["red_1"]);
+      if (!attached.attached) throw new Error("сценарий раздела не подключился");
+      const simulation = await circuit.createSimulation({
+        executor: {
+          prepare(request) {
+            const device = request.devices.find((item) => item.id === attached.id);
+            const wire = device?.networks?.find((item) => item.name === "red_1");
+            const constant = request.phase === "init" ? 4 : 0;
+            return {
+              runId: request.runId,
+              revision: request.revision,
+              stepId: request.stepId,
+              phase: request.phase,
+              tick: request.tick,
+              devices: wire ? [{
+                id: attached.id,
+                state: {},
+                held: {
+                  wires: [{
+                    id: wire.id,
+                    signals: constant === 0 ? [] : [{ signal: Signal.Signals.signal_B, constant }],
+                  }],
+                },
+              }] : [],
+            };
+          },
+        },
+      });
+      return { simulation, stop() {} };
+    },
+  }));
+  assert.equal((await editor.launch()).applied, true);
+  const network = () => editor.publication().networks.find((item) => item.name === "red_1");
+  const channel = (name) => network().signals.find((item) => item.name === name);
+  assert.equal(channel("signal-A").constant, 1);
+  assert.equal(channel("signal-A").sources.length, 1);
+  assert.equal(channel("signal-A").sources[0].label, "Main.C1");
+  assert.equal(channel("signal-B").constant, 4);
+  assert.equal(channel("signal-B").sources.length, 1);
+  assert.equal(channel("signal-B").sources[0].value, 4);
+  assert.equal(channel("signal-B").sources[0].kind, "event");
+  const eventId = channel("signal-B").sources[0].deviceId;
+  assert.notEqual(eventId, channel("signal-A").sources[0].deviceId);
+
+  assert.equal((await editor.step()).tick, 1);
+  assert.equal(channel("signal-A").constant, 1);
+  assert.equal(channel("signal-A").sources.length, 1);
+  assert.equal(channel("signal-B"), undefined);
+
+  assert.equal((await editor.back()).applied, true);
+  assert.equal(editor.publication().tick, 0);
+  assert.equal(channel("signal-B").constant, 4);
+  assert.equal(channel("signal-B").sources[0].deviceId, eventId);
+  assert.equal(channel("signal-B").sources[0].value, 4);
+});
+
+test("сумма вкладов одного канала остаётся в int32", async () => {
+  const editor = createConfigurationEditor({
+    text: `Constant({
+  enabled: true,
+  red_output: red_1,
+  signals: [{ signal: Signal.Signals.signal_A, constant: ${INT32_MAX} }]
+})
+Constant({
+  enabled: true,
+  red_output: red_1,
+  signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]
+})`,
+  });
+  editor.setSectionContext(() => ({ id: "main", name: "Main" }));
+  assert.equal((await editor.launch()).applied, true);
+  const signal = editor.publication().networks.find((item) => item.name === "red_1").signals
+    .find((item) => item.name === "signal-A");
+  assert.equal(signal.constant, INT32_MIN);
+  assert.deepEqual(signal.sources.map((item) => item.value), [INT32_MAX, 1]);
+  assert.deepEqual(signal.sources.map((item) => item.label), ["Main.C1", "Main.C2"]);
+});
+
+test("очистка прогона повторяется, сохраняет правки и гасит поздний ответ", async () => {
+  const editor = createConfigurationEditor({ text: constantSource(4) });
+  editor.setSectionContext(() => ({ id: "main", name: "Main" }));
+  editor.replace(constantSource(5));
+  const edited = editor.text;
+  assert.equal(editor.canUndo, true);
+  assert.equal((await editor.launch()).applied, true);
+  assert.equal(editor.publication().tick, 0);
+  assert.ok(editor.combinatorIndex());
+  const pending = editor.step();
+  const cleared = editor.abandonRun();
+  const repeated = editor.abandonRun();
+  const outcome = await pending;
+  assert.equal(cleared.publication, null);
+  assert.equal(repeated.publication, null);
+  assert.equal(outcome.stale, true);
+  assert.equal(editor.publication(), null);
+  assert.equal(editor.view().staleRun, null);
+  assert.equal(editor.view().canStepBack, false);
+  assert.equal(editor.text, edited);
+  assert.equal(editor.revision, cleared.revision);
+  assert.equal(editor.canUndo, true);
+  assert.equal(editor.combinatorIndex(), null);
+  const undone = editor.undo();
+  assert.equal(undone.applied, true);
+  assert.equal(editor.text, constantSource(4));
+  assert.equal(editor.publication(), null);
+  assert.equal(editor.view().staleRun, null);
+  assert.equal(editor.canRedo, true);
+
+  let release;
+  const gate = new Promise((resolve) => {
+    release = resolve;
+  });
+  const stops = [];
+  const racing = createConfigurationEditor({ text: constantSource(4) });
+  racing.setEventRuntime(() => ({
+    ok: true,
+    mode: "worker",
+    blocks: [],
+    async open(circuit) {
+      await gate;
+      const simulation = await circuit.createSimulation();
+      return {
+        simulation,
+        stop() {
+          stops.push("stop");
+        },
+      };
+    },
+  }));
+  const launch = racing.launch();
+  racing.abandonRun();
+  release();
+  const late = await launch;
+  assert.equal(late.stale, true);
+  assert.equal(racing.publication(), null);
+  assert.equal(racing.view().staleRun, null);
+  assert.deepEqual(stops, ["stop"]);
+  const restarted = await racing.launch();
+  assert.equal(restarted.applied, true);
+  assert.equal(racing.publication().tick, 0);
+  assert.equal((await racing.step()).tick, 1);
 });

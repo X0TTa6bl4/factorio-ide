@@ -458,6 +458,58 @@ export class Circuit {
     return record.id;
   }
 
+  /**
+   * Выходы текущей сборки: порты комбинаторов, привязки сценария и каталог Network.
+   * Один выход — одна запись. Значения сигналов здесь не считаются.
+   */
+  outputConnections() {
+    const rows = [];
+    for (const device of this.#order) {
+      const stored = this.#byDevice.get(device);
+      if (!stored) continue;
+      for (const [field, color] of [["red_output", "red"], ["green_output", "green"]]) {
+        const network = device[field];
+        if (!(network instanceof Network) || network.circuit !== this) continue;
+        rows.push({
+          deviceId: stored.id,
+          port: field,
+          bindingId: null,
+          networkId: network.id,
+          color,
+          view: "code",
+          address: null,
+        });
+      }
+      const address = stored.address
+        ? { sectionName: stored.address.sectionName, blockName: stored.address.blockName }
+        : null;
+      for (const binding of stored.bindings ?? []) {
+        if (binding?.direction !== "out") continue;
+        rows.push({
+          deviceId: stored.id,
+          port: binding.port,
+          bindingId: binding.id,
+          networkId: binding.networkId,
+          color: binding.color,
+          view: "events",
+          address,
+        });
+      }
+      for (const item of stored.networks ?? []) {
+        rows.push({
+          deviceId: stored.id,
+          port: item.name,
+          bindingId: item.networkId,
+          networkId: item.networkId,
+          color: item.color,
+          view: "events",
+          address,
+        });
+      }
+    }
+    return rows;
+  }
+
   add(device, id) {
     inspectDevice(device, this.#profile.name, this);
     const owner = owners.get(device);
