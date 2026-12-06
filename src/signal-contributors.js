@@ -85,17 +85,21 @@ function combinatorLabel(link) {
   return `${type} · ${link.deviceId}`;
 }
 
-function sourceLabel(link, indexes) {
+function eventAddress(link) {
   const address = link?.address;
   if (
-    address
-    && typeof address.sectionName === "string"
-    && address.sectionName !== ""
-    && typeof address.blockName === "string"
-    && address.blockName !== ""
-  ) {
-    return `${address.sectionName}.${address.blockName}`;
-  }
+    !address
+    || typeof address.sectionName !== "string"
+    || address.sectionName === ""
+    || typeof address.blockName !== "string"
+    || address.blockName === ""
+  ) return null;
+  return { sectionName: address.sectionName, blockName: address.blockName };
+}
+
+function sourceLabel(link, indexes) {
+  const address = eventAddress(link);
+  if (address) return `${address.sectionName}.${address.blockName}`;
   const entry = indexes?.get(link.deviceId);
   if (
     entry
@@ -143,6 +147,7 @@ function makeRow(link, value, indexes) {
     color: link.color,
     view: link.view ?? "code",
     range: copyRange(link.range),
+    address: eventAddress(link),
     value,
   };
 }

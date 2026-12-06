@@ -424,8 +424,10 @@ test("строка сигнала раскрывает вклады, перех�
     assert.deepEqual((await contributionRows(page, "signal-A")).map((item) => item.value), ["+2", "+5"]);
 
     await page.locator("#reset").click();
-    await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "0");
+    await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "—"
+      && document.querySelectorAll("[data-signal-disclosure][aria-expanded='true']").length === 0);
     await reach(page, "1");
+    await expandSignal(page, "signal-A");
     assert.equal(await disclosureButton(page, "signal-A").getAttribute("aria-expanded"), "true");
     assert.equal(await signalRow(page, "signal-A").getAttribute("data-tick"), "1");
     assert.deepEqual((await contributionRows(page, "signal-A")).map((item) => item.value), ["+2", "+5"]);
@@ -474,7 +476,8 @@ test("строка сигнала раскрывает вклады, перех�
       area.value = `${area.value}\n`;
       area.dispatchEvent(new Event("input", { bubbles: true }));
     });
-    await page.waitForFunction(() => document.querySelector("#signal-panel")?.dataset.run === "stale");
+    await page.waitForFunction(() => document.querySelector("#signal-panel")?.dataset.run === "none"
+      && document.querySelector("#tick-value")?.textContent === "—");
     assert.equal(await page.locator("[data-signal-disclosure][aria-expanded='true']").count(), 0);
     assert.equal(await page.evaluate(() => document.activeElement?.id), "signal-filter");
     assert.deepEqual(errors, []);
@@ -548,6 +551,283 @@ test("итог 0 показывает Test1.A1 +1 и Test2.D2 −1", { timeout: 
     assert.equal(narrow.order, true);
     assert.equal(narrow.inside, true);
     assert.equal(narrow.value, "+1");
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+const BLOCK_SOURCE = `Block {
+  before() {
+    if (this.tick === 2) Network.green_1.set(Signal.Signals.signal_0, 1);
+  }
+}
+`;
+
+const MAIN_SOURCE = `Block {
+  before() {
+    if (this.tick === 2) Network.green_1.set(Signal.Signals.signal_0, 1);
+  }
+}
+Gate {
+  before() {
+    if (this.tick === 2) Network.green_1.set(Signal.Signals.signal_0, 2);
+  }
+}
+`;
+
+const SIDE_SOURCE = `Block {
+  before() {
+    if (this.tick === 2) Network.green_1.set(Signal.Signals.signal_0, 4);
+  }
+}
+`;
+
+const BOTH_OUTPUTS = `arithmetic both = new Arithmetic({
+  red_output: red_1,
+  green_output: green_1,
+  left_operand: { constant: 4 },
+  right_operand: { constant: 0 },
+  operation: Arithmetic.Operation.SUM,
+  return: Signal.Signals.signal_0
+})`;
+
+function namedDraft(source, options = {}) {
+  const networks = options.networks ?? [{ name: "green_1", color: "green" }];
+  const section = sectionNode("s1", "section", "Main", source, networks.length > 0 ? networks : undefined);
+  section.scheme = options.scheme ?? "";
+  return JSON.stringify({
+    version: 1,
+    revision: 1,
+    scheme: section.scheme,
+    scenario: scenario(source),
+    active: "s1",
+    tree: [section],
+  });
+}
+
+function sectionNode(id, type, name, source, networks) {
+  const node = {
+    id,
+    type,
+    name,
+    scheme: "",
+    scenario: scenario(source),
+  };
+  if (networks) node.networks = networks;
+  return node;
+}
+
+function sharedBlocksDraft() {
+  const tree = [
+    sectionNode("s1", "global-section", "Main", MAIN_SOURCE, [{ name: "green_1", color: "green" }]),
+    sectionNode("s2", "section", "Side", SIDE_SOURCE),
+  ];
+  return JSON.stringify({
+    version: 1,
+    revision: 1,
+    scheme: "",
+    scenario: scenario(SIDE_SOURCE),
+    active: "s2",
+    tree,
+  });
+}
+
+function signalAt(page, signal, network) {
+  return page.locator(`#live-signals tr.fl-live-signals__row[data-network='${network}'][data-channel='${signal}']`);
+}
+
+async function openSignal(page, signal, network) {
+  await showSignals(page);
+  const row = signalAt(page, signal, network);
+  await row.waitFor();
+  const button = row.locator("[data-signal-disclosure]");
+  if ((await button.getAttribute("aria-expanded")) !== "true") {
+    const narrow = await page.evaluate(() => window.matchMedia("(max-width: 900px)").matches);
+    if (narrow) await button.evaluate((node) => node.click());
+    else await button.click();
+  }
+  const id = await button.getAttribute("aria-controls");
+  await page.locator(`#${id}`).waitFor({ state: "visible" });
+  return id;
+}
+
+function jumpNamed(page, id, label) {
+  return page.locator(`#${id} [data-source-jump]`, { hasText: label });
+}
+
+async function eventCaret(page) {
+  return page.locator("#event-source").evaluate((node) => {
+    const start = node.selectionStart;
+    const end = node.selectionEnd;
+    const lineStart = node.value.lastIndexOf("\n", Math.max(0, start - 1)) + 1;
+    const lineBreak = node.value.indexOf("\n", end);
+    return {
+      selected: node.value.slice(start, end),
+      start,
+      end,
+      line: node.value.slice(lineStart, lineBreak === -1 ? node.value.length : lineBreak),
+      after: node.value[end] ?? "",
+      focused: document.activeElement === node,
+      value: node.value,
+      eventsHidden: document.querySelector("#events-view")?.hidden !== false,
+      tick: document.querySelector("#tick-value")?.textContent ?? "",
+      undo: document.querySelector("#undo")?.disabled !== false,
+      section: document.querySelector("[data-section-name]")?.textContent ?? "",
+    };
+  });
+}
+
+test("имя блока выделяется в объявлении и не сдвигается по старому диапазону", { timeout: 180_000 }, async () => {
+  const { context, page, errors } = await openEditor(1440, 900, namedDraft(BLOCK_SOURCE));
+  try {
+    await showSignals(page);
+    await reach(page, "3");
+    const id = await openSignal(page, "signal-0", "green_1");
+    assert.deepEqual(await contributionRows(page, "signal-0", "green_1", ""), [
+      { name: "Main.Block", value: "+1" },
+    ]);
+    const before = await page.locator("#event-source").inputValue();
+    assert.equal(await page.locator("#undo").isDisabled(), true);
+    await jumpNamed(page, id, "Main.Block").click();
+    const picked = await eventCaret(page);
+    assert.equal(picked.section, "Main");
+    assert.equal(picked.selected, "Block");
+    assert.match(picked.line, /^Block\s*\{/);
+    assert.equal(picked.after === " " || picked.after === "{", true);
+    assert.equal(picked.focused, true);
+    assert.equal(picked.eventsHidden, false);
+    assert.equal(picked.tick, "3");
+    assert.equal(picked.value, before);
+    assert.equal(picked.undo, true);
+    assert.equal(await signalAt(page, "signal-0", "green_1").getAttribute("data-tick"), "3");
+    assert.equal(await signalAt(page, "signal-0", "green_1").getAttribute("data-value"), "1");
+
+    await showSignals(page);
+    await jumpNamed(page, id, "Main.Block").focus();
+    await page.evaluate(() => {
+      const area = document.querySelector("#event-source");
+      area.value = `// сдвиг\n${area.value}`;
+    });
+    const shifted = await page.locator("#event-source").inputValue();
+    await jumpNamed(page, id, "Main.Block").click();
+    const moved = await eventCaret(page);
+    assert.equal(moved.value, shifted);
+    assert.equal(moved.selected, "Block");
+    assert.equal(moved.start, moved.value.indexOf("Block"));
+    assert.equal(moved.tick, "3");
+    assert.equal(moved.undo, true);
+
+    await showSignals(page);
+    await jumpNamed(page, id, "Main.Block").focus();
+    await page.evaluate(() => {
+      const area = document.querySelector("#event-source");
+      area.value = area.value.replaceAll("Block", "Other");
+      area.setSelectionRange(0, 0);
+    });
+    const renamed = await page.locator("#event-source").inputValue();
+    await jumpNamed(page, id, "Main.Block").click();
+    const stale = await eventCaret(page);
+    assert.equal(stale.value, renamed);
+    assert.equal(stale.value.includes("Block"), false);
+    assert.equal(stale.selected, "");
+    assert.equal(stale.start, stale.end);
+    assert.equal(stale.tick, "3");
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("одноимённые блоки и два цвета выхода открывают свой источник", { timeout: 180_000 }, async () => {
+  const { context, page, errors } = await openEditor(1440, 900, sharedBlocksDraft());
+  try {
+    await showSignals(page);
+    await reach(page, "3");
+    assert.equal(await page.locator("[data-section-name]").innerText(), "Side");
+    const id = await openSignal(page, "signal-0", "green_1");
+    assert.deepEqual(await page.locator(`#${id} [data-source-jump]`).allTextContents(), [
+      "Main.Block",
+      "Main.Gate",
+      "Side.Block",
+    ]);
+
+    await jumpNamed(page, id, "Main.Block").click();
+    const mainBlock = await eventCaret(page);
+    assert.equal(mainBlock.section, "Main");
+    assert.equal(mainBlock.selected, "Block");
+    assert.match(mainBlock.line, /^Block\s*\{/);
+    assert.equal(mainBlock.value.includes("Gate {"), true);
+    assert.notEqual(mainBlock.start, mainBlock.value.indexOf("Gate"));
+    assert.equal(mainBlock.tick, "3");
+    assert.equal(mainBlock.focused, true);
+
+    await showSignals(page);
+    const gateId = await openSignal(page, "signal-0", "green_1");
+    await jumpNamed(page, gateId, "Main.Gate").focus();
+    await page.keyboard.press("Enter");
+    const gate = await eventCaret(page);
+    assert.equal(gate.section, "Main");
+    assert.equal(gate.selected, "Gate");
+    assert.match(gate.line, /^Gate\s*\{/);
+    assert.equal(gate.tick, "3");
+    assert.equal(gate.value, mainBlock.value);
+
+    await showSignals(page);
+    const sideId = await openSignal(page, "signal-0", "green_1");
+    await jumpNamed(page, sideId, "Side.Block").click();
+    const side = await eventCaret(page);
+    assert.equal(side.section, "Side");
+    assert.equal(side.selected, "Block");
+    assert.match(side.line, /^Block\s*\{/);
+    assert.equal(side.value.includes("Gate"), false);
+    assert.equal(side.tick, "3");
+
+    await page.setViewportSize({ width: 390, height: 800 });
+    await showSignals(page);
+    const narrowId = await openSignal(page, "signal-0", "green_1");
+    await jumpNamed(page, narrowId, "Main.Block").focus();
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => document.querySelector("#events-view")?.hidden === false);
+    const narrow = await eventCaret(page);
+    assert.equal(narrow.section, "Main");
+    assert.equal(narrow.selected, "Block");
+    assert.equal(narrow.eventsHidden, false);
+    assert.equal(narrow.focused, true);
+    assert.equal(narrow.tick, "3");
+    assert.equal(await page.locator("#networks-column").isHidden(), true);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("два цвета одного комбинатора выделяют свой выход", { timeout: 180_000 }, async () => {
+  const { context, page, errors } = await openEditor(1440, 900, namedDraft("", {
+    scheme: BOTH_OUTPUTS,
+    networks: [],
+  }));
+  try {
+    await showSignals(page);
+    await reach(page, "1");
+    const greenId = await openSignal(page, "signal-0", "green_1");
+    await jumpNamed(page, greenId, "Main.A1").click();
+    await page.waitForFunction(() => document.activeElement?.id === "document");
+    const green = await page.locator("#document").evaluate((node) => node.value.slice(node.selectionStart, node.selectionEnd));
+    assert.match(green, /green_output:\s*green_1/);
+    assert.equal(green.includes("red_output"), false);
+
+    await showSignals(page);
+    const redId = await openSignal(page, "signal-0", "red_1");
+    await jumpNamed(page, redId, "Main.A1").click();
+    await page.waitForFunction(() => {
+      const node = document.querySelector("#document");
+      return document.activeElement === node && node.value.slice(node.selectionStart, node.selectionEnd).includes("red_output");
+    });
+    const red = await page.locator("#document").evaluate((node) => node.value.slice(node.selectionStart, node.selectionEnd));
+    assert.match(red, /red_output:\s*red_1/);
+    assert.equal(red.includes("green_output"), false);
+    assert.equal(await page.locator("#tick-value").textContent(), "1");
     assert.deepEqual(errors, []);
   } finally {
     await context.close();

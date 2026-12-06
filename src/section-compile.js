@@ -1756,6 +1756,15 @@ export function createSectionRun(options = {}) {
       stale = null;
       return { applied: true, tick: current.simulation.tick, revision: current.compiled.revision };
     },
+    abandon() {
+      generation += 1;
+      const previous = live;
+      live = null;
+      stale = null;
+      staleExplain = null;
+      void stop(previous);
+      return { abandoned: true, publication: null, staleRun: null };
+    },
     retire() {
       if (!live) return { retired: false, publication: null, staleRun: stale };
       stale = capture(live);

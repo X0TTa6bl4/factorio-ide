@@ -905,3 +905,78 @@ test("одно имя допустимо в другом разделе, а по
   assert.equal(duplicate.slice(clash.range.start, clash.range.end), "Gate");
   assert.equal(duplicate.indexOf("Gate", clash.range.start + 1), -1);
 });
+
+test("очистка прогона снимает снимок и не принимает поздний шаг", async () => {
+  const snapshot = project([
+    section({ id: "s1", type: "section", name: "North", scheme: constant("north", "green_1", 3) }),
+    section({ id: "s2", type: "section", name: "South", scheme: constant("south", "red_1", 4, "signal_B") }),
+  ], "s1");
+  const run = createSectionRun({ seed: 1 });
+  assert.equal((await run.launch(snapshot)).applied, true);
+  await run.step();
+  assert.equal(run.publication.tick, 1);
+  const pending = run.step();
+  const cleared = run.abandon();
+  assert.equal(cleared.publication, null);
+  assert.equal(cleared.staleRun, null);
+  const outcome = await pending;
+  assert.equal(outcome.stale, true);
+  assert.equal(run.publication, null);
+  assert.equal(run.staleRun, null);
+  assert.equal(run.combinatorIndex, null);
+  run.abandon();
+  assert.equal(run.publication, null);
+  assert.equal(run.staleRun, null);
+  const again = await run.launch(snapshot);
+  assert.equal(again.applied, true);
+  assert.equal(run.publication.tick, 0);
+  await run.step();
+  assert.equal(run.publication.tick, 1);
+});
+
+test("поздний Worker после очистки не публикует прогон", async () => {
+  let release;
+  const gate = new Promise((resolve) => {
+    release = resolve;
+  });
+  const stops = [];
+  const snapshot = project([
+    section({
+      id: "s1",
+      type: "section",
+      name: "North",
+      scheme: `${constant("north", "red_1", 1)}\n${eventText("mark")}`,
+      book: book("mark", "export class Mark extends EventCombinator { main() {} }", "red_1"),
+    }),
+    section({ id: "s2", type: "section", name: "South", scheme: constant("south", "green_1", 2) }),
+  ], "s1");
+  const run = createSectionRun({ seed: 3 });
+  const pending = run.launch(snapshot, {
+    open: async (compiled) => {
+      await gate;
+      const simulation = await compiled.circuit.createSimulation();
+      return {
+        simulation,
+        stop() {
+          stops.push("stop");
+        },
+      };
+    },
+  });
+  run.abandon();
+  release();
+  const outcome = await pending;
+  assert.equal(outcome.stale, true);
+  assert.equal(outcome.applied, false);
+  assert.equal(run.publication, null);
+  assert.equal(run.staleRun, null);
+  assert.deepEqual(stops, ["stop"]);
+  const restarted = await run.launch(snapshot, {
+    open: async (compiled) => ({
+      simulation: await compiled.circuit.createSimulation(),
+      stop() {},
+    }),
+  });
+  assert.equal(restarted.applied, true);
+  assert.equal(run.publication.tick, 0);
+});

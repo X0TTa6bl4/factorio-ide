@@ -125,3 +125,121 @@ test("первый вход показывает таймер, новый раз
     await context.close();
   }
 });
+
+function clockRow(page) {
+  return page.locator("#live-signals tr[data-network='red_1'][data-channel='signal-clock']");
+}
+
+async function pressStep(page) {
+  const tick = await page.locator("#tick-value").textContent();
+  await page.locator("#step").click();
+  await page.waitForFunction((previous) => {
+    const node = document.querySelector("#tick-value");
+    return node && node.textContent !== previous && node.textContent !== "—";
+  }, tick);
+}
+
+async function clockSources(page) {
+  const id = await clockRow(page).locator("[data-signal-disclosure]").getAttribute("aria-controls");
+  return page.locator(`#${id} .fl-live-signals__sources div`).evaluateAll((nodes) => nodes.map((node) => ({
+    name: node.querySelector("[data-source-jump]")?.textContent ?? "",
+    value: node.querySelector("dd")?.textContent ?? "",
+  })));
+}
+
+test("односекционный Main раскрывает signal-clock на тике 1", { timeout: 180_000 }, async () => {
+  const fresh = await openFresh();
+  const page = fresh.page;
+  try {
+    await pressStep(page);
+    assert.equal(await page.locator("#tick-value").textContent(), "0");
+    const row = clockRow(page);
+    await row.waitFor();
+    assert.equal(await row.getAttribute("data-value"), "1");
+    const button = row.locator("[data-signal-disclosure]");
+    assert.equal(await button.count(), 1);
+    await button.click();
+    assert.equal(await button.getAttribute("aria-expanded"), "true");
+    assert.deepEqual(await clockSources(page), [{ name: "Main.C1", value: "+1" }]);
+    assert.deepEqual(
+      await page.locator(".fl-editor__paint .fl-combinator-index").allTextContents(),
+      ["C1", "D2"],
+    );
+
+    await button.focus();
+    await page.keyboard.press(" ");
+    assert.equal(await button.getAttribute("aria-expanded"), "false");
+    await page.keyboard.press(" ");
+    assert.equal(await button.getAttribute("aria-expanded"), "true");
+    assert.equal(await page.evaluate(() => document.activeElement?.dataset?.signalDisclosure), "true");
+
+    await pressStep(page);
+    assert.equal(await page.locator("#tick-value").textContent(), "1");
+    assert.equal(await row.getAttribute("data-value"), "2");
+    assert.equal(await button.getAttribute("aria-expanded"), "true");
+    await button.focus();
+    await page.keyboard.press(" ");
+    assert.equal(await button.getAttribute("aria-expanded"), "false");
+    await page.keyboard.press(" ");
+    assert.equal(await button.getAttribute("aria-expanded"), "true");
+    assert.deepEqual(await clockSources(page), [
+      { name: "Main.C1", value: "+1" },
+      { name: "Main.D2", value: "+1" },
+    ]);
+
+    await page.locator("[data-source-jump]", { hasText: "Main.D2" }).click();
+    await page.waitForFunction(() => document.activeElement?.id === "document");
+    const decider = await page.locator("#document").evaluate((node) => ({
+      start: node.selectionStart,
+      text: node.value.slice(node.selectionStart, node.selectionEnd),
+      decider: node.value.indexOf("Decider"),
+    }));
+    assert.match(decider.text, /red_output:\s*red_1/);
+    assert.equal(decider.start > decider.decider, true);
+
+    await page.locator("[data-source-jump]", { hasText: "Main.C1" }).click();
+    await page.waitForFunction(() => document.activeElement?.id === "document");
+    const constant = await page.locator("#document").evaluate((node) => ({
+      start: node.selectionStart,
+      text: node.value.slice(node.selectionStart, node.selectionEnd),
+      decider: node.value.indexOf("Decider"),
+    }));
+    assert.match(constant.text, /red_output:\s*red_1/);
+    assert.equal(constant.start < constant.decider, true);
+
+    await page.locator("#back").click();
+    await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "0");
+    assert.equal(await row.getAttribute("data-value"), "1");
+    assert.equal(await button.getAttribute("aria-expanded"), "true");
+    assert.deepEqual(await clockSources(page), [{ name: "Main.C1", value: "+1" }]);
+
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.locator("[data-work-view='networks']").click();
+    const narrowButton = clockRow(page).locator("[data-signal-disclosure]");
+    if ((await narrowButton.getAttribute("aria-expanded")) !== "true") {
+      await narrowButton.evaluate((node) => node.click());
+    }
+    const fit = await page.locator(".fl-live-signals__sources div").first().evaluate((node) => {
+      const name = node.querySelector("dt").getBoundingClientRect();
+      const value = node.querySelector("dd").getBoundingClientRect();
+      const box = node.getBoundingClientRect();
+      const panel = document.querySelector("#networks-column").getBoundingClientRect();
+      return {
+        sameRow: Math.abs(name.top - value.top) < 4,
+        inside: box.left >= panel.left - 1 && box.right <= panel.right + 1,
+        contained: document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1,
+      };
+    });
+    assert.equal(fit.sameRow, true);
+    assert.equal(fit.inside, true);
+    assert.equal(fit.contained, true);
+    await page.locator("[data-source-jump]", { hasText: "Main.C1" }).evaluate((node) => node.click());
+    await page.waitForFunction(() => (
+      document.querySelector("#scheme-view")?.hidden === false
+      && document.activeElement?.id === "document"
+    ));
+    assert.deepEqual(fresh.errors, []);
+  } finally {
+    await fresh.context.close();
+  }
+});

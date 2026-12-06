@@ -705,6 +705,11 @@ arithmetic twin = new Arithmetic({
   assert.deepEqual(copied.sources.map((item) => ({ label: item.label, port: item.port, value: item.value })), [
     { label: "Hold.Pulse", port: "green_2", value: 8 },
   ]);
+  assert.equal(added.sources[0].deviceId, copied.sources[0].deviceId);
+  assert.deepEqual(added.sources[0].address, { sectionName: "Hold", blockName: "Pulse" });
+  assert.deepEqual(copied.sources[0].address, added.sources[0].address);
+  assert.deepEqual(added.sources[0].range, copied.sources[0].range);
+  assert.equal(snapshot.scenario.source.slice(added.sources[0].range.start, added.sources[0].range.end), "Pulse");
   assert.equal(arithmetic.tick, 1);
 
   await run.step();
