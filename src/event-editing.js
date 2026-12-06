@@ -18,14 +18,16 @@ export function eventLineBreak(text, start, end) {
   const lineStart = start === 0 ? 0 : text.lastIndexOf("\n", start - 1) + 1;
   const line = text.slice(lineStart, start);
   const indent = /^[ \t]*/u.exec(line)[0];
-  const tokens = eventSourceTokens(text.slice(0, start));
-  const previous = tokens.at(-1);
+  const stack = [];
+  for (const token of eventSourceTokens(text.slice(0, start))) {
+    if (token.start < lineStart) continue;
+    track(stack, token);
+  }
+  const close = stack.at(-1);
+  const deeper = close ? `${indent}\t` : indent;
   const after = text.slice(end);
-  const close = previous?.kind === "code" && previous.end > lineStart && Object.hasOwn(CLOSERS, previous.text)
-    ? CLOSERS[previous.text] : undefined;
-  const deeper = close ? indent + "\t" : indent;
-  const paired = close && after.trimStart()[0] === close && /^[ \t]*[^\s]/u.test(after);
-  const value = `\n${deeper}${paired ? "\n" + indent : ""}`;
+  const paired = Boolean(close) && after.trimStart()[0] === close && /^[ \t]*[^\s]/u.test(after);
+  const value = `\n${deeper}${paired ? `\n${indent}` : ""}`;
   return {
     value,
     end: end + (paired ? /^[ \t]*/u.exec(after)[0].length : 0),
@@ -128,6 +130,19 @@ function signalIssues(tokens) {
   return issues;
 }
 
+function syntaxNotice(raw, token) {
+  if (token && raw.startsWith("Unexpected token")) return `Неожиданный символ «${token}».`;
+  if (token && raw.startsWith("Unexpected identifier")) return `Неожиданное имя «${token}».`;
+  if (/Unexpected end of input/u.test(raw)) return "Текст обрывается до закрывающей скобки.";
+  return "Синтаксическая ошибка.";
+}
+
+function owningBlock(declarations, offset) {
+  if (!Number.isInteger(offset)) return null;
+  const found = declarations.find((item) => offset >= item.range.start && offset < item.range.end);
+  return found?.name ?? null;
+}
+
 export function inspectEventSource(source) {
   if (!source.trim()) return [];
   const parsed = parseEventDeclarations(source);
@@ -141,15 +156,25 @@ export function inspectEventSource(source) {
     body = prepared.body;
   }
   const tokens = eventSourceTokens(source).filter((token) => token.kind !== "comment");
+  const blockOf = (offset) => (parsed.kind === "declarations" ? owningBlock(parsed.declarations, offset) : null);
   try {
     // Компиляция синтаксиса. Сценарий выполняет только Worker при запуске.
     new Function(`"use strict";\n${body}\n`);
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Синтаксическая ошибка";
-    const unexpected = /^Unexpected (?:token|identifier) ['"](.*)['"]$/u.exec(message)?.[1];
+    const raw = error instanceof Error ? error.message : "Синтаксическая ошибка";
+    const unexpected = /^Unexpected (?:token|identifier) ['"](.*)['"]$/u.exec(raw)?.[1];
     const candidates = unexpected ? tokens.filter((token) => token.text === unexpected && token.kind === "code") : [];
     const at = eventDelimiterIssue(tokens) ?? (candidates.length === 1 ? candidates[0] : null);
-    return [{ code: "invalid-script", message, range: at ? { start: at.start, end: at.end } : null }];
+    const range = at ? { start: at.start, end: at.end } : null;
+    return [{
+      code: "invalid-script",
+      message: syntaxNotice(raw, unexpected),
+      range,
+      block: blockOf(range?.start),
+    }];
   }
-  return signalIssues(tokens);
+  return signalIssues(tokens).map((issue) => ({
+    ...issue,
+    block: blockOf(issue.range?.start),
+  }));
 }

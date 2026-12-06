@@ -583,6 +583,8 @@ export function mountEventWorkbench(root, options) {
   });
   root.querySelector("[data-event-create]")?.addEventListener("click", () => {
     closeSheets();
+    if (empty) empty.hidden = true;
+    if (work) work.hidden = false;
     source.value = SECTION_SCENARIO_SOURCE;
     source.focus();
     source.dispatchEvent(new InputEvent("input", { bubbles: true }));

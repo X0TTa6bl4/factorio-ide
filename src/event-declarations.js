@@ -831,18 +831,58 @@ function caretFields(block) {
   return fields;
 }
 
+function blockMethodNames(source, block) {
+  const names = [];
+  const seen = new Set();
+  const end = block.close ? block.close.start : source.length;
+  let cursor = block.open.end;
+  let depth = 0;
+  while (cursor < end) {
+    cursor = skipEventTrivia(source, cursor);
+    if (cursor >= end) break;
+    const char = source[cursor];
+    if (char === "'" || char === "\"" || char === "`") {
+      const next = char === "`" ? readTemplate(source, cursor, []).end : readQuoted(source, cursor);
+      cursor = Math.max(cursor + 1, next);
+      continue;
+    }
+    if (char === "{") {
+      depth += 1;
+      cursor += 1;
+      continue;
+    }
+    if (char === "}") {
+      if (depth > 0) depth -= 1;
+      cursor += 1;
+      continue;
+    }
+    if (depth === 0 && identStart(char)) {
+      const ident = readIdent(source, cursor);
+      if (ident && methodBrace(source, ident.end, end) != null && !seen.has(ident.text)) {
+        seen.add(ident.text);
+        names.push(ident.text);
+      }
+      cursor = ident ? ident.end : cursor + 1;
+      continue;
+    }
+    cursor += 1;
+  }
+  return names;
+}
+
 /** Место каретки: именованный блок, метод фазы или прежний класс. */
 export function eventCaretContext(source, offset) {
   const text = typeof source === "string" ? source : "";
   const caret = Math.max(0, Math.min(Number.isFinite(offset) ? offset : 0, text.length));
   const parsed = parseEventDeclarations(text);
-  if (parsed.kind !== "declarations") return { kind: "script", format: "script", block: null, method: null, fields: [] };
+  if (parsed.kind !== "declarations") return { kind: "script", format: "script", block: null, method: null, fields: [], methods: [] };
   const named = parsed.declarations.filter((item) => !classShell(text, item));
-  if (named.length === 0) return { kind: "script", format: "script", block: null, method: null, fields: [] };
+  if (named.length === 0) return { kind: "script", format: "script", block: null, method: null, fields: [], methods: [] };
   const block = named.find((item) => caret >= item.range.start && caret <= item.range.end);
-  if (!block) return { kind: "gap", format: "declarations", block: null, method: null, fields: [] };
+  if (!block) return { kind: "gap", format: "declarations", block: null, method: null, fields: [], methods: [] };
+  const methods = blockMethodNames(text, block);
   if (caret < block.open.start) {
-    return { kind: "header", format: "declarations", block: block.name, method: null, fields: caretFields(block) };
+    return { kind: "header", format: "declarations", block: block.name, method: null, fields: caretFields(block), methods };
   }
   const place = caretPlace(text, block, caret);
   return {
@@ -851,5 +891,6 @@ export function eventCaretContext(source, offset) {
     block: block.name,
     method: place.method,
     fields: caretFields(block),
+    methods,
   };
 }

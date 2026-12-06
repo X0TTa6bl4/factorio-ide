@@ -101,6 +101,41 @@ export function eventCompletion(text, start, end = start, wires = [], catalog = 
     const call = /^this\.(?:readSignal|readSignals|setOutput|clearOutput|pulse|wakeAt|cancelWake|send|random|messages\.get(?:All|Last|New))$/u.test(item.name);
     return call ? { ...item, call, arguments: !/^this\.(?:random|messages\.)/u.test(item.name) } : item;
   });
+  if (place.kind === "method") {
+    for (const name of place.methods ?? []) {
+      const full = `this.${name}`;
+      if (items.some((item) => item.name === full) || !matches(full, span.query)) continue;
+      items.push({
+        kind: "method",
+        name: full,
+        value: full,
+        display: full,
+        label: "метод блока",
+        call: true,
+        arguments: true,
+      });
+    }
+    if (!span.query.includes(".")) {
+      const controls = [];
+      if (span.query === "" || startsFold("if", span.query)) {
+        controls.push({ name: "if", value: "if", display: "if () { … }", label: "условие", snippet: "if" });
+      }
+      if (span.query === "" || startsFold("for", span.query)) {
+        controls.push({ name: "for", value: "for", display: "for (;;) { … }", label: "цикл", snippet: "for" });
+      }
+      items.unshift(...controls);
+    }
+  }
+  if (!span.query.includes(".") && (span.query === "" || startsFold("Network", span.query))) {
+    items.unshift({
+      kind: "namespace",
+      name: "Network",
+      value: "Network",
+      display: "Network",
+      label: "сети раздела",
+      reopen: true,
+    });
+  }
   if (catalog && !span.query.includes(".")) items.push(...sectionItems(catalog, span.query));
   const range = { start: span.start, end: span.end };
   const context = {
@@ -192,10 +227,17 @@ function simpleCompletion(text, from, to, span, kind, items) {
   };
 }
 
+function segmentRange(span, tail) {
+  const caret = span.start + span.query.length;
+  const end = span.end;
+  const start = tail.length === 0 && end > caret ? caret : end - tail.length;
+  return { start, end };
+}
+
 function stateQuery(text, span) {
   if (!span.query.startsWith("this.state.")) return null;
   const tail = span.query.slice("this.state.".length);
-  const range = { start: span.end - tail.length, end: span.end };
+  const range = segmentRange(span, tail);
   return { tail, range, slice: text.slice(range.start, range.end) };
 }
 
@@ -336,7 +378,7 @@ function addressQuery(text, span, catalog) {
   if (parts.length === 0 || parts.length > 2 || parts.some((part) => part === "")) return null;
   const section = resolveSection(catalog, parts[0]);
   if (!section) return null;
-  const range = { start: span.end - tail.length, end: span.end };
+  const range = segmentRange(span, tail);
   if (parts.length === 1) {
     return {
       exclusive: true,
@@ -372,12 +414,12 @@ function resolveSection(catalog, name) {
 function sectionItems(catalog, query) {
   const items = [];
   if (query === "" || startsFold("self", query)) {
-    items.push({ kind: "section", name: "self", value: "self", label: "текущий раздел" });
+    items.push({ kind: "section", name: "self", value: "self", label: "текущий раздел", reopen: true });
   }
   for (const section of catalog.sections ?? []) {
     if (typeof section?.name !== "string") continue;
     if (query !== "" && !startsFold(section.name, query)) continue;
-    items.push({ kind: "section", name: section.name, value: section.name, label: "раздел" });
+    items.push({ kind: "section", name: section.name, value: section.name, label: "раздел", reopen: true });
   }
   return items;
 }
@@ -393,6 +435,7 @@ function addressCompletion(from, to, address) {
       name,
       value: name,
       label: address.kind === "blocks" ? "блок" : "публичное поле",
+      reopen: address.kind === "blocks",
     }));
   const range = address.range;
   const context = {
@@ -572,6 +615,10 @@ function scanScript(text, caret) {
     if (path < caret) {
       start = path;
       end = caret;
+      if (isIdentStart(text[end])) {
+        end += 1;
+        while (end < text.length && isIdent(text[end])) end += 1;
+      }
     }
   }
   return { opaque: false, start, end, query: text.slice(start, caret) };
@@ -588,4 +635,46 @@ function isIdent(char) {
 function clamp(text, offset) {
   if (!Number.isFinite(offset)) return 0;
   return Math.min(text.length, Math.max(0, offset));
+}
+
+/** Одна вставка пункта: заготовка, вызов или продолжение пути. Курсор считается от начала вставки. */
+export function applyEventCompletion(text, anchor, item) {
+  const source = typeof text === "string" ? text : "";
+  const start = Number.isInteger(anchor?.range?.start) ? anchor.range.start : 0;
+  const end = Number.isInteger(anchor?.range?.end) ? anchor.range.end : start;
+  let token = item?.value ?? item?.insert ?? item?.name ?? "";
+  let cursor = token.length;
+  let selectionEnd = cursor;
+  const following = source.slice(end);
+  const boundaryDot = item?.reopen === true && following.startsWith(".");
+  if (item?.reopen && !boundaryDot) token += ".";
+  const lineStart = start <= 0 ? 0 : source.lastIndexOf("\n", start - 1) + 1;
+  const indent = /^[ \t]*/u.exec(source.slice(lineStart, start))?.[0] ?? "";
+  const hasParen = /^[ \t]*\(/u.test(following);
+  const hasBracket = /^[ \t]*[({]/u.test(following);
+  if (item?.snippet === "method" && !hasParen) {
+    token += `() {\n${indent}\t`;
+    cursor = selectionEnd = token.length;
+    token += `\n${indent}}`;
+  } else if (item?.snippet === "field") {
+    const at = token.lastIndexOf("null");
+    if (at >= 0) {
+      cursor = at;
+      selectionEnd = at + 4;
+    }
+  } else if ((item?.snippet === "if" || item?.snippet === "for") && !hasBracket) {
+    const head = item.snippet === "if" ? "if (" : "for (";
+    const tail = item.snippet === "if" ? ")" : ";;)";
+    token = `${head}${tail} {\n${indent}\t\n${indent}}`;
+    cursor = selectionEnd = head.length;
+  } else if (item?.call && !hasParen) {
+    token += "()";
+    cursor = selectionEnd = token.length - Number(item.arguments === true);
+  } else {
+    cursor = selectionEnd = token.length;
+  }
+  if (boundaryDot && item?.snippet == null && item?.call !== true) {
+    cursor = selectionEnd = token.length + 1;
+  }
+  return { token, cursor, selectionEnd, reopen: item?.reopen === true };
 }

@@ -1,10 +1,11 @@
 /** Сессия событийного сценария. Монтируется в свой документ и не ищет чужие id страницы. */
 
-import { eventCompletion } from "../../src/event-complete.js";
+import { applyEventCompletion, eventCompletion } from "../../src/event-complete.js";
 import { eventLineBreak, formatEventSource, inspectEventSource } from "../../src/event-editing.js";
 import { createWorkerExecutor } from "../../src/event-host.js";
 import { createEventScriptSession } from "../../src/event-script.js";
 import { mountCaretComplete } from "../caret-complete.js";
+import { isFormatShortcut } from "../editor-keys.js";
 import { mountCodePaint, paintJavaScript } from "../code-paint.js";
 import { presentDiagnostic } from "../editor-status.js";
 import { EVENT_DEMO } from "../release.js";
@@ -356,30 +357,10 @@ export function mountEventSession(root, {
         const created = onCreateNetwork?.(item.value ?? item.insert);
         if (created === false) return { applied: false, reason: "create" };
       }
-      let token = item.value ?? item.insert ?? item.name;
-      let cursor = token.length;
-      let selectionEnd = cursor;
+      const applied = applyEventCompletion(source.value, anchor, item);
       const start = anchor.range.start;
-      const end = anchor.range.end;
-      const following = source.value.slice(end);
-      if (item.reopen) token += ".";
-      if (item.snippet === "method" && !/^[ \t]*\(/u.test(following)) {
-        const prefix = source.value.slice(source.value.lastIndexOf("\n", start - 1) + 1, start);
-        const indent = /^[ \t]*/u.exec(prefix)[0];
-        token += `() {\n${indent}\t`;
-        cursor = selectionEnd = token.length;
-        token += `\n${indent}}`;
-      } else if (item.snippet === "field") {
-        cursor = token.lastIndexOf("null");
-        selectionEnd = cursor + 4;
-      } else if (item.call && !/^[ \t]*\(/u.test(following)) {
-        token += "()";
-        cursor = selectionEnd = token.length - Number(item.arguments === true);
-      } else {
-        cursor = selectionEnd = token.length;
-      }
-      replaceText(start, end, token, start + cursor, start + selectionEnd);
-      return { applied: true, text: token, reopen: item.reopen === true };
+      replaceText(start, anchor.range.end, applied.token, start + applied.cursor, start + applied.selectionEnd);
+      return { applied: true, text: applied.token, reopen: applied.reopen };
     },
     insertTab() {
       replaceText(source.selectionStart, source.selectionEnd, "\t");
@@ -394,8 +375,7 @@ export function mountEventSession(root, {
     replaceText(start, edit.end, edit.value, start + edit.cursor);
   });
   source.addEventListener("keydown", (event) => {
-    if (event.isComposing || event.shiftKey || !event.altKey || event.metaKey === event.ctrlKey) return;
-    if (event.code !== "KeyL" && event.key.toLowerCase() !== "l") return;
+    if (!isFormatShortcut(event)) return;
     event.preventDefault();
     formatSource();
   });
