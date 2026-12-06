@@ -3,7 +3,8 @@ import test from "node:test";
 import { Signal } from "../../../src/index.js";
 import { compileProjectSections } from "../../../src/section-compile.js";
 import {
-  ARRIVAL_SOURCE, DISPATCHER_SOURCE, LAMP_SOURCE, STATION_SOURCE, STORAGE_SOURCE, TRAIN_SOURCE,
+  ARRIVAL_SOURCE, DISPATCHER_SOURCE, LAMP_SCHEME, LAMP_SOURCE, PHASE_SCHEME, PHASE_SOURCE,
+  STATION_SOURCE, STORAGE_SOURCE, TRAIN_SOURCE,
 } from "../../../pages/docs/event-entities.js";
 import { twoStationScheme } from "../../../src/scenario-examples.js";
 
@@ -36,12 +37,43 @@ test("именованные сценарии готовых сущностей 
 });
 
 test("лампа наблюдает сигнал схемы и сохраняет состояние", async () => {
-  const scheme = "Constant({ enabled: true, red_output: red_1, signals: [{ signal: Signal.Signals.signal_A, constant: 4 }] })";
-  const { simulation, read, device } = await boot(LAMP_SOURCE, scheme);
+  const { simulation, read, device } = await boot(LAMP_SOURCE, LAMP_SCHEME);
+  assert.equal(simulation.tick, 0);
+  assert.equal(read("red_1", Signal.Signals.signal_A), 4);
   assert.equal(simulation.device(device).state.lit, false);
   await simulation.step();
+  assert.equal(simulation.tick, 1);
   assert.equal(simulation.device(device).state.lit, true);
   assert.equal(read("red_1", Signal.Signals.signal_A), 4);
+});
+
+test("фазы Feed и множитель совпадают со статьёй", async () => {
+  const { simulation, read, device } = await boot(PHASE_SOURCE, PHASE_SCHEME);
+  const channel = (signal) => read("green_1", signal);
+  for (let tick = 0; tick < 10; tick += 1) await simulation.step();
+  assert.equal(simulation.tick, 10);
+  assert.equal(channel(Signal.Signals.signal_A), 0);
+  assert.equal(channel(Signal.Signals.signal_B), 0);
+  assert.equal(channel(Signal.Signals.signal_C), 0);
+  assert.equal(simulation.device(device).state.b, 0);
+  await simulation.step();
+  assert.equal(simulation.tick, 11);
+  assert.equal(channel(Signal.Signals.signal_A), 1);
+  assert.equal(channel(Signal.Signals.signal_B), 2);
+  assert.equal(channel(Signal.Signals.signal_C), 7);
+  assert.equal(simulation.device(device).state.b, 2);
+  await simulation.back();
+  assert.equal(simulation.tick, 10);
+  assert.equal(channel(Signal.Signals.signal_A), 0);
+  assert.equal(channel(Signal.Signals.signal_B), 0);
+  assert.equal(channel(Signal.Signals.signal_C), 0);
+  assert.equal(simulation.device(device).state.b, 0);
+  await simulation.step();
+  assert.equal(simulation.tick, 11);
+  assert.equal(channel(Signal.Signals.signal_A), 1);
+  assert.equal(channel(Signal.Signals.signal_B), 2);
+  assert.equal(channel(Signal.Signals.signal_C), 7);
+  assert.equal(simulation.device(device).state.b, 2);
 });
 
 test("диспетчер выбирает готовую станцию и соблюдает тики импульсов", async () => {

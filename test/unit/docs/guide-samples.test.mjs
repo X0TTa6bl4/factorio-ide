@@ -82,9 +82,39 @@ test("якоря и примеры статей существуют, руков
   assert.equal(section("editor", "editor-errors").blocks.some((block) => block.example === "diagnostic"), true);
   assert.equal(articles.some((article) => article.sections.some((item) => item.id === "simulation-initial" || item.title === "Начальное состояние")), false);
   assert.doesNotMatch(text, /тик\/с» видна в списке|Недоступная кнопка остаётся|сбросить примеры|сброс примеров/i);
-  assert.doesNotMatch(text, /тик «—»|Пустая сеть показывает «пусто»|Объявите обе сети|слева от отмены|красной волнистой|красный треугольник/);
+  assert.doesNotMatch(text, /Пустая сеть показывает «пусто»|Объявите обе сети|слева от отмены|красной волнистой|красный треугольник/);
   assert.equal(text.includes("wire"), true);
   assert.equal(Object.values(DOC_SAMPLES).some((sample) => /\bwire\b/.test(sample.text)), false);
+});
+
+function articleSection(slug, id) {
+  const articles = docArticles();
+  const article = articles.find((item) => item.slug === slug);
+  assert.ok(article, slug);
+  const section = article.sections.find((item) => item.id === id);
+  assert.ok(section, id);
+  return section.blocks.map((block) => block.html ?? "").join("\n");
+}
+
+function editorResetThenStep(text) {
+  const resetAt = text.indexOf("«Сброс»");
+  assert.ok(resetAt >= 0, text);
+  const idle = /тик(?: снова)? «—»/.exec(text.slice(resetAt));
+  assert.ok(idle, text);
+  const afterIdle = text.slice(resetAt + idle.index + idle[0].length);
+  const stepAt = afterIdle.indexOf("«Шаг»");
+  assert.ok(stepAt >= 0, text);
+  assert.match(afterIdle.slice(stepAt), /границ[уы] 0/);
+}
+
+test("сброс общего редактора показывает «—», следующий шаг публикует тик 0", () => {
+  editorResetThenStep(articleSection("quick-start", "quick-start-reset"));
+  const controls = articleSection("simulation", "simulation-controls");
+  editorResetThenStep(controls);
+  assert.match(controls, /На отладчике «Сброс» по-прежнему возвращает расчёт на границу 0/);
+  const stand = articleSection("debugger", "debugger-controls");
+  assert.match(stand, /«Сброс» возвращает её на 0/);
+  assert.doesNotMatch(stand, /«—»/);
 });
 
 test("подсветка не меняет текст примеров конфигурации и сценария", () => {
@@ -96,6 +126,8 @@ test("подсветка не меняет текст примеров конф�
   }
   const script = paintJavaScript(ARRIVAL_SOURCE);
   assert.equal(script.map((part) => part.text).join(""), ARRIVAL_SOURCE);
+  const tabbed = "Feed {\n\tbefore() {}\n}\n";
+  assert.equal(paintJavaScript(tabbed).map((part) => part.text).join(""), tabbed);
   assert.ok(script.some((part) => part.className === "method" && part.text === "after"));
   assert.equal(exampleLanguage("{ red: true, green: false, signal: Signal.Signals.signal_A }"), "configuration");
   assert.equal(exampleLanguage("wire red_1 { }"), "");
@@ -118,6 +150,16 @@ test("станция и поезд в руководстве — событий�
   assert.equal(DOC_ALIASES["trains-limits"], "event-entity-limits");
   for (const target of Object.values(DOC_ALIASES)) assert.equal(ids.has(target), true, target);
   assert.equal(articles.some((article) => article.slug === "trains"), false);
+  const entities = DOC_GROUPS.find((group) => group.title === "Устройства, события и готовые сущности");
+  assert.deepEqual(entities.articles.map((article) => article.slug), [
+    "event",
+    "event-entities",
+    "event-entity-station",
+    "event-entity-train",
+    "storage",
+    "lamp",
+  ]);
+  assert.equal(DOC_GROUPS.filter((group) => group.articles.some((article) => article.slug === "lamp")).length, 1);
   assert.deepEqual(
     articles.filter((article) => /станц|поезд/i.test(article.title)).map((article) => article.slug),
     ["event-entity-station", "event-entity-train"],

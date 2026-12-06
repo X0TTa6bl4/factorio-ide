@@ -7,7 +7,7 @@ import { createRequire } from "node:module";
 import { startServer } from "../../dev/server.mjs";
 import { draftStorageKey } from "../../src/draft-store.js";
 import { DOC_SAMPLES, docArticles } from "../../pages/docs/content.js";
-import { ARRIVAL_SOURCE, STATION_SOURCE, TRAIN_SOURCE } from "../../pages/docs/event-entities.js";
+import { ARRIVAL_SOURCE, PHASE_SOURCE, STATION_SOURCE, TRAIN_SOURCE } from "../../pages/docs/event-entities.js";
 
 const require = createRequire(process.env.F_LOGIC_DEV_PACKAGE ?? "/opt/f-logic-dev/package.json");
 const { chromium } = require("playwright");
@@ -770,6 +770,184 @@ test("возврат из редактора открывает то же мес
     assert.equal(await page.locator("[data-doc-article='decider']:not([hidden])").count(), 0);
     const top = await page.evaluate(() => window.scrollY);
     assert.ok(top < 40, `после перезагрузки редактора ${top}`);
+    assert.equal(errors.length, 0, errors.join("\n"));
+  } finally {
+    await context.close();
+  }
+});
+
+test("длинный листинг прокручивается со статьёй и выделяется до конца строки", { timeout: 180_000 }, async () => {
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+    hasTouch: true,
+    permissions: ["clipboard-read", "clipboard-write"],
+  });
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  const phase = () => page.locator("[data-doc-code]", { hasText: "фазы тика 10" }).locator("pre");
+  const stations = () => page.locator("[data-doc-code]", { hasText: "выбор станции" }).locator("pre");
+
+  async function listingBox(locator) {
+    return locator.evaluate((node) => ({
+      overflow: getComputedStyle(node).overflow,
+      parent: getComputedStyle(node.parentElement).overflow,
+      horizontal: node.scrollWidth - node.clientWidth,
+      vertical: node.scrollHeight - node.clientHeight,
+      top: node.scrollTop,
+      left: node.scrollLeft,
+      parentTop: node.parentElement.scrollTop,
+    }));
+  }
+
+  try {
+    await page.goto(`${origin("")}/pages/docs/index.html#event`);
+    await page.locator("#event").waitFor();
+    const groups = await page.locator("[data-doc-tree] summary").allTextContents();
+    assert.equal(groups.filter((title) => title === "Устройства, события и готовые сущности").length, 1);
+    for (const slug of ["event-entity-station", "event-entity-train", "storage", "lamp"]) {
+      await page.locator(`[data-doc-tree] a[data-doc-target="${slug}"]`).click();
+      await page.locator(`[data-doc-article="${slug}"]:not([hidden]) h1`).waitFor();
+    }
+    await page.locator("[data-doc-tree] a[data-doc-target='event']").click();
+    await page.locator("#event-phases").waitFor();
+
+    const pre = phase();
+    await pre.waitFor();
+    const button = page.locator("[data-doc-code]", { hasText: "фазы тика 10" }).locator("[data-doc-copy]");
+    await button.focus();
+    await page.keyboard.press("Tab");
+    assert.equal(await pre.evaluate((node) => document.activeElement === node), true);
+    const reading = await pre.evaluate((node) => {
+      const code = node.querySelector("code");
+      const source = code.dataset.docSource;
+      const place = (index) => {
+        const walker = document.createTreeWalker(code, NodeFilter.SHOW_TEXT);
+        let cursor = 0;
+        while (walker.nextNode()) {
+          const value = walker.currentNode.nodeValue;
+          if (cursor + value.length > index) return { node: walker.currentNode, offset: index - cursor };
+          cursor += value.length;
+        }
+        return null;
+      };
+      const line = source.split("\n").find((item) => item.includes("signal_A"));
+      const start = source.indexOf(line);
+      const end = start + line.length;
+      const from = place(start);
+      const to = place(end);
+      const range = document.createRange();
+      range.setStart(from.node, from.offset);
+      range.setEnd(to.node, to.offset);
+      const selection = getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      const selectedLine = selection.toString();
+      const glyphRange = document.createRange();
+      const glyphAt = place(end - 1);
+      glyphRange.setStart(glyphAt.node, glyphAt.offset);
+      glyphRange.setEnd(to.node, to.offset);
+      const glyph = glyphRange.getBoundingClientRect();
+      const boxes = [...selection.getRangeAt(0).getClientRects()];
+      const last = boxes.at(-1);
+      const host = node.getBoundingClientRect();
+      const hit = document.elementFromPoint(glyph.left + Math.min(2, glyph.width / 2), glyph.top + glyph.height / 2);
+      const blockStart = source.indexOf("before()");
+      const blockEnd = source.indexOf("after()");
+      const blockFrom = place(blockStart);
+      const blockTo = place(blockEnd);
+      const block = document.createRange();
+      block.setStart(blockFrom.node, blockFrom.offset);
+      block.setEnd(blockTo.node, blockTo.offset);
+      selection.removeAllRanges();
+      selection.addRange(block);
+      const multiline = selection.toString();
+      const caption = node.parentElement.querySelector("figcaption span");
+      const edge = document.createRange();
+      edge.setStart(caption.firstChild, 0);
+      const head = place(4);
+      edge.setEnd(head.node, head.offset);
+      selection.removeAllRanges();
+      selection.addRange(edge);
+      return {
+        source,
+        text: code.textContent,
+        line,
+        selectedLine,
+        glyph: { left: glyph.left, right: glyph.right, top: glyph.top, bottom: glyph.bottom, width: glyph.width },
+        last: { left: last.left, right: last.right, top: last.top, bottom: last.bottom },
+        host: { left: host.left, right: host.right, top: host.top, bottom: host.bottom },
+        hitInside: node.contains(hit),
+        multiline,
+        edge: selection.toString(),
+        caption: caption.textContent,
+      };
+    });
+    assert.equal(reading.text, PHASE_SOURCE);
+    assert.equal(reading.source, PHASE_SOURCE);
+    assert.equal(reading.selectedLine, reading.line);
+    assert.match(reading.line, /^\t+if \(this\.tick === 10\)/);
+    assert.ok(reading.glyph.width > 0, JSON.stringify(reading.glyph));
+    assert.ok(reading.glyph.left >= reading.host.left - 1 && reading.glyph.right <= reading.host.right + 1, JSON.stringify(reading));
+    assert.ok(Math.abs(reading.last.right - reading.glyph.right) <= 2, JSON.stringify(reading));
+    assert.ok(Math.abs(reading.last.top - reading.glyph.top) <= 2, JSON.stringify(reading));
+    assert.equal(reading.hitInside, true);
+    assert.match(reading.multiline, /before\(\) \{\n\t\tif \(this\.tick === 10\)/);
+    assert.match(reading.multiline, /\n\t\}\n\n\t$/);
+    assert.ok(reading.edge.startsWith(reading.caption), reading.edge);
+    assert.ok(reading.edge.includes("Feed"), reading.edge);
+    await button.click();
+    await page.locator("[data-doc-code]", { hasText: "фазы тика 10" }).locator("[data-doc-copy-status]", { hasText: "Код скопирован" }).waitFor();
+    assert.equal(await page.evaluate(() => navigator.clipboard.readText()), PHASE_SOURCE);
+
+    async function wheelOver(locator) {
+      await locator.scrollIntoViewIfNeeded();
+      const box = await locator.boundingBox();
+      await page.mouse.move(box.x + 24, box.y + Math.min(36, box.height / 2));
+      const before = await page.evaluate(() => window.scrollY);
+      await page.mouse.wheel(0, 320);
+      await page.waitForFunction((y) => window.scrollY > y + 40, before);
+      const metrics = await listingBox(locator);
+      assert.equal(metrics.overflow, "visible");
+      assert.equal(metrics.parent, "visible");
+      assert.ok(metrics.horizontal <= 1 && metrics.vertical <= 1, JSON.stringify(metrics));
+      assert.equal(metrics.top, 0);
+      assert.equal(metrics.left, 0);
+      assert.equal(metrics.parentTop, 0);
+    }
+    await wheelOver(pre);
+    await wheelOver(stations());
+
+    await stations().scrollIntoViewIfNeeded();
+    const touchBox = await stations().boundingBox();
+    const touchY = await page.evaluate(() => window.scrollY);
+    const client = await page.context().newCDPSession(page);
+    const x = Math.round(touchBox.x + 30);
+    const y = Math.round(touchBox.y + Math.min(48, touchBox.height / 2));
+    await client.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y, id: 1 }] });
+    for (const step of [40, 90, 150]) {
+      await client.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y: y - step, id: 1 }] });
+    }
+    await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await client.detach();
+    await page.waitForFunction((y) => window.scrollY > y + 20, touchY);
+    const touched = await listingBox(stations());
+    assert.equal(touched.top, 0);
+    assert.equal(touched.parentTop, 0);
+
+    for (const width of [320, 390, 1440]) {
+      await page.setViewportSize({ width, height: width === 1440 ? 900 : 800 });
+      await page.evaluate(() => document.documentElement.style.setProperty("--fl-code-size", "18px"));
+      await page.evaluate(() => { location.hash = "#event-two-stations"; });
+      await page.locator("#event-two-stations").waitFor();
+      const narrow = await listingBox(stations());
+      assert.equal(narrow.overflow, "visible", String(width));
+      assert.ok(narrow.horizontal <= 1 && narrow.vertical <= 1, `${width} ${JSON.stringify(narrow)}`);
+      const fit = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
+      assert.equal(fit, true, String(width));
+      const font = await stations().locator("code").evaluate((node) => getComputedStyle(node).fontSize);
+      assert.equal(font, "18px", String(width));
+    }
     assert.equal(errors.length, 0, errors.join("\n"));
   } finally {
     await context.close();

@@ -73,6 +73,7 @@ function readOnlyCode(text, label, language) {
   pre.tabIndex = 0;
   pre.setAttribute("aria-label", label);
   const code = document.createElement("code");
+  code.dataset.docSource = text;
   const paint = painterFor(language);
   if (paint) {
     fillPaint(code, paint(text));

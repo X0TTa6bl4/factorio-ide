@@ -1,13 +1,27 @@
 @import "../../ui/styles/docs.css";
 
+.fl-docs__code { overflow: visible; max-height: none; }
 .fl-docs__code > pre {
   overflow: visible;
+  max-height: none;
+  touch-action: pan-y;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  tab-size: 2;
   font: var(--fl-code-size)/var(--fl-code-line) var(--fl-mono);
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
 }
 .fl-docs__code > pre:focus-visible { outline: 2px solid var(--fl-accent); outline-offset: -2px; }
-.fl-docs__code > pre > code { white-space: inherit; overflow-wrap: inherit; }
+.fl-docs__code > pre > code,
+.fl-docs__code > pre code span {
+  white-space: inherit;
+  overflow-wrap: inherit;
+  tab-size: inherit;
+  font: inherit;
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+}
 .fl-docs__token { white-space: pre-wrap; font-size: var(--fl-code-size); line-height: var(--fl-code-line); }
 
 .fl-docs__example { display: grid; gap: 10px; min-width: 0; margin: 16px 0 0; padding: 12px; border: 1px solid var(--fl-border); border-radius: var(--fl-radius); background: var(--fl-surface); overflow-x: auto; }

@@ -63,6 +63,35 @@ export const LAMP_SOURCE = `Lamp {
 }
 `;
 
+export const LAMP_SCHEME = `Constant({
+  enabled: true,
+  red_output: red_1,
+  signals: [{ signal: Signal.Signals.signal_A, constant: 4 }]
+})
+`;
+
+export const PHASE_SCHEME = `Arithmetic({
+  green_input: green_1,
+  green_output: green_1,
+  left_operand: { red: false, green: true, signal: Signal.Signals.signal_A },
+  right_operand: { constant: 2 },
+  operation: Arithmetic.Operation.MUL,
+  return: Signal.Signals.signal_B
+})
+`;
+
+export const PHASE_SOURCE = `Feed {
+	before() {
+		if (this.tick === 10) Network.green_1.set(Signal.Signals.signal_A, 1);
+	}
+
+	after() {
+		this.state.b = Network.green_1.get(Signal.Signals.signal_B);
+		if (this.tick === 10) Network.green_1.set(Signal.Signals.signal_C, 7);
+	}
+}
+`;
+
 export const DISPATCHER_SOURCE = `Dispatcher {
   station = null;
   seenC = 0;
