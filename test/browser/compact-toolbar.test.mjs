@@ -311,7 +311,7 @@ test("порядок пульта, клавиатура, сброс и рост 
         await page.keyboard.press("Tab");
         assert.equal(await page.evaluate(() => document.activeElement?.id), "reset");
         await page.locator("#reset").click();
-        await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "0");
+        await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "—");
         assert.equal((await controlBox(page, "#reset")).width, ICON);
       }
 

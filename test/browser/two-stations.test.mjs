@@ -207,15 +207,16 @@ test("редактор проводит расписание и сменяет �
     assert.equal(await channel(page, W.pickB, "signal-C"), 0);
 
     await page.locator("#reset").click();
-    await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "0");
+    await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "—"
+      && document.querySelector("#signal-panel")?.dataset.run === "none");
     assert.equal(await channel(page, W.pickA, "signal-C"), 0);
     assert.equal(await channel(page, W.pulseA, "signal-A"), 0);
     assert.equal(await channel(page, W.delayC, "signal-C"), 0);
     await page.locator("[data-work-view='code']").click();
     await page.locator("#document").fill(twoStationScheme("b"));
-    await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "0"
+    await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "—"
       && document.querySelector("#tick-value")?.dataset.current === "false"
-      && document.querySelector("#signal-panel")?.dataset.run === "stale");
+      && document.querySelector("#signal-panel")?.dataset.run === "none");
     await page.waitForFunction(() => document.querySelector("#document-state")?.textContent === "Код проверен");
     await page.locator("[data-work-view='events']").click();
     await stepTo(page, 0);

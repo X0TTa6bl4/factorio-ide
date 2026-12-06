@@ -59,7 +59,7 @@ test.after(async () => {
   if (server) await new Promise((resolve) => server.close(resolve));
 });
 
-test("фильтр, тик и прокрутка не пересоздают слой, смена отметки пересоздаёт", { timeout: 60_000 }, async () => {
+test("фильтр и прокрутка не пересоздают слой, индексы и смена отметки пересоздают", { timeout: 60_000 }, async () => {
   const { page, context, errors } = await openConfigure();
   try {
     const initial = await paintOf(page);
@@ -69,13 +69,17 @@ test("фильтр, тик и прокрутка не пересоздают с�
 
     await page.locator("#step").click();
     await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "0");
-    assert.equal(await paintOf(page), initial);
+    const indexed = await paintOf(page);
+    assert.notEqual(indexed, initial);
+    await page.locator("#step").click();
+    await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "1");
+    assert.equal(await paintOf(page), indexed);
 
     await page.locator("#document").evaluate((area) => {
       area.scrollTop = 30;
       area.dispatchEvent(new Event("scroll"));
     });
-    assert.equal(await paintOf(page), initial);
+    assert.equal(await paintOf(page), indexed);
     assert.match(await page.locator("#gutter").innerText(), /01/);
 
     const broken = "Arithmetic({})\nDecider({})";
@@ -87,7 +91,7 @@ test("фильтр, тик и прокрутка не пересоздают с�
     await page.waitForFunction(() => document.querySelectorAll("#diagnostics-list [data-notice]").length >= 2
       || document.querySelectorAll("[data-notice]").length >= 2);
     const marked = await paintOf(page);
-    assert.notEqual(marked, initial);
+    assert.notEqual(marked, indexed);
     await page.locator("#status-list").click();
     await page.locator("#diagnostics-list [data-notice]").nth(1).click();
     await page.waitForFunction((previous) => {

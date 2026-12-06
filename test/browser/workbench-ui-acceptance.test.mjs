@@ -653,10 +653,6 @@ Constant({
   enabled: true,
   green_output: green_1,
   signals: [{ signal: Signal.Signals.signal_A, constant: 8 }]
-})
-event clock = new EventCombinator({
-  run: { every_tick: true, input_changed: false },
-  state: {}
 })`;
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await context.newPage();

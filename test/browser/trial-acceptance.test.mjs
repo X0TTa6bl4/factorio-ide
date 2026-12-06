@@ -500,15 +500,15 @@ test("две станции выбираются в одном тике, кар�
     await page.locator("#document").fill(broken);
     await page.waitForFunction(() => (document.querySelector("#document-state")?.textContent ?? "") !== "Код проверен");
     await openSection(page, "NorthStation");
-    await page.waitForFunction((tick) => {
+    await page.waitForFunction(() => {
       const node = document.querySelector("#tick-value");
-      return node?.textContent === String(tick)
+      return node?.textContent === "—"
         && node.dataset.current === "false"
-        && document.querySelector("#signal-panel")?.dataset.run === "stale"
+        && document.querySelector("#signal-panel")?.dataset.run === "none"
         && !document.querySelector("#live-signals [data-value]");
-    }, keptTick);
+    });
     assert.equal(await page.locator("#stale-note, [data-run-pending]").count(), 0);
-    assert.equal(await page.locator("#tick-value").innerText(), keptTick);
+    assert.equal(await page.locator("#tick-value").innerText(), "—");
     assert.doesNotMatch(await page.locator("#signal-panel").innerText(), /\{/);
     await showCode(page);
     await page.locator("#status-list").click();
@@ -755,7 +755,8 @@ test("перенос станции сохраняет ID, исходники и
     assert.ok(afterOrder.indexOf("South") < afterOrder.indexOf("North"), afterOrder.join(" | "));
     const afterIdentity = compiledIdentity(await savedSnapshot(page));
     await page.locator("#reset").click();
-    await page.waitForFunction(() => document.querySelector("#tick-value")?.dataset.current === "true" && document.querySelector("#tick-value")?.textContent === "0");
+    await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "—"
+      && document.querySelector("#signal-panel")?.dataset.run === "none");
     const afterRows = await sample();
     assert.deepEqual(afterIdentity, beforeIdentity);
     assert.deepEqual(afterRows, beforeRows);

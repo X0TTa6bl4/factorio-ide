@@ -72,9 +72,9 @@ test("запуск, шаг и отказ ошибочной схемы", { timeo
     await page.locator("#document").fill(current.replace("constant: 60", "constant: 1.5"));
     await page.waitForFunction(() => document.querySelector("#diagnostics [data-code='invalid-constant']")?.dataset.expected === "int32");
     assert.equal(await page.locator("#play").isDisabled(), true);
-    assert.equal(await page.locator("#tick-value").textContent(), "1");
+    assert.equal(await page.locator("#tick-value").textContent(), "—");
     assert.equal(await page.locator("#tick-value").getAttribute("data-current"), "false");
-    assert.equal(await page.locator("#signal-panel").getAttribute("data-run"), "stale");
+    assert.equal(await page.locator("#signal-panel").getAttribute("data-run"), "none");
     assert.equal(await page.locator("#live-signals [data-value]").count(), 0);
     assert.equal(await page.locator("#stale-note, [data-run-pending]").count(), 0);
     assert.deepEqual(errors, []);
@@ -145,6 +145,40 @@ test("инспектор справа прокручивает секции и �
       await page.locator("#document").fill(networks);
       await page.locator("#step").click();
       await page.waitForFunction(() => document.querySelectorAll("#live-signals tr[data-network]").length >= 20);
+
+      await page.setViewportSize({ width: 390, height: 600 });
+      await page.waitForFunction(() => window.matchMedia("(max-width: 900px)").matches
+        && document.querySelector("#networks-column")?.hidden === true);
+      await page.locator('[data-work-view="networks"]').click();
+      await page.locator("#signal-filter").focus();
+      await page.locator("#signal-filter").fill("red_3");
+      assert.equal(await page.evaluate(() => document.activeElement.id), "signal-filter");
+      await page.locator("#signal-filter").fill("");
+      const metrics = await page.evaluate(() => {
+        const scroller = document.scrollingElement;
+        const before = scroller.scrollTop;
+        scroller.scrollTop = before + 300;
+        const documentScrolls = scroller.scrollTop > before + 1;
+        scroller.scrollTop = before;
+        const table = document.querySelector("#signal-scroll");
+        return {
+          documentScrolls,
+          tableScrolls: table.scrollHeight > table.clientHeight + 1,
+          scrollHeight: table.scrollHeight,
+          clientHeight: table.clientHeight,
+          rows: document.querySelectorAll("#live-signals tr").length,
+        };
+      });
+      assert.equal(metrics.documentScrolls, false, pathname);
+      assert.equal(metrics.tableScrolls, true, `${pathname}: rows ${metrics.rows}, ${metrics.scrollHeight}/${metrics.clientHeight}`);
+      await page.locator('[data-work-view="code"]').click();
+      const codeScrolls = await page.evaluate(() => {
+        const area = document.querySelector("#document");
+        return area.scrollHeight > area.clientHeight + 1;
+      });
+      assert.equal(codeScrolls, true, pathname);
+      await page.setViewportSize({ width: 1440, height: 900 });
+
       await page.locator("#document").fill(networks.replace("constant: 1 }", "constant: 1.5 }"));
       await page.waitForFunction(() => document.querySelector("#status-list") && !document.querySelector("#status-list").hidden);
       await page.locator("#status-list").click();
@@ -169,34 +203,18 @@ test("инспектор справа прокручивает секции и �
         && document.querySelector("#networks-column")?.hidden === true);
       assert.equal(await page.evaluate(() => document.activeElement?.id), "document");
       await page.locator('[data-work-view="networks"]').click();
-      await page.locator("#signal-filter").focus();
-      await page.locator("#signal-filter").fill("red_3");
-      assert.equal(await page.evaluate(() => document.activeElement.id), "signal-filter");
-      await page.locator("#signal-filter").fill("");
-
-      const metrics = await page.evaluate(() => {
+      const idleScroll = await page.evaluate(() => {
         const scroller = document.scrollingElement;
         const before = scroller.scrollTop;
         scroller.scrollTop = before + 300;
         const documentScrolls = scroller.scrollTop > before + 1;
         scroller.scrollTop = before;
-        const table = document.querySelector("#signal-scroll");
-        return {
-          documentScrolls,
-          tableScrolls: table.scrollHeight > table.clientHeight + 1,
-          scrollHeight: table.scrollHeight,
-          clientHeight: table.clientHeight,
-          rows: document.querySelectorAll("#live-signals tr").length,
-        };
+        return documentScrolls;
       });
-      assert.equal(metrics.documentScrolls, false, pathname);
-      assert.equal(metrics.tableScrolls, true, `${pathname}: rows ${metrics.rows}, ${metrics.scrollHeight}/${metrics.clientHeight}`);
+      assert.equal(idleScroll, false, pathname);
+      assert.equal(await page.locator("#tick-value").textContent(), "—");
+      assert.equal(await page.locator("#live-signals [data-value]").count(), 0);
       await page.locator('[data-work-view="code"]').click();
-      const codeScrolls = await page.evaluate(() => {
-        const area = document.querySelector("#document");
-        return area.scrollHeight > area.clientHeight + 1;
-      });
-      assert.equal(codeScrolls, true, pathname);
       assert.deepEqual(errors, []);
     } finally {
       await context.close();
@@ -265,8 +283,9 @@ test("корень показывает редактор, прогон и две
       await page.waitForFunction((current) => document.querySelector("#tick-value")?.textContent !== current, paused);
       assert.equal(await page.locator("#document").inputValue(), text);
       await page.locator("#reset").click();
-      await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "0"
-        && document.querySelector("#tick-value")?.dataset.current === "true");
+      await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "—"
+        && document.querySelector("#tick-value")?.dataset.current === "false"
+        && document.querySelector("#signal-panel")?.dataset.run === "none");
 
       await page.locator("#document").fill(`Constant({
         enabled: true,
@@ -1170,6 +1189,9 @@ async function markMetrics(page, token) {
     host.style.whiteSpace = "pre";
     host.style.font = style.font;
     host.style.lineHeight = style.lineHeight;
+    host.style.letterSpacing = style.letterSpacing;
+    host.style.fontVariantLigatures = style.fontVariantLigatures;
+    host.style.fontFeatureSettings = style.fontFeatureSettings;
     host.style.tabSize = style.tabSize;
     const probe = document.createElement("span");
     probe.textContent = token;
@@ -1828,10 +1850,13 @@ test("кнопка форматирования и меню диагностик
 
     await page.locator("[data-work-view='events']").click();
     const script = await page.locator("#event-source").inputValue();
-    assert.equal(await page.locator("#format").isDisabled(), true);
+    assert.equal(await page.locator("#format").isDisabled(), false);
     await page.locator("#event-source").focus();
     await page.keyboard.press("Control+Alt+l");
-    assert.equal(await page.locator("#event-source").inputValue(), script);
+    const formattedScript = await page.locator("#event-source").inputValue();
+    await page.keyboard.press("Control+Alt+l");
+    assert.equal(await page.locator("#event-source").inputValue(), formattedScript);
+    assert.equal(script.includes("Block"), true);
     assert.equal(await area.inputValue(), formatted);
     await page.locator("[data-work-view='code']").click();
     assert.equal(await page.locator("#format").isDisabled(), false);
@@ -2365,8 +2390,8 @@ Arithmetic({
     const entity = page.locator("#live-signals tr[data-type='entity'][data-channel='crude-oil']");
     const fluid = page.locator("#live-signals tr[data-type='fluid'][data-channel='crude-oil']");
     assert.notEqual(await entity.getAttribute("data-signal"), await fluid.getAttribute("data-signal"));
-    assert.match(await entity.locator("td").first().textContent(), /entity/);
-    assert.match(await fluid.locator("td").first().textContent(), /fluid/);
+    assert.match(await entity.locator(".fl-signal-id").textContent(), /entity/);
+    assert.match(await fluid.locator(".fl-signal-id").textContent(), /fluid/);
     await page.locator("#signal-filter").fill("entity");
     await page.waitForFunction(() => document.querySelectorAll("#live-signals tr[data-channel='crude-oil']").length === 1
       && document.querySelector("#live-signals tr[data-type='entity']"));

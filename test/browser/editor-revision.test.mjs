@@ -63,7 +63,8 @@ test("автозапуск, пауза, шаг назад, сброс и пра�
     await page.waitForFunction((current) => document.querySelector("#tick-value")?.textContent !== current, paused);
     const text = await page.locator("#document").inputValue();
     await page.locator("#reset").click();
-    await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "0");
+    await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "—"
+      && document.querySelector("#signal-panel")?.dataset.run === "none");
     assert.equal(await page.locator("#document").inputValue(), text);
 
     await page.evaluate(() => {
@@ -74,12 +75,13 @@ test("автозапуск, пауза, шаг назад, сброс и пра�
       area.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertText", data: "1.5" }));
     });
     await page.waitForFunction(() => document.querySelector("[data-code='invalid-constant']")
-      && document.querySelector("#tick-value")?.textContent !== "—"
+      && document.querySelector("#tick-value")?.textContent === "—"
       && document.querySelector("#tick-value")?.dataset.current === "false"
-      && document.querySelector("#signal-panel")?.getAttribute("data-run") === "stale"
+      && document.querySelector("#signal-panel")?.getAttribute("data-run") === "none"
       && !document.querySelector("#live-signals [data-value]")
       && document.querySelector("#play")?.disabled === true
-      && document.querySelector("#toolbar")?.dataset.playback !== "running");
+      && document.querySelector("#toolbar")?.dataset.playback !== "running"
+      && document.querySelector("#toolbar")?.getAttribute("aria-busy") === "false");
     assert.deepEqual(errors, []);
   } finally {
     await context.close();
@@ -119,7 +121,7 @@ test("perform и render схемы из 200 и 1000 блоков", { timeout: 18
         render: summarize(measured.render),
       });
       await page.locator("#reset").click();
-      await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "0");
+      await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "—");
     }
     console.log(JSON.stringify({
       phase: process.env.REVISION_PROFILE_PHASE ?? "browser",

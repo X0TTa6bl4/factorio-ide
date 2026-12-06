@@ -238,11 +238,12 @@ test("три представления одной страницы держат
       assert.equal(await page.locator("#events-view").isHidden(), false);
       assert.equal(await page.locator("#signal-mode").count(), 0);
       assert.equal(await page.locator("#signal-panel").getAttribute("data-source"), "events");
-      assert.equal(await page.locator("#signal-panel").getAttribute("data-run"), "stale");
-      assert.ok(await page.locator("#live-signals tr[data-network]").count() > 0);
+      assert.equal(await page.locator("#signal-panel").getAttribute("data-run"), "none");
+      assert.equal(await page.locator("#tick-value").textContent(), "—");
+      assert.equal(await page.locator("#live-signals [data-value]").count(), 0);
 
       const script = await page.locator("#event-source").inputValue();
-      assert.match(script, /class Arrival/);
+      assert.match(script, /Block \{/);
       await page.locator("#event-settings").evaluate((node) => {
         node.open = true;
       });
@@ -287,7 +288,7 @@ test("три представления одной страницы держат
       await page.reload();
       await page.waitForFunction(() => document.querySelector("#document-state")?.textContent === "Код проверен");
       assert.equal(await page.locator("#document").inputValue(), savedScheme);
-      assert.match(await page.locator("#event-source").inputValue(), /class Arrival/);
+      assert.match(await page.locator("#event-source").inputValue(), /Block \{/);
       assert.match(await page.locator("#event-source").inputValue(), /\/\/ mark/);
       assert.equal(await page.locator("#event-every-tick").isChecked(), false);
       assert.equal(await page.locator("#tick-value").textContent(), "—");
@@ -307,8 +308,10 @@ test("три представления одной страницы держат
       assert.equal(page.url(), address);
 
       await page.locator("#event-source").fill("export class Bad extends EventCombinator {\n  main(\n}\n");
-      await page.waitForFunction(() => document.querySelector("[data-event-diagnostic-toggle]")?.hidden === false);
-      assert.match(await page.locator("[data-event-status-line]").textContent(), /Ошибки/);
+      await page.waitForFunction(() => document.querySelector("[data-event-diagnostic-toggle]")?.hidden === false
+        && document.querySelector("[data-event-diagnostic-count]")?.textContent === "1");
+      assert.equal((await page.locator("[data-event-status-line]").textContent()).trim(), "");
+      assert.match(await page.locator("[data-event-diagnostic-toggle]").getAttribute("aria-label"), /1 ошибка/);
       assert.equal(await page.locator("#tick-value").textContent(), circuitTick);
 
       await page.locator("#event-source").focus();

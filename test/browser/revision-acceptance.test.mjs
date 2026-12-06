@@ -109,8 +109,8 @@ test("корень, события и смешанная схема проход
     const rowHeight = await page.locator("#live-signals tr[data-network='green_1'][data-value='5']").evaluate((node) => Math.round(node.getBoundingClientRect().height));
     await page.locator("#document").fill(published.replace("constant: 2", "constant: 1.5"));
     await page.waitForFunction(() => document.querySelector("#play")?.disabled === true
-      && document.querySelector("#signal-panel")?.dataset.run === "stale"
-      && document.querySelector("#tick-value")?.textContent === "1"
+      && document.querySelector("#signal-panel")?.dataset.run === "none"
+      && document.querySelector("#tick-value")?.textContent === "—"
       && document.querySelector("#tick-value")?.dataset.current === "false"
       && !document.querySelector("#live-signals [data-value]")
       && document.querySelector("#live-signals tr[data-quiet]"));

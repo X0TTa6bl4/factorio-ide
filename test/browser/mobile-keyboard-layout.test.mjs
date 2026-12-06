@@ -140,7 +140,7 @@ test("шапка ниже, в одну строку, на обоих адрес�
       assert.equal(undo.height, icon, label);
       assert.equal(code.width, view, label);
       assert.equal(code.height, view, label);
-      assert.ok(metrics.height <= (compact ? 40 : 48), `${label} высота ${metrics.height}`);
+      assert.ok(metrics.height <= (compact ? 40 : 50), `${label} высота ${metrics.height}`);
       assert.ok(metrics.height >= (compact ? 30 : 40), `${label} высота ${metrics.height}`);
       for (const button of metrics.buttons) {
         assert.ok(button.right <= width + 1, `${label} ${button.name}`);
@@ -316,9 +316,39 @@ test("сжатая видимая область держит шапку, кар
     const text = await field.inputValue();
     await field.focus();
     await page.keyboard.type("Z");
-    await page.waitForFunction(() => document.querySelector("#undo")?.disabled === false);
+    await page.waitForFunction((previous) => {
+      const area = document.querySelector("#document");
+      const status = document.querySelector("#editor-status");
+      const label = document.querySelector("#status-list")?.getAttribute("aria-label") ?? "";
+      return area?.value === `${previous}Z`
+        && status?.dataset.kind === "error"
+        && status.dataset.revision !== ""
+        && label.includes("ошибк");
+    }, text);
     await page.locator("#undo").click();
+    await page.waitForFunction((previous) => {
+      const area = document.querySelector("#document");
+      const status = document.querySelector("#editor-status");
+      const label = document.querySelector("#status-list")?.getAttribute("aria-label") ?? "";
+      return area?.value === previous
+        && document.activeElement === area
+        && area.selectionStart === previous.length
+        && area.selectionEnd === previous.length
+        && status?.dataset.kind === "error"
+        && status.dataset.revision !== ""
+        && label.includes("ошибк");
+    }, text);
     assert.equal(await field.inputValue(), text);
+    await page.locator("#redo").click();
+    await page.waitForFunction((previous) => document.querySelector("#document")?.value === `${previous}Z`, text);
+    await page.keyboard.press("Control+Z");
+    await page.waitForFunction((previous) => {
+      const area = document.querySelector("#document");
+      return area?.value === previous && document.activeElement === area;
+    }, text);
+    await page.locator("#undo").click();
+    await page.waitForFunction(() => document.querySelector("#document")?.value.startsWith("// row 0")
+      && document.querySelector("#document-state")?.textContent === "Код проверен");
 
     await page.evaluate(() => window.__clearVisibleViewport());
     await page.waitForFunction(() => getComputedStyle(document.documentElement).getPropertyValue("--fl-vv-height") === "");

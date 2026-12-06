@@ -101,29 +101,38 @@ test("клавиатура принимает класс, сигнал и API с
     const script = page.locator("#event-source");
     await script.click();
     const before = await script.inputValue();
-    await page.keyboard.press("Control+End");
+    const inside = before.indexOf("before() {");
+    assert.ok(inside >= 0);
+    const caret = before.indexOf("\n", inside) + 1;
+    await script.evaluate((node, offset) => {
+      node.focus();
+      node.setSelectionRange(offset, offset);
+    }, caret);
     await page.keyboard.type("pul", { delay: 15 });
     await page.waitForFunction(() => document.querySelector("[data-suggest='event-caret'] [data-active='true']")?.dataset.value === "this.pulse");
     await page.keyboard.press("Escape");
-    assert.match(await script.inputValue(), /pul$/);
+    assert.match(await script.inputValue(), /pul/);
     await page.keyboard.press("Control+a");
     await page.keyboard.press("Backspace");
     await page.keyboard.insertText(before);
-    await page.keyboard.press("Control+End");
+    await script.evaluate((node, offset) => {
+      node.focus();
+      node.setSelectionRange(offset, offset);
+    }, caret);
     await page.keyboard.type("this.PUL", { delay: 15 });
     const eventMenu = page.locator("[data-suggest='event-caret']");
     await page.waitForFunction(() => document.querySelector("[data-suggest='event-caret'] [data-active='true']")?.dataset.value === "this.pulse");
     await page.keyboard.press("Escape");
     assert.equal(await eventMenu.evaluate((node) => node.matches(":popover-open")), false);
-    assert.match(await script.inputValue(), /this\.PUL$/);
+    assert.match(await script.inputValue(), /this\.PUL/);
     await page.keyboard.type("SE", { delay: 15 });
     await page.waitForFunction(() => document.querySelector("[data-suggest='event-caret'] [data-active='true']")?.dataset.value === "this.pulse");
     await page.keyboard.press("Enter");
-    assert.match(await script.inputValue(), /this\.pulse$/);
+    assert.match(await script.inputValue(), /this\.pulse\(\)/);
     assert.equal((await script.inputValue()).includes("Arithmetic"), false);
     await page.locator("#undo").click();
-    assert.match(await script.inputValue(), /this\.PULSE$/);
-    assert.equal(await script.inputValue(), `${before}this.PULSE`);
+    assert.match(await script.inputValue(), /this\.PULSE/);
+    assert.equal(await script.inputValue(), `${before.slice(0, caret)}this.PULSE${before.slice(caret)}`);
     assert.deepEqual(errors, []);
   } finally {
     await context.close();

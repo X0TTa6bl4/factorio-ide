@@ -446,19 +446,25 @@ async function walkKeyboard() {
     assert.equal(hint.focused, true);
     await shot(page, "keyboard-emulated-390.png");
     await page.goto(pageUrl("/pages/docs/index.html#quick-start"));
-    await page.locator("[data-doc-article='quick-start'] textarea").first().waitFor();
-    const sample = page.locator("[data-doc-article='quick-start'] textarea").first();
+    const sample = page.locator("[data-doc-article='quick-start'] pre").first();
+    await sample.waitFor();
     await sample.focus();
-    assert.equal(await sample.evaluate((node) => getComputedStyle(node.closest(".fl-editor")).outlineStyle), "solid");
+    assert.equal(await sample.evaluate((node) => document.activeElement === node), true);
     await shot(page, "docs-focus-keyboard-390.png");
-    await sample.click({ position: { x: 12, y: 12 } });
-    assert.equal(await sample.evaluate((node) => node.closest(".fl-editor").dataset.focusSource), "pointer");
-    assert.equal(await sample.evaluate((node) => getComputedStyle(node.closest(".fl-editor")).outlineStyle), "none");
+    await sample.click({ position: { x: 12, y: 24 } });
     const manual = await sample.evaluate((node) => {
-      node.setSelectionRange(1, 6);
+      const code = node.querySelector("code");
+      const walker = document.createTreeWalker(code, NodeFilter.SHOW_TEXT);
+      const first = walker.nextNode();
+      const range = document.createRange();
+      range.setStart(first, 0);
+      range.setEnd(first, Math.min(5, first.textContent.length));
+      const selection = getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
       return {
-        text: node.value.slice(node.selectionStart, node.selectionEnd),
-        select: getComputedStyle(node).userSelect,
+        text: selection.toString(),
+        select: getComputedStyle(code).userSelect,
       };
     });
     assert.equal(manual.text.length, 5);

@@ -611,7 +611,7 @@ test("совместный сценарий ввода, диагностики �
         await first.page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "1");
         await first.page.locator("[data-work-view='events']").click();
         assert.equal(new URL(first.page.url()).pathname, address);
-        assert.equal(await first.page.locator("#format").isDisabled(), true);
+        assert.equal(await first.page.locator("#format").isDisabled(), false);
         await first.page.locator("[data-work-view='code']").click();
         assert.equal(await area.inputValue(), formatted);
         assert.equal(await first.page.locator("#tick-value").textContent(), "1");

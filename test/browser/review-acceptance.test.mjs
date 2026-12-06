@@ -136,15 +136,22 @@ test("ввод, комментарий, запуск коллизии, шаг и
         assert.equal(new Set(keys).size, 2, label);
 
         await page.locator("#step").click();
-        await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "1"
-          && document.querySelectorAll("#live-signals tr[data-channel='crude-oil']").length === 1
-          && document.querySelector("#live-signals tr[data-type='entity'][data-channel='crude-oil']")?.dataset.value === "2");
+        await page.waitForFunction(() => {
+          const fluid = document.querySelector("#live-signals tr[data-type='fluid'][data-channel='crude-oil']");
+          const entity = document.querySelector("#live-signals tr[data-type='entity'][data-channel='crude-oil']");
+          const detail = fluid?.nextElementSibling?.textContent ?? "";
+          return document.querySelector("#tick-value")?.textContent === "1"
+            && entity?.dataset.value === "2"
+            && fluid?.dataset.value === "0"
+            && detail.includes("\u22127")
+            && detail.includes("+7");
+        });
         await page.locator("#back").click();
         await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "0"
           && document.querySelector("#live-signals tr[data-type='fluid'][data-channel='crude-oil']")?.dataset.value === "7"
           && document.querySelector("#live-signals tr[data-type='entity'][data-channel='crude-oil']")?.dataset.value === "2");
         await page.locator("#reset").click();
-        await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "0");
+        await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "—");
 
         await showCode(page, width);
         const edited = `${COLLISION}\n${MARKER}`;

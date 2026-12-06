@@ -17,7 +17,7 @@ export function paintPlaybackButton(button, running, names) {
   if (path) path.setAttribute("d", running ? PAUSE_ICON : PLAY_ICON);
 }
 
-export function createPlayback({ perform, schedule, interval, onChange }) {
+export function createPlayback({ perform, schedule, interval, onChange, prepare }) {
   let mode = "paused";
   let generation = 0;
   let timer = null;
@@ -67,7 +67,8 @@ export function createPlayback({ perform, schedule, interval, onChange }) {
       throw error;
     }
     attempts += 1;
-    const run = Promise.resolve().then(() => perform());
+    const stamp = typeof prepare === "function" ? prepare() : undefined;
+    const run = Promise.resolve().then(() => perform(stamp));
     flight = run;
     try {
       await run;

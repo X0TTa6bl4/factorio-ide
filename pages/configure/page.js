@@ -3,6 +3,7 @@
 import { CONFIGURATION_EXAMPLE, createConfigurationEditor } from "../../src/config-editor.js";
 import { DISPLAY_PREFERENCES_EVENT, createPreferencesSession } from "../../src/preferences.js";
 import { adoptPairs, planStructuralInput } from "../../src/config-structure.js";
+import { formatConfiguration } from "../../src/config-format.js";
 import { annotateChannels } from "../../src/channel-view.js";
 import { DRAFT_NOTICE, createDraftSession } from "../../src/draft-store.js";
 import { declareDraftNetwork, findTreeNode, focusDraftSection, normalizeDraftSnapshot } from "../../src/project-sections.js";
@@ -20,6 +21,7 @@ import { mountCaretComplete } from "../caret-complete.js";
 import { mountCodePaint, paintConfiguration } from "../code-paint.js";
 import { createPlayback, intervalForSpeed, paintPlaybackButton } from "../debugger/playback.js";
 import { bindPlaybackLeave } from "../debugger/playback-leave.js";
+import { isFormatShortcut, usesMacShortcut } from "../editor-keys.js";
 import { statusView, triggerView } from "../editor-status.js";
 import { pristineScenario } from "../event/defaults.js";
 import { mountEventSession, openScenarioWorker } from "../event/session-ui.js";
@@ -151,10 +153,14 @@ let inputCaret = null;
 let autoPairs = [];
 let composing = false;
 let echo = false;
+let schemeSerial = 0;
+let heldSchemeSerial = null;
 let playbackError = "";
 let playbackItem = null;
 let selectedDiagnostic = 0;
 let checking = false;
+let runEpoch = 0;
+let signalFocusFallback = null;
 let listOpen = false;
 let diagnosticApplied = false;
 let layoutApplied = false;
@@ -169,6 +175,7 @@ source.value = editor.text;
 
 const playback = createPlayback({
   perform,
+  prepare: () => runEpoch,
   schedule(delay, fn) {
     const id = setTimeout(() => {
       fn();
@@ -471,6 +478,41 @@ function stopPlayback() {
   checking = false;
 }
 
+function shown(node) {
+  return node instanceof HTMLElement && node.disabled !== true && node.hidden !== true && !node.closest("[hidden]");
+}
+
+function placeRemovedSignalFocus() {
+  const target = signalFocusFallback;
+  signalFocusFallback = null;
+  if (!target) return false;
+  if (target === "playback") {
+    const control = [playButton, resetButton, stepButton].find((button) => shown(button));
+    (control ?? playButton)?.focus();
+    return true;
+  }
+  if (shown(target)) {
+    target.focus();
+    if (document.activeElement === target) return true;
+  }
+  if (shown(signalFilter)) {
+    signalFilter.focus();
+    return true;
+  }
+  return false;
+}
+
+function releaseSharedRun(focusTarget = "playback") {
+  const removed = captureSignalFocus();
+  runEpoch += 1;
+  editor.abandonRun();
+  projectRun.abandon();
+  openSignals.clear();
+  signalFocusFallback = removed ? focusTarget : null;
+  stopPlayback();
+  render();
+}
+
 function revealPlace(item) {
   if (!item?.range) return;
   const events = item.view === "events";
@@ -521,7 +563,8 @@ function renderLines() {
   const items = currentDiagnostics();
   if (selectedDiagnostic >= items.length) selectedDiagnostic = 0;
   const marks = visibleIndexMarks();
-  indexNote = marks.map((item) => `${item.anchor}:${item.label}`).join("|");
+  const globals = projectWireScope(wireSnapshot(), sections.active).shared.map((item) => item.name).sort();
+  indexNote = `${marks.map((item) => `${item.anchor}:${item.label}`).join("|")}\u0000${globals.join(",")}`;
   codePaint(items.map((item, index) => ({ ...item, selected: index === selectedDiagnostic })));
 }
 
@@ -691,8 +734,49 @@ function detailRow(signal, key, open) {
   return row;
 }
 
+function namedEventAddress(row) {
+  const address = row?.address;
+  if (row?.kind !== "event" || !address) return null;
+  if (typeof address.sectionName !== "string" || address.sectionName === "") return null;
+  if (typeof address.blockName !== "string" || address.blockName === "") return null;
+  return address;
+}
+
+function declarationHeader(text, blockName) {
+  const parsed = parseEventDeclarations(text);
+  if (parsed.kind !== "declarations") return null;
+  const header = parsed.declarations.find((item) => item.name === blockName)?.header;
+  if (!header || !Number.isInteger(header.start) || !Number.isInteger(header.end)) return null;
+  if (text.slice(header.start, header.end) !== blockName) return null;
+  return header;
+}
+
+function revealEventName(row) {
+  const field = document.querySelector("#event-source");
+  const live = field?.value ?? "";
+  views?.show("events");
+  if (!field) return;
+  if (field.value !== live && eventUi) {
+    eventWriting = true;
+    eventUi.showSource(live);
+    eventWriting = false;
+  }
+  const header = declarationHeader(field.value, row.address.blockName);
+  field.focus();
+  delete field.dataset.eventPort;
+  delete field.dataset.eventDirection;
+  if (!header) return;
+  field.setSelectionRange(header.start, header.end);
+  const line = field.value.slice(0, header.start).split("\n").length;
+  field.scrollTop = Math.max(0, (line - 3) * 22);
+}
+
 function showContributor(row) {
   if (row.sectionId && row.sectionId !== sections.active) showProjectSection(row.sectionId, { jump: true });
+  if (namedEventAddress(row)) {
+    revealEventName(row);
+    return;
+  }
   if (row.view === "events") {
     views?.show("events");
     const match = (catalog().events ?? []).find((event) => event.name === row.name || event.id === row.name);
@@ -895,6 +979,7 @@ function restoreSignalFocus(captured) {
     (later ?? earlier).focus();
     return;
   }
+  if (placeRemovedSignalFocus()) return;
   signalFilter?.focus();
 }
 
@@ -1235,7 +1320,8 @@ function renderView() {
   refreshProjectIssues();
   paintSectionChrome();
   const view = projectView(editor.view());
-  if (document.activeElement !== source && source.value !== view.text) source.value = view.text;
+  const holdingField = heldSchemeSerial !== null && heldSchemeSerial === schemeSerial;
+  if (!holdingField && document.activeElement !== source && source.value !== view.text) source.value = view.text;
   renderLines();
   const currentText = source.value === editor.text;
   const publication = view.publication;
@@ -1249,7 +1335,8 @@ function renderView() {
       : "Приостановлено";
   stepButton.disabled = !runnable || playback.mode === "running" || Boolean(playback.pending);
   backButton.disabled = !view.canStepBack || playback.mode !== "paused" || Boolean(playback.pending);
-  resetButton.disabled = !currentText || !view.canLaunch || Boolean(playback.pending);
+  const resetSettling = playback.mode === "running" || Boolean(playback.pending) || checking;
+  resetButton.disabled = !currentText || !view.canLaunch || resetSettling;
   paintHistoryButtons();
   toolbar.dataset.playback = playback.mode;
   toolbar.setAttribute("aria-busy", playback.pending ? "true" : "false");
@@ -1329,14 +1416,8 @@ function failureOf(result) {
 }
 
 function retireSchemeDraft() {
-  stopPlayback();
-  const pending = playback.pending;
-  const retire = () => {
-    editor.retireRun();
-    render();
-  };
-  if (pending) pending.then(retire, retire);
-  else if (editor.view().publication) retire();
+  const field = document.querySelector("#event-source");
+  releaseSharedRun(field instanceof HTMLElement ? field : "playback");
 }
 
 function scriptDiagnostic(code, message, block = null, extra = {}) {
@@ -1495,17 +1576,30 @@ async function launchProject() {
   return launched;
 }
 
-async function perform() {
+function settledRun(scheduledEpoch) {
+  return scheduledEpoch === runEpoch;
+}
+
+async function perform(scheduledEpoch) {
   const started = performance.now();
   try {
+    if (!settledRun(scheduledEpoch)) return;
     if (manySections()) {
       if (!projectRun.publication) {
         const launched = await launchProject();
-        if (!launched.applied) throw failureOf(launched);
+        if (!settledRun(scheduledEpoch)) return;
+        if (!launched.applied) {
+          if (launched.stale) return;
+          throw failureOf(launched);
+        }
         return;
       }
       const stepped = await projectRun.step();
-      if (!stepped.applied) throw failureOf(stepped);
+      if (!settledRun(scheduledEpoch)) return;
+      if (!stepped.applied) {
+        if (stepped.stale) return;
+        throw failureOf(stepped);
+      }
       return;
     }
     if (!editor.view().publication) {
@@ -1514,11 +1608,22 @@ async function perform() {
         if (gate.ok === false) throw rejected(gate.diagnostics[0]?.message || "Привязки сценария не готовы к запуску");
       }
       const launched = await editor.launch();
-      if (!launched.applied) throw failureOf(launched);
+      if (!settledRun(scheduledEpoch)) return;
+      if (!launched.applied) {
+        if (launched.stale) return;
+        throw failureOf(launched);
+      }
       return;
     }
     const stepped = await editor.step();
-    if (!stepped.applied) throw failureOf(stepped);
+    if (!settledRun(scheduledEpoch)) return;
+    if (!stepped.applied) {
+      if (stepped.stale) return;
+      throw failureOf(stepped);
+    }
+  } catch (error) {
+    if (!settledRun(scheduledEpoch)) return;
+    throw error;
   } finally {
     recordDuration("fl-editor-perform", started);
   }
@@ -1615,7 +1720,7 @@ for (const scope of ["global", "local"]) {
 applySignalGroups();
 signalFilter.addEventListener("input", render);
 source.addEventListener("keydown", (event) => {
-  if (!formatShortcut(event)) return;
+  if (!isFormatShortcut(event)) return;
   event.preventDefault();
   formatDocument();
 });
@@ -1647,28 +1752,63 @@ source.addEventListener("beforeinput", (event) => {
   applyStructural(plan);
 });
 
+function copyPairs(pairs) {
+  return (pairs ?? []).map((pair) => ({ open: pair.open, close: pair.close }));
+}
+
+function commitSchemeInput(operation) {
+  if (operation.serial !== schemeSerial) return;
+  const superseded = editor.revision !== operation.revision && editor.text !== operation.text;
+  if (superseded) {
+    if (heldSchemeSerial === operation.serial) heldSchemeSerial = null;
+    return;
+  }
+  if (operation.deferred && operation.text !== editor.text) releaseSharedRun(source);
+  clearPlaybackNote();
+  if (operation.text !== editor.text) {
+    const replaced = editor.replace(operation.text, {
+      before: operation.before,
+      after: operation.after,
+      pairs: operation.pairs,
+    });
+    if (replaced?.pairs) autoPairs = replaced.pairs;
+  }
+  if (heldSchemeSerial === operation.serial) heldSchemeSerial = null;
+  followScheme();
+  storeDraft(editor.text);
+  if (source.value !== editor.text) {
+    writing = true;
+    source.value = editor.text;
+    placeCaret(operation.after);
+    writing = false;
+  }
+  render();
+}
+
 source.addEventListener("input", (event) => {
   if (writing || echo) return;
   if (!event.isComposing && inputCaret && editor.text !== source.value) {
     autoPairs = adoptPairs(autoPairs, editor.text, source.value);
   }
-  stopPlayback();
   const pending = playback.pending;
-  const before = inputCaret;
-  const after = { start: source.selectionStart, end: source.selectionEnd };
-  inputCaret = null;
-  const commit = () => {
-    clearPlaybackNote();
-    const replaced = editor.replace(source.value, { before, after, pairs: autoPairs });
-    if (replaced?.pairs) autoPairs = replaced.pairs;
-    followScheme();
-    storeDraft(editor.text);
-    render();
+  const operation = {
+    serial: ++schemeSerial,
+    revision: editor.revision,
+    text: source.value,
+    before: inputCaret,
+    after: { start: source.selectionStart, end: source.selectionEnd },
+    pairs: copyPairs(autoPairs),
+    inputType: event.inputType,
+    deferred: Boolean(pending),
   };
-  if (pending) {
-    render();
-    pending.then(commit, commit);
-  } else commit();
+  inputCaret = null;
+  if (operation.text !== editor.text) {
+    heldSchemeSerial = operation.serial;
+    releaseSharedRun(source);
+  } else stopPlayback();
+  const finish = () => commitSchemeInput(operation);
+  if (pending) pending.then(finish, finish);
+  else finish();
 });
 
 playButton.addEventListener("click", () => {
@@ -1696,18 +1836,25 @@ stepButton.addEventListener("click", async () => {
   playback.clearFailure();
   clearPlaybackNote();
   const revision = editor.revision;
+  const epoch = runEpoch;
   checking = true;
   render();
   try {
     if (!runningPublication()) {
       const launched = manySections() ? await launchProject() : await editor.launch();
-      if (!launched.applied) throw failureOf(launched);
+      if (epoch !== runEpoch || revision !== editor.revision || source.value !== editor.text) return;
+      if (!launched.applied) {
+        if (launched.stale) return;
+        throw failureOf(launched);
+      }
     } else await playback.step();
   } catch (error) {
+    if (epoch !== runEpoch || revision !== editor.revision || source.value !== editor.text) return;
     notePlaybackError(revision, error);
+  } finally {
+    checking = false;
+    render();
   }
-  checking = false;
-  render();
 });
 
 backButton.addEventListener("click", async () => {
@@ -1717,17 +1864,9 @@ backButton.addEventListener("click", async () => {
   render();
 });
 
-resetButton.addEventListener("click", async () => {
-  stopPlayback();
-  if (playback.pending) await playback.pending.catch(() => {});
-  const revision = editor.revision;
-  checking = source.value === editor.text;
-  render();
-  if (manySections()) await projectRun.reset();
-  else await editor.reset();
-  if (revision !== editor.revision || source.value !== editor.text) clearPlaybackNote();
-  checking = false;
-  render();
+resetButton.addEventListener("click", () => {
+  if (resetButton.disabled) return;
+  releaseSharedRun("playback");
 });
 
 undoButton.addEventListener("click", () => applyHistory("undo"));
@@ -1744,11 +1883,6 @@ if (usesMacShortcut()) {
   formatTip.textContent = "Форматировать код · ⌥⌘L";
   undoTip.textContent = "Отменить правку · ⌘Z";
   redoTip.textContent = "Повторить правку · ⇧⌘Z";
-}
-
-function usesMacShortcut() {
-  const platform = navigator.userAgentData?.platform ?? navigator.platform ?? "";
-  return /mac/i.test(platform) || /Mac OS X/i.test(navigator.userAgent);
 }
 
 function historyAction(event) {
@@ -1787,15 +1921,8 @@ function applyHistory(action) {
   }
   const available = action === "redo" ? editor.canRedo : editor.canUndo;
   if (!available) return;
-  stopPlayback();
+  releaseSharedRun(source);
   restoreHistory(action === "redo" ? editor.redo() : editor.undo());
-}
-
-function formatShortcut(event) {
-  const letter = event.code === "KeyL" || event.key.toLowerCase() === "l";
-  if (!letter || event.shiftKey || event.repeat) return false;
-  if (usesMacShortcut()) return event.metaKey && event.altKey && !event.ctrlKey;
-  return event.ctrlKey && event.altKey && !event.metaKey;
 }
 
 function applyStructural(plan) {
@@ -1809,7 +1936,7 @@ function applyStructural(plan) {
     echo = false;
     return;
   }
-  stopPlayback();
+  releaseSharedRun(source);
   writing = true;
   source.value = plan.text;
   source.setSelectionRange(plan.caret, plan.caret);
@@ -1830,7 +1957,17 @@ function applyStructural(plan) {
 
 function formatDocument() {
   if (workPrimary === "events") return eventUi.formatSource();
-  stopPlayback();
+  const reading = source.value === editor.text ? editor.reading() : null;
+  const preview = formatConfiguration(editor.text, {
+    start: source.selectionStart,
+    end: source.selectionEnd,
+  }, {
+    formats: editor.formatting(),
+    tokens: reading?.tokens,
+    structure: reading?.structure,
+  });
+  if (preview.changed || source.value !== editor.text) releaseSharedRun(source);
+  else stopPlayback();
   const scroll = source.scrollTop;
   const beforeLine = source.value.slice(0, source.selectionStart).split("\n").length;
   const line = Number.parseFloat(getComputedStyle(source).lineHeight) || 22;
@@ -2025,9 +2162,9 @@ mountCaretComplete(source, {
       tab: reason === "tab",
     });
     if (outcome.applied) {
+      releaseSharedRun(area);
       autoPairs = editor.pairs;
       const cursor = outcome.cursor ?? listed.context.range.start + outcome.text.length;
-      stopPlayback();
       writing = true;
       area.value = editor.text;
       area.setSelectionRange(cursor, cursor);
@@ -2039,16 +2176,16 @@ mountCaretComplete(source, {
   },
   insertTab(area) {
     if (area.value !== editor.text) {
-      stopPlayback();
+      releaseSharedRun(area);
       editor.replace(area.value);
     }
+    releaseSharedRun(area);
     const outcome = editor.replaceRange(
       { start: area.selectionStart, end: area.selectionEnd },
       "\t",
     );
     autoPairs = editor.pairs;
     if (!outcome.applied) return;
-    stopPlayback();
     writing = true;
     area.value = editor.text;
     const cursor = outcome.cursor ?? { start: area.value.length, end: area.value.length };
@@ -2059,13 +2196,14 @@ mountCaretComplete(source, {
   },
   commit(item, suggestion) {
     if (source.value !== editor.text) {
-      stopPlayback();
+      releaseSharedRun(source);
       editor.replace(source.value);
       autoPairs = editor.pairs;
       storeDraft(editor.text);
       render();
       return { applied: false, reason: "stale" };
     }
+    releaseSharedRun(source);
     const token = item.insert ?? item.value ?? item.name;
     const beforeText = source.value;
     const outcome = editor.applySuggestion({
@@ -2086,7 +2224,6 @@ mountCaretComplete(source, {
     const cursor = Number.isInteger(outcome.cursor)
       ? outcome.cursor
       : suggestion.context.range.start + outcome.text.length;
-    stopPlayback();
     writing = true;
     source.value = editor.text;
     source.setSelectionRange(cursor, cursor);
@@ -2191,6 +2328,7 @@ function pushEventSettings(action) {
     && current.inputChanged === action.config.inputChanged
     && valuesMatch(current.stateText, action.config.stateText);
   if (same) return;
+  releaseSharedRun(source);
   applyingSettings = true;
   const result = editor.applyEventSettings(action.config.name, action.config);
   if (result.ok && result.changed) {
@@ -2219,8 +2357,9 @@ eventUi = mountEventSession(document, {
     if (detail?.settings && scenarioBook && !applyingSettings) {
       pushEventSettings(scenarioBook.consumeForm(eventUi.scenarioSnapshot()));
     }
+    if (detail?.source) storeDraft();
     if (detail?.source) retireSchemeDraft();
-    storeDraft();
+    else storeDraft();
     if (detail?.source) render();
   },
   networks() {

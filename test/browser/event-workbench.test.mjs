@@ -249,8 +249,8 @@ test("пустой экран ведёт к схеме, блок и провод
     assert.equal(await page.locator(".fl-screen__stage").evaluate((node) => node.getBoundingClientRect().top), beforeRun.stage);
     await page.locator("[data-work-view='events']").click();
     await page.locator("#event-source").fill(`${SCRIPT}\n// again`);
-    await page.waitForFunction(() => document.querySelector("#signal-panel")?.dataset.run === "stale"
-      && document.querySelector("#tick-value")?.textContent === "1"
+    await page.waitForFunction(() => document.querySelector("#signal-panel")?.dataset.run === "none"
+      && document.querySelector("#tick-value")?.textContent === "—"
       && document.querySelector("#tick-value")?.dataset.current === "false"
       && !document.querySelector("[data-run-pending]")
       && !document.querySelector("#stale-note"));
@@ -412,8 +412,8 @@ test("Enter вставляет строку при закрытых подска
     }, middle);
     await page.keyboard.press("Enter");
     const broken = await field.evaluate((node) => ({ value: node.value, caret: node.selectionStart }));
-    assert.equal(broken.value, `${source.slice(0, middle)}\n${source.slice(middle)}`);
-    assert.equal(broken.caret, middle + 1);
+    assert.equal(broken.value, `${source.slice(0, middle)}\n  ${source.slice(middle)}`);
+    assert.equal(broken.caret, middle + 3);
     await page.locator("#undo").click();
     assert.equal(await field.inputValue(), source);
 
@@ -424,8 +424,8 @@ test("Enter вставляет строку при закрытых подска
     }, end);
     await page.keyboard.press("Enter");
     const extended = await field.evaluate((node) => ({ value: node.value, caret: node.selectionStart }));
-    assert.equal(extended.value, `${source.slice(0, end)}\n${source.slice(end)}`);
-    assert.equal(extended.caret, end + 1);
+    assert.equal(extended.value, `${source.slice(0, end)}\n  ${source.slice(end)}`);
+    assert.equal(extended.caret, end + 3);
     await page.locator("#undo").click();
     assert.equal(await field.inputValue(), source);
 
@@ -440,7 +440,7 @@ test("Enter вставляет строку при закрытых подска
     assert.match(typed, /pul$/);
     await page.keyboard.press("Enter");
     const accepted = await field.inputValue();
-    assert.equal(accepted, `${typed.slice(0, -3)}this.pulse`);
+    assert.equal(accepted, `${typed.slice(0, -3)}this.pulse()`);
     assert.equal(accepted.includes("\n\n"), false);
     assert.equal(errors.length, 0, errors.join("\n"));
   } finally {

@@ -202,16 +202,17 @@ test("контрольный прогон на 1440 и 390: индексы, но
     await page.locator("#reset").click();
     await page.waitForFunction(() => {
       const node = document.querySelector("#tick-value");
-      return node?.textContent === "0" && node.dataset.current === "true";
+      return node?.textContent === "—" && node.dataset.current === "false";
     });
-    assert.deepEqual(await badges(page), ["A1", "A2"]);
+    assert.deepEqual(await badges(page), []);
     await page.locator("#play").click();
-    await page.waitForFunction((prev) => {
+    await page.waitForFunction(() => {
       const tick = document.querySelector("#tick-value")?.textContent ?? "";
-      return tick !== prev && tick !== "—" && tick !== "";
-    }, "0");
+      return tick !== "—" && tick !== "";
+    });
     await page.locator("#play").click();
     await page.waitForFunction(() => document.querySelector("#toolbar")?.dataset.playback === "paused");
+    assert.deepEqual(await badges(page), ["A1", "A2"]);
     assert.notEqual(held, null);
     assert.deepEqual(errors, []);
   } finally {
