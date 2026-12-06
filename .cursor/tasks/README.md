@@ -36,3 +36,5 @@
 - [Переработка событий и упрощение панели «Сети»](0011-epic-_-event-and-network-cleanup/0000-event-and-network-cleanup.md) — эпик 0011, `done` (04.12.2026): задачи 0001–0007 выполнены. Сквозная приёмка — [0007](0011-epic-_-event-and-network-cleanup/0007-task-_-event-integration-acceptance/media/verification.md).
 
 - [Именованные блоки событий и наблюдение за сигналами](0012-epic-_-named-events-and-run-inspection/0000-named-events-and-run-inspection.md) — эпик 0012, `draft`: задачи 0001–0010 описаны. Открыто правило нескольких сообщений на одном тике.
+
+- [Источники сигналов, единая очистка прогона и приёмка редактора](0013-epic-_-run-reset-and-signal-inspection/0000-run-reset-and-signal-inspection.md) — эпик 0013, `planned` после ревью 05.12.2026. [Фиксы к исходным задачам](0013-epic-_-run-reset-and-signal-inspection/0000-run-reset-and-signal-inspection.md#фиксы-по-итогам-ревью-05122026) и повторная проверка 0008. [Приёмка после фиксов](0013-epic-_-run-reset-and-signal-inspection/0006-task-_-workbench-regression-acceptance/0101-recheck-full-suite.md).
