@@ -8,11 +8,11 @@
       "narrow": {
         "320": {
           "fit": true,
-          "scrollLeft": 64
+          "innerOverflow": 0
         },
         "390": {
           "fit": true,
-          "scrollLeft": 64
+          "innerOverflow": 0
         },
         "play390": {
           "width": 36,
@@ -34,11 +34,11 @@
       "narrow": {
         "320": {
           "fit": true,
-          "scrollLeft": 64
+          "innerOverflow": 0
         },
         "390": {
           "fit": true,
-          "scrollLeft": 64
+          "innerOverflow": 0
         },
         "play390": {
           "width": 36,
