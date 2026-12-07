@@ -59,13 +59,13 @@
       "id": "d4",
       "sectionId": "s2",
       "name": "roll",
-      "source": "export class NorthRoll extends EventCombinator {\n  init() {\n    this.setOutput({\n      network: \"red_1\",\n      signals: [{ signal: Signal.Signals.signal_B, constant: 2 }]\n    });\n  }\n  main() {\n    const rolled = Math.trunc(this.random() * 1000) + 0;\n    this.setOutput({\n      network: \"red_1\",\n      signals: [{ signal: Signal.Signals.signal_B, constant: rolled }]\n    });\n  }\n}\n"
+      "source": "export class NorthRoll extends EventCombinator {\n  init() {\n    Network.red_1.set(Signal.Signals.signal_B, 2);\n  }\n  main() {\n    Network.red_1.set(Signal.Signals.signal_B, this.tick + 0);\n  }\n}\n"
     },
     {
       "id": "d6",
       "sectionId": "s3",
       "name": "mark",
-      "source": "export class SouthMark extends EventCombinator {\n  init() {\n    this.setOutput({\n      network: \"red_1\",\n      signals: [{ signal: Signal.Signals.signal_B, constant: 5 }]\n    });\n  }\n  main() {\n    const rolled = Math.trunc(this.random() * 100) + 1;\n    this.setOutput({\n      network: \"red_1\",\n      signals: [{ signal: Signal.Signals.signal_B, constant: rolled }]\n    });\n  }\n}\n"
+      "source": "export class SouthMark extends EventCombinator {\n  init() {\n    Network.red_1.set(Signal.Signals.signal_B, 5);\n  }\n  main() {\n    Network.red_1.set(Signal.Signals.signal_B, this.tick + 1);\n  }\n}\n"
     }
   ],
   "ticks": [
@@ -84,55 +84,55 @@
       "tick": 1,
       "north": {
         "green": 2,
-        "red": 886
+        "red": 0
       },
       "south": {
         "green": 5,
-        "red": 17
+        "red": 1
       }
     },
     {
       "tick": 2,
       "north": {
         "green": 2,
-        "red": 448
+        "red": 1
       },
       "south": {
         "green": 5,
-        "red": 53
+        "red": 2
       }
     },
     {
       "tick": 3,
       "north": {
         "green": 2,
-        "red": 284
+        "red": 2
       },
       "south": {
         "green": 5,
-        "red": 9
+        "red": 3
       }
     },
     {
       "tick": 4,
       "north": {
         "green": 2,
-        "red": 876
+        "red": 3
       },
       "south": {
         "green": 5,
-        "red": 97
+        "red": 4
       }
     },
     {
       "tick": 5,
       "north": {
         "green": 2,
-        "red": 844
+        "red": 4
       },
       "south": {
         "green": 5,
-        "red": 34
+        "red": 5
       }
     }
   ]

@@ -1,9 +1,9 @@
 {
   "format": "f-logic-draft",
   "version": 1,
-  "scheme": "Constant({\n  enabled: true,\n  green_output: green_ready,\n  signals: []\n})\n\nDecider({\n  red_input: red_pick,\n  green_output: green_seen,\n  conditions: [{\n    left_operand: { red: true, green: false, signal: Signal.Signals.signal_C },\n    right_operand: { constant: 0 },\n    operation: Decider.Operation.GT\n  }],\n  when_true: [{ signal: Signal.Signals.signal_B, constant: 1 }]\n})\n\nevent choose = new EventCombinator({\n  run: { every_tick: true, input_changed: false },\n  state: {}\n})\n",
+  "scheme": "Constant({\n  enabled: true,\n  green_output: green_ready,\n  signals: []\n})\n\nDecider({\n  red_input: red_pick,\n  green_output: green_seen,\n  conditions: [{\n    left_operand: { red: true, green: false, signal: Signal.Signals.signal_C },\n    right_operand: { constant: 0 },\n    operation: Decider.Operation.GT\n  }],\n  when_true: [{ signal: Signal.Signals.signal_B, constant: 1 }]\n})\n\nevent choose = new EventCombinator({\n  state: {}\n})\n",
   "scenario": {
-    "source": "export class StationGate extends EventCombinator {\n  main() {\n    // правка южного сценария\n    const ready = this.readSignal(Signal.Signals.signal_A, \"green_ready\");\n    if (ready !== 0) {\n      this.setOutput({\n        network: \"red_pick\",\n        signals: [{ signal: Signal.Signals.signal_C, constant: 1 }]\n      });\n    }\n  }\n}\n",
+    "source": "export class StationGate extends EventCombinator {\n  main() {\n    // правка южного сценария\n    const ready = Network.green_ready.get(Signal.Signals.signal_A);\n    if (ready !== 0) Network.red_pick.set(Signal.Signals.signal_C, 1);\n  }\n}\n",
     "everyTick": true,
     "inputChanged": false,
     "stateText": "{}",
@@ -17,7 +17,7 @@
       "name": "Main",
       "scheme": "Constant({\n\tenabled: true,\n\tsignals: [{ signal: Signal.Signals.signal_clock, constant: 1 }],\n\tred_output: red_1\n})\n\nDecider({\n\tred_input: red_1,\n\tred_output: red_1,\n\tconditions: [{\n\t\tleft_operand: { red: true, green: false, signal: Signal.Signals.signal_clock },\n\t\tright_operand: { constant: 60 },\n\t\toperation: Decider.Operation.LTE\n\t}],\n\twhen_true: [{ red: true, green: false, signal: Signal.Signals.signal_clock }]\n})\n",
       "scenario": {
-        "source": "export class Arrival extends EventCombinator {\n  init() {\n    this.state.arrived = false;\n  }\n\n  main() {\n    if (this.nextTick === 1) {\n      this.state.arrived = true;\n      this.setOutput({\n        red: true,\n        green: false,\n        signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]\n      });\n    }\n  }\n}\n",
+        "source": "Block {\n  before() {\n  }\n\n  after() {\n  }\n}\n",
         "everyTick": true,
         "inputChanged": false,
         "stateText": "{}",
@@ -27,7 +27,7 @@
         "migrated": true,
         "selected": null,
         "pending": {
-          "source": "export class Arrival extends EventCombinator {\n  init() {\n    this.state.arrived = false;\n  }\n\n  main() {\n    if (this.nextTick === 1) {\n      this.state.arrived = true;\n      this.setOutput({\n        red: true,\n        green: false,\n        signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]\n      });\n    }\n  }\n}\n",
+          "source": "Block {\n  before() {\n  }\n\n  after() {\n  }\n}\n",
           "everyTick": true,
           "inputChanged": false,
           "stateText": "{}",
@@ -50,9 +50,9 @@
       "id": "s2",
       "type": "section",
       "name": "NorthStation",
-      "scheme": "Constant({\n  enabled: true,\n  green_output: green_ready,\n  signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]\n})\n\nDecider({\n  red_input: red_pick,\n  green_output: green_seen,\n  conditions: [{\n    left_operand: { red: true, green: false, signal: Signal.Signals.signal_C },\n    right_operand: { constant: 0 },\n    operation: Decider.Operation.GT\n  }],\n  when_true: [{ signal: Signal.Signals.signal_B, constant: 1 }]\n})\n\nevent choose = new EventCombinator({\n  run: { every_tick: true, input_changed: false },\n  state: {}\n})\n",
+      "scheme": "Constant({\n  enabled: true,\n  green_output: green_ready,\n  signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]\n})\n\nDecider({\n  red_input: red_pick,\n  green_output: green_seen,\n  conditions: [{\n    left_operand: { red: true, green: false, signal: Signal.Signals.signal_C },\n    right_operand: { constant: 0 },\n    operation: Decider.Operation.GT\n  }],\n  when_true: [{ signal: Signal.Signals.signal_B, constant: 1 }]\n})\n\nevent choose = new EventCombinator({\n  state: {}\n})\n",
       "scenario": {
-        "source": "export class StationGate extends EventCombinator {\n  main() {\n    \n    const ready = this.readSignal(Signal.Signals.signal_A, \"green_ready\");\n    if (ready !== 0) {\n      this.setOutput({\n        network: \"red_pick\",\n        signals: [{ signal: Signal.Signals.signal_C, constant: 1 }]\n      });\n    }\n  }\n}\n",
+        "source": "export class StationGate extends EventCombinator {\n  main() {\n    \n    const ready = Network.green_ready.get(Signal.Signals.signal_A);\n    if (ready !== 0) Network.red_pick.set(Signal.Signals.signal_C, 1);\n  }\n}\n",
         "everyTick": true,
         "inputChanged": false,
         "stateText": "{}",
@@ -67,7 +67,7 @@
           {
             "id": "d30",
             "name": "choose",
-            "source": "export class StationGate extends EventCombinator {\n  main() {\n    \n    const ready = this.readSignal(Signal.Signals.signal_A, \"green_ready\");\n    if (ready !== 0) {\n      this.setOutput({\n        network: \"red_pick\",\n        signals: [{ signal: Signal.Signals.signal_C, constant: 1 }]\n      });\n    }\n  }\n}\n",
+            "source": "export class StationGate extends EventCombinator {\n  main() {\n    \n    const ready = Network.green_ready.get(Signal.Signals.signal_A);\n    if (ready !== 0) Network.red_pick.set(Signal.Signals.signal_C, 1);\n  }\n}\n",
             "stateEdit": null,
             "bindings": [
               {
@@ -119,9 +119,9 @@
       "id": "s3",
       "type": "section",
       "name": "SouthStation",
-      "scheme": "Constant({\n  enabled: true,\n  green_output: green_ready,\n  signals: []\n})\n\nDecider({\n  red_input: red_pick,\n  green_output: green_seen,\n  conditions: [{\n    left_operand: { red: true, green: false, signal: Signal.Signals.signal_C },\n    right_operand: { constant: 0 },\n    operation: Decider.Operation.GT\n  }],\n  when_true: [{ signal: Signal.Signals.signal_B, constant: 1 }]\n})\n\nevent choose = new EventCombinator({\n  run: { every_tick: true, input_changed: false },\n  state: {}\n})\n",
+      "scheme": "Constant({\n  enabled: true,\n  green_output: green_ready,\n  signals: []\n})\n\nDecider({\n  red_input: red_pick,\n  green_output: green_seen,\n  conditions: [{\n    left_operand: { red: true, green: false, signal: Signal.Signals.signal_C },\n    right_operand: { constant: 0 },\n    operation: Decider.Operation.GT\n  }],\n  when_true: [{ signal: Signal.Signals.signal_B, constant: 1 }]\n})\n\nevent choose = new EventCombinator({\n  state: {}\n})\n",
       "scenario": {
-        "source": "export class StationGate extends EventCombinator {\n  main() {\n    // правка южного сценария\n    const ready = this.readSignal(Signal.Signals.signal_A, \"green_ready\");\n    if (ready !== 0) {\n      this.setOutput({\n        network: \"red_pick\",\n        signals: [{ signal: Signal.Signals.signal_C, constant: 1 }]\n      });\n    }\n  }\n}\n",
+        "source": "export class StationGate extends EventCombinator {\n  main() {\n    // правка южного сценария\n    const ready = Network.green_ready.get(Signal.Signals.signal_A);\n    if (ready !== 0) Network.red_pick.set(Signal.Signals.signal_C, 1);\n  }\n}\n",
         "everyTick": true,
         "inputChanged": false,
         "stateText": "{}",
@@ -136,7 +136,7 @@
           {
             "id": "d33",
             "name": "choose",
-            "source": "export class StationGate extends EventCombinator {\n  main() {\n    // правка южного сценария\n    const ready = this.readSignal(Signal.Signals.signal_A, \"green_ready\");\n    if (ready !== 0) {\n      this.setOutput({\n        network: \"red_pick\",\n        signals: [{ signal: Signal.Signals.signal_C, constant: 1 }]\n      });\n    }\n  }\n}\n",
+            "source": "export class StationGate extends EventCombinator {\n  main() {\n    // правка южного сценария\n    const ready = Network.green_ready.get(Signal.Signals.signal_A);\n    if (ready !== 0) Network.red_pick.set(Signal.Signals.signal_C, 1);\n  }\n}\n",
             "stateEdit": null,
             "bindings": [
               {
@@ -229,7 +229,7 @@
       {
         "id": "d33",
         "name": "choose",
-        "source": "export class StationGate extends EventCombinator {\n  main() {\n    // правка южного сценария\n    const ready = this.readSignal(Signal.Signals.signal_A, \"green_ready\");\n    if (ready !== 0) {\n      this.setOutput({\n        network: \"red_pick\",\n        signals: [{ signal: Signal.Signals.signal_C, constant: 1 }]\n      });\n    }\n  }\n}\n",
+        "source": "export class StationGate extends EventCombinator {\n  main() {\n    // правка южного сценария\n    const ready = Network.green_ready.get(Signal.Signals.signal_A);\n    if (ready !== 0) Network.red_pick.set(Signal.Signals.signal_C, 1);\n  }\n}\n",
         "stateEdit": null,
         "bindings": [
           {
