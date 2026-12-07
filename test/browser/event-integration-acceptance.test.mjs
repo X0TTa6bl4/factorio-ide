@@ -27,13 +27,12 @@ const SCHEME = `arithmetic double = new Arithmetic({
 `;
 
 const SOURCE = `export class SectionScenario extends EventCombinator {
-  before() {
-    if (this.tick === 10) Network.green_1.set(Signal.Signals.signal_A, 1);
-  }
-
-  after() {
+  main() {
+    if (this.tick === 10) {
+      Network.green_1.set(Signal.Signals.signal_A, 1);
+      Network.green_1.set(Signal.Signals.signal_C, 7);
+    }
     this.state.b = Network.green_1.get(Signal.Signals.signal_B);
-    if (this.tick === 10) Network.green_1.set(Signal.Signals.signal_C, 7);
   }
 }
 `;
@@ -41,11 +40,9 @@ const SOURCE = `export class SectionScenario extends EventCombinator {
 const EAST = "export class East extends EventCombinator {\n  main() { this.state.n = 1; }\n}\n";
 const WEST = "export class West extends EventCombinator {\n  main() { this.state.n = 2; }\n}\n";
 const LEGACY_SCHEME = `event east = new EventCombinator({
-  run: { every_tick: true, input_changed: false },
   state: { armed: 1 }
 })
 event west = new EventCombinator({
-  run: { every_tick: false, input_changed: true },
   state: { ready: true }
 })
 `;
@@ -184,6 +181,12 @@ async function assertTick10(page) {
 
 async function assertTick11(page) {
   assert.equal(await channel(page, "signal-A"), "1");
+  assert.equal(await channel(page, "signal-B"), null);
+  assert.equal(await channel(page, "signal-C"), "7");
+}
+
+async function assertTick12(page) {
+  assert.equal(await channel(page, "signal-A"), "1");
   assert.equal(await channel(page, "signal-B"), "2");
   assert.equal(await channel(page, "signal-C"), "7");
 }
@@ -248,6 +251,8 @@ test("шаг 9→10→11, сохранение и обе раскладки", { 
     await assertTick10(page);
     await stepTo(page, 11);
     await assertTick11(page);
+    await stepTo(page, 12);
+    await assertTick12(page);
     await page.locator("[data-work-view='events']").click();
     assert.equal(await page.locator("[data-event-open-debug], #event-debug-dialog").count(), 0);
     await showNetworks(page);
@@ -268,10 +273,12 @@ test("шаг 9→10→11, сохранение и обе раскладки", { 
     await assertTick10(page);
     await stepTo(page, 11);
     await assertTick11(page);
+    await stepTo(page, 12);
+    await assertTick12(page);
 
     await page.setViewportSize({ width: 390, height: 844 });
     await showNetworks(page);
-    await assertTick11(page);
+    await assertTick12(page);
     await shot(page, "tick11-390.png");
     assert.deepEqual(errors, []);
   } finally {

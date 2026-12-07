@@ -9,25 +9,14 @@ export function readEventSettings(text, name) {
   if (typeof text !== "string" || typeof name !== "string" || name === "") return null;
   const statement = eventStatement(text, name);
   if (!statement?.object) return null;
-  const runField = statement.object.fields.find((field) => field.name === "run");
   const stateField = statement.object.fields.find((field) => field.name === "state");
-  let everyTick = true;
-  let inputChanged = false;
-  if (runField) {
-    const run = readRun(runField.value);
-    if (!run) return null;
-    everyTick = run.everyTick;
-    inputChanged = run.inputChanged;
-  }
   if (!stateField) {
-    return { name, everyTick, inputChanged, stateText: "{}", stateValue: {} };
+    return { name, stateText: "{}", stateValue: {} };
   }
   const state = literalValue(stateField.value);
   if (!state.ok) return null;
   return {
     name,
-    everyTick,
-    inputChanged,
     stateText: JSON.stringify(state.value),
     stateValue: state.value,
   };
@@ -43,30 +32,10 @@ export function writeEventSettings(text, name, settings) {
   if (!statement?.object?.range) {
     return { ok: false, code: "missing-block", message: `Событийный блок ${name} не найден` };
   }
-  const runLiteral = `{ every_tick: ${settings.everyTick === true}, input_changed: ${settings.inputChanged === true} }`;
   const stateLiteral = printLiteral(parsed.value);
-  const edits = [];
-  const runField = statement.object.fields.find((field) => field.name === "run");
-  const stateField = statement.object.fields.find((field) => field.name === "state");
-  if (runField?.value?.range) edits.push({ start: runField.value.range.start, end: runField.value.range.end, text: runLiteral });
-  else if (runField) return { ok: false, code: "invalid-state", message: "Поле run нельзя заменить" };
-  if (stateField?.value?.range) edits.push({ start: stateField.value.range.start, end: stateField.value.range.end, text: stateLiteral });
-  else if (stateField) return { ok: false, code: "invalid-state", message: "Поле state нельзя заменить" };
-  const missing = [];
-  if (!runField) missing.push(`run: ${runLiteral}`);
-  if (!stateField) missing.push(`state: ${stateLiteral}`);
-  if (missing.length > 0) {
-    const at = statement.object.range.end - 1;
-    const prefix = statement.object.fields.length > 0 ? ", " : " ";
-    edits.push({ start: at, end: at, text: `${prefix}${missing.join(", ")} ` });
-  }
-  edits.sort((left, right) => right.start - left.start);
-  let next = text;
-  for (const edit of edits) next = next.slice(0, edit.start) + edit.text + next.slice(edit.end);
+  const next = `${text.slice(0, statement.object.range.start)}{ state: ${stateLiteral} }${text.slice(statement.object.range.end)}`;
   const check = readEventSettings(next, name);
-  if (!check || JSON.stringify(check.stateValue) !== JSON.stringify(parsed.value)
-    || check.everyTick !== (settings.everyTick === true)
-    || check.inputChanged !== (settings.inputChanged === true)) {
+  if (!check || JSON.stringify(check.stateValue) !== JSON.stringify(parsed.value)) {
     return { ok: false, code: "invalid-state", message: "Начальное состояние не записывается в конфигурацию" };
   }
   return { ok: true, text: next };
@@ -538,19 +507,6 @@ function eventStatement(text, name) {
   return parsed.statements.find((statement) => statement.type === "device" && statement.kind === "event" && statement.name === name) ?? null;
 }
 
-function readRun(node) {
-  if (!node || node.type !== "object") return null;
-  let everyTick = true;
-  let inputChanged = false;
-  for (const field of node.fields) {
-    if (field.name !== "every_tick" && field.name !== "input_changed") continue;
-    if (!field.value || field.value.type !== "literal" || typeof field.value.value !== "boolean") return null;
-    if (field.name === "every_tick") everyTick = field.value.value;
-    else inputChanged = field.value.value;
-  }
-  return { everyTick, inputChanged };
-}
-
 function literalValue(node) {
   if (!node) return { ok: false };
   if (node.type === "literal") return { ok: true, value: node.value };
@@ -628,9 +584,7 @@ function sameSettings(scenario, settings) {
   } catch {
     return false;
   }
-  return scenario.everyTick === settings.everyTick
-    && scenario.inputChanged === settings.inputChanged
-    && JSON.stringify(parsed) === JSON.stringify(settings.stateValue);
+  return JSON.stringify(parsed) === JSON.stringify(settings.stateValue);
 }
 
 function settingsOf(value) {

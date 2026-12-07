@@ -1,7 +1,6 @@
 /** Прогон тиков: current/next, вклады устройств и одна публикация границы. */
 
 import { readSelectorMemory, readSnapshot } from "./checkpoint.js";
-import { declaresPhase } from "./event.js";
 import { ConfigError, RuntimeError } from "./errors.js";
 import { readLampState } from "./lamp.js";
 import { advanceTrains } from "./train.js";
@@ -414,7 +413,6 @@ class Simulation {
   #scheduler;
   #readers;
   #queue;
-  #inputOverride = null;
   #eventOrder;
 
   constructor(snapshot, options) {
@@ -552,7 +550,6 @@ class Simulation {
     if (this.#inflight !== null) {
       throw new RuntimeError("step-busy", "Шаг уже выполняется");
     }
-    if (this.#usesPhases()) return this.#phasedStep();
     const runId = this.#runId;
     const stepId = ++this.#requestSeq;
     const request = this.#request("step", runId, stepId);
@@ -572,108 +569,6 @@ class Simulation {
     }
   }
 
-  #usesPhases() {
-    return this.#phaseFlags().some((item) => item.before || item.after);
-  }
-
-  #phaseFlags() {
-    const participants = this.#records.filter((record) => record.kind === "participant");
-    const declared = Array.isArray(this.#executor.phases) ? this.#executor.phases : null;
-    return participants.map((record, index) => {
-      const item = declared ? declared[index] : null;
-      if (item && typeof item === "object") {
-        return { id: record.id, before: item.before === true, after: item.after === true };
-      }
-      return {
-        id: record.id,
-        before: declaresPhase(record.device, "before"),
-        after: declaresPhase(record.device, "after"),
-      };
-    });
-  }
-
-  async #phasedStep() {
-    const runId = this.#runId;
-    const stepId = ++this.#requestSeq;
-    const flags = this.#phaseFlags();
-    const phasedIds = new Set(flags.filter((item) => item.before || item.after).map((item) => item.id));
-    const seen = new Map(this.#records.map((record) => [
-      record.id,
-      this.#wireSignature(record, this.#published.tables),
-    ]));
-    const previousTables = this.#published.tables;
-    const boundary = this.#published.tick + 1;
-    const draft = cloneCheckpoint(this.#published);
-    this.#inflight = stepId;
-    this.#preparing = draft;
-    try {
-      this.#consumeDeferred(draft, boundary);
-      this.#expireSignals(draft, boundary);
-      for (const id of phasedIds) {
-        const record = this.#byId.get(id);
-        seen.set(id, this.#wireSignature(record, draft.tables));
-      }
-      const sends = new Map();
-      if (flags.some((item) => item.before)) {
-        const response = await this.#preparePhase(this.#phaseRequest("before", runId, stepId, boundary), runId);
-        this.#takeSends(sends, this.#applyDeferredPatches(draft, response, boundary));
-      }
-      draft.tables = this.#fillTables(draft.devices);
-      if (this.#scheduler === "optimized") {
-        for (const id of this.#plan(previousTables, draft.tables)) this.#queue.add(id);
-      }
-      this.#inputOverride = draft.tables;
-      try {
-        for (const record of this.#records) {
-          if (record.kind !== "computed") continue;
-          const fresh = this.#scheduler === "full" || this.#queue.has(record.id);
-          draft.devices.set(record.id, fresh ? this.#publishComputed(record) : this.#retainComputed(record));
-        }
-      } finally {
-        this.#inputOverride = null;
-      }
-      this.#publishTrains(draft.devices, "step");
-      draft.tables = this.#fillTables(draft.devices);
-      if (flags.some((item) => item.after)) {
-        const response = await this.#preparePhase(this.#phaseRequest("after", runId, stepId, boundary), runId);
-        this.#takeSends(sends, this.#applyDeferredPatches(draft, response, boundary));
-      }
-      if (this.#runId !== runId) throw new RuntimeError("step-cancelled", "Шаг отменён сбросом");
-      const participants = this.#records.filter((record) => record.kind === "participant");
-      const delivered = this.#deliver(participants.map((record) => record.id), sends, boundary);
-      for (const record of participants) {
-        applyInbox(draft.devices.get(record.id), delivered.get(record.id));
-      }
-      for (const [id, signature] of seen) draft.devices.get(id).seenInputs = signature;
-      this.#finishObservers(draft.devices, draft.tables, previousTables, "step");
-      draft.tick = boundary;
-      this.#published = draft;
-      if (this.#scheduler === "optimized") this.#queue = this.#plan(previousTables, draft.tables);
-      this.#recordCommit();
-    } finally {
-      this.#preparing = null;
-      this.#inputOverride = null;
-      if (this.#inflight === stepId) this.#inflight = null;
-    }
-  }
-
-  #phaseRequest(phase, runId, stepId, boundary) {
-    return {
-      runId,
-      revision: REVISION,
-      stepId,
-      phase,
-      tick: boundary,
-      nextTick: boundary + 1,
-      profile: this.#profile,
-      ...this.#addressRequest(),
-      ...(this.#eventOrder && this.#eventOrder.length > 0 ? { eventOrder: this.#eventOrder.slice() } : {}),
-      devices: this.#records
-        .filter((record) => record.kind === "participant")
-        .map((record) => this.#participantView(record, "step")),
-    };
-  }
-
   #addressRequest() {
     const addresses = [];
     for (const record of this.#records) {
@@ -687,94 +582,6 @@ class Simulation {
       });
     }
     return { addressToken: this.#addressToken, addresses };
-  }
-
-  async #preparePhase(request, runId) {
-    let response;
-    try {
-      response = await this.#executor.prepare(request);
-    } catch (error) {
-      if (this.#runId !== runId) throw new RuntimeError("step-cancelled", "Шаг отменён сбросом");
-      throw error;
-    }
-    if (this.#runId !== runId) throw new RuntimeError("step-cancelled", "Шаг отменён сбросом");
-    assertEcho(response, request);
-    return response;
-  }
-
-  #expireSignals(draft, boundary) {
-    for (const record of this.#records) {
-      if (record.kind !== "participant") continue;
-      resolveWire(draft.devices.get(record.id), boundary);
-    }
-    draft.tables = this.#fillTables(draft.devices);
-  }
-
-  #consumeDeferred(draft, boundary) {
-    let changed = false;
-    for (const record of this.#records) {
-      if (record.kind !== "participant") continue;
-      const runtime = draft.devices.get(record.id);
-      const stored = cloneDeferred(runtime.deferred);
-      if (!stored) continue;
-      runtime.deferred = null;
-      for (const step of stored.steps) {
-        this.#applyPatch(record, runtime, { id: record.id, ...step }, "step", boundary, boundary);
-      }
-      resolveWire(runtime, boundary);
-      changed = true;
-    }
-    if (changed) draft.tables = this.#fillTables(draft.devices);
-  }
-
-  #applyDeferredPatches(draft, response, boundary) {
-    const patches = indexPatches(response.devices, this.#byId);
-    const sends = new Map();
-    for (const [id, patch] of patches) {
-      const record = this.#byId.get(id);
-      const runtime = draft.devices.get(id);
-      const control = { id };
-      if (Object.hasOwn(patch, "state")) control.state = patch.state;
-      if (Object.hasOwn(patch, "rng")) control.rng = patch.rng;
-      if (patch.wake) control.wake = patch.wake;
-      if (patch.cancelWake) control.cancelWake = patch.cancelWake;
-      if (patch.send) control.send = patch.send;
-      sends.set(id, this.#applyPatch(record, runtime, control, "step", boundary, boundary));
-      this.#stashDeferred(runtime, patch);
-    }
-    return sends;
-  }
-
-  #stashDeferred(runtime, patch) {
-    const step = cloneDeferredStep({
-      ...(patch.clear ? { clear: patch.clear } : {}),
-      ...(patch.held ? { held: patch.held } : {}),
-      ...(patch.pulses ? { pulses: patch.pulses } : {}),
-    });
-    if (!step) return;
-    const steps = runtime.deferred?.steps ? runtime.deferred.steps.slice() : [];
-    steps.push(step);
-    runtime.deferred = { steps };
-  }
-
-  #takeSends(target, extra) {
-    for (const [id, list] of extra) {
-      const bucket = target.get(id) ?? [];
-      bucket.push(...list);
-      target.set(id, bucket);
-    }
-  }
-
-  #fillTables(devices) {
-    const tables = new Map();
-    for (const network of this.#networks) tables.set(network, createTable());
-    for (const record of this.#records) {
-      const runtime = devices.get(record.id);
-      this.#writePort(tables, record.ports.red_output, runtime.output.red);
-      this.#writePort(tables, record.ports.green_output, runtime.output.green);
-      this.#writeWires(tables, record, runtime);
-    }
-    return tables;
   }
 
   async reset() {
@@ -918,7 +725,7 @@ class Simulation {
     const devices = new Map();
     for (const record of this.#records) {
       const state = this.#freshState(record);
-      const rng = record.event === true ? initialRng(this.#seed, record.id) : null;
+      const rng = null;
       devices.set(record.id, emptyRuntime(state, rng));
     }
     return { tick: 0, tables, devices };
@@ -991,6 +798,9 @@ class Simulation {
       nextTick: phase === "init" ? 0 : tick + 1,
       profile: this.#profile,
       ...this.#addressRequest(),
+      ...(phase !== "init" && this.#eventOrder && this.#eventOrder.length > 0
+        ? { eventOrder: this.#eventOrder.slice() }
+        : {}),
       devices: this.#records
         .filter((record) => record.kind === "participant")
         .map((record) => this.#participantView(record, phase)),
@@ -1028,7 +838,8 @@ class Simulation {
         signals: presentTable(pulse.signals),
       })),
       rng: runtime.rng,
-      run: record.run ?? null,
+      run: null,
+      event: record.event === true,
       receiverId: record.receiverId ?? null,
     };
     if (Array.isArray(record.bindings) && record.bindings.length > 0) {
@@ -1408,8 +1219,7 @@ class Simulation {
 
   #inputTable(network) {
     if (!network) return createTable();
-    const tables = this.#inputOverride ?? this.#published.tables;
-    return tables.get(network) ?? createTable();
+    return this.#published.tables.get(network) ?? createTable();
   }
 
   #publishParticipant(record, patch, phase, tick, boundary) {

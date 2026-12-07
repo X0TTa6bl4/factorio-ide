@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { Arithmetic, Circuit, Constant, Quality, createConfigurationEditor, diagnoseOperand, Signal } from "../../../src/index.js";
+import { Arithmetic, Circuit, Constant, EventCombinator, Network, Quality, createConfigurationEditor, diagnoseOperand, Signal } from "../../../src/index.js";
 import { configurationCheckCount } from "../../../src/config-check.js";
 import { formatConfiguration } from "../../../src/config-format.js";
 import { publishCount } from "../../../src/channel-view.js";
@@ -258,8 +258,8 @@ test("07 виджет, подсказки и запуск одинаково п�
 });
 
 test("ED-A1 префикс заменяет свой диапазон для сигнала, операции и сценария", () => {
-  const text = `event clock = new EventCombinator({ run: { every_tick: true, input_changed: false } })
-event other = new EventCombinator({ run: { every_tick: false, input_changed: true } })
+  const text = `event clock = new EventCombinator({ state: {} })
+event other = new EventCombinator({ state: {} })
 peers clock { receiver: o }
 arithmetic adder = new Arithmetic({
   left_operand: { red: true, green: false, signal: Signal.Log },
@@ -634,8 +634,8 @@ Arithmetic source({
   operation: Arithmetic.Operation.SUM,
   return: ${chest}
 })
-event clock = new EventCombinator({ run: { every_tick: true, input_changed: false } })
-event other = new EventCombinator({ run: { every_tick: false, input_changed: true } })
+event clock = new EventCombinator({ state: {} })
+event other = new EventCombinator({ state: {} })
 peers clock { receiver: other }`;
   const text = wire + body;
   const editor = createConfigurationEditor({ text });
@@ -1626,4 +1626,51 @@ test("очистка прогона повторяется, сохраняет �
   assert.equal(restarted.applied, true);
   assert.equal(racing.publication().tick, 0);
   assert.equal((await racing.step()).tick, 1);
+});
+
+test("запуск односекционного редактора кладёт провода схемы в каталог Network", async () => {
+  const editor = createConfigurationEditor({
+    text: `Constant({
+  enabled: true,
+  green_output: green_1,
+  signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]
+})
+event dispatcher = new EventCombinator({
+  state: {}
+})`,
+  });
+  editor.setEventBindingSource(() => ({
+    ok: true,
+    byId: new Map([["d2", [{
+      id: "b1",
+      direction: "in",
+      port: "green_1",
+      networkId: "n1",
+      network: "green_1",
+      color: "green",
+    }]]]),
+  }));
+  editor.setEventRuntime(() => ({
+    ok: true,
+    mode: "worker",
+    blocks: [],
+    async open(circuit) {
+      const shell = circuit.devices.find((device) => device instanceof EventCombinator);
+      class Writer extends EventCombinator {
+        main() {
+          this.state.seen = Network.green_1.get(Signal.Signals.signal_A);
+          Network.green_1.set(Signal.Signals.signal_B, 4);
+        }
+      }
+      const writer = new Writer({ state: {} });
+      circuit.replaceDevice(shell, writer);
+      const simulation = await circuit.createSimulation();
+      return { simulation, stop() {} };
+    },
+  }));
+  assert.equal((await editor.launch()).applied, true);
+  assert.equal((await editor.step()).tick, 1);
+  const green = editor.publication().networks.find((network) => network.name === "green_1");
+  const signalB = green.signals.find((item) => item.name === "signal-B");
+  assert.equal(signalB.constant, 4);
 });

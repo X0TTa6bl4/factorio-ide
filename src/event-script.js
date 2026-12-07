@@ -3,7 +3,7 @@
 import { Circuit } from "./circuit.js";
 import { ConfigError, RuntimeError } from "./errors.js";
 import { addressPrelude } from "./event-addresses.js";
-import { parseEventDeclarations, rewriteDeclarationHeaders } from "./event-declarations.js";
+import { declaredFieldBindings, parseEventDeclarations, rewriteDeclarationHeaders } from "./event-declarations.js";
 import { EventCombinator } from "./event.js";
 import { cloneRuntimeJson } from "./json-value.js";
 
@@ -164,8 +164,11 @@ export function prepareScenarioClass(source) {
   return { ok: true, className, body, userLines: source.split("\n").length };
 }
 
-function moduleFooter(engineHref) {
-  return `import { EventCombinator, Network, Signal } from ${JSON.stringify(engineHref)};\n//# sourceURL=scenario.js\n`;
+function moduleFooter(engineHref, declared = false) {
+  const names = declared
+    ? "EventCombinator, Network, Signal, bindDeclaredFields"
+    : "EventCombinator, Network, Signal";
+  return `import { ${names} } from ${JSON.stringify(engineHref)};\n//# sourceURL=scenario.js\n`;
 }
 
 export function compileDeclarationModule(source, devices, engineHref, sectionNames = []) {
@@ -183,7 +186,7 @@ export function compileDeclarationModule(source, devices, engineHref, sectionNam
   }
   const rewritten = rewriteDeclarationHeaders(source, parsed.declarations);
   const names = parsed.declarations.map((item) => item.name);
-  const moduleSource = `${rewritten}\n${addressPrelude(sectionNames)}export const devices = [${names.join(", ")}];\n${moduleFooter(engineHref)}`;
+  const moduleSource = `${rewritten}\n${declaredFieldBindings(parsed.declarations)}\n${addressPrelude(sectionNames)}export const devices = [${names.join(", ")}];\n${moduleFooter(engineHref, true)}`;
   return {
     ok: true,
     mode: "worker",
@@ -301,8 +304,9 @@ export function compileBoundSources(blocks, engineHref, sectionNames = []) {
       };
     }
     const rewritten = rewriteDeclarationHeaders(group.source, parsed.declarations);
+    const binds = declaredFieldBindings(parsed.declarations);
     const adds = group.items.map((item) => `__fLogicAdd(${item.declaration.name});`).join("\n");
-    const chunk = `{\n${rewritten}\n${adds}\n}\n`;
+    const chunk = `{\n${rewritten}\n${binds}\n${adds}\n}\n`;
     const openLine = line;
     for (const item of group.items) {
       mapped.push({
@@ -325,7 +329,8 @@ export function compileBoundSources(blocks, engineHref, sectionNames = []) {
       names.push(block.sectionName);
     }
   }
-  chunks.push(`${addressPrelude(names)}export const devices = __fLogicDevices;\n${moduleFooter(engineHref)}`);
+  const declared = prepared.some((entry) => entry.kind === "declaration");
+  chunks.push(`${addressPrelude(names)}export const devices = __fLogicDevices;\n${moduleFooter(engineHref, declared)}`);
   return { ok: true, mode: "worker", moduleSource: chunks.join(""), blocks: mapped };
 }
 
@@ -378,10 +383,7 @@ export function readTimeoutMs(value) {
   return { ok: true, timeoutMs: value };
 }
 
-export function readScenarioSettings({ everyTick, inputChanged, stateText }) {
-  if (typeof everyTick !== "boolean" || typeof inputChanged !== "boolean") {
-    return failResult("invalid-run", "Режим запуска задаётся логическими everyTick и inputChanged");
-  }
+export function readScenarioSettings({ stateText }) {
   if (typeof stateText !== "string") {
     return failResult("invalid-state", "Начальное состояние должно быть текстом JSON");
   }
@@ -394,7 +396,6 @@ export function readScenarioSettings({ everyTick, inputChanged, stateText }) {
   try {
     return {
       ok: true,
-      run: { every_tick: everyTick, input_changed: inputChanged },
       state: cloneRuntimeJson(parsed),
     };
   } catch (error) {
@@ -805,14 +806,13 @@ class EventScriptSession {
     const red = circuit.network("red_1");
     const green = circuit.network("green_1");
     const device = new EventCombinator({
-      red_input: red,
-      green_input: green,
-      red_output: red,
-      green_output: green,
       state: this.#settings.state,
-      run: this.#settings.run,
     });
     circuit.add(device);
+    circuit.setEventNetworks(device, [
+      { name: "red_1", network: red },
+      { name: "green_1", network: green },
+    ]);
     this.#circuit = circuit;
     this.#device = device;
     this.#red = red;

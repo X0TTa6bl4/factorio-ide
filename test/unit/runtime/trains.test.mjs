@@ -11,6 +11,7 @@ import {
   Circuit,
   Constant,
   EventCombinator,
+  Network,
   INT32_MAX,
   Lamp,
   PROJECT_FORMAT,
@@ -382,11 +383,13 @@ test("TR-04 текущий вход, сумма цветов и отрицате
   class Later extends EventCombinator {
     main() {
       if (this.nextTick === 1) {
-        this.setOutput({ red: true, green: false, signals: [{ signal: D, constant: 1 }] });
+        Network.red_go.set(D, 1);
       }
     }
   }
-  circuit.add(new Later({ red_output: go }), "d1");
+  const later = new Later({});
+  circuit.add(later, "d1");
+  circuit.setEventNetworks(later, [{ name: "red_go", network: go }]);
   circuit.add(stop, "d2");
   circuit.add(train, "d3");
   const simulation = await circuit.createSimulation();
@@ -594,21 +597,24 @@ test("TR-09 событийный прототип повторяет signal-T", 
   const stopB = new Station({ depart: D, red_output: redB });
   class Mirror extends EventCombinator {
     init() {
-      this.setOutput({ red: true, green: false, signals: [{ signal: T, constant: 1 }] });
+      Network.red_mirror.set(T, 1);
     }
 
     main() {
-      if (this.nextTick === 1) this.clearOutput({ red: true, green: false });
-      if (this.nextTick === 2) {
-        this.setOutput({ red: false, green: true, signals: [{ signal: T, constant: 1 }] });
-      }
+      if (this.nextTick === 1) Network.red_mirror.clear();
+      if (this.nextTick === 2) Network.green_mirror.set(T, 1);
     }
   }
   circuit.add(hold(go, D, 1), "d1");
   circuit.add(stopA, "d2");
   circuit.add(stopB, "d3");
   circuit.add(new Train({ route: [stopA, stopB], transit: 1, at: 0 }), "d4");
-  circuit.add(new Mirror({ red_output: mirrorA, green_output: mirrorB }), "d5");
+  const mirror = new Mirror({});
+  circuit.add(mirror, "d5");
+  circuit.setEventNetworks(mirror, [
+    { name: "red_mirror", network: mirrorA },
+    { name: "green_mirror", network: mirrorB },
+  ]);
   const simulation = await circuit.createSimulation();
   for (let tick = 0; tick < 4; tick += 1) {
     assert.deepEqual(names(simulation, redA), names(simulation, mirrorA));

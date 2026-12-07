@@ -86,43 +86,25 @@ function find(nodes, id) {
 
 const FEED = `export class Feed extends EventCombinator {
   init() {
-    this.setOutput({
-      network: "red_2",
-      signals: [{ signal: Signal.Signals.signal_A, constant: 5 }]
-    });
+    Network.red_2.set(Signal.Signals.signal_A, 5);
   }
   main() {
-    this.setOutput({
-      network: "red_2",
-      signals: [{ signal: Signal.Signals.signal_A, constant: -1 }]
-    });
+    Network.red_2.set(Signal.Signals.signal_A, -1);
   }
 }`;
 
 const ROUTER = `export class Router extends EventCombinator {
   init() {
-    this.setOutput({
-      network: "north_out",
-      signals: [{ signal: Signal.Signals.signal_C, constant: 4 }]
-    });
-    this.setOutput({
-      network: "south_out",
-      signals: [{ signal: Signal.Signals.signal_C, constant: 9 }]
-    });
+    Network.green_1.set(Signal.Signals.signal_C, 4);
+    Network.green_4.set(Signal.Signals.signal_C, 9);
   }
   main() {}
 }`;
 
 const BURST = `export class Burst extends EventCombinator {
   init() {
-    this.setOutput({
-      network: "kept",
-      signals: [{ signal: Signal.Signals.signal_A, constant: 2 }]
-    });
-    this.pulse({
-      network: "kept",
-      signals: [{ signal: Signal.Signals.signal_A, constant: 3 }]
-    }, 1);
+    Network.green_1.set(Signal.Signals.signal_A, 2);
+    Network.green_1.pulse(Signal.Signals.signal_A, 3, 1);
   }
   main() {}
 }`;
@@ -156,7 +138,6 @@ lamp watch = new Lamp({
 
 function southScheme() {
   return `event feed = new EventCombinator({
-  run: { every_tick: true, input_changed: false },
   state: {}
 })
 arithmetic dispatch = new Arithmetic({
@@ -172,7 +153,6 @@ arithmetic dispatch = new Arithmetic({
 
 function deskScheme() {
   return `event router = new EventCombinator({
-  run: { every_tick: true, input_changed: false },
   state: {}
 })`;
 }
@@ -345,7 +325,7 @@ test("два Constant различимы, именованный выход со
     quality: routed.row.quality,
   });
   assert.deepEqual(faces(eventRow), [
-    { path: "Управление / Dispatch", label: "router · EventCombinator", port: "north_out", value: 4 },
+    { path: "Управление / Dispatch", label: "router · EventCombinator", port: "green_1", value: 4 },
   ]);
   assert.equal(eventRow.rows.some((row) => row.port === "south_out"), false);
   const other = run.publication.networks.find((item) => item.name === "green_4");
@@ -356,7 +336,7 @@ test("два Constant различимы, именованный выход со
     name: spare.name,
     quality: spare.quality,
   });
-  assert.equal(spareReport.rows[0].port, "south_out");
+  assert.equal(spareReport.rows[0].port, "green_4");
   assert.equal(spareReport.rows[0].value, 9);
 });
 
@@ -407,7 +387,6 @@ test("удерживаемый выход и импульс складывают
       type: "global-section",
       name: "Line",
       scheme: `event burst = new EventCombinator({
-  run: { every_tick: true, input_changed: false },
   state: {}
 })`,
       book: book("burst", BURST, [binding("b1", "kept", "green_1")]),
@@ -423,7 +402,7 @@ test("удерживаемый выход и импульс складывают
   });
   assert.equal(held.total, 5);
   assert.equal(held.sum, 5);
-  assert.equal(held.rows[0].port, "kept");
+  assert.equal(held.rows[0].port, "green_1");
   await pulsed.run.step();
   const faded = pulsed.run.contributors({
     networkId: first.network.id,
@@ -670,7 +649,7 @@ arithmetic twin = new Arithmetic({
   return: Signal.Signals.signal_A
 })`,
       scenario: scenario(`Pulse {
-  before() {
+  main() {
     if (this.tick === 1) {
       Network.green_1.set(Signal.Signals.signal_A, 5);
       Network.green_2.set(Signal.Signals.signal_A, 8);

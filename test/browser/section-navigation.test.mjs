@@ -257,7 +257,6 @@ test("дерево переключает раздел, возвращает ч�
 test("общий снимок сетей, предложение провода и переход из диагностики", { timeout: 180_000 }, async () => {
   const northScheme = `${constant("north", "green_2", 2)}
 event gate = new EventCombinator({
-  run: { every_tick: true, input_changed: false },
   state: {}
 })`;
   const tree = [

@@ -6,9 +6,9 @@ import { buildPrepared, checkConfiguration } from "./config-check.js";
 import { describeNetworkSignals, signalContributors } from "./signal-contributors.js";
 import { Circuit } from "./circuit.js";
 import { ConfigError } from "./errors.js";
-import { EventCombinator, Network } from "./event.js";
+import { bindDeclaredFields, EventCombinator, Network } from "./event.js";
 import { cloneConfigJson } from "./json-value.js";
-import { parseEventDeclarations, rewriteDeclarationHeaders } from "./event-declarations.js";
+import { declaredFieldBindings, parseEventDeclarations, rewriteDeclarationHeaders } from "./event-declarations.js";
 import { addressPrelude } from "./event-addresses.js";
 import { compileBoundSources, compileScenarioSource } from "./event-script.js";
 import { parseNetworkName } from "./network-document.js";
@@ -294,7 +294,6 @@ export function attachSectionScenario(circuit, scenario, networkNames) {
   const spec = sectionScenarioSpec({ scenario: { source, stateText: scenario?.stateText ?? "" } });
   if (!spec?.ok) return spec ?? { ok: false, code: "invalid-script", message: "Сценарий раздела не собран" };
   const device = new EventCombinator({
-    run: { every_tick: true, input_changed: false },
     state: spec.state,
   });
   const id = circuit.reserveDeviceId();
@@ -345,7 +344,6 @@ export function attachSectionDeclarations(circuit, scenario, networkNames, addre
   const devices = [];
   for (const declaration of parsed.declarations) {
     const device = new EventCombinator({
-      run: { every_tick: true, input_changed: false },
       state: cloneConfigJson(declaration.state ?? {}),
     });
     const id = circuit.reserveDeviceId();
@@ -495,17 +493,28 @@ function scenarioTexts(section) {
   return texts;
 }
 
+function nameInText(text, name) {
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
+  return new RegExp(`(^|[^A-Za-z0-9_$])${escaped}(?![A-Za-z0-9_$])`, "u").test(text);
+}
+
 function diagnoseNetworkMentions(sections, tree, plan, diagnostics) {
+  const schemeBroken = new Set();
+  for (const item of diagnostics) {
+    if (item.sectionId && item.view !== "events") schemeBroken.add(item.sectionId);
+  }
   for (const section of sections) {
     const path = sectionPath(tree, section.id);
     const allowed = new Set();
     for (const wire of plan.wires ?? []) {
       if (wire.scope === "global" || wire.sectionId === section.id) allowed.add(wire.name);
     }
+    const written = schemeBroken.has(section.id) ? section.scheme : "";
     for (const source of scenarioTexts(section)) {
       for (const mention of networkMentions(source.text)) {
         const parsed = parseNetworkName(mention.name);
         if (parsed && allowed.has(mention.name)) continue;
+        if (written && nameInText(written, mention.name)) continue;
         diagnostics.push(issue(
           section,
           path,
@@ -1203,8 +1212,9 @@ function declarationClass(source, name, sectionNames) {
     "EventCombinator",
     "Signal",
     "Network",
-    `"use strict";\n${rewritten}\n${addressPrelude(sectionNames)}return [${names.join(", ")}];`,
-  )(EventCombinator, Signal, Network);
+    "bindDeclaredFields",
+    `"use strict";\n${rewritten}\n${declaredFieldBindings(parsed.declarations)}\n${addressPrelude(sectionNames)}return [${names.join(", ")}];`,
+  )(EventCombinator, Signal, Network, bindDeclaredFields);
   const found = list.find((item) => item.name === name);
   if (!found) throw new ConfigError("invalid-script", `Блок ${name} не собран`);
   return found;
@@ -1215,11 +1225,6 @@ function adoptScript(circuit, deviceId, source, name, sectionNames) {
   const parsed = typeof source === "string" ? parseEventDeclarations(source) : null;
   const Class = parsed?.kind === "declarations" ? declarationClass(source, name, sectionNames) : scriptClass(source);
   const next = new Class({
-    red_input: previous.red_input,
-    green_input: previous.green_input,
-    red_output: previous.red_output,
-    green_output: previous.green_output,
-    run: previous.runMode,
     state: previous.state,
   });
   circuit.replaceDevice(previous, next);
@@ -1245,7 +1250,6 @@ function buildCircuit(bundles, plan, options) {
     for (const link of built.links) circuit.setPeers(link.event, { receiver: link.receiver });
     if (bundle.implicit) {
       const device = new EventCombinator({
-        run: { every_tick: true, input_changed: false },
         state: bundle.implicit.state,
       });
       circuit.add(device, bundle.implicit.id);
@@ -1253,7 +1257,6 @@ function buildCircuit(bundles, plan, options) {
     }
     for (const item of bundle.declared ?? []) {
       const device = new EventCombinator({
-        run: { every_tick: true, input_changed: false },
         state: cloneConfigJson(item.state ?? {}),
       });
       circuit.add(device, item.id);

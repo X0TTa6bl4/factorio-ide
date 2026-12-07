@@ -36,6 +36,7 @@ const ACTION = {
   "invalid-run": "run содержит только every_tick и input_changed со значениями boolean.",
   "invalid-event-config": "Оставьте у событийного блока известные параметры.",
   "missing-field": "Добавьте это поле.",
+  "missing-argument": "Передайте обязательный аргумент.",
   "missing-output": "Укажите один из каналов time.",
 };
 

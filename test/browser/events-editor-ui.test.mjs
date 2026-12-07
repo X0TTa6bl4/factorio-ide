@@ -579,7 +579,7 @@ test("заготовки станции и поезда из руководст�
     const field = page.locator("#event-source");
     for (const [source, present] of [
       [STATION_SOURCE, (tick) => tick >= 3 && tick <= 6],
-      [TRAIN_SOURCE, (tick) => tick >= 2 && tick <= 3],
+      [TRAIN_SOURCE, (tick) => tick >= 1 && tick <= 3],
     ]) {
       await field.fill(source);
       for (let tick = 0; tick <= 7; tick++) {
@@ -748,7 +748,7 @@ test("опечатка пути видна до запуска, а запись 
   const source = page.locator("#event-source");
   const bad = [
     "Block {",
-    "\tbefore() {",
+    "\tmain() {",
     "\t\tif (this.tick === 10) {",
     "\t\t\tNetwork.red_1.set(Signal.Signal.signal_a, 1);",
     "\t\t}",
@@ -816,7 +816,7 @@ test("опечатка пути видна до запуска, а запись 
     await reach("12");
     assert.equal(await page.locator(row).getAttribute("data-value"), "1");
 
-    await source.fill("Block {\n\tbefore() {\n\t\tif (this.tick === 2) throw new Error(\"stop\");\n\t}\n}\n");
+    await source.fill("Block {\n\tmain() {\n\t\tif (this.tick === 1) throw new Error(\"stop\");\n\t}\n}\n");
     await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "—");
     await toggle.waitFor({ state: "hidden" });
     await reach("1");
@@ -826,8 +826,73 @@ test("опечатка пути видна до запуска, а запись 
     const runtime = page.locator("[data-event-diagnostic-list] [data-code='script-error']");
     await runtime.waitFor();
     assert.match(await runtime.innerText(), /stop/);
-    assert.match(await runtime.innerText(), /тик 2/);
+    assert.match(await runtime.innerText(), /тик 1/);
     assert.match(await source.inputValue(), /throw new Error\("stop"\)/);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("пропущенный set() подсвечивается до запуска и гаснет после аргумента", { timeout: 180_000 }, async () => {
+  const { context, page, errors } = await openEvents(1440, 900);
+  const source = page.locator("#event-source");
+  const bad = [
+    "Clock {",
+    "\tmain() {",
+    "\t\tif (this.tick === 1) {",
+    "\t\t\tNetwork.red_1.set();",
+    "\t\t}",
+    "\t}",
+    "}",
+  ].join("\n");
+  try {
+    await source.fill(bad);
+    await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "—");
+    const toggle = page.locator("[data-event-diagnostic-toggle]");
+    await toggle.waitFor();
+    if (await page.locator("[data-event-diagnostic-root]").getAttribute("data-open") !== "true") await toggle.click();
+    const notice = page.locator("[data-event-diagnostic-list] [data-code='missing-argument']");
+    await notice.getByText(/set/).waitFor();
+    await notice.getByText(/signal/).waitFor();
+    await page.locator("#events-view .fl-editor__paint .err").getByText("set", { exact: true }).waitFor();
+    const jumped = await page.evaluate(() => {
+      const button = document.querySelector("[data-event-diagnostic-list] [data-jump]");
+      const field = document.querySelector("#event-source");
+      button.click();
+      return field.value.slice(field.selectionStart, field.selectionEnd);
+    });
+    assert.equal(jumped, "Network.red_1.set()");
+
+    await source.evaluate((node) => {
+      const at = node.value.indexOf("set()");
+      const cursor = at + "set(".length;
+      node.focus();
+      node.setSelectionRange(cursor, cursor);
+    });
+    await page.keyboard.type("Signal.Signals.signal_0");
+    await toggle.waitFor({ state: "hidden" });
+    assert.match(await source.inputValue(), /Network\.red_1\.set\(Signal\.Signals\.signal_0\)/);
+
+    async function reach(tick) {
+      for (let guard = 0; guard < 8; guard += 1) {
+        if (await page.locator("#tick-value").textContent() === tick) return;
+        const previous = await page.locator("#tick-value").textContent();
+        await page.locator("#step").click();
+        await page.waitForFunction((value) => {
+          const node = document.querySelector("#tick-value");
+          return node && node.textContent !== value && node.textContent !== "—";
+        }, previous);
+      }
+      throw new Error(`тик ${tick} не наступил`);
+    }
+    const row = "#live-signals tr[data-network='red_1'][data-channel='signal-0']";
+    await reach("1");
+    if (await page.locator(row).count() !== 0) {
+      assert.notEqual(await page.locator(row).getAttribute("data-value"), "1");
+    }
+    await reach("2");
+    await page.waitForFunction(() => document.querySelector("#live-signals tr[data-network='red_1'][data-channel='signal-0']")?.dataset.value === "1");
     assert.deepEqual(errors, []);
   } finally {
     await context.close();

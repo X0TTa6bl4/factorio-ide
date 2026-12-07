@@ -57,9 +57,9 @@ const SOURCE = `Arrivals {
   lastTrain = null;
   public arrivedTrains = [];
   public nested = { train: { id: "a" } };
-  before() {
-    this.state.ready = this.state.lastTrain === null && Array.isArray(this.state.arrivedTrains);
-    this.state.probes = [];
+  main() {
+    this.ready = this.lastTrain === null && Array.isArray(this.arrivedTrains);
+    this.probes = [];
     const checks = [
       ["section", () => Depot.Arrivals.arrivedTrains],
       ["block", () => self.Missing.arrivedTrains],
@@ -70,29 +70,28 @@ const SOURCE = `Arrivals {
     for (const [label, probe] of checks) {
       try {
         probe();
-        this.state.probes.push(label + ":ok");
+        this.probes.push(label + ":ok");
       } catch (error) {
-        this.state.probes.push(label + ":" + error.code);
+        this.probes.push(label + ":" + error.code);
       }
     }
     try {
       North.Arrivals.nested.train.id = "hack";
-      this.state.probes.push("mutate:ok");
+      this.probes.push("mutate:ok");
     } catch (error) {
-      this.state.probes.push("mutate:" + error.name);
+      this.probes.push("mutate:" + error.name);
     }
-    if (this.tick === 1 && self.Arrivals === North.Arrivals) this.state.nested.train.id = "north";
-    if (this.tick === 1 && self.Arrivals === South.Arrivals) this.state.arrivedTrains.push("south");
+    if (this.tick === 0 && self.Arrivals === North.Arrivals) this.nested.train.id = "north";
+    if (this.tick === 0 && self.Arrivals === South.Arrivals) this.arrivedTrains.push("south");
+    if (!globalThis.__fLogicPropertySnap || globalThis.__fLogicPropertySnap.tick !== this.tick) {
+      globalThis.__fLogicPropertySnap = { tick: this.tick, value: North.Arrivals.arrivedTrains };
+    }
     const mark = globalThis.__fLogicPropertySnap;
-    if (!mark || mark.tick !== this.tick) globalThis.__fLogicPropertySnap = { tick: this.tick, value: North.Arrivals.arrivedTrains };
-  }
-  after() {
-    const mark = globalThis.__fLogicPropertySnap;
-    this.state.same = mark.tick === this.tick && mark.value === North.Arrivals.arrivedTrains;
-    this.state.seenId = North.Arrivals.nested.train.id;
-    this.state.ownId = this.state.nested.train.id;
-    this.state.southTrains = South.Arrivals.arrivedTrains.slice();
-    this.state.ownTrains = this.state.arrivedTrains.slice();
+    this.same = mark.tick === this.tick && mark.value === North.Arrivals.arrivedTrains;
+    this.seenId = North.Arrivals.nested.train.id;
+    this.ownId = this.nested.train.id;
+    this.southTrains = South.Arrivals.arrivedTrains.slice();
+    this.ownTrains = this.arrivedTrains.slice();
   }
 }
 `;
@@ -128,7 +127,7 @@ function eventsOf(compiled) {
 }
 
 test("поле и public задают состояние, повтор и чужое значение отмечаются диапазоном", () => {
-  const source = "Arrivals {\n  lastTrain = null;\n  public arrivedTrains = [];\n  before() { this.state.arrivedTrains.push(1); }\n}\n";
+  const source = "Arrivals {\n  lastTrain = null;\n  public arrivedTrains = [];\n  before() { this.arrivedTrains.push(1); }\n}\n";
   const parsed = parseEventDeclarations(source);
   assert.equal(parsed.ok, true, parsed.diagnostics.map((item) => item.message).join("\n"));
   assert.deepEqual(parsed.declarations[0].state, { lastTrain: null, arrivedTrains: [] });

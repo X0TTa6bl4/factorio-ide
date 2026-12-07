@@ -48,7 +48,7 @@ export { Lamp } from "./lamp.js";
 export { Selector } from "./selector.js";
 export { Station, Train } from "./train.js";
 export { Storage } from "./storage.js";
-export { EventCombinator, Network } from "./event.js";
+export { EventCombinator, Network, bindDeclaredFields } from "./event.js";
 export { createWorkerExecutor } from "./event-host.js";
 export { Quality, Signal, openProfile } from "./signal-profile.js";
 export {

@@ -132,28 +132,6 @@ export const OBJECT_TYPES = {
     differs: "Именованный список фильтров. Совпадение имён не сливает объекты.",
     fields: [prop("name", "string"), prop("filters", "object")],
   },
-  EventRun: {
-    name: "EventRun",
-    anchor: "types-event-run",
-    differs: "Когда объект записан, оба флага обязательны. Пропуск всего run подставляет every_tick: true и input_changed: false.",
-    fields: [prop("every_tick", "boolean"), prop("input_changed", "boolean")],
-  },
-  EventOutput: {
-    name: "EventOutput",
-    anchor: "types-event-output",
-    differs: "Аргумент setOutput и pulse, не поле комбинатора в тексте схемы. signals — массив SignalCount.",
-    fields: [
-      prop("red", "boolean"),
-      prop("green", "boolean"),
-      prop("signals", "object"),
-    ],
-  },
-  EventClear: {
-    name: "EventClear",
-    anchor: "types-event-clear",
-    differs: "Аргумент clearOutput: только два цветовых флага, без signals.",
-    fields: [prop("red", "boolean"), prop("green", "boolean")],
-  },
   EventMessage: {
     name: "EventMessage",
     anchor: "types-event-message",
@@ -199,12 +177,7 @@ const SLOTS = {
   Storage: {
     contents: { types: ["SignalCount"], array: true },
   },
-  EventCombinator: {
-    run: {
-      types: ["EventRun"],
-      omitted: { every_tick: true, input_changed: false },
-    },
-  },
+  EventCombinator: {},
 };
 
 const slotField = (name, owner, extra = {}) => {
@@ -266,12 +239,7 @@ const DEVICE_DESCRIPTORS = {
     signal("day_length", { nullable: true, role: "channel", required: false }),
   ],
   EventCombinator: [
-    network("red_input"),
-    network("green_input"),
-    network("red_output"),
-    network("green_output"),
     { name: "state", value: "json", required: false },
-    slotField("run", "EventCombinator", { required: false }),
   ],
   Lamp: [
     network("red_input"),
@@ -628,7 +596,6 @@ const PREVIEW_HOST = {
   SignalFilter: (body) => `Constant({ filters: [${body}] })`,
   ConstantSection: (body) => `Constant({ sections: [${body}] })`,
   ConstantGroup: (body) => `group demo = new Constant.Group(${body})`,
-  EventRun: (body) => `event clock = new EventCombinator({ run: ${body} })`,
   Peers: (body) => `peers link ${body}`,
 };
 

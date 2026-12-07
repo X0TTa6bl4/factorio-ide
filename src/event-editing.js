@@ -1,6 +1,7 @@
 /** Отступы и безопасные правки пробелов в редакторе сценариев. */
 
-import { eventSourceTokens, parseEventDeclarations, rewriteDeclarationHeaders } from "./event-declarations.js";
+import { requiredEventArguments } from "./event-complete.js";
+import { eventSourceTokens, eventTemplateExpressions, parseEventDeclarations, rewriteDeclarationHeaders } from "./event-declarations.js";
 import { prepareScenarioClass } from "./event-script.js";
 import { Signal } from "./signal-profile.js";
 import { isSignalToken } from "./signal-token.js";
@@ -173,8 +174,209 @@ export function inspectEventSource(source) {
       block: blockOf(range?.start),
     }];
   }
-  return signalIssues(tokens).map((issue) => ({
+  return [...signalIssues(tokens), ...missingArgumentIssues(source)].map((issue) => ({
     ...issue,
     block: blockOf(issue.range?.start),
   }));
+}
+
+function missingArgumentIssues(source) {
+  const found = [];
+  collectMissingArguments(source, 0, found);
+  return found;
+}
+
+function collectMissingArguments(source, base, found) {
+  const tokens = eventSourceTokens(source);
+  for (let index = 0; index < tokens.length; index += 1) {
+    const token = tokens[index];
+    if (token.kind === "literal" && token.text.startsWith("`")) {
+      for (const hole of eventTemplateExpressions(token.text)) {
+        collectMissingArguments(token.text.slice(hole.start, hole.end), base + token.start + hole.start, found);
+      }
+    }
+    if (token.kind !== "code" || token.text !== "(") continue;
+    const callee = readCallee(tokens, index);
+    const signature = callee ? requiredEventArguments(callee.names) : null;
+    if (!signature || signature.required.length === 0) continue;
+    const call = readCallArguments(tokens, index);
+    if (!call) continue;
+    const supplied = suppliedArguments(call.args);
+    const missing = [];
+    for (let slot = 0; slot < signature.required.length; slot += 1) {
+      if (slot < supplied.definite) continue;
+      if (supplied.open) break;
+      missing.push(signature.required[slot]);
+    }
+    if (missing.length === 0) continue;
+    found.push({
+      code: "missing-argument",
+      message: missingArgumentMessage(signature.method, missing),
+      range: { start: base + callee.start, end: base + call.end },
+    });
+  }
+}
+
+function missingArgumentMessage(method, names) {
+  if (names.length === 1) return `У ${method} не хватает аргумента ${names[0]}.`;
+  const head = names.slice(0, -1).join(", ");
+  return `У ${method} не хватает аргументов ${head} и ${names.at(-1)}.`;
+}
+
+function codeBefore(tokens, index) {
+  for (let cursor = index; cursor >= 0; cursor -= 1) {
+    if (tokens[cursor].kind === "code") return cursor;
+  }
+  return -1;
+}
+
+function identToken(token) {
+  return token?.kind === "code"
+    && /^(?:[A-Za-z_$]|\p{L})(?:[A-Za-z0-9_$]|\p{L}|\p{N})*$/u.test(token.text);
+}
+
+function readCallee(tokens, parenIndex) {
+  let cursor = codeBefore(tokens, parenIndex - 1);
+  if (cursor < 0) return null;
+  if (tokens[cursor].text === ".") {
+    const mark = codeBefore(tokens, cursor - 1);
+    if (mark < 0 || tokens[mark].text !== "?") return null;
+    cursor = codeBefore(tokens, mark - 1);
+  }
+  if (!identToken(tokens[cursor])) return null;
+  const names = [tokens[cursor].text];
+  let start = tokens[cursor].start;
+  while (true) {
+    const dot = codeBefore(tokens, cursor - 1);
+    if (dot < 0 || tokens[dot].text !== ".") break;
+    const mark = codeBefore(tokens, dot - 1);
+    const owner = mark >= 0 && tokens[mark].text === "?" ? codeBefore(tokens, mark - 1) : mark;
+    if (!identToken(tokens[owner])) break;
+    names.unshift(tokens[owner].text);
+    start = tokens[owner].start;
+    cursor = owner;
+  }
+  const before = codeBefore(tokens, cursor - 1);
+  if (before >= 0 && (tokens[before].text === "." || tokens[before].text === "?")) return null;
+  return { names, start };
+}
+
+function readCallArguments(tokens, openIndex) {
+  let depth = 0;
+  const args = [];
+  let current = [];
+  for (let index = openIndex; index < tokens.length; index += 1) {
+    const token = tokens[index];
+    if (token.kind !== "code") {
+      if (depth >= 1) current.push(token);
+      continue;
+    }
+    const text = token.text;
+    if (text === "(" || text === "[" || text === "{") {
+      depth += 1;
+      if (depth > 1) current.push(token);
+      continue;
+    }
+    if (text === ")" || text === "]" || text === "}") {
+      if (depth === 1 && text === ")") {
+        if (current.some((item) => item.kind === "code" || item.kind === "literal")) args.push(current);
+        return { end: token.end, args };
+      }
+      depth -= 1;
+      if (depth >= 1) current.push(token);
+      continue;
+    }
+    if (depth === 1 && text === ",") {
+      args.push(current);
+      current = [];
+      continue;
+    }
+    if (depth >= 1) current.push(token);
+  }
+  return null;
+}
+
+function codeOnly(tokens) {
+  return tokens.filter((token) => token.kind === "code");
+}
+
+function isSpread(code) {
+  return code[0]?.text === "." && code[1]?.text === "." && code[2]?.text === ".";
+}
+
+function suppliedArguments(args) {
+  let definite = 0;
+  let open = false;
+  for (const arg of args) {
+    const shape = argumentShape(arg);
+    if (shape.kind === "empty" || open) continue;
+    definite += shape.definite;
+    open = shape.open;
+  }
+  return { definite, open };
+}
+
+function argumentShape(tokens) {
+  const code = codeOnly(tokens);
+  if (code.length === 0) {
+    return tokens.some((token) => token.kind === "literal")
+      ? { kind: "value", definite: 1, open: false }
+      : { kind: "empty", definite: 0, open: false };
+  }
+  if (!isSpread(code)) return { kind: "value", definite: 1, open: false };
+  const size = spreadSize(code.slice(3));
+  return { kind: "spread", definite: size.definite, open: size.open };
+}
+
+function spreadSize(code) {
+  if (code[0]?.text !== "[") return { definite: 0, open: true };
+  const parsed = parseCodeList(code, "[", "]");
+  if (!parsed || parsed.end !== code.length - 1) return { definite: 0, open: true };
+  let definite = 0;
+  let open = false;
+  for (const element of parsed.items) {
+    if (open) break;
+    const inner = codeOnly(element);
+    if (inner.length === 0) return { definite: 0, open: true };
+    if (isSpread(inner)) {
+      const nested = spreadSize(inner.slice(3));
+      definite += nested.definite;
+      open = nested.open;
+    } else {
+      definite += 1;
+    }
+  }
+  return { definite, open };
+}
+
+function parseCodeList(code, openText, closeText) {
+  if (code[0]?.text !== openText) return null;
+  let depth = 0;
+  const items = [];
+  let current = [];
+  for (let index = 0; index < code.length; index += 1) {
+    const text = code[index].text;
+    if (text === "(" || text === "[" || text === "{") {
+      depth += 1;
+      if (depth > 1) current.push(code[index]);
+      continue;
+    }
+    if (text === ")" || text === "]" || text === "}") {
+      depth -= 1;
+      if (depth === 0) {
+        if (text !== closeText) return null;
+        if (current.length > 0) items.push(current);
+        return { items, end: index };
+      }
+      current.push(code[index]);
+      continue;
+    }
+    if (depth === 1 && text === ",") {
+      items.push(current);
+      current = [];
+      continue;
+    }
+    if (depth >= 1) current.push(code[index]);
+  }
+  return null;
 }

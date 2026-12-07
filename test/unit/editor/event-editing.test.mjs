@@ -175,3 +175,70 @@ test("проверка сценария отмечает неверный пут
   assert.equal(south.block, "South");
   assert.equal(located.slice(south.range.start, south.range.end), "Signal");
 });
+
+test("пропуск обязательного аргумента известного вызова виден до запуска", () => {
+  const source = [
+    "Clock {",
+    "\tmain() {",
+    "\t\tif (this.tick === 99) {",
+    "\t\t\tNetwork.red_1.get();",
+    "\t\t\tNetwork.red_1.pulse(signal);",
+    "\t\t\tNetwork.red_1.set(signal);",
+    "\t\t\tNetwork.red_1.clear();",
+    "\t\t\tNetwork.red_1.pulse(signal, 10);",
+    "\t\t\tNetwork.red_1.read();",
+    "\t\t\tNetwork.red_1.set(signal,);",
+    "\t\t\tNetwork.red_1.get(signal,);",
+    "\t\t\tNetwork.red_1.pulse(signal,);",
+    "\t\t\tNetwork.red_1.get(\"a, b\");",
+    "\t\t\tNetwork.red_1.get(/* a, b */);",
+    "\t\t\tNetwork.red_1.set(`a, ${b}, c`);",
+    "\t\t\tNetwork.red_1.set(foo(1, 2, 3));",
+    "\t\t\tNetwork.red_1.set(Network.red_1.get(), 1);",
+    "\t\t\tNetwork.red_1.pulse(signal, ...rest);",
+    "\t\t\tNetwork.red_1.get(...signals);",
+    "\t\t\tNetwork.red_1.get(...[]);",
+    "\t\t\tNetwork.red_1.set(...[signal]);",
+    "\t\t\tNetwork.red_1.pulse(...[signal]);",
+    "\t\t\tNetwork.red_1.pulse(...[signal, 10]);",
+    "\t\t\tthis.helper();",
+    "\t\t\tthis.send();",
+    "\t\t\tthis.send(target);",
+    "\t\t\tthis.send(target, { type: \"a\", data: { n: 1, m: 2 } });",
+    "\t\t\tthis.messages.getNew();",
+    "\t\t\tthis.messages.getAll();",
+    "\t\t\tconst text = \"Network.red_1.get()\";",
+    "\t\t\t// Network.red_1.get()",
+    "\t\t\tconst nested = `${Network.red_1.pulse()}`;",
+    "\t\t\trows[0].Network.red_1.get();",
+    "\t\t\tNetwork.red_1?.get();",
+    "\t\t}",
+    "\t}",
+    "\thelper() {}",
+    "}",
+  ].join("\n");
+  const issues = inspectEventSource(source);
+  assert.deepEqual(issues.map((issue) => issue.message), [
+    "У get не хватает аргумента signal.",
+    "У pulse не хватает аргумента value.",
+    "У pulse не хватает аргумента value.",
+    "У get не хватает аргумента signal.",
+    "У get не хватает аргумента signal.",
+    "У get не хватает аргумента signal.",
+    "У pulse не хватает аргумента value.",
+    "У send не хватает аргументов target и message.",
+    "У send не хватает аргумента message.",
+    "У pulse не хватает аргументов signal и value.",
+    "У get не хватает аргумента signal.",
+  ]);
+  assert.ok(issues.every((issue) => issue.code === "missing-argument" && issue.block === "Clock"));
+  assert.equal(source.slice(issues[0].range.start, issues[0].range.end), "Network.red_1.get()");
+  assert.equal(source.slice(issues[3].range.start, issues[3].range.end), "Network.red_1.get(/* a, b */)");
+  assert.equal(source.slice(issues[4].range.start, issues[4].range.end), "Network.red_1.get()");
+  assert.equal(source.slice(issues[9].range.start, issues[9].range.end), "Network.red_1.pulse()");
+  assert.equal(source.slice(issues[10].range.start, issues[10].range.end), "Network.red_1?.get()");
+  assert.deepEqual(inspectEventSource("Block { main() { this.helper(1, 2); Network.red_1.set(Signal.Signals.signal_A); } }"), []);
+  const syntax = inspectEventSource("Block { main() { Network.red_1.get( } }");
+  assert.equal(syntax.some((issue) => issue.code === "missing-argument"), false);
+  assert.equal(syntax[0].code, "invalid-script");
+});

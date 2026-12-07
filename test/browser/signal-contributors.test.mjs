@@ -78,29 +78,17 @@ function find(nodes, id) {
 
 const FEED = `export class Feed extends EventCombinator {
   init() {
-    this.setOutput({
-      network: "red_2",
-      signals: [{ signal: Signal.Signals.signal_A, constant: 5 }]
-    });
+    Network.red_2.set(Signal.Signals.signal_A, 5);
   }
   main() {
-    this.setOutput({
-      network: "red_2",
-      signals: [{ signal: Signal.Signals.signal_A, constant: -1 }]
-    });
+    Network.red_2.set(Signal.Signals.signal_A, -1);
   }
 }`;
 
 const ROUTER = `export class Router extends EventCombinator {
   init() {
-    this.setOutput({
-      network: "north_out",
-      signals: [{ signal: Signal.Signals.signal_C, constant: 4 }]
-    });
-    this.setOutput({
-      network: "south_out",
-      signals: [{ signal: Signal.Signals.signal_C, constant: 9 }]
-    });
+    Network.green_1.set(Signal.Signals.signal_C, 4);
+    Network.green_4.set(Signal.Signals.signal_C, 9);
   }
   main() {}
 }`;
@@ -147,7 +135,6 @@ lamp watch = new Lamp({
           type: "section",
           name: "South",
           scheme: `event feed = new EventCombinator({
-  run: { every_tick: true, input_changed: false },
   state: {}
 })
 arithmetic dispatch = new Arithmetic({
@@ -176,7 +163,6 @@ arithmetic dispatch = new Arithmetic({
           type: "global-section",
           name: "Dispatch",
           scheme: `event router = new EventCombinator({
-  run: { every_tick: true, input_changed: false },
   state: {}
 })`,
           scenario: scenario(),
@@ -445,7 +431,7 @@ test("строка сигнала раскрывает вклады, перех�
     await page.locator(`#${eventId} [data-source-jump]`).click();
     await page.waitForFunction(() => document.querySelector("#events-view") && !document.querySelector("#events-view").hidden);
     assert.equal(await page.locator("[data-event-wire-summary]").count(), 0);
-    await page.waitForFunction(() => document.activeElement?.id === "event-source" && document.activeElement?.dataset.eventPort === "north_out");
+    await page.waitForFunction(() => document.activeElement?.id === "event-source" && document.activeElement?.dataset.eventPort === "green_1");
     assert.equal(await page.locator("#event-block .fl-selectbox__value").innerText(), "router");
 
     await page.setViewportSize({ width: 390, height: 800 });
@@ -558,26 +544,26 @@ test("итог 0 показывает Test1.A1 +1 и Test2.D2 −1", { timeout: 
 });
 
 const BLOCK_SOURCE = `Block {
-  before() {
+  main() {
     if (this.tick === 2) Network.green_1.set(Signal.Signals.signal_0, 1);
   }
 }
 `;
 
 const MAIN_SOURCE = `Block {
-  before() {
+  main() {
     if (this.tick === 2) Network.green_1.set(Signal.Signals.signal_0, 1);
   }
 }
 Gate {
-  before() {
+  main() {
     if (this.tick === 2) Network.green_1.set(Signal.Signals.signal_0, 2);
   }
 }
 `;
 
 const SIDE_SOURCE = `Block {
-  before() {
+  main() {
     if (this.tick === 2) Network.green_1.set(Signal.Signals.signal_0, 4);
   }
 }

@@ -56,7 +56,6 @@ Decider({
 })
 
 event choose = new EventCombinator({
-  run: { every_tick: true, input_changed: false },
   state: {}
 })
 `;
@@ -66,13 +65,8 @@ function gateSource(mark = "") {
   return `export class StationGate extends EventCombinator {
   main() {
     ${mark}
-    const ready = this.readSignal(Signal.Signals.signal_A, "green_ready");
-    if (ready !== 0) {
-      this.setOutput({
-        network: "red_pick",
-        signals: [{ signal: Signal.Signals.signal_C, constant: 1 }]
-      });
-    }
+    const ready = Network.green_ready.get(Signal.Signals.signal_A);
+    if (ready !== 0) Network.red_pick.set(Signal.Signals.signal_C, 1);
   }
 }
 `;
@@ -81,17 +75,10 @@ function gateSource(mark = "") {
 function rollSource(name, seedMark, scale, shift) {
   return `export class ${name} extends EventCombinator {
   init() {
-    this.setOutput({
-      network: "red_1",
-      signals: [{ signal: Signal.Signals.signal_B, constant: ${seedMark} }]
-    });
+    Network.red_1.set(Signal.Signals.signal_B, ${seedMark});
   }
   main() {
-    const rolled = Math.trunc(this.random() * ${scale}) + ${shift};
-    this.setOutput({
-      network: "red_1",
-      signals: [{ signal: Signal.Signals.signal_B, constant: rolled }]
-    });
+    Network.red_1.set(Signal.Signals.signal_B, this.tick + ${shift});
   }
 }
 `;
@@ -114,7 +101,6 @@ function readerScheme() {
 function idleScheme() {
   return `${constant("idle", "red_9", 0)}
 event clock = new EventCombinator({
-  run: { every_tick: true, input_changed: false },
   state: { started: false }
 })`;
 }
@@ -128,7 +114,6 @@ function quietSource() {
 
 function eventScheme(name) {
   return `event ${name} = new EventCombinator({
-  run: { every_tick: true, input_changed: false },
   state: {}
 })`;
 }

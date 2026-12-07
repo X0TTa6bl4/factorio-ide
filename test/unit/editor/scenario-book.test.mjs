@@ -75,20 +75,20 @@ function openBook(text, storedScenario = null) {
   return { editor, book, opened };
 }
 
-test("run и state читаются из конфигурации и меняются одной отменой", () => {
+test("state читается из конфигурации и меняется одной отменой", () => {
   const editor = createConfigurationEditor({
-    text: "event clock = new EventCombinator({ run: { every_tick: true, input_changed: false }, state: { started: false } })",
+    text: "event clock = new EventCombinator({ state: { started: false } })",
   });
   const before = editor.text;
-  assert.equal(readEventSettings(before, "clock").everyTick, true);
+  assert.equal(readEventSettings(before, "clock").everyTick, undefined);
   assert.deepEqual(readEventSettings(before, "clock").stateValue, { started: false });
-  const applied = editor.applyEventSettings("clock", { everyTick: false, inputChanged: true, stateText: "{\"n\":2}" });
+  const applied = editor.applyEventSettings("clock", { stateText: "{\"n\":2}" });
   assert.equal(applied.ok, true);
   assert.equal(applied.changed, true);
   assert.equal(editor.canUndo, true);
   const written = readEventSettings(editor.text, "clock");
-  assert.equal(written.everyTick, false);
-  assert.equal(written.inputChanged, true);
+  assert.equal(written.everyTick, undefined);
+  assert.equal(editor.text.includes("every_tick"), false);
   assert.deepEqual(written.stateValue, { n: 2 });
   const invalid = editor.applyEventSettings("clock", { everyTick: true, inputChanged: false, stateText: "{" });
   assert.equal(invalid.ok, false);
@@ -97,11 +97,11 @@ test("run и state читаются из конфигурации и меняю�
   const kept = editor.text;
   editor.undo();
   assert.equal(editor.text, before);
-  assert.equal(readEventSettings(editor.text, "clock").everyTick, true);
+  assert.equal(readEventSettings(editor.text, "clock").everyTick, undefined);
   assert.deepEqual(readEventSettings(editor.text, "clock").stateValue, { started: false });
   editor.redo();
   assert.equal(editor.text, kept);
-  assert.equal(readEventSettings(editor.text, "clock").inputChanged, true);
+  assert.equal(readEventSettings(editor.text, "clock").inputChanged, undefined);
   editor.replace(editor.text.replace("n: 2", "n: 9"));
   assert.deepEqual(readEventSettings(editor.text, "clock").stateValue, { n: 9 });
 });
@@ -254,7 +254,7 @@ test("два выхода одного цвета различимы в запр
   const green5 = circuit.network("green_5");
   const red4 = circuit.network("red_4");
   const red7 = circuit.network("red_7");
-  const event = new EventCombinator({ green_input: green1, red_output: red4 });
+  const event = new EventCombinator({});
   circuit.add(event);
   circuit.setEventBindings(event, [
     { id: "b1", direction: "in", port: "green_1", networkId: green1.id, network: "green_1", color: "green" },

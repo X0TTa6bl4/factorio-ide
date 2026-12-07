@@ -44,48 +44,49 @@ export const TEST1_SOURCE = `Feed {
   public stamp = 0;
   secret = 0;
   before() {
+    ${trace("Feed:before")}
+  }
+  main() {
     ${trace("Feed")}
-    this.state.stamp = this.tick;
-    this.state.secret = this.tick;
-    this.state.phase = this.tick;
+    this.stamp = this.tick;
+    this.secret = this.tick;
+    this.phase = this.tick;
     if (this.tick === 4) {
       this.send(self.Watch, { type: "local", data: { n: 1 } });
       this.send(Test2.Inbox, { type: "cross", data: { n: 2 } });
     }
-    if (this.tick === 10) Network.green_1.set(Signal.Signals.signal_C, 1);
-  }
-  after() {
-    this.state.afterTick = this.tick;
-    this.state.c = Network.green_1.get(Signal.Signals.signal_C);
-    this.state.scaled = Network.green_1.get(Signal.Signals.signal_D);
-    this.state.e = Network.green_1.get(Signal.Signals.signal_E);
-    if (this.tick === 10) Network.green_1.set(Signal.Signals.signal_E, 7);
+    if (this.tick === 10) {
+      Network.green_1.set(Signal.Signals.signal_C, 1);
+      Network.green_1.set(Signal.Signals.signal_E, 7);
+    }
+    this.afterTick = this.tick;
+    this.c = Network.green_1.get(Signal.Signals.signal_C);
+    this.scaled = Network.green_1.get(Signal.Signals.signal_D);
+    this.e = Network.green_1.get(Signal.Signals.signal_E);
   }
 }
 Watch {
   public opened = 0;
-  before() {
+  main() {
     ${trace("Watch")}
     const fresh = this.messages.getNew();
     const all = this.messages.getAll();
-    this.state.tick = this.tick;
-    this.state.types = all.map((message) => message.type);
-    this.state.newType = fresh ? fresh.type : null;
-    this.state.again = this.messages.getNew() === fresh;
-    this.state.sameAll = this.messages.getAll() === all;
-    this.state.last = this.messages.getLast() ? this.messages.getLast().type : null;
-    if (this.tick === 5) this.state.opened = 5;
+    this.seenTick = this.tick;
+    this.types = all.map((message) => message.type);
+    this.newType = fresh ? fresh.type : null;
+    this.again = this.messages.getNew() === fresh;
+    this.sameAll = this.messages.getAll() === all;
+    this.last = this.messages.getLast() ? this.messages.getLast().type : null;
+    if (this.tick === 5) this.opened = 5;
     if (fresh && fresh.type === "local") Network.green_1.set(Signal.Signals.signal_F, 1);
     try {
-      this.state.closed = Test2.Inbox.closed;
+      this.closed = Test2.Inbox.closed;
     } catch (error) {
-      this.state.closed = error.code;
+      this.closed = error.code;
     }
-  }
-  after() {
-    this.state.ownOpened = this.state.opened;
-    this.state.snapOpened = self.Watch.opened;
-    this.state.foreignStamp = Test1.Feed.stamp;
+    this.ownOpened = this.opened;
+    this.snapOpened = self.Watch.opened;
+    this.foreignStamp = Test1.Feed.stamp;
   }
 }
 `;
@@ -93,26 +94,24 @@ Watch {
 export const TEST2_SOURCE = `Inbox {
   public ready = false;
   closed = 1;
-  before() {
+  main() {
     ${trace("Inbox")}
     const fresh = this.messages.getNew();
     const all = this.messages.getAll();
-    this.state.tick = this.tick;
-    this.state.types = all.map((message) => message.type);
-    this.state.newType = fresh ? fresh.type : null;
-    this.state.again = this.messages.getNew() === fresh;
-    this.state.sameAll = this.messages.getAll() === all;
-    this.state.last = this.messages.getLast() ? this.messages.getLast().type : null;
+    this.seenTick = this.tick;
+    this.types = all.map((message) => message.type);
+    this.newType = fresh ? fresh.type : null;
+    this.again = this.messages.getNew() === fresh;
+    this.sameAll = this.messages.getAll() === all;
+    this.last = this.messages.getLast() ? this.messages.getLast().type : null;
     try {
-      this.state.secret = Test1.Feed.secret;
+      this.secret = Test1.Feed.secret;
     } catch (error) {
-      this.state.secret = error.code;
+      this.secret = error.code;
     }
-  }
-  after() {
-    this.state.stamp = Test1.Feed.stamp;
-    this.state.opened = Test1.Watch.opened;
-    this.state.afterTypes = this.messages.getAll().map((message) => message.type);
+    this.stamp = Test1.Feed.stamp;
+    this.opened = Test1.Watch.opened;
+    this.afterTypes = this.messages.getAll().map((message) => message.type);
   }
 }
 `;

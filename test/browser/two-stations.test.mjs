@@ -144,6 +144,7 @@ test("редактор проводит расписание и сменяет �
     });
     const templates = await page.locator("#event-example-template [role='option']").allTextContents();
     assert.deepEqual(templates, [
+      "Счётчик",
       "Импульс на тике 15",
       "B после появления C",
       "C через пять тиков после T",

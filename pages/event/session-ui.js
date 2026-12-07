@@ -72,8 +72,6 @@ export function mountEventSession(root, {
   const source = required(root, "source");
   const gutter = required(root, "gutter");
   const stateJson = required(root, "state");
-  const everyTick = required(root, "every");
-  const inputChanged = required(root, "changed");
   const timeout = embedded ? root.querySelector("[data-event-timeout]") : required(root, "timeout");
   const checkButton = embedded ? null : required(root, "check");
   const stepButton = embedded ? null : required(root, "step");
@@ -105,11 +103,11 @@ export function mountEventSession(root, {
   let diagnosticOpen = false;
   let issueMarks = [];
   const openedScenario = initialScenario ?? pristine();
+  let everyTick = openedScenario.everyTick !== false;
+  let inputChanged = openedScenario.inputChanged === true;
   let baseline = null;
   let timeoutMs = openedScenario.timeoutMs;
   source.value = openedScenario.source;
-  everyTick.checked = openedScenario.everyTick;
-  inputChanged.checked = openedScenario.inputChanged;
   stateJson.value = openedScenario.stateText;
   if (timeout) timeout.value = openedScenario.timeoutMs;
 
@@ -292,8 +290,8 @@ export function mountEventSession(root, {
   function formInput() {
     return {
       source: source.value,
-      everyTick: everyTick.checked,
-      inputChanged: inputChanged.checked,
+      everyTick,
+      inputChanged,
       stateText: stateJson.value,
       timeoutMs: Number(timeout ? timeout.value : timeoutMs),
     };
@@ -380,7 +378,7 @@ export function mountEventSession(root, {
     formatSource();
   });
   root.querySelector("[data-event-format]")?.addEventListener("click", formatSource);
-  for (const field of [everyTick, inputChanged, stateJson]) {
+  for (const field of [stateJson]) {
     field.addEventListener("input", () => {
       session.noteEdit();
       render();
@@ -438,8 +436,8 @@ export function mountEventSession(root, {
   function scenarioSnapshot() {
     return {
       source: source.value,
-      everyTick: everyTick.checked,
-      inputChanged: inputChanged.checked,
+      everyTick,
+      inputChanged,
       stateText: stateJson.value,
       timeoutMs: timeout ? timeout.value : timeoutMs,
     };
@@ -451,16 +449,16 @@ export function mountEventSession(root, {
   }
 
   function applyRunState(next) {
-    everyTick.checked = next.everyTick === true;
-    inputChanged.checked = next.inputChanged === true;
+    everyTick = next.everyTick !== false;
+    inputChanged = next.inputChanged === true;
     stateJson.value = next.stateText;
   }
 
   function applyScenario(next) {
     session.discard();
     source.value = next.source;
-    everyTick.checked = next.everyTick === true;
-    inputChanged.checked = next.inputChanged === true;
+    everyTick = next.everyTick !== false;
+    inputChanged = next.inputChanged === true;
     stateJson.value = next.stateText;
     timeoutMs = next.timeoutMs;
     if (timeout) timeout.value = next.timeoutMs;

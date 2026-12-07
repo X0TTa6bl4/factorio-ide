@@ -138,7 +138,7 @@ function southSection() {
       name: "clock",
       kind: "event",
       ports: { red_input: null, green_input: null, red_output: null, green_output: "n1" },
-      config: { run: { every_tick: true, input_changed: false }, state: { started: false } },
+      config: { state: { started: false } },
       source: "export class South {}",
       receiver: null,
       bindings: [{ id: "b1", direction: "out", port: "green_1", network: "n1", color: "green" }],

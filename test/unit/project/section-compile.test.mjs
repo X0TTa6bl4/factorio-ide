@@ -47,24 +47,16 @@ function constant(name, wire, value, signal = "signal_A") {
 
 function eventText(name) {
   return `event ${name} = new EventCombinator({
-  run: { every_tick: true, input_changed: false },
   state: {}
 })`;
 }
 
 const MARK_SOURCE = `export class Mark extends EventCombinator {
   init() {
-    this.setOutput({
-      network: "red_1",
-      signals: [{ signal: Signal.Signals.signal_B, constant: 2 }]
-    });
+    Network.red_1.set(Signal.Signals.signal_B, 2);
   }
   main() {
-    const rolled = Math.trunc(this.random() * 1000);
-    this.setOutput({
-      network: "red_1",
-      signals: [{ signal: Signal.Signals.signal_B, constant: rolled }]
-    });
+    Network.red_1.set(Signal.Signals.signal_B, this.tick + 3);
   }
 }`;
 
@@ -605,11 +597,39 @@ test("созданная сеть хранится в черновике и ви
   const checked = compileProjectSections(broken, { seed: 1 });
   assert.equal(checked.diagnostics.some((item) => item.message === "Неизвестная сеть green_1"), false);
   assert.equal(resolveSectionWire(broken, "s1", "Network.green_1")?.name, "green_1");
+
+  const unparsed = project([
+    section({
+      id: "s1",
+      type: "section",
+      name: "South",
+      scheme: `${constant("ready", "green_ready", 1)}\n${constant("pick", "red_pick", 1, "signal_C")}\n???`,
+      scenario: scenario("const ready = Network.green_ready.get(Signal.Signals.signal_A);\nconst pick = Network.red_pick.get(Signal.Signals.signal_C);\n"),
+    }),
+  ], "s1");
+  const noisy = compileProjectSections(unparsed, { seed: 1 });
+  assert.equal(noisy.ok, false);
+  assert.equal(noisy.diagnostics.some((item) => item.message === "Неизвестная сеть green_ready"), false);
+  assert.equal(noisy.diagnostics.some((item) => item.message === "Неизвестная сеть red_pick"), false);
+  assert.equal(noisy.diagnostics.some((item) => item.code === "unknown-network"), false);
+  assert.equal(noisy.diagnostics.some((item) => item.view !== "events"), true);
+
+  const stray = project([
+    section({
+      id: "s1",
+      type: "section",
+      name: "South",
+      scheme: `${constant("ready", "green_ready", 1)}\n???`,
+      scenario: scenario("const missing = Network.green_9;\n"),
+    }),
+  ], "s1");
+  const strayCheck = compileProjectSections(stray, { seed: 1 });
+  assert.equal(strayCheck.diagnostics.some((item) => item.message === "Неизвестная сеть green_9" && item.view === "events"), true);
 });
 
 function networkClass(name, added) {
   return scenario(`export class ${name} extends EventCombinator {
-  before() {
+  main() {
     this.state.seen = Network.green_1.get(Signal.Signals.signal_A);
     if (this.tick === 1) Network.green_1.set(Signal.Signals.signal_A, ${added});
   }
@@ -675,10 +695,8 @@ test("сценарии разделов пишут свой Network.green_1, г�
 });
 
 const SECTION_CLASS = `export class SectionScenario extends EventCombinator {
-  before() {
+  main() {
     if (this.tick === 1) Network.green_1.set(Signal.Signals.signal_A, 1);
-  }
-  after() {
     this.state.b = Network.green_1.get(Signal.Signals.signal_B);
   }
 }`;
@@ -719,9 +737,15 @@ test("сценарий раздела запускается без деклар
   const event = compiled.circuit.devices.find((device) => device instanceof EventCombinator);
   assert.equal(simulation.device(event).state.b, 0);
   await simulation.step();
+  assert.equal(simulation.tick, 2);
+  assert.equal(simulation.read(wire.network, A), 1);
+  assert.equal(simulation.read(wire.network, B), 0);
+  assert.equal(simulation.device(event).state.b, 0);
+  await simulation.step();
+  assert.equal(simulation.tick, 3);
   assert.equal(simulation.read(wire.network, A), 1);
   assert.equal(simulation.read(wire.network, B), 2);
-  assert.equal(simulation.device(event).state.b, 2);
+  assert.equal(simulation.device(event).state.b, 0);
 
   const fragment = project([
     section({
@@ -741,11 +765,9 @@ test("старый проект с несколькими блоками сох�
   const east = "export class East extends EventCombinator {\n  main() { this.state.n = 1; }\n}\n";
   const west = "export class West extends EventCombinator {\n  main() { this.state.n = 2; }\n}\n";
   const scheme = `event east = new EventCombinator({
-  run: { every_tick: true, input_changed: false },
   state: { armed: 1 }
 })
 event west = new EventCombinator({
-  run: { every_tick: false, input_changed: true },
   state: { ready: true }
 })
 `;
@@ -814,20 +836,19 @@ event west = new EventCombinator({
   assert.equal(devices.length, 2);
   assert.deepEqual(devices[0].state, { armed: 1 });
   assert.deepEqual(devices[1].state, { ready: true });
-  assert.equal(devices[1].runMode.input_changed, true);
-  assert.equal(devices[1].runMode.every_tick, false);
+  assert.equal(devices[1].runMode, undefined);
 });
 
 const NAMED_BLOCKS = `Arrivals {
   main() {
     const text = "Departures {";
     const obj = { a: { b: 1 } };
-    this.state.n = text.length + obj.a.b;
+    this.n = text.length + obj.a.b;
   }
 }
 
 Departures {
-  main() { this.state.n = 2; }
+  main() { this.n = 2; }
 }
 `;
 
@@ -861,7 +882,7 @@ test("два объявления дают два экземпляра в пор
 });
 
 test("одно имя допустимо в другом разделе, а повтор в том же разделе отмечается на заголовке", async () => {
-  const gate = (value) => `Gate {\n  main() { this.state.n = ${value}; }\n}\n`;
+  const gate = (value) => `Gate {\n  main() { this.n = ${value}; }\n}\n`;
   const shared = project([
     section({
       id: "s1",

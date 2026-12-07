@@ -72,7 +72,7 @@ test("первый вход показывает таймер, новый раз
     assert.match(source, /Signal\.Signals\.signal_clock/);
     assert.match(source, /red_output: red_1/);
     assert.doesNotMatch(source, /Arithmetic|Selector|EventCombinator/);
-    assert.match(await fresh.page.locator("#event-source").inputValue(), /^Block \{\n  before\(\) \{\n  \}\n\n  after\(\) \{\n  \}\n\}\n/);
+    assert.match(await fresh.page.locator("#event-source").inputValue(), /^Block \{\n  main\(\) \{\n  \}\n\}\n/);
 
     await stepTo(fresh.page, "60");
     await fresh.page.locator("#step").click();

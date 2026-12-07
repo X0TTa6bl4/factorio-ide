@@ -24,8 +24,8 @@ test("именованные сценарии готовых сущностей 
   const cases = [
     [ARRIVAL_SOURCE, Signal.Signals.signal_A, [0, 0, 1]],
     [STATION_SOURCE, Signal.Signals.signal_T, [0, 0, 0, 1, 1, 1, 1, 0]],
-    [TRAIN_SOURCE, Signal.Signals.signal_T, [0, 0, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0]],
-    [STORAGE_SOURCE, Signal.Intermediate.iron_plate, [0, 0, 100, 100, 140, 140, 140, 80]],
+    [TRAIN_SOURCE, Signal.Signals.signal_T, [0, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0]],
+    [STORAGE_SOURCE, Signal.Intermediate.iron_plate, [0, 100, 100, 100, 140, 140, 140, 80]],
   ];
   for (const [source, signal, expected] of cases) {
     const { simulation, read } = await boot(source);
@@ -59,21 +59,21 @@ test("фазы Feed и множитель совпадают со статьёй
   await simulation.step();
   assert.equal(simulation.tick, 11);
   assert.equal(channel(Signal.Signals.signal_A), 1);
-  assert.equal(channel(Signal.Signals.signal_B), 2);
-  assert.equal(channel(Signal.Signals.signal_C), 7);
-  assert.equal(simulation.device(device).state.b, 2);
-  await simulation.back();
-  assert.equal(simulation.tick, 10);
-  assert.equal(channel(Signal.Signals.signal_A), 0);
   assert.equal(channel(Signal.Signals.signal_B), 0);
-  assert.equal(channel(Signal.Signals.signal_C), 0);
+  assert.equal(channel(Signal.Signals.signal_C), 7);
   assert.equal(simulation.device(device).state.b, 0);
   await simulation.step();
+  assert.equal(simulation.tick, 12);
+  assert.equal(channel(Signal.Signals.signal_B), 2);
+  assert.equal(simulation.device(device).state.b, 0);
+  await simulation.back();
   assert.equal(simulation.tick, 11);
   assert.equal(channel(Signal.Signals.signal_A), 1);
-  assert.equal(channel(Signal.Signals.signal_B), 2);
+  assert.equal(channel(Signal.Signals.signal_B), 0);
   assert.equal(channel(Signal.Signals.signal_C), 7);
-  assert.equal(simulation.device(device).state.b, 2);
+  await simulation.step();
+  assert.equal(simulation.tick, 12);
+  assert.equal(channel(Signal.Signals.signal_B), 2);
 });
 
 test("диспетчер выбирает готовую станцию и соблюдает тики импульсов", async () => {
@@ -82,10 +82,10 @@ test("диспетчер выбирает готовую станцию и со�
     const other = station === "a" ? "b" : "a";
     for (let tick = 1; tick <= 26; tick++) {
       await simulation.step();
-      assert.equal(read(`red_pick_${station}`, Signal.Signals.signal_C), Number(tick >= 2));
+      assert.equal(read(`red_pick_${station}`, Signal.Signals.signal_C), Number(tick >= 1));
       assert.equal(read(`green_seen_${station}`, Signal.Signals.signal_B), Number(tick >= 2));
       assert.equal(read(`red_pick_${other}`, Signal.Signals.signal_C), 0);
-      assert.equal(read("red_4", Signal.Signals.signal_B), Number(tick === 2));
+      assert.equal(read("red_4", Signal.Signals.signal_B), Number(tick === 1));
       assert.equal(read("green_2", Signal.Signals.signal_A), Number(tick === 15));
       assert.equal(read("red_7", Signal.Signals.signal_C), Number(tick === 25));
     }

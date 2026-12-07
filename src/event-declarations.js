@@ -562,6 +562,29 @@ function stepBodyToken(source, cursor, limit, regexpOk) {
   return { cursor: cursor + 1, regexpOk: false, atStatement: false, depthDelta: 0 };
 }
 
+/** Выражения внутри `${}` шаблонной строки. Индексы относятся к `text`. */
+export function eventTemplateExpressions(text) {
+  const holes = [];
+  if (typeof text !== "string" || !text.startsWith("`")) return holes;
+  let cursor = 1;
+  while (cursor < text.length) {
+    if (text[cursor] === "\\") {
+      cursor += cursor + 1 < text.length ? 2 : 1;
+      continue;
+    }
+    if (text[cursor] === "$" && text[cursor + 1] === "{") {
+      const close = scanBraces(text, cursor + 1, []);
+      if (close == null) break;
+      holes.push({ start: cursor + 2, end: close });
+      cursor = close + 1;
+      continue;
+    }
+    if (text[cursor] === "`") break;
+    cursor += 1;
+  }
+  return holes;
+}
+
 /** Лексемы для операций редактора, с непрозрачными литералами и комментариями. */
 export function eventSourceTokens(source) {
   const tokens = [];
@@ -722,6 +745,12 @@ export function parseEventDeclarations(source) {
     declarations,
     diagnostics,
   };
+}
+
+export function declaredFieldBindings(declarations) {
+  return (declarations ?? []).map((item) => (
+    `bindDeclaredFields(${item.name}, ${JSON.stringify(item.fieldNames ?? [])});`
+  )).join("\n");
 }
 
 export function rewriteDeclarationHeaders(source, declarations) {

@@ -1,11 +1,11 @@
-/** Запуск init, before и after. Фазы идут по eventOrder, иначе по порядку запроса. */
+/** Запуск init и main. На шаге блоки идут по eventOrder, иначе по порядку запроса. */
 
 import { beginAddressTick } from "./event-addresses.js";
-import { declaresPhase, runScript } from "./event.js";
+import { declaresOwn, runScript } from "./event.js";
 
-function phaseViews(request) {
+function orderedViews(request) {
   const devices = Array.isArray(request.devices) ? request.devices : [];
-  if (request.phase !== "before" && request.phase !== "after") return devices;
+  if (request.phase === "init") return devices;
   const order = Array.isArray(request.eventOrder) ? request.eventOrder : null;
   if (!order || order.length === 0) return devices;
   const rank = new Map();
@@ -19,24 +19,10 @@ function phaseViews(request) {
   }).map((item) => item.view);
 }
 
-function scheduled(request, view) {
-  if (request.phase === "init") return true;
-  const run = view.run;
-  if (run.every_tick) return true;
-  if (run.input_changed && view.inputChanged === true) return true;
-  if (view.messages.length > 0) return true;
-  if (view.wakes.includes(request.tick)) return true;
-  return false;
-}
-
 function shouldRun(request, view, device) {
-  if (request.phase === "before" || request.phase === "after") {
-    return declaresPhase(device, request.phase);
-  }
-  if (request.phase === "step" && (declaresPhase(device, "before") || declaresPhase(device, "after"))) {
-    return false;
-  }
-  return scheduled(request, view);
+  void view;
+  if (request.phase === "init") return true;
+  return request.phase === "step" && declaresOwn(device, "main");
 }
 
 export function runPrepare(request, byId) {
@@ -44,7 +30,7 @@ export function runPrepare(request, byId) {
   const ids = new Map();
   for (const [id, device] of byId) ids.set(device, id);
   const devices = [];
-  for (const view of phaseViews(request)) {
+  for (const view of orderedViews(request)) {
     const device = byId.get(view.id);
     if (!device) continue;
     if (!shouldRun(request, view, device)) continue;
@@ -76,10 +62,6 @@ export function createScenarioExecutor(records, profile) {
   }
   return {
     replayInit: true,
-    phases: records.filter((record) => record.event).map((record) => ({
-      before: declaresPhase(record.device, "before"),
-      after: declaresPhase(record.device, "after"),
-    })),
     prepare(request) {
       return runPrepare({ ...request, profile }, byId);
     },

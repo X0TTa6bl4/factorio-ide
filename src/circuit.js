@@ -119,6 +119,7 @@ function classifyDevice(device) {
   if (device instanceof Storage) return "constant";
   if (device instanceof Station) return "station";
   if (device instanceof Train) return "train";
+  if (device instanceof EventCombinator) return "participant";
   const isConstant = device instanceof Constant;
   const hasSignals = Object.hasOwn(device, "signals");
   const hasParticipate = "participate" in device;
@@ -781,7 +782,7 @@ export class Circuit {
         event,
         awake: device instanceof Selector && (device.usesRandom() || device.usesClock()),
         random: device instanceof Selector && device.usesRandom(),
-        run: event ? device.runMode : null,
+        run: null,
         receiverId: this.#receiverId(device),
         address: event && stored.address ? {
           sectionName: stored.address.sectionName,

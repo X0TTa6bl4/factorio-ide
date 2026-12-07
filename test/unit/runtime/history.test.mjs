@@ -107,16 +107,9 @@ test("HIST-2 сообщения и пробуждения восстанавли
   async function build() {
     const log = [];
     class Ping extends EventCombinator {
-      init() {
-        this.wakeAt(1);
-      }
-
       main() {
         log.push(`ping:${this.tick}`);
-        if (this.tick === 1) {
-          this.send(pong, { type: "ping", data: { n: 1 } });
-          this.wakeAt(3);
-        }
+        if (this.tick === 1) this.send(pong, { type: "ping", data: { n: 1 } });
       }
     }
     class Pong extends EventCombinator {
@@ -133,9 +126,9 @@ test("HIST-2 сообщения и пробуждения восстанавли
     const circuit = new Circuit({ seed: 4 });
     const red = circuit.network("red_bus");
     circuit.add(new Constant({ enabled: true, red_output: red, signals: [{ signal: B, constant: 2 }] }));
-    const ping = new Ping({ run: quiet });
-    const pong = new Pong({ run: quiet });
-    const watch = new Watch({ red_input: red, run: { every_tick: false, input_changed: true } });
+    const ping = new Ping({});
+    const pong = new Pong({});
+    const watch = new Watch({});
     circuit.add(ping);
     circuit.add(pong);
     circuit.add(watch);
@@ -151,7 +144,7 @@ test("HIST-2 сообщения и пробуждения восстанавли
   await left.simulation.step();
   const saved = left.simulation.capture();
   assert.ok(left.simulation.device(left.pong).messages.some((message) => message.type === "ping"));
-  assert.ok(left.simulation.device(left.ping).wakes.includes(3));
+  assert.deepEqual(left.simulation.device(left.ping).wakes, []);
   assert.equal(typeof left.simulation.device(left.watch).seenInputs, "string");
   await left.simulation.step();
   const logged = left.log.length;
@@ -159,7 +152,7 @@ test("HIST-2 сообщения и пробуждения восстанавли
   assert.equal(left.log.length, logged);
   assert.equal(left.simulation.tick, saved.tick);
   assert.deepEqual(left.simulation.device(left.pong).messages, saved.devices.find((item) => item.messages.some((message) => message.type === "ping")).messages);
-  assert.deepEqual(left.simulation.device(left.ping).wakes, saved.devices.find((item) => item.wakes.includes(3)).wakes);
+  assert.deepEqual(left.simulation.device(left.ping).wakes, []);
   await left.simulation.step();
   await right.simulation.step();
   await right.simulation.step();
@@ -293,7 +286,6 @@ test("HIST-6 очередь читается из снимка, reset остав
   class Ping extends EventCombinator {
     init() {
       log.push("init");
-      this.wakeAt(1);
     }
 
     main() {
@@ -307,8 +299,8 @@ test("HIST-6 очередь читается из снимка, reset остав
     }
   }
   const circuit = new Circuit({ seed: 9 });
-  const ping = new Ping({ run: quiet });
-  const pong = new Pong({ run: quiet });
+  const ping = new Ping({});
+  const pong = new Pong({});
   circuit.add(ping);
   circuit.add(pong);
   circuit.setPeers(ping, { receiver: pong });
@@ -328,7 +320,7 @@ test("HIST-6 очередь читается из снимка, reset остав
   assert.deepEqual(simulation.device(pong).messages, []);
   await rejectsRuntime(simulation.recall(queued.tick), "history-missing");
   assert.equal(log.filter((item) => item === "init").length, 2);
-  assert.equal(log.filter((item) => item.startsWith("main:")).length, 1);
+  assert.equal(log.filter((item) => item.startsWith("main:")).length, 3);
 
   const plain = await stepped(4, 3);
   await plain.simulation.reset();

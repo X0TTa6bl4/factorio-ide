@@ -76,8 +76,7 @@
                 <div class="fl-stack">
                   <p class="fl-field__hint">Оболочка страницы — <span id="shell-name" data-event-shell>EventCombinator</span>. Метод main выполняется в Worker классом <span id="class-name" data-event-class>—</span>.</p>
                   <p class="fl-field__hint" id="demo-expect" data-event-demo></p>
-                  <label class="fl-check"><input id="every-tick" data-event-every type="checkbox" checked>Выполнять каждый тик</label>
-                  <label class="fl-check"><input id="input-changed" data-event-changed type="checkbox">Выполнять при изменении входов</label>
+                  <p class="fl-field__hint">Если у класса есть main(), он вызывается на каждом шаге. Сети стенда — <code>Network.red_1</code> и <code>Network.green_1</code>.</p>
                   <label class="fl-field">Начальное состояние · JSON
                     <textarea id="state-json" data-event-state class="fl-textarea fl-textarea--compact" spellcheck="false">{}</textarea>
                   </label>
@@ -85,11 +84,6 @@
                     <input id="timeout-ms" data-event-timeout class="fl-input fl-mono" type="number" min="1" step="1" value="1000" inputmode="numeric">
                     <span class="fl-field__hint">Столько миллисекунд хост ждёт ответ Worker. Это не длительность виртуального тика.</span>
                   </label>
-                  <p class="fl-field__hint">Входы</p>
-                  <div class="fl-row"><span class="fl-port fl-red">R · red_1</span><span class="fl-port fl-green">G · green_1</span></div>
-                  <p class="fl-field__hint">Выходы</p>
-                  <div class="fl-row"><span class="fl-port fl-red">R · red_1</span><span class="fl-port fl-green">G · green_1</span></div>
-                  <p class="fl-field__hint">Вход и выход одного цвета смотрят в одну сеть стенда: следующий шаг читает уже опубликованный выход.</p>
                   <p class="fl-field__hint">Текст сценария не исполняется на странице. Проверка передаёт модуль только в Worker.</p>
                   <p class="fl-field__hint" id="run-meta" data-event-meta>Ревизия сценария — · прогон —. Лимит исполнителя не меняет номер тика.</p>
                   <p class="fl-field__hint" id="ui-alive" data-event-alive>Интерфейс: ожидание</p>

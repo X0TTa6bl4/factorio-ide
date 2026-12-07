@@ -50,7 +50,6 @@ test("поля идут в порядке подсказок, модель и к
 
 test("вложенные типы упорядочиваются, state и неизвестные ключи остаются", () => {
   const source = `event clock = new EventCombinator({
-  run: { input_changed: false, every_tick: true },
   state: { zeta: 1, alpha: 2 }
 })
 Decider({
@@ -74,8 +73,7 @@ Constant({
 })`;
   const formatted = formatConfiguration(source);
   assert.equal(formatted.text, `event clock = new EventCombinator({
-	state: { zeta: 1, alpha: 2 },
-	run: { every_tick: true, input_changed: false }
+	state: { zeta: 1, alpha: 2 }
 })
 
 Decider({
@@ -429,7 +427,6 @@ test("канонический порядок, длина 80, пустые эл�
   assert.equal(short.length, COMPACT_OBJECT_LIMIT);
   assert.equal(long.length, COMPACT_OBJECT_LIMIT + 1);
   const state = formatConfiguration(`event clock = new EventCombinator({
-  run: { input_changed: false, every_tick: true },
   state: ${long},
   note: ${short}
 })`);
@@ -438,7 +435,6 @@ test("канонический порядок, длина 80, пустые эл�
 		beta: "${"y".repeat(59)}",
 		alpha: 1
 	},
-	run: { every_tick: true, input_changed: false },
 	note: ${short}
 })
 `);
@@ -544,14 +540,12 @@ Decider({
   conditions: [{ left_operand: { green: true, signal: ${signal}, red: false }, right_operand: { constant: 1 }, operation: Decider.Operation.GT }]
 })
 event clock = new EventCombinator({
-  state: { zeta: 1, run: { every_tick: true, input_changed: false } },
-  run: { input_changed: true, every_tick: false }
+  state: { zeta: 1 }
 })`;
   const formats = {
     SignalCount: { mode: "fields" },
     Operand: { mode: "line" },
     OperandConst: { mode: "fields" },
-    EventRun: { mode: "fields" },
   };
   const formatted = formatConfiguration(source, { start: 0, end: 0 }, { formats });
   assert.equal(formatted.changed, true);
@@ -560,8 +554,8 @@ event clock = new EventCombinator({
   assert.match(formatted.text, /left_operand: \{ red: (?:true|false), green: (?:true|false), signal: Signal\.Signals\.signal_A \}/);
   assert.match(formatted.text, /right_operand: \{\n\t+constant: 20\n\t\}/);
   assert.match(formatted.text, /conditions: \[\{[\s\S]*left_operand: \{ red: false, green: true, signal: Signal\.Signals\.signal_A \}/);
-  assert.match(formatted.text, /run: \{\n\t+every_tick: false,\n\t+input_changed: true\n\t+\}/);
-  assert.match(formatted.text, /state: \{\n\t\tzeta: 1,\n\t\trun: \{ every_tick: true, input_changed: false \}\n\t\}/);
+  assert.match(formatted.text, /state: \{ zeta: 1 \}/);
+  assert.equal(formatted.text.includes("every_tick"), false);
   assert.equal(formatConfiguration(formatted.text, { start: 0, end: 0 }, { formats }).text, formatted.text);
 
   const custom = formatConfiguration(

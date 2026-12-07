@@ -8,21 +8,14 @@ export const EVENT_SOURCE = `export class Arrival extends EventCombinator {
   main() {
     if (this.nextTick === 1) {
       this.state.arrived = true;
-      this.setOutput({
-        red: true,
-        green: false,
-        signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]
-      });
+      Network.red_1.set(Signal.Signals.signal_A, 1);
     }
   }
 }
 `;
 
 export const SECTION_SCENARIO_SOURCE = `Block {
-  before() {
-  }
-
-  after() {
+  main() {
   }
 }
 `;

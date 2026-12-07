@@ -2,7 +2,7 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { Arithmetic, Circuit, Constant, Decider, EventCombinator, Signal } from "../../../src/index.js";
+import { Arithmetic, Circuit, Constant, Decider, EventCombinator, Network, Signal } from "../../../src/index.js";
 import { createConfigurationEditor } from "../../../src/config-editor.js";
 import {
   DELAY_TICKS,
@@ -14,8 +14,6 @@ import {
   TWO_STATION_SOURCE,
   twoStationScheme,
 } from "../../../src/scenario-examples.js";
-import { connect } from "./named-edge.mjs";
-
 const A = Signal.Signals.signal_A;
 const B = Signal.Signals.signal_B;
 const C = Signal.Signals.signal_C;
@@ -24,7 +22,7 @@ const W = STATION_WIRES;
 
 function dispatcherClass(source = TWO_STATION_SOURCE) {
   const body = source.replace(/^export\s+/, "return ");
-  return new Function("EventCombinator", "Signal", body)(EventCombinator, Signal);
+  return new Function("EventCombinator", "Signal", "Network", body)(EventCombinator, Signal, Network);
 }
 
 function count(signal, constant) {
@@ -91,21 +89,21 @@ function buildCircuit(ready) {
   }));
   const Dispatcher = dispatcherClass();
   const event = new Dispatcher({
-    run: { every_tick: true, input_changed: false },
     state: {},
   });
   circuit.add(event);
-  connect(circuit, event, [
-    { id: "in-c", direction: "in", port: W.inputC },
-    { id: "in-t", direction: "in", port: W.inputT },
-    { id: "in-a", direction: "in", port: W.readyA },
-    { id: "in-b", direction: "in", port: W.readyB },
-    { id: "out-pulse", direction: "out", port: W.pulseA },
-    { id: "out-edge", direction: "out", port: W.edgeB },
-    { id: "out-delay", direction: "out", port: W.delayC },
-    { id: "out-pick-a", direction: "out", port: W.pickA },
-    { id: "out-pick-b", direction: "out", port: W.pickB },
-  ]);
+  circuit.setEventNetworks(event, [
+    [W.readyA, readyA],
+    [W.readyB, readyB],
+    [W.pickA, pickA],
+    [W.pickB, pickB],
+    [W.clock, clock],
+    [W.inputC, inputC],
+    [W.pulseA, pulseA],
+    [W.edgeB, edgeB],
+    [W.inputT, inputT],
+    [W.delayC, delayC],
+  ].map(([name, network]) => ({ name, network })));
   return { circuit, event };
 }
 
@@ -159,7 +157,7 @@ test("текст примера называет провода шаблонов
   assert.match(TWO_STATION_SOURCE, new RegExp(W.inputT));
   assert.match(TWO_STATION_SOURCE, new RegExp(W.delayC));
   assert.match(TWO_STATION_SOURCE, /signal_C/);
-  assert.match(TWO_STATION_SOURCE, new RegExp(`tick \\+ ${DELAY_TICKS - 1}`));
+  assert.match(TWO_STATION_SOURCE, new RegExp(`edgeT \\+ ${DELAY_TICKS}`));
   assert.match(twoStationScheme("b"), /green_output: green_ready_b,\n  signals: \[{ signal: Signal\.Signals\.signal_A/);
   assert.match(twoStationScheme("b"), /green_output: green_ready_a,\n  signals: \[\]/);
   assert.equal(twoStationScheme("a").includes("green_output: green_ready_b,\n  signals: []"), true);

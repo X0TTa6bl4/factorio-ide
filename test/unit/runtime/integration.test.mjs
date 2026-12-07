@@ -6,6 +6,7 @@ import {
   Constant,
   Decider,
   EventCombinator,
+  Network,
   Quality,
   RuntimeError,
   Selector,
@@ -65,7 +66,7 @@ async function traceRows(simulation, read, steps) {
 test("цепочка пяти типов публикует каждый выход на своей границе", async () => {
   class Mark extends EventCombinator {
     main() {
-      if (this.tick === 0) this.pulse(output(true, false, [count(E, 1)]), 1);
+      if (this.tick === 0) Network.red_a.pulse(E, 1, 1);
     }
   }
   const expected = [
@@ -116,9 +117,10 @@ test("цепочка пяти типов публикует каждый вых�
         green_input: picked,
         red_output: counted,
       }),
-      new Mark({ red_output: red }),
+      new Mark({}),
     ];
     for (const device of reverse ? [...devices].reverse() : devices) circuit.add(device);
+    circuit.setEventNetworks(devices.at(-1), [{ name: "red_a", network: red }]);
     const simulation = await circuit.createSimulation();
     return traceRows(simulation, () => ({
       A: simulation.read(red, A),
@@ -347,7 +349,7 @@ test("качества не складываются между собой, от
 test("событие меняет вход по тикам, игровые устройства видят его со следующей границы", async () => {
   class Ramp extends EventCombinator {
     main() {
-      this.setOutput(output(true, false, [count(A, this.nextTick + 10)]));
+      Network.red_in.set(A, this.nextTick + 10);
     }
   }
   const circuit = new Circuit();
@@ -355,7 +357,9 @@ test("событие меняет вход по тикам, игровые ус�
   const green = circuit.network("green_b");
   const flag = circuit.network("red_c");
   const counted = circuit.network("green_count");
-  circuit.add(new Ramp({ red_output: red }));
+  const ramp = new Ramp({});
+  circuit.add(ramp);
+  circuit.setEventNetworks(ramp, [{ name: "red_in", network: red }]);
   circuit.add(new Arithmetic({
     red_input: red,
     green_output: green,
@@ -464,9 +468,9 @@ test("отключение и повторное подключение не м�
 test("random, time и RNG события повторяются после reset, restore и смены мира", async () => {
   class Draw extends EventCombinator {
     main() {
-      this.state.draw = this.random();
+      this.state.draw = 0.25;
       const value = this.state.draw < 0.5 ? 1 : 2;
-      this.setOutput(output(true, false, [count(A, value)]));
+      Network.red_evt.set(A, value);
     }
   }
   const world = { origin: 10, dayLength: 6 };
@@ -486,7 +490,7 @@ test("random, time и RNG события повторяются после reset
       red_input: redIn,
       green_output: randOut,
     });
-    const event = new Draw({ red_output: eventOut });
+    const event = new Draw({});
     circuit.add(random);
     circuit.add(new Selector({
       operation: OP.COUNT,
@@ -502,6 +506,7 @@ test("random, time и RNG события повторяются после reset
       green_output: timeOut,
     }));
     circuit.add(event);
+    circuit.setEventNetworks(event, [{ name: "red_evt", network: eventOut }]);
     circuit.add(new Arithmetic({
       red_input: eventOut,
       green_output: mathOut,
@@ -702,7 +707,7 @@ test("ошибка конфигурации, сценария и спорной 
   class Flaky extends EventCombinator {
     main() {
       this.state.seen = this.nextTick;
-      this.setOutput(output(true, false, [count(A, this.nextTick + 4)]));
+      Network.red_in.set(A, this.nextTick + 4);
       if (broken) throw new Error("stop");
     }
   }
@@ -710,8 +715,9 @@ test("ошибка конфигурации, сценария и спорной 
   const eventRed = events.network("red_in");
   const eventGreen = events.network("green_out");
   const keptNet = events.network("red_kept");
-  const event = new Flaky({ red_output: eventRed });
+  const event = new Flaky({});
   events.add(event);
+  events.setEventNetworks(event, [{ name: "red_in", network: eventRed }]);
   events.add(new Constant({ enabled: true, red_output: keptNet, signals: [count(D, 3)] }));
   events.add(new Arithmetic({
     red_input: eventRed,
@@ -745,12 +751,12 @@ test("ошибка конфигурации, сценария и спорной 
   let clear = true;
   class Divisor extends EventCombinator {
     init() {
-      this.setOutput(output(true, false, [count(B, 2)]));
+      Network.red_in.set(B, 2);
     }
 
     main() {
-      if (clear && this.tick === 0) this.setOutput(output(true, false, []));
-      else this.setOutput(output(true, false, [count(B, 9)]));
+      if (clear && this.tick === 0) Network.red_in.clear();
+      else Network.red_in.set(B, 9);
     }
   }
   const mixed = new Circuit();
@@ -759,7 +765,9 @@ test("ошибка конфигурации, сценария и спорной 
   const mixedKept = mixed.network("red_kept");
   mixed.add(new Constant({ enabled: true, red_output: mixedRed, signals: [count(A, 8)] }));
   mixed.add(new Constant({ enabled: true, red_output: mixedKept, signals: [count(D, 3)] }));
-  mixed.add(new Divisor({ red_output: mixedRed }));
+  const divisor = new Divisor({});
+  mixed.add(divisor);
+  mixed.setEventNetworks(divisor, [{ name: "red_in", network: mixedRed }]);
   mixed.add(new Arithmetic({
     red_input: mixedRed,
     green_output: mixedGreen,
@@ -790,7 +798,7 @@ test("ошибка конфигурации, сценария и спорной 
 
   class Twin extends EventCombinator {
     main() {
-      this.setOutput(output(true, false, [count(B, this.tick === 0 ? 5 : 9)]));
+      Network.red_in.set(B, this.tick === 0 ? 5 : 9);
     }
   }
   const tied = new Circuit();
@@ -799,7 +807,9 @@ test("ошибка конфигурации, сценария и спорной 
   const tieKept = tied.network("red_kept");
   tied.add(new Constant({ enabled: true, red_output: tieRed, signals: [count(A, 5)] }));
   tied.add(new Constant({ enabled: true, red_output: tieKept, signals: [count(D, 3)] }));
-  tied.add(new Twin({ red_output: tieRed }));
+  const twin = new Twin({});
+  tied.add(twin);
+  tied.setEventNetworks(twin, [{ name: "red_in", network: tieRed }]);
   const selector = new Selector({
     operation: OP.SELECT,
     sort: SORT.DESC,
@@ -829,11 +839,11 @@ test("ошибка конфигурации, сценария и спорной 
 test("сценарий читает две зелёные сети раздельно и пишет только в red_4", async () => {
   class Split extends EventCombinator {
     main() {
-      const left = this.readSignal(A, "green_1");
-      const right = this.readSignal(A, "green_5");
+      const left = Network.green_1.get(A);
+      const right = Network.green_5.get(A);
       this.state.calls = (this.state.calls ?? 0) + 1;
       this.state.pair = [left, right];
-      this.setOutput({ network: "red_4", signals: [count(B, left)] });
+      Network.red_4.set(B, left);
     }
   }
   const circuit = new Circuit();
@@ -844,8 +854,13 @@ test("сценарий читает две зелёные сети раздел�
   circuit.add(new Constant({ enabled: true, green_output: green1, signals: [count(A, 2)] }));
   circuit.add(new Constant({ enabled: true, green_output: green5, signals: [count(A, 5)] }));
   circuit.add(new Constant({ enabled: true, red_output: red7, signals: [count(A, 8)] }));
-  const event = new Split({ run: { every_tick: false, input_changed: true } });
+  const event = new Split({});
   circuit.add(event);
+  circuit.setEventNetworks(event, [
+    { name: "green_1", network: green1 },
+    { name: "green_5", network: green5 },
+    { name: "red_4", network: red4 },
+  ]);
   connect(circuit, event, [
     { id: "in-1", direction: "in", port: "green_1" },
     { id: "in-5", direction: "in", port: "green_5" },
@@ -863,7 +878,7 @@ test("сценарий читает две зелёные сети раздел�
   assert.equal(simulation.read(green1, A), 2);
   assert.equal(simulation.read(green5, A), 5);
   await simulation.step();
-  assert.equal(simulation.device(event).state.calls, 1);
+  assert.equal(simulation.device(event).state.calls, 2);
   assert.equal(simulation.read(red4, B), 2);
 });
 
@@ -872,7 +887,7 @@ function scriptExecutor(classes) {
   return {
     replayInit: true,
     prepare(request) {
-      const events = request.devices.filter((view) => view.run);
+      const events = request.devices.filter((view) => view.event === true);
       const byId = new Map();
       events.forEach((view, index) => byId.set(view.id, shadows[index]));
       return runPrepare({ ...request, profile: "base" }, byId);
@@ -892,8 +907,8 @@ async function loadBound(blocks) {
 test("сценарий и обычный блок одной схемы публикуют реакцию на следующей границе", async () => {
   const relay = `export class Relay extends EventCombinator {
   main() {
-    const value = this.readSignal(Signal.Signals.signal_A, { red: true, green: false });
-    this.setOutput({ red: false, green: true, signals: [{ signal: Signal.Signals.signal_B, constant: value }] });
+    const value = Network.red_1.get(Signal.Signals.signal_A);
+    Network.green_1.set(Signal.Signals.signal_B, value);
   }
 }
 `;
@@ -902,11 +917,11 @@ test("сценарий и обычный блок одной схемы публ
   const mid = circuit.network("green_1");
   const out = circuit.network("green_2");
   circuit.add(new Constant({ enabled: true, red_output: red, signals: [count(A, 4)] }));
-  const event = circuit.add(new EventCombinator({
-    red_input: red,
-    green_output: mid,
-    run: { every_tick: true, input_changed: false },
-  }));
+  const event = circuit.add(new EventCombinator({}));
+  circuit.setEventNetworks(event, [
+    { name: "red_1", network: red },
+    { name: "green_1", network: mid },
+  ]);
   circuit.add(new Decider({
     green_input: mid,
     green_output: out,
@@ -943,7 +958,7 @@ test("сценарий и обычный блок одной схемы публ
   const bare = new Circuit();
   const kept = bare.network("red_1");
   bare.add(new Constant({ enabled: true, red_output: kept, signals: [count(A, 3)] }));
-  bare.add(new EventCombinator({ run: { every_tick: true, input_changed: false } }));
+  bare.add(new EventCombinator({}));
   const quiet = await loadBound([{ id: "d2", source: "" }]);
   assert.equal(quiet.compiled.mode, "plain");
   const plain = await bare.createSimulation();
@@ -974,8 +989,8 @@ test("два событийных класса держат своё состо�
   const circuit = new Circuit();
   const red = circuit.network("red_1");
   circuit.add(new Constant({ enabled: true, red_output: red, signals: [count(A, 1)] }));
-  const left = circuit.add(new EventCombinator({ run: { every_tick: true, input_changed: false } }));
-  const right = circuit.add(new EventCombinator({ run: { every_tick: true, input_changed: false } }));
+  const left = circuit.add(new EventCombinator({}));
+  const right = circuit.add(new EventCombinator({}));
   const loaded = await loadBound([
     { id: circuit.deviceId(left), source: leftSource },
     { id: circuit.deviceId(right), source: rightSource },

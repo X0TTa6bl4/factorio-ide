@@ -24,21 +24,16 @@ Constant({
   signals: []
 })
 event station_logic = new EventCombinator({
-  run: { every_tick: true, input_changed: false },
   state: {}
 })
 event other_logic = new EventCombinator({
-  run: { every_tick: true, input_changed: false },
   state: { kept: true }
 })
 `;
 
 const SCRIPT = `export class StationLogic extends EventCombinator {
   main() {
-    this.setOutput({
-      network: "green_very_long_station_buffer_name",
-      signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]
-    });
+    Network.green_very_long_station_buffer_name.set(Signal.Signals.signal_A, 1);
   }
 }
 `;
@@ -107,7 +102,7 @@ test("пустой экран ведёт к схеме, блок и провод
     const schemeBefore = await page.locator("#document").inputValue();
     await page.locator("[data-event-create]").click();
     await page.waitForFunction(() => document.querySelector("#event-source")?.value.includes("Block {"));
-    assert.match(await page.locator("#event-source").inputValue(), /before\(\)/);
+    assert.match(await page.locator("#event-source").inputValue(), /main\(\)/);
     assert.equal(await page.locator("#document").inputValue(), schemeBefore);
     assert.equal((await page.locator("#document").inputValue()).includes("event "), false);
     assert.equal(await page.locator("[data-event-wire-summary], [data-event-edit-bindings], [data-event-example], [data-event-commands], [data-event-help]").count(), 0);
@@ -214,15 +209,14 @@ test("пустой экран ведёт к схеме, блок и провод
     await page.locator("[data-event-state-error]").waitFor();
     assert.doesNotMatch(await page.locator("#document").inputValue(), /state: \{[^}]*$/);
     await page.locator("#event-state-json").fill('{"armed":1}');
-    await page.locator("#event-every-tick").uncheck();
-    await page.waitForFunction(() => document.querySelector("#document").value.includes("every_tick: false"));
+    await page.waitForFunction(() => /armed/.test(document.querySelector("#document").value));
     assert.match(await page.locator("#document").inputValue(), /"armed": 1|armed: 1|"armed":1/);
+    assert.equal((await page.locator("#document").inputValue()).includes("every_tick"), false);
     await page.locator("#event-settings").evaluate((node) => node.close());
     await page.locator("[data-work-view='code']").click();
     await page.locator("#undo").click();
-    await page.waitForFunction(() => document.querySelector("#document").value.includes("every_tick: true"));
+    await page.waitForFunction(() => !/armed/.test(document.querySelector("#document").value));
     await page.locator("[data-work-view='events']").click();
-    assert.equal(await page.locator("#event-every-tick").isChecked(), true);
 
     await page.locator("#event-source").fill(SCRIPT);
     const beforeRun = await page.evaluate(() => ({
@@ -346,7 +340,7 @@ test("узкий экран держит код, панель подключен
         assert.equal(await page.locator("[data-signal-mode]").count(), 0);
         await page.locator("[data-work-view='events']").click();
         await page.locator("#event-source").waitFor();
-        assert.match(await page.locator("#event-source").inputValue(), /setOutput/);
+        assert.match(await page.locator("#event-source").inputValue(), /Network\.green_very_long_station_buffer_name/);
         assert.equal(await page.locator("#event-block .fl-selectbox__value").innerText(), openedBlock);
         assert.equal(await page.locator("#event-block").evaluate((node) => node.value), await page.locator("#event-block [aria-selected='true']").getAttribute("data-value"));
       }
@@ -397,7 +391,6 @@ test("Enter вставляет строку при закрытых подска
   const source = "export class StationLogic extends EventCombinator {\n  main() {}\n}\n";
   try {
     await page.locator("#document").fill(`event station_logic = new EventCombinator({
-  run: { every_tick: true, input_changed: false },
   state: {}
 })
 `);
@@ -433,14 +426,14 @@ test("Enter вставляет строку при закрытых подска
       node.focus();
       node.setSelectionRange(node.value.length, node.value.length);
     });
-    await page.keyboard.type("pul", { delay: 15 });
-    await page.waitForFunction(() => document.querySelector("[data-suggest='event-caret'] [data-active='true']")?.dataset.value === "this.pulse");
+    await page.keyboard.type("sen", { delay: 15 });
+    await page.waitForFunction(() => document.querySelector("[data-suggest='event-caret'] [data-active='true']")?.dataset.value === "this.send");
     assert.equal(await page.locator("[data-suggest='event-caret']").evaluate((node) => node.matches(":popover-open")), true);
     const typed = await field.inputValue();
-    assert.match(typed, /pul$/);
+    assert.match(typed, /sen$/);
     await page.keyboard.press("Enter");
     const accepted = await field.inputValue();
-    assert.equal(accepted, `${typed.slice(0, -3)}this.pulse()`);
+    assert.equal(accepted, `${typed.slice(0, -3)}this.send()`);
     assert.equal(accepted.includes("\n\n"), false);
     assert.equal(errors.length, 0, errors.join("\n"));
   } finally {

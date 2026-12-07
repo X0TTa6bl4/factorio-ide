@@ -592,6 +592,9 @@ function buildCircuit(document) {
   const devices = new Map();
   const instantiate = (spec, stations) => {
     const config = decodeValue(spec.config, profile, groups, `devices.${spec.name}.config`);
+    if (spec.kind === "event") {
+      return new CLASSES.event(Object.hasOwn(config, "state") ? { state: config.state } : {});
+    }
     for (const key of PORTS) {
       const ref = spec.ports[key];
       if (spec.kind === "train") {

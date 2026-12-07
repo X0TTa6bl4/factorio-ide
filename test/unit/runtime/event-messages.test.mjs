@@ -27,48 +27,42 @@ function section(spec) {
 }
 
 const NORTH = `Ping {
-  before() {
+  main() {
     if (this.tick === 4) {
       const data = { n: 1 };
       this.send(self.Ping, { type: "self", data });
       data.n = 9;
       this.send(South.Inbox, { type: "south", data: { n: 2 } });
+      this.send(South.Inbox, { type: "after", data: { n: 3 } });
     }
-  }
-  after() {
-    if (this.tick === 4) this.send(South.Inbox, { type: "after", data: { n: 3 } });
-    this.state.tick = this.tick;
+    this.seenTick = this.tick;
     const message = this.messages.getNew();
-    this.state.selfType = message ? message.type : null;
-    this.state.selfData = message ? message.data.n : null;
-    this.state.selfAgain = this.messages.getNew() === message;
-    this.state.selfLast = this.messages.getLast() ? this.messages.getLast().type : null;
+    this.selfType = message ? message.type : null;
+    this.selfData = message ? message.data.n : null;
+    this.selfAgain = this.messages.getNew() === message;
+    this.selfLast = this.messages.getLast() ? this.messages.getLast().type : null;
   }
 }
 `;
 
 const SOUTH = `Echo {
-  before() {
+  main() {
     if (this.tick === 4) this.send(self.Inbox, { type: "echo", data: { n: 4 } });
   }
 }
 Inbox {
-  before() {
+  main() {
     const all = this.messages.getAll();
     const fresh = this.messages.getNew();
-    this.state.tick = this.tick;
-    this.state.types = all.map((message) => message.type);
-    this.state.again = this.messages.getNew() === fresh;
-    this.state.sameLast = this.messages.getLast() === fresh;
-    this.state.last = this.messages.getLast() ? this.messages.getLast().type : null;
-    this.state.empty = fresh === null && this.messages.getLast() === null;
-  }
-  after() {
-    const all = this.messages.getAll();
-    const fresh = this.messages.getNew();
-    this.state.afterTypes = all.map((message) => message.type);
-    this.state.afterNew = fresh === (all.length > 0 ? all[all.length - 1] : null);
-    this.state.afterAgain = this.messages.getAll() === all;
+    this.seenTick = this.tick;
+    this.types = all.map((message) => message.type);
+    this.again = this.messages.getNew() === fresh;
+    this.sameLast = this.messages.getLast() === fresh;
+    this.last = this.messages.getLast() ? this.messages.getLast().type : null;
+    this.empty = fresh === null && this.messages.getLast() === null;
+    this.afterTypes = all.map((message) => message.type);
+    this.afterNew = fresh === (all.length > 0 ? all[all.length - 1] : null);
+    this.afterAgain = this.messages.getAll() === all;
   }
 }
 `;
@@ -108,7 +102,7 @@ test("отправка на тике 4 читается на тике 5 и ос�
   assert.equal(simulation.device(inbox).lastMessage, null);
   assert.deepEqual(simulation.device(inbox).messages, []);
 
-  await until(simulation, 4);
+  await until(simulation, 5);
   assert.equal(stateOf(simulation, inbox).empty, true);
   assert.equal(stateOf(simulation, ping).selfType, null);
   const queuedMessages = simulation.device(inbox).messages;
@@ -123,9 +117,9 @@ test("отправка на тике 4 читается на тике 5 и ос�
   assert.equal(simulation.device(ping).messages[0].sentTick, 4);
   assert.equal(simulation.device(ping).messages[0].deliveryTick, 5);
 
-  await until(simulation, 5);
+  await until(simulation, 6);
   const seen = stateOf(simulation, inbox);
-  assert.equal(seen.tick, 5);
+  assert.equal(seen.seenTick, 5);
   assert.deepEqual(seen.types, queued);
   assert.deepEqual(seen.afterTypes, queued);
   assert.equal(seen.again, true);
@@ -141,9 +135,9 @@ test("отправка на тике 4 читается на тике 5 и ос�
   assert.equal(simulation.device(inbox).lastMessage.type, queued[queued.length - 1]);
 
   const saved = simulation.capture();
-  await until(simulation, 6);
+  await until(simulation, 7);
   const later = stateOf(simulation, inbox);
-  assert.equal(later.tick, 6);
+  assert.equal(later.seenTick, 6);
   assert.deepEqual(later.types, []);
   assert.deepEqual(later.afterTypes, []);
   assert.equal(later.again, true);
@@ -154,8 +148,8 @@ test("отправка на тике 4 читается на тике 5 и ос�
   assert.equal(simulation.device(inbox).lastMessage.type, queued[queued.length - 1]);
 
   await simulation.restore(saved);
-  assert.equal(simulation.tick, 5);
-  assert.equal(stateOf(simulation, inbox).tick, 5);
+  assert.equal(simulation.tick, 6);
+  assert.equal(stateOf(simulation, inbox).seenTick, 5);
   assert.deepEqual(stateOf(simulation, inbox).types, queued);
   assert.equal(simulation.device(inbox).lastMessage.type, queued[queued.length - 1]);
   await simulation.reset();

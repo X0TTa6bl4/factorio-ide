@@ -8,6 +8,7 @@ import {
   ConfigError,
   Constant,
   EventCombinator,
+  Network,
   INT32_MAX,
   INT32_MIN,
   Lamp,
@@ -280,11 +281,11 @@ test("AD-02 AD-06 границы int32, пустой список и выклю�
 test("AD-04 AD-05 лампа видит постоянный сигнал сразу и гаснет вместе с его исчезновением", async () => {
   class Pulse extends EventCombinator {
     init() {
-      this.setOutput({ red: true, green: false, signals: [count(A, 5)] });
+      Network.red_bus.set(A, 5);
     }
 
     main() {
-      this.clearOutput({ red: true, green: false });
+      Network.red_bus.clear();
     }
   }
   const seen = [];
@@ -292,7 +293,7 @@ test("AD-04 AD-05 лампа видит постоянный сигнал сра
     const circuit = new Circuit();
     const red = circuit.network("red_bus");
     const bulb = new Lamp(lamp({ red_input: red, condition: condition(OP.GT, { constant: 0 }) }));
-    const event = new Pulse({ red_output: red });
+    const event = new Pulse({});
     if (lampFirst) {
       circuit.add(bulb);
       circuit.add(event);
@@ -300,6 +301,7 @@ test("AD-04 AD-05 лампа видит постоянный сигнал сра
       circuit.add(event);
       circuit.add(bulb);
     }
+    circuit.setEventNetworks(event, [{ name: "red_bus", network: red }]);
     const simulation = await circuit.createSimulation();
     assert.equal(simulation.read(red, A), 5);
     assert.deepEqual(simulation.device(bulb).state, { lit: true, color: null });
@@ -700,10 +702,12 @@ test("AD-09 AD-10 файл схемы и событийное сравнение
   assert.equal(bulb.red_input.name, "red_bus");
   class Note extends EventCombinator {
     main() {
-      this.state = { lit: this.readSignal(A, redMask) > 0 };
+      this.state = { lit: Network.red_bus.get(A) > 0 };
     }
   }
-  loaded.circuit.add(new Note({ red_input: loaded.circuit.network("red_bus") }));
+  const noteDevice = new Note({});
+  loaded.circuit.add(noteDevice);
+  loaded.circuit.setEventNetworks(noteDevice, [{ name: "red_bus", network: loaded.circuit.network("red_bus") }]);
   const simulation = await loaded.circuit.createSimulation();
   assert.equal(simulation.read(loaded.circuit.network("red_bus"), A), 4);
   assert.equal(simulation.device(bulb).state.lit, true);

@@ -16,13 +16,13 @@ const SCHEME = `constant feed = new Constant({
 `;
 
 const SOURCE = `Arrivals {
-  before() {
+  main() {
     if (this.tick === 1) Network.green_1.set(Signal.Signals.signal_A, 1);
   }
 }
 
 Departures {
-  before() {
+  main() {
     if (this.tick === 1) Network.green_1.set(Signal.Signals.signal_B, 3);
   }
 }

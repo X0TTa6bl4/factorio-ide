@@ -10,11 +10,7 @@ const SPIN = `export class Spin extends EventCombinator {
   main() {
     const until = Date.now() + 5000;
     while (Date.now() < until) {}
-    this.setOutput({
-      red: true,
-      green: false,
-      signals: [{ signal: Signal.Signals.signal_A, constant: 7 }]
-    });
+    Network.red_1.set(Signal.Signals.signal_A, 7);
   }
 }
 `;
@@ -49,11 +45,7 @@ const INFINITE = `export class Spin extends EventCombinator {
 
 const MARK = `export class Mark extends EventCombinator {
   main() {
-    this.setOutput({
-      red: true,
-      green: false,
-      signals: [{ signal: Signal.Signals.signal_A, constant: 4 }]
-    });
+    Network.red_1.set(Signal.Signals.signal_A, 4);
   }
 }
 `;
@@ -65,11 +57,7 @@ const COUNTER = `export class Counter extends EventCombinator {
 
   main() {
     this.state.n += 1;
-    this.setOutput({
-      red: true,
-      green: false,
-      signals: [{ signal: Signal.Signals.signal_A, constant: this.state.n }]
-    });
+    Network.red_1.set(Signal.Signals.signal_A, this.state.n);
   }
 }
 `;
@@ -375,7 +363,7 @@ test("два блока в одном Worker не публикуют части�
     });
     assert.equal(
       await page.locator("#status").textContent(),
-      "tick:0|signal:2|state:1|wakes:5|code:timeout|alive:alive",
+      "tick:0|signal:2|state:1|wakes:|code:timeout|alive:alive",
     );
     assert.equal(await page.locator("#alive").textContent(), "alive");
     assert.deepEqual(errors, []);
@@ -391,14 +379,14 @@ test("сценарий дополняет поддержанный API у кар
     const menu = page.locator("[data-suggest='caret']");
     await area.click();
     await page.keyboard.press("Control+End");
-    await page.keyboard.type("\nthis.pul");
-    await page.waitForFunction(() => document.querySelector("[data-suggest='caret'] [data-active='true']")?.textContent?.includes("this.pulse"));
+    await page.keyboard.type("\nthis.sen");
+    await page.waitForFunction(() => document.querySelector("[data-suggest='caret'] [data-active='true']")?.textContent?.includes("this.send"));
     await page.keyboard.press("Enter");
-    assert.match(await area.inputValue(), /this\.pulse\(\)$/);
+    assert.match(await area.inputValue(), /this\.send\(\)$/);
     assert.equal(await area.evaluate((node) => node.selectionStart), (await area.inputValue()).length - 1);
     assert.equal((await area.inputValue()).includes("Arithmetic"), false);
     await page.keyboard.press("Control+z");
-    assert.equal((await area.inputValue()).includes("this.pulse"), false);
+    assert.equal((await area.inputValue()).includes("this.send"), false);
 
     await page.keyboard.type("\n// this.set");
     assert.equal(await menu.evaluate((node) => node.matches(":popover-open")), false);
@@ -410,12 +398,12 @@ test("сценарий дополняет поддержанный API у кар
 
     await page.keyboard.press("Control+a");
     await page.keyboard.press("Backspace");
-    await page.keyboard.type("this.pul");
+    await page.keyboard.type("this.sen");
     await page.waitForFunction(() => document.querySelector("[data-suggest='caret']")?.matches(":popover-open"));
     await page.keyboard.press("Escape");
     assert.equal(await menu.evaluate((node) => node.matches(":popover-open")), false);
     await page.keyboard.press("Backspace");
-    await page.waitForFunction(() => document.querySelector("[data-suggest='caret'] [data-active='true']")?.textContent?.includes("this.pulse"));
+    await page.waitForFunction(() => document.querySelector("[data-suggest='caret'] [data-active='true']")?.textContent?.includes("this.send"));
     await area.evaluate((node) => {
       node.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
     });
@@ -641,7 +629,6 @@ test("телефон открывает настройки, сети и прич
 
     await openDetails(page, "#event-settings");
     await page.locator("#timeout-ms").fill("2500");
-    await page.locator("#every-tick").uncheck();
     await page.locator("#state-json").fill('{"kept":1}');
     await page.locator('[data-work-view="networks"]').click();
     await page.waitForFunction(() => document.querySelector("#networks-column").hidden === false
@@ -653,7 +640,6 @@ test("телефон открывает настройки, сети и прич
     await page.waitForFunction(() => document.querySelector("#code-panel").hidden === false
       && document.querySelector("#networks-column").hidden === false);
     assert.equal(await page.locator("#timeout-ms").inputValue(), "2500");
-    assert.equal(await page.locator("#every-tick").isChecked(), false);
     assert.equal(await page.locator("#state-json").inputValue(), '{"kept":1}');
     const wide = await page.evaluate(() => {
       const code = document.querySelector("#code-panel").getBoundingClientRect();
@@ -675,7 +661,6 @@ test("телефон открывает настройки, сети и прич
     await page.waitForFunction(() => document.querySelector("#networks-column").hidden === false
       && document.querySelector("#code-panel").hidden === true);
     await page.locator('[data-work-view="code"]').click();
-    await page.locator("#every-tick").check();
     await page.locator("#state-json").fill("{}");
     await page.locator("#script-source").fill(BOOM);
     await check(page);

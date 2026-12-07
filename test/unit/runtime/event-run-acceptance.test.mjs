@@ -140,36 +140,31 @@ test("сообщения 4→5→6, публичный снимок и сеть 
     assert.equal(at4.fRow, null);
 
     const at5 = forward[2];
-    assert.equal(at5.phase, 5);
-    assert.equal(at5.afterTick, 5);
-    assert.deepEqual(at5.watchTypes, ["local"]);
-    assert.equal(at5.watchNew, "local");
-    assert.equal(at5.watchAgain, true);
-    assert.equal(at5.watchSame, true);
-    assert.equal(at5.watchLast, "local");
-    assert.deepEqual(at5.inboxTypes, ["cross"]);
-    assert.equal(at5.inboxNew, "cross");
-    assert.equal(at5.inboxAgain, true);
-    assert.deepEqual(at5.inboxAfter, ["cross"]);
-    assert.equal(at5.inboxStamp, 4);
-    assert.equal(at5.watchOwn, 5);
-    assert.equal(at5.watchSnap, 0);
-    assert.equal(at5.inboxOpened, 0);
+    assert.equal(at5.phase, 4);
+    assert.equal(at5.afterTick, 4);
+    assert.deepEqual(at5.watchTypes, []);
+    assert.equal(at5.watchNew, null);
     assert.equal(at5.fRow, null);
     assert.equal(at5.c, 0);
     assert.equal(at5.scaled, 0);
     assert.equal(at5.e, 0);
 
     const at6 = forward[3];
-    assert.deepEqual(at6.watchTypes, []);
-    assert.equal(at6.watchNew, null);
+    assert.equal(at6.phase, 5);
+    assert.deepEqual(at6.watchTypes, ["local"]);
+    assert.equal(at6.watchNew, "local");
     assert.equal(at6.watchAgain, true);
+    assert.equal(at6.watchSame, true);
     assert.equal(at6.watchLast, "local");
-    assert.deepEqual(at6.inboxTypes, []);
+    assert.deepEqual(at6.inboxTypes, ["cross"]);
+    assert.equal(at6.inboxNew, "cross");
+    assert.equal(at6.inboxAgain, true);
+    assert.deepEqual(at6.inboxAfter, ["cross"]);
     assert.equal(at6.inboxLast, "cross");
-    assert.equal(at6.inboxStamp, 5);
-    assert.equal(at6.watchSnap, 5);
-    assert.equal(at6.inboxOpened, 5);
+    assert.equal(at6.inboxStamp, 4);
+    assert.equal(at6.watchOwn, 5);
+    assert.equal(at6.watchSnap, 0);
+    assert.equal(at6.inboxOpened, 0);
     assert.equal(at6.fRow.constant, 1);
     assert.deepEqual(sourcePairs(at6.fRow), ["Test1.Watch +1"]);
 
@@ -179,8 +174,8 @@ test("сообщения 4→5→6, публичный снимок и сеть 
     assert.equal(at9.eRow, null);
 
     const at10 = forward[5];
-    assert.equal(at10.phase, 10);
-    assert.equal(at10.afterTick, 10);
+    assert.equal(at10.phase, 9);
+    assert.equal(at10.afterTick, 9);
     assert.equal(at10.c, 0);
     assert.equal(at10.scaled, 0);
     assert.equal(at10.e, 0);
@@ -190,13 +185,13 @@ test("сообщения 4→5→6, публичный снимок и сеть 
     assert.equal(at10.a.constant, 0);
 
     const at11 = forward[6];
-    assert.equal(at11.c, 1);
-    assert.equal(at11.scaled, 2);
-    assert.equal(at11.e, 7);
+    assert.equal(at11.phase, 10);
+    assert.equal(at11.c, 0);
+    assert.equal(at11.scaled, 0);
+    assert.equal(at11.e, 0);
     assert.equal(at11.cRow.constant, 1);
     assert.deepEqual(sourcePairs(at11.cRow), ["Test1.Feed +1"]);
-    assert.equal(at11.dRow.constant, 2);
-    assert.deepEqual(sourcePairs(at11.dRow), ["Test1.A2 +2"]);
+    assert.equal(at11.dRow, null);
     assert.equal(at11.eRow.constant, 7);
     assert.deepEqual(sourcePairs(at11.eRow), ["Test1.Feed +7"]);
   } finally {

@@ -24,7 +24,7 @@ test("слот называет тип поля и тип элемента ма�
   assert.equal(fieldSlot("Decider", "when_false").elementType, "SignalOutput");
   assert.equal(fieldSlot("Constant", "signals").label, "SignalCount[]");
   assert.equal(fieldSlot("Storage", "contents").elementType, "SignalCount");
-  assert.deepEqual(fieldSlot("EventCombinator", "run").omitted, { every_tick: true, input_changed: false });
+  assert.equal(fieldSlot("EventCombinator", "run"), null);
   assert.equal(fieldSlot("Decider", "when_true").omitted, null);
 });
 

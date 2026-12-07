@@ -1,4 +1,4 @@
-/** Фазы before/after: каждый тик, порядок дерева и запись на следующий тик. */
+/** main() на общем шаге: порядок дерева, один снимок и запись на nextTick. */
 
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -7,6 +7,7 @@ import {
   Circuit,
   Constant,
   EventCombinator,
+  Network,
   Signal,
 } from "../../../src/index.js";
 import { compileProjectSections } from "../../../src/section-compile.js";
@@ -29,11 +30,11 @@ function block(name, label) {
   return `${name} {
   before() {
     const bucket = globalThis.${LOG};
-    if (Array.isArray(bucket)) bucket.push(${JSON.stringify(label)});
+    if (Array.isArray(bucket)) bucket.push(${JSON.stringify(`${label}:before`)});
   }
-  after() {
+  main() {
     const bucket = globalThis.${LOG};
-    if (Array.isArray(bucket)) bucket.push(${JSON.stringify(`${label}:after`)});
+    if (Array.isArray(bucket)) bucket.push(${JSON.stringify(label)});
   }
 }`;
 }
@@ -91,7 +92,7 @@ function snapshot(activeId) {
   };
 }
 
-const PHASE_LOG = ["Alpha", "Beta", "Gamma", "Delta", "Alpha:after", "Beta:after", "Gamma:after", "Delta:after"];
+const PHASE_LOG = ["Alpha", "Beta", "Gamma", "Delta"];
 
 async function phaseLog(activeId) {
   globalThis[LOG] = [];
@@ -102,7 +103,7 @@ async function phaseLog(activeId) {
   return globalThis[LOG].slice();
 }
 
-test("фазы идут по дереву и исходнику, активный раздел порядок не меняет", async () => {
+test("main идёт по дереву и исходнику, активный раздел порядок не меняет", async () => {
   try {
     assert.deepEqual(await phaseLog("s1"), PHASE_LOG);
     globalThis[LOG] = [];
@@ -112,13 +113,13 @@ test("фазы идут по дереву и исходнику, активны�
   }
 });
 
-test("this.tick === 10 срабатывает при неизменном входе и выключенном режиме запуска", async () => {
+test("main вызывается каждый шаг, before сам не исполняется", async () => {
   class Quiet extends EventCombinator {
     before() {
-      if (this.tick === 10) this.state.hit = true;
+      this.state.auto = true;
     }
 
-    after() {
+    main() {
       this.state.seen = this.tick;
     }
   }
@@ -129,34 +130,29 @@ test("this.tick === 10 срабатывает при неизменном вхо
     red_output: red,
     signals: [{ signal: A, constant: 3 }],
   }));
-  const event = circuit.add(new Quiet({
-    red_input: red,
-    run: { every_tick: false, input_changed: false },
-  }));
+  const event = circuit.add(new Quiet({}));
   const simulation = await circuit.createSimulation();
   for (let step = 0; step < 10; step += 1) await simulation.step();
   assert.equal(simulation.tick, 10);
   assert.equal(simulation.read(red, A), 3);
-  assert.equal(simulation.device(event).state.hit, true);
-  assert.equal(simulation.device(event).state.seen, 10);
+  assert.equal(simulation.device(event).state.auto, undefined);
+  assert.equal(simulation.device(event).state.seen, 9);
 });
 
-test("запись before на тике 10 меняет комбинатор на тике 11, after видит расчёт и своё состояние", async () => {
+test("запись main на чтении тика 10 публикуется на 11, комбинатор отвечает на 12", async () => {
   class Feed extends EventCombinator {
-    before() {
+    main() {
       this.state.mark = this.tick;
-      if (this.tick === 10) this.setOutput({ red: true, green: false, signals: [{ signal: A, constant: 1 }] });
-    }
-
-    after() {
       this.state.own = this.state.mark;
-      this.state.output = this.readSignal(B, { red: true, green: false });
+      this.state.output = Network.red_1.get(B);
+      if (this.tick === 10) Network.red_1.set(A, 1);
     }
   }
   function build(scheduler) {
     const circuit = new Circuit();
     const red = circuit.network("red_1");
-    const event = circuit.add(new Feed({ red_input: red, red_output: red }));
+    const event = circuit.add(new Feed({}));
+    circuit.setEventNetworks(event, [{ name: "red_1", network: red }]);
     circuit.add(new Arithmetic({
       red_input: red,
       red_output: red,
@@ -171,7 +167,7 @@ test("запись before на тике 10 меняет комбинатор н�
     const built = build(scheduler);
     const simulation = await built.circuit.createSimulation({ scheduler });
     const frames = [];
-    for (let step = 0; step < 11; step += 1) {
+    for (let step = 0; step < 12; step += 1) {
       await simulation.step();
       const state = simulation.device(built.event).state;
       frames.push({
@@ -189,31 +185,39 @@ test("запись before на тике 10 меняет комбинатор н�
   assert.deepEqual(optimized, full);
   const at10 = full[9];
   const at11 = full[10];
+  const at12 = full[11];
   assert.equal(at10.tick, 10);
   assert.equal(at10.a, 0);
   assert.equal(at10.b, 0);
-  assert.equal(at10.own, 10);
+  assert.equal(at10.own, 9);
   assert.equal(at10.output, 0);
   assert.equal(at11.a, 1);
-  assert.equal(at11.b, 2);
-  assert.equal(at11.own, 11);
-  assert.equal(at11.output, 2);
+  assert.equal(at11.b, 0);
+  assert.equal(at11.own, 10);
+  assert.equal(at11.output, 0);
+  assert.equal(at12.a, 1);
+  assert.equal(at12.b, 2);
+  assert.equal(at12.own, 11);
+  assert.equal(at12.output, 0);
 });
 
 test("другой блок читает публичное поле на начало тика", async () => {
   const north = `Feed {
   public mark = 0;
-  before() { this.state.mark = this.tick; }
-  after() {
-    this.state.own = this.state.mark;
-    this.state.other = South.Watcher.flag;
+  before() { this.skipped = true; }
+  main() {
+    this.mark = this.tick;
+    this.own = this.mark;
+    this.other = South.Watcher.flag;
   }
 }
 `;
   const south = `Watcher {
   public flag = 0;
-  before() { this.state.flag = this.tick; }
-  after() { this.state.other = North.Feed.mark; }
+  main() {
+    this.flag = this.tick;
+    this.other = North.Feed.mark;
+  }
 }
 `;
   const tree = [
@@ -231,43 +235,48 @@ test("другой блок читает публичное поле на нач
   const events = compiled.circuit.devices.filter((device) => device instanceof EventCombinator);
   await simulation.step();
   const first = events.map((device) => simulation.device(device).state);
-  assert.deepEqual(first.map((state) => state.own ?? state.other), [1, 0]);
+  assert.equal(first[0].skipped, undefined);
+  assert.equal(first[0].own, 0);
   assert.equal(first[0].other, 0);
+  assert.equal(first[1].other, 0);
   await simulation.step();
   const second = events.map((device) => simulation.device(device).state);
-  assert.equal(second[0].own, 2);
-  assert.equal(second[0].other, 1);
-  assert.equal(second[1].other, 1);
+  assert.equal(second[0].own, 1);
+  assert.equal(second[0].other, 0);
+  assert.equal(second[1].other, 0);
+  await simulation.step();
+  const third = events.map((device) => simulation.device(device).state);
+  assert.equal(third[0].own, 2);
+  assert.equal(third[0].other, 1);
+  assert.equal(third[1].other, 1);
 });
 
-test("сбой after оставляет опубликованную границу, повтор после восстановления совпадает", async () => {
-  let failAfter = false;
+test("сбой main оставляет опубликованную границу, повтор после восстановления совпадает", async () => {
+  let failMain = false;
   class Feed extends EventCombinator {
-    before() {
+    main() {
       this.state.n = (this.state.n ?? 0) + 1;
-      if (this.tick === 1) this.setOutput({ red: true, green: false, signals: [{ signal: A, constant: 4 }] });
-    }
-
-    after() {
       this.state.m = this.state.n;
-      if (failAfter && this.tick === 2) throw new Error("сбой after");
+      if (this.tick === 0) Network.red_1.set(A, 4);
+      if (failMain && this.tick === 1) throw new Error("сбой main");
     }
   }
   const circuit = new Circuit();
   const red = circuit.network("red_1");
-  const event = circuit.add(new Feed({ red_output: red }));
+  const event = circuit.add(new Feed({}));
+  circuit.setEventNetworks(event, [{ name: "red_1", network: red }]);
   const simulation = await circuit.createSimulation();
   await simulation.step();
   const saved = simulation.capture();
   assert.equal(simulation.tick, 1);
-  assert.equal(simulation.read(red, A), 0);
-  failAfter = true;
-  await assert.rejects(simulation.step(), (error) => error.phase === "after" && error.tick === 2);
+  assert.equal(simulation.read(red, A), 4);
+  failMain = true;
+  await assert.rejects(simulation.step(), (error) => error.phase === "main" && error.tick === 1);
   assert.equal(simulation.tick, 1);
-  assert.equal(simulation.read(red, A), 0);
+  assert.equal(simulation.read(red, A), 4);
   assert.equal(simulation.device(event).state.n, 1);
   assert.equal(simulation.device(event).state.m, 1);
-  failAfter = false;
+  failMain = false;
   await simulation.restore(saved);
   await simulation.step();
   assert.equal(simulation.tick, 2);
@@ -280,18 +289,18 @@ test("сбой after оставляет опубликованную грани�
   assert.equal(simulation.device(event).state.n, again);
 });
 
-test("перестановка независимых блоков не меняет сеть и следует заданному порядку фаз", async () => {
+test("перестановка независимых блоков не меняет сеть и следует заданному порядку main", async () => {
   const log = [];
   class Left extends EventCombinator {
-    before() {
+    main() {
       log.push("left");
-      if (this.tick === 1) this.setOutput({ red: true, green: false, signals: [{ signal: A, constant: 2 }] });
+      if (this.tick === 1) Network.red_1.set(A, 2);
     }
   }
   class Right extends EventCombinator {
-    before() {
+    main() {
       log.push("right");
-      if (this.tick === 1) this.setOutput({ red: false, green: true, signals: [{ signal: B, constant: 5 }] });
+      if (this.tick === 1) Network.green_1.set(B, 5);
     }
   }
   async function run(addRightFirst, phaseRightFirst) {
@@ -299,10 +308,12 @@ test("перестановка независимых блоков не меня
     const circuit = new Circuit();
     const red = circuit.network("red_1");
     const green = circuit.network("green_1");
-    const left = new Left({ red_output: red });
-    const right = new Right({ green_output: green });
+    const left = new Left({});
+    const right = new Right({});
     const devices = addRightFirst ? [right, left] : [left, right];
     for (const device of devices) circuit.add(device);
+    circuit.setEventNetworks(left, [{ name: "red_1", network: red }]);
+    circuit.setEventNetworks(right, [{ name: "green_1", network: green }]);
     if (phaseRightFirst) {
       circuit.setEventPhaseOrder([circuit.deviceId(right), circuit.deviceId(left)]);
     }

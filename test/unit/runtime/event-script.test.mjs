@@ -135,7 +135,7 @@ export class Arrival extends EventCombinator {
   assert.equal(readTimeoutMs(0).code, "invalid-executor");
   assert.equal(readTimeoutMs(1.5).ok, false);
   assert.equal(readTimeoutMs(1).timeoutMs, 1);
-  assert.equal(readScenarioSettings({ everyTick: 1, inputChanged: false, stateText: "{}" }).code, "invalid-run");
+  assert.equal(readScenarioSettings({ everyTick: 1, inputChanged: false, stateText: "{}" }).ok, true);
   assert.equal(readScenarioSettings({ everyTick: true, inputChanged: false, stateText: 1 }).code, "invalid-state");
   assert.match(readScenarioSettings({ everyTick: true, inputChanged: false, stateText: "{" }).message, /не является JSON/);
   assert.equal(readScenarioSettings({ everyTick: true, inputChanged: true, stateText: "" }).state && true, true);
@@ -219,7 +219,6 @@ test("проверка, шаг и сброс держат одну опубли�
   await assert.rejects(session.check(input(SOURCE, { timeoutMs: 0 })), (error) => error instanceof ConfigError && error.code === "invalid-executor");
   assert.equal(session.view().status, "failed");
   await assert.rejects(session.check(input("нет класса")), (error) => error.code === "invalid-script");
-  await assert.rejects(session.check(input(SOURCE, { everyTick: "yes" })), (error) => error.code === "invalid-run");
   await assert.rejects(session.check(input(SOURCE, { stateText: "{" })), (error) => error.code === "invalid-state");
   assert.equal(box.opens, 0);
   const started = await session.check(input(SOURCE, { stateText: "{\"n\":1}", inputChanged: true }));

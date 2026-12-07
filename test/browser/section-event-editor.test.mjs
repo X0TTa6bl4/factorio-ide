@@ -27,11 +27,8 @@ const SCHEME = `arithmetic double = new Arithmetic({
 `;
 
 const SOURCE = `export class SectionScenario extends EventCombinator {
-  before() {
+  main() {
     if (this.tick === 1) Network.green_1.set(Signal.Signals.signal_A, 1);
-  }
-
-  after() {
     this.state.b = Network.green_1.get(Signal.Signals.signal_B);
   }
 }
@@ -40,11 +37,9 @@ const SOURCE = `export class SectionScenario extends EventCombinator {
 const EAST = "export class East extends EventCombinator {\n  main() { this.state.n = 1; }\n}\n";
 const WEST = "export class West extends EventCombinator {\n  main() { this.state.n = 2; }\n}\n";
 const LEGACY_SCHEME = `event east = new EventCombinator({
-  run: { every_tick: true, input_changed: false },
   state: { armed: 1 }
 })
 event west = new EventCombinator({
-  run: { every_tick: false, input_changed: true },
   state: { ready: true }
 })
 `;
@@ -157,6 +152,7 @@ test("новый сценарий создаётся без event, пережи�
     await page.locator("#event-source").fill(SOURCE);
     await page.locator("#step").click();
     await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "0");
+    await page.locator("#step").click();
     await page.locator("#step").click();
     await page.locator("#step").click();
     await page.waitForFunction(() => document.querySelector("#live-signals tr[data-channel='signal-B'][data-value='2']"));

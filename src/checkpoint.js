@@ -328,9 +328,7 @@ function readDevice(value, profile, expected) {
   else if (info.train) state = readTrainState(value.state, { route: info.route, transit: info.transit }, "invalid-snapshot");
   else if (info.station) state = readStationState(value.state, "invalid-snapshot");
   else if (value.state !== null) invalid("У устройства без сценария state должен быть null");
-  if (info.event) {
-    if (!isUint32(value.rng)) invalid("RNG сценария в снимке должен быть целым uint32");
-  } else if (value.rng !== null) invalid("RNG есть только у событийного блока");
+  if (value.rng !== null) invalid("Снимок не хранит RNG сценария");
   if (value.seenInputs !== null && typeof value.seenInputs !== "string") {
     invalid("seenInputs должен быть строкой или null");
   }

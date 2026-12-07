@@ -8,6 +8,7 @@ import {
   Constant,
   Decider,
   EventCombinator,
+  Network,
   Selector,
   Signal,
 } from "../../../src/index.js";
@@ -106,8 +107,8 @@ test("SCH-2 два изменившихся входа дают один рас�
   class Both extends EventCombinator {
     main() {
       if (this.nextTick === 1) {
-        this.setOutput({ red: true, green: false, signals: [count(A, 2)] });
-        this.setOutput({ red: false, green: true, signals: [count(C, 4)] });
+        Network.red_left.set(A, 2);
+        Network.green_right.set(C, 4);
       }
     }
   }
@@ -125,7 +126,12 @@ test("SCH-2 два изменившихся входа дают один рас�
     return: B,
   });
   const ticks = track(reader);
-  circuit.add(new Both({ red_output: left, green_output: right }));
+  const both = new Both({});
+  circuit.add(both);
+  circuit.setEventNetworks(both, [
+    { name: "red_left", network: left },
+    { name: "green_right", network: right },
+  ]);
   circuit.add(reader);
   const simulation = await circuit.createSimulation({ scheduler: "optimized" });
   await settle(simulation, 3);
@@ -136,7 +142,7 @@ test("SCH-2 два изменившихся входа дают один рас�
 test("SCH-3 взаимная компенсация не будит читателя сети", async () => {
   class Boost extends EventCombinator {
     main() {
-      if (this.nextTick === 1) this.setOutput({ red: false, green: true, signals: [count(K, 1)] });
+      if (this.nextTick === 1) Network.green_control.set(K, 1);
     }
   }
   const circuit = new Circuit();
@@ -171,7 +177,9 @@ test("SCH-3 взаимная компенсация не будит читате
   const downTicks = track(down);
   const readerTicks = track(reader);
   circuit.add(new Constant({ enabled: true, green_output: control, signals: [count(K, 1)] }));
-  circuit.add(new Boost({ green_output: control }));
+  const boost = new Boost({});
+  circuit.add(boost);
+  circuit.setEventNetworks(boost, [{ name: "green_control", network: control }]);
   circuit.add(up);
   circuit.add(down);
   circuit.add(reader);
@@ -316,8 +324,8 @@ test("SCH-6 null не даёт вклад, пустой и закрытый вх
 test("SCH-7 исчезнувший вклад удаляется и будит читателя", async () => {
   class Fade extends EventCombinator {
     main() {
-      if (this.nextTick === 1) this.setOutput({ red: true, green: false, signals: [count(A, 4)] });
-      if (this.nextTick === 2) this.clearOutput({ red: true, green: false });
+      if (this.nextTick === 1) Network.red_src.set(A, 4);
+      if (this.nextTick === 2) Network.red_src.clear();
     }
   }
   const circuit = new Circuit();
@@ -332,7 +340,9 @@ test("SCH-7 исчезнувший вклад удаляется и будит �
     return: B,
   });
   const ticks = track(reader);
-  circuit.add(new Fade({ red_output: source }));
+  const fade = new Fade({});
+  circuit.add(fade);
+  circuit.setEventNetworks(fade, [{ name: "red_src", network: source }]);
   circuit.add(reader);
   const simulation = await circuit.createSimulation({ scheduler: "optimized" });
   const seen = [];
@@ -409,18 +419,13 @@ test("SCH-8 время, случайный выбор, событие и кон�
   assert.equal(optimizedRoll.device(optimizedRandom.roller).state.elapsed, fullRoll.device(fullRandom.roller).state.elapsed);
 
   class Alarm extends EventCombinator {
-    init() {
-      this.wakeAt(2);
-    }
-
     main() {
       this.state = { n: (this.state.n ?? 0) + 1 };
-      this.wakeAt(this.tick + 2);
     }
   }
   function alarmCircuit() {
     const circuit = new Circuit({ seed: 3 });
-    const alarm = new Alarm({ run: quiet });
+    const alarm = new Alarm({});
     circuit.add(alarm);
     return { circuit, alarm };
   }
@@ -433,11 +438,11 @@ test("SCH-8 время, случайный выбор, событие и кон�
     await optimizedAlarmRun.step();
     assert.deepEqual(optimizedAlarmRun.capture(), fullAlarmRun.capture());
   }
-  assert.deepEqual(optimizedAlarmRun.device(optimizedAlarm.alarm).state, { n: 2 });
+  assert.deepEqual(optimizedAlarmRun.device(optimizedAlarm.alarm).state, { n: 5 });
 
   class Burst extends EventCombinator {
     init() {
-      this.pulse({ red: true, green: false, signals: [count(A, 3)] }, 1);
+      Network.red_src.pulse(A, 3, 1);
     }
 
     main() {
@@ -465,16 +470,19 @@ test("SCH-8 время, случайный выбор, событие и кон�
   });
   const readerTicks = track(reader);
   const idleTicks = track(idle);
-  const event = new Burst({ red_output: source, run: quiet });
+  const event = new Burst({});
   burst.add(event);
+  burst.setEventNetworks(event, [{ name: "red_src", network: source }]);
   burst.add(reader);
   burst.add(idle);
   class Lone extends EventCombinator {
     main() {
-      this.setOutput({ red: true, green: false, signals: [count(E, this.nextTick)] });
+      Network.red_private.set(E, this.nextTick);
     }
   }
-  burst.add(new Lone({ red_output: burst.network("red_private") }));
+  const loneEvent = new Lone({});
+  burst.add(loneEvent);
+  burst.setEventNetworks(loneEvent, [{ name: "red_private", network: burst.network("red_private") }]);
   const burstRun = await burst.createSimulation({ scheduler: "optimized" });
   const copiedValues = [];
   for (let step = 0; step < 3; step += 1) {
@@ -484,7 +492,7 @@ test("SCH-8 время, случайный выбор, событие и кон�
   assert.deepEqual(copiedValues, [3, 0, 0]);
   assert.deepEqual(readerTicks, [0, 1]);
   assert.deepEqual(idleTicks, [0]);
-  assert.deepEqual(burstRun.device(event).state, {});
+  assert.deepEqual(burstRun.device(event).state, { ran: true });
 });
 
 test("SCH-9 первая очередь считает два константных операнда и повторяет её после reset", async () => {
@@ -535,21 +543,15 @@ test("SCH-10 полный и оптимизированный проходы с�
     main() {
       const message = this.messages.getNew();
       this.state = { heard: message ? message.type : null, seen: this.tick };
-      if (this.tick === 0) this.setOutput({ red: true, green: false, signals: [count(K, 5)] });
+      if (this.tick === 0) Network.red_event.set(K, 5);
     }
   }
   class Ping extends EventCombinator {
-    init() {
-      this.wakeAt(1);
-    }
-
     main() {
       this.state = { n: (this.state.n ?? 0) + 1 };
-      this.random();
       if (this.tick === 1) {
         this.send(targets.get(this), { type: "go", data: { ok: true } });
-        this.pulse({ red: true, green: false, signals: [count(L, 2)] }, 1);
-        this.wakeAt(4);
+        Network.red_event.pulse(L, 2, 1);
       }
     }
   }
@@ -618,10 +620,13 @@ test("SCH-10 полный и оптимизированный проходы с�
       red_input: source,
       green_output: rolled,
     }));
-    const hold = new Hold({ red_input: events, red_output: events, run: onInput });
-    const ping = new Ping({ red_output: events, run: quiet });
+    const hold = new Hold({});
+    const ping = new Ping({});
     circuit.add(hold);
     circuit.add(ping);
+    const eventCatalog = [{ name: "red_event", network: events }];
+    circuit.setEventNetworks(hold, eventCatalog);
+    circuit.setEventNetworks(ping, eventCatalog);
     targets.set(ping, hold);
     return circuit;
   }
@@ -688,14 +693,19 @@ test("SCH-11 мутации задержки, вклада и сравнения
   const mirrorTicks = track(mirror);
   class Swap extends EventCombinator {
     main() {
-      if (this.nextTick === 1) this.setOutput({ red: true, green: false, signals: [count(A, 1)] });
-      else if (this.nextTick === 2) this.setOutput({ red: true, green: false, signals: [count(A, 2)] });
-      else this.setOutput({ red: true, green: false, signals: [count(C, 1)] });
+      if (this.nextTick === 1) Network.red_swap.set(A, 1);
+      else if (this.nextTick === 2) Network.red_swap.set(A, 2);
+      else {
+        Network.red_swap.clear();
+        Network.red_swap.set(C, 1);
+      }
     }
   }
   circuit.add(delay);
   circuit.add(keeper);
-  circuit.add(new Swap({ red_output: swapped }));
+  const swap = new Swap({});
+  circuit.add(swap);
+  circuit.setEventNetworks(swap, [{ name: "red_swap", network: swapped }]);
   circuit.add(mirror);
   const simulation = await circuit.createSimulation({ scheduler: "optimized" });
   assert.equal(simulation.read(loop, A), 0);

@@ -147,7 +147,6 @@ function buildCircuit() {
     return: Signal.Signals.signal_B,
   });
   const event = new EventCombinator({
-    run: { every_tick: true, input_changed: false },
     state: {},
   });
   next.add(constant);

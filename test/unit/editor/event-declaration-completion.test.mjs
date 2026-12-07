@@ -53,12 +53,13 @@ test("внутри before предлагаются фазы сообщений �
   assert.equal(names.includes("init"), false);
   assert.equal(names.includes("main"), false);
   assert.equal(names.includes("receiver"), false);
-
-  const state = namesAt(BLOCK.replace("this.", "this.state."), "this.state.");
-  assert.equal(state.context.kind, "state");
-  assert.deepEqual(state.items.map((item) => [item.value, item.label]), [
-    ["arrived", "публичное поле"],
-    ["lastTrain", "внутреннее поле"],
+  assert.equal(names.includes("this.lastTrain"), true);
+  assert.equal(names.includes("this.arrived"), true);
+  assert.equal(names.includes("this.state"), false);
+  const labels = dot.items.filter((item) => item.name === "this.lastTrain" || item.name === "this.arrived");
+  assert.deepEqual(labels.map((item) => [item.value, item.label]), [
+    ["this.lastTrain", "внутреннее поле"],
+    ["this.arrived", "публичное поле"],
   ]);
 });
 
@@ -72,16 +73,20 @@ test("адрес другого блока отдаёт только публи�
   assert.equal(sections.items.some((item) => item.value === "South" && item.label === "раздел"), true);
 });
 
-test("класс EventCombinator сохраняет прежний API", () => {
-  const source = "export class Arrival extends EventCombinator {\n  main() {\n    this.pul\n  }\n}\n";
-  const found = namesAt(source, "this.pul");
-  assert.equal(found.items.some((item) => item.name === "this.pulse"), true);
+test("класс EventCombinator предлагает send и не предлагает снятые методы", () => {
+  const source = "export class Arrival extends EventCombinator {\n  main() {\n    this.sen\n  }\n}\n";
+  const found = namesAt(source, "this.sen");
+  assert.equal(found.items.some((item) => item.name === "this.send"), true);
+  assert.equal(found.items.some((item) => item.name === "this.pulse"), false);
+  assert.equal(found.items.some((item) => item.name === "this.setOutput"), false);
+  assert.equal(found.items.some((item) => item.name === "this.random"), false);
   const body = "export class Arrival extends EventCombinator {\n  \n}\n";
   const caret = body.indexOf("{\n  ") + "{\n  ".length;
   const init = eventCompletion(body, caret);
   assert.equal(init.items.some((item) => item.name === "init"), true);
   assert.equal(init.items.some((item) => item.name === "main"), true);
   assert.equal(init.items.some((item) => item.name === "EventCombinator"), true);
+  assert.equal(init.items.some((item) => item.name === "this.state"), true);
 });
 
 test("сценарий предлагает канонические сигналы, методы сети и заготовки своих полей", () => {
@@ -141,7 +146,8 @@ test("префиксы Network, Signal, this, фазы и раздела рас�
   const wired = network.text.slice(0, withWire.anchor.range.start) + chosen.token + network.text.slice(withWire.anchor.range.end);
   const dotted = `${wired.slice(0, withWire.anchor.range.start + chosen.cursor)}.`;
   const calls = eventCompletion(dotted, dotted.length, dotted.length, [{ name: "red_1", color: "red" }]);
-  assert.equal(calls.items.some((item) => item.value === "set"), true);
+  const setCall = calls.items.find((item) => item.value === "set");
+  assert.equal(setCall.label, "set(signal, value = 1); вызов set(signal)");
   const manual = placed(body.replace("    \n  }\n  after", "    Network.\n  }\n  after"), "Network.", [{ name: "green_1", color: "green" }]);
   assert.equal(manual.context.kind, "network");
   assert.equal(manual.items.some((item) => item.value === "green_1"), true);
@@ -220,7 +226,7 @@ test("if, for и методы блока вставляются один раз 
   const foreign = placed(beta, "this.").items.map((item) => item.name);
   assert.equal(foreign.includes("this.other"), true);
   assert.equal(foreign.includes("this.update"), false);
-  assert.equal(foreign.includes("this.state"), true);
+  assert.equal(foreign.includes("this.state"), false);
   const ready = "Alpha {\n  before() {\n    this.update()\n  }\n  update() {}\n}\n";
   const same = inserted(ready, "this.update", (item) => item.value === "this.update");
   assert.equal(same.applied.token, "this.update");

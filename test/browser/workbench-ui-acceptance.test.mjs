@@ -312,7 +312,7 @@ test("сквозная приёмка рабочего пространства"
     await addFolder(page, "Станции", "Грузовые");
     await addSection(page, "Грузовые", LONG_NAME);
     await openSection(page, LONG_NAME);
-    await fillScheme(page, `${constant("north", "green_1", 2)}\nevent note = new EventCombinator({\n  run: { every_tick: true, input_changed: false },\n  state: {}\n})`);
+    await fillScheme(page, `${constant("north", "green_1", 2)}\nevent note = new EventCombinator({\n  \n  state: {}\n})`);
     await fillEvent(page, "export class Note extends EventCombinator {\n  main() {}\n}\n");
     await addSection(page, "Грузовые", "South");
     await openSection(page, "South");

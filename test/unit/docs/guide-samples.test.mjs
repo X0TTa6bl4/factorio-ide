@@ -128,7 +128,7 @@ test("подсветка не меняет текст примеров конф�
   assert.equal(script.map((part) => part.text).join(""), ARRIVAL_SOURCE);
   const tabbed = "Feed {\n\tbefore() {}\n}\n";
   assert.equal(paintJavaScript(tabbed).map((part) => part.text).join(""), tabbed);
-  assert.ok(script.some((part) => part.className === "method" && part.text === "after"));
+  assert.ok(script.some((part) => part.className === "method" && part.text === "main"));
   assert.equal(exampleLanguage("{ red: true, green: false, signal: Signal.Signals.signal_A }"), "configuration");
   assert.equal(exampleLanguage("wire red_1 { }"), "");
   assert.equal(exampleLanguage("Constant({ enabled: true, red_output: red_1 })"), "configuration");

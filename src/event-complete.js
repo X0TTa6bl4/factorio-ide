@@ -15,15 +15,7 @@ const API = [
   { name: "this.messages.getAll", label: "все новые за тик" },
   { name: "this.messages.getLast", label: "последнее за прогон" },
   { name: "this.messages.getNew", label: "последнее новое" },
-  { name: "this.readSignal", label: "чтение канала" },
-  { name: "this.readSignals", label: "чтение входов" },
-  { name: "this.setOutput", label: "удерживаемый выход" },
-  { name: "this.clearOutput", label: "очистить выход" },
-  { name: "this.pulse", label: "импульс" },
-  { name: "this.wakeAt", label: "пробуждение" },
-  { name: "this.cancelWake", label: "снять пробуждение" },
   { name: "this.send", label: "сообщение" },
-  { name: "this.random", label: "ГСЧ модели" },
   { name: "init", label: "начальная граница" },
   { name: "before", label: "до расчёта комбинаторов" },
   { name: "main", label: "шаг" },
@@ -38,12 +30,35 @@ const DECLARATION = [
 ];
 
 const NETWORK_METHODS = [
-  ["get", "значение сигнала"], ["read", "снимок сети"], ["set", "удержать сигнал"],
-  ["pulse", "импульс"], ["clear", "снять вклад блока"],
+  ["get", "значение сигнала", ["signal"]],
+  ["read", "снимок сети", []],
+  ["set", "set(signal, value = 1); вызов set(signal)", ["signal"]],
+  ["pulse", "импульс", ["signal", "value"]],
+  ["clear", "снять вклад блока", []],
 ];
+
+const DIRECT_CALLS = new Map([
+  ["this.send", ["target", "message"]],
+  ["this.messages.getAll", []],
+  ["this.messages.getLast", []],
+  ["this.messages.getNew", []],
+]);
+
+/** Обязательные аргументы прямого вызова `Network.<сеть>` или встроенного API. */
+export function requiredEventArguments(parts) {
+  if (!Array.isArray(parts)) return null;
+  if (parts[0] === "Network" && parts.length === 3) {
+    const row = NETWORK_METHODS.find(([name]) => name === parts[2]);
+    if (!row) return null;
+    return { method: row[0], required: row[2] };
+  }
+  const required = DIRECT_CALLS.get(parts.join("."));
+  if (!required) return null;
+  return { method: parts.at(-1), required };
+}
 let signalPaths;
 
-const RETIRED = new Set(["init", "main", "EventCombinator", "this.peers", "peers", "receiver", "this.receiver"]);
+const RETIRED = new Set(["init", "main", "EventCombinator", "this.peers", "peers", "receiver", "this.receiver", "this.state"]);
 
 export function eventCompletion(text, start, end = start, wires = [], catalog = null) {
   const from = clamp(text, Math.min(start, end));
@@ -92,14 +107,12 @@ export function eventCompletion(text, start, end = start, wires = [], catalog = 
       anchor: emptyAnchor(to, from),
     };
   }
-  const state = place.kind === "method" ? stateQuery(text, span) : null;
-  if (state) return stateCompletion(from, to, state, place.fields);
   const address = addressQuery(text, span, catalog);
   if (address) return addressCompletion(from, to, address);
   const sourceApi = place.format === "declarations" ? API.filter((item) => !RETIRED.has(item.name)) : API;
   const items = sourceApi.filter((item) => matches(item.name, span.query)).map((item) => {
-    const call = /^this\.(?:readSignal|readSignals|setOutput|clearOutput|pulse|wakeAt|cancelWake|send|random|messages\.get(?:All|Last|New))$/u.test(item.name);
-    return call ? { ...item, call, arguments: !/^this\.(?:random|messages\.)/u.test(item.name) } : item;
+    const call = /^this\.(?:send|messages\.get(?:All|Last|New))$/u.test(item.name);
+    return call ? { ...item, call, arguments: !/^this\.messages\./u.test(item.name) } : item;
   });
   if (place.kind === "method") {
     for (const name of place.methods ?? []) {
@@ -113,6 +126,17 @@ export function eventCompletion(text, start, end = start, wires = [], catalog = 
         label: "метод блока",
         call: true,
         arguments: true,
+      });
+    }
+    for (const field of place.fields ?? []) {
+      const full = `this.${field.name}`;
+      if (items.some((item) => item.name === full) || !matches(full, span.query)) continue;
+      items.push({
+        kind: "field",
+        name: full,
+        value: full,
+        display: full,
+        label: field.public ? "публичное поле" : "внутреннее поле",
       });
     }
     if (!span.query.includes(".")) {
@@ -232,55 +256,6 @@ function segmentRange(span, tail) {
   const end = span.end;
   const start = tail.length === 0 && end > caret ? caret : end - tail.length;
   return { start, end };
-}
-
-function stateQuery(text, span) {
-  if (!span.query.startsWith("this.state.")) return null;
-  const tail = span.query.slice("this.state.".length);
-  const range = segmentRange(span, tail);
-  return { tail, range, slice: text.slice(range.start, range.end) };
-}
-
-function stateCompletion(from, to, state, fields) {
-  const items = (fields ?? [])
-    .filter((field) => startsFold(field.name, state.tail))
-    .sort((left, right) => compareText(left.name, right.name))
-    .map((field) => ({
-      kind: "field",
-      name: field.name,
-      value: field.name,
-      label: field.public ? "публичное поле" : "внутреннее поле",
-    }));
-  const range = state.range;
-  const context = {
-    kind: "state",
-    query: state.tail,
-    range,
-    caret: to,
-    selectionStart: from,
-    selectionEnd: to,
-    color: null,
-    owner: "this.state",
-    field: null,
-    role: null,
-    slice: state.slice,
-  };
-  return {
-    items,
-    context,
-    anchor: {
-      caret: to,
-      selectionStart: from,
-      selectionEnd: to,
-      slice: state.slice,
-      kind: "state",
-      color: null,
-      owner: "this.state",
-      field: null,
-      role: null,
-      range,
-    },
-  };
 }
 
 function listedWires(wires) {

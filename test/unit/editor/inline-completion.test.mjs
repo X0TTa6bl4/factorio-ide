@@ -191,18 +191,21 @@ test("устаревшие revision, диапазон и курсор не со�
 });
 
 test("сценарий подсказывает API и не переносит грамматику конфигурации", () => {
-  const call = eventCompletion("this.pul", "this.pul".length);
-  assert.equal(call.items.some((item) => item.name === "this.pulse"), true);
+  const call = eventCompletion("this.sen", "this.sen".length);
+  assert.equal(call.items.some((item) => item.name === "this.send"), true);
+  assert.equal(call.items.some((item) => item.name === "this.pulse"), false);
   assert.equal(call.items.some((item) => item.name === "Arithmetic"), false);
   const dot = eventCompletion("this.", "this.".length);
-  assert.equal(dot.items.some((item) => item.name === "this.setOutput"), true);
+  assert.equal(dot.items.some((item) => item.name === "this.send"), true);
+  assert.equal(dot.items.some((item) => item.name === "this.setOutput"), false);
   assert.equal(dot.items.some((item) => item.name.includes("red_input")), false);
   const comment = eventCompletion("// this.set", "// this.set".length);
   assert.equal(comment.context.kind, "none");
   assert.equal(comment.items.length, 0);
-  const word = eventCompletion("  setOu", "  setOu".length);
-  assert.equal(word.context.slice, "setOu");
-  assert.equal(word.items.some((item) => item.name === "this.setOutput"), true);
+  const word = eventCompletion("  sen", "  sen".length);
+  assert.equal(word.context.slice, "sen");
+  assert.equal(word.items.some((item) => item.name === "this.send"), true);
+  assert.equal(word.items.some((item) => item.name === "this.setOutput"), false);
 });
 
 test("после точки подпись — следующий сегмент, вставка достраивает путь", () => {
@@ -614,15 +617,17 @@ test("префикс типа, сигнала и события не завис�
   assert.equal(absent.some((item) => item.name === "null"), true);
   assert.equal(absent.some((item) => item.name === "red_new"), false);
 
-  for (const source of ["this.pul", "THIS.PUL", "this.PUL", "PUL"]) {
+  for (const source of ["this.sen", "THIS.SEN", "this.SEN", "SEN"]) {
     const found = eventCompletion(source, source.length);
-    assert.equal(found.items.some((item) => item.name === "this.pulse"), true);
+    assert.equal(found.items.some((item) => item.name === "this.send"), true);
+    assert.equal(found.items.some((item) => item.name === "this.pulse"), false);
     assert.equal(found.context.query, source);
     assert.equal(found.context.slice, source);
   }
-  const member = eventCompletion("  SETOU", "  SETOU".length);
-  assert.equal(member.context.slice, "SETOU");
-  assert.equal(member.items.some((item) => item.name === "this.setOutput"), true);
+  const member = eventCompletion("  SEND", "  SEND".length);
+  assert.equal(member.context.slice, "SEND");
+  assert.equal(member.items.some((item) => item.name === "this.send"), true);
+  assert.equal(member.items.some((item) => item.name === "this.setOutput"), false);
   assert.equal(member.items.some((item) => item.name === "Arithmetic"), false);
 });
 

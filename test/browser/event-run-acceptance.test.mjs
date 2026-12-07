@@ -155,8 +155,10 @@ test("контрольный прогон на 1440 и 390: индексы, но
     assert.equal(await channelValue(page, "signal-A"), "0");
     await stepTo(page, 11);
     assert.equal(await channelValue(page, "signal-C"), "1");
-    assert.equal(await channelValue(page, "signal-D"), "2");
+    assert.equal(await channelValue(page, "signal-D"), null);
     assert.equal(await channelValue(page, "signal-E"), "7");
+    await stepTo(page, 12);
+    assert.equal(await channelValue(page, "signal-D"), "2");
     assert.equal(await signalRow(page, "signal-A").locator("[data-signal-disclosure]").getAttribute("aria-expanded"), "true");
     await page.screenshot({ path: path.join(media, "acceptance-1440.png") });
 

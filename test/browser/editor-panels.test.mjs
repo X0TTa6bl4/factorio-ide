@@ -247,8 +247,6 @@ test("три представления одной страницы держат
       await page.locator("#event-settings").evaluate((node) => {
         node.open = true;
       });
-      await page.locator("#event-every-tick").uncheck();
-      assert.equal(await page.locator("#event-every-tick").isChecked(), false);
       const withRun = await page.locator("#document").inputValue();
       assert.equal(withRun, editedScheme);
       assert.equal(withRun.includes("every_tick"), false);
@@ -266,7 +264,6 @@ test("три представления одной страницы держат
       assert.equal(await page.locator("#document").inputValue(), editedScheme);
       await page.locator("#undo").click();
       assert.equal(await page.locator("#document").inputValue(), scheme);
-      assert.equal(await page.locator("#event-every-tick").isChecked(), false);
       assert.match(await page.locator("#event-source").inputValue(), /\/\/ mark/);
       await page.locator("[data-work-view='events']").click();
       const savedScheme = await page.locator("#document").inputValue();
@@ -280,7 +277,7 @@ test("три представления одной страницы держат
         const stored = JSON.parse(raw);
         return stored.scheme?.includes("signal_clock")
           && stored.scenario?.source?.includes("// mark")
-          && stored.scenario?.everyTick === false;
+          && stored.scenario?.everyTick === true;
       }, draftKey);
       const stored = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), draftKey);
       assert.equal(stored.scheme.includes("// mark"), false);
@@ -290,11 +287,7 @@ test("три представления одной страницы держат
       assert.equal(await page.locator("#document").inputValue(), savedScheme);
       assert.match(await page.locator("#event-source").inputValue(), /Block \{/);
       assert.match(await page.locator("#event-source").inputValue(), /\/\/ mark/);
-      assert.equal(await page.locator("#event-every-tick").isChecked(), false);
       assert.equal(await page.locator("#tick-value").textContent(), "—");
-      await page.locator("#event-every-tick").evaluate((node) => {
-        node.checked = true;
-      });
 
       await page.locator("[data-work-view='events']").click();
       const circuitTick = await page.locator("#tick-value").textContent();

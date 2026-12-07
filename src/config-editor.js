@@ -483,6 +483,14 @@ export function createConfigurationEditor(options = {}) {
       for (const device of circuit.devices) {
         if (!(device instanceof EventCombinator)) continue;
         circuit.setEventBindings(device, byId.get(circuit.deviceId(device)) ?? []);
+        const catalog = [];
+        const seen = new Set();
+        for (const network of circuit.networks) {
+          if (!parseNetworkName(network.name) || seen.has(network.name)) continue;
+          seen.add(network.name);
+          catalog.push({ name: network.name, network });
+        }
+        if (catalog.length > 0) circuit.setEventNetworks(device, catalog);
       }
       const runtimePlan = eventRuntime() ?? { ok: true, mode: "plain" };
       if (runtimePlan.ok === false) {

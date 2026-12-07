@@ -16,10 +16,8 @@ const SCHEME = `constant feed = new Constant({
 `;
 
 const NORTH = `Loop {
-  before() {
+  main() {
     if (this.tick === 4) this.send(self.Loop, { type: "self", data: { n: 1 } });
-  }
-  after() {
     const message = this.messages.getNew();
     if (this.tick === 5 && message?.type === "self" && this.messages.getNew() === message) {
       Network.green_1.set(Signal.Signals.signal_E, 1);
@@ -28,19 +26,16 @@ const NORTH = `Loop {
 }
 
 Inbox {
-  before() {
+  main() {
     const all = this.messages.getAll();
     const fresh = this.messages.getNew();
     if (this.tick === 5 && all.length === 3 && fresh === all[2] && this.messages.getNew() === fresh && this.messages.getLast() === fresh) {
-      this.state.seen = fresh.type;
+      this.seen = fresh.type;
       Network.green_1.set(Signal.Signals.signal_A, 3);
     }
-    if (this.tick === 6 && this.messages.getNew() === null && this.messages.getLast()?.type === this.state.seen) {
+    if (this.tick === 6 && this.messages.getNew() === null && this.messages.getLast()?.type === this.seen) {
       Network.green_1.set(Signal.Signals.signal_B, 1);
     }
-  }
-  after() {
-    const all = this.messages.getAll();
     if (this.tick === 5 && all.length === 3 && this.messages.getNew() === all[2] && this.messages.getAll() === all) {
       Network.green_1.set(Signal.Signals.signal_D, 1);
     }
@@ -49,16 +44,16 @@ Inbox {
 `;
 
 const SOUTH = `Ping {
-  before() {
-    if (this.tick === 4) this.send(Main.Inbox, { type: "south", data: { n: 2 } });
-  }
-  after() {
-    if (this.tick === 4) this.send(Main.Inbox, { type: "after", data: { n: 3 } });
+  main() {
+    if (this.tick === 4) {
+      this.send(Main.Inbox, { type: "south", data: { n: 2 } });
+      this.send(Main.Inbox, { type: "after", data: { n: 3 } });
+    }
   }
 }
 
 Echo {
-  before() {
+  main() {
     if (this.tick === 4) this.send(Main.Inbox, { type: "echo", data: { n: 4 } });
   }
 }

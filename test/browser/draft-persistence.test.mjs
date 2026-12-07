@@ -65,8 +65,6 @@ test("текст схемы и сценарий живут после reload, з
       node.open = true;
     });
     await first.page.locator("#event-source").fill("export class Kept {\n  main() { globalThis.__draftRan = true; }\n}\n");
-    await first.page.locator("#event-every-tick").uncheck();
-    await first.page.locator("#event-input-changed").check();
     await first.page.locator("#event-state-json").fill('{"kept":true}');
     await first.page.waitForFunction((key) => {
       const raw = localStorage.getItem(key);
@@ -74,8 +72,8 @@ test("текст схемы и сценарий живут после reload, з
       const body = JSON.parse(raw);
       return body.scheme === "Arithmetic({\n"
         && body.scenario.source.includes("class Kept")
-        && body.scenario.everyTick === false
-        && body.scenario.inputChanged === true
+        && body.scenario.everyTick === true
+        && body.scenario.inputChanged === false
         && body.scenario.stateText === '{"kept":true}'
         && body.scenario.timeoutMs === "1000";
     }, draftStorageKey("/"));
@@ -85,8 +83,6 @@ test("текст схемы и сценарий живут после reload, з
     assert.equal(await second.page.locator("#document").inputValue(), invalid);
     await second.page.locator("[data-work-view='events']").click();
     assert.match(await second.page.locator("#event-source").inputValue(), /class Kept/);
-    assert.equal(await second.page.locator("#event-every-tick").isChecked(), false);
-    assert.equal(await second.page.locator("#event-input-changed").isChecked(), true);
     assert.equal(await second.page.locator("#event-state-json").inputValue(), '{"kept":true}');
     assert.equal(await second.page.locator("#tick-value").textContent(), "—");
     assert.equal(await second.page.evaluate(() => globalThis.__draftRan), undefined);
@@ -755,7 +751,7 @@ Constant({ enabled: true, red_output: red_main, signals: [{ signal: Signal.Signa
         && document.querySelector("#document-state")?.textContent === "Код проверен";
     });
     assert.equal(await page.locator("#document").inputValue(), CONFIGURATION_EXAMPLE);
-    assert.match(await page.locator("#event-source").inputValue(), /^Block \{\n  before\(\) \{\n  \}\n\n  after\(\) \{\n  \}\n\}\n/);
+    assert.match(await page.locator("#event-source").inputValue(), /^Block \{\n  main\(\) \{\n  \}\n\}\n/);
     await page.locator("#step").click();
     await page.waitForFunction(() => document.querySelector("#live-signals [data-network='red_1'][data-channel='signal-clock']"));
     assert.equal(await page.locator("#live-signals [data-network='green_1']").count(), 0);

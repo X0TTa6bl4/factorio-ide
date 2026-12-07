@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { Arithmetic, Circuit, Constant, EventCombinator, Signal } from "../../../src/index.js";
+import { Arithmetic, Circuit, Constant, EventCombinator, Network, Signal } from "../../../src/index.js";
 
 const A = Signal.Signals.signal_A;
 const B = Signal.Signals.signal_B;
@@ -162,13 +162,15 @@ test("FIRST-3 отключённые входы и A+5 дают B на след�
 test("импульс события меняет вход арифметического на границе, сумма появляется ещё через тик", async () => {
   class Pulse extends EventCombinator {
     main() {
-      if (this.tick === 0) this.pulse(output(true, false, [count(A, 3)]), 1);
+      if (this.tick === 0) Network.red_1.pulse(A, 3, 1);
     }
   }
   const circuit = new Circuit();
   const red = circuit.network("red_1");
   const green = circuit.network("green_1");
-  circuit.add(new Pulse({ red_output: red }));
+  const pulse = new Pulse({});
+  circuit.add(pulse);
+  circuit.setEventNetworks(pulse, [{ name: "red_1", network: red }]);
   circuit.add(new Arithmetic({
     red_input: red,
     green_output: green,
@@ -189,15 +191,16 @@ test("импульс события меняет вход арифметичес
 test("FIRST-2 событие и Constant складываются на t0 независимо от порядка", async () => {
   class Seed extends EventCombinator {
     init() {
-      this.setOutput(output(true, false, [count(A, 2)]));
+      Network.red_1.set(A, 2);
     }
   }
   async function read(firstEvent) {
     const circuit = new Circuit();
     const red = circuit.network("red_1");
     const source = new Constant({ enabled: true, red_output: red, signals: [count(A, 3)] });
-    const event = new Seed({ red_output: red, run: { every_tick: false, input_changed: false } });
+    const event = new Seed({});
     for (const device of firstEvent ? [event, source] : [source, event]) circuit.add(device);
+    circuit.setEventNetworks(event, [{ name: "red_1", network: red }]);
     const simulation = await circuit.createSimulation();
     return simulation.read(red, A);
   }
@@ -215,7 +218,7 @@ test("сообщение видно на следующей границе, пе
   class Receiver extends EventCombinator {
     main() {
       if (this.messages.getNew() === null) return;
-      this.setOutput(output(true, false, [count(A, 3)]));
+      Network.red_1.set(A, 3);
     }
   }
   async function run(order) {
@@ -223,7 +226,7 @@ test("сообщение видно на следующей границе, пе
     const red = circuit.network("red_1");
     const green = circuit.network("green_1");
     const sender = new Sender({});
-    const receiver = new Receiver({ red_output: red });
+    const receiver = new Receiver({});
     const arithmetic = new Arithmetic({
       red_input: red,
       green_output: green,
@@ -235,6 +238,7 @@ test("сообщение видно на следующей границе, пе
     const devices = { sender, receiver, arithmetic };
     targets.set(sender, receiver);
     for (const name of order) circuit.add(devices[name]);
+    circuit.setEventNetworks(receiver, [{ name: "red_1", network: red }]);
     const simulation = await circuit.createSimulation();
     const points = [];
     for (let index = 0; index < 4; index += 1) {
@@ -279,7 +283,7 @@ test("ошибка сценария не публикует частичный �
     operation: SUM,
     return: B,
   }));
-  circuit.add(new Boom({ red_input: red }));
+  circuit.add(new Boom({}));
   const simulation = await circuit.createSimulation();
   await assert.rejects(simulation.step(), (error) => {
     assert.equal(error.code, "script-error");

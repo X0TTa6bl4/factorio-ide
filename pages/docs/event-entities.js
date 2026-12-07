@@ -3,9 +3,9 @@
 export const ARRIVAL_SOURCE = `Arrival {
   public arrived = false;
 
-  after() {
+  main() {
     if (this.tick === 1) {
-      this.state.arrived = true;
+      this.arrived = true;
       Network.red_1.set(Signal.Signals.signal_A, 1);
     }
   }
@@ -15,13 +15,13 @@ export const ARRIVAL_SOURCE = `Arrival {
 export const STATION_SOURCE = `Station {
   public trainPresent = false;
 
-  after() {
+  main() {
     if (this.tick === 2) {
-      this.state.trainPresent = true;
+      this.trainPresent = true;
       Network.red_1.set(Signal.Signals.signal_T, 1);
     }
     if (this.tick === 6) {
-      this.state.trainPresent = false;
+      this.trainPresent = false;
       Network.red_1.clear();
     }
   }
@@ -32,13 +32,13 @@ export const TRAIN_SOURCE = `Train {
   public position = "station";
   until = 3;
 
-  after() {
-    if (this.tick === this.state.until) {
-      const atStation = this.state.position === "station";
-      this.state.position = atStation ? "transit" : "station";
-      this.state.until = this.tick + (atStation ? 4 : 3);
+  main() {
+    if (this.tick === this.until) {
+      const atStation = this.position === "station";
+      this.position = atStation ? "transit" : "station";
+      this.until = this.tick + (atStation ? 4 : 3);
     }
-    Network.red_1.set(Signal.Signals.signal_T, this.state.position === "station" ? 1 : 0);
+    Network.red_1.set(Signal.Signals.signal_T, this.position === "station" ? 1 : 0);
   }
 }
 `;
@@ -46,10 +46,10 @@ export const TRAIN_SOURCE = `Train {
 export const STORAGE_SOURCE = `Storage {
   public amount = 100;
 
-  after() {
-    if (this.tick === 3) this.state.amount += 40;
-    if (this.tick === 6) this.state.amount -= 60;
-    Network.red_1.set(Signal.Intermediate.iron_plate, this.state.amount);
+  main() {
+    if (this.tick === 3) this.amount += 40;
+    if (this.tick === 6) this.amount -= 60;
+    Network.red_1.set(Signal.Intermediate.iron_plate, this.amount);
   }
 }
 `;
@@ -57,8 +57,8 @@ export const STORAGE_SOURCE = `Storage {
 export const LAMP_SOURCE = `Lamp {
   public lit = false;
 
-  after() {
-    this.state.lit = Network.red_1.get(Signal.Signals.signal_A) > 0;
+  main() {
+    this.lit = Network.red_1.get(Signal.Signals.signal_A) > 0;
   }
 }
 `;
@@ -81,13 +81,12 @@ export const PHASE_SCHEME = `Arithmetic({
 `;
 
 export const PHASE_SOURCE = `Feed {
-	before() {
-		if (this.tick === 10) Network.green_1.set(Signal.Signals.signal_A, 1);
-	}
-
-	after() {
-		this.state.b = Network.green_1.get(Signal.Signals.signal_B);
-		if (this.tick === 10) Network.green_1.set(Signal.Signals.signal_C, 7);
+	main() {
+		this.b = Network.green_1.get(Signal.Signals.signal_B);
+		if (this.tick === 10) {
+			Network.green_1.set(Signal.Signals.signal_A, 1);
+			Network.green_1.set(Signal.Signals.signal_C, 7);
+		}
 	}
 }
 `;
@@ -98,32 +97,29 @@ export const DISPATCHER_SOURCE = `Dispatcher {
   seenT = 0;
   edgeT = null;
 
-  before() {
-    if (!this.state.station) {
+  main() {
+    if (!this.station) {
       const signal = Signal.Signals.signal_A;
       if (Network.green_ready_a.get(signal) !== 0) {
-        this.state.station = "a";
+        this.station = "a";
         Network.red_pick_a.set(Signal.Signals.signal_C, 1);
       } else if (Network.green_ready_b.get(signal) !== 0) {
-        this.state.station = "b";
+        this.station = "b";
         Network.red_pick_b.set(Signal.Signals.signal_C, 1);
       }
     }
     const input = Network.green_1.get(Signal.Signals.signal_C);
-    if (this.state.seenC === 0 && input !== 0) {
+    if (this.seenC === 0 && input !== 0) {
       Network.red_4.pulse(Signal.Signals.signal_B, 1);
     }
-    this.state.seenC = input;
+    this.seenC = input;
     if (this.tick === 14) Network.green_2.pulse(Signal.Signals.signal_A, 1);
-    if (this.state.edgeT !== null && this.tick + 1 === this.state.edgeT + 5) {
+    if (this.edgeT !== null && this.tick + 1 === this.edgeT + 5) {
       Network.red_7.pulse(Signal.Signals.signal_C, 1);
     }
-  }
-
-  after() {
     const train = Network.green_5.get(Signal.Signals.signal_T);
-    if (this.state.seenT === 0 && train !== 0) this.state.edgeT = this.tick;
-    this.state.seenT = train;
+    if (this.seenT === 0 && train !== 0) this.edgeT = this.tick;
+    this.seenT = train;
   }
 }
 `;

@@ -20,10 +20,9 @@ function worker(scriptUrl, timeoutMs) {
 async function trace() {
   const circuit = new Circuit();
   const red = circuit.network("red_1");
-  circuit.add(new HoldPulse({
-    red_output: red,
-    run: { every_tick: false, input_changed: false },
-  }));
+  const pulse = new HoldPulse({});
+  circuit.add(pulse);
+  circuit.setEventNetworks(pulse, [{ name: "red_1", network: red }]);
   const simulation = await circuit.createSimulation({
     executor: await worker("./trace-devices.js", 1000),
   });
@@ -68,8 +67,8 @@ async function shared() {
   const engineHref = new URL("../../../src/index.js", import.meta.url).href;
   const source = `export class Relay extends EventCombinator {
   main() {
-    const value = this.readSignal(Signal.Signals.signal_A, { red: true, green: false });
-    this.setOutput({ red: false, green: true, signals: [{ signal: Signal.Signals.signal_B, constant: value }] });
+    const value = Network.red_1.get(Signal.Signals.signal_A);
+    Network.green_1.set(Signal.Signals.signal_B, value);
   }
 }
 `;
@@ -78,11 +77,11 @@ async function shared() {
   const mid = circuit.network("green_1");
   const out = circuit.network("green_2");
   circuit.add(new Constant({ enabled: true, red_output: red, signals: [{ signal: A, constant: 4 }] }));
-  const event = circuit.add(new EventCombinator({
-    red_input: red,
-    green_output: mid,
-    run: { every_tick: true, input_changed: false },
-  }));
+  const event = circuit.add(new EventCombinator({}));
+  circuit.setEventNetworks(event, [
+    { name: "red_1", network: red },
+    { name: "green_1", network: mid },
+  ]);
   circuit.add(new Decider({
     green_input: mid,
     green_output: out,

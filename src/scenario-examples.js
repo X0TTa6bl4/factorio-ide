@@ -24,52 +24,41 @@ const WIRES = STATION_WIRES;
 
 function pulseFragment(network) {
   return `if (this.nextTick === ${PULSE_TICK}) {
-  this.pulse({
-    network: ${JSON.stringify(network)},
-    signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]
-  }, 1);
+  Network.${network}.pulse(Signal.Signals.signal_A, 1, 1);
 }`;
 }
 
+function counterFragment() {
+  return `this.n = (this.n ?? 0) + 1;`;
+}
+
 function edgeFragment() {
-  return `const appeared = this.readSignal(Signal.Signals.signal_C, ${JSON.stringify(WIRES.inputC)});
+  return `const appeared = Network.${WIRES.inputC}.get(Signal.Signals.signal_C);
 if ((this.state.seenC ?? 0) === 0 && appeared !== 0) {
-  this.pulse({
-    network: ${JSON.stringify(WIRES.edgeB)},
-    signals: [{ signal: Signal.Signals.signal_B, constant: 1 }]
-  }, 1);
+  Network.${WIRES.edgeB}.pulse(Signal.Signals.signal_B, 1, 1);
 }
 this.state.seenC = appeared;`;
 }
 
 function delayFragment() {
-  return `const train = this.readSignal(Signal.Signals.signal_T, ${JSON.stringify(WIRES.inputT)});
+  return `const train = Network.${WIRES.inputT}.get(Signal.Signals.signal_T);
 if ((this.state.seenT ?? 0) === 0 && train !== 0) {
   this.state.edgeT = this.tick;
-  this.wakeAt(this.tick + ${DELAY_TICKS - 1});
 }
 this.state.seenT = train;
 if (this.state.edgeT != null && this.nextTick === this.state.edgeT + ${DELAY_TICKS}) {
-  this.pulse({
-    network: ${JSON.stringify(WIRES.delayC)},
-    signals: [{ signal: Signal.Signals.signal_C, constant: 1 }]
-  }, 1);
+  Network.${WIRES.delayC}.pulse(Signal.Signals.signal_C, 1, 1);
 }`;
 }
 
 function selectFragment() {
   return `if (!this.state.station) {
-  const readyA = this.readSignal(Signal.Signals.signal_A, ${JSON.stringify(WIRES.readyA)});
-  const readyB = this.readSignal(Signal.Signals.signal_A, ${JSON.stringify(WIRES.readyB)});
+  const readyA = Network.${WIRES.readyA}.get(Signal.Signals.signal_A);
+  const readyB = Network.${WIRES.readyB}.get(Signal.Signals.signal_A);
   if (readyA !== 0) this.state.station = "a";
   else if (readyB !== 0) this.state.station = "b";
-  const wire = this.state.station === "a" ? ${JSON.stringify(WIRES.pickA)} : this.state.station === "b" ? ${JSON.stringify(WIRES.pickB)} : "";
-  if (wire) {
-    this.setOutput({
-      network: wire,
-      signals: [{ signal: Signal.Signals.signal_C, constant: 1 }]
-    });
-  }
+  if (this.state.station === "a") Network.${WIRES.pickA}.set(Signal.Signals.signal_C, 1);
+  else if (this.state.station === "b") Network.${WIRES.pickB}.set(Signal.Signals.signal_C, 1);
 }`;
 }
 
@@ -79,6 +68,13 @@ function indent(text, spaces) {
 }
 
 export const SCENARIO_TEMPLATES = Object.freeze([
+  Object.freeze({
+    id: "counter",
+    title: "Счётчик",
+    hint: "Каждый шаг увеличивает поле n на 1. На тике 0 значение ещё не записано, после первого шага n равно 1.",
+    needsOutput: false,
+    text: () => counterFragment(),
+  }),
   Object.freeze({
     id: "pulse",
     title: "Импульс на тике 15",
@@ -213,7 +209,6 @@ Decider({
 })
 ${includeLegacyEvent ? `
 event dispatcher = new EventCombinator({
-  run: { every_tick: true, input_changed: false },
   state: {}
 })
 ` : ""}`;

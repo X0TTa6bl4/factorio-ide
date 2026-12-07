@@ -1,7 +1,7 @@
 /** Граница Worker: снимок prepare уходит в сценарий, назад возвращаются правки. */
 
 import { ConfigError, RuntimeError } from "./errors.js";
-import { declaresPhase, EventCombinator } from "./event.js";
+import { EventCombinator } from "./event.js";
 import { cloneRuntimeJson } from "./json-value.js";
 import { runPrepare } from "./scenario.js";
 import { deserializeCounts, serializeCounts } from "./signal-codec.js";
@@ -130,9 +130,8 @@ export function serializeRequest(request) {
           signals: serializeCounts(pulse.signals),
         })),
         rng: view.rng,
-        run: view.run
-          ? { every_tick: view.run.every_tick, input_changed: view.run.input_changed }
-          : null,
+        run: null,
+        event: view.event === true,
         receiverId: view.receiverId ?? null,
       };
       if (Array.isArray(view.bindings)) copy.bindings = view.bindings.map(copyBinding);
@@ -194,9 +193,8 @@ export function deserializeRequest(payload, profile) {
           signals: countList(pulse.signals, profile),
         })),
         rng: view.rng,
-        run: view.run
-          ? { every_tick: view.run.every_tick, input_changed: view.run.input_changed }
-          : null,
+        run: null,
+        event: view.event === true,
         receiverId: view.receiverId ?? null,
       };
       if (Array.isArray(view.bindings)) copy.bindings = view.bindings.map(copyBinding);
@@ -235,8 +233,8 @@ function serializePatch(patch) {
   const copy = {
     id: patch.id,
     state: cloneRuntimeJson(patch.state),
-    rng: patch.rng,
   };
+  if (Object.hasOwn(patch, "rng")) copy.rng = patch.rng;
   if (patch.clear) copy.clear = copyClear(patch.clear);
   if (patch.held) {
     copy.held = {};
@@ -288,8 +286,8 @@ function deserializePatch(patch, profile) {
   const copy = {
     id: patch.id,
     state: cloneRuntimeJson(patch.state),
-    rng: patch.rng,
   };
+  if (Object.hasOwn(patch, "rng")) copy.rng = patch.rng;
   if (patch.clear) copy.clear = copyClear(patch.clear);
   if (patch.held) {
     copy.held = {};
@@ -360,10 +358,6 @@ async function bindScripts(state, message, importModule) {
   return {
     kind: "bound",
     id: message.id,
-    phases: shadows.map((device) => ({
-      before: declaresPhase(device, "before"),
-      after: declaresPhase(device, "after"),
-    })),
   };
 }
 
@@ -371,7 +365,7 @@ function prepareScripts(state, message) {
   if (!state.shadows) throw new RuntimeError("script-unbound", "Сценарий Worker не подключён");
   if (typeof message.profile !== "string") throw new RuntimeError("invalid-result", "Не указан профиль прогона");
   const request = deserializeRequest(message.request, message.profile);
-  const events = request.devices.filter((view) => view.run);
+  const events = request.devices.filter((view) => view.event === true);
   if (events.length !== state.shadows.length) {
     throw new RuntimeError("script-mismatch", "Число сценариев не совпало с модулем devices");
   }
@@ -502,16 +496,9 @@ export async function createWorkerExecutor(worker, options) {
   }
   const settings = readWorkerOptions(options);
   const bridge = createBridge(worker, settings.timeoutMs);
-  const bound = await bridge.roundTrip({ kind: "bind", url: settings.scriptUrl });
-  const phases = Array.isArray(bound?.phases)
-    ? bound.phases.map((item) => ({
-      before: item?.before === true,
-      after: item?.after === true,
-    }))
-    : null;
+  await bridge.roundTrip({ kind: "bind", url: settings.scriptUrl });
   return {
     replayInit: true,
-    ...(phases ? { phases } : {}),
     prepare(request) {
       return bridge.roundTrip({
         kind: "prepare",

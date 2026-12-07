@@ -12,9 +12,10 @@ const executor = await createWorkerExecutor(worker, {
 });
 const circuit = new Circuit();
 const red = circuit.network("red_1");
-const first = new First({ red_output: red, run: { every_tick: true, input_changed: false } });
+const first = new First({});
 circuit.add(first);
-circuit.add(new Second({ run: { every_tick: true, input_changed: false } }));
+circuit.setEventNetworks(first, [{ name: "red_1", network: red }]);
+circuit.add(new Second({}));
 const simulation = await circuit.createSimulation({ executor });
 
 try {

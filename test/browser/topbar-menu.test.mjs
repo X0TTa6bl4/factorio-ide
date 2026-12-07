@@ -181,13 +181,11 @@ test("отмена сохраняет черновик, настройки, ис
     await page.locator("#event-settings").evaluate((node) => {
       node.open = true;
     });
-    await page.locator("#event-every-tick").uncheck();
     await page.locator("#event-state-json").fill('{"kept":1}');
     await page.locator("#event-settings").evaluate((node) => node.close());
     await openMenu(page);
     page.once("dialog", (dialog) => dialog.dismiss());
     await page.getByRole("button", { name: "Очистить проект" }).click();
-    assert.equal(await page.locator("#event-every-tick").isChecked(), false);
     assert.equal(await page.locator("#event-state-json").inputValue(), '{"kept":1}');
     assert.equal(await page.locator("#tick-value").textContent(), tick);
     await page.locator("[data-work-view='code']").click();
@@ -218,7 +216,6 @@ test("подтверждение очищает оба режима, остан�
       await page.locator("#event-settings").evaluate((node) => {
         node.open = true;
       });
-      await page.locator("#event-every-tick").uncheck();
       await page.locator("#event-settings").evaluate((node) => node.close());
       await page.locator("[data-work-view='code']").click();
       await page.locator("#document").fill("temporary draft");
@@ -229,8 +226,7 @@ test("подтверждение очищает оба режима, остан�
       await page.waitForFunction(() => document.querySelector("#document").value.includes("signal_clock"));
       assert.equal(await page.locator("#document").inputValue(), CONFIGURATION_EXAMPLE);
       await page.locator("[data-work-view='events']").click();
-      assert.match(await page.locator("#event-source").inputValue(), /^Block \{\n  before\(\) \{\n  \}\n\n  after\(\) \{\n  \}\n\}\n/);
-      assert.equal(await page.locator("#event-every-tick").isChecked(), true);
+      assert.match(await page.locator("#event-source").inputValue(), /^Block \{\n  main\(\) \{\n  \}\n\}\n/);
       assert.equal(await page.locator("#event-state-json").inputValue(), "{}");
       assert.equal(await page.locator("#tick-value").textContent(), "—");
       assert.equal(await page.locator("#undo").isDisabled(), true);

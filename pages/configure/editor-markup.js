@@ -255,7 +255,7 @@ export function editorMarkup({ home, docs }) {
       <div class="fl-event-sheet__body fl-stack">
         <div class="fl-field">
           <span id="event-example-template-label">Шаблон</span>
-          <div id="event-example-template" class="fl-selectbox" data-select data-event-example-template data-label-id="event-example-template-label" data-value="pulse" data-options="pulse:Импульс на тике 15|edge:B после появления C|delay:C через пять тиков после T"></div>
+          <div id="event-example-template" class="fl-selectbox" data-select data-event-example-template data-label-id="event-example-template-label" data-value="pulse" data-options="counter:Счётчик|pulse:Импульс на тике 15|edge:B после появления C|delay:C через пять тиков после T"></div>
         </div>
         <p class="fl-field__hint" data-event-example-hint>Проверка nextTick === 15 публикует импульс на границе 15. На 14 сигнала нет, на 15 signal-A = 1, на 16 импульс снят.</p>
         <div class="fl-field" data-event-example-pick>
@@ -278,10 +278,7 @@ export function editorMarkup({ home, docs }) {
         <button class="fl-button" type="submit" value="cancel">Закрыть</button>
       </div>
       <div class="fl-event-sheet__body fl-stack">
-        <label class="fl-check"><input id="event-every-tick" data-event-every type="checkbox" checked>Выполнять каждый тик</label>
-        <p class="fl-field__hint">main вызывается на каждой границе, пока включено.</p>
-        <label class="fl-check"><input id="event-input-changed" data-event-changed type="checkbox">Выполнять при изменении входов</label>
-        <p class="fl-field__hint">main вызывается, когда меняется сигнал на проводе из «Читает из».</p>
+        <p class="fl-field__hint">Если у блока есть main(), он вызывается на каждом шаге.</p>
         <label class="fl-field">Начальное состояние (JSON)
           <textarea id="event-state-json" data-event-state class="fl-textarea fl-textarea--compact" spellcheck="false">{}</textarea>
           <span class="fl-field__hint" data-event-state-error hidden>Начальное состояние не является JSON</span>
