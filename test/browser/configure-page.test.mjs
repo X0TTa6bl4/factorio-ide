@@ -387,8 +387,8 @@ test("набор в незаконченном тексте принимает �
     assert.ok(opened.x + opened.width <= viewport.width + 1);
     assert.ok(opened.y + opened.height <= viewport.height + 1);
     await page.keyboard.press("Enter");
-    assert.equal(await area.inputValue(), "Arithmetic({\n\t\n})");
-    assert.equal(await area.evaluate((node) => node.selectionStart), "Arithmetic({\n\t".length);
+    assert.equal(await area.inputValue(), "Arithmetic(\n\t\n)");
+    assert.equal(await area.evaluate((node) => node.selectionStart), "Arithmetic(\n\t".length);
     await page.waitForFunction(() => document.querySelector("[data-suggest='caret'] [data-value='red_input']"));
     await page.keyboard.press("Escape");
 
@@ -676,8 +676,8 @@ test("структурная вставка ведёт от класса к по
       await area.pressSequentially(name.slice(0, 4), { delay: 10 });
       await menu.waitFor({ state: "visible" });
       await page.keyboard.press("Enter");
-      assert.equal(await area.inputValue(), `${name}({\n\t\n})`);
-      assert.equal(await caretOf(), `${name}({\n\t`.length);
+      assert.equal(await area.inputValue(), `${name}(\n\t\n)`);
+      assert.equal(await caretOf(), `${name}(\n\t`.length);
       await page.waitForFunction((field) => {
         const node = document.querySelector("[data-suggest='caret']");
         return node?.matches(":popover-open") && node.querySelector(`[data-value='${field}']`);
@@ -699,7 +699,7 @@ test("структурная вставка ведёт от класса к по
     await area.pressSequentially("Arit", { delay: 10 });
     await menu.waitFor({ state: "visible" });
     await page.keyboard.press("Enter");
-    const scaffold = "Arithmetic({\n\t\n})";
+    const scaffold = "Arithmetic(\n\t\n)";
     const atFields = await caretOf();
     assert.equal(await area.inputValue(), scaffold);
     await page.locator("#undo").click();
@@ -713,12 +713,12 @@ test("структурная вставка ведёт от класса к по
     await page.waitForFunction(() => document.querySelector("[data-suggest='caret'] [data-value='red_input']"));
 
     await menu.locator("[data-value='red_input']").click();
-    assert.equal(await area.inputValue(), "Arithmetic({\n\tred_input: ,\n})");
+    assert.equal(await area.inputValue(), "Arithmetic(\n\tred_input: ,\n)");
     const slot = await caretOf();
     assert.equal((await area.inputValue())[slot], ",");
     await page.waitForFunction(() => document.querySelector("[data-suggest='caret'] [data-value='red_new']"));
     await menu.locator("[data-value='null']").click();
-    assert.equal(await area.inputValue(), "Arithmetic({\n\tred_input: null,\n\t\n})");
+    assert.equal(await area.inputValue(), "Arithmetic(\n\tred_input: null,\n\t\n)");
     const fields = await valuesOf();
     assert.equal(fields.includes("red_input"), false);
     assert.equal(fields.includes("return"), true);

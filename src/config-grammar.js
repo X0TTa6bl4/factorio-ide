@@ -18,7 +18,7 @@ const CALL_KINDS = new Map([
   ["Decider", "decider"],
   ["Selector", "selector"],
 ]);
-const STATEMENT_STARTS = new Set([...STATEMENT_WORDS, ...CALL_KINDS.keys()]);
+const STATEMENT_STARTS = new Set([...STATEMENT_WORDS, ...CALL_KINDS.keys(), "const"]);
 
 function issue(code, message, token, extra = {}) {
   return {
@@ -241,6 +241,10 @@ class Parser {
       this.parsePeers();
       return;
     }
+    if (token.value === "const") {
+      this.parseConfigurationConst();
+      return;
+    }
     if (KINDS.has(token.value)) {
       this.parseDevice();
       return;
@@ -257,13 +261,37 @@ class Parser {
           ? "Вызов произвольной функции в конфигурации запрещён"
           : "Присваивание вне декларации устройства или группы запрещено",
         token,
-        { expected: "Arithmetic({...}) или декларация" },
+        { expected: "Arithmetic(…) или декларация" },
       ));
       this.skipBroken();
       return;
     }
     this.diagnostics.push(issue("syntax", `Неизвестная декларация ${token.value}`, token));
     this.skipBroken();
+  }
+
+  parseConfigurationConst() {
+    const start = this.take();
+    const name = this.expect("ident");
+    if (!name) {
+      this.skipBroken();
+      return;
+    }
+    if (!this.expect("=")) {
+      this.skipBroken();
+      return;
+    }
+    const value = this.parseValue();
+    if (!value) {
+      this.skipBroken();
+      return;
+    }
+    this.statements.push({
+      type: "const",
+      name: name.value,
+      value,
+      range: { start: start.start, end: value.range.end },
+    });
   }
 
   parseRemovedWire() {
@@ -335,24 +363,26 @@ class Parser {
     if (!CALL_KINDS.has(token.value)) return false;
     const next = this.tokens[this.index + 1];
     const after = this.tokens[this.index + 2];
-    return next?.type === "(" || (next?.type === "ident" && after?.type === "(");
+    const opener = next?.type === "ident" ? after?.type : next?.type;
+    return opener === "(";
   }
 
   parseCall() {
     const className = this.take();
-    const named = this.tokens[this.index]?.type === "ident" && this.tokens[this.index + 1]?.type === "("
-      ? this.take()
-      : null;
-    if (!this.expect("(")) {
-      this.skipBroken();
-      return;
-    }
-    const object = this.parseObject();
+    const named = this.peek()?.type === "ident" ? this.take() : null;
+    const open = this.take();
+    const wrapped = this.peek()?.type === "{";
+    const body = wrapped ? this.parseObject() : null;
+    const fields = wrapped ? body.fields : this.parseFields();
     const end = this.expect(")");
-    if (!object) return;
+    const object = body ?? {
+      type: "object",
+      fields,
+      range: { start: open.start, end: end?.end ?? open.end },
+    };
     this.statements.push({
       type: "device",
-      form: "call",
+      form: wrapped ? "call" : "fields",
       kind: CALL_KINDS.get(className.value),
       className: className.value,
       name: named?.value ?? null,

@@ -77,6 +77,9 @@ function statementFormattable(statement, text, blocks) {
   const start = statement?.range?.start;
   const end = statement?.range?.end;
   if (!Number.isInteger(start) || !Number.isInteger(end) || end <= start || end > text.length) return false;
+  if (statement.type === "const") {
+    return statement.value?.range && Number.isInteger(statement.value.range.end) && statement.value.range.end <= end;
+  }
   const tail = text[end - 1];
   const closed = statement.type === "peers" ? tail === "}" : tail === ")";
   if (!closed) return false;
@@ -113,6 +116,15 @@ function printDocument(printer, text, tokens, statements) {
 }
 
 function printStatement(printer, text, tokens, statement) {
+  if (statement.type === "const") {
+    printer.write("const ");
+    const name = identBetween(tokens, statement.name, statement.range.start, statement.value.range.start);
+    if (name) emitSlice(printer, text, name.start, name.end);
+    else printer.write(statement.name);
+    printer.write(" = ");
+    printValue(printer, text, tokens, statement.value, 0, null, null, false, false);
+    return;
+  }
   if (statement.type === "peers") {
     printer.write("peers ");
     const name = identBetween(tokens, statement.name, statement.range.start, statement.range.end);
@@ -150,8 +162,14 @@ function printStatement(printer, text, tokens, statement) {
       if (name) emitSlice(printer, text, name.start, name.end);
       else printer.write(statement.name);
     }
-    printer.write("(");
-    printCallBody(printer, text, tokens, statement, statement.className);
+    if (statement.form === "fields") {
+      const node = statement.object;
+      const prelude = commentsBetween(tokens, statement.range.start, node.range.start);
+      printObject(printer, text, tokens, node, 1, statement.className, null, false, prelude);
+    } else {
+      printer.write("(");
+      printCallBody(printer, text, tokens, statement, statement.className);
+    }
   }
 }
 
@@ -179,9 +197,9 @@ function printObject(printer, text, tokens, node, level, owner, key, element, pr
   const mode = profile?.mode ?? "default";
   const flat = key != null && flatFields(ordered) && !hasComment(prelude, ordered, endComments);
   const compact = mode === "default" && flat && compactLength(text, ordered) <= COMPACT_OBJECT_LIMIT;
-  printer.emit("{", open, open + 1);
+  printer.emit(text[open], open, open + 1);
   if (!hasBody) {
-    printer.emit("}", close, close + 1);
+    printer.emit(text[close], close, close + 1);
     return;
   }
   if (mode === "line" || mode === "custom") {
@@ -210,7 +228,7 @@ function printObject(printer, text, tokens, node, level, owner, key, element, pr
   });
   writeComments(printer, text, endComments, level, false);
   printer.write("\t".repeat(Math.max(0, level - 1)));
-  printer.emit("}", close, close + 1);
+  printer.emit(text[close], close, close + 1);
 }
 
 function printFlexible(printer, text, tokens, ordered, level, owner, prelude, endComments, close, mode, breaks, typed) {

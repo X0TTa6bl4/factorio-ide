@@ -109,6 +109,32 @@ Constant({
   assert.deepEqual(shape(after), shape(before));
 });
 
+test("объявление const сохраняется при форматировании", () => {
+  const plate = "Signal.Intermediate.iron_plate";
+  const source = `const IronPlate = ${plate}
+Constant(enabled: true, signals: [{ signal: IronPlate, constant: 1 }], red_output: red_1)`;
+  const formatted = formatConfiguration(source).text;
+  assert.match(formatted, /^const IronPlate = /u);
+  assert.match(formatted, /signal: IronPlate/u);
+  assert.equal(formatConfiguration(formatted).text, formatted);
+});
+
+test("поля комбинатора форматируются прямо внутри круглых скобок", () => {
+  const source = `Constant(signals: [], enabled: true)
+Constant source /* источник */ (enabled: true, red_output: red_1, signals: [])
+Constant({ enabled: true, signals: [] })`;
+  const formatted = formatConfiguration(source).text;
+  assert.match(formatted, /^Constant\(\n\tenabled: true,\n\tsignals: \[\]\n\)/u);
+  assert.match(formatted, /Constant source\(\n\t\/\* источник \*\//u);
+  assert.match(formatted, /Constant\(\{\n/u);
+  assert.equal(formatConfiguration(formatted).text, formatted);
+  const before = createConfigurationEditor({ text: source });
+  const after = createConfigurationEditor({ text: formatted });
+  assert.deepEqual(before.diagnostics, []);
+  assert.deepEqual(after.diagnostics, []);
+  assert.deepEqual(shape(after), shape(before));
+});
+
 test("синтаксическая ошибка и запрещённый эффект не меняют текст", () => {
   globalThis.alert = () => {
     throw new Error("executed");

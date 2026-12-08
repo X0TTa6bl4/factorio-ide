@@ -5,7 +5,7 @@ import { DISPLAY_PREFERENCES_EVENT } from "../src/preferences.js";
 
 const CONFIG_WORDS = new Set([
   "group", "peers", "arithmetic", "decider", "constant", "selector",
-  "event", "lamp", "storage", "station", "train", "new", "true", "false", "null",
+  "event", "lamp", "storage", "station", "train", "new", "const", "true", "false", "null",
 ]);
 
 const JS_WORDS = new Set([

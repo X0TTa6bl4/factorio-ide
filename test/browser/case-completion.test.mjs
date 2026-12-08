@@ -64,7 +64,7 @@ test("клавиатура принимает класс, сигнал и API с
     await clearAndType(page, area, "ari");
     await page.waitForFunction(() => document.querySelector("[data-suggest='caret'] [data-active='true']")?.dataset.value === "Arithmetic");
     await page.keyboard.press("Enter");
-    assert.equal(await area.inputValue(), "Arithmetic({\n\t\n})");
+    assert.equal(await area.inputValue(), "Arithmetic(\n\t\n)");
     assert.equal((await area.inputValue()).split("Arithmetic").length, 2);
     await page.locator("#undo").click();
     assert.equal(await area.inputValue(), "ari");
@@ -153,7 +153,7 @@ test("касание на узком экране вставляет Arithmetic"
     await menu.waitFor({ state: "visible" });
     const option = menu.locator("[role='option'][data-value='Arithmetic']");
     await option.tap();
-    assert.equal(await area.inputValue(), "Arithmetic({\n\t\n})");
+    assert.equal(await area.inputValue(), "Arithmetic(\n\t\n)");
     assert.equal((await area.inputValue()).split("Arithmetic").length, 2);
     await page.locator("#undo").tap();
     assert.equal(await area.inputValue(), "aRi");

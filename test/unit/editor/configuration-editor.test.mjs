@@ -1674,3 +1674,67 @@ event dispatcher = new EventCombinator({
   const signalB = green.signals.find((item) => item.name === "signal-B");
   assert.equal(signalB.constant, 4);
 });
+
+test("const: сигнал объявляется один раз и подставляется в несколько полей", async () => {
+  const plate = "Signal.Intermediate.iron_plate";
+  const text = `const IronPlate = ${plate}
+Constant(
+  enabled: true,
+  signals: [
+    { signal: IronPlate, constant: 2 },
+    { signal: IronPlate, constant: 5 },
+  ],
+  red_output: red_1
+)`;
+  const editor = createConfigurationEditor({ text });
+  assert.equal(editor.diagnostics.length, 0, editor.diagnostics.map((item) => item.message).join("\n"));
+  await editor.launch();
+  await editor.step();
+  const iron = editor.publication().networks.find((item) => item.name === "red_1")
+    ?.signals.find((item) => item.name === "iron-plate");
+  assert.equal(iron?.constant, 7);
+  editor.replace(text.replace(plate, "Signal.Intermediate.copper_plate"));
+  assert.equal(editor.diagnostics.length, 0);
+  await editor.launch();
+  await editor.step();
+  const copper = editor.publication().networks.find((item) => item.name === "red_1")
+    ?.signals.find((item) => item.name === "copper-plate");
+  assert.equal(copper?.constant, 7);
+});
+
+test("const: опечатка, повтор, цикл и несовместимый тип дают диагностику", () => {
+  const plate = "Signal.Intermediate.iron_plate";
+  const brokenTypo = `const IronPlate = ${plate}
+Constant(enabled: true, signals: [{ signal: IronPlat, constant: 1 }], red_output: red_1)`;
+  const editorTypo = createConfigurationEditor({ text: brokenTypo });
+  assert.ok(editorTypo.diagnostics.some((item) => item.code === "unknown-configuration-value"));
+
+  const brokenDup = `const IronPlate = ${plate}
+const IronPlate = ${plate}
+Constant(enabled: true, signals: [{ signal: IronPlate, constant: 1 }], red_output: red_1)`;
+  assert.ok(createConfigurationEditor({ text: brokenDup }).diagnostics.some((item) => item.code === "duplicate-configuration-value"));
+
+  const brokenCycle = `const A = B
+const B = A
+Constant(enabled: true, signals: [{ signal: A, constant: 1 }], red_output: red_1)`;
+  assert.ok(createConfigurationEditor({ text: brokenCycle }).diagnostics.some((item) => item.code === "configuration-value-cycle"));
+
+  const brokenType = `const Count = 3
+Constant(enabled: true, signals: [{ signal: Count, constant: 1 }], red_output: red_1)`;
+  assert.ok(createConfigurationEditor({ text: brokenType }).diagnostics.some((item) => item.code === "invalid-signal"));
+});
+
+test("const: одинаковое имя допустимо в разных текстах разделов", () => {
+  const plate = "Signal.Intermediate.iron_plate";
+  const ore = "Signal.Intermediate.iron_ore";
+  const left = createConfigurationEditor({
+    text: `const IronOre = ${ore}
+Constant(enabled: true, signals: [{ signal: IronOre, constant: 1 }], red_output: red_1)`,
+  });
+  const right = createConfigurationEditor({
+    text: `const IronOre = ${plate}
+Constant(enabled: true, signals: [{ signal: IronOre, constant: 1 }], red_output: red_1)`,
+  });
+  assert.equal(left.diagnostics.length, 0);
+  assert.equal(right.diagnostics.length, 0);
+});

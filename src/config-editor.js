@@ -19,13 +19,13 @@ import { writeEventSettings } from "./scenario-book.js";
 import { EventCombinator } from "./event.js";
 import { indexCombinators } from "./combinator-index.js";
 
-export const CONFIGURATION_EXAMPLE = `Constant({
+export const CONFIGURATION_EXAMPLE = `Constant(
 	enabled: true,
 	signals: [{ signal: Signal.Signals.signal_clock, constant: 1 }],
 	red_output: red_1
-})
+)
 
-Decider({
+Decider(
 	red_input: red_1,
 	red_output: red_1,
 	conditions: [{
@@ -34,7 +34,7 @@ Decider({
 		operation: Decider.Operation.LTE
 	}],
 	when_true: [{ red: true, green: false, signal: Signal.Signals.signal_clock }]
-})
+)
 `;
 
 function copyDiagnostic(item) {
@@ -1227,7 +1227,17 @@ export function createConfigurationEditor(options = {}) {
           (entry) => state.mru.get(`quality:${entry.name}`) ?? 0,
         )
         : [];
-      const items = [...signals, ...qualities];
+      const variables = state.statements
+        .filter((item) => item.type === "const" && item.name && startsFold(item.name, query))
+        .map((item) => ({
+          kind: "signal",
+          name: item.name,
+          caption: item.name,
+          label: "переменная",
+          leaf: true,
+          mru: state.mru.get(`configuration-value:${item.name}`) ?? 0,
+        }));
+      const items = [...variables, ...signals, ...qualities];
       if (request.nullable && (query === "" || startsFold("null", query))) {
         items.push({ kind: "literal", name: "null", label: "не задан", mru: 0 });
       }

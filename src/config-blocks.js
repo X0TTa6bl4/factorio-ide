@@ -20,7 +20,7 @@ const VALUE_KEYS = new Set([
   "left_operand", "right_operand", "operation", "logic", "signal", "constant", "receiver",
   "min", "max", "group", "multiplier", "sort", "compare", "quality", "source", "destination",
 ]);
-const STATEMENT_STARTS = new Set([...LEGACY.keys(), ...CALL_TYPES, "group", "peers", "new"]);
+const STATEMENT_STARTS = new Set([...LEGACY.keys(), ...CALL_TYPES, "group", "peers", "new", "const"]);
 const CONTRACT_ALIAS = { "Constant.Group": "ConstantGroup" };
 const CLOSER = { object: "}", array: "]", paren: ")" };
 
@@ -295,7 +295,7 @@ export function analyzeBlocks(text, { revision = null, tokens = null } = {}) {
       return;
     }
     const block = topBlock();
-    const expected = CLOSER[block.kind];
+    const expected = source[block.open.start] === "(" ? ")" : CLOSER[block.kind];
     const exact = token.type === expected;
     if (!exact) {
       if (block.openField && block.openField.valueFrom == null && !block.openField.value) block.openField.tainted = true;
@@ -354,7 +354,7 @@ export function analyzeBlocks(text, { revision = null, tokens = null } = {}) {
     }, blockOwner, key, schema, element);
   }
 
-  for (const token of list) {
+  for (const [index, token] of list.entries()) {
     if (quiet && frames.length === 0 && (token.type === "{" || token.type === "[" || token.type === "(" || (token.type === "ident" && STATEMENT_STARTS.has(token.value)))) {
       quiet = false;
     }
@@ -430,6 +430,15 @@ export function analyzeBlocks(text, { revision = null, tokens = null } = {}) {
       continue;
     }
     if (token.type === "(") {
+      if (frames.length === 0 && mode === "call-name") {
+        let next = index + 1;
+        while (list[next]?.type === "comment") next += 1;
+        if (list[next]?.type !== "{") {
+          openObject(token, owner, owner, null, schemaFor(owner, null), false);
+          snapshots.push({ tokenStart: token.start, tokenEnd: token.end, walk: snapshotWalk() });
+          continue;
+        }
+      }
       const slot = activeSlot();
       if (slot && slot.status === "open" && slot.valueFrom != null && !slot.value) {
         slot.callDepth = (slot.callDepth ?? 0) + 1;

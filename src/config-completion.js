@@ -275,10 +275,11 @@ export function structuralInsertion(text, context, choice, reading = null) {
 function classScaffold(text, context, name) {
   if (/^[ \t]*\(/u.test(text.slice(context.range.end))) return null;
   const indent = lineIndent(text, context.range.start);
-  const head = context.mode === "new" || CALL_TYPES.has(name) ? name : `new ${name}`;
-  const prefix = `${head}({\n${indent}\t`;
+  const block = context.mode !== "new" && CALL_TYPES.has(name);
+  const head = block || context.mode === "new" ? name : `new ${name}`;
+  const prefix = `${head}${block ? "(" : "({"}\n${indent}\t`;
   return {
-    text: `${prefix}\n${indent}})`,
+    text: `${prefix}\n${indent}${block ? ")" : "})"}`,
     range: context.range,
     caret: context.range.start + prefix.length,
     reopen: true,

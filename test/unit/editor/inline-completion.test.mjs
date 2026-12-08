@@ -347,9 +347,9 @@ test("класс, поле и законченное значение встав
     const prefix = name.slice(0, 4);
     const editor = createConfigurationEditor({ text: prefix });
     const applied = acceptAt(editor, prefix.length, { kind: "type", name });
-    const scaffold = `${name}({\n\t\n})`;
+    const scaffold = `${name}(\n\t\n)`;
     assert.equal(editor.text, scaffold);
-    assert.equal(applied.cursor, `${name}({\n\t`.length);
+    assert.equal(applied.cursor, `${name}(\n\t`.length);
     const fields = editor.suggestions({ offset: applied.cursor });
     assert.equal(fields.context.kind, "key");
     assert.equal(fields.context.query, "");
@@ -445,11 +445,11 @@ test("структурная вставка отменяется целиком 
   assert.equal(editor.text, "Arith");
   assert.deepEqual(undone.cursor, { start: 5, end: 5 });
   const redone = editor.redo();
-  assert.equal(editor.text, "Arithmetic({\n\t\n})");
+  assert.equal(editor.text, "Arithmetic(\n\t\n)");
   assert.deepEqual(redone.cursor, { start: applied.cursor, end: applied.cursor });
 
   const port = acceptAt(editor, applied.cursor, { kind: "key", name: "red_input" });
-  assert.equal(editor.text, "Arithmetic({\n\tred_input: ,\n})");
+  assert.equal(editor.text, "Arithmetic(\n\tred_input: ,\n)");
   assert.equal(editor.text[port.cursor], ",");
   const networks = editor.suggestions({ offset: port.cursor });
   assert.equal(networks.context.kind, "network");
@@ -467,14 +467,14 @@ test("структурная вставка отменяется целиком 
   });
   assert.equal(created.applied, true);
   assert.match(created.text, /^red_\d+$/);
-  assert.match(editor.text, /red_input: red_\d+,\n\t\n\}/);
+  assert.match(editor.text, /red_input: red_\d+,\n\t\n\)/);
   assert.equal(editor.text.includes("red_new"), false);
   const removed = editor.undo();
-  assert.equal(editor.text, "Arithmetic({\n\tred_input: ,\n})");
+  assert.equal(editor.text, "Arithmetic(\n\tred_input: ,\n)");
   assert.deepEqual(removed.cursor, { start: port.cursor, end: port.cursor });
   assert.equal(editor.index().networks.some((item) => item.name === created.text), false);
   const restored = editor.redo();
-  assert.match(editor.text, /red_input: red_\d+,\n\t\n\}/);
+  assert.match(editor.text, /red_input: red_\d+,\n\t\n\)/);
   assert.equal(restored.cursor.start, created.cursor);
 
   editor.replace("Arith");
@@ -537,7 +537,7 @@ test("префикс типа, сигнала и события не завис�
       selectionEnd: prefix.length,
     });
     assert.equal(applied.applied, true);
-    assert.equal(editor.text, "Arithmetic({\n\t\n})");
+    assert.equal(editor.text, "Arithmetic(\n\t\n)");
     assert.equal(editor.text.indexOf("Arithmetic"), editor.text.lastIndexOf("Arithmetic"));
     assert.equal(editor.undo().applied, true);
     assert.equal(editor.text, prefix);
@@ -905,8 +905,8 @@ test("контексты Decider следуют каретке, типу зна�
 test("принятие подсказки Decider сохраняет соседний код и каретку", () => {
   const beside = createConfigurationEditor({ text: "Deci Arithmetic({ red_input: red_1 })" });
   const typed = acceptAt(beside, "Deci".length, { kind: "type", name: "Decider" });
-  assert.equal(beside.text, "Decider({\n\t\n}) Arithmetic({ red_input: red_1 })");
-  assert.equal(typed.cursor, "Decider({\n\t".length);
+  assert.equal(beside.text, "Decider(\n\t\n) Arithmetic({ red_input: red_1 })");
+  assert.equal(typed.cursor, "Decider(\n\t".length);
   assert.equal((beside.text.match(/red_input/g) ?? []).length, 1);
 
   const condition = "Decider({ conditions: [{ left_op, operation: Decider.Operation.GT }] })";

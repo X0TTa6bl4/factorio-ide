@@ -405,6 +405,15 @@ function walkNumbers(value, field, diagnostics, seen = new Set()) {
   for (const [key, item] of Object.entries(value)) {
     if (key === "range") continue;
     const next = fieldPath(field, key);
+    if (key === "signal" && item && typeof item === "object" && item.__mark === "ref") {
+      diagnostics.push(diagnostic(
+        "unknown-configuration-value",
+        `Неизвестная переменная ${item.name}`,
+        next,
+        "сигнал или объявление const",
+        item.range,
+      ));
+    }
     if (key === "signal" && isMetaToken(item) && String(field).includes("signals")) {
       diagnostics.push(diagnostic(
         "invalid-signal",
@@ -562,7 +571,61 @@ function resolvePath(node, profile, field) {
   return { value: token, use: `operation:${node.parts.join(".")}` };
 }
 
-function plainFrom(node, profile, field, device, diagnostics, uses) {
+function createConfigurationValueContext(statements, profile, diagnostics, uses) {
+  const asts = new Map();
+  for (const statement of statements) {
+    if (statement.type !== "const") continue;
+    if (asts.has(statement.name)) {
+      diagnostics.push(diagnostic(
+        "duplicate-configuration-value",
+        `Переменная ${statement.name} объявлена повторно`,
+        `const.${statement.name}`,
+        "уникальное имя",
+        statement.range,
+      ));
+      continue;
+    }
+    asts.set(statement.name, statement);
+  }
+  return { asts, bindings: new Map(), stack: new Set(), profile, diagnostics, uses };
+}
+
+function resolveConfigurationValue(name, ctx, field) {
+  if (ctx.bindings.has(name)) return ctx.bindings.get(name);
+  const statement = ctx.asts.get(name);
+  if (!statement) return null;
+  if (ctx.stack.has(name)) {
+    ctx.diagnostics.push(diagnostic(
+      "configuration-value-cycle",
+      `Циклическая ссылка переменных: ${[...ctx.stack, name].join(" → ")}`,
+      field,
+      "значение без цикла",
+      statement.range,
+    ));
+    ctx.bindings.set(name, undefined);
+    return undefined;
+  }
+  ctx.stack.add(name);
+  const nestedUses = [];
+  const value = plainFrom(statement.value, ctx.profile, field, "value", ctx.diagnostics, nestedUses, ctx);
+  ctx.stack.delete(name);
+  ctx.uses.push(...nestedUses);
+  if (value !== undefined && value !== null && typeof value === "object" && value.__mark === "ref") {
+    ctx.diagnostics.push(diagnostic(
+      "unknown-configuration-value",
+      `Неизвестная переменная ${value.name}`,
+      field,
+      "объявление const",
+      value.range,
+    ));
+    ctx.bindings.set(name, undefined);
+    return undefined;
+  }
+  ctx.bindings.set(name, value);
+  return value;
+}
+
+function plainFrom(node, profile, field, device, diagnostics, uses, valueCtx = null) {
   if (node?.range) noteSpan(field, node.range);
   if (!node || node.type === "invalid") return undefined;
   if (node.type === "literal") return node.value;
@@ -571,7 +634,14 @@ function plainFrom(node, profile, field, device, diagnostics, uses) {
     return node.value;
   }
   if (node.type === "string") return node.value;
-  if (node.type === "ref") return { __mark: "ref", name: node.name, range: node.range };
+  if (node.type === "ref") {
+    if (valueCtx?.asts?.has(node.name)) {
+      const resolved = resolveConfigurationValue(node.name, valueCtx, field);
+      if (resolved === undefined) return undefined;
+      return resolved;
+    }
+    return { __mark: "ref", name: node.name, range: node.range };
+  }
   if (node.type === "path") {
     const resolved = resolvePath(node, profile, field);
     if (resolved.error) {
@@ -582,7 +652,7 @@ function plainFrom(node, profile, field, device, diagnostics, uses) {
     return resolved.value;
   }
   if (node.type === "array") {
-    return node.items.map((item, index) => plainFrom(item, profile, `${field}.${index}`, device, diagnostics, uses));
+    return node.items.map((item, index) => plainFrom(item, profile, `${field}.${index}`, device, diagnostics, uses, valueCtx));
   }
   const object = {};
   const seen = new Map();
@@ -607,9 +677,14 @@ function plainFrom(node, profile, field, device, diagnostics, uses) {
       continue;
     }
     seen.set(entry.name, named);
-    object[entry.name] = plainFrom(entry.value, profile, next, device, diagnostics, uses);
+    object[entry.name] = plainFrom(entry.value, profile, next, device, diagnostics, uses, valueCtx);
   }
   return object;
+}
+
+export function listConfigurationValueNames(statements) {
+  if (!Array.isArray(statements)) return [];
+  return statements.filter((item) => item.type === "const" && typeof item.name === "string").map((item) => item.name);
 }
 
 function operandRole(device, field, side) {
@@ -1148,10 +1223,17 @@ function checkConfigurationNow(text, profileName = "base") {
     }
   }
 
+  const valueCtx = createConfigurationValueContext(parsed.statements, profile, diagnostics, uses);
+  for (const statement of parsed.statements) {
+    if (statement.type === "const") {
+      resolveConfigurationValue(statement.name, valueCtx, `const.${statement.name}`);
+    }
+  }
+
   for (const statement of parsed.statements) {
     if (statement.type !== "group") continue;
     const local = [];
-    const config = plainFrom(statement.object, profile, statement.name, "constant", local, uses);
+    const config = plainFrom(statement.object, profile, statement.name, "constant", local, uses, valueCtx);
     walkNumbers(config, statement.name, local);
     diagnostics.push(...local);
     if (local.length === 0 && config) {
@@ -1188,7 +1270,7 @@ function checkConfigurationNow(text, profileName = "base") {
       ));
     }
     const local = [];
-    let config = plainFrom(statement.object, profile, field, statement.kind, local, uses);
+    let config = plainFrom(statement.object, profile, field, statement.kind, local, uses, valueCtx);
     if (config && typeof config === "object") {
       for (const name of ["left_operand", "right_operand"]) {
         const side = name === "left_operand" ? "left" : "right";
