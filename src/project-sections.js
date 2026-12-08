@@ -633,6 +633,44 @@ export function addDraftSection(snapshot, spec = {}) {
   return mirror(insertTreeNode(base.tree, spec.parentId ?? null, node, spec.index), base.active);
 }
 
+function locateTreeNode(nodes, id, parentId = null) {
+  for (let index = 0; index < nodes.length; index += 1) {
+    const node = nodes[index];
+    if (node.id === id) return { node, parentId, index };
+    if (Array.isArray(node.children)) {
+      const nested = locateTreeNode(node.children, id, node.id);
+      if (nested) return nested;
+    }
+  }
+  return null;
+}
+
+/** Копия раздела сразу под источником; активным становится новый раздел. */
+export function duplicateDraftSection(snapshot, sourceId, name) {
+  const base = normalizeDraftSnapshot(snapshot);
+  if (!base) return null;
+  const placed = locateTreeNode(base.tree, sourceId);
+  if (!placed) fail("missing-node", `Узел ${sourceId} не найден`);
+  if (!SECTION_TYPES.has(placed.node.type)) {
+    fail("invalid-type", "Копировать можно только раздел");
+  }
+  const scenario = copyScenario(placed.node.scenario);
+  if (!scenario) fail("invalid-project", "Сценарий раздела заполнен неверно");
+  const id = nextNumericId(base.tree, "s");
+  const node = {
+    id,
+    type: placed.node.type,
+    name,
+    scheme: placed.node.scheme,
+    scenario,
+  };
+  if (placed.node.book != null) node.book = structuredClone(placed.node.book);
+  const networks = readNetworks(placed.node.networks, "section");
+  if (networks && networks.length > 0) node.networks = networks;
+  const tree = insertTreeNode(base.tree, placed.parentId, node, placed.index + 1);
+  return mirror(tree, id);
+}
+
 export function renameDraftNode(snapshot, id, name) {
   const base = normalizeDraftSnapshot(snapshot);
   if (!base) return null;

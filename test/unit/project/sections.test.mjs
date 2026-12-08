@@ -27,6 +27,7 @@ import {
   addDraftFolder,
   addDraftSection,
   addProjectFolder,
+  duplicateDraftSection,
   focusDraftSection,
   moveDraftNode,
   normalizeDraftSnapshot,
@@ -422,6 +423,37 @@ test("удаление защищает последний раздел и не�
   assert.throws(
     () => removeDraftNode(snap, "s99"),
     (error) => error instanceof ConfigError && error.code === "missing-node",
+  );
+});
+
+test("копия раздела повторяет схему и сценарий и встаёт следом под оригиналом", () => {
+  const snap = addDraftSection(normalizeDraftSnapshot({ scheme: CONFIGURATION_EXAMPLE, scenario: scenario("") }), {
+    name: "North",
+    type: "section",
+    scheme: "alpha",
+    scenario: scenario("Block { main() {} }"),
+    networks: [{ name: "green_ready", color: "green" }],
+  });
+  const source = nodeByName(snap.tree, "North");
+  const copy = duplicateDraftSection(snap, source.id, "South");
+  assert.notEqual(copy.active, source.id);
+  const copyNode = findTreeNode(copy.tree, copy.active);
+  assert.equal(copyNode.name, "South");
+  assert.equal(copyNode.scheme, "alpha");
+  assert.equal(copyNode.scenario.source, "Block { main() {} }");
+  assert.deepEqual(copyNode.networks, [{ name: "green_ready", color: "green" }]);
+  const names = [];
+  const walk = (nodes) => {
+    for (const node of nodes ?? []) {
+      if (node.type === "section" || node.type === "global-section") names.push(node.name);
+      walk(node.children);
+    }
+  };
+  walk(copy.tree);
+  assert.deepEqual(names, ["Main", "North", "South"]);
+  assert.throws(
+    () => duplicateDraftSection(snap, source.id, "North"),
+    (error) => error instanceof ConfigError && error.code === "duplicate-name",
   );
 });
 

@@ -4,6 +4,7 @@ import { ConfigError } from "../../src/errors.js";
 import {
   addDraftFolder,
   addDraftSection,
+  duplicateDraftSection,
   moveDraftNode,
   removeDraftNode,
   renameDraftNode,
@@ -409,9 +410,11 @@ export function mountProjectTree(doc, options) {
     const actions = [
       ["folder", "Новая папка"],
       ["section", "Новый раздел"],
-      ["rename", "Переименовать"],
-      ["move", "Переместить…"],
     ];
+    if (node.type === "section" || node.type === "global-section") {
+      actions.push(["copy", "Копировать раздел"]);
+    }
+    actions.push(["rename", "Переименовать"], ["move", "Переместить…"]);
     if (node.type !== "folder") actions.push(["retype", "Изменить тип…"]);
     const items = actions.map(([action, label]) => button("", label, {
       "data-tree-action": action,
@@ -564,12 +567,13 @@ export function mountProjectTree(doc, options) {
     nameTitle.textContent = title;
     nameInput.value = initial ?? "";
     const creating = kind === "section";
-    const section = creating || kind === "rename-section";
+    const copying = kind === "copy-section";
+    const section = creating || copying || kind === "rename-section";
     nameCheck = { section, exceptId: exceptId ?? null };
     nameLabel.textContent = section ? "Имя раздела" : "Название";
     nameHint.hidden = !section;
     createType.hidden = !creating;
-    nameSubmit.textContent = creating ? "Создать" : "Сохранить";
+    nameSubmit.textContent = creating ? "Создать" : copying ? "Копировать" : "Сохранить";
     if (creating) {
       for (const radio of createType.querySelectorAll("input")) radio.checked = radio.value === "section";
     }
@@ -685,6 +689,22 @@ export function mountProjectTree(doc, options) {
       if (next) reportFolders = true;
       return next;
     }, "section");
+  }
+
+  function copySection(id) {
+    const current = locate(tree(), id);
+    if (!current || (current.node.type !== "section" && current.node.type !== "global-section")) return;
+    if (current.parentId) expanded.add(current.parentId);
+    return commit(
+      "Копировать раздел",
+      current.node.name,
+      (name) => {
+        const next = duplicateDraftSection(options.snapshot(), id, name);
+        if (next) reportFolders = true;
+        return next;
+      },
+      "copy-section",
+    );
   }
 
   function rename(id) {
@@ -848,6 +868,7 @@ export function mountProjectTree(doc, options) {
     const index = inside ? placed.node.children.length : placed.index + 1;
     if (action === "folder") createFolder(parentId, index);
     else if (action === "section") createSection(parentId, index);
+    else if (action === "copy") copySection(id);
     else if (action === "rename") rename(id);
     else if (action === "move") move(id);
     else if (action === "retype") changeType(id);

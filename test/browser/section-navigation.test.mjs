@@ -146,6 +146,18 @@ test("дерево переключает раздел, возвращает ч�
     assert.deepEqual(actions.map((item) => item.trim()), ["Новая папка", "Новый раздел", "Переименовать", "Переместить…", "Удалить"]);
     await page.locator("#tree-row-menu [data-tree-action='section']").click();
     await nameDialog(page, "North");
+    await page.locator(".fl-tree-node__name", { hasText: "North" }).locator("xpath=ancestor::li[@data-tree-node][1]").locator("[data-tree-menu]").click();
+    const sectionActions = await page.locator("#tree-row-menu [data-tree-action]").allTextContents();
+    assert.deepEqual(sectionActions.map((item) => item.trim()), [
+      "Новая папка",
+      "Новый раздел",
+      "Копировать раздел",
+      "Переименовать",
+      "Переместить…",
+      "Изменить тип…",
+      "Удалить",
+    ]);
+    await page.keyboard.press("Escape");
 
     const beforeSwitch = await shell(page);
     await page.locator(".fl-tree-node__name", { hasText: "North" }).click();
