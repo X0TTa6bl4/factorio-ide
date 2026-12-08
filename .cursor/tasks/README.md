@@ -40,3 +40,5 @@
 - [Источники сигналов, единая очистка прогона и приёмка редактора](0013-epic-_-run-reset-and-signal-inspection/0000-run-reset-and-signal-inspection.md) — эпик 0013, `planned` после ревью 05.12.2026. [Фиксы к исходным задачам](0013-epic-_-run-reset-and-signal-inspection/0000-run-reset-and-signal-inspection.md#фиксы-по-итогам-ревью-05122026) и повторная проверка 0008. [Приёмка после фиксов](0013-epic-_-run-reset-and-signal-inspection/0006-task-_-workbench-regression-acceptance/0101-recheck-full-suite.md).
 
 - [Правки аргументов методов в редакторе событий](0014-epic-_-event-method-arguments/0000-event-method-arguments.md) — эпик 0014, `in-progress`. Задача 0001 выполнена.
+
+- [Переменные и короткая запись комбинаторов](0015-task-_-combinator-configuration-values/0000-combinator-configuration-values.md) — задача 0015, `planned`.
