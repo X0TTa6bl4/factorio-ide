@@ -56,3 +56,7 @@ parent: ../0000-editor-formatting-performance.md
 ## Исправления по итогам ревью
 
 - [x] [Переиспользовать геометрию строк после Enter и Backspace](0101-reuse-shifted-wrap-suffix.md).
+
+## Исправления по итогам повторного ревью
+
+- [x] [Сохранять кэш после сдвига строк до следующей правки](0102-retain-shifted-wrap-cache.md).

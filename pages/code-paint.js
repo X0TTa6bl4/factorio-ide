@@ -527,6 +527,7 @@ function measureSource(text, probe, unit, cache = null, span = null) {
   let measureCalls = 0;
   const store = cache?.lines;
   const priorLines = lineDelta && store?.length ? store.slice() : null;
+  const rebuilt = priorLines ? new Array(lineTexts.length) : null;
   const measured = lineTexts.map((line, index) => {
     const mustMeasure = spanMustMeasure(span, index);
     const cached = lineCacheEntry(store, priorLines, index, line, lineDelta);
@@ -536,13 +537,22 @@ function measureSource(text, probe, unit, cache = null, span = null) {
     } else {
       ends = lineBreaks(line, probe);
       measureCalls += 1;
-      if (store) store[index] = { text: line, ends };
     }
+    const entry = { text: line, ends };
+    if (rebuilt) rebuilt[index] = entry;
+    else if (store) store[index] = entry;
     const row = rowFromLine(line, ends, offset, index, lineTexts.length, unit);
     offset += line.length + 1;
     return row;
   });
-  if (store) store.length = lineTexts.length;
+  if (store) {
+    if (rebuilt) {
+      store.length = 0;
+      store.push(...rebuilt);
+    } else {
+      store.length = lineTexts.length;
+    }
+  }
   probe.textContent = "";
   if (cache) {
     cache.text = text;
