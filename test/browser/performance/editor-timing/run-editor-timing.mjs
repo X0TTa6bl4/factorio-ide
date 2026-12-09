@@ -29,7 +29,7 @@ import { measurePureCode, measurePureEvents } from "./pure-timing.mjs";
 import { median, timings } from "./stats.mjs";
 import { ISOLATED_STORAGE_INIT } from "./storage-init.mjs";
 
-const HARNESS_VERSION = "0016-0001-1";
+const HARNESS_VERSION = "0016-0001-2";
 const DEFAULT_REPS = 7;
 const QUICK_REPS = 2;
 

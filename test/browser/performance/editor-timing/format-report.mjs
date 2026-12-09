@@ -1,9 +1,23 @@
 /** Текстовый отчёт серии замеров редактора. */
 
+const FORMAT_STATUS_LABELS = {
+  skipped_matrix: "пропуск матрицы",
+  timeout: "таймаут",
+  error: "ошибка",
+};
+
 function val(row, key, index = 0) {
+  if (key === "format" && row?.formatButton && row.formatButton.status !== "measured") {
+    const tag = FORMAT_STATUS_LABELS[row.formatButton.status] ?? row.formatButton.status;
+    const attempts = row.formatButton.attempted ? `, ${row.formatButton.attempted} попыт.` : "";
+    return `— (${tag}${attempts})`;
+  }
   const med = row?.[key]?.median;
   if (!med || med[index] == null || Number.isNaN(med[index])) return "—";
-  return String(med[index]).replace(".", ",");
+  const attempts = key === "format" && row?.formatButton?.status === "measured" && row.formatButton.completed
+    ? ` [${row.formatButton.completed}/${row.formatButton.attempted}]`
+    : "";
+  return `${String(med[index]).replace(".", ",")}${attempts}`;
 }
 
 function areaLabel(row) {

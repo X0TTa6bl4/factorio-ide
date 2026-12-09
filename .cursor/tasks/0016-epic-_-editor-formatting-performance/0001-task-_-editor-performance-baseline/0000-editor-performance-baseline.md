@@ -59,4 +59,4 @@ parent: ../0000-editor-formatting-performance.md
 ## Исправления по итогам ревью
 
 - [x] [Снимать таймер завершившейся попытки замера](0001-clear-attempt-timeout.md).
-- [ ] [Замерять штатную кнопку событий с переносом](0002-measure-real-event-format.md).
+- [x] [Замерять штатную кнопку событий с переносом](0002-measure-real-event-format.md).

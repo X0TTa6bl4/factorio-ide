@@ -13,6 +13,7 @@ import {
   installTimingHelpers,
   measureView,
   raceWithAttemptTimeout,
+  resolveUiMatrixPolicy,
   waitForConfigureEditor,
 } from "./browser-measure.mjs";
 import { eventSource, lineCount, schemeCombinators } from "./fixtures.mjs";
@@ -78,6 +79,22 @@ test("raceWithAttemptTimeout сохраняет причину таймаута"
   assert.ok(Date.now() - started < 150);
 });
 
+test("политика штатной кнопки событий", () => {
+  const wrap120 = resolveUiMatrixPolicy({ view: "events", lineCount: 120, wrap: true, reps: 7 });
+  assert.equal(wrap120.formatButtonRuns, 3);
+  assert.equal(wrap120.isolatedFormatButton, true);
+  assert.equal(wrap120.formatButtonStatus, "measured");
+
+  const nowrap120 = resolveUiMatrixPolicy({ view: "events", lineCount: 120, wrap: false, reps: 7 });
+  assert.equal(nowrap120.formatButtonRuns, 3);
+  assert.equal(nowrap120.isolatedFormatButton, true);
+
+  const heavy = resolveUiMatrixPolicy({ view: "events", lineCount: 300, wrap: true, reps: 7 });
+  assert.equal(heavy.formatButtonRuns, 0);
+  assert.equal(heavy.formatButtonStatus, "skipped_matrix");
+  assert.match(heavy.formatButtonSkipReason, /300\+/);
+});
+
 test("генераторы детерминированы и форматирование меняет текст", () => {
   const scheme = schemeCombinators(10);
   const events = eventSource(2);
@@ -129,6 +146,7 @@ test("короткий UI-прогон схемы и событий", { timeout:
         reps: 2,
         attemptTimeoutMs: 120_000,
       });
+      assert.equal(ui.formatButton.status, "measured");
       assert.equal(ui.format.n, 2);
       assert.ok(ui.format.median[0] >= 0);
       assert.ok(ui.unchanged.median[0] >= 0);
@@ -140,6 +158,67 @@ test("короткий UI-прогон схемы и событий", { timeout:
       assert.deepEqual(errors, []);
       await context.close();
     }
+  } finally {
+    await browser.close();
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
+
+test("кнопка событий 120 строк с переносом и изолированный таймаут", { timeout: 300_000 }, async () => {
+  const source = eventSource(20);
+  assert.equal(lineCount(source), 120);
+  const caret = { start: source.length >> 1, end: source.length >> 1 };
+  const neat = formatEventSource(source, caret).text;
+  const server = await startServer({ host: "127.0.0.1", port: 0 });
+  const port = server.address().port;
+  const origin = `http://127.0.0.1:${port}`;
+  const browser = await chromium.launch({ args: ["--no-sandbox", "--disable-dev-shm-usage"] });
+  try {
+  for (const width of [1024, 390]) {
+    const context = await browser.newContext({ viewport: { width, height: width === 390 ? 700 : 900 } });
+    await context.addInitScript(ISOLATED_STORAGE_INIT);
+    const page = await context.newPage();
+    await page.goto(`${origin}/factorio-ide/pages/configure/`);
+    await waitForConfigureEditor(page);
+    await installTimingHelpers(page, origin);
+    const ui = await measureView(page, {
+      view: "events",
+      original: source,
+      canonical: neat,
+      wrap: true,
+      width,
+      height: width === 390 ? 700 : 900,
+      reps: 2,
+      attemptTimeoutMs: 120_000,
+    });
+    assert.equal(ui.formatButton.status, "measured", `${width}px`);
+    assert.equal(ui.formatButton.completed, 3);
+    assert.ok(ui.format.n >= 1);
+    assert.ok(ui.oneInput.n >= 1);
+    assert.ok(ui.unchanged.n >= 1);
+    await context.close();
+  }
+
+  const timeoutContext = await browser.newContext({ viewport: { width: 1024, height: 900 } });
+  await timeoutContext.addInitScript(ISOLATED_STORAGE_INIT);
+  const timeoutPage = await timeoutContext.newPage();
+  await timeoutPage.goto(`${origin}/factorio-ide/pages/configure/`);
+  await waitForConfigureEditor(timeoutPage);
+  await installTimingHelpers(timeoutPage, origin);
+  const timedOut = await measureView(timeoutPage, {
+    view: "events",
+    original: source,
+    canonical: neat,
+    wrap: true,
+    width: 1024,
+    height: 900,
+    reps: 1,
+    attemptTimeoutMs: 1,
+  });
+  assert.equal(timedOut.formatButton.status, "timeout");
+  assert.equal(timedOut.format, null);
+  assert.ok(timedOut.unchanged.n >= 1);
+  await timeoutContext.close();
   } finally {
     await browser.close();
     await new Promise((resolve) => server.close(resolve));

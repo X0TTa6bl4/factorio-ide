@@ -3,6 +3,7 @@
 import { summary } from "./stats.mjs";
 
 const DEFAULT_REPS = 7;
+const EVENTS_HEAVY_FORMAT_LINES = 120;
 
 export async function raceWithAttemptTimeout(label, attemptTimeoutMs, action) {
   if (attemptTimeoutMs <= 0) return action();
@@ -20,6 +21,42 @@ export async function raceWithAttemptTimeout(label, attemptTimeoutMs, action) {
   } finally {
     clearTimeout(timeoutId);
   }
+}
+
+export function resolveUiMatrixPolicy({ view, lineCount, wrap, reps = DEFAULT_REPS }) {
+  const countRuns = lineCount >= 4800 ? (wrap ? 2 : 3) : lineCount >= 1200 ? 3 : reps;
+
+  if (view !== "events" || lineCount < EVENTS_HEAVY_FORMAT_LINES) {
+    return {
+      countRuns,
+      formatButtonRuns: countRuns,
+      formatButtonStatus: "measured",
+      formatButtonSkipReason: null,
+      isolatedFormatButton: false,
+      inlineFormatButtonRuns: countRuns,
+    };
+  }
+
+  if (lineCount === EVENTS_HEAVY_FORMAT_LINES) {
+    const formatButtonRuns = 3;
+    return {
+      countRuns,
+      formatButtonRuns,
+      formatButtonStatus: "measured",
+      formatButtonSkipReason: null,
+      isolatedFormatButton: true,
+      inlineFormatButtonRuns: 0,
+    };
+  }
+
+  return {
+    countRuns,
+    formatButtonRuns: 0,
+    formatButtonStatus: "skipped_matrix",
+    formatButtonSkipReason: "кнопка событий отключена в матрице при 300+ строках",
+    isolatedFormatButton: false,
+    inlineFormatButtonRuns: 0,
+  };
 }
 
 export async function waitForConfigureEditor(page) {
@@ -58,33 +95,15 @@ export async function installTimingHelpers(page, origin) {
   await page.waitForFunction(() => window.__flTiming?.ready === true && typeof window.__flTiming.formatEventSource === "function");
 }
 
-export async function measureView(page, {
-  view,
-  original,
-  canonical,
-  wrap,
-  width,
-  height = 900,
-  reps = DEFAULT_REPS,
-  attemptTimeoutMs = 0,
-}) {
-  await applyViewport(page, { width, height, wrap });
-  await page.locator(`[data-work-view="${view}"]`).click();
-  const selector = view === "code" ? "#document" : "#event-source";
-  await page.locator(selector).waitFor();
-
-  const lineCount = original.trimEnd().split("\n").length;
-  const countRuns = lineCount >= 4800 ? (wrap ? 2 : 3) : lineCount >= 1200 ? 3 : reps;
-  const formatRuns = view === "events" && lineCount >= 120
-    ? (lineCount === 120 && !wrap ? 3 : 0)
-    : countRuns;
-
-  const raw = await raceWithAttemptTimeout("матрица UI", attemptTimeoutMs, () => page.evaluate(async ({
+async function runBrowserMeasure(page, payload) {
+  return page.evaluate(async ({
     viewName,
     messy,
     neat,
     runCount,
     measuredFormats,
+    mode,
+    prepareWithOneInput,
   }) => {
     const frame = () => new Promise((resolve) => requestAnimationFrame(() => resolve(performance.now())));
     const nextPaint = async () => {
@@ -94,6 +113,7 @@ export async function measureView(page, {
     const field = document.querySelector(viewName === "code" ? "#document" : "#event-source");
     const btn = document.querySelector("#format");
     if (!field || !btn) throw new Error("Нет поля или кнопки форматирования");
+    if (messy === neat) throw new Error("Вход не отличается от ожидаемого формата");
 
     let events = 0;
     const count = () => { events += 1; };
@@ -130,7 +150,25 @@ export async function measureView(page, {
       field.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertReplacementText" }));
     };
 
+    const assertSchemeOk = () => {
+      if (viewName === "code" && document.querySelector("#document-state").textContent !== "Код проверен") {
+        throw new Error(`Схема не прошла проверку: ${document.querySelector("#document-state").textContent}`);
+      }
+    };
+
     const format = [];
+    if (mode === "format-button") {
+      for (let index = 0; index < runCount; index += 1) {
+        await interact(() => fill(messy));
+        assertSchemeOk();
+        if (field.value === neat) throw new Error("Поле уже в целевом формате перед нажатием кнопки");
+        format.push(await interact(() => btn.click()));
+        if (field.value !== neat) throw new Error(`Форматирование ${viewName} не совпало`);
+      }
+      field.removeEventListener("input", count);
+      return { format };
+    }
+
     const unchanged = [];
     const keystroke = [];
     const paste = [];
@@ -139,11 +177,16 @@ export async function measureView(page, {
     for (let index = 0; index < runCount; index += 1) {
       const runFormat = index < measuredFormats;
       const fillRow = await interact(() => fill(messy));
-      if (viewName === "code" && document.querySelector("#document-state").textContent !== "Код проверен") {
-        throw new Error(`Схема не прошла проверку: ${document.querySelector("#document-state").textContent}`);
+      assertSchemeOk();
+      if (prepareWithOneInput) {
+        await interact(replaceFormattedEvent);
+      } else if (runFormat) {
+        format.push(await interact(() => btn.click()));
+      } else if (viewName === "events") {
+        oneInput.push(await interact(replaceFormattedEvent));
+      } else {
+        format.push(await interact(() => btn.click()));
       }
-      if (runFormat) format.push(await interact(() => btn.click()));
-      else oneInput.push(await interact(replaceFormattedEvent));
       if (field.value !== neat) throw new Error(`Форматирование ${viewName} не совпало`);
       const repeatRow = await interact(() => btn.click());
       if (field.value !== neat) throw new Error("Повтор форматирования изменил текст");
@@ -167,7 +210,7 @@ export async function measureView(page, {
       unchanged.push(repeatRow);
       keystroke.push(keyRow);
       paste.push(fillRow);
-      if (viewName === "events" && runFormat) {
+      if (viewName === "events" && (runFormat || prepareWithOneInput)) {
         await interact(() => fill(messy));
         oneInput.push(await interact(replaceFormattedEvent));
         if (field.value !== neat) throw new Error("Замена одним input изменила результат");
@@ -176,21 +219,101 @@ export async function measureView(page, {
 
     field.removeEventListener("input", count);
     return { format, unchanged, keystroke, paste, oneInput };
-  }, {
+  }, payload);
+}
+
+export async function measureView(page, {
+  view,
+  original,
+  canonical,
+  wrap,
+  width,
+  height = 900,
+  reps = DEFAULT_REPS,
+  attemptTimeoutMs = 0,
+}) {
+  await applyViewport(page, { width, height, wrap });
+  await page.locator(`[data-work-view="${view}"]`).click();
+  const selector = view === "code" ? "#document" : "#event-source";
+  await page.locator(selector).waitFor();
+
+  const lineCount = original.trimEnd().split("\n").length;
+  const policy = resolveUiMatrixPolicy({ view, lineCount, wrap, reps });
+  const cellLabel = `${view}/${lineCount}/${width}/${wrap ? "wrap" : "nowrap"}`;
+
+  const commonPayload = {
     viewName: view,
     messy: original,
     neat: canonical,
-    runCount: countRuns,
-    measuredFormats: formatRuns,
-  }));
+  };
+
+  let formatButton = {
+    status: policy.formatButtonStatus,
+    reason: policy.formatButtonSkipReason,
+    attempted: policy.formatButtonRuns,
+    completed: 0,
+  };
+  let formatSummary = null;
+
+  if (policy.isolatedFormatButton && policy.formatButtonRuns > 0) {
+    try {
+      const isolated = await raceWithAttemptTimeout(
+        `кнопка ${cellLabel}`,
+        attemptTimeoutMs,
+        () => runBrowserMeasure(page, {
+          ...commonPayload,
+          runCount: policy.formatButtonRuns,
+          mode: "format-button",
+        }),
+      );
+      formatSummary = summary(isolated.format);
+      formatButton = {
+        status: "measured",
+        reason: null,
+        attempted: policy.formatButtonRuns,
+        completed: isolated.format.length,
+      };
+    } catch (error) {
+      const timedOut = String(error?.message ?? error).includes("Таймаут");
+      formatButton = {
+        status: timedOut ? "timeout" : "error",
+        reason: error.message,
+        attempted: policy.formatButtonRuns,
+        completed: 0,
+      };
+    }
+  }
+
+  const matrixPayload = {
+    ...commonPayload,
+    runCount: policy.countRuns,
+    measuredFormats: policy.inlineFormatButtonRuns,
+    mode: "matrix",
+    prepareWithOneInput: policy.isolatedFormatButton
+      || (view === "events" && lineCount >= EVENTS_HEAVY_FORMAT_LINES && policy.formatButtonRuns === 0),
+  };
+
+  const raw = await runBrowserMeasure(page, matrixPayload);
+  if (!policy.isolatedFormatButton) {
+    formatSummary = summary(raw.format);
+    if (policy.formatButtonRuns > 0) {
+      formatButton = {
+        status: raw.format.length ? "measured" : "error",
+        reason: raw.format.length ? null : "кнопка не дала ни одного успешного замера",
+        attempted: policy.formatButtonRuns,
+        completed: raw.format.length,
+      };
+    }
+  }
 
   return {
-    format: summary(raw.format),
+    format: formatSummary,
+    formatButton,
     unchanged: summary(raw.unchanged),
     input: summary(raw.keystroke),
     paste: summary(raw.paste),
     oneInput: summary(raw.oneInput),
-    repetitions: countRuns,
+    repetitions: policy.countRuns,
   };
 }
 
