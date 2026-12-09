@@ -99,6 +99,42 @@ async function badges(page) {
   });
 }
 
+function combinatorBraceOffset(value, label) {
+  const order = { A1: 0, D2: 1, C3: 2, C1: 0 }[label] ?? 0;
+  const re = /\b(?:Arithmetic|Decider|Constant)\(\{/gu;
+  let match;
+  let index = 0;
+  while ((match = re.exec(value)) !== null) {
+    if (index === order) return match.index + match[0].indexOf("{");
+    index += 1;
+  }
+  return value.indexOf("{");
+}
+
+async function scrollCombinatorIndexIntoView(page, label) {
+  const offset = combinatorBraceOffset(await page.locator("#document").inputValue(), label);
+  await page.locator("#document").evaluate((braceOffset) => {
+    const area = document.querySelector("#document");
+    const line = area.value.slice(0, braceOffset).split("\n").length;
+    const unit = Number.parseFloat(getComputedStyle(area).lineHeight) || 22;
+    area.scrollTop = Math.max(0, (line - 3) * unit);
+    area.setSelectionRange(braceOffset, braceOffset);
+  }, offset);
+  await page.waitForFunction((name) => {
+    const area = document.querySelector("#document");
+    const paint = area.closest(".fl-editor")?.querySelector(".fl-editor__paint");
+    const badge = [...paint.querySelectorAll(".fl-combinator-index")].find((node) => node.textContent === name);
+    const box = badge?.getBoundingClientRect();
+    const areaBox = area.getBoundingClientRect();
+    if (!box || box.width <= 0) return false;
+    const x = box.left + 4;
+    const y = box.top + 4;
+    return y >= areaBox.top && y <= areaBox.bottom
+      && x >= areaBox.left && x <= areaBox.right
+      && document.elementFromPoint(x, y)?.closest("#document") === area;
+  }, label);
+}
+
 async function badgePlace(page, label) {
   return page.locator("#document").evaluate((area, name) => {
     const paint = area.closest(".fl-editor")?.querySelector(".fl-editor__paint");
@@ -171,7 +207,7 @@ test("метки видны только во время прогона и не 
     await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "1");
     assert.deepEqual(await badges(page), ["A1", "D2", "C3"]);
 
-    await page.locator("#document").focus();
+    await scrollCombinatorIndexIntoView(page, "A1");
     const point = await badgePlace(page, "A1");
     await page.mouse.click(point.badge.left + 4, point.badge.top + 4);
     assert.equal(await page.evaluate(() => document.activeElement?.id), "document");
