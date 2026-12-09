@@ -6,6 +6,7 @@
 |:---|:---|
 | Ветка | `codex/editor-formatting-performance` |
 | SHA до правки | `1799e18` |
+| SHA после правки | `f5383c8` |
 | Стенд | `harnessVersion` `0016-0001-3` |
 | Образ | `f-logic-dev:1.56.1`, headless Chromium |
 
