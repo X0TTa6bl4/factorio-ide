@@ -212,19 +212,42 @@ export function createConfigurationEditor(options = {}) {
       formats = normalizeFormats(next);
       return { formats: normalizeFormats(formats) };
     },
-    format(caret) {
+    format(caret, options = {}) {
       const current = caretOf(caret) ?? caretOf(state.caret) ?? { start: 0, end: 0 };
       const start = clampOffset(state.text, current.start);
       const end = clampOffset(state.text, current.end);
       const before = { start: Math.min(start, end), end: Math.max(start, end) };
       const reading = editor.reading();
-      const result = formatConfiguration(state.text, before, {
-        formats,
-        tokens: reading?.tokens,
-        structure: reading?.structure,
-      });
+      const bound = options.computed
+        && options.boundText === state.text
+        && options.boundRevision === state.revision;
+      const result = bound
+        ? options.computed
+        : formatConfiguration(state.text, before, {
+          formats,
+          tokens: options.tokens ?? reading?.tokens,
+          structure: options.structure ?? reading?.structure,
+        });
+      if (options.previewOnly) {
+        return {
+          applied: false,
+          changed: result.changed,
+          computed: result,
+          boundText: state.text,
+          boundRevision: state.revision,
+          revision: state.revision,
+          reason: result.reason,
+          diagnostics: editor.diagnostics,
+        };
+      }
       if (!result.changed) {
-        return { applied: false, revision: state.revision, reason: result.reason, diagnostics: editor.diagnostics };
+        return {
+          applied: false,
+          changed: false,
+          revision: state.revision,
+          reason: result.reason,
+          diagnostics: editor.diagnostics,
+        };
       }
       noteCaret(before, () => {
         state.text = result.text;
@@ -232,6 +255,7 @@ export function createConfigurationEditor(options = {}) {
       state.caret = caretOf(result.caret) ?? { start: state.text.length, end: state.text.length };
       return {
         applied: true,
+        changed: true,
         revision: state.revision,
         cursor: state.caret,
         pairs: copyPairs(state.autoPairs),

@@ -3,7 +3,6 @@
 import { CONFIGURATION_EXAMPLE, createConfigurationEditor } from "../../src/config-editor.js";
 import { DISPLAY_PREFERENCES_EVENT, createPreferencesSession } from "../../src/preferences.js";
 import { adoptPairs, planStructuralInput } from "../../src/config-structure.js";
-import { formatConfiguration } from "../../src/config-format.js";
 import { annotateChannels } from "../../src/channel-view.js";
 import { DRAFT_NOTICE, createDraftSession } from "../../src/draft-store.js";
 import { declareDraftNetwork, findTreeNode, focusDraftSection, normalizeDraftSnapshot } from "../../src/project-sections.js";
@@ -1957,12 +1956,10 @@ function applyStructural(plan) {
 
 function formatDocument() {
   if (workPrimary === "events") return eventUi.formatSource();
+  const caret = { start: source.selectionStart, end: source.selectionEnd };
   const reading = source.value === editor.text ? editor.reading() : null;
-  const preview = formatConfiguration(editor.text, {
-    start: source.selectionStart,
-    end: source.selectionEnd,
-  }, {
-    formats: editor.formatting(),
+  const preview = editor.format(caret, {
+    previewOnly: true,
     tokens: reading?.tokens,
     structure: reading?.structure,
   });
@@ -1971,7 +1968,11 @@ function formatDocument() {
   const scroll = source.scrollTop;
   const beforeLine = source.value.slice(0, source.selectionStart).split("\n").length;
   const line = Number.parseFloat(getComputedStyle(source).lineHeight) || 22;
-  const outcome = editor.format({ start: source.selectionStart, end: source.selectionEnd });
+  const outcome = editor.format(caret, {
+    computed: preview.computed,
+    boundText: preview.boundText,
+    boundRevision: preview.boundRevision,
+  });
   autoPairs = outcome.pairs ?? autoPairs;
   if (!outcome.applied) {
     render();
