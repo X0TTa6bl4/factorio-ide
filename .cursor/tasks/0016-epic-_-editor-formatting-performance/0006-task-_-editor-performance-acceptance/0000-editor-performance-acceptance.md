@@ -67,3 +67,7 @@ parent: ../0000-editor-formatting-performance.md
 ## Проверка после ревью `ba2cc47`
 
 - [x] [0303 · Локализовать таймаут первого тика и перепроверить итог](0303-investigate-parallel-draft-timeout.md) — [review-recheck-round4.md](media/review-recheck-round4.md).
+
+## Уточнение после ревью `d66d9cf`
+
+- [x] [0304 · Уточнить причину таймаута draft-persistence](0304-correct-draft-timeout-conclusion.md).
