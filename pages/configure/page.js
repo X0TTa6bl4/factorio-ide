@@ -140,7 +140,7 @@ let scenarioBook = null;
 let implicitEventId = null;
 let applyingSettings = false;
 let eventSlots = new Map();
-let eventPast = [""];
+let eventPast = [{ text: "", start: 0, end: 0 }];
 let eventAt = 0;
 let eventWriting = false;
 let eventWorkbench = null;
@@ -2260,10 +2260,33 @@ function historyKey() {
   return `${sections.active}:${block}`;
 }
 
+function eventEntryText(entry) {
+  return typeof entry === "string" ? entry : entry.text;
+}
+
+function eventEntrySelection(entry, text) {
+  if (typeof entry === "string") {
+    const end = text.length;
+    return { start: end, end };
+  }
+  const end = text.length;
+  const start = Math.min(entry.start ?? end, end);
+  const selectionEnd = Math.min(entry.end ?? start, end);
+  return { start, end: Math.max(start, selectionEnd) };
+}
+
+function readEventEntry(field = eventUi.source) {
+  return {
+    text: field.value,
+    start: field.selectionStart,
+    end: field.selectionEnd,
+  };
+}
+
 function useHistory(id = historyKey()) {
   let slot = eventSlots.get(id);
   if (!slot) {
-    slot = { past: [eventUi.source.value], at: 0 };
+    slot = { past: [readEventEntry()], at: 0 };
     eventSlots.set(id, slot);
   }
   eventPast = slot.past;
@@ -2280,21 +2303,21 @@ function rememberEventText(event) {
   if (eventWriting) return;
   useHistory();
   const value = eventUi.source.value;
-  if (eventPast[eventAt] === value) return;
-  if (event?.inputType === "historyUndo" && eventPast[eventAt - 1] === value) {
+  if (eventEntryText(eventPast[eventAt]) === value) return;
+  if (event?.inputType === "historyUndo" && eventEntryText(eventPast[eventAt - 1]) === value) {
     eventAt -= 1;
     rememberSlot();
     paintHistoryButtons();
     return;
   }
-  if (event?.inputType === "historyRedo" && eventPast[eventAt + 1] === value) {
+  if (event?.inputType === "historyRedo" && eventEntryText(eventPast[eventAt + 1]) === value) {
     eventAt += 1;
     rememberSlot();
     paintHistoryButtons();
     return;
   }
   eventPast = eventPast.slice(0, eventAt + 1);
-  eventPast.push(value);
+  eventPast.push(readEventEntry());
   eventAt = eventPast.length - 1;
   const slot = eventSlots.get(historyKey());
   if (slot) {
@@ -2311,9 +2334,11 @@ function applyEventHistory(action) {
   eventAt = next;
   eventWriting = true;
   eventUi.source.focus();
-  eventUi.source.value = eventPast[eventAt];
-  const end = eventUi.source.value.length;
-  eventUi.source.setSelectionRange(end, end);
+  const entry = eventPast[eventAt];
+  const text = eventEntryText(entry);
+  const selection = eventEntrySelection(entry, text);
+  eventUi.source.value = text;
+  eventUi.source.setSelectionRange(selection.start, selection.end);
   eventUi.source.dispatchEvent(new InputEvent("input", { bubbles: true }));
   eventWriting = false;
   rememberSlot();
@@ -2361,6 +2386,18 @@ eventUi = mountEventSession(document, {
     if (detail?.source) retireSchemeDraft();
     else storeDraft();
     if (detail?.source) render();
+  },
+  onFormatSnapshot(before) {
+    useHistory();
+    const current = eventPast[eventAt];
+    if (eventEntryText(current) !== eventUi.source.value) return;
+    eventPast[eventAt] = {
+      text: eventEntryText(current),
+      start: before.start,
+      end: before.end,
+    };
+    const slot = eventSlots.get(historyKey());
+    if (slot) slot.past[eventAt] = eventPast[eventAt];
   },
   networks() {
     const scope = projectWireScope(wireSnapshot(), sections.active);

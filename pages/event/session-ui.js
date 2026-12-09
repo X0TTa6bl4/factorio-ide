@@ -63,6 +63,7 @@ export function mountEventSession(root, {
   suggest = "caret",
   initialScenario,
   onChange,
+  onFormatSnapshot,
   pristine = pristineScenario,
   embedded = false,
   networks,
@@ -135,12 +136,25 @@ export function mountEventSession(root, {
     source.setSelectionRange(cursor, selectionEnd);
   }
 
+  function publishSourceEdit() {
+    source.dispatchEvent(new InputEvent("input", {
+      bubbles: true,
+      inputType: "insertReplacementText",
+      data: null,
+    }));
+  }
+
   function formatSource() {
-    const formatted = formatEventSource(source.value, { start: source.selectionStart, end: source.selectionEnd });
+    const before = { start: source.selectionStart, end: source.selectionEnd };
+    const formatted = formatEventSource(source.value, before);
     if (formatted.text === source.value) return;
+    onFormatSnapshot?.(before);
     const scroll = source.scrollTop;
-    replaceText(0, source.value.length, formatted.text, formatted.start, formatted.end);
+    source.focus({ preventScroll: true });
+    source.setRangeText(formatted.text, 0, source.value.length, "end");
+    source.setSelectionRange(formatted.start, formatted.end);
     source.scrollTop = scroll;
+    publishSourceEdit();
   }
 
   function lineRange(text, line) {

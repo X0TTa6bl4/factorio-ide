@@ -573,6 +573,53 @@ test("форматирование, Enter, история и цвет метод
   }
 });
 
+test("форматирование сценария публикует одно изменение и восстанавливает каретку", { timeout: 60_000 }, async () => {
+  const { context, page, errors } = await openEvents(1440, 900);
+  const source = page.locator("#event-source");
+  try {
+    await source.fill(PHASE_RAW);
+    const caret = await source.evaluate((node) => {
+      const at = node.value.indexOf("signal_A");
+      node.setSelectionRange(at, at + "signal_A".length);
+      return { start: node.selectionStart, end: node.selectionEnd };
+    });
+    const inputs = await page.evaluate(() => {
+      const node = document.querySelector("#event-source");
+      let count = 0;
+      const tally = () => { count += 1; };
+      node.addEventListener("input", tally);
+      document.querySelector("#format").click();
+      node.removeEventListener("input", tally);
+      return count;
+    });
+    assert.equal(inputs, 1);
+    assert.equal(await source.inputValue(), PHASE_NEAT);
+    const neatCaret = await source.evaluate((node) => ({
+      start: node.selectionStart,
+      end: node.selectionEnd,
+    }));
+    assert.equal(
+      await source.evaluate((node) => node.value.slice(node.selectionStart, node.selectionEnd)),
+      "signal_A",
+    );
+    await page.locator("#undo").click();
+    assert.equal(await source.inputValue(), PHASE_RAW);
+    assert.deepEqual(await source.evaluate((node) => ({
+      start: node.selectionStart,
+      end: node.selectionEnd,
+    })), caret);
+    await page.locator("#redo").click();
+    assert.equal(await source.inputValue(), PHASE_NEAT);
+    assert.deepEqual(await source.evaluate((node) => ({
+      start: node.selectionStart,
+      end: node.selectionEnd,
+    })), neatCaret);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("заготовки станции и поезда из руководства работают в общем прогоне", { timeout: 60_000 }, async () => {
   const { context, page, errors } = await openEvents(1440, 900);
   try {
