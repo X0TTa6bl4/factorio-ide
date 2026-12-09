@@ -116,8 +116,9 @@ export function mountEventSession(root, {
   let checkedSource = null;
   let sourceIssue = null;
   let formatBatch = 0;
-  /** @type {{ rawText: string, rawCaret: { start: number, end: number }, neatCaret: { start: number, end: number } } | null} */
+  /** @type {{ rawText: string, rawCaret: { start: number, end: number }, neatText: string, neatCaret: { start: number, end: number } } | null} */
   let formatHistory = null;
+  let formatRedoFromRaw = false;
 
   function currentIssue() {
     return session.view().diagnostic ?? sourceIssue;
@@ -147,6 +148,43 @@ export function mountEventSession(root, {
     }));
   }
 
+  function replaceAllDocumentText(text, caret) {
+    const scroll = source.scrollTop;
+    const length = source.value.length;
+    source.focus({ preventScroll: true });
+    formatBatch += 1;
+    source.formatBatch = true;
+    try {
+      source.setSelectionRange(0, length);
+      if (!document.execCommand("insertText", false, text)) {
+        source.setRangeText(text, 0, length, "end");
+      }
+      source.setSelectionRange(caret.start, caret.end);
+    } finally {
+      formatBatch -= 1;
+      source.formatBatch = false;
+    }
+    source.scrollTop = scroll;
+  }
+
+  function noteSourceEdit() {
+    syncGutter();
+    session.noteEdit();
+    render();
+    onChange?.({ source: true });
+  }
+
+  function restoreFormatHistoryCaret(kind) {
+    queueMicrotask(() => {
+      if (!formatHistory) return;
+      if (kind === "raw" && source.value === formatHistory.rawText) {
+        source.setSelectionRange(formatHistory.rawCaret.start, formatHistory.rawCaret.end);
+      } else if (kind === "neat" && source.value === formatHistory.neatText) {
+        source.setSelectionRange(formatHistory.neatCaret.start, formatHistory.neatCaret.end);
+      }
+    });
+  }
+
   function formatSource() {
     const before = { start: source.selectionStart, end: source.selectionEnd };
     const formatted = formatEventSource(source.value, before);
@@ -156,25 +194,11 @@ export function mountEventSession(root, {
       formatHistory = {
         rawText: source.value,
         rawCaret: before,
+        neatText: formatted.text,
         neatCaret: { start: formatted.start, end: formatted.end },
       };
     }
-    const scroll = source.scrollTop;
-    const length = source.value.length;
-    source.focus({ preventScroll: true });
-    formatBatch += 1;
-    source.formatBatch = true;
-    try {
-      source.setSelectionRange(0, length);
-      if (!document.execCommand("insertText", false, formatted.text)) {
-        source.setRangeText(formatted.text, 0, length, "end");
-      }
-      source.setSelectionRange(formatted.start, formatted.end);
-    } finally {
-      formatBatch -= 1;
-      source.formatBatch = false;
-    }
-    source.scrollTop = scroll;
+    replaceAllDocumentText(formatted.text, { start: formatted.start, end: formatted.end });
     publishSourceEdit();
   }
 
@@ -358,22 +382,39 @@ export function mountEventSession(root, {
   source.addEventListener("input", (event) => {
     if (formatBatch > 0) event.stopImmediatePropagation();
   }, true);
+  source.addEventListener("beforeinput", (event) => {
+    if (embedded || !formatHistory || event.isComposing) return;
+    formatRedoFromRaw = event.inputType === "historyRedo" && source.value === formatHistory.rawText;
+  });
   source.addEventListener("input", (event) => {
     if (formatBatch > 0) return;
     if (!embedded && formatHistory) {
       if (event.inputType === "historyUndo" && source.value === formatHistory.rawText) {
         source.setSelectionRange(formatHistory.rawCaret.start, formatHistory.rawCaret.end);
       } else if (event.inputType === "historyRedo") {
-        const neat = formatEventSource(formatHistory.rawText, formatHistory.rawCaret);
-        if (source.value === neat.text) {
-          source.setSelectionRange(formatHistory.neatCaret.start, formatHistory.neatCaret.end);
+        const expectedNeat = formatHistory.neatText;
+        const expectedCaret = formatHistory.neatCaret;
+        const redoFromRaw = formatRedoFromRaw;
+        formatRedoFromRaw = false;
+        if (redoFromRaw) {
+          queueMicrotask(() => {
+            if (!formatHistory) return;
+            if (source.value !== expectedNeat) {
+              replaceAllDocumentText(expectedNeat, expectedCaret);
+              publishSourceEdit();
+            }
+            if (source.value === expectedNeat) {
+              source.setSelectionRange(expectedCaret.start, expectedCaret.end);
+            }
+          });
+        } else if (source.value === expectedNeat) {
+          restoreFormatHistoryCaret("neat");
         }
       }
+    } else {
+      formatRedoFromRaw = false;
     }
-    syncGutter();
-    session.noteEdit();
-    render();
-    onChange?.({ source: true });
+    noteSourceEdit();
   });
   function sectionWires() {
     const listed = typeof networks === "function" ? networks() : networks;

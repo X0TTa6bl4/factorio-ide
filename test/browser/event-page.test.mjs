@@ -712,6 +712,22 @@ const FORMAT_RAW = [
   "}",
 ].join("\n");
 
+const ARRIVAL_RAW = [
+  "export class Arrival extends EventCombinator {",
+  "main(){",
+  "let x=1;",
+  "}",
+  "}",
+].join("\n");
+
+const ARRIVAL_NEAT = [
+  "export class Arrival extends EventCombinator {",
+  "\tmain() {",
+  "\t\tlet x=1;",
+  "\t}",
+  "}",
+].join("\n");
+
 const FORMAT_NEAT = [
   "Block {",
   "\tbefore() {",
@@ -726,6 +742,41 @@ const FORMAT_NEAT = [
   "\t}",
   "}",
 ].join("\n");
+
+test("redo после формата без промежуточного ввода возвращает весь сценарий", { timeout: 60_000 }, async () => {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  const errors = track(page);
+  const area = page.locator("#script-source");
+  try {
+    await page.goto(`http://127.0.0.1:${port}/factorio-ide/pages/event/`);
+    await area.waitFor();
+    await area.fill(ARRIVAL_RAW);
+    assert.equal(await area.inputValue(), ARRIVAL_RAW);
+    await page.locator("[data-event-format]").click();
+    assert.equal(await area.inputValue(), ARRIVAL_NEAT);
+    await page.keyboard.press("Control+z");
+    assert.equal(await area.inputValue(), ARRIVAL_RAW);
+    await page.keyboard.press("Control+Shift+z");
+    assert.equal(await area.inputValue(), ARRIVAL_NEAT);
+    await page.keyboard.press("Control+z");
+    assert.equal(await area.inputValue(), ARRIVAL_RAW);
+    await page.keyboard.press("Control+Shift+z");
+    assert.equal(await area.inputValue(), ARRIVAL_NEAT);
+    await area.evaluate((node) => {
+      node.focus();
+      document.execCommand("undo");
+    });
+    assert.equal(await area.inputValue(), ARRIVAL_RAW);
+    await area.evaluate((node) => {
+      document.execCommand("redo");
+    });
+    assert.equal(await area.inputValue(), ARRIVAL_NEAT);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
 
 test("нативная история сохраняет форматирование сценария", { timeout: 60_000 }, async () => {
   const context = await browser.newContext();
