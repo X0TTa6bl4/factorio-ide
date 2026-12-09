@@ -69,3 +69,7 @@ parent: ../0000-editor-formatting-performance.md
 
 - [x] [0104 · Строить большой слой подсветки без лимита аргументов](0104-build-large-wrap-layer-safely.md).
 - [x] [0105 · Ограничить кэш переноса актуальным текстом](0105-bound-wrap-text-cache.md).
+
+## Открытое исправление после ревью `d66d9cf`
+
+- [x] [0106 · Вернуть скорость при ограниченном кэше](0106-reuse-recent-wrap-measurements.md).

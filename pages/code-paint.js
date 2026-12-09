@@ -520,6 +520,25 @@ function spanMustMeasure(span, index) {
   return index >= span.from && index <= span.to;
 }
 
+/** Максимум текстов строк вне актуального документа при той же геометрии переноса. */
+export const WRAP_TEXT_HISTORY_MAX = 8192;
+
+function rememberTextHistory(history, line, ends, skip) {
+  if (!history || skip?.has(line)) return;
+  if (history.has(line)) history.delete(line);
+  history.set(line, ends);
+  while (history.size > WRAP_TEXT_HISTORY_MAX) {
+    history.delete(history.keys().next().value);
+  }
+}
+
+function archivePriorTextEnds(history, prior, next) {
+  if (!history || !prior) return;
+  for (const [line, ends] of prior) {
+    rememberTextHistory(history, line, ends, next);
+  }
+}
+
 function measureSource(text, probe, unit, cache = null, span = null) {
   const lineDelta = span?.lineDelta ?? 0;
   const lineTexts = text.split("\n");
@@ -527,6 +546,7 @@ function measureSource(text, probe, unit, cache = null, span = null) {
   let measureCalls = 0;
   const store = cache?.lines;
   const priorTextEnds = cache?.textEnds;
+  const textHistory = cache?.textHistory;
   const nextTextEnds = priorTextEnds ? new Map() : null;
   const priorLines = lineDelta && store?.length ? store.slice() : null;
   const rebuilt = priorLines ? new Array(lineTexts.length) : null;
@@ -542,7 +562,9 @@ function measureSource(text, probe, unit, cache = null, span = null) {
     } else if (cached) {
       ends = cached.ends;
     } else {
-      const remembered = nextTextEnds?.get(line) ?? priorTextEnds?.get(line);
+      const remembered = nextTextEnds?.get(line)
+        ?? priorTextEnds?.get(line)
+        ?? textHistory?.get(line);
       if (remembered) ends = remembered;
       else {
         ends = lineBreaks(line, probe);
@@ -569,6 +591,7 @@ function measureSource(text, probe, unit, cache = null, span = null) {
   }
   probe.textContent = "";
   if (cache) {
+    if (nextTextEnds) archivePriorTextEnds(textHistory, priorTextEnds, nextTextEnds);
     cache.text = text;
     cache.lastMeasureCalls = measureCalls;
     if (nextTextEnds) cache.textEnds = nextTextEnds;
@@ -581,6 +604,7 @@ function mirrorWrapLineCache(target, source) {
   target.text = source.text;
   target.lastMeasureCalls = source.lastMeasureCalls;
   target.textEnds = source.textEnds;
+  target.textHistory = source.textHistory;
   target.lines = source.lines;
 }
 
@@ -735,8 +759,12 @@ export function mountCodePaint(textarea, paint, gutter, options = {}) {
   let documentText = null;
   let paintedRows = [];
   let valueRows = [];
-  const wrapCache = { geomKey: "", lines: [], text: "", lastMeasureCalls: 0, textEnds: new Map() };
-  const valueWrapCache = { geomKey: "", lines: [], text: "", lastMeasureCalls: 0, textEnds: new Map() };
+  const wrapCache = {
+    geomKey: "", lines: [], text: "", lastMeasureCalls: 0, textEnds: new Map(), textHistory: new Map(),
+  };
+  const valueWrapCache = {
+    geomKey: "", lines: [], text: "", lastMeasureCalls: 0, textEnds: new Map(), textHistory: new Map(),
+  };
   let wrappedLineDom = null;
 
   const shownText = () => parts.map((part) => part.text).join("");
@@ -755,6 +783,7 @@ export function mountCodePaint(textarea, paint, gutter, options = {}) {
     cache.text = "";
     cache.lastMeasureCalls = 0;
     cache.textEnds.clear();
+    cache.textHistory.clear();
   };
 
   const layout = (depth = 0, options = {}) => {
