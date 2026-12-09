@@ -131,8 +131,8 @@ test("measureSource ограничивает textEnds числом уникал�
   codePaintWrapLayer.measureSource("other\nproject", probe, 12, cache);
   assert.equal(cache.textEnds.size, 2);
   const { WRAP_TEXT_HISTORY_MAX, WRAP_TEXT_HISTORY_WEIGHT_MAX } = await import("../../../pages/code-paint.js");
-  assert.ok(cache.textHistory.size <= WRAP_TEXT_HISTORY_MAX);
-  assert.ok(cache.textHistoryWeight <= WRAP_TEXT_HISTORY_WEIGHT_MAX);
+  assert.ok(cache.textHistory.entries.size <= WRAP_TEXT_HISTORY_MAX);
+  assert.ok(cache.textHistory.weight <= WRAP_TEXT_HISTORY_WEIGHT_MAX);
 });
 
 test("measureSource мерит повторяющийся текст строки один раз за проход", async () => {
@@ -169,8 +169,21 @@ test("measureSource сдвигает кэш без spread на большом т
 function emptyWrapCache() {
   return {
     lines: [], text: "", lastMeasureCalls: 0,
-    textEnds: new Map(), textHistory: new Map(), textHistoryWeight: 0,
+    textEnds: new Map(), textHistory: { entries: new Map(), weight: 0 },
   };
+}
+
+function sumTextHistoryWeight(archive, entryWeight) {
+  let sum = 0;
+  for (const [line, ends] of archive.entries) {
+    sum += entryWeight(line, ends);
+  }
+  return sum;
+}
+
+function assertArchiveConsistent(archive, weightMax, entryWeight) {
+  assert.ok(archive.weight <= weightMax);
+  assert.equal(archive.weight, sumTextHistoryWeight(archive, entryWeight));
 }
 
 test("measureSource переиспользует историю при чередовании двух документов", async () => {
@@ -221,7 +234,7 @@ test("measureSource вытесняет старые записи истории 
     codePaintWrapLayer.measureSource(`evict_${index}`, probe, 12, cache);
   }
   assert.equal(cache.textEnds.size, 1);
-  assert.equal(cache.textHistory.size, WRAP_TEXT_HISTORY_MAX);
+  assert.equal(cache.textHistory.entries.size, WRAP_TEXT_HISTORY_MAX);
   codePaintWrapLayer.measureSource("evict_0", probe, 12, cache);
   assert.equal(cache.lastMeasureCalls, 1, "вытеснённая строка измеряется снова");
 });
@@ -242,14 +255,9 @@ test("measureSource держит вес архива в пределах бюд�
     codePaintWrapLayer.measureSource(`${chunk}_${index}`, probe, 12, cache);
   }
   codePaintWrapLayer.measureSource("short", probe, 12, cache);
-  assert.ok(cache.textHistoryWeight <= WRAP_TEXT_HISTORY_WEIGHT_MAX);
-  let sum = 0;
-  for (const [line, ends] of cache.textHistory) {
-    sum += textHistoryEntryWeight(line, ends);
-  }
-  assert.equal(cache.textHistoryWeight, sum);
-  assert.ok(!cache.textHistory.has(`${chunk}_0`), "ранняя длинная запись вытеснена");
-  assert.ok(cache.textHistory.has(`${chunk}_${revisions - 1}`));
+  assertArchiveConsistent(cache.textHistory, WRAP_TEXT_HISTORY_WEIGHT_MAX, textHistoryEntryWeight);
+  assert.ok(!cache.textHistory.entries.has(`${chunk}_0`), "ранняя длинная запись вытеснена");
+  assert.ok(cache.textHistory.entries.has(`${chunk}_${revisions - 1}`));
 });
 
 test("measureSource не держит запись, превышающую весь бюджет архива", async () => {
@@ -260,12 +268,12 @@ test("measureSource не держит запись, превышающую ве�
   const cache = emptyWrapCache();
   codePaintWrapLayer.measureSource("warm_first", probe, 12, cache);
   codePaintWrapLayer.measureSource("warm_second", probe, 12, cache);
-  assert.ok(cache.textHistory.has("warm_first"));
+  assert.ok(cache.textHistory.entries.has("warm_first"));
   const huge = "h".repeat(WRAP_TEXT_HISTORY_WEIGHT_MAX + 64);
   codePaintWrapLayer.measureSource(huge, probe, 12, cache);
   codePaintWrapLayer.measureSource("warm_third", probe, 12, cache);
-  assert.ok(!cache.textHistory.has(huge));
-  assert.ok(cache.textHistory.has("warm_first"), "сверхбюджетная запись не очищает архив");
+  assert.ok(!cache.textHistory.entries.has(huge));
+  assert.ok(cache.textHistory.entries.has("warm_first"), "сверхбюджетная запись не очищает архив");
 });
 
 test("clearWrapTextHistory сбрасывает архив и счётчик веса", async () => {
@@ -276,12 +284,51 @@ test("clearWrapTextHistory сбрасывает архив и счётчик в�
   const cache = emptyWrapCache();
   codePaintWrapLayer.measureSource("one\nold", probe, 12, cache);
   codePaintWrapLayer.measureSource("two\nnew", probe, 12, cache);
-  assert.ok(cache.textHistory.size > 0);
-  assert.ok(cache.textHistoryWeight > 0);
+  assert.ok(cache.textHistory.entries.size > 0);
+  assert.ok(cache.textHistory.weight > 0);
   clearWrapTextHistory(cache);
-  assert.equal(cache.textHistory.size, 0);
-  assert.equal(cache.textHistoryWeight, 0);
+  assert.equal(cache.textHistory.entries.size, 0);
+  assert.equal(cache.textHistory.weight, 0);
   assert.equal(cache.textEnds.size, 0);
+});
+
+test("раздельное измерение зеркалированных кэшей держит единый бюджет архива", async () => {
+  installDomStub();
+  const {
+    WRAP_TEXT_HISTORY_WEIGHT_MAX,
+    textHistoryEntryWeight,
+    createWrapTextHistoryState,
+    clearWrapTextHistory,
+    codePaintWrapLayer,
+  } = await import("../../../pages/code-paint.js");
+  const probe = document.createElement("div");
+  probe.textContent = "";
+  const wrapCache = emptyWrapCache();
+  const valueWrapCache = emptyWrapCache();
+  const longLine = "a".repeat(1_100_000);
+  const fieldValue = `${longLine}\n${longLine}`;
+  codePaintWrapLayer.measureSource(fieldValue, probe, 12, wrapCache);
+  codePaintWrapLayer.mirrorWrapLineCache(valueWrapCache, wrapCache);
+  assert.equal(valueWrapCache.textHistory, wrapCache.textHistory);
+  assertArchiveConsistent(wrapCache.textHistory, WRAP_TEXT_HISTORY_WEIGHT_MAX, textHistoryEntryWeight);
+  const shownExtraNl = `${fieldValue}\n`;
+  codePaintWrapLayer.measureSource(shownExtraNl, probe, 12, wrapCache);
+  assertArchiveConsistent(wrapCache.textHistory, WRAP_TEXT_HISTORY_WEIGHT_MAX, textHistoryEntryWeight);
+  codePaintWrapLayer.measureSource(fieldValue, probe, 12, valueWrapCache);
+  assertArchiveConsistent(valueWrapCache.textHistory, WRAP_TEXT_HISTORY_WEIGHT_MAX, textHistoryEntryWeight);
+  assert.equal(valueWrapCache.textHistory.weight, wrapCache.textHistory.weight);
+  codePaintWrapLayer.measureSource(fieldValue, probe, 12, wrapCache);
+  assertArchiveConsistent(wrapCache.textHistory, WRAP_TEXT_HISTORY_WEIGHT_MAX, textHistoryEntryWeight);
+  clearWrapTextHistory(wrapCache);
+  assert.equal(valueWrapCache.textHistory.entries.size, 0);
+  assert.equal(valueWrapCache.textHistory.weight, 0);
+  wrapCache.textHistory = createWrapTextHistoryState();
+  valueWrapCache.textHistory = wrapCache.textHistory;
+  const narrow = "short\n";
+  const wide = "short\n\n";
+  codePaintWrapLayer.measureSource(wide, probe, 12, wrapCache);
+  codePaintWrapLayer.measureSource(narrow, probe, 12, valueWrapCache);
+  assertArchiveConsistent(wrapCache.textHistory, WRAP_TEXT_HISTORY_WEIGHT_MAX, textHistoryEntryWeight);
 });
 
 test("measureSource переиспользует измерения в цикле исходник-формат-правка", async () => {

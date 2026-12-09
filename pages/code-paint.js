@@ -536,6 +536,11 @@ export function textHistoryEntryWeight(line, ends) {
   return line.length + endsLen + WRAP_TEXT_HISTORY_ENTRY_OVERHEAD;
 }
 
+/** Записи архива и суммарный вес — один объект, разделяемый зеркалированными кэшами. */
+export function createWrapTextHistoryState() {
+  return { entries: new Map(), weight: 0 };
+}
+
 function dropOldestTextHistory(history, weightRef) {
   const oldest = history.keys().next().value;
   if (oldest === undefined) return;
@@ -544,11 +549,12 @@ function dropOldestTextHistory(history, weightRef) {
 }
 
 function rememberTextHistory(cache, line, ends, skip) {
-  const history = cache?.textHistory;
+  const archive = cache?.textHistory;
+  const history = archive?.entries;
   if (!history || skip?.has(line)) return;
   const entryWeight = textHistoryEntryWeight(line, ends);
   if (entryWeight > WRAP_TEXT_HISTORY_WEIGHT_MAX) return;
-  const weightRef = { total: cache.textHistoryWeight ?? 0 };
+  const weightRef = { total: archive.weight ?? 0 };
   if (history.has(line)) {
     weightRef.total -= textHistoryEntryWeight(line, history.get(line));
     history.delete(line);
@@ -558,11 +564,11 @@ function rememberTextHistory(cache, line, ends, skip) {
   while (history.size > WRAP_TEXT_HISTORY_MAX || weightRef.total > WRAP_TEXT_HISTORY_WEIGHT_MAX) {
     dropOldestTextHistory(history, weightRef);
   }
-  cache.textHistoryWeight = weightRef.total;
+  archive.weight = weightRef.total;
 }
 
 function archivePriorTextEnds(cache, prior, next) {
-  const history = cache?.textHistory;
+  const history = cache?.textHistory?.entries;
   if (!history || !prior) return;
   for (const [line, ends] of prior) {
     rememberTextHistory(cache, line, ends, next);
@@ -572,8 +578,10 @@ function archivePriorTextEnds(cache, prior, next) {
 export function clearWrapTextHistory(cache) {
   if (!cache) return;
   cache.textEnds?.clear();
-  cache.textHistory?.clear();
-  cache.textHistoryWeight = 0;
+  const archive = cache?.textHistory;
+  if (!archive) return;
+  archive.entries?.clear();
+  archive.weight = 0;
 }
 
 function measureSource(text, probe, unit, cache = null, span = null) {
@@ -583,7 +591,7 @@ function measureSource(text, probe, unit, cache = null, span = null) {
   let measureCalls = 0;
   const store = cache?.lines;
   const priorTextEnds = cache?.textEnds;
-  const textHistory = cache?.textHistory;
+  const textHistory = cache?.textHistory?.entries;
   const nextTextEnds = priorTextEnds ? new Map() : null;
   const priorLines = lineDelta && store?.length ? store.slice() : null;
   const rebuilt = priorLines ? new Array(lineTexts.length) : null;
@@ -642,7 +650,6 @@ function mirrorWrapLineCache(target, source) {
   target.lastMeasureCalls = source.lastMeasureCalls;
   target.textEnds = source.textEnds;
   target.textHistory = source.textHistory;
-  target.textHistoryWeight = source.textHistoryWeight;
   target.lines = source.lines;
 }
 
@@ -799,11 +806,11 @@ export function mountCodePaint(textarea, paint, gutter, options = {}) {
   let valueRows = [];
   const wrapCache = {
     geomKey: "", lines: [], text: "", lastMeasureCalls: 0,
-    textEnds: new Map(), textHistory: new Map(), textHistoryWeight: 0,
+    textEnds: new Map(), textHistory: createWrapTextHistoryState(),
   };
   const valueWrapCache = {
     geomKey: "", lines: [], text: "", lastMeasureCalls: 0,
-    textEnds: new Map(), textHistory: new Map(), textHistoryWeight: 0,
+    textEnds: new Map(), textHistory: createWrapTextHistoryState(),
   };
   let wrappedLineDom = null;
 
@@ -969,4 +976,4 @@ export function mountCodePaint(textarea, paint, gutter, options = {}) {
   return refresh;
 }
 
-export const codePaintWrapLayer = { renderWrapped, measureSource };
+export const codePaintWrapLayer = { renderWrapped, measureSource, mirrorWrapLineCache };
