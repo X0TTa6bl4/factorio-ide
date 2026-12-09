@@ -522,21 +522,58 @@ function spanMustMeasure(span, index) {
 
 /** Максимум текстов строк вне актуального документа при той же геометрии переноса. */
 export const WRAP_TEXT_HISTORY_MAX = 8192;
+/**
+ * Предел суммарного веса архива `textHistory` в условных единицах:
+ * длина строки (кодовые единицы) + число элементов `ends` + {@link WRAP_TEXT_HISTORY_ENTRY_OVERHEAD} на запись.
+ * Не оценка размера JS-кучи; позиционный кэш и `textEnds` учитываются отдельно.
+ */
+export const WRAP_TEXT_HISTORY_WEIGHT_MAX = 2_000_000;
+/** Фиксированная добавка к весу каждой записи архива. */
+export const WRAP_TEXT_HISTORY_ENTRY_OVERHEAD = 1;
 
-function rememberTextHistory(history, line, ends, skip) {
+export function textHistoryEntryWeight(line, ends) {
+  const endsLen = Array.isArray(ends) ? ends.length : 0;
+  return line.length + endsLen + WRAP_TEXT_HISTORY_ENTRY_OVERHEAD;
+}
+
+function dropOldestTextHistory(history, weightRef) {
+  const oldest = history.keys().next().value;
+  if (oldest === undefined) return;
+  weightRef.total -= textHistoryEntryWeight(oldest, history.get(oldest));
+  history.delete(oldest);
+}
+
+function rememberTextHistory(cache, line, ends, skip) {
+  const history = cache?.textHistory;
   if (!history || skip?.has(line)) return;
-  if (history.has(line)) history.delete(line);
+  const entryWeight = textHistoryEntryWeight(line, ends);
+  if (entryWeight > WRAP_TEXT_HISTORY_WEIGHT_MAX) return;
+  const weightRef = { total: cache.textHistoryWeight ?? 0 };
+  if (history.has(line)) {
+    weightRef.total -= textHistoryEntryWeight(line, history.get(line));
+    history.delete(line);
+  }
   history.set(line, ends);
-  while (history.size > WRAP_TEXT_HISTORY_MAX) {
-    history.delete(history.keys().next().value);
+  weightRef.total += entryWeight;
+  while (history.size > WRAP_TEXT_HISTORY_MAX || weightRef.total > WRAP_TEXT_HISTORY_WEIGHT_MAX) {
+    dropOldestTextHistory(history, weightRef);
+  }
+  cache.textHistoryWeight = weightRef.total;
+}
+
+function archivePriorTextEnds(cache, prior, next) {
+  const history = cache?.textHistory;
+  if (!history || !prior) return;
+  for (const [line, ends] of prior) {
+    rememberTextHistory(cache, line, ends, next);
   }
 }
 
-function archivePriorTextEnds(history, prior, next) {
-  if (!history || !prior) return;
-  for (const [line, ends] of prior) {
-    rememberTextHistory(history, line, ends, next);
-  }
+export function clearWrapTextHistory(cache) {
+  if (!cache) return;
+  cache.textEnds?.clear();
+  cache.textHistory?.clear();
+  cache.textHistoryWeight = 0;
 }
 
 function measureSource(text, probe, unit, cache = null, span = null) {
@@ -591,7 +628,7 @@ function measureSource(text, probe, unit, cache = null, span = null) {
   }
   probe.textContent = "";
   if (cache) {
-    if (nextTextEnds) archivePriorTextEnds(textHistory, priorTextEnds, nextTextEnds);
+    if (nextTextEnds) archivePriorTextEnds(cache, priorTextEnds, nextTextEnds);
     cache.text = text;
     cache.lastMeasureCalls = measureCalls;
     if (nextTextEnds) cache.textEnds = nextTextEnds;
@@ -605,6 +642,7 @@ function mirrorWrapLineCache(target, source) {
   target.lastMeasureCalls = source.lastMeasureCalls;
   target.textEnds = source.textEnds;
   target.textHistory = source.textHistory;
+  target.textHistoryWeight = source.textHistoryWeight;
   target.lines = source.lines;
 }
 
@@ -760,10 +798,12 @@ export function mountCodePaint(textarea, paint, gutter, options = {}) {
   let paintedRows = [];
   let valueRows = [];
   const wrapCache = {
-    geomKey: "", lines: [], text: "", lastMeasureCalls: 0, textEnds: new Map(), textHistory: new Map(),
+    geomKey: "", lines: [], text: "", lastMeasureCalls: 0,
+    textEnds: new Map(), textHistory: new Map(), textHistoryWeight: 0,
   };
   const valueWrapCache = {
-    geomKey: "", lines: [], text: "", lastMeasureCalls: 0, textEnds: new Map(), textHistory: new Map(),
+    geomKey: "", lines: [], text: "", lastMeasureCalls: 0,
+    textEnds: new Map(), textHistory: new Map(), textHistoryWeight: 0,
   };
   let wrappedLineDom = null;
 
@@ -782,8 +822,7 @@ export function mountCodePaint(textarea, paint, gutter, options = {}) {
     cache.lines.length = 0;
     cache.text = "";
     cache.lastMeasureCalls = 0;
-    cache.textEnds.clear();
-    cache.textHistory.clear();
+    clearWrapTextHistory(cache);
   };
 
   const layout = (depth = 0, options = {}) => {

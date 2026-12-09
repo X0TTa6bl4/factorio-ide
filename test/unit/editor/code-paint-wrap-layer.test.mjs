@@ -120,7 +120,7 @@ test("measureSource ограничивает textEnds числом уникал�
   const { codePaintWrapLayer } = await import("../../../pages/code-paint.js");
   const probe = document.createElement("div");
   probe.textContent = "";
-  const cache = { lines: [], text: "", lastMeasureCalls: 0, textEnds: new Map(), textHistory: new Map() };
+  const cache = emptyWrapCache();
   for (let revision = 0; revision < 300; revision += 1) {
     codePaintWrapLayer.measureSource(`rev_${revision}`, probe, 12, cache);
     assert.equal(cache.textEnds.size, 1, `одна строка после rev_${revision}`);
@@ -130,8 +130,9 @@ test("measureSource ограничивает textEnds числом уникал�
   assert.equal(cache.textEnds.size, 80);
   codePaintWrapLayer.measureSource("other\nproject", probe, 12, cache);
   assert.equal(cache.textEnds.size, 2);
-  const { WRAP_TEXT_HISTORY_MAX } = await import("../../../pages/code-paint.js");
+  const { WRAP_TEXT_HISTORY_MAX, WRAP_TEXT_HISTORY_WEIGHT_MAX } = await import("../../../pages/code-paint.js");
   assert.ok(cache.textHistory.size <= WRAP_TEXT_HISTORY_MAX);
+  assert.ok(cache.textHistoryWeight <= WRAP_TEXT_HISTORY_WEIGHT_MAX);
 });
 
 test("measureSource мерит повторяющийся текст строки один раз за проход", async () => {
@@ -139,7 +140,7 @@ test("measureSource мерит повторяющийся текст строк�
   const { codePaintWrapLayer } = await import("../../../pages/code-paint.js");
   const probe = document.createElement("div");
   probe.textContent = "";
-  const cache = { lines: [], text: "", lastMeasureCalls: 0, textEnds: new Map(), textHistory: new Map() };
+  const cache = emptyWrapCache();
   const repeated = ["same", "same", "same", "tail"].join("\n");
   codePaintWrapLayer.measureSource(repeated, probe, 12, cache);
   assert.equal(cache.lastMeasureCalls, 2);
@@ -155,7 +156,7 @@ test("measureSource сдвигает кэш без spread на большом т
   const probe = document.createElement("div");
   probe.textContent = "";
   const count = 100_000;
-  const cache = { lines: [], text: "", lastMeasureCalls: 0, textEnds: new Map(), textHistory: new Map() };
+  const cache = emptyWrapCache();
   const prior = lineText(count);
   codePaintWrapLayer.measureSource(prior, probe, 12, cache);
   assert.equal(cache.lines.length, count);
@@ -166,7 +167,10 @@ test("measureSource сдвигает кэш без spread на большом т
 });
 
 function emptyWrapCache() {
-  return { lines: [], text: "", lastMeasureCalls: 0, textEnds: new Map(), textHistory: new Map() };
+  return {
+    lines: [], text: "", lastMeasureCalls: 0,
+    textEnds: new Map(), textHistory: new Map(), textHistoryWeight: 0,
+  };
 }
 
 test("measureSource переиспользует историю при чередовании двух документов", async () => {
@@ -220,4 +224,95 @@ test("measureSource вытесняет старые записи истории 
   assert.equal(cache.textHistory.size, WRAP_TEXT_HISTORY_MAX);
   codePaintWrapLayer.measureSource("evict_0", probe, 12, cache);
   assert.equal(cache.lastMeasureCalls, 1, "вытеснённая строка измеряется снова");
+});
+
+test("measureSource держит вес архива в пределах бюджета после длинных правок", async () => {
+  installDomStub();
+  const {
+    WRAP_TEXT_HISTORY_WEIGHT_MAX,
+    textHistoryEntryWeight,
+    codePaintWrapLayer,
+  } = await import("../../../pages/code-paint.js");
+  const probe = document.createElement("div");
+  probe.textContent = "";
+  const cache = emptyWrapCache();
+  const chunk = "x".repeat(20_000);
+  const revisions = 128;
+  for (let index = 0; index < revisions; index += 1) {
+    codePaintWrapLayer.measureSource(`${chunk}_${index}`, probe, 12, cache);
+  }
+  codePaintWrapLayer.measureSource("short", probe, 12, cache);
+  assert.ok(cache.textHistoryWeight <= WRAP_TEXT_HISTORY_WEIGHT_MAX);
+  let sum = 0;
+  for (const [line, ends] of cache.textHistory) {
+    sum += textHistoryEntryWeight(line, ends);
+  }
+  assert.equal(cache.textHistoryWeight, sum);
+  assert.ok(!cache.textHistory.has(`${chunk}_0`), "ранняя длинная запись вытеснена");
+  assert.ok(cache.textHistory.has(`${chunk}_${revisions - 1}`));
+});
+
+test("measureSource не держит запись, превышающую весь бюджет архива", async () => {
+  installDomStub();
+  const { WRAP_TEXT_HISTORY_WEIGHT_MAX, codePaintWrapLayer } = await import("../../../pages/code-paint.js");
+  const probe = document.createElement("div");
+  probe.textContent = "";
+  const cache = emptyWrapCache();
+  codePaintWrapLayer.measureSource("warm_first", probe, 12, cache);
+  codePaintWrapLayer.measureSource("warm_second", probe, 12, cache);
+  assert.ok(cache.textHistory.has("warm_first"));
+  const huge = "h".repeat(WRAP_TEXT_HISTORY_WEIGHT_MAX + 64);
+  codePaintWrapLayer.measureSource(huge, probe, 12, cache);
+  codePaintWrapLayer.measureSource("warm_third", probe, 12, cache);
+  assert.ok(!cache.textHistory.has(huge));
+  assert.ok(cache.textHistory.has("warm_first"), "сверхбюджетная запись не очищает архив");
+});
+
+test("clearWrapTextHistory сбрасывает архив и счётчик веса", async () => {
+  installDomStub();
+  const { clearWrapTextHistory, codePaintWrapLayer } = await import("../../../pages/code-paint.js");
+  const probe = document.createElement("div");
+  probe.textContent = "";
+  const cache = emptyWrapCache();
+  codePaintWrapLayer.measureSource("one\nold", probe, 12, cache);
+  codePaintWrapLayer.measureSource("two\nnew", probe, 12, cache);
+  assert.ok(cache.textHistory.size > 0);
+  assert.ok(cache.textHistoryWeight > 0);
+  clearWrapTextHistory(cache);
+  assert.equal(cache.textHistory.size, 0);
+  assert.equal(cache.textHistoryWeight, 0);
+  assert.equal(cache.textEnds.size, 0);
+});
+
+test("measureSource переиспользует измерения в цикле исходник-формат-правка", async () => {
+  installDomStub();
+  const { codePaintWrapLayer } = await import("../../../pages/code-paint.js");
+  const probe = document.createElement("div");
+  probe.textContent = "";
+  const cache = emptyWrapCache();
+  const source = [
+    "signal_1 = 1",
+    "signal_2 = signal_1 + 1",
+    "return signal_2",
+  ].join("\n");
+  const formatted = [
+    "signal_1 = 1",
+    "",
+    "signal_2 = signal_1 + 1",
+    "",
+    "return signal_2",
+  ].join("\n");
+  const edited = formatted.replace("signal_1 + 1", "signal_1 + 2");
+  codePaintWrapLayer.measureSource(source, probe, 12, cache);
+  const sourceMeasures = cache.lastMeasureCalls;
+  assert.ok(sourceMeasures > 0);
+  codePaintWrapLayer.measureSource(formatted, probe, 12, cache);
+  const formatMeasures = cache.lastMeasureCalls;
+  assert.ok(formatMeasures > 0);
+  codePaintWrapLayer.measureSource(edited, probe, 12, cache);
+  assert.equal(cache.lastMeasureCalls, 1);
+  codePaintWrapLayer.measureSource(source, probe, 12, cache);
+  assert.equal(cache.lastMeasureCalls, 0);
+  codePaintWrapLayer.measureSource(formatted, probe, 12, cache);
+  assert.equal(cache.lastMeasureCalls, 0);
 });
