@@ -728,6 +728,14 @@ const ARRIVAL_NEAT = [
   "}",
 ].join("\n");
 
+const ARRIVAL_REPLACED_RAW = [
+  "export class Arrival extends EventCombinator {",
+  "main(){",
+  "let x=2;",
+  "}",
+  "}",
+].join("\n");
+
 const FORMAT_NEAT = [
   "Block {",
   "\tbefore() {",
@@ -742,6 +750,63 @@ const FORMAT_NEAT = [
   "\t}",
   "}",
 ].join("\n");
+
+test("redo после insertReplacementText не подменяется снимком формата", { timeout: 60_000 }, async () => {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  const errors = track(page);
+  const area = page.locator("#script-source");
+  try {
+    await page.goto(`http://127.0.0.1:${port}/factorio-ide/pages/event/`);
+    await area.waitFor();
+    await area.fill(ARRIVAL_RAW);
+    await page.locator("[data-event-format]").click();
+    assert.equal(await area.inputValue(), ARRIVAL_NEAT);
+    await page.keyboard.press("Control+z");
+    assert.equal(await area.inputValue(), ARRIVAL_RAW);
+    const replacement = await area.evaluate((node, { raw, replaced }) => {
+      const needle = "let x=1;";
+      const start = node.value.indexOf(needle);
+      const end = start + needle.length;
+      const token = "let x=2;";
+      node.focus();
+      node.setSelectionRange(start, end);
+      node.setRangeText(token, start, end, "end");
+      const inputEvent = new InputEvent("input", {
+        bubbles: true,
+        inputType: "insertReplacementText",
+        data: token,
+      });
+      node.dispatchEvent(inputEvent);
+      node.value = raw;
+      node.dispatchEvent(new InputEvent("beforeinput", {
+        bubbles: true,
+        cancelable: true,
+        inputType: "historyUndo",
+      }));
+      node.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "historyUndo" }));
+      node.dispatchEvent(new InputEvent("beforeinput", {
+        bubbles: true,
+        cancelable: true,
+        inputType: "historyRedo",
+      }));
+      node.value = replaced;
+      node.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "historyRedo" }));
+      return new Promise((resolve) => {
+        queueMicrotask(() => resolve({
+          text: node.value,
+          inputType: inputEvent.inputType,
+        }));
+      });
+    }, { raw: ARRIVAL_RAW, replaced: ARRIVAL_REPLACED_RAW });
+    assert.equal(replacement.inputType, "insertReplacementText");
+    assert.equal(replacement.text, ARRIVAL_REPLACED_RAW);
+    assert.equal(await area.inputValue(), ARRIVAL_REPLACED_RAW);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
 
 test("redo после правки из отменённого формата не подменяет ветку истории", { timeout: 60_000 }, async () => {
   const context = await browser.newContext();

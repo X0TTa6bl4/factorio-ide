@@ -67,3 +67,7 @@ parent: ../0000-editor-formatting-performance.md
 
 - [x] [0003 · Сохранить новую ветку Redo](0003-preserve-native-redo-branch.md).
 - [x] [0004 · Убрать замедление кнопки событий](0004-restore-event-format-speed.md).
+
+## Открытое исправление после ревью `ba2cc47`
+
+- [x] [0005 · Сохранить Redo после пользовательской замены](0005-preserve-redo-after-text-replacement.md).

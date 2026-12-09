@@ -121,12 +121,12 @@ export function mountEventSession(root, {
   let formatRedoFromRaw = false;
   /** После undo к сырому тексту форматирования; сбрасывается новой правкой или redo формата. */
   let formatUndoBranchActive = false;
+  const formatterSourceEdits = new WeakSet();
 
   function preservesFormatHistoryInput(event) {
     const { inputType } = event;
-    return inputType === "historyUndo"
-      || inputType === "historyRedo"
-      || inputType === "insertReplacementText";
+    if (inputType === "historyUndo" || inputType === "historyRedo") return true;
+    return inputType === "insertReplacementText" && formatterSourceEdits.has(event);
   }
 
   function invalidateFormatHistoryBranch() {
@@ -137,6 +137,7 @@ export function mountEventSession(root, {
 
   function maybeInvalidateFormatHistoryBranch(event) {
     if (embedded || !formatHistory || event.isComposing || formatBatch > 0) return;
+    if (event.type === "beforeinput" && event.defaultPrevented) return;
     if (preservesFormatHistoryInput(event)) return;
     if (formatUndoBranchActive || source.value === formatHistory.rawText) {
       invalidateFormatHistoryBranch();
@@ -164,11 +165,13 @@ export function mountEventSession(root, {
   }
 
   function publishSourceEdit() {
-    source.dispatchEvent(new InputEvent("input", {
+    const event = new InputEvent("input", {
       bubbles: true,
       inputType: "insertReplacementText",
       data: null,
-    }));
+    });
+    formatterSourceEdits.add(event);
+    source.dispatchEvent(event);
   }
 
   function replaceAllDocumentText(text, caret) {
