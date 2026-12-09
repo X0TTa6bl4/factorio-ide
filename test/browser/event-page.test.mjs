@@ -871,6 +871,114 @@ test("redo после отменённого на всплытии beforeinput �
   }
 });
 
+const ARRIVAL_EARLIER = [
+  "export class Arrival extends EventCombinator {",
+  "init() {}",
+  "}",
+].join("\n");
+
+test("отменённый beforeinput historyRedo не переносит намерение на следующий input", { timeout: 60_000 }, async () => {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  const errors = track(page);
+  const area = page.locator("#script-source");
+  try {
+    await page.goto(`http://127.0.0.1:${port}/factorio-ide/pages/event/`);
+    await area.waitFor();
+    await area.fill(ARRIVAL_RAW);
+    await page.locator("[data-event-format]").click();
+    assert.equal(await area.inputValue(), ARRIVAL_NEAT);
+    await page.keyboard.press("Control+z");
+    assert.equal(await area.inputValue(), ARRIVAL_RAW);
+    const outcome = await area.evaluate((node, { earlier, raw, neat }) => {
+      let formatterPublishes = 0;
+      const onInput = (event) => {
+        if (event.inputType === "insertReplacementText") formatterPublishes += 1;
+      };
+      node.addEventListener("input", onInput, true);
+      let inputFromCancelledRedo = false;
+      const onRedoInput = () => {
+        inputFromCancelledRedo = true;
+      };
+      node.addEventListener("input", onRedoInput, { once: true });
+      const cancelLate = (event) => {
+        if (event.target !== node || event.inputType !== "historyRedo") return;
+        event.preventDefault();
+      };
+      document.addEventListener("beforeinput", cancelLate, { once: true });
+      const cancelledRedo = new InputEvent("beforeinput", {
+        bubbles: true,
+        cancelable: true,
+        inputType: "historyRedo",
+      });
+      const prevented = !node.dispatchEvent(cancelledRedo);
+      document.removeEventListener("beforeinput", cancelLate);
+      if (inputFromCancelledRedo) {
+        node.removeEventListener("input", onInput, true);
+        return { stage: "cancelled-input", prevented, formatterPublishes };
+      }
+      node.removeEventListener("input", onRedoInput);
+      node.value = earlier;
+      node.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "historyUndo" }));
+      node.value = raw;
+      node.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "historyRedo" }));
+      return new Promise((resolve) => {
+        queueMicrotask(() => {
+          node.removeEventListener("input", onInput, true);
+          resolve({
+            stage: "redo-without-beforeinput",
+            prevented,
+            text: node.value,
+            formatterPublishes,
+            neat,
+          });
+        });
+      });
+    }, { earlier: ARRIVAL_EARLIER, raw: ARRIVAL_RAW, neat: ARRIVAL_NEAT });
+    assert.equal(outcome.stage, "redo-without-beforeinput");
+    assert.equal(outcome.prevented, true);
+    assert.equal(outcome.text, ARRIVAL_RAW);
+    assert.equal(outcome.formatterPublishes, 0);
+    assert.equal(await area.inputValue(), ARRIVAL_RAW);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("пара beforeinput и input historyRedo восстанавливает формат с сырого", { timeout: 60_000 }, async () => {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  const errors = track(page);
+  const area = page.locator("#script-source");
+  try {
+    await page.goto(`http://127.0.0.1:${port}/factorio-ide/pages/event/`);
+    await area.waitFor();
+    await area.fill(ARRIVAL_RAW);
+    await page.locator("[data-event-format]").click();
+    assert.equal(await area.inputValue(), ARRIVAL_NEAT);
+    await page.keyboard.press("Control+z");
+    assert.equal(await area.inputValue(), ARRIVAL_RAW);
+    const outcome = await area.evaluate((node, { raw, neat }) => {
+      node.dispatchEvent(new InputEvent("beforeinput", {
+        bubbles: true,
+        cancelable: true,
+        inputType: "historyRedo",
+      }));
+      node.value = raw;
+      node.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "historyRedo" }));
+      return new Promise((resolve) => {
+        queueMicrotask(() => resolve({ text: node.value, neat }));
+      });
+    }, { raw: ARRIVAL_RAW, neat: ARRIVAL_NEAT });
+    assert.equal(outcome.text, ARRIVAL_NEAT);
+    assert.equal(await area.inputValue(), ARRIVAL_NEAT);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("redo после правки из отменённого формата не подменяет ветку истории", { timeout: 60_000 }, async () => {
   const context = await browser.newContext();
   const page = await context.newPage();

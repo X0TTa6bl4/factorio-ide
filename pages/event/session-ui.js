@@ -118,8 +118,9 @@ export function mountEventSession(root, {
   let formatBatch = 0;
   /** @type {{ rawText: string, rawCaret: { start: number, end: number }, neatText: string, neatCaret: { start: number, end: number } } | null} */
   let formatHistory = null;
-  /** Сбрасывается в начале каждого beforeinput; читается только на пришедшем input. */
-  let formatRedoFromRawPending = false;
+  /** Пара beforeinput/input для redo с сырого текста; читается и сбрасывается на каждом input. */
+  /** @type {{ beforeinput: InputEvent, snapshot: NonNullable<typeof formatHistory> } | null} */
+  let formatRedoFromRawPending = null;
   /** После undo к сырому тексту форматирования; сбрасывается новой правкой или redo формата. */
   let formatUndoBranchActive = false;
   const formatterSourceEdits = new WeakSet();
@@ -132,7 +133,7 @@ export function mountEventSession(root, {
 
   function invalidateFormatHistoryBranch() {
     formatHistory = null;
-    formatRedoFromRawPending = false;
+    formatRedoFromRawPending = null;
     formatUndoBranchActive = false;
   }
 
@@ -223,6 +224,7 @@ export function mountEventSession(root, {
     onFormatSnapshot?.(before);
     if (!embedded) {
       formatUndoBranchActive = false;
+      formatRedoFromRawPending = null;
       formatHistory = {
         rawText: source.value,
         rawCaret: before,
@@ -415,11 +417,19 @@ export function mountEventSession(root, {
     if (formatBatch > 0) event.stopImmediatePropagation();
   }, true);
   source.addEventListener("beforeinput", (event) => {
-    formatRedoFromRawPending = false;
-    if (embedded || !formatHistory || event.isComposing || formatBatch > 0) return;
-    formatRedoFromRawPending = event.inputType === "historyRedo" && source.value === formatHistory.rawText;
+    if (embedded || !formatHistory || event.isComposing || formatBatch > 0) {
+      formatRedoFromRawPending = null;
+      return;
+    }
+    if (event.inputType === "historyRedo" && source.value === formatHistory.rawText) {
+      formatRedoFromRawPending = { beforeinput: event, snapshot: formatHistory };
+    } else {
+      formatRedoFromRawPending = null;
+    }
   });
   source.addEventListener("input", (event) => {
+    const pendingRedoFromRaw = formatRedoFromRawPending;
+    formatRedoFromRawPending = null;
     if (formatBatch > 0) return;
     maybeInvalidateFormatHistoryBranch(event);
     if (!embedded && formatHistory) {
@@ -429,8 +439,10 @@ export function mountEventSession(root, {
       } else if (event.inputType === "historyRedo") {
         const expectedNeat = formatHistory.neatText;
         const expectedCaret = formatHistory.neatCaret;
-        const redoFromRaw = formatRedoFromRawPending;
-        formatRedoFromRawPending = false;
+        const redoFromRaw = pendingRedoFromRaw !== null
+          && pendingRedoFromRaw.snapshot === formatHistory
+          && pendingRedoFromRaw.beforeinput.inputType === "historyRedo"
+          && !pendingRedoFromRaw.beforeinput.defaultPrevented;
         if (redoFromRaw) {
           formatUndoBranchActive = false;
           const repairSnapshot = formatHistory;
@@ -448,8 +460,6 @@ export function mountEventSession(root, {
           restoreFormatHistoryCaret("neat");
         }
       }
-    } else {
-      formatRedoFromRawPending = false;
     }
     noteSourceEdit();
   });
