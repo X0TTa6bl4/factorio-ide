@@ -555,8 +555,10 @@ function measureSource(text, probe, unit, cache = null, span = null) {
   });
   if (store) {
     if (rebuilt) {
-      store.length = 0;
-      store.push(...rebuilt);
+      store.length = rebuilt.length;
+      for (let index = 0; index < rebuilt.length; index += 1) {
+        store[index] = rebuilt[index];
+      }
     } else {
       store.length = lineTexts.length;
     }
@@ -581,6 +583,14 @@ function lineGeometryEqual(left, right) {
   return true;
 }
 
+function fillWrappedRow(row, atoms, segment, length, atEnd, first) {
+  const fragment = document.createDocumentFragment();
+  for (const node of nodesForRange(atoms, segment.start, segment.end, length, atEnd, first)) {
+    fragment.append(node);
+  }
+  row.replaceChildren(fragment);
+}
+
 function createWrappedRow(segment, lineIndex, lineCount, segmentIndex, segmentCount, atoms, length, unit) {
   const row = document.createElement("span");
   row.className = "fl-editor__row";
@@ -588,7 +598,7 @@ function createWrappedRow(segment, lineIndex, lineCount, segmentIndex, segmentCo
   row.style.lineHeight = cssPx(unit);
   const atEnd = lineIndex === lineCount - 1 && segmentIndex === segmentCount - 1;
   const first = lineIndex === 0 && segmentIndex === 0;
-  row.replaceChildren(...nodesForRange(atoms, segment.start, segment.end, length, atEnd, first));
+  fillWrappedRow(row, atoms, segment, length, atEnd, first);
   return row;
 }
 
@@ -604,7 +614,7 @@ function renderWrapped(layer, parts, lines, unit, previousLines = null, previous
   const length = parts.reduce((sum, part) => sum + part.text.length, 0);
   const lineCount = lines.length;
   const nextDom = [];
-  const ordered = [];
+  const fragment = document.createDocumentFragment();
   for (let lineIndex = 0; lineIndex < lineCount; lineIndex += 1) {
     const line = lines[lineIndex];
     const prior = previousLines?.[lineIndex];
@@ -615,13 +625,13 @@ function renderWrapped(layer, parts, lines, unit, previousLines = null, previous
         const row = priorDom.rows[index];
         const atEnd = lineIndex === lineCount - 1 && index === line.segments.length - 1;
         const first = lineIndex === 0 && index === 0;
-        row.replaceChildren(...nodesForRange(atoms, segment.start, segment.end, length, atEnd, first));
-        ordered.push(row);
+        fillWrappedRow(row, atoms, segment, length, atEnd, first);
+        fragment.append(row);
       });
       let breakNode = priorDom.break;
       if (line.newline) {
         if (!breakNode) breakNode = createWrappedBreak();
-        ordered.push(breakNode);
+        fragment.append(breakNode);
       }
       nextDom.push({ rows: priorDom.rows, break: line.newline ? breakNode : null });
       continue;
@@ -630,16 +640,16 @@ function renderWrapped(layer, parts, lines, unit, previousLines = null, previous
     line.segments.forEach((segment, index) => {
       const row = createWrappedRow(segment, lineIndex, lineCount, index, line.segments.length, atoms, length, unit);
       rows.push(row);
-      ordered.push(row);
+      fragment.append(row);
     });
     let breakNode = null;
     if (line.newline) {
       breakNode = createWrappedBreak();
-      ordered.push(breakNode);
+      fragment.append(breakNode);
     }
     nextDom.push({ rows, break: breakNode });
   }
-  layer.replaceChildren(...ordered);
+  layer.replaceChildren(fragment);
   return nextDom;
 }
 
@@ -874,3 +884,5 @@ export function mountCodePaint(textarea, paint, gutter, options = {}) {
   refresh();
   return refresh;
 }
+
+export const codePaintWrapLayer = { renderWrapped, measureSource };
