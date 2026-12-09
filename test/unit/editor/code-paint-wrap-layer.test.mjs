@@ -115,6 +115,38 @@ test("renderWrapped переиспользует узлы рядов при не
   assert.deepEqual(secondDom.map((entry) => entry.rows[0]), rowRefs);
 });
 
+test("measureSource ограничивает textEnds числом уникальных строк", async () => {
+  installDomStub();
+  const { codePaintWrapLayer } = await import("../../../pages/code-paint.js");
+  const probe = document.createElement("div");
+  probe.textContent = "";
+  const cache = { lines: [], text: "", lastMeasureCalls: 0, textEnds: new Map() };
+  for (let revision = 0; revision < 300; revision += 1) {
+    codePaintWrapLayer.measureSource(`rev_${revision}`, probe, 12, cache);
+    assert.equal(cache.textEnds.size, 1, `одна строка после rev_${revision}`);
+  }
+  const wide = Array.from({ length: 80 }, (_, index) => `unique_${index}`).join("\n");
+  codePaintWrapLayer.measureSource(wide, probe, 12, cache);
+  assert.equal(cache.textEnds.size, 80);
+  codePaintWrapLayer.measureSource("other\nproject", probe, 12, cache);
+  assert.equal(cache.textEnds.size, 2);
+});
+
+test("measureSource мерит повторяющийся текст строки один раз за проход", async () => {
+  installDomStub();
+  const { codePaintWrapLayer } = await import("../../../pages/code-paint.js");
+  const probe = document.createElement("div");
+  probe.textContent = "";
+  const cache = { lines: [], text: "", lastMeasureCalls: 0, textEnds: new Map() };
+  const repeated = ["same", "same", "same", "tail"].join("\n");
+  codePaintWrapLayer.measureSource(repeated, probe, 12, cache);
+  assert.equal(cache.lastMeasureCalls, 2);
+  assert.equal(cache.textEnds.size, 2);
+  cache.lastMeasureCalls = 0;
+  codePaintWrapLayer.measureSource(repeated, probe, 12, cache);
+  assert.equal(cache.lastMeasureCalls, 0);
+});
+
 test("measureSource сдвигает кэш без spread на большом тексте", async () => {
   installDomStub();
   const { codePaintWrapLayer } = await import("../../../pages/code-paint.js");

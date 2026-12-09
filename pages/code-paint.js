@@ -526,9 +526,13 @@ function measureSource(text, probe, unit, cache = null, span = null) {
   let offset = 0;
   let measureCalls = 0;
   const store = cache?.lines;
-  const textEnds = cache?.textEnds;
+  const priorTextEnds = cache?.textEnds;
+  const nextTextEnds = priorTextEnds ? new Map() : null;
   const priorLines = lineDelta && store?.length ? store.slice() : null;
   const rebuilt = priorLines ? new Array(lineTexts.length) : null;
+  const rememberTextEnds = (line, ends) => {
+    if (nextTextEnds && !nextTextEnds.has(line)) nextTextEnds.set(line, ends);
+  };
   const measured = lineTexts.map((line, index) => {
     const mustMeasure = spanMustMeasure(span, index);
     const cached = lineCacheEntry(store, priorLines, index, line, lineDelta);
@@ -538,14 +542,14 @@ function measureSource(text, probe, unit, cache = null, span = null) {
     } else if (cached) {
       ends = cached.ends;
     } else {
-      const remembered = textEnds?.get(line);
+      const remembered = nextTextEnds?.get(line) ?? priorTextEnds?.get(line);
       if (remembered) ends = remembered;
       else {
         ends = lineBreaks(line, probe);
         measureCalls += 1;
       }
     }
-    if (textEnds) textEnds.set(line, ends);
+    rememberTextEnds(line, ends);
     const entry = { text: line, ends };
     if (rebuilt) rebuilt[index] = entry;
     else if (store) store[index] = entry;
@@ -567,8 +571,17 @@ function measureSource(text, probe, unit, cache = null, span = null) {
   if (cache) {
     cache.text = text;
     cache.lastMeasureCalls = measureCalls;
+    if (nextTextEnds) cache.textEnds = nextTextEnds;
   }
   return measured;
+}
+
+function mirrorWrapLineCache(target, source) {
+  target.geomKey = source.geomKey;
+  target.text = source.text;
+  target.lastMeasureCalls = source.lastMeasureCalls;
+  target.textEnds = source.textEnds;
+  target.lines = source.lines;
 }
 
 function lineGeometryEqual(left, right) {
@@ -817,7 +830,10 @@ export function mountCodePaint(textarea, paint, gutter, options = {}) {
           source = measureSource(fieldValue, probe, unit, valueWrapCache, valueSpan);
           valueRows = source;
         }
-      } else valueRows = painted;
+      } else {
+        valueRows = painted;
+        mirrorWrapLineCache(valueWrapCache, wrapCache);
+      }
       paintGutter(gutter, fieldValue, marks, source.map((line) => line.height), unit);
     }
     probe.textContent = "";
