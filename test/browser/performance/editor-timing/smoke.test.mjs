@@ -2,6 +2,7 @@
 
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { setTimeout as sleep } from "node:timers/promises";
 import test from "node:test";
 import { createRequire } from "node:module";
 import { startServer } from "../../../../dev/server.mjs";
@@ -11,6 +12,7 @@ import { formatEventSource } from "../../../../src/event-editing.js";
 import {
   installTimingHelpers,
   measureView,
+  raceWithAttemptTimeout,
   waitForConfigureEditor,
 } from "./browser-measure.mjs";
 import { eventSource, lineCount, schemeCombinators } from "./fixtures.mjs";
@@ -22,6 +24,59 @@ const { chromium } = require("playwright");
 function digest(text) {
   return createHash("sha256").update(text).digest("hex").slice(0, 12);
 }
+
+async function withTimeoutSpies(run) {
+  const audit = [];
+  const origSet = globalThis.setTimeout;
+  const origClear = globalThis.clearTimeout;
+  globalThis.setTimeout = (...args) => {
+    const id = origSet(...args);
+    audit.push(["set", id]);
+    return id;
+  };
+  globalThis.clearTimeout = (id) => {
+    audit.push(["clear", id]);
+    return origClear(id);
+  };
+  try {
+    return await run(audit);
+  } finally {
+    globalThis.setTimeout = origSet;
+    globalThis.clearTimeout = origClear;
+  }
+}
+
+test("raceWithAttemptTimeout снимает таймер после успеха и ошибки", async () => {
+  await withTimeoutSpies(async (audit) => {
+    assert.equal(await raceWithAttemptTimeout("успех", 900_000, async () => "готово"), "готово");
+    assert.ok(audit.some((row) => row[0] === "clear"));
+    const setCount = audit.filter((row) => row[0] === "set").length;
+    const clearCount = audit.filter((row) => row[0] === "clear").length;
+    assert.equal(setCount, clearCount);
+  });
+
+  await withTimeoutSpies(async (audit) => {
+    await assert.rejects(
+      raceWithAttemptTimeout("ошибка", 900_000, async () => {
+        throw new Error("ранний сбой");
+      }),
+      /ранний сбой/,
+    );
+    assert.ok(audit.some((row) => row[0] === "clear"));
+  });
+});
+
+test("raceWithAttemptTimeout сохраняет причину таймаута", async () => {
+  const started = Date.now();
+  await assert.rejects(
+    raceWithAttemptTimeout("матрица UI", 40, async () => {
+      await sleep(200);
+      return "не успеет";
+    }),
+    /Таймаут 40 мс: матрица UI/,
+  );
+  assert.ok(Date.now() - started < 150);
+});
 
 test("генераторы детерминированы и форматирование меняет текст", () => {
   const scheme = schemeCombinators(10);
@@ -72,6 +127,7 @@ test("короткий UI-прогон схемы и событий", { timeout:
         width: 1024,
         height: 900,
         reps: 2,
+        attemptTimeoutMs: 120_000,
       });
       assert.equal(ui.format.n, 2);
       assert.ok(ui.format.median[0] >= 0);

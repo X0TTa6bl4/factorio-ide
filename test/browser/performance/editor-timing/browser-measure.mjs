@@ -4,6 +4,24 @@ import { summary } from "./stats.mjs";
 
 const DEFAULT_REPS = 7;
 
+export async function raceWithAttemptTimeout(label, attemptTimeoutMs, action) {
+  if (attemptTimeoutMs <= 0) return action();
+  let timeoutId;
+  try {
+    return await Promise.race([
+      action(),
+      new Promise((_, reject) => {
+        timeoutId = setTimeout(
+          () => reject(new Error(`Таймаут ${attemptTimeoutMs} мс: ${label}`)),
+          attemptTimeoutMs,
+        );
+      }),
+    ]);
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+
 export async function waitForConfigureEditor(page) {
   await page.waitForFunction(() => document.querySelector("#document-state")?.textContent === "Код проверен"
     && document.querySelector("#toolbar")?.dataset.playback === "paused"
@@ -61,17 +79,7 @@ export async function measureView(page, {
     ? (lineCount === 120 && !wrap ? 3 : 0)
     : countRuns;
 
-  const runCase = async (label, action) => {
-    if (attemptTimeoutMs <= 0) return action();
-    return Promise.race([
-      action(),
-      new Promise((_, reject) => {
-        setTimeout(() => reject(new Error(`Таймаут ${attemptTimeoutMs} мс: ${label}`)), attemptTimeoutMs);
-      }),
-    ]);
-  };
-
-  const raw = await runCase("матрица UI", () => page.evaluate(async ({
+  const raw = await raceWithAttemptTimeout("матрица UI", attemptTimeoutMs, () => page.evaluate(async ({
     viewName,
     messy,
     neat,
