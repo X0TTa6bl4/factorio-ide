@@ -463,23 +463,68 @@ function lineBreaks(line, probe) {
   return ends.length ? ends : [line.length];
 }
 
-function measureSource(text, probe, unit) {
-  const lines = text.split("\n");
+function rowFromLine(line, ends, offset, index, lineCount, unit) {
+  let local = 0;
+  const segments = ends.map((end) => {
+    const segment = { start: offset + local, end: offset + end };
+    local = end;
+    return segment;
+  });
+  if (segments.length === 0) segments.push({ start: offset, end: offset });
+  return {
+    segments,
+    height: segments.length * unit,
+    newline: index < lineCount - 1,
+  };
+}
+
+export function changedLineSpan(prev, next) {
+  if (typeof prev !== "string" || typeof next !== "string") return { from: 0, to: Number.MAX_SAFE_INTEGER };
+  if (prev === next) return null;
+  const prevLines = prev.split("\n");
+  const nextLines = next.split("\n");
+  let start = 0;
+  const minLen = Math.min(prevLines.length, nextLines.length);
+  while (start < minLen && prevLines[start] === nextLines[start]) start += 1;
+  let prevEnd = prevLines.length - 1;
+  let nextEnd = nextLines.length - 1;
+  while (prevEnd >= start && nextEnd >= start && prevLines[prevEnd] === nextLines[nextEnd]) {
+    prevEnd -= 1;
+    nextEnd -= 1;
+  }
+  if (prevLines.length !== nextLines.length) {
+    return start <= nextLines.length - 1 ? { from: start, to: nextLines.length - 1 } : null;
+  }
+  if (start > nextEnd) return null;
+  return { from: start, to: nextEnd };
+}
+
+function measureSource(text, probe, unit, cache = null, span = null) {
+  const lineTexts = text.split("\n");
   let offset = 0;
-  const measured = lines.map((line, index) => {
-    const ends = lineBreaks(line, probe);
-    let local = 0;
-    const segments = ends.map((end) => {
-      const segment = { start: offset + local, end: offset + end };
-      local = end;
-      return segment;
-    });
-    if (segments.length === 0) segments.push({ start: offset, end: offset });
-    const row = { segments, height: segments.length * unit, newline: index < lines.length - 1 };
+  let measureCalls = 0;
+  const store = cache?.lines;
+  const measured = lineTexts.map((line, index) => {
+    const mustMeasure = span == null || (index >= span.from && index <= span.to);
+    const cached = store?.[index];
+    let ends;
+    if (store && cached && cached.text === line && !mustMeasure) {
+      ends = cached.ends;
+    } else {
+      ends = lineBreaks(line, probe);
+      measureCalls += 1;
+      if (store) store[index] = { text: line, ends };
+    }
+    const row = rowFromLine(line, ends, offset, index, lineTexts.length, unit);
     offset += line.length + 1;
     return row;
   });
+  if (store) store.length = lineTexts.length;
   probe.textContent = "";
+  if (cache) {
+    cache.text = text;
+    cache.lastMeasureCalls = measureCalls;
+  }
   return measured;
 }
 
@@ -572,9 +617,13 @@ export function mountCodePaint(textarea, paint, gutter, options = {}) {
 
   let marks = [];
   let parts = [];
-  let layoutKey = "";
   let signature = null;
   let builds = 0;
+  let documentText = null;
+  let paintedRows = [];
+  let valueRows = [];
+  const wrapCache = { geomKey: "", lines: [], text: "", lastMeasureCalls: 0 };
+  const valueWrapCache = { geomKey: "", lines: [], text: "", lastMeasureCalls: 0 };
 
   const shownText = () => parts.map((part) => part.text).join("");
 
@@ -586,21 +635,36 @@ export function mountCodePaint(textarea, paint, gutter, options = {}) {
     if (!literal && gutter) paintGutter(gutter, textarea.value, marks);
   };
 
-  const layout = (depth = 0) => {
+  const clearWrapCache = (cache) => {
+    cache.geomKey = "";
+    cache.lines.length = 0;
+    cache.text = "";
+    cache.lastMeasureCalls = 0;
+  };
+
+  const layout = (depth = 0, options = {}) => {
     const wrapping = document.documentElement.dataset.codeWrap === "on";
     applyCodeWrap(textarea, wrapping);
     if (!wrapping) {
-      if (layoutKey !== "off") {
-        layoutKey = "off";
-        probe.textContent = "";
-        paintFlat();
+      if (wrapCache.geomKey !== "off") {
+        clearWrapCache(wrapCache);
+        clearWrapCache(valueWrapCache);
+        wrapCache.geomKey = "off";
+        valueWrapCache.geomKey = "off";
+        paintedRows = [];
+        valueRows = [];
       }
+      probe.textContent = "";
+      paintFlat();
       return;
     }
     const style = getComputedStyle(textarea);
     const width = contentWidthOf(textarea, style);
     if (width < 1) {
-      layoutKey = "";
+      clearWrapCache(wrapCache);
+      clearWrapCache(valueWrapCache);
+      paintedRows = [];
+      valueRows = [];
       paintFlat();
       return;
     }
@@ -608,38 +672,79 @@ export function mountCodePaint(textarea, paint, gutter, options = {}) {
     const pad = boxEdge(style, "paddingTop") + boxEdge(style, "paddingBottom");
     syncProbe(probe, textarea, style);
     const shown = shownText();
-    const key = `${shown}\u0000${cssPx(textarea.clientWidth)}\u0000${cssPx(unit)}\u0000${style.fontSize}\u0000${style.tabSize}\u0000${cssPx(pad)}`;
-    if (key === layoutKey) return;
-    layoutKey = key;
+    const geomKey = `${cssPx(textarea.clientWidth)}\u0000${cssPx(unit)}\u0000${style.font}\u0000${style.fontSize}\u0000${style.tabSize}\u0000${cssPx(pad)}\u0000${style.whiteSpace}\u0000${style.overflowWrap}\u0000${style.wordBreak}`;
+    if (wrapCache.geomKey !== geomKey) {
+      clearWrapCache(wrapCache);
+      clearWrapCache(valueWrapCache);
+      wrapCache.geomKey = geomKey;
+      valueWrapCache.geomKey = geomKey;
+    }
+    const paintOnly = options.paintOnly === true;
     layer.style.width = `${textarea.clientWidth}px`;
     layer.style.boxSizing = "border-box";
     layer.style.minWidth = "0";
-    const painted = measureSource(shown, probe, unit);
+    let painted = paintedRows;
+    const fieldValue = textarea.value;
+    const span = options.span;
+    const lineCount = shown.split("\n").length;
+    const canReuseGeometry = wrapCache.text === shown && paintedRows.length === lineCount;
+    if (!paintOnly || painted.length === 0 || !canReuseGeometry) {
+      if (span === undefined && canReuseGeometry) {
+        painted = paintedRows;
+      } else {
+        const measureSpan = span ?? { from: 0, to: Math.max(0, lineCount - 1) };
+        painted = measureSource(shown, probe, unit, wrapCache, measureSpan);
+        paintedRows = painted;
+        layer.dataset.lineMeasures = String(wrapCache.lastMeasureCalls);
+      }
+    }
     renderWrapped(layer, parts, painted, unit);
     if (!literal && gutter) {
-      const source = shown === textarea.value ? painted : measureSource(textarea.value, probe, unit);
-      paintGutter(gutter, textarea.value, marks, source.map((line) => line.height), unit);
+      let source = painted;
+      if (shown !== fieldValue) {
+        const valueLines = fieldValue.split("\n").length;
+        const reuseValue = valueWrapCache.text === fieldValue && valueRows.length === valueLines;
+        if (reuseValue && span === undefined) source = valueRows;
+        else {
+          const valueSpan = span ?? { from: 0, to: Math.max(0, valueLines - 1) };
+          source = measureSource(fieldValue, probe, unit, valueWrapCache, valueSpan);
+          valueRows = source;
+        }
+      } else valueRows = painted;
+      paintGutter(gutter, fieldValue, marks, source.map((line) => line.height), unit);
     }
     probe.textContent = "";
     const again = contentWidthOf(textarea);
     if (depth < 2 && again > 0 && cssPx(again) !== cssPx(width)) {
-      layoutKey = "";
-      layout(depth + 1);
+      clearWrapCache(wrapCache);
+      clearWrapCache(valueWrapCache);
+      wrapCache.geomKey = "";
+      layout(depth + 1, options);
     }
   };
 
   const noteOf = () => (typeof options.signature === "function" ? options.signature() : "");
   const refresh = (diagnostics) => {
     if (!literal && Array.isArray(diagnostics)) marks = diagnostics;
-    const next = `${textarea.value}\u0000${literal ? "literal" : markSignature(marks)}\u0000${noteOf()}`;
+    const fieldValue = textarea.value;
+    const next = `${fieldValue}\u0000${literal ? "literal" : markSignature(marks)}\u0000${noteOf()}`;
     if (next === signature) return;
+    const previous = signature;
     signature = next;
     builds += 1;
     layer.dataset.builds = String(builds);
-    parts = paint(textarea.value, literal ? [] : marks);
-    if (!literal && textarea.value.endsWith("\n")) parts.push({ text: "\n", className: "" });
-    layoutKey = "";
-    layout();
+    parts = paint(fieldValue, literal ? [] : marks);
+    if (!literal && fieldValue.endsWith("\n")) parts.push({ text: "\n", className: "" });
+    const textOnly = previous !== null && previous.split("\u0000")[0] === fieldValue;
+    let span;
+    if (!textOnly) {
+      const lineEnd = Math.max(0, fieldValue.split("\n").length - 1);
+      span = documentText === null
+        ? { from: 0, to: lineEnd }
+        : (changedLineSpan(documentText, fieldValue) ?? { from: 0, to: lineEnd });
+    }
+    documentText = fieldValue;
+    layout(0, textOnly ? { paintOnly: true } : { span });
     align();
   };
   // Слой и номера пишет только refresh. input обновляет текст; повтор того же текста и отметок не пересоздаёт DOM.
@@ -654,7 +759,9 @@ export function mountCodePaint(textarea, paint, gutter, options = {}) {
   if (!literal) textarea.addEventListener("input", () => refresh());
   textarea.addEventListener("scroll", align, { passive: true });
   document.addEventListener(DISPLAY_PREFERENCES_EVENT, () => {
-    layoutKey = "";
+    clearWrapCache(wrapCache);
+    clearWrapCache(valueWrapCache);
+    wrapCache.geomKey = "";
     if (document.documentElement.dataset.codeWrap === "on") textarea.scrollLeft = 0;
     layout();
     align();

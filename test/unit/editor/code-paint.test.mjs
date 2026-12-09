@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { blockMarkLines, paintConfiguration, paintJavaScript } from "../../../pages/code-paint.js";
+import {
+  blockMarkLines,
+  changedLineSpan,
+  paintConfiguration,
+  paintJavaScript,
+} from "../../../pages/code-paint.js";
 
 function marked(parts, className) {
   return parts.filter((part) => part.className === className).map((part) => part.text);
@@ -116,6 +121,16 @@ test("методы сценария окрашены отдельно от им�
   const marked = paintJavaScript(text, [{ range: { start, end: start + "quiet".length }, precise: true }]);
   assert.equal(marked.map((part) => part.text).join(""), text);
   assert.equal(marked.filter((part) => part.className.split(" ").includes("err")).map((part) => part.text).join(""), "quiet");
+});
+
+test("диапазон изменённых физических строк сжимается префиксом и суффиксом", () => {
+  assert.equal(changedLineSpan("a\nb\nc", "a\nb\nc"), null);
+  assert.deepEqual(changedLineSpan("a\nb\nc", "a\nx\nc"), { from: 1, to: 1 });
+  assert.deepEqual(changedLineSpan("a\nb\nc", "a\nb\nx\nc"), { from: 2, to: 3 });
+  assert.deepEqual(changedLineSpan("a\nb\nx\nc", "a\nb\nc"), { from: 2, to: 2 });
+  assert.deepEqual(changedLineSpan("a", "b"), { from: 0, to: 0 });
+  assert.deepEqual(changedLineSpan("", "x"), { from: 0, to: 0 });
+  assert.deepEqual(changedLineSpan("a\n🙂\nb", "a\n🙂\nc"), { from: 2, to: 2 });
 });
 
 test("ошибка блока отмечает строку заголовка и не подчёркивает значение", () => {
