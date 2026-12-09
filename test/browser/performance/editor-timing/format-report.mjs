@@ -12,6 +12,11 @@ function val(row, key, index = 0) {
     const attempts = row.formatButton.attempted ? `, ${row.formatButton.attempted} попыт.` : "";
     return `— (${tag}${attempts})`;
   }
+  if (key !== "format" && row?.matrix?.status && row.matrix.status !== "measured") {
+    const tag = FORMAT_STATUS_LABELS[row.matrix.status] ?? row.matrix.status;
+    const attempts = row.matrix.attempted ? `, ${row.matrix.attempted} повтор.` : "";
+    return `— (${tag}${attempts})`;
+  }
   const med = row?.[key]?.median;
   if (!med || med[index] == null || Number.isNaN(med[index])) return "—";
   const attempts = key === "format" && row?.formatButton?.status === "measured" && row.formatButton.completed

@@ -1,26 +1,108 @@
 /** Замеры интерфейса редактора через Playwright. */
 
 import { summary } from "./stats.mjs";
+import { ISOLATED_STORAGE_INIT } from "./storage-init.mjs";
 
 const DEFAULT_REPS = 7;
 const EVENTS_HEAVY_FORMAT_LINES = 120;
+const CONTEXT_CLOSE_TIMEOUT_MS = 30_000;
 
-export async function raceWithAttemptTimeout(label, attemptTimeoutMs, action) {
+export async function raceWithAttemptTimeout(label, attemptTimeoutMs, action, { onTimeout } = {}) {
   if (attemptTimeoutMs <= 0) return action();
   let timeoutId;
+  let timedOut = false;
+  let actionPromise;
   try {
+    actionPromise = action();
     return await Promise.race([
-      action(),
+      actionPromise,
       new Promise((_, reject) => {
-        timeoutId = setTimeout(
-          () => reject(new Error(`Таймаут ${attemptTimeoutMs} мс: ${label}`)),
-          attemptTimeoutMs,
-        );
+        timeoutId = setTimeout(() => {
+          timedOut = true;
+          reject(new Error(`Таймаут ${attemptTimeoutMs} мс: ${label}`));
+        }, attemptTimeoutMs);
       }),
     ]);
+  } catch (error) {
+    if (timedOut && onTimeout) {
+      await onTimeout();
+    }
+    throw error;
   } finally {
     clearTimeout(timeoutId);
+    if (timedOut && actionPromise) {
+      actionPromise.catch(() => {});
+    }
   }
+}
+
+async function closeMeasureContext(context, label, attemptTimeoutMs) {
+  if (!context) return;
+  const closeLimit = attemptTimeoutMs > 0
+    ? Math.min(attemptTimeoutMs, CONTEXT_CLOSE_TIMEOUT_MS)
+    : CONTEXT_CLOSE_TIMEOUT_MS;
+  try {
+    await raceWithAttemptTimeout(
+      `закрытие ${label}`,
+      closeLimit,
+      () => context.close(),
+    );
+  } catch (error) {
+    throw new Error(`Сбой закрытия контекста (${label}): ${error.message}`);
+  }
+}
+
+export async function openEditorTimingPage(browser, origin, { width, height }) {
+  const context = await browser.newContext({ viewport: { width, height } });
+  await context.addInitScript(ISOLATED_STORAGE_INIT);
+  const page = await context.newPage();
+  await page.goto(`${origin}/factorio-ide/pages/configure/`);
+  await waitForConfigureEditor(page);
+  await installTimingHelpers(page, origin);
+  return { context, page };
+}
+
+async function prepareMeasureCell(page, { view, wrap, width, height }) {
+  await applyViewport(page, { width, height, wrap });
+  await page.locator(`[data-work-view="${view}"]`).click();
+  const selector = view === "code" ? "#document" : "#event-source";
+  await page.locator(selector).waitFor();
+}
+
+function emptyMatrixRaw() {
+  return {
+    format: [],
+    unchanged: [],
+    keystroke: [],
+    paste: [],
+    oneInput: [],
+  };
+}
+
+function matrixOutcomeFromError(error, attempted) {
+  const timedOut = String(error?.message ?? error).includes("Таймаут");
+  return {
+    raw: emptyMatrixRaw(),
+    matrix: {
+      status: timedOut ? "timeout" : "error",
+      reason: error.message,
+      attempted,
+      completed: 0,
+    },
+  };
+}
+
+function summarizeMatrix(raw, attempted) {
+  const completed = raw.unchanged?.length ?? 0;
+  return {
+    raw,
+    matrix: {
+      status: "measured",
+      reason: null,
+      attempted,
+      completed,
+    },
+  };
 }
 
 export function resolveUiMatrixPolicy({ view, lineCount, wrap, reps = DEFAULT_REPS }) {
@@ -105,6 +187,17 @@ async function runBrowserMeasure(page, payload) {
     mode,
     prepareWithOneInput,
   }) => {
+    if (mode === "format-button" && window.__flEditorTimingHoldFormatButton) {
+      await new Promise((resolve) => {
+        window.__flEditorTimingReleaseFormatButton = resolve;
+      });
+    }
+    if (mode === "matrix" && window.__flEditorTimingHoldMatrix) {
+      await new Promise((resolve) => {
+        window.__flEditorTimingReleaseMatrix = resolve;
+      });
+    }
+
     const frame = () => new Promise((resolve) => requestAnimationFrame(() => resolve(performance.now())));
     const nextPaint = async () => {
       await frame();
@@ -222,7 +315,7 @@ async function runBrowserMeasure(page, payload) {
   }, payload);
 }
 
-export async function measureView(page, {
+export async function measureView({ browser, origin }, {
   view,
   original,
   canonical,
@@ -231,12 +324,10 @@ export async function measureView(page, {
   height = 900,
   reps = DEFAULT_REPS,
   attemptTimeoutMs = 0,
+  formatButtonAttemptTimeoutMs = attemptTimeoutMs,
+  matrixAttemptTimeoutMs = attemptTimeoutMs,
+  measureHooks = null,
 }) {
-  await applyViewport(page, { width, height, wrap });
-  await page.locator(`[data-work-view="${view}"]`).click();
-  const selector = view === "code" ? "#document" : "#event-source";
-  await page.locator(selector).waitFor();
-
   const lineCount = original.trimEnd().split("\n").length;
   const policy = resolveUiMatrixPolicy({ view, lineCount, wrap, reps });
   const cellLabel = `${view}/${lineCount}/${width}/${wrap ? "wrap" : "nowrap"}`;
@@ -255,35 +346,6 @@ export async function measureView(page, {
   };
   let formatSummary = null;
 
-  if (policy.isolatedFormatButton && policy.formatButtonRuns > 0) {
-    try {
-      const isolated = await raceWithAttemptTimeout(
-        `кнопка ${cellLabel}`,
-        attemptTimeoutMs,
-        () => runBrowserMeasure(page, {
-          ...commonPayload,
-          runCount: policy.formatButtonRuns,
-          mode: "format-button",
-        }),
-      );
-      formatSummary = summary(isolated.format);
-      formatButton = {
-        status: "measured",
-        reason: null,
-        attempted: policy.formatButtonRuns,
-        completed: isolated.format.length,
-      };
-    } catch (error) {
-      const timedOut = String(error?.message ?? error).includes("Таймаут");
-      formatButton = {
-        status: timedOut ? "timeout" : "error",
-        reason: error.message,
-        attempted: policy.formatButtonRuns,
-        completed: 0,
-      };
-    }
-  }
-
   const matrixPayload = {
     ...commonPayload,
     runCount: policy.countRuns,
@@ -293,7 +355,129 @@ export async function measureView(page, {
       || (view === "events" && lineCount >= EVENTS_HEAVY_FORMAT_LINES && policy.formatButtonRuns === 0),
   };
 
-  const raw = await runBrowserMeasure(page, matrixPayload);
+  if (policy.isolatedFormatButton && policy.formatButtonRuns > 0) {
+    let formatSession = await openEditorTimingPage(browser, origin, { width, height });
+    try {
+      await prepareMeasureCell(formatSession.page, { view, wrap, width, height });
+      if (measureHooks?.formatButtonPage) {
+        await measureHooks.formatButtonPage(formatSession.page, formatSession.context);
+      }
+      try {
+        const isolated = await raceWithAttemptTimeout(
+          `кнопка ${cellLabel}`,
+          formatButtonAttemptTimeoutMs,
+          () => runBrowserMeasure(formatSession.page, {
+            ...commonPayload,
+            runCount: policy.formatButtonRuns,
+            mode: "format-button",
+          }),
+          {
+            onTimeout: async () => {
+              await closeMeasureContext(
+                formatSession.context,
+                `кнопка ${cellLabel}`,
+                formatButtonAttemptTimeoutMs,
+              );
+              formatSession = null;
+            },
+          },
+        );
+        formatSummary = summary(isolated.format);
+        formatButton = {
+          status: "measured",
+          reason: null,
+          attempted: policy.formatButtonRuns,
+          completed: isolated.format.length,
+        };
+      } catch (error) {
+        const timedOut = String(error?.message ?? error).includes("Таймаут");
+        formatButton = {
+          status: timedOut ? "timeout" : "error",
+          reason: error.message,
+          attempted: policy.formatButtonRuns,
+          completed: 0,
+        };
+      }
+    } finally {
+      if (formatSession) {
+        await closeMeasureContext(
+          formatSession.context,
+          `кнопка ${cellLabel}`,
+          formatButtonAttemptTimeoutMs,
+        );
+      }
+    }
+  }
+
+  let raw;
+  let matrix;
+
+  if (policy.isolatedFormatButton) {
+    let matrixSession = await openEditorTimingPage(browser, origin, { width, height });
+    try {
+      await prepareMeasureCell(matrixSession.page, { view, wrap, width, height });
+      if (measureHooks?.matrixPage) {
+        await measureHooks.matrixPage(matrixSession.page, matrixSession.context);
+      }
+      try {
+        raw = await raceWithAttemptTimeout(
+          `матрица ${cellLabel}`,
+          matrixAttemptTimeoutMs,
+          () => runBrowserMeasure(matrixSession.page, matrixPayload),
+          {
+            onTimeout: async () => {
+              await closeMeasureContext(
+                matrixSession.context,
+                `матрица ${cellLabel}`,
+                matrixAttemptTimeoutMs,
+              );
+              matrixSession = null;
+            },
+          },
+        );
+        ({ raw, matrix } = summarizeMatrix(raw, policy.countRuns));
+      } catch (error) {
+        ({ raw, matrix } = matrixOutcomeFromError(error, policy.countRuns));
+      }
+    } finally {
+      if (matrixSession) {
+        await closeMeasureContext(
+          matrixSession.context,
+          `матрица ${cellLabel}`,
+          matrixAttemptTimeoutMs,
+        );
+      }
+    }
+  } else {
+    let session = await openEditorTimingPage(browser, origin, { width, height });
+    try {
+      await prepareMeasureCell(session.page, { view, wrap, width, height });
+      if (measureHooks?.matrixPage) {
+        await measureHooks.matrixPage(session.page, session.context);
+      }
+      try {
+        raw = await raceWithAttemptTimeout(
+          `матрица ${cellLabel}`,
+          matrixAttemptTimeoutMs,
+          () => runBrowserMeasure(session.page, matrixPayload),
+          {
+            onTimeout: async () => {
+              await closeMeasureContext(session.context, `матрица ${cellLabel}`, matrixAttemptTimeoutMs);
+              session = null;
+            },
+          },
+        );
+        ({ raw, matrix } = summarizeMatrix(raw, policy.countRuns));
+      } catch (error) {
+        ({ raw, matrix } = matrixOutcomeFromError(error, policy.countRuns));
+      }
+    } finally {
+      if (session) {
+        await closeMeasureContext(session.context, `матрица ${cellLabel}`, matrixAttemptTimeoutMs);
+      }
+    }
+  }
+
   if (!policy.isolatedFormatButton) {
     formatSummary = summary(raw.format);
     if (policy.formatButtonRuns > 0) {
@@ -309,6 +493,7 @@ export async function measureView(page, {
   return {
     format: formatSummary,
     formatButton,
+    matrix,
     unchanged: summary(raw.unchanged),
     input: summary(raw.keystroke),
     paste: summary(raw.paste),

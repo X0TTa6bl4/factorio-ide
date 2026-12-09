@@ -11,11 +11,9 @@ import { checkConfiguration } from "../../../../src/config-check.js";
 import { formatConfiguration } from "../../../../src/config-format.js";
 import { formatEventSource } from "../../../../src/event-editing.js";
 import {
-  applyViewport,
-  installTimingHelpers,
   measureIdleFrames,
   measureView,
-  waitForConfigureEditor,
+  openEditorTimingPage,
 } from "./browser-measure.mjs";
 import {
   EVENT_GROUPS,
@@ -27,9 +25,8 @@ import {
 import { buildBeforeMarkdown } from "./format-report.mjs";
 import { measurePureCode, measurePureEvents } from "./pure-timing.mjs";
 import { median, timings } from "./stats.mjs";
-import { ISOLATED_STORAGE_INIT } from "./storage-init.mjs";
 
-const HARNESS_VERSION = "0016-0001-2";
+const HARNESS_VERSION = "0016-0001-3";
 const DEFAULT_REPS = 7;
 const QUICK_REPS = 2;
 
@@ -84,16 +81,6 @@ function parseNumberList(raw, label) {
   return values;
 }
 
-async function openFreshPage(browser, origin, height) {
-  const context = await browser.newContext({ viewport: { width: 1280, height } });
-  await context.addInitScript(ISOLATED_STORAGE_INIT);
-  const page = await context.newPage();
-  await page.goto(`${origin}/factorio-ide/pages/configure/`);
-  await waitForConfigureEditor(page);
-  await installTimingHelpers(page, origin);
-  return { context, page };
-}
-
 async function main() {
   const quick = hasFlag("--quick") || process.env.EDITOR_TIMING_QUICK === "1";
   const phase = readArg("--phase") ?? "all";
@@ -125,14 +112,10 @@ async function main() {
   let idle = [];
 
   try {
-    const metaContext = await browser.newContext({ viewport: { width: 1280, height: 900 } });
-    await metaContext.addInitScript(ISOLATED_STORAGE_INIT);
-    const metaPage = await metaContext.newPage();
-    await metaPage.goto(`${origin}/factorio-ide/pages/configure/`);
-    await waitForConfigureEditor(metaPage);
-    idle = await measureIdleFrames(metaPage, reps);
-    const userAgent = await metaPage.evaluate(() => navigator.userAgent);
-    await metaContext.close();
+    const metaSession = await openEditorTimingPage(browser, origin, { width: 1280, height: 900 });
+    idle = await measureIdleFrames(metaSession.page, reps);
+    const userAgent = await metaSession.page.evaluate(() => navigator.userAgent);
+    await metaSession.context.close();
 
     samples.push({
       kind: "meta",
@@ -175,31 +158,26 @@ async function main() {
       for (const viewport of viewports) {
         const label = `${view}/${lines}/${viewport.width}/${viewport.wrap ? "wrap" : "nowrap"}`;
         try {
-          const { context, page } = await openFreshPage(browser, origin, viewport.height);
-          try {
-            const ui = await measureView(page, {
-              view,
-              original: source,
-              canonical: neat,
-              wrap: viewport.wrap,
-              width: viewport.width,
-              height: viewport.height,
-              reps,
-              attemptTimeoutMs,
-            });
-            samples.push({
-              kind: "ui",
-              view,
-              sizeKey,
-              lines,
-              chars: source.length,
-              wrap: viewport.wrap,
-              width: viewport.width,
-              ...ui,
-            });
-          } finally {
-            await context.close();
-          }
+          const ui = await measureView({ browser, origin }, {
+            view,
+            original: source,
+            canonical: neat,
+            wrap: viewport.wrap,
+            width: viewport.width,
+            height: viewport.height,
+            reps,
+            attemptTimeoutMs,
+          });
+          samples.push({
+            kind: "ui",
+            view,
+            sizeKey,
+            lines,
+            chars: source.length,
+            wrap: viewport.wrap,
+            width: viewport.width,
+            ...ui,
+          });
         } catch (error) {
           skipped.push(`${label}: ${error.message}`);
         }

@@ -60,3 +60,7 @@ parent: ../0000-editor-formatting-performance.md
 
 - [x] [Снимать таймер завершившейся попытки замера](0001-clear-attempt-timeout.md).
 - [x] [Замерять штатную кнопку событий с переносом](0002-measure-real-event-format.md).
+
+## Исправления по итогам повторного ревью
+
+- [x] [Изолировать попытки стенда и закрывать зависшую страницу](0003-isolate-timed-out-measurements.md).

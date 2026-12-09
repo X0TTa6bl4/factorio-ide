@@ -10,14 +10,11 @@ import { checkConfiguration } from "../../../../src/config-check.js";
 import { formatConfiguration } from "../../../../src/config-format.js";
 import { formatEventSource } from "../../../../src/event-editing.js";
 import {
-  installTimingHelpers,
   measureView,
   raceWithAttemptTimeout,
   resolveUiMatrixPolicy,
-  waitForConfigureEditor,
 } from "./browser-measure.mjs";
 import { eventSource, lineCount, schemeCombinators } from "./fixtures.mjs";
-import { ISOLATED_STORAGE_INIT } from "./storage-init.mjs";
 
 const require = createRequire(process.env.F_LOGIC_DEV_PACKAGE ?? "/opt/f-logic-dev/package.json");
 const { chromium } = require("playwright");
@@ -128,15 +125,7 @@ test("короткий UI-прогон схемы и событий", { timeout:
         ? formatConfiguration(source, caret, checkConfiguration(source)).text
         : formatEventSource(source, caret).text;
 
-      const context = await browser.newContext({ viewport: { width: 1024, height: 900 } });
-      await context.addInitScript(ISOLATED_STORAGE_INIT);
-      const page = await context.newPage();
-      const errors = [];
-      page.on("pageerror", (error) => errors.push(error.message));
-      await page.goto(`${origin}/factorio-ide/pages/configure/`);
-      await waitForConfigureEditor(page);
-      await installTimingHelpers(page, origin);
-      const ui = await measureView(page, {
+      const ui = await measureView({ browser, origin }, {
         view,
         original: source,
         canonical: neat,
@@ -147,6 +136,7 @@ test("короткий UI-прогон схемы и событий", { timeout:
         attemptTimeoutMs: 120_000,
       });
       assert.equal(ui.formatButton.status, "measured");
+      assert.equal(ui.matrix.status, "measured");
       assert.equal(ui.format.n, 2);
       assert.ok(ui.format.median[0] >= 0);
       assert.ok(ui.unchanged.median[0] >= 0);
@@ -155,8 +145,6 @@ test("короткий UI-прогон схемы и событий", { timeout:
         assert.ok(ui.format.median[3] >= 1);
         assert.ok(ui.oneInput.n >= 1);
       }
-      assert.deepEqual(errors, []);
-      await context.close();
     }
   } finally {
     await browser.close();
@@ -174,51 +162,99 @@ test("кнопка событий 120 строк с переносом и изо
   const origin = `http://127.0.0.1:${port}`;
   const browser = await chromium.launch({ args: ["--no-sandbox", "--disable-dev-shm-usage"] });
   try {
-  for (const width of [1024, 390]) {
-    const context = await browser.newContext({ viewport: { width, height: width === 390 ? 700 : 900 } });
-    await context.addInitScript(ISOLATED_STORAGE_INIT);
-    const page = await context.newPage();
-    await page.goto(`${origin}/factorio-ide/pages/configure/`);
-    await waitForConfigureEditor(page);
-    await installTimingHelpers(page, origin);
-    const ui = await measureView(page, {
+    for (const width of [1024, 390]) {
+      const ui = await measureView({ browser, origin }, {
+        view: "events",
+        original: source,
+        canonical: neat,
+        wrap: true,
+        width,
+        height: width === 390 ? 700 : 900,
+        reps: 2,
+        attemptTimeoutMs: 120_000,
+      });
+      assert.equal(ui.formatButton.status, "measured", `${width}px`);
+      assert.equal(ui.formatButton.completed, 3);
+      assert.equal(ui.matrix.status, "measured");
+      assert.ok(ui.format.n >= 1);
+      assert.ok(ui.oneInput.n >= 1);
+      assert.ok(ui.unchanged.n >= 1);
+    }
+
+    const lifecycle = [];
+    const originalNewContext = browser.newContext.bind(browser);
+    browser.newContext = async (...args) => {
+      const context = await originalNewContext(...args);
+      const id = lifecycle.length;
+      lifecycle.push({ id, closed: false });
+      const originalClose = context.close.bind(context);
+      context.close = async () => {
+        lifecycle[id].closed = true;
+        lifecycle[id].closedAt = Date.now();
+        return originalClose();
+      };
+      return context;
+    };
+
+    const timedOut = await measureView({ browser, origin }, {
       view: "events",
       original: source,
       canonical: neat,
       wrap: true,
-      width,
-      height: width === 390 ? 700 : 900,
-      reps: 2,
-      attemptTimeoutMs: 120_000,
+      width: 1024,
+      height: 900,
+      reps: 1,
+      formatButtonAttemptTimeoutMs: 40,
+      matrixAttemptTimeoutMs: 120_000,
+      measureHooks: {
+        formatButtonPage: async (page) => {
+          lifecycle.push({ marker: "format-page" });
+          await page.addInitScript(() => {
+            window.__flEditorTimingHoldFormatButton = true;
+          });
+        },
+        matrixPage: async () => {
+          lifecycle.push({ marker: "matrix-page" });
+        },
+      },
     });
-    assert.equal(ui.formatButton.status, "measured", `${width}px`);
-    assert.equal(ui.formatButton.completed, 3);
-    assert.ok(ui.format.n >= 1);
-    assert.ok(ui.oneInput.n >= 1);
-    assert.ok(ui.unchanged.n >= 1);
-    await context.close();
-  }
+    browser.newContext = originalNewContext;
 
-  const timeoutContext = await browser.newContext({ viewport: { width: 1024, height: 900 } });
-  await timeoutContext.addInitScript(ISOLATED_STORAGE_INIT);
-  const timeoutPage = await timeoutContext.newPage();
-  await timeoutPage.goto(`${origin}/factorio-ide/pages/configure/`);
-  await waitForConfigureEditor(timeoutPage);
-  await installTimingHelpers(timeoutPage, origin);
-  const timedOut = await measureView(timeoutPage, {
-    view: "events",
-    original: source,
-    canonical: neat,
-    wrap: true,
-    width: 1024,
-    height: 900,
-    reps: 1,
-    attemptTimeoutMs: 1,
-  });
-  assert.equal(timedOut.formatButton.status, "timeout");
-  assert.equal(timedOut.format, null);
-  assert.ok(timedOut.unchanged.n >= 1);
-  await timeoutContext.close();
+    assert.equal(timedOut.formatButton.status, "timeout");
+    assert.equal(timedOut.format, null);
+    assert.equal(timedOut.matrix.status, "measured");
+    assert.ok(timedOut.unchanged.n >= 1);
+    assert.ok(lifecycle.some((item) => item.marker === "format-page"));
+    const matrixMarkerAt = lifecycle.findIndex((item) => item.marker === "matrix-page");
+    const firstCloseAt = lifecycle.findIndex((item) => item.closed === true);
+    assert.ok(firstCloseAt >= 0 && matrixMarkerAt > firstCloseAt);
+
+    const matrixTimedOut = await measureView({ browser, origin }, {
+      view: "events",
+      original: source,
+      canonical: neat,
+      wrap: true,
+      width: 1024,
+      height: 900,
+      reps: 1,
+      formatButtonAttemptTimeoutMs: 40,
+      matrixAttemptTimeoutMs: 40,
+      measureHooks: {
+        formatButtonPage: async (page) => {
+          await page.addInitScript(() => {
+            window.__flEditorTimingHoldFormatButton = true;
+          });
+        },
+        matrixPage: async (page) => {
+          await page.addInitScript(() => {
+            window.__flEditorTimingHoldMatrix = true;
+          });
+        },
+      },
+    });
+    assert.equal(matrixTimedOut.formatButton.status, "timeout");
+    assert.equal(matrixTimedOut.matrix.status, "timeout");
+    assert.equal(matrixTimedOut.unchanged, null);
   } finally {
     await browser.close();
     await new Promise((resolve) => server.close(resolve));
