@@ -477,6 +477,16 @@ async function openMenu(page) {
   });
 }
 
+/** Готовность шага: код проверен, кнопка «Шаг» активна, пульт не занят. */
+async function waitPlaybackStepReady(page) {
+  await page.waitForFunction(() => {
+    if (document.querySelector("#document-state")?.textContent !== "Код проверен") return false;
+    const step = document.querySelector("#step");
+    if (!step || step.disabled) return false;
+    return document.querySelector("#toolbar")?.getAttribute("aria-busy") !== "true";
+  });
+}
+
 test("совместный сценарий ввода, диагностики и нового запуска браузера", { timeout: 300_000 }, async () => {
   mkdirSync(acceptanceMedia, { recursive: true });
   const source = "Constant({ signals: [{ constant: 1, signal: Signal.Signals.signal_A }], enabled: true })";
@@ -599,8 +609,7 @@ test("совместный сценарий ввода, диагностики �
         await first.page.setViewportSize({ width: 1440, height: 900 });
 
         await area.fill(formatted);
-        await first.page.waitForFunction(() => document.querySelector("#document-state")?.textContent === "Код проверен"
-          && document.querySelector("#play")?.disabled === false);
+        await waitPlaybackStepReady(first.page);
         await first.page.locator("#step").click();
         await first.page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "0");
         await first.page.locator("#step").click();
@@ -829,7 +838,7 @@ test("раскладка живёт после документации, Back, �
     await page.locator("[data-signal-group='global']").click();
     await page.locator("[data-work-view='networks']").click();
     await page.locator("[data-work-view='events']").click();
-    await page.waitForFunction(() => document.querySelector("#step")?.disabled === false);
+    await waitPlaybackStepReady(page);
     await page.locator("#step").click();
     await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "0");
     const before = await workspaceState(page);
