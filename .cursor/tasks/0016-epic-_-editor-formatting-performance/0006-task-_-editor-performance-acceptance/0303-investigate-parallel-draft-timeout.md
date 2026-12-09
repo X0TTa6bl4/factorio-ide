@@ -29,4 +29,4 @@ predecessor: ./0302-verify-history-and-format-speed.md
 - [x] После изменений истории и переноса сохранены фактические проверки трёх соседних сабтасков и короткая сопоставимая серия обоих редакторов. В `media/review-recheck-round4.md` приведены команды, SHA, результаты полного и целевых прогонов, пропуски и ограничения. Сырые логи оставлены локально.
 
 **Коммит исправления:** `85aaa08` — `fix(test): [0016/0006] ждать готовность шага в draft-persistence`.  
-**Коммит приёмки:** `perf(editor): [0016/0006] приёмка round 4 — draft и итог`. Отчёт: [review-recheck-round4.md](./media/review-recheck-round4.md).
+**Коммит приёмки:** `ba5dd95` — `perf(editor): [0016/0006] приёмка round 4 — draft и итог`. Отчёт: [review-recheck-round4.md](./media/review-recheck-round4.md).
