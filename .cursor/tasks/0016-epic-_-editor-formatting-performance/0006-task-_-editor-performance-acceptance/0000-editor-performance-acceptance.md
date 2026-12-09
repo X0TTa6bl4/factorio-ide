@@ -63,3 +63,7 @@ parent: ../0000-editor-formatting-performance.md
 ## Следующая приёмка
 
 - [x] [0302 · Перепроверить историю и скорость](0302-verify-history-and-format-speed.md) — [review-recheck-round3.md](media/review-recheck-round3.md).
+
+## Проверка после ревью `ba2cc47`
+
+- [x] [0303 · Локализовать таймаут первого тика и перепроверить итог](0303-investigate-parallel-draft-timeout.md) — [review-recheck-round4.md](media/review-recheck-round4.md).
