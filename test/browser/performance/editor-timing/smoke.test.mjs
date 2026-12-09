@@ -11,6 +11,7 @@ import { formatConfiguration } from "../../../../src/config-format.js";
 import { formatEventSource } from "../../../../src/event-editing.js";
 import {
   measureView,
+  openEditorTimingPage,
   raceWithAttemptTimeout,
   resolveUiMatrixPolicy,
 } from "./browser-measure.mjs";
@@ -147,6 +148,145 @@ test("короткий UI-прогон схемы и событий", { timeout:
       }
     }
   } finally {
+    await browser.close();
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
+
+test("openEditorTimingPage закрывает контекст при сбое подготовки", { timeout: 180_000 }, async () => {
+  const server = await startServer({ host: "127.0.0.1", port: 0 });
+  const port = server.address().port;
+  const origin = `http://127.0.0.1:${port}`;
+  const browser = await chromium.launch({ args: ["--no-sandbox", "--disable-dev-shm-usage"] });
+  const originalNewContext = browser.newContext.bind(browser);
+
+  function trackContext(lifecycle, { patchPage } = {}) {
+    return async (opts) => {
+      const context = await originalNewContext(opts);
+      const id = lifecycle.length;
+      lifecycle.push({ id, closeCount: 0, pageCount: 0 });
+      const originalClose = context.close.bind(context);
+      context.close = async () => {
+        lifecycle[id].closeCount += 1;
+        return originalClose();
+      };
+      const originalNewPage = context.newPage.bind(context);
+      context.newPage = async (...pageArgs) => {
+        lifecycle[id].pageCount += 1;
+        const page = await originalNewPage(...pageArgs);
+        if (patchPage) {
+          await patchPage(page);
+        }
+        return page;
+      };
+      return context;
+    };
+  }
+
+  try {
+    const lifecycle = [];
+    browser.newContext = trackContext(lifecycle, {
+      patchPage: async (page) => {
+        page.goto = async () => {
+          throw new Error("заглушка goto");
+        };
+      },
+    });
+
+    await assert.rejects(
+      openEditorTimingPage(browser, origin, { width: 800, height: 600 }),
+      (error) => {
+        assert.match(error.message, /goto/);
+        assert.match(error.message, /800×600/);
+        assert.equal(error.cause?.message, "заглушка goto");
+        return true;
+      },
+    );
+    assert.equal(lifecycle[0].closeCount, 1);
+    browser.newContext = originalNewContext;
+
+    const waitLifecycle = [];
+    browser.newContext = trackContext(waitLifecycle, {
+      patchPage: async (page) => {
+        page.waitForFunction = async () => {
+          throw new Error("редактор не готов");
+        };
+      },
+    });
+
+    await assert.rejects(
+      openEditorTimingPage(browser, origin, { width: 390, height: 700 }),
+      (error) => {
+        assert.match(error.message, /ожидание редактора/);
+        assert.match(error.message, /390×700/);
+        return true;
+      },
+    );
+    assert.equal(waitLifecycle[0].closeCount, 1);
+    browser.newContext = originalNewContext;
+
+    const sequenceLifecycle = [];
+    let prepareAttempts = 0;
+    browser.newContext = trackContext(sequenceLifecycle, {
+      patchPage: async (page) => {
+        prepareAttempts += 1;
+        if (prepareAttempts === 1) {
+          page.goto = async () => {
+            throw new Error("заглушка goto");
+          };
+        }
+      },
+    });
+
+    await assert.rejects(openEditorTimingPage(browser, origin, { width: 1024, height: 900 }));
+    assert.equal(sequenceLifecycle[0].closeCount, 1);
+
+    const recovered = await openEditorTimingPage(browser, origin, { width: 1024, height: 900 });
+    browser.newContext = originalNewContext;
+    assert.equal(sequenceLifecycle.length, 2);
+    assert.equal(sequenceLifecycle[0].pageCount, 1);
+    assert.equal(sequenceLifecycle[1].pageCount, 1);
+    assert.equal(sequenceLifecycle[1].closeCount, 0);
+    await recovered.context.close();
+    assert.equal(sequenceLifecycle[1].closeCount, 1);
+
+    const closeLifecycle = [];
+    browser.newContext = async (opts) => {
+      const context = await originalNewContext(opts);
+      const id = closeLifecycle.length;
+      closeLifecycle.push({ id, closeCount: 0, pageCount: 0 });
+      const originalClose = context.close.bind(context);
+      context.close = async () => {
+        closeLifecycle[id].closeCount += 1;
+        await sleep(200);
+        return originalClose();
+      };
+      const originalNewPage = context.newPage.bind(context);
+      context.newPage = async (...pageArgs) => {
+        closeLifecycle[id].pageCount += 1;
+        const page = await originalNewPage(...pageArgs);
+        page.goto = async () => {
+          throw new Error("заглушка goto");
+        };
+        return page;
+      };
+      return context;
+    };
+
+    const started = Date.now();
+    await assert.rejects(
+      openEditorTimingPage(browser, origin, { width: 400, height: 300 }, { attemptTimeoutMs: 40 }),
+      (error) => {
+        assert.match(error.message, /заглушка goto/);
+        assert.match(error.message, /Сбой закрытия контекста/);
+        assert.equal(error.cause?.message, "заглушка goto");
+        return true;
+      },
+    );
+    assert.ok(Date.now() - started < 150);
+    assert.equal(closeLifecycle[0].closeCount, 1);
+  } finally {
+    browser.newContext = originalNewContext;
     await browser.close();
     await new Promise((resolve) => server.close(resolve));
   }

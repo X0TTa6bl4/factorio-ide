@@ -52,14 +52,54 @@ async function closeMeasureContext(context, label, attemptTimeoutMs) {
   }
 }
 
-export async function openEditorTimingPage(browser, origin, { width, height }) {
-  const context = await browser.newContext({ viewport: { width, height } });
-  await context.addInitScript(ISOLATED_STORAGE_INIT);
-  const page = await context.newPage();
-  await page.goto(`${origin}/factorio-ide/pages/configure/`);
-  await waitForConfigureEditor(page);
-  await installTimingHelpers(page, origin);
-  return { context, page };
+function prepareFailureError(phase, { width, height }, cause, closeError) {
+  const viewport = width != null && height != null ? `, viewport ${width}×${height}` : "";
+  let message = `Сбой подготовки стенда (${phase}${viewport}): ${cause.message}`;
+  if (closeError) {
+    message += `; ${closeError.message}`;
+  }
+  const error = new Error(message);
+  error.cause = cause;
+  return error;
+}
+
+export async function openEditorTimingPage(
+  browser,
+  origin,
+  { width, height },
+  { attemptTimeoutMs = 0 } = {},
+) {
+  const viewport = { width, height };
+  const viewportLabel = `${width}×${height}`;
+  let context;
+  try {
+    context = await browser.newContext({ viewport });
+  } catch (error) {
+    throw error;
+  }
+
+  let phase = "инициализация";
+  try {
+    phase = "addInitScript";
+    await context.addInitScript(ISOLATED_STORAGE_INIT);
+    phase = "newPage";
+    const page = await context.newPage();
+    phase = "goto";
+    await page.goto(`${origin}/factorio-ide/pages/configure/`);
+    phase = "ожидание редактора";
+    await waitForConfigureEditor(page);
+    phase = "помощники стенда";
+    await installTimingHelpers(page, origin);
+    return { context, page };
+  } catch (cause) {
+    let closeError;
+    try {
+      await closeMeasureContext(context, `подготовка ${viewportLabel}`, attemptTimeoutMs);
+    } catch (error) {
+      closeError = error;
+    }
+    throw prepareFailureError(phase, viewport, cause, closeError);
+  }
 }
 
 async function prepareMeasureCell(page, { view, wrap, width, height }) {
@@ -356,7 +396,12 @@ export async function measureView({ browser, origin }, {
   };
 
   if (policy.isolatedFormatButton && policy.formatButtonRuns > 0) {
-    let formatSession = await openEditorTimingPage(browser, origin, { width, height });
+    let formatSession = await openEditorTimingPage(
+      browser,
+      origin,
+      { width, height },
+      { attemptTimeoutMs: formatButtonAttemptTimeoutMs },
+    );
     try {
       await prepareMeasureCell(formatSession.page, { view, wrap, width, height });
       if (measureHooks?.formatButtonPage) {
@@ -413,7 +458,12 @@ export async function measureView({ browser, origin }, {
   let matrix;
 
   if (policy.isolatedFormatButton) {
-    let matrixSession = await openEditorTimingPage(browser, origin, { width, height });
+    let matrixSession = await openEditorTimingPage(
+      browser,
+      origin,
+      { width, height },
+      { attemptTimeoutMs: matrixAttemptTimeoutMs },
+    );
     try {
       await prepareMeasureCell(matrixSession.page, { view, wrap, width, height });
       if (measureHooks?.matrixPage) {
@@ -449,7 +499,12 @@ export async function measureView({ browser, origin }, {
       }
     }
   } else {
-    let session = await openEditorTimingPage(browser, origin, { width, height });
+    let session = await openEditorTimingPage(
+      browser,
+      origin,
+      { width, height },
+      { attemptTimeoutMs: matrixAttemptTimeoutMs },
+    );
     try {
       await prepareMeasureCell(session.page, { view, wrap, width, height });
       if (measureHooks?.matrixPage) {

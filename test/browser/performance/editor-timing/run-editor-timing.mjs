@@ -112,7 +112,12 @@ async function main() {
   let idle = [];
 
   try {
-    const metaSession = await openEditorTimingPage(browser, origin, { width: 1280, height: 900 });
+    const metaSession = await openEditorTimingPage(
+      browser,
+      origin,
+      { width: 1280, height: 900 },
+      { attemptTimeoutMs },
+    );
     idle = await measureIdleFrames(metaSession.page, reps);
     const userAgent = await metaSession.page.evaluate(() => navigator.userAgent);
     await metaSession.context.close();
