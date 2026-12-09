@@ -118,7 +118,8 @@ export function mountEventSession(root, {
   let formatBatch = 0;
   /** @type {{ rawText: string, rawCaret: { start: number, end: number }, neatText: string, neatCaret: { start: number, end: number } } | null} */
   let formatHistory = null;
-  let formatRedoFromRaw = false;
+  /** Сбрасывается в начале каждого beforeinput; читается только на пришедшем input. */
+  let formatRedoFromRawPending = false;
   /** После undo к сырому тексту форматирования; сбрасывается новой правкой или redo формата. */
   let formatUndoBranchActive = false;
   const formatterSourceEdits = new WeakSet();
@@ -131,13 +132,12 @@ export function mountEventSession(root, {
 
   function invalidateFormatHistoryBranch() {
     formatHistory = null;
-    formatRedoFromRaw = false;
+    formatRedoFromRawPending = false;
     formatUndoBranchActive = false;
   }
 
   function maybeInvalidateFormatHistoryBranch(event) {
     if (embedded || !formatHistory || event.isComposing || formatBatch > 0) return;
-    if (event.type === "beforeinput" && event.defaultPrevented) return;
     if (preservesFormatHistoryInput(event)) return;
     if (formatUndoBranchActive || source.value === formatHistory.rawText) {
       invalidateFormatHistoryBranch();
@@ -415,9 +415,9 @@ export function mountEventSession(root, {
     if (formatBatch > 0) event.stopImmediatePropagation();
   }, true);
   source.addEventListener("beforeinput", (event) => {
-    maybeInvalidateFormatHistoryBranch(event);
+    formatRedoFromRawPending = false;
     if (embedded || !formatHistory || event.isComposing || formatBatch > 0) return;
-    formatRedoFromRaw = event.inputType === "historyRedo" && source.value === formatHistory.rawText;
+    formatRedoFromRawPending = event.inputType === "historyRedo" && source.value === formatHistory.rawText;
   });
   source.addEventListener("input", (event) => {
     if (formatBatch > 0) return;
@@ -429,8 +429,8 @@ export function mountEventSession(root, {
       } else if (event.inputType === "historyRedo") {
         const expectedNeat = formatHistory.neatText;
         const expectedCaret = formatHistory.neatCaret;
-        const redoFromRaw = formatRedoFromRaw;
-        formatRedoFromRaw = false;
+        const redoFromRaw = formatRedoFromRawPending;
+        formatRedoFromRawPending = false;
         if (redoFromRaw) {
           formatUndoBranchActive = false;
           const repairSnapshot = formatHistory;
@@ -449,7 +449,7 @@ export function mountEventSession(root, {
         }
       }
     } else {
-      formatRedoFromRaw = false;
+      formatRedoFromRawPending = false;
     }
     noteSourceEdit();
   });
