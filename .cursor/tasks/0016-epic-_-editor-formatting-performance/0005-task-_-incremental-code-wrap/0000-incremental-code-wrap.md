@@ -52,3 +52,7 @@ parent: ../0000-editor-formatting-performance.md
 
 - Спеки — нет.
 - Текст MR — нет.
+
+## Исправления по итогам ревью
+
+- [x] [Переиспользовать геометрию строк после Enter и Backspace](0101-reuse-shifted-wrap-suffix.md).

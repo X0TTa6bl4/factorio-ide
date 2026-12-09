@@ -492,23 +492,46 @@ export function changedLineSpan(prev, next) {
     prevEnd -= 1;
     nextEnd -= 1;
   }
+  const lineDelta = nextLines.length - prevLines.length;
   if (prevLines.length !== nextLines.length) {
-    return start <= nextLines.length - 1 ? { from: start, to: nextLines.length - 1 } : null;
+    if (start > nextEnd) return { from: 0, to: -1, lineDelta };
+    return { from: start, to: nextEnd, lineDelta };
   }
   if (start > nextEnd) return null;
-  return { from: start, to: nextEnd };
+  return { from: start, to: nextEnd, lineDelta: 0 };
+}
+
+function lineCacheEntry(store, priorLines, index, line, lineDelta) {
+  if (!store) return null;
+  const direct = store[index];
+  if (direct && direct.text === line) return direct;
+  if (!lineDelta || !priorLines) return null;
+  const shifted = index - lineDelta;
+  if (shifted >= 0 && shifted < priorLines.length) {
+    const entry = priorLines[shifted];
+    if (entry && entry.text === line) return entry;
+  }
+  return null;
+}
+
+function spanMustMeasure(span, index) {
+  if (span == null) return true;
+  if (span.from > span.to) return false;
+  return index >= span.from && index <= span.to;
 }
 
 function measureSource(text, probe, unit, cache = null, span = null) {
+  const lineDelta = span?.lineDelta ?? 0;
   const lineTexts = text.split("\n");
   let offset = 0;
   let measureCalls = 0;
   const store = cache?.lines;
+  const priorLines = lineDelta && store?.length ? store.slice() : null;
   const measured = lineTexts.map((line, index) => {
-    const mustMeasure = span == null || (index >= span.from && index <= span.to);
-    const cached = store?.[index];
+    const mustMeasure = spanMustMeasure(span, index);
+    const cached = lineCacheEntry(store, priorLines, index, line, lineDelta);
     let ends;
-    if (store && cached && cached.text === line && !mustMeasure) {
+    if (!mustMeasure && cached) {
       ends = cached.ends;
     } else {
       ends = lineBreaks(line, probe);

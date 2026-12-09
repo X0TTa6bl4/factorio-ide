@@ -104,6 +104,70 @@ test("перенос повторно мерит только изменённу
   }
 });
 
+test("вставка и удаление перевода в начале не мерят неизменившийся хвост", { timeout: 120_000 }, async () => {
+  const { page, context } = await openConfigure();
+  try {
+    await enableWrap(page);
+    const body = Array.from({ length: 80 }, (_, index) => `line_${index}`).join("\n");
+    await fillEditor(page, body);
+    await page.waitForFunction(() => {
+      const paint = document.querySelector("#document")?.closest(".fl-editor")?.querySelector(".fl-editor__paint");
+      return Number(paint?.dataset.lineMeasures ?? 0) >= 70;
+    }, { timeout: 120_000 });
+    const baseline = await paintMeasures(page);
+    assert.ok(baseline >= 70, `первая заливка ${baseline}`);
+
+    await page.evaluate(() => {
+      const area = document.querySelector("#document");
+      area.focus({ preventScroll: true });
+      area.setSelectionRange(0, 0);
+      const proceed = area.dispatchEvent(new InputEvent("beforeinput", {
+        bubbles: true,
+        cancelable: true,
+        inputType: "insertLineBreak",
+        data: null,
+      }));
+      if (!proceed || !document.execCommand("insertLineBreak")) {
+        throw new Error("Enter в начале не сработал");
+      }
+    });
+    await page.waitForFunction((prev) => {
+      const paint = document.querySelector("#document")?.closest(".fl-editor")?.querySelector(".fl-editor__paint");
+      return paint?.dataset.builds && paint.dataset.lineMeasures !== prev;
+    }, String(baseline));
+    const afterEnter = await paintMeasures(page);
+    assert.ok(afterEnter <= 3, `после Enter ${afterEnter}, ожидалось не больше 3 строк`);
+    assert.ok(afterEnter < baseline / 10, `ожидалось сильное сокращение после Enter: ${afterEnter} vs ${baseline}`);
+
+    const buildsAfterEnter = await page.locator("#document").evaluate(() => document.querySelector("#document")
+      .closest(".fl-editor").querySelector(".fl-editor__paint").dataset.builds);
+    await page.evaluate(() => {
+      const area = document.querySelector("#document");
+      area.focus({ preventScroll: true });
+      area.setSelectionRange(1, 1);
+      const proceed = area.dispatchEvent(new InputEvent("beforeinput", {
+        bubbles: true,
+        cancelable: true,
+        inputType: "deleteContentBackward",
+        data: null,
+      }));
+      if (!proceed || !document.execCommand("delete")) {
+        throw new Error("Backspace не сработал");
+      }
+    });
+    await page.waitForFunction((previous) => {
+      const area = document.querySelector("#document");
+      const paint = area.closest(".fl-editor").querySelector(".fl-editor__paint");
+      return paint.dataset.builds !== previous && area.value.startsWith("line_0");
+    }, buildsAfterEnter);
+    const afterBackspace = await paintMeasures(page);
+    assert.ok(afterBackspace <= 3, `после Backspace ${afterBackspace}, ожидалось не больше 3 строк`);
+    assert.ok(afterBackspace < baseline / 10, `ожидалось сильное сокращение после Backspace: ${afterBackspace} vs ${baseline}`);
+  } finally {
+    await context.close();
+  }
+});
+
 test("смена выбранной диагностики не запускает измерение строк", { timeout: 60_000 }, async () => {
   const { page, context } = await openConfigure();
   try {

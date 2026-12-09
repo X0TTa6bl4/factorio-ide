@@ -125,12 +125,14 @@ test("методы сценария окрашены отдельно от им�
 
 test("диапазон изменённых физических строк сжимается префиксом и суффиксом", () => {
   assert.equal(changedLineSpan("a\nb\nc", "a\nb\nc"), null);
-  assert.deepEqual(changedLineSpan("a\nb\nc", "a\nx\nc"), { from: 1, to: 1 });
-  assert.deepEqual(changedLineSpan("a\nb\nc", "a\nb\nx\nc"), { from: 2, to: 3 });
-  assert.deepEqual(changedLineSpan("a\nb\nx\nc", "a\nb\nc"), { from: 2, to: 2 });
-  assert.deepEqual(changedLineSpan("a", "b"), { from: 0, to: 0 });
-  assert.deepEqual(changedLineSpan("", "x"), { from: 0, to: 0 });
-  assert.deepEqual(changedLineSpan("a\n🙂\nb", "a\n🙂\nc"), { from: 2, to: 2 });
+  assert.deepEqual(changedLineSpan("a\nb\nc", "a\nx\nc"), { from: 1, to: 1, lineDelta: 0 });
+  assert.deepEqual(changedLineSpan("a\nb\nc", "a\nb\nx\nc"), { from: 2, to: 2, lineDelta: 1 });
+  assert.deepEqual(changedLineSpan("a\nb\nx\nc", "a\nb\nc"), { from: 0, to: -1, lineDelta: -1 });
+  assert.deepEqual(changedLineSpan("a", "b"), { from: 0, to: 0, lineDelta: 0 });
+  assert.deepEqual(changedLineSpan("", "x"), { from: 0, to: 0, lineDelta: 0 });
+  assert.deepEqual(changedLineSpan("a\n🙂\nb", "a\n🙂\nc"), { from: 2, to: 2, lineDelta: 0 });
+  assert.deepEqual(changedLineSpan("a\nb\nc", "\na\nb\nc"), { from: 0, to: 0, lineDelta: 1 });
+  assert.deepEqual(changedLineSpan("\na\nb\nc", "a\nb\nc"), { from: 0, to: -1, lineDelta: -1 });
 });
 
 test("ошибка блока отмечает строку заголовка и не подчёркивает значение", () => {
