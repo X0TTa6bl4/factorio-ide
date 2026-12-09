@@ -71,3 +71,7 @@ parent: ../0000-editor-formatting-performance.md
 ## Уточнение после ревью `d66d9cf`
 
 - [x] [0304 · Уточнить причину таймаута draft-persistence](0304-correct-draft-timeout-conclusion.md).
+
+## Проверка после ревью `c1b3fb7`
+
+- [x] [0305 · Исправить метрику и проверить итоговый SHA](0305-correct-timing-metric-and-verify-final-sha.md) — [final-verification.md](media/final-verification.md) (**`104ceac`**).
