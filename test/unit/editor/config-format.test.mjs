@@ -694,3 +694,39 @@ test("форматирование Selector сохраняет режим пол
   assert.equal(once.text.includes("// keep"), true);
   assert.equal(formatConfiguration(once.text).text, once.text);
 });
+
+test("привязка комментариев: та же строка, CRLF, ключ и незакрытый хвост", () => {
+  const signal = "Signal.Signals.signal_A";
+  const formats = { SignalCount: { mode: "line" }, Operand: { mode: "line" } };
+
+  const crlf = formatConfiguration(
+    `Constant({ signals: [{ signal: ${signal}, constant: 1 // хвост\r\n}] })`,
+    { start: 0, end: 0 },
+    { formats },
+  );
+  assert.match(crlf.text, /constant: 1 \/\/ хвост\r?\n/);
+  assert.equal(crlf.text.includes("\n\t// хвост"), false);
+
+  const leading = formatConfiguration(`Arithmetic({
+  left_operand: { constant: 1 },
+  // между полями
+  right_operand: { constant: 2 }
+})`);
+  assert.match(leading.text, /\n\t\/\/ между полями\n\t+right_operand:/);
+  assert.equal(leading.text.includes("// между полями\n\tleft_operand"), false);
+
+  const keyGap = formatConfiguration(`Selector({
+  operation: Selector.Operation.COUNT
+  /* подсказка */
+  , signal: ${signal}
+})`);
+  assert.match(keyGap.text, /\/\* подсказка \*\/\n\t+signal:/);
+
+  const eof = formatConfiguration(`Constant({ enabled: true // конец`);
+  assert.match(eof.text, /enabled: true \/\/ конец$/);
+  assert.equal(formatConfiguration(eof.text).text, eof.text);
+
+  assert.equal(formatConfiguration(crlf.text, { start: 0, end: 0 }, { formats }).text, crlf.text);
+  assert.equal(formatConfiguration(leading.text).text, leading.text);
+  assert.equal(formatConfiguration(keyGap.text).text, keyGap.text);
+});

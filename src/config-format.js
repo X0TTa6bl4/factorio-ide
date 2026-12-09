@@ -512,14 +512,22 @@ function absorbKeyComments(text, tokens, item) {
 }
 
 function splitTrailing(text, comments, ownerEnd) {
-  const line = lineOf(text, ownerEnd > 0 ? ownerEnd - 1 : 0);
+  if (comments.length === 0) return { trailing: [], rest: [] };
+  const anchor = ownerEnd > 0 ? ownerEnd - 1 : 0;
   const trailing = [];
   const rest = [];
   for (const comment of comments) {
-    if (text.startsWith("//", comment.start) && lineOf(text, comment.start) === line) trailing.push(comment);
+    if (text.startsWith("//", comment.start) && sameLineSegment(text, anchor, comment.start)) trailing.push(comment);
     else rest.push(comment);
   }
   return { trailing, rest };
+}
+
+function sameLineSegment(text, left, right) {
+  const from = Math.min(left, right);
+  const to = Math.max(left, right);
+  for (let index = from + 1; index <= to; index += 1) if (text[index] === "\n") return false;
+  return true;
 }
 
 function orderFields(items, names) {
@@ -577,13 +585,6 @@ function braced(text, statement) {
 
 function emitSlice(printer, text, start, end) {
   printer.emit(text.slice(start, end), start, end);
-}
-
-function lineOf(text, offset) {
-  let count = 0;
-  const end = Math.min(Math.max(offset, 0), text.length);
-  for (let index = 0; index < end; index += 1) if (text[index] === "\n") count += 1;
-  return count;
 }
 
 function clampCaret(text, caret) {
