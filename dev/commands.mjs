@@ -45,6 +45,11 @@ if (command === "test:browser") {
   process.exit(await runTests("test/browser"));
 }
 
+if (command === "test:editor-timing") {
+  const extra = process.argv.slice(3);
+  process.exit(await run(["node", "test/browser/performance/editor-timing/run-editor-timing.mjs", ...extra]));
+}
+
 if (command === "serve") {
   process.exit(await run(["node", "dev/server.mjs"]));
 }
@@ -77,5 +82,5 @@ if (command === "test:full") {
 }
 
 console.error(`Неизвестная команда: ${command}`);
-console.error("Ожидается test, test:browser, test:full или serve.");
+console.error("Ожидается test, test:browser, test:editor-timing, test:full или serve.");
 process.exit(2);

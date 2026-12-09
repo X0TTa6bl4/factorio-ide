@@ -17,6 +17,7 @@ usage() {
   build       Собрать образ ${LOCAL_TAG}
   test        Быстрые unit-тесты
   test:full   Unit, покрытие c8 и headless Chromium
+  test:editor-timing  Матрица замеров редакторов (ручной прогон)
   serve       Статический сервер на 127.0.0.1:\${F_LOGIC_PORT:-4173}
   verify      Проверка матрицы ENV-1…ENV-8
   lock        Обновить dev/package-lock.json внутри базового образа
@@ -215,6 +216,11 @@ case "$cmd" in
     need_docker
     ensure_image
     docker_run --ipc=host "${LOCAL_TAG}" node dev/commands.mjs test:full
+    ;;
+  test:editor-timing)
+    need_docker
+    ensure_image
+    docker_run --ipc=host "${LOCAL_TAG}" node dev/commands.mjs test:editor-timing "$@"
     ;;
   serve)
     need_docker
