@@ -743,6 +743,41 @@ const FORMAT_NEAT = [
   "}",
 ].join("\n");
 
+test("redo после правки из отменённого формата не подменяет ветку истории", { timeout: 60_000 }, async () => {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  const errors = track(page);
+  const area = page.locator("#script-source");
+  try {
+    await page.goto(`http://127.0.0.1:${port}/factorio-ide/pages/event/`);
+    await area.waitFor();
+    await area.fill(ARRIVAL_RAW);
+    assert.equal(await area.inputValue(), ARRIVAL_RAW);
+    await page.locator("[data-event-format]").click();
+    assert.equal(await area.inputValue(), ARRIVAL_NEAT);
+    assert.notEqual(ARRIVAL_RAW, ARRIVAL_NEAT);
+    await page.keyboard.press("Control+z");
+    assert.equal(await area.inputValue(), ARRIVAL_RAW);
+    await area.evaluate((node) => {
+      node.focus();
+      node.setSelectionRange(node.value.length, node.value.length);
+      document.execCommand("insertText", false, " // tail");
+    });
+    const edited = `${ARRIVAL_RAW} // tail`;
+    assert.equal(await area.inputValue(), edited);
+    await page.keyboard.press("Control+z");
+    assert.equal(await area.inputValue(), ARRIVAL_RAW);
+    await page.keyboard.press("Control+Shift+z");
+    await area.evaluate(async () => {
+      await new Promise((resolve) => queueMicrotask(resolve));
+    });
+    assert.equal(await area.inputValue(), edited);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("redo после формата без промежуточного ввода возвращает весь сценарий", { timeout: 60_000 }, async () => {
   const context = await browser.newContext();
   const page = await context.newPage();

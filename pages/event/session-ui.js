@@ -119,6 +119,29 @@ export function mountEventSession(root, {
   /** @type {{ rawText: string, rawCaret: { start: number, end: number }, neatText: string, neatCaret: { start: number, end: number } } | null} */
   let formatHistory = null;
   let formatRedoFromRaw = false;
+  /** После undo к сырому тексту форматирования; сбрасывается новой правкой или redo формата. */
+  let formatUndoBranchActive = false;
+
+  function preservesFormatHistoryInput(event) {
+    const { inputType } = event;
+    return inputType === "historyUndo"
+      || inputType === "historyRedo"
+      || inputType === "insertReplacementText";
+  }
+
+  function invalidateFormatHistoryBranch() {
+    formatHistory = null;
+    formatRedoFromRaw = false;
+    formatUndoBranchActive = false;
+  }
+
+  function maybeInvalidateFormatHistoryBranch(event) {
+    if (embedded || !formatHistory || event.isComposing || formatBatch > 0) return;
+    if (preservesFormatHistoryInput(event)) return;
+    if (formatUndoBranchActive || source.value === formatHistory.rawText) {
+      invalidateFormatHistoryBranch();
+    }
+  }
 
   function currentIssue() {
     return session.view().diagnostic ?? sourceIssue;
@@ -191,6 +214,7 @@ export function mountEventSession(root, {
     if (formatted.text === source.value) return;
     onFormatSnapshot?.(before);
     if (!embedded) {
+      formatUndoBranchActive = false;
       formatHistory = {
         rawText: source.value,
         rawCaret: before,
@@ -383,13 +407,16 @@ export function mountEventSession(root, {
     if (formatBatch > 0) event.stopImmediatePropagation();
   }, true);
   source.addEventListener("beforeinput", (event) => {
-    if (embedded || !formatHistory || event.isComposing) return;
+    maybeInvalidateFormatHistoryBranch(event);
+    if (embedded || !formatHistory || event.isComposing || formatBatch > 0) return;
     formatRedoFromRaw = event.inputType === "historyRedo" && source.value === formatHistory.rawText;
   });
   source.addEventListener("input", (event) => {
     if (formatBatch > 0) return;
+    maybeInvalidateFormatHistoryBranch(event);
     if (!embedded && formatHistory) {
       if (event.inputType === "historyUndo" && source.value === formatHistory.rawText) {
+        formatUndoBranchActive = true;
         source.setSelectionRange(formatHistory.rawCaret.start, formatHistory.rawCaret.end);
       } else if (event.inputType === "historyRedo") {
         const expectedNeat = formatHistory.neatText;
@@ -397,8 +424,10 @@ export function mountEventSession(root, {
         const redoFromRaw = formatRedoFromRaw;
         formatRedoFromRaw = false;
         if (redoFromRaw) {
+          formatUndoBranchActive = false;
+          const repairSnapshot = formatHistory;
           queueMicrotask(() => {
-            if (!formatHistory) return;
+            if (!formatHistory || formatHistory !== repairSnapshot) return;
             if (source.value !== expectedNeat) {
               replaceAllDocumentText(expectedNeat, expectedCaret);
               publishSourceEdit();

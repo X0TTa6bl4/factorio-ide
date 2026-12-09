@@ -58,3 +58,12 @@ parent: ../0000-editor-formatting-performance.md
 ## Исправления по итогам ревью
 
 - [x] [Вернуть undo/redo на отдельной странице событий](0001-fix-standalone-event-undo.md).
+
+## Исправления по итогам повторного ревью
+
+- [x] [Сохранить весь сценарий при Redo после форматирования](0002-preserve-text-on-native-redo.md).
+
+## Открытые исправления истории и скорости
+
+- [x] [0003 · Сохранить новую ветку Redo](0003-preserve-native-redo-branch.md).
+- [ ] [0004 · Убрать замедление кнопки событий](0004-restore-event-format-speed.md).
