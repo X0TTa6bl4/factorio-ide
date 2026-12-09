@@ -316,6 +316,26 @@ test("после Backspace первый символ не мерит весь х
   }
 });
 
+test("кнопка формата переиспользует измерения повторяющихся строк", { timeout: 120_000 }, async () => {
+  const { page, context } = await openConfigure();
+  try {
+    await enableWrap(page);
+    const body = schemeCombinators(40);
+    await fillEditor(page, body);
+    await page.waitForFunction(() => {
+      const paint = document.querySelector("#document")?.closest(".fl-editor")?.querySelector(".fl-editor__paint");
+      return Number(paint?.dataset.lineMeasures ?? 0) >= 80;
+    }, { timeout: 120_000 });
+    await page.locator("#format").click();
+    await page.waitForFunction(() => document.querySelector("#document-state")?.textContent === "Код проверен");
+    const measures = await paintMeasures(page);
+    assert.ok(measures <= 90, `после формата ${measures} измерений, ожидалось не больше 90 на ~240 строках`);
+    assert.ok(measures < 200, `ожидалось существенно меньше полного документа: ${measures}`);
+  } finally {
+    await context.close();
+  }
+});
+
 test("смена выбранной диагностики не запускает измерение строк", { timeout: 60_000 }, async () => {
   const { page, context } = await openConfigure();
   try {

@@ -1233,6 +1233,17 @@ function render() {
   }
 }
 
+function renderEditorSurface() {
+  const started = performance.now();
+  try {
+    renderLines();
+    renderStatus(projectView(editor.view()));
+    paintHistoryButtons();
+  } finally {
+    recordDuration("fl-editor-render", started);
+  }
+}
+
 let issueKey = "";
 let paintedTree = "";
 let sectionOverview = null;
@@ -1977,7 +1988,7 @@ function formatDocument() {
   });
   autoPairs = outcome.pairs ?? autoPairs;
   if (!outcome.applied) {
-    render();
+    renderEditorSurface();
     return;
   }
   const cursor = outcome.cursor ?? { start: 0, end: 0 };
@@ -1986,7 +1997,7 @@ function formatDocument() {
   placeCaret(cursor);
   writing = false;
   storeDraft(editor.text);
-  render();
+  renderEditorSurface();
   placeCaret(cursor);
   const afterLine = source.value.slice(0, cursor.start).split("\n").length;
   const max = Math.max(0, source.scrollHeight - source.clientHeight);

@@ -526,6 +526,7 @@ function measureSource(text, probe, unit, cache = null, span = null) {
   let offset = 0;
   let measureCalls = 0;
   const store = cache?.lines;
+  const textEnds = cache?.textEnds;
   const priorLines = lineDelta && store?.length ? store.slice() : null;
   const rebuilt = priorLines ? new Array(lineTexts.length) : null;
   const measured = lineTexts.map((line, index) => {
@@ -534,10 +535,17 @@ function measureSource(text, probe, unit, cache = null, span = null) {
     let ends;
     if (!mustMeasure && cached) {
       ends = cached.ends;
+    } else if (cached) {
+      ends = cached.ends;
     } else {
-      ends = lineBreaks(line, probe);
-      measureCalls += 1;
+      const remembered = textEnds?.get(line);
+      if (remembered) ends = remembered;
+      else {
+        ends = lineBreaks(line, probe);
+        measureCalls += 1;
+      }
     }
+    if (textEnds) textEnds.set(line, ends);
     const entry = { text: line, ends };
     if (rebuilt) rebuilt[index] = entry;
     else if (store) store[index] = entry;
@@ -561,29 +569,78 @@ function measureSource(text, probe, unit, cache = null, span = null) {
   return measured;
 }
 
-function renderWrapped(layer, parts, lines, unit) {
+function lineGeometryEqual(left, right) {
+  if (!left || !right) return false;
+  if (left.newline !== right.newline) return false;
+  if (left.segments.length !== right.segments.length) return false;
+  for (let index = 0; index < left.segments.length; index += 1) {
+    const a = left.segments[index];
+    const b = right.segments[index];
+    if (a.start !== b.start || a.end !== b.end) return false;
+  }
+  return true;
+}
+
+function createWrappedRow(segment, lineIndex, lineCount, segmentIndex, segmentCount, atoms, length, unit) {
+  const row = document.createElement("span");
+  row.className = "fl-editor__row";
+  row.style.height = cssPx(unit);
+  row.style.lineHeight = cssPx(unit);
+  const atEnd = lineIndex === lineCount - 1 && segmentIndex === segmentCount - 1;
+  const first = lineIndex === 0 && segmentIndex === 0;
+  row.replaceChildren(...nodesForRange(atoms, segment.start, segment.end, length, atEnd, first));
+  return row;
+}
+
+function createWrappedBreak() {
+  const hidden = document.createElement("span");
+  hidden.className = "fl-editor__break";
+  hidden.textContent = "\n";
+  return hidden;
+}
+
+function renderWrapped(layer, parts, lines, unit, previousLines = null, previousDom = null) {
   const atoms = atomsOf(parts);
   const length = parts.reduce((sum, part) => sum + part.text.length, 0);
-  const fragment = document.createDocumentFragment();
-  lines.forEach((line, lineIndex) => {
-    line.segments.forEach((segment, index) => {
-      const row = document.createElement("span");
-      row.className = "fl-editor__row";
-      row.style.height = cssPx(unit);
-      row.style.lineHeight = cssPx(unit);
-      const atEnd = lineIndex === lines.length - 1 && index === line.segments.length - 1;
-      const first = lineIndex === 0 && index === 0;
-      row.append(...nodesForRange(atoms, segment.start, segment.end, length, atEnd, first));
-      fragment.append(row);
-    });
-    if (line.newline) {
-      const hidden = document.createElement("span");
-      hidden.className = "fl-editor__break";
-      hidden.textContent = "\n";
-      fragment.append(hidden);
+  const lineCount = lines.length;
+  const nextDom = [];
+  const ordered = [];
+  for (let lineIndex = 0; lineIndex < lineCount; lineIndex += 1) {
+    const line = lines[lineIndex];
+    const prior = previousLines?.[lineIndex];
+    const priorDom = previousDom?.[lineIndex];
+    const reuseDom = prior && priorDom && lineGeometryEqual(prior, line) && priorDom.rows.length === line.segments.length;
+    if (reuseDom) {
+      line.segments.forEach((segment, index) => {
+        const row = priorDom.rows[index];
+        const atEnd = lineIndex === lineCount - 1 && index === line.segments.length - 1;
+        const first = lineIndex === 0 && index === 0;
+        row.replaceChildren(...nodesForRange(atoms, segment.start, segment.end, length, atEnd, first));
+        ordered.push(row);
+      });
+      let breakNode = priorDom.break;
+      if (line.newline) {
+        if (!breakNode) breakNode = createWrappedBreak();
+        ordered.push(breakNode);
+      }
+      nextDom.push({ rows: priorDom.rows, break: line.newline ? breakNode : null });
+      continue;
     }
-  });
-  layer.replaceChildren(fragment);
+    const rows = [];
+    line.segments.forEach((segment, index) => {
+      const row = createWrappedRow(segment, lineIndex, lineCount, index, line.segments.length, atoms, length, unit);
+      rows.push(row);
+      ordered.push(row);
+    });
+    let breakNode = null;
+    if (line.newline) {
+      breakNode = createWrappedBreak();
+      ordered.push(breakNode);
+    }
+    nextDom.push({ rows, break: breakNode });
+  }
+  layer.replaceChildren(...ordered);
+  return nextDom;
 }
 
 function contentWidthOf(textarea, style = getComputedStyle(textarea)) {
@@ -655,8 +712,9 @@ export function mountCodePaint(textarea, paint, gutter, options = {}) {
   let documentText = null;
   let paintedRows = [];
   let valueRows = [];
-  const wrapCache = { geomKey: "", lines: [], text: "", lastMeasureCalls: 0 };
-  const valueWrapCache = { geomKey: "", lines: [], text: "", lastMeasureCalls: 0 };
+  const wrapCache = { geomKey: "", lines: [], text: "", lastMeasureCalls: 0, textEnds: new Map() };
+  const valueWrapCache = { geomKey: "", lines: [], text: "", lastMeasureCalls: 0, textEnds: new Map() };
+  let wrappedLineDom = null;
 
   const shownText = () => parts.map((part) => part.text).join("");
 
@@ -673,6 +731,7 @@ export function mountCodePaint(textarea, paint, gutter, options = {}) {
     cache.lines.length = 0;
     cache.text = "";
     cache.lastMeasureCalls = 0;
+    cache.textEnds.clear();
   };
 
   const layout = (depth = 0, options = {}) => {
@@ -686,6 +745,7 @@ export function mountCodePaint(textarea, paint, gutter, options = {}) {
         valueWrapCache.geomKey = "off";
         paintedRows = [];
         valueRows = [];
+        wrappedLineDom = null;
       }
       probe.textContent = "";
       paintFlat();
@@ -698,6 +758,7 @@ export function mountCodePaint(textarea, paint, gutter, options = {}) {
       clearWrapCache(valueWrapCache);
       paintedRows = [];
       valueRows = [];
+      wrappedLineDom = null;
       paintFlat();
       return;
     }
@@ -711,12 +772,15 @@ export function mountCodePaint(textarea, paint, gutter, options = {}) {
       clearWrapCache(valueWrapCache);
       wrapCache.geomKey = geomKey;
       valueWrapCache.geomKey = geomKey;
+      wrappedLineDom = null;
     }
     const paintOnly = options.paintOnly === true;
     layer.style.width = `${textarea.clientWidth}px`;
     layer.style.boxSizing = "border-box";
     layer.style.minWidth = "0";
     let painted = paintedRows;
+    const priorPainted = paintedRows;
+    const priorDom = wrappedLineDom;
     const fieldValue = textarea.value;
     const span = options.span;
     const lineCount = shown.split("\n").length;
@@ -731,7 +795,7 @@ export function mountCodePaint(textarea, paint, gutter, options = {}) {
         layer.dataset.lineMeasures = String(wrapCache.lastMeasureCalls);
       }
     }
-    renderWrapped(layer, parts, painted, unit);
+    wrappedLineDom = renderWrapped(layer, parts, painted, unit, priorPainted, priorDom);
     if (!literal && gutter) {
       let source = painted;
       if (shown !== fieldValue) {
@@ -752,6 +816,7 @@ export function mountCodePaint(textarea, paint, gutter, options = {}) {
       clearWrapCache(wrapCache);
       clearWrapCache(valueWrapCache);
       wrapCache.geomKey = "";
+      wrappedLineDom = null;
       layout(depth + 1, options);
     }
   };
