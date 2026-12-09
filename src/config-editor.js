@@ -213,14 +213,9 @@ export function createConfigurationEditor(options = {}) {
       return { formats: normalizeFormats(formats) };
     },
     format(caret, options = {}) {
-      const current = caretOf(caret) ?? caretOf(state.caret) ?? { start: 0, end: 0 };
-      const start = clampOffset(state.text, current.start);
-      const end = clampOffset(state.text, current.end);
-      const before = { start: Math.min(start, end), end: Math.max(start, end) };
+      const before = formatSelection(state.text, caret, state.caret);
       const reading = editor.reading();
-      const bound = options.computed
-        && options.boundText === state.text
-        && options.boundRevision === state.revision;
+      const bound = formatBindingActive(options, state.text, state.revision, formats, before);
       const result = bound
         ? options.computed
         : formatConfiguration(state.text, before, {
@@ -235,6 +230,8 @@ export function createConfigurationEditor(options = {}) {
           computed: result,
           boundText: state.text,
           boundRevision: state.revision,
+          boundFormats: normalizeFormats(formats),
+          boundSelection: before,
           revision: state.revision,
           reason: result.reason,
           diagnostics: editor.diagnostics,
@@ -1459,6 +1456,33 @@ function copyPairs(pairs) {
 function caretOf(caret) {
   if (!caret || !Number.isInteger(caret.start) || !Number.isInteger(caret.end)) return null;
   return { start: caret.start, end: caret.end };
+}
+
+function formatSelection(text, caret, fallback) {
+  const current = caretOf(caret) ?? caretOf(fallback) ?? { start: 0, end: 0 };
+  const start = clampOffset(text, current.start);
+  const end = clampOffset(text, current.end);
+  return { start: Math.min(start, end), end: Math.max(start, end) };
+}
+
+function formatsMatch(left, right) {
+  return JSON.stringify(normalizeFormats(left)) === JSON.stringify(normalizeFormats(right));
+}
+
+function boundSelectionMatch(bound, selection) {
+  return bound
+    && Number.isInteger(bound.start) && Number.isInteger(bound.end)
+    && bound.start === selection.start
+    && bound.end === selection.end;
+}
+
+function formatBindingActive(options, text, revision, currentFormats, selection) {
+  if (!options.computed) return false;
+  if (options.boundText !== text) return false;
+  if (options.boundRevision !== revision) return false;
+  if (options.boundFormats === undefined || options.boundSelection === undefined) return false;
+  if (!formatsMatch(options.boundFormats, currentFormats)) return false;
+  return boundSelectionMatch(options.boundSelection, selection);
 }
 
 function clampOffset(text, offset) {

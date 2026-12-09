@@ -1972,6 +1972,8 @@ function formatDocument() {
     computed: preview.computed,
     boundText: preview.boundText,
     boundRevision: preview.boundRevision,
+    boundFormats: preview.boundFormats,
+    boundSelection: preview.boundSelection,
   });
   autoPairs = outcome.pairs ?? autoPairs;
   if (!outcome.applied) {

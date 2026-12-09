@@ -2,9 +2,10 @@
 
 ## Изменения
 
-- `src/config-editor.js` — `format(caret, options)` считает текст один раз; `previewOnly` и привязка `computed` + `boundText` / `boundRevision` для повторного применения без пересчёта.
+- `src/config-editor.js` — `format(caret, options)` считает текст один раз; `previewOnly` и привязка `computed` + `boundText` / `boundRevision` / `boundFormats` / `boundSelection` для повторного применения без пересчёта на том же снимке.
+- fix-up [0001](0001-bind-format-result-to-inputs.md) — при смене профиля или выделения между preview и apply расчёт пересчитывается.
 - `pages/configure/page.js` — `formatDocument()` больше не вызывает `formatConfiguration` напрямую: preview и apply через `editor.format`, порядок `releaseSharedRun` / `stopPlayback` сохранён.
-- `test/unit/editor/single-scheme-format.test.mjs` — переиспользование расчёта, устаревшая привязка, no-op без ревизии.
+- `test/unit/editor/single-scheme-format.test.mjs` — переиспользование расчёта, устаревшая привязка, no-op без ревизии, смена профиля и выделения между preview и apply.
 
 ## Команды
 

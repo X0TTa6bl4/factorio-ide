@@ -15,6 +15,8 @@ test("format: preview и apply переиспользуют один расчё�
     computed: preview.computed,
     boundText: preview.boundText,
     boundRevision: preview.boundRevision,
+    boundFormats: preview.boundFormats,
+    boundSelection: preview.boundSelection,
   });
   assert.equal(outcome.applied, true);
   assert.equal(outcome.changed, true);
@@ -23,6 +25,52 @@ test("format: preview и apply переиспользуют один расчё�
   const once = direct.format(caret);
   assert.equal(editor.text, direct.text);
   assert.deepEqual(once.cursor, outcome.cursor);
+});
+
+test("format: смена профиля между preview и apply пересчитывает раскладку", () => {
+  const signal = "Signal.Signals.signal_A";
+  const source = `Arithmetic({left_operand:{constant:2},right_operand:{constant:1},operation:Arithmetic.Operation.SUM,return:${signal}})`;
+  const editor = createConfigurationEditor({ text: source });
+  const caret = { start: 0, end: 0 };
+  const preview = editor.format(caret, { previewOnly: true });
+  assert.equal(preview.changed, true);
+  editor.setFormatting({ OperandConst: { mode: "fields" } });
+  const outcome = editor.format(caret, {
+    computed: preview.computed,
+    boundText: preview.boundText,
+    boundRevision: preview.boundRevision,
+    boundFormats: preview.boundFormats,
+    boundSelection: preview.boundSelection,
+  });
+  assert.equal(outcome.applied, true);
+  const direct = createConfigurationEditor({
+    text: source,
+    formats: { OperandConst: { mode: "fields" } },
+  });
+  const once = direct.format(caret);
+  assert.equal(editor.text, direct.text);
+  assert.deepEqual(outcome.cursor, once.cursor);
+});
+
+test("format: смена выделения между preview и apply пересчитывает каретку", () => {
+  const source = `Constant({enabled:true,signals:[],red_output:red_1})`;
+  const caretBefore = { start: 5, end: 5 };
+  const caretAfter = { start: source.length - 3, end: source.length - 3 };
+  const editor = createConfigurationEditor({ text: source });
+  const preview = editor.format(caretBefore, { previewOnly: true });
+  assert.equal(preview.changed, true);
+  const outcome = editor.format(caretAfter, {
+    computed: preview.computed,
+    boundText: preview.boundText,
+    boundRevision: preview.boundRevision,
+    boundFormats: preview.boundFormats,
+    boundSelection: preview.boundSelection,
+  });
+  assert.equal(outcome.applied, true);
+  const direct = createConfigurationEditor({ text: source });
+  const once = direct.format(caretAfter);
+  assert.equal(editor.text, direct.text);
+  assert.deepEqual(outcome.cursor, once.cursor);
 });
 
 test("format: устаревшая привязка пересчитывается", () => {
@@ -36,6 +84,8 @@ test("format: устаревшая привязка пересчитываетс
     computed: preview.computed,
     boundText: preview.boundText,
     boundRevision: preview.boundRevision,
+    boundFormats: preview.boundFormats,
+    boundSelection: preview.boundSelection,
   });
   assert.equal(outcome.applied, true);
   assert.match(editor.text, /\/\/ note/);
@@ -56,6 +106,8 @@ test("format: no-op preview не создаёт ревизию", () => {
     computed: preview.computed,
     boundText: preview.boundText,
     boundRevision: preview.boundRevision,
+    boundFormats: preview.boundFormats,
+    boundSelection: preview.boundSelection,
   });
   assert.equal(outcome.applied, false);
   assert.equal(editor.revision, revision);
