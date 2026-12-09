@@ -178,11 +178,16 @@ export function mountEventSession(root, {
     formatBatch += 1;
     source.formatBatch = true;
     try {
-      source.setSelectionRange(0, length);
-      if (!document.execCommand("insertText", false, text)) {
+      if (embedded) {
         source.setRangeText(text, 0, length, "end");
+        source.setSelectionRange(caret.start, caret.end);
+      } else {
+        source.setSelectionRange(0, length);
+        if (!document.execCommand("insertText", false, text)) {
+          source.setRangeText(text, 0, length, "end");
+        }
+        source.setSelectionRange(caret.start, caret.end);
       }
-      source.setSelectionRange(caret.start, caret.end);
     } finally {
       formatBatch -= 1;
       source.formatBatch = false;

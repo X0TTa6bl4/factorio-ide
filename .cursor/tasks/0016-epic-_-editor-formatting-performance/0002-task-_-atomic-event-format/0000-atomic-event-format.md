@@ -66,4 +66,4 @@ parent: ../0000-editor-formatting-performance.md
 ## Открытые исправления истории и скорости
 
 - [x] [0003 · Сохранить новую ветку Redo](0003-preserve-native-redo-branch.md).
-- [ ] [0004 · Убрать замедление кнопки событий](0004-restore-event-format-speed.md).
+- [x] [0004 · Убрать замедление кнопки событий](0004-restore-event-format-speed.md).

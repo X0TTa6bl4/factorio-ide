@@ -46,6 +46,28 @@
 
 ---
 
-## Шаг 2 — исправление (отдельный коммит)
+## Шаг 2 — исправление
 
-*Заполняется вместе с правкой `pages/event/session-ui.js`.*
+В `replaceAllDocumentText` для `embedded: true` (вкладка «События» на `pages/configure/`) снова используется один `setRangeText` по всему полю; `execCommand("insertText")` остаётся только на отдельной странице `/pages/event/` для нативного undo/redo.
+
+| Команда | Результат |
+|:---|:---|
+| `./dev/f-logic test -- test/browser/events-editor-ui.test.mjs test/browser/event-page.test.mjs test/browser/draft-persistence.test.mjs` | 23/23 pass |
+| `./dev/f-logic test:editor-timing -- --phase=events --sizes=2,5,10,20 --widths=1024,390 --reps=7` | exit 0; `dev/artifacts/editor-timing/run-2026-12-09T12-26-27-813Z.json` |
+
+### Кнопка после правки (`appSha` на момент прогона — незакоммиченный HEAD)
+
+| Строк | 1024 nowrap | 1024 wrap | 390 wrap |
+|---:|---:|---:|---:|
+| 12 | 15,0 (7/7) | 24,4 (7/7) | 22,7 (7/7) |
+| 60 | 18,1 (7/7) | 76,9 (7/7) | 104,5 (7/7) |
+| 120 | **26,5** (3/3) | 274,8 (3/3) | 259,1 (3/3) |
+
+Критерий nowrap 120 ≤ 50 мс (медиана) **выполнен** (~26,5 мс, сопоставимо с `bdc1405`). Задержки с переносом на 120 строках по-прежнему dominated раскладкой переноса (вне объёма чистого форматтера); относительно шага 1 nowrap ускорен примерно в 6–7 раз.
+
+## Коммиты
+
+| Шаг | SHA |
+|:---|:---|
+| Замер после `0003` | `2f2f34f` |
+| Ускорение embedded-замены | *(текущий коммит)* |
