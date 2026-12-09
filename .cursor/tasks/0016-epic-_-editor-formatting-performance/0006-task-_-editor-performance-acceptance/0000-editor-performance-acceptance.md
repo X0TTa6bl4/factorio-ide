@@ -51,3 +51,7 @@ parent: ../0000-editor-formatting-performance.md
 
 - Спеки — нет.
 - Текст MR — нет.
+
+## Исправления по итогам ревью
+
+- [x] [Повторить приёмку после исправлений ревью](0300-recheck-review-fixes.md).
