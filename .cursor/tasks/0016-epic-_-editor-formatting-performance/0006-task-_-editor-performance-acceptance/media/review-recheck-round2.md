@@ -2,6 +2,8 @@
 
 Первичная приёмка: [verification.md](./verification.md). Повтор после ревью: [review-recheck.md](./review-recheck.md) (числа сохранены; интерпретация скачка 31,5 → 156,2 мс здесь исправлена). Сопоставление серий «до/после»: [before-after.md](./before-after.md).
 
+**Round 3 (открытые исправления истории и скорости):** [review-recheck-round3.md](./review-recheck-round3.md).
+
 ## Ревизии
 
 | Роль | SHA | Коммит |

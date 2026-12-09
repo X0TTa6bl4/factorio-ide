@@ -59,3 +59,7 @@ parent: ../0000-editor-formatting-performance.md
 ## Исправления по итогам повторного ревью
 
 - [x] [Проверить сравнимость замеров кнопки и выпустить уточнение приёмки](0301-reconcile-button-timing-report.md).
+
+## Следующая приёмка
+
+- [x] [0302 · Перепроверить историю и скорость](0302-verify-history-and-format-speed.md) — [review-recheck-round3.md](media/review-recheck-round3.md).
