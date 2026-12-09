@@ -115,6 +115,9 @@ export function mountEventSession(root, {
   let codePaint = () => {};
   let checkedSource = null;
   let sourceIssue = null;
+  let formatBatch = 0;
+  /** @type {{ rawText: string, rawCaret: { start: number, end: number }, neatCaret: { start: number, end: number } } | null} */
+  let formatHistory = null;
 
   function currentIssue() {
     return session.view().diagnostic ?? sourceIssue;
@@ -149,10 +152,28 @@ export function mountEventSession(root, {
     const formatted = formatEventSource(source.value, before);
     if (formatted.text === source.value) return;
     onFormatSnapshot?.(before);
+    if (!embedded) {
+      formatHistory = {
+        rawText: source.value,
+        rawCaret: before,
+        neatCaret: { start: formatted.start, end: formatted.end },
+      };
+    }
     const scroll = source.scrollTop;
+    const length = source.value.length;
     source.focus({ preventScroll: true });
-    source.setRangeText(formatted.text, 0, source.value.length, "end");
-    source.setSelectionRange(formatted.start, formatted.end);
+    formatBatch += 1;
+    source.formatBatch = true;
+    try {
+      source.setSelectionRange(0, length);
+      if (!document.execCommand("insertText", false, formatted.text)) {
+        source.setRangeText(formatted.text, 0, length, "end");
+      }
+      source.setSelectionRange(formatted.start, formatted.end);
+    } finally {
+      formatBatch -= 1;
+      source.formatBatch = false;
+    }
     source.scrollTop = scroll;
     publishSourceEdit();
   }
@@ -334,7 +355,21 @@ export function mountEventSession(root, {
     run(start).catch(() => {});
   }
 
-  source.addEventListener("input", () => {
+  source.addEventListener("input", (event) => {
+    if (formatBatch > 0) event.stopImmediatePropagation();
+  }, true);
+  source.addEventListener("input", (event) => {
+    if (formatBatch > 0) return;
+    if (!embedded && formatHistory) {
+      if (event.inputType === "historyUndo" && source.value === formatHistory.rawText) {
+        source.setSelectionRange(formatHistory.rawCaret.start, formatHistory.rawCaret.end);
+      } else if (event.inputType === "historyRedo") {
+        const neat = formatEventSource(formatHistory.rawText, formatHistory.rawCaret);
+        if (source.value === neat.text) {
+          source.setSelectionRange(formatHistory.neatCaret.start, formatHistory.neatCaret.end);
+        }
+      }
+    }
     syncGutter();
     session.noteEdit();
     render();

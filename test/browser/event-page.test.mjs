@@ -697,6 +697,82 @@ test("телефон открывает настройки, сети и прич
   }
 });
 
+const FORMAT_RAW = [
+  "Block {",
+  "before(){",
+  "if(this.tick === 2){",
+  "Network.green_1.set(Signal.Signals.signal_A, 1)",
+  "}",
+  "}",
+  "after(){",
+  "}",
+  "gate(){",
+  "const quiet = 1",
+  "}",
+  "}",
+].join("\n");
+
+const FORMAT_NEAT = [
+  "Block {",
+  "\tbefore() {",
+  "\t\tif (this.tick === 2) {",
+  "\t\t\tNetwork.green_1.set(Signal.Signals.signal_A, 1)",
+  "\t\t}",
+  "\t}",
+  "\tafter() {",
+  "\t}",
+  "\tgate() {",
+  "\t\tconst quiet = 1",
+  "\t}",
+  "}",
+].join("\n");
+
+test("нативная история сохраняет форматирование сценария", { timeout: 60_000 }, async () => {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  const errors = track(page);
+  const area = page.locator("#script-source");
+  try {
+    await page.goto(`http://127.0.0.1:${port}/factorio-ide/pages/event/`);
+    await area.waitFor();
+    await area.fill(FORMAT_RAW);
+    const caret = await area.evaluate((node) => {
+      const at = node.value.indexOf("signal_A");
+      node.focus();
+      node.setSelectionRange(at, at + "signal_A".length);
+      return { start: node.selectionStart, end: node.selectionEnd };
+    });
+    await page.locator("[data-event-format]").click();
+    assert.equal(await area.inputValue(), FORMAT_NEAT);
+    assert.equal(
+      await area.evaluate((node) => node.value.slice(node.selectionStart, node.selectionEnd)),
+      "signal_A",
+    );
+    await area.evaluate((node) => {
+      node.focus();
+      node.setSelectionRange(node.value.length, node.value.length);
+      document.execCommand("insertText", false, "\n// tail");
+    });
+    const withTail = `${FORMAT_NEAT}\n// tail`;
+    assert.equal(await area.inputValue(), withTail);
+    await page.keyboard.press("Control+z");
+    assert.equal(await area.inputValue(), FORMAT_NEAT);
+    await page.keyboard.press("Control+z");
+    assert.equal(await area.inputValue(), FORMAT_RAW);
+    assert.deepEqual(await area.evaluate((node) => ({
+      start: node.selectionStart,
+      end: node.selectionEnd,
+    })), caret);
+    await page.keyboard.press("Control+Shift+z");
+    assert.equal(await area.inputValue(), FORMAT_NEAT);
+    await page.keyboard.press("Control+Shift+z");
+    assert.equal(await area.inputValue(), withTail);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
 test("переключатели стенда — квадратные значки редактора", { timeout: 60_000 }, async () => {
   const { page, errors } = await openEditor();
   try {

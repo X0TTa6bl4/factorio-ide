@@ -54,3 +54,7 @@ parent: ../0000-editor-formatting-performance.md
 
 - Спеки — нет.
 - Текст MR — нет.
+
+## Исправления по итогам ревью
+
+- [x] [Вернуть undo/redo на отдельной странице событий](0001-fix-standalone-event-undo.md).

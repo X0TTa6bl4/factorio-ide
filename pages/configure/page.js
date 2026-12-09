@@ -2302,6 +2302,7 @@ function rememberSlot() {
 
 function rememberEventText(event) {
   if (eventWriting) return;
+  if (eventUi.source.formatBatch) return;
   useHistory();
   const value = eventUi.source.value;
   if (eventEntryText(eventPast[eventAt]) === value) return;
