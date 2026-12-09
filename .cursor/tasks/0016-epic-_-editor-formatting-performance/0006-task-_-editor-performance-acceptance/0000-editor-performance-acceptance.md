@@ -75,3 +75,8 @@ parent: ../0000-editor-formatting-performance.md
 ## Проверка после ревью `c1b3fb7`
 
 - [x] [0305 · Исправить метрику и проверить итоговый SHA](0305-correct-timing-metric-and-verify-final-sha.md) — [final-verification.md](media/final-verification.md) (**`104ceac`**).
+
+## Открытые исправления после ревью `18b8a59`
+
+- [x] [0306 · Разобрать потерю фокуса при клике по A1](0306-investigate-index-badge-focus.md) — `7b76977`, [0306-focus-verification.md](media/0306-focus-verification.md).
+- [x] [0307 · Зафиксировать код выхода полного прогона](0307-record-full-test-exit-status.md) — [final-verification.md](media/final-verification.md) (**`7b76977`**).
