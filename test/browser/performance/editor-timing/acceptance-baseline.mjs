@@ -26,6 +26,10 @@ export const FULL_SUITE_BASELINE_407ED8B = Object.freeze([
     file: "test/browser/configure-page.test.mjs",
     title: "одноимённые crude-oil различимы в таблице, фильтре и шаге назад",
     reasonMarkers: ["page.waitForFunction: Timeout", "test/browser/configure-page.test.mjs"],
+    stackMarkerSets: [
+      ["configure-page.test.mjs:2401:"],
+      ["configure-page.test.mjs:2410:"],
+    ],
     logDetail: `  page.waitForFunction: Timeout 30000ms exceeded.
       at TestContext.<anonymous> (/workspace/test/browser/configure-page.test.mjs:2401:16) {
     name: 'TimeoutError'
@@ -35,6 +39,10 @@ export const FULL_SUITE_BASELINE_407ED8B = Object.freeze([
     file: "test/browser/editor-revision.test.mjs",
     title: "perform и render схемы из 200 и 1000 блоков",
     reasonMarkers: ["page.waitForFunction: Timeout", "test/browser/editor-revision.test.mjs"],
+    stackMarkerSets: [
+      ["editor-revision.test.mjs:106:"],
+      ["editor-revision.test.mjs:118:"],
+    ],
     logDetail: `  page.waitForFunction: Timeout 30000ms exceeded.
       at TestContext.<anonymous> (/workspace/test/browser/editor-revision.test.mjs:106:18) {
     name: 'TimeoutError'
@@ -83,7 +91,15 @@ export function failureMatchesBaseline(failure, entry) {
     return false;
   }
   const haystack = failure.detail ?? "";
-  return entry.reasonMarkers.every((marker) => haystack.includes(marker));
+  if (!entry.reasonMarkers.every((marker) => haystack.includes(marker))) {
+    return false;
+  }
+  const markerSets = entry.stackMarkerSets
+    ?? (entry.stackMarkers?.length ? [entry.stackMarkers] : null);
+  if (markerSets && markerSets.length > 0) {
+    return markerSets.some((set) => set.every((marker) => haystack.includes(marker)));
+  }
+  return true;
 }
 
 /**

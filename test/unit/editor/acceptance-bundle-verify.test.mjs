@@ -8,6 +8,9 @@ import {
   failureMatchesBaseline,
 } from "../../browser/performance/editor-timing/acceptance-baseline.mjs";
 import {
+  ACCEPTANCE_PROFILE_TEST_FILES,
+} from "../../browser/performance/editor-timing/acceptance-command-roles.mjs";
+import {
   parseFailureScenarios,
   parseSpecSummary,
   verifyAcceptanceBundle,
@@ -58,6 +61,33 @@ function greenSpecFooter({ pass }) {
   ].join("\n");
 }
 
+function profileSpecLog(pass = 84) {
+  const lines = [];
+  for (const file of ACCEPTANCE_PROFILE_TEST_FILES) {
+    lines.push(`# Subtest: ${file}`);
+    lines.push(`✔ smoke (${pass}ms)`);
+    lines.push("");
+  }
+  return `${lines.join("\n")}${greenSpecFooter({ pass })}`;
+}
+
+async function writeCaptureRecord(root, name, role, ctx) {
+  const recordPath = path.join(root, `${name}.record.json`);
+  const record = {
+    captureId: ctx.captureId,
+    appSha: ctx.appSha,
+    role,
+    logFile: path.basename(ctx.logFile),
+    exitCode: ctx.exitCode,
+    command: ctx.command ?? `node --test ${name}`,
+  };
+  if (role === "profile") {
+    record.testFiles = [...ACCEPTANCE_PROFILE_TEST_FILES];
+  }
+  await writeFile(recordPath, `${JSON.stringify(record, null, 2)}\n`);
+  return recordPath;
+}
+
 function fullLogForScenarios(scenarios) {
   const failCount = scenarios.length;
   const passCount = 842 - failCount;
@@ -86,7 +116,14 @@ function fullLogForScenarios(scenarios) {
   return `${lines.join("\n")}\n`;
 }
 
-async function writeBundle(root, { expectedSha, codeSha, eventsSha, testFullExit = 1, fullLog = null }) {
+async function writeBundle(root, {
+  expectedSha,
+  codeSha,
+  eventsSha,
+  testFullExit = 1,
+  fullLog = null,
+  captureId = null,
+}) {
   const codeJson = path.join(root, "code.json");
   const eventsJson = path.join(root, "events.json");
   await writeTiming(codeJson, codeSha, "code", 1200);
@@ -94,24 +131,49 @@ async function writeBundle(root, { expectedSha, codeSha, eventsSha, testFullExit
   const testLog = path.join(root, "test.log");
   const profileLog = path.join(root, "profile.log");
   const fullLogPath = path.join(root, "full.log");
-  await writeFile(testLog, `${greenSpecFooter({ pass: 633 })}\n`);
-  await writeFile(profileLog, `${greenSpecFooter({ pass: 84 })}\n`);
+  await writeFile(testLog, `${greenSpecFooter({ pass: 646 })}\n`);
+  await writeFile(profileLog, profileSpecLog(84));
   await writeFile(fullLogPath, fullLog ?? fullLogForScenarios(FULL_SUITE_BASELINE_407ED8B));
   await writeFile(path.join(root, "test.exit"), "0\n");
   await writeFile(path.join(root, "profile.exit"), "0\n");
   await writeFile(path.join(root, "full.exit"), `${testFullExit}\n`);
+  const cap = captureId ?? `cap-${Date.now()}`;
+  const commands = {
+    test: { exitCode: 0, exitFile: path.join(root, "test.exit"), logFile: testLog },
+    profile: { exitCode: 0, exitFile: path.join(root, "profile.exit"), logFile: profileLog },
+    testFull: {
+      exitCode: testFullExit,
+      exitFile: path.join(root, "full.exit"),
+      logFile: fullLogPath,
+    },
+  };
+  commands.test.recordFile = await writeCaptureRecord(root, "test", "test", {
+    captureId: cap,
+    appSha: expectedSha,
+    logFile: testLog,
+    exitCode: 0,
+    command: "node --test (unit)",
+  });
+  commands.profile.recordFile = await writeCaptureRecord(root, "profile", "profile", {
+    captureId: cap,
+    appSha: expectedSha,
+    logFile: profileLog,
+    exitCode: 0,
+    command: "node --test --test-concurrency=1 (profile)",
+  });
+  commands.testFull.recordFile = await writeCaptureRecord(root, "testFull", "testFull", {
+    captureId: cap,
+    appSha: expectedSha,
+    logFile: fullLogPath,
+    exitCode: testFullExit,
+    command: "node dev/commands.mjs test:full",
+  });
+
   return {
     expectedSha,
+    captureId: cap,
     timing: { codeJson, eventsJson },
-    commands: {
-      test: { exitCode: 0, exitFile: path.join(root, "test.exit"), logFile: testLog },
-      profile: { exitCode: 0, exitFile: path.join(root, "profile.exit"), logFile: profileLog },
-      testFull: {
-        exitCode: testFullExit,
-        exitFile: path.join(root, "full.exit"),
-        logFile: fullLogPath,
-      },
-    },
+    commands,
   };
 }
 
@@ -357,4 +419,108 @@ test("parseSpecSummary читает завершённую сводку", () => 
     cancelled: 0,
     skipped: 0,
   });
+});
+
+test("валидатор отклоняет подмену unit-лога в профиль", async () => {
+  const dir = await tempDir();
+  const sha = "b1".repeat(20);
+  const bundle = await writeBundle(dir, { expectedSha: sha, codeSha: sha, eventsSha: sha });
+  await writeFile(bundle.commands.profile.logFile, await readFile(bundle.commands.test.logFile, "utf8"));
+  await assert.rejects(() => verifyAcceptanceBundle(bundle), /профил|tests=/);
+});
+
+test("валидатор отклоняет пустой профиль", async () => {
+  const dir = await tempDir();
+  const sha = "b2".repeat(20);
+  const bundle = await writeBundle(dir, { expectedSha: sha, codeSha: sha, eventsSha: sha });
+  await writeFile(
+    bundle.commands.profile.logFile,
+    "ℹ tests 0\nℹ suites 0\nℹ pass 0\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ duration_ms 1\n",
+  );
+  await assert.rejects(() => verifyAcceptanceBundle(bundle), /не выполняла тесты|без выполненных/);
+});
+
+test("валидатор отклоняет test:full с кодом 137 при согласованной сводке", async () => {
+  const dir = await tempDir();
+  const sha = "b3".repeat(20);
+  const bundle = await writeBundle(dir, {
+    expectedSha: sha,
+    codeSha: sha,
+    eventsSha: sha,
+    testFullExit: 137,
+    fullLog: fullLogForScenarios(FULL_SUITE_BASELINE_407ED8B),
+  });
+  await writeFile(bundle.commands.testFull.exitFile, "137\n");
+  bundle.commands.testFull.exitCode = 137;
+  await assert.rejects(() => verifyAcceptanceBundle(bundle), /прерванный прогон \(код 137\)/);
+});
+
+test("валидатор принимает crude-oil с другим номером строки той же фазы", async () => {
+  const dir = await tempDir();
+  const sha = "b4".repeat(20);
+  const shiftedLine = FULL_SUITE_BASELINE_407ED8B.map((row) => (
+    row.title === "одноимённые crude-oil различимы в таблице, фильтре и шаге назад"
+      ? {
+        ...row,
+        logDetail: row.logDetail.replace(":2401:", ":2410:"),
+      }
+      : row
+  ));
+  const bundle = await writeBundle(dir, {
+    expectedSha: sha,
+    codeSha: sha,
+    eventsSha: sha,
+    fullLog: fullLogForScenarios(shiftedLine),
+  });
+  await verifyAcceptanceBundle(bundle);
+});
+
+test("валидатор отклоняет другую фазу crude-oil при том же таймауте", async () => {
+  const dir = await tempDir();
+  const sha = "b4".repeat(20);
+  const swappedPhase = FULL_SUITE_BASELINE_407ED8B.map((row) => (
+    row.title === "одноимённые crude-oil различимы в таблице, фильтре и шаге назад"
+      ? {
+        ...row,
+        logDetail: row.logDetail.replace(":2401:", ":2405:"),
+      }
+      : row
+  ));
+  const bundle = await writeBundle(dir, {
+    expectedSha: sha,
+    codeSha: sha,
+    eventsSha: sha,
+    fullLog: fullLogForScenarios(swappedPhase),
+  });
+  await assert.rejects(() => verifyAcceptanceBundle(bundle), /неизвестное или неверное падение/);
+});
+
+test("валидатор отклоняет запись capture с чужим appSha", async () => {
+  const dir = await tempDir();
+  const sha = "b5".repeat(20);
+  const bundle = await writeBundle(dir, { expectedSha: sha, codeSha: sha, eventsSha: sha });
+  const profileRecord = JSON.parse(await readFile(bundle.commands.profile.recordFile, "utf8"));
+  profileRecord.appSha = "c".repeat(40);
+  await writeFile(bundle.commands.profile.recordFile, `${JSON.stringify(profileRecord, null, 2)}\n`);
+  await assert.rejects(() => verifyAcceptanceBundle(bundle), /appSha записи не совпадает/);
+});
+
+test("валидатор отклоняет перенос записи capture между командами", async () => {
+  const dir = await tempDir();
+  const sha = "b5".repeat(20);
+  const bundle = await writeBundle(dir, { expectedSha: sha, codeSha: sha, eventsSha: sha });
+  const profileRecord = JSON.parse(await readFile(bundle.commands.profile.recordFile, "utf8"));
+  profileRecord.role = "test";
+  await writeFile(bundle.commands.profile.recordFile, `${JSON.stringify(profileRecord, null, 2)}\n`);
+  await assert.rejects(() => verifyAcceptanceBundle(bundle), /роль в записи/);
+});
+
+test("исторический manifest d90b210 не совпадает с ожиданием ff2425d", async () => {
+  const manifestPath = path.join(
+    process.cwd(),
+    ".cursor/tasks/0016-epic-_-editor-formatting-performance/0006-task-_-editor-performance-acceptance/media/0314-acceptance-manifest.json",
+  );
+  const bundle = JSON.parse(await readFile(manifestPath, "utf8"));
+  bundle.expectedSha = "ff2425d2c4b28c6c5821f09b8296d2c5ff384084";
+  await assert.rejects(() => verifyAcceptanceBundle(bundle), /не совпадает/);
 });

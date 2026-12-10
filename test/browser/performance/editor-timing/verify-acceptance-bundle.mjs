@@ -8,6 +8,10 @@ import {
   FULL_SUITE_BASELINE_407ED8B,
   validateBaselineFailures,
 } from "./acceptance-baseline.mjs";
+import {
+  assertCommandLogRole,
+  validateCaptureRecord,
+} from "./acceptance-command-roles.mjs";
 
 function assertSha(value, label) {
   if (typeof value !== "string" || value.trim() === "" || value === "unknown") {
@@ -179,6 +183,9 @@ function assertSpecLog(log, prefix, { exitCode, requireFailures = false }) {
   const parsed = hasFailSection ? parseFailureScenarios(log) : [];
 
   if (exitCode === 0) {
+    if (summary.tests === 0 || summary.pass === 0) {
+      throw new Error(`${prefix}: зелёный прогон без выполненных тестов (tests=${summary.tests}, pass=${summary.pass})`);
+    }
     if (summary.fail > 0) {
       throw new Error(`${prefix}: в сводке fail ${summary.fail} при exit 0`);
     }
@@ -191,8 +198,11 @@ function assertSpecLog(log, prefix, { exitCode, requireFailures = false }) {
     return;
   }
 
-  if (exitCode === 143) {
-    throw new Error(`${prefix}: прерванный прогон (код 143) не принимается как приёмка`);
+  if (exitCode === 137 || exitCode === 143) {
+    throw new Error(`${prefix}: прерванный прогон (код ${exitCode}) не принимается как приёмка`);
+  }
+  if (exitCode !== 0 && exitCode !== 1) {
+    throw new Error(`${prefix}: недопустимый код выхода ${exitCode} (ожидается 0 или 1)`);
   }
 
   if (requireFailures) {
@@ -262,11 +272,26 @@ export async function verifyAcceptanceBundle(bundle) {
       throw new Error(`${prefix}: exitFile ${command.exitFile} содержит ${fromFile}, ожидался ${command.exitCode}`);
     }
     const log = await readFile(command.logFile, "utf8");
+    if (bundle.captureId) {
+      if (!command.recordFile) {
+        throw new Error(`${prefix}: при captureId нужен recordFile`);
+      }
+      await assertFile(command.recordFile, `${prefix}.recordFile`);
+      const record = JSON.parse(await readFile(command.recordFile, "utf8"));
+      validateCaptureRecord(record, {
+        captureId: bundle.captureId,
+        expectedSha,
+        role: name,
+        logFile: command.logFile,
+        exitCode: command.exitCode,
+      });
+    }
     if (name === "test" || name === "profile") {
       if (command.exitCode !== 0) {
         throw new Error(`${prefix}: обязательная команда должна завершиться с 0, получено ${command.exitCode}`);
       }
       assertSpecLog(log, prefix, { exitCode: 0 });
+      assertCommandLogRole(log, name, prefix);
     } else if (name === "testFull") {
       assertSpecLog(log, prefix, {
         exitCode: command.exitCode,
