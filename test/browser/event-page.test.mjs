@@ -77,6 +77,19 @@ function track(page) {
   return errors;
 }
 
+async function stampEventPageDocument(page) {
+  return page.evaluate(() => {
+    const token = `doc-${Math.random().toString(36).slice(2)}-${Date.now()}`;
+    window.__eventPageDocumentMarker = token;
+    return token;
+  });
+}
+
+async function assertEventPageDocument(page, marker) {
+  const current = await page.evaluate(() => window.__eventPageDocumentMarker ?? null);
+  assert.equal(current, marker, "документ event-page сменился (перезагрузка или навигация)");
+}
+
 async function openEditor() {
   const page = await browser.newPage();
   const errors = track(page);
@@ -158,6 +171,55 @@ test("страница под /factorio-ide/ гоняет наследника �
   }
 });
 
+test("перезагрузка сбрасывает одноразовый маркер документа event-page", async () => {
+  const { page, errors } = await openEditor();
+  try {
+    const marker = await stampEventPageDocument(page);
+    await page.reload();
+    await page.locator("#script-source").waitFor();
+    const after = await page.evaluate(() => window.__eventPageDocumentMarker ?? null);
+    assert.notEqual(after, marker);
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});
+
+test("перезагрузка в копии сценария повторной проверки отклоняется сверкой документа", { timeout: 60_000 }, async () => {
+  const brokenContext = await browser.newContext();
+  const broken = await brokenContext.newPage();
+  const brokenErrors = track(broken);
+  let workerLoads = 0;
+  let allowWorker = false;
+  try {
+    await broken.route("**/event-worker.js", (route) => {
+      workerLoads += 1;
+      if (!allowWorker) return route.abort();
+      return route.continue();
+    });
+    await broken.goto(`http://127.0.0.1:${port}/factorio-ide/pages/event/`);
+    await broken.locator("#script-source").waitFor();
+    const documentMarker = await stampEventPageDocument(broken);
+    await broken.locator("#script-source").fill(MARK);
+    await openDetails(broken, "#event-settings");
+    await broken.locator("#timeout-ms").fill("300");
+    await broken.locator("#check").click();
+    await broken.waitForFunction(() => document.querySelector("#run-status")?.dataset.status === "failed", null, { timeout: 30_000 });
+    assert.equal(workerLoads, 1);
+    assert.equal(await broken.locator("#step").isDisabled(), true);
+    allowWorker = true;
+    await broken.reload();
+    await broken.locator("#script-source").waitFor();
+    await assert.rejects(
+      async () => assertEventPageDocument(broken, documentMarker),
+      /документ event-page сменился/,
+    );
+    assert.deepEqual(brokenErrors, []);
+  } finally {
+    await brokenContext.close();
+  }
+});
+
 test("шаг доступен только после завершения проверки", { timeout: 60_000 }, async () => {
   const { page, errors } = await openEditor();
   let releaseWorker;
@@ -186,10 +248,6 @@ test("шаг доступен только после завершения пр�
 
   const brokenContext = await browser.newContext();
   const broken = await brokenContext.newPage();
-  const sessionToken = `event-page-${Date.now()}`;
-  await broken.addInitScript((token) => {
-    window.__eventPageSessionToken = token;
-  }, sessionToken);
   const brokenErrors = track(broken);
   let workerLoads = 0;
   let allowWorker = false;
@@ -201,7 +259,7 @@ test("шаг доступен только после завершения пр�
     });
     await broken.goto(`http://127.0.0.1:${port}/factorio-ide/pages/event/`);
     await broken.locator("#script-source").waitFor();
-    assert.equal(await broken.evaluate(() => window.__eventPageSessionToken), sessionToken);
+    const documentMarker = await stampEventPageDocument(broken);
     await broken.locator("#script-source").fill(MARK);
     await openDetails(broken, "#event-settings");
     await broken.locator("#timeout-ms").fill("300");
@@ -213,9 +271,10 @@ test("шаг доступен только после завершения пр�
     assert.equal(await broken.locator("#check").isDisabled(), false);
     assert.notEqual((await broken.locator("#diagnostic").textContent()).trim(), "");
     allowWorker = true;
+    await assertEventPageDocument(broken, documentMarker);
     await broken.locator("#check").click();
     await waitForReady(broken);
-    assert.equal(await broken.evaluate(() => window.__eventPageSessionToken), sessionToken);
+    await assertEventPageDocument(broken, documentMarker);
     assert.ok(workerLoads >= 2, `workerLoads=${workerLoads}`);
     assert.match(await broken.locator("#script-source").inputValue(), /signal_A, 4/);
     assert.equal((await broken.locator("#diagnostic").textContent()).trim(), "");
