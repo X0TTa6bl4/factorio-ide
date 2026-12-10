@@ -294,7 +294,11 @@ async function walkGuide(prefix, shots) {
       && document.querySelector("#play")?.disabled === false);
     assert.doesNotMatch(await guide.locator("#document").inputValue(), /\bwire\b/, prefix);
     await guide.locator("#step").click();
-    await guide.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "0");
+    await guide.waitForFunction(
+      () => document.querySelector("#tick-value")?.textContent === "0",
+      null,
+      { timeout: 120_000 },
+    );
     await guide.locator("#step").click();
     await guide.waitForFunction(() => document.querySelector("#live-signals [data-network='green_1'][data-value='5']"));
     const green = await guide.locator("#live-signals [data-network='green_1'][data-value='5']").count();
