@@ -3,7 +3,7 @@ type: epic
 status: planned
 priority: high
 created: 2026-12-09
-updated: 2026-12-09
+updated: 2026-12-10
 ---
 
 # Отзывчивое форматирование и перенос строк в редакторах
@@ -96,3 +96,7 @@ updated: 2026-12-09
 | 1 | P2 | [0006/0309 · Сброс зависшего шага через кнопку и API](0006-task-_-editor-performance-acceptance/0309-verify-circuit-reset-through-ui.md) |
 | 2 | P2 | [0006/0310 · Готовность событий при недоступном хранилище](0006-task-_-editor-performance-acceptance/0310-cover-event-check-with-storage-denied.md) |
 | 3 | P2 и приёмка | [0006/0311 · Проверка артефактов итогового SHA](0006-task-_-editor-performance-acceptance/0311-verify-acceptance-artifact-revisions.md) |
+
+Независимая проверка `d90b210` оставила приёмку открытой. Новые пункты 0312–0314 перечислены в [задаче 0006](0006-task-_-editor-performance-acceptance/0000-editor-performance-acceptance.md#исправления-после-независимой-проверки-d90b210).
+
+По повторному ревью рабочего снимка `c3a718af` добавлены [уточняющие исправления 0315–0318 для Composer 2.5](0006-task-_-editor-performance-acceptance/0000-editor-performance-acceptance.md#исправления-после-повторного-ревью-рабочего-снимка-c3a718af).

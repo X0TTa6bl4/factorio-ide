@@ -1,0 +1,24 @@
+{
+  "expectedSha": "0000000000000000000000000000000000000000",
+  "timing": {
+    "codeJson": "dev/artifacts/editor-timing/run-2026-12-10T14-18-03-970Z.json",
+    "eventsJson": "dev/artifacts/editor-timing/run-2026-12-10T14-18-19-721Z.json"
+  },
+  "commands": {
+    "test": {
+      "exitCode": 0,
+      "logFile": ".cursor/tasks/0016-epic-_-editor-formatting-performance/0006-task-_-editor-performance-acceptance/media/0314-test-run.log",
+      "exitFile": ".cursor/tasks/0016-epic-_-editor-formatting-performance/0006-task-_-editor-performance-acceptance/media/0314-test-run.exit"
+    },
+    "profile": {
+      "exitCode": 0,
+      "logFile": ".cursor/tasks/0016-epic-_-editor-formatting-performance/0006-task-_-editor-performance-acceptance/media/0314-profile-run.log",
+      "exitFile": ".cursor/tasks/0016-epic-_-editor-formatting-performance/0006-task-_-editor-performance-acceptance/media/0314-profile-run.exit"
+    },
+    "testFull": {
+      "exitCode": 1,
+      "logFile": ".cursor/tasks/0016-epic-_-editor-formatting-performance/0006-task-_-editor-performance-acceptance/media/0314-test-full-run-attempt2.log",
+      "exitFile": ".cursor/tasks/0016-epic-_-editor-formatting-performance/0006-task-_-editor-performance-acceptance/media/0314-test-full-run-attempt2.exit"
+    }
+  }
+}
