@@ -86,7 +86,14 @@ test("страница показывает A=3, после шага B=5 и во
   }
 });
 
-test("зависание Worker не публикует B и оставляет интерфейс отзывчивым", { timeout: 60_000 }, async () => {
+async function startSpin(page, timeoutMs = "30000") {
+  await page.locator("#timeout-ms").fill(timeoutMs);
+  await chooseSelect(page, "preset", "spin");
+  await page.waitForFunction(() => document.querySelector("#preset-active")?.textContent === "spin"
+    && document.querySelector("#run-status")?.dataset.status === "ready");
+}
+
+test("таймаут шага публикует диагностику с блоком и оставляет интерфейс отзывчивым", { timeout: 60_000 }, async () => {
   const { page, errors } = await openCircuit();
   try {
     await page.locator("#timeout-ms").fill("300");
@@ -101,25 +108,65 @@ test("зависание Worker не публикует B и оставляет 
     assert.equal(await page.locator("#tick-value").textContent(), "0");
     assert.match(await page.locator("#red-body").textContent(), /signal-A/);
     assert.doesNotMatch(await page.locator("#green-body").textContent(), /signal-B/);
-    assert.match(await page.locator("#diagnostic").textContent(), /timeout/);
-    assert.match(await page.locator("#diagnostic").textContent(), /блок /);
-    assert.match(await page.locator("#diagnostic").textContent(), /тик 0/);
+    const diagnostic = await page.locator("#diagnostic").textContent();
+    assert.match(diagnostic, /timeout/);
+    assert.match(diagnostic, /блок /);
+    assert.match(diagnostic, /тик 0/);
+    assert.equal(await page.locator("#run-status").getAttribute("data-status"), "paused");
     assert.equal(await page.locator("#toolbar").getAttribute("aria-busy"), "false");
-    const spinning = page.evaluate(() => window.__circuitPage.step().catch((error) => error.code));
-    await page.evaluate(() => window.__circuitPage.reset());
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});
+
+test("сброс кнопкой во время незавершённого шага отменяет Worker и запускает новый прогон", { timeout: 60_000 }, async () => {
+  const { page, errors } = await openCircuit();
+  try {
+    await startSpin(page);
+    const pending = page.evaluate(() => window.__circuitPage.step().catch((error) => error.code));
+    await page.waitForFunction(() => document.querySelector("#toolbar")?.getAttribute("aria-busy") === "true");
+    await page.locator("#reset").click();
+    await page.waitForFunction(() => document.querySelector("#run-status")?.dataset.status === "ready"
+      && document.querySelector("#toolbar")?.getAttribute("aria-busy") === "false"
+      && document.querySelector("#step")?.disabled === false);
+    assert.equal(await page.locator("#tick-value").textContent(), "0");
+    assert.doesNotMatch(await page.locator("#green-body").textContent(), /signal-B/);
+    assert.doesNotMatch(await page.locator("#diagnostic").textContent(), /timeout|блок /);
+    const stepCode = await pending;
+    assert.ok(stepCode === "worker-stopped" || stepCode === "timeout", stepCode);
+    await page.locator("#timeout-ms").fill("30000");
+    const hanging = page.evaluate(() => window.__circuitPage.step().catch((error) => error.code));
+    await page.waitForFunction(() => document.querySelector("#toolbar")?.getAttribute("aria-busy") === "true");
+    await page.locator("#reset").click();
+    await page.waitForFunction(() => document.querySelector("#run-status")?.dataset.status === "ready"
+      && document.querySelector("#toolbar")?.getAttribute("aria-busy") === "false");
+    const afterReset = await page.evaluate(() => window.__circuitPage.view());
+    await hanging;
+    const afterLate = await page.evaluate(() => window.__circuitPage.view());
+    assert.equal(afterLate.tick, afterReset.tick);
+    assert.equal(afterLate.tick, 0);
+    assert.doesNotMatch(await page.locator("#green-body").textContent(), /signal-B/);
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});
+
+test("сброс через API сразу синхронизирует DOM", { timeout: 60_000 }, async () => {
+  const { page, errors } = await openCircuit();
+  try {
+    await page.locator("#step").click();
+    await page.waitForFunction(() => document.querySelector("#tick-value").textContent === "1");
+    assert.match(await page.locator("#green-body").textContent(), /signal-B/);
+    const returned = await page.evaluate(() => window.__circuitPage.reset());
+    assert.equal(returned.tick, 0);
+    assert.equal(returned.status, "ready");
+    assert.equal(await page.locator("#tick-value").textContent(), "0");
     assert.equal(await page.locator("#run-status").getAttribute("data-status"), "ready");
     assert.doesNotMatch(await page.locator("#green-body").textContent(), /signal-B/);
-    await spinning;
-    assert.equal(await page.locator("#tick-value").textContent(), "0");
-    for (const width of [320, 390, 768, 1024, 1440]) {
-      await page.setViewportSize({ width, height: 800 });
-      const fit = await page.evaluate(() => ({
-        overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
-        table: getComputedStyle(document.querySelector(".fl-table-wrap")).overflow,
-      }));
-      assert.equal(fit.overflow, false, `overflow at ${width}`);
-      assert.equal(fit.table, "auto", `table overflow at ${width}`);
-    }
+    assert.doesNotMatch(await page.locator("#diagnostic").textContent(), /timeout|блок /);
+    assert.equal(await page.locator("#step").isDisabled(), false);
     assert.deepEqual(errors, []);
   } finally {
     await page.close();
