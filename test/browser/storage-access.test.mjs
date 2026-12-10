@@ -128,6 +128,16 @@ test("SecurityError геттеров оставляет редактор, шаг
     assert.equal(await root.page.locator("#document").inputValue(), typed);
     assert.equal(root.errors.length, 0, root.errors.join("\n"));
 
+    const eventWhileEditorOpen = await open(context, "/pages/event/", "#script-source");
+    assert.match(await eventWhileEditorOpen.page.locator("[data-draft-note]").innerText(), /недоступно/);
+    await eventWhileEditorOpen.page.locator("#check").click();
+    await eventWhileEditorOpen.page.waitForFunction(() => document.querySelector("#run-status")?.dataset.status === "ready"
+      && document.querySelector("#step")?.disabled === false);
+    await eventWhileEditorOpen.page.locator("#step").click();
+    await eventWhileEditorOpen.page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "1");
+    assert.equal(eventWhileEditorOpen.errors.length, 0, eventWhileEditorOpen.errors.join("\n"));
+    await eventWhileEditorOpen.page.close();
+
     const nested = await open(context, "/factorio-ide/", "#document");
     assert.match(await nested.page.locator("#document").inputValue(), /signal_clock/);
     assert.match(await nested.page.locator("[data-draft-note]").innerText(), /недоступно/);

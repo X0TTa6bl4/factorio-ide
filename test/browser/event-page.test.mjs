@@ -147,6 +147,59 @@ test("страница под /factorio-ide/ гоняет наследника �
   }
 });
 
+test("шаг доступен только после завершения проверки", { timeout: 60_000 }, async () => {
+  const { page, errors } = await openEditor();
+  let releaseWorker;
+  const gate = new Promise((resolve) => {
+    releaseWorker = resolve;
+  });
+  try {
+    await page.route("**/event-worker.js", async (route) => {
+      await gate;
+      await route.continue();
+    });
+    await page.locator("#check").click();
+    await page.waitForFunction(() => document.querySelector("#toolbar")?.getAttribute("aria-busy") === "true");
+    assert.equal(await page.locator("#step").isDisabled(), true);
+    releaseWorker();
+    await page.waitForFunction(() => document.querySelector("#run-status")?.dataset.status === "ready"
+      && document.querySelector("#step")?.disabled === false
+      && document.querySelector("#toolbar")?.getAttribute("aria-busy") === "false");
+    await page.locator("#step").click();
+    await page.waitForFunction(() => document.querySelector("#tick-value").textContent === "1");
+    await page.unroute("**/event-worker.js");
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+
+  const broken = await browser.newPage();
+  const brokenErrors = track(broken);
+  try {
+    await broken.route("**/event-worker.js", (route) => route.abort());
+    await broken.goto(`http://127.0.0.1:${port}/factorio-ide/pages/event/`);
+    await openDetails(broken, "#event-settings");
+    await broken.locator("#timeout-ms").fill("300");
+    await broken.locator("#check").click();
+    await broken.waitForFunction(() => {
+      const status = document.querySelector("#run-status")?.dataset.status;
+      return status === "failed" || status === "paused";
+    }, null, { timeout: 10_000 });
+    assert.equal(await broken.locator("#step").isDisabled(), true);
+    assert.equal(await broken.locator("#toolbar").getAttribute("aria-busy"), "false");
+    assert.equal(await broken.locator("#check").isDisabled(), false);
+    assert.notEqual((await broken.locator("#diagnostic").textContent()).trim(), "");
+    await broken.unroute("**/event-worker.js");
+    await check(broken);
+    assert.equal(await broken.locator("#run-status").getAttribute("data-status"), "ready");
+    await broken.locator("#step").click();
+    await broken.waitForFunction(() => document.querySelector("#tick-value").textContent === "1");
+    assert.deepEqual(brokenErrors, []);
+  } finally {
+    await broken.close();
+  }
+});
+
 test("зависание, повторный шаг, правка и сброс не публикуют частичный тик", { timeout: 60_000 }, async () => {
   const { page, errors } = await openEditor();
   try {
