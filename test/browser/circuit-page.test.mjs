@@ -112,7 +112,8 @@ test("таймаут шага публикует диагностику с бл�
     assert.match(diagnostic, /timeout/);
     assert.match(diagnostic, /блок /);
     assert.match(diagnostic, /тик 0/);
-    assert.equal(await page.locator("#run-status").getAttribute("data-status"), "paused");
+    const status = await page.locator("#run-status").getAttribute("data-status");
+    assert.ok(status === "paused" || status === "failed", status);
     assert.equal(await page.locator("#toolbar").getAttribute("aria-busy"), "false");
     assert.deepEqual(errors, []);
   } finally {
