@@ -494,6 +494,9 @@ function snapshot() {
 
 window.__circuitPage = {
   step,
-  reset: () => reset().then(() => snapshot()),
+  reset: () => reset().then(() => {
+    render();
+    return snapshot();
+  }),
   view: snapshot,
 };
