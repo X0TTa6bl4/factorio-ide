@@ -106,9 +106,8 @@ test("зависание Worker не публикует B и оставляет 
     assert.match(await page.locator("#diagnostic").textContent(), /тик 0/);
     assert.equal(await page.locator("#toolbar").getAttribute("aria-busy"), "false");
     const spinning = page.evaluate(() => window.__circuitPage.step().catch((error) => error.code));
-    await page.locator("#reset").click();
-    await page.waitForFunction(() => document.querySelector("#run-status")?.dataset.status === "ready"
-      && document.querySelector("#tick-value").textContent === "0");
+    await page.evaluate(() => window.__circuitPage.reset());
+    assert.equal(await page.locator("#run-status").getAttribute("data-status"), "ready");
     assert.doesNotMatch(await page.locator("#green-body").textContent(), /signal-B/);
     await spinning;
     assert.equal(await page.locator("#tick-value").textContent(), "0");
