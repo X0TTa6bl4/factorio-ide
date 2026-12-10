@@ -84,3 +84,9 @@ parent: ../0000-editor-formatting-performance.md
 ## Открытые исправления после ревью `732d5c1`
 
 - [x] [0308 · Разобрать дополнительные падения circuit-page и storage-access](0308-classify-full-suite-failures.md) — **`b303396`**, [0308-full-suite-verification.md](media/0308-full-suite-verification.md).
+
+## Проверки после ревью `91d7876`
+
+- [x] [0309 · Сброс зависшего шага через кнопку и API](0309-verify-circuit-reset-through-ui.md) — [0309-circuit-reset-verification.md](media/0309-circuit-reset-verification.md), SHA `0093c5f`.
+- [x] [0310 · Готовность событий при недоступном хранилище](0310-cover-event-check-with-storage-denied.md) — [0310-storage-check-verification.md](media/0310-storage-check-verification.md).
+- [x] [0311 · Проверка артефактов итогового SHA](0311-verify-acceptance-artifact-revisions.md) — [0311-acceptance-bundle-verification.md](media/0311-acceptance-bundle-verification.md); gate `test:full` ≤7 на одном прогоне **открыт** (11 fail на `0093c5f`).

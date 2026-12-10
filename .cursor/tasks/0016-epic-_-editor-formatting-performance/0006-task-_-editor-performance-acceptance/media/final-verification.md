@@ -20,8 +20,8 @@
 |:---|:---|:---|
 | `node dev/commands.mjs test` (Docker) | exit **0**, **630** pass | прогон 0308 на `b303396` |
 | Профиль эпика (10 browser-файлов, один процесс, `--ipc=host`) | **58–60** / 60 pass | эпизодический fail `event-page` в пакете; см. [0308](./0308-full-suite-verification.md) |
-| `./dev/f-logic test:editor-timing -- --phase=code --sizes=200 --widths=1024,390 --reps=3 --ui-max=1200` | exit **0** | `dev/artifacts/editor-timing/run-2026-12-10T08-31-11-454Z.json` |
-| `./dev/f-logic test:editor-timing -- --phase=events --sizes=20 --widths=1024,390 --reps=3 --ui-max=120` | exit **0** | `dev/artifacts/editor-timing/run-2026-12-10T08-32-01-681Z.json` |
+| `./dev/f-logic test:editor-timing -- --phase=code …` | exit **0** | `run-2026-12-10T08-31-11-454Z.json` (**`appSha=fb1c387`**) |
+| `./dev/f-logic test:editor-timing -- --phase=events …` | exit **0** | `run-2026-12-10T08-32-01-681Z.json` (**`appSha=fb1c387`**) |
 | `node dev/commands.mjs test:full` | exit **1**, **856** pass / **7** fail | семь базовых round 4; `circuit-page` и `storage-access` — **pass** (см. [0308](./0308-full-suite-verification.md)) |
 
 ### Архив 0307 (`7b76977`)

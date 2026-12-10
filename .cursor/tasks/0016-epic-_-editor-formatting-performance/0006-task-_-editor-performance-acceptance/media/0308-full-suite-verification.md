@@ -46,7 +46,7 @@ docker run --rm --init --ipc=host --user "$(id -u):$(id -g)" \
 | `7b76977` | 1 изолированно | **pass** | в полном прогоне: `#step` disabled ~30 с на `/pages/event/` после «Проверить» |
 | `b303396` | 3× `test:full` | **pass** в полном наборе | circuit/storage **не** в списке падений |
 
-**Вывод по storage:** изолированно сценарий зелёный и на базе, и на `7b76977`; падение в полном прогоне — **гонка** (асинхронная «Проверить» + живая вкладка редактора с Worker + клик по `#step` без ожидания `ready`). Исправление: закрыть главную вкладку перед стендом событий и ждать `data-event-status=ready` и включённый `#step` (паттерн как в `event-page.test.mjs`). Эмуляция `SecurityError`, тик 1 и проверки редактирования сохранены.
+**Вывод по storage (уточнение 0310):** изолированно сценарий зелёный и на базе, и на `7b76977`; падение в полном прогоне на `7b76977` — **неповторившийся** таймаут под нагрузкой. Добавлены ожидание `ready` и сценарий с **открытой** вкладкой редактора; доказанной единственной причиной «гонка вкладок» это не является. См. [0310-storage-check-verification.md](./0310-storage-check-verification.md).
 
 ## Приёмочные команды на `b303396`
 
@@ -56,8 +56,8 @@ docker run --rm --init --ipc=host --user "$(id -u):$(id -g)" \
 |:---|:---|
 | `node dev/commands.mjs test` | exit **0**, **630** pass |
 | Профиль эпика (10 browser-файлов, один процесс) | exit **0** или **1**: **58–60** / 60 pass; эпизодический fail `event-page` «бесконечный цикл…» при пакетном запуске (изолированно 18/18 pass) |
-| `test:editor-timing --phase=code --sizes=200 --widths=1024,390 --reps=3 --ui-max=1200` | exit **0** → `dev/artifacts/editor-timing/run-2026-12-10T08-31-11-454Z.json` |
-| `test:editor-timing --phase=events --sizes=20 --widths=1024,390 --reps=3 --ui-max=120` | exit **0** → `dev/artifacts/editor-timing/run-2026-12-10T08-32-01-681Z.json` |
+| `test:editor-timing --phase=code …` | exit **0** → `run-2026-12-10T08-31-11-454Z.json` (**`appSha=fb1c387`**, не `b303396`) |
+| `test:editor-timing --phase=events …` | exit **0** → `run-2026-12-10T08-32-01-681Z.json` (**`appSha=fb1c387`**) |
 | `node dev/commands.mjs test:full` | exit **1**, **856** pass / **7** fail (серия на `b303396`) |
 
 Падения `test:full` (типовой зелёный прогон без `circuit-page` / `storage-access`):
