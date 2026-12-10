@@ -100,3 +100,5 @@ updated: 2026-12-10
 Независимая проверка `d90b210` оставила приёмку открытой. Новые пункты 0312–0314 перечислены в [задаче 0006](0006-task-_-editor-performance-acceptance/0000-editor-performance-acceptance.md#исправления-после-независимой-проверки-d90b210).
 
 По повторному ревью рабочего снимка `c3a718af` добавлены [уточняющие исправления 0315–0318 для Composer 2.5](0006-task-_-editor-performance-acceptance/0000-editor-performance-acceptance.md#исправления-после-повторного-ревью-рабочего-снимка-c3a718af).
+
+Ревью `fd4fe53` подтвердило целевые проверки; fix-up 0319–0321 на `8bd2ccd` сняли комплект с `captureId`, но gate `test:full` ≤7 по [0321-final-acceptance](0006-task-_-editor-performance-acceptance/media/0321-final-acceptance.md) **остаётся открытым**.
