@@ -393,15 +393,35 @@ test("timeout и ошибка сценария оставляют границу
   assert.equal(custom.view().status, "failed");
   void initBind;
 
+  const stepTimeout = Object.assign(
+    new RuntimeError("timeout", "Исполнитель сценария не ответил вовремя"),
+    { deviceId: "d1", tick: 0 },
+  );
+
   const revive = harness({
     failSteps: 1,
     failOpen: 2,
-    stepError: new RuntimeError("timeout", "Исполнитель сценария не ответил вовремя"),
+    stepError: stepTimeout,
   });
   await revive.session.check(input());
   await assert.rejects(revive.session.step(), (error) => error.message === "worker-link");
   assert.equal(revive.session.view().status, "failed");
+  assert.equal(revive.session.view().diagnostic.code, "timeout");
+  assert.equal(revive.session.view().diagnostic.deviceId, "d1");
+  assert.equal(revive.session.view().diagnostic.tick, "0");
   await assert.rejects(revive.session.step(), (error) => error.code === "worker-stopped");
+
+  const reviveOk = harness({
+    failSteps: 1,
+    stepError: stepTimeout,
+  });
+  await reviveOk.session.check(input());
+  await assert.rejects(reviveOk.session.step(), (error) => error.code === "timeout");
+  assert.equal(reviveOk.session.view().status, "paused");
+  assert.equal(reviveOk.session.view().diagnostic.code, "timeout");
+  assert.equal(reviveOk.session.view().diagnostic.deviceId, "d1");
+  assert.equal(reviveOk.session.view().tick, 0);
+  assert.equal(reviveOk.box.opens, 2);
 
   const resetRevive = harness({ failOpen: 2, failInits: [2], failInitsError: new RuntimeError("worker-stopped", "стоп") });
   await resetRevive.session.check(input());

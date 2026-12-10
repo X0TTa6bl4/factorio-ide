@@ -725,11 +725,12 @@ class EventScriptSession {
     if (this.#intent === "reset") return this.#finishReset();
     if (this.#intent === "stop") return this.#finishStop();
     if (error && (error.code === "timeout" || error.code === "worker-stopped")) {
+      this.#attachStepContext(error);
       try {
         await this.#finishStop();
       } catch (reviveError) {
         this.#status = "failed";
-        this.#diagnostic = formatDiagnostic(reviveError, this.#userLines);
+        this.#diagnostic = formatDiagnostic(error, this.#userLines);
         throw reviveError;
       }
     }
@@ -855,12 +856,19 @@ class EventScriptSession {
     return this.#throw(asError(result));
   }
 
+  #attachStepContext(error) {
+    if (error && (error.code === "timeout" || error.code === "worker-stopped")) {
+      if (error.tick === undefined) error.tick = this.#simulation?.tick;
+      if (error.deviceId === undefined && this.#circuit && this.#device) {
+        error.deviceId = this.#circuit.deviceId(this.#device);
+      }
+    }
+    return error;
+  }
+
   #pause(error) {
     this.#status = "paused";
-    if (error && (error.code === "timeout" || error.code === "worker-stopped")) {
-      if (error.tick === undefined) error.tick = this.#simulation.tick;
-      if (error.deviceId === undefined) error.deviceId = this.#circuit.deviceId(this.#device);
-    }
+    this.#attachStepContext(error);
     return this.#throw(error);
   }
 
