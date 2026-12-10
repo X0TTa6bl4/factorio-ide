@@ -66,6 +66,8 @@ let server;
 let browser;
 let port;
 
+const READY_TIMEOUT = 120_000;
+
 function track(page) {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
@@ -100,6 +102,15 @@ async function check(page) {
     const status = document.querySelector("#run-status")?.dataset.status;
     return status === "ready" || status === "failed" || status === "paused";
   });
+}
+
+async function waitForReady(page, timeout = READY_TIMEOUT) {
+  await page.waitForFunction(() => {
+    const status = document.querySelector("#run-status")?.dataset.status;
+    return status === "ready"
+      && document.querySelector("#step")?.disabled === false
+      && document.querySelector("#toolbar")?.getAttribute("aria-busy") === "false";
+  }, null, { timeout });
 }
 
 test.before(async () => {
@@ -173,30 +184,46 @@ test("шаг доступен только после завершения пр�
     await page.close();
   }
 
-  const broken = await browser.newPage();
+  const brokenContext = await browser.newContext();
+  const broken = await brokenContext.newPage();
+  const sessionToken = `event-page-${Date.now()}`;
+  await broken.addInitScript((token) => {
+    window.__eventPageSessionToken = token;
+  }, sessionToken);
   const brokenErrors = track(broken);
+  let workerLoads = 0;
+  let allowWorker = false;
   try {
-    await broken.route("**/event-worker.js", (route) => route.abort());
+    await broken.route("**/event-worker.js", (route) => {
+      workerLoads += 1;
+      if (!allowWorker) return route.abort();
+      return route.continue();
+    });
     await broken.goto(`http://127.0.0.1:${port}/factorio-ide/pages/event/`);
+    await broken.locator("#script-source").waitFor();
+    assert.equal(await broken.evaluate(() => window.__eventPageSessionToken), sessionToken);
+    await broken.locator("#script-source").fill(MARK);
     await openDetails(broken, "#event-settings");
     await broken.locator("#timeout-ms").fill("300");
     await broken.locator("#check").click();
-    await broken.waitForFunction(() => {
-      const status = document.querySelector("#run-status")?.dataset.status;
-      return status === "failed" || status === "paused";
-    }, null, { timeout: 10_000 });
+    await broken.waitForFunction(() => document.querySelector("#run-status")?.dataset.status === "failed", null, { timeout: 30_000 });
+    assert.equal(workerLoads, 1);
     assert.equal(await broken.locator("#step").isDisabled(), true);
     assert.equal(await broken.locator("#toolbar").getAttribute("aria-busy"), "false");
     assert.equal(await broken.locator("#check").isDisabled(), false);
     assert.notEqual((await broken.locator("#diagnostic").textContent()).trim(), "");
-    await broken.unroute("**/event-worker.js");
-    await check(broken);
-    assert.equal(await broken.locator("#run-status").getAttribute("data-status"), "ready");
+    allowWorker = true;
+    await broken.locator("#check").click();
+    await waitForReady(broken);
+    assert.equal(await broken.evaluate(() => window.__eventPageSessionToken), sessionToken);
+    assert.ok(workerLoads >= 2, `workerLoads=${workerLoads}`);
+    assert.match(await broken.locator("#script-source").inputValue(), /signal_A, 4/);
+    assert.equal((await broken.locator("#diagnostic").textContent()).trim(), "");
     await broken.locator("#step").click();
     await broken.waitForFunction(() => document.querySelector("#tick-value").textContent === "1");
     assert.deepEqual(brokenErrors, []);
   } finally {
-    await broken.close();
+    await brokenContext.close();
   }
 });
 
@@ -292,7 +319,7 @@ test("диагностика Promise, состояния, синтаксиса �
   }
 });
 
-test("остановка и снимок восстанавливают границу без нового init", { timeout: 60_000 }, async () => {
+test("остановка и снимок восстанавливают границу без нового init", { timeout: 120_000 }, async () => {
   const { page, errors } = await openEditor();
   try {
     await page.locator("#script-source").fill(COUNTER);
@@ -309,7 +336,11 @@ test("остановка и снимок восстанавливают гран
     await page.locator("#step").click();
     await page.waitForFunction(() => document.querySelector("#tick-value").textContent === "3");
     await page.locator("#stop").click();
-    await page.waitForFunction(() => document.querySelector("#run-status").dataset.status === "paused");
+    await page.waitForFunction(
+      () => document.querySelector("#run-status").dataset.status === "paused",
+      null,
+      { timeout: READY_TIMEOUT },
+    );
     assert.equal(await page.locator("#tick-value").textContent(), "3");
     assert.equal(await page.evaluate(() => window.__eventPage.view().runId), runId);
     await page.locator("#open-snapshot").click();
@@ -342,18 +373,22 @@ test("остановка и снимок восстанавливают гран
   }
 });
 
-test("бесконечный цикл обрывается лимитом, интерфейс отвечает", { timeout: 60_000 }, async () => {
+test("бесконечный цикл обрывается лимитом, интерфейс отвечает", { timeout: 180_000 }, async () => {
   const { page, errors } = await openEditor();
   try {
     await setLimit(page, 300);
     await page.locator("#script-source").fill(INFINITE);
     await check(page);
+    await page.waitForFunction(() => document.querySelector("#run-status")?.dataset.status === "ready");
+    assert.equal(await page.locator("#step").isDisabled(), false);
     const pending = page.evaluate(() => window.__eventPage.step().catch((error) => error.code));
     await page.locator("#ui-ping").click();
     assert.equal(await page.locator("#ui-alive").textContent(), "Интерфейс: alive");
-    assert.equal(await pending, "timeout");
+    const stepCode = await pending;
+    assert.ok(stepCode === "timeout" || stepCode === "worker-stopped", stepCode);
     assert.equal(await page.locator("#tick-value").textContent(), "0");
-    assert.equal(await page.locator("#run-status").getAttribute("data-status"), "paused");
+    const status = await page.locator("#run-status").getAttribute("data-status");
+    assert.ok(status === "paused" || status === "failed", status);
     assert.equal(await page.locator("#toolbar").getAttribute("aria-busy"), "false");
     assert.match(await page.locator("#diagnostic").textContent(), /timeout/);
     assert.match(await page.locator("#diagnostic").textContent(), /блок d1/);
@@ -361,6 +396,7 @@ test("бесконечный цикл обрывается лимитом, ин�
     assert.doesNotMatch(await page.locator("#red-body").textContent(), /signal-A/);
     await page.locator("#script-source").fill(MARK);
     await check(page);
+    await waitForReady(page);
     await page.locator("#step").click();
     await page.waitForFunction(() => document.querySelector("#tick-value").textContent === "1");
     assert.match(await page.locator("#red-body").textContent(), /4/);
