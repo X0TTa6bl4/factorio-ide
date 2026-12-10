@@ -1,0 +1,121 @@
+/** Согласованные падения test:full на базе 407ed8b (round 4, один образ). */
+
+/** @typedef {{ file: string, title: string, reasonMarkers: string[], logDetail: string }} BaselineFailure */
+
+/** @type {readonly BaselineFailure[]} */
+export const FULL_SUITE_BASELINE_407ED8B = Object.freeze([
+  {
+    file: "test/browser/case-completion.test.mjs",
+    title: "клавиатура принимает класс, сигнал и API сценария без учёта регистра",
+    reasonMarkers: ["assert.ok(inside >= 0)"],
+    logDetail: `  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    assert.ok(inside >= 0)
+
+      at TestContext.<anonymous> (file:///workspace/test/browser/case-completion.test.mjs:105:12)`,
+  },
+  {
+    file: "test/browser/configure-page.test.mjs",
+    title: "редактор подсвечивает слова конфигурации и пути сигналов",
+    reasonMarkers: ["did not match the regular expression /Constant\\(\\{/"],
+    logDetail: `  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Constant\\(\\{/. Input:
+
+  'Constant(\\n'`,
+  },
+  {
+    file: "test/browser/configure-page.test.mjs",
+    title: "одноимённые crude-oil различимы в таблице, фильтре и шаге назад",
+    reasonMarkers: ["page.waitForFunction: Timeout", "test/browser/configure-page.test.mjs"],
+    logDetail: `  page.waitForFunction: Timeout 30000ms exceeded.
+      at TestContext.<anonymous> (/workspace/test/browser/configure-page.test.mjs:2401:16) {
+    name: 'TimeoutError'
+  }`,
+  },
+  {
+    file: "test/browser/editor-revision.test.mjs",
+    title: "perform и render схемы из 200 и 1000 блоков",
+    reasonMarkers: ["page.waitForFunction: Timeout", "test/browser/editor-revision.test.mjs"],
+    logDetail: `  page.waitForFunction: Timeout 30000ms exceeded.
+      at TestContext.<anonymous> (/workspace/test/browser/editor-revision.test.mjs:106:18) {
+    name: 'TimeoutError'
+  }`,
+  },
+  {
+    file: "test/browser/revision-acceptance.test.mjs",
+    title: "корень, события и смешанная схема проходят один путь",
+    reasonMarkers: ["did not match the regular expression /Constant\\(\\{/"],
+    logDetail: `  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Constant\\(\\{/. Input:
+
+  'Constant(\\n'`,
+  },
+  {
+    file: "test/browser/screen-layout.test.mjs",
+    title: "экраны держатся в окне, выбор не нативный, справка честная",
+    reasonMarkers: ["примеры сохраняют нижние панели", "0 !== 1"],
+    logDetail: `  AssertionError [ERR_ASSERTION]: примеры сохраняют нижние панели
+
+  0 !== 1
+
+      at TestContext.<anonymous> (file:///workspace/test/browser/screen-layout.test.mjs:119:12)`,
+  },
+  {
+    file: "test/browser/starter-clock.test.mjs",
+    title: "первый вход показывает таймер, новый раздел пуст, сохранённый исходник остаётся",
+    reasonMarkers: ["did not match the regular expression /Constant\\(\\{/"],
+    logDetail: `  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Constant\\(\\{/. Input:
+
+  'Constant(\\n'`,
+  },
+]);
+
+export function scenarioKey(entry) {
+  return `${entry.file}\0${entry.title}`;
+}
+
+/**
+ * @param {{ file: string, title: string, detail?: string }} failure
+ * @param {BaselineFailure} entry
+ */
+export function failureMatchesBaseline(failure, entry) {
+  const file = failure.file.replace(/\\/g, "/");
+  const entryFile = entry.file.replace(/\\/g, "/");
+  if (file !== entryFile || failure.title !== entry.title) {
+    return false;
+  }
+  const haystack = failure.detail ?? "";
+  return entry.reasonMarkers.every((marker) => haystack.includes(marker));
+}
+
+/**
+ * @param {Array<{ file: string, title: string, detail?: string }>} failures
+ */
+export function validateBaselineFailures(failures) {
+  const used = new Set();
+  for (const failure of failures) {
+    const matches = FULL_SUITE_BASELINE_407ED8B.filter((entry) => failureMatchesBaseline(failure, entry));
+    if (matches.length === 0) {
+      return {
+        ok: false,
+        reason: `неизвестное или неверное падение: ${failure.file} — ${failure.title}`,
+      };
+    }
+    if (matches.length > 1) {
+      return {
+        ok: false,
+        reason: `неоднозначное падение: ${failure.file} — ${failure.title}`,
+      };
+    }
+    const key = scenarioKey(matches[0]);
+    if (used.has(key)) {
+      return { ok: false, reason: `повтор базового падения: ${failure.title}` };
+    }
+    used.add(key);
+  }
+  if (failures.length > FULL_SUITE_BASELINE_407ED8B.length) {
+    return {
+      ok: false,
+      reason: `число падений ${failures.length} > согласованных ${FULL_SUITE_BASELINE_407ED8B.length}`,
+    };
+  }
+  return { ok: true, count: failures.length };
+}

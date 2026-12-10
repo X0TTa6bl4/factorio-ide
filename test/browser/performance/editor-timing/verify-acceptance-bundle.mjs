@@ -4,28 +4,43 @@
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import {
+  FULL_SUITE_BASELINE_407ED8B,
+  validateBaselineFailures,
+} from "./acceptance-baseline.mjs";
 
 function assertSha(value, label) {
   if (typeof value !== "string" || value.trim() === "" || value === "unknown") {
     throw new Error(`${label}: ожидается непустой SHA, получено ${JSON.stringify(value)}`);
   }
-  return value.trim();
+  const sha = value.trim();
+  if (!/^[0-9a-f]{40}$/i.test(sha)) {
+    throw new Error(`${label}: ожидается полный 40-символьный SHA, получено ${JSON.stringify(sha)}`);
+  }
+  return sha.toLowerCase();
 }
 
 function shaMatches(expected, actual, artifact) {
-  const norm = (item) => item.trim().toLowerCase();
-  const e = norm(expected);
-  const a = norm(actual);
-  if (a === e || a.startsWith(e) || e.startsWith(a)) return;
-  throw new Error(`${artifact}: SHA ${actual} не совпадает с ожидаемым ${expected}`);
+  const e = assertSha(expected, "expectedSha");
+  const a = assertSha(actual, `${artifact} appSha`);
+  if (a !== e) {
+    throw new Error(`${artifact}: SHA ${actual} не совпадает с ожидаемым ${expected}`);
+  }
 }
 
 async function readExitCode(filePath, label) {
   await assertFile(filePath, label);
-  const raw = (await readFile(filePath, "utf8")).trim();
+  const rawFull = await readFile(filePath, "utf8");
+  const raw = rawFull.trim();
+  if (raw === "") {
+    throw new Error(`${label}: пустое значение кода выхода в ${filePath}`);
+  }
+  if (!/^\d{1,3}$/.test(raw)) {
+    throw new Error(`${label}: некорректный код выхода в ${filePath}: ${JSON.stringify(rawFull)}`);
+  }
   const code = Number(raw);
   if (!Number.isInteger(code) || code < 0 || code > 255) {
-    throw new Error(`${label}: некорректный код выхода в ${filePath}: ${JSON.stringify(raw)}`);
+    throw new Error(`${label}: код выхода вне диапазона 0–255 в ${filePath}: ${code}`);
   }
   return code;
 }
@@ -52,42 +67,159 @@ function findUiSample(samples, { view, lines, width }) {
     && row.width === width);
 }
 
-function assertMeasuredUi(sample, label) {
-  if (!sample) throw new Error(`${label}: нет UI-ячейки в JSON`);
-  const button = sample.formatButton ?? {};
-  if (button.status !== "measured" || !button.completed) {
-    throw new Error(`${label}: кнопка не измерена (status=${button.status}, completed=${button.completed})`);
+function assertMedianComponent(stat, label, key, index, { integer = false, min = 0 } = {}) {
+  const value = stat.median[index];
+  if (value == null || Number.isNaN(value)) {
+    throw new Error(`${label}: медиана ${key}[${index}] отсутствует или не число`);
   }
-  if (!sample.format?.medianMs && sample.format?.medianMs !== 0) {
-    throw new Error(`${label}: нет медианы format`);
+  if (integer) {
+    if (!Number.isInteger(value) || value < min) {
+      throw new Error(`${label}: медиана ${key}[${index}] должна быть целым ≥ ${min}, получено ${value}`);
+    }
+    return;
   }
-  if (!sample.input?.medianMs && sample.input?.medianMs !== 0) {
-    throw new Error(`${label}: нет медианы input`);
+  if (typeof value !== "number" || !Number.isFinite(value) || value < min) {
+    throw new Error(`${label}: медиана ${key}[${index}] должна быть конечным числом ≥ ${min}, получено ${value}`);
   }
 }
 
-function parseFailureFiles(logText) {
-  const files = new Set();
-  const section = logText.includes("✖ failing tests:")
-    ? logText.split("✖ failing tests:")[1] ?? logText
-    : logText;
-  for (const line of section.split("\n")) {
-    const at = line.match(/^test at (test\/(?:unit|browser)\/[\w./-]+\.test\.mjs)/);
-    if (at) {
-      files.add(path.basename(at[1]));
-      continue;
-    }
-    const named = line.match(/^\s*✖\s+(.+\.test\.mjs)/);
-    if (named) files.add(path.basename(named[1]));
+function assertMeasuredUi(sample, label, reps = 3) {
+  if (!sample) throw new Error(`${label}: нет UI-ячейки в JSON`);
+  const button = sample.formatButton ?? {};
+  if (button.status !== "measured") {
+    throw new Error(`${label}: кнопка не измерена (status=${button.status})`);
   }
-  return [...files].sort();
+  if (button.attempted !== reps || button.completed !== reps) {
+    throw new Error(
+      `${label}: кнопка ${button.completed}/${button.attempted}, ожидалось ${reps}/${reps}`,
+    );
+  }
+  for (const key of ["format", "input"]) {
+    const rowStat = sample[key];
+    if (!rowStat?.median || !Array.isArray(rowStat.median) || rowStat.median.length === 0) {
+      throw new Error(`${label}: нет медианы ${key}`);
+    }
+    if (!Number.isInteger(rowStat.n) || rowStat.n < reps) {
+      throw new Error(`${label}: неполная серия ${key} (n=${rowStat.n}, нужно ≥ ${reps})`);
+    }
+    assertMedianComponent(rowStat, label, key, 0);
+    assertMedianComponent(rowStat, label, key, 1);
+    if (sample.wrap) {
+      assertMedianComponent(rowStat, label, key, 3, { integer: true, min: 0 });
+    }
+  }
+  if (typeof sample.repetitions === "number" && sample.repetitions !== reps) {
+    throw new Error(`${label}: repetitions ${sample.repetitions} ≠ ${reps}`);
+  }
+  if (sample.view === "events") {
+    assertMedianComponent(sample.input, label, "input", 3, { integer: true, min: 0 });
+  }
+}
+
+export function parseSpecSummary(logText) {
+  const lines = logText.replace(/\r\n/g, "\n").split("\n");
+  let tests = null;
+  let pass = null;
+  let fail = null;
+  let cancelled = 0;
+  let skipped = 0;
+  for (const line of lines) {
+    const t = line.match(/^ℹ tests (\d+)/);
+    if (t) tests = Number(t[1]);
+    const p = line.match(/^ℹ pass (\d+)/);
+    if (p) pass = Number(p[1]);
+    const f = line.match(/^ℹ fail (\d+)/);
+    if (f) fail = Number(f[1]);
+    const c = line.match(/^ℹ cancelled (\d+)/);
+    if (c) cancelled = Number(c[1]);
+    const s = line.match(/^ℹ skipped (\d+)/);
+    if (s) skipped = Number(s[1]);
+  }
+  if (tests == null || pass == null || fail == null) {
+    return null;
+  }
+  return { tests, pass, fail, cancelled, skipped };
+}
+
+export function parseFailureScenarios(logText) {
+  if (!logText.includes("✖ failing tests:")) {
+    return [];
+  }
+  const section = logText.split("✖ failing tests:")[1] ?? "";
+  const scenarios = [];
+  const parts = section.split(/\n(?=test at test\/)/);
+  for (const part of parts) {
+    const trimmed = part.trim();
+    if (!trimmed.startsWith("test at")) continue;
+    const fileLine = trimmed.match(/^test at (test\/(?:unit|browser)\/[\w./-]+\.test\.mjs):\d+:\d+/);
+    if (!fileLine) continue;
+    const file = fileLine[1];
+    const fail = trimmed.match(/\n✖ (.+) \(\d[\d.]*ms\)/);
+    if (!fail) continue;
+    const detailStart = fail.index + fail[0].length;
+    const detail = trimmed.slice(detailStart).trim();
+    scenarios.push({ file, title: fail[1].trim(), detail });
+  }
+  return scenarios;
+}
+
+function assertSpecLog(log, prefix, { exitCode, requireFailures = false }) {
+  const summary = parseSpecSummary(log);
+  if (!summary) {
+    throw new Error(`${prefix}: незавершённый лог — нет согласованной сводки spec (tests/pass/fail)`);
+  }
+  const accounted = summary.pass + summary.fail + summary.cancelled + summary.skipped;
+  if (accounted !== summary.tests) {
+    throw new Error(
+      `${prefix}: сводка противоречива (tests=${summary.tests}, pass+fail+cancelled+skipped=${accounted})`,
+    );
+  }
+
+  const hasFailSection = log.includes("✖ failing tests:");
+  const parsed = hasFailSection ? parseFailureScenarios(log) : [];
+
+  if (exitCode === 0) {
+    if (summary.fail > 0) {
+      throw new Error(`${prefix}: в сводке fail ${summary.fail} при exit 0`);
+    }
+    if (hasFailSection) {
+      throw new Error(`${prefix}: в логе есть failing tests при заявленном exit 0`);
+    }
+    if (parsed.length > 0) {
+      throw new Error(`${prefix}: разобраны падения при exit 0`);
+    }
+    return;
+  }
+
+  if (exitCode === 143) {
+    throw new Error(`${prefix}: прерванный прогон (код 143) не принимается как приёмка`);
+  }
+
+  if (requireFailures) {
+    if (summary.fail === 0) {
+      throw new Error(`${prefix}: ненулевой exit при fail 0 в сводке`);
+    }
+    if (!hasFailSection) {
+      throw new Error(`${prefix}: нет секции failing tests при fail ${summary.fail}`);
+    }
+    if (parsed.length !== summary.fail) {
+      throw new Error(
+        `${prefix}: число падений в секции ${parsed.length} ≠ fail ${summary.fail} в сводке`,
+      );
+    }
+    const cmp = validateBaselineFailures(parsed);
+    if (!cmp.ok) {
+      throw new Error(`${prefix}: ${cmp.reason}`);
+    }
+  } else if (hasFailSection && parsed.length !== summary.fail) {
+    throw new Error(
+      `${prefix}: число падений в секции ${parsed.length} ≠ fail ${summary.fail} в сводке`,
+    );
+  }
 }
 
 /**
  * @param {object} bundle
- * @param {string} bundle.expectedSha
- * @param {{ codeJson: string, eventsJson: string }} bundle.timing
- * @param {Record<string, { exitCode: number, exitFile?: string, logFile: string, allowedFailures?: string[] }>} bundle.commands
  */
 export async function verifyAcceptanceBundle(bundle) {
   const expectedSha = assertSha(bundle.expectedSha, "expectedSha");
@@ -101,7 +233,7 @@ export async function verifyAcceptanceBundle(bundle) {
   for (const [name, jsonPath] of Object.entries(bundle.timing)) {
     await assertFile(jsonPath, `timing.${name}`);
     const payload = JSON.parse(await readFile(jsonPath, "utf8"));
-    shaMatches(expectedSha, assertSha(payload.appSha, `${jsonPath} appSha`), jsonPath);
+    shaMatches(expectedSha, payload.appSha, jsonPath);
     const samples = payload.samples ?? [];
     if (name === "codeJson") {
       assertMeasuredUi(findUiSample(samples, { view: "code", lines: 1200, width: 1024 }), `${jsonPath} code/1200/1024`);
@@ -118,36 +250,28 @@ export async function verifyAcceptanceBundle(bundle) {
     if (!Number.isInteger(command.exitCode)) {
       throw new Error(`${prefix}: exitCode обязателен`);
     }
-    await assertFile(command.logFile, `${prefix}.logFile`);
-    if (command.exitFile) {
-      const fromFile = await readExitCode(command.exitFile, prefix);
-      if (fromFile !== command.exitCode) {
-        throw new Error(`${prefix}: exitFile ${command.exitFile} содержит ${fromFile}, ожидался ${command.exitCode}`);
-      }
+    if (!command.exitFile) {
+      throw new Error(`${prefix}: exitFile обязателен`);
     }
+    if (command.allowedScenarios != null) {
+      throw new Error(`${prefix}: поле allowedScenarios запрещено — используйте согласованный базовый набор`);
+    }
+    await assertFile(command.logFile, `${prefix}.logFile`);
+    const fromFile = await readExitCode(command.exitFile, prefix);
+    if (fromFile !== command.exitCode) {
+      throw new Error(`${prefix}: exitFile ${command.exitFile} содержит ${fromFile}, ожидался ${command.exitCode}`);
+    }
+    const log = await readFile(command.logFile, "utf8");
     if (name === "test" || name === "profile") {
       if (command.exitCode !== 0) {
         throw new Error(`${prefix}: обязательная команда должна завершиться с 0, получено ${command.exitCode}`);
       }
-    }
-    if (name === "testFull") {
-      const log = await readFile(command.logFile, "utf8");
-      if (command.exitCode === 0) {
-        if (command.allowedFailures?.length) {
-          throw new Error(`${prefix}: allowedFailures задан при exit 0`);
-        }
-        continue;
-      }
-      if (!Array.isArray(command.allowedFailures) || command.allowedFailures.length === 0) {
-        throw new Error(`${prefix}: при ненулевом exit нужен явный allowedFailures`);
-      }
-      const seen = parseFailureFiles(log);
-      const allowed = [...command.allowedFailures].map((item) => path.basename(item)).sort();
-      const extra = seen.filter((item) => !allowed.includes(item));
-      const missing = allowed.filter((item) => !seen.includes(item));
-      if (extra.length || missing.length) {
-        throw new Error(`${prefix}: расхождение падений: лишние=${extra.join(", ") || "—"}, нет в логе=${missing.join(", ") || "—"}`);
-      }
+      assertSpecLog(log, prefix, { exitCode: 0 });
+    } else if (name === "testFull") {
+      assertSpecLog(log, prefix, {
+        exitCode: command.exitCode,
+        requireFailures: command.exitCode !== 0,
+      });
     }
   }
 
