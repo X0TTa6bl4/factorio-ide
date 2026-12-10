@@ -4,5 +4,8 @@
   "role": "testFull",
   "logFile": "0321-test-full-run-attempt2.log",
   "exitCode": 1,
-  "command": "./dev/f-logic test:full"
+  "command": "./dev/f-logic test:full",
+  "exitFile": "0321-test-full-run-attempt2.exit",
+  "logSha256": "48e5adc0857f08f33faa554ffa9bf23422f81397a9a0a6f56f4f44d406bf8681",
+  "exitSha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
 }

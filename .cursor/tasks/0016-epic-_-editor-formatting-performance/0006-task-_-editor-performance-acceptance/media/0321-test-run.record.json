@@ -4,5 +4,8 @@
   "role": "test",
   "logFile": "0321-test-run.log",
   "exitCode": 0,
-  "command": "./dev/f-logic test"
+  "command": "./dev/f-logic test",
+  "exitFile": "0321-test-run.exit",
+  "logSha256": "5a3041f65de7b8c0ce84093056881bea3bfdbd922d26ab0610d162b06bb8978a",
+  "exitSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
 }

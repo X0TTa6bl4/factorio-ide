@@ -167,7 +167,7 @@ export function parseFailureScenarios(logText) {
   return scenarios;
 }
 
-function assertSpecLog(log, prefix, { exitCode, requireFailures = false }) {
+async function assertSpecLog(log, prefix, { exitCode, requireFailures = false, repoRoot = process.cwd() }) {
   const summary = parseSpecSummary(log);
   if (!summary) {
     throw new Error(`${prefix}: незавершённый лог — нет согласованной сводки spec (tests/pass/fail)`);
@@ -206,6 +206,9 @@ function assertSpecLog(log, prefix, { exitCode, requireFailures = false }) {
   }
 
   if (requireFailures) {
+    if (summary.cancelled > 0) {
+      throw new Error(`${prefix}: отменённые тесты (cancelled=${summary.cancelled}) не входят в согласованный набор приёмки`);
+    }
     if (summary.fail === 0) {
       throw new Error(`${prefix}: ненулевой exit при fail 0 в сводке`);
     }
@@ -217,7 +220,7 @@ function assertSpecLog(log, prefix, { exitCode, requireFailures = false }) {
         `${prefix}: число падений в секции ${parsed.length} ≠ fail ${summary.fail} в сводке`,
       );
     }
-    const cmp = validateBaselineFailures(parsed);
+    const cmp = await validateBaselineFailures(parsed, { repoRoot });
     if (!cmp.ok) {
       throw new Error(`${prefix}: ${cmp.reason}`);
     }
@@ -228,11 +231,27 @@ function assertSpecLog(log, prefix, { exitCode, requireFailures = false }) {
   }
 }
 
+function bundleRequiresCaptureConfirmation(bundle) {
+  if (bundle.captureId) return true;
+  if (bundle.acceptanceConfirmation === true) return true;
+  if (bundle.commands) {
+    for (const command of Object.values(bundle.commands)) {
+      if (command?.recordFile) return true;
+    }
+  }
+  return false;
+}
+
 /**
  * @param {object} bundle
  */
-export async function verifyAcceptanceBundle(bundle) {
+export async function verifyAcceptanceBundle(bundle, options = {}) {
+  const repoRoot = options.repoRoot ?? process.cwd();
   const expectedSha = assertSha(bundle.expectedSha, "expectedSha");
+  const confirmedCapture = bundleRequiresCaptureConfirmation(bundle);
+  if (confirmedCapture && !bundle.captureId) {
+    throw new Error("итоговый комплект приёмки требует captureId и записи всех обязательных команд");
+  }
   if (!bundle.timing?.codeJson || !bundle.timing?.eventsJson) {
     throw new Error("timing: нужны codeJson и eventsJson");
   }
@@ -278,29 +297,38 @@ export async function verifyAcceptanceBundle(bundle) {
       }
       await assertFile(command.recordFile, `${prefix}.recordFile`);
       const record = JSON.parse(await readFile(command.recordFile, "utf8"));
-      validateCaptureRecord(record, {
+      await validateCaptureRecord(record, {
         captureId: bundle.captureId,
         expectedSha,
         role: name,
         logFile: command.logFile,
+        exitFile: command.exitFile,
         exitCode: command.exitCode,
+        requireArtifactHashes: true,
       });
+    } else if (confirmedCapture) {
+      throw new Error(`${prefix}: итоговый комплект требует recordFile для каждой обязательной команды`);
     }
     if (name === "test" || name === "profile") {
       if (command.exitCode !== 0) {
         throw new Error(`${prefix}: обязательная команда должна завершиться с 0, получено ${command.exitCode}`);
       }
-      assertSpecLog(log, prefix, { exitCode: 0 });
+      await assertSpecLog(log, prefix, { exitCode: 0, repoRoot });
       assertCommandLogRole(log, name, prefix);
     } else if (name === "testFull") {
-      assertSpecLog(log, prefix, {
+      await assertSpecLog(log, prefix, {
         exitCode: command.exitCode,
         requireFailures: command.exitCode !== 0,
+        repoRoot,
       });
     }
   }
 
-  return { ok: true, expectedSha };
+  return {
+    ok: true,
+    expectedSha,
+    historical: !bundle.captureId,
+  };
 }
 
 async function main() {
@@ -310,8 +338,12 @@ async function main() {
     process.exit(2);
   }
   const bundle = JSON.parse(await readFile(manifestPath, "utf8"));
-  await verifyAcceptanceBundle(bundle);
-  console.log(`acceptance-bundle: ok (${bundle.expectedSha})`);
+  const result = await verifyAcceptanceBundle(bundle);
+  if (result.historical) {
+    console.log(`acceptance-bundle: ok (${bundle.expectedSha}) [исторический комплект без подтверждения захвата]`);
+  } else {
+    console.log(`acceptance-bundle: ok (${bundle.expectedSha})`);
+  }
 }
 
 const invoked = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;

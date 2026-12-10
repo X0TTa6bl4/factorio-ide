@@ -1,6 +1,11 @@
 /** Согласованные падения test:full на базе 407ed8b (round 4, один образ). */
 
-/** @typedef {{ file: string, title: string, reasonMarkers: string[], logDetail: string }} BaselineFailure */
+import {
+  lineMatchesTimeoutPhase,
+  parseTimeoutStackLine,
+} from "./acceptance-timeout-phase.mjs";
+
+/** @typedef {{ file: string, title: string, reasonMarkers: string[], logDetail: string, timeoutPhase?: { sourceMarkers: string[] } }} BaselineFailure */
 
 /** @type {readonly BaselineFailure[]} */
 export const FULL_SUITE_BASELINE_407ED8B = Object.freeze([
@@ -26,10 +31,12 @@ export const FULL_SUITE_BASELINE_407ED8B = Object.freeze([
     file: "test/browser/configure-page.test.mjs",
     title: "одноимённые crude-oil различимы в таблице, фильтре и шаге назад",
     reasonMarkers: ["page.waitForFunction: Timeout", "test/browser/configure-page.test.mjs"],
-    stackMarkerSets: [
-      ["configure-page.test.mjs:2401:"],
-      ["configure-page.test.mjs:2410:"],
-    ],
+    timeoutPhase: {
+      sourceMarkers: [
+        '#tick-value")?.textContent === "1"',
+        "dataset.value === \"2\"",
+      ],
+    },
     logDetail: `  page.waitForFunction: Timeout 30000ms exceeded.
       at TestContext.<anonymous> (/workspace/test/browser/configure-page.test.mjs:2401:16) {
     name: 'TimeoutError'
@@ -39,10 +46,11 @@ export const FULL_SUITE_BASELINE_407ED8B = Object.freeze([
     file: "test/browser/editor-revision.test.mjs",
     title: "perform и render схемы из 200 и 1000 блоков",
     reasonMarkers: ["page.waitForFunction: Timeout", "test/browser/editor-revision.test.mjs"],
-    stackMarkerSets: [
-      ["editor-revision.test.mjs:106:"],
-      ["editor-revision.test.mjs:118:"],
-    ],
+    timeoutPhase: {
+      sourceMarkers: [
+        'getEntriesByName("fl-editor-perform").length >= 1 + 5 + 17',
+      ],
+    },
     logDetail: `  page.waitForFunction: Timeout 30000ms exceeded.
       at TestContext.<anonymous> (/workspace/test/browser/editor-revision.test.mjs:106:18) {
     name: 'TimeoutError'
@@ -83,8 +91,9 @@ export function scenarioKey(entry) {
 /**
  * @param {{ file: string, title: string, detail?: string }} failure
  * @param {BaselineFailure} entry
+ * @param {string} repoRoot
  */
-export function failureMatchesBaseline(failure, entry) {
+export async function failureMatchesBaseline(failure, entry, repoRoot = process.cwd()) {
   const file = failure.file.replace(/\\/g, "/");
   const entryFile = entry.file.replace(/\\/g, "/");
   if (file !== entryFile || failure.title !== entry.title) {
@@ -94,21 +103,35 @@ export function failureMatchesBaseline(failure, entry) {
   if (!entry.reasonMarkers.every((marker) => haystack.includes(marker))) {
     return false;
   }
-  const markerSets = entry.stackMarkerSets
-    ?? (entry.stackMarkers?.length ? [entry.stackMarkers] : null);
-  if (markerSets && markerSets.length > 0) {
-    return markerSets.some((set) => set.every((marker) => haystack.includes(marker)));
+  if (entry.timeoutPhase) {
+    const stackLine = parseTimeoutStackLine(haystack, entry.file);
+    if (stackLine == null) {
+      return false;
+    }
+    return lineMatchesTimeoutPhase(
+      entry.file,
+      stackLine,
+      entry.timeoutPhase.sourceMarkers,
+      repoRoot,
+    );
   }
   return true;
 }
 
 /**
  * @param {Array<{ file: string, title: string, detail?: string }>} failures
+ * @param {{ repoRoot?: string }} [options]
  */
-export function validateBaselineFailures(failures) {
+export async function validateBaselineFailures(failures, options = {}) {
+  const repoRoot = options.repoRoot ?? process.cwd();
   const used = new Set();
   for (const failure of failures) {
-    const matches = FULL_SUITE_BASELINE_407ED8B.filter((entry) => failureMatchesBaseline(failure, entry));
+    const matches = [];
+    for (const entry of FULL_SUITE_BASELINE_407ED8B) {
+      if (await failureMatchesBaseline(failure, entry, repoRoot)) {
+        matches.push(entry);
+      }
+    }
     if (matches.length === 0) {
       return {
         ok: false,

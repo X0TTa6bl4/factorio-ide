@@ -1,5 +1,13 @@
 /** Роли команд приёмки 0016/0311 (профиль = 8 browser + 2 unit). */
 
+import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+
+export function sha256FileContent(buffer) {
+  return createHash("sha256").update(buffer).digest("hex");
+}
+
 export const ACCEPTANCE_PROFILE_TEST_FILES = Object.freeze([
   "test/browser/events-editor-ui.test.mjs",
   "test/browser/code-paint-wrap-incremental.test.mjs",
@@ -91,8 +99,16 @@ function parseInlineSummary(logText) {
  * @param {object} record
  * @param {object} ctx
  */
-export function validateCaptureRecord(record, ctx) {
-  const { captureId, expectedSha, role, logFile, exitCode } = ctx;
+export async function validateCaptureRecord(record, ctx) {
+  const {
+    captureId,
+    expectedSha,
+    role,
+    logFile,
+    exitFile,
+    exitCode,
+    requireArtifactHashes = true,
+  } = ctx;
   if (record.captureId !== captureId) {
     throw new Error(`${role}: captureId записи не совпадает с манифестом`);
   }
@@ -106,10 +122,33 @@ export function validateCaptureRecord(record, ctx) {
   if (record.exitCode !== exitCode) {
     throw new Error(`${role}: exitCode в записи ${record.exitCode} ≠ ${exitCode}`);
   }
-  const recordLog = String(record.logFile ?? "").replace(/\\/g, "/");
-  const actualLog = String(logFile ?? "").replace(/\\/g, "/");
-  if (!recordLog || !actualLog.endsWith(recordLog.split("/").pop())) {
-    throw new Error(`${role}: logFile записи не связан с ${logFile}`);
+  const recordLogName = path.basename(String(record.logFile ?? "").replace(/\\/g, "/"));
+  const actualLogName = path.basename(String(logFile ?? "").replace(/\\/g, "/"));
+  if (!recordLogName || recordLogName !== actualLogName) {
+    throw new Error(`${role}: logFile записи не совпадает с ${logFile}`);
+  }
+  const recordExitName = path.basename(String(record.exitFile ?? "").replace(/\\/g, "/"));
+  const actualExitName = path.basename(String(exitFile ?? "").replace(/\\/g, "/"));
+  if (!record.exitFile || !recordExitName || recordExitName !== actualExitName) {
+    throw new Error(`${role}: exitFile записи не совпадает с ${exitFile}`);
+  }
+  const logBytes = await readFile(logFile);
+  const exitBytes = await readFile(exitFile);
+  const logHash = sha256FileContent(logBytes);
+  const exitHash = sha256FileContent(exitBytes);
+  if (requireArtifactHashes) {
+    if (!record.logSha256) {
+      throw new Error(`${role}: в записи отсутствует logSha256`);
+    }
+    if (!record.exitSha256) {
+      throw new Error(`${role}: в записи отсутствует exitSha256`);
+    }
+  }
+  if (record.logSha256 && record.logSha256 !== logHash) {
+    throw new Error(`${role}: logSha256 записи не совпадает с содержимым лога`);
+  }
+  if (record.exitSha256 && record.exitSha256 !== exitHash) {
+    throw new Error(`${role}: exitSha256 записи не совпадает с содержимым exitFile`);
   }
   if (role === "profile") {
     const files = record.testFiles ?? [];
