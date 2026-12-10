@@ -133,10 +133,13 @@ test("SecurityError геттеров оставляет редактор, шаг
     assert.match(await nested.page.locator("[data-draft-note]").innerText(), /недоступно/);
     assert.equal(nested.errors.length, 0, nested.errors.join("\n"));
     await nested.page.close();
+    await root.page.close();
 
     const eventPage = await open(context, "/pages/event/", "#script-source");
     assert.match(await eventPage.page.locator("[data-draft-note]").innerText(), /недоступно/);
     await eventPage.page.locator("#check").click();
+    await eventPage.page.waitForFunction(() => document.querySelector("#run-status")?.dataset.status === "ready"
+      && document.querySelector("#step")?.disabled === false);
     await eventPage.page.locator("#step").click();
     await eventPage.page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "1");
     const stand = await eventPage.page.locator("#script-source").inputValue();
