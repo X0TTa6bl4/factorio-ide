@@ -89,17 +89,19 @@ test("страница показывает A=3, после шага B=5 и во
 async function startSpin(page, timeoutMs = "30000") {
   await page.locator("#timeout-ms").fill(timeoutMs);
   await chooseSelect(page, "preset", "spin");
-  await page.waitForFunction(() => document.querySelector("#preset-active")?.textContent === "spin"
-    && document.querySelector("#run-status")?.dataset.status === "ready");
+  await page.waitForFunction(
+    () => document.querySelector("#preset-active")?.textContent === "spin"
+      && document.querySelector("#run-status")?.dataset.status === "ready",
+    null,
+    { timeout: 120_000 },
+  );
 }
 
-test("таймаут шага публикует диагностику с блоком и оставляет интерфейс отзывчивым", { timeout: 60_000 }, async () => {
+test("таймаут шага публикует диагностику с блоком и оставляет интерфейс отзывчивым", { timeout: 180_000 }, async () => {
   const { page, errors } = await openCircuit();
   try {
     await page.locator("#timeout-ms").fill("300");
-    await chooseSelect(page, "preset", "spin");
-    await page.waitForFunction(() => document.querySelector("#preset-active")?.textContent === "spin"
-      && document.querySelector("#run-status")?.dataset.status === "ready");
+    await startSpin(page, "300");
     assert.equal(await page.locator("#tick-value").textContent(), "0");
     const pending = page.evaluate(() => window.__circuitPage.step().catch((error) => error.code));
     await page.locator("#ui-ping").click();

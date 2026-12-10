@@ -68,11 +68,17 @@ function assertMeasuredUi(sample, label) {
 
 function parseFailureFiles(logText) {
   const files = new Set();
-  for (const line of logText.split("\n")) {
-    const match = line.match(/^\s*✖\s+(.+\.test\.mjs)/);
-    if (match) files.add(path.basename(match[1]));
-    const fileMatch = line.match(/test\/(?:unit|browser)\/([\w./-]+\.test\.mjs)/);
-    if (fileMatch && line.includes("fail")) files.add(path.basename(fileMatch[1]));
+  const section = logText.includes("✖ failing tests:")
+    ? logText.split("✖ failing tests:")[1] ?? logText
+    : logText;
+  for (const line of section.split("\n")) {
+    const at = line.match(/^test at (test\/(?:unit|browser)\/[\w./-]+\.test\.mjs)/);
+    if (at) {
+      files.add(path.basename(at[1]));
+      continue;
+    }
+    const named = line.match(/^\s*✖\s+(.+\.test\.mjs)/);
+    if (named) files.add(path.basename(named[1]));
   }
   return [...files].sort();
 }
