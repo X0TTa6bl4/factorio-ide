@@ -1,0 +1,23 @@
+{
+  "captureId": "0324-8c57e2740e6b-2026-12-10T18-52-50-3NZ",
+  "appSha": "8c57e2740e6b50432e3a6d61628151e544831195",
+  "role": "profile",
+  "logFile": "0324-profile-run.log",
+  "exitFile": "0324-profile-run.exit",
+  "exitCode": 0,
+  "logSha256": "5ce25c9b18796e1a49f49388452a5d5cc237b57c9c78889382773bd373c0cf81",
+  "exitSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+  "command": "node --test --test-concurrency=1 (profile epic)",
+  "testFiles": [
+    "test/browser/events-editor-ui.test.mjs",
+    "test/browser/code-paint-wrap-incremental.test.mjs",
+    "test/browser/editor-analysis.test.mjs",
+    "test/browser/display-settings.test.mjs",
+    "test/browser/draft-persistence.test.mjs",
+    "test/browser/event-page.test.mjs",
+    "test/browser/section-navigation.test.mjs",
+    "test/browser/format-preferences.test.mjs",
+    "test/unit/editor/config-format.test.mjs",
+    "test/unit/editor/single-scheme-format.test.mjs"
+  ]
+}

@@ -1,6 +1,6 @@
 ---
 type: epic
-status: planned
+status: done
 priority: high
 created: 2026-12-09
 updated: 2026-12-10
@@ -101,4 +101,4 @@ updated: 2026-12-10
 
 По повторному ревью рабочего снимка `c3a718af` добавлены [уточняющие исправления 0315–0318 для Composer 2.5](0006-task-_-editor-performance-acceptance/0000-editor-performance-acceptance.md#исправления-после-повторного-ревью-рабочего-снимка-c3a718af).
 
-Ревью `fd4fe53` подтвердило целевые проверки; fix-up 0319–0321 на `8bd2ccd` сняли комплект с `captureId`, но gate `test:full` ≤7 по [0321-final-acceptance](0006-task-_-editor-performance-acceptance/media/0321-final-acceptance.md) **остаётся открытым**.
+Ревью `fd4fe53` подтвердило целевые проверки; fix-up 0319–0321 на `8bd2ccd` сняли комплект с `captureId`, но gate `test:full` ≤7 по [0321-final-acceptance](0006-task-_-editor-performance-acceptance/media/0321-final-acceptance.md) оставался открытым до [0324-final-acceptance](0006-task-_-editor-performance-acceptance/media/0324-final-acceptance.md) (**889/7**, cancelled=0, CLI ok на `8c57e27`).

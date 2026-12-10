@@ -1,6 +1,6 @@
 ---
 type: task
-status: planned
+status: done
 priority: high
 created: 2026-12-09
 updated: 2026-12-10
@@ -141,3 +141,11 @@ docker run --rm --init --ipc=host --user "$(id -u):$(id -g)" \
 - [x] [0321 · Снять итоговый комплект на одном зафиксированном SHA](0321-recapture-acceptance-on-fixed-revision.md) — [0321-final-acceptance.md](media/0321-final-acceptance.md); gate `test:full` ≤7 **открыт** на `8bd2ccd` (883/9 + лишние `event-page`/`global-section-ui`).
 
 В этом раунде сохранить подтверждённую проверку доставки позднего сообщения из 0316 и контракт диагностики и восстановления из 0317. Проверять эти гарантии существующими тестами, если затронут общий код. Закрывающего полного прогона 0321 достаточно для итоговой приёмки только при выполнении согласованного критерия из 0314.
+
+## Заключительные исправления после ревью `8c57e27`
+
+Исполнитель — Composer 2.5. Закрытие 0320 подтверждено браузерным контролем. На этом этапе работают с проверками приёмки и конкретными сбоями, перечисленными ниже.
+
+- [x] [0322 · Сделать unit-тест самодостаточным](0322-make-acceptance-unit-test-self-contained.md). [media/0322-clean-checkout-proof.md](media/0322-clean-checkout-proof.md).
+- [x] [0323 · Связать логи с захватом и различать фазы таймаутов](0323-bind-acceptance-artifacts-and-match-timeout-phase.md). [media/0323-acceptance-validator-proof.md](media/0323-acceptance-validator-proof.md).
+- [x] [0324 · Разобрать дополнительные сбои и закрыть приёмку при выполнении критерия](0324-confirm-full-suite-and-close-acceptance.md) — [0324-final-acceptance.md](media/0324-final-acceptance.md); gate **закрыт** (889/7, cancelled=0, CLI ok).

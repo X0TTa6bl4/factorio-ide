@@ -1,0 +1,28 @@
+{
+  "expectedSha": "8c57e2740e6b50432e3a6d61628151e544831195",
+  "captureId": "0324-8c57e2740e6b-2026-12-10T18-52-50-3NZ",
+  "timing": {
+    "codeJson": ".cursor/tasks/0016-epic-_-editor-formatting-performance/0006-task-_-editor-performance-acceptance/media/0324-editor-timing-code.json",
+    "eventsJson": ".cursor/tasks/0016-epic-_-editor-formatting-performance/0006-task-_-editor-performance-acceptance/media/0324-editor-timing-events.json"
+  },
+  "commands": {
+    "test": {
+      "exitCode": 0,
+      "logFile": ".cursor/tasks/0016-epic-_-editor-formatting-performance/0006-task-_-editor-performance-acceptance/media/0324-test-run.log",
+      "exitFile": ".cursor/tasks/0016-epic-_-editor-formatting-performance/0006-task-_-editor-performance-acceptance/media/0324-test-run.exit",
+      "recordFile": ".cursor/tasks/0016-epic-_-editor-formatting-performance/0006-task-_-editor-performance-acceptance/media/0324-test-run.record.json"
+    },
+    "profile": {
+      "exitCode": 0,
+      "logFile": ".cursor/tasks/0016-epic-_-editor-formatting-performance/0006-task-_-editor-performance-acceptance/media/0324-test-run.log",
+      "exitFile": ".cursor/tasks/0016-epic-_-editor-formatting-performance/0006-task-_-editor-performance-acceptance/media/0324-test-run.exit",
+      "recordFile": ".cursor/tasks/0016-epic-_-editor-formatting-performance/0006-task-_-editor-performance-acceptance/media/0324-profile-run.record.json"
+    },
+    "testFull": {
+      "exitCode": 1,
+      "logFile": ".cursor/tasks/0016-epic-_-editor-formatting-performance/0006-task-_-editor-performance-acceptance/media/0324-test-full-run.log",
+      "exitFile": ".cursor/tasks/0016-epic-_-editor-formatting-performance/0006-task-_-editor-performance-acceptance/media/0324-test-full-run.exit",
+      "recordFile": ".cursor/tasks/0016-epic-_-editor-formatting-performance/0006-task-_-editor-performance-acceptance/media/0324-test-full-run.record.json"
+    }
+  }
+}

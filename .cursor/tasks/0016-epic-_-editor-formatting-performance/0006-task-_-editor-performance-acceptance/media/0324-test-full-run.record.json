@@ -1,0 +1,11 @@
+{
+  "captureId": "0324-8c57e2740e6b-2026-12-10T18-52-50-3NZ",
+  "appSha": "8c57e2740e6b50432e3a6d61628151e544831195",
+  "role": "testFull",
+  "logFile": "0324-test-full-run.log",
+  "exitFile": "0324-test-full-run.exit",
+  "exitCode": 1,
+  "logSha256": "5deb85767ebddcd58abab286cd7277ce229c22050da31ccf2002e2ab1bcceb75",
+  "exitSha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+  "command": "./dev/f-logic test:full"
+}

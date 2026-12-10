@@ -1,0 +1,11 @@
+{
+  "captureId": "0324-8c57e2740e6b-2026-12-10T18-52-50-3NZ",
+  "appSha": "8c57e2740e6b50432e3a6d61628151e544831195",
+  "role": "test",
+  "logFile": "0324-test-run.log",
+  "exitFile": "0324-test-run.exit",
+  "exitCode": 0,
+  "logSha256": "c3de14f1b854db2e462fc295001af65cceffe3d1c9ff7f53a6c46b052167e5ee",
+  "exitSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+  "command": "./dev/f-logic test"
+}
