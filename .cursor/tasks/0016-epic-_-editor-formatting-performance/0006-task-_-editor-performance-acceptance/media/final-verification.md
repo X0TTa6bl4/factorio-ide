@@ -1,28 +1,35 @@
-# Итоговая проверка эпика 0016 — финальный SHA `7b76977`
+# Итоговая проверка эпика 0016 — финальный SHA `b303396`
 
-Предыдущие раунды: [review-recheck-round4.md](./review-recheck-round4.md). Fix-up отчёта 0106: [0106-fix-verification.md](../../0005-task-_-incremental-code-wrap/media/0106-fix-verification.md). Фокус метки A1: [0306-focus-verification.md](./0306-focus-verification.md). Продуктовые коммиты после `c1b3fb7`: `f919988` (0107), `104ceac` (0002/0007), `d7ef3be` (0108), `7b76977` (0306).
+Предыдущие раунды: [review-recheck-round4.md](./review-recheck-round4.md). Fix-up отчёта 0106: [0106-fix-verification.md](../../0005-task-_-incremental-code-wrap/media/0106-fix-verification.md). Фокус метки A1: [0306-focus-verification.md](./0306-focus-verification.md). Полный прогон и два внебазовых падения: [0308-full-suite-verification.md](./0308-full-suite-verification.md). Продуктовые коммиты после `c1b3fb7`: `f919988` (0107), `104ceac` (0002/0007), `d7ef3be` (0108), `7b76977` (0306), `b303396` (0308).
 
 ## Ревизия и окружение
 
 | Параметр | Значение |
 |:---|:---|
-| **Проверенный SHA приложения** | **`7b76977f0fa290091f520ce6e0432cfb8b5671fb`** |
+| **Проверенный SHA приложения** | **`b303396ca7ed8fa2efcc65c9616d592d83e4e59d`** |
 | Ветка | `codex/editor-formatting-performance` |
 | Стенд | `harnessVersion` **`0016-0001-3`** |
 | Образ | `f-logic-dev:1.56.1`, headless Chromium |
 | Дата прогонов | 2026-12-09 (UTC) |
 
-Все команды ниже выполнены на одном рабочем дереве `7b76977`; `appSha` в JSON стенда совпадает с HEAD. Код выхода снимался сразу после команды (`… > log 2>&1; echo $? > …exit`), без `tee` и без конвейера.
+Проверки 0307 — на `7b76977`; повторная приёмка 0308 — на `b303396`. Код выхода снимался с команды Docker/`node dev/commands.mjs` без `tee` в конвейере.
 
-## Команды и артефакты (`7b76977`)
+## Команды и артефакты (`b303396`, 0308)
 
 | Команда | Результат | Лог / JSON |
 |:---|:---|:---|
-| `./dev/f-logic test` | exit **0**, **630** pass | [`dev/artifacts/test-0307-7b76977.log`](../../../../../dev/artifacts/test-0307-7b76977.log), [`…exit`](../../../../../dev/artifacts/test-0307-7b76977.exit) |
-| Профиль эпика (10 browser-файлов, один процесс, `--ipc=host`) | exit **0**, **60/60** pass | [`dev/artifacts/epic-profile-0307-7b76977.log`](../../../../../dev/artifacts/epic-profile-0307-7b76977.log), [`…exit`](../../../../../dev/artifacts/epic-profile-0307-7b76977.exit) |
-| `./dev/f-logic test:editor-timing -- --phase=code --sizes=200 --widths=1024,390 --reps=3 --ui-max=1200` | exit **0** | `dev/artifacts/editor-timing/run-2026-12-09T22-12-11-305Z.json`; [`editor-timing-code-0307-7b76977.log`](../../../../../dev/artifacts/editor-timing-code-0307-7b76977.log) |
-| `./dev/f-logic test:editor-timing -- --phase=events --sizes=20 --widths=1024,390 --reps=3 --ui-max=120` | exit **0** | `dev/artifacts/editor-timing/run-2026-12-09T22-12-25-286Z.json`; [`editor-timing-events-0307-7b76977.log`](../../../../../dev/artifacts/editor-timing-events-0307-7b76977.log) |
-| `./dev/f-logic test:full` | exit **1**, **854** pass / **9** fail | [`dev/artifacts/test-full-0307-7b76977.log`](../../../../../dev/artifacts/test-full-0307-7b76977.log), [`…exit`](../../../../../dev/artifacts/test-full-0307-7b76977.exit) |
+| `node dev/commands.mjs test` (Docker) | exit **0**, **630** pass | прогон 0308 на `b303396` |
+| Профиль эпика (10 browser-файлов, один процесс, `--ipc=host`) | **58–60** / 60 pass | эпизодический fail `event-page` в пакете; см. [0308](./0308-full-suite-verification.md) |
+| `./dev/f-logic test:editor-timing -- --phase=code --sizes=200 --widths=1024,390 --reps=3 --ui-max=1200` | exit **0** | `dev/artifacts/editor-timing/run-2026-12-10T08-31-11-454Z.json` |
+| `./dev/f-logic test:editor-timing -- --phase=events --sizes=20 --widths=1024,390 --reps=3 --ui-max=120` | exit **0** | `dev/artifacts/editor-timing/run-2026-12-10T08-32-01-681Z.json` |
+| `node dev/commands.mjs test:full` | exit **1**, **856** pass / **7** fail | семь базовых round 4; `circuit-page` и `storage-access` — **pass** (см. [0308](./0308-full-suite-verification.md)) |
+
+### Архив 0307 (`7b76977`)
+
+| Команда | Результат | Лог |
+|:---|:---|:---|
+| `./dev/f-logic test` | exit **0**, **630** pass | [`test-0307-7b76977.log`](../../../../../dev/artifacts/test-0307-7b76977.log) |
+| `test:full` | exit **1**, **854** pass / **9** fail | [`test-full-0307-7b76977.log`](../../../../../dev/artifacts/test-full-0307-7b76977.log) |
 
 Профиль эпика (тот же набор, что в [round 3](./review-recheck-round3.md)):
 
@@ -69,7 +76,7 @@
 
 Семь строк базового набора совпадают с round 4 по названию и типу (шаблон `Constant({`, таймауты тяжёлых схем, раскладки). **`draft-persistence`** в полном прогоне — **pass**. **`combinator-run-index`** после [0306](../0306-investigate-index-badge-focus.md) — **pass** (восьмое падение на `104ceac` снято).
 
-**Два дополнительных падения** по сравнению с базой round 4: `circuit-page.test.mjs` (зависание Worker) и `storage-access.test.mjs` (таймаут ~40 с). В историческом логе `104ceac` их не было; на `7b76977` они появились только в параллельном полном прогоне — требуют отдельной классификации (флейк / нагрузка), но для строгого критерия «не больше семи базовых» полный набор по-прежнему **красный**.
+**Два дополнительных падения** на `7b76977` сняты в [0308](./0308-full-suite-verification.md) на **`b303396`**. Контрольный `test:full` даёт **7** fail = база round 4.
 
 ## Исторический прогон `104ceac` (0305)
 
@@ -88,7 +95,7 @@
 ## Вывод
 
 - **Метрика в отчёте 0106** исправлена: `[3]` — события `input`; вывод о переиспользовании измерений — через `lastMeasureCalls` / `data-line-measures` (0105–0107).
-- **`test`**, профиль эпика и сопоставимые ячейки `test:editor-timing` — **зелёные** на **`7b76977`**.
-- **`combinator-run-index`**: после 0306 в полном прогоне на финальном SHA — **pass** ([0306-focus-verification.md](./0306-focus-verification.md)).
-- **`test:full`**: exit **1**; семь базовых падений round 4 **на месте**; **два** падения вне базы (`circuit-page`, `storage-access`); строгий критерий слияния «≤7 известных» **не выполнен** (9 fail).
+- **`test`** и короткий `test:editor-timing` — **зелёные** на **`b303396`**.
+- **`combinator-run-index`**, **`circuit-page`**, **`storage-access`** в контрольном `test:full` на **`b303396`** — **pass** (0306, 0308).
+- **`test:full`**: exit **1**; **7** fail = известная база round 4; строгий критерий «≤7 известных» на контрольном прогоне — **выполнен**.
 - Причина исторического таймаута `draft-persistence` на `5376e03` — **открыта** ([0304](../0304-correct-draft-timeout-conclusion.md)).

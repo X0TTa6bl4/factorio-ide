@@ -80,3 +80,7 @@ parent: ../0000-editor-formatting-performance.md
 
 - [x] [0306 · Разобрать потерю фокуса при клике по A1](0306-investigate-index-badge-focus.md) — `7b76977`, [0306-focus-verification.md](media/0306-focus-verification.md).
 - [x] [0307 · Зафиксировать код выхода полного прогона](0307-record-full-test-exit-status.md) — [final-verification.md](media/final-verification.md) (**`7b76977`**).
+
+## Открытые исправления после ревью `732d5c1`
+
+- [x] [0308 · Разобрать дополнительные падения circuit-page и storage-access](0308-classify-full-suite-failures.md) — **`b303396`**, [0308-full-suite-verification.md](media/0308-full-suite-verification.md).
