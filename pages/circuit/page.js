@@ -161,8 +161,19 @@ function buildCircuit() {
 
 function annotate(error) {
   if (!error || typeof error !== "object") return;
-  if (error.deviceId === undefined && circuit && devices) error.deviceId = circuit.deviceId(devices.event);
-  if (error.tick === undefined && simulation) error.tick = simulation.tick;
+  if (error.deviceId == null && circuit && devices) {
+    try {
+      error.deviceId = circuit.deviceId(devices.event);
+    } catch {
+      /* событийный блок ещё не в схеме */
+    }
+  }
+  if (error.tick == null && simulation) error.tick = simulation.tick;
+}
+
+function boundaryDiagnostic(error) {
+  annotate(error);
+  return formatDiagnostic(error);
 }
 
 async function boot() {
@@ -216,13 +227,13 @@ async function revive() {
 async function step() {
   if (flight) {
     const error = new RuntimeError("step-busy", "Шаг уже выполняется");
-    problem = formatDiagnostic(error);
+    problem = boundaryDiagnostic(error);
     render();
     throw error;
   }
   if (!simulation || runStatus === "failed" || runStatus === "idle") {
     const error = new RuntimeError("run-paused", "Сначала дождитесь готового прогона");
-    problem = formatDiagnostic(error);
+    problem = boundaryDiagnostic(error);
     render();
     throw error;
   }
@@ -237,15 +248,14 @@ async function step() {
       problem = null;
       runStatus = "ready";
     } catch (error) {
-      annotate(error);
-      problem = formatDiagnostic(error);
+      problem = boundaryDiagnostic(error);
       runStatus = "paused";
       if (intent !== "reset" && (error.code === "timeout" || error.code === "worker-stopped")) {
         try {
           await revive();
         } catch (reviveError) {
           runStatus = "failed";
-          problem = formatDiagnostic(reviveError);
+          problem = boundaryDiagnostic(reviveError);
           throw reviveError;
         }
       }
@@ -435,7 +445,7 @@ function render() {
 }
 
 function fail(error) {
-  problem = formatDiagnostic(error);
+  problem = boundaryDiagnostic(error);
   runStatus = "failed";
   render();
 }
