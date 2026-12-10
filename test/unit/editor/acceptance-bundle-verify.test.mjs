@@ -9,6 +9,7 @@ import {
 } from "../../browser/performance/editor-timing/acceptance-baseline.mjs";
 import {
   ACCEPTANCE_PROFILE_TEST_FILES,
+  sha256FileContent,
 } from "../../browser/performance/editor-timing/acceptance-command-roles.mjs";
 import {
   parseFailureScenarios,
@@ -71,14 +72,29 @@ function profileSpecLog(pass = 84) {
   return `${lines.join("\n")}${greenSpecFooter({ pass })}`;
 }
 
+async function refreshCaptureRecords(bundle) {
+  for (const command of Object.values(bundle.commands)) {
+    if (!command.recordFile) continue;
+    const record = JSON.parse(await readFile(command.recordFile, "utf8"));
+    record.logSha256 = sha256FileContent(await readFile(command.logFile));
+    record.exitSha256 = sha256FileContent(await readFile(command.exitFile));
+    await writeFile(command.recordFile, `${JSON.stringify(record, null, 2)}\n`);
+  }
+}
+
 async function writeCaptureRecord(root, name, role, ctx) {
   const recordPath = path.join(root, `${name}.record.json`);
+  const logBytes = await readFile(ctx.logFile);
+  const exitBytes = await readFile(ctx.exitFile);
   const record = {
     captureId: ctx.captureId,
     appSha: ctx.appSha,
     role,
     logFile: path.basename(ctx.logFile),
+    exitFile: path.basename(ctx.exitFile),
     exitCode: ctx.exitCode,
+    logSha256: sha256FileContent(logBytes),
+    exitSha256: sha256FileContent(exitBytes),
     command: ctx.command ?? `node --test ${name}`,
   };
   if (role === "profile") {
@@ -151,6 +167,7 @@ async function writeBundle(root, {
     captureId: cap,
     appSha: expectedSha,
     logFile: testLog,
+    exitFile: path.join(root, "test.exit"),
     exitCode: 0,
     command: "node --test (unit)",
   });
@@ -158,6 +175,7 @@ async function writeBundle(root, {
     captureId: cap,
     appSha: expectedSha,
     logFile: profileLog,
+    exitFile: path.join(root, "profile.exit"),
     exitCode: 0,
     command: "node --test --test-concurrency=1 (profile)",
   });
@@ -165,6 +183,7 @@ async function writeBundle(root, {
     captureId: cap,
     appSha: expectedSha,
     logFile: fullLogPath,
+    exitFile: path.join(root, "full.exit"),
     exitCode: testFullExit,
     command: "node dev/commands.mjs test:full",
   });
@@ -220,6 +239,7 @@ test("валидатор отклоняет medianMs и красный лог п
   const dir2 = await tempDir();
   const bundle2 = await writeBundle(dir2, { expectedSha: sha, codeSha: sha, eventsSha: sha });
   await writeFile(bundle2.commands.test.logFile, "ℹ pass 633\nℹ fail 1\n✖ failing tests:\n");
+  await refreshCaptureRecords(bundle2);
   await assert.rejects(() => verifyAcceptanceBundle(bundle2), /сводки spec/);
 });
 
@@ -325,11 +345,13 @@ test("валидатор отклоняет обрезанный зелёный 
   const sha = "ac".repeat(20);
   const bundle = await writeBundle(dir, { expectedSha: sha, codeSha: sha, eventsSha: sha });
   await writeFile(bundle.commands.test.logFile, "ℹ pass 633\n");
+  await refreshCaptureRecords(bundle);
   await assert.rejects(() => verifyAcceptanceBundle(bundle), /сводки spec/);
 
   const dir2 = await tempDir();
   const bundle2 = await writeBundle(dir2, { expectedSha: sha, codeSha: sha, eventsSha: sha });
   await writeFile(bundle2.commands.test.logFile, "ℹ tests 633\nℹ suites 0\nℹ pass 632\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ duration_ms 1\n");
+  await refreshCaptureRecords(bundle2);
   await assert.rejects(() => verifyAcceptanceBundle(bundle2), /противоречива/);
 });
 
@@ -401,12 +423,12 @@ test("валидатор отклоняет дубликат базового п
   await assert.rejects(() => verifyAcceptanceBundle(bundle), /повтор базового/);
 });
 
-test("parseFailureScenarios извлекает путь, название и блок причины", () => {
+test("parseFailureScenarios извлекает путь, название и блок причины", async () => {
   const log = fullLogForScenarios(FULL_SUITE_BASELINE_407ED8B);
   const parsed = parseFailureScenarios(log);
   assert.equal(parsed.length, FULL_SUITE_BASELINE_407ED8B.length);
   assert.equal(parsed[1].title, FULL_SUITE_BASELINE_407ED8B[1].title);
-  assert.ok(failureMatchesBaseline(parsed[0], FULL_SUITE_BASELINE_407ED8B[0]));
+  assert.ok(await failureMatchesBaseline(parsed[0], FULL_SUITE_BASELINE_407ED8B[0]));
   assert.ok(parsed[0].detail.includes("assert.ok(inside >= 0)"));
 });
 
@@ -426,7 +448,10 @@ test("валидатор отклоняет подмену unit-лога в пр
   const sha = "b1".repeat(20);
   const bundle = await writeBundle(dir, { expectedSha: sha, codeSha: sha, eventsSha: sha });
   await writeFile(bundle.commands.profile.logFile, await readFile(bundle.commands.test.logFile, "utf8"));
-  await assert.rejects(() => verifyAcceptanceBundle(bundle), /профил|tests=/);
+  await assert.rejects(
+    () => verifyAcceptanceBundle(bundle),
+    /logSha256 записи не совпадает|профил|tests=/,
+  );
 });
 
 test("валидатор отклоняет пустой профиль", async () => {
@@ -437,6 +462,7 @@ test("валидатор отклоняет пустой профиль", async 
     bundle.commands.profile.logFile,
     "ℹ tests 0\nℹ suites 0\nℹ pass 0\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ duration_ms 1\n",
   );
+  await refreshCaptureRecords(bundle);
   await assert.rejects(() => verifyAcceptanceBundle(bundle), /не выполняла тесты|без выполненных/);
 });
 
@@ -462,7 +488,7 @@ test("валидатор принимает crude-oil с другим номер
     row.title === "одноимённые crude-oil различимы в таблице, фильтре и шаге назад"
       ? {
         ...row,
-        logDetail: row.logDetail.replace(":2401:", ":2410:"),
+        logDetail: row.logDetail.replace(":2401:", ":2402:"),
       }
       : row
   ));
@@ -473,6 +499,26 @@ test("валидатор принимает crude-oil с другим номер
     fullLog: fullLogForScenarios(shiftedLine),
   });
   await verifyAcceptanceBundle(bundle);
+});
+
+test("валидатор отклоняет таймаут скрытия колонки сетей в crude-oil", async () => {
+  const dir = await tempDir();
+  const sha = "b4".repeat(20);
+  const networksPhase = FULL_SUITE_BASELINE_407ED8B.map((row) => (
+    row.title === "одноимённые crude-oil различимы в таблице, фильтре и шаге назад"
+      ? {
+        ...row,
+        logDetail: row.logDetail.replace(":2401:", ":2410:"),
+      }
+      : row
+  ));
+  const bundle = await writeBundle(dir, {
+    expectedSha: sha,
+    codeSha: sha,
+    eventsSha: sha,
+    fullLog: fullLogForScenarios(networksPhase),
+  });
+  await assert.rejects(() => verifyAcceptanceBundle(bundle), /неизвестное или неверное падение/);
 });
 
 test("валидатор отклоняет другую фазу crude-oil при том же таймауте", async () => {
@@ -515,12 +561,72 @@ test("валидатор отклоняет перенос записи capture 
   await assert.rejects(() => verifyAcceptanceBundle(bundle), /роль в записи/);
 });
 
+test("валидатор отклоняет итоговый комплект без captureId", async () => {
+  const dir = await tempDir();
+  const sha = "c0".repeat(20);
+  const bundle = await writeBundle(dir, { expectedSha: sha, codeSha: sha, eventsSha: sha });
+  delete bundle.captureId;
+  await assert.rejects(() => verifyAcceptanceBundle(bundle), /итоговый комплект приёмки требует captureId/);
+});
+
+test("валидатор отклоняет test:full с отменённым тестом", async () => {
+  const dir = await tempDir();
+  const sha = "c1".repeat(20);
+  const failCount = FULL_SUITE_BASELINE_407ED8B.length;
+  const passCount = 842;
+  const cancelledTail = [
+    `ℹ tests ${passCount + failCount + 1}`,
+    "ℹ suites 0",
+    `ℹ pass ${passCount}`,
+    `ℹ fail ${failCount}`,
+    "ℹ cancelled 1",
+    "ℹ skipped 0",
+    "ℹ duration_ms 1",
+    "",
+    "✖ failing tests:",
+    "",
+    ...fullLogForScenarios(FULL_SUITE_BASELINE_407ED8B).split("\n").slice(8),
+  ].join("\n");
+  const bundle = await writeBundle(dir, {
+    expectedSha: sha,
+    codeSha: sha,
+    eventsSha: sha,
+    fullLog: cancelledTail,
+  });
+  await assert.rejects(() => verifyAcceptanceBundle(bundle), /отменённые тесты/);
+});
+
 test("исторический manifest d90b210 не совпадает с ожиданием ff2425d", async () => {
-  const manifestPath = path.join(
-    process.cwd(),
-    ".cursor/tasks/0016-epic-_-editor-formatting-performance/0006-task-_-editor-performance-acceptance/media/0314-acceptance-manifest.json",
+  const historicalSha = "d90b210e0afa0324bf73fd4ad4e176db8eb7efa5";
+  const revisionSha = "ff2425d2c4b28c6c5821f09b8296d2c5ff384084";
+
+  const dirOk = await tempDir();
+  const consistent = await writeBundle(dirOk, {
+    expectedSha: historicalSha,
+    codeSha: historicalSha,
+    eventsSha: historicalSha,
+  });
+  delete consistent.captureId;
+  delete consistent.commands.test.recordFile;
+  delete consistent.commands.profile.recordFile;
+  delete consistent.commands.testFull.recordFile;
+  await verifyAcceptanceBundle(consistent);
+
+  const dirMixed = await tempDir();
+  const mixed = await writeBundle(dirMixed, {
+    expectedSha: revisionSha,
+    codeSha: historicalSha,
+    eventsSha: historicalSha,
+  });
+  const codeBasename = path.basename(mixed.timing.codeJson);
+  await assert.rejects(
+    () => verifyAcceptanceBundle(mixed),
+    (error) => {
+      assert.match(error.message, /не совпадает/);
+      assert.match(error.message, new RegExp(codeBasename.replace(".", "\\.")));
+      assert.match(error.message, /d90b210e0afa0324bf73fd4ad4e176db8eb7efa5/);
+      assert.match(error.message, /ff2425d2c4b28c6c5821f09b8296d2c5ff384084/);
+      return true;
+    },
   );
-  const bundle = JSON.parse(await readFile(manifestPath, "utf8"));
-  bundle.expectedSha = "ff2425d2c4b28c6c5821f09b8296d2c5ff384084";
-  await assert.rejects(() => verifyAcceptanceBundle(bundle), /не совпадает/);
 });
