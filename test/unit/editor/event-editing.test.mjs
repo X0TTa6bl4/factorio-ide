@@ -454,6 +454,164 @@ test("многострочные блоки выравнивают заголо�
   assert.equal(workSelected.text.slice(workSelected.start, workSelected.end), workToken);
 });
 
+function scenarioMethodBody(source, neatBody) {
+  return {
+    raw: [
+      "Block {",
+      "\tbefore() {",
+      `\t\t${source.replace(/\n/g, "\n\t\t")}`,
+      "\t}",
+      "}",
+    ].join("\n"),
+    neat: [
+      "Block {",
+      "\tbefore() {",
+      `\t\t${neatBody.replace(/\n/g, "\n\t\t")}`,
+      "\t}",
+      "}",
+    ].join("\n"),
+  };
+}
+
+function assertValidScenario(innerRaw, innerNeat) {
+  const { raw, neat } = scenarioMethodBody(innerRaw, innerNeat);
+  assertFormatCase(raw, neat);
+  assert.deepEqual(inspectEventSource(raw), []);
+  assert.deepEqual(inspectEventSource(neat), []);
+}
+
+test("склейка вложенных блоков и отступы аргументов за один проход", () => {
+  const nestedIf = scenarioMethodBody(
+    "if (ready)\n{\n\twork()\n}",
+    "if (ready) {\n\twork()\n}",
+  );
+  assertFormatCase(nestedIf.raw, nestedIf.neat);
+
+  const nestedElseChain = scenarioMethodBody(
+    [
+      "if (a) {",
+      "\ta()",
+      "}",
+      " else {",
+      "\tb()",
+      "}",
+    ].join("\n"),
+    [
+      "if (a) {",
+      "\ta()",
+      "} else {",
+      "\tb()",
+      "}",
+    ].join("\n"),
+  );
+  assertFormatCase(nestedElseChain.raw, nestedElseChain.neat);
+
+  assertFormatCase(
+    scenarioMethodBody(
+      "try\n{\n\twork()\n}\ncatch\n{\n\trecover()\n}\nfinally\n{\n\tcleanup()\n}",
+      "try {\n\twork()\n} catch {\n\trecover()\n} finally {\n\tcleanup()\n}",
+    ).raw,
+    scenarioMethodBody(
+      "try\n{\n\twork()\n}\ncatch\n{\n\trecover()\n}\nfinally\n{\n\tcleanup()\n}",
+      "try {\n\twork()\n} catch {\n\trecover()\n} finally {\n\tcleanup()\n}",
+    ).neat,
+  );
+
+  const callNeat = scenarioMethodBody(
+    "work(\n\ta,\n\tb\n)",
+    "work(\n\ta,\n\tb\n)",
+  );
+  assertFormatCase(callNeat.raw, callNeat.neat);
+
+  assertFormatCase(
+    scenarioMethodBody("work(\na,\nb\n)", "work(\n\ta,\n\tb\n)").raw,
+    callNeat.neat,
+  );
+
+  const dataCall = scenarioMethodBody(
+    "send(target, {\n\ttype: \"a\",\n\tdata: {\n\t\tn: 1,\n\t\tm: 2,\n\t},\n})",
+    "send(target, {\n\ttype: \"a\",\n\tdata: {\n\t\tn: 1,\n\t\tm: 2,\n\t},\n})",
+  );
+  assertFormatCase(dataCall.raw, dataCall.neat);
+
+  const messyBlock = scenarioMethodBody(
+    [
+      "if (ready) {",
+      "\twork(\n\ta,\n\tb\n)",
+      "}",
+    ].join("\n"),
+    [
+      "if (ready) {",
+      "\twork(\n\t\ta,\n\t\tb\n\t)",
+      "}",
+    ].join("\n"),
+  );
+  assertFormatCase(messyBlock.raw, messyBlock.neat);
+
+  const foreachNested = scenarioMethodBody(
+    "items.forEach(() => { work()\n})",
+    "items.forEach(() => {\n\twork()\n})",
+  );
+  assertFormatCase(foreachNested.raw, foreachNested.neat);
+
+  const workToken = "else";
+  const elseRaw = nestedElseChain.raw;
+  const elseStart = elseRaw.indexOf(workToken);
+  const elseEnd = elseStart + workToken.length;
+  const elseSelected = formatEventSource(elseRaw, { start: elseStart, end: elseEnd });
+  assert.equal(elseSelected.text, nestedElseChain.neat);
+  assert.equal(elseSelected.text.slice(elseSelected.start, elseSelected.end), workToken);
+  assert.deepEqual(formatEventSource(elseSelected.text, elseSelected), elseSelected);
+
+  const braceAt = nestedIf.raw.indexOf("\n\t\t{") + 3;
+  const caretOnBrace = formatEventSource(nestedIf.raw, { start: braceAt, end: braceAt });
+  assert.equal(caretOnBrace.text, nestedIf.neat);
+  assert.deepEqual(formatEventSource(caretOnBrace.text, caretOnBrace), caretOnBrace);
+});
+
+test("самостоятельный блок не склеивается с предыдущей инструкцией", () => {
+  assertValidScenario(
+    "let pending\n{\n\tpending = 1\n}",
+    "let pending\n{\n\tpending = 1\n}",
+  );
+  assertValidScenario(
+    "this.state.ready\n{\n\tthis.state.ready = true\n}",
+    "this.state.ready\n{\n\tthis.state.ready = true\n}",
+  );
+  assertValidScenario(
+    "work()\n{\n\twork()\n}",
+    "work()\n{\n\twork()\n}",
+  );
+
+  const runMethodProbe = (body) => Function(
+    `"use strict";\nclass Block {\n\tbefore() {\n\t\t${body}\n\t}\n}\nreturn new Block().before();`,
+  )();
+  const asiInline = "return { value: 1 }";
+  const asiBroken = "return\n{ value: 1 }";
+  assert.equal(runMethodProbe(asiBroken), undefined);
+  const { raw: asiRaw, neat: asiNeat } = scenarioMethodBody(asiBroken, asiBroken);
+  const asiFormatted = formatEventSource(asiRaw, { start: 0, end: 0 });
+  assert.equal(asiFormatted.text, asiNeat);
+  assert.equal(runMethodProbe(asiBroken), undefined);
+  assert.doesNotMatch(asiFormatted.text, /return \{/u);
+  const { raw: inlineRaw, neat: inlineNeat } = scenarioMethodBody(asiInline, asiInline);
+  assertFormatCase(inlineRaw, inlineNeat);
+  assert.deepEqual(runMethodProbe(asiInline), { value: 1 });
+
+  assertFormatCase(
+    "if (ready)\n{\n\twork()\n}",
+    "if (ready) {\n\twork()\n}",
+  );
+  assertFormatCase(
+    "function work()\n{\n\treturn 1\n}",
+    "function work() {\n\treturn 1\n}",
+  );
+  assertFormatCase(
+    "if (ready) // why\n{\n\twork()\n}",
+    "if (ready) // why\n{\n\twork()\n}",
+  );
+});
+
 test("пропуск обязательного аргумента известного вызова виден до запуска", () => {
   const source = [
     "Clock {",

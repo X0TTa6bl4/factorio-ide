@@ -95,6 +95,99 @@ function gapHasOpaqueBetween(text, tokens, start, end) {
     && token.start < end && token.end > start);
 }
 
+function tokenIndexAt(tokens, offset) {
+  for (let index = 0; index < tokens.length; index += 1) {
+    const token = tokens[index];
+    if (token.start === offset) return index;
+  }
+  return -1;
+}
+
+function matchingOpenParenIndex(tokens, closeIndex) {
+  let depth = 0;
+  for (let cursor = closeIndex; cursor >= 0; cursor -= 1) {
+    const token = tokens[cursor];
+    if (token.kind !== "code") continue;
+    if (token.text === ")") depth += 1;
+    else if (token.text === "(") {
+      depth -= 1;
+      if (depth === 0) return cursor;
+    }
+  }
+  return -1;
+}
+
+function isMemberAccessName(tokens, nameIndex) {
+  const before = codeTokenBefore(tokens, nameIndex);
+  return before?.text === "." || before?.text === "?.";
+}
+
+function parenGroupJoinsOpeningBrace(tokens, openBraceIndex) {
+  const closeParen = codeTokenBefore(tokens, openBraceIndex);
+  if (!closeParen || closeParen.text !== ")") return false;
+  const closeIndex = codeTokenIndexBefore(tokens, openBraceIndex);
+  const openIndex = matchingOpenParenIndex(tokens, closeIndex);
+  if (openIndex < 0) return false;
+  const opener = codeTokenBefore(tokens, openIndex);
+  if (!opener) return false;
+  if (CONTROL.test(opener.text) || BLOCK_KEYWORD.test(opener.text)) return true;
+  if (/^[A-Za-z_$][\w$]*$/u.test(opener.text)) {
+    const openerIndex = codeTokenIndexBefore(tokens, openIndex);
+    const beforeOpener = codeTokenBefore(tokens, openerIndex);
+    if (beforeOpener?.text === "function") return true;
+    if (beforeOpener && (DECL_BEFORE_BRACE.test(beforeOpener.text) || beforeOpener.text === "."
+      || beforeOpener.text === "?." || beforeOpener.text === "new")) return false;
+    if (isMemberAccessName(tokens, openIndex)) return false;
+    return false;
+  }
+  return false;
+}
+
+function identifierJoinsOpeningBrace(tokens, openBraceIndex) {
+  const name = codeTokenBefore(tokens, openBraceIndex);
+  if (!name || !/^[A-Za-z_$][\w$]*$/u.test(name.text)) return false;
+  const nameIndex = codeTokenIndexBefore(tokens, openBraceIndex);
+  const before = codeTokenBefore(tokens, nameIndex);
+  if (!before) return true;
+  if (DECL_BEFORE_BRACE.test(before.text)) return false;
+  if (before.text === "function" || before.text === "class" || before.text === "extends") return true;
+  if (isMemberAccessName(tokens, nameIndex)) return false;
+  return false;
+}
+
+function openingBraceJoinsHeader(tokens, openBraceIndex) {
+  if (openBraceIndex < 0) return false;
+  if (isArrowBeforeBrace(tokens, openBraceIndex)) return true;
+  const previous = codeTokenBefore(tokens, openBraceIndex);
+  if (!previous) return false;
+  if (CONTROL.test(previous.text) || BLOCK_KEYWORD.test(previous.text)) return true;
+  if (previous.text === ")") return parenGroupJoinsOpeningBrace(tokens, openBraceIndex);
+  if (/^[A-Za-z_$][\w$]*$/u.test(previous.text)) {
+    return identifierJoinsOpeningBrace(tokens, openBraceIndex);
+  }
+  return false;
+}
+
+function sameLineBraceJoinsHeader(tokens, openBraceIndex) {
+  if (openingBraceJoinsHeader(tokens, openBraceIndex)) return true;
+  const previous = codeTokenBefore(tokens, openBraceIndex);
+  if (!previous) return false;
+  if (previous.text === ")") {
+    const closeIndex = codeTokenIndexBefore(tokens, openBraceIndex);
+    const openIndex = matchingOpenParenIndex(tokens, closeIndex);
+    if (openIndex < 0) return false;
+    const opener = codeTokenBefore(tokens, openIndex);
+    if (!opener) return false;
+    if (CONTROL.test(opener.text) || BLOCK_KEYWORD.test(opener.text)) return true;
+    if (DECL_BEFORE_BRACE.test(opener.text) || isMemberAccessName(tokens, openIndex)) return false;
+    return /^[A-Za-z_$][\w$]*$/u.test(opener.text);
+  }
+  if (/^[A-Za-z_$][\w$]*$/u.test(previous.text)) {
+    return identifierJoinsOpeningBrace(tokens, openBraceIndex);
+  }
+  return false;
+}
+
 function joinLineBeforeBrace(text, tokens, openStart) {
   const openLine = lineStartAt(text, openStart);
   if (text.slice(openLine, openStart).trim() !== "") return null;
@@ -108,6 +201,8 @@ function joinLineBeforeBrace(text, tokens, openStart) {
   const headerLine = lineStartAt(text, boundary);
   const headerTail = text.slice(headerLine, boundary);
   if (headerTail.trim() === "") return null;
+  const openIndex = tokenIndexAt(tokens, openStart);
+  if (!openingBraceJoinsHeader(tokens, openIndex)) return null;
   return { start: boundary, end: openStart, value: " " };
 }
 
@@ -153,8 +248,18 @@ function isBlockBraceOpen(tokens, openIndex) {
   return false;
 }
 
+function stackIndentDepth(stack) {
+  const blocks = stack.filter((close) => close === "}").length;
+  const parens = stack.filter((close) => close === ")").length;
+  const brackets = stack.filter((close) => close === "]").length;
+  return { blocks, parens, brackets };
+}
+
 function collectBraceLayoutEdits(text, tokens) {
   const edits = [];
+  const joinedBraceOpens = new Set();
+  const joinedContinuations = new Set();
+  const skipIndentAt = new Set();
   const stack = [];
   for (let index = 0; index < tokens.length; index += 1) {
     const token = tokens[index];
@@ -181,7 +286,11 @@ function collectBraceLayoutEdits(text, tokens) {
     const headerIndent = "\t".repeat(frame.depth);
     const bodyIndent = "\t".repeat(frame.depth + 1);
     const headerJoin = joinLineBeforeBrace(text, tokens, frame.open);
-    if (headerJoin) edits.push(headerJoin);
+    if (headerJoin) {
+      edits.push(headerJoin);
+      joinedBraceOpens.add(frame.open);
+      skipIndentAt.add(frame.open);
+    }
     const openLineEnd = lineEndAt(text, frame.open);
     const openTail = text.slice(frame.openEnd, openLineEnd);
     const openTailBody = openTail.replace(/^[ \t]*/, "");
@@ -199,15 +308,23 @@ function collectBraceLayoutEdits(text, tokens) {
       edits.push({ start: boundary, end: close, value: `\n${headerIndent}` });
     }
     const continuation = joinContinuationAfterClose(text, tokens, index, frame.headerKind);
-    if (continuation) edits.push(continuation);
+    if (continuation) {
+      edits.push(continuation);
+      const nextIndex = codeTokenIndexAfter(tokens, index);
+      if (nextIndex >= 0) {
+        joinedContinuations.add(tokens[nextIndex].start);
+        skipIndentAt.add(tokens[nextIndex].start);
+      }
+    }
   }
-  return edits;
+  return { edits, joinedBraceOpens, joinedContinuations, skipIndentAt };
 }
 
 export function formatEventSource(text, selection) {
   const tokens = eventSourceTokens(text);
   const stack = [];
-  const edits = [...collectBraceLayoutEdits(text, tokens)];
+  const layout = collectBraceLayoutEdits(text, tokens);
+  const edits = [...layout.edits];
   let previous = null;
   function trimTrailing(start, end, final = false) {
     const gap = text.slice(start, end);
@@ -224,26 +341,37 @@ export function formatEventSource(text, selection) {
     const prefix = text.slice(line, token.start);
     const from = previous?.end ?? 0;
     trimTrailing(from, token.start);
-    if (/^[ \t]*$/u.test(prefix)) {
+    if (/^[ \t]*$/u.test(prefix) && !layout.skipIndentAt.has(token.start)) {
       const closes = token.kind === "code" && token.text === stack.at(-1);
-      const blockFrames = stack.filter((close) => close === "}").length;
-      let level = blockFrames;
+      const { blocks, parens, brackets } = stackIndentDepth(stack);
+      let level = blocks;
       if (closes) {
-        level = token.text === "}"
-          ? Math.max(0, blockFrames - 1)
-          : Math.max(0, stack.length - 1);
+        if (token.text === "}") level = Math.max(0, blocks - 1);
+        else if (token.text === ")" || token.text === "]") level = blocks;
+        else level = Math.max(0, stack.length - 1);
+      } else {
+        const top = stack.at(-1);
+        level = blocks
+          + (top === ")" ? parens : 0)
+          + (top === "]" ? brackets : 0);
       }
       if (token.text !== "}") level += switchStatementIndent(tokens, tokenIndex);
       const indent = "\t".repeat(level);
       if (prefix !== indent) edits.push({ start: line, end: token.start, value: indent });
     } else if (previous?.kind === "code" && token.kind === "code") {
       const gap = text.slice(from, token.start);
-      const blockHead = previous.text === ")" || /^[A-Za-z_$][\w$]*$/u.test(previous.text);
       const afterClose = previous.text === "}" && CONTINUATION_AFTER_CLOSE.test(token.text);
+      const braceOnSameLine = token.text === "{" && !/\r?\n/u.test(gap);
+      const headerJoinsBrace = token.text === "{" && (
+        openingBraceJoinsHeader(tokens, tokenIndex)
+        || (braceOnSameLine && sameLineBraceJoinsHeader(tokens, tokenIndex))
+      );
       const space = afterClose
         || (token.text === "(" && CONTROL.test(previous.text))
-        || (token.text === "{" && blockHead);
-      if (space && gap !== " " && /^[ \t]*$/u.test(gap)) {
+        || headerJoinsBrace;
+      const joinedGap = (token.text === "{" && layout.joinedBraceOpens.has(token.start))
+        || (CONTINUATION_AFTER_CLOSE.test(token.text) && layout.joinedContinuations.has(token.start));
+      if (space && !joinedGap && gap !== " " && /^[ \t]*$/u.test(gap)) {
         edits.push({ start: from, end: token.start, value: " " });
       }
     }
