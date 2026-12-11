@@ -5,6 +5,7 @@ import { ConfigError, RuntimeError } from "./errors.js";
 import { cloneConfigJson, cloneRuntimeJson } from "./json-value.js";
 import { readSignalCount } from "./signal-count.js";
 import { channelKey } from "./signal-token.js";
+import { TrainEvent } from "./train-event.js";
 import {
   addToTable,
   createTable,
@@ -361,6 +362,10 @@ function finish(session, id) {
 }
 
 export class EventCombinator {
+  static get Train() {
+    return TrainEvent;
+  }
+
   constructor(config) {
     if (!config || typeof config !== "object" || Array.isArray(config)) {
       throw new ConfigError("invalid-event-config", "EventCombinator принимает объект настроек");

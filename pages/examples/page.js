@@ -1,5 +1,6 @@
 /** Страница примеров: относительные ссылки и диагностика отсутствующего ресурса. */
 
+import { trainExampleDraft } from "../../src/train-example.js";
 import { EVENT_DEMO } from "../release.js";
 
 const body = document.querySelector("#demo-rows");
@@ -13,7 +14,7 @@ function cell(text, label) {
   return item;
 }
 
-function addRow(title, kinds, expect, href) {
+function addRow(title, kinds, expect, href, fileName) {
   const row = document.createElement("tr");
   row.className = "fl-demo-row";
   const name = document.createElement("td");
@@ -23,7 +24,8 @@ function addRow(title, kinds, expect, href) {
   const link = document.createElement("a");
   link.className = "fl-demo-open";
   link.href = href;
-  link.textContent = "Открыть";
+  link.textContent = fileName ? "Скачать проект" : "Открыть";
+  if (fileName) link.download = fileName;
   name.append(label, link);
   row.append(name, cell(kinds, "Устройства"), cell(expect, "Ожидание"));
   body.append(row);
@@ -42,6 +44,14 @@ async function loadDemos() {
       EVENT_DEMO.kinds,
       EVENT_DEMO.expect,
       "../event/index.html",
+    );
+    const trainFile = new Blob([trainExampleDraft()], { type: "application/json" });
+    addRow(
+      "Поезда с прерываниями",
+      "Два события поездов, глобальные сети",
+      "Погрузка и поездка в депо начинаются на тике 2. Откройте файл через «Загрузить копию» в редакторе.",
+      URL.createObjectURL(trainFile),
+      "f-logic-trains.json",
     );
     status.textContent = "Готово";
     status.dataset.state = "ready";

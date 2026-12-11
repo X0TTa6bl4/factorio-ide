@@ -69,7 +69,7 @@ test("примеры открываются со своей страницы и 
       await page.getByRole("button", { name: "Меню" }).click();
       assert.equal(await page.getByRole("link", { name: "Документация" }).count(), 1);
       await page.keyboard.press("Escape");
-      assert.equal(await page.locator("#demo-rows tr").count(), 8);
+      assert.equal(await page.locator("#demo-rows tr").count(), 9);
       const resources = await page.evaluate(() => performance.getEntriesByType("resource").map((entry) => entry.name));
       assert.equal(resources.some((name) => name.includes("/pages/examples/page.js")), true);
       assert.equal(resources.some((name) => name.includes("/ui/styles/tokens.css")), true);
@@ -87,6 +87,30 @@ test("примеры открываются со своей страницы и 
     } finally {
       await page.close();
     }
+  }
+});
+
+test("пример поездов скачивается и исполняется в редакторе через Worker", { timeout: 60_000 }, async () => {
+  const { page, errors } = await openIndex("/pages/examples/");
+  try {
+    const downloaded = page.waitForEvent("download");
+    await page.getByRole("link", { name: "Скачать проект" }).click();
+    const file = await downloaded;
+    assert.equal(file.suggestedFilename(), "f-logic-trains.json");
+
+    await page.goto(`http://127.0.0.1:${port}/`);
+    await page.locator("#document").waitFor();
+    page.on("dialog", (dialog) => dialog.accept());
+    await page.locator("[data-draft-file]").setInputFiles(await file.path());
+    await page.locator("[data-work-view='events']").click();
+    await page.waitForFunction(() => document.querySelector("#event-source")?.value.includes("TrainTwo {"));
+    for (let tick = 0; tick <= 2; tick += 1) await stepTo(page, tick);
+    const reserved = page.locator("#live-signals tr[data-network='green_train_status'][data-value='2']");
+    await reserved.first().waitFor({ state: "attached" });
+    assert.equal(await reserved.count(), 2);
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
   }
 });
 

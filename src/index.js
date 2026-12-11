@@ -47,6 +47,7 @@ export { Constant } from "./constant.js";
 export { Lamp } from "./lamp.js";
 export { Selector } from "./selector.js";
 export { Station, Train } from "./train.js";
+export { TrainEvent } from "./train-event.js";
 export { Storage } from "./storage.js";
 export { EventCombinator, Network, bindDeclaredFields } from "./event.js";
 export { createWorkerExecutor } from "./event-host.js";
