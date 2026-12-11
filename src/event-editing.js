@@ -8,7 +8,9 @@ import { isSignalToken } from "./signal-token.js";
 
 const CLOSERS = { "{": "}", "(": ")", "[": "]" };
 const CONTROL = /^(if|for|while|switch|catch|with)$/u;
-
+const BLOCK_KEYWORD = /^(else|try|finally|do)$/u;
+const DECL_BEFORE_BRACE = /^(?:const|let|var)$/u;
+const EXPRESSION_BEFORE_BRACE = /^(?:return|throw|new|typeof|void|delete|case|in|of|instanceof|await|yield|import|export)$/u;
 function track(stack, token) {
   if (token.kind !== "code") return;
   if (Object.hasOwn(CLOSERS, token.text)) stack.push(CLOSERS[token.text]);
@@ -36,9 +38,176 @@ export function eventLineBreak(text, start, end) {
   };
 }
 
-export function formatEventSource(text, selection) {
-  const stack = [];
+function codeTokenIndexBefore(tokens, index) {
+  for (let cursor = index - 1; cursor >= 0; cursor -= 1) {
+    if (tokens[cursor].kind === "code") return cursor;
+  }
+  return -1;
+}
+
+function codeTokenBefore(tokens, index) {
+  const at = codeTokenIndexBefore(tokens, index);
+  return at >= 0 ? tokens[at] : null;
+}
+
+function codeTokenIndexAfter(tokens, index) {
+  for (let cursor = index + 1; cursor < tokens.length; cursor += 1) {
+    if (tokens[cursor].kind === "code") return cursor;
+  }
+  return -1;
+}
+
+const CONTINUATION_AFTER_CLOSE = /^(?:else|catch|finally|while)$/u;
+
+function isArrowBeforeBrace(tokens, openIndex) {
+  const gt = codeTokenIndexBefore(tokens, openIndex);
+  if (gt < 0 || tokens[gt].text !== ">") return false;
+  const eq = codeTokenIndexBefore(tokens, gt);
+  return eq >= 0 && tokens[eq].text === "=";
+}
+
+function blockHeaderKind(tokens, openIndex) {
+  if (isArrowBeforeBrace(tokens, openIndex)) return "arrow";
+  const previous = codeTokenBefore(tokens, openIndex);
+  if (!previous) return "block";
+  if (CONTROL.test(previous.text) || BLOCK_KEYWORD.test(previous.text)) return previous.text;
+  if (previous.text === ")") return "group";
+  return "block";
+}
+
+function offsetInsideOpaqueToken(tokens, offset) {
+  return tokens.some((token) => (token.kind === "literal" || token.kind === "comment")
+    && token.start <= offset && offset < token.end);
+}
+
+function innerHasSignificantLineBreak(text, tokens, openEnd, close) {
+  const inner = text.slice(openEnd, close);
+  if (!/\r?\n/u.test(inner)) return false;
+  for (const match of inner.matchAll(/\r?\n/g)) {
+    const at = openEnd + match.index;
+    if (!offsetInsideOpaqueToken(tokens, at)) return true;
+  }
+  return false;
+}
+
+function gapHasOpaqueBetween(text, tokens, start, end) {
+  return tokens.some((token) => (token.kind === "literal" || token.kind === "comment")
+    && token.start < end && token.end > start);
+}
+
+function joinLineBeforeBrace(text, tokens, openStart) {
+  const openLine = lineStartAt(text, openStart);
+  if (text.slice(openLine, openStart).trim() !== "") return null;
+  if (gapHasOpaqueBetween(text, tokens, openLine, openStart)) return null;
+  const headerStart = openLine > 0 ? lineStartAt(text, openLine - 1) : 0;
+  const headerSlice = text.slice(headerStart, openLine);
+  if (/\/\/[^\n\r]*/u.test(headerSlice)) return null;
+  let boundary = openLine;
+  if (boundary > 0 && text[boundary - 1] === "\n") boundary -= 1;
+  if (boundary > 0 && text[boundary - 1] === "\r") boundary -= 1;
+  const headerLine = lineStartAt(text, boundary);
+  const headerTail = text.slice(headerLine, boundary);
+  if (headerTail.trim() === "") return null;
+  return { start: boundary, end: openStart, value: " " };
+}
+
+function switchStatementIndent(tokens, index) {
+  for (let cursor = codeTokenIndexBefore(tokens, index); cursor >= 0; cursor = codeTokenIndexBefore(tokens, cursor)) {
+    const token = tokens[cursor];
+    if (token.text === "{" || token.text === "}") return 0;
+    if (token.text === "case" || token.text === "default") return 1;
+  }
+  return 0;
+}
+
+function joinContinuationAfterClose(text, tokens, closeIndex, headerKind) {
+  const nextIndex = codeTokenIndexAfter(tokens, closeIndex);
+  if (nextIndex < 0) return null;
+  const next = tokens[nextIndex];
+  if (!CONTINUATION_AFTER_CLOSE.test(next.text)) return null;
+  if (next.text === "while" && headerKind !== "do") return null;
+  const close = tokens[closeIndex];
+  const gap = text.slice(close.end, next.start);
+  if (!/\r?\n/u.test(gap)) return null;
+  if (gapHasOpaqueBetween(text, tokens, close.end, next.start)) return null;
+  return { start: close.end, end: next.start, value: " " };
+}
+
+function lineStartAt(text, offset) {
+  return offset === 0 ? 0 : text.lastIndexOf("\n", offset - 1) + 1;
+}
+
+function lineEndAt(text, offset) {
+  const next = text.indexOf("\n", offset);
+  return next === -1 ? text.length : next;
+}
+
+function isBlockBraceOpen(tokens, openIndex) {
+  const previous = codeTokenBefore(tokens, openIndex);
+  if (!previous) return true;
+  if (isArrowBeforeBrace(tokens, openIndex)) return true;
+  if (previous.text === ")" || previous.text === "=>") return true;
+  if (DECL_BEFORE_BRACE.test(previous.text) || EXPRESSION_BEFORE_BRACE.test(previous.text)) return false;
+  if (CONTROL.test(previous.text) || BLOCK_KEYWORD.test(previous.text)) return true;
+  if (/^[A-Za-z_$][\w$]*$/u.test(previous.text)) return true;
+  return false;
+}
+
+function collectBraceLayoutEdits(text, tokens) {
   const edits = [];
+  const stack = [];
+  for (let index = 0; index < tokens.length; index += 1) {
+    const token = tokens[index];
+    if (token.kind !== "code") continue;
+    if (token.text === "{") {
+      const block = isBlockBraceOpen(tokens, index);
+      stack.push({
+        open: token.start,
+        openEnd: token.end,
+        openIndex: index,
+        block,
+        headerKind: block ? blockHeaderKind(tokens, index) : null,
+        depth: stack.filter((frame) => frame.block).length,
+      });
+      continue;
+    }
+    if (token.text !== "}" || stack.length === 0) continue;
+    const frame = stack.pop();
+    if (!frame?.block) continue;
+    const close = token.start;
+    const inner = text.slice(frame.openEnd, close);
+    if (!inner.trim()) continue;
+    if (!innerHasSignificantLineBreak(text, tokens, frame.openEnd, close)) continue;
+    const headerIndent = "\t".repeat(frame.depth);
+    const bodyIndent = "\t".repeat(frame.depth + 1);
+    const headerJoin = joinLineBeforeBrace(text, tokens, frame.open);
+    if (headerJoin) edits.push(headerJoin);
+    const openLineEnd = lineEndAt(text, frame.open);
+    const openTail = text.slice(frame.openEnd, openLineEnd);
+    const openTailBody = openTail.replace(/^[ \t]*/, "");
+    if (openTailBody !== ""
+      && !openTailBody.startsWith("//")
+      && !openTailBody.startsWith("/*")) {
+      const trimEnd = frame.openEnd + (openTail.match(/^[ \t]*/u)?.[0].length ?? 0);
+      edits.push({ start: frame.openEnd, end: trimEnd, value: `\n${bodyIndent}` });
+    }
+    const closeLine = lineStartAt(text, close);
+    const beforeClose = text.slice(closeLine, close);
+    const closePrefix = beforeClose.trimEnd();
+    if (closePrefix !== "" && closePrefix !== "}") {
+      const boundary = closeLine + beforeClose.trimEnd().length;
+      edits.push({ start: boundary, end: close, value: `\n${headerIndent}` });
+    }
+    const continuation = joinContinuationAfterClose(text, tokens, index, frame.headerKind);
+    if (continuation) edits.push(continuation);
+  }
+  return edits;
+}
+
+export function formatEventSource(text, selection) {
+  const tokens = eventSourceTokens(text);
+  const stack = [];
+  const edits = [...collectBraceLayoutEdits(text, tokens)];
   let previous = null;
   function trimTrailing(start, end, final = false) {
     const gap = text.slice(start, end);
@@ -48,20 +217,32 @@ export function formatEventSource(text, selection) {
       edits.push({ start: at, end: at + match[0].length, value: "" });
     }
   }
-  for (const token of eventSourceTokens(text)) {
+  let tokenIndex = 0;
+  for (const token of tokens) {
+    while (tokenIndex < tokens.length && tokens[tokenIndex] !== token) tokenIndex += 1;
     const line = token.start === 0 ? 0 : text.lastIndexOf("\n", token.start - 1) + 1;
     const prefix = text.slice(line, token.start);
     const from = previous?.end ?? 0;
     trimTrailing(from, token.start);
     if (/^[ \t]*$/u.test(prefix)) {
       const closes = token.kind === "code" && token.text === stack.at(-1);
-      const level = Math.max(0, stack.length - Number(closes));
+      const blockFrames = stack.filter((close) => close === "}").length;
+      let level = blockFrames;
+      if (closes) {
+        level = token.text === "}"
+          ? Math.max(0, blockFrames - 1)
+          : Math.max(0, stack.length - 1);
+      }
+      if (token.text !== "}") level += switchStatementIndent(tokens, tokenIndex);
       const indent = "\t".repeat(level);
       if (prefix !== indent) edits.push({ start: line, end: token.start, value: indent });
     } else if (previous?.kind === "code" && token.kind === "code") {
       const gap = text.slice(from, token.start);
       const blockHead = previous.text === ")" || /^[A-Za-z_$][\w$]*$/u.test(previous.text);
-      const space = (token.text === "(" && CONTROL.test(previous.text)) || (token.text === "{" && blockHead);
+      const afterClose = previous.text === "}" && CONTINUATION_AFTER_CLOSE.test(token.text);
+      const space = afterClose
+        || (token.text === "(" && CONTROL.test(previous.text))
+        || (token.text === "{" && blockHead);
       if (space && gap !== " " && /^[ \t]*$/u.test(gap)) {
         edits.push({ start: from, end: token.start, value: " " });
       }
@@ -70,6 +251,7 @@ export function formatEventSource(text, selection) {
     previous = token;
   }
   trimTrailing(previous?.end ?? 0, text.length, true);
+  edits.sort((left, right) => left.start - right.start || left.end - right.end);
   let value = "";
   let offset = 0;
   for (const edit of edits) {

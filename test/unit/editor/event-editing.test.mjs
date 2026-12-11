@@ -2,6 +2,149 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { eventLineBreak, formatEventSource, inspectEventSource } from "../../../src/event-editing.js";
 
+test("границы многострочного блока форматируются за один проход", () => {
+  const minimal = "if (ready) {\n\twork() }\n";
+  const minimalNeat = "if (ready) {\n\twork()\n}\n";
+  const first = formatEventSource(minimal, { start: 0, end: 0 });
+  assert.equal(first.text, minimalNeat);
+  assert.deepEqual(formatEventSource(first.text, first), first);
+
+  for (const spaced of ["if (ready) {\n\twork()  }\n", "if (ready) {\n\twork()\t }\n", "if (ready) {\n\twork() \t }\n"]) {
+    const neat = formatEventSource(spaced, { start: 0, end: 0 });
+    assert.equal(neat.text, minimalNeat);
+    assert.deepEqual(formatEventSource(neat.text, neat), neat);
+  }
+
+  const elseBranch = "if (ready) {\n\twork() } else {\n\trecover()\n}";
+  const elseNeat = "if (ready) {\n\twork()\n} else {\n\trecover()\n}";
+  const elseFormatted = formatEventSource(elseBranch, { start: 0, end: 0 });
+  assert.equal(elseFormatted.text, elseNeat);
+  assert.deepEqual(formatEventSource(elseFormatted.text, elseFormatted), elseFormatted);
+
+  const nested = "if (outer) { if (inner) {\n\t\twork() }}";
+  const nestedNeat = "if (outer) {\n\tif (inner) {\n\t\twork()\n\t}\n}";
+  const nestedFormatted = formatEventSource(nested, { start: 0, end: 0 });
+  assert.equal(nestedFormatted.text, nestedNeat);
+  assert.deepEqual(formatEventSource(nestedFormatted.text, nestedFormatted), nestedFormatted);
+
+  const workToken = "work";
+  const braceRaw = "if (ready) {\n\twork() }\n";
+  const workStart = braceRaw.indexOf(workToken);
+  const workEnd = workStart + workToken.length;
+  const workSelected = formatEventSource(braceRaw, { start: workStart, end: workEnd });
+  assert.equal(workSelected.text, minimalNeat);
+  assert.equal(workSelected.text.slice(workSelected.start, workSelected.end), workToken);
+  assert.deepEqual(formatEventSource(workSelected.text, workSelected), workSelected);
+
+  const afterWork = braceRaw.lastIndexOf(")") + 1;
+  const caretAfterWork = formatEventSource(braceRaw, { start: afterWork, end: afterWork });
+  assert.equal(caretAfterWork.text, minimalNeat);
+  assert.equal(caretAfterWork.text.slice(0, caretAfterWork.start), "if (ready) {\n\twork()");
+  assert.deepEqual(formatEventSource(caretAfterWork.text, caretAfterWork), caretAfterWork);
+
+  const braceAt = braceRaw.lastIndexOf("}");
+  const caretAfterBrace = formatEventSource(braceRaw, { start: braceAt, end: braceAt });
+  assert.equal(caretAfterBrace.text, minimalNeat);
+  const neatBraceAt = minimalNeat.indexOf("}");
+  assert.equal(caretAfterBrace.start, neatBraceAt);
+  assert.equal(caretAfterBrace.end, neatBraceAt);
+  assert.deepEqual(formatEventSource(caretAfterBrace.text, caretAfterBrace), caretAfterBrace);
+
+  const already = formatEventSource(minimalNeat, { start: 0, end: 0 });
+  assert.deepEqual(already, { text: minimalNeat, start: 0, end: 0 });
+});
+
+test("многострочные блоки переносят закрывающую скобку и цепочки else", () => {
+  const raw = [
+    "if (resourceOpen && trainOpen) {",
+    "\tNetwork.green_loading_stop_commands.set(L, 1)} else {",
+    "\tNetwork.green_loading_stop_commands.set(L, 0)",
+    "}",
+  ].join("\n");
+  const neat = [
+    "if (resourceOpen && trainOpen) {",
+    "\tNetwork.green_loading_stop_commands.set(L, 1)",
+    "} else {",
+    "\tNetwork.green_loading_stop_commands.set(L, 0)",
+    "}",
+  ].join("\n");
+  const formatted = formatEventSource(raw, { start: 0, end: 0 });
+  assert.equal(formatted.text, neat);
+  assert.deepEqual(formatEventSource(formatted.text, formatted), formatted);
+
+  const nested = [
+    "Block {",
+    "\tbefore() {",
+    "\t\tif (this.tick === 2) { Network.green_1.set(Signal.Signals.signal_A, 1)",
+    "\t\t}",
+    "\t}",
+    "}",
+  ].join("\n");
+  const nestedNeat = [
+    "Block {",
+    "\tbefore() {",
+    "\t\tif (this.tick === 2) {",
+    "\t\t\tNetwork.green_1.set(Signal.Signals.signal_A, 1)",
+    "\t\t}",
+    "\t}",
+    "}",
+  ].join("\n");
+  assert.equal(formatEventSource(nested, { start: 0, end: 0 }).text, nestedNeat);
+
+  const inline = "if (true) { return 1; }";
+  assert.equal(formatEventSource(inline, { start: 0, end: 0 }).text, "if (true) { return 1; }");
+
+  const literal = [
+    "Block {",
+    "\tbefore() {",
+    "\t\tconst row = { a: 1, b: `{${1}}` };",
+    "\t}",
+    "}",
+  ].join("\n");
+  assert.equal(formatEventSource(literal, { start: 0, end: 0 }).text, literal);
+
+  const destruct = [
+    "Block {",
+    "\tbefore() {",
+    "\t\tconst { signal_A } = rows[0];",
+    "\t\tconst ratio = { a: 1 }.a / 2;",
+    "\t}",
+    "}",
+  ].join("\n");
+  assert.equal(formatEventSource(destruct, { start: 0, end: 0 }).text, destruct);
+
+  const trailing = [
+    "Block {",
+    "\tbefore() {",
+    "\t\ttry {",
+    "\t\t\trun();",
+    "\t\t} catch (error) {",
+    "\t\t\tfail(error);",
+    "\t\t}",
+    "\t}",
+    "}",
+  ].join("\n");
+  const messyTry = [
+    "Block {",
+    "\tbefore() {",
+    "\t\ttry {",
+    "\t\t\trun();} catch (error) {",
+    "\t\t\tfail(error);",
+    "\t\t}",
+    "\t}",
+    "}",
+  ].join("\n");
+  assert.equal(formatEventSource(messyTry, { start: 0, end: 0 }).text, trailing);
+
+  const empty = "Block {\n\tbefore() {}\n}";
+  assert.equal(formatEventSource(empty, { start: 0, end: 0 }).text, empty);
+
+  const partial = "Block {\n\tbefore() {\n\t\tif (ready) {";
+  const opened = formatEventSource(partial, { start: partial.length, end: partial.length });
+  assert.equal(opened.text, "Block {\n\tbefore() {\n\t\tif (ready) {");
+  assert.equal(opened.start, opened.text.length);
+});
+
 test("форматирование правит пробелы вне литералов и сохраняет место каретки", () => {
   const text = "Block { \t\n  before(){  \nif(true) /[{}]/.test(`a\n  b`);\n}\n}  ";
   const start = text.indexOf("before");
@@ -174,6 +317,141 @@ test("проверка сценария отмечает неверный пут
   const [south] = inspectEventSource(located);
   assert.equal(south.block, "South");
   assert.equal(located.slice(south.range.start, south.range.end), "Signal");
+});
+
+function assertFormatCase(raw, neat, selection = { start: 0, end: 0 }) {
+  const formatted = formatEventSource(raw, selection);
+  assert.equal(formatted.text, neat);
+  assert.deepEqual(formatEventSource(formatted.text, formatted), formatted);
+}
+
+test("многострочные блоки выравнивают заголовки, продолжения и стрелки", () => {
+  assertFormatCase(
+    "if (ready)\n{\n\twork()\n}\nelse {\n\trecover()\n}",
+    "if (ready) {\n\twork()\n} else {\n\trecover()\n}",
+  );
+  assertFormatCase(
+    "if (ready)  \n{\n\twork()\n}\nelse {\n\trecover()\n}",
+    "if (ready) {\n\twork()\n} else {\n\trecover()\n}",
+  );
+  assertFormatCase(
+    "if (ready) {\n\n\twork()\n}\nelse {\n\trecover()\n}",
+    "if (ready) {\n\n\twork()\n} else {\n\trecover()\n}",
+  );
+  assertFormatCase(
+    "if (a) {\n\ta()\n}\nelse if (retry)\n{\n\tb()\n}",
+    "if (a) {\n\ta()\n} else if (retry) {\n\tb()\n}",
+  );
+  assertFormatCase(
+    "if (ready) {\n\twork()}else{\n\trecover()\n}",
+    "if (ready) {\n\twork()\n} else {\n\trecover()\n}",
+  );
+  assertFormatCase(
+    "items.forEach(() => { work()\n})",
+    "items.forEach(() => {\n\twork()\n})",
+  );
+  assertFormatCase(
+    "items.forEach(x => {\n\tx()\n})",
+    "items.forEach(x => {\n\tx()\n})",
+  );
+  assertFormatCase(
+    "items.forEach(() => ({ value: 1 }))",
+    "items.forEach(() => ({ value: 1 }))",
+  );
+  assertFormatCase(
+    [
+      "Block {",
+      "\tmain() {",
+      "\t\titems.forEach(() => { inner.forEach(() => { x()\n}) })",
+      "\t}",
+      "}",
+    ].join("\n"),
+    [
+      "Block {",
+      "\tmain() {",
+      "\t\titems.forEach(() => {",
+      "\t\t\tinner.forEach(() => {",
+      "\t\t\t\tx()",
+      "\t\t\t})",
+      "\t\t})",
+      "\t}",
+      "}",
+    ].join("\n"),
+  );
+  assertFormatCase(
+    "try\n{\n\twork()}\ncatch\n{\n\trecover()}\nfinally\n{\n\tcleanup()}",
+    "try {\n\twork()\n} catch {\n\trecover()\n} finally {\n\tcleanup()\n}",
+  );
+  assertFormatCase(
+    "try {\n\trun();} catch (error) {\n\tfail(error);\n}",
+    "try {\n\trun();\n} catch (error) {\n\tfail(error);\n}",
+  );
+  assertFormatCase(
+    "while (ready)\n{\n\twork()\n}",
+    "while (ready) {\n\twork()\n}",
+  );
+  assertFormatCase(
+    "for (;;)\n{\n\twork()\n}",
+    "for (;;) {\n\twork()\n}",
+  );
+  assertFormatCase(
+    "do {\n\twork()\n}\nwhile (ready)",
+    "do {\n\twork()\n} while (ready)",
+  );
+  assertFormatCase(
+    "switch (mode)\n{\n\tcase 1:\n\t\twork();\n}",
+    "switch (mode) {\n\tcase 1:\n\t\twork();\n}",
+  );
+  assertFormatCase(
+    "if (`line\nbreak`) { work(); }",
+    "if (`line\nbreak`) { work(); }",
+  );
+  assertFormatCase(
+    "if (ready) // note\n{\n\twork()\n}",
+    "if (ready) // note\n{\n\twork()\n}",
+  );
+  assertFormatCase(
+    "if (ready) { // note\n\twork()\n}",
+    "if (ready) { // note\n\twork()\n}",
+  );
+  assertFormatCase(
+    "if (a) {\n\ta()\n} // between\nelse {\n\tb()\n}",
+    "if (a) {\n\ta()\n} // between\nelse {\n\tb()\n}",
+  );
+
+  const asiRaw = "function probe() {\nreturn\n{ value: 1 }\n}";
+  const runProbe = (source) => Function(`"use strict";\n${source}\nreturn probe();`)();
+  const before = runProbe(asiRaw);
+  const asiFormatted = formatEventSource(asiRaw, { start: 0, end: 0 });
+  assert.equal(before, undefined);
+  assert.equal(runProbe(asiFormatted.text), undefined);
+  assert.doesNotMatch(asiFormatted.text, /return \{/u);
+  assertFormatCase(asiRaw, asiFormatted.text);
+
+  const objectBlock = [
+    "Block {",
+    "\tbefore() {",
+    "\t\tconst row = { a: 1, b: `{text}` };",
+    "\t\tconst { a } = row;",
+    "\t\tconst sample = \"} else {\";",
+    "\t\tconst matched = /[{}]/.test(sample);",
+    "\t}",
+    "}",
+  ].join("\n");
+  assertFormatCase( objectBlock, objectBlock);
+
+  const partialIf = "if (x) {";
+  const partialArrow = "() => {";
+  assert.equal(formatEventSource(partialIf, { start: partialIf.length, end: partialIf.length }).text, partialIf);
+  assert.equal(formatEventSource(partialArrow, { start: partialArrow.length, end: partialArrow.length }).text, partialArrow);
+
+  const workToken = "work";
+  const braceRaw = "if (ready)\n{\n\twork()\n}";
+  const workStart = braceRaw.indexOf(workToken);
+  const workEnd = workStart + workToken.length;
+  const workSelected = formatEventSource(braceRaw, { start: workStart, end: workEnd });
+  assert.equal(workSelected.text, "if (ready) {\n\twork()\n}");
+  assert.equal(workSelected.text.slice(workSelected.start, workSelected.end), workToken);
 });
 
 test("пропуск обязательного аргумента известного вызова виден до запуска", () => {

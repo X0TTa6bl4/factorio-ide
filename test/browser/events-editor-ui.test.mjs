@@ -196,6 +196,25 @@ const PHASE_RAW = [
   "}",
 ].join("\n");
 
+const BRACE_GAP_RAW = [
+  "Block {",
+  "\tbefore() {",
+  "\t\tif (ready) {",
+  "\t\t\twork() }",
+  "\t}",
+  "}",
+].join("\n");
+
+const BRACE_GAP_NEAT = [
+  "Block {",
+  "\tbefore() {",
+  "\t\tif (ready) {",
+  "\t\t\twork()",
+  "\t\t}",
+  "\t}",
+  "}",
+].join("\n");
+
 const PHASE_NEAT = [
   "Block {",
   "\tbefore() {",
@@ -567,6 +586,65 @@ test("форматирование, Enter, история и цвет метод
     assert.match(afterEnter, /signal: Signal\.Signals\.signal_A,/);
     assert.match(afterEnter, /red_output: red_1\b/);
     assert.notEqual(afterEnter, formattedScheme);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("пробел перед переносимой скобкой не требует второго форматирования", { timeout: 60_000 }, async () => {
+  const { context, page, errors } = await openEvents(1440, 900);
+  const source = page.locator("#event-source");
+  try {
+    await source.fill(BRACE_GAP_RAW);
+    const caret = await source.evaluate((node) => {
+      const token = "work";
+      const at = node.value.indexOf(token);
+      node.focus();
+      node.setSelectionRange(at, at + token.length);
+      return { start: node.selectionStart, end: node.selectionEnd };
+    });
+    const firstFormat = await page.evaluate(() => {
+      const node = document.querySelector("#event-source");
+      let count = 0;
+      const tally = () => { count += 1; };
+      node.addEventListener("input", tally);
+      document.querySelector("#format").click();
+      node.removeEventListener("input", tally);
+      return count;
+    });
+    assert.equal(firstFormat, 1);
+    assert.equal(await source.inputValue(), BRACE_GAP_NEAT);
+    assert.equal(
+      await source.evaluate((node) => node.value.slice(node.selectionStart, node.selectionEnd)),
+      "work",
+    );
+    const secondFormat = await source.evaluate(() => {
+      const node = document.querySelector("#event-source");
+      let count = 0;
+      const tally = () => { count += 1; };
+      node.addEventListener("input", tally);
+      node.dispatchEvent(new KeyboardEvent("keydown", {
+        bubbles: true,
+        cancelable: true,
+        code: "KeyL",
+        key: "l",
+        ctrlKey: true,
+        altKey: true,
+      }));
+      node.removeEventListener("input", tally);
+      return count;
+    });
+    assert.equal(secondFormat, 0);
+    assert.equal(await source.inputValue(), BRACE_GAP_NEAT);
+    await page.locator("#undo").click();
+    assert.equal(await source.inputValue(), BRACE_GAP_RAW);
+    assert.deepEqual(await source.evaluate((node) => ({
+      start: node.selectionStart,
+      end: node.selectionEnd,
+    })), caret);
+    await page.locator("#redo").click();
+    assert.equal(await source.inputValue(), BRACE_GAP_NEAT);
     assert.deepEqual(errors, []);
   } finally {
     await context.close();

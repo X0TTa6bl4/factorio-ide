@@ -884,6 +884,25 @@ const ARRIVAL_REPLACED_RAW = [
   "}",
 ].join("\n");
 
+const BRACE_GAP_RAW = [
+  "export class Gap extends EventCombinator {",
+  "main(){",
+  "if (ready) {",
+  "work() }",
+  "}",
+  "}",
+].join("\n");
+
+const BRACE_GAP_NEAT = [
+  "export class Gap extends EventCombinator {",
+  "\tmain() {",
+  "\t\tif (ready) {",
+  "\t\t\twork()",
+  "\t\t}",
+  "\t}",
+  "}",
+].join("\n");
+
 const FORMAT_NEAT = [
   "Block {",
   "\tbefore() {",
@@ -898,6 +917,69 @@ const FORMAT_NEAT = [
   "\t}",
   "}",
 ].join("\n");
+
+test("пробел перед переносимой скобкой не требует второго форматирования", { timeout: 60_000 }, async () => {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  const errors = track(page);
+  const area = page.locator("#script-source");
+  try {
+    await page.goto(`http://127.0.0.1:${port}/factorio-ide/pages/event/`);
+    await area.waitFor();
+    await area.fill(BRACE_GAP_RAW);
+    const caret = await area.evaluate((node) => {
+      const token = "work";
+      const at = node.value.indexOf(token);
+      node.focus();
+      node.setSelectionRange(at, at + token.length);
+      return { start: node.selectionStart, end: node.selectionEnd };
+    });
+    const firstFormat = await area.evaluate(() => {
+      let count = 0;
+      const tally = () => { count += 1; };
+      const node = document.querySelector("#script-source");
+      node.addEventListener("input", tally);
+      document.querySelector("[data-event-format]").click();
+      node.removeEventListener("input", tally);
+      return count;
+    });
+    assert.equal(firstFormat, 1);
+    assert.equal(await area.inputValue(), BRACE_GAP_NEAT);
+    assert.equal(
+      await area.evaluate((node) => node.value.slice(node.selectionStart, node.selectionEnd)),
+      "work",
+    );
+    const repeatInputs = await area.evaluate(() => {
+      let count = 0;
+      const tally = () => { count += 1; };
+      const node = document.querySelector("#script-source");
+      node.addEventListener("input", tally);
+      node.dispatchEvent(new KeyboardEvent("keydown", {
+        bubbles: true,
+        cancelable: true,
+        code: "KeyL",
+        key: "l",
+        ctrlKey: true,
+        altKey: true,
+      }));
+      node.removeEventListener("input", tally);
+      return count;
+    });
+    assert.equal(repeatInputs, 0);
+    assert.equal(await area.inputValue(), BRACE_GAP_NEAT);
+    await page.keyboard.press("Control+z");
+    assert.equal(await area.inputValue(), BRACE_GAP_RAW);
+    assert.deepEqual(await area.evaluate((node) => ({
+      start: node.selectionStart,
+      end: node.selectionEnd,
+    })), caret);
+    await page.keyboard.press("Control+Shift+z");
+    assert.equal(await area.inputValue(), BRACE_GAP_NEAT);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
 
 test("redo после insertReplacementText не подменяется снимком формата", { timeout: 60_000 }, async () => {
   const context = await browser.newContext();
