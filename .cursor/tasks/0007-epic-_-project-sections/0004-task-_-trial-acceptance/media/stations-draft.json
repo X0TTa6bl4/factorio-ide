@@ -15,9 +15,9 @@
       "id": "s1",
       "type": "section",
       "name": "Main",
-      "scheme": "Constant({\n\tenabled: true,\n\tsignals: [{ signal: Signal.Signals.signal_clock, constant: 1 }],\n\tred_output: red_1\n})\n\nDecider({\n\tred_input: red_1,\n\tred_output: red_1,\n\tconditions: [{\n\t\tleft_operand: { red: true, green: false, signal: Signal.Signals.signal_clock },\n\t\tright_operand: { constant: 60 },\n\t\toperation: Decider.Operation.LTE\n\t}],\n\twhen_true: [{ red: true, green: false, signal: Signal.Signals.signal_clock }]\n})\n",
+      "scheme": "Constant(\n\tenabled: true,\n\tsignals: [{ signal: Signal.Signals.signal_clock, constant: 1 }],\n\tred_output: red_1\n)\n\nDecider(\n\tred_input: red_1,\n\tred_output: red_1,\n\tconditions: [{\n\t\tleft_operand: { red: true, green: false, signal: Signal.Signals.signal_clock },\n\t\tright_operand: { constant: 60 },\n\t\toperation: Decider.Operation.LTE\n\t}],\n\twhen_true: [{ red: true, green: false, signal: Signal.Signals.signal_clock }]\n)\n",
       "scenario": {
-        "source": "Block {\n  before() {\n  }\n\n  after() {\n  }\n}\n",
+        "source": "Block {\n  main() {\n  }\n}\n",
         "everyTick": true,
         "inputChanged": false,
         "stateText": "{}",
@@ -27,7 +27,7 @@
         "migrated": true,
         "selected": null,
         "pending": {
-          "source": "Block {\n  before() {\n  }\n\n  after() {\n  }\n}\n",
+          "source": "Block {\n  main() {\n  }\n}\n",
           "everyTick": true,
           "inputChanged": false,
           "stateText": "{}",
