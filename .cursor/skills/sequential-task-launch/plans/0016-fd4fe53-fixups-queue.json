@@ -1,0 +1,16 @@
+{
+  "description": "Эпик 0016/0006 после fd4fe53: 0319–0321 завершены субагентами (HEAD 8c57e27). Очередь пуста; gate test:full ≤7 открыт — нужен новый fix-up или поручение, не автозапуск.",
+  "phases": [
+    {
+      "epic": "0016",
+      "mode": "explicit",
+      "order": "explicit",
+      "tasks": ["0006"]
+    }
+  ],
+  "fixup_sequence": [
+    "0319-verify-command-identity-and-failure-phase.md",
+    "0320-reject-reload-in-event-retry-test.md",
+    "0321-recapture-acceptance-on-fixed-revision.md"
+  ]
+}
