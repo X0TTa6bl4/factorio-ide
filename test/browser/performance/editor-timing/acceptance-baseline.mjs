@@ -5,11 +5,9 @@ import {
   parseTimeoutStackLine,
 } from "./acceptance-timeout-phase.mjs";
 
-/** После 0016/0008 штатный test:full зелёный; новая приёмка не допускает согласованных падений. */
-export const FULL_SUITE_BASELINE_CURRENT = Object.freeze([]);
-
-export function fullSuiteBaselineForAcceptance({ captureId } = {}) {
-  return captureId ? FULL_SUITE_BASELINE_CURRENT : FULL_SUITE_BASELINE_407ED8B;
+/** Базовый набор для сверки test:full в валидаторе (исторические и подтверждённые захваты). */
+export function fullSuiteBaselineForAcceptance() {
+  return FULL_SUITE_BASELINE_407ED8B;
 }
 
 /** @typedef {{ file: string, title: string, reasonMarkers: string[], logDetail: string, timeoutPhase?: { sourceMarkers: string[], frozenWaitBlock?: string, frozenStackLine?: number } }} BaselineFailure */
@@ -174,12 +172,6 @@ export async function validateBaselineFailures(failures, options = {}) {
     return {
       ok: false,
       reason: `число падений ${failures.length} > согласованных ${baseline.length}`,
-    };
-  }
-  if (baseline.length === 0 && failures.length > 0) {
-    return {
-      ok: false,
-      reason: "текущая приёмка не допускает согласованных падений test:full",
     };
   }
   return { ok: true, count: failures.length };

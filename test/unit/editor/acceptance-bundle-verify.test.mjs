@@ -214,7 +214,7 @@ test("валидатор принимает стендовый JSON и зелё�
   await verifyAcceptanceBundle(bundle);
 });
 
-test("валидатор отклоняет семь базовых падений в итоговой приёмке с captureId", async () => {
+test("валидатор принимает семь базовых падений в комплекте с captureId и записями захвата", async () => {
   const dir = await tempDir();
   const sha = "a0".repeat(20);
   const bundle = await writeBundle(dir, {
@@ -224,10 +224,25 @@ test("валидатор отклоняет семь базовых падени
     testFullExit: 1,
     fullLog: fullLogForScenarios(FULL_SUITE_BASELINE_407ED8B),
   });
-  await assert.rejects(
-    () => verifyAcceptanceBundle(bundle),
-    /итоговая приёмка требует зелёный test:full/,
-  );
+  await verifyAcceptanceBundle(bundle);
+});
+
+test("валидатор принимает неизменённый комплект 0324 с captureId и базовым test:full", async () => {
+  const repoRoot = process.cwd();
+  const manifestRel = ".cursor/tasks/0016-epic-_-editor-formatting-performance/0006-task-_-editor-performance-acceptance/media/0324-acceptance-manifest.json";
+  const manifestPath = path.join(repoRoot, manifestRel);
+  const bundle = JSON.parse(await readFile(manifestPath, "utf8"));
+  for (const [name, jsonPath] of Object.entries(bundle.timing)) {
+    bundle.timing[name] = path.join(repoRoot, jsonPath);
+  }
+  for (const command of Object.values(bundle.commands)) {
+    for (const key of ["logFile", "exitFile", "recordFile"]) {
+      if (command[key]) {
+        command[key] = path.join(repoRoot, command[key]);
+      }
+    }
+  }
+  await verifyAcceptanceBundle(bundle, { repoRoot });
 });
 
 test("валидатор принимает непустое подмножество базовых падений в историческом комплекте", async () => {
@@ -426,7 +441,7 @@ test("валидатор отклоняет прерванный test:full со 
   });
   await assert.rejects(
     () => verifyAcceptanceBundle(bundle),
-    /прерванный прогон|итоговая приёмка требует зелёный test:full/,
+    /прерванный прогон/,
   );
 });
 

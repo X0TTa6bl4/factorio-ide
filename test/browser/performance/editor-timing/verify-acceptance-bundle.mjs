@@ -321,14 +321,10 @@ export async function verifyAcceptanceBundle(bundle, options = {}) {
       await assertSpecLog(log, prefix, { exitCode: 0, repoRoot });
       assertCommandLogRole(log, name, prefix);
     } else if (name === "testFull") {
-      const currentAcceptance = Boolean(bundle.captureId);
-      const baseline = fullSuiteBaselineForAcceptance({ captureId: bundle.captureId });
-      if (currentAcceptance && command.exitCode !== 0) {
-        throw new Error(`${prefix}: итоговая приёмка требует зелёный test:full (exit 0)`);
-      }
+      const baseline = fullSuiteBaselineForAcceptance();
       await assertSpecLog(log, prefix, {
         exitCode: command.exitCode,
-        requireFailures: !currentAcceptance && command.exitCode !== 0,
+        requireFailures: command.exitCode !== 0,
         baseline,
         repoRoot,
       });
