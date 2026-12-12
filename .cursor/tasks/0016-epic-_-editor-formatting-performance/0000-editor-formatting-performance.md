@@ -110,3 +110,7 @@ updated: 2026-12-12
 Fix-up 0006–0008 и родительская [0007](0007-task-_-event-block-brace-layout/0000-event-block-brace-layout.md) закрыты: [0006-0008-formatter-review-proof](0007-task-_-event-block-brace-layout/media/0006-0008-formatter-review-proof.md) на `c4e81d2` (рабочая копия), `test:full` **914/7**, валидатор **ok**.
 
 [Fix-up 0007/0009](0007-task-_-event-block-brace-layout/0009-verify-exact-signal-and-recapture-acceptance.md) закрыт: [0009-u03-and-final-acceptance](0007-task-_-event-block-brace-layout/media/0009-u03-and-final-acceptance.md) на `cd83a27`, `test:full` **914/7**, `captureId` `0009-cd83a275bea0-2026-12-12T13-00-07-000Z`. [Очистка устаревших проверок 0008](0008-task-_-retire-obsolete-browser-checks/0000-retire-obsolete-browser-checks.md) закрыта: [verification](0008-task-_-retire-obsolete-browser-checks/media/verification.md), `test:full` **921/0** на `501b4fe`. Новая приёмка ожидает зелёный `test:full`; `FULL_SUITE_BASELINE_407ED8B` остаётся историческим для валидатора.
+
+[Fix-up 0008/0001](0008-task-_-retire-obsolete-browser-checks/0001-preserve-acceptance-validator-compatibility.md) закрыт на `0cba271`: реальный комплект [0324](0006-task-_-editor-performance-acceptance/media/0324-acceptance-manifest.json) снова проходит CLI валидатора, unit **31/0**.
+
+**Закрытие эпика:** задачи **0001–0008** и все fix-up в статусе `done`. Итоговая ветка `codex/editor-formatting-performance`, HEAD после финальных коммитов закрытия; приёмка `test:full` **921/0/0** на `501b4fe`, валидатор совместим с историей `407ed8b` и с `captureId`.
