@@ -1,6 +1,6 @@
 ---
 type: fix-up
-status: planned
+status: done
 priority: medium
 created: 2026-12-10
 updated: 2026-12-10
