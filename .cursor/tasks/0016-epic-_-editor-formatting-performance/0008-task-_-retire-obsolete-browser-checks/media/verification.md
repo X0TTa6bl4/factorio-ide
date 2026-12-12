@@ -6,7 +6,7 @@
 |---|---|
 | Ветка | `codex/editor-formatting-performance` |
 | База передачи | `8c1db04` (после fix-up 0009) |
-| Итоговый SHA приёмки | *(после коммита задачи)* |
+| Итоговый SHA приёмки | `501b4fe` (`test:full` на том же дереве до коммита) |
 | `./dev/f-logic test:full` | **921 / 0 / 0** (pass / fail / cancelled), exit **0** |
 | Лог | [0008-test-full-run.log](0008-test-full-run.log), [exit](0008-test-full-run.exit) |
 | Политика baseline | `FULL_SUITE_BASELINE_CURRENT` пуст; исторический набор `407ed8b` сохранён для валидатора |
