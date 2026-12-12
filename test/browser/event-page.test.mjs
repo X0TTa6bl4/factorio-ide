@@ -1493,8 +1493,10 @@ const MATRIX_S01_CLASS = [
 
 async function assertSignalA(page, value) {
   await page.waitForFunction((expected) => {
-    const body = document.querySelector("#red-body")?.textContent ?? "";
-    return body.includes("signal-A") && body.includes(String(expected));
+    if (document.querySelector("#tick-value")?.textContent !== "1") return false;
+    const rows = document.querySelectorAll('#red-body tr[data-channel="signal-A"][data-type="virtual"]');
+    if (rows.length !== 1) return false;
+    return rows[0].querySelector("td")?.textContent === String(expected);
   }, value);
 }
 
