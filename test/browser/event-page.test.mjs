@@ -1395,3 +1395,223 @@ test("переключатели стенда — квадратные знач�
     await page.close();
   }
 });
+
+const MATRIX_F01_RAW = [
+  "export class Review extends EventCombinator {",
+  "\tmain() {",
+  "\t\tif (this.nextTick === 1) {",
+  "\t\t\tNetwork.red_1.set(Signal.Signals.signal_A, 1); } else {",
+  "\t\t\tNetwork.red_1.set(Signal.Signals.signal_A, 0);",
+  "\t\t}",
+  "\t}",
+  "}",
+].join("\n");
+
+const MATRIX_F01_NEAT = [
+  "export class Review extends EventCombinator {",
+  "\tmain() {",
+  "\t\tif (this.nextTick === 1) {",
+  "\t\t\tNetwork.red_1.set(Signal.Signals.signal_A, 1);",
+  "\t\t} else {",
+  "\t\t\tNetwork.red_1.set(Signal.Signals.signal_A, 0);",
+  "\t\t}",
+  "\t}",
+  "}",
+].join("\n");
+
+const MATRIX_E01 = [
+  "export class Review extends EventCombinator {",
+  "\tmain() {",
+  "\t\tNetwork.red_1.set(Signal.Signals.signal_A, 1) Network.red_1.set(Signal.Signals.signal_A, 2)",
+  "\t}",
+  "}",
+].join("\n");
+
+test("матрица U01: F01 формат, хоткей и undo/redo на странице событий", { timeout: 60_000 }, async () => {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  const errors = track(page);
+  const area = page.locator("#script-source");
+  try {
+    await page.goto(`http://127.0.0.1:${port}/factorio-ide/pages/event/`);
+    await area.waitFor();
+    await area.fill(MATRIX_F01_RAW);
+    const caret = await area.evaluate((node) => {
+      const token = "Signal.Signals.signal_A";
+      const at = node.value.indexOf(token);
+      node.focus();
+      node.setSelectionRange(at, at + token.length);
+      return { start: node.selectionStart, end: node.selectionEnd };
+    });
+    await page.locator("[data-event-format]").click();
+    assert.equal(await area.inputValue(), MATRIX_F01_NEAT);
+    assert.equal(
+      await area.evaluate((node) => node.value.slice(node.selectionStart, node.selectionEnd)),
+      "Signal.Signals.signal_A",
+    );
+    const repeatInputs = await area.evaluate(() => {
+      let count = 0;
+      const tally = () => { count += 1; };
+      const node = document.querySelector("#script-source");
+      node.addEventListener("input", tally);
+      node.dispatchEvent(new KeyboardEvent("keydown", {
+        bubbles: true,
+        cancelable: true,
+        code: "KeyL",
+        key: "l",
+        ctrlKey: true,
+        altKey: true,
+      }));
+      node.removeEventListener("input", tally);
+      return count;
+    });
+    assert.equal(repeatInputs, 0);
+    await page.keyboard.press("Control+z");
+    assert.equal(await area.inputValue(), MATRIX_F01_RAW);
+    assert.deepEqual(await area.evaluate((node) => ({
+      start: node.selectionStart,
+      end: node.selectionEnd,
+    })), caret);
+    await page.keyboard.press("Control+Shift+z");
+    assert.equal(await area.inputValue(), MATRIX_F01_NEAT);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+const MATRIX_S01_CLASS = [
+  "export class Review extends EventCombinator {",
+  "\tmain() {",
+  "\t\tlet n = 0;",
+  "\t\tif (this.nextTick === 1) { n = 1; }",
+  "\t\tif (n === 2) {}",
+  "\t\tthis.state.total = n;",
+  "\t}",
+  "}",
+].join("\n");
+
+async function assertSignalA(page, value) {
+  await page.waitForFunction((expected) => {
+    const body = document.querySelector("#red-body")?.textContent ?? "";
+    return body.includes("signal-A") && body.includes(String(expected));
+  }, value);
+}
+
+test("матрица U03: шаг F01 до и после форматирования на странице событий", { timeout: 120_000 }, async () => {
+  async function runOnce(page, { formatFirst }) {
+    const area = page.locator("#script-source");
+    await area.fill(MATRIX_F01_RAW);
+    if (formatFirst) {
+      await page.locator("[data-event-format]").click();
+      assert.equal(await area.inputValue(), MATRIX_F01_NEAT);
+    }
+    await check(page);
+    await waitForReady(page);
+    await page.locator("#step").click();
+    await page.waitForFunction(() => document.querySelector("#tick-value").textContent === "1");
+    await assertSignalA(page, 1);
+    assert.equal((await page.locator("#diagnostic").textContent()).trim(), "");
+  }
+
+  {
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    const errors = track(page);
+    try {
+      await page.goto(`http://127.0.0.1:${port}/factorio-ide/pages/event/`);
+      await page.locator("#script-source").waitFor();
+      await runOnce(page, { formatFirst: false });
+      assert.deepEqual(errors, []);
+    } finally {
+      await context.close();
+    }
+  }
+
+  {
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    const errors = track(page);
+    try {
+      await page.goto(`http://127.0.0.1:${port}/factorio-ide/pages/event/`);
+      await page.locator("#script-source").waitFor();
+      await runOnce(page, { formatFirst: true });
+      assert.deepEqual(errors, []);
+    } finally {
+      await context.close();
+    }
+  }
+});
+
+test("матрица U04: форматирование S01 не сбрасывает активный прогон", { timeout: 120_000 }, async () => {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  const errors = track(page);
+  const area = page.locator("#script-source");
+  try {
+    await page.goto(`http://127.0.0.1:${port}/factorio-ide/pages/event/`);
+    await area.waitFor();
+    await area.fill(MATRIX_S01_CLASS);
+    await check(page);
+    await waitForReady(page);
+    await page.locator("#step").click();
+    await page.waitForFunction(() => document.querySelector("#tick-value").textContent === "1"
+      && document.querySelector("#run-status")?.dataset.status === "ready");
+    const before = await page.evaluate(() => ({
+      text: document.querySelector("#script-source")?.value ?? "",
+      tick: document.querySelector("#tick-value")?.textContent ?? "",
+      status: document.querySelector("#run-status")?.dataset.status ?? "",
+      runMeta: document.querySelector("#run-meta")?.textContent ?? "",
+      state: document.querySelector("#device-state")?.textContent ?? "",
+      red: document.querySelector("#red-body")?.textContent ?? "",
+    }));
+    const formatInputs = await area.evaluate(() => {
+      let count = 0;
+      const tally = () => { count += 1; };
+      const node = document.querySelector("#script-source");
+      node.addEventListener("input", tally);
+      document.querySelector("[data-event-format]").click();
+      node.removeEventListener("input", tally);
+      return count;
+    });
+    assert.equal(formatInputs, 0);
+    const after = await page.evaluate(() => ({
+      text: document.querySelector("#script-source")?.value ?? "",
+      tick: document.querySelector("#tick-value")?.textContent ?? "",
+      status: document.querySelector("#run-status")?.dataset.status ?? "",
+      runMeta: document.querySelector("#run-meta")?.textContent ?? "",
+      state: document.querySelector("#device-state")?.textContent ?? "",
+      red: document.querySelector("#red-body")?.textContent ?? "",
+    }));
+    assert.equal(after.text, before.text);
+    assert.equal(after.tick, before.tick);
+    assert.equal(after.status, before.status);
+    assert.equal(after.runMeta, before.runMeta);
+    assert.equal(after.state, before.state);
+    assert.equal(after.red, before.red);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("матрица U05: E01 сохраняет ошибку при форматировании", { timeout: 60_000 }, async () => {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  const errors = track(page);
+  const area = page.locator("#script-source");
+  try {
+    await page.goto(`http://127.0.0.1:${port}/factorio-ide/pages/event/`);
+    await area.waitFor();
+    await area.fill(MATRIX_E01);
+    await page.locator("[data-event-check]").click();
+    await page.locator("[data-event-diagnostic-toggle]").click();
+    await page.waitForFunction(() => document.querySelector("[data-event-diagnostic]")?.textContent?.length > 0);
+    await page.locator("[data-event-format]").click();
+    await page.waitForFunction(() => document.querySelector("[data-event-diagnostic]")?.textContent?.length > 0);
+    assert.equal(await area.inputValue(), MATRIX_E01);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});

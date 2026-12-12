@@ -1030,3 +1030,104 @@ test("пропущенный set() подсвечивается до запус�
     await context.close();
   }
 });
+
+const MATRIX_F16_RAW = [
+  "Review {",
+  "\ttotal = 0;",
+  "\tmain()",
+  "\t{",
+  "\t\tthis.total += 1; }",
+  "}",
+].join("\n");
+
+const MATRIX_F16_NEAT = [
+  "Review {",
+  "\ttotal = 0;",
+  "\tmain() {",
+  "\t\tthis.total += 1;",
+  "\t}",
+  "}",
+].join("\n");
+
+const MATRIX_E06 = [
+  "Review {",
+  "\ttotal = 0;",
+  "\tmain() {",
+  "\t\tthis.total += 1;",
+].join("\n");
+
+test("матрица U02: F16 формат, повтор, undo и redo в редакторе схемы", { timeout: 180_000 }, async () => {
+  const { context, page, errors } = await openEvents(1440, 900);
+  const source = page.locator("#event-source");
+  try {
+    await source.fill(MATRIX_F16_RAW);
+    const rawCaret = await source.evaluate((node) => {
+      const token = "this.total";
+      const at = node.value.indexOf(token) + token.length;
+      node.focus();
+      node.setSelectionRange(at, at);
+      return { start: node.selectionStart, end: node.selectionEnd };
+    });
+    await page.locator("#format").click();
+    assert.equal(await source.inputValue(), MATRIX_F16_NEAT);
+    const neatCaret = await source.evaluate((node) => ({
+      start: node.selectionStart,
+      end: node.selectionEnd,
+      token: node.value.slice(
+        node.selectionStart - "this.total".length,
+        node.selectionEnd,
+      ),
+    }));
+    assert.equal(neatCaret.token, "this.total");
+    const secondInputs = await source.evaluate(() => {
+      let count = 0;
+      const tally = () => { count += 1; };
+      const node = document.querySelector("#event-source");
+      node.addEventListener("input", tally);
+      document.querySelector("#format").click();
+      node.removeEventListener("input", tally);
+      return count;
+    });
+    assert.equal(secondInputs, 0);
+    assert.equal(await source.inputValue(), MATRIX_F16_NEAT);
+    assert.deepEqual(await source.evaluate((node) => ({
+      start: node.selectionStart,
+      end: node.selectionEnd,
+    })), { start: neatCaret.start, end: neatCaret.end });
+    await page.locator("#undo").click();
+    assert.equal(await source.inputValue(), MATRIX_F16_RAW);
+    assert.deepEqual(await source.evaluate((node) => ({
+      start: node.selectionStart,
+      end: node.selectionEnd,
+    })), rawCaret);
+    await page.locator("#redo").click();
+    assert.equal(await source.inputValue(), MATRIX_F16_NEAT);
+    assert.deepEqual(await source.evaluate((node) => ({
+      start: node.selectionStart,
+      end: node.selectionEnd,
+    })), { start: neatCaret.start, end: neatCaret.end });
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("матрица U05: E06 сохраняет ошибку при форматировании на странице схемы", { timeout: 180_000 }, async () => {
+  const { context, page, errors } = await openEvents(1440, 900);
+  const source = page.locator("#event-source");
+  try {
+    await source.fill(MATRIX_E06);
+    await page.locator("[data-event-diagnostic-toggle]").click();
+    const diagnosticLine = page.locator("[data-event-diagnostic-list]").getByText("Блок Review не закрыт.", { exact: true });
+    await diagnosticLine.waitFor();
+    const diagnosticBefore = await page.locator("[data-event-diagnostic-list]").textContent();
+    await page.locator("#format").click();
+    assert.equal(await source.inputValue(), MATRIX_E06);
+    await diagnosticLine.waitFor();
+    const diagnosticAfter = await page.locator("[data-event-diagnostic-list]").textContent();
+    assert.equal(diagnosticAfter, diagnosticBefore);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
