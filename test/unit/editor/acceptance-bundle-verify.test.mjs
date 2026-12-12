@@ -508,7 +508,7 @@ test("валидатор отклоняет таймаут скрытия кол
     row.title === "одноимённые crude-oil различимы в таблице, фильтре и шаге назад"
       ? {
         ...row,
-        logDetail: row.logDetail.replace(":2401:", ":2410:"),
+        logDetail: row.logDetail.replace(":2401:", ":2415:"),
       }
       : row
   ));
@@ -528,7 +528,7 @@ test("валидатор отклоняет другую фазу crude-oil пр
     row.title === "одноимённые crude-oil различимы в таблице, фильтре и шаге назад"
       ? {
         ...row,
-        logDetail: row.logDetail.replace(":2401:", ":2405:"),
+        logDetail: row.logDetail.replace(":2401:", ":2411:"),
       }
       : row
   ));

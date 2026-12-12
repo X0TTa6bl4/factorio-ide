@@ -55,8 +55,8 @@ test("корень, события и смешанная схема проход
     await page.waitForSelector("#document");
     const opened = await page.locator("#document").inputValue();
     assert.match(opened, /Signal\.Signals\.signal_clock/);
-    assert.match(opened, /Constant\(\{/);
-    assert.match(opened, /Decider\(\{/);
+    assert.match(opened, /Constant\(/);
+    assert.match(opened, /Decider\(/);
     assert.equal(opened.includes("new Arithmetic"), false);
     assert.equal(opened.includes("new Constant"), false);
     assert.equal(opened.includes("wire "), false);

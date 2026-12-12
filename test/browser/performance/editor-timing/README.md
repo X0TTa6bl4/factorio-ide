@@ -11,6 +11,20 @@
 ./dev/f-logic test:editor-timing -- --write-before
 ```
 
+Полный замер perform/render схемы 200 и 1000 блоков (методика 0004, вне `test:full`):
+
+```sh
+docker run --rm --init --ipc=host --user "$(id -u):$(id -g)" \
+  -e HOME=/tmp -e F_LOGIC_DEV_PACKAGE=/opt/f-logic-dev/package.json \
+  -v "$PWD:/workspace" -w /workspace f-logic-dev:1.56.1 \
+  node test/browser/performance/editor-timing/revision-schema-perform.mjs
+
+docker run --rm --init --ipc=host --user "$(id -u):$(id -g)" \
+  -e HOME=/tmp -e F_LOGIC_DEV_PACKAGE=/opt/f-logic-dev/package.json \
+  -v "$PWD:/workspace" -w /workspace f-logic-dev:1.56.1 \
+  node test/browser/performance/editor-timing/revision-schema-perform.mjs --diagnostic
+```
+
 Повторная приёмка кнопки событий на **120 строках** с переносом (группа `20`, ширины 1024 и 390 px, три нажатия кнопки с отдельным лимитом попытки):
 
 ```sh

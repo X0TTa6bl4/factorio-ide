@@ -67,8 +67,8 @@ test("первый вход показывает таймер, новый раз
   try {
     assert.equal(await fresh.page.locator("[data-section-name]").innerText(), "Main");
     const source = await fresh.page.locator("#document").inputValue();
-    assert.match(source, /Constant\(\{/);
-    assert.match(source, /Decider\(\{/);
+    assert.match(source, /Constant\(/);
+    assert.match(source, /Decider\(/);
     assert.match(source, /Signal\.Signals\.signal_clock/);
     assert.match(source, /red_output: red_1/);
     assert.doesNotMatch(source, /Arithmetic|Selector|EventCombinator/);

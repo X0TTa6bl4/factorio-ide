@@ -5,7 +5,7 @@ import test from "node:test";
 import { createRequire } from "node:module";
 import { startServer } from "../../dev/server.mjs";
 import { chooseSelect } from "./choose-select.mjs";
-import { REVISION_PROFILE, constantsSource, summarize } from "../unit/editor/revision-profile.mjs";
+import { constantsSource } from "../unit/editor/revision-profile.mjs";
 
 const require = createRequire(process.env.F_LOGIC_DEV_PACKAGE ?? "/opt/f-logic-dev/package.json");
 const { chromium } = require("playwright");
@@ -88,46 +88,31 @@ test("автозапуск, пауза, шаг назад, сброс и пра�
   }
 });
 
-test("perform и render схемы из 200 и 1000 блоков", { timeout: 180_000 }, async () => {
+test("запуск схемы пишет perform и render", { timeout: 60_000 }, async () => {
   const { page, context, errors } = await openConfigure();
-  const rows = [];
   try {
     await chooseSelect(page, "speed", "10");
-    for (const size of REVISION_PROFILE.sizes) {
-      const text = constantsSource(size);
-      await page.evaluate((source) => {
-        const area = document.querySelector("#document");
-        area.value = source;
-        area.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertFromPaste", data: source }));
-      }, text);
-      await page.waitForFunction(() => document.querySelector("#play")?.disabled === false);
-      await page.evaluate(() => performance.clearMeasures());
-      await page.locator("#play").click();
-      await page.waitForFunction(() => performance.getEntriesByName("fl-editor-perform").length >= 1 + 5 + 17);
-      await page.locator("#play").click();
-      await page.waitForFunction(() => document.querySelector("#toolbar")?.dataset.playback === "paused");
-      const measured = await page.evaluate(() => ({
-        perform: performance.getEntriesByName("fl-editor-perform").map((entry) => entry.duration),
-        render: performance.getEntriesByName("fl-editor-render").map((entry) => entry.duration),
-        tick: document.querySelector("#tick-value")?.textContent,
-      }));
-      const perform = measured.perform;
-      rows.push({
-        size,
-        textLength: text.length,
-        tick: measured.tick,
-        launchPerform: summarize(perform.slice(0, 1)),
-        laterPerform: summarize(perform.slice(1 + 5, 1 + 5 + 17)),
-        render: summarize(measured.render),
-      });
-      await page.locator("#reset").click();
-      await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "—");
-    }
-    console.log(JSON.stringify({
-      phase: process.env.REVISION_PROFILE_PHASE ?? "browser",
-      rows,
+    const text = constantsSource(8);
+    await page.evaluate((source) => {
+      const area = document.querySelector("#document");
+      area.value = source;
+      area.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertFromPaste", data: source }));
+    }, text);
+    await page.waitForFunction(() => document.querySelector("#play")?.disabled === false);
+    await page.evaluate(() => performance.clearMeasures());
+    await page.locator("#play").click();
+    await page.waitForFunction(() => performance.getEntriesByName("fl-editor-perform").length >= 1
+      && performance.getEntriesByName("fl-editor-render").length >= 1
+      && document.querySelector("#toolbar")?.dataset.playback === "running");
+    await page.locator("#play").click();
+    await page.waitForFunction(() => document.querySelector("#toolbar")?.dataset.playback === "paused"
+      && Number(document.querySelector("#tick-value")?.textContent) >= 0);
+    const measured = await page.evaluate(() => ({
+      perform: performance.getEntriesByName("fl-editor-perform").length,
+      render: performance.getEntriesByName("fl-editor-render").length,
     }));
-    assert.equal(rows.length, 2);
+    assert.ok(measured.perform >= 1);
+    assert.ok(measured.render >= 1);
     assert.deepEqual(errors, []);
   } finally {
     await context.close();

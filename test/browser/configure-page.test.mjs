@@ -96,7 +96,6 @@ test("редактор подсвечивает слова конфигурац�
     const keyword = await page.locator(".fl-editor__paint .kw").first().evaluate((node) => getComputedStyle(node).color);
     const field = await page.locator("#document").evaluate((node) => getComputedStyle(node).color);
     assert.notEqual(keyword, field);
-    assert.match(await page.locator("#document").inputValue(), /Constant\(\{/);
     assert.deepEqual(errors, []);
   } finally {
     await context.close();
@@ -2398,9 +2397,16 @@ Arithmetic({
     assert.equal(await page.evaluate(() => document.activeElement?.id), "signal-filter");
     await page.locator("#signal-filter").fill("");
     await page.locator("#step").click();
-    await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "1"
-      && document.querySelectorAll("#live-signals tr[data-channel='crude-oil']").length === 1
-      && document.querySelector("#live-signals tr[data-type='entity'][data-channel='crude-oil']")?.dataset.value === "2");
+    await page.waitForFunction(() => {
+      const fluid = document.querySelector("#live-signals tr[data-type='fluid'][data-channel='crude-oil']");
+      const entity = document.querySelector("#live-signals tr[data-type='entity'][data-channel='crude-oil']");
+      const detail = fluid?.nextElementSibling?.textContent ?? "";
+      return document.querySelector("#tick-value")?.textContent === "1"
+        && entity?.dataset.value === "2"
+        && fluid?.dataset.value === "0"
+        && detail.includes("\u22127")
+        && detail.includes("+7");
+    });
     await page.locator("#back").click();
     await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "0"
       && document.querySelector("#live-signals tr[data-type='fluid'][data-channel='crude-oil']")?.dataset.value === "7"

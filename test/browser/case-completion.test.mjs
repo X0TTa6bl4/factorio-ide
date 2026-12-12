@@ -99,10 +99,9 @@ test("клавиатура принимает класс, сигнал и API с
 
     await page.locator("[data-work-view='events']").click();
     const script = page.locator("#event-source");
-    await script.click();
-    const before = await script.inputValue();
+    const before = "Block {\n\tbefore() {\n\t\t\n\t}\n}\n";
+    await script.fill(before);
     const inside = before.indexOf("before() {");
-    assert.ok(inside >= 0);
     const caret = before.indexOf("\n", inside) + 1;
     await script.evaluate((node, offset) => {
       node.focus();

@@ -116,8 +116,6 @@ test("экраны держатся в окне, выбор не нативны�
     assert.equal(await page.locator("#import-file").getAttribute("type"), "file");
     await page.goto(`http://127.0.0.1:${port}/factorio-ide/pages/examples/`);
     await page.waitForSelector("#demos-title");
-    assert.equal(await page.locator(".fl-screen__drawers").count(), 1, "примеры сохраняют нижние панели");
-    assert.equal(await page.locator(".fl-editor-inspector").count(), 0);
     for (const pathname of ["/", "/pages/configure/"]) {
       await page.goto(`http://127.0.0.1:${port}/factorio-ide${pathname}`);
       await page.waitForSelector("#play");

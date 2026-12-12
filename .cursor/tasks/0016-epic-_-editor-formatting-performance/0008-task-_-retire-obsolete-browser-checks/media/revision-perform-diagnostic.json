@@ -1,0 +1,441 @@
+{
+  "phase": "revision-schema-perform",
+  "performTarget": 23,
+  "diagnostic": true,
+  "rows": [
+    {
+      "size": 200,
+      "textLength": 13688,
+      "tick": "24",
+      "waitMs": 5128,
+      "markAt30s": null,
+      "timeline": [
+        {
+          "elapsedMs": 0,
+          "tick": "—",
+          "playback": "running",
+          "ariaBusy": "false",
+          "playDisabled": false,
+          "performCount": 0,
+          "renderCount": 2,
+          "lastPerformMs": null,
+          "lastRenderMs": 91.19999998807907
+        },
+        {
+          "elapsedMs": 509,
+          "tick": "1",
+          "playback": "running",
+          "ariaBusy": "false",
+          "playDisabled": false,
+          "performCount": 2,
+          "renderCount": 5,
+          "lastPerformMs": 7.100000023841858,
+          "lastRenderMs": 143.29999995231628
+        },
+        {
+          "elapsedMs": 1111,
+          "tick": "4",
+          "playback": "running",
+          "ariaBusy": "false",
+          "playDisabled": false,
+          "performCount": 5,
+          "renderCount": 8,
+          "lastPerformMs": 2.699999988079071,
+          "lastRenderMs": 95.89999997615814
+        },
+        {
+          "elapsedMs": 1717,
+          "tick": "7",
+          "playback": "running",
+          "ariaBusy": "false",
+          "playDisabled": false,
+          "performCount": 8,
+          "renderCount": 11,
+          "lastPerformMs": 2.199999988079071,
+          "lastRenderMs": 98
+        },
+        {
+          "elapsedMs": 2328,
+          "tick": "10",
+          "playback": "running",
+          "ariaBusy": "false",
+          "playDisabled": false,
+          "performCount": 11,
+          "renderCount": 14,
+          "lastPerformMs": 1.800000011920929,
+          "lastRenderMs": 88.80000001192093
+        },
+        {
+          "elapsedMs": 2927,
+          "tick": "13",
+          "playback": "running",
+          "ariaBusy": "false",
+          "playDisabled": false,
+          "performCount": 14,
+          "renderCount": 17,
+          "lastPerformMs": 2.600000023841858,
+          "lastRenderMs": 88.5
+        },
+        {
+          "elapsedMs": 3531,
+          "tick": "16",
+          "playback": "running",
+          "ariaBusy": "false",
+          "playDisabled": false,
+          "performCount": 17,
+          "renderCount": 20,
+          "lastPerformMs": 2.399999976158142,
+          "lastRenderMs": 86.5
+        },
+        {
+          "elapsedMs": 4122,
+          "tick": "18",
+          "playback": "running",
+          "ariaBusy": "false",
+          "playDisabled": false,
+          "performCount": 19,
+          "renderCount": 22,
+          "lastPerformMs": 2.300000011920929,
+          "lastRenderMs": 89.40000003576279
+        },
+        {
+          "elapsedMs": 4625,
+          "tick": "21",
+          "playback": "running",
+          "ariaBusy": "false",
+          "playDisabled": false,
+          "performCount": 22,
+          "renderCount": 25,
+          "lastPerformMs": 2.600000023841858,
+          "lastRenderMs": 91
+        },
+        {
+          "elapsedMs": 5128,
+          "tick": "24",
+          "playback": "running",
+          "ariaBusy": "false",
+          "playDisabled": false,
+          "performCount": 25,
+          "renderCount": 28,
+          "lastPerformMs": 2.100000023841858,
+          "lastRenderMs": 93.30000001192093
+        }
+      ],
+      "launchPerform": {
+        "count": 1,
+        "min": 220.10000002384186,
+        "median": 220.10000002384186,
+        "max": 220.10000002384186,
+        "spread": 0
+      },
+      "laterPerform": {
+        "count": 17,
+        "min": 1.800000011920929,
+        "median": 2.399999976158142,
+        "max": 2.700000047683716,
+        "spread": 0.9000000357627869
+      },
+      "render": {
+        "count": 30,
+        "min": 82.59999996423721,
+        "median": 92.39999997615814,
+        "max": 143.29999995231628,
+        "spread": 60.69999998807907
+      }
+    },
+    {
+      "size": 1000,
+      "textLength": 68888,
+      "tick": "22",
+      "waitMs": 29453,
+      "markAt30s": null,
+      "timeline": [
+        {
+          "elapsedMs": 0,
+          "tick": "—",
+          "playback": "running",
+          "ariaBusy": "false",
+          "playDisabled": false,
+          "performCount": 0,
+          "renderCount": 2,
+          "lastPerformMs": null,
+          "lastRenderMs": 1037.5999999642372
+        },
+        {
+          "elapsedMs": 504,
+          "tick": "0",
+          "playback": "running",
+          "ariaBusy": "false",
+          "playDisabled": false,
+          "performCount": 1,
+          "renderCount": 4,
+          "lastPerformMs": 790.5,
+          "lastRenderMs": 1109.300000011921
+        },
+        {
+          "elapsedMs": 3456,
+          "tick": "1",
+          "playback": "running",
+          "ariaBusy": "false",
+          "playDisabled": false,
+          "performCount": 2,
+          "renderCount": 5,
+          "lastPerformMs": 19.299999952316284,
+          "lastRenderMs": 1157.5
+        },
+        {
+          "elapsedMs": 4673,
+          "tick": "2",
+          "playback": "running",
+          "ariaBusy": "false",
+          "playDisabled": false,
+          "performCount": 3,
+          "renderCount": 6,
+          "lastPerformMs": 15.5,
+          "lastRenderMs": 1145.0999999642372
+        },
+        {
+          "elapsedMs": 5943,
+          "tick": "3",
+          "playback": "running",
+          "ariaBusy": "false",
+          "playDisabled": false,
+          "performCount": 4,
+          "renderCount": 7,
+          "lastPerformMs": 12.199999988079071,
+          "lastRenderMs": 1133.2000000476837
+        },
+        {
+          "elapsedMs": 7198,
+          "tick": "4",
+          "playback": "running",
+          "ariaBusy": "false",
+          "playDisabled": false,
+          "performCount": 5,
+          "renderCount": 8,
+          "lastPerformMs": 12,
+          "lastRenderMs": 1137
+        },
+        {
+          "elapsedMs": 8442,
+          "tick": "5",
+          "playback": "running",
+          "ariaBusy": "false",
+          "playDisabled": false,
+          "performCount": 6,
+          "renderCount": 9,
+          "lastPerformMs": 13.100000023841858,
+          "lastRenderMs": 1119.300000011921
+        },
+        {
+          "elapsedMs": 9679,
+          "tick": "6",
+          "playback": "running",
+          "ariaBusy": "false",
+          "playDisabled": false,
+          "performCount": 7,
+          "renderCount": 10,
+          "lastPerformMs": 10.5,
+          "lastRenderMs": 1138.6000000238419
+        },
+        {
+          "elapsedMs": 10934,
+          "tick": "7",
+          "playback": "running",
+          "ariaBusy": "false",
+          "playDisabled": false,
+          "performCount": 8,
+          "renderCount": 11,
+          "lastPerformMs": 10.699999988079071,
+          "lastRenderMs": 1111.3999999761581
+        },
+        {
+          "elapsedMs": 12158,
+          "tick": "8",
+          "playback": "running",
+          "ariaBusy": "false",
+          "playDisabled": false,
+          "performCount": 9,
+          "renderCount": 12,
+          "lastPerformMs": 11.699999988079071,
+          "lastRenderMs": 1108.800000011921
+        },
+        {
+          "elapsedMs": 13379,
+          "tick": "9",
+          "playback": "running",
+          "ariaBusy": "false",
+          "playDisabled": false,
+          "performCount": 10,
+          "renderCount": 13,
+          "lastPerformMs": 10.5,
+          "lastRenderMs": 1156.199999988079
+        },
+        {
+          "elapsedMs": 14649,
+          "tick": "10",
+          "playback": "running",
+          "ariaBusy": "false",
+          "playDisabled": false,
+          "performCount": 11,
+          "renderCount": 14,
+          "lastPerformMs": 12,
+          "lastRenderMs": 1104.7000000476837
+        },
+        {
+          "elapsedMs": 15866,
+          "tick": "11",
+          "playback": "running",
+          "ariaBusy": "false",
+          "playDisabled": false,
+          "performCount": 12,
+          "renderCount": 15,
+          "lastPerformMs": 10.800000011920929,
+          "lastRenderMs": 1109.800000011921
+        },
+        {
+          "elapsedMs": 17091,
+          "tick": "12",
+          "playback": "running",
+          "ariaBusy": "false",
+          "playDisabled": false,
+          "performCount": 13,
+          "renderCount": 16,
+          "lastPerformMs": 11.900000035762787,
+          "lastRenderMs": 1105.5999999642372
+        },
+        {
+          "elapsedMs": 18318,
+          "tick": "13",
+          "playback": "running",
+          "ariaBusy": "false",
+          "playDisabled": false,
+          "performCount": 14,
+          "renderCount": 17,
+          "lastPerformMs": 10.5,
+          "lastRenderMs": 1098.1000000238419
+        },
+        {
+          "elapsedMs": 19535,
+          "tick": "14",
+          "playback": "running",
+          "ariaBusy": "false",
+          "playDisabled": false,
+          "performCount": 15,
+          "renderCount": 18,
+          "lastPerformMs": 10.699999988079071,
+          "lastRenderMs": 1101.300000011921
+        },
+        {
+          "elapsedMs": 20746,
+          "tick": "15",
+          "playback": "running",
+          "ariaBusy": "false",
+          "playDisabled": false,
+          "performCount": 16,
+          "renderCount": 19,
+          "lastPerformMs": 11,
+          "lastRenderMs": 1102.5
+        },
+        {
+          "elapsedMs": 21964,
+          "tick": "16",
+          "playback": "running",
+          "ariaBusy": "false",
+          "playDisabled": false,
+          "performCount": 17,
+          "renderCount": 20,
+          "lastPerformMs": 11.300000011920929,
+          "lastRenderMs": 1118.699999988079
+        },
+        {
+          "elapsedMs": 23198,
+          "tick": "17",
+          "playback": "running",
+          "ariaBusy": "false",
+          "playDisabled": false,
+          "performCount": 18,
+          "renderCount": 21,
+          "lastPerformMs": 10.300000011920929,
+          "lastRenderMs": 1118.199999988079
+        },
+        {
+          "elapsedMs": 24430,
+          "tick": "18",
+          "playback": "running",
+          "ariaBusy": "false",
+          "playDisabled": false,
+          "performCount": 19,
+          "renderCount": 22,
+          "lastPerformMs": 11.199999988079071,
+          "lastRenderMs": 1117.6000000238419
+        },
+        {
+          "elapsedMs": 25660,
+          "tick": "19",
+          "playback": "running",
+          "ariaBusy": "false",
+          "playDisabled": false,
+          "performCount": 20,
+          "renderCount": 23,
+          "lastPerformMs": 10.5,
+          "lastRenderMs": 1211.0999999642372
+        },
+        {
+          "elapsedMs": 26985,
+          "tick": "20",
+          "playback": "running",
+          "ariaBusy": "false",
+          "playDisabled": false,
+          "performCount": 21,
+          "renderCount": 24,
+          "lastPerformMs": 10.300000011920929,
+          "lastRenderMs": 1129.800000011921
+        },
+        {
+          "elapsedMs": 28225,
+          "tick": "21",
+          "playback": "running",
+          "ariaBusy": "false",
+          "playDisabled": false,
+          "performCount": 22,
+          "renderCount": 25,
+          "lastPerformMs": 11.199999988079071,
+          "lastRenderMs": 1106.699999988079
+        },
+        {
+          "elapsedMs": 29453,
+          "tick": "22",
+          "playback": "running",
+          "ariaBusy": "false",
+          "playDisabled": false,
+          "performCount": 23,
+          "renderCount": 26,
+          "lastPerformMs": 13,
+          "lastRenderMs": 1122.0999999642372
+        }
+      ],
+      "launchPerform": {
+        "count": 1,
+        "min": 790.5,
+        "median": 790.5,
+        "max": 790.5,
+        "spread": 0
+      },
+      "laterPerform": {
+        "count": 17,
+        "min": 10.300000011920929,
+        "median": 10.800000011920929,
+        "max": 13,
+        "spread": 2.699999988079071
+      },
+      "render": {
+        "count": 28,
+        "min": 1020.3000000119209,
+        "median": 1118.199999988079,
+        "max": 1403.9000000357628,
+        "spread": 383.60000002384186
+      }
+    }
+  ]
+}

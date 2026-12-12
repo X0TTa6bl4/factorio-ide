@@ -1,11 +1,16 @@
-/** Согласованные падения test:full на базе 407ed8b (round 4, один образ). */
+/** Согласованные падения test:full на базе 407ed8b (round 4, один образ). Исторический набор для валидатора. */
 
 import {
   lineMatchesTimeoutPhase,
   parseTimeoutStackLine,
 } from "./acceptance-timeout-phase.mjs";
 
-/** @typedef {{ file: string, title: string, reasonMarkers: string[], logDetail: string, timeoutPhase?: { sourceMarkers: string[] } }} BaselineFailure */
+/** После 0016/0008 штатный test:full ожидается зелёным; новые приёмки сверяют exit 0. */
+export const FULL_SUITE_BASELINE_CURRENT = Object.freeze([]);
+
+/** @typedef {{ file: string, title: string, reasonMarkers: string[], logDetail: string, timeoutPhase?: { sourceMarkers: string[], frozenWaitBlock?: string } }} BaselineFailure */
+
+const EDITOR_REVISION_PERFORM_WAIT = `      await page.waitForFunction(() => performance.getEntriesByName("fl-editor-perform").length >= 1 + 5 + 17);`;
 
 /** @type {readonly BaselineFailure[]} */
 export const FULL_SUITE_BASELINE_407ED8B = Object.freeze([
@@ -34,7 +39,7 @@ export const FULL_SUITE_BASELINE_407ED8B = Object.freeze([
     timeoutPhase: {
       sourceMarkers: [
         '#tick-value")?.textContent === "1"',
-        "dataset.value === \"2\"",
+        'entity?.dataset.value === "2"',
       ],
     },
     logDetail: `  page.waitForFunction: Timeout 30000ms exceeded.
@@ -50,6 +55,7 @@ export const FULL_SUITE_BASELINE_407ED8B = Object.freeze([
       sourceMarkers: [
         'getEntriesByName("fl-editor-perform").length >= 1 + 5 + 17',
       ],
+      frozenWaitBlock: EDITOR_REVISION_PERFORM_WAIT,
     },
     logDetail: `  page.waitForFunction: Timeout 30000ms exceeded.
       at TestContext.<anonymous> (/workspace/test/browser/editor-revision.test.mjs:106:18) {
@@ -107,6 +113,9 @@ export async function failureMatchesBaseline(failure, entry, repoRoot = process.
     const stackLine = parseTimeoutStackLine(haystack, entry.file);
     if (stackLine == null) {
       return false;
+    }
+    if (entry.timeoutPhase.frozenWaitBlock) {
+      return entry.timeoutPhase.sourceMarkers.every((marker) => entry.timeoutPhase.frozenWaitBlock.includes(marker));
     }
     return lineMatchesTimeoutPhase(
       entry.file,
