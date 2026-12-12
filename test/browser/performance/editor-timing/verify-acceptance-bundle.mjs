@@ -5,8 +5,8 @@ import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import {
-  FULL_SUITE_BASELINE_407ED8B,
   validateBaselineFailures,
+  fullSuiteBaselineForAcceptance,
 } from "./acceptance-baseline.mjs";
 import {
   assertCommandLogRole,
@@ -167,7 +167,12 @@ export function parseFailureScenarios(logText) {
   return scenarios;
 }
 
-async function assertSpecLog(log, prefix, { exitCode, requireFailures = false, repoRoot = process.cwd() }) {
+async function assertSpecLog(log, prefix, {
+  exitCode,
+  requireFailures = false,
+  baseline = null,
+  repoRoot = process.cwd(),
+}) {
   const summary = parseSpecSummary(log);
   if (!summary) {
     throw new Error(`${prefix}: незавершённый лог — нет согласованной сводки spec (tests/pass/fail)`);
@@ -220,7 +225,7 @@ async function assertSpecLog(log, prefix, { exitCode, requireFailures = false, r
         `${prefix}: число падений в секции ${parsed.length} ≠ fail ${summary.fail} в сводке`,
       );
     }
-    const cmp = await validateBaselineFailures(parsed, { repoRoot });
+    const cmp = await validateBaselineFailures(parsed, { repoRoot, baseline: baseline ?? undefined });
     if (!cmp.ok) {
       throw new Error(`${prefix}: ${cmp.reason}`);
     }
@@ -316,9 +321,15 @@ export async function verifyAcceptanceBundle(bundle, options = {}) {
       await assertSpecLog(log, prefix, { exitCode: 0, repoRoot });
       assertCommandLogRole(log, name, prefix);
     } else if (name === "testFull") {
+      const currentAcceptance = Boolean(bundle.captureId);
+      const baseline = fullSuiteBaselineForAcceptance({ captureId: bundle.captureId });
+      if (currentAcceptance && command.exitCode !== 0) {
+        throw new Error(`${prefix}: итоговая приёмка требует зелёный test:full (exit 0)`);
+      }
       await assertSpecLog(log, prefix, {
         exitCode: command.exitCode,
-        requireFailures: command.exitCode !== 0,
+        requireFailures: !currentAcceptance && command.exitCode !== 0,
+        baseline,
         repoRoot,
       });
     }

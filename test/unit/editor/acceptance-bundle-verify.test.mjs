@@ -23,6 +23,14 @@ async function tempDir() {
   return dir;
 }
 
+function stripCaptureConfirmation(bundle) {
+  delete bundle.captureId;
+  for (const command of Object.values(bundle.commands)) {
+    delete command.recordFile;
+  }
+  return bundle;
+}
+
 function uiSample(view, lines, width) {
   return {
     kind: "ui",
@@ -136,7 +144,7 @@ async function writeBundle(root, {
   expectedSha,
   codeSha,
   eventsSha,
-  testFullExit = 1,
+  testFullExit = 0,
   fullLog = null,
   captureId = null,
 }) {
@@ -149,7 +157,10 @@ async function writeBundle(root, {
   const fullLogPath = path.join(root, "full.log");
   await writeFile(testLog, `${greenSpecFooter({ pass: 646 })}\n`);
   await writeFile(profileLog, profileSpecLog(84));
-  await writeFile(fullLogPath, fullLog ?? fullLogForScenarios(FULL_SUITE_BASELINE_407ED8B));
+  const defaultFullLog = testFullExit === 0
+    ? `${greenSpecFooter({ pass: 921 })}\n`
+    : fullLogForScenarios(FULL_SUITE_BASELINE_407ED8B);
+  await writeFile(fullLogPath, fullLog ?? defaultFullLog);
   await writeFile(path.join(root, "test.exit"), "0\n");
   await writeFile(path.join(root, "profile.exit"), "0\n");
   await writeFile(path.join(root, "full.exit"), `${testFullExit}\n`);
@@ -196,23 +207,53 @@ async function writeBundle(root, {
   };
 }
 
-test("валидатор принимает стендовый JSON и полный базовый test:full", async () => {
+test("валидатор принимает стендовый JSON и зелёный test:full в итоговой приёмке", async () => {
   const dir = await tempDir();
   const sha = "a".repeat(40);
   const bundle = await writeBundle(dir, { expectedSha: sha, codeSha: sha, eventsSha: sha });
   await verifyAcceptanceBundle(bundle);
 });
 
-test("валидатор принимает непустое подмножество базовых падений", async () => {
+test("валидатор отклоняет семь базовых падений в итоговой приёмке с captureId", async () => {
   const dir = await tempDir();
-  const sha = "a1".repeat(20);
-  const subset = FULL_SUITE_BASELINE_407ED8B.slice(0, 3);
+  const sha = "a0".repeat(20);
   const bundle = await writeBundle(dir, {
     expectedSha: sha,
     codeSha: sha,
     eventsSha: sha,
-    fullLog: fullLogForScenarios(subset),
+    testFullExit: 1,
+    fullLog: fullLogForScenarios(FULL_SUITE_BASELINE_407ED8B),
   });
+  await assert.rejects(
+    () => verifyAcceptanceBundle(bundle),
+    /итоговая приёмка требует зелёный test:full/,
+  );
+});
+
+test("валидатор принимает непустое подмножество базовых падений в историческом комплекте", async () => {
+  const dir = await tempDir();
+  const sha = "a1".repeat(20);
+  const subset = FULL_SUITE_BASELINE_407ED8B.slice(0, 3);
+  const bundle = stripCaptureConfirmation(await writeBundle(dir, {
+    expectedSha: sha,
+    codeSha: sha,
+    eventsSha: sha,
+    testFullExit: 1,
+    fullLog: fullLogForScenarios(subset),
+  }));
+  await verifyAcceptanceBundle(bundle);
+});
+
+test("валидатор принимает полный исторический test:full на базе 407ed8b", async () => {
+  const dir = await tempDir();
+  const sha = "a2".repeat(20);
+  const bundle = stripCaptureConfirmation(await writeBundle(dir, {
+    expectedSha: sha,
+    codeSha: sha,
+    eventsSha: sha,
+    testFullExit: 1,
+    fullLog: fullLogForScenarios(FULL_SUITE_BASELINE_407ED8B),
+  }));
   await verifyAcceptanceBundle(bundle);
 });
 
@@ -251,12 +292,13 @@ test("валидатор отклоняет новый сценарий свер
     title: "новый сценарий",
     logDetail: "  AssertionError: новый",
   }];
-  const bundle = await writeBundle(dir, {
+  const bundle = stripCaptureConfirmation(await writeBundle(dir, {
     expectedSha: sha,
     codeSha: sha,
     eventsSha: sha,
+    testFullExit: 1,
     fullLog: fullLogForScenarios(extra),
-  });
+  }));
   await assert.rejects(() => verifyAcceptanceBundle(bundle), /неизвестное или неверное падение/);
 });
 
@@ -285,12 +327,13 @@ test("валидатор отклоняет 11 падений как на 0093c5
       logDetail: "  AssertionError: fail",
     },
   ];
-  const bundle = await writeBundle(dir, {
+  const bundle = stripCaptureConfirmation(await writeBundle(dir, {
     expectedSha: sha,
     codeSha: sha,
     eventsSha: sha,
+    testFullExit: 1,
     fullLog: fullLogForScenarios([...FULL_SUITE_BASELINE_407ED8B, ...extras]),
-  });
+  }));
   await assert.rejects(() => verifyAcceptanceBundle(bundle), /неизвестное или неверное падение|число падений/);
 });
 
@@ -302,12 +345,13 @@ test("валидатор отклоняет подмену причины при
       ? { ...row, logDetail: "  AssertionError: assert.ok(false)" }
       : row
   ));
-  const bundle = await writeBundle(dir, {
+  const bundle = stripCaptureConfirmation(await writeBundle(dir, {
     expectedSha: sha,
     codeSha: sha,
     eventsSha: sha,
+    testFullExit: 1,
     fullLog: fullLogForScenarios(swapped),
-  });
+  }));
   await assert.rejects(() => verifyAcceptanceBundle(bundle), /неизвестное или неверное падение/);
 });
 
@@ -323,12 +367,13 @@ test("валидатор отклоняет замену одного configure-
       }
       : row
   ));
-  const bundle = await writeBundle(dir, {
+  const bundle = stripCaptureConfirmation(await writeBundle(dir, {
     expectedSha: sha,
     codeSha: sha,
     eventsSha: sha,
+    testFullExit: 1,
     fullLog: fullLogForScenarios(forged),
-  });
+  }));
   await assert.rejects(() => verifyAcceptanceBundle(bundle), /неизвестное|повтор базового|число падений/);
 });
 
@@ -379,7 +424,10 @@ test("валидатор отклоняет прерванный test:full со 
     testFullExit: 143,
     fullLog: "ℹ tests 100\nℹ pass 50\nℹ fail 0\nℹ cancelled 0\nℹ skipped 50\n",
   });
-  await assert.rejects(() => verifyAcceptanceBundle(bundle), /прерванный прогон/);
+  await assert.rejects(
+    () => verifyAcceptanceBundle(bundle),
+    /прерванный прогон|итоговая приёмка требует зелёный test:full/,
+  );
 });
 
 test("валидатор отклоняет некорректные медианы и счётчики кнопки", async () => {
@@ -414,12 +462,13 @@ test("валидатор отклоняет дубликат базового п
     FULL_SUITE_BASELINE_407ED8B[0],
     ...FULL_SUITE_BASELINE_407ED8B.slice(1, 6),
   ];
-  const bundle = await writeBundle(dir, {
+  const bundle = stripCaptureConfirmation(await writeBundle(dir, {
     expectedSha: sha,
     codeSha: sha,
     eventsSha: sha,
+    testFullExit: 1,
     fullLog: fullLogForScenarios(dup),
-  });
+  }));
   await assert.rejects(() => verifyAcceptanceBundle(bundle), /повтор базового/);
 });
 
@@ -430,6 +479,22 @@ test("parseFailureScenarios извлекает путь, название и б�
   assert.equal(parsed[1].title, FULL_SUITE_BASELINE_407ED8B[1].title);
   assert.ok(await failureMatchesBaseline(parsed[0], FULL_SUITE_BASELINE_407ED8B[0]));
   assert.ok(parsed[0].detail.includes("assert.ok(inside >= 0)"));
+});
+
+test("frozenWaitBlock editor-revision привязан к строке стека :106", async () => {
+  const entry = FULL_SUITE_BASELINE_407ED8B.find((row) => row.file === "test/browser/editor-revision.test.mjs");
+  assert.ok(entry?.timeoutPhase?.frozenStackLine === 106);
+  const valid = {
+    file: entry.file,
+    title: entry.title,
+    detail: entry.logDetail,
+  };
+  assert.ok(await failureMatchesBaseline(valid, entry));
+  const forgedStack = {
+    ...valid,
+    detail: entry.logDetail.replace(":106:", ":9999:"),
+  };
+  assert.equal(await failureMatchesBaseline(forgedStack, entry), false);
 });
 
 test("parseSpecSummary читает завершённую сводку", () => {
@@ -469,13 +534,13 @@ test("валидатор отклоняет пустой профиль", async 
 test("валидатор отклоняет test:full с кодом 137 при согласованной сводке", async () => {
   const dir = await tempDir();
   const sha = "b3".repeat(20);
-  const bundle = await writeBundle(dir, {
+  const bundle = stripCaptureConfirmation(await writeBundle(dir, {
     expectedSha: sha,
     codeSha: sha,
     eventsSha: sha,
     testFullExit: 137,
     fullLog: fullLogForScenarios(FULL_SUITE_BASELINE_407ED8B),
-  });
+  }));
   await writeFile(bundle.commands.testFull.exitFile, "137\n");
   bundle.commands.testFull.exitCode = 137;
   await assert.rejects(() => verifyAcceptanceBundle(bundle), /прерванный прогон \(код 137\)/);
@@ -492,12 +557,13 @@ test("валидатор принимает crude-oil с другим номер
       }
       : row
   ));
-  const bundle = await writeBundle(dir, {
+  const bundle = stripCaptureConfirmation(await writeBundle(dir, {
     expectedSha: sha,
     codeSha: sha,
     eventsSha: sha,
+    testFullExit: 1,
     fullLog: fullLogForScenarios(shiftedLine),
-  });
+  }));
   await verifyAcceptanceBundle(bundle);
 });
 
@@ -512,12 +578,13 @@ test("валидатор отклоняет таймаут скрытия кол
       }
       : row
   ));
-  const bundle = await writeBundle(dir, {
+  const bundle = stripCaptureConfirmation(await writeBundle(dir, {
     expectedSha: sha,
     codeSha: sha,
     eventsSha: sha,
+    testFullExit: 1,
     fullLog: fullLogForScenarios(networksPhase),
-  });
+  }));
   await assert.rejects(() => verifyAcceptanceBundle(bundle), /неизвестное или неверное падение/);
 });
 
@@ -532,12 +599,13 @@ test("валидатор отклоняет другую фазу crude-oil пр
       }
       : row
   ));
-  const bundle = await writeBundle(dir, {
+  const bundle = stripCaptureConfirmation(await writeBundle(dir, {
     expectedSha: sha,
     codeSha: sha,
     eventsSha: sha,
+    testFullExit: 1,
     fullLog: fullLogForScenarios(swappedPhase),
-  });
+  }));
   await assert.rejects(() => verifyAcceptanceBundle(bundle), /неизвестное или неверное падение/);
 });
 
@@ -587,12 +655,13 @@ test("валидатор отклоняет test:full с отменённым т
     "",
     ...fullLogForScenarios(FULL_SUITE_BASELINE_407ED8B).split("\n").slice(8),
   ].join("\n");
-  const bundle = await writeBundle(dir, {
+  const bundle = stripCaptureConfirmation(await writeBundle(dir, {
     expectedSha: sha,
     codeSha: sha,
     eventsSha: sha,
+    testFullExit: 1,
     fullLog: cancelledTail,
-  });
+  }));
   await assert.rejects(() => verifyAcceptanceBundle(bundle), /отменённые тесты/);
 });
 
@@ -601,15 +670,13 @@ test("исторический manifest d90b210 не совпадает с ож�
   const revisionSha = "ff2425d2c4b28c6c5821f09b8296d2c5ff384084";
 
   const dirOk = await tempDir();
-  const consistent = await writeBundle(dirOk, {
+  const consistent = stripCaptureConfirmation(await writeBundle(dirOk, {
     expectedSha: historicalSha,
     codeSha: historicalSha,
     eventsSha: historicalSha,
-  });
-  delete consistent.captureId;
-  delete consistent.commands.test.recordFile;
-  delete consistent.commands.profile.recordFile;
-  delete consistent.commands.testFull.recordFile;
+    testFullExit: 1,
+    fullLog: fullLogForScenarios(FULL_SUITE_BASELINE_407ED8B),
+  }));
   await verifyAcceptanceBundle(consistent);
 
   const dirMixed = await tempDir();

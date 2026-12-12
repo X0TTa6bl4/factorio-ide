@@ -5,10 +5,14 @@ import {
   parseTimeoutStackLine,
 } from "./acceptance-timeout-phase.mjs";
 
-/** После 0016/0008 штатный test:full ожидается зелёным; новые приёмки сверяют exit 0. */
+/** После 0016/0008 штатный test:full зелёный; новая приёмка не допускает согласованных падений. */
 export const FULL_SUITE_BASELINE_CURRENT = Object.freeze([]);
 
-/** @typedef {{ file: string, title: string, reasonMarkers: string[], logDetail: string, timeoutPhase?: { sourceMarkers: string[], frozenWaitBlock?: string } }} BaselineFailure */
+export function fullSuiteBaselineForAcceptance({ captureId } = {}) {
+  return captureId ? FULL_SUITE_BASELINE_CURRENT : FULL_SUITE_BASELINE_407ED8B;
+}
+
+/** @typedef {{ file: string, title: string, reasonMarkers: string[], logDetail: string, timeoutPhase?: { sourceMarkers: string[], frozenWaitBlock?: string, frozenStackLine?: number } }} BaselineFailure */
 
 const EDITOR_REVISION_PERFORM_WAIT = `      await page.waitForFunction(() => performance.getEntriesByName("fl-editor-perform").length >= 1 + 5 + 17);`;
 
@@ -55,6 +59,7 @@ export const FULL_SUITE_BASELINE_407ED8B = Object.freeze([
       sourceMarkers: [
         'getEntriesByName("fl-editor-perform").length >= 1 + 5 + 17',
       ],
+      frozenStackLine: 106,
       frozenWaitBlock: EDITOR_REVISION_PERFORM_WAIT,
     },
     logDetail: `  page.waitForFunction: Timeout 30000ms exceeded.
@@ -115,7 +120,12 @@ export async function failureMatchesBaseline(failure, entry, repoRoot = process.
       return false;
     }
     if (entry.timeoutPhase.frozenWaitBlock) {
-      return entry.timeoutPhase.sourceMarkers.every((marker) => entry.timeoutPhase.frozenWaitBlock.includes(marker));
+      if (entry.timeoutPhase.frozenStackLine != null && stackLine !== entry.timeoutPhase.frozenStackLine) {
+        return false;
+      }
+      return entry.timeoutPhase.sourceMarkers.every(
+        (marker) => entry.timeoutPhase.frozenWaitBlock.includes(marker),
+      );
     }
     return lineMatchesTimeoutPhase(
       entry.file,
@@ -133,10 +143,11 @@ export async function failureMatchesBaseline(failure, entry, repoRoot = process.
  */
 export async function validateBaselineFailures(failures, options = {}) {
   const repoRoot = options.repoRoot ?? process.cwd();
+  const baseline = options.baseline ?? FULL_SUITE_BASELINE_407ED8B;
   const used = new Set();
   for (const failure of failures) {
     const matches = [];
-    for (const entry of FULL_SUITE_BASELINE_407ED8B) {
+    for (const entry of baseline) {
       if (await failureMatchesBaseline(failure, entry, repoRoot)) {
         matches.push(entry);
       }
@@ -159,10 +170,16 @@ export async function validateBaselineFailures(failures, options = {}) {
     }
     used.add(key);
   }
-  if (failures.length > FULL_SUITE_BASELINE_407ED8B.length) {
+  if (failures.length > baseline.length) {
     return {
       ok: false,
-      reason: `число падений ${failures.length} > согласованных ${FULL_SUITE_BASELINE_407ED8B.length}`,
+      reason: `число падений ${failures.length} > согласованных ${baseline.length}`,
+    };
+  }
+  if (baseline.length === 0 && failures.length > 0) {
+    return {
+      ok: false,
+      reason: "текущая приёмка не допускает согласованных падений test:full",
     };
   }
   return { ok: true, count: failures.length };
