@@ -76,6 +76,7 @@ updated: 2026-12-12
 | [0005 · Переиспользование измерений визуального переноса](0005-task-_-incremental-code-wrap/0000-incremental-code-wrap.md) | Результаты 0002–0004 | Переиспользование геометрии физической строки |
 | [0006 · Сквозная приёмка двух редакторов](0006-task-_-editor-performance-acceptance/0000-editor-performance-acceptance.md) | Результаты 0001–0005 | Регрессии и сравнимая серия «после» |
 | [0007 · Переносы у скобок блоков событий](0007-task-_-event-block-brace-layout/0000-event-block-brace-layout.md) | Завершённые 0002 и 0006 | Единый стиль многострочных тел с сохранением атомарности форматирования |
+| [0008 · Устаревшие браузерные проверки](0008-task-_-retire-obsolete-browser-checks/0000-retire-obsolete-browser-checks.md) | Сохранённый базовый лог | Актуальные проверки прежних сценариев и диагностика таймаута замера схем |
 
 ## Критерии приёмки
 
@@ -107,3 +108,5 @@ updated: 2026-12-12
 Выполнена первая реализация [стабилизации форматтера событий 0007/0005](0007-task-_-event-block-brace-layout/0005-stabilize-basic-event-formatting.md) по [матрице](0007-task-_-event-block-brace-layout/event-formatting-test-matrix.md); отчёт [0005-event-formatter-matrix-proof.md](0007-task-_-event-block-brace-layout/media/0005-event-formatter-matrix-proof.md).
 
 Fix-up 0006–0008 и родительская [0007](0007-task-_-event-block-brace-layout/0000-event-block-brace-layout.md) закрыты: [0006-0008-formatter-review-proof](0007-task-_-event-block-brace-layout/media/0006-0008-formatter-review-proof.md) на `c4e81d2` (рабочая копия), `test:full` **914/7**, валидатор **ok**.
+
+[Fix-up 0007/0009](0007-task-_-event-block-brace-layout/0009-verify-exact-signal-and-recapture-acceptance.md) закрыт: [0009-u03-and-final-acceptance](0007-task-_-event-block-brace-layout/media/0009-u03-and-final-acceptance.md) на `cd83a27`, `test:full` **914/7**, `captureId` `0009-cd83a275bea0-2026-12-12T13-00-07-000Z`. [Очистка устаревших проверок 0008](0008-task-_-retire-obsolete-browser-checks/0000-retire-obsolete-browser-checks.md) ведётся отдельно.
