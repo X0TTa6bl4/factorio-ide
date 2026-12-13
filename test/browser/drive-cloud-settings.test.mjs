@@ -5,6 +5,7 @@ import test from "node:test";
 import { createRequire } from "node:module";
 import { startServer } from "../../dev/server.mjs";
 import { driveBindingStorageKey } from "../../src/drive-binding.js";
+import { driveTokenStorageKey } from "../../src/google-drive-connection.js";
 import { projectIdentityStorageKey } from "../../src/project-identity.js";
 import { openCloudSettings } from "./settings-screen-helpers.mjs";
 
@@ -160,7 +161,7 @@ test("имя проекта и переключатель синхронизац
   await context.close();
 });
 
-test("после перезагрузки папка отображается без токена", async () => {
+test("после перезагрузки токен и папка остаются", async () => {
   const context = await browser.newContext({ viewport: { width: 1100, height: 900 } });
   await installSuccessStub(context);
   const page = await openEditor(context);
@@ -170,8 +171,13 @@ test("после перезагрузки папка отображается б
   await page.reload();
   await page.goto(`http://127.0.0.1:${port}/#settings/cloud`);
   await page.locator("[data-cloud-settings]").waitFor();
-  await page.waitForSelector("[data-cloud-reconnect]:not([hidden])");
-  assert.equal(await page.evaluate(() => document.flGoogleDriveConnection?.getAccessToken()), null);
+  const tokenKey = driveTokenStorageKey("/");
+  await page.waitForFunction((key) => {
+    return document.flGoogleDriveConnection?.getAccessToken() === "test-token"
+      && localStorage.getItem(key)?.includes("test-token")
+      && sessionStorage.getItem(key) === null;
+  }, tokenKey);
+  assert.equal(await page.locator("[data-cloud-reconnect]").isHidden(), true);
   assert.match(await page.locator("[data-cloud-folder]").innerText(), /f logic projects/);
   await context.close();
 });

@@ -1,4 +1,4 @@
-/** Состояние подключения Google Диска: токен в памяти, привязка в storage. */
+/** Состояние подключения Google Диска: токен и привязка в localStorage. Токен живёт до срока Google. */
 
 import { bindingConfigured, normalizeDriveBinding } from "./drive-binding.js";
 
@@ -11,6 +11,60 @@ export const GOOGLE_DRIVE_SCOPES = [
 
 export function scopesString(scopes = GOOGLE_DRIVE_SCOPES) {
   return [...scopes].join(" ");
+}
+
+const DRIVE_TOKEN_VERSION = 1;
+const DRIVE_TOKEN_SKEW_MS = 60_000;
+const DRIVE_TOKEN_DEFAULT_EXPIRES_IN = 3600;
+
+export function driveTokenStorageKey(deploymentPath) {
+  return `f-logic.drive-token.v1:${deploymentPath}`;
+}
+
+export function readStoredDriveToken(storage, key, now = Date.now()) {
+  if (!storage || !key) return null;
+  let parsed;
+  try {
+    const raw = storage.getItem(key);
+    if (!raw) return null;
+    parsed = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (parsed?.version !== DRIVE_TOKEN_VERSION) return null;
+  if (typeof parsed.accessToken !== "string" || !parsed.accessToken) return null;
+  if (typeof parsed.accountSub !== "string" || !parsed.accountSub) return null;
+  if (typeof parsed.expiresAt !== "number" || parsed.expiresAt <= now + DRIVE_TOKEN_SKEW_MS) {
+    try {
+      storage.removeItem(key);
+    } catch {
+      /* просроченная запись просто не используется */
+    }
+    return null;
+  }
+  return {
+    accessToken: parsed.accessToken,
+    accountSub: parsed.accountSub,
+    expiresAt: parsed.expiresAt,
+  };
+}
+
+function writeStoredDriveToken(storage, key, record) {
+  if (!storage || !key) return;
+  try {
+    storage.setItem(key, JSON.stringify({ version: DRIVE_TOKEN_VERSION, ...record }));
+  } catch {
+    /* до закрытия вкладки токен остаётся в памяти соединения */
+  }
+}
+
+function clearStoredDriveToken(storage, key) {
+  if (!storage || !key) return;
+  try {
+    storage.removeItem(key);
+  } catch {
+    /* локальный сброс соединения важнее записи */
+  }
 }
 
 export function connectionPhase({ binding, tokenActive }) {
@@ -47,6 +101,9 @@ export function createGoogleDriveConnection(options) {
   const picker = options.picker;
   const profile = options.profile;
   const folderAccess = options.folderAccess ?? null;
+  const tokenStorage = options.tokenStorage ?? null;
+  const tokenKey = options.tokenKey ?? "";
+  const now = options.now ?? (() => Date.now());
   const listeners = new Set();
 
   let accessToken = "";
@@ -72,12 +129,33 @@ export function createGoogleDriveConnection(options) {
   function clearToken() {
     accessToken = "";
     tokenAccountSub = "";
+    clearStoredDriveToken(tokenStorage, tokenKey);
   }
 
-  function setToken(token, accountSub) {
+  function setToken(token, accountSub, expiresIn) {
     accessToken = String(token ?? "");
     tokenAccountSub = String(accountSub ?? "");
+    const seconds = Number(expiresIn) > 0 ? Number(expiresIn) : DRIVE_TOKEN_DEFAULT_EXPIRES_IN;
+    writeStoredDriveToken(tokenStorage, tokenKey, {
+      accessToken,
+      accountSub: tokenAccountSub,
+      expiresAt: now() + seconds * 1000,
+    });
   }
+
+  function restoreToken() {
+    const record = readStoredDriveToken(tokenStorage, tokenKey, now());
+    if (!record) return;
+    const binding = normalizeDriveBinding(bindingSession.load().binding);
+    if (bindingConfigured(binding) && binding.accountSub && binding.accountSub !== record.accountSub) {
+      clearStoredDriveToken(tokenStorage, tokenKey);
+      return;
+    }
+    accessToken = record.accessToken;
+    tokenAccountSub = record.accountSub;
+  }
+
+  restoreToken();
 
   function getAccessToken() {
     return accessToken || null;
@@ -134,7 +212,7 @@ export function createGoogleDriveConnection(options) {
       folderId: picked.id,
       folderLabel: picked.label ?? "",
     });
-    setToken(tokenResult.accessToken, account.sub);
+    setToken(tokenResult.accessToken, account.sub, tokenResult.expiresIn);
     emit();
     return { ok: true };
   }
@@ -164,7 +242,7 @@ export function createGoogleDriveConnection(options) {
       };
     }
     bindingSession.update({ enabled: true });
-    setToken(tokenResult.accessToken, account.sub);
+    setToken(tokenResult.accessToken, account.sub, tokenResult.expiresIn);
     emit();
     return { ok: true };
   }
@@ -204,7 +282,7 @@ export function createGoogleDriveConnection(options) {
         message: "Вход выполнен другим аккаунтом. Прежняя привязка папки сохранена.",
       };
     }
-    setToken(tokenResult.accessToken, account.sub);
+    setToken(tokenResult.accessToken, account.sub, tokenResult.expiresIn);
     return { ok: true, accessToken: tokenResult.accessToken };
   }
 
@@ -251,7 +329,7 @@ export function createGoogleDriveConnection(options) {
       folderId: picked.id,
       folderLabel: picked.label ?? "",
     });
-    setToken(token, before.accountSub);
+    setToken(token, before.accountSub, tokenResult.expiresIn);
     emit();
     return { ok: true, changed: true, folderId: picked.id };
   }

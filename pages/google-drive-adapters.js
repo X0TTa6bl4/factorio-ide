@@ -83,7 +83,11 @@ export function createBrowserGoogleAuth(view, clientId, scopes = GOOGLE_DRIVE_SC
           resolve({ ok: false, reason: "error", message: "Пустой ответ Google OAuth." });
           return;
         }
-        resolve({ ok: true, accessToken: response.access_token });
+        resolve({
+          ok: true,
+          accessToken: response.access_token,
+          expiresIn: Number(response.expires_in) > 0 ? Number(response.expires_in) : 3600,
+        });
       };
       try {
         client.requestAccessToken({ prompt });

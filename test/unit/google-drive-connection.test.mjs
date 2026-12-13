@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { DRIVE_BINDING_VERSION, bindingConfigured, createDriveBindingSession } from "../../src/drive-binding.js";
-import { connectionPhase, createGoogleDriveConnection } from "../../src/google-drive-connection.js";
+import {
+  connectionPhase,
+  createGoogleDriveConnection,
+  driveTokenStorageKey,
+  readStoredDriveToken,
+} from "../../src/google-drive-connection.js";
 
 function memoryStorage() {
   const data = new Map();
@@ -12,11 +17,15 @@ function memoryStorage() {
     setItem(key, value) {
       data.set(key, String(value));
     },
+    removeItem(key) {
+      data.delete(key);
+    },
   };
 }
 
 function makeConnection(overrides = {}) {
   const bindingSession = overrides.bindingSession ?? createDriveBindingSession({ local: memoryStorage(), pathname: "/" });
+  const tokenStorage = overrides.tokenStorage ?? null;
   const auth = overrides.auth ?? {
     async requestToken() {
       return overrides.cancelToken
@@ -37,6 +46,9 @@ function makeConnection(overrides = {}) {
   };
   const connection = createGoogleDriveConnection({
     bindingSession,
+    tokenStorage,
+    tokenKey: overrides.tokenKey ?? driveTokenStorageKey("/"),
+    now: overrides.now,
     auth,
     picker,
     profile,
@@ -170,6 +182,37 @@ test("ошибка доступа к новой папке оставляет п
   const result = await failing.connection.changeCloudFolder();
   assert.equal(result.ok, false);
   assert.deepEqual(bindingSession.load().binding, before);
+});
+
+test("токен переживает новое соединение до срока Google и пропадает после отключения", async () => {
+  const tokenStorage = memoryStorage();
+  const bindingSession = createDriveBindingSession({ local: memoryStorage(), pathname: "/" });
+  const first = makeConnection({ tokenStorage, bindingSession, token: "kept-token" });
+  await first.connection.connectCloud();
+  const key = driveTokenStorageKey("/");
+  assert.equal(readStoredDriveToken(tokenStorage, key)?.accessToken, "kept-token");
+
+  const second = makeConnection({ tokenStorage, bindingSession, token: "other-token" });
+  assert.equal(second.connection.getAccessToken(), "kept-token");
+  assert.equal(second.connection.cloudRequestsAllowed(), true);
+
+  await first.connection.disconnect();
+  const third = makeConnection({ tokenStorage, bindingSession });
+  assert.equal(third.connection.getAccessToken(), null);
+});
+
+test("просроченный токен не восстанавливается", async () => {
+  const tokenStorage = memoryStorage();
+  const now = 1_700_000_000_000;
+  const bindingSession = createDriveBindingSession({ local: memoryStorage(), pathname: "/" });
+  const first = makeConnection({ tokenStorage, bindingSession, now: () => now });
+  await first.connection.connectCloud();
+  const later = makeConnection({
+    tokenStorage,
+    bindingSession,
+    now: () => now + 3600 * 1000,
+  });
+  assert.equal(later.connection.getAccessToken(), null);
 });
 
 test("отключение прекращает облачные запросы", async () => {

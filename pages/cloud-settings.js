@@ -2,7 +2,8 @@
 
 import { bindingConfigured, createDriveBindingSession, driveFolderUrl } from "../src/drive-binding.js";
 import { verifyDriveFolderAccess } from "../src/drive-files-api.js";
-import { createGoogleDriveConnection } from "../src/google-drive-connection.js";
+import { deploymentId } from "../src/draft-store.js";
+import { createGoogleDriveConnection, driveTokenStorageKey } from "../src/google-drive-connection.js";
 import {
   defaultProjectIdentity,
   readProjectName,
@@ -418,6 +419,13 @@ export function resolveDriveServices(view, overrides = {}) {
   if (stub?.connection) {
     return { connection: stub.connection, bindingSession: stub.bindingSession };
   }
+  const shared = view.document?.flGoogleDriveConnection;
+  if (shared && !overrides.bindingSession && !overrides.auth && !overrides.picker && !overrides.profile) {
+    return {
+      connection: shared,
+      bindingSession: overrides.bindingSession ?? view.document.flDriveBindingSession,
+    };
+  }
   const config = overrides.config ?? stub?.config ?? readGoogleDrivePageConfig(view.document);
   const access = overrides.access ?? browserDraftAccess(view);
   const bindingSession = overrides.bindingSession ?? createDriveBindingSession({
@@ -429,8 +437,11 @@ export function resolveDriveServices(view, overrides = {}) {
   const picker = overrides.picker ?? stub?.picker ?? createBrowserFolderPicker(view, config);
   const profile = overrides.profile ?? stub?.profile ?? createBrowserAccountProfile(view);
   const fetchDrive = overrides.fetchDrive ?? ((url, init) => view.fetch(url, init));
+  const pathname = overrides.pathname ?? view.location.pathname;
   const connection = createGoogleDriveConnection({
     bindingSession,
+    tokenStorage: access.local,
+    tokenKey: driveTokenStorageKey(deploymentId(pathname)),
     folderAccess: overrides.folderAccess ?? stub?.folderAccess ?? {
       verify: (token, folderId) => verifyDriveFolderAccess({
         fetch: fetchDrive,
@@ -453,6 +464,10 @@ export function resolveDriveServices(view, overrides = {}) {
     },
     profile,
   });
+  if (view.document) {
+    view.document.flGoogleDriveConnection = connection;
+    view.document.flDriveBindingSession = bindingSession;
+  }
   return { connection, bindingSession };
 }
 
