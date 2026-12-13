@@ -145,12 +145,15 @@ export function createBrowserFolderPicker(view, { apiKey, appId } = {}) {
 export function createBrowserAccountProfile(view) {
   return {
     async fetchAccount(accessToken) {
-      const response = await view.fetch(`https://www.googleapis.com/oauth2/v3/tokeninfo?access_token=${encodeURIComponent(accessToken)}`);
-      if (!response.ok) throw new Error("tokeninfo failed");
+      const response = await view.fetch("https://openidconnect.googleapis.com/v1/userinfo", {
+        headers: { Authorization: `Bearer ${accessToken}` },
+        cache: "no-store",
+      });
+      if (!response.ok) throw new Error("Не удалось получить данные аккаунта Google.");
       const body = await response.json();
       return {
         email: body.email ?? "",
-        sub: body.sub ?? body.user_id ?? "",
+        sub: body.sub ?? "",
       };
     },
   };

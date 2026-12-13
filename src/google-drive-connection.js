@@ -3,6 +3,8 @@
 import { bindingConfigured, normalizeDriveBinding } from "./drive-binding.js";
 
 export const GOOGLE_DRIVE_SCOPES = [
+  "openid",
+  "email",
   "https://www.googleapis.com/auth/drive.file",
   "https://www.googleapis.com/auth/drive.readonly",
 ];
