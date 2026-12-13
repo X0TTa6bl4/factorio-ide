@@ -1,3 +1,5 @@
+import { parseSettingsHash } from "../../pages/settings-screen.js";
+
 /** Поведение библиотечного образца; не обращается к редактору или симулятору. */
 export function mountDocumentation(root) {
   if (root.dataset.docsMounted) return;
@@ -96,12 +98,20 @@ export function mountDocumentation(root) {
       const hash = `#${target}`;
       if (location.hash !== hash) history.replaceState(null, "", hash);
     }
+    if (parseSettingsHash(location.hash).open) {
+      if (current) return;
+      target = home;
+      navigate = false;
+    }
     if (root.classList.contains("fl-docs--catalog") && !targets.has(target)) {
       if (current) return;
       target = home;
       navigate = false;
     }
-    if (target !== lastTarget || navigate) { show(target, navigate); lastTarget = target; }
+    if (target !== lastTarget || navigate) {
+      show(target, navigate && target !== lastTarget);
+      lastTarget = target;
+    }
   }
   root.addEventListener("click", event => {
     const link = event.target.closest("a[data-doc-target]");

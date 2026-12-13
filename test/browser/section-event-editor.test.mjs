@@ -13,7 +13,7 @@ const require = createRequire(process.env.F_LOGIC_DEV_PACKAGE ?? "/opt/f-logic-d
 const { chromium } = require("playwright");
 const media = path.join(
   path.dirname(fileURLToPath(import.meta.url)),
-  "../../.cursor/tasks/0011-epic-_-event-and-network-cleanup/0006-task-_-section-event-editor/media",
+  "../../.cursor/tasks/_archive/0011-epic-_-event-and-network-cleanup/0006-task-_-section-event-editor/media",
 );
 
 const SCHEME = `arithmetic double = new Arithmetic({

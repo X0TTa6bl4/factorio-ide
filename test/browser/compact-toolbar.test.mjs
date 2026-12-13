@@ -5,6 +5,7 @@ import test from "node:test";
 import { createRequire } from "node:module";
 import { startServer } from "../../dev/server.mjs";
 import { chooseSelect } from "./choose-select.mjs";
+import { PAGE_HEADING } from "./settings-screen-helpers.mjs";
 
 const require = createRequire(process.env.F_LOGIC_DEV_PACKAGE ?? "/opt/f-logic-dev/package.json");
 const { chromium } = require("playwright");
@@ -82,8 +83,8 @@ test("редактор держит размер play/pause и не показы
     const { page, errors } = await open(pathname);
     try {
       await page.waitForFunction(() => document.querySelector("#play") && !document.querySelector("#play").disabled);
-      assert.equal((await page.locator("h1").textContent()).trim(), "Редактор");
-      assert.equal(await page.locator("h1").evaluate((element) => element.classList.contains("fl-sr")), true);
+      assert.equal((await page.locator(PAGE_HEADING).textContent()).trim(), "Редактор");
+      assert.equal(await page.locator(PAGE_HEADING).evaluate((element) => element.classList.contains("fl-sr")), true);
       assert.equal(await page.locator(".fl-screen-name").count(), 0);
       assert.equal(await page.locator("#new-draft").count(), 0);
       assert.equal(await page.getByRole("button", { name: "Меню" }).count(), 1);
@@ -137,7 +138,7 @@ test("отладчик, контур и сети оставляют только
   try {
     await debuggerPage.page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "0");
     assert.equal(await debuggerPage.page.locator("h1.fl-screen-name").textContent(), "Отладчик");
-    assert.ok((await debuggerPage.page.locator("h1").boundingBox()).height > 8);
+    assert.ok((await debuggerPage.page.locator(PAGE_HEADING).boundingBox()).height > 8);
     const play = await controlBox(debuggerPage.page, "#play");
     assert.equal(play.width, ICON);
     assert.equal(play.height, ICON);
@@ -165,7 +166,7 @@ test("отладчик, контур и сети оставляют только
   const circuit = await open("/pages/circuit/");
   try {
     await circuit.page.waitForFunction(() => document.querySelector("#run-status")?.dataset.status === "ready");
-    assert.equal(await circuit.page.locator("h1").textContent(), "Контур");
+    assert.equal(await circuit.page.locator(PAGE_HEADING).textContent(), "Контур");
     assert.equal(await circuit.page.locator("#back").count(), 0);
     const run = await controlBox(circuit.page, "#run");
     assert.equal(run.disabled, true);
@@ -188,7 +189,7 @@ test("отладчик, контур и сети оставляют только
   const networks = await open("/pages/networks/");
   try {
     await networks.page.waitForFunction(() => document.querySelector("#revision")?.textContent === "1");
-    assert.equal(await networks.page.locator("h1").textContent(), "Сети");
+    assert.equal(await networks.page.locator(PAGE_HEADING).textContent(), "Сети");
     assert.equal(await networks.page.locator("#back").count(), 0);
     assert.equal(await networks.page.locator("#speed").count(), 0);
     const play = await controlBox(networks.page, "#play");

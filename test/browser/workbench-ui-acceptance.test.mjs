@@ -16,7 +16,7 @@ const { chromium } = require("playwright");
 
 const media = path.join(
   path.dirname(fileURLToPath(import.meta.url)),
-  "../../.cursor/tasks/0009-epic-_-workbench-ui-polish/0013-task-_-ui-acceptance/media",
+  "../../.cursor/tasks/_archive/0009-epic-_-workbench-ui-polish/0013-task-_-ui-acceptance/media",
 );
 const LONG_NAME = "LongNorthernNameForNarrowHeaderEllipsisCheck0013";
 const WIDTHS = [320, 390, 900, 901, 1024, 1440];
@@ -232,9 +232,8 @@ async function openCommand(page, selector) {
 async function openSettings(page) {
   await page.locator("[data-topbar-menu] summary").click();
   await page.getByRole("button", { name: "Настройки", exact: true }).click();
-  const dialog = page.getByRole("dialog", { name: "Настройки" });
-  await dialog.waitFor();
-  return dialog;
+  await page.locator("[data-settings-screen]").waitFor();
+  return page.locator("[data-settings-panel='editor']");
 }
 
 test.before(async () => {
@@ -502,7 +501,7 @@ test("сквозная приёмка рабочего пространства"
     assert.equal(await dialog.getByRole("checkbox", { name: "Переносить длинные строки" }).isChecked(), false);
     await shot(page, "settings-1440.png");
     await page.keyboard.press("Escape");
-    await page.waitForFunction(() => document.querySelector("[data-display-settings]")?.open !== true);
+    await page.waitForFunction(() => document.querySelector("[data-settings-screen]")?.hidden !== false);
     await page.reload();
     await page.locator("#document").waitFor();
     await page.locator("[data-tree-section]").first().waitFor();
@@ -885,7 +884,7 @@ async function measureControls(page, width) {
     return { height: style.height, padding: style.padding, background: style.backgroundColor, color: style.color, border: `${style.borderTopWidth} ${style.borderTopStyle} ${style.borderTopColor}` };
   });
   await page.keyboard.press("Escape");
-  await page.waitForFunction(() => document.querySelector("[data-display-settings]")?.open !== true);
+  await page.waitForFunction(() => document.querySelector("[data-settings-screen]")?.hidden !== false);
   await page.locator("[data-topbar-menu] summary").click();
   const drawerClose = await page.locator("[data-drawer-close]").count();
   await page.keyboard.press("Escape");

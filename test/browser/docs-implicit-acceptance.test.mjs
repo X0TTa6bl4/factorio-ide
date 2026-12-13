@@ -9,13 +9,14 @@ import { createRequire } from "node:module";
 import { startServer } from "../../dev/server.mjs";
 import { draftStorageKey } from "../../src/draft-store.js";
 import { pristineScenario } from "../../pages/event/defaults.js";
+import { confirmAppDialog } from "./app-dialog-helpers.mjs";
 
 const require = createRequire(process.env.F_LOGIC_DEV_PACKAGE ?? "/opt/f-logic-dev/package.json");
 const { chromium } = require("playwright");
 
 const media = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
-  "../../.cursor/tasks/0004-epic-_-ui-minimization-round/0030-task-_-docs-implicit-networks-acceptance/media",
+  "../../.cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0030-task-_-docs-implicit-networks-acceptance/media",
 );
 
 const implicit = [
@@ -364,8 +365,8 @@ async function openLegacyDraft(prefix, shots) {
     await page.waitForFunction(() => document.querySelector("#live-signals [data-network='red_main'][data-signal='signal-A']")?.dataset.value === "1");
 
     await openMenu(page);
-    page.once("dialog", (dialog) => dialog.accept());
     await page.getByRole("button", { name: "Очистить проект" }).click();
+    await confirmAppDialog(page);
     await page.waitForFunction(() => {
       const value = document.querySelector("#document")?.value ?? "";
       return value.includes("signal_clock") && !/\bwire\b/.test(value)

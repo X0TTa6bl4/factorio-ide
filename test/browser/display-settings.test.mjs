@@ -9,11 +9,12 @@ import { draftStorageKey } from "../../src/draft-store.js";
 import { preferencesStorageKey } from "../../src/preferences.js";
 import { layoutStorageKey } from "../../pages/configure/panel-state.js";
 import { chooseSelectIn } from "./choose-select.mjs";
+import { closeSettings, openSettings, waitSettingsClosed } from "./settings-screen-helpers.mjs";
 
 const require = createRequire(process.env.F_LOGIC_DEV_PACKAGE ?? "/opt/f-logic-dev/package.json");
 const { chromium } = require("playwright");
 
-const SHOTS = ".cursor/tasks/0004-epic-_-ui-minimization-round/0033-task-_-editor-display-settings/media";
+const SHOTS = ".cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0033-task-_-editor-display-settings/media";
 
 let server;
 let browser;
@@ -39,14 +40,6 @@ async function openPage(pathname, width) {
   await page.goto(`http://127.0.0.1:${port}${pathname}`);
   await page.locator("[data-topbar-menu]").waitFor();
   return { context, page, errors };
-}
-
-async function openSettings(page) {
-  await page.getByRole("button", { name: "Меню" }).click();
-  await page.getByRole("button", { name: "Настройки" }).click();
-  const dialog = page.getByRole("dialog", { name: "Настройки" });
-  await dialog.waitFor();
-  return dialog;
 }
 
 async function storageSnapshot(page) {
@@ -157,13 +150,13 @@ test("размер, перенос и слои на широком и узком
       assert.equal(await undo.isDisabled(), true);
       assert.equal(await page.locator("#code-panel").getByRole("button", { name: /перенос/i }).count(), 0);
 
-      const dialog = await openSettings(page);
-      await dialog.getByRole("radio", { name: "12" }).check();
-      assert.equal(await dialog.locator("[data-settings-preview]").count(), 1);
-      await dialog.getByRole("radio", { name: "20" }).check();
-      await dialog.getByRole("checkbox", { name: "Переносить длинные строки" }).check();
-      assert.equal(await dialog.locator("[data-settings-preview]").evaluate((node) => getComputedStyle(node).fontSize), "20px");
-      assert.match(await dialog.locator("[data-settings-preview]").evaluate((node) => getComputedStyle(node).whiteSpace), /pre-wrap/);
+      const panel = await openSettings(page);
+      await panel.getByRole("radio", { name: "12" }).check();
+      assert.equal(await panel.locator("[data-settings-preview]").count(), 1);
+      await panel.getByRole("radio", { name: "20" }).check();
+      await panel.getByRole("checkbox", { name: "Переносить длинные строки" }).check();
+      assert.equal(await panel.locator("[data-settings-preview]").evaluate((node) => getComputedStyle(node).fontSize), "20px");
+      assert.match(await panel.locator("[data-settings-preview]").evaluate((node) => getComputedStyle(node).whiteSpace), /pre-wrap/);
       assert.equal(await area.inputValue(), before);
       assert.equal(await undo.isDisabled(), true);
       const afterSettings = await storageSnapshot(page);
@@ -174,7 +167,7 @@ test("размер, перенос и слои на широком и узком
       await page.keyboard.press("Escape");
       await page.waitForFunction(() => {
         const summary = document.querySelector("[data-topbar-menu] summary");
-        return !document.querySelector("[data-display-settings]")?.open && document.activeElement === summary;
+        return document.querySelector("[data-settings-screen]")?.hidden !== false && document.activeElement === summary;
       });
 
       const source = `${"A".repeat(180)}\nsecond`;
@@ -354,13 +347,13 @@ test("размер, перенос и слои на широком и узком
 });
 
 async function setDisplay(page, { font, wrap } = {}) {
-  const dialog = await openSettings(page);
-  if (font != null) await dialog.getByRole("radio", { name: String(font) }).check();
-  const box = dialog.getByRole("checkbox", { name: "Переносить длинные строки" });
+  const panel = await openSettings(page);
+  if (font != null) await panel.getByRole("radio", { name: String(font) }).check();
+  const box = panel.getByRole("checkbox", { name: "Переносить длинные строки" });
   if (wrap === true) await box.check();
   if (wrap === false) await box.uncheck();
   await page.keyboard.press("Escape");
-  await page.waitForFunction(() => !document.querySelector("[data-display-settings]")?.open);
+  await page.waitForFunction(() => document.querySelector("[data-settings-screen]")?.hidden !== false);
 }
 
 async function metric(page, selector) {
@@ -621,12 +614,12 @@ test("чтение в руководстве держит тот же шаг с�
 test("документация берёт тот же размер и не меняет пример", { timeout: 120_000 }, async () => {
   const { context, page, errors } = await openPage("/factorio-ide/pages/docs/index.html#editor", 390);
   try {
-    await page.locator("#editor").waitFor();
+    await page.locator("[data-doc-heading='editor']").waitFor({ state: "attached" });
     const sample = page.locator(".fl-docs__code pre code").first();
     const text = await sample.textContent();
-    const dialog = await openSettings(page);
-    await dialog.getByRole("radio", { name: "18" }).check();
-    await dialog.getByRole("checkbox", { name: "Переносить длинные строки" }).check();
+    const panel = await openSettings(page);
+    await panel.getByRole("radio", { name: "18" }).check();
+    await panel.getByRole("checkbox", { name: "Переносить длинные строки" }).check();
     await page.keyboard.press("Escape");
     const font = await sample.evaluate((node) => getComputedStyle(node).fontSize);
     assert.equal(font, "18px");
@@ -634,7 +627,7 @@ test("документация берёт тот же размер и не ме�
     const token = page.locator(".fl-docs__token").first();
     if (await token.count()) assert.equal(await token.evaluate((node) => getComputedStyle(node).fontSize), "18px");
     await page.reload();
-    await page.locator("#editor").waitFor();
+    await page.locator("[data-doc-heading='editor']").waitFor({ state: "attached" });
     assert.equal(await page.locator(".fl-docs__code pre code").first().evaluate((node) => getComputedStyle(node).fontSize), "18px");
     assert.equal(await page.locator(".fl-docs__code pre code").first().textContent(), text);
     assert.equal(await page.evaluate(() => document.documentElement.dataset.codeWrap), "on");
@@ -644,61 +637,93 @@ test("документация берёт тот же размер и не ме�
   }
 });
 
-test("крестик настроек остаётся на экране в конце списка", { timeout: 60_000 }, async () => {
+test("браузерная «Назад» из настроек возвращает якорь документации", { timeout: 60_000 }, async () => {
+  const { context, page, errors } = await openPage("/factorio-ide/pages/docs/index.html#editor", 390);
+  try {
+    await page.locator("[data-doc-heading='editor']").waitFor({ state: "attached" });
+    assert.match(page.url(), /#editor$/);
+    await openSettings(page);
+    assert.match(page.url(), /#settings/);
+    await page.goBack();
+    await page.waitForFunction(() => document.querySelector("[data-settings-screen]")?.hidden !== false);
+    assert.match(page.url(), /#editor$/);
+    await page.locator("[data-doc-heading='editor']").waitFor({ state: "attached" });
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("после «Вперёд» кнопка «Назад» снова уходит history.back", { timeout: 60_000 }, async () => {
+  const { context, page, errors } = await openPage("/factorio-ide/pages/docs/index.html#editor", 390);
+  try {
+    await page.locator("[data-doc-heading='editor']").waitFor({ state: "attached" });
+    await openSettings(page);
+    await page.goBack();
+    await page.waitForFunction(() => document.querySelector("[data-settings-screen]")?.hidden !== false);
+    assert.match(page.url(), /#editor$/);
+    await page.goForward();
+    await page.waitForFunction(() => document.querySelector("[data-settings-screen]")?.hidden === false);
+    assert.match(page.url(), /#settings/);
+    await page.locator("[data-settings-back]").click();
+    await page.waitForFunction(() => document.querySelector("[data-settings-screen]")?.hidden !== false);
+    assert.match(page.url(), /#editor$/);
+    await page.locator("[data-doc-heading='editor']").waitFor({ state: "attached" });
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("экран настроек прокручивается и закрывается назад", { timeout: 60_000 }, async () => {
   const { context, page, errors } = await openPage("/", 390);
   try {
     await page.setViewportSize({ width: 390, height: 700 });
-    await page.getByRole("button", { name: "Меню" }).click();
     const menu = page.locator("[data-topbar-menu] summary");
-    await page.getByRole("button", { name: "Настройки" }).click();
-    const dialog = page.locator("[data-display-settings]");
-    await dialog.waitFor();
-    const before = await dialog.evaluate((node) => {
-      const head = node.querySelector(".fl-panel__head").getBoundingClientRect();
-      const foot = node.querySelector(".fl-panel__foot").getBoundingClientRect();
-      return { head: head.top, foot: foot.top };
+    const panel = await openSettings(page);
+    const screen = page.locator("[data-settings-screen]");
+    const before = await screen.evaluate((node) => {
+      const bar = node.querySelector(".fl-settings-page__bar").getBoundingClientRect();
+      const nav = node.querySelector(".fl-settings-page__nav").getBoundingClientRect();
+      return { bar: bar.top, nav: nav.top };
     });
-    const scrolled = await dialog.locator(".fl-panel__body").evaluate((body) => {
+    const scrolled = await page.evaluate(() => {
+      const body = document.querySelector(".fl-settings-page__body");
       body.scrollTop = body.scrollHeight;
-      const form = body.closest("form");
-      return {
-        bodyTop: body.scrollTop,
-        bodyOverflow: body.scrollHeight > body.clientHeight + 4,
-        formStill: form.scrollTop === 0 && form.scrollHeight <= form.clientHeight + 1,
-      };
+      return { bodyTop: body.scrollTop, bodyOverflow: body.scrollHeight > body.clientHeight + 4 };
     });
     assert.ok(scrolled.bodyOverflow, "body scrolls");
     assert.ok(scrolled.bodyTop > 0, "body moved");
-    assert.equal(scrolled.formStill, true);
-    const after = await dialog.evaluate((node) => {
+    const after = await screen.evaluate((node) => {
       const view = node.getBoundingClientRect();
       const box = (selector) => {
         const rect = node.querySelector(selector).getBoundingClientRect();
-        return { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right };
+        return { top: rect.top, bottom: rect.bottom };
       };
-      return { view: { top: view.top, bottom: view.bottom }, head: box(".fl-panel__head"), foot: box(".fl-panel__foot"), close: box("[aria-label='Закрыть']"), done: box("[data-settings-done]") };
+      return {
+        view: { top: view.top, bottom: view.bottom },
+        bar: box(".fl-settings-page__bar"),
+        nav: box(".fl-settings-page__nav"),
+        back: box("[data-settings-back]"),
+        reset: box("[data-settings-reset]"),
+      };
     });
-    assert.equal(after.head.top, before.head);
-    assert.equal(after.foot.top, before.foot);
-    assert.ok(after.close.top >= -1 && after.close.bottom <= 701);
-    assert.ok(after.done.top >= after.view.top - 1 && after.done.bottom <= after.view.bottom + 1);
-    await dialog.getByRole("button", { name: "Сбросить настройки" }).waitFor();
-    await dialog.getByRole("button", { name: "Закрыть" }).click();
-    await page.waitForFunction(() => document.querySelector("[data-display-settings]")?.open !== true);
-    await page.keyboard.press("Escape");
-    await page.getByRole("button", { name: "Меню" }).click();
-    await page.getByRole("button", { name: "Настройки" }).click();
-    await dialog.getByRole("radio", { name: "18" }).check();
+    assert.equal(after.bar.top, before.bar);
+    assert.equal(after.nav.top, before.nav);
+    assert.ok(after.back.top >= -1 && after.back.bottom <= 701);
+    assert.ok(after.reset.top >= after.view.top - 1 && after.reset.bottom <= after.view.bottom + 1);
+    await panel.getByRole("button", { name: "Сбросить настройки" }).waitFor();
+    await page.locator("[data-settings-back]").click();
+    await waitSettingsClosed(page);
+    const panelAgain = await openSettings(page);
+    await panelAgain.getByRole("radio", { name: "18" }).check();
     await page.waitForFunction(() => getComputedStyle(document.querySelector("#document")).fontSize === "18px");
-    await dialog.getByRole("button", { name: "Готово" }).focus();
-    await page.keyboard.press("Enter");
-    await page.waitForFunction(() => document.querySelector("[data-display-settings]")?.open !== true
-      && getComputedStyle(document.querySelector("#document")).fontSize === "18px");
-    await page.getByRole("button", { name: "Меню" }).click();
-    await page.getByRole("button", { name: "Настройки" }).click();
-    assert.equal(await dialog.getByRole("radio", { name: "18" }).isChecked(), true);
-    await page.keyboard.press("Escape");
-    await page.waitForFunction(() => document.activeElement === document.querySelector("[data-topbar-menu] summary"));
+    await page.locator("[data-settings-back]").click();
+    await waitSettingsClosed(page);
+    const reopened = await openSettings(page);
+    assert.equal(await reopened.getByRole("radio", { name: "18" }).isChecked(), true);
+    await closeSettings(page);
+    await waitSettingsClosed(page);
     assert.equal(await menu.evaluate((node) => document.activeElement === node), true);
     assert.deepEqual(errors, []);
   } finally {
@@ -712,15 +737,15 @@ async function breakValues(dialog) {
 
 async function formReach(page) {
   return page.evaluate(() => {
-    const form = document.querySelector("[data-display-settings] form");
-    const body = form.querySelector(".fl-panel__body");
-    const dialog = form.closest("dialog");
-    const view = dialog.getBoundingClientRect();
-    const head = form.querySelector(".fl-panel__head").getBoundingClientRect().top;
-    const close = form.querySelector("[aria-label='Закрыть']").getBoundingClientRect();
+    const screen = document.querySelector("[data-settings-screen]");
+    const form = document.querySelector("[data-settings-form]");
+    const body = document.querySelector(".fl-settings-page__body");
+    const view = screen.getBoundingClientRect();
+    const bar = screen.querySelector(".fl-settings-page__bar").getBoundingClientRect().top;
+    const nav = screen.querySelector(".fl-settings-page__nav").getBoundingClientRect().top;
     body.scrollTop = body.scrollHeight;
-    const headAfter = form.querySelector(".fl-panel__head").getBoundingClientRect().top;
-    const closeAfter = form.querySelector("[aria-label='Закрыть']").getBoundingClientRect();
+    const barAfter = screen.querySelector(".fl-settings-page__bar").getBoundingClientRect().top;
+    const navAfter = screen.querySelector(".fl-settings-page__nav").getBoundingClientRect().top;
     const reach = (node) => {
       node.scrollIntoView({ block: "nearest", inline: "nearest" });
       const box = node.getBoundingClientRect();
@@ -728,15 +753,16 @@ async function formReach(page) {
         && box.bottom > view.top - 1 && box.top < view.bottom + 1
         && box.left >= -1 && box.right <= window.innerWidth + 1;
     };
+    const panelBody = form.querySelector(".fl-panel__body");
     return {
-      formScroll: form.scrollWidth <= form.clientWidth + 1 && body.scrollWidth <= body.clientWidth + 1,
+      formScroll: form.scrollWidth <= form.clientWidth + 1 && panelBody.scrollWidth <= panelBody.clientWidth + 1,
       pageScroll: document.documentElement.scrollWidth <= window.innerWidth + 1,
       title: reach(form.querySelector("#display-settings-title")),
       mode: reach(form.querySelector(".fl-settings__mode")),
       reset: reach(form.querySelector("[data-settings-reset]")),
-      done: reach(form.querySelector("[data-settings-done]")),
-      headFixed: Math.abs(head - headAfter) < 1 && Math.abs(close.top - closeAfter.top) < 1,
-      closeVisible: closeAfter.top >= view.top - 1 && closeAfter.bottom <= view.bottom + 1,
+      back: reach(screen.querySelector("[data-settings-back]")),
+      headFixed: Math.abs(bar - barAfter) < 1 && Math.abs(nav - navAfter) < 1,
+      backVisible: screen.querySelector("[data-settings-back]").getBoundingClientRect().top >= view.top - 1,
       bodyScrolls: body.scrollHeight > body.clientHeight + 4,
     };
   });
@@ -758,8 +784,8 @@ test("селект типа, единый сброс и ширина формы"
       signals: { global: false, local: true },
     });
     await page.evaluate(({ key, value }) => sessionStorage.setItem(key, value), { key: layoutKey, value: layoutValue });
-    const dialog = await openSettings(page);
-    const button = dialog.getByRole("button", { name: "Тип" });
+    const panel = await openSettings(page);
+    const button = panel.getByRole("button", { name: "Тип" });
     const control = await button.evaluate((node) => {
       const style = getComputedStyle(node);
       return {
@@ -775,33 +801,20 @@ test("селект типа, единый сброс и ширина формы"
     assert.equal(control.background, "rgb(18, 21, 18)");
     assert.equal(control.color, "rgb(237, 240, 230)");
     assert.equal(control.border, "1px solid rgb(62, 69, 59)");
-    assert.equal(await dialog.locator("select").count(), 0);
-    assert.equal(await dialog.getByRole("button", { name: "Сбросить настройки" }).count(), 1);
-    assert.equal(await dialog.getByRole("button", { name: "Готово" }).count(), 1);
-    const actions = await dialog.locator(".fl-panel__foot button").evaluateAll((nodes) => nodes.map((node) => {
-      const box = node.getBoundingClientRect();
-      return {
-        name: node.textContent.trim(),
-        primary: node.classList.contains("fl-button--primary"),
-        right: box.right,
-        top: box.top,
-      };
-    }));
-    assert.deepEqual(actions.map(({ name, primary }) => ({ name, primary })), [
-      { name: "Сбросить настройки", primary: false },
-      { name: "Готово", primary: true },
-    ]);
-    assert.ok(actions[1].right >= actions[0].right - 1);
-    assert.ok(actions[1].top + 1 >= actions[0].top);
-    assert.equal(await dialog.getByRole("button", { name: "По умолчанию" }).count(), 0);
-    assert.equal(await dialog.getByRole("button", { name: "Обычные переносы" }).count(), 0);
-    assert.equal(await dialog.getByText("Исходник меняет команда «Форматировать код».").count(), 1);
-    const gaps = await dialog.locator(".fl-panel__body").evaluate((node) => getComputedStyle(node).rowGap);
-    const fieldGap = await dialog.locator(".fl-settings__field").evaluate((node) => getComputedStyle(node).rowGap);
+    assert.equal(await panel.locator("select").count(), 0);
+    assert.equal(await panel.getByRole("button", { name: "Сбросить настройки" }).count(), 1);
+    assert.equal(await panel.getByRole("button", { name: "Готово" }).count(), 0);
+    const actions = await panel.locator(".fl-panel__foot button").evaluateAll((nodes) => nodes.map((node) => node.textContent.trim()));
+    assert.deepEqual(actions, ["Сбросить настройки"]);
+    assert.equal(await panel.getByRole("button", { name: "По умолчанию" }).count(), 0);
+    assert.equal(await panel.getByRole("button", { name: "Обычные переносы" }).count(), 0);
+    assert.equal(await panel.getByText("Исходник меняет команда «Форматировать код».").count(), 1);
+    const gaps = await panel.locator(".fl-panel__body").evaluate((node) => getComputedStyle(node).rowGap);
+    const fieldGap = await panel.locator(".fl-settings__field").evaluate((node) => getComputedStyle(node).rowGap);
     assert.equal(gaps, "12px");
     assert.equal(fieldGap, "4px");
 
-    const firstPreview = await dialog.locator("[data-format-preview]").innerText();
+    const firstPreview = await panel.locator("[data-format-preview]").innerText();
     await button.click();
     await page.waitForFunction(() => document.querySelector("[data-format-type]")?.dataset.open === "true");
     const placed = await page.evaluate(() => {
@@ -827,15 +840,15 @@ test("селект типа, единый сброс и ширина формы"
     assert.ok(placed.names.length > 1);
     await page.keyboard.press("Escape");
     await page.waitForFunction(() => document.querySelector("[data-format-type]")?.dataset.open !== "true"
-      && document.querySelector("[data-display-settings]")?.open === true);
+      && document.querySelector("[data-settings-screen]")?.hidden === false);
     await button.focus();
     await page.keyboard.press("ArrowDown");
     await page.keyboard.press("Enter");
     await page.waitForFunction((name) => document.querySelector("[data-format-type]")?.value === name
       && document.querySelector("[data-format-type]")?.dataset.open !== "true", placed.names[1]);
-    assert.notEqual(await dialog.locator("[data-format-preview]").innerText(), firstPreview);
-    await page.keyboard.press("Escape");
-    await page.waitForFunction(() => document.querySelector("[data-display-settings]")?.open !== true);
+    assert.notEqual(await panel.locator("[data-format-preview]").innerText(), firstPreview);
+    await closeSettings(page);
+    await waitSettingsClosed(page);
 
     const tuned = await openSettings(page);
     await chooseSelectIn(tuned.locator("[data-format-type]"), "Operand");
@@ -853,6 +866,8 @@ test("селект типа, единый сброс и ширина формы"
     await tuned.getByRole("checkbox", { name: "constant" }).check();
     assert.notEqual(await tuned.locator("[data-format-preview]").innerText(), linePreview);
     await tuned.getByRole("radio", { name: "В одну строку" }).check();
+    await closeSettings(page);
+    await waitSettingsClosed(page);
     await page.reload();
     await area.waitFor();
     await page.waitForTimeout(400);
@@ -878,6 +893,8 @@ test("селект типа, единый сброс и ширина формы"
     assert.equal(await restored.locator(".fl-settings__breaks").isHidden(), true);
     await chooseSelectIn(restored.locator("[data-format-type]"), "SignalCount");
     assert.equal(await restored.getByRole("radio", { name: "Автоматически" }).isChecked(), true);
+    await closeSettings(page);
+    await waitSettingsClosed(page);
     const afterReset = await storageSnapshot(page);
     assert.equal(afterReset.draft, stored.draft);
     assert.match(afterReset.preferences, /"fontSize":12/);
@@ -914,9 +931,9 @@ test("селект типа, единый сброс и ширина формы"
       assert.equal(fit.title, true, `${width} title`);
       assert.equal(fit.mode, true, `${width} mode`);
       assert.equal(fit.reset, true, `${width} reset`);
-      assert.equal(fit.done, true, `${width} done`);
+      assert.equal(fit.back, true, `${width} back`);
       assert.equal(fit.headFixed, true, `${width} head`);
-      assert.equal(fit.closeVisible, true, `${width} close`);
+      assert.equal(fit.backVisible, true, `${width} back visible`);
       assert.equal(fit.bodyScrolls, true, `${width} body`);
     }
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -927,9 +944,9 @@ test("селект типа, единый сброс и ширина формы"
     assert.equal(wide.title, true);
     assert.equal(wide.mode, true);
     assert.equal(wide.reset, true);
-    assert.equal(wide.done, true);
+    assert.equal(wide.back, true);
     assert.equal(wide.headFixed, true);
-    assert.equal(wide.closeVisible, true);
+    assert.equal(wide.backVisible, true);
     assert.deepEqual(errors, []);
   } finally {
     await context.close();
@@ -944,13 +961,13 @@ test("селект типа, единый сброс и ширина формы"
     await touchPage.locator("#document").waitFor();
     await touchPage.getByRole("button", { name: "Меню" }).click();
     await touchPage.getByRole("button", { name: "Настройки" }).click();
-    const dialog = touchPage.getByRole("dialog", { name: "Настройки" });
-    await dialog.waitFor();
-    await dialog.getByRole("button", { name: "Тип" }).tap();
+    await touchPage.locator("[data-settings-screen]").waitFor();
+    const touchPanel = touchPage.locator("[data-settings-panel='editor']");
+    await touchPanel.getByRole("button", { name: "Тип" }).tap();
     await touchPage.waitForFunction(() => document.querySelector("[data-format-type]")?.dataset.open === "true");
-    const box = await dialog.locator("[data-format-type] .fl-selectbox__popover").boundingBox();
+    const box = await touchPanel.locator("[data-format-type] .fl-selectbox__popover").boundingBox();
     assert.ok(box && box.x >= -1 && box.x + box.width <= 391 && box.y >= -1 && box.y + box.height <= 801);
-    await dialog.locator("[data-format-type] [role='option']").nth(1).tap();
+    await touchPanel.locator("[data-format-type] [role='option']").nth(1).tap();
     await touchPage.waitForFunction(() => document.querySelector("[data-format-type]")?.dataset.open !== "true"
       && document.querySelector("[data-format-type]")?.value !== "");
     assert.deepEqual(touchErrors, []);
@@ -959,11 +976,12 @@ test("селект типа, единый сброс и ширина формы"
   }
 });
 
-test("окно настроек остаётся в слое страницы", { timeout: 180_000 }, async () => {
+test("экран настроек полноэкранный и без подложки", { timeout: 180_000 }, async () => {
   const { context, page, errors } = await openPage("/factorio-ide/pages/configure/", 1440);
   try {
-    const dialog = await openSettings(page);
-    const layer = await dialog.evaluate((node) => {
+    const panel = await openSettings(page);
+    const layer = await page.evaluate(() => {
+      const screen = document.querySelector("[data-settings-screen]");
       const reach = (target) => {
         target.scrollIntoView({ block: "center", inline: "nearest" });
         const rect = target.getBoundingClientRect();
@@ -983,25 +1001,23 @@ test("окно настроек остаётся в слое страницы", 
           hitsTarget: through === target || target.contains(through),
         };
       };
-      const wrap = node.querySelector("input[name='code-wrap']");
-      const select = node.querySelector("[data-format-type] .fl-selectbox__control");
+      const wrap = screen.querySelector("input[name='code-wrap']");
+      const select = screen.querySelector("[data-format-type] .fl-selectbox__control");
       return {
-        modal: node.matches(":modal"),
-        fixed: getComputedStyle(node).position,
-        backdrop: Boolean(node.previousElementSibling?.matches("[data-dialog-backdrop]")),
+        dialogOpen: document.querySelector("dialog[open]") != null,
+        fixed: getComputedStyle(screen).position,
+        backdrop: Boolean(document.querySelector("[data-dialog-backdrop]:not([hidden])")),
         wrap: reach(wrap),
         select: reach(select),
       };
     });
-    assert.equal(layer.modal, false);
+    assert.equal(layer.dialogOpen, false);
     assert.equal(layer.fixed, "fixed");
-    assert.equal(layer.backdrop, true);
-    assert.equal(layer.wrap.covered, true);
+    assert.equal(layer.backdrop, false);
     assert.equal(layer.wrap.hitsTarget, true);
-    assert.equal(layer.select.covered, true);
     assert.equal(layer.select.hitsTarget, true);
 
-    await dialog.getByRole("button", { name: "Тип" }).click();
+    await panel.getByRole("button", { name: "Тип" }).click();
     await page.waitForFunction(() => document.querySelector("[data-format-type]")?.dataset.open === "true");
     const optionLayer = await page.evaluate(() => {
       const option = document.querySelector("[data-format-type] [role='option']");
@@ -1029,10 +1045,9 @@ test("окно настроек остаётся в слое страницы", 
     assert.equal(optionLayer.hitsOption, true);
     await page.keyboard.press("Escape");
     await page.waitForFunction(() => document.querySelector("[data-format-type]")?.dataset.open !== "true"
-      && document.querySelector("[data-display-settings]")?.open === true);
-    await page.keyboard.press("Escape");
-    await page.waitForFunction(() => !document.querySelector("[data-display-settings]")?.open
-      && document.activeElement === document.querySelector("[data-topbar-menu] summary"));
+      && document.querySelector("[data-settings-screen]")?.hidden === false);
+    await closeSettings(page);
+    await waitSettingsClosed(page);
     assert.deepEqual(errors, []);
   } finally {
     await context.close();

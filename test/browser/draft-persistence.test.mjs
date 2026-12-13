@@ -12,6 +12,7 @@ import { CONFIGURATION_EXAMPLE } from "../../src/config-editor.js";
 import { draftStorageKey, migrationStorageKey } from "../../src/draft-store.js";
 import { layoutStorageKey } from "../../pages/configure/panel-state.js";
 import { pristineScenario } from "../../pages/event/defaults.js";
+import { APP_DIALOG_OPEN, cancelAppDialog, confirmAppDialog, followEditorLink } from "./app-dialog-helpers.mjs";
 
 const require = createRequire(process.env.F_LOGIC_DEV_PACKAGE ?? "/opt/f-logic-dev/package.json");
 const { chromium } = require("playwright");
@@ -179,6 +180,33 @@ test("перенос sessionStorage однократный, битая запи�
   }
 });
 
+test("сохранённый стенд событий не спрашивает подтверждение ухода", { timeout: 120_000 }, async () => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  try {
+    const page = await context.newPage();
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    const customSource = "export class SavedStand {\n  main() { }\n}\n";
+    await page.goto(url("/pages/event/"));
+    await page.locator("#script-source").waitFor();
+    await page.locator("#script-source").fill(customSource);
+    await page.waitForFunction(
+      (key) => localStorage.getItem(key)?.includes("SavedStand"),
+      draftStorageKey("/pages/event/", "event-stand"),
+    );
+    await page.locator("[data-topbar-menu] summary").click();
+    const docsLink = page.getByRole("link", { name: "Документация" });
+    const docsUrl = await docsLink.evaluate((node) => new URL(node.getAttribute("href"), location.href).href);
+    await docsLink.click({ noWaitAfter: true });
+    assert.equal(await page.locator(APP_DIALOG_OPEN).count(), 0);
+    await page.waitForURL(docsUrl);
+    await page.waitForSelector("h1");
+    assert.equal(errors.length, 0, errors.join("\n"));
+  } finally {
+    await context.close();
+  }
+});
+
 test("уход до задержки, очистка и вторичная страница не воскрешают черновик", { timeout: 180_000 }, async () => {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   try {
@@ -198,14 +226,14 @@ test("уход до задержки, очистка и вторичная ст�
 
     await page.locator("#document").fill("stay-on-cancel");
     await page.locator("[data-topbar-menu] summary").click();
-    page.once("dialog", (dialog) => dialog.dismiss());
     await page.getByRole("button", { name: "Очистить проект" }).click();
+    await cancelAppDialog(page);
     assert.equal(await page.locator("#document").inputValue(), "stay-on-cancel");
 
     await page.locator("#document").fill("ghost-text");
     await page.locator("[data-topbar-menu] summary").click();
-    page.once("dialog", (dialog) => dialog.accept());
     await page.getByRole("button", { name: "Очистить проект" }).click();
+    await confirmAppDialog(page);
     await page.waitForFunction(() => document.querySelector("#document")?.value.includes("signal_clock"));
     await page.evaluate(() => {
       window.dispatchEvent(new PageTransitionEvent("pagehide"));
@@ -235,8 +263,9 @@ test("уход до задержки, очистка и вторичная ст�
     await page.locator("#script-source").fill("stand-survives");
     await page.waitForFunction((key) => localStorage.getItem(key)?.includes("stand-survives"), draftStorageKey("/pages/event/", "event-stand"));
     await page.locator("[data-topbar-menu] summary").click();
-    page.once("dialog", (dialog) => dialog.accept());
     await page.getByRole("button", { name: "Очистить проект" }).click();
+    await confirmAppDialog(page);
+    await page.waitForFunction(() => sessionStorage.getItem("f-logic.editor-draft.v1") === null);
     assert.equal(await page.locator("#script-source").inputValue(), "stand-survives");
     assert.equal(await page.evaluate(() => localStorage.getItem("f-logic.projects.v1")), "{\"kept\":1}");
     assert.equal(await page.evaluate(() => sessionStorage.getItem("f-logic.editor-draft.v1")), null);
@@ -273,7 +302,7 @@ test("файл копии возвращает тексты и не запуск
     await page.locator("[data-topbar-menu] summary").click();
     const [download] = await Promise.all([
       page.waitForEvent("download"),
-      page.getByRole("button", { name: "Скачать копию" }).click(),
+      page.getByRole("button", { name: "Сохранить" }).click(),
     ]);
     assert.equal(download.suggestedFilename(), "f-logic-draft.json");
     const file = JSON.parse(readFileSync(await download.path(), "utf8"));
@@ -288,22 +317,24 @@ test("файл копии возвращает тексты и не запуск
     await page.locator("#document").fill("changed-after-download");
     await page.locator("[data-work-view='events']").click();
     await page.locator("#event-source").fill("changed-scenario");
-    page.once("dialog", (dialog) => dialog.dismiss());
-    await page.locator("[data-draft-file]").setInputFiles({
+    const rejectImport = page.locator("[data-draft-file]").setInputFiles({
       name: "f-logic-draft.json",
       mimeType: "application/json",
       buffer: Buffer.from(JSON.stringify(file)),
     });
+    await rejectImport;
+    await cancelAppDialog(page);
     assert.equal(await page.locator("#event-source").inputValue(), "changed-scenario");
     await page.locator("[data-work-view='code']").click();
     assert.equal(await page.locator("#document").inputValue(), "changed-after-download");
 
-    page.once("dialog", (dialog) => dialog.accept());
-    await page.locator("[data-draft-file]").setInputFiles({
+    const acceptImport = page.locator("[data-draft-file]").setInputFiles({
       name: "f-logic-draft.json",
       mimeType: "application/json",
       buffer: Buffer.from(JSON.stringify(file)),
     });
+    await acceptImport;
+    await confirmAppDialog(page);
     await page.waitForFunction(() => document.querySelector("#document")?.value.includes("red_copy"));
     assert.equal(await page.locator("#document").inputValue(), scheme);
     await page.locator("[data-work-view='events']").click();
@@ -312,8 +343,10 @@ test("файл копии возвращает тексты и не запуск
     assert.equal(await page.evaluate(() => globalThis.__draftRan), undefined);
 
     await page.locator("[data-work-view='code']").click();
-    const messages = [];
-    page.on("dialog", (dialog) => messages.push(dialog.message()));
+    let nativeDialog = false;
+    page.on("dialog", () => {
+      nativeDialog = true;
+    });
     await page.locator("[data-draft-file]").setInputFiles({
       name: "scheme.f-logic.json",
       mimeType: "application/json",
@@ -321,7 +354,7 @@ test("файл копии возвращает тексты и не запуск
     });
     await page.locator("[data-draft-note]").waitFor();
     assert.match(await page.locator("[data-draft-note]").textContent(), /не резервная копия/);
-    assert.equal(messages.length, 0);
+    assert.equal(nativeDialog, false);
     assert.equal(await page.locator("#document").inputValue(), scheme);
     assert.equal(errors.length, 0, errors.join("\n"));
   } finally {
@@ -381,7 +414,7 @@ test("две вкладки и два размещения не теряют т�
 
 const acceptanceMedia = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
-  "../../.cursor/tasks/0004-epic-_-ui-minimization-round/0020-task-_-minimization-acceptance-round3/media",
+  "../../.cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0020-task-_-minimization-acceptance-round3/media",
 );
 const waveWidths = [320, 327, 390, 768, 900, 901, 1440, 1920];
 
@@ -505,8 +538,8 @@ test("совместный сценарий ввода, диагностики �
         assert.equal(await first.page.locator("#code-panel > .fl-panel__head [data-work-view]").count(), 3);
         await openMenu(first.page);
         assert.equal(await first.page.getByRole("link", { name: "Документация" }).count(), 1);
-        assert.equal(await first.page.getByRole("button", { name: "Скачать копию" }).count(), 1);
-        assert.equal(await first.page.getByRole("button", { name: "Загрузить копию" }).count(), 1);
+        assert.equal(await first.page.getByRole("button", { name: "Сохранить" }).count(), 1);
+        assert.equal(await first.page.getByRole("button", { name: "Загрузить" }).count(), 1);
         assert.equal(await first.page.getByRole("button", { name: "Очистить проект" }).count(), 1);
         await first.page.keyboard.press("Escape");
         await first.page.waitForFunction(() => {
@@ -736,8 +769,7 @@ Constant({ enabled: true, red_output: red_main, signals: [{ signal: Signal.Signa
     await page.waitForFunction(() => (document.querySelector("#status-list")?.getAttribute("aria-label") ?? "").includes("Объявление wire удалено"));
 
     await page.locator("#document").fill("changed-before-import");
-    page.once("dialog", (dialog) => dialog.accept());
-    await page.locator("[data-draft-file]").setInputFiles({
+    const replaceImport = page.locator("[data-draft-file]").setInputFiles({
       name: "f-logic-draft.json",
       mimeType: "application/json",
       buffer: Buffer.from(JSON.stringify({
@@ -747,13 +779,15 @@ Constant({ enabled: true, red_output: red_main, signals: [{ signal: Signal.Signa
         scenario: pristineScenario(),
       })),
     });
+    await replaceImport;
+    await confirmAppDialog(page);
     await page.waitForFunction((text) => document.querySelector("#document")?.value === text, scheme);
     assert.equal(await page.locator("#document").inputValue(), scheme);
     assert.equal(await page.locator("#play").isDisabled(), true);
 
     await openMenu(page);
-    page.once("dialog", (dialog) => dialog.accept());
     await page.getByRole("button", { name: "Очистить проект" }).click();
+    await confirmAppDialog(page);
     await page.waitForFunction(() => {
       const value = document.querySelector("#document")?.value ?? "";
       return value.includes("signal_clock") && !value.includes("wire ")
@@ -957,7 +991,7 @@ test("список диагностики возвращается только 
     await page.waitForFunction(() => document.querySelector("#status-list")?.getAttribute("aria-expanded") === "true"
       && document.querySelector("#diagnostics")?.hidden === false);
     await page.locator("[data-topbar-menu] summary").click();
-    await page.getByRole("link", { name: "Документация" }).click();
+    await followEditorLink(page, page.getByRole("link", { name: "Документация" }));
     await page.locator("[data-docs]").waitFor();
     await page.getByRole("button", { name: "Меню" }).click();
     await page.getByRole("link", { name: "В редактор" }).click();

@@ -151,23 +151,16 @@ export function mountProjectTree(doc, options) {
     </form>`;
   const deleteDialog = doc.createElement("dialog");
   deleteDialog.id = "tree-delete-dialog";
-  deleteDialog.className = "fl-dialog fl-dialog--name";
+  deleteDialog.className = "fl-dialog";
   deleteDialog.setAttribute("aria-labelledby", "tree-delete-title");
   deleteDialog.innerHTML = `
     <form method="dialog">
       <div class="fl-panel__head">
         <h2 id="tree-delete-title">Удалить</h2>
       </div>
-      <div class="fl-panel__body fl-stack">
-        <p id="tree-delete-prompt">Введите имя, чтобы подтвердить удаление.</p>
-        <label class="fl-field">Имя
-          <input class="fl-input" id="tree-delete-input" name="name" type="text" maxlength="120" autocomplete="off" spellcheck="false">
-        </label>
-        <p class="fl-field__hint" id="tree-delete-error" hidden></p>
-      </div>
       <div class="fl-panel__foot fl-dialog__actions">
-        <button class="fl-button" id="tree-delete-submit" type="submit" value="ok">Удалить</button>
-        <button class="fl-button" type="submit" value="cancel" formnovalidate>Отмена</button>
+        <button class="fl-button" id="tree-delete-cancel" type="submit" value="cancel" formnovalidate>Отмена</button>
+        <button class="fl-button fl-button--danger" id="tree-delete-submit" type="submit" value="ok">Удалить</button>
       </div>
     </form>`;
   doc.body.append(nameDialog, moveDialog, typeDialog, deleteDialog);
@@ -200,10 +193,7 @@ export function mountProjectTree(doc, options) {
   const moveError = moveDialog.querySelector("#tree-move-error");
   let moveChoice = null;
   const deleteTitle = deleteDialog.querySelector("#tree-delete-title");
-  const deleteInput = deleteDialog.querySelector("#tree-delete-input");
-  const deleteError = deleteDialog.querySelector("#tree-delete-error");
-  const deleteForm = deleteDialog.querySelector("form");
-  let deleteExpected = "";
+  const deleteCancel = deleteDialog.querySelector("#tree-delete-cancel");
 
   function tree() {
     return options.nodes?.() ?? options.snapshot()?.tree ?? [];
@@ -612,19 +602,6 @@ export function mountProjectTree(doc, options) {
     nameDialog.close("ok");
   });
 
-  deleteForm.addEventListener("submit", (event) => {
-    const submitter = event.submitter;
-    if (submitter?.value !== "ok") return;
-    event.preventDefault();
-    if (deleteInput.value !== deleteExpected) {
-      deleteError.hidden = false;
-      deleteError.textContent = "Имя не совпадает";
-      deleteInput.focus();
-      return;
-    }
-    deleteDialog.close("ok");
-  });
-
   function chosenType() {
     return createType.querySelector("input:checked")?.value === "global-section" ? "global-section" : "section";
   }
@@ -809,14 +786,10 @@ export function mountProjectTree(doc, options) {
   }
 
   function askDelete(name) {
-    deleteExpected = name;
     deleteTitle.textContent = `Удалить «${name}»`;
-    deleteInput.value = "";
-    deleteError.hidden = true;
-    deleteError.textContent = "";
     deleteDialog.returnValue = "";
     showPageDialog(deleteDialog);
-    deleteInput.focus();
+    deleteCancel.focus();
     return new Promise((resolve) => {
       const finish = () => {
         deleteDialog.removeEventListener("close", finish);

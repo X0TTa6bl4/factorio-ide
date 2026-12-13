@@ -10,7 +10,7 @@ const require = createRequire(process.env.F_LOGIC_DEV_PACKAGE ?? "/opt/f-logic-d
 const { chromium } = require("playwright");
 const media = path.join(
   path.dirname(fileURLToPath(import.meta.url)),
-  "../../.cursor/tasks/0006-epic-_-event-scenarios-on-scheme/0004-task-_-scenario-workbench/media",
+  "../../.cursor/tasks/_archive/0006-epic-_-event-scenarios-on-scheme/0004-task-_-scenario-workbench/media",
 );
 
 const SCHEME = `Constant({
@@ -348,6 +348,87 @@ test("узкий экран держит код, панель подключен
     } finally {
       await context.close();
     }
+  }
+});
+
+test("при .fl-event-side split от 720 px, ниже — stack и скрытая колонка", { timeout: 90_000 }, async () => {
+  const { context, page, errors } = await openEditor(900, 800);
+  try {
+    await page.locator("#document").fill(SCHEME);
+    await page.waitForFunction(schemeReady);
+    await page.locator("[data-work-view='events']").click();
+    await page.locator("#event-source").waitFor();
+    await page.evaluate(() => {
+      const work = document.querySelector("[data-event-work]");
+      const side = document.createElement("div");
+      side.className = "fl-event-side";
+      side.textContent = "panel";
+      work.appendChild(side);
+    });
+    await page.setViewportSize({ width: 899, height: 800 });
+    await page.waitForFunction(() => document.querySelector("[data-event-work]")?.dataset.eventLayout === "split");
+    const wide = await page.evaluate(() => {
+      const work = document.querySelector("[data-event-work]");
+      const side = document.querySelector(".fl-event-side");
+      const style = getComputedStyle(side);
+      return {
+        layout: work?.dataset.eventLayout ?? "",
+        sideWidth: Math.round(side.getBoundingClientRect().width),
+        sideDisplay: style.display,
+      };
+    });
+    assert.equal(wide.layout, "split");
+    assert.equal(wide.sideWidth, 240);
+    assert.equal(wide.sideDisplay, "flex");
+
+    await page.setViewportSize({ width: 719, height: 800 });
+    await page.waitForFunction(() => document.querySelector("[data-event-work]")?.dataset.eventLayout === "stack");
+    const narrow = await page.evaluate(() => {
+      const work = document.querySelector("[data-event-work]");
+      const side = document.querySelector(".fl-event-side");
+      return {
+        layout: work?.dataset.eventLayout ?? "",
+        sideDisplay: getComputedStyle(side).display,
+        sideWidth: Math.round(side.getBoundingClientRect().width),
+      };
+    });
+    assert.equal(narrow.layout, "stack");
+    assert.equal(narrow.sideDisplay, "none");
+    assert.equal(narrow.sideWidth, 0);
+    assert.equal(errors.length, 0, errors.join("\n"));
+  } finally {
+    await context.close();
+  }
+});
+
+test("поле сценария занимает ширину области при 831 px без пустой колонки справа", { timeout: 180_000 }, async () => {
+  const { context, page, errors } = await openEditor(831, 982);
+  try {
+    await page.locator("#document").fill(SCHEME);
+    await page.waitForFunction(schemeReady);
+    await page.locator("[data-work-view='events']").click();
+    await page.locator("#event-source").waitFor();
+    const metrics = await page.evaluate(() => {
+      const view = document.querySelector("#events-view");
+      const work = document.querySelector("[data-event-work]");
+      const field = document.querySelector("#event-source");
+      const editor = field.closest(".fl-editor");
+      const main = document.querySelector(".fl-event-main");
+      return {
+        layout: work?.dataset.eventLayout ?? "",
+        view: Math.round(view.getBoundingClientRect().width),
+        main: Math.round(main.getBoundingClientRect().width),
+        editor: Math.round(editor.getBoundingClientRect().width),
+        field: Math.round(field.getBoundingClientRect().width),
+        slack: Math.round(view.getBoundingClientRect().right - editor.getBoundingClientRect().right),
+      };
+    });
+    assert.equal(metrics.layout, "stack", JSON.stringify(metrics));
+    assert.ok(metrics.slack <= 4, JSON.stringify(metrics));
+    assert.ok(metrics.field > 200, JSON.stringify(metrics));
+    assert.equal(errors.length, 0, errors.join("\n"));
+  } finally {
+    await context.close();
   }
 });
 

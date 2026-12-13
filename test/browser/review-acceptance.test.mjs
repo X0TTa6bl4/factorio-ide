@@ -204,7 +204,7 @@ test("недоступное хранилище оставляет ввод и �
         await page.locator("[data-topbar-menu] summary").click();
         const [download] = await Promise.all([
           page.waitForEvent("download"),
-          page.getByRole("button", { name: "Скачать копию" }).click(),
+          page.getByRole("button", { name: "Сохранить" }).click(),
         ]);
         const file = JSON.parse(readFileSync(await download.path(), "utf8"));
         assert.equal(file.scheme, typed, label);

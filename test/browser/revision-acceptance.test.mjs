@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createRequire } from "node:module";
 import { startServer } from "../../dev/server.mjs";
+import { PAGE_HEADING } from "./settings-screen-helpers.mjs";
 
 const require = createRequire(process.env.F_LOGIC_DEV_PACKAGE ?? "/opt/f-logic-dev/package.json");
 const { chromium } = require("playwright");
@@ -61,8 +62,8 @@ test("корень, события и смешанная схема проход
     assert.equal(opened.includes("new Constant"), false);
     assert.equal(opened.includes("wire "), false);
     assert.equal(await page.locator("#demo-rows").count(), 0);
-    assert.equal(await page.locator("h1").textContent(), "Редактор");
-    assert.equal(await page.locator("select").evaluateAll((nodes) => nodes.filter((node) => !node.closest("[data-display-settings], .fl-settings")).length), 0);
+    assert.equal(await page.locator(PAGE_HEADING).textContent(), "Редактор");
+    assert.equal(await page.locator("select").evaluateAll((nodes) => nodes.filter((node) => !node.closest("[data-settings-screen], .fl-settings")).length), 0);
     assert.equal(await page.locator(".fl-workspace__title").count(), 0);
 
     const draft = "Arithmetic({ return: Signal.Signals.signal_Z })";
@@ -70,7 +71,7 @@ test("корень, события и смешанная схема проход
     await page.waitForFunction((marker) => localStorage.getItem("f-logic.draft.v1:/:workbench")?.includes(marker), draft);
     await page.goto(`http://127.0.0.1:${port}/pages/event/`);
     await page.waitForSelector("#check");
-    assert.equal(await page.locator("h1").textContent(), "Сценарий");
+    assert.equal(await page.locator(PAGE_HEADING).textContent(), "Сценарий");
     await page.waitForFunction(() => (document.querySelector("#demo-expect")?.textContent ?? "").includes("signal-A = 1"));
     await page.locator("#check").click();
     await page.waitForFunction(() => document.querySelector("#run-status")?.dataset.status === "ready");

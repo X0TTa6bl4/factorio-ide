@@ -234,7 +234,7 @@ async function main() {
   if (hasFlag("--write-before")) {
     const beforePath = path.join(
       root,
-      ".cursor/tasks/0016-epic-_-editor-formatting-performance/0001-task-_-editor-performance-baseline/media/before.md",
+      ".cursor/tasks/_archive/0016-epic-_-editor-formatting-performance/0001-task-_-editor-performance-baseline/media/before.md",
     );
     await mkdir(path.dirname(beforePath), { recursive: true });
     await writeFile(beforePath, markdown);

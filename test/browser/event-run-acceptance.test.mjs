@@ -14,7 +14,7 @@ const require = createRequire(process.env.F_LOGIC_DEV_PACKAGE ?? "/opt/f-logic-d
 const { chromium } = require("playwright");
 const media = path.join(
   path.dirname(fileURLToPath(import.meta.url)),
-  "../../.cursor/tasks/0012-epic-_-named-events-and-run-inspection/0010-task-_-event-run-acceptance/media",
+  "../../.cursor/tasks/_archive/0012-epic-_-named-events-and-run-inspection/0010-task-_-event-run-acceptance/media",
 );
 
 let server;

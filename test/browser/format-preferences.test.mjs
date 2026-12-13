@@ -7,11 +7,12 @@ import { createRequire } from "node:module";
 import { startServer } from "../../dev/server.mjs";
 import { preferencesStorageKey } from "../../src/preferences.js";
 import { chooseSelectIn } from "./choose-select.mjs";
+import { openSettings, waitSettingsClosed } from "./settings-screen-helpers.mjs";
 
 const require = createRequire(process.env.F_LOGIC_DEV_PACKAGE ?? "/opt/f-logic-dev/package.json");
 const { chromium } = require("playwright");
 
-const SHOTS = ".cursor/tasks/0004-epic-_-ui-minimization-round/0034-task-_-type-formatting-preferences/media";
+const SHOTS = ".cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0034-task-_-type-formatting-preferences/media";
 
 let server;
 let browser;
@@ -40,14 +41,6 @@ async function openPage(width) {
   return { context, page, errors };
 }
 
-async function openSettings(page) {
-  await page.getByRole("button", { name: "Меню" }).click();
-  await page.getByRole("button", { name: "Настройки" }).click();
-  const dialog = page.getByRole("dialog", { name: "Настройки" });
-  await dialog.waitFor();
-  return dialog;
-}
-
 test("настройка типа, предпросмотр, формат, отмена и повторное открытие", { timeout: 180_000 }, async () => {
   const formatted = [];
   for (const width of [1440, 390]) {
@@ -58,8 +51,8 @@ test("настройка типа, предпросмотр, формат, от�
       const undo = page.getByRole("button", { name: "Отменить правку" });
       assert.equal(await undo.isDisabled(), true);
 
-      const dialog = await openSettings(page);
-      const type = dialog.locator("[data-format-type]");
+      const panel = await openSettings(page);
+      const type = panel.locator("[data-format-type]");
       const names = await type.locator("[role='option']").allTextContents();
       assert.ok(names.includes("Operand"));
       assert.ok(names.includes("OperandConst"));
@@ -69,10 +62,10 @@ test("настройка типа, предпросмотр, формат, от�
       assert.equal(names.includes("EventOutput"), false);
       assert.equal(new Set(names).size, names.length);
       await chooseSelectIn(type, "Operand");
-      const preview = dialog.locator("[data-format-preview]");
+      const preview = panel.locator("[data-format-preview]");
       const ordinary = await preview.innerText();
-      await dialog.getByRole("radio", { name: "Свои переносы" }).check();
-      await dialog.getByRole("checkbox", { name: "signal" }).check();
+      await panel.getByRole("radio", { name: "Свои переносы" }).check();
+      await panel.getByRole("checkbox", { name: "signal" }).check();
       const custom = await preview.innerText();
       assert.notEqual(custom, ordinary);
       assert.match(custom, /signal:/);
@@ -80,7 +73,7 @@ test("настройка типа, предпросмотр, формат, от�
       assert.equal(await area.inputValue(), before);
       assert.equal(await undo.isDisabled(), true);
 
-      await dialog.getByRole("radio", { name: "По полю на строку" }).check();
+      await panel.getByRole("radio", { name: "По полю на строку" }).check();
       const fields = await preview.innerText();
       assert.match(fields, /red: true,\n/);
       assert.notEqual(fields, custom);
@@ -88,7 +81,7 @@ test("настройка типа, предпросмотр, формат, от�
       await page.keyboard.press("Escape");
       await page.waitForFunction(() => {
         const summary = document.querySelector("[data-topbar-menu] summary");
-        return !document.querySelector("[data-display-settings]")?.open && document.activeElement === summary;
+        return document.querySelector("[data-settings-screen]")?.hidden !== false && document.activeElement === summary;
       });
       assert.equal(await area.inputValue(), before);
 

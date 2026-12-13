@@ -7,11 +7,12 @@ import { createRequire } from "node:module";
 import { startServer } from "../../dev/server.mjs";
 import { CONFIGURATION_EXAMPLE } from "../../src/config-editor.js";
 import { draftStorageKey } from "../../src/draft-store.js";
+import { cancelAppDialog, confirmAppDialog, followEditorLink, waitAppDialog } from "./app-dialog-helpers.mjs";
 
 const require = createRequire(process.env.F_LOGIC_DEV_PACKAGE ?? "/opt/f-logic-dev/package.json");
 const { chromium } = require("playwright");
 
-const SHOTS = ".cursor/tasks/0004-epic-_-ui-minimization-round/0012-task-_-topbar-overflow-menu/media";
+const SHOTS = ".cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0012-task-_-topbar-overflow-menu/media";
 const PAGES = [
   ["/", "/pages/docs/index.html"],
   ["/pages/configure/", "/pages/docs/index.html"],
@@ -86,8 +87,11 @@ test("на девяти адресах одно меню и относитель
           assert.equal(await page.locator("[data-topbar-menu]").getByRole("link", { name: "Документация" }).count(), 0, pathname);
           assert.equal(await page.getByRole("button", { name: "Очистить проект" }).count(), 0, pathname);
         } else {
+          const menuRoot = page.locator("[data-topbar-menu]");
           assert.equal(await page.getByRole("link", { name: "Документация" }).count(), 1, pathname);
-          assert.equal(await page.getByRole("button", { name: "Очистить проект" }).count(), 1, pathname);
+          assert.equal(await menuRoot.getByRole("button", { name: "Сохранить" }).count(), 1, pathname);
+          assert.equal(await menuRoot.getByRole("button", { name: "Загрузить" }).count(), 1, pathname);
+          assert.equal(await menuRoot.getByRole("button", { name: "Очистить проект" }).count(), 1, pathname);
         }
         const iconHidden = await page.locator("[data-topbar-menu] summary svg").getAttribute("aria-hidden");
         assert.equal(iconHidden, "true", pathname);
@@ -184,16 +188,16 @@ test("отмена сохраняет черновик, настройки, ис
     await page.locator("#event-state-json").fill('{"kept":1}');
     await page.locator("#event-settings").evaluate((node) => node.close());
     await openMenu(page);
-    page.once("dialog", (dialog) => dialog.dismiss());
     await page.getByRole("button", { name: "Очистить проект" }).click();
+    await cancelAppDialog(page);
     assert.equal(await page.locator("#event-state-json").inputValue(), '{"kept":1}');
     assert.equal(await page.locator("#tick-value").textContent(), tick);
     await page.locator("[data-work-view='code']").click();
     await page.locator("#document").fill("alpha draft");
     await page.waitForFunction(() => document.querySelector("#undo") && !document.querySelector("#undo").disabled);
     await openMenu(page);
-    page.once("dialog", (dialog) => dialog.dismiss());
     await page.getByRole("button", { name: "Очистить проект" }).click();
+    await cancelAppDialog(page);
     assert.equal(await page.locator("#document").inputValue(), "alpha draft");
     await page.locator("#undo").click();
     await page.waitForFunction(() => document.querySelector("#document").value.includes("signal_clock"));
@@ -221,8 +225,8 @@ test("подтверждение очищает оба режима, остан�
       await page.locator("#document").fill("temporary draft");
       await page.waitForFunction(() => document.querySelector("#document").value === "temporary draft");
       await openMenu(page);
-      page.once("dialog", (dialog) => dialog.accept());
       await page.getByRole("button", { name: "Очистить проект" }).click();
+      await confirmAppDialog(page);
       await page.waitForFunction(() => document.querySelector("#document").value.includes("signal_clock"));
       assert.equal(await page.locator("#document").inputValue(), CONFIGURATION_EXAMPLE);
       await page.locator("[data-work-view='events']").click();
@@ -234,10 +238,10 @@ test("подтверждение очищает оба режима, остан�
       assert.equal(await page.evaluate(() => sessionStorage.getItem("f-logic.editor-draft.v1")), null);
       assert.match(await page.evaluate((key) => localStorage.getItem(key), draftStorageKey(pathname)), /signal_clock/);
       await openMenu(page);
-      await page.getByRole("link", { name: "Документация" }).click();
+      await followEditorLink(page, page.getByRole("link", { name: "Документация" }));
       await page.waitForSelector("h1");
       assert.match(await page.evaluate((key) => localStorage.getItem(key), draftStorageKey(pathname)), /signal_clock/);
-      await page.goBack();
+      await page.goBack({ waitUntil: "domcontentloaded" });
       await page.waitForSelector("#document", { state: "attached" });
       await page.reload();
       await page.waitForFunction(() => document.querySelector("#document")?.value.includes("signal_clock"));
@@ -270,14 +274,15 @@ test("вторичная страница очищает черновик ред
       }));
     }, draftStorageKey("/pages/event/"));
     await openMenu(eventPage.page);
-    eventPage.page.once("dialog", (dialog) => dialog.dismiss());
     await eventPage.page.getByRole("button", { name: "Очистить проект" }).click();
+    await cancelAppDialog(eventPage.page);
     assert.equal(await eventPage.page.evaluate(() => sessionStorage.getItem("f-logic.editor-draft.v1")), "custom-draft-text");
     assert.match(await eventPage.page.evaluate((key) => localStorage.getItem(key), draftStorageKey("/pages/event/")), /custom-draft-text/);
     assert.equal(await eventPage.page.locator("#script-source").inputValue(), "local-stand-marker");
     await openMenu(eventPage.page);
-    eventPage.page.once("dialog", (dialog) => dialog.accept());
     await eventPage.page.getByRole("button", { name: "Очистить проект" }).click();
+    await confirmAppDialog(eventPage.page);
+    await eventPage.page.waitForFunction(() => sessionStorage.getItem("f-logic.editor-draft.v1") === null);
     assert.equal(eventPage.page.url().includes("/pages/event/"), true);
     assert.equal(await eventPage.page.locator("#script-source").inputValue(), "local-stand-marker");
     assert.equal(await eventPage.page.evaluate(() => sessionStorage.getItem("f-logic.editor-draft.v1")), null);
@@ -294,8 +299,9 @@ test("вторичная страница очищает черновик ред
       sessionStorage.setItem("f-logic.editor-draft.v1", "custom-draft-text");
     });
     await openMenu(project.page);
-    project.page.once("dialog", (dialog) => dialog.accept());
     await project.page.getByRole("button", { name: "Очистить проект" }).click();
+    await confirmAppDialog(project.page);
+    await project.page.waitForFunction(() => sessionStorage.getItem("f-logic.editor-draft.v1") === null);
     assert.equal(project.page.url().includes("/pages/project/"), true);
     assert.equal(await project.page.evaluate(() => localStorage.getItem("f-logic.projects.v1")), "{\"named\":1}");
     assert.equal(await project.page.evaluate(() => sessionStorage.getItem("f-logic.editor-draft.v1")), null);
@@ -310,8 +316,9 @@ test("вторичная страница очищает черновик ред
     await networks.page.locator("#document").fill("network-local-text");
     await networks.page.evaluate(() => sessionStorage.setItem("f-logic.editor-draft.v1", "custom-draft-text"));
     await openMenu(networks.page);
-    networks.page.once("dialog", (dialog) => dialog.accept());
     await networks.page.getByRole("button", { name: "Очистить проект" }).click();
+    await confirmAppDialog(networks.page);
+    await networks.page.waitForFunction(() => sessionStorage.getItem("f-logic.editor-draft.v1") === null);
     assert.equal(await networks.page.locator("#document").inputValue(), "network-local-text");
     assert.equal(await networks.page.evaluate(() => sessionStorage.getItem("f-logic.editor-draft.v1")), null);
     assert.match(await networks.page.evaluate((key) => localStorage.getItem(key), draftStorageKey("/pages/networks/")), /signal_clock/);
@@ -385,10 +392,10 @@ test("боковая панель не сдвигает кнопку и зави
 
     await openMenu(page);
     await page.getByRole("button", { name: "Настройки" }).click();
-    await page.waitForFunction(() => document.querySelector("[data-display-settings]")?.open === true);
+    await page.waitForFunction(() => document.querySelector("[data-settings-screen]")?.hidden === false);
     assert.equal(await page.locator("[data-topbar-menu]").evaluate((node) => node.open), false);
     await page.keyboard.press("Escape");
-    await page.waitForFunction(() => !document.querySelector("[data-display-settings]")?.open && document.activeElement === document.querySelector("[data-topbar-menu] summary"));
+    await page.waitForFunction(() => document.querySelector("[data-settings-screen]")?.hidden !== false && document.activeElement === document.querySelector("[data-topbar-menu] summary"));
 
     for (const [width, height] of [[390, 800], [844, 390], [932, 430]]) {
       await page.setViewportSize({ width, height });
@@ -519,16 +526,13 @@ test("сбой записи хранилища не показывает усп�
         throw new DOMException("quota", "QuotaExceededError");
       };
     });
-    const messages = [];
-    page.on("dialog", async (dialog) => {
-      messages.push(`${dialog.type()}:${dialog.message()}`);
-      await dialog.accept();
-    });
     await openMenu(page);
     await page.getByRole("button", { name: "Очистить проект" }).click();
-    assert.equal(messages.length, 2);
-    assert.match(messages[0], /^confirm:Очистить рабочий черновик/);
-    assert.match(messages[1], /Не удалось записать черновик/);
+    await waitAppDialog(page);
+    assert.match(await page.locator("#app-confirm-text").textContent(), /Очистить рабочий черновик/);
+    await confirmAppDialog(page);
+    await page.locator("[data-draft-note]").waitFor({ state: "visible" });
+    assert.match(await page.locator("[data-draft-note]").textContent(), /Не удалось записать черновик/);
     assert.equal(await page.locator("#document").inputValue(), "temporary draft");
     assert.match(await page.evaluate((key) => localStorage.getItem(key), draftStorageKey("/pages/configure/")), /temporary draft/);
     assert.equal(errors.length, 0, errors.join("\n"));

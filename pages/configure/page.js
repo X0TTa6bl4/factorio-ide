@@ -34,6 +34,7 @@ import {
   readLayout,
   writeLayout,
 } from "./panel-state.js";
+import { LEAVE_DRAFT_MESSAGE, showAppConfirm } from "../../ui/scripts/app-dialog.js";
 import { downloadDraftFile, mountTopbarMenu } from "../topbar-menu.js";
 
 const engineHref = new URL("../../src/index.js", import.meta.url).href;
@@ -1642,25 +1643,41 @@ async function perform(scheduledEpoch) {
 let allowLeave = false;
 
 function draftNeedsConfirm(result) {
-  if (!result || result.ok || result.code === "idle") return false;
   const previous = draft.savedSnapshot();
   const current = currentSnapshot();
   if (previous && draft.same(current, previous)) return false;
   if (!previous && draft.same(current, initialSnapshot())) return false;
+  if (result?.ok && result.code !== "idle") return false;
   return true;
 }
 
 function leaveEditor(event) {
+  const link = event.currentTarget;
+  const targetHref = link instanceof HTMLAnchorElement ? link.href : null;
   const result = draft.flush();
   if (!draftNeedsConfirm(result)) {
     reportDraft(result);
     allowLeave = true;
     return;
   }
+  event.preventDefault();
   reportDraft(result);
-  const leave = window.confirm("Не удалось сохранить черновик. Уйти и потерять несохранённый текст?");
-  if (!leave) event.preventDefault();
-  else allowLeave = true;
+  void confirmLeaveEditor(targetHref);
+}
+
+async function confirmLeaveEditor(targetHref) {
+  const stamp = currentSnapshot();
+  const leave = await showAppConfirm(document, {
+    title: "Несохранённый черновик",
+    message: LEAVE_DRAFT_MESSAGE,
+    confirmLabel: "Уйти",
+    danger: true,
+  });
+  if (!leave) return;
+  const now = currentSnapshot();
+  if (!draft.same(stamp, now)) return;
+  allowLeave = true;
+  if (targetHref) window.location.assign(targetHref);
 }
 
 function saveWorkspace() {
@@ -2469,11 +2486,13 @@ eventUi.source.addEventListener("input", rememberEventText);
 eventUi.source.addEventListener("compositionend", () => {
   storeDraft();
 });
+function draftDirtyForMenu() {
+  return !draft.same(currentSnapshot(), initialSnapshot());
+}
+
 mountTopbarMenu({
   session: draft,
-  changed() {
-    return editor.text !== CONFIGURATION_EXAMPLE || eventUi.isPristine() === false;
-  },
+  changed: draftDirtyForMenu,
   snapshot: currentSnapshot,
   clear: applyProjectClear,
   replace: applyImported,

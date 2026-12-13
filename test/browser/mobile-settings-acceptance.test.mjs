@@ -10,13 +10,14 @@ import { startServer } from "../../dev/server.mjs";
 import { draftStorageKey } from "../../src/draft-store.js";
 import { preferencesStorageKey } from "../../src/preferences.js";
 import { chooseSelectIn } from "./choose-select.mjs";
+import { confirmAppDialog } from "./app-dialog-helpers.mjs";
 
 const require = createRequire(process.env.F_LOGIC_DEV_PACKAGE ?? "/opt/f-logic-dev/package.json");
 const { chromium } = require("playwright");
 
 const media = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
-  "../../.cursor/tasks/0004-epic-_-ui-minimization-round/0038-task-_-mobile-settings-acceptance/media",
+  "../../.cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0038-task-_-mobile-settings-acceptance/media",
 );
 
 const KEYBOARD = `(() => {
@@ -112,9 +113,8 @@ async function closeMenu(page) {
 async function openSettings(page) {
   await openMenu(page);
   await page.getByRole("button", { name: "Настройки" }).click();
-  const dialog = page.getByRole("dialog", { name: "Настройки" });
-  await dialog.waitFor();
-  return dialog;
+  await page.locator("[data-settings-screen]").waitFor();
+  return page.locator("[data-settings-panel='editor']");
 }
 
 test("сквозной сценарий настроек, диагностики и раскладки", { timeout: 300_000 }, async () => {
@@ -167,7 +167,7 @@ async function walkScenario() {
     await preview.scrollIntoViewIfNeeded();
     await shot(page, "settings-1440.png");
     await page.keyboard.press("Escape");
-    await page.waitForFunction(() => !document.querySelector("[data-display-settings]")?.open
+    await page.waitForFunction(() => document.querySelector("[data-settings-screen]")?.hidden !== false
       && document.activeElement === document.querySelector("[data-topbar-menu] summary"));
 
     const shown = await page.evaluate(() => {
@@ -290,7 +290,7 @@ async function walkScenario() {
     const trigger = await page.locator("[data-topbar-menu] summary").boundingBox();
     const [download] = await Promise.all([
       page.waitForEvent("download"),
-      page.getByRole("button", { name: "Скачать копию" }).click(),
+      page.getByRole("button", { name: "Сохранить" }).click(),
     ]);
     assert.equal(download.suggestedFilename(), "f-logic-draft.json");
     const file = JSON.parse(readFileSync(await download.path(), "utf8"));
@@ -301,9 +301,9 @@ async function walkScenario() {
     assert.equal(await page.evaluate((key) => localStorage.getItem(key), prefKey), storedBeforeReload);
     await closeMenu(page);
 
-    page.once("dialog", (dialogBox) => dialogBox.accept());
     await openMenu(page);
     await page.getByRole("button", { name: "Очистить проект" }).click();
+    await confirmAppDialog(page);
     await page.waitForFunction((sample) => document.querySelector("#document")?.value === sample, before);
     assert.equal(await page.evaluate((key) => localStorage.getItem(key), prefKey), storedBeforeReload);
     assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector("#document")).fontSize), "20px");
@@ -403,10 +403,11 @@ async function walkKeyboard() {
     }));
     for (const button of buttons) assert.ok(button.height >= 24 && button.height <= 28, `${button.name} ${button.height}`);
 
-    const dialog = await openSettings(page);
-    await dialog.locator("[data-settings-preview]").scrollIntoViewIfNeeded();
-    const previewBox = await dialog.locator("[data-settings-preview]").boundingBox();
-    const dialogBox = await dialog.boundingBox();
+    const panel = await openSettings(page);
+    const screen = page.locator("[data-settings-screen]");
+    await panel.locator("[data-settings-preview]").scrollIntoViewIfNeeded();
+    const previewBox = await panel.locator("[data-settings-preview]").boundingBox();
+    const dialogBox = await screen.boundingBox();
     assert.ok(previewBox.y >= dialogBox.y - 1);
     assert.ok(previewBox.y + previewBox.height <= dialogBox.y + dialogBox.height + 1);
     await shot(page, "settings-390.png");
@@ -509,7 +510,7 @@ async function walkPages() {
         if (docs) {
           assert.deepEqual(names, ["В редактор", "Настройки"], `${pathname} ${width}`);
         } else {
-          assert.deepEqual(names, ["Документация", "Настройки", "Скачать копию", "Загрузить копию", "Очистить проект"], `${pathname} ${width}`);
+          assert.deepEqual(names, ["Документация", "Настройки", "Сохранить", "Загрузить", "Очистить проект"], `${pathname} ${width}`);
         }
         assert.equal(await page.locator(".fl-menu__drawer").evaluate((node) => node.tagName), "DIV");
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true, pathname);

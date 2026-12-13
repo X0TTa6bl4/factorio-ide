@@ -3,6 +3,7 @@
 import { CONFIGURATION_EXAMPLE } from "../src/config-editor.js";
 import {
   DRAFT_NOTICE,
+  LEGACY_DRAFT_KEY,
   createDraftSession,
   decodeDraftFile,
   encodeDraftFile,
@@ -10,6 +11,7 @@ import {
 } from "../src/draft-store.js";
 import { browserDraftAccess } from "./browser-storage.js";
 import { pristineScenario } from "./event/defaults.js";
+import { showAppAlert, showAppConfirm } from "../ui/scripts/app-dialog.js";
 import { mountDetailsMenu } from "../ui/scripts/details-menu.js";
 import { forgetDocsPlaceOnReload, holdDocsScroll } from "./docs/place.js";
 import "./display-settings.js";
@@ -19,7 +21,7 @@ export const WRITE_FAILURE = "Не удалось записать чернов�
 export const IMPORT_CONFIRM = "Заменить текущий черновик текстом из файла? Текущая работа будет потеряна.";
 export const IMPORT_APPLIED = "Черновик заменён текстом из файла. Код не запускался.";
 
-function browserSession(slot = "workbench") {
+export function browserSession(slot = "workbench") {
   return createDraftSession({
     ...browserDraftAccess(window),
     pathname: window.location.pathname,
@@ -49,6 +51,16 @@ function scenarioChanged(scenario) {
 }
 
 function readChanged(session) {
+  try {
+    const raw = localStorage.getItem(session.key);
+    if (raw) {
+      const live = JSON.parse(raw);
+      if (live.scheme !== CONFIGURATION_EXAMPLE) return true;
+      if (scenarioChanged(live.scenario)) return true;
+    }
+  } catch {
+    return true;
+  }
   let loaded;
   try {
     loaded = session.load();
@@ -66,10 +78,13 @@ function closeMenu(menu) {
   menu.querySelector("summary")?.focus();
 }
 
-function notify(options, text) {
+async function notify(options, text, title = "Сообщение") {
   if (!text) return;
-  if (options.notify) options.notify(text);
-  else window.alert(text);
+  if (options.notify) {
+    await options.notify(text, title);
+    return;
+  }
+  await showAppAlert(document, { title, message: text });
 }
 
 function downloadSnapshot(snapshot) {
@@ -91,11 +106,11 @@ function ensureFileActions(menu) {
   const download = document.createElement("button");
   download.type = "button";
   download.dataset.draftExport = "true";
-  download.textContent = "Скачать копию";
+  download.textContent = "Сохранить";
   const upload = document.createElement("button");
   upload.type = "button";
   upload.dataset.draftImport = "true";
-  upload.textContent = "Загрузить копию";
+  upload.textContent = "Загрузить";
   clear.before(download, upload);
   const file = document.createElement("input");
   file.type = "file";
@@ -143,42 +158,76 @@ export function mountTopbarMenu(options = {}) {
     try {
       text = await picked.text();
     } catch {
-      notify(options, DRAFT_NOTICE.invalid);
+      await notify(options, DRAFT_NOTICE.invalid, "Ошибка импорта");
       return;
     }
     const decoded = decodeDraftFile(text);
     if (!decoded.ok) {
-      notify(options, decoded.message || DRAFT_NOTICE[decoded.code] || DRAFT_NOTICE.invalid);
+      await notify(
+        options,
+        decoded.message || DRAFT_NOTICE[decoded.code] || DRAFT_NOTICE.invalid,
+        "Ошибка импорта",
+      );
       return;
     }
-    const current = snapshot();
-    if ((!current || !sameSnapshot(current, decoded.snapshot)) && window.confirm(IMPORT_CONFIRM) !== true) return;
+    const needsReplaceConfirm = () => {
+      const current = snapshot();
+      return !current || !sameSnapshot(current, decoded.snapshot);
+    };
+    if (needsReplaceConfirm()) {
+      const stamp = snapshot();
+      const confirmed = options.confirm
+        ? await options.confirm(IMPORT_CONFIRM)
+        : await showAppConfirm(document, {
+          title: "Заменить черновик",
+          message: IMPORT_CONFIRM,
+          confirmLabel: "Заменить",
+          danger: true,
+        });
+      if (!confirmed) return;
+      const now = snapshot();
+      if (stamp && now && !sameSnapshot(stamp, now)) return;
+      if (stamp === null && now !== null) return;
+      if (stamp !== null && now === null) return;
+    }
     if (options.replace) {
       options.replace(decoded.snapshot);
       return;
     }
     const written = session.writeNow(decoded.snapshot);
     if (!written.ok) {
-      notify(options, DRAFT_NOTICE[written.code] ?? WRITE_FAILURE);
+      await notify(options, DRAFT_NOTICE[written.code] ?? WRITE_FAILURE, "Не удалось записать");
       return;
     }
-    window.alert(IMPORT_APPLIED);
+    await notify(options, IMPORT_APPLIED, "Черновик загружен");
   });
 
-  menu.querySelector("[data-clear-project]")?.addEventListener("click", () => {
-    const dirty = options.changed ? options.changed() : readChanged(session);
-    if (dirty && window.confirm(CLEAR_MESSAGE) !== true) {
-      closeMenu(menu);
-      return;
+  menu.querySelector("[data-clear-project]")?.addEventListener("click", async () => {
+    closeMenu(menu);
+    const dirtyNow = () => (options.changed ? options.changed() : readChanged(session));
+    const dirty = dirtyNow();
+    if (dirty) {
+      const confirmed = options.confirm
+        ? await options.confirm(CLEAR_MESSAGE)
+        : await showAppConfirm(document, {
+          title: "Очистить черновик",
+          message: CLEAR_MESSAGE,
+          confirmLabel: "Очистить",
+          danger: true,
+        });
+      if (!confirmed) return;
     }
     const ok = options.clear ? options.clear() : session.clear(initialSnapshot()).ok === true;
     if (!ok) {
-      window.alert(WRITE_FAILURE);
-      closeMenu(menu);
+      await notify(options, WRITE_FAILURE, "Не удалось записать");
       return;
     }
+    try {
+      window.sessionStorage?.removeItem(LEGACY_DRAFT_KEY);
+    } catch {
+      /* запись localStorage уже обновлена */
+    }
     options.apply?.();
-    closeMenu(menu);
   });
 }
 

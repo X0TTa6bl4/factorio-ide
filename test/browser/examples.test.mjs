@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createRequire } from "node:module";
 import { startServer } from "../../dev/server.mjs";
+import { confirmAppDialog } from "./app-dialog-helpers.mjs";
 
 const require = createRequire(process.env.F_LOGIC_DEV_PACKAGE ?? "/opt/f-logic-dev/package.json");
 const { chromium } = require("playwright");
@@ -100,8 +101,9 @@ test("пример поездов скачивается и исполняетс
 
     await page.goto(`http://127.0.0.1:${port}/`);
     await page.locator("#document").waitFor();
-    page.on("dialog", (dialog) => dialog.accept());
+    await page.waitForFunction(() => document.querySelector("#document-state")?.textContent === "Код проверен");
     await page.locator("[data-draft-file]").setInputFiles(await file.path());
+    await confirmAppDialog(page);
     await page.locator("[data-work-view='events']").click();
     await page.waitForFunction(() => document.querySelector("#event-source")?.value.includes("TrainTwo {"));
     for (let tick = 0; tick <= 2; tick += 1) await stepTo(page, tick);

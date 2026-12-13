@@ -507,7 +507,8 @@ export function mountEventWorkbench(root, options) {
     if (!eventsView || !work) return;
     const width = eventsView.getBoundingClientRect().width;
     if (width < 1) return;
-    work.dataset.eventLayout = width >= 720 ? "split" : "stack";
+    const hasSide = work.querySelector(".fl-event-side") !== null;
+    work.dataset.eventLayout = hasSide && width >= 720 ? "split" : "stack";
     fitActions();
   }
 

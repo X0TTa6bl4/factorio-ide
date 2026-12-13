@@ -9,9 +9,9 @@ import {
   createPreferencesSession,
   normalizePreferences,
 } from "../src/preferences.js";
-import { showPageDialog } from "../ui/scripts/page-dialog.js";
 import { mountWidgets } from "../ui/scripts/widgets.js";
 import { browserDraftAccess } from "./browser-storage.js";
+import { installSettingsScreen, openSettingsScreen } from "./settings-screen.js";
 
 const FORMAT_MODE_LABELS = Object.freeze([
   ["default", "Автоматически"],
@@ -49,24 +49,35 @@ function field(className, text) {
   return node;
 }
 
-export function createDisplaySettingsForm(session) {
+export function createDisplaySettingsForm(session, options = {}) {
+  const layout = options.layout === "dialog" ? "dialog" : "screen";
   const form = document.createElement("form");
-  form.method = "dialog";
   form.className = "fl-settings";
   form.dataset.settingsForm = "true";
+  if (layout === "dialog") form.method = "dialog";
 
-  const head = document.createElement("div");
-  head.className = "fl-panel__head";
-  const title = document.createElement("h2");
-  title.id = "display-settings-title";
-  title.textContent = "Настройки";
-  const close = document.createElement("button");
-  close.className = "fl-button fl-button--icon fl-button--quiet";
-  close.type = "submit";
-  close.value = "cancel";
-  close.setAttribute("aria-label", "Закрыть");
-  close.textContent = "×";
-  head.append(title, close);
+  let title = null;
+  let close = null;
+  let head = null;
+  if (layout === "dialog") {
+    head = document.createElement("div");
+    head.className = "fl-panel__head";
+    title = document.createElement("h2");
+    title.id = "display-settings-title";
+    title.textContent = "Настройки";
+    close = document.createElement("button");
+    close.className = "fl-button fl-button--icon fl-button--quiet";
+    close.type = "submit";
+    close.value = "cancel";
+    close.setAttribute("aria-label", "Закрыть");
+    close.textContent = "×";
+    head.append(title, close);
+  } else {
+    title = document.createElement("h2");
+    title.id = "display-settings-title";
+    title.className = "fl-sr";
+    title.textContent = "Редактор";
+  }
 
   const body = document.createElement("div");
   body.className = "fl-panel__body fl-stack";
@@ -128,17 +139,23 @@ export function createDisplaySettingsForm(session) {
   reset.className = "fl-button";
   reset.dataset.settingsReset = "true";
   reset.textContent = "Сбросить настройки";
-  const done = document.createElement("button");
-  done.type = "submit";
-  done.value = "ok";
-  done.className = "fl-button fl-button--primary";
-  done.dataset.settingsDone = "true";
-  done.textContent = "Готово";
-  foot.append(reset, done);
+  let done = null;
+  if (layout === "dialog") {
+    done = document.createElement("button");
+    done.type = "submit";
+    done.value = "ok";
+    done.className = "fl-button fl-button--primary";
+    done.dataset.settingsDone = "true";
+    done.textContent = "Готово";
+    foot.append(reset, done);
+  } else {
+    foot.append(reset);
+  }
 
   extra.append(formatSection.section);
   body.append(sizes, wrapGroup, notice, extra);
-  form.append(head, body, foot);
+  if (head) form.append(head, body, foot);
+  else form.append(title, body, foot);
 
   let syncing = false;
   const render = (state) => {
@@ -317,6 +334,21 @@ function createFormatSection(session) {
   return { section, paint };
 }
 
+let mountedSession = null;
+let editorFormMounted = false;
+
+function ensureEditorForm(session) {
+  if (editorFormMounted) return document.querySelector("[data-settings-form]");
+  installSettingsScreen(globalThis, { deferSync: true });
+  const mount = document.querySelector("[data-settings-mount='editor']");
+  if (!mount) return null;
+  const { form } = createDisplaySettingsForm(session, { layout: "screen" });
+  mount.append(form);
+  editorFormMounted = true;
+  document.settingsScreen?.syncFromLocation?.();
+  return form;
+}
+
 export function mountDisplaySettings(options = {}) {
   const menu = options.menu ?? document.querySelector("[data-topbar-menu]");
   if (!menu || menu.dataset.settingsBound === "true") return null;
@@ -330,24 +362,8 @@ export function mountDisplaySettings(options = {}) {
     localError: options.local ? null : access.localError,
     pathname: options.pathname ?? window.location.pathname,
   });
-  const { form, title } = createDisplaySettingsForm(session);
-  const dialog = document.createElement("dialog");
-  dialog.className = "fl-dialog";
-  dialog.dataset.displaySettings = "true";
-  dialog.setAttribute("aria-labelledby", title.id);
-  dialog.append(form);
-  let selectEscape = false;
-  dialog.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape") return;
-    selectEscape = dialog.querySelector("[data-select][data-open='true']") != null;
-    if (selectEscape) event.preventDefault();
-  }, true);
-  dialog.addEventListener("cancel", (event) => {
-    if (!selectEscape) return;
-    selectEscape = false;
-    event.preventDefault();
-  });
-  document.body.append(dialog);
+  mountedSession = session;
+  ensureEditorForm(session);
 
   const button = document.createElement("button");
   button.type = "button";
@@ -359,27 +375,23 @@ export function mountDisplaySettings(options = {}) {
 
   button.addEventListener("click", () => {
     menu.open = false;
-    // toggle у details приходит отдельной задачей. Снять inert меню нужно до окна,
-    // иначе после Escape поле схемы остаётся внутри inert и не принимает замену текста.
     if (!menu.open) menu.dispatchEvent(new Event("toggle"));
-    showPageDialog(dialog);
-    const chosen = form.querySelector("input[name='code-font']:checked");
-    (chosen ?? form.querySelector("input[name='code-font']"))?.focus();
+    openSettingsScreen({ opener: button, section: "editor" });
+    const form = ensureEditorForm(session);
+    const chosen = form?.querySelector("input[name='code-font']:checked");
+    (chosen ?? form?.querySelector("input[name='code-font']"))?.focus();
   });
-  dialog.addEventListener("close", () => {
-    const summary = menu.querySelector("summary");
-    if (!summary) return;
-    const restore = () => {
-      if (!summary.isConnected || menu.open) return;
-      const active = document.activeElement;
-      if (active === summary) return;
-      if (active && active !== document.body && !dialog.contains(active) && !menu.contains(active)) return;
-      summary.focus();
-    };
-    restore();
-    queueMicrotask(restore);
-  });
-  return { dialog, button, session };
+  return { button, session };
+}
+
+export function mountDisplaySettingsDialog(session) {
+  const { form, title } = createDisplaySettingsForm(session, { layout: "dialog" });
+  const dialog = document.createElement("dialog");
+  dialog.className = "fl-dialog";
+  dialog.dataset.displaySettings = "true";
+  dialog.setAttribute("aria-labelledby", title.id);
+  dialog.append(form);
+  return dialog;
 }
 
 const topbarMenu = document.querySelector("[data-topbar-menu]");

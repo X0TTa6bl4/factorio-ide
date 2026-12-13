@@ -6,6 +6,7 @@ import { createRequire } from "node:module";
 
 import { startServer } from "../../dev/server.mjs";
 import { draftStorageKey } from "../../src/draft-store.js";
+import { followEditorLink } from "./app-dialog-helpers.mjs";
 
 const require = createRequire(process.env.F_LOGIC_DEV_PACKAGE ?? "/opt/f-logic-dev/package.json");
 const { chromium } = require("playwright");
@@ -470,10 +471,10 @@ test("обзор глобального раздела возвращается 
       assert.equal(await page.locator("[data-work-view='overview']").getAttribute("aria-expanded"), "true");
       assert.equal(await page.locator("[data-signal-group='local']").getAttribute("aria-expanded"), "true");
       await page.locator("[data-topbar-menu] summary").click();
-      await page.getByRole("link", { name: "Документация" }).click();
+      await followEditorLink(page, page.getByRole("link", { name: "Документация" }));
       await page.locator("[data-docs]").waitFor();
       await page.getByRole("button", { name: "Меню" }).click();
-      await page.getByRole("link", { name: "В редактор" }).click();
+      await followEditorLink(page, page.getByRole("link", { name: "В редактор" }));
       await page.locator("#overview-view").waitFor();
       assert.equal(await page.locator("#overview-view").isVisible(), true);
       assert.equal(await page.locator("[data-work-view='overview']").getAttribute("aria-expanded"), "true");

@@ -5,6 +5,8 @@ import test from "node:test";
 import { mkdir } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { startServer } from "../../dev/server.mjs";
+import { cancelAppDialog, confirmAppDialog, followEditorLink } from "./app-dialog-helpers.mjs";
+import { closeSettings, openSettings, waitSettingsClosed } from "./settings-screen-helpers.mjs";
 import { draftStorageKey } from "../../src/draft-store.js";
 import { DOC_SAMPLES, docArticles } from "../../pages/docs/content.js";
 import { ARRIVAL_SOURCE, PHASE_SOURCE, STATION_SOURCE, TRAIN_SOURCE } from "../../pages/docs/event-entities.js";
@@ -12,7 +14,7 @@ import { ARRIVAL_SOURCE, PHASE_SOURCE, STATION_SOURCE, TRAIN_SOURCE } from "../.
 const require = createRequire(process.env.F_LOGIC_DEV_PACKAGE ?? "/opt/f-logic-dev/package.json");
 const { chromium } = require("playwright");
 
-const SHOTS = ".cursor/tasks/0004-epic-_-ui-minimization-round/0018-task-_-docs-compact-navigation/media";
+const SHOTS = ".cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0018-task-_-docs-compact-navigation/media";
 const SCREENS = [
   ["/", "#play"],
   ["/pages/configure/", "#play"],
@@ -65,7 +67,7 @@ test("с каждого рабочего экрана открывается р�
         await menu.click();
         const docs = page.getByRole("link", { name: "Документация" });
         assert.equal(await docs.count(), 1, pathname);
-        await docs.click();
+        await followEditorLink(page, docs);
         await page.waitForSelector("h1");
         assert.match(page.url(), /\/pages\/docs\/index\.html$/);
         if (prefix) assert.match(page.url(), /\/factorio-ide\/pages\/docs\//);
@@ -76,6 +78,50 @@ test("с каждого рабочего экрана открывается р�
         await context.close();
       }
     }
+  }
+});
+
+test("прямой #settings не ломает статью руководства", { timeout: 60_000 }, async () => {
+  for (const [pathname, hash] of [
+    ["/pages/docs/index.html#settings", "start"],
+    ["/pages/docs/index.html#settings/cloud", "start"],
+  ]) {
+    const { context, page, errors } = await openPage("", pathname);
+    try {
+      await page.locator("[data-settings-screen]:not([hidden])").waitFor();
+      await page.locator(`[data-doc-article='${hash}']:not([hidden])`).waitFor();
+      assert.equal(await page.locator("[data-doc-missing]:not([hidden])").count(), 0);
+      assert.equal(await page.locator(`[data-doc-article='${hash}'] h1`).textContent(), "Что делает f logic");
+      await closeSettings(page, { via: "back" });
+      await waitSettingsClosed(page, false);
+      assert.equal(await page.locator("[data-doc-missing]:not([hidden])").count(), 0);
+      assert.equal(await page.locator(`[data-doc-article='${hash}']:not([hidden])`).count(), 1);
+      assert.equal(new URL(page.url()).hash, "");
+      assert.equal(errors.length, 0, errors.join("\n"));
+    } finally {
+      await context.close();
+    }
+  }
+});
+
+test("закрытие настроек сохраняет прокрутку статьи", { timeout: 60_000 }, async () => {
+  const { context, page, errors } = await openPage("", "/pages/docs/index.html#editor");
+  try {
+    await page.locator("[data-doc-article='editor']:not([hidden])").waitFor();
+    const midY = await page.evaluate(() => {
+      const target = Math.floor(document.documentElement.scrollHeight / 2);
+      window.scrollTo(0, target);
+      return window.scrollY;
+    });
+    await page.waitForFunction((y) => window.scrollY >= y - 4, midY);
+    await openSettings(page);
+    await closeSettings(page, { via: "back" });
+    await waitSettingsClosed(page);
+    await page.waitForFunction((y) => Math.abs(window.scrollY - y) <= 24, midY);
+    assert.equal(await page.locator("[data-doc-article='editor']:not([hidden])").count(), 1);
+    assert.equal(errors.length, 0, errors.join("\n"));
+  } finally {
+    await context.close();
   }
 });
 
@@ -155,19 +201,19 @@ test("мобильная панель, копирование, черновик 
       const fit = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
       assert.equal(fit, true, String(width));
       await page.screenshot({
-        path: ".cursor/tasks/0004-epic-_-ui-minimization-round/0001-task-_-user-documentation/media/" + name,
+        path: ".cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0001-task-_-user-documentation/media/" + name,
         fullPage: false,
       });
     }
     await page.setViewportSize({ width: 390, height: 800 });
     await page.screenshot({
-      path: ".cursor/tasks/0004-epic-_-ui-minimization-round/0001-task-_-user-documentation/media/guide-mobile.png",
+      path: ".cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0001-task-_-user-documentation/media/guide-mobile.png",
       fullPage: false,
     });
     await menu.click();
     await page.waitForFunction(() => document.querySelector("[data-doc-dialog]")?.open === true);
     await page.screenshot({
-      path: ".cursor/tasks/0004-epic-_-ui-minimization-round/0001-task-_-user-documentation/media/guide-mobile-nav.png",
+      path: ".cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0001-task-_-user-documentation/media/guide-mobile-nav.png",
       fullPage: false,
     });
     await page.keyboard.press("Escape");
@@ -212,6 +258,155 @@ async function headerRow(page) {
     };
   });
 }
+
+test("каталог ui сохраняет компактную раскладку документации", { timeout: 120_000 }, async () => {
+  const { context, page, errors } = await openPage("", "/ui/#documentation");
+  try {
+    await page.setViewportSize({ width: 390, height: 900 });
+    await page.waitForFunction(() => document.documentElement.dataset.uiReady === "true");
+    await page.locator("#documentation").scrollIntoViewIfNeeded();
+    await page.locator(".fl-docs--catalog [data-doc-menu]").waitFor({ state: "visible" });
+    for (const width of [390, 831]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.locator(".fl-docs--catalog [data-doc-menu]").waitFor({ state: "visible" });
+      const metrics = await page.evaluate(() => {
+        const layout = document.querySelector(".fl-docs--catalog .fl-docs__layout");
+        const toc = document.querySelector(".fl-docs--catalog .fl-docs__toc");
+        const content = document.querySelector(".fl-docs--catalog .fl-docs__content");
+        const menu = document.querySelector(".fl-docs--catalog [data-doc-menu]");
+        const tocBox = toc.getBoundingClientRect();
+        const contentBox = content.getBoundingClientRect();
+        const menuBox = menu.getBoundingClientRect();
+        const layoutStyle = getComputedStyle(layout);
+        return {
+          columns: layoutStyle.gridTemplateColumns,
+          tocColumn: getComputedStyle(toc).gridColumn,
+          contentColumn: getComputedStyle(content).gridColumn,
+          navRow: getComputedStyle(document.querySelector(".fl-docs--catalog .fl-docs__nav")).gridRow,
+          tocWidth: tocBox.width,
+          contentWidth: contentBox.width,
+          menu: { width: menuBox.width, height: menuBox.height },
+        };
+      });
+      assert.match(metrics.columns, /^(?!.*200px).*/, String(width));
+      assert.equal(metrics.tocColumn, "1", String(width));
+      assert.equal(metrics.contentColumn, "1", String(width));
+      assert.equal(metrics.navRow, "1 / -1", String(width));
+      assert.ok(metrics.tocWidth >= width * 0.5, `${width} toc ${metrics.tocWidth}`);
+      assert.ok(metrics.contentWidth >= width * 0.5, `${width} content ${metrics.contentWidth}`);
+      assert.ok(metrics.menu.width >= 39 && metrics.menu.width <= 41, `${width} menu w ${metrics.menu.width}`);
+      assert.ok(metrics.menu.height >= 39 && metrics.menu.height <= 41, `${width} menu h ${metrics.menu.height}`);
+    }
+    assert.equal(errors.length, 0, errors.join("\n"));
+  } finally {
+    await context.close();
+  }
+});
+
+test("иконка разделов закрепляется без пустой полосы", { timeout: 180_000 }, async () => {
+  const { context, page, errors } = await openPage("", "/pages/docs/index.html#event");
+  try {
+    await page.locator("#event").waitFor();
+    for (const width of [390, 831]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.locator("#event").waitFor();
+      const top = await page.evaluate(() => {
+        const menu = document.querySelector("[data-doc-menu]");
+        const toc = document.querySelector("[data-doc-outline]");
+        const gap = document.querySelector(".fl-docs__menu-gap");
+        const menuBox = menu.getBoundingClientRect();
+        const tocBox = toc.getBoundingClientRect();
+        const gapBox = gap.getBoundingClientRect();
+        return {
+          sticky: getComputedStyle(menu).position === "sticky",
+          label: menu.getAttribute("aria-label"),
+          text: menu.textContent.trim(),
+          icon: Boolean(menu.querySelector("svg")),
+          menuBottom: menuBox.bottom,
+          tocTop: tocBox.top,
+          gapHeight: gapBox.height,
+        };
+      });
+      assert.equal(top.sticky, true, String(width));
+      assert.equal(top.label, "Разделы", String(width));
+      assert.equal(top.text, "Разделы", String(width));
+      assert.equal(top.icon, true, String(width));
+      assert.ok(top.gapHeight >= 39 && top.gapHeight <= 41, `${width} ${top.gapHeight}`);
+      assert.ok(top.menuBottom <= top.tocTop + 2, `${width} ${top.menuBottom} ${top.tocTop}`);
+
+      const midY = await page.evaluate(() => {
+        const target = Math.floor(document.documentElement.scrollHeight / 2);
+        window.scrollTo(0, target);
+        return window.scrollY;
+      });
+      await page.waitForFunction((y) => window.scrollY >= y - 4, midY);
+      const mid = await page.evaluate(() => {
+        const menu = document.querySelector("[data-doc-menu]");
+        const header = document.querySelector("[data-doc-header]");
+        const nav = document.querySelector(".fl-docs__nav");
+        const gap = document.querySelector(".fl-docs__menu-gap");
+        const menuBox = menu.getBoundingClientRect();
+        const headerBox = header.getBoundingClientRect();
+        const navBox = nav.getBoundingClientRect();
+        const gapBox = gap.getBoundingClientRect();
+        const expectTop = headerBox.bottom + 12;
+        return {
+          menuTop: menuBox.top,
+          expectTop,
+          gapVisible: gapBox.bottom > 0,
+          navHeight: navBox.height,
+          menuHeight: menuBox.height,
+        };
+      });
+      assert.ok(Math.abs(mid.menuTop - mid.expectTop) <= 3, `${width} ${mid.menuTop} ${mid.expectTop}`);
+      assert.equal(mid.gapVisible, false, String(width));
+      assert.ok(mid.navHeight > mid.menuHeight + 200, `${width} ${mid.navHeight}`);
+
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await page.waitForFunction(() => Math.abs(window.scrollY + window.innerHeight - document.documentElement.scrollHeight) <= 4);
+      const end = await page.evaluate(() => {
+        const menu = document.querySelector("[data-doc-menu]");
+        const header = document.querySelector("[data-doc-header]");
+        const menuBox = menu.getBoundingClientRect();
+        const headerBox = header.getBoundingClientRect();
+        const expectTop = headerBox.bottom + 12;
+        return { menuTop: menuBox.top, expectTop, visible: menuBox.bottom > headerBox.bottom && menuBox.top < window.innerHeight };
+      });
+      assert.equal(end.visible, true, String(width));
+      assert.ok(Math.abs(end.menuTop - end.expectTop) <= 3, `${width} ${end.menuTop} ${end.expectTop}`);
+
+      await page.goto(`${origin("")}/pages/docs/index.html#event-phases`);
+      await page.locator("#event-phases").waitFor();
+      const anchor = await page.evaluate(() => {
+        const heading = document.querySelector("#event-phases");
+        const menu = document.querySelector("[data-doc-menu]");
+        const header = document.querySelector("[data-doc-header]");
+        const headingBox = heading.getBoundingClientRect();
+        const menuBox = menu.getBoundingClientRect();
+        return {
+          hash: location.hash,
+          headingTop: headingBox.top,
+          menuBottom: menuBox.bottom,
+          headerBottom: header.getBoundingClientRect().bottom,
+        };
+      });
+      assert.equal(anchor.hash, "#event-phases");
+      assert.ok(anchor.headingTop >= anchor.menuBottom - 2, `${width} ${anchor.headingTop} ${anchor.menuBottom}`);
+    }
+
+    await page.setViewportSize({ width: 390, height: 900 });
+    const menu = page.getByRole("button", { name: "Разделы" });
+    await menu.click();
+    await page.waitForFunction(() => document.querySelector("[data-doc-dialog]")?.open === true);
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => document.querySelector("[data-doc-dialog]")?.open !== true);
+    assert.equal(await menu.evaluate((node) => document.activeElement === node), true);
+    assert.equal(errors.length, 0, errors.join("\n"));
+  } finally {
+    await context.close();
+  }
+});
 
 test("шапка в одну строку, меню редактора и крестик разделов", { timeout: 180_000 }, async () => {
   await mkdir(SHOTS, { recursive: true });
@@ -315,12 +510,12 @@ test("очистка проекта в меню шапки спрашивает 
       await page.locator("#document").fill("temporary draft");
       await page.waitForFunction(() => document.querySelector("#document").value === "temporary draft");
       await page.getByRole("button", { name: "Меню" }).click();
-      page.once("dialog", (dialog) => dialog.dismiss());
       await page.getByRole("button", { name: "Очистить проект" }).click();
+      await cancelAppDialog(page);
       assert.equal(await page.locator("#document").inputValue(), "temporary draft");
       await page.getByRole("button", { name: "Меню" }).click();
-      page.once("dialog", (dialog) => dialog.accept());
       await page.getByRole("button", { name: "Очистить проект" }).click();
+      await confirmAppDialog(page);
       await page.waitForFunction(() => document.querySelector("#document").value.includes("signal_clock"));
       assert.equal(errors.length, 0, errors.join("\n"));
     } finally {
@@ -562,6 +757,14 @@ test("макеты руководства реагируют локально и
   }
 });
 
+test("руководство называет пункты меню Сохранить и Загрузить", () => {
+  const text = JSON.stringify(docArticles());
+  assert.doesNotMatch(text, /Скачать копию/);
+  assert.doesNotMatch(text, /Загрузить копию/);
+  assert.match(text, /«Сохранить»/);
+  assert.match(text, /«Загрузить»/);
+});
+
 test("все статьи открываются на широком и узком окне", { timeout: 120_000 }, async () => {
   const articles = docArticles();
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
@@ -703,7 +906,12 @@ async function openMenuLink(page, name) {
   await page.waitForFunction(() => document.querySelector("[data-topbar-menu]")?.dataset.menuReady === "true");
   await page.locator("[data-topbar-menu] summary").click();
   await page.waitForFunction(() => document.querySelector("[data-topbar-menu]")?.open === true);
-  await page.locator("[data-topbar-menu]").getByRole("link", { name }).click();
+  const link = page.locator("[data-topbar-menu]").getByRole("link", { name });
+  if (name === "Документация") {
+    await followEditorLink(page, link);
+    return;
+  }
+  await link.click();
 }
 
 test("возврат из редактора открывает то же место, перезагрузка его сбрасывает", { timeout: 120_000 }, async () => {

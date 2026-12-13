@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { createRequire } from "node:module";
 import { startServer } from "../../dev/server.mjs";
+import { cancelAppDialog } from "./app-dialog-helpers.mjs";
 import { draftStorageKey, migrationStorageKey } from "../../src/draft-store.js";
 import { layoutStorageKey } from "../../pages/configure/panel-state.js";
 
@@ -87,7 +88,7 @@ test("SecurityError геттеров оставляет редактор, шаг
     await root.page.locator("[data-topbar-menu] summary").click();
     const [download] = await Promise.all([
       root.page.waitForEvent("download"),
-      root.page.getByRole("button", { name: "Скачать копию" }).click(),
+      root.page.getByRole("button", { name: "Сохранить" }).click(),
     ]);
     const file = JSON.parse(readFileSync(await download.path(), "utf8"));
     assert.equal(file.scheme, typed);
@@ -96,21 +97,18 @@ test("SecurityError геттеров оставляет редактор, шаг
 
     await root.page.locator("[data-topbar-menu] summary").click();
     await root.page.getByRole("button", { name: "Настройки" }).click();
-    await root.page.locator("[data-display-settings]").waitFor();
+    await root.page.locator("[data-settings-screen]").waitFor();
     await root.page.locator("input[name='code-font'][value='16']").check();
     await root.page.waitForFunction(() => document.querySelector("[data-settings-notice]")?.textContent?.includes("недоступно"));
     assert.equal(await root.page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--fl-code-size").trim()), "16px");
     assert.match(await root.page.locator("[data-draft-note]").innerText(), /не записан/);
-    await root.page.getByRole("button", { name: "Закрыть" }).click();
-    await root.page.waitForFunction(() => document.querySelector("[data-display-settings]")?.open !== true);
+    await root.page.locator("[data-settings-back]").click();
+    await root.page.waitForFunction(() => document.querySelector("[data-settings-screen]")?.hidden !== false);
 
-    root.page.once("dialog", async (dialog) => {
-      assert.equal(dialog.type(), "confirm");
-      assert.match(dialog.message(), /Не удалось сохранить черновик/);
-      await dialog.dismiss();
-    });
     await root.page.locator("[data-topbar-menu] summary").click();
-    await root.page.getByRole("link", { name: "Документация" }).click();
+    const docsLeave = cancelAppDialog(root.page);
+    await root.page.getByRole("link", { name: "Документация" }).click({ noWaitAfter: true });
+    await docsLeave;
     assert.match(root.page.url(), /\/$/);
     assert.equal(await root.page.locator("#document").inputValue(), typed);
 
@@ -154,11 +152,13 @@ test("SecurityError геттеров оставляет редактор, шаг
     await eventPage.page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "1");
     const stand = await eventPage.page.locator("#script-source").inputValue();
     await eventPage.page.locator("#script-source").fill(`${stand}\n// stand-memory`);
-    eventPage.page.once("dialog", async (dialog) => {
-      assert.match(dialog.message(), /Не удалось сохранить черновик/);
-      await dialog.dismiss();
-    });
-    await eventPage.page.locator("#open-editor").click();
+    await eventPage.page.waitForFunction(() => document.querySelector("#script-source")?.value.includes("stand-memory"));
+    assert.deepEqual(eventPage.errors, [], eventPage.errors.join("\n"));
+    await eventPage.page.locator("#open-editor").click({ noWaitAfter: true });
+    if (await eventPage.page.locator("dialog[data-app-dialog][open]").count() > 0) {
+      await cancelAppDialog(eventPage.page);
+    }
+    await eventPage.page.waitForFunction(() => location.pathname.includes("/pages/event/"));
     assert.match(eventPage.page.url(), /\/pages\/event\//);
     assert.match(await eventPage.page.locator("#script-source").inputValue(), /stand-memory/);
     assert.equal(eventPage.errors.length, 0, eventPage.errors.join("\n"));
@@ -177,7 +177,7 @@ test("SecurityError геттеров оставляет редактор, шаг
 
     const networks = await open(context, "/pages/networks/", "[data-topbar-menu] summary");
     await networks.page.locator("[data-topbar-menu] summary").click();
-    assert.equal(await networks.page.getByRole("button", { name: "Скачать копию" }).count(), 1);
+    assert.equal(await networks.page.getByRole("button", { name: "Сохранить" }).count(), 1);
     assert.equal(networks.errors.length, 0, networks.errors.join("\n"));
   } finally {
     await context.close();

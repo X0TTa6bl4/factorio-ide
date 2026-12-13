@@ -229,7 +229,7 @@ test("валидатор принимает семь базовых падени
 
 test("валидатор принимает неизменённый комплект 0324 с captureId и базовым test:full", async () => {
   const repoRoot = process.cwd();
-  const manifestRel = ".cursor/tasks/0016-epic-_-editor-formatting-performance/0006-task-_-editor-performance-acceptance/media/0324-acceptance-manifest.json";
+  const manifestRel = ".cursor/tasks/_archive/0016-epic-_-editor-formatting-performance/0006-task-_-editor-performance-acceptance/media/0324-acceptance-manifest.json";
   const manifestPath = path.join(repoRoot, manifestRel);
   const bundle = JSON.parse(await readFile(manifestPath, "utf8"));
   for (const [name, jsonPath] of Object.entries(bundle.timing)) {

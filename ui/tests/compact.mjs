@@ -179,7 +179,7 @@ async function checkWave3(page, origin, name, artifacts) {
  await page.goto(`${origin}/ui/docs.html`);
  await page.waitForFunction(() => document.documentElement.dataset.uiReady === 'true');
  await page.setViewportSize({ width: 390, height: 800 });
- await page.getByRole('button', { name: 'Разделы руководства' }).click();
+ await page.getByRole('button', { name: 'Разделы' }).click();
  const close = page.locator('[data-doc-close]');
  assert.equal(await close.getAttribute('aria-label'), 'Закрыть разделы');
  assert.equal((await close.innerText()).trim(), '');

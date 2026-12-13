@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createRequire } from "node:module";
 import { startServer } from "../../dev/server.mjs";
+import { APP_TABLIST } from "./settings-screen-helpers.mjs";
 
 const require = createRequire(process.env.F_LOGIC_DEV_PACKAGE ?? "/opt/f-logic-dev/package.json");
 const { chromium } = require("playwright");
@@ -424,7 +425,7 @@ test("остановка и снимок восстанавливают гран
     assert.equal(await page.locator('[data-work-view="networks"]').getAttribute("aria-expanded"), "false");
     await page.keyboard.press("Enter");
     assert.equal(await page.locator("#networks-column").isHidden(), false);
-    assert.equal(await page.locator("[role='tablist']").count(), 0);
+    assert.equal(await page.locator(APP_TABLIST).count(), 0);
     assert.notEqual(await page.locator("label[for='script-source']").textContent(), "");
     assert.deepEqual(errors, []);
   } finally {
@@ -748,7 +749,7 @@ test("телефон открывает настройки, сети и прич
       return {
         codeVisible: code.height > 80 && code.top < window.innerHeight && code.bottom > 0,
         toolChildren: [...document.querySelector(".fl-screen__tools").children].map((node) => node.id),
-        stray: document.querySelectorAll(".fl-pane-switch, .fl-workspace__bottom, [role='tablist'], #play, #back, #speed").length,
+        stray: document.querySelectorAll(".fl-pane-switch, .fl-workspace__bottom, [role='tablist']:not(.fl-settings-page__nav), #play, #back, #speed").length,
         check: document.querySelector("#check").textContent.trim(),
         stop: document.querySelector("#stop").textContent.trim(),
         step: document.querySelector("#step").getAttribute("aria-label"),

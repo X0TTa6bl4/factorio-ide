@@ -441,6 +441,19 @@ html[data-code-wrap="on"] .fl-editor__gutter { display: flex; flex-direction: co
 .fl-settings [data-settings-preview],
 .fl-settings [data-format-preview] { max-width: 100%; max-height: 8.5em; overflow: auto; }
 .fl-settings [data-format-preview] { max-height: 12em; }
+html.fl-settings-open,
+html.fl-settings-open body { height: 100dvh; max-height: 100dvh; overflow: hidden; }
+.fl-settings-page { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; gap: 0; padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0); background: var(--fl-bg); color: var(--fl-text); }
+.fl-settings-page[hidden] { display: none !important; }
+.fl-settings-page__bar { flex: none; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 10px; border-bottom: 1px solid var(--fl-border); background: var(--fl-surface); }
+.fl-settings-page__bar h1 { flex: 1 1 auto; margin: 0; font-size: 15px; font-weight: 650; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fl-settings-page__nav { flex: none; display: flex; gap: 4px; padding: 8px 10px 0; border-bottom: 1px solid var(--fl-border); background: var(--fl-surface); overflow-x: auto; }
+.fl-settings-page__tab { flex: 1 1 0; min-width: 0; min-height: 40px; padding: 8px 10px; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; background: transparent; color: var(--fl-muted); font: inherit; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fl-settings-page__tab[aria-selected="true"] { color: var(--fl-text); border-bottom-color: var(--fl-accent); }
+.fl-settings-page__body { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 12px 10px 16px; }
+.fl-settings-page__panel { min-width: 0; max-width: 36rem; margin: 0 auto; }
+.fl-settings-page .fl-settings { width: 100%; }
+.fl-settings-page .fl-settings > .fl-panel__body { overflow: visible; }
 @media (min-width: 720px) {
   .fl-settings__mode { flex-basis: calc(50% - 6px); }
 }

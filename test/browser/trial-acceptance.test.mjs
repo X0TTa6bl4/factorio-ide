@@ -11,12 +11,13 @@ import { startServer } from "../../dev/server.mjs";
 import { draftStorageKey } from "../../src/draft-store.js";
 import { normalizeDraftSnapshot } from "../../src/project-sections.js";
 import { compileProjectSections } from "../../src/section-compile.js";
+import { confirmAppDialog } from "./app-dialog-helpers.mjs";
 
 const require = createRequire(process.env.F_LOGIC_DEV_PACKAGE ?? "/opt/f-logic-dev/package.json");
 const { chromium } = require("playwright");
 const media = path.join(
   path.dirname(fileURLToPath(import.meta.url)),
-  "../../.cursor/tasks/0007-epic-_-project-sections/0004-task-_-trial-acceptance/media",
+  "../../.cursor/tasks/_archive/0007-epic-_-project-sections/0004-task-_-trial-acceptance/media",
 );
 
 let server;
@@ -468,10 +469,10 @@ test("две станции выбираются в одном тике, кар�
 
     const fresh = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const imported = await fresh.newPage();
-    imported.on("dialog", (dialog) => dialog.accept());
     await imported.goto(url("/"));
     await imported.locator("#document").waitFor();
     await imported.locator("[data-draft-file]").setInputFiles(filePath);
+    await confirmAppDialog(imported);
     await imported.locator("[data-tree-section]").filter({ hasText: "SouthStation" }).waitFor();
     await openSection(imported, "NorthStation");
     assert.match(await imported.locator("#document").inputValue(), /green_ready/);
@@ -515,8 +516,7 @@ test("старый файл без дерева открывается одни�
   const scheme = constant("legacy", "green_9", 9);
   const { context, page, errors } = await openEditor();
   try {
-    page.once("dialog", (dialog) => dialog.accept());
-    await page.locator("[data-draft-file]").setInputFiles({
+    const importLegacy = page.locator("[data-draft-file]").setInputFiles({
       name: "f-logic-draft.json",
       mimeType: "application/json",
       buffer: Buffer.from(JSON.stringify({
@@ -532,6 +532,8 @@ test("старый файл без дерева открывается одни�
         },
       })),
     });
+    await importLegacy;
+    await confirmAppDialog(page);
     await page.waitForFunction((text) => document.querySelector("#document")?.value === text, scheme);
     assert.equal(await page.locator("[data-section-name]").innerText(), "Main");
     assert.equal(await page.locator("[data-tree-section]").count(), 1);

@@ -7,6 +7,7 @@ import { createRequire } from "node:module";
 import { startServer } from "../../dev/server.mjs";
 import { draftStorageKey } from "../../src/draft-store.js";
 import { layoutStorageKey } from "../../pages/configure/panel-state.js";
+import { confirmAppDialogIfOpen } from "./app-dialog-helpers.mjs";
 
 const require = createRequire(process.env.F_LOGIC_DEV_PACKAGE ?? "/opt/f-logic-dev/package.json");
 const { chromium } = require("playwright");
@@ -547,8 +548,8 @@ test("пустой список папок сохраняется и сбрас�
     assert.deepEqual(stored.folders, []);
 
     await page.locator("[data-topbar-menu] summary").click();
-    page.once("dialog", (dialog) => dialog.accept());
     await page.getByRole("button", { name: "Очистить проект" }).click();
+    await confirmAppDialogIfOpen(page);
     await page.waitForFunction(() => document.querySelector("#document")?.value.includes("signal_clock")
       && document.querySelectorAll("[data-tree-toggle]").length === 0);
     const cleared = await page.evaluate((key) => JSON.parse(sessionStorage.getItem(key) ?? "null"), layoutStorageKey("/"));
@@ -715,7 +716,23 @@ async function openDelete(page, name) {
   await page.locator("#tree-delete-dialog").waitFor({ state: "visible" });
 }
 
-test("подсветка пути, кнопка меню и удаление по имени", { timeout: 180_000 }, async () => {
+async function assertDeleteDialog(page, name) {
+  assert.match(await page.locator("#tree-delete-title").innerText(), new RegExp(`Удалить «${name}»`));
+  assert.equal(await page.locator("#tree-delete-input").count(), 0);
+  assert.equal(await page.evaluate(() => document.activeElement?.id), "tree-delete-cancel");
+  const cancelClass = await page.locator("#tree-delete-cancel").getAttribute("class");
+  const submitClass = await page.locator("#tree-delete-submit").getAttribute("class");
+  assert.match(cancelClass, /\bfl-button\b/);
+  assert.doesNotMatch(cancelClass, /\bfl-button--danger\b/);
+  assert.match(submitClass, /\bfl-button--danger\b/);
+}
+
+async function confirmDelete(page) {
+  await page.locator("#tree-delete-submit").click();
+  await page.locator("#tree-delete-dialog").waitFor({ state: "hidden" });
+}
+
+test("подсветка пути, кнопка меню и подтверждение удаления", { timeout: 180_000 }, async () => {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   try {
     const { page, errors } = await openPage(context);
@@ -769,17 +786,12 @@ test("подсветка пути, кнопка меню и удаление п�
     await page.locator("[data-tree-root='folder']").click();
     await nameDialog(page, "Пустая");
     await openDelete(page, "Пустая");
-    await page.locator("#tree-delete-input").fill("чужое");
-    await page.locator("#tree-delete-submit").click();
-    assert.equal(await page.locator("#tree-delete-dialog").isVisible(), true);
-    assert.equal(await page.locator("#tree-delete-error").isVisible(), true);
-    await page.locator("#tree-delete-dialog button[value='cancel']").click();
+    await assertDeleteDialog(page, "Пустая");
+    await page.keyboard.press("Enter");
     await page.locator("#tree-delete-dialog").waitFor({ state: "hidden" });
     assert.equal(await nodeOf(page, "Пустая").count(), 1);
     await openDelete(page, "Пустая");
-    await page.locator("#tree-delete-input").fill("Пустая");
-    await page.locator("#tree-delete-submit").click();
-    await page.locator("#tree-delete-dialog").waitFor({ state: "hidden" });
+    await confirmDelete(page);
     await page.waitForFunction(() => [...document.querySelectorAll(".fl-tree-node__name, [data-tree-toggle]")].every((node) => !node.textContent.includes("Пустая")));
     assert.equal(await page.evaluate(() => document.activeElement?.closest("#project-tree") !== null), true);
 
@@ -802,9 +814,7 @@ test("подсветка пути, кнопка меню и удаление п�
     assert.equal(await page.locator("[data-section-name]").innerText(), "Tail");
     assert.equal(await nodeOf(page, "Tail").count(), 1);
     await openDelete(page, "Tail");
-    await page.locator("#tree-delete-input").fill("Tail");
-    await page.locator("#tree-delete-submit").click();
-    await page.locator("#tree-delete-dialog").waitFor({ state: "hidden" });
+    await confirmDelete(page);
     await page.waitForFunction(() => document.querySelector("[data-section-name]")?.textContent === "South"
       && document.activeElement?.matches("[data-tree-menu]")
       && document.activeElement.closest("[data-tree-node]")?.querySelector(".fl-tree-node__name")?.textContent === "South");
@@ -819,8 +829,7 @@ test("подсветка пути, кнопка меню и удаление п�
     assert.equal(await page.locator("#document").inputValue(), "north-marker");
     await page.locator(".fl-tree-node__name", { hasText: "South" }).click();
     await openDelete(page, "North");
-    await page.locator("#tree-delete-input").fill("North");
-    await page.locator("#tree-delete-submit").click();
+    await confirmDelete(page);
     await page.waitForFunction(() => document.querySelector("[data-section-name]")?.textContent === "South"
       && ![...document.querySelectorAll(".fl-tree-node__name")].some((node) => node.textContent === "North"));
     assert.equal(await page.locator("#document").inputValue(), "south-marker");

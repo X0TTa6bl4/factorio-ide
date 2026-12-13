@@ -1,5 +1,6 @@
 /* Канонический образец документации. Подключать после tokens/components/layout. */
-.fl-docs { --fl-docs-header-height: 57px; color: var(--fl-text); }
+.fl-docs { --fl-docs-header-height: 57px; --fl-docs-menu-size: 40px; color: var(--fl-text); }
+.fl-docs__menu-gap { display: none; }
 .fl-docs__header { position: sticky; top: 0; z-index: 20; flex-wrap: nowrap; gap: 8px; padding: 8px 12px; }
 .fl-docs__header .fl-brand,
 .fl-docs__header .fl-topbar__menu { flex: none; }
@@ -47,7 +48,7 @@
 .fl-docs__outline summary { list-style: none; font-weight: 600; margin-bottom: 16px; }
 .fl-docs__outline summary::-webkit-details-marker { display: none; }
 .fl-docs__outline nav { border-left: 1px solid var(--fl-border); }
-.fl-docs__menu { display: none; }
+.fl-docs__menu { display: none; flex: none; }
 .fl-docs__dialog:not([open]) { display: none; }
 .fl-docs__dialog[open] { position: fixed; inset: 0 auto 0 0; display: flex; flex-direction: column; margin: 0; padding: 0; width: min(340px, 90vw); max-width: 90vw; height: 100dvh; max-height: 100dvh; background: var(--fl-surface); color: var(--fl-text); border: 0; border-right: 1px solid var(--fl-border); overflow: hidden; }
 .fl-docs__dialog::backdrop { background: #0009; }
@@ -67,14 +68,50 @@
   .fl-docs__nav { grid-row: 1 / span 2; }
 }
 @media (max-width: 899px) {
-  .fl-docs__layout, .fl-docs--catalog .fl-docs__layout { display: flex; flex-direction: column; gap: 20px; padding: 24px 20px 48px; }
-  .fl-docs__layout > * { width: 100%; }
+  .fl-docs__layout, .fl-docs--catalog .fl-docs__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    gap: 20px;
+    padding: 24px 20px 48px;
+  }
+  .fl-docs__layout > * { width: 100%; min-width: 0; }
+  .fl-docs__menu-gap { display: block; grid-row: 1; grid-column: 1; width: var(--fl-docs-menu-size); height: var(--fl-docs-menu-size); pointer-events: none; }
   .fl-docs__side { position: static; max-height: none; overflow: visible; }
-  .fl-docs__nav { order: 0; }
-  .fl-docs__toc { order: 1; }
-  .fl-docs__content { order: 2; }
-  .fl-docs__menu { display: inline-flex; }
+  .fl-docs__nav {
+    grid-row: 1 / -1;
+    grid-column: 1;
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    z-index: 5;
+    width: auto;
+    max-width: none;
+    pointer-events: none;
+    overflow: visible;
+  }
+  .fl-docs__navigation { flex: 1 1 auto; align-self: stretch; min-height: 100%; pointer-events: none; }
+  .fl-docs__menu, .fl-docs__dialog[open] { pointer-events: auto; }
+  .fl-docs__toc { grid-row: 2; grid-column: 1; }
+  .fl-docs__content { grid-row: 3; grid-column: 1; }
+  .fl-docs--catalog .fl-docs__toc { grid-column: 1; grid-row: 2; }
+  .fl-docs--catalog .fl-docs__content { grid-column: 1; grid-row: 3; }
+  .fl-docs--catalog .fl-docs__nav { grid-column: 1; grid-row: 1 / -1; }
+  .fl-docs__menu {
+    display: inline-flex;
+    position: sticky;
+    top: calc(var(--fl-docs-header-height) + 12px);
+    z-index: 6;
+    box-sizing: border-box;
+    width: var(--fl-docs-menu-size);
+    min-width: var(--fl-docs-menu-size);
+    height: var(--fl-docs-menu-size);
+    min-height: var(--fl-docs-menu-size);
+    padding: 8px;
+  }
   .fl-docs__navigation > [data-doc-nav-home] { display: none; }
+  .fl-docs__article h1,
+  .fl-docs__article [data-doc-heading] { scroll-margin-top: calc(var(--fl-docs-header-height) + var(--fl-docs-menu-size) + 20px); }
   .fl-docs__article h1 { font-size: 30px; }
   .fl-docs__article h2 { font-size: 22px; }
   .fl-docs__header { padding: 8px 10px; gap: 8px; }

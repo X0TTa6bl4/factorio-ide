@@ -7,13 +7,14 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { startServer } from "../../dev/server.mjs";
+import { APP_TABLIST, PAGE_HEADING } from "./settings-screen-helpers.mjs";
 
 const require = createRequire(process.env.F_LOGIC_DEV_PACKAGE ?? "/opt/f-logic-dev/package.json");
 const { chromium } = require("playwright");
 
 const media = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
-  "../../.cursor/tasks/0004-epic-_-ui-minimization-round/0009-task-_-minimization-acceptance/media",
+  "../../.cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0009-task-_-minimization-acceptance/media",
 );
 const WIDTHS = [320, 390, 768, 900, 901, 1440, 1920];
 const HEIGHTS = [600, 900];
@@ -196,10 +197,10 @@ test("редактор: пульт, складки, диагностика, кл
       await page.getByRole("button", { name: "Меню" }).click();
       assert.equal(await page.getByRole("link", { name: "Документация" }).count(), 1);
       await page.keyboard.press("Escape");
-      assert.equal(await page.locator("h1").evaluate((node) => node.classList.contains("fl-sr")), true);
+      assert.equal(await page.locator(PAGE_HEADING).evaluate((node) => node.classList.contains("fl-sr")), true);
       assert.equal(await page.locator("#toolbar #undo, #toolbar #redo").count(), 0);
       assert.equal(await page.locator(".fl-work-edit #undo").count(), 1);
-      assert.equal(await page.locator('[role="tablist"]').count(), 0);
+      assert.equal(await page.locator(APP_TABLIST).count(), 0);
       const playText = (await page.locator("#play").innerText()).trim();
       assert.equal(playText, "");
       const undo = await page.locator("#undo").boundingBox();

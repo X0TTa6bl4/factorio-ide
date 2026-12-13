@@ -17,7 +17,7 @@ const require = createRequire(process.env.F_LOGIC_DEV_PACKAGE ?? "/opt/f-logic-d
 const { chromium } = require("playwright");
 const media = path.join(
   path.dirname(fileURLToPath(import.meta.url)),
-  "../../.cursor/tasks/0006-epic-_-event-scenarios-on-scheme/0005-task-_-two-stations-acceptance/media",
+  "../../.cursor/tasks/_archive/0006-epic-_-event-scenarios-on-scheme/0005-task-_-two-stations-acceptance/media",
 );
 const W = STATION_WIRES;
 const INPUTS = [W.inputC, W.inputT, W.readyA, W.readyB];

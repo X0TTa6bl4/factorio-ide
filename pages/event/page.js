@@ -1,7 +1,10 @@
 import { annotateChannels } from "../../src/channel-view.js";
-import { DRAFT_NOTICE, createDraftSession } from "../../src/draft-store.js";
+import { CONFIGURATION_EXAMPLE } from "../../src/config-editor.js";
+import { DRAFT_NOTICE, LEGACY_DRAFT_KEY, createDraftSession } from "../../src/draft-store.js";
 import { browserDraftAccess } from "../browser-storage.js";
-import { standScenario } from "./defaults.js";
+import { pristineScenario, standScenario } from "./defaults.js";
+import { LEAVE_DRAFT_MESSAGE, showAppConfirm } from "../../ui/scripts/app-dialog.js";
+import { browserSession, mountTopbarMenu } from "../topbar-menu.js";
 import { mountEventSession } from "./session-ui.js";
 
 const stand = createDraftSession({
@@ -137,27 +140,72 @@ session.source.addEventListener("compositionend", () => {
 });
 let allowLeave = false;
 
+function currentStandSnapshot() {
+  return { scenario: session.scenarioSnapshot() };
+}
+
+function storageLeaveBlocked() {
+  try {
+    const probe = window.localStorage;
+    return !probe || typeof probe.getItem !== "function";
+  } catch {
+    return true;
+  }
+}
+
 function standNeedsConfirm(result) {
-  if (!result || result.ok || result.code === "idle") return false;
-  const current = { scenario: session.scenarioSnapshot() };
   const previous = stand.savedSnapshot();
+  const current = currentStandSnapshot();
   if (previous && stand.same(current, previous)) return false;
   if (!previous && stand.same(current, { scenario: standScenario() })) return false;
+  if (storageLeaveBlocked()) return true;
+  if (result?.ok && result.code !== "idle") return false;
   return true;
 }
 
+const workbenchDraft = browserSession();
+mountTopbarMenu({
+  session: workbenchDraft,
+  clear() {
+    const result = workbenchDraft.clear({ scheme: CONFIGURATION_EXAMPLE, scenario: pristineScenario() });
+    if (!result.ok) return false;
+    try {
+      window.sessionStorage?.removeItem(LEGACY_DRAFT_KEY);
+    } catch {
+      /* localStorage уже обновлён */
+    }
+    return true;
+  },
+});
+
 for (const link of document.querySelectorAll("a[href]")) {
   link.addEventListener("click", (event) => {
+    const linkNode = event.currentTarget;
+    const targetHref = linkNode instanceof HTMLAnchorElement ? linkNode.href : null;
     const result = stand.flush();
     if (!standNeedsConfirm(result)) {
       allowLeave = true;
       return;
     }
+    event.preventDefault();
     showStandNote(DRAFT_NOTICE[result.code] ?? DRAFT_NOTICE.unavailable);
-    const leave = window.confirm("Не удалось сохранить черновик. Уйти и потерять несохранённый текст?");
-    if (!leave) event.preventDefault();
-    else allowLeave = true;
+    void confirmLeaveStand(targetHref);
+  }, true);
+}
+
+async function confirmLeaveStand(targetHref) {
+  const stamp = { scenario: session.scenarioSnapshot() };
+  const leave = await showAppConfirm(document, {
+    title: "Несохранённый черновик",
+    message: LEAVE_DRAFT_MESSAGE,
+    confirmLabel: "Уйти",
+    danger: true,
   });
+  if (!leave) return;
+  const now = { scenario: session.scenarioSnapshot() };
+  if (!stand.same(stamp, now)) return;
+  allowLeave = true;
+  if (targetHref) window.location.assign(targetHref);
 }
 window.addEventListener("pagehide", () => {
   stand.flush();

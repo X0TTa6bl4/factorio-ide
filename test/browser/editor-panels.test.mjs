@@ -4,6 +4,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createRequire } from "node:module";
 import { startServer } from "../../dev/server.mjs";
+import { followEditorLink } from "./app-dialog-helpers.mjs";
+import { APP_TABLIST } from "./settings-screen-helpers.mjs";
 
 const require = createRequire(process.env.F_LOGIC_DEV_PACKAGE ?? "/opt/f-logic-dev/package.json");
 const { chromium } = require("playwright");
@@ -45,7 +47,7 @@ test("переключение панелей сохраняет схему, и�
   for (const pathname of ["/", "/pages/configure/"]) {
     const { page, context, errors } = await openEditor(1280, 800, pathname);
     try {
-      assert.equal(await page.locator('[role="tablist"]').count(), 0);
+      assert.equal(await page.locator(APP_TABLIST).count(), 0);
       assert.equal(await page.locator("#open-events").count(), 0);
       assert.equal(await page.locator("#code-panel > .fl-panel__head [role='group'] [data-work-view]").count(), 3);
       const viewButtons = page.locator("#code-panel > .fl-panel__head [data-work-view]");
@@ -531,10 +533,10 @@ test("группы сетей раскрыты, шаг и документаци
     await page.locator("#document").waitFor();
 
     await page.locator("[data-topbar-menu] summary").click();
-    await page.getByRole("link", { name: "Документация" }).click();
+    await followEditorLink(page, page.getByRole("link", { name: "Документация" }));
     await page.locator("[data-docs]").waitFor();
     await page.getByRole("button", { name: "Меню" }).click();
-    await page.getByRole("link", { name: "В редактор" }).click();
+    await followEditorLink(page, page.getByRole("link", { name: "В редактор" }));
     await page.waitForFunction(() => document.querySelector("[data-signal-group='local']")?.getAttribute("aria-expanded") === "false"
       && document.querySelector("[data-signal-group='global']")?.getAttribute("aria-expanded") === "true"
       && document.querySelector("#signal-band-local")?.hidden === true);

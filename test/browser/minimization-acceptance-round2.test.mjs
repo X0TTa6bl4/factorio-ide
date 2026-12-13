@@ -8,13 +8,15 @@ import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { startServer } from "../../dev/server.mjs";
 import { CONFIGURATION_EXAMPLE } from "../../src/config-editor.js";
+import { cancelAppDialog, confirmAppDialog, confirmAppDialogIfOpen, followEditorLink } from "./app-dialog-helpers.mjs";
+import { PAGE_HEADING } from "./settings-screen-helpers.mjs";
 
 const require = createRequire(process.env.F_LOGIC_DEV_PACKAGE ?? "/opt/f-logic-dev/package.json");
 const { chromium } = require("playwright");
 
 const media = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
-  "../../.cursor/tasks/0004-epic-_-ui-minimization-round/0013-task-_-minimization-acceptance-round2/media",
+  "../../.cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0013-task-_-minimization-acceptance-round2/media",
 );
 const WIDTHS = [320, 390, 768, 900, 901, 1440, 1920];
 const HEIGHTS = [600, 900];
@@ -293,8 +295,8 @@ test("сквозной сценарий workbench на обоих адресах
       assert.equal(await page.locator("#tick-value").textContent(), eventTick);
 
       await openMenu(page);
-      await page.getByRole("link", { name: "Документация" }).click();
-      await page.waitForSelector("#start, h1");
+      await followEditorLink(page, page.getByRole("link", { name: "Документация" }));
+      await page.waitForSelector("[data-docs]");
       assert.match(page.url(), /\/pages\/docs\//);
       const draftKey = `f-logic.draft.v1:${address.startsWith("/factorio-ide") ? "/factorio-ide" : "/"}:workbench`;
       const stored = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), draftKey);
@@ -306,16 +308,19 @@ test("сквозной сценарий workbench на обоих адресах
       assert.equal(await page.locator("#tick-value").textContent(), eventTick);
 
       await openMenu(page);
-      page.once("dialog", (dialog) => dialog.dismiss());
       await page.getByRole("button", { name: "Очистить проект" }).click();
+      await cancelAppDialog(page);
       assert.match(await page.locator("#document").inputValue(), /not_real_round2/);
       assert.equal(await page.evaluate(() => localStorage.getItem("f-logic.projects.v1")), NAMED_INDEX);
       assert.equal(await page.evaluate(() => localStorage.getItem("f-logic.project.v1.p9")), NAMED_BODY);
 
       await openMenu(page);
-      page.once("dialog", (dialog) => dialog.accept());
       await page.getByRole("button", { name: "Очистить проект" }).click();
-      await page.waitForFunction(() => document.querySelector("#document")?.value.includes("signal_clock"));
+      await confirmAppDialogIfOpen(page);
+      await page.waitForFunction(
+        (example) => document.querySelector("#document")?.value === example,
+        CONFIGURATION_EXAMPLE,
+      );
       assert.equal(await page.locator("#document").inputValue(), CONFIGURATION_EXAMPLE);
       await page.locator("[data-work-view='events']").click();
       assert.equal((await page.locator("#event-source").inputValue()).includes("// round2"), false);
@@ -346,7 +351,7 @@ test("раскладка, gutter, меню, масштаб и указатели
     assert.equal(await page.locator(".fl-topbar__docs").count(), 0);
     assert.equal(await page.locator("#toolbar #undo, #toolbar #redo").count(), 0);
     assert.equal(await page.locator(".fl-work-edit #undo").count(), 1);
-    assert.equal(await page.locator("h1").evaluate((node) => node.classList.contains("fl-sr")), true);
+    assert.equal(await page.locator(PAGE_HEADING).evaluate((node) => node.classList.contains("fl-sr")), true);
     assert.equal((await page.locator("#play").innerText()).trim(), "");
     assert.equal(Math.round((await page.locator("#play").boundingBox()).width), 36);
     assert.equal(await page.locator("#speed .fl-selectbox__control").innerText(), "1");

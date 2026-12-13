@@ -7,6 +7,7 @@ import path from "node:path";
 import test from "node:test";
 import { createRequire } from "node:module";
 import { startServer } from "../../dev/server.mjs";
+import { confirmAppDialog } from "./app-dialog-helpers.mjs";
 import { draftStorageKey } from "../../src/draft-store.js";
 
 const require = createRequire(process.env.F_LOGIC_DEV_PACKAGE ?? "/opt/f-logic-dev/package.json");
@@ -115,10 +116,10 @@ test("создание сети видно в схеме и сценарии, ф
     const imported = await fresh.newPage();
     const importedErrors = [];
     imported.on("pageerror", (error) => importedErrors.push(error.message));
-    imported.once("dialog", (dialog) => dialog.accept());
     await imported.goto(url("/pages/configure/"));
     await imported.waitForFunction(() => document.querySelector("#document-state")?.textContent === "Код проверен");
     await imported.locator("[data-draft-file]").setInputFiles(filePath);
+    await confirmAppDialog(imported);
     await imported.locator("[data-work-view='events']").click();
     await imported.waitForFunction(() => document.querySelector("#event-source")?.value.includes("Network.green_1"));
     await imported.waitForFunction(() => document.querySelector("[data-code='unknown-network']")?.textContent?.includes("green_9") === true);

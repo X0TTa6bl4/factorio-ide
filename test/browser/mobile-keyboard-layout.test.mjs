@@ -5,10 +5,11 @@ import test from "node:test";
 import { mkdir } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { startServer } from "../../dev/server.mjs";
+import { closeSettings, waitSettingsClosed } from "./settings-screen-helpers.mjs";
 
 const require = createRequire(process.env.F_LOGIC_DEV_PACKAGE ?? "/opt/f-logic-dev/package.json");
 const { chromium } = require("playwright");
-const SHOTS = ".cursor/tasks/0004-epic-_-ui-minimization-round/0035-task-_-mobile-keyboard-code-controls/media";
+const SHOTS = ".cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0035-task-_-mobile-keyboard-code-controls/media";
 
 const KEYBOARD = `(() => {
   const real = window.visualViewport;
@@ -300,18 +301,17 @@ test("сжатая видимая область держит шапку, кар
 
     await page.getByRole("button", { name: "Меню" }).click();
     await page.getByRole("button", { name: "Настройки" }).click();
-    const dialog = page.locator("dialog[open]");
-    await dialog.waitFor();
-    const dialogFit = await page.evaluate(() => {
-      const node = document.querySelector("dialog[open]");
-      const body = document.body.getBoundingClientRect();
+    await page.locator("[data-settings-screen]").waitFor();
+    const settingsFit = await page.evaluate(() => {
+      const node = document.querySelector("[data-settings-screen]");
+      if (!node || node.hidden) return false;
       const rect = node.getBoundingClientRect();
-      return rect.top >= body.top - 1 && rect.bottom <= body.bottom + 1 && rect.height > 40;
+      return rect.width > 200 && rect.height > 200;
     });
-    assert.equal(dialogFit, true);
-    await page.keyboard.press("Escape");
-    await page.waitForFunction(() => !document.querySelector("dialog[open]"));
-    assert.equal(await page.evaluate(() => document.activeElement?.closest("dialog") == null), true);
+    assert.equal(settingsFit, true);
+    await closeSettings(page);
+    await waitSettingsClosed(page);
+    assert.equal(await page.evaluate(() => document.querySelector("[data-settings-screen]")?.hidden !== false), true);
 
     const text = await field.inputValue();
     await field.focus();

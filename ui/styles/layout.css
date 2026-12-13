@@ -283,7 +283,7 @@ body:has(.fl-library) > .fl-topbar { flex: none; }
 .fl-screen #events-view { min-width: 0; overflow: hidden; }
 .fl-event-empty { display: grid; gap: 8px; align-content: start; padding: 8px; }
 .fl-event-work { flex: 1 1 auto; min-width: 0; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 0; overflow: hidden; }
-.fl-event-work[data-event-layout="split"] { grid-template-columns: minmax(440px, 1fr) 240px; gap: 8px; }
+.fl-event-work[data-event-layout="split"]:has(.fl-event-side) { grid-template-columns: minmax(440px, 1fr) 240px; gap: 8px; }
 .fl-event-main, .fl-event-side { min-width: 0; min-height: 0; }
 .fl-event-main { display: flex; flex-direction: column; height: 100%; overflow: hidden; }
 .fl-event-main > .fl-editor { flex: 1 1 auto; min-width: 0; min-height: 0; overflow: hidden; }
