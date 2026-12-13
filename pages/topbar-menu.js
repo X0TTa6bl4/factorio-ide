@@ -15,6 +15,7 @@ import { showAppAlert, showAppConfirm } from "../ui/scripts/app-dialog.js";
 import { mountDetailsMenu } from "../ui/scripts/details-menu.js";
 import { forgetDocsPlaceOnReload, holdDocsScroll } from "./docs/place.js";
 import "./display-settings.js";
+import "./cloud-settings.js";
 
 export const CLEAR_MESSAGE = "Очистить рабочий черновик? Правки схемы и сценария будут удалены из этого браузера для текущего адреса сайта. Сохранённые схемы не удаляются.";
 export const WRITE_FAILURE = "Не удалось записать черновик. Проект не очищен.";
@@ -204,6 +205,10 @@ export function mountTopbarMenu(options = {}) {
 
   menu.querySelector("[data-clear-project]")?.addEventListener("click", async () => {
     closeMenu(menu);
+    if (options.onClearProject) {
+      await options.onClearProject();
+      return;
+    }
     const dirtyNow = () => (options.changed ? options.changed() : readChanged(session));
     const dirty = dirtyNow();
     if (dirty) {

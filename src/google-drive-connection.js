@@ -1,0 +1,275 @@
+/** Состояние подключения Google Диска: токен в памяти, привязка в storage. */
+
+import { bindingConfigured, normalizeDriveBinding } from "./drive-binding.js";
+
+export const GOOGLE_DRIVE_SCOPES = [
+  "https://www.googleapis.com/auth/drive.file",
+  "https://www.googleapis.com/auth/drive.readonly",
+];
+
+export function scopesString(scopes = GOOGLE_DRIVE_SCOPES) {
+  return [...scopes].join(" ");
+}
+
+export function connectionPhase({ binding, tokenActive }) {
+  const normalized = normalizeDriveBinding(binding);
+  if (!bindingConfigured(normalized)) return "unconfigured";
+  if (!normalized.enabled) return "disconnected";
+  if (tokenActive) return "active";
+  return "needs-auth";
+}
+
+/**
+ * @typedef {object} GoogleAuthResult
+ * @property {boolean} ok
+ * @property {string} [accessToken]
+ * @property {"cancelled"|"error"|"misconfigured"} [reason]
+ * @property {string} [message]
+ */
+
+/**
+ * @typedef {object} GoogleAccountProfile
+ * @property {string} email
+ * @property {string} sub
+ */
+
+/**
+ * @typedef {object} GoogleFolderPick
+ * @property {string} id
+ * @property {string} label
+ */
+
+export function createGoogleDriveConnection(options) {
+  const bindingSession = options.bindingSession;
+  const auth = options.auth;
+  const picker = options.picker;
+  const profile = options.profile;
+  const folderAccess = options.folderAccess ?? null;
+  const listeners = new Set();
+
+  let accessToken = "";
+  let tokenAccountSub = "";
+
+  function snapshot() {
+    const loaded = bindingSession.load();
+    return {
+      binding: loaded.binding,
+      notice: loaded.notice,
+      status: loaded.status,
+      phase: connectionPhase({ binding: loaded.binding, tokenActive: Boolean(accessToken) }),
+      tokenActive: Boolean(accessToken),
+    };
+  }
+
+  function emit() {
+    const state = snapshot();
+    for (const listener of listeners) listener(state);
+    return state;
+  }
+
+  function clearToken() {
+    accessToken = "";
+    tokenAccountSub = "";
+  }
+
+  function setToken(token, accountSub) {
+    accessToken = String(token ?? "");
+    tokenAccountSub = String(accountSub ?? "");
+  }
+
+  function getAccessToken() {
+    return accessToken || null;
+  }
+
+  function cloudRequestsAllowed() {
+    const { binding } = bindingSession.load();
+    return Boolean(accessToken && normalizeDriveBinding(binding).enabled);
+  }
+
+  async function revokeActiveToken() {
+    if (!accessToken) return;
+    const token = accessToken;
+    clearToken();
+    try {
+      await auth.revokeToken?.(token);
+    } catch {
+      /* отзыв необязателен для локального сброса */
+    }
+    emit();
+  }
+
+  /**
+   * Первичное подключение: согласие Google и выбор папки.
+   * Отмена не меняет сохранённую привязку.
+   */
+  async function connectCloud() {
+    const before = bindingSession.load().binding;
+    const tokenResult = await auth.requestToken({ prompt: "consent" });
+    if (!tokenResult.ok) {
+      clearToken();
+      emit();
+      return tokenResult;
+    }
+    const account = await profile.fetchAccount(tokenResult.accessToken);
+    if (!account?.sub) {
+      clearToken();
+      emit();
+      return { ok: false, reason: "error", message: "Не удалось определить аккаунт Google." };
+    }
+
+    const picked = await picker.pickFolder(tokenResult.accessToken);
+    if (!picked?.id) {
+      clearToken();
+      emit();
+      return { ok: false, reason: "cancelled" };
+    }
+
+    bindingSession.replace({
+      version: before.version,
+      enabled: true,
+      accountEmail: account.email ?? "",
+      accountSub: account.sub,
+      folderId: picked.id,
+      folderLabel: picked.label ?? "",
+    });
+    setToken(tokenResult.accessToken, account.sub);
+    emit();
+    return { ok: true };
+  }
+
+  /**
+   * Восстановление токена для сохранённого аккаунта.
+   */
+  async function reconnect() {
+    const { binding } = bindingSession.load();
+    if (!bindingConfigured(binding)) {
+      return { ok: false, reason: "error", message: "Папка Google Диска ещё не выбрана." };
+    }
+    const tokenResult = await auth.requestToken({ prompt: "" });
+    if (!tokenResult.ok) {
+      clearToken();
+      emit();
+      return tokenResult;
+    }
+    const account = await profile.fetchAccount(tokenResult.accessToken);
+    if (!account?.sub || account.sub !== binding.accountSub) {
+      clearToken();
+      emit();
+      return {
+        ok: false,
+        reason: "error",
+        message: "Вход выполнен другим аккаунтом. Прежняя привязка папки сохранена.",
+      };
+    }
+    bindingSession.update({ enabled: true });
+    setToken(tokenResult.accessToken, account.sub);
+    emit();
+    return { ok: true };
+  }
+
+  async function disconnect() {
+    await revokeActiveToken();
+    const { binding } = bindingSession.load();
+    if (bindingConfigured(binding)) {
+      bindingSession.update({ enabled: false });
+    }
+    emit();
+    return { ok: true };
+  }
+
+  async function ensureBoundAccountToken(binding) {
+    if (accessToken && tokenAccountSub === binding.accountSub) {
+      return { ok: true, accessToken };
+    }
+    const tokenResult = await auth.requestToken({ prompt: "" });
+    if (!tokenResult.ok) {
+      clearToken();
+      emit();
+      return tokenResult;
+    }
+    const account = await profile.fetchAccount(tokenResult.accessToken);
+    if (!account?.sub) {
+      clearToken();
+      emit();
+      return { ok: false, reason: "error", message: "Не удалось определить аккаунт Google." };
+    }
+    if (account.sub !== binding.accountSub) {
+      clearToken();
+      emit();
+      return {
+        ok: false,
+        reason: "error",
+        message: "Вход выполнен другим аккаунтом. Прежняя привязка папки сохранена.",
+      };
+    }
+    setToken(tokenResult.accessToken, account.sub);
+    return { ok: true, accessToken: tokenResult.accessToken };
+  }
+
+  /**
+   * Смена папки для сохранённого аккаунта. Отмена и ошибка доступа не меняют привязку.
+   */
+  async function changeCloudFolder() {
+    const before = normalizeDriveBinding(bindingSession.load().binding);
+    if (!bindingConfigured(before)) {
+      return { ok: false, reason: "error", message: "Папка Google Диска ещё не выбрана." };
+    }
+
+    const tokenResult = await ensureBoundAccountToken(before);
+    if (!tokenResult.ok) return tokenResult;
+    const token = tokenResult.accessToken;
+
+    const picked = await picker.pickFolder(token);
+    if (!picked?.id) {
+      return { ok: false, reason: "cancelled" };
+    }
+    if (picked.id === before.folderId) {
+      bindingSession.update({ enabled: true });
+      emit();
+      return { ok: true, changed: false };
+    }
+
+    if (folderAccess?.verify) {
+      const verified = await folderAccess.verify(token, picked.id);
+      if (!verified?.ok) {
+        return {
+          ok: false,
+          reason: "error",
+          kind: verified.kind ?? "folder",
+          message: verified.message ?? "Выбранная папка недоступна. Прежнее место сохранено.",
+        };
+      }
+    }
+
+    bindingSession.replace({
+      version: before.version,
+      enabled: true,
+      accountEmail: before.accountEmail,
+      accountSub: before.accountSub,
+      folderId: picked.id,
+      folderLabel: picked.label ?? "",
+    });
+    setToken(token, before.accountSub);
+    emit();
+    return { ok: true, changed: true, folderId: picked.id };
+  }
+
+  function subscribe(listener) {
+    listeners.add(listener);
+    return () => listeners.delete(listener);
+  }
+
+  bindingSession.subscribe(() => emit());
+
+  return {
+    connectCloud,
+    reconnect,
+    disconnect,
+    changeCloudFolder,
+    getAccessToken,
+    cloudRequestsAllowed,
+    subscribe,
+    snapshot,
+    clearToken,
+  };
+}

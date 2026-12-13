@@ -532,7 +532,7 @@ test("сбой записи хранилища не показывает усп�
     assert.match(await page.locator("#app-confirm-text").textContent(), /Очистить рабочий черновик/);
     await confirmAppDialog(page);
     await page.locator("[data-draft-note]").waitFor({ state: "visible" });
-    assert.match(await page.locator("[data-draft-note]").textContent(), /Не удалось записать черновик/);
+    assert.match(await page.locator("[data-draft-note]").textContent(), /Не удалось записать черновик|Сведения о проекте не записаны/);
     assert.equal(await page.locator("#document").inputValue(), "temporary draft");
     assert.match(await page.evaluate((key) => localStorage.getItem(key), draftStorageKey("/pages/configure/")), /temporary draft/);
     assert.equal(errors.length, 0, errors.join("\n"));

@@ -17,6 +17,13 @@ export async function openSettings(page) {
   return page.locator("[data-settings-panel='editor']");
 }
 
+export async function openCloudSettings(page) {
+  await openSettings(page);
+  await page.locator("[data-settings-section='cloud']").click();
+  await page.locator("[data-cloud-settings]").waitFor();
+  return page.locator("[data-settings-panel='cloud']");
+}
+
 export async function closeSettings(page, { via = "escape" } = {}) {
   if (via === "back") {
     await page.locator("[data-settings-back]").click();

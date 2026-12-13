@@ -4,7 +4,12 @@ import { CONFIGURATION_EXAMPLE, createConfigurationEditor } from "../../src/conf
 import { DISPLAY_PREFERENCES_EVENT, createPreferencesSession } from "../../src/preferences.js";
 import { adoptPairs, planStructuralInput } from "../../src/config-structure.js";
 import { annotateChannels } from "../../src/channel-view.js";
-import { DRAFT_NOTICE, createDraftSession } from "../../src/draft-store.js";
+import { DRAFT_NOTICE, LEGACY_DRAFT_KEY, createDraftSession } from "../../src/draft-store.js";
+import {
+  PROJECT_IDENTITY_NOTICE,
+  createProjectIdentitySession,
+  identityFromDraft,
+} from "../../src/project-identity.js";
 import { declareDraftNetwork, findTreeNode, focusDraftSection, normalizeDraftSnapshot } from "../../src/project-sections.js";
 import { attachSectionDeclarations, attachSectionScenario, countProjectSections, createSectionRun, previewSectionWires, projectEventCatalog, projectWireCatalog, sectionSourceKey } from "../../src/section-compile.js";
 import { parseNetworkName } from "../../src/network-document.js";
@@ -35,7 +40,9 @@ import {
   writeLayout,
 } from "./panel-state.js";
 import { LEAVE_DRAFT_MESSAGE, showAppConfirm } from "../../ui/scripts/app-dialog.js";
-import { downloadDraftFile, mountTopbarMenu } from "../topbar-menu.js";
+import { CLEAR_MESSAGE, downloadDraftFile, mountTopbarMenu } from "../topbar-menu.js";
+import { showClearSyncWait, showClearWithoutSaveConfirm } from "../drive-clear-sync-dialog.js";
+import { installDriveProjectSync } from "../drive-project-sync-browser.js";
 
 const engineHref = new URL("../../src/index.js", import.meta.url).href;
 const storageAccess = browserDraftAccess(window);
@@ -65,6 +72,14 @@ const openedSeed = openedDraft.scheme === null
 if (openedDraft.book) openedSeed.book = openedDraft.book;
 let sections = normalizeDraftSnapshot(openedSeed)
   ?? normalizeDraftSnapshot({ scheme: CONFIGURATION_EXAMPLE, scenario: pristineScenario() });
+let workbenchRevision = 0;
+const projectIdentitySession = createProjectIdentitySession({
+  local: storageAccess.local,
+  localError: storageAccess.localError,
+  pathname: window.location.pathname,
+});
+projectIdentitySession.ensureFromDraft(sections);
+document.flProjectIdentity = projectIdentitySession;
 const preferenceSession = createPreferencesSession({
   local: storageAccess.local,
   localError: storageAccess.localError,
@@ -452,10 +467,14 @@ function storeDraft() {
     projectRun.retire();
     stopPlayback();
   }
+  workbenchRevision += 1;
+  const revision = workbenchRevision;
   draft.note(snapshot);
+  document.flDriveProjectSync?.noteWorkbenchChange(snapshot, revision);
 }
 
 function reportDraft(result) {
+  document.flDriveProjectSync?.onLocalDraftResult(result, currentSnapshot());
   if (result?.ok && scenarioBook) scenarioBook.markSaved();
   if (!result || result.ok || result.code === "idle") {
     if (result?.ok || result?.code === "idle") showDraftNote("");
@@ -2130,14 +2149,88 @@ function paintSnapshot(snapshot) {
 }
 
 function applyProjectClear() {
-  const result = draft.clear(initialSnapshot());
+  const initial = initialSnapshot();
+  const freshIdentity = identityFromDraft(initial);
+  const replaced = projectIdentitySession.replace(freshIdentity);
+  if (!replaced.ok) {
+    showDraftNote(PROJECT_IDENTITY_NOTICE[replaced.code] ?? "Не удалось сбросить сведения о проекте.");
+    return false;
+  }
+  const result = draft.clear(initial);
   if (!result.ok) {
     showDraftNote(DRAFT_NOTICE[result.code] ?? DRAFT_NOTICE.unavailable);
     return false;
   }
   showDraftNote("");
-  paintSnapshot(initialSnapshot());
+  workbenchRevision += 1;
+  document.flDriveProjectSync?.afterLocalClear(initial, workbenchRevision);
+  paintSnapshot(initial);
   return true;
+}
+
+async function onClearProject() {
+  const driveSync = document.flDriveProjectSync;
+  const identity = projectIdentitySession.snapshot().identity;
+  const dirty = draftDirtyForMenu();
+
+  const finishClear = () => {
+    const ok = applyProjectClear();
+    if (!ok) return false;
+    try {
+      window.sessionStorage?.removeItem(LEGACY_DRAFT_KEY);
+    } catch {
+      /* localStorage уже обновлён */
+    }
+    return true;
+  };
+
+  if (!identity.syncEnabled || !driveSync) {
+    if (dirty) {
+      const confirmed = await showAppConfirm(document, {
+        title: "Очистить черновик",
+        message: CLEAR_MESSAGE,
+        confirmLabel: "Очистить",
+        danger: true,
+      });
+      if (!confirmed) return;
+    }
+    finishClear();
+    return;
+  }
+
+  if (driveSync.isClearBusy?.()) return;
+
+  const revision = workbenchRevision;
+  const projectId = identity.projectId;
+  const flushed = draft.flush();
+  const snapshot = currentSnapshot();
+  driveSync.onLocalDraftResult(flushed, snapshot);
+  if (!flushed.ok) {
+    showDraftNote(DRAFT_NOTICE[flushed.code] ?? DRAFT_NOTICE.unavailable);
+    return;
+  }
+  if (projectIdentitySession.snapshot().identity.projectId !== projectId) return;
+
+  const wait = showClearSyncWait(document, driveSync);
+  let syncResult;
+  try {
+    syncResult = await driveSync.syncBeforeClear({ revision, projectId });
+  } finally {
+    wait.close();
+  }
+
+  if (!syncResult.ok) {
+    if (syncResult.code === "stale" || syncResult.code === "project-changed" || syncResult.code === "busy") {
+      return;
+    }
+    const confirmed = await showClearWithoutSaveConfirm(document, { message: syncResult.message });
+    if (!confirmed) return;
+    if (workbenchRevision > revision || projectIdentitySession.snapshot().identity.projectId !== projectId) {
+      return;
+    }
+  }
+
+  finishClear();
 }
 
 function applyImported(snapshot) {
@@ -2498,7 +2591,41 @@ mountTopbarMenu({
   clear: applyProjectClear,
   replace: applyImported,
   notify: showDraftNote,
+  onClearProject,
 });
+
+document.flDriveProjectOpen = {
+  snapshot: currentSnapshot,
+  isDirty: draftDirtyForMenu,
+  confirm: (message) => showAppConfirm(document, {
+    title: "Заменить проект",
+    message,
+    confirmLabel: "Заменить",
+    danger: true,
+  }),
+  async applyOpened({ decoded, fileId, writable, md5Checksum, modifiedTime }) {
+    const identity = {
+      ...decoded.identity,
+      driveFileId: writable ? String(fileId ?? decoded.identity.driveFileId ?? "") : "",
+      syncEnabled: writable ? Boolean(decoded.identity.syncEnabled) : false,
+    };
+    const replaced = projectIdentitySession.replace(identity);
+    if (!replaced.ok) {
+      return { ok: false, notice: "Не удалось записать сведения о проекте." };
+    }
+    const result = draft.writeNow(decoded.snapshot);
+    if (!result.ok) {
+      showDraftNote(DRAFT_NOTICE[result.code] ?? DRAFT_NOTICE.unavailable);
+      return { ok: false, notice: DRAFT_NOTICE[result.code] ?? DRAFT_NOTICE.unavailable };
+    }
+    showDraftNote("");
+    paintSnapshot(decoded.snapshot);
+    workbenchRevision += 1;
+    document.flDriveProjectSync?.afterOpenFromDrive?.({ md5Checksum, modifiedTime });
+    document.flDriveProjectSync?.noteWorkbenchChange(decoded.snapshot, workbenchRevision);
+    return { ok: true };
+  },
+};
 
 views = createWorkViews(workbench, {
   initial: {
@@ -2673,6 +2800,16 @@ function closeTransient() {
 
 window.addEventListener("pageshow", () => {
   closeTransient();
+});
+
+installDriveProjectSync(window, {
+  identitySession: projectIdentitySession,
+  access: storageAccess,
+  pathname: window.location.pathname,
+  onApplyRemote: async (decoded) => {
+    const next = normalizeDraftSnapshot(decoded.snapshot);
+    if (next) adoptSnapshot(next);
+  },
 });
 
 render();

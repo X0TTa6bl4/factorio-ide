@@ -76,10 +76,7 @@ export function createSettingsScreenShell() {
   cloudPanel.setAttribute("role", "tabpanel");
   cloudPanel.setAttribute("aria-labelledby", tabs.cloud.id);
   cloudPanel.hidden = true;
-  const cloudIntro = document.createElement("p");
-  cloudIntro.className = "fl-field__hint";
-  cloudIntro.textContent = "Здесь появится подключение облака и синхронизация проектов. Пока раздел не активен.";
-  cloudPanel.append(cloudIntro);
+  cloudPanel.dataset.settingsMount = "cloud";
 
   body.append(editorPanel, cloudPanel);
   root.append(bar, nav, body);
