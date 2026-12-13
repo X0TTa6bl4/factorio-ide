@@ -1796,6 +1796,15 @@ test("статус собирает проверку, список и остан
       assert.equal(await page.locator("#diagnostics [data-jump]").count(), 0);
       assert.equal(await page.locator("#status-list").isHidden(), true);
       assert.equal(await page.locator("#play").isDisabled(), false);
+
+      await page.locator("#reset").click();
+      await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "—");
+      await page.locator("#play").click();
+      await page.waitForFunction(() => document.querySelector("#editor-status")?.dataset.kind === "stopped");
+      const autoStopped = await page.locator("#document-state").textContent();
+      assert.match(autoStopped, /Деление на ноль/);
+      assert.match(autoStopped, /Запустите снова после исправления/);
+      assert.equal(await page.locator("#tick-value").textContent(), "0");
       assert.deepEqual(opened.errors, []);
     } finally {
       await opened.context.close();

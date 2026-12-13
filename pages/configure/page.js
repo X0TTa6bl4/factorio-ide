@@ -1634,6 +1634,7 @@ async function perform(scheduledEpoch) {
     }
   } catch (error) {
     if (!settledRun(scheduledEpoch)) return;
+    if (error?.code !== "step-busy") notePlaybackError(editor.revision, error);
     throw error;
   } finally {
     recordDuration("fl-editor-perform", started);
