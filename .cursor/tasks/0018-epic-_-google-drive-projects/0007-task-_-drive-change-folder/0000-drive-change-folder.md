@@ -11,7 +11,7 @@ parent: ../0000-google-drive-projects.md
 
 ## Зависимости
 
-После 0001, 0003 и 0004. Использовать отдельный экран настроек из [0017/0006](../../0017-epic-_-editor-interface-polish/0006-task-_-settings-screen/0000-settings-screen.md).
+После 0001, 0003 и 0004. Использовать отдельный экран настроек из [0017/0006](../../_archive/0017-epic-_-editor-interface-polish/0006-task-_-settings-screen/0000-settings-screen.md).
 
 ## План
 

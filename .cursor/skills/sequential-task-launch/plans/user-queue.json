@@ -1,32 +1,16 @@
 {
-  "description": "Эпики 0010 (workbench-ux-review) и 0011 (event-and-network-cleanup).",
+  "description": "Эпик 0017 editor-interface-polish, оставшиеся задачи.",
   "phases": [
     {
-      "epic": "0010",
+      "epic": "0017",
       "mode": "remaining",
       "order": "explicit",
       "tasks": [
-        "0001",
         "0002",
         "0003",
         "0004",
         "0005",
-        "0006",
-        "0007"
-      ]
-    },
-    {
-      "epic": "0011",
-      "mode": "remaining",
-      "order": "explicit",
-      "tasks": [
-        "0001",
-        "0002",
-        "0003",
-        "0004",
-        "0005",
-        "0006",
-        "0007"
+        "0006"
       ]
     }
   ]
