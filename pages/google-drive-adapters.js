@@ -124,6 +124,8 @@ export function createBrowserFolderPicker(view, { apiKey, appId } = {}) {
           .setDeveloperKey(apiKey)
           .addView(folderView)
           .setCallback((data) => {
+            // Picker сначала сообщает loaded, когда окно открылось. Это не отмена.
+            if (data.action === picker.Action.LOADED) return;
             if (data.action !== picker.Action.PICKED) {
               resolve(null);
               return;
