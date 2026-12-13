@@ -334,6 +334,7 @@ export function createCloudSettingsPanel(connection, options = {}) {
   panel.append(...parts);
 
   let busy = false;
+  let actionNotice = "";
 
   function setNotice(text) {
     notice.hidden = !text;
@@ -343,7 +344,7 @@ export function createCloudSettingsPanel(connection, options = {}) {
   function paint(state) {
     const { binding, phase, notice: bindingNotice } = state ?? connection.snapshot();
     const configured = bindingConfigured(binding);
-    setNotice(bindingNotice || "");
+    setNotice(actionNotice || bindingNotice || "");
 
     accountLine.hidden = !configured;
     folderLine.hidden = !configured;
@@ -378,13 +379,13 @@ export function createCloudSettingsPanel(connection, options = {}) {
   async function run(action) {
     if (busy) return;
     busy = true;
+    actionNotice = "";
     paint(connection.snapshot());
     try {
       const result = await action();
-      if (!result?.ok && result?.message) setNotice(result.message);
-      else if (!result?.ok && result?.reason === "misconfigured" && result?.message) setNotice(result.message);
+      if (!result?.ok) actionNotice = result?.message ?? "";
     } catch (error) {
-      setNotice(String(error?.message ?? error));
+      actionNotice = String(error?.message ?? error);
     } finally {
       busy = false;
       paint(connection.snapshot());

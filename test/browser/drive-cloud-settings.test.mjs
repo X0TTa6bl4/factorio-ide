@@ -26,8 +26,8 @@ test.after(async () => {
   if (server) await new Promise((resolve) => server.close(resolve));
 });
 
-async function installDriveStub(context, pickerResult) {
-  await context.addInitScript((picked) => {
+async function installDriveStub(context, pickerResult, account = { email: "stub@test.example", sub: "stub-sub" }) {
+  await context.addInitScript(({ picked, accountProfile }) => {
     window.__FL_GOOGLE_DRIVE_STUB__ = {
       auth: {
         async requestToken() {
@@ -42,7 +42,7 @@ async function installDriveStub(context, pickerResult) {
       },
       profile: {
         async fetchAccount() {
-          return { email: "stub@test.example", sub: "stub-sub" };
+          return accountProfile;
         },
       },
       folderAccess: {
@@ -51,7 +51,7 @@ async function installDriveStub(context, pickerResult) {
         },
       },
     };
-  }, pickerResult);
+  }, { picked: pickerResult, accountProfile: account });
 }
 
 async function installSuccessStub(context) {
@@ -86,6 +86,23 @@ test("подключение сохраняет папку и показывае
   assert.match(raw, /folder-99/);
   assert.match(raw, /stub-sub/);
   await context.close();
+});
+
+test("ошибка определения аккаунта остаётся видимой после подключения", async () => {
+  const context = await browser.newContext({ viewport: { width: 1100, height: 900 } });
+  try {
+    await installDriveStub(context, { id: "folder-99", label: "f logic projects" }, {});
+    const page = await openEditor(context);
+    await openCloudSettings(page);
+    await page.locator("[data-cloud-connect]").click();
+
+    const notice = page.locator("[data-cloud-notice]:visible");
+    await notice.waitFor();
+    assert.equal(await notice.innerText(), "Не удалось определить аккаунт Google.");
+    assert.equal(await page.locator("[data-cloud-folder-link]").isVisible(), false);
+  } finally {
+    await context.close();
+  }
 });
 
 test("отмена выбора папки не меняет сохранённую привязку", async () => {
