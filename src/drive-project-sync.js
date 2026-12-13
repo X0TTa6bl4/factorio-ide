@@ -121,6 +121,14 @@ export function createDriveProjectSync(options) {
     writeSyncState(local, stateKey(), remoteMd5, lastCloudSavedAt);
   }
 
+  function needsDriveAuth() {
+    const id = currentIdentity();
+    if (!id.syncEnabled) return false;
+    const binding = normalizeDriveBinding(bindingSession.load().binding);
+    if (!bindingConfigured(binding) || !binding.enabled) return false;
+    return !connection.cloudRequestsAllowed();
+  }
+
   function cloudReady() {
     const id = currentIdentity();
     if (!id.syncEnabled) return false;
@@ -141,7 +149,7 @@ export function createDriveProjectSync(options) {
       errorCode,
       errorMessage,
       showRetry: errorCode === "network",
-      showReconnect: errorCode === "auth",
+      showReconnect: errorCode === "auth" || needsDriveAuth(),
       showSyncNow: id.syncEnabled && cloudPhase !== "uploading" && !conflictOpen,
     };
     for (const listener of listeners) listener(snapshot);

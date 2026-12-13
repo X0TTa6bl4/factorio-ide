@@ -105,7 +105,7 @@ export function createDriveProjectOpen(options) {
 
   async function ensureToken() {
     if (connection.getAccessToken()) return { ok: true };
-    return connection.reconnect();
+    return { ok: false, reason: "auth", message: DRIVE_OPEN_NOTICE.auth };
   }
 
   async function refreshList() {

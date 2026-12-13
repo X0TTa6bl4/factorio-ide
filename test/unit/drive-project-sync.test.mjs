@@ -200,6 +200,12 @@ async function flushTimers(timers) {
   await new Promise((resolve) => setTimeout(resolve, DRIVE_SYNC_DELAY_MS + 30));
 }
 
+test("без токена кнопка переподключения видна при включённой синхронизации", async () => {
+  const { sync } = await makeStack({ auth: false });
+  assert.equal(sync.snapshot().showReconnect, true);
+  assert.match(sync.snapshot().cloudDetail, /переподключить/i);
+});
+
 test("синхронизация без снимка схемы ничего не создаёт", async () => {
   const { sync, drive } = await makeStack();
   const result = await sync.syncNow();
