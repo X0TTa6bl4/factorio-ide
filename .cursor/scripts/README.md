@@ -27,7 +27,7 @@ python3 .cursor/scripts/task_queue.py list --json
 
 ```sh
 python3 .cursor/scripts/task_status.py in-progress --epic 0005 --task 0009
-python3 .cursor/scripts/task_status.py done --path .cursor/tasks/0008-task-_-mobile-control-layout/
+python3 .cursor/scripts/task_status.py done --path .cursor/tasks/_archive/0008-task-_-mobile-control-layout/
 python3 .cursor/scripts/task_status.py planned --epic 0006 --all-in-epic --dry-run
 ```
 
