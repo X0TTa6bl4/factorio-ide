@@ -11,7 +11,7 @@
 
 ## Текущие эпики и задачи
 
-- [Проекты в Google Drive](0018-epic-_-google-drive-projects/0000-google-drive-projects.md) — эпик 0018, `planned`: синхронизация и облачные проекты.
+- [Проекты в Google Drive](0018-epic-_-google-drive-projects/0000-google-drive-projects.md) — эпик 0018, `done`: синхронизация и облачные проекты; приёмка — [epic-verification](0018-epic-_-google-drive-projects/0006-task-_-drive-acceptance/media/epic-verification.md).
 
 ## Архив
 
