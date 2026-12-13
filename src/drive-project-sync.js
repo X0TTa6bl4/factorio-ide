@@ -518,6 +518,13 @@ export function createDriveProjectSync(options) {
       if (currentIdentity().syncEnabled && !conflictOpen) scheduleUpload();
       else emit();
     },
+    primeSnapshot(snapshot, revision) {
+      if (!snapshot) return;
+      lastSnapshot = snapshot;
+      if (typeof revision === "number") targetRevision = revision;
+      if (currentIdentity().syncEnabled && !conflictOpen) scheduleUpload();
+      else emit();
+    },
     onLocalDraftResult(result, snapshot) {
       if (snapshot) lastSnapshot = snapshot;
       if (!result || result.ok || result.code === "idle") {

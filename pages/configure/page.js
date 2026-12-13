@@ -2802,7 +2802,7 @@ window.addEventListener("pageshow", () => {
   closeTransient();
 });
 
-installDriveProjectSync(window, {
+const driveSync = installDriveProjectSync(window, {
   identitySession: projectIdentitySession,
   access: storageAccess,
   pathname: window.location.pathname,
@@ -2811,6 +2811,8 @@ installDriveProjectSync(window, {
     if (next) adoptSnapshot(next);
   },
 });
+driveSync?.primeSnapshot(currentSnapshot(), workbenchRevision);
+document.flBindCloudDriveSync?.(driveSync);
 
 render();
 

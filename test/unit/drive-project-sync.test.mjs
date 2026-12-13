@@ -200,6 +200,23 @@ async function flushTimers(timers) {
   await new Promise((resolve) => setTimeout(resolve, DRIVE_SYNC_DELAY_MS + 30));
 }
 
+test("синхронизация без снимка схемы ничего не создаёт", async () => {
+  const { sync, drive } = await makeStack();
+  const result = await sync.syncNow();
+  assert.equal(result.code, "idle");
+  assert.equal(drive.files.size, 0);
+});
+
+test("снимок уже открытого проекта уходит на Диск без новой правки", async () => {
+  const { sync, identitySession, drive, timers } = await makeStack();
+  sync.primeSnapshot(snapshot(), 0);
+  assert.equal(sync.snapshot().localPhase, "saved");
+  await flushTimers(timers);
+  assert.ok(identitySession.snapshot().identity.driveFileId);
+  assert.equal(drive.files.size, 1);
+  assert.equal(sync.snapshot().cloudPhase, "saved");
+});
+
 test("первое сохранение создаёт файл и записывает driveFileId", async () => {
   const { sync, identitySession, drive, timers } = await makeStack();
   const snap = snapshot();

@@ -482,6 +482,7 @@ export function mountCloudSettings(options = {}) {
   });
   projectPanel?.bindDriveSync?.(viewRef.document.flDriveProjectSync);
   view.document.flProjectIdentity = identitySession;
+  view.document.flBindCloudDriveSync = (session) => projectPanel?.bindDriveSync?.(session);
   mount.append(panel);
   cloudMounted = true;
   view.document.settingsScreen?.syncFromLocation?.();

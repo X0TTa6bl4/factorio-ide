@@ -128,6 +128,17 @@ test("отмена выбора папки не меняет сохранённ�
   await context.close();
 });
 
+test("открытый проект показывает состояние синхронизации", async () => {
+  const context = await browser.newContext({ viewport: { width: 1100, height: 900 } });
+  await installSuccessStub(context);
+  const page = await openEditor(context);
+  await openCloudSettings(page);
+  await page.locator("[data-project-local-status]").waitFor();
+  assert.match(await page.locator("[data-project-local-status]").innerText(), /Локально/);
+  assert.match(await page.locator("[data-project-cloud-status]").innerText(), /Google Диск/);
+  await context.close();
+});
+
 test("имя проекта и переключатель синхронизации сохраняются локально", async () => {
   const context = await browser.newContext({ viewport: { width: 1100, height: 900 } });
   await installSuccessStub(context);
