@@ -13,6 +13,10 @@
 
 - [Проекты в Google Drive](0018-epic-_-google-drive-projects/0000-google-drive-projects.md) — эпик 0018, `planned`. Осталась подготовка тестового окружения на GitHub Pages для проверки сохранения и загрузки. [Результаты 0006](0018-epic-_-google-drive-projects/0006-task-_-drive-acceptance/media/epic-verification.md).
 
+- [Железнодорожная диспетчеризация на обычных комбинаторах](0019-epic-_-rail-dispatch-combinators/0000-rail-dispatch-combinators.md) — эпик 0019, `planned`, исполнитель Composer.
+
+- [Визуальное представление схемы](0020-epic-_-visual-representation/0000-visual-representation.md) — эпик 0020, `planned`, исполнитель Cursor Composer 2.5.
+
 ## Архив
 
 Эпики 0001–0014, задачи 0008 и 0015, эпики 0016–0017 перенесены в `_archive/` (статус `done`). Сводки и ссылки на приёмку сохранены в корневых `0000` соответствующих каталогов; для 0017 — [media/epic-verification.md](_archive/0017-epic-_-editor-interface-polish/media/epic-verification.md). Задача 0015 закрыта по уже вошедшей реализации (`0727162`): `const` и короткая запись комбинаторов.
