@@ -234,3 +234,109 @@ test("невалидный файл не меняет черновик", async (
   assert.equal(after, before);
   await context.close();
 });
+
+async function assertTopPageDialogInteractive(page) {
+  await page.waitForFunction(() => document.querySelectorAll("dialog.fl-dialog--page[open]").length >= 1);
+  const state = await page.evaluate(() => {
+    const top = [...document.querySelectorAll("dialog.fl-dialog--page[open]")].at(-1);
+    return {
+      inert: top?.inert ?? true,
+      focused: top?.contains(document.activeElement) ?? false,
+    };
+  });
+  assert.equal(state.inert, false, "переднее окно не должно быть inert");
+  assert.equal(state.focused, true, "фокус должен быть во front-диалоге");
+}
+
+async function openDeleteConfirm(page) {
+  await page.locator("[data-file-menu='file-a']").click();
+  await page.getByRole("button", { name: "Удалить", exact: true }).click();
+  await page.locator("dialog[data-app-dialog='confirm'][open]").waitFor();
+  await assertTopPageDialogInteractive(page);
+}
+
+async function cancelDeleteConfirm(page) {
+  await page.locator("dialog[data-app-dialog='confirm'][open] #app-confirm-cancel").click();
+  await page.waitForFunction(() => !document.querySelector("dialog[data-app-dialog='confirm'][open]"));
+  await page.locator("[data-drive-projects][open]").waitFor();
+  await assertTopPageDialogInteractive(page);
+}
+
+test("подтверждение удаления поверх проектов принимает клики и клавиатуру", { timeout: 90_000 }, async () => {
+  const context = await browser.newContext({ viewport: { width: 1100, height: 900 } });
+  await installDriveFetchStub(context);
+  const page = await openEditor(context);
+  try {
+    await connectDrive(page);
+    await openProjects(page);
+    await page.waitForFunction(() => document.querySelector("[data-drive-list] button"));
+
+    await openDeleteConfirm(page);
+    await cancelDeleteConfirm(page);
+
+    await openDeleteConfirm(page);
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => !document.querySelector("dialog[data-app-dialog='confirm'][open]"));
+    await assertTopPageDialogInteractive(page);
+    await page.locator("[data-drive-project-create]").click();
+    await page.locator("dialog.fl-dialog--name[open]").waitFor();
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => !document.querySelector("dialog.fl-dialog--name[open]"));
+  } finally {
+    await context.close();
+  }
+});
+
+test("подтверждение замены поверх проектов на привязанном черновике", { timeout: 90_000 }, async () => {
+  const context = await browser.newContext({ viewport: { width: 1100, height: 900 } });
+  await installDriveFetchStub(context);
+  const page = await openEditor(context);
+  try {
+    await connectDrive(page);
+    await openProjects(page);
+    await page.locator(".fl-drive-projects__open[data-file-id='file-a']").click();
+    await dismissProjectSwitchPrompts(page);
+    await page.waitForFunction(() => document.querySelector("[data-drive-projects]:not([open])"));
+    await page.locator("#document").fill("// dirty-marker");
+    await openProjects(page);
+    await page.locator(".fl-drive-projects__open[data-file-id='file-b']").click();
+    await page.locator("dialog[data-app-dialog='confirm'][open]").waitFor();
+    await assertTopPageDialogInteractive(page);
+    await page.locator("dialog[data-app-dialog='confirm'][open] #app-confirm-cancel").click();
+    await page.waitForFunction(() => !document.querySelector("dialog[data-app-dialog='confirm'][open]"));
+    await assertTopPageDialogInteractive(page);
+
+    await page.locator(".fl-drive-projects__open[data-file-id='file-b']").click();
+    await page.locator("dialog[data-app-dialog='confirm'][open]").waitFor();
+    await assertTopPageDialogInteractive(page);
+    await page.locator("dialog[data-app-dialog='confirm'][open] #app-confirm-cancel").click();
+    assert.match(await page.locator("#document").inputValue(), /dirty-marker/);
+  } finally {
+    await context.close();
+  }
+});
+
+test("ошибка импорта JSON не блокирует окно проектов", { timeout: 90_000 }, async () => {
+  const context = await browser.newContext({ viewport: { width: 1100, height: 900 } });
+  await installDriveFetchStub(context);
+  const page = await openEditor(context);
+  try {
+    await connectDrive(page);
+    await openProjects(page);
+    const input = page.locator("[data-drive-projects] input[type='file']");
+    await input.setInputFiles({
+      name: "broken.json",
+      mimeType: "application/json",
+      buffer: Buffer.from("{"),
+    });
+    await page.locator("dialog[data-app-dialog='alert'][open]").waitFor();
+    await assertTopPageDialogInteractive(page);
+    await page.locator("dialog[data-app-dialog='alert'][open] #app-alert-ok").click();
+    await page.waitForFunction(() => !document.querySelector("dialog[data-app-dialog][open]"));
+    await assertTopPageDialogInteractive(page);
+    await page.locator("[data-drive-list-refresh]").click();
+    await page.waitForFunction(() => document.querySelector("[data-drive-list] button"));
+  } finally {
+    await context.close();
+  }
+});

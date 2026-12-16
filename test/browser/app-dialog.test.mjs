@@ -81,6 +81,31 @@ test("диалог связан с текстом через aria-describedby", 
   }
 });
 
+test("первое подтверждение на чистой вкладке принимает клик", { timeout: 60_000 }, async () => {
+  const { context, page, errors } = await openConfigure({ width: 390, height: 800 });
+  try {
+    await page.locator("#document").fill("first-dialog");
+    await page.locator("[data-topbar-menu] summary").click();
+    await page.getByRole("button", { name: "Очистить проект" }).click();
+    await waitAppDialog(page);
+    const inert = await page.evaluate(() => {
+      const dialog = document.querySelector("dialog[data-app-dialog][open]");
+      return dialog?.inert ?? true;
+    });
+    assert.equal(inert, false);
+    await page.locator(`${APP_DIALOG_OPEN} #app-confirm-cancel`).click();
+    await page.waitForFunction(() => !document.querySelector("dialog[data-app-dialog][open]"));
+    assert.equal(await page.locator("#document").inputValue(), "first-dialog");
+    await page.locator("[data-topbar-menu] summary").click();
+    await page.getByRole("button", { name: "Очистить проект" }).click();
+    await page.locator(`${APP_DIALOG_OPEN} #app-confirm-cancel`).click();
+    await page.waitForFunction(() => !document.querySelector("dialog[data-app-dialog][open]"));
+    assert.equal(errors.length, 0, errors.join("\n"));
+  } finally {
+    await context.close();
+  }
+});
+
 test("отмена подтверждения оставляет текст", { timeout: 60_000 }, async () => {
   const { context, page, errors } = await openConfigure({ width: 390, height: 800 });
   try {
