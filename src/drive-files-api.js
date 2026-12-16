@@ -301,3 +301,59 @@ export async function updateProjectFile(options) {
   if (!file?.id) return classifyDriveFailure(response, null);
   return { ok: true, file };
 }
+
+/**
+ * @param {{ fetch: typeof fetch, accessToken: string, fileId: string, name: string, signal?: AbortSignal }} options
+ */
+export async function renameDriveFile(options) {
+  const { fetch: http, accessToken, fileId, name, signal } = options;
+  const url = `${FILES}/${encodeURIComponent(fileId)}?fields=id,name&supportsAllDrives=true`;
+  let response;
+  try {
+    response = await http(url, {
+      method: "PATCH",
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ name }),
+      signal,
+    });
+  } catch (error) {
+    return classifyDriveFailure(null, error);
+  }
+  if (!response.ok) {
+    if (response.status === 404) return { ...classifyDriveFailure(response, null), kind: "deleted" };
+    return classifyDriveFailure(response, null);
+  }
+  const file = await readJson(response);
+  if (!file?.id) return classifyDriveFailure(response, null);
+  return { ok: true, file };
+}
+
+/**
+ * @param {{ fetch: typeof fetch, accessToken: string, fileId: string, signal?: AbortSignal }} options
+ */
+export async function trashDriveFile(options) {
+  const { fetch: http, accessToken, fileId, signal } = options;
+  const url = `${FILES}/${encodeURIComponent(fileId)}?supportsAllDrives=true`;
+  let response;
+  try {
+    response = await http(url, {
+      method: "PATCH",
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ trashed: true }),
+      signal,
+    });
+  } catch (error) {
+    return classifyDriveFailure(null, error);
+  }
+  if (!response.ok) {
+    if (response.status === 404) return { ...classifyDriveFailure(response, null), kind: "deleted" };
+    return classifyDriveFailure(response, null);
+  }
+  return { ok: true };
+}

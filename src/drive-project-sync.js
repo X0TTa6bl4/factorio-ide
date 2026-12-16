@@ -156,6 +156,7 @@ export function createDriveProjectSync(options) {
       showRetry: errorCode === "network",
       showReconnect: errorCode === "auth" || needsDriveAuth(),
       showSyncNow: id.syncEnabled && cloudPhase !== "uploading" && !conflictOpen,
+      conflictDeferred: conflictOpen,
     };
     for (const listener of listeners) listener(snapshot);
     return snapshot;
@@ -599,6 +600,9 @@ export function createDriveProjectSync(options) {
     },
     isClearBusy() {
       return clearBusy;
+    },
+    isConflictDeferred() {
+      return conflictOpen;
     },
     async syncBeforeClear({ revision, projectId }) {
       if (clearBusy) return { ok: false, code: "busy" };

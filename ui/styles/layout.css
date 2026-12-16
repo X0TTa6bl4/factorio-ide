@@ -139,6 +139,11 @@ body:has(.fl-workspace--fit) > .fl-topbar { flex: none; }
 }
 .fl-editor-stage { display: grid; grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr); gap: 16px; align-items: start; }
 .fl-editor-stage > * { min-width: 0; }
+.fl-topbar__project { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; min-width: 0; flex: 1 1 12rem; }
+.fl-topbar__project-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: min(20rem, 40vw); }
+.fl-topbar__project-meta { min-width: 0; }
+.fl-drive-projects__row { display: flex; align-items: stretch; gap: 4px; }
+.fl-drive-projects__open { flex: 1 1 auto; justify-content: flex-start; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fl-topbar__menu { margin-left: auto; flex: none; }
 .fl-topbar__menu > summary { flex: none; }
 .fl-work-doc { display: flex; align-items: center; min-width: 0; }

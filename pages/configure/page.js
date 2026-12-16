@@ -43,6 +43,9 @@ import { LEAVE_DRAFT_MESSAGE, showAppConfirm } from "../../ui/scripts/app-dialog
 import { CLEAR_MESSAGE, downloadDraftFile, mountTopbarMenu } from "../topbar-menu.js";
 import { showClearSyncWait, showClearWithoutSaveConfirm } from "../drive-clear-sync-dialog.js";
 import { installDriveProjectSync } from "../drive-project-sync-browser.js";
+import { installDriveProjectsDialog } from "../drive-projects-dialog.js";
+import { mountEditorProjectChrome } from "../editor-project-chrome.js";
+import { identityAfterDriveOpen } from "../../src/drive-open-identity.js";
 
 const engineHref = new URL("../../src/index.js", import.meta.url).href;
 const storageAccess = browserDraftAccess(window);
@@ -2588,6 +2591,50 @@ function draftDirtyForMenu() {
   return !draft.same(currentSnapshot(), initialSnapshot());
 }
 
+async function applyProjectIdentitySnapshot({ identity, snapshot, md5Checksum, modifiedTime }) {
+  const replaced = projectIdentitySession.replace(identity);
+  if (!replaced.ok) {
+    return { ok: false, notice: "Не удалось записать сведения о проекте." };
+  }
+  const result = draft.writeNow(snapshot);
+  if (!result.ok) {
+    showDraftNote(DRAFT_NOTICE[result.code] ?? DRAFT_NOTICE.unavailable);
+    return { ok: false, notice: DRAFT_NOTICE[result.code] ?? DRAFT_NOTICE.unavailable };
+  }
+  showDraftNote("");
+  paintSnapshot(snapshot);
+  workbenchRevision += 1;
+  document.flDriveProjectSync?.afterOpenFromDrive?.({ md5Checksum, modifiedTime });
+  document.flDriveProjectSync?.noteWorkbenchChange(snapshot, workbenchRevision);
+  return { ok: true };
+}
+
+document.flDriveProjects = {
+  snapshot: currentSnapshot,
+  isDirty: draftDirtyForMenu,
+  identity: () => projectIdentitySession.snapshot().identity,
+  identitySession: projectIdentitySession,
+  initialSnapshot,
+  async replaceProject({ identity, snapshot }) {
+    return applyProjectIdentitySnapshot({ identity, snapshot });
+  },
+  async applyOpened({ decoded, fileId, writable, md5Checksum, modifiedTime }) {
+    const identity = identityAfterDriveOpen(decoded, fileId, writable);
+    return applyProjectIdentitySnapshot({
+      identity,
+      snapshot: decoded.snapshot,
+      md5Checksum,
+      modifiedTime,
+    });
+  },
+};
+
+const driveProjectsUi = installDriveProjectsDialog(window, {
+  getHandlers: () => document.flDriveProjects,
+});
+
+document.flDriveProjectOpen = document.flDriveProjects;
+
 mountTopbarMenu({
   session: draft,
   changed: draftDirtyForMenu,
@@ -2596,40 +2643,8 @@ mountTopbarMenu({
   replace: applyImported,
   notify: showDraftNote,
   onClearProject,
+  openProjects: () => driveProjectsUi?.openDialog(),
 });
-
-document.flDriveProjectOpen = {
-  snapshot: currentSnapshot,
-  isDirty: draftDirtyForMenu,
-  confirm: (message) => showAppConfirm(document, {
-    title: "Заменить проект",
-    message,
-    confirmLabel: "Заменить",
-    danger: true,
-  }),
-  async applyOpened({ decoded, fileId, writable, md5Checksum, modifiedTime }) {
-    const identity = {
-      ...decoded.identity,
-      driveFileId: writable ? String(fileId ?? decoded.identity.driveFileId ?? "") : "",
-      syncEnabled: writable ? Boolean(decoded.identity.syncEnabled) : false,
-    };
-    const replaced = projectIdentitySession.replace(identity);
-    if (!replaced.ok) {
-      return { ok: false, notice: "Не удалось записать сведения о проекте." };
-    }
-    const result = draft.writeNow(decoded.snapshot);
-    if (!result.ok) {
-      showDraftNote(DRAFT_NOTICE[result.code] ?? DRAFT_NOTICE.unavailable);
-      return { ok: false, notice: DRAFT_NOTICE[result.code] ?? DRAFT_NOTICE.unavailable };
-    }
-    showDraftNote("");
-    paintSnapshot(decoded.snapshot);
-    workbenchRevision += 1;
-    document.flDriveProjectSync?.afterOpenFromDrive?.({ md5Checksum, modifiedTime });
-    document.flDriveProjectSync?.noteWorkbenchChange(decoded.snapshot, workbenchRevision);
-    return { ok: true };
-  },
-};
 
 views = createWorkViews(workbench, {
   initial: {
@@ -2806,6 +2821,11 @@ window.addEventListener("pageshow", () => {
   closeTransient();
 });
 
+const editorProjectChrome = mountEditorProjectChrome(document, {
+  identitySession: projectIdentitySession,
+});
+document.flBindEditorProjectChrome = (session) => editorProjectChrome?.bindDriveSync?.(session);
+
 const driveSync = installDriveProjectSync(window, {
   identitySession: projectIdentitySession,
   access: storageAccess,
@@ -2817,6 +2837,7 @@ const driveSync = installDriveProjectSync(window, {
 });
 driveSync?.primeSnapshot(currentSnapshot(), workbenchRevision);
 document.flBindCloudDriveSync?.(driveSync);
+editorProjectChrome?.bindDriveSync?.(driveSync);
 
 render();
 

@@ -20,6 +20,12 @@ export function editorMarkup({ home, docs }) {
 <a class="fl-skip" href="#main">Перейти к содержимому</a>
   <header class="fl-topbar">
     <a class="fl-brand" href="${home}"><span class="fl-brand__mark" aria-hidden="true">ƒ.</span>f logic</a>
+    <div class="fl-topbar__project" data-editor-project-chrome>
+      <span class="fl-topbar__project-name" data-project-chrome-name>Локальный проект</span>
+      <span class="fl-topbar__project-meta fl-field__hint" data-project-chrome-meta>Локальный черновик</span>
+      <button class="fl-button fl-button--quiet" type="button" data-project-chrome-retry hidden>Повторить</button>
+      <button class="fl-button fl-button--quiet" type="button" data-project-chrome-reconnect hidden>Переподключить</button>
+    </div>
     <h1 class="fl-sr">Редактор</h1>
     <details class="fl-menu fl-topbar__menu" data-topbar-menu data-topbar-owner>
       <summary role="button" aria-label="Меню"><span class="fl-button fl-button--icon" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span><span class="fl-sr">Меню</span></summary>

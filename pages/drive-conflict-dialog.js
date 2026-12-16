@@ -21,9 +21,9 @@ function session(doc) {
         <p id="drive-conflict-text"></p>
       </div>
       <div class="fl-panel__foot fl-dialog__actions">
-        <button class="fl-button" type="button" data-drive-conflict-dismiss>Оставить мою версию</button>
-        <button class="fl-button" type="button" data-drive-conflict-open>Открыть облачную версию</button>
-        <button class="fl-button fl-button--primary" type="button" data-drive-conflict-copy>Сохранить мою версию как копию</button>
+        <button class="fl-button" type="button" data-drive-conflict-dismiss>Отложить</button>
+        <button class="fl-button" type="button" data-drive-conflict-open>Открыть версию с Диска</button>
+        <button class="fl-button fl-button--primary" type="button" data-drive-conflict-copy>Сохранить мою версию отдельным проектом</button>
       </div>
     </form>`;
   dialog.querySelector("form").addEventListener("submit", (event) => event.preventDefault());

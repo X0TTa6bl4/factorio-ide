@@ -5,9 +5,7 @@ import {
   DRAFT_NOTICE,
   LEGACY_DRAFT_KEY,
   createDraftSession,
-  decodeDraftFile,
   encodeDraftFile,
-  sameSnapshot,
 } from "../src/draft-store.js";
 import { browserDraftAccess } from "./browser-storage.js";
 import { pristineScenario } from "./event/defaults.js";
@@ -19,8 +17,6 @@ import "./cloud-settings.js";
 
 export const CLEAR_MESSAGE = "Очистить рабочий черновик? Правки схемы и сценария будут удалены из этого браузера для текущего адреса сайта. Сохранённые схемы не удаляются.";
 export const WRITE_FAILURE = "Не удалось записать черновик. Проект не очищен.";
-export const IMPORT_CONFIRM = "Заменить текущий черновик текстом из файла? Текущая работа будет потеряна.";
-export const IMPORT_APPLIED = "Черновик заменён текстом из файла. Код не запускался.";
 
 export function browserSession(slot = "workbench") {
   return createDraftSession({
@@ -100,25 +96,20 @@ function downloadSnapshot(snapshot) {
   URL.revokeObjectURL(url);
 }
 
-function ensureFileActions(menu) {
+function ensureProjectsAction(menu, options) {
   const items = menu.querySelector(".fl-menu__items");
   const clear = menu.querySelector("[data-clear-project]");
-  if (!items || !clear || menu.querySelector("[data-draft-export]")) return;
-  const download = document.createElement("button");
-  download.type = "button";
-  download.dataset.draftExport = "true";
-  download.textContent = "Сохранить";
-  const upload = document.createElement("button");
-  upload.type = "button";
-  upload.dataset.draftImport = "true";
-  upload.textContent = "Загрузить";
-  clear.before(download, upload);
-  const file = document.createElement("input");
-  file.type = "file";
-  file.accept = "application/json,.json";
-  file.hidden = true;
-  file.dataset.draftFile = "true";
-  menu.append(file);
+  if (!items || !clear || menu.querySelector("[data-open-projects]")) return;
+  const projects = document.createElement("button");
+  projects.type = "button";
+  projects.dataset.openProjects = "true";
+  projects.textContent = "Проекты";
+  const anchor = items.querySelector("a[href]") ?? clear;
+  anchor.after(projects);
+  projects.addEventListener("click", () => {
+    closeMenu(menu);
+    options.openProjects?.();
+  });
 }
 
 export function mountTopbarMenu(options = {}) {
@@ -127,7 +118,7 @@ export function mountTopbarMenu(options = {}) {
   menu.dataset.clearBound = "app";
   mountDetailsMenu(menu);
   if (!menu.querySelector("[data-clear-project]")) return;
-  ensureFileActions(menu);
+  ensureProjectsAction(menu, options);
   const session = options.session ?? browserSession();
 
   function snapshot() {
@@ -138,70 +129,6 @@ export function mountTopbarMenu(options = {}) {
     notify(options, loaded.notice);
     return null;
   }
-
-  menu.querySelector("[data-draft-export]")?.addEventListener("click", () => {
-    const current = snapshot();
-    closeMenu(menu);
-    if (!current) return;
-    downloadSnapshot(current);
-  });
-
-  const file = menu.querySelector("[data-draft-file]");
-  menu.querySelector("[data-draft-import]")?.addEventListener("click", () => {
-    closeMenu(menu);
-    file?.click();
-  });
-  file?.addEventListener("change", async () => {
-    const picked = file.files?.[0];
-    file.value = "";
-    if (!picked) return;
-    let text = "";
-    try {
-      text = await picked.text();
-    } catch {
-      await notify(options, DRAFT_NOTICE.invalid, "Ошибка импорта");
-      return;
-    }
-    const decoded = decodeDraftFile(text);
-    if (!decoded.ok) {
-      await notify(
-        options,
-        decoded.message || DRAFT_NOTICE[decoded.code] || DRAFT_NOTICE.invalid,
-        "Ошибка импорта",
-      );
-      return;
-    }
-    const needsReplaceConfirm = () => {
-      const current = snapshot();
-      return !current || !sameSnapshot(current, decoded.snapshot);
-    };
-    if (needsReplaceConfirm()) {
-      const stamp = snapshot();
-      const confirmed = options.confirm
-        ? await options.confirm(IMPORT_CONFIRM)
-        : await showAppConfirm(document, {
-          title: "Заменить черновик",
-          message: IMPORT_CONFIRM,
-          confirmLabel: "Заменить",
-          danger: true,
-        });
-      if (!confirmed) return;
-      const now = snapshot();
-      if (stamp && now && !sameSnapshot(stamp, now)) return;
-      if (stamp === null && now !== null) return;
-      if (stamp !== null && now === null) return;
-    }
-    if (options.replace) {
-      options.replace(decoded.snapshot);
-      return;
-    }
-    const written = session.writeNow(decoded.snapshot);
-    if (!written.ok) {
-      await notify(options, DRAFT_NOTICE[written.code] ?? WRITE_FAILURE, "Не удалось записать");
-      return;
-    }
-    await notify(options, IMPORT_APPLIED, "Черновик загружен");
-  });
 
   menu.querySelector("[data-clear-project]")?.addEventListener("click", async () => {
     closeMenu(menu);

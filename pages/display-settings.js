@@ -369,7 +369,7 @@ export function mountDisplaySettings(options = {}) {
   button.type = "button";
   button.dataset.openSettings = "true";
   button.textContent = "Настройки";
-  const anchor = items.querySelector("[data-draft-export]") ?? items.querySelector("[data-clear-project]");
+  const anchor = items.querySelector("[data-open-projects]") ?? items.querySelector("[data-clear-project]");
   if (anchor) anchor.before(button);
   else items.append(button);
 

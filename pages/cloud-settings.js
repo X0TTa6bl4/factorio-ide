@@ -17,7 +17,6 @@ import {
   createBrowserGoogleAuth,
   createBrowserFolderPicker,
 } from "./google-drive-adapters.js";
-import { createDriveOpenPanel } from "./drive-project-open-browser.js";
 
 function field(className, text) {
   const node = document.createElement("p");
@@ -249,7 +248,7 @@ export function createCloudSettingsPanel(connection, options = {}) {
   title.className = "fl-sr";
   title.textContent = "Облако";
 
-  const intro = field("fl-field__hint", "Подключите Google Диск, выберите папку для проектов и синхронизации.");
+  const intro = field("fl-field__hint", "Подключите Google Диск и выберите папку для проектов. Список файлов и создание проектов — в меню «Проекты» редактора.");
   const notice = field("fl-error", "");
   notice.dataset.cloudNotice = "true";
   notice.setAttribute("role", "status");
@@ -274,7 +273,7 @@ export function createCloudSettingsPanel(connection, options = {}) {
 
   const folderHint = field(
     "fl-field__hint",
-    "После смены папки список «Открыть» и новые записи используют новое место. Файлы в прежней папке остаются на Google Диске. Для синхронизируемого проекта следующая запись создаст отдельный файл в новой папке.",
+    "После смены папки список в «Проектах» и новые записи используют новое место. Файлы в прежней папке остаются на Google Диске. Открытый облачный проект продолжает сохраняться по своему файлу.",
   );
   folderHint.dataset.cloudFolderHint = "true";
   folderHint.hidden = true;
@@ -312,27 +311,7 @@ export function createCloudSettingsPanel(connection, options = {}) {
   actions.append(connect, changeFolder, reconnect, disconnect);
   status.append(accountLine, folderLine, folderLink, folderHint);
 
-  const parts = [title, intro];
-  let projectPanel = null;
-  if (options.identitySession) {
-    projectPanel = createCurrentProjectPanel(options.identitySession, {
-      getDriveSync: options.getDriveSync,
-      onReconnect: options.onReconnect ?? (() => connection.reconnect()),
-    });
-    parts.push(projectPanel.block);
-  }
-  let openPanel = null;
-  if (options.bindingSession) {
-    openPanel = createDriveOpenPanel(panel.ownerDocument, {
-      connection,
-      bindingSession: options.bindingSession,
-      getHandlers: options.getDriveOpenHandlers ?? (() => panel.ownerDocument.flDriveProjectOpen),
-    });
-    parts.push(notice, status, openPanel.block, actions);
-  } else {
-    parts.push(notice, status, actions);
-  }
-  panel.append(...parts);
+  panel.append(title, intro, notice, status, actions);
 
   let busy = false;
   let actionNotice = "";
@@ -401,9 +380,7 @@ export function createCloudSettingsPanel(connection, options = {}) {
   connection.subscribe(paint);
   paint(connection.snapshot());
 
-  projectPanel?.bindDriveSync?.(options.getDriveSync?.());
-
-  return { panel, title, paint, projectPanel };
+  return { panel, title, paint };
 }
 
 function readDriveTestStub(view) {
@@ -487,17 +464,13 @@ export function mountCloudSettings(options = {}) {
     ?? browserProjectIdentity(view, options.pathname ?? view.location.pathname);
   mount.replaceChildren();
   const viewRef = view;
-  const { panel, projectPanel } = createCloudSettingsPanel(connection, {
+  const { panel } = createCloudSettingsPanel(connection, {
     ...options,
-    identitySession,
     bindingSession,
-    getDriveOpenHandlers: () => viewRef.document.flDriveProjectOpen,
-    getDriveSync: () => viewRef.document.flDriveProjectSync,
     onReconnect: () => connection.reconnect(),
   });
-  projectPanel?.bindDriveSync?.(viewRef.document.flDriveProjectSync);
   view.document.flProjectIdentity = identitySession;
-  view.document.flBindCloudDriveSync = (session) => projectPanel?.bindDriveSync?.(session);
+  view.document.flBindCloudDriveSync = (session) => view.document.flBindEditorProjectChrome?.(session);
   mount.append(panel);
   cloudMounted = true;
   view.document.settingsScreen?.syncFromLocation?.();
