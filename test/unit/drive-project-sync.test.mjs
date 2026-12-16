@@ -85,8 +85,10 @@ function makeDriveMock() {
       const file = files.get(fileId);
       if (!file) return new Response(null, { status: 404 });
       const parts = init.body.split("\r\n\r\n");
+      const metadata = JSON.parse(parts[1].split("\r\n--")[0]);
       const content = parts.at(-1)?.replace(/\r\n--.*$/, "") ?? "";
       file.content = content;
+      if (metadata.name) file.name = metadata.name;
       file.md5 = md5(content);
       return new Response(JSON.stringify({
         id: fileId,
@@ -254,6 +256,62 @@ test("два проекта с одинаковым именем получаю�
   assert.deepEqual(names, ["Alpha (2).json", "Alpha.json"]);
   assert.notEqual(firstFileId, secondFileId);
   assert.equal(sync.snapshot().cloudPhase, "saved");
+});
+
+test("изменение имени автоматически переименовывает тот же файл на Диске", async () => {
+  const { sync, identitySession, drive, timers } = await makeStack();
+  sync.primeSnapshot(snapshot(), 0);
+  assert.equal((await sync.syncNow()).ok, true);
+  const fileId = identitySession.snapshot().identity.driveFileId;
+  drive.files.set("another-file", { id: "another-file", folderId: "folder-1", name: "Beta.json" });
+
+  identitySession.update({ name: "Beta" });
+  await flushTimers(timers);
+
+  assert.equal(identitySession.snapshot().identity.driveFileId, fileId);
+  assert.equal(drive.files.get(fileId).name, "Beta (2).json");
+  assert.equal(JSON.parse(drive.files.get(fileId).content).identity.name, "Beta");
+  assert.equal(drive.files.size, 2);
+});
+
+test("поздний ответ создания файла не привязывает его к очищенному проекту", async () => {
+  const drive = makeDriveMock();
+  const request = drive.http;
+  const created = Promise.withResolvers();
+  const allowResponse = Promise.withResolvers();
+  drive.http = async (url, init) => {
+    const response = await request(url, init);
+    if (init?.method === "POST" && drive.files.size === 1) {
+      created.resolve();
+      await allowResponse.promise;
+    }
+    return response;
+  };
+  const { sync, identitySession } = await makeStack({ drive });
+  sync.noteWorkbenchChange(snapshot("Main", "before-clear"), 1);
+  const pending = sync.syncNow();
+  await created.promise;
+
+  identitySession.replace({
+    ...identitySession.snapshot().identity,
+    projectId: "00000000-0000-4000-8000-000000000002",
+    name: "New project",
+    syncEnabled: false,
+    driveFileId: "",
+  });
+  sync.afterLocalClear(snapshot(), 2);
+  allowResponse.resolve();
+  assert.equal((await pending).code, "project-changed");
+  assert.equal(identitySession.snapshot().identity.driveFileId, "");
+  assert.equal(sync.snapshot().savedAtLabel, "");
+
+  identitySession.update({ syncEnabled: true });
+  sync.noteWorkbenchChange(snapshot("Main", "after-clear"), 3);
+  assert.equal((await sync.syncNow()).ok, true);
+  const fileId = identitySession.snapshot().identity.driveFileId;
+  assert.notEqual(fileId, "file-1");
+  assert.match(drive.files.get("file-1").content, /before-clear/);
+  assert.match(drive.files.get(fileId).content, /after-clear/);
 });
 
 test("устаревший ответ не помечает новую ревизию сохранённой", async () => {

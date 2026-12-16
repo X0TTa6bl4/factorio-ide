@@ -261,12 +261,12 @@ export async function createProjectFile(options) {
 }
 
 /**
- * @param {{ fetch: typeof fetch, accessToken: string, fileId: string, content: string, signal?: AbortSignal }} options
+ * @param {{ fetch: typeof fetch, accessToken: string, fileId: string, name?: string, content: string, signal?: AbortSignal }} options
  */
 export async function updateProjectFile(options) {
-  const { fetch: http, accessToken, fileId, content, signal } = options;
+  const { fetch: http, accessToken, fileId, name, content, signal } = options;
   const boundary = "fl_drive_boundary";
-  const meta = JSON.stringify({ mimeType: DRIVE_PROJECT_MIME });
+  const meta = JSON.stringify({ name, mimeType: DRIVE_PROJECT_MIME });
   const body = [
     `--${boundary}`,
     "Content-Type: application/json; charset=UTF-8",

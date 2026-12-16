@@ -48,13 +48,14 @@ function readSyncState(local, key) {
   return null;
 }
 
-function writeSyncState(local, key, md5Checksum, savedAt) {
+function writeSyncState(local, key, md5Checksum, savedAt, renamePending) {
   if (!local) return;
   try {
     local.setItem(key, JSON.stringify({
       version: SYNC_STATE_VERSION,
       md5Checksum,
       savedAt,
+      renamePending,
     }));
   } catch {
     /* статус в памяти остаётся */
@@ -101,6 +102,9 @@ export function createDriveProjectSync(options) {
   let forceNext = false;
   let clearBusy = false;
   let boundFolderId = normalizeDriveBinding(bindingSession.load().binding).folderId;
+  let generation = 0;
+  let knownIdentity = currentIdentity();
+  let renamePending = false;
 
   function currentIdentity() {
     return identitySession.snapshot().identity;
@@ -112,13 +116,14 @@ export function createDriveProjectSync(options) {
 
   function refreshPersistedState() {
     const state = readSyncState(local, stateKey());
-    if (state?.md5Checksum) remoteMd5 = state.md5Checksum;
-    if (state?.savedAt) lastCloudSavedAt = Number(state.savedAt) || lastCloudSavedAt;
+    remoteMd5 = state?.md5Checksum ?? "";
+    lastCloudSavedAt = Number(state?.savedAt) || 0;
+    renamePending = state?.renamePending === true;
   }
 
   function persistCloudSuccess(md5Checksum) {
     remoteMd5 = md5Checksum ?? "";
-    writeSyncState(local, stateKey(), remoteMd5, lastCloudSavedAt);
+    writeSyncState(local, stateKey(), remoteMd5, lastCloudSavedAt, renamePending);
   }
 
   function needsDriveAuth() {
@@ -222,12 +227,13 @@ export function createDriveProjectSync(options) {
     emit();
   }
 
-  async function handleConflict(remoteText) {
+  async function handleConflict(remoteText, isCurrent, metadata) {
     conflictOpen = true;
     cloudPhase = "conflict";
     cloudDetail = DRIVE_SYNC_NOTICE.conflict;
     emit();
     const choice = await onConflict({ remoteText, localSnapshot: lastSnapshot });
+    if (!isCurrent()) return;
     if (choice === "open-cloud") {
       const decoded = decodeWorkbenchProject(remoteText);
       if (!decoded.ok) {
@@ -235,22 +241,16 @@ export function createDriveProjectSync(options) {
         return;
       }
       await onApplyRemote(decoded);
+      if (!isCurrent()) return;
       identitySession.replace({
         ...decoded.identity,
-        driveFileId: decoded.identity.driveFileId || currentIdentity().driveFileId,
+        driveFileId: metadata.id,
         syncEnabled: true,
       });
-      remoteMd5 = "";
-      const meta = await getFileMetadata({
-        fetch: http,
-        accessToken: connection.getAccessToken(),
-        fileId: decoded.identity.driveFileId || currentIdentity().driveFileId,
-      });
-      if (meta.ok) {
-        remoteMd5 = meta.metadata.md5Checksum ?? "";
-        lastCloudSavedAt = Date.now();
-        persistCloudSuccess(remoteMd5);
-      }
+      lastSnapshot = decoded.snapshot;
+      renamePending = false;
+      lastCloudSavedAt = Date.now();
+      persistCloudSuccess(metadata.md5Checksum ?? "");
       conflictOpen = false;
       errorCode = "";
       errorMessage = "";
@@ -260,7 +260,8 @@ export function createDriveProjectSync(options) {
     }
     if (choice === "save-copy") {
       const copyIdentity = forkProjectIdentity(currentIdentity());
-      const content = encodeWorkbenchProject(copyIdentity, lastSnapshot);
+      const snapshot = lastSnapshot;
+      const content = encodeWorkbenchProject(copyIdentity, snapshot);
       const token = connection.getAccessToken();
       const binding = bindingSession.load().binding;
       const listed = await listChildFileNames({
@@ -268,6 +269,7 @@ export function createDriveProjectSync(options) {
         accessToken: token,
         folderId: binding.folderId,
       });
+      if (!isCurrent()) return;
       if (!listed.ok) {
         applyError(listed.kind, listed.message);
         conflictOpen = true;
@@ -281,12 +283,14 @@ export function createDriveProjectSync(options) {
         name: fileName,
         content,
       });
+      if (!isCurrent()) return;
       if (!created.ok) {
         applyError(created.kind, created.message);
         conflictOpen = true;
         return;
       }
       identitySession.replace({ ...copyIdentity, driveFileId: created.file.id, syncEnabled: true });
+      lastSnapshot = snapshot;
       remoteMd5 = created.file.md5Checksum ?? "";
       lastCloudSavedAt = Date.now();
       persistCloudSuccess(remoteMd5);
@@ -303,14 +307,14 @@ export function createDriveProjectSync(options) {
     emit();
   }
 
-  async function createOrReuseFile(token, binding, content) {
-    const id = currentIdentity();
+  async function createOrReuseFile(token, binding, id, content, isCurrent) {
     if (id.driveFileId) return { ok: true, fileId: id.driveFileId, created: false };
     const listed = await listChildFileNames({
       fetch: http,
       accessToken: token,
       folderId: binding.folderId,
     });
+    if (!isCurrent()) return { ok: false, code: "project-changed" };
     if (!listed.ok) return listed;
     const fileName = suggestProjectFileName(id.name, listed.names);
     const created = await createProjectFile({
@@ -320,34 +324,15 @@ export function createDriveProjectSync(options) {
       name: fileName,
       content,
     });
+    if (!isCurrent()) return { ok: false, code: "project-changed" };
     if (!created.ok) return created;
-    identitySession.update({ driveFileId: created.file.id });
+    const bound = identitySession.update({ driveFileId: created.file.id });
+    if (!bound.ok) return { ok: false, kind: "storage", message: bound.notice };
     return { ok: true, fileId: created.file.id, created: true, file: created.file };
   }
 
-  async function recoverCreatedFile(token, binding) {
-    const listed = await listChildFileNames({
-      fetch: http,
-      accessToken: token,
-      folderId: binding.folderId,
-    });
-    if (!listed.ok || !listed.files) return null;
-    const id = currentIdentity();
-    const taken = listed.names ?? [];
-    const primary = suggestProjectFileName(id.name, []);
-    const indexed = suggestProjectFileName(id.name, taken);
-    const hit = listed.files.find((file) => file.name === primary || file.name === indexed);
-    if (!hit?.id) return null;
-    identitySession.update({ driveFileId: hit.id });
-    return hit.id;
-  }
-
-  function bindingFolderStale(uploadFolderId) {
-    const nowFolder = normalizeDriveBinding(bindingSession.load().binding).folderId;
-    return uploadFolderId && nowFolder && uploadFolderId !== nowFolder;
-  }
-
-  async function runUpload(revision) {
+  async function runUpload(revision, isCurrent) {
+    if (!isCurrent()) return { ok: false, code: "project-changed" };
     if (!cloudReady() || !lastSnapshot || conflictOpen) {
       setCloudIdle();
       emit();
@@ -359,25 +344,24 @@ export function createDriveProjectSync(options) {
       return { ok: false, code: "auth" };
     }
     const binding = normalizeDriveBinding(bindingSession.load().binding);
-    const uploadFolderId = binding.folderId;
-    const content = encodeWorkbenchProject(currentIdentity(), lastSnapshot);
+    const identity = currentIdentity();
+    const content = encodeWorkbenchProject(identity, lastSnapshot);
     cloudPhase = "uploading";
     cloudDetail = "Отправка на Google Диск";
     emit();
 
-    const ensured = await createOrReuseFile(token, binding, content);
+    const ensured = await createOrReuseFile(token, binding, identity, content, isCurrent);
+    if (!isCurrent()) return { ok: false, code: "project-changed" };
     if (!ensured.ok) {
-      if (revision === targetRevision && !bindingFolderStale(uploadFolderId)) {
+      if (revision === targetRevision) {
         applyError(ensured.kind ?? "http", ensured.message);
       }
       return ensured;
     }
-    if (bindingFolderStale(uploadFolderId)) {
-      return { ok: false, code: "stale-folder" };
-    }
-
+    let name;
     if (!ensured.created) {
       const meta = await getFileMetadata({ fetch: http, accessToken: token, fileId: ensured.fileId });
+      if (!isCurrent()) return { ok: false, code: "project-changed" };
       if (!meta.ok) {
         if (revision === targetRevision) applyError(meta.kind, meta.message);
         return meta;
@@ -393,18 +377,26 @@ export function createDriveProjectSync(options) {
           accessToken: token,
           fileId: ensured.fileId,
         });
+        if (!isCurrent()) return { ok: false, code: "project-changed" };
         if (!remoteBody.ok) {
           if (revision === targetRevision) applyError(remoteBody.kind, remoteBody.message);
           return remoteBody;
         }
-        if (revision === targetRevision && !bindingFolderStale(uploadFolderId)) {
-          await handleConflict(remoteBody.text);
+        if (revision === targetRevision) {
+          await handleConflict(remoteBody.text, isCurrent, meta.metadata);
         }
         return { ok: false, code: "conflict" };
       }
-    }
-    if (bindingFolderStale(uploadFolderId)) {
-      return { ok: false, code: "stale-folder" };
+      if (renamePending) {
+        const listed = await listChildFileNames({ fetch: http, accessToken: token, folderId: binding.folderId });
+        if (!isCurrent()) return { ok: false, code: "project-changed" };
+        if (!listed.ok) {
+          if (revision === targetRevision) applyError(listed.kind, listed.message);
+          return listed;
+        }
+        const taken = listed.files.filter((file) => file.id !== ensured.fileId);
+        name = suggestProjectFileName(identity.name, taken.map((file) => file.name));
+      }
     }
 
     const saved = ensured.created
@@ -413,28 +405,26 @@ export function createDriveProjectSync(options) {
         fetch: http,
         accessToken: token,
         fileId: ensured.fileId,
+        name,
         content,
       });
 
-    if (bindingFolderStale(uploadFolderId)) {
-      return { ok: false, code: "stale-folder" };
-    }
+    if (!isCurrent()) return { ok: false, code: "project-changed" };
 
     if (!saved.ok) {
-      if (saved.kind === "network" && !currentIdentity().driveFileId) {
-        await recoverCreatedFile(token, binding);
-      }
-      if (revision === targetRevision && !bindingFolderStale(uploadFolderId)) {
+      if (revision === targetRevision) {
         applyError(saved.kind ?? "http", saved.message);
       }
       return saved;
     }
 
-    if (revision < targetRevision || bindingFolderStale(uploadFolderId)) {
+    remoteMd5 = saved.file.md5Checksum ?? remoteMd5;
+    if (currentIdentity().name === identity.name && (name !== undefined || ensured.created)) renamePending = false;
+    if (revision < targetRevision) {
+      persistCloudSuccess(remoteMd5);
       return { ok: false, code: "stale" };
     }
 
-    remoteMd5 = saved.file.md5Checksum ?? remoteMd5;
     lastCloudSavedAt = Date.now();
     persistCloudSuccess(remoteMd5);
     errorCode = "";
@@ -447,7 +437,9 @@ export function createDriveProjectSync(options) {
 
   function enqueueUpload() {
     const revision = targetRevision;
-    uploadChain = uploadChain.then(() => runUpload(revision)).then((result) => {
+    const scheduledGeneration = generation;
+    const isCurrent = () => generation === scheduledGeneration;
+    uploadChain = uploadChain.then(() => runUpload(revision, isCurrent)).then((result) => {
       if (result?.code === "stale" && targetRevision > revision) {
         forceNext = true;
         scheduleUpload();
@@ -471,13 +463,30 @@ export function createDriveProjectSync(options) {
   setCloudIdle();
   emit();
 
-  identitySession.subscribe(() => {
-    refreshPersistedState();
-    if (!currentIdentity().syncEnabled) {
+  identitySession.subscribe(({ identity }) => {
+    const previous = knownIdentity;
+    knownIdentity = identity;
+    const projectChanged = previous.projectId !== identity.projectId;
+    if (projectChanged) {
+      generation += 1;
+      cancelTimer();
+      lastSnapshot = null;
+      forceNext = false;
+      refreshPersistedState();
+    }
+    if (!identity.syncEnabled || projectChanged) {
       cancelTimer();
       conflictOpen = false;
       errorCode = "";
       errorMessage = "";
+    }
+    if (!projectChanged && previous.name !== identity.name) {
+      renamePending = true;
+      persistCloudSuccess(remoteMd5);
+      if (identity.syncEnabled && lastSnapshot && !conflictOpen) {
+        scheduleUpload();
+        return;
+      }
     }
     setCloudIdle();
     emit();
@@ -488,10 +497,14 @@ export function createDriveProjectSync(options) {
     if (boundFolderId && nextFolder && nextFolder !== boundFolderId) {
       const hadPendingUpload = Boolean(timer || cloudPhase === "pending" || cloudPhase === "uploading");
       cancelTimer();
+      generation += 1;
       if (currentIdentity().driveFileId) {
         identitySession.update({ driveFileId: "" });
       }
       remoteMd5 = "";
+      lastCloudSavedAt = 0;
+      renamePending = false;
+      persistCloudSuccess(remoteMd5);
       targetRevision += 1;
       errorCode = "";
       errorMessage = "";
@@ -566,11 +579,13 @@ export function createDriveProjectSync(options) {
       return Promise.resolve({ ok: true, code: "idle" });
     },
     afterOpenFromDrive({ md5Checksum, modifiedTime } = {}) {
+      generation += 1;
       conflictOpen = false;
       errorCode = "";
       errorMessage = "";
       cancelTimer();
       if (md5Checksum) {
+        renamePending = false;
         remoteMd5 = md5Checksum;
         const parsed = Date.parse(modifiedTime ?? "");
         lastCloudSavedAt = Number.isFinite(parsed) && parsed > 0 ? parsed : Date.now();
@@ -629,6 +644,7 @@ export function createDriveProjectSync(options) {
       }
     },
     afterLocalClear(snapshot, revision) {
+      generation += 1;
       cancelTimer();
       lastSnapshot = snapshot;
       if (typeof revision === "number") targetRevision = revision;

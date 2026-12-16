@@ -2150,14 +2150,18 @@ function paintSnapshot(snapshot) {
 
 function applyProjectClear() {
   const initial = initialSnapshot();
+  const previousIdentity = projectIdentitySession.snapshot().identity;
   const freshIdentity = identityFromDraft(initial);
   const replaced = projectIdentitySession.replace(freshIdentity);
   if (!replaced.ok) {
+    projectIdentitySession.load();
     showDraftNote(PROJECT_IDENTITY_NOTICE[replaced.code] ?? "Не удалось сбросить сведения о проекте.");
     return false;
   }
   const result = draft.clear(initial);
   if (!result.ok) {
+    projectIdentitySession.replace(previousIdentity);
+    document.flDriveProjectSync?.primeSnapshot(currentSnapshot(), workbenchRevision);
     showDraftNote(DRAFT_NOTICE[result.code] ?? DRAFT_NOTICE.unavailable);
     return false;
   }

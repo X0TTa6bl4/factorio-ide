@@ -72,6 +72,8 @@ export function createDriveOpenPanel(doc, options) {
   });
 
   let busy = false;
+  let refreshQueued = false;
+  let listedFolderId = "";
   let entries = [];
 
   function setNotice(text) {
@@ -107,6 +109,15 @@ export function createDriveOpenPanel(doc, options) {
       setStatus("");
       list.replaceChildren();
       opener.cancelAll();
+    }
+  }
+
+  function finishOperation() {
+    busy = false;
+    refresh.disabled = false;
+    if (refreshQueued) {
+      refreshQueued = false;
+      void refreshList();
     }
   }
 
@@ -240,14 +251,16 @@ export function createDriveOpenPanel(doc, options) {
       if (!applied?.ok) setNotice(applied?.notice ?? "Не удалось заменить текущий проект.");
       else if (applied.notice) setNotice(applied.notice);
     } finally {
-      busy = false;
-      refresh.disabled = false;
       setStatus("");
+      finishOperation();
     }
   }
 
   async function refreshList() {
-    if (busy) return;
+    if (busy) {
+      refreshQueued = true;
+      return;
+    }
     busy = true;
     setNotice("");
     setStatus("Чтение папки…");
@@ -265,8 +278,7 @@ export function createDriveOpenPanel(doc, options) {
       if (result.empty) setStatus(DRIVE_OPEN_NOTICE.empty);
       else setStatus(`Найдено файлов: ${entries.length}`);
     } finally {
-      busy = false;
-      refresh.disabled = false;
+      finishOperation();
     }
   }
 
@@ -281,22 +293,18 @@ export function createDriveOpenPanel(doc, options) {
     void refreshList();
   });
 
-  connection.subscribe((state) => {
+  function syncList(state) {
     paintVisibility(state);
-    if (bindingConfigured(state?.binding) && state.phase === "active") {
-      void refreshList();
+    const folderId = state.phase === "active" ? state.binding?.folderId ?? "" : "";
+    if (folderId !== listedFolderId) {
+      listedFolderId = folderId;
+      opener.cancelAll();
+      refreshQueued = false;
+      if (folderId) void refreshList();
     }
-  });
-
-  bindingSession.subscribe(() => {
-    opener.cancelAll();
-    if (bindingConfigured(bindingSession.load().binding)) void refreshList();
-  });
-
-  paintVisibility(connection.snapshot());
-  if (bindingConfigured(connection.snapshot().binding) && connection.snapshot().phase === "active") {
-    void refreshList();
   }
+  connection.subscribe(syncList);
+  syncList(connection.snapshot());
 
   return { block, refreshList };
 }

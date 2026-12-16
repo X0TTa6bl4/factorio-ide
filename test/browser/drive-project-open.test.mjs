@@ -95,6 +95,13 @@ async function installDriveFetchStub(context) {
       if (!href.includes("googleapis.com/drive/v3/files")) {
         return originalFetch(url, init);
       }
+      if (href.includes("/files/folder-99?")) {
+        return Response.json({
+          id: "folder-99",
+          mimeType: "application/vnd.google-apps.folder",
+          capabilities: { canAddChildren: true },
+        });
+      }
       if (href.includes("?alt=media")) {
         const id = decodeURIComponent(href.match(/files\/([^?]+)/)?.[1] ?? "");
         const file = files.get(id);
