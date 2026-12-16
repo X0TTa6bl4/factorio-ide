@@ -1,6 +1,6 @@
 ---
 type: epic
-status: planned
+status: done
 priority: medium
 created: 2026-12-09
 updated: 2026-12-13
@@ -30,9 +30,9 @@ updated: 2026-12-13
 | [0007 · Смена папки Google Диска](0007-task-_-drive-change-folder/0000-drive-change-folder.md) | После 0001, 0003 и 0004. |
 | [0006 · Сквозная приёмка облачного проекта](0006-task-_-drive-acceptance/0000-drive-acceptance.md) | После 0001–0005 и 0007. |
 | [0008 · Настройка Google Cloud для GitHub Pages](0008-task-_-drive-cloud-setup/0000-drive-cloud-setup.md) | Выполнено. Браузерные параметры подготовлены для 0009. |
-| [0009 · Публикация конфигурации облака на GitHub Pages](0009-task-_-drive-pages-config/0000-drive-pages-config.md) | Агент, после 0008. |
+| [0009 · Публикация конфигурации облака на GitHub Pages](0009-task-_-drive-pages-config/0000-drive-pages-config.md) | Выполнено после 0008. |
 
-Реализация 0001–0007 и настройка Google Cloud в 0008 завершены. Браузерные параметры подготовлены в общем модуле. В 0009 осталось опубликовать конфигурацию на [GitHub Pages](https://x0tta6bl4.github.io/factorio-ide/#settings/cloud) и передать ссылку для пользовательской проверки сохранения и загрузки проекта.
+Реализация 0001–0007, настройка Google Cloud в 0008 и публикация конфигурации в 0009 завершены. Конфигурация на [GitHub Pages](https://x0tta6bl4.github.io/factorio-ide/#settings/cloud) готова; сохранение и загрузку с тестовым аккаунтом проверяет пользователь (см. [0009/media/verification.md](0009-task-_-drive-pages-config/media/verification.md)).
 
 ## Согласованное поведение
 
@@ -67,4 +67,4 @@ updated: 2026-12-13
 - [x] В папке сосуществуют два одноимённых проекта. Независимые файлы и конфликт ревизий одного файла различаются.
 - [x] Очистка после подтверждённой записи проходит без предупреждения. После ошибки проект остаётся до подтверждения «Очистить без сохранения».
 - [x] Для нового поведения актуализированы спецификация проекта и руководство. Результаты автотестов и чеклист для реального Google опубликованы в [отчёте 0006](0006-task-_-drive-acceptance/media/epic-verification.md).
-- [ ] Агент подготовил тестовое окружение на GitHub Pages. См. 0008–0009.
+- [x] Агент подготовил тестовое окружение на GitHub Pages. См. [0009](0009-task-_-drive-pages-config/media/verification.md).
