@@ -13,23 +13,34 @@ function focusable(dialog) {
   });
 }
 
-function release(dialog) {
-  const doc = dialog.ownerDocument;
+function openPageDialogs(doc) {
+  return [...doc.querySelectorAll("dialog.fl-dialog--page[open]")];
+}
+
+function topOpenPageDialog(doc) {
+  return openPageDialogs(doc).at(-1) ?? null;
+}
+
+function releaseSessionInert(dialog) {
   const session = sessions.get(dialog);
   if (!session) return;
   session.releaseInert?.();
   session.releaseInert = null;
-  if (!doc.querySelector("dialog.fl-dialog--page[open]")) {
-    doc.documentElement.classList.remove("fl-dialog-open");
-  }
 }
 
 function hold(dialog) {
   const doc = dialog.ownerDocument;
   const session = sessions.get(dialog);
-  session.releaseInert?.();
   session.releaseInert = retainInert(inertRoots(dialog, [session.backdrop]));
   doc.documentElement.classList.add("fl-dialog-open");
+}
+
+/** Одна блокировка фона: только верхнее открытое окно, без inert на себе и нижних удержаний. */
+function refreshInertStack(doc) {
+  for (const open of openPageDialogs(doc)) releaseSessionInert(open);
+  const top = topOpenPageDialog(doc);
+  if (top) hold(top);
+  else doc.documentElement.classList.remove("fl-dialog-open");
 }
 
 function ensure(dialog) {
@@ -48,7 +59,8 @@ function ensure(dialog) {
   dialog.addEventListener("close", () => {
     session.backdrop.hidden = true;
     dialog.removeAttribute("aria-modal");
-    release(dialog);
+    releaseSessionInert(dialog);
+    refreshInertStack(doc);
     const opener = session.opener;
     session.opener = null;
     if (!opener?.isConnected || dialog.open) return;
@@ -57,15 +69,14 @@ function ensure(dialog) {
     opener.focus({ preventScroll: true });
   }, true);
   doc.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape" || !dialog.open) return;
+    if (event.key !== "Escape" || topOpenPageDialog(doc) !== dialog || !dialog.open) return;
     if (dialog.querySelector("[data-select][data-open='true']")) return;
     event.preventDefault();
     event.stopPropagation();
-    release(dialog);
     if (dialog.open) dialog.close();
   }, true);
   dialog.addEventListener("keydown", (event) => {
-    if (!dialog.open || event.key !== "Tab") return;
+    if (!dialog.open || event.key !== "Tab" || topOpenPageDialog(doc) !== dialog) return;
     const items = focusable(dialog);
     if (items.length === 0) return;
     const first = items[0];
@@ -93,5 +104,5 @@ export function showPageDialog(dialog) {
   session.backdrop.hidden = false;
   if (!dialog.open) dialog.show();
   dialog.setAttribute("aria-modal", "true");
-  hold(dialog);
+  refreshInertStack(doc);
 }
