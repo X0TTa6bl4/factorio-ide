@@ -510,7 +510,7 @@ async function walkPages() {
         if (docs) {
           assert.deepEqual(names, ["В редактор", "Настройки"], `${pathname} ${width}`);
         } else {
-          assert.deepEqual(names, ["Документация", "Настройки", "Сохранить", "Загрузить", "Очистить проект"], `${pathname} ${width}`);
+          assert.deepEqual(names, ["Документация", "Настройки", "Проекты", "Очистить проект"], `${pathname} ${width}`);
         }
         assert.equal(await page.locator(".fl-menu__drawer").evaluate((node) => node.tagName), "DIV");
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true, pathname);

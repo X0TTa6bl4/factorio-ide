@@ -89,8 +89,7 @@ test("на девяти адресах одно меню и относитель
         } else {
           const menuRoot = page.locator("[data-topbar-menu]");
           assert.equal(await page.getByRole("link", { name: "Документация" }).count(), 1, pathname);
-          assert.equal(await menuRoot.getByRole("button", { name: "Сохранить" }).count(), 1, pathname);
-          assert.equal(await menuRoot.getByRole("button", { name: "Загрузить" }).count(), 1, pathname);
+          assert.equal(await menuRoot.getByRole("button", { name: "Проекты" }).count(), 1, pathname);
           assert.equal(await menuRoot.getByRole("button", { name: "Очистить проект" }).count(), 1, pathname);
         }
         const iconHidden = await page.locator("[data-topbar-menu] summary svg").getAttribute("aria-hidden");

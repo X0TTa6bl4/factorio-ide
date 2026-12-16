@@ -9,9 +9,9 @@ import {
   encodeWorkbenchProject,
   projectIdentityStorageKey,
 } from "../../src/project-identity.js";
+import { openCloudSettings, closeSettings } from "./settings-screen-helpers.mjs";
 import { CONFIGURATION_EXAMPLE } from "../../src/config-editor.js";
 import { packWorkbench } from "../../src/draft-store.js";
-import { openCloudSettings } from "./settings-screen-helpers.mjs";
 
 const require = createRequire(process.env.F_LOGIC_DEV_PACKAGE ?? "/opt/f-logic-dev/package.json");
 const { chromium } = require("playwright");
@@ -171,21 +171,44 @@ async function openEditor(context) {
   return page;
 }
 
+async function openProjects(page) {
+  await page.locator("[data-topbar-menu] summary").click();
+  await page.locator("[data-open-projects]").click();
+  await page.locator("[data-drive-projects]").waitFor();
+}
+
+async function dismissProjectSwitchPrompts(page) {
+  await page.waitForTimeout(200);
+  const discard = page.getByRole("button", { name: "Заменить без сохранения" });
+  if (await discard.isVisible().catch(() => false)) {
+    await discard.click();
+    return;
+  }
+  const confirm = page.locator("dialog[data-app-dialog='confirm'] #app-confirm-ok");
+  if (await confirm.isVisible().catch(() => false)) {
+    await confirm.click();
+  }
+}
+
+async function connectDrive(page) {
+  await openCloudSettings(page);
+  await page.locator("[data-cloud-connect]").click();
+  await page.waitForFunction(() => document.querySelector("[data-cloud-folder-link]:not([hidden])"));
+  await closeSettings(page);
+}
+
 test("список показывает одноимённые файлы и открывает выбранный", async () => {
   const context = await browser.newContext({ viewport: { width: 1100, height: 900 } });
   await installDriveFetchStub(context);
   const page = await openEditor(context);
-  await openCloudSettings(page);
-  await page.locator("[data-cloud-connect]").click();
-  await page.waitForFunction(() => document.querySelector("[data-cloud-open-list] button"));
-  const labels = await page.locator("[data-cloud-open-item]").allTextContents();
+  await connectDrive(page);
+  await openProjects(page);
+  await page.waitForFunction(() => document.querySelector("[data-drive-list] button"));
+  const labels = await page.locator(".fl-drive-projects__open").allTextContents();
   assert.equal(labels.length, 3);
   assert.notEqual(labels[0], labels[1]);
-  await page.locator("[data-cloud-open-item][data-file-id='file-b']").click();
-  await page
-    .locator("dialog[data-app-dialog='confirm'] #app-confirm-ok")
-    .click({ timeout: 15_000 })
-    .catch(() => {});
+  await page.locator(".fl-drive-projects__open[data-file-id='file-b']").click();
+  await dismissProjectSwitchPrompts(page);
   await page.waitForFunction(() => {
     const raw = localStorage.getItem("f-logic.draft.v1:/:workbench");
     return raw && raw.includes("beta-branch");
@@ -202,10 +225,11 @@ test("невалидный файл не меняет черновик", async (
   const page = await openEditor(context);
   const draftKey = "f-logic.draft.v1:/:workbench";
   const before = await page.evaluate((key) => localStorage.getItem(key), draftKey);
-  await openCloudSettings(page);
-  await page.locator("[data-cloud-connect]").click();
-  await page.locator("[data-cloud-open-item][data-file-id='file-bad']").click();
-  await page.waitForFunction(() => document.querySelector("[data-cloud-open-notice]")?.textContent?.length > 0);
+  await connectDrive(page);
+  await openProjects(page);
+  await page.locator(".fl-drive-projects__open[data-file-id='file-bad']").click();
+  await dismissProjectSwitchPrompts(page);
+  await page.waitForFunction(() => document.querySelector("[data-drive-projects-notice]:not([hidden])")?.textContent?.length > 0);
   const after = await page.evaluate((key) => localStorage.getItem(key), draftKey);
   assert.equal(after, before);
   await context.close();

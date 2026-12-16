@@ -6,7 +6,6 @@ import { createRequire } from "node:module";
 import { startServer } from "../../dev/server.mjs";
 import { driveBindingStorageKey } from "../../src/drive-binding.js";
 import { driveTokenStorageKey } from "../../src/google-drive-connection.js";
-import { projectIdentityStorageKey } from "../../src/project-identity.js";
 import { openCloudSettings } from "./settings-screen-helpers.mjs";
 
 const require = createRequire(process.env.F_LOGIC_DEV_PACKAGE ?? "/opt/f-logic-dev/package.json");
@@ -129,35 +128,26 @@ test("отмена выбора папки не меняет сохранённ�
   await context.close();
 });
 
-test("открытый проект показывает состояние синхронизации", async () => {
+test("шапка редактора показывает имя и состояние черновика", async () => {
   const context = await browser.newContext({ viewport: { width: 1100, height: 900 } });
   await installSuccessStub(context);
   const page = await openEditor(context);
-  await openCloudSettings(page);
-  await page.locator("[data-project-local-status]").waitFor();
-  assert.match(await page.locator("[data-project-local-status]").innerText(), /Локально/);
-  assert.match(await page.locator("[data-project-cloud-status]").innerText(), /Google Диск/);
+  await page.waitForFunction(() => {
+    const name = document.querySelector("[data-project-chrome-name]")?.textContent?.trim() ?? "";
+    const meta = document.querySelector("[data-project-chrome-meta]")?.textContent ?? "";
+    return name.length > 0 && meta.includes("Локальный черновик");
+  });
   await context.close();
 });
 
-test("имя проекта и переключатель синхронизации сохраняются локально", async () => {
+test("раздел облако без списка проектов и галочки синхронизации", async () => {
   const context = await browser.newContext({ viewport: { width: 1100, height: 900 } });
   await installSuccessStub(context);
   const page = await openEditor(context);
   await openCloudSettings(page);
-  await page.locator("[data-project-name]").fill("Склад Петли");
-  await page.locator("[data-project-name]").dispatchEvent("change");
-  await page.locator("[data-project-sync]").check();
-  const key = projectIdentityStorageKey("/");
-  await page.waitForFunction((storageKey) => {
-    const raw = localStorage.getItem(storageKey);
-    return raw && raw.includes("Склад Петли") && raw.includes('"syncEnabled":true');
-  }, key);
-  await page.reload();
-  await page.goto(`http://127.0.0.1:${port}/#settings/cloud`);
-  await page.locator("[data-project-name]").waitFor();
-  assert.equal(await page.locator("[data-project-name]").inputValue(), "Склад Петли");
-  assert.equal(await page.locator("[data-project-sync]").isChecked(), true);
+  assert.equal(await page.locator("[data-cloud-open]").count(), 0);
+  assert.equal(await page.locator("[data-project-sync]").count(), 0);
+  assert.equal(await page.locator("[data-project-name]").count(), 0);
   await context.close();
 });
 
