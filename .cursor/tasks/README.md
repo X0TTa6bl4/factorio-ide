@@ -11,7 +11,7 @@
 
 ## Текущие эпики и задачи
 
-- [Проекты в Google Drive](0018-epic-_-google-drive-projects/0000-google-drive-projects.md) — эпик 0018, `planned`. Осталась подготовка тестового окружения на GitHub Pages для проверки сохранения и загрузки. [Результаты 0006](0018-epic-_-google-drive-projects/0006-task-_-drive-acceptance/media/epic-verification.md).
+- [Проекты в Google Drive](0018-epic-_-google-drive-projects/0000-google-drive-projects.md) — эпик 0018, `planned`. Запланирована [переработка работы с файлами](0018-epic-_-google-drive-projects/0010-task-_-drive-project-files/0000-drive-project-files.md). [Результаты 0006](0018-epic-_-google-drive-projects/0006-task-_-drive-acceptance/media/epic-verification.md).
 
 - [Железнодорожная диспетчеризация на обычных комбинаторах](0019-epic-_-rail-dispatch-combinators/0000-rail-dispatch-combinators.md) — эпик 0019, `planned`, исполнитель Composer.
 
