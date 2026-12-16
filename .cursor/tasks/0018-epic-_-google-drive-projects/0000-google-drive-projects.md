@@ -34,6 +34,7 @@ updated: 2026-12-16
 | [0008 · Настройка Google Cloud для GitHub Pages](0008-task-_-drive-cloud-setup/0000-drive-cloud-setup.md) | Выполнено. Браузерные параметры подготовлены для 0009. |
 | [0009 · Публикация конфигурации облака на GitHub Pages](0009-task-_-drive-pages-config/0000-drive-pages-config.md) | Выполнено после 0008. |
 | [0010 · Работа с файлами из меню «Проекты»](0010-task-_-drive-project-files/0000-drive-project-files.md) | После первого выпуска 0001–0009. Замена файловых сценариев, один локальный черновик и модальное разрешение конфликтов. |
+| [0011 · Исправить блокировку модальных окон](0011-task-_-page-dialog-interaction/0000-page-dialog-interaction.md) | После 0010. Общий механизм модалок и регрессии открытия, удаления и импорта проектов. |
 
 Реализация 0001–0007, настройка Google Cloud в 0008 и публикация конфигурации в 0009 завершены. Конфигурация на [GitHub Pages](https://x0tta6bl4.github.io/factorio-ide/#settings/cloud) готова; сохранение и загрузку с тестовым аккаунтом проверяет пользователь (см. [0009/media/verification.md](0009-task-_-drive-pages-config/media/verification.md)).
 
