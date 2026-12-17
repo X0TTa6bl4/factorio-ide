@@ -4,21 +4,26 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { EventCombinator, Signal } from "../../../src/index.js";
 import { runPrepare } from "../../../src/scenario.js";
-import { decodeDraftFile, encodeDraftFile } from "../../../src/draft-store.js";
+import { decodeDraftFile, encodeDraftFile, packWorkbench } from "../../../src/draft-store.js";
 import {
   compareWirePlans,
   compileProjectSections,
   createSectionRun,
+  previewEditorTopology,
   previewSectionWires,
+  previewTypeChange,
   projectWireCatalog,
   resolveSectionWire,
   sectionSourceKey,
+  stabilizeNetworkRecords,
 } from "../../../src/section-compile.js";
+import { editorTopologyForRevision } from "../../../src/editor-topology.js";
 import {
   declareDraftNetwork,
   focusDraftSection,
   moveDraftNode,
   normalizeDraftSnapshot,
+  removeDraftNode,
   retypeDraftSection,
 } from "../../../src/project-sections.js";
 import { projectWireScope } from "../../../src/wire-scope.js";
@@ -272,6 +277,7 @@ test("два глобальных раздела сразу складывают
   const red = wireOf(compiled, "s2", "red_1");
   assert.equal(green.wire.scope, "global");
   assert.deepEqual(green.wire.sections, ["s1", "s2"]);
+  assert.equal(green.wire.ownerSectionId, "s1");
   assert.notEqual(green.wire.id, red.wire.id);
   assert.equal(red.wire.color, "red");
   const simulation = await compiled.circuit.createSimulation();
@@ -296,7 +302,8 @@ test("привязка события создаёт провод, просмо�
   assert.equal(compiled.ok, true, compiled.diagnostics.map((item) => item.message).join("\n"));
   const shared = wireOf(compiled, "s2", "green_1");
   assert.equal(shared.wire.scope, "global");
-  assert.deepEqual(shared.wire.sections, ["s1"]);
+  assert.deepEqual(shared.wire.sections, ["s1", "s2"]);
+  assert.equal(shared.wire.ownerSectionId, "s1");
   assert.equal(compiled.plan.wires.some((wire) => wire.name === "red_9"), false);
   assert.equal(compiled.events[0].bindings[0].port, "green_1");
   assert.equal(compiled.events[0].bindings[0].networkId, shared.wire.id);
@@ -1001,3 +1008,432 @@ test("поздний Worker после очистки не публикует п
   assert.equal(restarted.applied, true);
   assert.equal(run.publication.tick, 0);
 });
+
+function emptyConstant(name, wire) {
+  const port = wire.startsWith("green") ? "green_output" : "red_output";
+  return `constant ${name} = new Constant({
+  enabled: true,
+  ${port}: ${wire},
+  signals: []
+})`;
+}
+
+test("владелец глобальной сети стабилен, второй глобальный раздел и резерв не переназначают", async () => {
+  const tree = [
+    section({ id: "s1", type: "global-section", name: "Dispatch", scheme: emptyConstant("stub", "green_1") }),
+    section({ id: "s3", type: "global-section", name: "Reserve", scheme: constant("hold", "green_1", 9) }),
+    section({ id: "s2", type: "section", name: "Depot", scheme: constant("depot", "green_1", 4) }),
+    section({ id: "s4", type: "section", name: "Station", scheme: constant("station", "green_1", 5) }),
+  ];
+  const snapshot = normalizeDraftSnapshot({
+    scheme: tree[1].scheme,
+    scenario: scenario(),
+    active: "s1",
+    tree,
+  });
+  assert.ok(snapshot);
+  const plan = compileProjectSections(snapshot, { seed: 2 });
+  assert.equal(plan.ok, true, plan.diagnostics.map((item) => item.message).join("\n"));
+  const wire = plan.plan.wires.find((item) => item.name === "green_1" && item.scope === "global");
+  assert.ok(wire);
+  assert.equal(wire.ownerSectionId, "s1");
+  assert.equal(resolveSectionWire(snapshot, "s2", "green_1").id, wire.id);
+  assert.equal(resolveSectionWire(snapshot, "s4", "green_1").id, wire.id);
+
+  const shuffled = moveDraftNode(snapshot, "s1", null, 0);
+  const again = compileProjectSections(shuffled, { seed: 2 });
+  assert.equal(again.plan.wires.find((item) => item.name === "green_1").ownerSectionId, "s1");
+});
+
+test("удаление объявления оставляет запись и диагностику, очистка снимает сеть", () => {
+  const declared = project([
+    section({ id: "s1", type: "global-section", name: "Dispatch", scheme: constant("feed", "green_1", 3) }),
+    section({
+      id: "s2",
+      type: "section",
+      name: "Station",
+      scheme: constant("pick", "red_1", 1, "signal_B"),
+      scenario: scenario("const seen = Network.green_1;\n"),
+    }),
+  ], "s1");
+  const stored = stabilizeNetworkRecords(declared);
+  const stripped = {
+    ...focusDraftSection(stored, "s1"),
+    scheme: eventText("idle"),
+    scenario: scenario(),
+    tree: stored.tree,
+  };
+  const preview = previewSectionWires(stripped);
+  const wire = preview.plan.wires.find((item) => item.name === "green_1" && item.scope === "global");
+  assert.ok(wire);
+  assert.equal(wire.declared, false);
+  assert.equal(
+    preview.diagnostics.some((item) => item.code === "undeclared-global-network" && item.message === "Глобальная сеть green_1 не объявлена"),
+    true,
+  );
+  const packed = packWorkbench(stripped);
+  assert.ok(packed);
+  const owner = findNode(packed.tree, "s1");
+  assert.ok(owner.networks?.some((item) => item.name === "green_1"));
+
+  const cleared = normalizeDraftSnapshot({
+    ...focusDraftSection(stripped, "s2"),
+    scheme: constant("pick", "red_1", 1, "signal_B"),
+    scenario: scenario(),
+  });
+  const empty = stabilizeNetworkRecords(cleared);
+  assert.ok(empty);
+  const node = findNode(empty.tree, "s1");
+  assert.equal(Object.hasOwn(node, "networks"), false);
+});
+
+test("миграция выбирает верхний глобальный раздел в порядке дерева и сохраняет ID", () => {
+  const tree = [
+    section({ id: "s9", type: "global-section", name: "Lower", scheme: constant("low", "green_1", 2) }),
+    section({ id: "s2", type: "global-section", name: "Upper", scheme: constant("high", "green_1", 3) }),
+    section({ id: "s3", type: "section", name: "Use", scheme: "", scenario: scenario("const x = Network.green_1;\n") }),
+  ];
+  const snapshot = normalizeDraftSnapshot({ scheme: tree[1].scheme, scenario: scenario(), active: "s2", tree });
+  const first = previewSectionWires(snapshot);
+  const wire = first.plan.wires.find((item) => item.name === "green_1" && item.scope === "global");
+  assert.equal(wire.ownerSectionId, "s9");
+  const saved = stabilizeNetworkRecords(snapshot);
+  assert.equal(findNode(saved.tree, "s9").networks[0].ownerSectionId, "s9");
+  const encoded = decodeDraftFile(encodeDraftFile(saved));
+  assert.equal(encoded.ok, true);
+  const reopened = previewSectionWires(encoded.snapshot);
+  assert.equal(reopened.plan.wires.find((item) => item.name === "green_1").ownerSectionId, "s9");
+  const moved = moveDraftNode(encoded.snapshot, "s9", null, 0);
+  const persisted = previewSectionWires(moved);
+  assert.equal(persisted.plan.wires.find((item) => item.name === "green_1").ownerSectionId, "s9");
+});
+
+test("legacy-сеть только в networks без порта даёт необъявленную глобальную диагностику", () => {
+  const snapshot = project([
+    section({
+      id: "s1",
+      type: "global-section",
+      name: "Dispatch",
+      scheme: eventText("idle"),
+      networks: [{ name: "green_1", color: "green" }],
+    }),
+    section({
+      id: "s2",
+      type: "section",
+      name: "Station",
+      scheme: constant("feed", "red_1", 1, "signal_B"),
+      scenario: scenario("const link = Network.green_1;\n"),
+    }),
+  ], "s2");
+  const preview = previewSectionWires(snapshot);
+  const wire = preview.plan.wires.find((item) => item.name === "green_1");
+  assert.equal(wire.scope, "global");
+  assert.equal(wire.declared, false);
+  assert.equal(
+    preview.diagnostics.some((item) => item.message === "Глобальная сеть green_1 не объявлена" && item.sectionId === "s2"),
+    true,
+  );
+  const fixed = normalizeDraftSnapshot({
+    ...focusDraftSection(snapshot, "s1"),
+    scheme: `${eventText("idle")}\n${constant("feed", "green_1", 1)}`,
+  });
+  const healed = previewSectionWires(fixed);
+  assert.equal(healed.diagnostics.some((item) => item.code === "undeclared-global-network"), false);
+});
+
+test("невалидный глобальный раздел не сбрасывает сохранённого владельца", () => {
+  const base = project([
+    section({
+      id: "s1",
+      type: "global-section",
+      name: "Dispatch",
+      scheme: constant("feed", "green_1", 1),
+      networks: [{ name: "green_1", color: "green", ownerSectionId: "s1" }],
+    }),
+    section({
+      id: "s2",
+      type: "section",
+      name: "Station",
+      scheme: constant("pick", "green_1", 2),
+      scenario: scenario("const x = Network.green_1;\n"),
+    }),
+  ], "s1");
+  const broken = {
+    ...focusDraftSection(base, "s1"),
+    scheme: "constant broken = new Constant({\n  green_output: green_1",
+  };
+  const preview = previewSectionWires(broken);
+  const wire = preview.plan.wires.find((item) => item.name === "green_1" && item.scope === "global");
+  assert.ok(wire);
+  assert.equal(wire.ownerSectionId, "s1");
+  assert.equal(resolveSectionWire(broken, "s2", "Network.green_1")?.scope, "global");
+  const packed = packWorkbench(stabilizeNetworkRecords(broken));
+  assert.ok(packed);
+  const kept = packed.tree.find((node) => node.id === "s1");
+  assert.equal(kept.networks?.find((item) => item.name === "green_1")?.ownerSectionId, "s1");
+});
+
+test("битый порт не-владельца не локализует сеть с записью владельца", () => {
+  const snapshot = project([
+    section({
+      id: "s1",
+      type: "global-section",
+      name: "Dispatch",
+      scheme: eventText("idle"),
+      networks: [{ name: "green_1", color: "green", ownerSectionId: "s1" }],
+    }),
+    section({
+      id: "s2",
+      type: "section",
+      name: "Station",
+      scheme: "constant broken = new Constant({\n  green_output: green_1,",
+      scenario: scenario(),
+    }),
+  ], "s2");
+  const preview = previewSectionWires(snapshot);
+  const wire = preview.plan.wires.find((item) => item.name === "green_1");
+  assert.equal(wire?.scope, "global", JSON.stringify(preview.plan.wires));
+  assert.equal(wire?.ownerSectionId, "s1");
+  assert.equal(resolveSectionWire(snapshot, "s2", "green_1")?.scope, "global");
+  assert.equal(
+    preview.diagnostics.some((item) => item.code === "undeclared-global-network" && item.field === "green_output"),
+    true,
+  );
+  const packed = packWorkbench(normalizeDraftSnapshot(snapshot));
+  assert.ok(packed);
+  assert.equal(findNode(packed.tree, "s1").networks?.[0]?.ownerSectionId, "s1");
+});
+
+test("необъявленная глобальная сеть диагностируется на порту constant", () => {
+  const snapshot = project([
+    section({
+      id: "s1",
+      type: "global-section",
+      name: "Dispatch",
+      scheme: eventText("idle"),
+      networks: [{ name: "green_1", color: "green", ownerSectionId: "s1" }],
+    }),
+    section({
+      id: "s2",
+      type: "section",
+      name: "Station",
+      scheme: constant("pick", "green_1", 2),
+      scenario: scenario(),
+    }),
+  ], "s2");
+  const preview = previewSectionWires(snapshot);
+  const code = preview.diagnostics.find((item) => (
+    item.code === "undeclared-global-network"
+    && item.sectionId === "s2"
+    && item.view === "code"
+    && item.field === "green_output"
+  ));
+  assert.ok(code, preview.diagnostics.map((item) => item.message).join("\n"));
+  assert.match(code.message, /Глобальная сеть green_1 не объявлена/);
+});
+
+test("смена типа владельца оставляет сеть глобальной и показывает её в предпросмотре", () => {
+  const snapshot = project([
+    section({
+      id: "s1",
+      type: "global-section",
+      name: "Dispatch",
+      scheme: constant("feed", "green_1", 1),
+      networks: [{ name: "green_1", color: "green", ownerSectionId: "s1" }],
+    }),
+    section({
+      id: "s2",
+      type: "section",
+      name: "Station",
+      scheme: constant("pick", "green_2", 1),
+      scenario: scenario("const x = Network.green_1;\n"),
+    }),
+  ], "s1");
+  const preview = previewTypeChange(snapshot, "s1", "section");
+  assert.equal(preview.ok, true);
+  const stayed = preview.groups.stayGlobal.find((row) => row.name === "green_1");
+  assert.ok(stayed);
+  const retyped = retypeDraftSection(snapshot, "s1", "section");
+  const after = previewSectionWires(retyped);
+  const wire = after.plan.wires.find((item) => item.name === "green_1");
+  assert.equal(wire.scope, "global");
+  assert.equal(wire.ownerSectionId, "s1");
+  assert.equal(wire.declared, false);
+  assert.equal(
+    after.diagnostics.some((item) => item.code === "undeclared-global-network" && item.sectionId === "s2"),
+    true,
+  );
+  assert.equal(resolveSectionWire(retyped, "s2", "Network.green_1")?.scope, "global");
+});
+
+test("удаление раздела-владельца не локализует оставшиеся ссылки", () => {
+  const snapshot = stabilizeNetworkRecords(project([
+    section({
+      id: "s1",
+      type: "global-section",
+      name: "Dispatch",
+      scheme: constant("feed", "green_1", 1),
+    }),
+    section({
+      id: "s2",
+      type: "section",
+      name: "Station",
+      scheme: constant("pick", "red_1", 1, "signal_B"),
+      scenario: scenario("const x = Network.green_1;\n"),
+    }),
+  ], "s1"));
+  const removed = removeDraftNode(snapshot, "s1");
+  const preview = previewSectionWires(removed);
+  const wire = preview.plan.wires.find((item) => item.name === "green_1");
+  assert.equal(wire?.scope, "global");
+  assert.equal(wire?.ownerSectionId, "s1");
+  assert.equal(wire?.declared, false);
+  assert.equal(resolveSectionWire(removed, "s2", "Network.green_1")?.scope, "global");
+  assert.equal(
+    preview.diagnostics.some((item) => item.code === "undeclared-global-network" && item.sectionId === "s2"),
+    true,
+  );
+});
+
+test("топология редактора доступна без Worker и после сброса прогона", async () => {
+  const snapshot = project([
+    section({ id: "s1", type: "section", name: "North", scheme: constant("north", "green_1", 3) }),
+    section({ id: "s2", type: "section", name: "South", scheme: constant("south", "red_1", 4, "signal_B") }),
+  ], "s1");
+  const idle = previewEditorTopology(snapshot);
+  assert.equal(idle.revision, sectionSourceKey(snapshot));
+  assert.equal(idle.networks.length >= 2, true);
+  assert.equal(idle.connections.length >= 2, true);
+  assert.equal(idle.combinatorIndex?.entries?.length, 2);
+  const run = createSectionRun({ seed: 1 });
+  assert.equal((await run.launch(snapshot)).applied, true);
+  await run.abandon();
+  assert.equal(run.combinatorIndex, null);
+  const again = previewEditorTopology(snapshot);
+  assert.deepEqual(
+    again.connections.map((item) => item.blockLabel),
+    idle.connections.map((item) => item.blockLabel),
+  );
+});
+
+test("вход и выход одного блока на одной сети дают одну строку подключения", () => {
+  const source = `constant feed = new Constant({
+  enabled: true,
+  red_output: red_1,
+  signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]
+})
+Arithmetic({
+  red_input: red_1,
+  red_output: red_1,
+  left_operand: { constant: 1 },
+  right_operand: { constant: 2 },
+  operation: Arithmetic.Operation.SUM,
+  return: Signal.Signals.signal_A
+})`;
+  const snapshot = project([section({ id: "s1", type: "section", name: "Main", scheme: source })], "s1");
+  const preview = previewEditorTopology(snapshot);
+  const wire = preview.networks.find((item) => item.name === "red_1");
+  const rows = preview.connections.filter((item) => item.networkId === wire.id);
+  assert.equal(rows.length, 2);
+  const bridge = rows.find((item) => item.directionLabel === "Вход · Выход");
+  assert.ok(bridge);
+  assert.deepEqual(bridge.directions, ["in", "out"]);
+});
+
+test("событие с двумя привязками группирует направления в одной строке", () => {
+  const scheme = eventText("bridge");
+  const book = {
+    migrated: true,
+    selected: "d1",
+    pending: null,
+    legacy: null,
+    blocks: [{
+      id: "d1",
+      name: "bridge",
+      source: "export class Bridge extends EventCombinator { main() {} }",
+      stateEdit: null,
+      bindings: [
+        { id: "b1", direction: "in", port: "green_1", networkId: "n1", network: "green_1", color: "green" },
+        { id: "b2", direction: "out", port: "green_2", networkId: "n2", network: "green_2", color: "green" },
+      ],
+    }],
+    nextBinding: 3,
+    seenNetworks: [],
+    choice: null,
+  };
+  const snapshot = project([section({
+    id: "s1",
+    type: "section",
+    name: "Events",
+    scheme,
+    scenario: scenario(),
+    book,
+  })], "s1");
+  const preview = previewEditorTopology(snapshot);
+  const rows = preview.connections.filter((item) => item.view === "events");
+  assert.equal(rows.length, 2);
+  const grouped = rows.find((item) => item.blockLabel === "bridge" && item.directions.length === 1);
+  assert.ok(grouped);
+  assert.equal(grouped.directionLabel, grouped.directions[0] === "in" ? "Вход" : "Выход");
+});
+
+test("одноимённые локальные сети различаются в топологии", () => {
+  const snapshot = project([
+    section({ id: "s1", type: "section", name: "North", scheme: constant("north", "green_1", 1) }),
+    section({ id: "s2", type: "section", name: "South", scheme: constant("south", "green_1", 2) }),
+  ], "s1");
+  const preview = previewEditorTopology(snapshot);
+  const wires = preview.networks.filter((item) => item.name === "green_1");
+  assert.equal(wires.length, 2);
+  assert.notEqual(wires[0].id, wires[1].id);
+  assert.deepEqual(new Set(preview.connections.map((item) => item.networkId)), new Set(wires.map((item) => item.id)));
+});
+
+test("после переименования блока адрес и ревизия топологии обновляются", () => {
+  const before = project([section({ id: "s1", type: "section", name: "Hub", scheme: constant("feed", "green_1", 1) })], "s1");
+  const first = previewEditorTopology(before);
+  const link = first.connections[0];
+  assert.equal(link.address.blockName, "feed");
+  assert.equal(editorTopologyForRevision(first, sectionSourceKey(before)), first);
+  const after = project([section({ id: "s1", type: "section", name: "Hub", scheme: constant("pump", "green_1", 1) })], "s1");
+  const second = previewEditorTopology(after);
+  assert.notEqual(sectionSourceKey(before), sectionSourceKey(after));
+  assert.equal(editorTopologyForRevision(first, sectionSourceKey(after)), null);
+  const moved = second.connections[0];
+  assert.equal(moved.address.blockName, "pump");
+  assert.equal(after.scheme.includes("feed"), false);
+  assert.equal(after.scheme.includes("pump"), true);
+  assert.ok(moved.range.start >= 0);
+  assert.equal(after.scheme.slice(moved.range.start, moved.range.end).includes("pump"), true);
+});
+
+test("previewSectionWires отдаёт индекс и топологию без сборки Circuit", () => {
+  const scheme = `Arithmetic({
+  green_output: green_1,
+  left_operand: { constant: 1 },
+  right_operand: { constant: 2 },
+  operation: Arithmetic.Operation.SUM,
+  return: Signal.Signals.signal_A
+})
+Decider({
+  green_input: green_1,
+  green_output: green_2,
+  conditions: [{
+    left_operand: { red: false, green: true, signal: Signal.Signals.signal_A },
+    right_operand: { constant: 0 },
+    operation: Decider.Operation.GT
+  }],
+  when_true: [{ red: false, green: true, signal: Signal.Signals.signal_B }]
+})
+Constant({
+  enabled: true,
+  green_output: green_2,
+  signals: [{ signal: Signal.Signals.signal_C, constant: 3 }]
+})`;
+  const snapshot = project([section({ id: "s1", type: "section", name: "Only", scheme })], "s1");
+  const preview = previewSectionWires(snapshot);
+  assert.equal(preview.circuit, null);
+  assert.equal(preview.combinatorIndex?.entries?.length, 3);
+  assert.equal(preview.editorTopology?.connections?.length >= 3, true);
+});
+

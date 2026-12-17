@@ -28,6 +28,7 @@ export {
   compileProjectSections,
   countProjectSections,
   createSectionRun,
+  previewEditorTopology,
   previewSectionWires,
   previewTypeChange,
   projectWireCatalog,

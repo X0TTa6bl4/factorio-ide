@@ -1,5 +1,6 @@
 /** Автосохранение черновика редактора. Не хранит Worker, тик и историю прогона. Именованные схемы не читает и не удаляет. */
 
+import { stabilizeNetworkRecords } from "./section-compile.js";
 import { explainSectionNames, findTreeNode, normalizeDraftSnapshot } from "./project-sections.js";
 
 export const DRAFT_DELAY_MS = 400;
@@ -119,7 +120,11 @@ function canonTree(nodes) {
     if (!scenario || typeof node.scheme !== "string") return null;
     const section = { id: node.id, type: node.type, name: node.name, scheme: node.scheme, scenario };
     if (Array.isArray(node.networks) && node.networks.length > 0) {
-      section.networks = node.networks.map((item) => ({ name: item.name, color: item.color }));
+      section.networks = node.networks.map((item) => ({
+        name: item.name,
+        color: item.color,
+        ...(Object.hasOwn(item, "ownerSectionId") ? { ownerSectionId: item.ownerSectionId } : {}),
+      }));
     }
     if (Object.hasOwn(node, "book")) {
       const book = bookOf(node.book);
@@ -132,7 +137,7 @@ function canonTree(nodes) {
 }
 
 export function packWorkbench(snapshot) {
-  const normalized = normalizeDraftSnapshot(snapshot);
+  const normalized = stabilizeNetworkRecords(normalizeDraftSnapshot(snapshot));
   if (!normalized) return null;
   const tree = canonTree(normalized.tree);
   if (!tree) return null;

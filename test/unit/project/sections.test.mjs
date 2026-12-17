@@ -576,3 +576,25 @@ test("имя раздела уникально в PascalCase и адрес не 
   assert.match(decoded.message, /north station/);
   assert.match(decoded.message, /PascalCase/);
 });
+
+test("ownerSectionId глобальной сети проходит нормализацию и черновик", () => {
+  const scheme = "constant stub = new Constant({\n  enabled: true,\n  green_output: green_1,\n  signals: []\n})";
+  const snapshot = normalizeDraftSnapshot({
+    scheme,
+    scenario: scenario("const link = Network.green_1;\n"),
+    active: "s1",
+    tree: [{
+      id: "s1",
+      type: "global-section",
+      name: "Dispatch",
+      scheme,
+      scenario: scenario("const link = Network.green_1;\n"),
+      networks: [{ name: "green_1", color: "green", ownerSectionId: "s1" }],
+    }],
+  });
+  assert.ok(snapshot);
+  assert.equal(findTreeNode(snapshot.tree, "s1").networks[0].ownerSectionId, "s1");
+  const encoded = decodeDraftFile(encodeDraftFile(snapshot));
+  assert.equal(encoded.ok, true);
+  assert.equal(findTreeNode(encoded.snapshot.tree, "s1").networks[0].ownerSectionId, "s1");
+});

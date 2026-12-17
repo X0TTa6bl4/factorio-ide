@@ -239,8 +239,8 @@ test("глобальный signal-A собирает выходы +2 и +5 и н
   assert.equal(row.constant, 7);
   assert.deepEqual(row.sources, report.rows);
   assert.deepEqual(faces(report), [
-    { path: "Станции / North", label: "North.C1", port: "green_output", value: 2 },
-    { path: "Станции / South", label: "South.A1", port: "green_output", value: 5 },
+    { path: "Станции / North", label: "North.ready_north", port: "green_output", value: 2 },
+    { path: "Станции / South", label: "South.dispatch", port: "green_output", value: 5 },
   ]);
   assert.equal(report.rows.some((item) => item.label.includes("watch")), false);
   assert.equal(report.rows.some((item) => item.port === "red_output"), false);
@@ -255,7 +255,7 @@ test("глобальный signal-A собирает выходы +2 и +5 и н
     quality: redSignal.quality,
   });
   assert.deepEqual(faces(redReport), [
-    { path: "Станции / South", label: "South.A1", port: "red_output", value: 5 },
+    { path: "Станции / South", label: "South.dispatch", port: "red_output", value: 5 },
   ]);
   assert.equal(redReport.sum, redSignal.constant);
 
@@ -281,8 +281,8 @@ test("шаг меняет вклад +5 на −1, шаг назад и новы
   assert.equal(changed.total, 1);
   assert.equal(changed.sum, 1);
   assert.deepEqual(faces(changed), [
-    { path: "Станции / North", label: "North.C1", port: "green_output", value: 2 },
-    { path: "Станции / South", label: "South.A1", port: "green_output", value: -1 },
+    { path: "Станции / North", label: "North.ready_north", port: "green_output", value: 2 },
+    { path: "Станции / South", label: "South.dispatch", port: "green_output", value: -1 },
   ]);
 
   await run.back();
@@ -313,7 +313,7 @@ test("два Constant различимы, именованный выход со
   assert.equal(sameType.sum, sameType.total);
   assert.equal(sameType.total, 7);
   assert.equal(sameType.rows.length, 2);
-  assert.deepEqual(sameType.rows.map((row) => row.label), ["North.C2", "North.C3"]);
+  assert.deepEqual(sameType.rows.map((row) => row.label), ["North.C2", "North.marker"]);
   assert.equal(sameType.rows.some((row) => row.name === "marker"), true);
   assert.equal(sameType.rows.some((row) => row.name === null), true);
 
@@ -375,7 +375,7 @@ test("одноимённые локальные сети не смешивают
     quality: signal.quality,
   });
   assert.deepEqual(faces(report), [
-    { path: "North", label: "North.C1", port: "green_output", value: 3 },
+    { path: "North", label: "North.north", port: "green_output", value: 3 },
   ]);
   assert.equal(report.sum, 3);
 });
@@ -514,8 +514,8 @@ decider minus = new Decider({
   assert.equal(row.constant, 0);
   assert.equal(sourceSum(row), 0);
   assert.deepEqual(row.sources.map((item) => ({ label: item.label, port: item.port, value: item.value })), [
-    { label: "Test1.A1", port: "green_output", value: 1 },
-    { label: "Test2.D2", port: "green_output", value: -1 },
+    { label: "Test1.plus", port: "green_output", value: 1 },
+    { label: "Test2.minus", port: "green_output", value: -1 },
   ]);
   assert.equal(row.sources.every((item) => item.path.startsWith("Yard / ")), true);
   assert.equal(row.sources.every((item) => item.label.includes("Yard") === false), true);
@@ -573,12 +573,12 @@ test("качество и одноимённые сети не смешиваю�
   const normal = signalOn(global, "iron-plate", "normal");
   const rare = signalOn(global, "iron-plate", "rare");
   assert.equal(normal.constant, 1);
-  assert.deepEqual(normal.sources.map((item) => item.label), ["Qual1.C1"]);
+  assert.deepEqual(normal.sources.map((item) => item.label), ["Qual1.both"]);
   assert.equal(rare.constant, 0);
   assert.equal(sourceSum(rare), 0);
   assert.deepEqual(rare.sources.map((item) => ({ label: item.label, value: item.value })), [
-    { label: "Qual1.C1", value: 1 },
-    { label: "Qual2.C1", value: -1 },
+    { label: "Qual1.both", value: 1 },
+    { label: "Qual2.rare", value: -1 },
   ]);
 
   const locals = project([
@@ -615,12 +615,12 @@ constant down = new Constant({
   const cancelled = signalOn(alpha, "signal-A");
   assert.equal(cancelled.constant, 0);
   assert.deepEqual(cancelled.sources.map((item) => ({ label: item.label, value: item.value })), [
-    { label: "Alpha.C1", value: 1 },
-    { label: "Alpha.C2", value: -1 },
+    { label: "Alpha.down", value: -1 },
+    { label: "Alpha.up", value: 1 },
   ]);
   const kept = signalOn(beta, "signal-A");
   assert.equal(kept.constant, 4);
-  assert.deepEqual(kept.sources.map((item) => item.label), ["Beta.C1"]);
+  assert.deepEqual(kept.sources.map((item) => item.label), ["Beta.only"]);
   assert.equal(kept.sources.some((item) => item.label.startsWith("Alpha")), false);
 });
 
@@ -668,7 +668,7 @@ arithmetic twin = new Arithmetic({
   assert.equal(signalOn(findSignal(arithmetic, (item) => item.name === "green_1"), "signal-A"), null);
   assert.equal(signalOn(findSignal(arithmetic, (item) => item.name === "green_3"), "signal-A").sources[0].port, "green_output");
   assert.equal(signalOn(findSignal(arithmetic, (item) => item.name === "red_1"), "signal-A").sources[0].port, "red_output");
-  assert.equal(signalOn(findSignal(arithmetic, (item) => item.name === "green_3"), "signal-A").sources[0].label, "Hold.A3");
+  assert.equal(signalOn(findSignal(arithmetic, (item) => item.name === "green_3"), "signal-A").sources[0].label, "Hold.twin");
   await run.step();
   const first = run.publication;
   const green = findSignal(first, (item) => item.name === "green_1");
@@ -698,7 +698,7 @@ arithmetic twin = new Arithmetic({
   assert.equal(second.tick, 3);
   assert.equal(signalOn(findSignal(second, (item) => item.name === "green_1"), "signal-A"), null);
   assert.equal(signalOn(findSignal(second, (item) => item.name === "green_2"), "signal-A").constant, 8);
-  assert.equal(signalOn(findSignal(second, (item) => item.name === "green_3"), "signal-A").sources[0].label, "Hold.A3");
+  assert.equal(signalOn(findSignal(second, (item) => item.name === "green_3"), "signal-A").sources[0].label, "Hold.twin");
 
   await run.back();
   const restored = findSignal(run.publication, (item) => item.name === "green_1");

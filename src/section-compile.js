@@ -2,6 +2,7 @@
 
 import { compareText } from "./compare.js";
 import { indexCombinators } from "./combinator-index.js";
+import { buildEditorTopology } from "./editor-topology.js";
 import { buildPrepared, checkConfiguration } from "./config-check.js";
 import { describeNetworkSignals, signalContributors } from "./signal-contributors.js";
 import { Circuit } from "./circuit.js";
@@ -12,7 +13,7 @@ import { declaredFieldBindings, parseEventDeclarations, rewriteDeclarationHeader
 import { addressPrelude } from "./event-addresses.js";
 import { compileBoundSources, compileScenarioSource } from "./event-script.js";
 import { parseNetworkName } from "./network-document.js";
-import { focusDraftSection, isSectionName, retypeDraftSection } from "./project-sections.js";
+import { findTreeNode, focusDraftSection, isSectionName, retypeDraftSection } from "./project-sections.js";
 import { Signal } from "./signal-profile.js";
 
 const SECTION_TYPES = new Set(["section", "global-section"]);
@@ -154,7 +155,11 @@ function materialSections(snapshot) {
       scheme: typeof scheme === "string" ? scheme : "",
       book,
       scenario,
-      networks: listed.map((item) => ({ name: item?.name, color: item?.color })),
+      networks: listed.map((item) => ({
+        name: item?.name,
+        color: item?.color,
+        ...(Object.hasOwn(item ?? {}, "ownerSectionId") ? { ownerSectionId: item.ownerSectionId } : {}),
+      })),
     };
   });
   return { tree, sections };
@@ -378,6 +383,35 @@ function declaredUses(section) {
   return uses;
 }
 
+function sectionsInTreeOrder(tree) {
+  const ids = [];
+  walk(tree, (node) => {
+    if (SECTION_TYPES.has(node?.type)) ids.push(node.id);
+  });
+  return ids;
+}
+
+function savedNetworkOwners(tree) {
+  const owners = new Map();
+  walk(tree, (node) => {
+    if (!SECTION_TYPES.has(node?.type)) return;
+    for (const item of node.networks ?? []) {
+      const key = colorNameKey(item.color, item.name);
+      if (typeof item.ownerSectionId === "string" && !owners.has(key)) {
+        owners.set(key, item.ownerSectionId);
+      }
+    }
+  });
+  return owners;
+}
+
+function sortedByTreeOrder(ids, orderIndex) {
+  return [...ids].sort((left, right) => (
+    (orderIndex.get(left) ?? Number.MAX_SAFE_INTEGER) - (orderIndex.get(right) ?? Number.MAX_SAFE_INTEGER)
+    || compareId(left, right)
+  ));
+}
+
 function identStart(char) {
   return /[A-Za-z_$]/u.test(char ?? "");
 }
@@ -498,6 +532,132 @@ function nameInText(text, name) {
   return new RegExp(`(^|[^A-Za-z0-9_$])${escaped}(?![A-Za-z0-9_$])`, "u").test(text);
 }
 
+const PORT_FACE = {
+  red_input: { direction: "in", port: "Вход", color: "red" },
+  green_input: { direction: "in", port: "Вход", color: "green" },
+  red_output: { direction: "out", port: "Выход", color: "red" },
+  green_output: { direction: "out", port: "Выход", color: "green" },
+};
+
+function portNetworkMentions(text) {
+  const found = [];
+  const source = typeof text === "string" ? text : "";
+  for (const [field, face] of Object.entries(PORT_FACE)) {
+    const re = new RegExp(`${field}\\s*:\\s*((?:red|green)_[A-Za-z0-9_]+)`, "gu");
+    let match = re.exec(source);
+    while (match) {
+      const name = match[1];
+      const parsed = parseNetworkName(name);
+      if (parsed && parsed.color === face.color) {
+        found.push({ name, color: parsed.color, field });
+      }
+      match = re.exec(source);
+    }
+  }
+  return found;
+}
+
+function diagnoseUndeclaredGlobals(sections, tree, plan, diagnostics) {
+  const wires = (plan?.wires ?? []).filter((wire) => wire.scope === "global" && wire.declared === false);
+  if (wires.length === 0) return;
+  const byName = new Map(wires.map((wire) => [wire.name, wire]));
+  const schemeBroken = new Set();
+  for (const item of diagnostics) {
+    if (item.sectionId && item.view !== "events") schemeBroken.add(item.sectionId);
+  }
+  for (const section of sections) {
+    const path = sectionPath(tree, section.id);
+    const written = schemeBroken.has(section.id) ? section.scheme : "";
+    for (const source of scenarioTexts(section)) {
+      for (const mention of networkMentions(source.text)) {
+        const wire = byName.get(mention.name);
+        if (!wire) continue;
+        if (written && nameInText(written, mention.name)) continue;
+        diagnostics.push(issue(
+          section,
+          path,
+          source.text,
+          "undeclared-global-network",
+          `Глобальная сеть ${mention.name} не объявлена`,
+          {
+            view: "events",
+            range: mention.range,
+            block: source.block,
+            field: mention.name,
+            binding: "value",
+          },
+        ));
+      }
+    }
+    if (schemeBroken.has(section.id)) {
+      for (const use of portNetworkMentions(section.scheme)) {
+        const wire = byName.get(use.name);
+        if (!wire || wire.color !== use.color) continue;
+        diagnostics.push(issue(
+          section,
+          path,
+          section.scheme,
+          "undeclared-global-network",
+          `Глобальная сеть ${use.name} не объявлена`,
+          {
+            view: "code",
+            field: use.field,
+            block: use.field,
+          },
+        ));
+      }
+      continue;
+    }
+    const checked = checkConfiguration(section.scheme, "base");
+    for (const item of checked.prepared ?? []) {
+      if (item.kind === "event" || !item.config) continue;
+      const statement = statementOf(checked, item.name);
+      for (const [field, face] of Object.entries(PORT_FACE)) {
+        const value = item.config?.[field];
+        if (!value || value.__mark !== "network" || typeof value.name !== "string") continue;
+        const wire = byName.get(value.name);
+        if (!wire || wire.color !== face.color) continue;
+        diagnostics.push(issue(
+          section,
+          path,
+          section.scheme,
+          "undeclared-global-network",
+          `Глобальная сеть ${value.name} не объявлена`,
+          {
+            view: "code",
+            range: copyRange(statement?.object?.fields?.find((entry) => entry.name === field)?.range ?? statement?.range),
+            block: item.name ?? face.port,
+            field,
+          },
+        ));
+      }
+    }
+    for (const block of blocksOf(section.book)) {
+      if (!Array.isArray(block.bindings)) continue;
+      for (const binding of block.bindings) {
+        const name = wireNameOf(binding);
+        const wire = byName.get(name);
+        if (!wire) continue;
+        const event = checked.prepared.find((entry) => entry.kind === "event" && entry.name === block.name);
+        const statement = event ? statementOf(checked, event.name) : null;
+        diagnostics.push(issue(
+          section,
+          path,
+          section.scheme,
+          "undeclared-global-network",
+          `Глобальная сеть ${name} не объявлена`,
+          {
+            view: "events",
+            range: copyRange(statement?.range),
+            block: block.name ?? block.id ?? null,
+            field: block.name ?? null,
+          },
+        ));
+      }
+    }
+  }
+}
+
 function diagnoseNetworkMentions(sections, tree, plan, diagnostics) {
   const schemeBroken = new Set();
   for (const item of diagnostics) {
@@ -552,33 +712,117 @@ function emptyPlan() {
   return { globals: [], wires: [], devices: [], events: [] };
 }
 
-function buildPlan(bundles) {
-  const globalOwners = new Map();
-  const claimGlobal = (bundle, use) => {
-    if (bundle.section.type !== "global-section") return;
-    const key = colorNameKey(use.color, use.name);
-    const owners = globalOwners.get(key) ?? [];
-    if (!owners.includes(bundle.section.id)) owners.push(bundle.section.id);
-    globalOwners.set(key, owners);
-  };
-  for (const bundle of bundles) {
-    if (!bundle.valid || bundle.section.type !== "global-section") continue;
-    for (const use of bundle.uses) claimGlobal(bundle, use);
+function schemeBrokenSections(bundles) {
+  const broken = new Set();
+  for (const bundle of bundles ?? []) {
+    if (!bundle.valid) broken.add(bundle.section.id);
   }
-  for (const bundle of bundles) {
-    for (const use of declaredUses(bundle.section)) claimGlobal(bundle, use);
-  }
-  for (const owners of globalOwners.values()) owners.sort(compareId);
+  return broken;
+}
 
-  const globals = [...globalOwners.entries()].map(([key, sections]) => {
+function buildPlan(bundles, tree, sections) {
+  const order = sectionsInTreeOrder(tree);
+  const orderIndex = new Map(order.map((id, index) => [id, index]));
+  const schemeBroken = schemeBrokenSections(bundles);
+  const savedOwner = savedNetworkOwners(tree);
+  const declarations = new Map();
+  const references = new Map();
+
+  const noteReference = (sectionId, use) => {
+    const key = colorNameKey(use.color, use.name);
+    const refs = references.get(key) ?? new Set();
+    refs.add(sectionId);
+    references.set(key, refs);
+  };
+
+  const noteDeclaration = (sectionId, use) => {
+    const key = colorNameKey(use.color, use.name);
+    const decls = declarations.get(key) ?? new Set();
+    decls.add(sectionId);
+    declarations.set(key, decls);
+  };
+
+  for (const bundle of bundles) {
+    if (!bundle.valid) continue;
+    for (const use of bundle.uses) noteReference(bundle.section.id, use);
+    if (bundle.section.type !== "global-section") continue;
+    for (const use of bundle.uses) noteDeclaration(bundle.section.id, use);
+  }
+  for (const section of sections ?? []) {
+    for (const source of scenarioTexts(section)) {
+      for (const mention of networkMentions(source.text)) {
+        const parsed = parseNetworkName(mention.name);
+        if (!parsed) continue;
+        noteReference(section.id, { name: mention.name, color: parsed.color });
+      }
+    }
+    if (!schemeBroken.has(section.id)) continue;
+    for (const mention of networkMentions(section.scheme)) {
+      const parsed = parseNetworkName(mention.name);
+      if (!parsed) continue;
+      noteReference(section.id, { name: mention.name, color: parsed.color });
+    }
+    for (const use of portNetworkMentions(section.scheme)) {
+      noteReference(section.id, { name: use.name, color: use.color });
+    }
+  }
+
+  const globalKeys = new Set();
+  for (const [key, decls] of declarations) {
+    if (decls.size > 0) globalKeys.add(key);
+  }
+  for (const [key, ownerId] of savedOwner) {
+    const refs = references.get(key);
+    if (refs && refs.size > 0) globalKeys.add(key);
+    else if (schemeBroken.has(ownerId)) globalKeys.add(key);
+  }
+  walk(tree, (node) => {
+    if (node.type !== "global-section") return;
+    for (const item of node.networks ?? []) {
+      const key = colorNameKey(item.color, item.name);
+      const refs = references.get(key);
+      if (!refs || refs.size === 0) continue;
+      const declared = declarations.get(key);
+      const external = [...refs].some((id) => id !== node.id);
+      const hasPort = declared?.has(node.id);
+      if (external && !hasPort) globalKeys.add(key);
+    }
+  });
+  const owners = new Map();
+  for (const key of globalKeys) {
+    let owner = savedOwner.get(key);
+    if (!owner) {
+      const decls = sortedByTreeOrder(declarations.get(key) ?? [], orderIndex);
+      owner = decls[0];
+    }
+    if (!owner) {
+      walk(tree, (node) => {
+        if (owner || node.type !== "global-section") return;
+        if ((node.networks ?? []).some((item) => colorNameKey(item.color, item.name) === key)) owner = node.id;
+      });
+    }
+    if (owner) owners.set(key, owner);
+  }
+
+  const globals = [...owners.entries()].map(([key, ownerSectionId]) => {
     const split = key.indexOf("\u0000");
-    return { color: key.slice(0, split), name: key.slice(split + 1), sections };
+    const color = key.slice(0, split);
+    const name = key.slice(split + 1);
+    const refs = sortedByTreeOrder(references.get(key) ?? [], orderIndex);
+    const declared = (declarations.get(key) ?? new Set()).has(ownerSectionId);
+    return {
+      color,
+      name,
+      ownerSectionId,
+      declared,
+      sections: refs,
+    };
   }).sort((left, right) => compareText(left.color, right.color) || compareText(left.name, right.name));
 
   const localWires = [];
   const seenLocal = new Set();
   const claimLocal = (bundle, use) => {
-    if (globalOwners.has(colorNameKey(use.color, use.name))) return;
+    if (owners.has(colorNameKey(use.color, use.name))) return;
     const key = `${bundle.section.id}\u0000${colorNameKey(use.color, use.name)}`;
     if (seenLocal.has(key)) return;
     seenLocal.add(key);
@@ -606,6 +850,8 @@ function buildPlan(bundles) {
     scope: "global",
     color: wire.color,
     name: wire.name,
+    ownerSectionId: wire.ownerSectionId,
+    declared: wire.declared,
     sections: wire.sections.slice(),
     sectionId: null,
     engineName: wire.name,
@@ -623,6 +869,8 @@ function buildPlan(bundles) {
       scope: "local",
       color: wire.color,
       name: wire.name,
+      ownerSectionId: null,
+      declared: true,
       sections: [wire.sectionId],
       sectionId: wire.sectionId,
       engineName,
@@ -659,7 +907,14 @@ export function compareWirePlans(before, after) {
       : (afterWires.length > 0 ? "local" : "absent");
     const beforeSections = [...new Set(beforeWires.flatMap((wire) => wire.sections))].sort(compareId);
     const afterSections = [...new Set(afterWires.flatMap((wire) => wire.sections))].sort(compareId);
-    if (beforeScope === afterScope && sameList(beforeSections, afterSections) && beforeWires.length === afterWires.length) continue;
+    const beforeOwner = beforeWires.find((wire) => wire.scope === "global")?.ownerSectionId ?? null;
+    const afterOwner = afterWires.find((wire) => wire.scope === "global")?.ownerSectionId ?? null;
+    if (
+      beforeScope === afterScope
+      && sameList(beforeSections, afterSections)
+      && beforeWires.length === afterWires.length
+      && beforeOwner === afterOwner
+    ) continue;
     affected.push({
       color: entry.color,
       name: entry.name,
@@ -667,17 +922,12 @@ export function compareWirePlans(before, after) {
       after: afterScope,
       beforeSections,
       afterSections,
+      beforeOwner,
+      afterOwner,
     });
   }
   return affected;
 }
-
-const PORT_FACE = {
-  red_input: { direction: "in", port: "Вход", color: "red" },
-  green_input: { direction: "in", port: "Вход", color: "green" },
-  red_output: { direction: "out", port: "Выход", color: "red" },
-  green_output: { direction: "out", port: "Выход", color: "green" },
-};
 
 function sectionNames(tree) {
   const names = new Map();
@@ -756,7 +1006,7 @@ export function projectWireCatalog(snapshot, sectionId) {
         color: row.color,
         name: row.name,
         scope: shared ? "global" : "local",
-        owners: (shared?.sections ?? []).map((id) => ({
+        owners: (shared?.ownerSectionId ? [shared.ownerSectionId] : (shared?.sections ?? [])).map((id) => ({
           id,
           name: names.get(id) ?? id,
           path: sectionPath(inspected.tree, id),
@@ -784,7 +1034,7 @@ export function projectWireCatalog(snapshot, sectionId) {
       color: wire.color,
       name: wire.name,
       scope: wire.scope,
-      owners: (wire.sections ?? []).map((id) => ({
+      owners: (wire.ownerSectionId ? [wire.ownerSectionId] : (wire.sections ?? [])).map((id) => ({
         id,
         name: names.get(id) ?? id,
         path: sectionPath(inspected.tree, id),
@@ -889,18 +1139,50 @@ export function previewTypeChange(snapshot, sectionId, type) {
   }
   if (!drafted) return { ok: false, diagnostics: [], groups: blankTypeGroups(), message: "Тип раздела не меняется" };
   const after = previewSectionWires(drafted);
-  if (!after.ok) return { ok: false, diagnostics: after.diagnostics, groups: blankTypeGroups() };
+  const blocking = after.diagnostics.filter((item) => item.code !== "undeclared-global-network");
+  if (blocking.length > 0) return { ok: false, diagnostics: blocking, groups: blankTypeGroups() };
   const names = sectionNames(snapshot?.tree);
   const label = (id) => names.get(id) ?? id;
   const groups = blankTypeGroups();
+  const compared = new Set();
   for (const item of compareWirePlans(before.plan, after.plan)) {
+    compared.add(item.name);
     const sections = (item.after === "absent" ? item.beforeSections : item.afterSections).map(label);
     const row = { color: item.color, name: item.name, sections, others: [] };
     if (item.after === "global" && item.before !== "global") groups.becomeGlobal.push(row);
     else if (item.before === "global" && item.after !== "global") groups.becomeLocal.push(row);
     else if (item.before === "global" && item.after === "global") {
-      row.others = item.afterSections.filter((id) => id !== sectionId).map(label);
+      const owner = item.afterOwner ?? item.beforeOwner;
+      row.others = owner && owner !== sectionId
+        ? [label(owner)]
+        : item.afterSections.filter((id) => id !== sectionId).map(label);
       groups.stayGlobal.push(row);
+    }
+  }
+  for (const wire of after.plan.wires ?? []) {
+    if (wire.scope !== "global" || !wire.ownerSectionId || wire.ownerSectionId === sectionId) continue;
+    if (!before.plan.wires.some((item) => item.scope === "global" && item.name === wire.name)) continue;
+    if (compared.has(wire.name)) continue;
+    groups.stayGlobal.push({
+      color: wire.color,
+      name: wire.name,
+      sections: [label(wire.ownerSectionId)],
+      others: [label(wire.ownerSectionId)],
+    });
+  }
+  const beforeNode = findTreeNode(snapshot?.tree, sectionId);
+  const afterNode = findTreeNode(drafted?.tree, sectionId);
+  if (beforeNode?.type === "global-section" && afterNode?.type === "section") {
+    for (const wire of after.plan.wires ?? []) {
+      if (wire.scope !== "global" || wire.ownerSectionId !== sectionId) continue;
+      if (compared.has(wire.name)) continue;
+      groups.stayGlobal.push({
+        color: wire.color,
+        name: wire.name,
+        sections: (wire.sections ?? []).map(label),
+        others: [],
+      });
+      compared.add(wire.name);
     }
   }
   return { ok: true, diagnostics: [], groups };
@@ -925,7 +1207,11 @@ function sourceRecords(section) {
     timeoutMs: section.scenario.timeoutMs ?? "",
   } : null;
   const networks = (Array.isArray(section.networks) ? section.networks : [])
-    .map((item) => ({ name: item?.name ?? "", color: item?.color ?? "" }))
+    .map((item) => ({
+      name: item?.name ?? "",
+      color: item?.color ?? "",
+      ...(Object.hasOwn(item ?? {}, "ownerSectionId") ? { ownerSectionId: item.ownerSectionId } : {}),
+    }))
     .sort((left, right) => compareText(left.name, right.name) || compareText(left.color, right.color));
   return { blocks, scenario, networks };
 }
@@ -984,7 +1270,7 @@ function inspectSections(snapshot, options) {
       bundles.push({ section, path, checked, valid: false, uses: [], scripts: [], devices: [] });
       continue;
     }
-    const uses = [...portUses(checked), ...bindings.uses, ...declaredUses(section)];
+    const uses = [...portUses(checked), ...bindings.uses];
     bundles.push({
       section,
       path,
@@ -995,7 +1281,7 @@ function inspectSections(snapshot, options) {
       devices: checked.prepared,
     });
   }
-  const plan = buildPlan(bundles);
+  const plan = buildPlan(bundles, tree, sections);
   let deviceNumber = 1;
   const devices = [];
   const eventPlan = [];
@@ -1167,6 +1453,7 @@ function inspectSections(snapshot, options) {
   } else {
     plan.scripts = { ok: true, mode: "plain", blocks: [], moduleSource: "" };
   }
+  diagnoseUndeclaredGlobals(sections, tree, plan, diagnostics);
   diagnoseNetworkMentions(sections, tree, plan, diagnostics);
   return { diagnostics, plan, bundles, tree, revision: sectionSourceKey(snapshot ?? {}), eventPlan };
 }
@@ -1457,11 +1744,19 @@ function outputLinks(bundles, wires) {
 
 function publicPlan(plan) {
   return {
-    globals: plan.globals.map((wire) => ({ color: wire.color, name: wire.name, sections: wire.sections.slice() })),
+    globals: plan.globals.map((wire) => ({
+      color: wire.color,
+      name: wire.name,
+      ownerSectionId: wire.ownerSectionId ?? null,
+      declared: wire.declared !== false,
+      sections: wire.sections.slice(),
+    })),
     wires: plan.wires.map((wire) => ({
       scope: wire.scope,
       color: wire.color,
       name: wire.name,
+      ownerSectionId: wire.ownerSectionId ?? null,
+      declared: wire.declared !== false,
       sections: wire.sections.slice(),
       sectionId: wire.sectionId,
       engineName: wire.engineName,
@@ -1506,17 +1801,22 @@ function indexSections(bundles) {
   return sections;
 }
 
+function compileBlockingDiagnostics(diagnostics) {
+  return (diagnostics ?? []).filter((item) => item.code !== "undeclared-global-network");
+}
+
 function finish(inspected, options, circuit) {
   const plan = publicPlan(inspected.plan);
   const scripts = inspected.plan.scripts ?? { ok: true, mode: "plain", blocks: [], moduleSource: "" };
   return {
-    ok: inspected.diagnostics.length === 0 && Boolean(circuit || options.build === false),
+    ok: compileBlockingDiagnostics(inspected.diagnostics).length === 0 && Boolean(circuit || options.build === false),
     diagnostics: inspected.diagnostics,
     plan,
     comparison: options.previous ? compareWirePlans(options.previous, plan) : [],
     revision: inspected.revision,
     circuit,
-    combinatorIndex: circuit ? indexCombinators(indexSections(inspected.bundles), inspected.revision) : null,
+    combinatorIndex: indexCombinators(indexSections(inspected.bundles), inspected.revision),
+    editorTopology: buildEditorTopology(inspected, { listSections, sectionPath }),
     devices: plan.devices,
     events: plan.events,
     mode: scripts.mode ?? "plain",
@@ -1525,14 +1825,77 @@ function finish(inspected, options, circuit) {
   };
 }
 
+function networkRecordEntry(wire) {
+  return { name: wire.name, color: wire.color, ownerSectionId: wire.ownerSectionId };
+}
+
+function syncNetworkRecords(tree, plan) {
+  const live = new Map();
+  for (const wire of plan.wires ?? []) {
+    if (wire.scope !== "global" || !wire.ownerSectionId) continue;
+    live.set(colorNameKey(wire.color, wire.name), wire);
+  }
+  walk(tree, (node) => {
+    if (!SECTION_TYPES.has(node?.type) || !Array.isArray(node.networks)) return;
+    node.networks = node.networks.filter((item) => {
+      const key = colorNameKey(item.color, item.name);
+      const global = live.get(key);
+      if (Object.hasOwn(item, "ownerSectionId") || global) return global?.ownerSectionId === node.id;
+      return true;
+    });
+    if (node.networks.length === 0) delete node.networks;
+  });
+  for (const wire of live.values()) {
+    let owner = findTreeNode(tree, wire.ownerSectionId);
+    if (!owner) {
+      for (const sectionId of wire.sections ?? []) {
+        const candidate = findTreeNode(tree, sectionId);
+        if (candidate && SECTION_TYPES.has(candidate.type)) {
+          owner = candidate;
+          break;
+        }
+      }
+      if (!owner) {
+        walk(tree, (node) => {
+          if (!owner && SECTION_TYPES.has(node?.type)) owner = node;
+        });
+      }
+    }
+    if (!owner) continue;
+    const networks = (Array.isArray(owner.networks) ? owner.networks : [])
+      .filter((item) => item.name !== wire.name || item.color !== wire.color);
+    networks.push(networkRecordEntry(wire));
+    owner.networks = networks;
+  }
+}
+
+/** Записывает владельца глобальных сетей в дерево черновика перед сохранением. */
+export function stabilizeNetworkRecords(snapshot) {
+  if (!snapshot || !Array.isArray(snapshot.tree)) return snapshot;
+  const inspected = inspectSections(snapshot, {});
+  syncNetworkRecords(snapshot.tree, inspected.plan);
+  return snapshot;
+}
+
 export function previewSectionWires(snapshot, options = {}) {
   const inspected = inspectSections(snapshot, options);
   return finish(inspected, { ...options, build: false }, null);
 }
 
+/** Сети, подписи и подключения до прогона; та же ревизия, что у sectionSourceKey. */
+export function previewEditorTopology(snapshot, options = {}) {
+  const inspected = inspectSections(snapshot, options);
+  return {
+    ok: compileBlockingDiagnostics(inspected.diagnostics).length === 0,
+    plan: publicPlan(inspected.plan),
+    ...buildEditorTopology(inspected, { listSections, sectionPath }),
+  };
+}
+
 export function compileProjectSections(snapshot, options = {}) {
   const inspected = inspectSections(snapshot, options);
-  if (inspected.diagnostics.length > 0 || options.build === false) {
+  const blocking = compileBlockingDiagnostics(inspected.diagnostics);
+  if (blocking.length > 0 || options.build === false) {
     return finish(inspected, options, null);
   }
   try {
@@ -1656,6 +2019,8 @@ export function createSectionRun(options = {}) {
         plan: compiled.plan,
         comparison: compiled.comparison,
         revision: compiled.revision,
+        combinatorIndex: compiled.combinatorIndex,
+        editorTopology: compiled.editorTopology,
       };
     },
     focus(snapshot, id) {

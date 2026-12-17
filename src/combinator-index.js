@@ -54,6 +54,10 @@ export function indexCombinators(sections, revision) {
       const prefix = PREFIX[statement.kind];
       if (!prefix) continue;
       count += 1;
+      const indexLabel = `${prefix}${count}`;
+      const blockName = typeof device.name === "string" && device.name !== ""
+        ? device.name
+        : (typeof statement.name === "string" && statement.name !== "" ? statement.name : null);
       const anchor = braceAnchor(statement);
       const span = lineRange(text, anchor);
       entries.push({
@@ -61,7 +65,8 @@ export function indexCombinators(sections, revision) {
         sectionId: typeof section.id === "string" ? section.id : "",
         sectionName: typeof section.name === "string" ? section.name : "",
         kind: statement.kind,
-        label: `${prefix}${count}`,
+        label: blockName ?? indexLabel,
+        indexLabel,
         index: count,
         range: copyRange(statement.range),
         anchor,

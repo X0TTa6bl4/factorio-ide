@@ -71,6 +71,14 @@ ${stationRows}
 }
 
 ${trains.map(trainSource).join("\n")}`);
+  const railwayScheme = NETWORKS.map((network, index) => {
+    const port = network.color === "green" ? "green_output" : "red_output";
+    return `constant railway_net_${index} = new Constant({
+  enabled: true,
+  ${port}: ${network.name},
+  signals: []
+})`;
+  }).join("\n\n");
   const request = requests ? `Constant({
   enabled: true,
   green_output: green_train_request,
@@ -78,10 +86,10 @@ ${trains.map(trainSource).join("\n")}`);
 })` : "";
   return encodeDraftFile({
     active: "s1",
-    scheme: "",
+    scheme: railwayScheme,
     scenario,
     tree: [
-      { id: "s1", name: "Railway", type: "global-section", scheme: "", scenario, networks: NETWORKS },
+      { id: "s1", name: "Railway", type: "global-section", scheme: railwayScheme, scenario, networks: NETWORKS },
       { id: "s2", name: "Orders", type: "section", scheme: [request, blockers].filter(Boolean).join("\n\n"), scenario: sectionScenario("") },
     ],
   });

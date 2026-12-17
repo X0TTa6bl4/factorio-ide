@@ -38,14 +38,18 @@ function readNetworks(value, path) {
   const seen = new Set();
   return value.map((item, index) => {
     const itemPath = `${path}.networks.${index}`;
-    exactKeys(item, ["color", "name"], itemPath);
+    allowedKeys(item, ["color", "name"], ["ownerSectionId"], itemPath);
     const parsed = parseNetworkName(item.name);
     if (!parsed || (item.color !== "red" && item.color !== "green") || parsed.color !== item.color) {
       fail("invalid-name", `${itemPath} не называет провод red_* или green_* своего цвета`);
     }
     if (seen.has(item.name)) fail("invalid-project", `${itemPath}: сеть ${item.name} повторяется`);
     seen.add(item.name);
-    return { name: item.name, color: item.color };
+    const record = { name: item.name, color: item.color };
+    if (Object.hasOwn(item, "ownerSectionId")) {
+      record.ownerSectionId = readNodeId(item.ownerSectionId, "s", `${itemPath}.ownerSectionId`);
+    }
+    return record;
   });
 }
 
@@ -698,7 +702,11 @@ export function declareDraftNetwork(snapshot, sectionId, name) {
   const node = findTreeNode(base.tree, sectionId);
   if (!node || !SECTION_TYPES.has(node.type)) return null;
   const networks = Array.isArray(node.networks)
-    ? node.networks.map((item) => ({ name: item.name, color: item.color }))
+    ? node.networks.map((item) => ({
+      name: item.name,
+      color: item.color,
+      ...(Object.hasOwn(item, "ownerSectionId") ? { ownerSectionId: item.ownerSectionId } : {}),
+    }))
     : [];
   if (!networks.some((item) => item.name === name)) networks.push({ name, color: parsed.color });
   node.networks = networks;
@@ -710,9 +718,36 @@ export function removeDraftNode(snapshot, id) {
   if (!base) return null;
   const current = findTreeNode(base.tree, id);
   if (!current) fail("missing-node", `Узел ${id} не найден`);
+  const hoisted = [];
+  if (SECTION_TYPES.has(current.type) && Array.isArray(current.networks)) {
+    for (const item of current.networks) {
+      if (item.ownerSectionId === id) {
+        hoisted.push({ name: item.name, color: item.color, ownerSectionId: id });
+      }
+    }
+  }
   let active = base.active;
   if (SECTION_TYPES.has(current.type) && current.id === base.active) active = nearestSectionId(base.tree, id);
   const tree = removeTreeNode(base.tree, id);
+  if (hoisted.length > 0) {
+    const hostId = firstSectionId(tree);
+    const host = hostId ? findTreeNode(tree, hostId) : null;
+    if (host && SECTION_TYPES.has(host.type)) {
+      const networks = Array.isArray(host.networks)
+        ? host.networks.map((item) => ({
+          name: item.name,
+          color: item.color,
+          ...(Object.hasOwn(item, "ownerSectionId") ? { ownerSectionId: item.ownerSectionId } : {}),
+        }))
+        : [];
+      for (const item of hoisted) {
+        const existing = networks.find((entry) => entry.name === item.name && entry.color === item.color);
+        if (existing) existing.ownerSectionId = id;
+        else networks.push({ ...item });
+      }
+      host.networks = networks;
+    }
+  }
   const nextActive = findTreeNode(tree, active);
   if (!nextActive || !SECTION_TYPES.has(nextActive.type)) active = firstSectionId(tree);
   return mirror(tree, active);

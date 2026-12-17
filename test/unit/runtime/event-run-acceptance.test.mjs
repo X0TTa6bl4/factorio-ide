@@ -61,7 +61,7 @@ test("адреса не включают папку, индексы совпад
   assert.equal(resolveBlockAddress(project, "Узел.Inbox"), null);
   assert.equal(resolveBlockAddress(project, "Линия.Feed"), null);
   const labels = compiled.combinatorIndex.entries.map((entry) => `${entry.sectionName}.${entry.label}`);
-  assert.deepEqual(labels, ["Test1.A1", "Test1.A2", "Test2.C1", "Test2.D2"]);
+  assert.deepEqual(labels, ["Test1.plus", "Test1.scale", "Test2.seed", "Test2.minus"]);
   const green = compiled.plan.wires.filter((wire) => wire.name === "green_1");
   assert.equal(green.length, 1);
   assert.equal(green[0].scope, "global");
@@ -127,7 +127,7 @@ test("сообщения 4→5→6, публичный снимок и сеть 
 
     const at1 = forward[0];
     assert.equal(at1.a.constant, 0);
-    assert.deepEqual(sourcePairs(at1.a), ["Test1.A1 +1", "Test2.D2 -1"]);
+    assert.deepEqual(sourcePairs(at1.a), ["Test1.plus +1", "Test2.minus -1"]);
     assert.equal(at1.inboxStamp, 0);
     assert.equal(at1.inboxSecret, "closed-field");
     assert.equal(at1.watchClosed, "closed-field");

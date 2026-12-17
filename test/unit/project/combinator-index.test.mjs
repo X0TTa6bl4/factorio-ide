@@ -9,6 +9,7 @@ import { paintConfiguration } from "../../../pages/code-paint.js";
 import {
   compileProjectSections,
   createSectionRun,
+  previewEditorTopology,
   sectionSourceKey,
 } from "../../../src/section-compile.js";
 import { normalizeDraftSnapshot } from "../../../src/project-sections.js";
@@ -199,6 +200,40 @@ test("редактор одного раздела хранит карту до 
   assert.equal(editor.combinatorIndex(), map);
   editor.replace(`${editor.text}\n`);
   assert.equal(editor.combinatorIndex(), null);
+});
+
+test("именованный блок на второй позиции показывает имя, следующий Constant — C3", () => {
+  const source = `Arithmetic({
+  green_output: green_1,
+  left_operand: { constant: 1 },
+  right_operand: { constant: 2 },
+  operation: Arithmetic.Operation.SUM,
+  return: Signal.Signals.signal_A
+})
+decider gate = new Decider({
+  green_input: green_1,
+  green_output: green_2,
+  conditions: [{
+    left_operand: { red: false, green: true, signal: Signal.Signals.signal_A },
+    right_operand: { constant: 0 },
+    operation: Decider.Operation.GT
+  }],
+  when_true: [{ red: false, green: true, signal: Signal.Signals.signal_B }]
+})
+Constant({
+  enabled: true,
+  green_output: green_2,
+  signals: [{ signal: Signal.Signals.signal_C, constant: 3 }]
+})`;
+  const snapshot = project([section({ id: "s1", name: "Main", scheme: source })], "s1");
+  const preview = previewEditorTopology(snapshot);
+  assert.equal(preview.revision, sectionSourceKey(snapshot));
+  assert.deepEqual(
+    preview.combinatorIndex.entries.map((entry) => entry.label),
+    ["A1", "gate", "C3"],
+  );
+  assert.equal(preview.combinatorIndex.entries[1].indexLabel, "D2");
+  assert.equal(preview.combinatorIndex.entries[2].index, 3);
 });
 
 test("метка слоя не входит в текст и не снимает подчёркивание", () => {

@@ -419,7 +419,7 @@
       "id": "s4",
       "type": "global-section",
       "name": "RailNetwork",
-      "scheme": "// Красный и зелёный провода столба связи.\n",
+      "scheme": "// Красный и зелёный провода столба связи.\nConstant RailNetworkRedStub(\n  enabled: true,\n  red_output: red_rail_bus,\n  signals: []\n)\nConstant RailNetworkGreenStub(\n  enabled: true,\n  green_output: green_rail_bus,\n  signals: []\n)\n",
       "scenario": {
         "source": "",
         "everyTick": true,

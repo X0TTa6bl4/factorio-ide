@@ -109,3 +109,18 @@ test("явный ввод green_1 подключает общий провод �
   assert.equal(editor.index().networks.some((item) => item.name === "green_1"), true);
   assert.equal(editor.text.includes("green_3"), false);
 });
+
+test("владелец глобальной сети один, подсказки не меняют номер чужой локальной", () => {
+  const dispatch = constant("hub", "green_1", 1);
+  const reserve = constant("hold", "green_1", 2);
+  const tree = [
+    { id: "s1", type: "global-section", name: "Dispatch", scheme: dispatch, scenario: scenario() },
+    { id: "s3", type: "global-section", name: "Reserve", scheme: reserve, scenario: scenario() },
+    { id: "s2", type: "section", name: "Depot", scheme: constant("depot", "green_2", 2), scenario: scenario() },
+  ];
+  const snapshot = normalizeDraftSnapshot({ scheme: constant("depot", "green_2", 2), scenario: scenario(), active: "s2", tree });
+  const scope = projectWireScope(snapshot, "s2");
+  assert.equal(scope.shared.length, 1);
+  assert.equal(scope.shared[0].name, "green_1");
+  assert.equal(suggestLocalWireName("green", scope.reserved), "green_3");
+});
