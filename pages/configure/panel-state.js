@@ -2,8 +2,9 @@
 
 import { deploymentId } from "../../src/draft-store.js";
 
-const EDITORS = new Set(["code", "events", "overview"]);
-const PHONES = new Set(["code", "events", "overview", "networks"]);
+const EDITORS = new Set(["code", "events"]);
+const PHONES = new Set(["code", "events", "networks"]);
+const LEGACY_PRIMARY = new Set(["overview"]);
 
 export function layoutStorageKey(pathname) {
   return `f-logic.layout.v1:${deploymentId(pathname)}`;
@@ -42,8 +43,10 @@ export function parseLayout(raw) {
   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed) || parsed.version !== 1) return null;
   const layout = emptyLayout();
   if (EDITORS.has(parsed.primary)) layout.primary = parsed.primary;
+  else if (LEGACY_PRIMARY.has(parsed.primary)) layout.primary = null;
   if (typeof parsed.networks === "boolean") layout.networks = parsed.networks;
   if (PHONES.has(parsed.narrow)) layout.narrow = parsed.narrow;
+  else if (parsed.narrow === "overview") layout.narrow = null;
   if (Array.isArray(parsed.folders) && parsed.folders.every((id) => typeof id === "string")) {
     layout.folders = parsed.folders.slice();
   }
@@ -114,13 +117,11 @@ export function writeLayout(storage, pathname, layout) {
 export function chooseView({ primary, narrow, global, editors }) {
   const known = editors ?? EDITORS;
   let next = EDITORS.has(primary) ? primary : null;
-  if (next === "overview" && (!global || !known.has("overview"))) next = null;
-  if (next && !known.has(next)) next = null;
-  if (!next) next = global && known.has("overview") ? "overview" : "code";
+  if (LEGACY_PRIMARY.has(primary) || (next && !known.has(next))) next = null;
+  if (!next) next = known.has("code") ? "code" : "events";
   if (!known.has(next)) next = "code";
   let phone = PHONES.has(narrow) ? narrow : null;
-  if (phone === "overview" && (!global || !known.has("overview"))) phone = null;
-  if (phone && phone !== "networks" && !known.has(phone)) phone = null;
+  if (narrow === "overview" || (phone && phone !== "networks" && !known.has(phone))) phone = null;
   if (!phone) phone = next;
   return { primary: next, narrow: phone };
 }

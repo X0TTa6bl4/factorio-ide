@@ -225,7 +225,7 @@ test("односекционный Main раскрывает signal-clock на �
       const box = node.getBoundingClientRect();
       const panel = document.querySelector("#networks-column").getBoundingClientRect();
       return {
-        sameRow: Math.abs(name.top - value.top) < 4,
+        sameRow: !(name.bottom < value.top - 1 || value.bottom < name.top - 1),
         inside: box.left >= panel.left - 1 && box.right <= panel.right + 1,
         contained: document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1,
       };

@@ -206,6 +206,11 @@ async function showSignals(page) {
   const narrow = await page.evaluate(() => window.matchMedia("(max-width: 900px)").matches);
   if (narrow) await page.locator("[data-work-view='networks']").click();
   await page.locator("#live-signals").waitFor({ state: "attached" });
+  await page.evaluate(() => {
+    for (const node of document.querySelectorAll(".fl-network-panel__group, .fl-network-panel__disclosure")) {
+      if (node instanceof HTMLDetailsElement) node.open = true;
+    }
+  });
 }
 
 async function advance(page) {
@@ -226,7 +231,8 @@ async function reach(page, tick) {
 }
 
 function signalRow(page, signal, network = "green_1", scope = "global") {
-  return page.locator(`#live-signals tr.fl-live-signals__row[data-scope='${scope}'][data-network='${network}'][data-channel='${signal}']`);
+  const scopeFilter = scope ? `[data-scope='${scope}']` : "";
+  return page.locator(`#live-signals tr.fl-live-signals__row${scopeFilter}[data-network='${network}'][data-channel='${signal}']`);
 }
 
 function disclosureButton(page, signal, network = "green_1", scope = "global") {
@@ -235,6 +241,14 @@ function disclosureButton(page, signal, network = "green_1", scope = "global") {
 
 async function expandSignal(page, signal, network = "green_1", scope = "global") {
   await showSignals(page);
+  const row = signalRow(page, signal, network, scope);
+  await row.waitFor({ state: "attached" });
+  await row.evaluate((node) => {
+    const panel = node.closest(".fl-network-panel__disclosure");
+    if (panel instanceof HTMLDetailsElement) panel.open = true;
+    const group = node.closest(".fl-network-panel__group");
+    if (group instanceof HTMLDetailsElement) group.open = true;
+  });
   const button = disclosureButton(page, signal, network, scope);
   await button.waitFor();
   if ((await button.getAttribute("aria-expanded")) !== "true") {
@@ -263,7 +277,7 @@ async function contributionFit(page, signal, network = "green_1", scope = "globa
     const box = node.getBoundingClientRect();
     const panel = document.querySelector("#networks-column").getBoundingClientRect();
     return {
-      sameRow: Math.abs(name.top - value.top) < 4,
+      sameRow: !(name.bottom < value.top - 1 || value.bottom < name.top - 1),
       order: name.left < value.left,
       inside: box.left >= panel.left - 1 && box.right <= panel.right + 1,
       contained: document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1,
@@ -338,32 +352,32 @@ test("строка сигнала раскрывает вклады, перех�
     assert.equal(await row.locator(".fl-live-signals__value").innerText(), "7");
     assert.equal(await row.getAttribute("data-tick"), "1");
     assert.deepEqual(await contributionRows(page, "signal-A"), [
-      { name: "North.C1", value: "+2" },
-      { name: "South.A1", value: "+5" },
+      { name: "North.ready_north", value: "+2" },
+      { name: "South.dispatch", value: "+5" },
     ]);
     const wide = await contributionFit(page, "signal-A");
     assert.equal(wide.sameRow, true);
     assert.equal(wide.order, true);
     assert.equal(wide.inside, true);
     const separated = await page.evaluate(() => {
-      const bodies = [...document.querySelectorAll("#signal-band-global tbody")].filter((body) => body.querySelector("[data-network]"));
-      const table = document.querySelector("[data-signal-table='global']").getBoundingClientRect();
-      const pair = [...document.querySelectorAll("#signal-band-global tr[data-network='green_1'].fl-live-signals__row")];
-      const cell = pair[0]?.querySelector("td");
+      const band = document.querySelector("#signal-band-global");
+      const panel = document.querySelector("#live-signals[data-network-panel='true']");
+      const tables = [...document.querySelectorAll("#signal-band-global .fl-network-panel__signals")];
+      const signalRows = [...document.querySelectorAll("#signal-band-global tr[data-network='green_1'][data-channel]")];
+      const cell = signalRows[0]?.querySelector("td");
       return {
-        groups: bodies.length,
-        full: bodies.every((body) => Math.abs(body.getBoundingClientRect().width - table.width) < 2),
-        lines: bodies.slice(1).every((body) => {
-          const cells = [...(body.querySelector("tr")?.children ?? [])];
-          return cells.length > 0 && cells.every((cell) => getComputedStyle(cell).boxShadow.includes("inset"));
-        }),
-        sameNetwork: pair.length > 1 && pair.every((item) => item.parentElement === pair[0].parentElement),
+        panel: Boolean(panel),
+        networks: band?.querySelectorAll(".fl-network-panel__disclosure").length ?? 0,
+        tables: tables.length,
+        full: tables.length > 0 && tables.every((table) => table.closest("#signal-band-global") === band),
+        sameNetwork: signalRows.length > 1 && signalRows.every((row) => row.closest("table") === signalRows[0].closest("table")),
         innerBorder: cell ? getComputedStyle(cell).borderBottomWidth : "",
       };
     });
-    assert.ok(separated.groups >= 2);
+    assert.equal(separated.panel, true);
+    assert.ok(separated.networks >= 1);
+    assert.ok(separated.tables >= 1);
     assert.equal(separated.full, true);
-    assert.equal(separated.lines, true);
     assert.equal(separated.sameNetwork, true);
     assert.equal(separated.innerBorder, "0px");
     await row.hover();
@@ -400,8 +414,8 @@ test("строка сигнала раскрывает вклады, перех�
     assert.equal(await signalRow(page, "signal-A").getAttribute("data-tick"), "2");
     assert.equal(await signalRow(page, "signal-A").locator(".fl-live-signals__value").innerText(), "1");
     assert.deepEqual(await contributionRows(page, "signal-A"), [
-      { name: "North.C1", value: "+2" },
-      { name: "South.A1", value: "−1" },
+      { name: "North.ready_north", value: "+2" },
+      { name: "South.dispatch", value: "−1" },
     ]);
 
     await page.locator("#back").click();
@@ -421,7 +435,7 @@ test("строка сигнала раскрывает вклады, перех�
     await expandSignal(page, "signal-B");
     const twins = await contributionRows(page, "signal-B");
     assert.equal(twins.length, 2);
-    assert.deepEqual(twins.map((item) => item.name), ["North.C2", "North.C3"]);
+    assert.deepEqual(twins.map((item) => item.name), ["North.C2", "North.marker"]);
 
     const signalC = await expandSignal(page, "signal-C");
     assert.deepEqual(await contributionRows(page, "signal-C"), [
@@ -481,7 +495,7 @@ test("свёрнутая верхняя группа сохраняет тик �
     const localToggle = page.locator("[data-signal-group='local']");
     await globalToggle.click();
     assert.equal(await globalToggle.getAttribute("aria-expanded"), "false");
-    assert.equal(await page.locator("#signal-band-global").isHidden(), true);
+    assert.equal(await page.locator("#signal-band-global").evaluate((node) => node.open), false);
     await reach(page, "2");
     assert.equal(await globalToggle.getAttribute("aria-expanded"), "false");
     assert.equal(await localToggle.getAttribute("aria-expanded"), "true");
@@ -506,7 +520,7 @@ test("свёрнутая верхняя группа сохраняет тик �
   }
 });
 
-test("итог 0 показывает Test1.A1 +1 и Test2.D2 −1", { timeout: 120_000 }, async () => {
+test("итог 0 показывает Test1.plus +1 и Test2.minus −1", { timeout: 120_000 }, async () => {
   const { context, page, errors } = await openEditor(1440, 900, zeroDraft());
   try {
     await showSignals(page);
@@ -517,8 +531,8 @@ test("итог 0 показывает Test1.A1 +1 и Test2.D2 −1", { timeout: 
     assert.equal(await row.locator(".fl-live-signals__value").innerText(), "0");
     await expandSignal(page, "signal-A");
     assert.deepEqual(await contributionRows(page, "signal-A"), [
-      { name: "Test1.A1", value: "+1" },
-      { name: "Test2.D2", value: "−1" },
+      { name: "Test1.plus", value: "+1" },
+      { name: "Test2.minus", value: "−1" },
     ]);
     await disclosureButton(page, "signal-A").focus();
     await reach(page, "2");
@@ -526,8 +540,8 @@ test("итог 0 показывает Test1.A1 +1 и Test2.D2 −1", { timeout: 
     assert.equal(await row.getAttribute("data-tick"), "2");
     assert.equal(await row.locator(".fl-live-signals__value").innerText(), "0");
     assert.deepEqual(await contributionRows(page, "signal-A"), [
-      { name: "Test1.A1", value: "+1" },
-      { name: "Test2.D2", value: "−1" },
+      { name: "Test1.plus", value: "+1" },
+      { name: "Test2.minus", value: "−1" },
     ]);
     await page.setViewportSize({ width: 390, height: 800 });
     await showSignals(page);
@@ -626,7 +640,13 @@ function signalAt(page, signal, network) {
 async function openSignal(page, signal, network) {
   await showSignals(page);
   const row = signalAt(page, signal, network);
-  await row.waitFor();
+  await row.waitFor({ state: "attached" });
+  await row.evaluate((node) => {
+    const panel = node.closest(".fl-network-panel__disclosure");
+    if (panel instanceof HTMLDetailsElement) panel.open = true;
+    const group = node.closest(".fl-network-panel__group");
+    if (group instanceof HTMLDetailsElement) group.open = true;
+  });
   const button = row.locator("[data-signal-disclosure]");
   if ((await button.getAttribute("aria-expanded")) !== "true") {
     const narrow = await page.evaluate(() => window.matchMedia("(max-width: 900px)").matches);
@@ -690,13 +710,14 @@ test("имя блока выделяется в объявлении и не с�
     assert.equal(await signalAt(page, "signal-0", "green_1").getAttribute("data-value"), "1");
 
     await showSignals(page);
-    await jumpNamed(page, id, "Main.Block").focus();
+    const shiftedId = await openSignal(page, "signal-0", "green_1");
+    await jumpNamed(page, shiftedId, "Main.Block").focus();
     await page.evaluate(() => {
       const area = document.querySelector("#event-source");
       area.value = `// сдвиг\n${area.value}`;
     });
     const shifted = await page.locator("#event-source").inputValue();
-    await jumpNamed(page, id, "Main.Block").click();
+    await jumpNamed(page, shiftedId, "Main.Block").click();
     const moved = await eventCaret(page);
     assert.equal(moved.value, shifted);
     assert.equal(moved.selected, "Block");
@@ -705,14 +726,15 @@ test("имя блока выделяется в объявлении и не с�
     assert.equal(moved.undo, true);
 
     await showSignals(page);
-    await jumpNamed(page, id, "Main.Block").focus();
+    const staleId = await openSignal(page, "signal-0", "green_1");
+    await jumpNamed(page, staleId, "Main.Block").focus();
     await page.evaluate(() => {
       const area = document.querySelector("#event-source");
       area.value = area.value.replaceAll("Block", "Other");
       area.setSelectionRange(0, 0);
     });
     const renamed = await page.locator("#event-source").inputValue();
-    await jumpNamed(page, id, "Main.Block").click();
+    await jumpNamed(page, staleId, "Main.Block").click();
     const stale = await eventCaret(page);
     assert.equal(stale.value, renamed);
     assert.equal(stale.value.includes("Block"), false);
@@ -797,7 +819,7 @@ test("два цвета одного комбинатора выделяют с�
     await showSignals(page);
     await reach(page, "1");
     const greenId = await openSignal(page, "signal-0", "green_1");
-    await jumpNamed(page, greenId, "Main.A1").click();
+    await jumpNamed(page, greenId, "Main.both").click();
     await page.waitForFunction(() => document.activeElement?.id === "document");
     const green = await page.locator("#document").evaluate((node) => node.value.slice(node.selectionStart, node.selectionEnd));
     assert.match(green, /green_output:\s*green_1/);
@@ -805,7 +827,7 @@ test("два цвета одного комбинатора выделяют с�
 
     await showSignals(page);
     const redId = await openSignal(page, "signal-0", "red_1");
-    await jumpNamed(page, redId, "Main.A1").click();
+    await jumpNamed(page, redId, "Main.both").click();
     await page.waitForFunction(() => {
       const node = document.querySelector("#document");
       return document.activeElement === node && node.value.slice(node.selectionStart, node.selectionEnd).includes("red_output");

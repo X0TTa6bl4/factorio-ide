@@ -1,3 +1,50 @@
+.fl-network-panel__scroll {
+  max-block-size: 16rem;
+  overflow: auto;
+}
+
+.fl-network-panel__group {
+  padding: 8px 12px;
+}
+
+.fl-network-panel__group + .fl-network-panel__group {
+  border-block-start: 1px solid var(--fl-border);
+}
+
+.fl-network-panel__group > summary {
+  font-weight: 600;
+}
+
+.fl-network-panel__group summary {
+  padding-block: 6px;
+  cursor: pointer;
+}
+
+.fl-network-panel__disclosure,
+.fl-network-panel__group > .fl-field__hint {
+  margin-inline-start: 1rem;
+}
+
+.fl-network-panel__connections {
+  margin: 0;
+  padding-inline-start: 1.25rem;
+}
+
+.fl-network-panel__connections li {
+  margin-block: 4px;
+  overflow-wrap: anywhere;
+}
+
+.fl-network-panel__connections li span {
+  margin-inline-start: 0.5rem;
+  color: var(--fl-muted);
+}
+
+.fl-network-panel__value {
+  float: inline-end;
+  font-variant-numeric: tabular-nums;
+}
+
 .fl-live-signals tbody + tbody {
   border-block-start: 1px solid var(--fl-border);
 }

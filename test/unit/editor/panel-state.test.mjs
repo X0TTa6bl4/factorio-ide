@@ -48,25 +48,27 @@ test("пустой список папок отличается от отсут�
   assert.equal(saved.primary, null);
 });
 
-test("обзор без глобального раздела и неизвестное имя уступают доступной панели", () => {
-  assert.deepEqual(chooseView({ primary: "overview", narrow: "overview", global: false }), {
+test("устаревший обзор и неизвестное имя уступают доступной панели", () => {
+  assert.deepEqual(chooseView({ primary: "overview", narrow: "overview" }), {
     primary: "code",
     narrow: "code",
   });
-  assert.deepEqual(chooseView({
-    primary: "overview",
-    narrow: "networks",
-    global: true,
-    editors: new Set(["code", "events", "overview"]),
-  }), {
-    primary: "overview",
+  assert.deepEqual(chooseView({ primary: "overview", narrow: "networks" }), {
+    primary: "code",
     narrow: "networks",
   });
-  assert.deepEqual(chooseView({ primary: "events", narrow: null, global: true }), {
+  assert.deepEqual(chooseView({ primary: "events", narrow: null }), {
     primary: "events",
     narrow: "events",
   });
-  assert.equal(chooseView({ primary: null, narrow: null, global: true }).primary, "overview");
+  assert.equal(chooseView({ primary: null, narrow: null }).primary, "code");
+});
+
+test("parseLayout отбрасывает устаревший primary overview", () => {
+  const saved = parseLayout(JSON.stringify({ version: 1, primary: "overview", narrow: "overview", networks: false }));
+  assert.equal(saved.primary, null);
+  assert.equal(saved.narrow, null);
+  assert.equal(saved.networks, false);
 });
 
 test("диагностика возвращается только для той же редакции и ошибок", () => {

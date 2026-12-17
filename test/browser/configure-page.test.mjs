@@ -153,6 +153,11 @@ test("инспектор справа прокручивает секции и �
       await page.locator("#signal-filter").fill("red_3");
       assert.equal(await page.evaluate(() => document.activeElement.id), "signal-filter");
       await page.locator("#signal-filter").fill("");
+      await page.evaluate(() => {
+        for (const node of document.querySelectorAll(".fl-network-panel__group, .fl-network-panel__disclosure")) {
+          if (node instanceof HTMLDetailsElement) node.open = true;
+        }
+      });
       const metrics = await page.evaluate(() => {
         const scroller = document.scrollingElement;
         const before = scroller.scrollTop;

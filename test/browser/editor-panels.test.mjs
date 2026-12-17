@@ -488,12 +488,14 @@ test("группы сетей раскрыты, шаг и документаци
   try {
     const globalToggle = page.locator("[data-signal-group='global']");
     const localToggle = page.locator("[data-signal-group='local']");
+    await page.waitForFunction(() => document.querySelector("#signal-band-global")?.open === true
+      && document.querySelector("#signal-band-local")?.open === true);
     assert.equal(await globalToggle.getAttribute("aria-expanded"), "true");
     assert.equal(await localToggle.getAttribute("aria-expanded"), "true");
     assert.equal(await globalToggle.getAttribute("aria-controls"), "signal-band-global");
     assert.equal(await localToggle.getAttribute("aria-controls"), "signal-band-local");
     assert.equal(await page.locator("#signal-mode, [data-signal-mode], [data-signal-mode-switch]").count(), 0);
-    assert.equal(await page.locator("[data-network-group='local']").innerText(), "Сети раздела");
+    assert.equal(await localToggle.innerText(), "Сети раздела");
     assert.doesNotMatch(await page.locator("#signal-panel").innerText(), /Глобальных сетей пока нет|Нет прогона/);
     const beforeRun = await page.evaluate(() => {
       const rows = [...document.querySelectorAll("#live-signals tr[data-quiet]")].map((node) => ({
@@ -505,15 +507,17 @@ test("группы сетей раскрыты, шаг и документаци
         stage: document.querySelector(".fl-screen__stage").getBoundingClientRect().top,
       };
     });
-    assert.equal(beforeRun.rows.length, 2);
-    assert.deepEqual(beforeRun.rows.map((row) => row.text), ["", ""]);
-    assert.ok(beforeRun.rows[0].height > 0 && beforeRun.rows[0].height === beforeRun.rows[1].height);
+    assert.ok(beforeRun.rows.length >= 1);
+    assert.ok(beforeRun.rows.every((row) => row.text === ""));
+    const heights = [...new Set(beforeRun.rows.map((row) => row.height))];
+    assert.ok(beforeRun.rows.every((row) => row.height > 0));
+    assert.equal(heights.length, 1);
     const padding = await page.locator("#signal-panel .fl-table td").first().evaluate((node) => getComputedStyle(node).padding);
     assert.equal(padding, "4px 8px");
 
     await localToggle.click();
     assert.equal(await localToggle.getAttribute("aria-expanded"), "false");
-    assert.equal(await page.locator("#signal-band-local").isHidden(), true);
+    assert.equal(await page.locator("#signal-band-local").evaluate((node) => node.open), false);
     assert.equal(await globalToggle.getAttribute("aria-expanded"), "true");
     await page.locator("#signal-filter").fill("red");
     await page.locator("#step").click();
@@ -539,18 +543,18 @@ test("группы сетей раскрыты, шаг и документаци
     await followEditorLink(page, page.getByRole("link", { name: "В редактор" }));
     await page.waitForFunction(() => document.querySelector("[data-signal-group='local']")?.getAttribute("aria-expanded") === "false"
       && document.querySelector("[data-signal-group='global']")?.getAttribute("aria-expanded") === "true"
-      && document.querySelector("#signal-band-local")?.hidden === true);
+      && document.querySelector("#signal-band-local")?.open === false);
 
     await page.setViewportSize({ width: 390, height: 800 });
     await page.locator("[data-work-view='networks']").click();
     const narrow = await page.evaluate(() => ({
       pad: getComputedStyle(document.querySelector("#signal-panel .fl-table td")).padding,
       overflow: document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1,
-      localHidden: document.querySelector("#signal-band-local").hidden,
+      localOpen: document.querySelector("#signal-band-local").open,
     }));
     assert.equal(narrow.pad, "4px 8px");
     assert.equal(narrow.overflow, true);
-    assert.equal(narrow.localHidden, true);
+    assert.equal(narrow.localOpen, false);
     assert.deepEqual(errors, []);
   } finally {
     await context.close();

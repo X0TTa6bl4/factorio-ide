@@ -1,0 +1,53 @@
+<section class="fl-panel" aria-labelledby="network-connections-title">
+  <header class="fl-panel__head"><h3 id="network-connections-title">Сети</h3></header>
+  <div class="fl-network-panel__scroll" role="region" aria-label="Глобальные сети и сети раздела" tabindex="0">
+    <details class="fl-network-panel__group" open>
+      <summary>Глобальные сети</summary>
+      <details class="fl-network-panel__disclosure" open>
+        <summary>green_1</summary>
+        <ul class="fl-network-panel__connections" aria-label="Подключения к green_1">
+          <li><a href="#network-demo-dispatch">Диспетчерская · C1</a><span>Выход</span></li>
+          <li><a href="#network-demo-depot">Депо · DepotReadyAdd0</a><span>Вход · Выход</span></li>
+          <li><a href="#network-demo-station">Станция · D2</a><span>Вход</span></li>
+        </ul>
+      </details>
+      <details class="fl-network-panel__disclosure">
+        <summary>signal-A <span class="fl-network-panel__value">0</span></summary>
+        <dl class="fl-live-signals__sources" aria-label="Вклады в signal-A">
+          <div><dt>Депо · DepotReadyAdd0</dt><dd>+1</dd></div>
+          <div><dt>Диспетчерская · C1</dt><dd>−1</dd></div>
+        </dl>
+      </details>
+    </details>
+    <details class="fl-network-panel__group" open>
+      <summary>Сети раздела</summary>
+      <details class="fl-network-panel__disclosure" open>
+        <summary>red_1</summary>
+        <ul class="fl-network-panel__connections" aria-label="Подключения к red_1">
+          <li><a href="#network-demo-station">D2</a><span>Выход</span></li>
+        </ul>
+      </details>
+      <p class="fl-field__hint">Нет сигналов</p>
+    </details>
+  </div>
+</section>
+
+<section class="fl-panel" aria-labelledby="network-preview-idle-title">
+  <header class="fl-panel__head"><h3 id="network-preview-idle-title">Сети до запуска</h3></header>
+  <div class="fl-network-panel__scroll" role="region" aria-label="Подключения до запуска" tabindex="0">
+    <details class="fl-network-panel__group" open>
+      <summary>Глобальные сети</summary>
+      <details class="fl-network-panel__disclosure">
+        <summary>green_1</summary>
+        <ul class="fl-network-panel__connections" aria-label="Подключения к green_1 до запуска">
+          <li><a href="#network-demo-dispatch">Диспетчерская · C1</a><span>Выход</span></li>
+          <li><a href="#network-demo-depot">Депо · DepotReadyAdd0</a><span>Вход · Выход</span></li>
+        </ul>
+      </details>
+    </details>
+    <details class="fl-network-panel__group" open>
+      <summary>Сети раздела</summary>
+      <p class="fl-field__hint">В разделе нет локальных сетей</p>
+    </details>
+  </div>
+</section>

@@ -568,7 +568,7 @@ test("валидатор принимает crude-oil с другим номер
     row.title === "одноимённые crude-oil различимы в таблице, фильтре и шаге назад"
       ? {
         ...row,
-        logDetail: row.logDetail.replace(":2401:", ":2402:"),
+        logDetail: row.logDetail.replace(":2414:", ":2415:"),
       }
       : row
   ));
@@ -589,7 +589,7 @@ test("валидатор отклоняет таймаут скрытия кол
     row.title === "одноимённые crude-oil различимы в таблице, фильтре и шаге назад"
       ? {
         ...row,
-        logDetail: row.logDetail.replace(":2401:", ":2415:"),
+        logDetail: row.logDetail.replace(":2414:", ":2429:"),
       }
       : row
   ));
@@ -610,7 +610,7 @@ test("валидатор отклоняет другую фазу crude-oil пр
     row.title === "одноимённые crude-oil различимы в таблице, фильтре и шаге назад"
       ? {
         ...row,
-        logDetail: row.logDetail.replace(":2401:", ":2411:"),
+        logDetail: row.logDetail.replace(":2414:", ":2425:"),
       }
       : row
   ));

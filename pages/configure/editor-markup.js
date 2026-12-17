@@ -103,32 +103,6 @@ export function editorMarkup({ home, docs }) {
                 </span>
               </div>
             </div>
-            <div id="overview-view" class="fl-work-body fl-overview" hidden>
-              <div class="fl-overview__list">
-                <label class="fl-field">Провода раздела
-                  <input class="fl-input" id="overview-filter" type="search" autocomplete="off" spellcheck="false" placeholder="Найти провод…">
-                </label>
-                <div class="fl-overview__wires" id="overview-wires" role="listbox" aria-label="Провода раздела" tabindex="0"></div>
-                <div class="fl-overview__empty" id="overview-empty" hidden>
-                  <p>Подключите провод к блоку этого раздела</p>
-                  <div class="fl-row">
-                    <button class="fl-button" type="button" data-overview-open="code">Код</button>
-                    <button class="fl-button" type="button" data-overview-open="events">События</button>
-                  </div>
-                </div>
-              </div>
-              <div class="fl-overview__detail" id="overview-detail" hidden>
-                <div class="fl-overview__detail-head">
-                  <h2 class="fl-overview__name" id="overview-name"></h2>
-                  <button class="fl-button" type="button" data-overview-close>Закрыть</button>
-                </div>
-                <p class="fl-field__hint" id="overview-scope"></p>
-                <h3 class="fl-overview__heading">Где используется</h3>
-                <div class="fl-overview__uses" id="overview-uses"></div>
-                <h3 class="fl-overview__heading">Область видимости</h3>
-                <p id="overview-owners"></p>
-              </div>
-            </div>
             <div id="scheme-view" class="fl-work-body">
               <h2 id="document-title" class="fl-sr">Код</h2>
               <label class="fl-sr" for="document">Текст конфигурации схемы</label>
@@ -191,34 +165,16 @@ export function editorMarkup({ home, docs }) {
                 <label class="fl-field">Фильтр
                   <input class="fl-input" id="signal-filter" type="text" autocomplete="off" spellcheck="false" placeholder="Сеть или сигнал">
                 </label>
-                <div class="fl-table-wrap fl-signal-scroll" id="signal-scroll" tabindex="0" role="region" aria-label="Сигналы сетей" data-split="false">
-                  <div id="live-signals" class="fl-signal-split">
-                    <div class="fl-signal-band" data-signal-band="global" data-open="true">
-                      <button class="fl-signal-band__toggle" type="button" id="signal-group-global" data-signal-group="global" data-network-group="global" aria-expanded="true" aria-controls="signal-band-global">
-                        <svg class="fl-tree-chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
-                        <span>Глобальные сети</span>
-                      </button>
-                      <div class="fl-signal-band__scroll" id="signal-band-global" tabindex="0" role="region" aria-labelledby="signal-group-global">
-                        <table class="fl-table fl-live-signals" data-signal-table="global">
-                          <caption class="fl-sr">Глобальные сети: имя, сигнал и значение</caption>
-                          <thead><tr><th scope="col">Сеть</th><th scope="col">Сигнал</th><th scope="col">Значение</th></tr></thead>
-                          <tbody data-signal-body="global"></tbody>
-                        </table>
-                      </div>
-                    </div>
-                    <div class="fl-signal-band" data-signal-band="local" data-open="true">
-                      <button class="fl-signal-band__toggle" type="button" id="signal-group-local" data-signal-group="local" data-network-group="local" aria-expanded="true" aria-controls="signal-band-local">
-                        <svg class="fl-tree-chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
-                        <span>Сети раздела</span>
-                      </button>
-                      <div class="fl-signal-band__scroll" id="signal-band-local" tabindex="0" role="region" aria-labelledby="signal-group-local">
-                        <table class="fl-table fl-live-signals" data-signal-table="local">
-                          <caption class="fl-sr">Сети раздела: имя, сигнал и значение</caption>
-                          <thead><tr><th scope="col">Сеть</th><th scope="col">Сигнал</th><th scope="col">Значение</th></tr></thead>
-                          <tbody data-signal-body="local"></tbody>
-                        </table>
-                      </div>
-                    </div>
+                <div class="fl-network-panel__scroll fl-signal-scroll" id="signal-scroll" tabindex="0" role="region" aria-label="Глобальные сети и сети раздела" data-split="false">
+                  <div id="live-signals" class="fl-network-panel__tree" data-network-panel="true">
+                    <details class="fl-network-panel__group" id="signal-band-global" open>
+                      <summary id="signal-group-global" data-signal-group="global" data-network-group="global" aria-controls="signal-band-global" aria-expanded="true">Глобальные сети</summary>
+                      <div class="fl-network-panel__group-body" data-signal-body="global"></div>
+                    </details>
+                    <details class="fl-network-panel__group" id="signal-band-local" open>
+                      <summary id="signal-group-local" data-signal-group="local" data-network-group="local" aria-controls="signal-band-local" aria-expanded="true">Сети раздела</summary>
+                      <div class="fl-network-panel__group-body" data-signal-body="local"></div>
+                    </details>
                   </div>
                 </div>
               </div>

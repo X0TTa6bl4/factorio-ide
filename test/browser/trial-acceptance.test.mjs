@@ -594,7 +594,7 @@ test("локальные 2 и 5 складываются в глобальную
       assert.equal(await page.locator("#tick-value").innerText(), "0");
       assert.equal(await channel(page, "green_1", "signal-A", "global"), 7);
       assert.equal(await page.locator("#live-signals tr[data-scope='local'][data-network='green_1']").count(), 0);
-      const color = await page.locator("#live-signals tr[data-scope='global'][data-network='green_1'] .fl-wire-name").evaluate((node) => getComputedStyle(node).color);
+      const color = await page.locator("#signal-band-global details[data-network='green_1'][data-scope='global'] summary .fl-wire-name").evaluate((node) => getComputedStyle(node).color);
       assert.equal(color, "rgb(164, 199, 233)");
     }
     await shot(page, "global-green-1440.png");

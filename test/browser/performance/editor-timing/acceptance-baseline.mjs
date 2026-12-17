@@ -45,7 +45,7 @@ export const FULL_SUITE_BASELINE_407ED8B = Object.freeze([
       ],
     },
     logDetail: `  page.waitForFunction: Timeout 30000ms exceeded.
-      at TestContext.<anonymous> (/workspace/test/browser/configure-page.test.mjs:2401:16) {
+      at TestContext.<anonymous> (/workspace/test/browser/configure-page.test.mjs:2414:16) {
     name: 'TimeoutError'
   }`,
   },

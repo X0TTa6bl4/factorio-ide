@@ -3,7 +3,6 @@
 import { CONFIGURATION_EXAMPLE, createConfigurationEditor } from "../../src/config-editor.js";
 import { DISPLAY_PREFERENCES_EVENT, createPreferencesSession } from "../../src/preferences.js";
 import { adoptPairs, planStructuralInput } from "../../src/config-structure.js";
-import { annotateChannels } from "../../src/channel-view.js";
 import { DRAFT_NOTICE, LEGACY_DRAFT_KEY, createDraftSession } from "../../src/draft-store.js";
 import {
   PROJECT_IDENTITY_NOTICE,
@@ -11,10 +10,11 @@ import {
   identityFromDraft,
 } from "../../src/project-identity.js";
 import { declareDraftNetwork, findTreeNode, focusDraftSection, normalizeDraftSnapshot } from "../../src/project-sections.js";
-import { attachSectionDeclarations, attachSectionScenario, countProjectSections, createSectionRun, previewSectionWires, projectEventCatalog, projectWireCatalog, sectionSourceKey } from "../../src/section-compile.js";
+import { attachSectionDeclarations, attachSectionScenario, countProjectSections, createSectionRun, previewEditorTopology, previewSectionWires, projectEventCatalog, sectionSourceKey, stabilizeNetworkRecords } from "../../src/section-compile.js";
+import { editorTopologyForRevision } from "../../src/editor-topology.js";
+import { networkRowKey, partitionNetworks, renderNetworkGroup, signalKey } from "./network-panel.js";
 import { parseNetworkName } from "../../src/network-document.js";
 import { projectWireScope } from "../../src/wire-scope.js";
-import { mountSectionOverview } from "./section-overview.js";
 import { mountProjectTree } from "./project-tree.js";
 import { RuntimeError } from "../../src/errors.js";
 import { compileBoundSources, compileDeclarationModule, formatDiagnostic, readTimeoutMs } from "../../src/event-script.js";
@@ -36,6 +36,7 @@ import {
   chooseView,
   diagnosticMatches,
   editionOf,
+  layoutStorageKey,
   readLayout,
   writeLayout,
 } from "./panel-state.js";
@@ -135,20 +136,21 @@ const diagnostics = document.querySelector("#diagnostics");
 const diagnosticsList = document.querySelector("#diagnostics-list");
 const signalScroll = document.querySelector("#signal-scroll");
 const signalBands = {
-  global: document.querySelector("[data-signal-band='global']"),
-  local: document.querySelector("[data-signal-band='local']"),
+  global: document.querySelector("#signal-band-global"),
+  local: document.querySelector("#signal-band-local"),
 };
-const signalTables = {
-  global: document.querySelector("[data-signal-table='global']"),
-  local: document.querySelector("[data-signal-table='local']"),
+const signalBodies = {
+  global: document.querySelector("[data-signal-body='global']"),
+  local: document.querySelector("[data-signal-body='local']"),
 };
 const signalFilter = document.querySelector("#signal-filter");
 const signalPanel = document.querySelector("#signal-panel");
 const signalGroupButtons = {
-  global: document.querySelector("[data-signal-group='global']"),
-  local: document.querySelector("[data-signal-group='local']"),
+  global: document.querySelector("#signal-group-global"),
+  local: document.querySelector("#signal-group-local"),
 };
 const openSignals = new Set();
+const closedNetworks = new Set();
 const disclosureIds = new Map();
 let disclosureSerial = 0;
 const workbench = document.querySelector("[data-workbench]");
@@ -332,18 +334,43 @@ function activeNetworkIssues() {
   if (key === networkIssueKey) return networkIssues;
   networkIssueKey = key;
   networkIssues = previewSectionWires(snapshot).diagnostics.filter((item) => (
-    item.code === "unknown-network" && item.sectionId === sections.active
+    item.sectionId === sections.active && (
+      item.code === "unknown-network" || item.code === "undeclared-global-network"
+    )
   ));
   return networkIssues;
 }
 
 function projectDiagnostics(view) {
-  const local = activeNetworkIssues().map((item) => ({ ...item, home: false, revision: view.revision }));
-  if (!manySections()) return [...view.diagnostics, ...local];
+  const snapshot = wireSnapshot();
+  const localItems = activeNetworkIssues();
+  for (const item of projectIssues) {
+    if (item.sectionId !== sections.active) continue;
+    if (item.code !== "undeclared-global-network" && item.code !== "unknown-network") continue;
+    if (localItems.some((entry) => entry.code === item.code && entry.message === item.message)) continue;
+    localItems.push(item);
+  }
+  const local = localItems.map((item) => ({ ...item, home: false, revision: view.revision }));
+  const merged = [...view.diagnostics, ...local];
+  const seen = new Set(merged.map((item) => `${item.code}\u0000${item.sectionId ?? ""}\u0000${item.message}`));
+  for (const item of previewSectionWires(snapshot).diagnostics) {
+    if (item.code !== "undeclared-global-network" && item.code !== "unknown-network") continue;
+    const key = `${item.code}\u0000${item.sectionId ?? ""}\u0000${item.message}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    merged.push({ ...item, home: false, revision: view.revision });
+  }
+  if (!manySections()) return merged;
   const foreign = projectIssues
     .filter((item) => item.sectionId && item.sectionId !== sections.active)
     .map((item) => ({ ...item, home: false, revision: view.revision }));
-  return [...view.diagnostics, ...local, ...foreign];
+  for (const item of foreign) {
+    const key = `${item.code}\u0000${item.sectionId ?? ""}\u0000${item.message}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    merged.push(item);
+  }
+  return merged;
 }
 
 function projectView(view) {
@@ -478,6 +505,19 @@ function storeDraft() {
 
 function reportDraft(result) {
   document.flDriveProjectSync?.onLocalDraftResult(result, currentSnapshot());
+  if (result?.ok && result.snapshot?.tree) {
+    const liveRun = manySections() && projectRun.sourceKey;
+    if (!liveRun) {
+      const merged = normalizeDraftSnapshot({
+        ...currentSnapshot(),
+        tree: result.snapshot.tree,
+      });
+      if (merged) {
+        stabilizeNetworkRecords(merged);
+        sections = merged;
+      }
+    }
+  }
   if (result?.ok && scenarioBook) scenarioBook.markSaved();
   if (!result || result.ok || result.code === "idle") {
     if (result?.ok || result?.code === "idle") showDraftNote("");
@@ -596,73 +636,11 @@ function cell(tag, text) {
   return item;
 }
 
-function noteRow(text) {
-  const row = document.createElement("tr");
-  const item = document.createElement("td");
-  item.colSpan = 3;
-  item.textContent = text;
-  row.append(item);
-  return row;
-}
-
-function quietNoteRow() {
-  const row = noteRow("\u00a0");
-  row.dataset.quiet = "true";
-  return row;
-}
-
-function blankSignalRow(network, runState, bundle) {
-  const row = document.createElement("tr");
-  row.dataset.network = network.name;
-  row.dataset.color = network.color || "";
-  row.dataset.scope = network.scope || "";
-  row.dataset.quiet = "true";
-  row.dataset.run = runState;
-  row.dataset.tick = String(bundle.tick);
-  const name = document.createElement("th");
-  name.scope = "row";
-  name.textContent = "\u00a0";
-  row.append(name, cell("td", "\u00a0"), cell("td", "\u00a0"));
-  return row;
-}
-
-function wireNameCell(network) {
-  const name = document.createElement("th");
-  name.scope = "rowgroup";
-  name.className = "fl-wire-cell";
-  const dot = document.createElement("span");
-  dot.className = "fl-wire-dot";
-  dot.dataset.color = network.color || "";
-  dot.setAttribute("aria-hidden", "true");
-  const text = document.createElement("span");
-  text.className = network.scope === "global" ? "fl-wire-name fl-wire-name--global" : "fl-wire-name";
-  text.textContent = network.name;
-  name.append(dot, text);
-  if (network.scope === "global") {
-    const status = document.createElement("span");
-    status.className = "fl-sr";
-    status.textContent = "Глобальная сеть";
-    name.append(status);
-  }
-  return name;
-}
-
 function contributionText(value) {
   if (!Number.isInteger(value)) return String(value);
   if (value > 0) return `+${value}`;
   if (value < 0) return `\u2212${Math.abs(value)}`;
   return "0";
-}
-
-function signalKey(network, signal) {
-  return JSON.stringify([
-    network.id || "",
-    network.scope || "",
-    network.sectionId || "",
-    signal.type || "",
-    signal.name || "",
-    signal.quality || "normal",
-  ]);
 }
 
 function disclosureElementId(key) {
@@ -673,87 +651,6 @@ function disclosureElementId(key) {
     disclosureIds.set(key, id);
   }
   return id;
-}
-
-function valueTextCell(text) {
-  const item = cell("td", text);
-  item.className = "fl-live-signals__value";
-  return item;
-}
-
-function blankLeadCell() {
-  const item = document.createElement("td");
-  item.className = "fl-live-signals__lead";
-  return item;
-}
-
-function signalToggle(signal, key, open) {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = "fl-live-signals__toggle";
-  button.dataset.signalDisclosure = "true";
-  button.dataset.signalKey = key;
-  const controls = disclosureElementId(key);
-  button.setAttribute("aria-expanded", open ? "true" : "false");
-  button.setAttribute("aria-controls", controls);
-  const chevron = document.createElement("span");
-  chevron.className = "fl-live-signals__chevron";
-  chevron.setAttribute("aria-hidden", "true");
-  const name = document.createElement("span");
-  name.className = "fl-live-signals__name";
-  name.textContent = signal.label;
-  button.append(chevron, name);
-  button.addEventListener("click", () => {
-    const next = button.getAttribute("aria-expanded") !== "true";
-    button.setAttribute("aria-expanded", next ? "true" : "false");
-    const detail = document.getElementById(controls);
-    if (detail) detail.hidden = !next;
-    if (next) openSignals.add(key);
-    else openSignals.delete(key);
-  });
-  return button;
-}
-
-function sourceList(signal, key) {
-  const list = document.createElement("dl");
-  list.className = "fl-live-signals__sources";
-  list.setAttribute("aria-label", `Вклады в ${signal.label}`);
-  for (const source of signal.sources) {
-    const line = document.createElement("div");
-    const term = document.createElement("dt");
-    const jump = document.createElement("button");
-    jump.type = "button";
-    jump.className = "fl-live-signals__jump";
-    jump.dataset.sourceJump = "true";
-    jump.dataset.signalKey = key;
-    jump.dataset.deviceId = source.deviceId ?? "";
-    jump.dataset.port = source.port ?? "";
-    jump.textContent = source.label;
-    const signed = contributionText(source.value);
-    const place = [source.path, source.port].filter(Boolean).join(", ");
-    jump.setAttribute("aria-label", place ? `${source.label}, ${place}, ${signed}` : `${source.label}, ${signed}`);
-    jump.addEventListener("click", () => showContributor(source));
-    term.append(jump);
-    const amount = document.createElement("dd");
-    amount.textContent = signed;
-    line.append(term, amount);
-    list.append(line);
-  }
-  return list;
-}
-
-function detailRow(signal, key, open) {
-  const row = document.createElement("tr");
-  row.className = "fl-live-signals__detail";
-  row.id = disclosureElementId(key);
-  row.dataset.signalKey = key;
-  row.hidden = !open;
-  const lead = blankLeadCell();
-  const item = document.createElement("td");
-  item.colSpan = 2;
-  item.append(sourceList(signal, key));
-  row.append(lead, item);
-  return row;
 }
 
 function namedEventAddress(row) {
@@ -794,149 +691,97 @@ function revealEventName(row) {
 }
 
 function showContributor(row) {
-  if (row.sectionId && row.sectionId !== sections.active) showProjectSection(row.sectionId, { jump: true });
+  const switched = row.sectionId && row.sectionId !== sections.active
+    ? showProjectSection(row.sectionId, { jump: true })
+    : false;
   if (namedEventAddress(row)) {
-    revealEventName(row);
+    if (switched) {
+      window.requestAnimationFrame(() => revealEventName(row));
+    } else {
+      revealEventName(row);
+    }
     return;
   }
   if (row.view === "events") {
-    views?.show("events");
-    const match = (catalog().events ?? []).find((event) => event.name === row.name || event.id === row.name);
-    if (match && scenarioBook) {
-      scenarioBook.select(match.id);
-      eventWorkbench?.refresh();
-    }
-    eventWorkbench?.focusOutput?.(row.port);
+    const openEvents = () => {
+      views?.show("events");
+      const match = (catalog().events ?? []).find((event) => event.name === row.name || event.id === row.name);
+      if (match && scenarioBook) {
+        scenarioBook.select(match.id);
+        eventWorkbench?.refresh();
+      }
+      eventWorkbench?.focusOutput?.(row.port);
+    };
+    if (switched) window.requestAnimationFrame(openEvents);
+    else openEvents();
     return;
   }
   views?.show("code");
   revealPlace({ view: "code", range: row.range, block: row.name });
 }
 
-function markWireGroup(row, band, head) {
-  row.dataset.wireBand = band % 2 === 0 ? "even" : "odd";
-  if (head) row.dataset.wireHead = "true";
-  else row.dataset.wireFollow = "true";
-}
-
-function signalIdentityCell(text) {
-  const item = cell("td", text);
-  item.className = "fl-signal-id";
-  return item;
-}
-
-function networkSignalRows(network, signals, bundle, runState, band, emptyText) {
-  if (signals.length === 0) {
-    const row = document.createElement("tr");
-    row.className = "fl-live-signals__row";
-    row.dataset.network = network.name;
-    row.dataset.color = network.color || "";
-    row.dataset.scope = network.scope || "";
-    row.dataset.empty = "true";
-    row.dataset.run = runState;
-    row.dataset.tick = String(bundle.tick);
-    markWireGroup(row, band, true);
-    row.append(wireNameCell(network), signalIdentityCell(emptyText), valueTextCell("—"));
-    return [row];
+function toggleSignalDisclosure(key, button, controls) {
+  const network = button.closest(".fl-network-panel__disclosure");
+  if (network instanceof HTMLDetailsElement) network.open = true;
+  const group = button.closest(".fl-network-panel__group");
+  if (group instanceof HTMLDetailsElement) {
+    group.open = true;
+    const summary = group.querySelector("summary");
+    if (summary) summary.setAttribute("aria-expanded", "true");
   }
-  const rows = [];
-  signals.forEach((signal, index) => {
-    const key = signalKey(network, signal);
-    const expandable = signal.sources.length > 0;
-    const open = expandable && openSignals.has(key);
-    const row = document.createElement("tr");
-    row.className = "fl-live-signals__row";
-    row.dataset.network = network.name;
-    row.dataset.color = network.color || "";
-    row.dataset.scope = network.scope || "";
-    row.dataset.signal = signal.label;
-    row.dataset.type = signal.type;
-    row.dataset.quality = signal.quality;
-    row.dataset.channel = signal.name;
-    row.dataset.value = String(signal.constant);
-    row.dataset.run = runState;
-    row.dataset.tick = String(bundle.tick);
-    if (expandable) row.dataset.signalKey = key;
-    markWireGroup(row, band, index === 0);
-    const label = signalIdentityCell("");
-    if (expandable) label.append(signalToggle(signal, key, open));
-    else label.textContent = signal.label;
-    const value = valueTextCell(String(signal.constant));
-    if (index === 0) row.append(wireNameCell(network), label, value);
-    else row.append(blankLeadCell(), label, value);
-    rows.push(row);
-    if (expandable) rows.push(detailRow(signal, key, open));
-  });
-  return rows;
-}
-
-function appendSignalNetworks(networks, bundle, runState, filter, emptyText, quiet = false) {
-  const flat = networks.flatMap((network) => network.signals);
-  const annotated = annotateChannels(flat);
-  let cursor = 0;
-  let shown = 0;
-  let band = 0;
-  const bodies = [];
-  const quietRows = [];
-  for (const network of networks) {
-    const labeled = network.signals.map((signal) => {
-      const view = annotated[cursor];
-      cursor += 1;
-      return {
-        ...view,
-        sources: Array.isArray(signal.sources) ? signal.sources : [],
-      };
-    });
-    const nameMatch = network.name.toLowerCase().includes(filter);
-    const signals = labeled.filter((signal) => !filter || nameMatch || signal.label.toLowerCase().includes(filter));
-    if (filter && signals.length === 0 && !nameMatch) continue;
-    if (quiet) {
-      const copies = Math.max(signals.length, 1);
-      for (let index = 0; index < copies; index += 1) quietRows.push(blankSignalRow(network, runState, bundle));
-      shown += copies;
-      continue;
-    }
-    const body = document.createElement("tbody");
-    for (const row of networkSignalRows(network, signals, bundle, runState, band, emptyText)) body.append(row);
-    bodies.push(body);
-    shown += Math.max(signals.length, 1);
-    band += 1;
-  }
-  if (quietRows.length > 0) {
-    const body = document.createElement("tbody");
-    for (const row of quietRows) body.append(row);
-    bodies.push(body);
-  }
-  return { count: shown, bodies };
+  const next = button.getAttribute("aria-expanded") !== "true";
+  button.setAttribute("aria-expanded", next ? "true" : "false");
+  const detail = document.getElementById(controls);
+  if (detail) detail.hidden = !next;
+  if (next) openSignals.add(key);
+  else openSignals.delete(key);
 }
 
 function signalScrollers() {
-  return [
-    signalScroll,
-    signalBands.global?.querySelector(".fl-signal-band__scroll"),
-    signalBands.local?.querySelector(".fl-signal-band__scroll"),
-  ].filter(Boolean);
+  return [signalScroll].filter(Boolean);
 }
 
-function replaceSignalBodies(scope, bodies, empty) {
-  const table = signalTables[scope];
-  if (!table) return;
-  for (const body of [...table.querySelectorAll("tbody")]) body.remove();
-  for (const body of bodies) {
-    body.dataset.signalBody = scope;
-    table.append(body);
-  }
-  table.dataset.empty = empty ? "true" : "false";
+function replaceSignalBody(scope, fragment) {
+  const body = signalBodies[scope];
+  if (!body) return;
+  body.replaceChildren(fragment);
 }
 
-function noteBody(scope, row) {
-  const body = document.createElement("tbody");
-  body.dataset.signalBody = scope;
-  body.append(row);
-  return body;
+function activeEditorTopology() {
+  if (source.value !== editor.text) return null;
+  const snapshot = wireSnapshot();
+  const preview = previewEditorTopology(snapshot);
+  return editorTopologyForRevision(preview, sectionSourceKey(snapshot));
 }
 
-function bundleSignalKeys(networks) {
+function signalPanelTopology(bundle, runState) {
+  const editorTopo = activeEditorTopology();
+  if (editorTopo) return editorTopo;
+  if (runState !== "current" || !bundle?.networks?.length) return null;
+  const revision = bundle.revision ?? null;
+  const combinatorIndex = revision && revision === projectRun.sourceKey
+    ? projectRun.combinatorIndex
+    : activeCombinatorIndex();
+  return {
+    revision,
+    networks: bundle.networks.map((wire) => ({
+      id: wire.id,
+      name: wire.name,
+      color: wire.color,
+      scope: wire.scope,
+      sectionId: wire.sectionId ?? null,
+      engineName: wire.engineName,
+      ownerSectionId: wire.ownerSectionId ?? null,
+      declared: true,
+      sections: Array.isArray(wire.sections) ? wire.sections.slice() : [],
+    })),
+    connections: [],
+    combinatorIndex,
+  };
+}
+
+function bundleSignalKeys(bundle) {
+  const networks = bundle?.networks ?? [];
   const keys = new Set();
   for (const network of networks ?? []) {
     for (const signal of network.signals ?? []) {
@@ -947,20 +792,32 @@ function bundleSignalKeys(networks) {
   return keys;
 }
 
-function syncOpenSignals(networks, runState) {
+function syncOpenSignals(bundle, runState) {
   if (runState !== "current") {
     openSignals.clear();
     return;
   }
-  const live = bundleSignalKeys(networks);
+  const live = bundleSignalKeys(bundle);
   for (const key of openSignals) {
     if (!live.has(key)) openSignals.delete(key);
   }
 }
 
+function syncClosedNetworks(topology) {
+  const live = new Set((topology?.networks ?? []).map(networkRowKey));
+  for (const key of closedNetworks) {
+    if (!live.has(key)) closedNetworks.delete(key);
+  }
+}
+
 function visibleDisclosure(key) {
   const button = [...document.querySelectorAll("#live-signals [data-signal-disclosure]")].find((node) => node.dataset.signalKey === key) ?? null;
-  if (!button || button.closest("[hidden]")) return null;
+  if (!button) return null;
+  const network = button.closest(".fl-network-panel__disclosure");
+  if (network && !network.open) return null;
+  const group = button.closest(".fl-network-panel__group");
+  if (group && !group.open) return null;
+  if (button.closest("[hidden]")) return null;
   return button;
 }
 
@@ -1005,49 +862,51 @@ function restoreSignalFocus(captured) {
   signalFilter?.focus();
 }
 
-function fillSignalGroup(scope, networks, bundle, runState, filter, emptyText) {
-  if (!signalTables[scope]) return;
-  if (!bundle || networks.length === 0) {
-    replaceSignalBodies(scope, [noteBody(scope, emptyText == null ? quietNoteRow() : noteRow(emptyText))], true);
-    return;
-  }
-  const wireEmpty = networks.some((network) => network.scope === "global" || network.scope === "local")
-    ? "Нет сигналов"
-    : "пусто";
-  const filled = appendSignalNetworks(networks, bundle, runState, filter, wireEmpty, runState === "stale");
-  if (filled.count === 0) {
-    replaceSignalBodies(scope, [noteBody(scope, noteRow(filter ? "Нет сигналов по фильтру" : "Нет сигналов"))], true);
-    return;
-  }
-  replaceSignalBodies(scope, filled.bodies, false);
-}
-
 function renderSignals(bundle, runState) {
+  ensureSignalGroupUi();
   const captured = captureSignalFocus();
   const scrolls = signalScrollers();
   const tops = scrolls.map((node) => node.scrollTop);
   signalPanel.dataset.run = runState;
-  const networks = bundle?.networks ?? [];
-  syncOpenSignals(networks, runState);
-  const scoped = networks.some((network) => network.scope === "global" || network.scope === "local")
-    || (manySections() && !bundle);
-  if (signalScroll) signalScroll.dataset.split = scoped ? "true" : "false";
-  const filter = bundle ? signalFilter.value.trim().toLowerCase() : "";
-  const globalList = networks.filter((network) => network.scope === "global");
-  const localList = networks.filter((network) => (
-    network.scope !== "global" && (network.scope !== "local" || network.sectionId === sections.active)
-  ));
-  fillSignalGroup("global", bundle ? globalList : [], bundle, runState, filter, null);
-  fillSignalGroup(
-    "local",
-    bundle ? localList : [],
-    bundle,
+  syncOpenSignals(bundle, runState);
+  const topology = signalPanelTopology(bundle, runState);
+  syncClosedNetworks(topology);
+  const split = Boolean(topology?.networks?.some((network) => network.scope === "global" || network.scope === "local")
+    || manySections());
+  if (signalScroll) {
+    signalScroll.dataset.split = split ? "true" : "false";
+    signalScroll.dataset.signalLayout = "";
+  }
+  const filter = signalFilter.value.trim().toLowerCase();
+  const { globalList, localList } = partitionNetworks(topology?.networks ?? [], sections.active);
+  const combinatorIndex = topology?.combinatorIndex ?? activeCombinatorIndex();
+  const common = {
+    bundle: runState === "current" ? bundle : null,
     runState,
     filter,
-    bundle ? "Нет сетей раздела" : null,
-  );
-  const globalSection = findTreeNode(sections.tree, sections.active)?.type === "global-section";
-  if (signalScroll) signalScroll.dataset.signalLayout = scoped && globalSection && localList.length === 0 ? "top" : "";
+    openSignals,
+    closedNetworks,
+    combinatorIndex,
+    signalKey,
+    onJump: showContributor,
+    onSignalToggle: toggleSignalDisclosure,
+    disclosureId: disclosureElementId,
+  };
+  replaceSignalBody("global", renderNetworkGroup({
+    scope: "global",
+    networks: globalList,
+    connections: topology?.connections ?? [],
+    emptyText: topology ? null : "",
+    ...common,
+  }));
+  replaceSignalBody("local", renderNetworkGroup({
+    scope: "local",
+    networks: localList,
+    connections: topology?.connections ?? [],
+    emptyText: topology ? "Нет сетей раздела" : "",
+    ...common,
+  }));
+  applySignalGroups();
   scrolls.forEach((node, index) => {
     if (tops[index]) node.scrollTop = tops[index];
   });
@@ -1269,7 +1128,6 @@ function renderEditorSurface() {
 
 let issueKey = "";
 let paintedTree = "";
-let sectionOverview = null;
 let viewedSection = null;
 const sectionViews = new Map();
 
@@ -1279,30 +1137,13 @@ function currentSectionView() {
   return views.primary;
 }
 
-function syncSectionView(global) {
+function syncSectionView(_global) {
   if (!views) return;
-  const group = document.querySelector(".fl-work-views [role='group']");
-  const button = group?.querySelector("[data-work-view='overview']");
-  if (global && group && !button) {
-    const created = document.createElement("button");
-    created.className = "fl-button fl-button--quiet";
-    created.type = "button";
-    created.dataset.workView = "overview";
-    created.setAttribute("aria-controls", "overview-view");
-    created.textContent = "Обзор";
-    created.title = "Обзор";
-    group.insertBefore(created, group.firstChild);
-    views.bind(created);
-  } else if (!global && button) views.unbind("overview");
   if (!layoutApplied) {
     layoutApplied = true;
-    const available = new Set(["code", "events"]);
-    if (global && group?.querySelector("[data-work-view='overview']")) available.add("overview");
     const choice = chooseView({
       primary: workspaceLayout.primary,
       narrow: workspaceLayout.narrow,
-      global,
-      editors: available,
     });
     views.restore({
       primary: choice.primary,
@@ -1317,9 +1158,8 @@ function syncSectionView(global) {
   if (viewedSection === sections.active) return;
   viewedSection = sections.active;
   const stored = sectionViews.get(sections.active);
-  if (stored === "overview" && global) views.show("overview");
-  else if (stored && stored !== "overview") views.show(stored);
-  else if (global) views.show("overview");
+  if (stored === "overview") views.show("code");
+  else if (stored) views.show(stored);
   else if (views.primary === "overview") views.show("code");
 }
 
@@ -1740,35 +1580,77 @@ function forgetBoundLayout() {
   saveWorkspace();
 }
 
+const layoutStorageKeyPath = layoutStorageKey(window.location.pathname);
+const hasSavedSignalLayout = (() => {
+  try {
+    const raw = storageAccess.session?.getItem?.(layoutStorageKeyPath);
+    return raw !== null && raw !== "";
+  } catch {
+    return false;
+  }
+})();
 const signalGroupOpen = {
-  global: workspaceLayout.signals.global !== false,
-  local: workspaceLayout.signals.local !== false,
+  global: hasSavedSignalLayout ? workspaceLayout.signals.global !== false : true,
+  local: hasSavedSignalLayout ? workspaceLayout.signals.local !== false : true,
 };
 
 function applySignalGroup(scope) {
   const open = signalGroupOpen[scope] !== false;
   const band = signalBands[scope];
-  const button = signalGroupButtons[scope];
-  const panel = band?.querySelector(".fl-signal-band__scroll");
-  if (band) band.dataset.open = open ? "true" : "false";
-  if (button) button.setAttribute("aria-expanded", open ? "true" : "false");
-  if (panel) panel.hidden = !open;
+  const summary = signalGroupButtons[scope];
+  if (band) {
+    band.open = open;
+    band.dataset.open = open ? "true" : "false";
+  }
+  if (summary && band) summary.setAttribute("aria-expanded", band.open ? "true" : "false");
+}
+
+function refreshSignalBandNodes() {
+  signalBands.global = document.querySelector("#signal-band-global");
+  signalBands.local = document.querySelector("#signal-band-local");
+  signalGroupButtons.global = document.querySelector("#signal-group-global");
+  signalGroupButtons.local = document.querySelector("#signal-group-local");
+  signalBodies.global = document.querySelector("[data-signal-body='global']");
+  signalBodies.local = document.querySelector("[data-signal-body='local']");
 }
 
 function applySignalGroups() {
+  refreshSignalBandNodes();
   applySignalGroup("global");
   applySignalGroup("local");
 }
 
-for (const scope of ["global", "local"]) {
-  signalGroupButtons[scope]?.addEventListener("click", () => {
-    signalGroupOpen[scope] = !signalGroupOpen[scope];
-    applySignalGroup(scope);
-    rememberSignals();
-  });
+let signalGroupsBound = false;
+function ensureSignalGroupUi() {
+  refreshSignalBandNodes();
+  if (!signalGroupsBound) {
+    signalGroupsBound = true;
+    for (const scope of ["global", "local"]) {
+      const band = signalBands[scope];
+      const summary = signalGroupButtons[scope];
+      const syncGroupChrome = () => {
+        if (!band) return;
+        signalGroupOpen[scope] = band.open;
+        band.dataset.open = band.open ? "true" : "false";
+        summary?.setAttribute("aria-expanded", band.open ? "true" : "false");
+      };
+      band?.addEventListener("toggle", () => {
+        syncGroupChrome();
+        rememberSignals();
+      });
+      summary?.addEventListener("click", (event) => {
+        event.preventDefault();
+        band.open = !band.open;
+        syncGroupChrome();
+        rememberSignals();
+      });
+    }
+  }
+  applySignalGroups();
 }
-applySignalGroups();
-signalFilter.addEventListener("input", render);
+
+ensureSignalGroupUi();
+signalFilter?.addEventListener("input", render);
 source.addEventListener("keydown", (event) => {
   if (!isFormatShortcut(event)) return;
   event.preventDefault();
@@ -2373,11 +2255,9 @@ function paintSignalTable(view = null) {
   if (current.publication) renderSignals(current.publication, "current");
   else if (current.staleRun) renderSignals(current.staleRun, "stale");
   else renderSignals(null, "none");
-  sectionOverview?.refresh();
 }
 
 function paintHistoryButtons() {
-  formatButton.disabled = workPrimary === "overview";
   if (workPrimary === "events") {
     undoButton.disabled = eventAt <= 0;
     redoButton.disabled = eventAt >= eventPast.length - 1;
@@ -2544,7 +2424,6 @@ eventUi = mountEventSession(document, {
     if (!next) return false;
     sections = next;
     networkIssueKey = "";
-    sectionOverview?.refresh();
     return true;
   },
   paintNetworks() {
@@ -2646,11 +2525,15 @@ mountTopbarMenu({
   openProjects: () => driveProjectsUi?.openDialog(),
 });
 
+const restoredLayout = chooseView({
+  primary: workspaceLayout.primary,
+  narrow: workspaceLayout.narrow,
+});
 views = createWorkViews(workbench, {
   initial: {
-    primary: workspaceLayout.primary === "overview" ? "code" : workspaceLayout.primary,
+    primary: restoredLayout.primary,
     networksOpen: workspaceLayout.networks !== false,
-    narrowView: workspaceLayout.narrow,
+    narrowView: restoredLayout.narrow,
   },
   onChange(state) {
     if (workPrimary === "code" && state.primary !== "code") rememberPlace();
@@ -2687,31 +2570,6 @@ projectTree = mountProjectTree(document, {
   },
 });
 projectTree.restoreFolders(workspaceLayout.folders);
-sectionOverview = mountSectionOverview(document, {
-  active: () => sections.active,
-  catalog: () => projectWireCatalog(wireSnapshot(), sections.active),
-  openView(name) {
-    views?.show(name === "events" ? "events" : "code");
-    const field = name === "events" ? document.querySelector("#event-source") : source;
-    field?.focus();
-  },
-  openUse(use) {
-    if (use?.sectionId && use.sectionId !== sections.active) showProjectSection(use.sectionId, { jump: true });
-    const events = use?.view === "events";
-    views?.show(events ? "events" : "code");
-    if (events && use.block && scenarioBook) {
-      const match = (catalog().events ?? []).find((event) => event.id === use.block || event.name === use.block);
-      if (match) scenarioBook.select(match.id);
-      eventWorkbench?.refresh();
-    }
-    const field = events ? document.querySelector("#event-source") : source;
-    if (!field) return;
-    const start = Math.max(0, use?.range?.start ?? 0);
-    const end = Math.min(field.value.length, Math.max(start, use?.range?.end ?? start));
-    field.focus();
-    field.setSelectionRange(start, end);
-  },
-});
 let incoming = null;
 const conflictDialog = document.createElement("dialog");
 conflictDialog.id = "draft-conflict";
@@ -2810,7 +2668,10 @@ window.addEventListener("pagehide", stopVisibleViewport, { once: true });
 
 function closeTransient() {
   for (const dialog of document.querySelectorAll("dialog[open]")) dialog.close();
-  for (const menu of document.querySelectorAll("details[open]")) menu.open = false;
+  for (const menu of document.querySelectorAll("details[open]")) {
+    if (menu.closest("#live-signals")) continue;
+    menu.open = false;
+  }
   const rowMenu = document.querySelector("#tree-row-menu");
   if (rowMenu) rowMenu.hidden = true;
   const tree = document.querySelector("#project-tree");
@@ -2840,6 +2701,7 @@ document.flBindCloudDriveSync?.(driveSync);
 editorProjectChrome?.bindDriveSync?.(driveSync);
 
 render();
+ensureSignalGroupUi();
 
 function suggestionChoice(item) {
   if (item.kind === "new") return "new";
