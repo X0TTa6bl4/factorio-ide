@@ -6,7 +6,7 @@
 docker run --rm --init --user "$(id -u):$(id -g)" \
   -e HOME=/tmp -v "$PWD:/workspace:ro" -w /workspace --entrypoint sh \
   f-logic-dev:1.56.1 -c '
-    cd .cursor/tasks/0020-epic-_-visual-representation/media
+    cd .cursor/tasks/0022-epic-_-visual-representation/media
     node draw.mjs scheme.json /tmp/visual-selected.svg
     node --input-type=module -e '"'"'
       import { readFileSync, writeFileSync } from "node:fs";

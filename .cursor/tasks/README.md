@@ -15,7 +15,11 @@
 
 - [Железнодорожная диспетчеризация на обычных комбинаторах](0019-epic-_-rail-dispatch-combinators/0000-rail-dispatch-combinators.md) — эпик 0019, `planned`, исполнитель Composer.
 
-- [Визуальное представление схемы](0020-epic-_-visual-representation/0000-visual-representation.md) — эпик 0020, `planned`, исполнитель Cursor Composer 2.5.
+- [Глобальные разделы и панель сетей](0020-epic-_-global-sections-and-networks/0000-global-sections-and-networks.md) — эпик 0020, `done`. Приёмка: [verification.md](0020-epic-_-global-sections-and-networks/0005-task-_-acceptance/media/verification.md).
+
+- [Подготовка симуляции при открытии редактора](0021-epic-_-simulation-preparation/0000-simulation-preparation.md) — эпик 0021, `planned`. Фоновый запуск Worker, автоматические повторы и прогресс рядом с управлением симуляцией.
+
+- [Визуальное представление схемы](0022-epic-_-visual-representation/0000-visual-representation.md) — эпик 0022, `planned`, исполнитель Cursor Composer 2.5.
 
 ## Архив
 
