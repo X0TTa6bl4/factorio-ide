@@ -69,7 +69,7 @@ async function oneStep(page) {
 
 async function localItem(page, network, item) {
   const row = page.locator(
-    `#live-signals tr[data-scope="local"][data-network="${network}"][data-type="item"][data-channel="${item}"]`,
+    `#live-signals .fl-live-signals__row[data-scope="local"][data-network="${network}"][data-type="item"][data-channel="${item}"]`,
   );
   if (await row.count() === 0) return 0;
   return Number(await row.first().getAttribute("data-value"));
@@ -79,7 +79,7 @@ async function waitItem(page, network, item, min) {
   await page.waitForFunction(
     ({ net, channel, floor }) => {
       const row = document.querySelector(
-        `#live-signals tr[data-scope="local"][data-network="${net}"][data-type="item"][data-channel="${channel}"]`,
+        `#live-signals .fl-live-signals__row[data-scope="local"][data-network="${net}"][data-type="item"][data-channel="${channel}"]`,
       );
       return row && Number(row.dataset.value) >= floor;
     },

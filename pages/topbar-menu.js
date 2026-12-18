@@ -5,6 +5,7 @@ import {
   DRAFT_NOTICE,
   LEGACY_DRAFT_KEY,
   createDraftSession,
+  decodeDraftFile,
   encodeDraftFile,
 } from "../src/draft-store.js";
 import { browserDraftAccess } from "./browser-storage.js";
@@ -16,6 +17,7 @@ import "./display-settings.js";
 import "./cloud-settings.js";
 
 export const CLEAR_MESSAGE = "Очистить рабочий черновик? Правки схемы и сценария будут удалены из этого браузера для текущего адреса сайта. Сохранённые схемы не удаляются.";
+export const LOAD_MESSAGE = "Заменить текущий черновик содержимым выбранного файла? Незаписанный ввод будет потерян.";
 export const WRITE_FAILURE = "Не удалось записать черновик. Проект не очищен.";
 
 export function browserSession(slot = "workbench") {
@@ -96,6 +98,66 @@ function downloadSnapshot(snapshot) {
   URL.revokeObjectURL(url);
 }
 
+function ensureDraftTransfer(menu, options, snapshot) {
+  const items = menu.querySelector(".fl-menu__items");
+  const clear = menu.querySelector("[data-clear-project]");
+  if (!items || !clear || menu.querySelector("[data-draft-file]")) return;
+  const input = document.createElement("input");
+  input.type = "file";
+  input.className = "fl-sr";
+  input.dataset.draftFile = "true";
+  input.accept = "application/json,.json";
+  input.setAttribute("aria-label", "Файл резервной копии черновика");
+  const save = document.createElement("button");
+  save.type = "button";
+  save.dataset.draftExport = "true";
+  save.textContent = "Сохранить";
+  const load = document.createElement("button");
+  load.type = "button";
+  load.textContent = "Загрузить";
+  clear.before(save, load);
+  items.append(input);
+  save.addEventListener("click", () => {
+    closeMenu(menu);
+    const snap = snapshot();
+    if (snap) downloadSnapshot(snap);
+  });
+  load.addEventListener("click", () => {
+    closeMenu(menu);
+    input.click();
+  });
+  input.addEventListener("change", async () => {
+    const file = input.files?.[0];
+    input.value = "";
+    if (!file) return;
+    let text = "";
+    try {
+      text = await file.text();
+    } catch {
+      await notify(options, DRAFT_NOTICE.invalid);
+      return;
+    }
+    const decoded = decodeDraftFile(text);
+    if (!decoded.ok) {
+      await notify(options, DRAFT_NOTICE[decoded.code] ?? DRAFT_NOTICE.invalid);
+      return;
+    }
+    const confirmed = options.confirm
+      ? await options.confirm(LOAD_MESSAGE)
+      : await showAppConfirm(document, {
+        title: "Загрузить копию",
+        message: LOAD_MESSAGE,
+        confirmLabel: "Загрузить",
+      });
+    if (!confirmed) return;
+    if (options.replace) {
+      options.replace(decoded.snapshot);
+      return;
+    }
+    options.apply?.();
+  });
+}
+
 function ensureProjectsAction(menu, options) {
   const items = menu.querySelector(".fl-menu__items");
   const clear = menu.querySelector("[data-clear-project]");
@@ -129,6 +191,8 @@ export function mountTopbarMenu(options = {}) {
     notify(options, loaded.notice);
     return null;
   }
+
+  ensureDraftTransfer(menu, options, snapshot);
 
   menu.querySelector("[data-clear-project]")?.addEventListener("click", async () => {
     closeMenu(menu);

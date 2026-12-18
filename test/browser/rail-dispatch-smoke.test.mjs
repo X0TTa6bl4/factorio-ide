@@ -63,10 +63,10 @@ test("rail-stations-dispatcher в редакторе даёт импульсы X
       await page.locator("#step").click();
       await page.waitForFunction(() => document.querySelector("#toolbar")?.getAttribute("aria-busy") === "false");
       if (Number(await page.locator("#tick-value").textContent()) < 1) continue;
-      if (await page.locator("#live-signals tr[data-network='green_rail_bus'][data-signal='signal-X']").count() > 0) {
+      if (await page.locator("#live-signals .fl-live-signals__row[data-network='green_rail_bus'][data-signal='signal-X']").count() > 0) {
         seen.x = true;
       }
-      if (await page.locator("#live-signals tr[data-network='green_rail_bus'][data-signal='signal-Y']").count() > 0) {
+      if (await page.locator("#live-signals .fl-live-signals__row[data-network='green_rail_bus'][data-signal='signal-Y']").count() > 0) {
         seen.y = true;
       }
     }

@@ -80,7 +80,7 @@ async function tick(page, value) {
 
 async function channel(page, name) {
   return page.evaluate((channelName) => {
-    const row = document.querySelector(`#live-signals tr[data-channel='${channelName}']`);
+    const row = document.querySelector(`#live-signals .fl-live-signals__row[data-channel='${channelName}']`);
     return row ? row.getAttribute("data-value") : null;
   }, name);
 }

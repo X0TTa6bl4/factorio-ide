@@ -190,19 +190,19 @@ wire reader {
 `);
     await page.locator("#launch").click();
     await page.waitForFunction(() => document.querySelector("#tick-value")?.dataset.current === "true"
-      && document.querySelector("#live-signals tr[data-type='entity'][data-channel='crude-oil']")?.dataset.value === "2"
-      && document.querySelector("#live-signals tr[data-type='fluid'][data-channel='crude-oil']")?.dataset.value === "7");
-    const entity = page.locator("#live-signals tr[data-type='entity'][data-channel='crude-oil']");
-    const fluid = page.locator("#live-signals tr[data-type='fluid'][data-channel='crude-oil']");
+      && document.querySelector("#live-signals .fl-live-signals__row[data-type='entity'][data-channel='crude-oil']")?.dataset.value === "2"
+      && document.querySelector("#live-signals .fl-live-signals__row[data-type='fluid'][data-channel='crude-oil']")?.dataset.value === "7");
+    const entity = page.locator("#live-signals .fl-live-signals__row[data-type='entity'][data-channel='crude-oil']");
+    const fluid = page.locator("#live-signals .fl-live-signals__row[data-type='fluid'][data-channel='crude-oil']");
     assert.notEqual(await entity.getAttribute("data-signal"), await fluid.getAttribute("data-signal"));
     assert.match(await entity.textContent(), /entity\/crude-oil/);
     assert.match(await fluid.textContent(), /fluid\/crude-oil/);
     await page.locator("#signal-filter").focus();
     await page.keyboard.type("entity");
-    await page.waitForFunction(() => document.querySelectorAll("#live-signals tr[data-channel='crude-oil']").length === 1);
+    await page.waitForFunction(() => document.querySelectorAll("#live-signals .fl-live-signals__row[data-channel='crude-oil']").length === 1);
     assert.equal(await page.evaluate(() => document.activeElement?.id), "signal-filter");
     await page.locator("#signal-filter").fill("");
-    await page.waitForFunction(() => document.querySelectorAll("#live-signals tr[data-channel='crude-oil']").length === 2);
+    await page.waitForFunction(() => document.querySelectorAll("#live-signals .fl-live-signals__row[data-channel='crude-oil']").length === 2);
     await page.setViewportSize({ width: 320, height: 900 });
     const metrics = await page.evaluate(() => ({
       overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,

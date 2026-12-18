@@ -2,6 +2,9 @@
 
 import { annotateChannels } from "../../src/channel-view.js";
 
+const PORT_IN_PATH = "M2 8h8m-3-3 3 3-3 3m6-8v10";
+const PORT_OUT_PATH = "M3 3v10m3-5h8m-3-3 3 3-3 3";
+
 export function networkRowKey(network) {
   return JSON.stringify([
     network.id || "",
@@ -32,11 +35,12 @@ export function signalKey(network, signal) {
   ]);
 }
 
-function connectionCaption(connection, scope) {
-  if (scope === "global" && connection.sectionName) {
-    return `${connection.sectionName} · ${connection.blockLabel}`;
-  }
-  return connection.blockLabel;
+function connectionDirections(connection) {
+  const label = connection.directionLabel || "";
+  return {
+    in: label.includes("Вход"),
+    out: label.includes("Выход"),
+  };
 }
 
 function resolveJumpTarget(connection, combinatorIndex) {
@@ -83,23 +87,57 @@ function contributionText(value) {
   return "0";
 }
 
-function wireSummary(network) {
-  const summary = document.createElement("summary");
-  const dot = document.createElement("span");
-  dot.className = "fl-wire-dot";
-  dot.dataset.color = network.color || "";
-  dot.setAttribute("aria-hidden", "true");
-  const name = document.createElement("span");
-  name.className = network.scope === "global" ? "fl-wire-name fl-wire-name--global" : "fl-wire-name";
-  name.textContent = network.name;
-  summary.append(dot, name);
-  if (network.scope === "global") {
-    const status = document.createElement("span");
-    status.className = "fl-sr";
-    status.textContent = "Глобальная сеть";
-    summary.append(status);
+function portIcon(kind) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 16 16");
+  svg.setAttribute("role", "img");
+  svg.classList.add(kind === "in" ? "fl-network-block__port--in" : "fl-network-block__port--out");
+  svg.setAttribute("aria-label", kind === "in" ? "Вход" : "Выход");
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  path.setAttribute("d", kind === "in" ? PORT_IN_PATH : PORT_OUT_PATH);
+  svg.append(path);
+  return svg;
+}
+
+function connectionPorts(connection) {
+  const ports = document.createElement("span");
+  ports.className = "fl-network-block__ports";
+  const { in: hasIn, out: hasOut } = connectionDirections(connection);
+  if (hasIn) ports.append(portIcon("in"));
+  if (hasOut) ports.append(portIcon("out"));
+  if (!hasIn && !hasOut) ports.append(document.createElement("span"));
+  return ports;
+}
+
+function connectionIdentity(connection, scope, combinatorIndex, onJump) {
+  const identity = document.createElement("span");
+  identity.className = "fl-network-block__identity";
+  if (scope === "global" && connection.sectionName) {
+    const section = document.createElement("small");
+    section.textContent = connection.sectionName;
+    identity.append(section);
+  } else if (connection.sectionName && scope !== "global") {
+    const section = document.createElement("small");
+    section.textContent = connection.sectionName;
+    identity.append(section);
   }
-  return summary;
+  const jumpTarget = resolveJumpTarget(connection, combinatorIndex);
+  if (jumpTarget) {
+    const jump = document.createElement("button");
+    jump.type = "button";
+    jump.className = "fl-live-signals__jump";
+    jump.dataset.connectionJump = "true";
+    jump.textContent = connection.blockLabel;
+    const dirs = connection.directionLabel || "подключение";
+    jump.setAttribute("aria-label", `${connection.blockLabel}, ${dirs}`);
+    jump.addEventListener("click", () => onJump(jumpTarget));
+    identity.append(jump);
+  } else {
+    const label = document.createElement("span");
+    label.textContent = connection.blockLabel;
+    identity.append(label);
+  }
+  return identity;
 }
 
 function connectionList(network, connections, scope, combinatorIndex, onJump) {
@@ -108,22 +146,10 @@ function connectionList(network, connections, scope, combinatorIndex, onJump) {
   list.setAttribute("aria-label", `Подключения к ${network.name}`);
   for (const connection of connections) {
     const line = document.createElement("li");
-    const jump = document.createElement("button");
-    jump.type = "button";
-    jump.className = "fl-live-signals__jump";
-    jump.dataset.connectionJump = "true";
-    jump.textContent = connectionCaption(connection, scope);
-    const directions = document.createElement("span");
-    directions.textContent = connection.directionLabel || "";
-    jump.setAttribute(
-      "aria-label",
-      `${connectionCaption(connection, scope)}, ${connection.directionLabel || "подключение"}`,
+    line.append(
+      connectionIdentity(connection, scope, combinatorIndex, onJump),
+      connectionPorts(connection),
     );
-    jump.addEventListener("click", () => {
-      const row = resolveJumpTarget(connection, combinatorIndex);
-      if (row) onJump(row);
-    });
-    line.append(jump, directions);
     list.append(line);
   }
   return list;
@@ -157,66 +183,144 @@ function sourceList(signal, key, onJump) {
   return list;
 }
 
-function signalTableRows(network, signal, key, open, runState, bundle, groupScope, { onJump, onSignalToggle, disclosureId }) {
-  const rows = [];
-  const expandable = signal.sources.length > 0;
-  const row = document.createElement("tr");
-  row.className = "fl-live-signals__row";
-  row.dataset.network = network.name;
-  row.dataset.color = network.color || "";
-  row.dataset.scope = groupScope;
-  row.dataset.signal = signal.label;
-  row.dataset.channel = signal.name;
-  row.dataset.type = signal.type;
-  row.dataset.quality = signal.quality || "normal";
-  if (runState === "current") row.dataset.value = String(signal.constant);
-  row.dataset.run = runState;
-  if (bundle) row.dataset.tick = String(bundle.tick);
-  if (expandable) row.dataset.signalKey = key;
+function signalValueText(signal, runState) {
+  if (runState !== "current") return "—";
+  return String(signal.constant);
+}
 
-  const labelCell = document.createElement("td");
-  labelCell.className = "fl-signal-id";
-  const controls = expandable ? disclosureId(key) : "";
-  if (expandable) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "fl-live-signals__toggle";
-    button.dataset.signalDisclosure = "true";
-    button.dataset.signalKey = key;
-    button.setAttribute("aria-expanded", open ? "true" : "false");
-    button.setAttribute("aria-controls", controls);
-    const chevron = document.createElement("span");
-    chevron.className = "fl-live-signals__chevron";
-    chevron.setAttribute("aria-hidden", "true");
-    const name = document.createElement("span");
-    name.className = "fl-live-signals__name";
-    name.textContent = signal.label;
-    button.append(chevron, name);
-    button.addEventListener("click", () => onSignalToggle(key, button, controls));
-    labelCell.append(button);
-  } else {
-    labelCell.textContent = signal.label;
+function wireLinksSummary(network, connectionCount) {
+  const summary = document.createElement("summary");
+  const dot = document.createElement("span");
+  dot.className = "fl-wire-dot";
+  dot.dataset.color = network.color || "";
+  dot.setAttribute("aria-hidden", "true");
+  const name = document.createElement("span");
+  name.className = "fl-wire-name";
+  if (network.scope === "global") name.classList.add("fl-wire-name--global");
+  name.append(dot, document.createTextNode(network.name));
+  const count = document.createElement("small");
+  count.setAttribute("aria-label", `Подключений ${connectionCount}`);
+  count.textContent = String(connectionCount);
+  summary.append(name, count);
+  if (network.scope === "global") {
+    summary.setAttribute("aria-label", `Глобальная сеть ${network.name}, подключений ${connectionCount}`);
   }
-  const valueCell = document.createElement("td");
-  valueCell.className = "fl-live-signals__value";
-  valueCell.textContent = runState === "current" ? String(signal.constant) : "—";
-  row.append(labelCell, valueCell);
-  rows.push(row);
+  return summary;
+}
 
-  if (expandable) {
-    const detail = document.createElement("tr");
-    detail.className = "fl-live-signals__detail";
-    detail.id = controls;
-    detail.dataset.signalKey = key;
-    detail.hidden = !open;
-    const lead = document.createElement("td");
-    const body = document.createElement("td");
-    body.colSpan = 1;
-    body.append(sourceList(signal, key, onJump));
-    detail.append(lead, body);
-    rows.push(detail);
+function decorateSignalNode(node, network, signal, key, runState, bundle, groupScope) {
+  node.dataset.network = network.name;
+  node.dataset.color = network.color || "";
+  node.dataset.scope = groupScope;
+  node.dataset.signal = signal.label;
+  node.dataset.channel = signal.name;
+  node.dataset.type = signal.type;
+  node.dataset.quality = signal.quality || "normal";
+  node.dataset.signalKey = key;
+  if (runState === "current") node.dataset.value = String(signal.constant);
+  node.dataset.run = runState;
+  if (bundle) node.dataset.tick = String(bundle.tick);
+}
+
+function renderFlatSignal(network, signal, key, runState, bundle, scope) {
+  const row = document.createElement("div");
+  row.className = "fl-network-block__signal fl-network-block__signal-flat fl-live-signals__row";
+  decorateSignalNode(row, network, signal, key, runState, bundle, scope);
+  const label = document.createElement("span");
+  label.className = "fl-live-signals__name";
+  label.textContent = signal.label;
+  const value = document.createElement("strong");
+  value.className = "fl-live-signals__value";
+  value.textContent = signalValueText(signal, runState);
+  row.append(label, value);
+  return row;
+}
+
+function renderSignalDetails(network, signal, key, open, runState, bundle, scope, { onJump, onSignalToggle, disclosureId }) {
+  const details = document.createElement("details");
+  details.className = "fl-network-block__signal fl-network-panel__signal fl-live-signals__row";
+  decorateSignalNode(details, network, signal, key, runState, bundle, scope);
+  details.open = open;
+  const summary = document.createElement("summary");
+  const controls = disclosureId?.(key) ?? "";
+  const toggle = document.createElement("span");
+  toggle.className = "fl-live-signals__toggle";
+  toggle.dataset.signalDisclosure = "true";
+  toggle.dataset.signalKey = key;
+  toggle.setAttribute("role", "button");
+  toggle.tabIndex = 0;
+  if (controls) {
+    toggle.setAttribute("aria-controls", controls);
+    toggle.setAttribute("aria-expanded", open ? "true" : "false");
   }
-  return rows;
+  const chevron = document.createElement("span");
+  chevron.className = "fl-live-signals__chevron";
+  chevron.setAttribute("aria-hidden", "true");
+  const name = document.createElement("span");
+  name.className = "fl-live-signals__name";
+  name.textContent = signal.label;
+  toggle.append(chevron, name);
+  const value = document.createElement("strong");
+  value.className = "fl-live-signals__value";
+  value.textContent = signalValueText(signal, runState);
+  summary.append(toggle, value);
+  const syncExpanded = () => {
+    toggle.setAttribute("aria-expanded", details.open ? "true" : "false");
+    onSignalToggle(key, details);
+  };
+  details.addEventListener("toggle", syncExpanded);
+  const flip = (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    details.open = !details.open;
+    toggle.setAttribute("aria-expanded", details.open ? "true" : "false");
+  };
+  toggle.addEventListener("click", flip);
+  toggle.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    flip(event);
+  });
+  summary.addEventListener("click", (event) => {
+    if (event.target instanceof HTMLElement && event.target.closest("[data-signal-disclosure]")) {
+      event.preventDefault();
+    }
+  });
+  const sources = sourceList(signal, key, onJump);
+  if (controls) sources.id = controls;
+  details.append(summary, sources);
+  return details;
+}
+
+function renderSignalsColumn(network, signals, runState, bundle, scope, openSignals, handlers, disclosureId) {
+  const column = document.createElement("div");
+  column.className = "fl-network-block__signals";
+  if (signals.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "fl-network-block__empty fl-live-signals__row";
+    empty.setAttribute("aria-label", "Сигнал и значение отсутствуют");
+    empty.dataset.network = network.name;
+    empty.dataset.color = network.color || "";
+    empty.dataset.scope = scope;
+    empty.dataset.empty = "true";
+    if (runState !== "current") empty.dataset.quiet = "true";
+    const left = document.createElement("span");
+    left.textContent = "—";
+    const right = document.createElement("span");
+    right.textContent = "—";
+    empty.append(left, right);
+    column.append(empty);
+    return column;
+  }
+  for (const signal of signals) {
+    const keySig = signalKey(network, signal);
+    const open = openSignals.has(keySig);
+    if (signal.sources.length > 0) {
+      column.append(renderSignalDetails(network, signal, keySig, open, runState, bundle, scope, { ...handlers, disclosureId }));
+    } else {
+      column.append(renderFlatSignal(network, signal, keySig, runState, bundle, scope));
+    }
+  }
+  return column;
 }
 
 function bundleNetwork(bundle, network) {
@@ -275,6 +379,10 @@ function visibleSignals(network, signals, filter) {
   return signals.filter((signal) => signalMatchesFilter(signal, filter));
 }
 
+function networkBlockSelector(scope, networkId) {
+  return `div.fl-network-block[data-scope="${scope}"][data-network-id="${networkId}"]`;
+}
+
 function renderNetworkNode({
   network,
   connections,
@@ -283,12 +391,12 @@ function renderNetworkNode({
   scope,
   filter,
   openSignals,
-  closedNetworks,
+  openNetworkLinks,
   combinatorIndex,
   signalKey,
-  disclosureId,
   onJump,
   onSignalToggle,
+  disclosureId,
 }) {
   const prepared = prepareSignals(network, bundle, runState, signalKey);
   const signals = visibleSignals(network, prepared, filter);
@@ -297,93 +405,365 @@ function renderNetworkNode({
     if (!nameMatch && signals.length === 0) return null;
   }
 
-  const node = document.createElement("details");
-  node.className = "fl-network-panel__disclosure fl-live-signals__row";
-  node.dataset.network = network.name;
-  node.dataset.color = network.color || "";
-  node.dataset.scope = scope;
-  node.dataset.networkId = network.id || "";
-  if (network.sectionId) node.dataset.sectionId = network.sectionId;
-  node.dataset.run = runState;
-  if (signals.length === 0) node.dataset.empty = "true";
-  if (bundle) node.dataset.tick = String(bundle.tick);
-  const key = networkRowKey(network);
-  node.open = !closedNetworks.has(key);
-  node.addEventListener("toggle", () => {
-    if (node.open) closedNetworks.delete(key);
-    else closedNetworks.add(key);
+  const block = document.createElement("div");
+  block.className = "fl-network-block fl-network-panel__block";
+  block.dataset.color = network.color || "green";
+  block.dataset.scope = scope;
+  block.dataset.networkId = network.id || "";
+  block.dataset.network = network.name;
+  if (network.sectionId) block.dataset.sectionId = network.sectionId;
+  block.dataset.run = runState;
+  if (signals.length === 0) block.dataset.empty = "true";
+  if (bundle) block.dataset.tick = String(bundle.tick);
+  block.setAttribute("role", "group");
+  block.setAttribute("aria-label", network.name);
+
+  const rowKey = networkRowKey(network);
+  const links = document.createElement("details");
+  links.className = "fl-network-block__links fl-network-panel__disclosure";
+  links.dataset.network = network.name;
+  links.dataset.color = network.color || "";
+  links.dataset.scope = scope;
+  links.dataset.networkId = network.id || "";
+  if (network.sectionId) links.dataset.sectionId = network.sectionId;
+  links.open = openNetworkLinks.has(rowKey);
+  links.addEventListener("toggle", () => {
+    if (links.open) openNetworkLinks.add(rowKey);
+    else openNetworkLinks.delete(rowKey);
   });
 
-  node.append(wireSummary(network));
-  node.append(connectionList(network, connections, scope, combinatorIndex, onJump));
+  links.append(
+    wireLinksSummary(network, connections.length),
+    connectionList(network, connections, scope, combinatorIndex, onJump),
+  );
 
-  const fragment = document.createDocumentFragment();
-  fragment.append(node);
+  block.append(
+    links,
+    renderSignalsColumn(network, signals, runState, bundle, scope, openSignals, { onJump, onSignalToggle }, disclosureId),
+  );
+  return block;
+}
 
-  if (signals.length === 0 && runState === "current") {
-    const table = document.createElement("table");
-    table.className = "fl-table fl-live-signals fl-network-panel__signals";
-    table.dataset.networkPanel = network.name;
-    const tbody = document.createElement("tbody");
-    const row = document.createElement("tr");
-    row.className = "fl-live-signals__row";
-    row.dataset.network = network.name;
-    row.dataset.scope = scope;
-    row.dataset.color = network.color || "";
-    row.dataset.empty = "true";
-    row.dataset.run = runState;
-    if (bundle) row.dataset.tick = String(bundle.tick);
-    const labelCell = document.createElement("td");
-    labelCell.className = "fl-signal-id";
-    labelCell.textContent = "Нет сигналов";
-    const valueCell = document.createElement("td");
-    valueCell.className = "fl-live-signals__value";
-    valueCell.textContent = "—";
-    row.append(labelCell, valueCell);
-    tbody.append(row);
-    table.append(tbody);
-    fragment.append(table);
-  } else if (signals.length === 0 && runState !== "current") {
-    const table = document.createElement("table");
-    table.className = "fl-table fl-live-signals fl-network-panel__signals";
-    table.dataset.networkPanel = network.name;
-    const tbody = document.createElement("tbody");
-    const row = document.createElement("tr");
-    row.className = "fl-live-signals__row";
-    row.dataset.network = network.name;
-    row.dataset.scope = scope;
-    row.dataset.color = network.color || "";
-    row.dataset.quiet = "true";
-    row.dataset.run = runState;
-    const labelCell = document.createElement("td");
-    labelCell.className = "fl-signal-id";
-    const valueCell = document.createElement("td");
-    valueCell.className = "fl-live-signals__value";
-    row.append(labelCell, valueCell);
-    tbody.append(row);
-    table.append(tbody);
-    fragment.append(table);
-  } else if (signals.length > 0) {
-    const table = document.createElement("table");
-    table.className = "fl-table fl-live-signals fl-network-panel__signals";
-    table.dataset.networkPanel = network.name;
-    const tbody = document.createElement("tbody");
-    for (const signal of signals) {
-      const keySig = signalKey(network, signal);
-      const open = openSignals.has(keySig);
-      for (const signalRow of signalTableRows(network, signal, keySig, open, runState, bundle, scope, {
-        onJump,
-        onSignalToggle,
-        disclosureId,
-      })) {
-        tbody.append(signalRow);
-      }
+function updateConnectionJump(button, connection, combinatorIndex, onJump) {
+  const jumpTarget = resolveJumpTarget(connection, combinatorIndex);
+  button.onclick = jumpTarget ? () => onJump(jumpTarget) : null;
+}
+
+function sectionLabelText(connection, scope) {
+  if (scope === "global" && connection.sectionName) return connection.sectionName;
+  if (connection.sectionName && scope !== "global") return connection.sectionName;
+  return "";
+}
+
+function refreshConnectionLine(line, connection, scope, combinatorIndex, onJump) {
+  const identity = line.querySelector(".fl-network-block__identity");
+  const ports = line.querySelector(".fl-network-block__ports");
+  if (!identity || !ports) return false;
+  const sectionText = sectionLabelText(connection, scope);
+  let section = identity.querySelector("small");
+  if (sectionText) {
+    if (!section) {
+      section = document.createElement("small");
+      identity.prepend(section);
     }
-    table.append(tbody);
-    fragment.append(table);
+    section.textContent = sectionText;
+  } else if (section) section.remove();
+
+  const jumpTarget = resolveJumpTarget(connection, combinatorIndex);
+  let jump = identity.querySelector("button[data-connection-jump]");
+  const plain = identity.querySelector(":scope > span:not(small)");
+  if (jumpTarget) {
+    if (!jump) {
+      plain?.remove();
+      jump = document.createElement("button");
+      jump.type = "button";
+      jump.className = "fl-live-signals__jump";
+      jump.dataset.connectionJump = "true";
+      identity.append(jump);
+    }
+    jump.textContent = connection.blockLabel;
+    const dirs = connection.directionLabel || "подключение";
+    jump.setAttribute("aria-label", `${connection.blockLabel}, ${dirs}`);
+    updateConnectionJump(jump, connection, combinatorIndex, onJump);
+  } else {
+    jump?.remove();
+    const label = plain ?? document.createElement("span");
+    label.textContent = connection.blockLabel;
+    if (!plain) identity.append(label);
   }
 
-  return fragment;
+  const { in: hasIn, out: hasOut } = connectionDirections(connection);
+  let inIcon = ports.querySelector(".fl-network-block__port--in");
+  let outIcon = ports.querySelector(".fl-network-block__port--out");
+  if (hasIn && !inIcon) {
+    inIcon = portIcon("in");
+    ports.prepend(inIcon);
+  } else if (!hasIn && inIcon) inIcon.remove();
+  if (hasOut && !outIcon) {
+    outIcon = portIcon("out");
+    ports.append(outIcon);
+  } else if (!hasOut && outIcon) outIcon.remove();
+  return true;
+}
+
+function refreshConnectionsList(links, connections, scope, combinatorIndex, onJump) {
+  if (!(links instanceof HTMLElement)) return;
+  const focused = document.activeElement;
+  const focusedInList = focused instanceof HTMLElement
+    && focused.matches("[data-connection-jump]")
+    && links.contains(focused)
+    ? focused
+    : null;
+  let list = links.querySelector(".fl-network-panel__connections");
+  const network = {
+    name: links.dataset.network ?? "",
+    color: links.dataset.color ?? "",
+    id: links.dataset.networkId ?? "",
+  };
+  const count = links.querySelector("summary small");
+  if (count) {
+    count.textContent = String(connections.length);
+    count.setAttribute("aria-label", `Подключений ${connections.length}`);
+  }
+  if (!list) {
+    links.append(connectionList(network, connections, scope, combinatorIndex, onJump));
+    return;
+  }
+  const rows = [...list.children];
+  const focusIndex = focusedInList ? rows.findIndex((row) => row.contains(focusedInList)) : -1;
+  if (rows.length !== connections.length) {
+    list.replaceWith(connectionList(network, connections, scope, combinatorIndex, onJump));
+    if (focusIndex >= 0) {
+      const nextList = links.querySelector(".fl-network-panel__connections");
+      const nextJump = nextList?.children[focusIndex]?.querySelector("[data-connection-jump]");
+      nextJump?.focus();
+    }
+    return;
+  }
+  for (let index = 0; index < connections.length; index += 1) {
+    const connection = connections[index];
+    const line = rows[index];
+    if (!refreshConnectionLine(line, connection, scope, combinatorIndex, onJump)) {
+      const jump = line?.querySelector("button[data-connection-jump]");
+      if (jump) {
+        jump.textContent = connection.blockLabel;
+        const dirs = connection.directionLabel || "подключение";
+        jump.setAttribute("aria-label", `${connection.blockLabel}, ${dirs}`);
+        updateConnectionJump(jump, connection, combinatorIndex, onJump);
+      }
+    }
+  }
+  if (focusedInList && links.contains(focusedInList)) focusedInList.focus();
+}
+
+function syncSignalNode(node, network, signal, key, bundle, runState, onJump) {
+  const valueNode = node.querySelector(".fl-live-signals__value");
+  if (valueNode) valueNode.textContent = signalValueText(signal, runState);
+  if (runState === "current") node.dataset.value = String(signal.constant);
+  if (bundle) node.dataset.tick = String(bundle.tick);
+  const detail = node.matches("details") ? node : null;
+  if (detail) {
+    let list = detail.querySelector(".fl-live-signals__sources");
+    const sourceCount = signal.sources.length;
+    const rowCount = list ? list.children.length : 0;
+    if (!list || rowCount !== sourceCount) {
+      const controls = detail.querySelector("[data-signal-disclosure]")?.getAttribute("aria-controls") || "";
+      list?.remove();
+      const fresh = sourceList(signal, key, onJump);
+      if (controls) fresh.id = controls;
+      detail.append(fresh);
+      list = fresh;
+    }
+    const amounts = [...list.querySelectorAll("dd")];
+    signal.sources.forEach((source, index) => {
+      if (amounts[index]) amounts[index].textContent = contributionText(source.value);
+      const jump = amounts[index]?.previousElementSibling?.querySelector?.("[data-source-jump]")
+        ?? list.querySelectorAll("[data-source-jump]")[index];
+      if (jump) {
+        jump.dataset.deviceId = source.deviceId ?? "";
+        jump.dataset.port = source.port ?? "";
+        jump.onclick = () => onJump(source);
+      }
+    });
+  }
+}
+
+function ensureSignalsColumn(block, network, signals, bundle, runState, scope, openSignals, signalKey, handlers, disclosureId) {
+  let column = block.querySelector(".fl-network-block__signals");
+  if (!column) {
+    column = renderSignalsColumn(network, signals, runState, bundle, scope, openSignals, handlers, disclosureId);
+    block.append(column);
+    return;
+  }
+  const empty = column.querySelector(".fl-network-block__empty");
+  if (signals.length === 0) {
+    if (!empty) {
+      column.replaceChildren();
+      const placeholder = document.createElement("div");
+      placeholder.className = "fl-network-block__empty fl-live-signals__row";
+      placeholder.setAttribute("aria-label", "Сигнал и значение отсутствуют");
+      placeholder.dataset.network = network.name;
+      placeholder.dataset.color = network.color || "";
+      placeholder.dataset.scope = scope;
+      placeholder.dataset.empty = "true";
+      if (runState !== "current") placeholder.dataset.quiet = "true";
+      const left = document.createElement("span");
+      left.textContent = "—";
+      const right = document.createElement("span");
+      right.textContent = "—";
+      placeholder.append(left, right);
+      column.append(placeholder);
+    } else {
+      for (const child of [...column.children]) {
+        if (child !== empty) child.remove();
+      }
+      if (runState !== "current") empty.dataset.quiet = "true";
+      else delete empty.dataset.quiet;
+    }
+    return;
+  }
+  empty?.remove();
+  const { onJump, onSignalToggle } = handlers;
+  const live = new Set();
+  for (const signal of signals) {
+    const key = signalKey(network, signal);
+    live.add(key);
+    let node = [...column.children].find((item) => item.dataset.signalKey === key);
+    if (!node) {
+      if (signal.sources.length > 0) {
+        node = renderSignalDetails(
+          network,
+          signal,
+          key,
+          openSignals.has(key),
+          runState,
+          bundle,
+          scope,
+          { onJump, onSignalToggle, disclosureId },
+        );
+      } else {
+        node = renderFlatSignal(network, signal, key, runState, bundle, scope);
+      }
+      column.append(node);
+    } else {
+      syncSignalNode(node, network, signal, key, bundle, runState, onJump);
+    }
+  }
+  for (const child of [...column.children]) {
+    if (child.dataset.signalKey && !live.has(child.dataset.signalKey)) child.remove();
+  }
+}
+
+/** Обновляет значения сигналов и вкладов при тике без пересоздания блоков. */
+function networkMatchesFilter(network, bundle, runState, filter, signalKey) {
+  if (!filter) return true;
+  const prepared = prepareSignals(network, bundle, runState, signalKey);
+  const signals = visibleSignals(network, prepared, filter);
+  const nameMatch = network.name.toLowerCase().includes(filter);
+  return nameMatch || signals.length > 0;
+}
+
+export function syncSignalRunValues(container, options) {
+  if (!container || options.runState !== "current" || !options.bundle) return;
+  const {
+    scope,
+    networks,
+    filter,
+    bundle,
+    runState,
+    signalKey,
+    onJump,
+    onSignalToggle,
+    openSignals,
+    disclosureId,
+  } = options;
+  const handlers = { onJump, onSignalToggle, signalKey, disclosureId };
+  for (const network of networks ?? []) {
+    if (filter && !networkMatchesFilter(network, bundle, runState, filter, signalKey)) continue;
+    const block = container.querySelector(networkBlockSelector(scope, network.id));
+    if (!block) continue;
+    if (bundle) block.dataset.tick = String(bundle.tick);
+    const prepared = prepareSignals(network, bundle, runState, signalKey);
+    const signals = visibleSignals(network, prepared, filter);
+    ensureSignalsColumn(block, network, signals, bundle, runState, scope, openSignals, signalKey, handlers, disclosureId);
+  }
+}
+
+/**
+ * Обновляет подключения сетей без пересоздания раскрытий и столбца сигналов.
+ */
+export function syncNetworkGroupBody(container, options) {
+  if (!container) return { replaced: true, patched: 0 };
+  const {
+    scope,
+    networks,
+    connections,
+    combinatorIndex,
+    onJump,
+    filter,
+    emptyText,
+  } = options;
+  const connectionMap = new Map();
+  for (const row of connections ?? []) {
+    if (!row?.networkId) continue;
+    const list = connectionMap.get(row.networkId) ?? [];
+    list.push(row);
+    connectionMap.set(row.networkId, list);
+  }
+  let visible = 0;
+  const liveIds = new Set();
+  for (const network of networks ?? []) {
+    const prepared = options.bundle && options.runState === "current"
+      ? prepareSignals(network, options.bundle, options.runState, options.signalKey)
+      : [];
+    const signalList = visibleSignals(network, prepared, filter);
+    if (filter) {
+      const nameMatch = network.name.toLowerCase().includes(filter);
+      if (!nameMatch && signalList.length === 0) continue;
+    }
+    liveIds.add(network.id);
+    visible += 1;
+    let block = container.querySelector(networkBlockSelector(scope, network.id));
+    if (!block) {
+      container.replaceChildren(renderNetworkGroup(options));
+      return { replaced: true, patched: 0 };
+    }
+    const links = block.querySelector("details.fl-network-block__links");
+    const summaryName = links?.querySelector(".fl-wire-name");
+    if (summaryName && summaryName.textContent !== network.name) summaryName.textContent = network.name;
+    refreshConnectionsList(
+      links,
+      connectionMap.get(network.id) ?? [],
+      scope,
+      combinatorIndex,
+      onJump,
+    );
+    block.dataset.run = options.runState ?? "";
+    if (signalList.length === 0) block.dataset.empty = "true";
+    else delete block.dataset.empty;
+    ensureSignalsColumn(
+      block,
+      network,
+      signalList,
+      options.bundle ?? null,
+      options.runState,
+      scope,
+      options.openSignals,
+      options.signalKey,
+      { onJump: options.onJump, onSignalToggle: options.onSignalToggle },
+      options.disclosureId,
+    );
+  }
+  for (const node of [...container.querySelectorAll(`div.fl-network-block[data-scope="${scope}"]`)]) {
+    if (!liveIds.has(node.dataset.networkId ?? "")) node.remove();
+  }
+  if (visible === 0) {
+    container.replaceChildren(renderNetworkGroup(options));
+    return { replaced: true, patched: 0 };
+  }
+  const hints = [...container.querySelectorAll(":scope > .fl-field__hint")];
+  for (const hint of hints) hint.remove();
+  return { replaced: false, patched: visible };
 }
 
 export function renderNetworkGroup({
@@ -395,12 +775,12 @@ export function renderNetworkGroup({
   filter,
   emptyText,
   openSignals,
-  closedNetworks,
+  openNetworkLinks,
   combinatorIndex,
   signalKey,
-  disclosureId,
   onJump,
   onSignalToggle,
+  disclosureId,
 }) {
   const body = document.createDocumentFragment();
   const connectionMap = new Map();
@@ -420,7 +800,7 @@ export function renderNetworkGroup({
       scope,
       filter,
       openSignals,
-      closedNetworks,
+      openNetworkLinks,
       combinatorIndex,
       signalKey,
       onJump,

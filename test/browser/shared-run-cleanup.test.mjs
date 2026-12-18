@@ -35,7 +35,7 @@ async function observe(page) {
     values: [...document.querySelectorAll("#live-signals [data-value]")].map((node) => node.dataset.value),
     disclosures: document.querySelectorAll("[data-signal-disclosure]").length,
     indexes: [...document.querySelectorAll(".fl-combinator-index")].map((node) => node.textContent),
-    networks: [...document.querySelectorAll("#live-signals tr[data-network]")].map((node) => `${node.dataset.scope ?? ""}:${node.dataset.network}`),
+    networks: [...document.querySelectorAll("#live-signals .fl-live-signals__row[data-network]")].map((node) => `${node.dataset.scope ?? ""}:${node.dataset.network}`),
     state: document.querySelector("#document-state")?.textContent ?? "",
     filter: document.querySelector("#signal-filter")?.value ?? "",
     section: document.querySelector("[data-section-name]")?.textContent ?? "",
@@ -147,7 +147,7 @@ test("односекционный редактор очищает сброс и
         && document.querySelector(".fl-combinator-index"));
       await page.locator("#step").click();
       await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "1");
-      const clock = page.locator("#live-signals tr[data-network='red_1'][data-channel='signal-clock']");
+      const clock = page.locator("#live-signals .fl-live-signals__row[data-network='red_1'][data-channel='signal-clock']");
       await clock.locator("[data-signal-disclosure]").click();
       assert.equal(await clock.locator("[data-signal-disclosure]").getAttribute("aria-expanded"), "true");
       assert.equal(await page.locator("#back").isDisabled(), false);

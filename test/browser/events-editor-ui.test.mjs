@@ -720,7 +720,7 @@ test("заготовки станции и поезда из руководст�
           const output = document.querySelector("#tick-value");
           return output?.textContent === String(value) && output.dataset.current === "true";
         }, tick);
-        const signal = page.locator('#live-signals tr[data-network="red_1"][data-channel="signal-T"]');
+        const signal = page.locator('#live-signals .fl-live-signals__row[data-network="red_1"][data-channel="signal-T"]');
         assert.equal(await signal.count(), Number(present(tick)), `${source.split(" ")[0]}: ${tick}`);
         if (present(tick)) assert.equal(await signal.getAttribute("data-value"), "1");
       }
@@ -938,13 +938,13 @@ test("опечатка пути видна до запуска, а запись 
       }
       throw new Error(`тик ${tick} не наступил`);
     }
-    const row = "#live-signals tr[data-network='red_1'][data-channel='signal-A']";
+    const row = "#live-signals .fl-live-signals__row[data-network='red_1'][data-channel='signal-A']";
     await reach("10");
     if (await page.locator(row).count() !== 0) {
       assert.notEqual(await page.locator(row).getAttribute("data-value"), "1");
     }
     await reach("11");
-    await page.waitForFunction(() => document.querySelector("#live-signals tr[data-network='red_1'][data-channel='signal-A']")?.dataset.value === "1");
+    await page.waitForFunction(() => document.querySelector("#live-signals .fl-live-signals__row[data-network='red_1'][data-channel='signal-A']")?.dataset.value === "1");
     await reach("12");
     assert.equal(await page.locator(row).getAttribute("data-value"), "1");
 
@@ -1018,13 +1018,13 @@ test("пропущенный set() подсвечивается до запус�
       }
       throw new Error(`тик ${tick} не наступил`);
     }
-    const row = "#live-signals tr[data-network='red_1'][data-channel='signal-0']";
+    const row = "#live-signals .fl-live-signals__row[data-network='red_1'][data-channel='signal-0']";
     await reach("1");
     if (await page.locator(row).count() !== 0) {
       assert.notEqual(await page.locator(row).getAttribute("data-value"), "1");
     }
     await reach("2");
-    await page.waitForFunction(() => document.querySelector("#live-signals tr[data-network='red_1'][data-channel='signal-0']")?.dataset.value === "1");
+    await page.waitForFunction(() => document.querySelector("#live-signals .fl-live-signals__row[data-network='red_1'][data-channel='signal-0']")?.dataset.value === "1");
     assert.deepEqual(errors, []);
   } finally {
     await context.close();

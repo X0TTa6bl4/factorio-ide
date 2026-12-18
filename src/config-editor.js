@@ -1,5 +1,6 @@
 /** Редактор конфигурации: индекс подсказок, revision и полная сборка перед запуском. */
 
+import { adoptCheckedTextEdit } from "./config-incremental.js";
 import { startsFold } from "./compare.js";
 import { completionContext, pathChildren, structuralInsertion } from "./config-completion.js";
 import { adoptPairs } from "./config-structure.js";
@@ -75,6 +76,8 @@ export function createConfigurationEditor(options = {}) {
   let eventRuntime = () => ({ ok: true, mode: "plain" });
   let readWireScope = () => ({ reserved: [], shared: [] });
   let sectionContext = () => ({ id: "", name: "" });
+  let analysisHost = options.analysisHost ?? null;
+  let analysisSerial = 0;
   const circuit = new Circuit({ profile });
   const editor = {
     get revision() {
@@ -421,6 +424,15 @@ export function createConfigurationEditor(options = {}) {
     },
     setSectionContext(source) {
       sectionContext = typeof source === "function" ? source : () => ({ id: "", name: "" });
+    },
+    setAnalysisHost(host) {
+      analysisHost = host ?? null;
+    },
+    applyAnalysisResult(revision, checked, bumpUses = false) {
+      if (revision !== state.revision || !checked) return { applied: false, revision: state.revision };
+      rememberCheck(checked);
+      adoptCheck(checked, bumpUses);
+      return { applied: true, revision: state.revision, diagnostics: editor.diagnostics };
     },
     combinatorIndex() {
       const map = state.combinatorIndex;
@@ -931,7 +943,7 @@ export function createConfigurationEditor(options = {}) {
   }
 
   function rememberCheck(checked) {
-    state.checked = { revision: state.revision, profile, result: checked };
+    state.checked = { revision: state.revision, profile, text: state.text, result: checked };
     state.tokens = checked?.tokens ?? null;
     state.readingText = state.text;
   }
@@ -939,13 +951,32 @@ export function createConfigurationEditor(options = {}) {
   function validatedCheck(revision) {
     const held = state.checked;
     if (!held || held.revision !== revision || held.profile !== profile || state.revision !== revision) return null;
+    if (held.text !== state.text) return null;
+    if (held.result?.adopted === true) return null;
     return held.result;
   }
 
   function commit(bumpUses) {
+    const adopted = state.checked?.text
+      ? adoptCheckedTextEdit(state.checked, state.checked.text, state.text, profile)
+      : null;
+    if (adopted) {
+      rememberCheck(adopted);
+      adoptCheck(adopted, bumpUses);
+      return;
+    }
     const checked = checkConfiguration(state.text, profile);
     rememberCheck(checked);
     adoptCheck(checked, bumpUses);
+    if (analysisHost?.active) {
+      const revision = state.revision;
+      const serial = ++analysisSerial;
+      void analysisHost.checkSection({ revision, text: state.text, profile }).then((outcome) => {
+        if (serial !== analysisSerial || outcome.revision !== state.revision) return;
+        rememberCheck(outcome.checked);
+        adoptCheck(outcome.checked, bumpUses);
+      }).catch(() => {});
+    }
   }
 
   function adoptCheck(checked, bumpUses) {

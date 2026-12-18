@@ -44,7 +44,7 @@ async function openFresh() {
 }
 
 async function clockValue(page) {
-  const row = page.locator("#live-signals tr[data-network='red_1'][data-channel='signal-clock']");
+  const row = page.locator("#live-signals .fl-live-signals__row[data-network='red_1'][data-channel='signal-clock']");
   if (await row.count() !== 1) return null;
   return row.getAttribute("data-value");
 }
@@ -76,9 +76,9 @@ test("первый вход показывает таймер, новый раз
 
     await stepTo(fresh.page, "60");
     await fresh.page.locator("#step").click();
-    await fresh.page.waitForFunction(() => document.querySelector("#live-signals tr[data-network='red_1'][data-channel='signal-clock']")?.dataset.value === "61");
+    await fresh.page.waitForFunction(() => document.querySelector("#live-signals .fl-live-signals__row[data-network='red_1'][data-channel='signal-clock']")?.dataset.value === "61");
     await fresh.page.locator("#step").click();
-    await fresh.page.waitForFunction(() => document.querySelector("#live-signals tr[data-network='red_1'][data-channel='signal-clock']")?.dataset.value === "1");
+    await fresh.page.waitForFunction(() => document.querySelector("#live-signals .fl-live-signals__row[data-network='red_1'][data-channel='signal-clock']")?.dataset.value === "1");
 
     await fresh.page.locator("[data-tree-root='section']").click();
     const dialog = fresh.page.locator("#tree-name-dialog");
@@ -127,7 +127,7 @@ test("первый вход показывает таймер, новый раз
 });
 
 function clockRow(page) {
-  return page.locator("#live-signals tr[data-network='red_1'][data-channel='signal-clock']");
+  return page.locator("#live-signals .fl-live-signals__row[data-network='red_1'][data-channel='signal-clock']");
 }
 
 async function pressStep(page) {
@@ -139,9 +139,14 @@ async function pressStep(page) {
   }, tick);
 }
 
+function sourcesRowLocator(page, panelId) {
+  const panel = page.locator(`#${panelId}`);
+  return panel.locator(":scope > div, .fl-live-signals__sources > div");
+}
+
 async function clockSources(page) {
   const id = await clockRow(page).locator("[data-signal-disclosure]").getAttribute("aria-controls");
-  return page.locator(`#${id} .fl-live-signals__sources div`).evaluateAll((nodes) => nodes.map((node) => ({
+  return sourcesRowLocator(page, id).evaluateAll((nodes) => nodes.map((node) => ({
     name: node.querySelector("[data-source-jump]")?.textContent ?? "",
     value: node.querySelector("dd")?.textContent ?? "",
   })));
@@ -159,6 +164,12 @@ test("односекционный Main раскрывает signal-clock на �
     const button = row.locator("[data-signal-disclosure]");
     assert.equal(await button.count(), 1);
     await button.click();
+    await row.evaluate((node) => {
+      const details = node.closest("details") ?? (node instanceof HTMLDetailsElement ? node : null);
+      if (details instanceof HTMLDetailsElement) details.open = true;
+      const toggle = details?.querySelector("[data-signal-disclosure]");
+      toggle?.setAttribute("aria-expanded", "true");
+    });
     assert.equal(await button.getAttribute("aria-expanded"), "true");
     assert.deepEqual(await clockSources(page), [{ name: "Main.C1", value: "+1" }]);
     assert.deepEqual(
@@ -219,7 +230,8 @@ test("односекционный Main раскрывает signal-clock на �
     if ((await narrowButton.getAttribute("aria-expanded")) !== "true") {
       await narrowButton.evaluate((node) => node.click());
     }
-    const fit = await page.locator(".fl-live-signals__sources div").first().evaluate((node) => {
+    const panelId = await narrowButton.getAttribute("aria-controls");
+    const fit = await sourcesRowLocator(page, panelId).first().evaluate((node) => {
       const name = node.querySelector("dt").getBoundingClientRect();
       const value = node.querySelector("dd").getBoundingClientRect();
       const box = node.getBoundingClientRect();

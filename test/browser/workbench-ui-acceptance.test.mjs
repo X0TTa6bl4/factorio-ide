@@ -326,8 +326,8 @@ test("сквозная приёмка рабочего пространства"
     await page.locator("[data-work-view='code']").click();
     await page.locator("#step").click();
     await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "0"
-      && document.querySelector("#live-signals tr[data-network='green_link'][data-scope='global']")
-      && document.querySelector("#live-signals tr[data-network='green_1'][data-scope='local']"));
+      && document.querySelector("#live-signals .fl-live-signals__row[data-network='green_link'][data-scope='global']")
+      && document.querySelector("#live-signals .fl-live-signals__row[data-network='green_1'][data-scope='local']"));
     report.project = {
       route: "/",
       sections: [LONG_NAME, "South", "Link", "Empty"],
@@ -670,32 +670,26 @@ Constant({
     const source = await page.locator("#document").inputValue();
     await page.locator("#step").click();
     await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "0"
-      && document.querySelector("#signal-band-global tr[data-network='green_link'][data-scope='global'][data-channel='signal-A']")
-      && document.querySelector("#signal-band-local tr[data-network='red_1'][data-channel='signal-Z']")
-      && document.querySelector("#signal-band-local tr[data-type='fluid'][data-channel='crude-oil']"));
+      && document.querySelector("#signal-band-global [data-network='green_link'][data-scope='global'][data-channel='signal-A']")
+      && document.querySelector("#signal-band-local [data-network='red_1'][data-channel='signal-Z']")
+      && document.querySelector("#signal-band-local [data-type='fluid'][data-channel='crude-oil']"));
 
     const grouped = await page.evaluate(() => {
       const local = document.querySelector("#signal-band-local");
-      const signalTable = (disclosure) => {
-        if (!disclosure) return null;
-        const next = disclosure.nextElementSibling;
-        return next?.matches?.("table.fl-network-panel__signals") ? next : null;
-      };
-      const redPanel = local?.querySelector("details[data-network='red_1']");
-      const greenPanel = local?.querySelector("details[data-network='green_1']");
-      const redTable = signalTable(redPanel);
-      const greenTable = signalTable(greenPanel);
-      const red = [...(redTable?.querySelectorAll("tr[data-channel]") ?? [])];
-      const green = [...(greenTable?.querySelectorAll("tr[data-channel]") ?? [])];
+      const block = (name) => local?.querySelector(`.fl-network-block[data-network='${name}']`) ?? null;
+      const redBlock = block("red_1");
+      const greenBlock = block("green_1");
+      const red = [...(redBlock?.querySelectorAll("[data-channel]") ?? [])];
+      const green = [...(greenBlock?.querySelectorAll("[data-channel]") ?? [])];
       return {
         redRows: red.length,
         greenRows: green.length,
-        redNames: redPanel?.querySelectorAll("summary .fl-wire-name").length ?? 0,
-        greenNames: greenPanel?.querySelectorAll("summary .fl-wire-name").length ?? 0,
-        differentBodies: Boolean(redTable && greenTable && redTable !== greenTable),
-        sameRedBody: red.length > 0 && red.every((row) => row.closest("table") === redTable),
-        globalInLocal: local?.querySelectorAll("details[data-network='green_link']").length ?? 0,
-        localInGlobal: document.querySelectorAll("#signal-band-global details[data-scope='local']").length,
+        redNames: redBlock?.querySelectorAll(".fl-wire-name").length ?? 0,
+        greenNames: greenBlock?.querySelectorAll(".fl-wire-name").length ?? 0,
+        differentBodies: Boolean(redBlock && greenBlock && redBlock !== greenBlock),
+        sameRedBody: red.length > 0 && red.every((row) => row.closest(".fl-network-block") === redBlock),
+        globalInLocal: local?.querySelectorAll(".fl-network-block[data-network='green_link']").length ?? 0,
+        localInGlobal: document.querySelectorAll("#signal-band-global .fl-network-block[data-scope='local']").length,
       };
     });
     assert.ok(grouped.redRows > 1);
@@ -706,27 +700,27 @@ Constant({
     assert.equal(grouped.differentBodies, true);
     assert.equal(grouped.globalInLocal, 0);
     assert.equal(grouped.localInGlobal, 0);
-    assert.equal(await page.locator("#signal-band-local tr[data-network='red_1'][data-channel='signal-A']").getAttribute("data-value"), "1");
-    assert.equal(await page.locator("#signal-band-local tr[data-network='green_1'][data-channel='signal-A']").getAttribute("data-value"), "8");
-    const entity = page.locator("#signal-band-local tr[data-type='entity'][data-channel='crude-oil']");
-    const fluid = page.locator("#signal-band-local tr[data-type='fluid'][data-channel='crude-oil']");
+    assert.equal(await page.locator("#signal-band-local [data-network='red_1'][data-channel='signal-A']").getAttribute("data-value"), "1");
+    assert.equal(await page.locator("#signal-band-local [data-network='green_1'][data-channel='signal-A']").getAttribute("data-value"), "8");
+    const entity = page.locator("#signal-band-local [data-type='entity'][data-channel='crude-oil']");
+    const fluid = page.locator("#signal-band-local [data-type='fluid'][data-channel='crude-oil']");
     assert.notEqual(await entity.getAttribute("data-signal"), await fluid.getAttribute("data-signal"));
-    assert.match(await entity.locator(".fl-signal-id").innerText(), /entity/);
-    assert.match(await fluid.locator(".fl-signal-id").innerText(), /fluid/);
+    assert.match(await entity.locator(".fl-live-signals__name").innerText(), /entity/);
+    assert.match(await fluid.locator(".fl-live-signals__name").innerText(), /fluid/);
 
     await page.locator("#signal-filter").fill("signal-B");
-    await page.waitForFunction(() => document.querySelectorAll("#signal-band-local tr[data-channel]").length === 1
-      && document.querySelector("#signal-band-local tr[data-channel='signal-B']")
-      && document.querySelectorAll("#signal-band-local tr[data-network='green_1']").length === 0
+    await page.waitForFunction(() => document.querySelectorAll("#signal-band-local [data-channel]").length === 1
+      && document.querySelector("#signal-band-local [data-channel='signal-B']")
+      && document.querySelectorAll("#signal-band-local .fl-network-block[data-network='green_1']").length === 0
       && document.querySelector("#signal-band-global")?.textContent?.includes("Нет сигналов по фильтру"));
-    assert.equal(await page.locator("#signal-band-local details[data-network='red_1'] summary .fl-wire-name").count(), 1);
+    assert.equal(await page.locator("#signal-band-local .fl-network-block[data-network='red_1'] .fl-wire-name").count(), 1);
     assert.equal(await page.locator("#document").inputValue(), source);
     await page.locator("#signal-filter").fill("entity");
-    await page.waitForFunction(() => document.querySelectorAll("#signal-band-local tr[data-channel='crude-oil']").length === 1
-      && document.querySelector("#signal-band-local tr[data-type='entity']"));
+    await page.waitForFunction(() => document.querySelectorAll("#signal-band-local [data-channel='crude-oil']").length === 1
+      && document.querySelector("#signal-band-local [data-type='entity']"));
     await page.locator("#signal-filter").fill("");
-    await page.waitForFunction(() => document.querySelectorAll("#signal-band-local tr[data-network='red_1']").length > 1
-      && document.querySelector("#signal-band-local tr[data-network='green_1']"));
+    await page.waitForFunction(() => document.querySelectorAll("#signal-band-local [data-channel][data-network='red_1']").length > 1
+      && document.querySelector("#signal-band-local .fl-network-block[data-network='green_1']"));
 
     const before = await page.locator("#signal-scroll").evaluate((node) => {
       node.scrollTop = 48;
@@ -736,30 +730,30 @@ Constant({
     assert.ok(before.top >= 40);
     await page.locator("#step").click();
     await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "1"
-      && document.querySelector("#signal-band-local tr[data-channel='signal-Z']")?.dataset.value === "2147483647");
+      && document.querySelector("#signal-band-local .fl-live-signals__row[data-channel='signal-Z']")?.dataset.value === "2147483647");
     assert.equal(await page.locator("#signal-scroll").evaluate((node) => node.scrollTop), before.top);
 
     await page.locator("#signal-group-local").click();
     await page.waitForFunction(() => document.querySelector("#signal-group-local")?.getAttribute("aria-expanded") === "false"
       && document.querySelector("#signal-band-local")?.open === false);
     assert.equal(await page.locator("#signal-group-global").getAttribute("aria-expanded"), "true");
-    assert.equal(await page.locator("#signal-band-global tr[data-network='green_link']").count(), 1);
+    assert.equal(await page.locator("#signal-band-global .fl-live-signals__row[data-network='green_link']").count(), 1);
     await page.locator("#signal-group-local").click();
     await page.waitForFunction(() => document.querySelector("#signal-group-local")?.getAttribute("aria-expanded") === "true"
-      && document.querySelector("#signal-band-local tr[data-network='red_1']"));
+      && document.querySelector("#signal-band-local .fl-live-signals__row[data-network='red_1']"));
 
     await page.setViewportSize({ width: 320, height: 700 });
     await setNetworks(page, true);
-    await page.locator("#signal-band-local tr[data-channel='signal-Z']").scrollIntoViewIfNeeded();
+    await page.locator("#signal-band-local .fl-live-signals__row[data-channel='signal-Z']").scrollIntoViewIfNeeded();
     const narrow = await page.evaluate(() => {
       const textLines = (node) => {
         const range = document.createRange();
         range.selectNodeContents(node);
         return [...range.getClientRects()].filter((rect) => rect.width > 0 && rect.height > 0).length;
       };
-      const value = document.querySelector("#signal-band-local tr[data-channel='signal-Z'] td:last-child");
-      const identity = document.querySelector("#signal-band-local tr[data-network='red_1'][data-channel='signal-A'] .fl-live-signals__name");
-      const crude = document.querySelector("#signal-band-local tr[data-type='entity'][data-channel='crude-oil'] .fl-live-signals__name");
+      const value = document.querySelector("#signal-band-local .fl-live-signals__row[data-channel='signal-Z'] .fl-live-signals__value");
+      const identity = document.querySelector("#signal-band-local .fl-live-signals__row[data-network='red_1'][data-channel='signal-A'] .fl-live-signals__name");
+      const crude = document.querySelector("#signal-band-local .fl-live-signals__row[data-type='entity'][data-channel='crude-oil'] .fl-live-signals__name");
       const panel = document.querySelector("#networks-column").getBoundingClientRect();
       const box = value.getBoundingClientRect();
       const crudeBox = crude.getBoundingClientRect();
@@ -814,7 +808,7 @@ async function measureControls(page, width) {
     const headBox = head.getBoundingClientRect();
     const row = [...head.querySelectorAll("button")].map((node) => node.getBoundingClientRect()).filter((box) => box.width > 0);
     const fieldBox = field.getBoundingClientRect();
-    const cell = document.querySelector("#signal-panel .fl-table td, #signal-panel .fl-table th");
+    const cell = document.querySelector("#signal-panel .fl-live-signals__value");
     const buttonStyle = getComputedStyle(button);
     const closedStyle = getComputedStyle(closed);
     return {

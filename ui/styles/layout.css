@@ -216,7 +216,12 @@ body:has(.fl-screen) > .fl-topbar { flex: none; gap: 8px; padding: 6px 10px; }
   grid-template-rows: auto minmax(0, 1fr);
   min-height: 0;
 }
-#signal-panel > .fl-panel__body.fl-stack > #signal-scroll { min-height: 0; overflow: auto; }
+#signal-panel > .fl-panel__body.fl-stack > #signal-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  overflow: auto;
+}
 .fl-screen .fl-editor-inspector .fl-panel__body--scroll { max-height: min(220px, 40vh); overflow: auto; }
 .fl-screen .fl-editor__status { flex: none; align-items: flex-start; gap: 4px 8px; min-width: 0; min-height: 0; max-height: 46%; padding: 6px 8px; overflow: auto; overflow-wrap: anywhere; }
 .fl-screen .fl-editor__status[hidden] { display: none; padding: 0; border: 0; margin: 0; min-height: 0; max-height: 0; }
@@ -588,6 +593,11 @@ body:has(.fl-library) > .fl-topbar { flex: none; }
 #signal-panel .fl-live-signals__name { min-width: 0; }
 #signal-panel .fl-live-signals__value,
 #signal-panel .fl-live-signals__sources dd { font-variant-numeric: tabular-nums; }
+#signal-panel .fl-live-signals__value {
+  white-space: nowrap;
+  padding: 4px 8px;
+  box-sizing: border-box;
+}
 #signal-panel .fl-live-signals__sources {
   display: grid;
   gap: 4px;
@@ -621,28 +631,65 @@ body:has(.fl-library) > .fl-topbar { flex: none; }
   outline: 2px solid var(--fl-text);
   outline-offset: 2px;
 }
-#signal-panel .fl-network-panel__tree { display: block; }
-#signal-panel .fl-network-panel__group { flex: none; }
+#signal-panel .fl-network-panel__tree {
+  display: block;
+  min-height: 0;
+}
+#signal-panel .fl-network-panel__scroll,
+#signal-panel .fl-signal-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+}
+#signal-panel .fl-network-panel__group {
+  flex: none;
+  padding: 4px 0;
+}
 #signal-panel .fl-network-panel__group[data-open="false"] { flex: none; }
 #signal-panel .fl-network-panel__group-body { margin-inline-start: 0; }
-#signal-panel .fl-network-panel__signal { margin-block: 2px; }
-#signal-panel .fl-network-panel__signal-toggle {
+#signal-panel .fl-network-panel__disclosure,
+#signal-panel .fl-network-panel__block { margin-inline-start: 0; }
+#signal-panel .fl-network-block { font-size: 13px; }
+#signal-panel .fl-network-block__signal-flat {
   display: flex;
   align-items: center;
-  gap: 8px;
-  width: 100%;
-  min-height: 30px;
+  gap: 5px;
+  min-block-size: 31px;
+  padding: 4px 6px 4px 22px;
+  overflow-wrap: anywhere;
 }
-#signal-panel .fl-network-panel__signal-flat {
+#signal-panel .fl-network-block__signal-flat .fl-live-signals__value { margin-inline-start: auto; }
+#signal-panel .fl-network-block__links > summary .fl-wire-name--global { color: var(--fl-blue); }
+#signal-panel .fl-network-block__links > summary .fl-wire-name:not(.fl-wire-name--global) { color: var(--fl-wire); }
+#signal-panel .fl-network-block__signal > summary::before { display: none; }
+#signal-panel .fl-network-block__signal > summary {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 30px;
-  padding-inline-end: 4px;
+  gap: 5px;
 }
-#signal-panel .fl-network-panel__signal-detail[hidden] { display: none; }
+#signal-panel .fl-network-block__signal > summary .fl-live-signals__toggle {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+#signal-panel .fl-network-block__signal summary .fl-live-signals__value,
+#signal-panel .fl-network-block__signal-flat .fl-live-signals__value,
+#signal-panel .fl-network-block__empty > :last-child {
+  margin-inline-start: auto;
+  font-family: var(--fl-mono);
+  text-align: end;
+}
+#signal-panel .fl-network-panel__connections {
+  margin: 0;
+  padding-inline-start: 0;
+  list-style: none;
+}
 #signal-panel .fl-network-panel__connections button { text-align: start; }
+#signal-panel .fl-network-block__signal:focus-within,
+#signal-panel .fl-network-block__signal-flat:focus-within,
+#signal-panel .fl-network-block__signal:hover,
+#signal-panel .fl-network-block__signal-flat:hover {
+  background: var(--fl-hover);
+}
 @media (max-width: 900px) {
   .fl-screen .fl-workbench[data-narrow="networks"] > .fl-editor-stage {
     grid-template-rows: auto minmax(0, 1fr);

@@ -143,7 +143,7 @@ test("инспектор справа прокручивает секции и �
       assert.deepEqual(dupes, []);
       await page.locator("#document").fill(networks);
       await page.locator("#step").click();
-      await page.waitForFunction(() => document.querySelectorAll("#live-signals tr[data-network]").length >= 20);
+      await page.waitForFunction(() => document.querySelectorAll("#live-signals .fl-live-signals__row[data-network]").length >= 20);
 
       await page.setViewportSize({ width: 390, height: 600 });
       await page.waitForFunction(() => window.matchMedia("(max-width: 900px)").matches
@@ -154,7 +154,7 @@ test("инспектор справа прокручивает секции и �
       assert.equal(await page.evaluate(() => document.activeElement.id), "signal-filter");
       await page.locator("#signal-filter").fill("");
       await page.evaluate(() => {
-        for (const node of document.querySelectorAll(".fl-network-panel__group, .fl-network-panel__disclosure")) {
+        for (const node of document.querySelectorAll(".fl-network-panel__group")) {
           if (node instanceof HTMLDetailsElement) node.open = true;
         }
       });
@@ -170,7 +170,7 @@ test("инспектор справа прокручивает секции и �
           tableScrolls: table.scrollHeight > table.clientHeight + 1,
           scrollHeight: table.scrollHeight,
           clientHeight: table.clientHeight,
-          rows: document.querySelectorAll("#live-signals tr").length,
+          rows: document.querySelectorAll("#live-signals .fl-live-signals__row").length,
         };
       });
       assert.equal(metrics.documentScrolls, false, pathname);
@@ -311,19 +311,19 @@ test("корень показывает редактор, прогон и две
       })`);
       await page.locator("#step").click();
       await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "0");
-      const red = page.locator("#live-signals tr[data-network='red_a'][data-signal='signal-A']");
-      const green = page.locator("#live-signals tr[data-network='green_b'][data-signal='signal-A']");
+      const red = page.locator("#live-signals .fl-live-signals__row[data-network='red_a'][data-signal='signal-A']");
+      const green = page.locator("#live-signals .fl-live-signals__row[data-network='green_b'][data-signal='signal-A']");
       assert.equal(await red.getAttribute("data-value"), "1");
       assert.equal(await red.getAttribute("data-color"), "red");
       assert.equal(await green.getAttribute("data-value"), "4");
       assert.equal(await green.getAttribute("data-color"), "green");
       assert.notEqual(await red.textContent(), await green.textContent());
-      const empty = page.locator("#live-signals tr[data-network='green_empty']");
+      const empty = page.locator("#live-signals .fl-network-block__empty[data-network='green_empty']");
       assert.equal(await empty.getAttribute("data-empty"), "true");
-      assert.equal(await empty.getAttribute("data-value"), null);
+      assert.equal(await empty.getAttribute("data-value"), undefined);
       await page.locator("#signal-filter").fill("green_b");
-      await page.waitForFunction(() => document.querySelectorAll("#live-signals tr[data-network='red_a']").length === 0
-        && document.querySelector("#live-signals tr[data-network='green_b']"));
+      await page.waitForFunction(() => document.querySelectorAll("#live-signals .fl-live-signals__row[data-network='red_a']").length === 0
+        && document.querySelector("#live-signals .fl-live-signals__row[data-network='green_b']"));
 
       assert.deepEqual(errors, []);
     } finally {
@@ -2398,22 +2398,22 @@ Arithmetic({
     await page.waitForFunction(() => document.querySelector("#document-state")?.textContent === "Код проверен");
     await page.locator("#step").click();
     await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "0"
-      && document.querySelector("#live-signals tr[data-type='entity'][data-channel='crude-oil']")?.dataset.value === "2"
-      && document.querySelector("#live-signals tr[data-type='fluid'][data-channel='crude-oil']")?.dataset.value === "7");
-    const entity = page.locator("#live-signals tr[data-type='entity'][data-channel='crude-oil']");
-    const fluid = page.locator("#live-signals tr[data-type='fluid'][data-channel='crude-oil']");
+      && document.querySelector("#live-signals .fl-live-signals__row[data-type='entity'][data-channel='crude-oil']")?.dataset.value === "2"
+      && document.querySelector("#live-signals .fl-live-signals__row[data-type='fluid'][data-channel='crude-oil']")?.dataset.value === "7");
+    const entity = page.locator("#live-signals .fl-live-signals__row[data-type='entity'][data-channel='crude-oil']");
+    const fluid = page.locator("#live-signals .fl-live-signals__row[data-type='fluid'][data-channel='crude-oil']");
     assert.notEqual(await entity.getAttribute("data-signal"), await fluid.getAttribute("data-signal"));
     assert.match(await entity.locator(".fl-signal-id").textContent(), /entity/);
     assert.match(await fluid.locator(".fl-signal-id").textContent(), /fluid/);
     await page.locator("#signal-filter").fill("entity");
-    await page.waitForFunction(() => document.querySelectorAll("#live-signals tr[data-channel='crude-oil']").length === 1
-      && document.querySelector("#live-signals tr[data-type='entity']"));
+    await page.waitForFunction(() => document.querySelectorAll("#live-signals .fl-live-signals__row[data-channel='crude-oil']").length === 1
+      && document.querySelector("#live-signals .fl-live-signals__row[data-type='entity']"));
     assert.equal(await page.evaluate(() => document.activeElement?.id), "signal-filter");
     await page.locator("#signal-filter").fill("");
     await page.locator("#step").click();
     await page.waitForFunction(() => {
-      const fluid = document.querySelector("#live-signals tr[data-type='fluid'][data-channel='crude-oil']");
-      const entity = document.querySelector("#live-signals tr[data-type='entity'][data-channel='crude-oil']");
+      const fluid = document.querySelector("#live-signals .fl-live-signals__row[data-type='fluid'][data-channel='crude-oil']");
+      const entity = document.querySelector("#live-signals .fl-live-signals__row[data-type='entity'][data-channel='crude-oil']");
       const detail = fluid?.nextElementSibling?.textContent ?? "";
       return document.querySelector("#tick-value")?.textContent === "1"
         && entity?.dataset.value === "2"
@@ -2423,8 +2423,8 @@ Arithmetic({
     });
     await page.locator("#back").click();
     await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "0"
-      && document.querySelector("#live-signals tr[data-type='fluid'][data-channel='crude-oil']")?.dataset.value === "7"
-      && document.querySelector("#live-signals tr[data-type='entity'][data-channel='crude-oil']")?.dataset.value === "2");
+      && document.querySelector("#live-signals .fl-live-signals__row[data-type='fluid'][data-channel='crude-oil']")?.dataset.value === "7"
+      && document.querySelector("#live-signals .fl-live-signals__row[data-type='entity'][data-channel='crude-oil']")?.dataset.value === "2");
     await page.setViewportSize({ width: 390, height: 700 });
     await page.waitForFunction(() => window.matchMedia("(max-width: 900px)").matches
       && document.querySelector("#networks-column")?.hidden === true);

@@ -26,7 +26,7 @@
 - [Имя раздела](index.html#section-name-preview) и [HTML](components/section-name-field.html) показывают подсказку формата и состояние конфликта.
 - [Индексы комбинаторов](index.html#runtime-index-preview) и [HTML](components/runtime-combinator-index.html) показывают строку до запуска и метки во время прогона.
 - [Сигналы и вклады](index.html#live-signals-preview) и [HTML](components/live-signal-table.html) показывают границы сетей и раскрытие нулевой суммы. Нажатие на `signal-A` показывает `Test1.A1 +1` и `Test2.D2 −1`.
-- [Панель сетей](index.html#network-connections-preview) и [HTML](components/network-connections.html) показывают две группы с общей прокруткой, списки подключений до запуска и вклады в сигнал во время прогона на демонстрационных данных.
+- [Панель сетей](index.html#network-connections-preview), [HTML](components/network-connections.html) и [стили](styles/network-blocks.css) показывают отдельные блоки сетей с общей прокруткой. Подключения раскрываются слева, сигналы и значения выровнены справа. В каталоге можно раскрыть сеть и сигнал одновременно и проверить пример с 10 блоками и 10 сигналами.
 
 Таблица и метки используют [общие стили](styles/run-inspection.css). Каталог показывает состояния на демонстрационных данных.
 

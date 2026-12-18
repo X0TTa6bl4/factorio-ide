@@ -25,6 +25,10 @@ function track(page) {
 
 async function openEditor(width, height, pathname) {
   const context = await browser.newContext({ viewport: { width, height } });
+  await context.addInitScript(() => {
+    window.__configAnalysisNoWorker = true;
+    window.__topologyDebounceMs = 0;
+  });
   const page = await context.newPage();
   const errors = track(page);
   await page.goto(`http://127.0.0.1:${port}${pathname}`);
@@ -70,7 +74,7 @@ test("переключение панелей сохраняет схему, и�
         return {
           tick: document.querySelector("#tick-value").textContent,
           text: document.querySelector("#document").value,
-          rows: document.querySelectorAll("#live-signals tr").length,
+          rows: document.querySelectorAll("#live-signals .fl-live-signals__row").length,
         };
       });
       await page.locator('[data-work-view="networks"]').click();
@@ -81,7 +85,7 @@ test("переключение панелей сохраняет схему, и�
       const hidden = await page.evaluate(() => ({
         tick: document.querySelector("#tick-value").textContent,
         text: document.querySelector("#document").value,
-        rows: document.querySelectorAll("#live-signals tr").length,
+        rows: document.querySelectorAll("#live-signals .fl-live-signals__row").length,
         area: document.querySelector("#document").dataset.panelMark,
         table: document.querySelector("#live-signals").dataset.panelMark,
       }));
@@ -218,15 +222,15 @@ test("три представления одной страницы держат
 
       await page.locator("#step").click();
       await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "0");
-      const circuitRows = await page.locator("#live-signals tr[data-network]").count();
+      const circuitRows = await page.locator("#live-signals .fl-live-signals__row[data-network]").count();
       assert.ok(circuitRows > 0, pathname);
       const scheme = await page.locator("#document").inputValue();
       await page.locator("[data-work-view='events']").click();
       assert.equal(page.url(), address);
-      assert.equal(await page.locator("#live-signals tr[data-network]").count(), circuitRows);
+      assert.equal(await page.locator("#live-signals .fl-live-signals__row[data-network]").count(), circuitRows);
       assert.equal(await page.locator("#tick-value").textContent(), "0");
       await page.locator("[data-work-view='code']").click();
-      assert.equal(await page.locator("#live-signals tr[data-network]").count(), circuitRows);
+      assert.equal(await page.locator("#live-signals .fl-live-signals__row[data-network]").count(), circuitRows);
       assert.equal(await page.locator("#tick-value").textContent(), "0");
       await page.locator("#document").focus();
       await page.locator("#document").evaluate((node) => node.setSelectionRange(node.value.length, node.value.length));
@@ -497,9 +501,10 @@ test("группы сетей раскрыты, шаг и документаци
     assert.equal(await page.locator("#signal-mode, [data-signal-mode], [data-signal-mode-switch]").count(), 0);
     assert.equal(await localToggle.innerText(), "Сети раздела");
     assert.doesNotMatch(await page.locator("#signal-panel").innerText(), /Глобальных сетей пока нет|Нет прогона/);
+    await page.waitForFunction(() => document.querySelectorAll("#live-signals .fl-live-signals__row[data-quiet]").length >= 1);
     const beforeRun = await page.evaluate(() => {
-      const rows = [...document.querySelectorAll("#live-signals tr[data-quiet]")].map((node) => ({
-        text: node.innerText.replace(/\u00a0/g, "").trim(),
+      const rows = [...document.querySelectorAll("#live-signals .fl-live-signals__row[data-quiet]")].map((node) => ({
+        text: [...node.querySelectorAll("span")].map((span) => span.textContent).join(""),
         height: Math.round(node.getBoundingClientRect().height),
       }));
       return {
@@ -508,12 +513,12 @@ test("группы сетей раскрыты, шаг и документаци
       };
     });
     assert.ok(beforeRun.rows.length >= 1);
-    assert.ok(beforeRun.rows.every((row) => row.text === ""));
+    assert.ok(beforeRun.rows.every((row) => row.text === "——"));
     const heights = [...new Set(beforeRun.rows.map((row) => row.height))];
     assert.ok(beforeRun.rows.every((row) => row.height > 0));
     assert.equal(heights.length, 1);
-    const padding = await page.locator("#signal-panel .fl-table td").first().evaluate((node) => getComputedStyle(node).padding);
-    assert.equal(padding, "4px 8px");
+    const padding = await page.locator("#signal-panel .fl-network-block__empty[data-quiet]").first().evaluate((node) => getComputedStyle(node).padding);
+    assert.equal(padding, "4px 6px 4px 22px");
 
     await localToggle.click();
     assert.equal(await localToggle.getAttribute("aria-expanded"), "false");
@@ -547,12 +552,19 @@ test("группы сетей раскрыты, шаг и документаци
 
     await page.setViewportSize({ width: 390, height: 800 });
     await page.locator("[data-work-view='networks']").click();
-    const narrow = await page.evaluate(() => ({
-      pad: getComputedStyle(document.querySelector("#signal-panel .fl-table td")).padding,
-      overflow: document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1,
-      localOpen: document.querySelector("#signal-band-local").open,
-    }));
-    assert.equal(narrow.pad, "4px 8px");
+    const narrow = await page.evaluate(() => {
+      const summary = document.querySelector("#signal-panel .fl-network-block__signal summary")
+        ?? document.querySelector("#signal-panel .fl-network-block__signal-flat");
+      const empty = document.querySelector("#signal-panel .fl-network-block__empty[data-quiet]");
+      const row = summary ?? empty;
+      return {
+        kind: summary ? "signal" : "empty",
+        pad: row ? getComputedStyle(row).padding : "",
+        overflow: document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1,
+        localOpen: document.querySelector("#signal-band-local").open,
+      };
+    });
+    assert.equal(narrow.pad, narrow.kind === "signal" ? "4px 6px" : "4px 6px 4px 22px");
     assert.equal(narrow.overflow, true);
     assert.equal(narrow.localOpen, false);
     assert.deepEqual(errors, []);

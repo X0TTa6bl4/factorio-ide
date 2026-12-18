@@ -221,25 +221,25 @@ test("пустой экран ведёт к схеме, блок и провод
     await page.locator("#event-source").fill(SCRIPT);
     const beforeRun = await page.evaluate(() => ({
       stage: document.querySelector(".fl-screen__stage").getBoundingClientRect().top,
-      quiet: Math.round(document.querySelector("#live-signals tr[data-quiet]")?.getBoundingClientRect().height ?? 0),
+      quiet: Math.round(document.querySelector("#live-signals .fl-live-signals__row[data-quiet]")?.getBoundingClientRect().height ?? 0),
     }));
     assert.ok(beforeRun.quiet > 0);
     await page.locator("#step").click();
     await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "0");
     await page.locator("#step").click();
     await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "1");
-    await page.waitForFunction(() => document.querySelector("#live-signals tr[data-channel='signal-A'][data-value='1']"));
+    await page.waitForFunction(() => document.querySelector("#live-signals .fl-live-signals__row[data-channel='signal-A'][data-value='1']"));
     assert.equal(await page.locator("[data-signal-mode], [data-signal-mode-switch], [data-event-signals]").count(), 0);
     assert.equal(await page.locator("[data-network-group='local']").innerText(), "Сети раздела");
     assert.doesNotMatch(await page.locator("#signal-panel").innerText(), /Глобальных сетей пока нет|Нет прогона/);
     await page.locator("#signal-filter").fill("signal-A");
     await page.waitForFunction(() => {
-      const rows = [...document.querySelectorAll("#live-signals tr[data-value]")];
+      const rows = [...document.querySelectorAll("#live-signals .fl-live-signals__row[data-value]")];
       return rows.length > 0 && rows.every((node) => node.dataset.channel === "signal-A");
     });
     await page.locator("#signal-filter").fill("");
     await page.locator("[data-work-view='code']").click();
-    await page.waitForFunction(() => document.querySelector("#live-signals tr[data-channel='signal-A'][data-value='1']"));
+    await page.waitForFunction(() => document.querySelector("#live-signals .fl-live-signals__row[data-channel='signal-A'][data-value='1']"));
     assert.equal(await page.locator(".fl-screen__stage").evaluate((node) => node.getBoundingClientRect().top), beforeRun.stage);
     await page.locator("[data-work-view='events']").click();
     await page.locator("#event-source").fill(`${SCRIPT}\n// again`);
@@ -249,7 +249,7 @@ test("пустой экран ведёт к схеме, блок и провод
       && !document.querySelector("[data-run-pending]")
       && !document.querySelector("#stale-note"));
     assert.equal(await page.locator("#live-signals [data-value]").count(), 0);
-    assert.equal(await page.locator("#live-signals tr[data-quiet]").count() > 0, true);
+    assert.equal(await page.locator("#live-signals .fl-live-signals__row[data-quiet]").count() > 0, true);
     assert.equal(await page.locator(".fl-screen__stage").evaluate((node) => node.getBoundingClientRect().top), beforeRun.stage);
     const beforeToggle = await page.locator("#event-source").evaluate((node) => {
       node.focus();
@@ -335,7 +335,7 @@ test("узкий экран держит код, панель подключен
         await page.locator("#step").click();
         await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "1");
         await page.locator("[data-work-view='networks']").click();
-        await page.waitForFunction(() => document.querySelector("#live-signals tr[data-channel='signal-A'][data-value='1']"));
+        await page.waitForFunction(() => document.querySelector("#live-signals .fl-live-signals__row[data-channel='signal-A'][data-value='1']"));
         assert.match(await page.locator("#live-signals").innerText(), /signal-A/);
         assert.equal(await page.locator("[data-signal-mode]").count(), 0);
         await page.locator("[data-work-view='events']").click();

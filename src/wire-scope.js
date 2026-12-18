@@ -19,8 +19,8 @@ function listed(wires, accept) {
 }
 
 /** Глобальные сети проекта и локальные сети одного раздела. Чужие локальные имена не занимают номер. */
-export function projectWireScope(snapshot, sectionId) {
-  const wires = previewSectionWires(snapshot)?.plan?.wires ?? [];
+export function projectWireScope(snapshot, sectionId, options = {}) {
+  const wires = options.plan?.wires ?? previewSectionWires(snapshot)?.plan?.wires ?? [];
   const shared = listed(wires, (wire) => wire.scope === "global");
   const local = listed(wires, (wire) => wire.scope === "local" && wire.sectionId === sectionId);
   return {

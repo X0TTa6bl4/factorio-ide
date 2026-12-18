@@ -95,7 +95,7 @@ test("корень, события и смешанная схема проход
     await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "0");
     await page.locator("#step").click();
     await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "1"
-      && document.querySelector("#live-signals tr[data-network='green_1'][data-value='5']"));
+      && document.querySelector("#live-signals .fl-live-signals__row[data-network='green_1'][data-value='5']"));
     const published = await page.locator("#document").inputValue();
     assert.match(published, /new Constant/);
     assert.match(published, /Arithmetic\(\{/);
@@ -104,19 +104,19 @@ test("корень, события и смешанная схема проход
     assert.equal(await page.locator("#document").inputValue(), published);
     await page.locator("#step").click();
     await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "1"
-      && document.querySelector("#live-signals tr[data-network='green_1'][data-value='5']"));
+      && document.querySelector("#live-signals .fl-live-signals__row[data-network='green_1'][data-value='5']"));
 
     const stageTop = await page.locator(".fl-screen__stage").evaluate((node) => node.getBoundingClientRect().top);
-    const rowHeight = await page.locator("#live-signals tr[data-network='green_1'][data-value='5']").evaluate((node) => Math.round(node.getBoundingClientRect().height));
+    const rowHeight = await page.locator("#live-signals .fl-live-signals__row[data-network='green_1'][data-value='5']").evaluate((node) => Math.round(node.getBoundingClientRect().height));
     await page.locator("#document").fill(published.replace("constant: 2", "constant: 1.5"));
     await page.waitForFunction(() => document.querySelector("#play")?.disabled === true
       && document.querySelector("#signal-panel")?.dataset.run === "none"
       && document.querySelector("#tick-value")?.textContent === "—"
       && document.querySelector("#tick-value")?.dataset.current === "false"
       && !document.querySelector("#live-signals [data-value]")
-      && document.querySelector("#live-signals tr[data-quiet]"));
+      && document.querySelector("#live-signals .fl-live-signals__row[data-quiet]"));
     assert.equal(await page.locator("#stale-note, [data-run-pending]").count(), 0);
-    const quietHeight = await page.locator("#live-signals tr[data-quiet]").first().evaluate((node) => Math.round(node.getBoundingClientRect().height));
+    const quietHeight = await page.locator("#live-signals .fl-live-signals__row[data-quiet]").first().evaluate((node) => Math.round(node.getBoundingClientRect().height));
     assert.equal(quietHeight, rowHeight);
     const stageAfter = await page.locator(".fl-screen__stage").evaluate((node) => node.getBoundingClientRect().top);
     assert.equal(stageAfter, stageTop);

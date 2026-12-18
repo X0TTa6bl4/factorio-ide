@@ -110,6 +110,35 @@ test("явный ввод green_1 подключает общий провод �
   assert.equal(editor.text.includes("green_3"), false);
 });
 
+test("projectWireScope использует переданный plan без previewSectionWires", () => {
+  const north = constant("north", "green_2", 2);
+  const snapshot = normalizeDraftSnapshot({
+    scheme: north,
+    scenario: scenario(),
+    active: "s2",
+    tree: [section({ id: "s2", type: "section", name: "North", scheme: north })],
+  });
+  const plan = {
+    wires: [{
+      scope: "global",
+      name: "green_1",
+      color: "green",
+      id: "wire-g1",
+      sectionId: null,
+    }, {
+      scope: "local",
+      name: "green_2",
+      color: "green",
+      id: "wire-l2",
+      sectionId: "s2",
+    }],
+  };
+  const scope = projectWireScope(snapshot, "s2", { plan });
+  assert.equal(scope.shared[0]?.id, "wire-g1");
+  assert.equal(scope.local[0]?.id, "wire-l2");
+  assert.deepEqual(scope.reserved.sort(), ["green_1", "green_2"]);
+});
+
 test("владелец глобальной сети один, подсказки не меняют номер чужой локальной", () => {
   const dispatch = constant("hub", "green_1", 1);
   const reserve = constant("hold", "green_1", 2);

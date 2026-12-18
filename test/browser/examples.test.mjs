@@ -107,7 +107,7 @@ test("пример поездов скачивается и исполняетс
     await page.locator("[data-work-view='events']").click();
     await page.waitForFunction(() => document.querySelector("#event-source")?.value.includes("TrainTwo {"));
     for (let tick = 0; tick <= 2; tick += 1) await stepTo(page, tick);
-    const reserved = page.locator("#live-signals tr[data-network='green_train_status'][data-value='2']");
+    const reserved = page.locator("#live-signals .fl-live-signals__row[data-network='green_train_status'][data-value='2']");
     await reserved.first().waitFor({ state: "attached" });
     assert.equal(await reserved.count(), 2);
     assert.deepEqual(errors, []);

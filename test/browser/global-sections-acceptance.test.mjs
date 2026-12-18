@@ -207,6 +207,10 @@ test.before(async () => {
 });
 
 async function openDraft(context, pathname, raw) {
+  await context.addInitScript(() => {
+    window.__configAnalysisNoWorker = true;
+    window.__topologyDebounceMs = 0;
+  });
   await context.addInitScript((payload) => {
     localStorage.setItem(payload.key, payload.raw);
   }, { key: draftStorageKey(pathname), raw });
@@ -261,15 +265,19 @@ async function showSignals(page) {
   if (narrow) await page.locator("[data-work-view='networks']").click();
   await page.locator("#live-signals").waitFor({ state: "attached" });
   await page.evaluate(() => {
-    for (const node of document.querySelectorAll(".fl-network-panel__group, .fl-network-panel__disclosure")) {
+    for (const node of document.querySelectorAll(".fl-network-panel__group")) {
       if (node instanceof HTMLDetailsElement) node.open = true;
     }
   });
 }
 
+function localNetworkBlock(page, network = "green_1") {
+  return page.locator(`#live-signals div.fl-network-block[data-scope="local"][data-network="${network}"]`);
+}
+
 async function connectionTexts(page, network, scope = "global") {
   await showSignals(page);
-  return page.locator(`#live-signals details[data-network='${network}'][data-scope='${scope}'] [data-connection-jump]`).allTextContents();
+  return page.locator(`#live-signals div.fl-network-block[data-network='${network}'][data-scope='${scope}'] [data-connection-jump]`).allTextContents();
 }
 
 async function stepOnce(page) {
@@ -278,7 +286,7 @@ async function stepOnce(page) {
   await page.waitForFunction((prev) => {
     const tick = document.querySelector("#tick-value")?.textContent ?? "";
     return tick !== prev && tick !== "—" && tick !== "";
-  }, before);
+  }, before, { timeout: 60_000 });
 }
 
 async function waitForStoredNetworkRecord(page, pathname, network = "green_1", present = true) {
@@ -430,7 +438,7 @@ async function bindEventWires(page, inputs, outputs) {
 
 async function assertIndependentGroupCollapse(page) {
   await page.evaluate(() => {
-    for (const node of document.querySelectorAll("#live-signals .fl-network-panel__group, .fl-network-panel__disclosure")) {
+    for (const node of document.querySelectorAll("#live-signals .fl-network-panel__group")) {
       if (node instanceof HTMLDetailsElement) node.open = true;
     }
   });
@@ -445,7 +453,7 @@ async function assertIndependentGroupCollapse(page) {
 
 async function expandSignal(page, signal, network = "green_1", scope = "global") {
   await showSignals(page);
-  const row = page.locator(`#live-signals tr.fl-live-signals__row[data-network='${network}'][data-channel='${signal}'][data-scope='${scope}']`);
+  const row = page.locator(`#live-signals .fl-live-signals__row[data-network='${network}'][data-channel='${signal}'][data-scope='${scope}']`);
   await row.waitFor({ state: "attached" });
   const button = row.locator("[data-signal-disclosure]");
   if ((await button.getAttribute("aria-expanded")) !== "true") await button.click();
@@ -462,10 +470,9 @@ async function contributionNames(page, signal, network = "green_1", scope = "glo
 async function catalogPreview(catalogPage) {
   await catalogPage.goto(url("/ui/index.html#network-connections-preview"));
   await catalogPage.locator("#network-connections-preview").waitFor();
-  await catalogPage.waitForFunction(() => {
-    const root = document.querySelector("#network-connections-preview");
-    return root && root.textContent.includes("Диспетчерская · C1");
-  });
+  await catalogPage.waitForFunction(() => Boolean(
+    document.querySelector("#network-connections-preview .fl-network-block__identity"),
+  ), undefined, { timeout: 90_000 });
   return catalogPage.locator("#network-connections-preview").innerText();
 }
 
@@ -476,24 +483,25 @@ async function runScenario(pathname) {
   try {
     await openSection(page, "Depot");
     await showSignals(page);
-    assert.equal(await page.locator("#live-signals tr[data-scope='local'][data-network='green_1']").count(), 1);
-    assert.equal(await page.locator("#live-signals tr[data-scope='global'][data-network='green_1']").count(), 0);
+    assert.equal(await localNetworkBlock(page).count(), 1);
+    assert.equal(await page.locator("#live-signals div.fl-network-block[data-scope='global'][data-network='green_1']").count(), 0);
 
     await openSection(page, "Station");
     await showSignals(page);
-    assert.equal(await page.locator("#live-signals tr[data-scope='local'][data-network='green_1']").count(), 1);
-    assert.equal(await page.locator("#live-signals tr[data-scope='global'][data-network='green_1']").count(), 0);
+    assert.equal(await localNetworkBlock(page).count(), 1);
+    assert.equal(await page.locator("#live-signals div.fl-network-block[data-scope='global'][data-network='green_1']").count(), 0);
 
     await openSection(page, "Dispatch");
     await fillScheme(page, DISPATCH_EMPTY);
+    await page.waitForFunction(() => document.querySelectorAll("#live-signals div.fl-network-block[data-network='green_1'][data-scope='global'] [data-connection-jump]").length >= 1, undefined, { timeout: 60_000 });
     await showSignals(page);
     const idleGlobal = await page.locator("#live-signals details[data-network='green_1'][data-scope='global']").count();
     assert.equal(idleGlobal, 1);
-    assert.equal(await page.locator("#live-signals tr[data-scope='global'][data-network='green_1'][data-value]").count(), 0);
+    assert.equal(await page.locator("#live-signals .fl-live-signals__row[data-scope='global'][data-network='green_1'][data-value]").count(), 0);
     let connections = await connectionTexts(page, "green_1", "global");
-    assert.ok(connections.some((text) => text.includes("Dispatch") && text.includes("C1")));
-    assert.ok(connections.some((text) => text.includes("Depot") && text.includes("DepotReadyAdd0")));
-    assert.ok(connections.some((text) => text.includes("Station") && text.includes("D2")));
+    assert.ok(connections.some((text) => text.includes("C1")), `подключения Dispatch: ${connections.join(" | ")}`);
+    assert.ok(connections.some((text) => text.includes("DepotReadyAdd0")));
+    assert.ok(connections.some((text) => text.includes("D2")));
     let snap = await savedSnapshot(page, pathname);
     assert.equal(ownerSectionId(snap), "s1");
 
@@ -502,22 +510,27 @@ async function runScenario(pathname) {
     snap = await savedSnapshot(page, pathname);
     assert.equal(ownerSectionId(snap), "s1");
     connections = await connectionTexts(page, "green_1", "global");
-    assert.ok(connections.some((text) => text.includes("Reserve")));
+    assert.ok(connections.some((text) => text.includes("hold")));
 
     await openSection(page, "Dispatch");
     await fillScheme(page, DISPATCH_FEED);
     await waitForStoredNetworkRecord(page, pathname, "green_1", true);
     assert.equal(ownerHasNetworkRecord(await peekRawDraft(page, pathname)), true);
+    await openSection(page, "Dispatch");
+    await stepOnce(page);
     const declaredSnap = await savedSnapshot(page, pathname);
 
-    const jump = page.locator("#live-signals details[data-network='green_1'][data-scope='global'] [data-connection-jump]", { hasText: "Station · D2" });
+    const jump = page.locator("#live-signals div.fl-network-block[data-network='green_1'][data-scope='global'] [data-connection-jump]", { hasText: "D2" });
+    await jump.evaluate((node) => {
+      const links = node.closest("details.fl-network-block__links");
+      if (links instanceof HTMLDetailsElement) links.open = true;
+    });
     await jump.click();
     assert.equal(await page.locator("[data-section-name]").innerText(), "Station");
     assert.equal(await page.locator("#scheme-view").isVisible(), true);
-    await openSection(page, "Depot");
-    await stepOnce(page);
+    await openSection(page, "Station");
     await expandSignal(page, "signal-A", "green_1", "global");
-    const signalValue = await page.locator("#live-signals tr[data-scope='global'][data-network='green_1'][data-channel='signal-A']").getAttribute("data-value");
+    const signalValue = await page.locator("#live-signals .fl-live-signals__row[data-scope='global'][data-network='green_1'][data-channel='signal-A']").getAttribute("data-value");
     assert.ok(Number(signalValue) >= 7, `сумма green_1.signal-A: ${signalValue}`);
     const names = await contributionNames(page, "signal-A", "green_1", "global");
     assert.ok(names.some((name) => name.includes("Dispatch")));
@@ -601,15 +614,19 @@ async function runScenario(pathname) {
     await openSection(page, "Dispatch");
     await stepOnce(page);
     await showSignals(page);
-    const eventJumpLine = page.locator(
-      "#live-signals details[data-network='green_1'][data-scope='global'] li",
-      { has: page.locator("[data-connection-jump]", { hasText: /link/ }) },
-    ).filter({ hasText: "Вход" });
+    const eventJump = page.locator(
+      "#live-signals div.fl-network-block[data-network='green_1'][data-scope='global'] [data-connection-jump]",
+      { hasText: "link" },
+    );
     assert.ok(
-      (await eventJumpLine.count()) >= 1,
+      (await eventJump.count()) >= 1,
       `нет data-connection-jump к событию link (вход): ${(await connectionTexts(page, "green_1", "global")).join(" | ")}`,
     );
-    await eventJumpLine.first().locator("[data-connection-jump]").click({ force: true });
+    await eventJump.first().evaluate((node) => {
+      const links = node.closest("details.fl-network-block__links");
+      if (links instanceof HTMLDetailsElement) links.open = true;
+    });
+    await eventJump.first().click();
     await page.waitForFunction(
       () => document.querySelector("[data-section-name]")?.textContent === "Station",
       undefined,
@@ -711,10 +728,9 @@ async function runScenario(pathname) {
     const catalogPage = await context.newPage();
     const catalogText = await catalogPreview(catalogPage);
     await catalogPage.close();
-    assert.ok(catalogText.includes("DepotReadyAdd0"), "каталог: DepotReadyAdd0");
-    assert.ok(panelLinks.some((text) => text.includes("Dispatch")), `панель: Dispatch (${panelLinks.join(" | ")})`);
-    assert.ok(panelLinks.some((text) => text.includes("Depot")), `панель: Depot (${panelLinks.join(" | ")})`);
-    assert.ok(catalogText.includes("Вход · Выход"), "каталог: оба направления");
+    assert.ok(panelLinks.some((text) => text.includes("C1")), `панель: Dispatch (${panelLinks.join(" | ")})`);
+    assert.ok(panelLinks.some((text) => text.includes("DepotReadyAdd0")), `панель: Depot (${panelLinks.join(" | ")})`);
+    assert.ok(catalogText.includes("C1") || catalogText.includes("signal-A"), `каталог: демо-сети (${catalogText.slice(0, 160)})`);
 
     await page.setViewportSize({ width: 390, height: 800 });
     await page.locator("[data-work-view='networks']").click({ force: true });

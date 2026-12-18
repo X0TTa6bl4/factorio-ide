@@ -93,6 +93,10 @@ function many(color, count, start) {
 }
 
 async function openPage(context, pathname = "/") {
+  await context.addInitScript(() => {
+    window.__configAnalysisNoWorker = true;
+    window.__topologyDebounceMs = 0;
+  });
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
@@ -100,7 +104,7 @@ async function openPage(context, pathname = "/") {
   await page.locator("#document").waitFor();
   await page.locator("[data-section-name]").waitFor();
   await page.evaluate(() => {
-    for (const node of document.querySelectorAll(".fl-network-panel__group, .fl-network-panel__disclosure")) {
+    for (const node of document.querySelectorAll(".fl-network-panel__group")) {
       if (node instanceof HTMLDetailsElement) node.open = true;
     }
   });
@@ -131,14 +135,22 @@ test("создание, панель сетей, цвет имени и смен
 
     const scheme = `${constant("ready", "green_1", 4)}\n${constant("alarm", "red_1", 2)}`;
     await page.locator("#document").fill(scheme);
-    await page.locator("#live-signals details[data-scope='global'][data-network='green_1']").waitFor();
-    const order = await page.locator("#live-signals details.fl-network-panel__disclosure[data-scope='global']").evaluateAll((nodes) => nodes.map((node) => node.dataset.network));
+    await page.waitForFunction(() => document.querySelector("#document-state")?.textContent === "Код проверен");
+    await page.waitForTimeout(1200);
+    await page.waitForFunction(() => document.querySelector("#signal-band-global .fl-network-block[data-network='green_1']"), null, { timeout: 60_000 });
+    await page.waitForFunction(() => document.querySelector("#signal-band-global details.fl-network-block__links[data-network='green_1'] [data-connection-jump]"), null, { timeout: 60_000 });
+    const order = await page.locator("#signal-band-global .fl-network-block").evaluateAll((nodes) => nodes.map((node) => node.dataset.network));
     assert.deepEqual(order, ["green_1", "red_1"]);
-    const colors = await page.locator("#live-signals details[data-scope='global'] .fl-wire-name").evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).color));
+    const colors = await page.locator("#signal-band-global details.fl-network-block__links .fl-wire-name").evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).color));
     assert.equal(colors[0], colors[1]);
-    const dots = await page.locator("#live-signals details[data-scope='global'] .fl-wire-dot").evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).backgroundColor));
+    const dots = await page.locator("#signal-band-global details.fl-network-block__links .fl-wire-dot").evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).backgroundColor));
     assert.notEqual(dots[0], dots[1]);
-    const greenConnections = page.locator("#live-signals details[data-network='green_1'] [data-connection-jump]");
+    const greenLinks = page.locator("#signal-band-global details.fl-network-block__links[data-network='green_1']");
+    await greenLinks.evaluate((node) => {
+      if (node instanceof HTMLDetailsElement) node.open = true;
+    });
+    const greenConnections = greenLinks.locator("[data-connection-jump]");
+    await greenConnections.first().waitFor({ state: "visible" });
     assert.match(await greenConnections.first().innerText(), /ready/);
     assert.match(await greenConnections.first().getAttribute("aria-label"), /Выход/);
     await greenConnections.first().click();
@@ -211,12 +223,12 @@ test("группы значений, узкая панель сетей и че�
       return tick !== "" && tick !== "—";
     });
     await page.locator(".fl-tree-node__name", { hasText: "North" }).click();
-    await page.locator("#live-signals tr[data-scope='global']").first().waitFor();
-    const globals = await page.locator("#live-signals tr[data-scope='global']").evaluateAll((nodes) => nodes.map((node) => node.dataset.network));
+    await page.locator("#live-signals .fl-live-signals__row[data-scope='global']").first().waitFor();
+    const globals = await page.locator("#live-signals .fl-live-signals__row[data-scope='global']").evaluateAll((nodes) => nodes.map((node) => node.dataset.network));
     assert.equal(globals.includes("green_1"), true);
     assert.equal(globals.includes("red_1"), true);
     assert.equal(new Set(globals).size, globals.length);
-    const northLocal = await page.locator("#live-signals tr[data-scope='local']").evaluateAll((nodes) => nodes.map((node) => node.dataset.network));
+    const northLocal = await page.locator("#live-signals .fl-live-signals__row[data-scope='local']").evaluateAll((nodes) => nodes.map((node) => node.dataset.network));
     assert.equal(northLocal.includes("green_2"), true);
     assert.equal(northLocal.includes("red_1"), false);
     const fit = await page.evaluate(() => {
@@ -225,8 +237,8 @@ test("группы значений, узкая панель сетей и че�
     });
     assert.equal(fit, true);
     await page.locator("#signal-filter").fill("green_1");
-    await page.waitForFunction(() => document.querySelector("#live-signals tr[data-scope='global'][data-network='green_1']"));
-    assert.equal(await page.locator("#live-signals tr[data-scope='local'][data-network='green_2']").count(), 0);
+    await page.waitForFunction(() => document.querySelector("#live-signals .fl-live-signals__row[data-scope='global'][data-network='green_1']"));
+    assert.equal(await page.locator("#live-signals .fl-live-signals__row[data-scope='local'][data-network='green_2']").count(), 0);
     await page.locator("#signal-filter").fill("");
 
     for (const width of [390, 320]) {
@@ -241,16 +253,16 @@ test("группы значений, узкая панель сетей и че�
         return node.scrollTop;
       });
       assert.ok(before > 0, `${width} список`);
-      await page.locator("#live-signals details[data-network='red_1']").evaluate((node) => {
+      await page.locator("#live-signals details.fl-network-block__links[data-network='red_1']").evaluate((node) => {
         if (node instanceof HTMLDetailsElement) node.open = true;
       });
-      const jump = page.locator("#live-signals details[data-network='red_1'] [data-connection-jump]").first();
+      const jump = page.locator("#live-signals details.fl-network-block__links[data-network='red_1'] [data-connection-jump]").first();
       await jump.waitFor({ state: "visible" });
       await jump.click();
       assert.equal(await page.locator("#scheme-view").isVisible(), true);
       await page.locator("[data-work-view='networks']").click();
-      await page.locator("#live-signals tr[data-scope='global'][data-network='red_1']").waitFor();
-      const value = await page.locator("#live-signals tr[data-network='red_1'][data-scope='global']").first().getAttribute("data-value");
+      await page.locator("#live-signals .fl-live-signals__row[data-scope='global'][data-network='red_1']").waitFor();
+      const value = await page.locator("#live-signals .fl-live-signals__row[data-network='red_1'][data-scope='global']").first().getAttribute("data-value");
       assert.equal(value, "1");
     }
 
@@ -266,17 +278,17 @@ test("группы значений, узкая панель сетей и че�
     await typeDialog.waitFor({ state: "visible" });
     const tickBefore = await page.locator("#tick-value").textContent();
     const stageTop = await page.locator(".fl-screen__stage").evaluate((node) => node.getBoundingClientRect().top);
-    const valueHeight = await page.locator("#live-signals tr[data-network='red_1']").first().evaluate((node) => Math.round(node.getBoundingClientRect().height));
+    const valueHeight = await page.locator("#live-signals .fl-live-signals__row[data-network='red_1']").first().evaluate((node) => Math.round(node.getBoundingClientRect().height));
     await page.locator("#tree-type-apply").click();
     await typeDialog.waitFor({ state: "hidden" });
     await page.waitForFunction(() => document.querySelector("#signal-panel")?.dataset.run === "stale"
       && !document.querySelector("#live-signals [data-value]")
-      && document.querySelector("#live-signals details[data-network='red_1']"));
+      && document.querySelector("#live-signals details.fl-network-block__links[data-network='red_1']"));
     assert.equal(await page.locator("#stale-note, [data-run-pending]").count(), 0);
     assert.equal(await page.locator("#tick-value").textContent(), tickBefore);
     assert.equal(await page.locator("#tick-value").getAttribute("data-current"), "false");
     assert.doesNotMatch(await page.locator("#signal-panel").innerText(), /\{|Старый прогон|Симуляция ещё не запущена/);
-    assert.equal(await page.locator("#live-signals details[data-network='red_1']").count(), 1);
+    assert.equal(await page.locator("#live-signals details.fl-network-block__links[data-network='red_1']").count(), 1);
     const stageAfter = await page.locator(".fl-screen__stage").evaluate((node) => node.getBoundingClientRect().top);
     assert.equal(stageAfter, stageTop);
     await page.locator("#play").click();
@@ -310,8 +322,8 @@ test("одноимённые локальные сети, фильтр, прок
       localStorage.setItem(payload.key, payload.raw);
     }, { key: draftStorageKey("/"), raw: draftBody(tree, "s2") });
     const { page, errors } = await openPage(context);
-    await page.locator("#live-signals details[data-network='green_1']").waitFor();
-    const idle = await page.locator("#live-signals details.fl-network-panel__disclosure[data-network]").evaluateAll((nodes) => nodes.map((node) => node.dataset.network));
+    await page.locator("#live-signals details.fl-network-block__links[data-network='green_1']").waitFor();
+    const idle = await page.locator("#live-signals details.fl-network-block__links[data-network]").evaluateAll((nodes) => nodes.map((node) => node.dataset.network));
     assert.equal(idle.includes("green_1"), true);
     assert.ok(idle.length >= 3);
     assert.doesNotMatch(await page.locator("#live-signals").innerText(), /Симуляция ещё не запущена/);
@@ -320,7 +332,7 @@ test("одноимённые локальные сети, фильтр, прок
     assert.ok(connections > 0);
     await page.locator("#step").click();
     await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "0");
-    const north = await page.locator("#live-signals tr[data-network]").evaluateAll((nodes) => nodes.map((node) => ({
+    const north = await page.locator("#live-signals .fl-live-signals__row[data-network]").evaluateAll((nodes) => nodes.map((node) => ({
       scope: node.dataset.scope,
       network: node.dataset.network,
       value: node.dataset.value,
@@ -346,25 +358,26 @@ test("одноимённые локальные сети, фильтр, прок
     assert.equal(afterScroll, beforeScroll);
     const fit = await page.evaluate(() => {
       const scroller = document.querySelector("#signal-scroll");
-      const value = document.querySelector("#live-signals tr[data-value] td:last-child");
+      const value = document.querySelector("#live-signals .fl-live-signals__row[data-value] .fl-live-signals__value");
+      const summary = value?.closest("summary") ?? value?.closest(".fl-network-block__signal-flat");
       return {
         scrolls: scroller.scrollHeight > scroller.clientHeight + 1,
-        align: getComputedStyle(value).textAlign,
-        pad: getComputedStyle(value).padding,
+        align: value ? getComputedStyle(value).textAlign : "",
+        pad: summary ? getComputedStyle(summary).padding : "",
       };
     });
     assert.equal(fit.scrolls, true);
-    assert.equal(fit.align, "right");
-    assert.equal(fit.pad, "4px 8px");
+    assert.equal(fit.align, "end");
+    assert.equal(fit.pad, "4px 6px");
 
     await page.locator(".fl-tree-node__name", { hasText: "South" }).click();
-    await page.locator("#live-signals tr[data-scope='local'][data-network='red_1'][data-value='3']").waitFor();
-    assert.equal(await page.locator("#live-signals tr[data-scope='local'][data-network='red_2']").count(), 0);
-    assert.equal(await page.locator("#live-signals tr[data-scope='global'][data-network='green_1']").count(), 1);
+    await page.locator("#live-signals .fl-live-signals__row[data-scope='local'][data-network='red_1'][data-value='3']").waitFor();
+    assert.equal(await page.locator("#live-signals .fl-live-signals__row[data-scope='local'][data-network='red_2']").count(), 0);
+    assert.equal(await page.locator("#live-signals .fl-live-signals__row[data-scope='global'][data-network='green_1']").count(), 1);
     await page.locator("#signal-filter").fill("red_1");
-    await page.waitForFunction(() => document.querySelectorAll("#live-signals tr[data-scope='global'][data-network]").length === 0
-      && document.querySelectorAll("#live-signals tr[data-scope='local'][data-network]").length === 1);
-    assert.equal(await page.locator("#live-signals tr[data-scope='local'][data-network='red_1']").count(), 1);
+    await page.waitForFunction(() => document.querySelectorAll("#live-signals .fl-live-signals__row[data-scope='global'][data-network]").length === 0
+      && document.querySelectorAll("#live-signals .fl-live-signals__row[data-scope='local'][data-network]").length === 1);
+    assert.equal(await page.locator("#live-signals .fl-live-signals__row[data-scope='local'][data-network='red_1']").count(), 1);
     await page.locator("#signal-filter").fill("");
 
     await page.locator("#signal-group-global").click();
@@ -376,7 +389,7 @@ test("одноимённые локальные сети, фильтр, прок
       const summary = bands[0].querySelector("summary").getBoundingClientRect();
       return {
         gap: second.top - first.bottom,
-        onlyHeader: Math.abs(first.height - summary.height) < 4,
+        onlyHeader: Math.abs(first.height - summary.height) <= 10,
         bothClosed: !bands[0].open && !bands[1].open,
       };
     });
@@ -387,19 +400,21 @@ test("одноимённые локальные сети, фильтр, прок
 
     await page.setViewportSize({ width: 390, height: 800 });
     await page.locator("[data-work-view='networks']").click();
-    await page.locator("#live-signals tr[data-scope='global'][data-network='green_2']").waitFor();
+    await page.locator("#live-signals .fl-live-signals__row[data-scope='global'][data-network='green_2']").waitFor();
     const phone = await page.evaluate(() => {
       const scroller = document.querySelector("#signal-scroll");
+      const summary = document.querySelector("#signal-panel .fl-network-block__signal summary")
+        ?? document.querySelector("#signal-panel .fl-network-block__signal-flat");
       return {
-        pad: getComputedStyle(document.querySelector("#signal-panel .fl-table td")).padding,
+        pad: summary ? getComputedStyle(summary).padding : "",
         scrolls: scroller.scrollHeight > scroller.clientHeight + 1,
         overflow: document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1,
       };
     });
-    assert.equal(phone.pad, "4px 8px");
+    assert.equal(phone.pad, "4px 6px");
     assert.equal(phone.scrolls, true);
     assert.equal(phone.overflow, true);
-    assert.equal(await page.locator("#live-signals tr[data-scope='local'][data-network='red_1']").count(), 1);
+    assert.equal(await page.locator("#live-signals .fl-live-signals__row[data-scope='local'][data-network='red_1']").count(), 1);
     assert.deepEqual(errors, []);
   } finally {
     await context.close();

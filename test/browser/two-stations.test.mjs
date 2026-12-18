@@ -52,7 +52,7 @@ async function shot(page, name) {
 }
 
 async function channel(page, network, name) {
-  const row = page.locator(`#live-signals tr[data-network="${network}"][data-channel="${name}"]`);
+  const row = page.locator(`#live-signals .fl-live-signals__row[data-network="${network}"][data-channel="${name}"]`);
   if (await row.count() === 0) return 0;
   return Number(await row.first().getAttribute("data-value"));
 }
@@ -178,11 +178,11 @@ test("редактор проводит расписание и сменяет �
     assert.match(eventsText, /red_pick_b/);
     assert.equal(await page.locator("[data-signal-mode], [data-signal-mode-switch]").count(), 0);
     await page.locator("#signal-filter").fill("red_pick_a");
-    await page.waitForFunction(() => document.querySelector("#live-signals tr[data-network='red_pick_a']")
-      && document.querySelectorAll("#live-signals tr[data-network='red_pick_b']").length === 0);
+    await page.waitForFunction(() => document.querySelector("#live-signals .fl-live-signals__row[data-network='red_pick_a']")
+      && document.querySelectorAll("#live-signals .fl-live-signals__row[data-network='red_pick_b']").length === 0);
     await page.locator("#signal-filter").fill("");
     await page.locator("[data-work-view='code']").click();
-    await page.waitForFunction(() => document.querySelector("#live-signals tr[data-network='red_pick_a']"));
+    await page.waitForFunction(() => document.querySelector("#live-signals .fl-live-signals__row[data-network='red_pick_a']"));
     assert.equal(await channel(page, W.pickA, "signal-C"), 1);
     assert.equal(await channel(page, W.seenA, "signal-B"), 1);
     await page.locator("[data-work-view='events']").click();

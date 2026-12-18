@@ -3,6 +3,7 @@
 import { compareText } from "./compare.js";
 import { indexCombinators } from "./combinator-index.js";
 import { buildEditorTopology } from "./editor-topology.js";
+import { createSectionBundleCache, inspectSectionBundle } from "./config-incremental.js";
 import { buildPrepared, checkConfiguration } from "./config-check.js";
 import { describeNetworkSignals, signalContributors } from "./signal-contributors.js";
 import { Circuit } from "./circuit.js";
@@ -17,6 +18,31 @@ import { findTreeNode, focusDraftSection, isSectionName, retypeDraftSection } fr
 import { Signal } from "./signal-profile.js";
 
 const SECTION_TYPES = new Set(["section", "global-section"]);
+
+const sectionBundleCache = createSectionBundleCache();
+let inspectMemoKey = "";
+let inspectMemoResult = null;
+let inspectSectionsCalls = 0;
+let inspectSectionsWork = 0;
+
+/** Сколько раз вызван inspectSections (включая попадания в мемо). */
+export function inspectSectionsCount() {
+  return inspectSectionsCalls;
+}
+
+/** Сколько раз выполнен полный проход inspectSectionsImpl. */
+export function inspectSectionsWorkCount() {
+  return inspectSectionsWork;
+}
+
+export function resetInspectSectionsMemo() {
+  inspectMemoKey = "";
+  inspectMemoResult = null;
+}
+
+export function resetSectionBundleCache() {
+  sectionBundleCache.clear();
+}
 
 function numericId(id) {
   const number = Number(String(id).replace(/^[a-z]+/u, ""));
@@ -59,6 +85,22 @@ function listSections(tree) {
   });
   sections.sort((left, right) => compareId(left.id, right.id));
   return sections;
+}
+
+/** Имена и пути разделов по обходу дерева (фазы, кэш UI, топология). */
+export function treeSectionLayoutKey(tree) {
+  if (!Array.isArray(tree)) return "";
+  const rows = [];
+  walk(tree, (node) => {
+    if (!SECTION_TYPES.has(node?.type)) return;
+    const id = String(node.id ?? "");
+    rows.push({
+      id,
+      name: typeof node.name === "string" ? node.name : "",
+      path: sectionPath(tree, id),
+    });
+  });
+  return JSON.stringify(rows);
 }
 
 function phaseOrderOf(tree, bundles) {
@@ -273,10 +315,10 @@ function bindingUses(section, path, checked, events) {
 
 const SECTION_CLASS = /export[ \t]+class[ \t]+[A-Za-z_$][\w$]*[ \t]+extends[ \t]+EventCombinator\b/;
 
-function sectionScenarioSpec(section) {
+function sectionScenarioSpec(section, engineHref = "./index.js") {
   const source = section.scenario?.source;
   if (typeof source !== "string" || !SECTION_CLASS.test(source)) return null;
-  const checked = compileScenarioSource(source, "./index.js");
+  const checked = compileScenarioSource(source, engineHref);
   if (!checked.ok) return { ok: false, code: checked.code, message: checked.message };
   const text = section.scenario?.stateText;
   let state = {};
@@ -539,7 +581,7 @@ const PORT_FACE = {
   green_output: { direction: "out", port: "Выход", color: "green" },
 };
 
-function portNetworkMentions(text) {
+export function portNetworkMentions(text) {
   const found = [];
   const source = typeof text === "string" ? text : "";
   for (const [field, face] of Object.entries(PORT_FACE)) {
@@ -1216,6 +1258,17 @@ function sourceRecords(section) {
   return { blocks, scenario, networks };
 }
 
+/** Ключ кэша разбора раздела: схема, сценарий и подписи места в дереве. */
+function sectionBundleCacheKey(section, profile, tree) {
+  const path = sectionPath(tree, section.id);
+  const name = typeof section.name === "string" ? section.name : "";
+  return `${section.id}\0${profile}\0${path}\0${name}\0${JSON.stringify({
+    type: section.type ?? "",
+    scheme: section.scheme,
+    ...sourceRecords(section),
+  })}`;
+}
+
 export function sectionSourceKey(snapshot) {
   const { sections } = materialSections(snapshot ?? {});
   return JSON.stringify(sections.map((section) => ({
@@ -1226,10 +1279,53 @@ export function sectionSourceKey(snapshot) {
   })));
 }
 
-function inspectSections(snapshot, options) {
+export function inspectSections(snapshot, options = {}) {
+  inspectSectionsCalls += 1;
+  const revision = sectionSourceKey(snapshot ?? {});
+  const profile = options.profile ?? "base";
+  const layoutKey = treeSectionLayoutKey(snapshot?.tree);
+  const engineHref = options.engineHref ?? "./index.js";
+  const memoKey = `${revision}\0${profile}\0${layoutKey}\0${engineHref}`;
+  if (inspectMemoKey === memoKey && inspectMemoResult) {
+    return inspectMemoResult;
+  }
+  const result = inspectSectionsImpl(snapshot, options);
+  inspectMemoKey = memoKey;
+  inspectMemoResult = result;
+  return result;
+}
+
+/** Разбор разделов без сборки плана и топологии (кэш bundle сохраняется). */
+export function probeSectionBundles(snapshot, options = {}) {
   const profile = options.profile ?? "base";
   const { tree, sections } = materialSections(snapshot ?? {});
   const diagnostics = [];
+  if (!tree) return { tree: null, sections: [], bundles: [], diagnostics };
+  const bundles = [];
+  for (const section of sections) {
+    const path = sectionPath(tree, section.id);
+    const bundleCacheKey = sectionBundleCacheKey(section, profile, tree);
+    const cached = sectionBundleCache.get(bundleCacheKey);
+    if (cached) {
+      bundles.push(cached.bundle);
+      if (cached.diagnostics.length > 0) diagnostics.push(...cached.diagnostics);
+      continue;
+    }
+    const built = inspectSectionBundle(section, path, profile, annotate, bindingUses, portUses);
+    if (built.diagnostics.length > 0) diagnostics.push(...built.diagnostics);
+    sectionBundleCache.set(bundleCacheKey, {
+      bundle: built.bundle,
+      diagnostics: built.diagnostics,
+    });
+    bundles.push(built.bundle);
+  }
+  return { tree, sections, bundles, diagnostics };
+}
+
+function assembleInspectedFromProbed(snapshot, probed, options = {}, flags = {}) {
+  const topologyOnly = flags.topologyOnly === true;
+  const { tree, sections, bundles } = probed;
+  const diagnostics = [...probed.diagnostics];
   if (!tree) {
     diagnostics.push({
       code: "invalid-project",
@@ -1252,34 +1348,6 @@ function inspectSections(snapshot, options) {
       place: "",
     });
     return { diagnostics, plan: emptyPlan(), bundles: [], revision: sectionSourceKey(snapshot ?? {}) };
-  }
-  const bundles = [];
-  for (const section of sections) {
-    const path = sectionPath(tree, section.id);
-    const checked = checkConfiguration(section.scheme, profile);
-    const own = checked.diagnostics.map((item) => annotate(section, path, item, section.scheme));
-    if (own.length > 0) {
-      diagnostics.push(...own);
-      bundles.push({ section, path, checked, valid: false, uses: [], scripts: [], devices: [] });
-      continue;
-    }
-    const events = checked.prepared.filter((item) => item.kind === "event" && item.name);
-    const bindings = bindingUses(section, path, checked, events);
-    if (bindings.diagnostics.length > 0) {
-      diagnostics.push(...bindings.diagnostics);
-      bundles.push({ section, path, checked, valid: false, uses: [], scripts: [], devices: [] });
-      continue;
-    }
-    const uses = [...portUses(checked), ...bindings.uses];
-    bundles.push({
-      section,
-      path,
-      checked,
-      valid: true,
-      uses,
-      scripts: bindings.scripts,
-      devices: checked.prepared,
-    });
   }
   const plan = buildPlan(bundles, tree, sections);
   let deviceNumber = 1;
@@ -1374,7 +1442,7 @@ function inspectSections(snapshot, options) {
           }
         }
       }
-      const implicit = declared ? null : sectionScenarioSpec(bundle.section);
+      const implicit = declared ? null : sectionScenarioSpec(bundle.section, options.engineHref ?? "./index.js");
       if (implicit?.ok === false) {
         diagnostics.push(issue(
           bundle.section,
@@ -1424,7 +1492,7 @@ function inspectSections(snapshot, options) {
   }));
 
   const engineHref = options.engineHref ?? "./index.js";
-  if (eventPlan.length > 0) {
+  if (!topologyOnly && eventPlan.length > 0) {
     const sectionNames = [];
     for (const bundle of bundles) {
       if (isSectionName(bundle.section.name) && !sectionNames.includes(bundle.section.name)) {
@@ -1456,6 +1524,18 @@ function inspectSections(snapshot, options) {
   diagnoseUndeclaredGlobals(sections, tree, plan, diagnostics);
   diagnoseNetworkMentions(sections, tree, plan, diagnostics);
   return { diagnostics, plan, bundles, tree, revision: sectionSourceKey(snapshot ?? {}), eventPlan };
+}
+
+/** Сборка inspected для топологии редактора без учёта inspectSectionsWork. */
+export function inspectedForEditorTopology(snapshot, options = {}) {
+  const probed = options.probed ?? probeSectionBundles(snapshot, options);
+  return assembleInspectedFromProbed(snapshot, probed, options, { topologyOnly: true });
+}
+
+function inspectSectionsImpl(snapshot, options) {
+  inspectSectionsWork += 1;
+  const probed = probeSectionBundles(snapshot, options);
+  return assembleInspectedFromProbed(snapshot, probed, options);
 }
 
 function networkMap(bundle, wires) {

@@ -14,8 +14,11 @@ import {
   previewTypeChange,
   projectWireCatalog,
   resolveSectionWire,
+  resetInspectSectionsMemo,
+  resetSectionBundleCache,
   sectionSourceKey,
   stabilizeNetworkRecords,
+  treeSectionLayoutKey,
 } from "../../../src/section-compile.js";
 import { editorTopologyForRevision } from "../../../src/editor-topology.js";
 import {
@@ -24,6 +27,7 @@ import {
   moveDraftNode,
   normalizeDraftSnapshot,
   removeDraftNode,
+  renameDraftNode,
   retypeDraftSection,
 } from "../../../src/project-sections.js";
 import { projectWireScope } from "../../../src/wire-scope.js";
@@ -1387,6 +1391,38 @@ test("одноимённые локальные сети различаются 
   assert.equal(wires.length, 2);
   assert.notEqual(wires[0].id, wires[1].id);
   assert.deepEqual(new Set(preview.connections.map((item) => item.networkId)), new Set(wires.map((item) => item.id)));
+});
+
+test("переименование раздела и папки обновляет индекс и топологию при том же scheme", () => {
+  const scheme = constant("feed", "green_1", 1);
+  const before = project([{
+    id: "f1",
+    type: "folder",
+    name: "Line",
+    children: [section({ id: "s1", type: "section", name: "North", scheme })],
+  }], "s1");
+  resetSectionBundleCache();
+  resetInspectSectionsMemo();
+  const first = previewSectionWires(before);
+  assert.equal(first.combinatorIndex.entries[0].sectionName, "North");
+  assert.equal(first.editorTopology.connections[0].address.sectionName, "North");
+  assert.equal(first.editorTopology.connections[0].path, "Line / North");
+
+  const renamedSection = renameDraftNode(before, "s1", "South");
+  assert.equal(sectionSourceKey(before), sectionSourceKey(renamedSection));
+  assert.notEqual(treeSectionLayoutKey(before.tree), treeSectionLayoutKey(renamedSection.tree));
+  resetInspectSectionsMemo();
+  const second = previewSectionWires(renamedSection);
+  assert.equal(second.combinatorIndex.entries[0].sectionName, "South");
+  assert.equal(second.editorTopology.connections[0].address.sectionName, "South");
+  assert.equal(second.editorTopology.connections[0].path, "Line / South");
+
+  const renamedFolder = renameDraftNode(renamedSection, "f1", "Route");
+  assert.equal(sectionSourceKey(renamedSection), sectionSourceKey(renamedFolder));
+  resetInspectSectionsMemo();
+  const third = previewSectionWires(renamedFolder);
+  assert.equal(third.combinatorIndex.entries[0].sectionName, "South");
+  assert.equal(third.editorTopology.connections[0].path, "Route / South");
 });
 
 test("после переименования блока адрес и ревизия топологии обновляются", () => {

@@ -133,14 +133,41 @@ test.after(async () => {
 
 async function openEditor(width = 1440, height = 900) {
   const context = await browser.newContext({ viewport: { width, height } });
+  await context.addInitScript(() => {
+    window.__configAnalysisNoWorker = true;
+    window.__topologyDebounceMs = 0;
+  });
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto(url("/"));
   await page.locator("#document").waitFor();
   await page.locator("[data-section-name]").waitFor();
-  await page.waitForFunction(() => document.querySelector("#document-state")?.textContent === "Код проверен");
+  await page.waitForFunction(() => {
+    const scheme = document.querySelector("#document-state")?.textContent;
+    const event = document.querySelector("[data-event-edit-status]")?.textContent;
+    return scheme === "Код проверен" || event === "Код проверен";
+  });
   return { context, page, errors };
+}
+
+async function showSignals(page) {
+  const narrow = await page.evaluate(() => window.matchMedia("(max-width: 900px)").matches);
+  if (narrow) await page.locator("[data-work-view='networks']").click();
+  await page.locator("#live-signals").waitFor({ state: "attached" });
+  await page.evaluate(() => {
+    for (const node of document.querySelectorAll(".fl-network-panel__group")) {
+      if (node instanceof HTMLDetailsElement) node.open = true;
+    }
+  });
+}
+
+function localNetworkBlock(page, network = "green_1") {
+  return page.locator(`#live-signals div.fl-network-block[data-scope="local"][data-network="${network}"]`);
+}
+
+function globalNetworkBlock(page, network = "green_1") {
+  return page.locator(`#live-signals div.fl-network-block[data-scope="global"][data-network="${network}"]`);
 }
 
 async function shot(page, name) {
@@ -303,8 +330,19 @@ async function stepTo(page, tick) {
 }
 
 async function channel(page, network, name, scope) {
-  const scopePart = scope ? `[data-scope="${scope}"]` : "";
-  const row = page.locator(`#live-signals tr[data-network="${network}"][data-channel="${name}"]${scopePart}`);
+  await showSignals(page);
+  const hyphen = name;
+  const underscored = name.replace(/-/g, "_");
+  let root = "#live-signals";
+  if (scope === "local") root = "#signal-band-local";
+  else if (scope === "global") root = "#signal-band-global";
+  const block = scope
+    ? `${root} div.fl-network-block[data-network="${network}"][data-scope="${scope}"]`
+    : `${root} div.fl-network-block[data-network="${network}"]`;
+  let row = page.locator(`${block} .fl-live-signals__row[data-channel="${hyphen}"], ${block} .fl-live-signals__row[data-channel="${underscored}"]`);
+  if (await row.count() === 0 && !scope) {
+    row = page.locator(`#live-signals .fl-live-signals__row[data-network="${network}"][data-channel="${hyphen}"], #live-signals .fl-live-signals__row[data-network="${network}"][data-channel="${underscored}"]`);
+  }
   if (await row.count() === 0) return 0;
   return Number(await row.first().getAttribute("data-value"));
 }
@@ -446,7 +484,7 @@ test("две станции выбираются в одном тике, кар�
 
     await page.locator("[data-topbar-menu] summary").click();
     const downloadPromise = page.waitForEvent("download");
-    await page.locator("[data-draft-export]").click();
+    await page.getByRole("button", { name: "Сохранить" }).click();
     const download = await downloadPromise;
     const filePath = path.join(media, "stations-draft.json");
     await download.saveAs(filePath);
@@ -568,7 +606,7 @@ test("локальные 2 и 5 складываются в глобальную
     await openSection(page, "South");
     assert.equal(await page.locator("#tick-value").innerText(), splitTick);
     assert.equal(await channel(page, "green_1", "signal-A", "local"), 5);
-    assert.equal(await page.locator("#live-signals tr[data-scope='global'][data-network='green_1']").count(), 0);
+    assert.equal(await globalNetworkBlock(page).count(), 0);
 
     await addSection(page, null, "Dispatch");
     await openSection(page, "Dispatch");
@@ -588,12 +626,12 @@ test("локальные 2 и 5 складываются в глобальную
     await openSection(page, "North");
     await stepTo(page, 0);
     assert.equal(await channel(page, "green_1", "signal-A", "global"), 7);
-    assert.equal(await page.locator("#live-signals tr[data-network='green_1']").count(), 1);
+    assert.equal(await globalNetworkBlock(page).count(), 1);
     for (const name of ["North", "South", "Dispatch", "Empty"]) {
       await openSection(page, name);
       assert.equal(await page.locator("#tick-value").innerText(), "0");
       assert.equal(await channel(page, "green_1", "signal-A", "global"), 7);
-      assert.equal(await page.locator("#live-signals tr[data-scope='local'][data-network='green_1']").count(), 0);
+      assert.equal(await localNetworkBlock(page).count(), 0);
       const color = await page.locator("#signal-band-global details[data-network='green_1'][data-scope='global'] summary .fl-wire-name").evaluate((node) => getComputedStyle(node).color);
       assert.equal(color, "rgb(164, 199, 233)");
     }
@@ -609,7 +647,7 @@ test("локальные 2 и 5 складываются в глобальную
     assert.equal(await channel(page, "green_1", "signal-A", "local"), 5);
     await openSection(page, "Dispatch");
     assert.equal(await channel(page, "green_1", "signal-A", "local"), 0);
-    assert.equal(await page.locator("#live-signals tr[data-scope='global'][data-network='green_1']").count(), 0);
+    assert.equal(await globalNetworkBlock(page).count(), 0);
 
     await addSection(page, null, "Ledger", "global-section");
     await openSection(page, "Ledger");
@@ -663,10 +701,10 @@ test("локальные 2 и 5 складываются в глобальную
     await stepTo(page, 0);
     assert.equal(await channel(page, "green_1", "signal-A", "global"), 7);
     assert.equal(await channel(page, "green_1", "signal-B", "global"), 4);
-    assert.equal(await page.locator("#live-signals tr[data-scope='local'][data-network='green_1']").count(), 0);
-    assert.equal(await page.locator("#live-signals tr[data-scope='local'][data-network='green_2']").count(), 1);
-    assert.equal(await page.locator("#live-signals tr[data-network='green_1'][data-channel='signal-A']").count(), 1);
-    assert.equal(await page.locator("#live-signals tr[data-network='green_1'][data-channel='signal-B']").count(), 1);
+    assert.equal(await localNetworkBlock(page).count(), 0);
+    assert.equal(await page.locator("#live-signals div.fl-network-block[data-scope='local'][data-network='green_2']").count(), 1);
+    assert.equal(await page.locator("#live-signals .fl-live-signals__row[data-network='green_1'][data-channel='signal-A']").count(), 1);
+    assert.equal(await page.locator("#live-signals .fl-live-signals__row[data-network='green_1'][data-channel='signal-B']").count(), 1);
     assert.deepEqual(errors, []);
   } finally {
     await context.close();

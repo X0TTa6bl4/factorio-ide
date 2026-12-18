@@ -1,53 +1,127 @@
-<section class="fl-panel" aria-labelledby="network-connections-title">
-  <header class="fl-panel__head"><h3 id="network-connections-title">Сети</h3></header>
-  <div class="fl-network-panel__scroll" role="region" aria-label="Глобальные сети и сети раздела" tabindex="0">
-    <details class="fl-network-panel__group" open>
+<section class="fl-panel fl-network-block-demo" aria-label="Панель сетей">
+  <header class="fl-panel__head"><h3>Сети</h3></header>
+  <div class="fl-network-block-demo__scroll" role="region" aria-label="Глобальные сети и сети раздела" tabindex="0">
+    <details class="fl-network-block-demo__group" open>
       <summary>Глобальные сети</summary>
-      <details class="fl-network-panel__disclosure" open>
-        <summary>green_1</summary>
-        <ul class="fl-network-panel__connections" aria-label="Подключения к green_1">
-          <li><a href="#network-demo-dispatch">Диспетчерская · C1</a><span>Выход</span></li>
-          <li><a href="#network-demo-depot">Депо · DepotReadyAdd0</a><span>Вход · Выход</span></li>
-          <li><a href="#network-demo-station">Станция · D2</a><span>Вход</span></li>
-        </ul>
-      </details>
-      <details class="fl-network-panel__disclosure">
-        <summary>signal-A <span class="fl-network-panel__value">0</span></summary>
-        <dl class="fl-live-signals__sources" aria-label="Вклады в signal-A">
-          <div><dt>Депо · DepotReadyAdd0</dt><dd>+1</dd></div>
-          <div><dt>Диспетчерская · C1</dt><dd>−1</dd></div>
-        </dl>
-      </details>
+      <div class="fl-network-block" data-color="green" role="group" aria-label="green_1">
+        <details class="fl-network-block__links">
+          <summary><span>green_1</span><small aria-label="Подключений 3">3</small></summary>
+          <ul aria-label="Подключения к green_1">
+            <li><span class="fl-network-block__identity"><small>Диспетчерская</small><a href="#network-demo-dispatch">C1</a></span><span class="fl-network-block__ports"><svg class="fl-network-block__port--out" role="img" aria-label="Выход" viewBox="0 0 16 16"><path d="M3 3v10m3-5h8m-3-3 3 3-3 3"/></svg></span></li>
+            <li><span class="fl-network-block__identity"><small>Депо</small><a href="#network-demo-depot">DepotReadyAdd</a></span><span class="fl-network-block__ports"><svg class="fl-network-block__port--in" role="img" aria-label="Вход" viewBox="0 0 16 16"><path d="M2 8h8m-3-3 3 3-3 3m6-8v10"/></svg><svg class="fl-network-block__port--out" role="img" aria-label="Выход" viewBox="0 0 16 16"><path d="M3 3v10m3-5h8m-3-3 3 3-3 3"/></svg></span></li>
+            <li><span class="fl-network-block__identity"><small>Станция</small><a href="#network-demo-station">D3</a></span><span class="fl-network-block__ports"><svg class="fl-network-block__port--in" role="img" aria-label="Вход" viewBox="0 0 16 16"><path d="M2 8h8m-3-3 3 3-3 3m6-8v10"/></svg></span></li>
+          </ul>
+        </details>
+        <div class="fl-network-block__signals">
+          <details class="fl-network-block__signal">
+            <summary><span>signal-A</span><strong>12</strong></summary>
+            <dl aria-label="Вклады в signal-A"><div><dt>C1</dt><dd>+12</dd></div></dl>
+          </details>
+          <details class="fl-network-block__signal">
+            <summary><span>signal-B</span><strong>4</strong></summary>
+            <dl aria-label="Вклады в signal-B"><div><dt>DepotReadyAdd</dt><dd>+4</dd></div></dl>
+          </details>
+        </div>
+      </div>
+      <div class="fl-network-block" data-color="red" role="group" aria-label="red_2">
+        <details class="fl-network-block__links">
+          <summary><span>red_2</span><small aria-label="Подключений 1">1</small></summary>
+          <ul aria-label="Подключения к red_2">
+            <li><span class="fl-network-block__identity"><small>Диспетчерская</small><a href="#network-demo-dispatch">C1</a></span><span class="fl-network-block__ports"><svg class="fl-network-block__port--out" role="img" aria-label="Выход" viewBox="0 0 16 16"><path d="M3 3v10m3-5h8m-3-3 3 3-3 3"/></svg></span></li>
+          </ul>
+        </details>
+        <div class="fl-network-block__signals">
+          <div class="fl-network-block__empty" aria-label="Сигнал и значение отсутствуют"><span>—</span><span>—</span></div>
+        </div>
+      </div>
     </details>
-    <details class="fl-network-panel__group" open>
+    <details class="fl-network-block-demo__group" open>
       <summary>Сети раздела</summary>
-      <details class="fl-network-panel__disclosure" open>
-        <summary>red_1</summary>
-        <ul class="fl-network-panel__connections" aria-label="Подключения к red_1">
-          <li><a href="#network-demo-station">D2</a><span>Выход</span></li>
-        </ul>
-      </details>
-      <p class="fl-field__hint">Нет сигналов</p>
+      <div class="fl-network-block" data-color="red" role="group" aria-label="red_1">
+        <details class="fl-network-block__links">
+          <summary><span>red_1</span><small aria-label="Подключений 1">1</small></summary>
+          <ul aria-label="Подключения к red_1">
+            <li><span class="fl-network-block__identity"><small>Депо</small><a href="#network-demo-depot">DepotReadyAdd</a></span><span class="fl-network-block__ports"><svg class="fl-network-block__port--out" role="img" aria-label="Выход" viewBox="0 0 16 16"><path d="M3 3v10m3-5h8m-3-3 3 3-3 3"/></svg></span></li>
+          </ul>
+        </details>
+        <div class="fl-network-block__signals">
+          <details class="fl-network-block__signal">
+            <summary><span>signal-C</span><strong>3</strong></summary>
+            <dl aria-label="Вклады в signal-C"><div><dt>DepotReadyAdd</dt><dd>+3</dd></div></dl>
+          </details>
+        </div>
+      </div>
     </details>
   </div>
 </section>
 
-<section class="fl-panel" aria-labelledby="network-preview-idle-title">
-  <header class="fl-panel__head"><h3 id="network-preview-idle-title">Сети до запуска</h3></header>
-  <div class="fl-network-panel__scroll" role="region" aria-label="Подключения до запуска" tabindex="0">
-    <details class="fl-network-panel__group" open>
-      <summary>Глобальные сети</summary>
-      <details class="fl-network-panel__disclosure">
-        <summary>green_1</summary>
-        <ul class="fl-network-panel__connections" aria-label="Подключения к green_1 до запуска">
-          <li><a href="#network-demo-dispatch">Диспетчерская · C1</a><span>Выход</span></li>
-          <li><a href="#network-demo-depot">Депо · DepotReadyAdd0</a><span>Вход · Выход</span></li>
-        </ul>
+<details class="fl-network-block-demo__example">
+  <summary>Пример с 10 блоками и 10 сигналами</summary>
+  <section class="fl-panel fl-network-block-demo" aria-label="Панель с большой сетью">
+    <header class="fl-panel__head"><h3>Сети</h3></header>
+    <div class="fl-network-block-demo__scroll" role="region" aria-label="Сети в примере большой схемы" tabindex="0">
+      <details class="fl-network-block-demo__group" open>
+        <summary>Глобальные сети</summary>
+      <div class="fl-network-block" data-color="green" role="group" aria-label="green_1">
+        <details class="fl-network-block__links">
+          <summary><span>green_1</span><small aria-label="Подключений 10">10</small></summary>
+          <ul aria-label="Подключения к green_1">
+            <li><span class="fl-network-block__identity"><small>Диспетчерская</small><a href="#network-demo-dispatch">C1</a></span><span class="fl-network-block__ports"><svg class="fl-network-block__port--out" role="img" aria-label="Выход" viewBox="0 0 16 16"><path d="M3 3v10m3-5h8m-3-3 3 3-3 3"/></svg></span></li>
+            <li><span class="fl-network-block__identity"><small>Депо</small><a href="#network-demo-depot">DepotReadyAdd</a></span><span class="fl-network-block__ports"><svg class="fl-network-block__port--in" role="img" aria-label="Вход" viewBox="0 0 16 16"><path d="M2 8h8m-3-3 3 3-3 3m6-8v10"/></svg><svg class="fl-network-block__port--out" role="img" aria-label="Выход" viewBox="0 0 16 16"><path d="M3 3v10m3-5h8m-3-3 3 3-3 3"/></svg></span></li>
+            <li><span class="fl-network-block__identity"><small>Станция</small><a href="#network-demo-station">D3</a></span><span class="fl-network-block__ports"><svg class="fl-network-block__port--in" role="img" aria-label="Вход" viewBox="0 0 16 16"><path d="M2 8h8m-3-3 3 3-3 3m6-8v10"/></svg></span></li>
+            <li><span class="fl-network-block__identity"><small>Склад</small><span>StockLimit</span></span><span class="fl-network-block__ports"><svg class="fl-network-block__port--out" role="img" aria-label="Выход" viewBox="0 0 16 16"><path d="M3 3v10m3-5h8m-3-3 3 3-3 3"/></svg></span></li>
+            <li><span class="fl-network-block__identity"><small>Погрузка</small><span>A4</span></span><span class="fl-network-block__ports"><svg class="fl-network-block__port--in" role="img" aria-label="Вход" viewBox="0 0 16 16"><path d="M2 8h8m-3-3 3 3-3 3m6-8v10"/></svg><svg class="fl-network-block__port--out" role="img" aria-label="Выход" viewBox="0 0 16 16"><path d="M3 3v10m3-5h8m-3-3 3 3-3 3"/></svg></span></li>
+            <li><span class="fl-network-block__identity"><small>Депо</small><span>D6</span></span><span class="fl-network-block__ports"><svg class="fl-network-block__port--in" role="img" aria-label="Вход" viewBox="0 0 16 16"><path d="M2 8h8m-3-3 3 3-3 3m6-8v10"/></svg></span></li>
+            <li><span class="fl-network-block__identity"><small>Сортировка</small><span>C7</span></span><span class="fl-network-block__ports"><svg class="fl-network-block__port--out" role="img" aria-label="Выход" viewBox="0 0 16 16"><path d="M3 3v10m3-5h8m-3-3 3 3-3 3"/></svg></span></li>
+            <li><span class="fl-network-block__identity"><small>Станция</small><span>Gate</span></span><span class="fl-network-block__ports"><svg class="fl-network-block__port--in" role="img" aria-label="Вход" viewBox="0 0 16 16"><path d="M2 8h8m-3-3 3 3-3 3m6-8v10"/></svg></span></li>
+            <li><span class="fl-network-block__identity"><small>Выгрузка</small><span>A9</span></span><span class="fl-network-block__ports"><svg class="fl-network-block__port--in" role="img" aria-label="Вход" viewBox="0 0 16 16"><path d="M2 8h8m-3-3 3 3-3 3m6-8v10"/></svg><svg class="fl-network-block__port--out" role="img" aria-label="Выход" viewBox="0 0 16 16"><path d="M3 3v10m3-5h8m-3-3 3 3-3 3"/></svg></span></li>
+            <li><span class="fl-network-block__identity"><small>Склад</small><span>C10</span></span><span class="fl-network-block__ports"><svg class="fl-network-block__port--out" role="img" aria-label="Выход" viewBox="0 0 16 16"><path d="M3 3v10m3-5h8m-3-3 3 3-3 3"/></svg></span></li>
+          </ul>
+        </details>
+        <div class="fl-network-block__signals">
+          <details class="fl-network-block__signal">
+            <summary><span>signal-A</span><strong>17</strong></summary>
+            <dl aria-label="Вклады в signal-A"><div><dt>C1</dt><dd>+12</dd></div><div><dt>StockLimit</dt><dd>+8</dd></div><div><dt>A4</dt><dd>−3</dd></div></dl>
+          </details>
+          <details class="fl-network-block__signal">
+            <summary><span>signal-B</span><strong>4</strong></summary>
+            <dl aria-label="Вклады в signal-B"><div><dt>DepotReadyAdd</dt><dd>+4</dd></div></dl>
+          </details>
+          <details class="fl-network-block__signal">
+            <summary><span>signal-C</span><strong>128</strong></summary>
+            <dl aria-label="Вклады в signal-C"><div><dt>C7</dt><dd>+128</dd></div></dl>
+          </details>
+          <details class="fl-network-block__signal">
+            <summary><span>signal-D</span><strong>96</strong></summary>
+            <dl aria-label="Вклады в signal-D"><div><dt>StockLimit</dt><dd>+64</dd></div><div><dt>A9</dt><dd>+32</dd></div></dl>
+          </details>
+          <details class="fl-network-block__signal">
+            <summary><span>signal-E</span><strong>−6</strong></summary>
+            <dl aria-label="Вклады в signal-E"><div><dt>C10</dt><dd>−6</dd></div></dl>
+          </details>
+          <details class="fl-network-block__signal">
+            <summary><span>signal-F</span><strong>1</strong></summary>
+            <dl aria-label="Вклады в signal-F"><div><dt>C1</dt><dd>+1</dd></div></dl>
+          </details>
+          <details class="fl-network-block__signal">
+            <summary><span>signal-G</span><strong>820</strong></summary>
+            <dl aria-label="Вклады в signal-G"><div><dt>C7</dt><dd>+820</dd></div></dl>
+          </details>
+          <details class="fl-network-block__signal">
+            <summary><span>signal-H</span><strong>−14</strong></summary>
+            <dl aria-label="Вклады в signal-H"><div><dt>A9</dt><dd>−14</dd></div></dl>
+          </details>
+          <details class="fl-network-block__signal">
+            <summary><span>signal-I</span><strong>2</strong></summary>
+            <dl aria-label="Вклады в signal-I"><div><dt>C10</dt><dd>+2</dd></div></dl>
+          </details>
+          <details class="fl-network-block__signal">
+            <summary><span>signal-J</span><strong>7</strong></summary>
+            <dl aria-label="Вклады в signal-J"><div><dt>A4</dt><dd>+7</dd></div></dl>
+          </details>
+        </div>
+      </div>
       </details>
-    </details>
-    <details class="fl-network-panel__group" open>
-      <summary>Сети раздела</summary>
-      <p class="fl-field__hint">В разделе нет локальных сетей</p>
-    </details>
-  </div>
-</section>
+    </div>
+  </section>
+</details>

@@ -83,8 +83,8 @@ test("создание, два блока, повтор имени и перез
     await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "0");
     await page.locator("#step").click();
     await page.locator("#step").click();
-    await page.waitForFunction(() => document.querySelector("#live-signals tr[data-channel='signal-A'][data-value='1']"));
-    await page.waitForFunction(() => document.querySelector("#live-signals tr[data-channel='signal-B'][data-value='3']"));
+    await page.waitForFunction(() => document.querySelector("#live-signals .fl-live-signals__row[data-channel='signal-A'][data-value='1']"));
+    await page.waitForFunction(() => document.querySelector("#live-signals .fl-live-signals__row[data-channel='signal-B'][data-value='3']"));
     assert.equal((await page.locator("#document").inputValue()).includes("event "), false);
 
     await page.locator("#event-source").fill(DUPLICATE);

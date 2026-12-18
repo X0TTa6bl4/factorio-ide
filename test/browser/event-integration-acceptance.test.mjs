@@ -168,7 +168,7 @@ async function stepTo(page, tick) {
 }
 
 async function channel(page, name) {
-  const row = page.locator(`#live-signals tr[data-network="green_1"][data-channel="${name}"]`);
+  const row = page.locator(`#live-signals .fl-live-signals__row[data-network="green_1"][data-channel="${name}"]`);
   if (await row.count() === 0) return null;
   return await row.first().getAttribute("data-value");
 }

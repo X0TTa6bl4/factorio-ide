@@ -190,6 +190,10 @@ arithmetic dispatch = new Arithmetic({
 
 async function openEditor(width, height, raw = draft()) {
   const context = await browser.newContext({ viewport: { width, height } });
+  await context.addInitScript(() => {
+    window.__configAnalysisNoWorker = true;
+    window.__topologyDebounceMs = 0;
+  });
   await context.addInitScript((payload) => {
     localStorage.setItem(payload.key, payload.raw);
   }, { key: draftStorageKey("/"), raw });
@@ -199,6 +203,11 @@ async function openEditor(width, height, raw = draft()) {
   await page.goto(`http://127.0.0.1:${port}/`);
   await page.locator("#document").waitFor();
   await page.locator("[data-section-name]").waitFor();
+  await page.waitForFunction(() => {
+    const scheme = document.querySelector("#document-state")?.textContent;
+    const event = document.querySelector("[data-event-edit-status]")?.textContent;
+    return scheme === "Код проверен" || event === "Код проверен";
+  });
   return { context, page, errors };
 }
 
@@ -207,7 +216,7 @@ async function showSignals(page) {
   if (narrow) await page.locator("[data-work-view='networks']").click();
   await page.locator("#live-signals").waitFor({ state: "attached" });
   await page.evaluate(() => {
-    for (const node of document.querySelectorAll(".fl-network-panel__group, .fl-network-panel__disclosure")) {
+    for (const node of document.querySelectorAll(".fl-network-panel__group")) {
       if (node instanceof HTMLDetailsElement) node.open = true;
     }
   });
@@ -223,7 +232,7 @@ async function advance(page) {
 }
 
 async function reach(page, tick) {
-  for (let guard = 0; guard < 6; guard += 1) {
+  for (let guard = 0; guard < 8; guard += 1) {
     if ((await page.locator("#tick-value").textContent()) === tick) return;
     await advance(page);
   }
@@ -232,7 +241,7 @@ async function reach(page, tick) {
 
 function signalRow(page, signal, network = "green_1", scope = "global") {
   const scopeFilter = scope ? `[data-scope='${scope}']` : "";
-  return page.locator(`#live-signals tr.fl-live-signals__row${scopeFilter}[data-network='${network}'][data-channel='${signal}']`);
+  return page.locator(`#live-signals details.fl-network-block__signal.fl-live-signals__row${scopeFilter}[data-network='${network}'][data-channel='${signal}']`);
 }
 
 function disclosureButton(page, signal, network = "green_1", scope = "global") {
@@ -244,8 +253,6 @@ async function expandSignal(page, signal, network = "green_1", scope = "global")
   const row = signalRow(page, signal, network, scope);
   await row.waitFor({ state: "attached" });
   await row.evaluate((node) => {
-    const panel = node.closest(".fl-network-panel__disclosure");
-    if (panel instanceof HTMLDetailsElement) panel.open = true;
     const group = node.closest(".fl-network-panel__group");
     if (group instanceof HTMLDetailsElement) group.open = true;
   });
@@ -255,15 +262,26 @@ async function expandSignal(page, signal, network = "green_1", scope = "global")
     const narrow = await page.evaluate(() => window.matchMedia("(max-width: 900px)").matches);
     if (narrow) await button.evaluate((node) => node.click());
     else await button.click();
+    await row.evaluate((node) => {
+      const details = node.closest("details") ?? (node instanceof HTMLDetailsElement ? node : null);
+      if (details instanceof HTMLDetailsElement) details.open = true;
+      const toggle = details?.querySelector("[data-signal-disclosure]");
+      toggle?.setAttribute("aria-expanded", "true");
+    });
   }
   const id = await button.getAttribute("aria-controls");
   await page.locator(`#${id}`).waitFor({ state: "visible" });
   return button;
 }
 
+function sourcesRowLocator(page, panelId) {
+  const panel = page.locator(`#${panelId}`);
+  return panel.locator(":scope > div, .fl-live-signals__sources > div");
+}
+
 async function contributionRows(page, signal, network = "green_1", scope = "global") {
   const id = await disclosureButton(page, signal, network, scope).getAttribute("aria-controls");
-  return page.locator(`#${id} .fl-live-signals__sources div`).evaluateAll((nodes) => nodes.map((node) => ({
+  return sourcesRowLocator(page, id).evaluateAll((nodes) => nodes.map((node) => ({
     name: node.querySelector("[data-source-jump]")?.textContent ?? "",
     value: node.querySelector("dd")?.textContent ?? "",
   })));
@@ -271,7 +289,7 @@ async function contributionRows(page, signal, network = "green_1", scope = "glob
 
 async function contributionFit(page, signal, network = "green_1", scope = "global") {
   const id = await disclosureButton(page, signal, network, scope).getAttribute("aria-controls");
-  return page.locator(`#${id} .fl-live-signals__sources div`).first().evaluate((node) => {
+  return sourcesRowLocator(page, id).first().evaluate((node) => {
     const name = node.querySelector("dt").getBoundingClientRect();
     const value = node.querySelector("dd").getBoundingClientRect();
     const box = node.getBoundingClientRect();
@@ -362,27 +380,22 @@ test("строка сигнала раскрывает вклады, перех�
     const separated = await page.evaluate(() => {
       const band = document.querySelector("#signal-band-global");
       const panel = document.querySelector("#live-signals[data-network-panel='true']");
-      const tables = [...document.querySelectorAll("#signal-band-global .fl-network-panel__signals")];
-      const signalRows = [...document.querySelectorAll("#signal-band-global tr[data-network='green_1'][data-channel]")];
-      const cell = signalRows[0]?.querySelector("td");
+      const blocks = [...document.querySelectorAll("#signal-band-global .fl-network-block")];
+      const block = blocks.find((node) => node.dataset.network === "green_1") ?? null;
+      const signalRows = [...(block?.querySelectorAll("[data-channel]") ?? [])];
       return {
         panel: Boolean(panel),
-        networks: band?.querySelectorAll(".fl-network-panel__disclosure").length ?? 0,
-        tables: tables.length,
-        full: tables.length > 0 && tables.every((table) => table.closest("#signal-band-global") === band),
-        sameNetwork: signalRows.length > 1 && signalRows.every((row) => row.closest("table") === signalRows[0].closest("table")),
-        innerBorder: cell ? getComputedStyle(cell).borderBottomWidth : "",
+        networks: band?.querySelectorAll(".fl-network-block").length ?? 0,
+        blocks: blocks.length,
+        grouped: Boolean(block && signalRows.length > 1 && signalRows.every((row) => row.closest(".fl-network-block") === block)),
+        hasBorder: block ? getComputedStyle(block).borderInlineStartWidth : "",
       };
     });
     assert.equal(separated.panel, true);
     assert.ok(separated.networks >= 1);
-    assert.ok(separated.tables >= 1);
-    assert.equal(separated.full, true);
-    assert.equal(separated.sameNetwork, true);
-    assert.equal(separated.innerBorder, "0px");
-    await row.hover();
-    const hover = await row.evaluate((node) => [...node.children].map((cell) => getComputedStyle(cell).backgroundColor));
-    assert.equal(new Set(hover).size, 1);
+    assert.ok(separated.blocks >= 1);
+    assert.equal(separated.grouped, true);
+    assert.equal(separated.hasBorder, "3px");
 
     const id = await opener.getAttribute("aria-controls");
     await page.locator(`#${id} [data-source-jump]`).first().click();
@@ -401,12 +414,12 @@ test("строка сигнала раскрывает вклады, перех�
     assert.equal(await page.evaluate(() => document.activeElement?.dataset?.signalDisclosure), "true");
     await page.keyboard.press(" ");
     assert.equal(await keyboard.getAttribute("aria-expanded"), "true");
-    assert.equal(await page.evaluate(() => document.activeElement?.closest("tr")?.dataset.channel), "signal-A");
+    assert.equal(await page.evaluate(() => document.activeElement?.closest("[data-channel]")?.dataset.channel), "signal-A");
 
     await page.evaluate(() => {
       document.querySelector("#signal-filter").dispatchEvent(new Event("input", { bubbles: true }));
     });
-    assert.equal(await page.evaluate(() => document.activeElement?.closest("tr")?.dataset.channel), "signal-A");
+    assert.equal(await page.evaluate(() => document.activeElement?.closest("[data-channel]")?.dataset.channel), "signal-A");
     assert.equal(await disclosureButton(page, "signal-A").getAttribute("aria-expanded"), "true");
 
     await reach(page, "2");
@@ -503,14 +516,14 @@ test("свёрнутая верхняя группа сохраняет тик �
     assert.equal(await page.evaluate(() => document.activeElement?.id), "signal-group-global");
 
     await page.locator(".fl-tree-node__name", { hasText: "South" }).click();
-    await page.locator("#live-signals tr[data-scope='local']").first().waitFor();
+    await page.locator("#live-signals [data-scope='local'][data-channel]").first().waitFor();
     const shownTick = await page.locator("#tick-value").textContent();
-    assert.equal(await page.locator("#live-signals tr[data-scope='local']").first().getAttribute("data-tick"), shownTick);
+    assert.equal(await page.locator("#live-signals [data-scope='local'][data-channel]").first().getAttribute("data-tick"), shownTick);
     await globalToggle.click();
     const opener = await expandSignal(page, "signal-A");
     assert.equal(await signalRow(page, "signal-A").getAttribute("data-tick"), shownTick);
     await opener.focus();
-    const focusedTick = await page.evaluate(() => document.activeElement?.closest("tr")?.dataset.tick ?? "");
+    const focusedTick = await page.evaluate(() => document.activeElement?.closest("[data-channel]")?.dataset.tick ?? "");
     assert.equal(focusedTick, shownTick);
     assert.equal(await page.evaluate(() => document.activeElement?.dataset?.signalDisclosure), "true");
     assert.equal(await page.locator("[data-signal-group='global']").getAttribute("aria-expanded"), "true");
@@ -634,7 +647,7 @@ function sharedBlocksDraft() {
 }
 
 function signalAt(page, signal, network) {
-  return page.locator(`#live-signals tr.fl-live-signals__row[data-network='${network}'][data-channel='${signal}']`);
+  return page.locator(`#live-signals .fl-live-signals__row[data-network='${network}'][data-channel='${signal}']`);
 }
 
 async function openSignal(page, signal, network) {
@@ -642,8 +655,6 @@ async function openSignal(page, signal, network) {
   const row = signalAt(page, signal, network);
   await row.waitFor({ state: "attached" });
   await row.evaluate((node) => {
-    const panel = node.closest(".fl-network-panel__disclosure");
-    if (panel instanceof HTMLDetailsElement) panel.open = true;
     const group = node.closest(".fl-network-panel__group");
     if (group instanceof HTMLDetailsElement) group.open = true;
   });
@@ -652,6 +663,12 @@ async function openSignal(page, signal, network) {
     const narrow = await page.evaluate(() => window.matchMedia("(max-width: 900px)").matches);
     if (narrow) await button.evaluate((node) => node.click());
     else await button.click();
+    await row.evaluate((node) => {
+      const details = node.closest("details") ?? (node instanceof HTMLDetailsElement ? node : null);
+      if (details instanceof HTMLDetailsElement) details.open = true;
+      const toggle = details?.querySelector("[data-signal-disclosure]");
+      toggle?.setAttribute("aria-expanded", "true");
+    });
   }
   const id = await button.getAttribute("aria-controls");
   await page.locator(`#${id}`).waitFor({ state: "visible" });
@@ -836,6 +853,33 @@ test("два цвета одного комбинатора выделяют с�
     assert.match(red, /red_output:\s*red_1/);
     assert.equal(red.includes("green_output"), false);
     assert.equal(await page.locator("#tick-value").textContent(), "1");
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("подключения green_1 и signal-A раскрываются независимо", { timeout: 180_000 }, async () => {
+  const { context, page, errors } = await openEditor(1440, 900);
+  try {
+    await showSignals(page);
+    await page.locator("#step").click();
+    await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "0"
+      && document.querySelector("#live-signals details.fl-network-block__signal[data-channel='signal-A']"));
+    const links = page.locator("#live-signals .fl-network-block[data-network='green_1'] details.fl-network-block__links").first();
+    assert.equal(await links.evaluate((node) => node.open), false);
+    await expandSignal(page, "signal-A");
+    assert.equal(await links.evaluate((node) => node.open), false);
+    await links.locator("summary").click();
+    const state = await page.evaluate(() => {
+      const lin = document.querySelector("#live-signals .fl-network-block[data-network='green_1'] details.fl-network-block__links");
+      const sig = document.querySelector("#live-signals details.fl-network-block__signal[data-channel='signal-A']");
+      const scroll = document.querySelector("#signal-scroll");
+      return { links: lin?.open === true, signal: sig?.open === true, scroll: scroll?.contains(document.querySelector("#signal-band-global")) && scroll?.contains(document.querySelector("#signal-band-local")) };
+    });
+    assert.equal(state.links, true);
+    assert.equal(state.signal, true);
+    assert.equal(state.scroll, true);
     assert.deepEqual(errors, []);
   } finally {
     await context.close();

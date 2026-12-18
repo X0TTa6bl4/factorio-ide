@@ -89,7 +89,7 @@ async function stepTo(page, tick) {
 }
 
 function signalRow(page, signal) {
-  return page.locator(`#live-signals tr.fl-live-signals__row[data-scope='global'][data-network='green_1'][data-channel='${signal}']`);
+  return page.locator(`#live-signals .fl-live-signals__row[data-scope='global'][data-network='green_1'][data-channel='${signal}']`);
 }
 
 async function channelValue(page, signal) {

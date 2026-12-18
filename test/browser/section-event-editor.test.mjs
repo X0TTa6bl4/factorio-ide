@@ -155,7 +155,7 @@ test("новый сценарий создаётся без event, пережи�
     await page.locator("#step").click();
     await page.locator("#step").click();
     await page.locator("#step").click();
-    await page.waitForFunction(() => document.querySelector("#live-signals tr[data-channel='signal-B'][data-value='2']"));
+    await page.waitForFunction(() => document.querySelector("#live-signals .fl-live-signals__row[data-channel='signal-B'][data-value='2']"));
     assert.equal(await page.locator("[data-event-open-debug], #event-debug-dialog").count(), 0);
     assert.equal((await page.locator("#document").inputValue()).includes("event "), false);
 

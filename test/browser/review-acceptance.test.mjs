@@ -130,15 +130,15 @@ test("ввод, комментарий, запуск коллизии, шаг и
         await page.locator("#play").click();
         await page.waitForFunction(() => document.querySelector("#toolbar")?.dataset.playback === "paused");
         await showSignals(page, width);
-        await page.waitForFunction(() => document.querySelector("#live-signals tr[data-type='entity'][data-channel='crude-oil']")?.dataset.value === "2"
-          && document.querySelector("#live-signals tr[data-type='fluid'][data-channel='crude-oil']")?.dataset.value === "7");
-        const keys = await page.locator("#live-signals tr[data-channel='crude-oil']").evaluateAll((rows) => rows.map((row) => row.dataset.signal));
+        await page.waitForFunction(() => document.querySelector("#live-signals .fl-live-signals__row[data-type='entity'][data-channel='crude-oil']")?.dataset.value === "2"
+          && document.querySelector("#live-signals .fl-live-signals__row[data-type='fluid'][data-channel='crude-oil']")?.dataset.value === "7");
+        const keys = await page.locator("#live-signals .fl-live-signals__row[data-channel='crude-oil']").evaluateAll((rows) => rows.map((row) => row.dataset.signal));
         assert.equal(new Set(keys).size, 2, label);
 
         await page.locator("#step").click();
         await page.waitForFunction(() => {
-          const fluid = document.querySelector("#live-signals tr[data-type='fluid'][data-channel='crude-oil']");
-          const entity = document.querySelector("#live-signals tr[data-type='entity'][data-channel='crude-oil']");
+          const fluid = document.querySelector("#live-signals .fl-live-signals__row[data-type='fluid'][data-channel='crude-oil']");
+          const entity = document.querySelector("#live-signals .fl-live-signals__row[data-type='entity'][data-channel='crude-oil']");
           const detail = fluid?.nextElementSibling?.textContent ?? "";
           return document.querySelector("#tick-value")?.textContent === "1"
             && entity?.dataset.value === "2"
@@ -148,8 +148,8 @@ test("ввод, комментарий, запуск коллизии, шаг и
         });
         await page.locator("#back").click();
         await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "0"
-          && document.querySelector("#live-signals tr[data-type='fluid'][data-channel='crude-oil']")?.dataset.value === "7"
-          && document.querySelector("#live-signals tr[data-type='entity'][data-channel='crude-oil']")?.dataset.value === "2");
+          && document.querySelector("#live-signals .fl-live-signals__row[data-type='fluid'][data-channel='crude-oil']")?.dataset.value === "7"
+          && document.querySelector("#live-signals .fl-live-signals__row[data-type='entity'][data-channel='crude-oil']")?.dataset.value === "2");
         await page.locator("#reset").click();
         await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "—");
 

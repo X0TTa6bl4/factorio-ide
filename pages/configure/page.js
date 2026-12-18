@@ -10,9 +10,18 @@ import {
   identityFromDraft,
 } from "../../src/project-identity.js";
 import { declareDraftNetwork, findTreeNode, focusDraftSection, normalizeDraftSnapshot } from "../../src/project-sections.js";
-import { attachSectionDeclarations, attachSectionScenario, countProjectSections, createSectionRun, previewEditorTopology, previewSectionWires, projectEventCatalog, sectionSourceKey, stabilizeNetworkRecords } from "../../src/section-compile.js";
+import { attachSectionDeclarations, attachSectionScenario, countProjectSections, createSectionRun, previewSectionWires, projectEventCatalog, sectionSourceKey, stabilizeNetworkRecords, treeSectionLayoutKey } from "../../src/section-compile.js";
+import { createConfigAnalysisHost } from "../../src/config-analysis-host.js";
+import { createEditorTopologyPlanner, wirePlanFromTopology } from "../../src/incremental-topology.js";
 import { editorTopologyForRevision } from "../../src/editor-topology.js";
-import { networkRowKey, partitionNetworks, renderNetworkGroup, signalKey } from "./network-panel.js";
+import {
+  networkRowKey,
+  partitionNetworks,
+  renderNetworkGroup,
+  signalKey,
+  syncNetworkGroupBody,
+  syncSignalRunValues,
+} from "./network-panel.js";
 import { parseNetworkName } from "../../src/network-document.js";
 import { projectWireScope } from "../../src/wire-scope.js";
 import { mountProjectTree } from "./project-tree.js";
@@ -94,7 +103,12 @@ const editor = createConfigurationEditor({
   text: sections.scheme,
   formats: openedPreferences.preferences.formats,
 });
-editor.setWireScope(() => projectWireScope(wireSnapshot(), sections.active));
+editor.setWireScope(() => {
+  const snapshot = wireSnapshot();
+  if (source.value === editor.text) topologyPlanner.sync(snapshot);
+  const plan = editorWirePlan();
+  return projectWireScope(snapshot, sections.active, plan ? { plan } : {});
+});
 editor.setSectionContext(() => {
   const node = findTreeNode(sections.tree, sections.active);
   return {
@@ -102,7 +116,24 @@ editor.setSectionContext(() => {
     name: typeof node?.name === "string" ? node.name : "",
   };
 });
-const projectRun = createSectionRun();
+const projectRun = createSectionRun({ engineHref });
+const topologyPlanner = createEditorTopologyPlanner();
+if (typeof document !== "undefined") document.__topologyPlanner = topologyPlanner;
+const configAnalysis = createConfigAnalysisHost(
+  typeof window !== "undefined" && window.__configAnalysisNoWorker === true
+    ? { worker: false, engineHref }
+    : { engineHref },
+);
+const TOPOLOGY_DEBOUNCE_OVERRIDE = typeof window !== "undefined" ? window.__topologyDebounceMs : undefined;
+const TOPOLOGY_DEBOUNCE_MS = TOPOLOGY_DEBOUNCE_OVERRIDE !== undefined
+  && TOPOLOGY_DEBOUNCE_OVERRIDE !== null
+  && Number.isFinite(Number(TOPOLOGY_DEBOUNCE_OVERRIDE))
+  ? Number(TOPOLOGY_DEBOUNCE_OVERRIDE)
+  : 1000;
+let topologyDelay = null;
+let topologySerial = 0;
+let topologySyncMode = "full";
+let renderEditorTopo = null;
 let projectIssues = [];
 let networkIssueKey = "";
 let networkIssues = [];
@@ -150,7 +181,7 @@ const signalGroupButtons = {
   local: document.querySelector("#signal-group-local"),
 };
 const openSignals = new Set();
-const closedNetworks = new Set();
+const openNetworkLinks = new Set();
 const disclosureIds = new Map();
 let disclosureSerial = 0;
 const workbench = document.querySelector("[data-workbench]");
@@ -328,9 +359,13 @@ function manySections(snapshot = sections) {
   return countProjectSections(snapshot?.tree) > 1;
 }
 
+function projectIssuesCacheKey(snapshot) {
+  return `${sectionSourceKey(snapshot)}\u0000${treeSectionLayoutKey(snapshot?.tree)}`;
+}
+
 function activeNetworkIssues() {
   const snapshot = wireSnapshot();
-  const key = `${sections.active}\u0000${sectionSourceKey(snapshot)}`;
+  const key = `${sections.active}\u0000${projectIssuesCacheKey(snapshot)}`;
   if (key === networkIssueKey) return networkIssues;
   networkIssueKey = key;
   networkIssues = previewSectionWires(snapshot).diagnostics.filter((item) => (
@@ -625,7 +660,9 @@ function renderLines() {
   const items = currentDiagnostics();
   if (selectedDiagnostic >= items.length) selectedDiagnostic = 0;
   const marks = visibleIndexMarks();
-  const globals = projectWireScope(wireSnapshot(), sections.active).shared.map((item) => item.name).sort();
+  const snap = wireSnapshot();
+  const plan = editorWirePlan();
+  const globals = projectWireScope(snap, sections.active, plan ? { plan } : {}).shared.map((item) => item.name).sort();
   indexNote = `${marks.map((item) => `${item.anchor}:${item.label}`).join("|")}\u0000${globals.join(",")}`;
   codePaint(items.map((item, index) => ({ ...item, selected: index === selectedDiagnostic })));
 }
@@ -720,20 +757,16 @@ function showContributor(row) {
   revealPlace({ view: "code", range: row.range, block: row.name });
 }
 
-function toggleSignalDisclosure(key, button, controls) {
-  const network = button.closest(".fl-network-panel__disclosure");
-  if (network instanceof HTMLDetailsElement) network.open = true;
-  const group = button.closest(".fl-network-panel__group");
+function handleSignalToggle(key, details) {
+  const group = details.closest(".fl-network-panel__group");
   if (group instanceof HTMLDetailsElement) {
     group.open = true;
     const summary = group.querySelector("summary");
     if (summary) summary.setAttribute("aria-expanded", "true");
   }
-  const next = button.getAttribute("aria-expanded") !== "true";
-  button.setAttribute("aria-expanded", next ? "true" : "false");
-  const detail = document.getElementById(controls);
-  if (detail) detail.hidden = !next;
-  if (next) openSignals.add(key);
+  const trigger = details.querySelector("[data-signal-disclosure]");
+  if (trigger) trigger.setAttribute("aria-expanded", details.open ? "true" : "false");
+  if (details.open) openSignals.add(key);
   else openSignals.delete(key);
 }
 
@@ -747,15 +780,98 @@ function replaceSignalBody(scope, fragment) {
   body.replaceChildren(fragment);
 }
 
-function activeEditorTopology() {
-  if (source.value !== editor.text) return null;
+function resetEditorTopology() {
+  clearTimeout(topologyDelay);
+  topologyDelay = null;
+  topologySerial += 1;
+  configAnalysis.reset();
+  topologyPlanner.reset();
+  topologySyncMode = "full";
+  renderEditorTopo = null;
+}
+
+function editorWirePlan() {
+  return topologyPlanner.wirePlan() ?? wirePlanFromTopology(renderEditorTopo);
+}
+
+function scheduleTopologyHeavy(sync, { immediate = false } = {}) {
+  const stale = sync.topology;
+  const scheduledRevision = sync.sourceRevision;
+  const serial = ++topologySerial;
+  const runHeavy = () => {
+    if (serial !== topologySerial) return;
+    const snap = wireSnapshot();
+    const targetRevision = sectionSourceKey(snap);
+    if (source.value !== editor.text) return;
+    if (topologyPlanner.pendingRevision() && topologyPlanner.pendingRevision() !== targetRevision) return;
+    const finishHeavy = (inspected) => {
+      if (serial !== topologySerial) return;
+      if (sectionSourceKey(wireSnapshot()) !== targetRevision) return;
+      topologyPlanner.applyHeavy(snap, inspected);
+      topologySyncMode = "sync";
+      renderEditorTopo = topologyPlanner.current;
+      paintSignalTable();
+      renderLines();
+    };
+    if (configAnalysis.active) {
+      void configAnalysis.inspectProject({
+        revision: targetRevision,
+        snapshot: snap,
+      }).then((outcome) => {
+        if (serial !== topologySerial || outcome.revision !== targetRevision) return;
+        finishHeavy(outcome.inspected);
+      }).catch((error) => {
+        if (serial !== topologySerial) return;
+        if (source.value !== editor.text) return;
+        if (sectionSourceKey(wireSnapshot()) !== targetRevision) return;
+        if (error?.message === "analysis-reset" || error?.message === "analysis-disposed") return;
+        topologyPlanner.applyHeavyLocal(wireSnapshot());
+        topologySyncMode = "sync";
+        renderEditorTopo = topologyPlanner.current;
+        paintSignalTable();
+        renderLines();
+      });
+      return;
+    }
+    topologyPlanner.applyHeavyLocal(snap);
+    if (serial !== topologySerial || sectionSourceKey(wireSnapshot()) !== targetRevision) return;
+    topologySyncMode = "sync";
+    renderEditorTopo = topologyPlanner.current;
+    paintSignalTable();
+    renderLines();
+  };
+  clearTimeout(topologyDelay);
+  if (immediate || !stale) runHeavy();
+  else topologyDelay = setTimeout(runHeavy, TOPOLOGY_DEBOUNCE_MS);
+}
+
+function prepareEditorTopology({ immediateHeavy = false } = {}) {
+  if (source.value !== editor.text) {
+    renderEditorTopo = null;
+    return null;
+  }
   const snapshot = wireSnapshot();
-  const preview = previewEditorTopology(snapshot);
-  return editorTopologyForRevision(preview, sectionSourceKey(snapshot));
+  const sync = topologyPlanner.sync(snapshot);
+  topologySyncMode = sync.needsHeavy ? "full" : "sync";
+  if (sync.needsHeavy) {
+    scheduleTopologyHeavy(sync, { immediate: immediateHeavy || !topologyPlanner.current });
+  } else {
+    clearTimeout(topologyDelay);
+    topologyDelay = null;
+  }
+  renderEditorTopo = sync.topology ?? topologyPlanner.current;
+  return renderEditorTopo;
+}
+
+function activeEditorTopology() {
+  const prepared = prepareEditorTopology({ immediateHeavy: !topologyPlanner.current });
+  if (!prepared) return null;
+  const revision = sectionSourceKey(wireSnapshot());
+  return editorTopologyForRevision(prepared, revision) ?? prepared;
 }
 
 function signalPanelTopology(bundle, runState) {
-  const editorTopo = activeEditorTopology();
+  const editorTopo = renderEditorTopo ?? (source.value === editor.text ? topologyPlanner.current : null);
   if (editorTopo) return editorTopo;
   if (runState !== "current" || !bundle?.networks?.length) return null;
   const revision = bundle.revision ?? null;
@@ -803,27 +919,37 @@ function syncOpenSignals(bundle, runState) {
   }
 }
 
-function syncClosedNetworks(topology) {
+function syncOpenNetworkLinks(topology) {
   const live = new Set((topology?.networks ?? []).map(networkRowKey));
-  for (const key of closedNetworks) {
-    if (!live.has(key)) closedNetworks.delete(key);
+  for (const key of openNetworkLinks) {
+    if (!live.has(key)) openNetworkLinks.delete(key);
   }
 }
 
 function visibleDisclosure(key) {
-  const button = [...document.querySelectorAll("#live-signals [data-signal-disclosure]")].find((node) => node.dataset.signalKey === key) ?? null;
-  if (!button) return null;
-  const network = button.closest(".fl-network-panel__disclosure");
-  if (network && !network.open) return null;
-  const group = button.closest(".fl-network-panel__group");
-  if (group && !group.open) return null;
-  if (button.closest("[hidden]")) return null;
-  return button;
+  const details = [...document.querySelectorAll("#live-signals details.fl-network-block__signal[data-signal-key]")]
+    .find((node) => node.dataset.signalKey === key) ?? null;
+  if (!details) return null;
+  const group = details.closest(".fl-network-panel__group");
+  if (group instanceof HTMLDetailsElement && !group.open) return null;
+  if (details.closest("[hidden]")) return null;
+  return details.querySelector("[data-signal-disclosure]") ?? details.querySelector("summary");
 }
 
 function captureSignalFocus() {
   const active = document.activeElement;
   if (!(active instanceof HTMLElement) || !signalPanel?.contains(active)) return null;
+  if (active.matches("[data-connection-jump]")) {
+    const line = active.closest(".fl-network-panel__connections li");
+    const list = active.closest(".fl-network-panel__connections");
+    const index = line && list ? [...list.children].indexOf(line) : -1;
+    return {
+      kind: "connection",
+      blockId: active.closest(".fl-network-block")?.dataset.networkId ?? "",
+      index,
+      label: active.textContent ?? "",
+    };
+  }
   const host = active.closest("[data-signal-key]");
   if (!host?.dataset.signalKey) return null;
   return {
@@ -831,17 +957,33 @@ function captureSignalFocus() {
     key: host.dataset.signalKey,
     deviceId: active.dataset.deviceId || "",
     port: active.dataset.port || "",
-    order: [...document.querySelectorAll("#live-signals [data-signal-disclosure]")].map((node) => node.dataset.signalKey),
+    order: [...document.querySelectorAll("#live-signals details.fl-network-block__signal[data-signal-key]")]
+      .map((node) => node.dataset.signalKey),
   };
 }
 
 function restoreSignalFocus(captured) {
   if (!captured) return;
+  if (captured.kind === "connection") {
+    const block = captured.blockId
+      ? document.querySelector(`#live-signals .fl-network-block[data-network-id="${captured.blockId}"]`)
+      : null;
+    const list = block?.querySelector(".fl-network-panel__connections");
+    const jump = list?.children[captured.index]?.querySelector("[data-connection-jump]")
+      ?? [...(list?.querySelectorAll("[data-connection-jump]") ?? [])].find((node) => node.textContent === captured.label);
+    if (jump) {
+      jump.focus();
+      return;
+    }
+    if (placeRemovedSignalFocus()) return;
+    signalFilter?.focus();
+    return;
+  }
   const toggle = visibleDisclosure(captured.key);
   if (toggle) {
-    if (captured.kind === "source" && toggle.getAttribute("aria-expanded") === "true") {
-      const detail = document.getElementById(toggle.getAttribute("aria-controls") || "");
-      const jump = [...(detail?.querySelectorAll("[data-source-jump]") ?? [])].find((node) => (
+    if (captured.kind === "source") {
+      const details = toggle.closest("details.fl-network-block__signal");
+      const jump = [...(details?.querySelectorAll("[data-source-jump]") ?? [])].find((node) => (
         node.dataset.deviceId === captured.deviceId && node.dataset.port === captured.port
       ));
       (jump ?? toggle).focus();
@@ -870,7 +1012,7 @@ function renderSignals(bundle, runState) {
   signalPanel.dataset.run = runState;
   syncOpenSignals(bundle, runState);
   const topology = signalPanelTopology(bundle, runState);
-  syncClosedNetworks(topology);
+  syncOpenNetworkLinks(topology);
   const split = Boolean(topology?.networks?.some((network) => network.scope === "global" || network.scope === "local")
     || manySections());
   if (signalScroll) {
@@ -885,27 +1027,38 @@ function renderSignals(bundle, runState) {
     runState,
     filter,
     openSignals,
-    closedNetworks,
+    openNetworkLinks,
     combinatorIndex,
     signalKey,
     onJump: showContributor,
-    onSignalToggle: toggleSignalDisclosure,
+    onSignalToggle: handleSignalToggle,
     disclosureId: disclosureElementId,
   };
-  replaceSignalBody("global", renderNetworkGroup({
+  const globalOpts = {
     scope: "global",
     networks: globalList,
     connections: topology?.connections ?? [],
     emptyText: topology ? null : "",
     ...common,
-  }));
-  replaceSignalBody("local", renderNetworkGroup({
+  };
+  const localOpts = {
     scope: "local",
     networks: localList,
     connections: topology?.connections ?? [],
     emptyText: topology ? "Нет сетей раздела" : "",
     ...common,
-  }));
+  };
+  if (topologySyncMode === "sync" && signalBodies.global?.childElementCount > 0) {
+    syncNetworkGroupBody(signalBodies.global, globalOpts);
+    syncNetworkGroupBody(signalBodies.local, localOpts);
+  } else {
+    replaceSignalBody("global", renderNetworkGroup(globalOpts));
+    replaceSignalBody("local", renderNetworkGroup(localOpts));
+  }
+  if (topologySyncMode === "sync" && runState === "current" && bundle) {
+    syncSignalRunValues(signalBodies.global, { ...globalOpts, bundle });
+    syncSignalRunValues(signalBodies.local, { ...localOpts, bundle });
+  }
   applySignalGroups();
   scrolls.forEach((node, index) => {
     if (tops[index]) node.scrollTop = tops[index];
@@ -1118,6 +1271,7 @@ function render() {
 function renderEditorSurface() {
   const started = performance.now();
   try {
+    prepareEditorTopology({ immediateHeavy: false });
     renderLines();
     renderStatus(projectView(editor.view()));
     paintHistoryButtons();
@@ -1173,7 +1327,7 @@ function refreshProjectIssues() {
     issueKey = "";
     return;
   }
-  const key = sectionSourceKey(wireSnapshot());
+  const key = projectIssuesCacheKey(wireSnapshot());
   if (key === issueKey) return;
   issueKey = key;
   projectIssues = projectRun.check(wireSnapshot()).diagnostics ?? [];
@@ -1190,6 +1344,7 @@ function paintSectionChrome() {
 }
 
 function renderView() {
+  prepareEditorTopology({ immediateHeavy: false });
   refreshProjectIssues();
   paintSectionChrome();
   const view = projectView(editor.view());
@@ -2009,6 +2164,7 @@ diagnosticsList.addEventListener("keydown", (event) => {
 });
 
 function paintSnapshot(snapshot) {
+  resetEditorTopology();
   stopPlayback();
   clearPlaybackNote();
   checking = false;
@@ -2034,6 +2190,7 @@ function paintSnapshot(snapshot) {
 }
 
 function applyProjectClear() {
+  resetEditorTopology();
   const initial = initialSnapshot();
   const previousIdentity = projectIdentitySession.snapshot().identity;
   const freshIdentity = identityFromDraft(initial);

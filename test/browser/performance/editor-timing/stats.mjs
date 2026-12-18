@@ -14,6 +14,10 @@ export function median(values) {
   return round(quantile(values, 0.5));
 }
 
+export function p95(values) {
+  return round(quantile(values, 0.95));
+}
+
 export function timings(values) {
   if (values.length === 0) return { m: Number.NaN, max: Number.NaN };
   return { m: median(values), max: round(Math.max(...values)) };

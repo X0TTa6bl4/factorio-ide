@@ -349,8 +349,8 @@ event gate = new EventCombinator({
     const tick = await page.locator("#tick-value").innerText();
     assert.equal(await page.locator("[data-network-group='global']").innerText(), "Глобальные сети");
     assert.equal(await page.locator("[data-network-group='local']").innerText(), "Сети раздела");
-    const globalNames = await page.locator("#live-signals tr[data-scope='global']").evaluateAll((nodes) => nodes.map((node) => node.dataset.network));
-    const localNames = await page.locator("#live-signals tr[data-scope='local']").evaluateAll((nodes) => nodes.map((node) => node.dataset.network));
+    const globalNames = await page.locator("#live-signals .fl-live-signals__row[data-scope='global']").evaluateAll((nodes) => nodes.map((node) => node.dataset.network));
+    const localNames = await page.locator("#live-signals .fl-live-signals__row[data-scope='local']").evaluateAll((nodes) => nodes.map((node) => node.dataset.network));
     assert.deepEqual(globalNames, ["green_1"]);
     assert.deepEqual(localNames, ["green_2"]);
     assert.equal(localNames.includes("green_3"), false);
@@ -360,8 +360,8 @@ event gate = new EventCombinator({
     const south = await shell(page);
     assert.deepEqual(south.tools, running.tools);
     assert.deepEqual(south.buttons, running.buttons);
-    const southLocal = await page.locator("#live-signals tr[data-scope='local']").evaluateAll((nodes) => nodes.map((node) => node.dataset.network));
-    const southGlobal = await page.locator("#live-signals tr[data-scope='global']").evaluateAll((nodes) => nodes.map((node) => node.dataset.network));
+    const southLocal = await page.locator("#live-signals .fl-live-signals__row[data-scope='local']").evaluateAll((nodes) => nodes.map((node) => node.dataset.network));
+    const southGlobal = await page.locator("#live-signals .fl-live-signals__row[data-scope='global']").evaluateAll((nodes) => nodes.map((node) => node.dataset.network));
     assert.deepEqual(southGlobal, ["green_1"]);
     assert.deepEqual(southLocal, ["green_3"]);
 
