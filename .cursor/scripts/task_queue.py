@@ -48,9 +48,6 @@ def sort_tasks(
     explicit: list[str] | None,
     only_explicit: bool,
 ) -> list[T.TaskMeta]:
-    if explicit and only_explicit:
-        want = {str(n).zfill(4) for n in explicit}
-        return [t for t in items if t.number in want]
     if explicit:
         want_order = [str(n).zfill(4) for n in explicit]
         by_num = {t.number: t for t in items}
@@ -58,9 +55,10 @@ def sort_tasks(
         for n in want_order:
             if n in by_num:
                 out.append(by_num[n])
-        for t in items:
-            if t not in out:
-                out.append(t)
+        if not only_explicit:
+            for t in items:
+                if t not in out:
+                    out.append(t)
         return out
     if order == "epic" and items:
         seq = epic_order(items[0].dir.parent)
@@ -153,7 +151,8 @@ def build_prompt(task: T.TaskMeta, branch: str, repo: Path) -> str:
 Область: {area} `{epic_path}`.
 Корневой файл: `{task.rel_root}`.
 Репозиторий: {repo}. Ветка: {branch or "(не задана)"}. Коммит не делать без явного запроса.
-Выполнить по work-orchestrator-ru и AGENTS.md; проверки через Docker; обновить статус и media/verification."""
+Выполнить одно задание, указанное управляющим агентом, по work-orchestrator-ru и AGENTS.md.
+Вернуть изменённые пути, фактические проверки и ограничения для ревью Grok. Статус done и галочки приёмки оставь управляющему агенту."""
     return f"начинай делать {task.number}{handoff}"
 
 

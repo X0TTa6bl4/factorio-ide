@@ -1,0 +1,11 @@
+{
+  "description": "Эпик 0018 google-drive-projects, задача 0010 «Работа с файлами из меню Проекты».",
+  "phases": [
+    {
+      "epic": "0018",
+      "mode": "remaining",
+      "order": "explicit",
+      "tasks": ["0010"]
+    }
+  ]
+}

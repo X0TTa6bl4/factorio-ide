@@ -5,7 +5,7 @@
 | Снимок окружения и ветки | `workspace-preflight-ru` |
 | Описать задачу, эпик, баг, исправления ревью | `task-workflow-ru` |
 | Выполнить описанную задачу | `work-orchestrator-ru` |
-| Последовательно запускать субагентов на задачи в Composer 2.5 Standard | `sequential-task-launch` |
+| Запустить очередь Composer 2.5 Standard с ревью Grok | `sequential-task-launch` |
 | Разделить модель, сценарий и адаптеры | `layered-modules-architecture-ru` |
 | Исправить конкретный провал CI или теста | `ci-failure-fix` |
 | Структурное ревью | `thermo-nuclear-code-quality-review` |
@@ -15,4 +15,4 @@
 | Коммит, ветка, merge, pull, push | `git-commit-ru` |
 | Создать или обновить скилл / правило | `command-skill-authoring` |
 
-Тесты, линтер и сборка выбираются из реальной конфигурации проекта. Эти скиллы не требуют PHP, Docker, Jira, Spec Kit или конкретной модели агента.
+Тесты, линтер и сборка выбираются из реальной конфигурации проекта. Требования к моделям Composer и Grok действуют при запуске через `sequential-task-launch`.
