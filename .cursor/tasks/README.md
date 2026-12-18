@@ -15,7 +15,7 @@
 
 - [Железнодорожная диспетчеризация на обычных комбинаторах](0019-epic-_-rail-dispatch-combinators/0000-rail-dispatch-combinators.md) — эпик 0019, `planned`, исполнитель Composer.
 
-- [Глобальные разделы и панель сетей](0020-epic-_-global-sections-and-networks/0000-global-sections-and-networks.md) — эпик 0020, `done`. Приёмка: [verification.md](0020-epic-_-global-sections-and-networks/0005-task-_-acceptance/media/verification.md).
+- [Глобальные разделы и панель сетей](0020-epic-_-global-sections-and-networks/0000-global-sections-and-networks.md) — эпик 0020, `done` (0001–0008). Приёмка: [0005](0020-epic-_-global-sections-and-networks/0005-task-_-acceptance/media/verification.md), [0008](0020-epic-_-global-sections-and-networks/0008-task-_-network-panel-layout/media/verification.md).
 
 - [Подготовка симуляции при открытии редактора](0021-epic-_-simulation-preparation/0000-simulation-preparation.md) — эпик 0021, `planned`. Фоновый запуск Worker, автоматические повторы и прогресс рядом с управлением симуляцией.
 

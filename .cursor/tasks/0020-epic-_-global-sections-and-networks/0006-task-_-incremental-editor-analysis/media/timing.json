@@ -1,0 +1,71 @@
+{
+  "updated": "2026-12-17T20:05:54.155Z",
+  "fixture": "3 local + 1 global × 30 Constant",
+  "repetitions": 7,
+  "documentedBefore": {
+    "inspectCallsPerInput": 22,
+    "handlerMsChromium": {
+      "median": 104,
+      "p95": 123
+    }
+  },
+  "nodeSimulatedRenderPass": {
+    "handlerMs": {
+      "median": 2.1,
+      "p95": 34.6,
+      "n": 7
+    },
+    "inspectWork": {
+      "median": 1,
+      "p95": 1
+    }
+  },
+  "nodeAfterSpace": {
+    "handlerMs": 19.24287499999997,
+    "inspectWork": 1
+  },
+  "nodeAfterLineBeforeDecl": {
+    "handlerMs": 6.0435829999999555,
+    "inspectWork": 1
+  },
+  "browserConfigure": {
+    "spaceInput": {
+      "label": "space-input",
+      "handlerMs": {
+        "median": 11.9,
+        "p95": 13.8,
+        "n": 7
+      },
+      "renderMs": {
+        "median": 6.8,
+        "p95": 8.6,
+        "n": 7
+      },
+      "inspectWork": {
+        "median": 0,
+        "p95": 0,
+        "n": 7
+      }
+    },
+    "lineBeforeDecl": {
+      "label": "line-before-declaration",
+      "handlerMs": {
+        "median": 13.6,
+        "p95": 18.5,
+        "n": 7
+      },
+      "renderMs": {
+        "median": 8.4,
+        "p95": 10,
+        "n": 7
+      },
+      "inspectWork": {
+        "median": 0,
+        "p95": 0,
+        "n": 7
+      }
+    }
+  },
+  "revisionSample": 15168,
+  "handlerMsDeltaNote": "Node — 22×inspectSections; browser — handler+fl-editor-render на одном input"
+}
