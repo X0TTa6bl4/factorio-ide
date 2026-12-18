@@ -991,7 +991,7 @@ test at test/browser/configure-page.test.mjs:86:1
 test at test/browser/configure-page.test.mjs:2365:1
 ✖ одноимённые crude-oil различимы в таблице, фильтре и шаге назад (31178.231222ms)
   page.waitForFunction: Timeout 30000ms exceeded.
-      at TestContext.<anonymous> (/workspace/test/browser/configure-page.test.mjs:2401:16) {
+      at TestContext.<anonymous> (/workspace/test/browser/configure-page.test.mjs:2414:16) {
     name: 'TimeoutError'
   }
 

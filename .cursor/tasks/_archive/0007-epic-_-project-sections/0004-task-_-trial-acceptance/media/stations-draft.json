@@ -196,6 +196,13 @@
         "stateText": "{}",
         "timeoutMs": "1000"
       },
+      "networks": [
+        {
+          "name": "green_link",
+          "color": "green",
+          "ownerSectionId": "s4"
+        }
+      ],
       "book": {
         "migrated": true,
         "selected": null,

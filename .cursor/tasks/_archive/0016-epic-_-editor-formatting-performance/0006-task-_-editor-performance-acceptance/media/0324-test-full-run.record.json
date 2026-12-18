@@ -5,7 +5,7 @@
   "logFile": "0324-test-full-run.log",
   "exitFile": "0324-test-full-run.exit",
   "exitCode": 1,
-  "logSha256": "5deb85767ebddcd58abab286cd7277ce229c22050da31ccf2002e2ab1bcceb75",
+  "logSha256": "d65d7c75ba1a3054e36f2862332fbc180d474ac7ca90b4c0e33db0ea039337ca",
   "exitSha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
   "command": "./dev/f-logic test:full"
 }

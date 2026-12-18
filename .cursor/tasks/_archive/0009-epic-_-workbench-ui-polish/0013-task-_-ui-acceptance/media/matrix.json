@@ -75,7 +75,7 @@
         "primary": "code",
         "center": {
           "width": 304,
-          "height": 630,
+          "height": 605,
           "hidden": false
         },
         "events": {
@@ -97,7 +97,7 @@
         },
         "codeField": {
           "width": 284,
-          "height": 594,
+          "height": 569,
           "hidden": false
         },
         "selectedName": "LongNorthernNameForNarrowHeaderEllipsisCheck0013",
@@ -131,7 +131,7 @@
         "eventLayout": "stack",
         "networksColumn": {
           "width": 304,
-          "height": 578,
+          "height": 553,
           "hidden": false
         },
         "codeField": {
@@ -153,7 +153,7 @@
         "primary": "code",
         "center": {
           "width": 304,
-          "height": 630,
+          "height": 605,
           "hidden": false
         },
         "events": {
@@ -175,7 +175,7 @@
         },
         "codeField": {
           "width": 284,
-          "height": 594,
+          "height": 569,
           "hidden": false
         },
         "selectedName": "LongNorthernNameForNarrowHeaderEllipsisCheck0013",
@@ -192,17 +192,17 @@
         "primary": "events",
         "center": {
           "width": 304,
-          "height": 630,
+          "height": 605,
           "hidden": false
         },
         "events": {
           "width": 302,
-          "height": 594,
+          "height": 569,
           "hidden": false
         },
         "eventField": {
           "width": 284,
-          "height": 555,
+          "height": 530,
           "hidden": false
         },
         "eventSide": null,
@@ -248,7 +248,7 @@
         "eventLayout": "stack",
         "networksColumn": {
           "width": 304,
-          "height": 578,
+          "height": 553,
           "hidden": false
         },
         "codeField": {
@@ -287,7 +287,7 @@
         "eventLayout": "stack",
         "networksColumn": {
           "width": 304,
-          "height": 578,
+          "height": 553,
           "hidden": false
         },
         "codeField": {
@@ -333,7 +333,7 @@
         "eventLayout": "stack",
         "networksColumn": {
           "width": 374,
-          "height": 578,
+          "height": 553,
           "hidden": false
         },
         "codeField": {
@@ -372,7 +372,7 @@
         "eventLayout": "stack",
         "networksColumn": {
           "width": 374,
-          "height": 578,
+          "height": 553,
           "hidden": false
         },
         "codeField": {
@@ -394,7 +394,7 @@
         "primary": "code",
         "center": {
           "width": 374,
-          "height": 630,
+          "height": 605,
           "hidden": false
         },
         "events": {
@@ -416,7 +416,7 @@
         },
         "codeField": {
           "width": 354,
-          "height": 594,
+          "height": 569,
           "hidden": false
         },
         "selectedName": "LongNorthernNameForNarrowHeaderEllipsisCheck0013",
@@ -433,17 +433,17 @@
         "primary": "events",
         "center": {
           "width": 374,
-          "height": 630,
+          "height": 605,
           "hidden": false
         },
         "events": {
           "width": 372,
-          "height": 594,
+          "height": 569,
           "hidden": false
         },
         "eventField": {
           "width": 354,
-          "height": 555,
+          "height": 530,
           "hidden": false
         },
         "eventSide": null,
@@ -489,7 +489,7 @@
         "eventLayout": "stack",
         "networksColumn": {
           "width": 374,
-          "height": 578,
+          "height": 553,
           "hidden": false
         },
         "codeField": {
@@ -528,7 +528,7 @@
         "eventLayout": "stack",
         "networksColumn": {
           "width": 374,
-          "height": 578,
+          "height": 553,
           "hidden": false
         },
         "codeField": {
@@ -574,7 +574,7 @@
         "eventLayout": "stack",
         "networksColumn": {
           "width": 884,
-          "height": 778,
+          "height": 753,
           "hidden": false
         },
         "codeField": {
@@ -613,7 +613,7 @@
         "eventLayout": "stack",
         "networksColumn": {
           "width": 884,
-          "height": 778,
+          "height": 753,
           "hidden": false
         },
         "codeField": {
@@ -635,7 +635,7 @@
         "primary": "code",
         "center": {
           "width": 884,
-          "height": 830,
+          "height": 805,
           "hidden": false
         },
         "events": {
@@ -657,7 +657,7 @@
         },
         "codeField": {
           "width": 864,
-          "height": 794,
+          "height": 769,
           "hidden": false
         },
         "selectedName": "LongNorthernNameForNarrowHeaderEllipsisCheck0013",
@@ -674,17 +674,17 @@
         "primary": "events",
         "center": {
           "width": 884,
-          "height": 830,
+          "height": 805,
           "hidden": false
         },
         "events": {
           "width": 882,
-          "height": 794,
+          "height": 769,
           "hidden": false
         },
         "eventField": {
           "width": 864,
-          "height": 755,
+          "height": 730,
           "hidden": false
         },
         "eventSide": null,
@@ -730,7 +730,7 @@
         "eventLayout": "stack",
         "networksColumn": {
           "width": 884,
-          "height": 778,
+          "height": 753,
           "hidden": false
         },
         "codeField": {
@@ -769,7 +769,7 @@
         "eventLayout": "stack",
         "networksColumn": {
           "width": 884,
-          "height": 778,
+          "height": 753,
           "hidden": false
         },
         "codeField": {
