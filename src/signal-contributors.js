@@ -101,14 +101,11 @@ function sourceLabel(link, indexes) {
   const address = eventAddress(link);
   if (address) return `${address.sectionName}.${address.blockName}`;
   const entry = indexes?.get(link.deviceId);
-  if (
-    entry
-    && typeof entry.sectionName === "string"
-    && entry.sectionName !== ""
-    && typeof entry.label === "string"
-    && entry.label !== ""
-  ) {
-    return `${entry.sectionName}.${entry.label}`;
+  if (entry && typeof entry.sectionName === "string" && entry.sectionName !== "") {
+    const mark = typeof entry.indexLabel === "string" && entry.indexLabel !== ""
+      ? entry.indexLabel
+      : (typeof entry.label === "string" && entry.label !== "" ? entry.label : "");
+    if (mark) return `${entry.sectionName}.${mark}`;
   }
   return combinatorLabel(link);
 }

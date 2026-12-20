@@ -1236,7 +1236,7 @@ test("необъявленная глобальная сеть диагност�
   assert.match(code.message, /Глобальная сеть green_1 не объявлена/);
 });
 
-test("смена типа владельца оставляет сеть глобальной и показывает её в предпросмотре", () => {
+test("смена типа владельца локализует порт и предупреждает о ссылке в сценарии", () => {
   const snapshot = project([
     section({
       id: "s1",
@@ -1254,20 +1254,22 @@ test("смена типа владельца оставляет сеть гло�
     }),
   ], "s1");
   const preview = previewTypeChange(snapshot, "s1", "section");
-  assert.equal(preview.ok, true);
-  const stayed = preview.groups.stayGlobal.find((row) => row.name === "green_1");
-  assert.ok(stayed);
-  const retyped = retypeDraftSection(snapshot, "s1", "section");
-  const after = previewSectionWires(retyped);
-  const wire = after.plan.wires.find((item) => item.name === "green_1");
-  assert.equal(wire.scope, "global");
-  assert.equal(wire.ownerSectionId, "s1");
-  assert.equal(wire.declared, false);
+  assert.equal(preview.ok, false);
   assert.equal(
-    after.diagnostics.some((item) => item.code === "undeclared-global-network" && item.sectionId === "s2"),
+    preview.diagnostics.some((item) => item.code === "unknown-network" && item.sectionId === "s2"),
     true,
   );
-  assert.equal(resolveSectionWire(retyped, "s2", "Network.green_1")?.scope, "global");
+  const retyped = retypeDraftSection(snapshot, "s1", "section");
+  stabilizeNetworkRecords(retyped);
+  const after = previewSectionWires(retyped);
+  const wire = after.plan.wires.find((item) => item.name === "green_1");
+  assert.equal(wire.scope, "local");
+  assert.equal(wire.sectionId, "s1");
+  assert.equal(
+    after.diagnostics.some((item) => item.code === "unknown-network" && item.sectionId === "s2"),
+    true,
+  );
+  assert.equal(resolveSectionWire(retyped, "s2", "Network.green_1"), null);
 });
 
 test("удаление раздела-владельца не локализует оставшиеся ссылки", () => {
@@ -1471,5 +1473,38 @@ Constant({
   assert.equal(preview.circuit, null);
   assert.equal(preview.combinatorIndex?.entries?.length, 3);
   assert.equal(preview.editorTopology?.connections?.length >= 3, true);
+});
+
+test("повторная локализация green_1 после смены типа Dispatch как в trial", () => {
+  const readerScheme = `Decider({
+  green_input: green_1,
+  green_output: green_note,
+  conditions: [{
+    left_operand: { red: false, green: true, signal: Signal.Signals.signal_A },
+    right_operand: { constant: 0 },
+    operation: Decider.Operation.GT
+  }],
+  when_true: [{ signal: Signal.Signals.signal_B, constant: 1 }]
+})`;
+  let snap = project([
+    section({ id: "s1", type: "section", name: "Main", scheme: constant("idle", "red_9", 0) }),
+    section({
+      id: "s2",
+      type: "section",
+      name: "North",
+      scheme: `${constant("north", "green_1", 2)}\n${eventText("note")}`,
+    }),
+    section({ id: "s3", type: "section", name: "South", scheme: constant("south", "green_1", 5) }),
+    section({ id: "s4", type: "global-section", name: "Dispatch", scheme: readerScheme }),
+    section({ id: "s5", type: "section", name: "Empty", scheme: constant("idle2", "red_9", 0) }),
+  ], "s2");
+  snap = stabilizeNetworkRecords(structuredClone(snap));
+  const global = compileProjectSections(snap, { seed: 1, build: false });
+  assert.equal(global.plan.wires.some((wire) => wire.name === "green_1" && wire.scope === "global"), true);
+  const split = retypeDraftSection(snap, "s4", "section");
+  stabilizeNetworkRecords(split);
+  const after = previewSectionWires(split);
+  assert.equal(after.plan.wires.some((wire) => wire.name === "green_1" && wire.scope === "global"), false);
+  assert.equal(after.plan.wires.filter((wire) => wire.name === "green_1" && wire.scope === "local").length, 3);
 });
 

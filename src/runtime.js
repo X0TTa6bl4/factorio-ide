@@ -15,6 +15,10 @@ import {
   presentTable,
   readTable,
 } from "./signal-table.js";
+import {
+  noteHistoryCapture,
+  noteRuntimeCapture,
+} from "./modules/publications/application/publication-metrics.mjs";
 
 const REVISION = 1;
 export const DEFAULT_HISTORY_LIMIT = 32;
@@ -1052,6 +1056,8 @@ class Simulation {
 
   #recordCommit() {
     const snapshot = this.capture();
+    noteRuntimeCapture(this);
+    noteHistoryCapture(this);
     if (this.#replaceHistory) {
       this.#history = [snapshot];
       this.#replaceHistory = false;

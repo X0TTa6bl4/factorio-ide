@@ -438,10 +438,13 @@ test("remove, setPeers и перенос устройства после сня�
   elsewhere.add(portable);
   assert.equal(elsewhere.deviceId(portable), "d1");
   assert.equal(elsewhere.devices.length, 1);
-  throwsCode(() => circuit.add({ red_input: red }, "d1"), "duplicate-id");
+  const reclaimed = { red_input: red };
+  circuit.add(reclaimed, "d1");
+  assert.equal(circuit.deviceId(reclaimed), "d1");
   const reserved = circuit.reserveDeviceId();
   circuit.releaseDeviceId(reserved);
-  throwsCode(() => circuit.add({ red_input: red }, reserved), "duplicate-id");
+  circuit.add({ red_input: red }, reserved);
+  assert.equal(circuit.deviceId(circuit.devices.at(-1)), reserved);
   const keptId = circuit.deviceId(next);
   const rebuilt = { red_input: red };
   circuit.replaceDevice(next, rebuilt);

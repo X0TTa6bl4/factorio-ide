@@ -16,6 +16,14 @@ import { compileBoundSources, compileScenarioSource } from "./event-script.js";
 import { parseNetworkName } from "./network-document.js";
 import { findTreeNode, focusDraftSection, isSectionName, retypeDraftSection } from "./project-sections.js";
 import { Signal } from "./signal-profile.js";
+import {
+  publicationAfterBack,
+  publicationAfterLaunch,
+  publicationAfterStep,
+  publicationCaptureView,
+  publicationMarkStale,
+  publicationRetireView,
+} from "./modules/publications/application/publication-delta.mjs";
 
 const SECTION_TYPES = new Set(["section", "global-section"]);
 
@@ -569,6 +577,36 @@ function scenarioTexts(section) {
   return texts;
 }
 
+/** Тексты сценария для плана проводов: без висячих блоков книги после смены схемы. */
+function scenarioReferenceTexts(section, bundle) {
+  const texts = [];
+  const seen = new Set();
+  const push = (text) => {
+    if (typeof text !== "string" || text === "" || seen.has(text)) return;
+    seen.add(text);
+    texts.push({ text });
+  };
+  const checked = bundle?.checked ?? null;
+  if (!checked) {
+    push(section.scenario?.source);
+    return texts;
+  }
+  const events = (checked.prepared ?? []).filter((item) => item.kind === "event" && item.name);
+  const { matched, legacy } = matchSources(section, events);
+  if (events.length === 0) {
+    push(section.scenario?.source);
+    return texts;
+  }
+  for (const pair of matched) {
+    const source = pair.block
+      ? (typeof pair.block.source === "string" ? pair.block.source : "")
+      : (legacy ?? "");
+    push(source);
+  }
+  if (matched.length === 0 && events.length === 1 && typeof legacy === "string") push(legacy);
+  return texts;
+}
+
 function nameInText(text, name) {
   const escaped = name.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
   return new RegExp(`(^|[^A-Za-z0-9_$])${escaped}(?![A-Za-z0-9_$])`, "u").test(text);
@@ -750,6 +788,17 @@ function colorNameKey(color, name) {
   return `${color}\u0000${name}`;
 }
 
+function sectionsWithPortUses(bundles, key) {
+  const ids = new Set();
+  for (const bundle of bundles ?? []) {
+    if (!bundle.valid) continue;
+    for (const use of bundle.uses) {
+      if (colorNameKey(use.color, use.name) === key) ids.add(bundle.section.id);
+    }
+  }
+  return ids;
+}
+
 function emptyPlan() {
   return { globals: [], wires: [], devices: [], events: [] };
 }
@@ -762,7 +811,54 @@ function schemeBrokenSections(bundles) {
   return broken;
 }
 
+/** Стабильные n* по семантике сети между компиляциями (A1 / PUB-06). */
+const wireIdsBySemantic = new Map();
+let wireIdSequence = 0;
+
+export function resetWireIdRegistry() {
+  wireIdsBySemantic.clear();
+  wireIdSequence = 0;
+}
+
+function wireSemanticKey(wire) {
+  return `${wire.scope}\0${wire.sectionId ?? ""}\0${wire.color}\0${wire.name}`;
+}
+
+function assignStableWireId(wire) {
+  const key = wireSemanticKey(wire);
+  let id = wireIdsBySemantic.get(key);
+  if (!id) {
+    wireIdSequence += 1;
+    id = `n${wireIdSequence}`;
+    wireIdsBySemantic.set(key, id);
+  }
+  wire.id = id;
+}
+
+let buildPlanCalls = 0;
+
+/** Число вызовов buildPlan; для тестов границы инкрементального анализа. */
+export function buildPlanCount() {
+  return buildPlanCalls;
+}
+
+export function resetBuildPlanCount() {
+  buildPlanCalls = 0;
+}
+
+let sectionSourceKeyCalls = 0;
+
+/** Число вызовов sectionSourceKey; для тестов hot path. */
+export function sectionSourceKeyCount() {
+  return sectionSourceKeyCalls;
+}
+
+export function resetSectionSourceKeyCount() {
+  sectionSourceKeyCalls = 0;
+}
+
 function buildPlan(bundles, tree, sections) {
+  buildPlanCalls += 1;
   const order = sectionsInTreeOrder(tree);
   const orderIndex = new Map(order.map((id, index) => [id, index]));
   const schemeBroken = schemeBrokenSections(bundles);
@@ -790,8 +886,9 @@ function buildPlan(bundles, tree, sections) {
     if (bundle.section.type !== "global-section") continue;
     for (const use of bundle.uses) noteDeclaration(bundle.section.id, use);
   }
+  const bundleBySection = new Map(bundles.map((item) => [item.section.id, item]));
   for (const section of sections ?? []) {
-    for (const source of scenarioTexts(section)) {
+    for (const source of scenarioReferenceTexts(section, bundleBySection.get(section.id))) {
       for (const mention of networkMentions(source.text)) {
         const parsed = parseNetworkName(mention.name);
         if (!parsed) continue;
@@ -815,8 +912,22 @@ function buildPlan(bundles, tree, sections) {
   }
   for (const [key, ownerId] of savedOwner) {
     const refs = references.get(key);
-    if (refs && refs.size > 0) globalKeys.add(key);
-    else if (schemeBroken.has(ownerId)) globalKeys.add(key);
+    const ownerNode = findTreeNode(tree, ownerId);
+    const portUsers = sectionsWithPortUses(bundles, key);
+    if (ownerNode?.type === "section" && portUsers.size >= 2) continue;
+    if (!refs || refs.size === 0) {
+      if (schemeBroken.has(ownerId) && ownerNode?.type === "global-section") globalKeys.add(key);
+      continue;
+    }
+    if (ownerNode?.type === "global-section") {
+      globalKeys.add(key);
+      continue;
+    }
+    if (!ownerNode && ownerId) {
+      globalKeys.add(key);
+      continue;
+    }
+    if (portUsers.size < 2) globalKeys.add(key);
   }
   walk(tree, (node) => {
     if (node.type !== "global-section") return;
@@ -832,12 +943,19 @@ function buildPlan(bundles, tree, sections) {
   });
   const owners = new Map();
   for (const key of globalKeys) {
+    const refs = references.get(key);
     let owner = savedOwner.get(key);
+    if (owner && findTreeNode(tree, owner)?.type !== "global-section") {
+      if (sectionsWithPortUses(bundles, key).size >= 2) owner = null;
+    }
     if (!owner) {
       const decls = sortedByTreeOrder(declarations.get(key) ?? [], orderIndex);
       owner = decls[0];
     }
-    if (!owner) {
+    if (!owner && savedOwner.get(key) && !findTreeNode(tree, savedOwner.get(key))) {
+      owner = savedOwner.get(key);
+    }
+    if (!owner && refs && refs.size > 0) {
       walk(tree, (node) => {
         if (owner || node.type !== "global-section") return;
         if ((node.networks ?? []).some((item) => colorNameKey(item.color, item.name) === key)) owner = node.id;
@@ -879,6 +997,7 @@ function buildPlan(bundles, tree, sections) {
     for (const use of bundle.uses) claimLocal(bundle, use);
   }
   for (const bundle of bundles) {
+    if (bundle.section.type === "global-section") continue;
     for (const use of declaredUses(bundle.section)) claimLocal(bundle, use);
   }
   localWires.sort((left, right) => (
@@ -918,9 +1037,9 @@ function buildPlan(bundles, tree, sections) {
       engineName,
     });
   }
-  wires.forEach((wire, index) => {
-    wire.id = `n${index + 1}`;
-  });
+  for (const wire of wires) {
+    assignStableWireId(wire);
+  }
   return { globals, wires, devices: [], events: [] };
 }
 
@@ -968,7 +1087,28 @@ export function compareWirePlans(before, after) {
       afterOwner,
     });
   }
-  return affected;
+  const wireLevel = [];
+  const beforeByKey = new Map((before?.wires ?? []).map((wire) => [wireSemanticKey(wire), wire]));
+  const afterByKey = new Map((after?.wires ?? []).map((wire) => [wireSemanticKey(wire), wire]));
+  for (const [key, wire] of beforeByKey) {
+    if (!afterByKey.has(key)) wireLevel.push({ kind: "removed", wire });
+  }
+  for (const [key, wire] of afterByKey) {
+    if (!beforeByKey.has(key)) wireLevel.push({ kind: "added", wire });
+  }
+  for (const item of wireLevel) {
+    if (item.kind !== "added" || item.wire?.scope !== "global" || !item.wire.ownerSectionId) continue;
+    const owner = item.wire.ownerSectionId;
+    const former = (before?.wires ?? []).find((wire) => (
+      wire.scope === "global"
+      && wire.name !== item.wire.name
+      && (wire.sections ?? []).includes(owner)
+    ));
+    if (!former) continue;
+    if (wireLevel.some((entry) => entry.kind === "removed" && entry.wire?.id === former.id)) continue;
+    wireLevel.push({ kind: "removed", wire: { ...former } });
+  }
+  return [...affected, ...wireLevel];
 }
 
 function sectionNames(tree) {
@@ -1180,6 +1320,7 @@ export function previewTypeChange(snapshot, sectionId, type) {
     };
   }
   if (!drafted) return { ok: false, diagnostics: [], groups: blankTypeGroups(), message: "Тип раздела не меняется" };
+  stabilizeNetworkRecords(drafted);
   const after = previewSectionWires(drafted);
   const blocking = after.diagnostics.filter((item) => item.code !== "undeclared-global-network");
   if (blocking.length > 0) return { ok: false, diagnostics: blocking, groups: blankTypeGroups() };
@@ -1188,6 +1329,7 @@ export function previewTypeChange(snapshot, sectionId, type) {
   const groups = blankTypeGroups();
   const compared = new Set();
   for (const item of compareWirePlans(before.plan, after.plan)) {
+    if (item.kind === "removed" || item.kind === "added") continue;
     compared.add(item.name);
     const sections = (item.after === "absent" ? item.beforeSections : item.afterSections).map(label);
     const row = { color: item.color, name: item.name, sections, others: [] };
@@ -1270,6 +1412,7 @@ function sectionBundleCacheKey(section, profile, tree) {
 }
 
 export function sectionSourceKey(snapshot) {
+  sectionSourceKeyCalls += 1;
   const { sections } = materialSections(snapshot ?? {});
   return JSON.stringify(sections.map((section) => ({
     id: section.id,
@@ -1279,13 +1422,19 @@ export function sectionSourceKey(snapshot) {
   })));
 }
 
+/** Ключ только текстов схем — смена активного раздела не влияет. */
+export function schemeRevisionKey(snapshot) {
+  const { sections } = materialSections(snapshot ?? {});
+  return JSON.stringify(sections.map((section) => ({
+    id: section.id,
+    type: section.type,
+    scheme: section.scheme,
+  })));
+}
+
 export function inspectSections(snapshot, options = {}) {
   inspectSectionsCalls += 1;
-  const revision = sectionSourceKey(snapshot ?? {});
-  const profile = options.profile ?? "base";
-  const layoutKey = treeSectionLayoutKey(snapshot?.tree);
-  const engineHref = options.engineHref ?? "./index.js";
-  const memoKey = `${revision}\0${profile}\0${layoutKey}\0${engineHref}`;
+  const memoKey = inspectSectionsMemoKey(snapshot, options);
   if (inspectMemoKey === memoKey && inspectMemoResult) {
     return inspectMemoResult;
   }
@@ -1530,6 +1679,24 @@ function assembleInspectedFromProbed(snapshot, probed, options = {}, flags = {})
 export function inspectedForEditorTopology(snapshot, options = {}) {
   const probed = options.probed ?? probeSectionBundles(snapshot, options);
   return assembleInspectedFromProbed(snapshot, probed, options, { topologyOnly: true });
+}
+
+function inspectSectionsMemoKey(snapshot, options = {}) {
+  const revision = sectionSourceKey(snapshot ?? {});
+  const profile = options.profile ?? "base";
+  const layoutKey = treeSectionLayoutKey(snapshot?.tree);
+  const engineHref = options.engineHref ?? "./index.js";
+  return `${revision}\0${profile}\0${layoutKey}\0${engineHref}`;
+}
+
+/** Кэш inspectSections из лёгкой топологии — без учёта в inspectSectionsWork. */
+export function primeInspectSectionsMemo(snapshot, options = {}) {
+  const memoKey = inspectSectionsMemoKey(snapshot, options);
+  if (inspectMemoKey === memoKey && inspectMemoResult) return inspectMemoResult;
+  const result = inspectedForEditorTopology(snapshot, options);
+  inspectMemoKey = memoKey;
+  inspectMemoResult = result;
+  return result;
 }
 
 function inspectSectionsImpl(snapshot, options) {
@@ -1784,7 +1951,7 @@ function outputLinks(bundles, wires) {
       if (!assigned) continue;
       const statement = statementOf(bundle.checked, script.name);
       for (const binding of script.bindings ?? []) {
-        if (binding.direction !== "out") continue;
+        if (binding.direction !== "in" && binding.direction !== "out") continue;
         const wire = resolvedWire(wires, { sectionId: bundle.section.id }, binding);
         if (!wire) continue;
         links.push({
@@ -1911,17 +2078,25 @@ function networkRecordEntry(wire) {
 
 function syncNetworkRecords(tree, plan) {
   const live = new Map();
+  const localBySection = new Map();
   for (const wire of plan.wires ?? []) {
-    if (wire.scope !== "global" || !wire.ownerSectionId) continue;
-    live.set(colorNameKey(wire.color, wire.name), wire);
+    if (wire.scope === "global" && wire.ownerSectionId) {
+      live.set(colorNameKey(wire.color, wire.name), wire);
+    }
+    if (wire.scope === "local" && wire.sectionId) {
+      const list = localBySection.get(wire.sectionId) ?? [];
+      list.push(wire);
+      localBySection.set(wire.sectionId, list);
+    }
   }
   walk(tree, (node) => {
     if (!SECTION_TYPES.has(node?.type) || !Array.isArray(node.networks)) return;
     node.networks = node.networks.filter((item) => {
+      if (node.type === "section" && Object.hasOwn(item, "ownerSectionId")) return false;
       const key = colorNameKey(item.color, item.name);
       const global = live.get(key);
-      if (Object.hasOwn(item, "ownerSectionId") || global) return global?.ownerSectionId === node.id;
-      return true;
+      if (global) return global.ownerSectionId === node.id;
+      return (localBySection.get(node.id) ?? []).some((wire) => wire.name === item.name && wire.color === item.color);
     });
     if (node.networks.length === 0) delete node.networks;
   });
@@ -1952,13 +2127,17 @@ function syncNetworkRecords(tree, plan) {
 /** Записывает владельца глобальных сетей в дерево черновика перед сохранением. */
 export function stabilizeNetworkRecords(snapshot) {
   if (!snapshot || !Array.isArray(snapshot.tree)) return snapshot;
-  const inspected = inspectSections(snapshot, {});
+  let inspected = inspectSections(snapshot, {});
+  syncNetworkRecords(snapshot.tree, inspected.plan);
+  inspected = inspectSections(snapshot, {});
   syncNetworkRecords(snapshot.tree, inspected.plan);
   return snapshot;
 }
 
 export function previewSectionWires(snapshot, options = {}) {
-  const inspected = inspectSections(snapshot, options);
+  const inspected = options.useFullInspect === true
+    ? inspectSections(snapshot, options)
+    : inspectedForEditorTopology(snapshot, options);
   return finish(inspected, { ...options, build: false }, null);
 }
 
@@ -2029,28 +2208,30 @@ export function createSectionRun(options = {}) {
   let generation = 0;
 
   function capture(current) {
-    const simulation = current.simulation;
-    const snapshot = simulation.capture();
-    const signals = describeNetworkSignals(
-      snapshot,
-      current.compiled.plan.outputs ?? [],
-      current.combinatorIndex,
-    );
-    return {
-      tick: snapshot.tick,
-      history: simulation.historyTicks().length,
-      revision: current.compiled.revision,
-      networks: current.compiled.plan.wires.map((wire) => ({
-        id: wire.id,
-        name: wire.name,
-        engineName: wire.engineName,
-        color: wire.color,
-        sectionId: wire.sectionId,
-        scope: wire.scope,
-        sections: wire.sections.slice(),
-        signals: signals.get(wire.id) ?? [],
-      })),
-    };
+    return publicationCaptureView(current, () => {
+      const simulation = current.simulation;
+      const snapshot = simulation.historySnapshot(simulation.tick) ?? simulation.capture();
+      const signals = describeNetworkSignals(
+        snapshot,
+        current.compiled.plan.outputs ?? [],
+        current.combinatorIndex,
+      );
+      return {
+        tick: snapshot.tick,
+        history: simulation.historyTicks().length,
+        revision: current.compiled.revision,
+        networks: current.compiled.plan.wires.map((wire) => ({
+          id: wire.id,
+          name: wire.name,
+          engineName: wire.engineName,
+          color: wire.color,
+          sectionId: wire.sectionId,
+          scope: wire.scope,
+          sections: wire.sections.slice(),
+          signals: signals.get(wire.id) ?? [],
+        })),
+      };
+    });
   }
 
   async function stop(current) {
@@ -2065,6 +2246,9 @@ export function createSectionRun(options = {}) {
     get combinatorIndex() {
       return live?.combinatorIndex ?? null;
     },
+    get simulation() {
+      return live?.simulation ?? null;
+    },
     get publication() {
       return live ? capture(live) : null;
     },
@@ -2072,9 +2256,12 @@ export function createSectionRun(options = {}) {
       return stale;
     },
     contributors(query) {
+      const snapshot = live
+        ? (live.simulation.historySnapshot(live.simulation.tick) ?? live.simulation.capture())
+        : null;
       const source = live
         ? {
-          snapshot: live.simulation.capture(),
+          snapshot,
           outputs: live.compiled.plan.outputs ?? [],
           indexes: live.combinatorIndex,
         }
@@ -2164,6 +2351,7 @@ export function createSectionRun(options = {}) {
       stale = null;
       staleExplain = null;
       await stop(previous);
+      publicationAfterLaunch(live);
       return {
         applied: true,
         tick: opened.simulation.tick,
@@ -2177,6 +2365,7 @@ export function createSectionRun(options = {}) {
       if (!current) return { applied: false, reason: "no-run", revision: null };
       await current.simulation.step();
       if (live !== current) return { applied: false, stale: true, revision: current.compiled.revision };
+      publicationAfterStep(current);
       return { applied: true, tick: current.simulation.tick, revision: current.compiled.revision };
     },
     async back() {
@@ -2194,6 +2383,7 @@ export function createSectionRun(options = {}) {
         };
       }
       if (live !== current) return { applied: false, stale: true, revision: current.compiled.revision };
+      publicationAfterBack(current);
       return { applied: true, tick: current.simulation.tick, revision: current.compiled.revision };
     },
     async reset() {
@@ -2215,9 +2405,9 @@ export function createSectionRun(options = {}) {
     },
     retire() {
       if (!live) return { retired: false, publication: null, staleRun: stale };
-      stale = capture(live);
+      stale = publicationRetireView(live, () => capture(live));
       staleExplain = {
-        snapshot: live.simulation.capture(),
+        snapshot: live.simulation.historySnapshot(live.simulation.tick) ?? live.simulation.capture(),
         outputs: live.compiled.plan.outputs ?? [],
         indexes: live.combinatorIndex,
       };
