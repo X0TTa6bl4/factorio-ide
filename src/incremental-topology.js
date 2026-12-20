@@ -1,7 +1,7 @@
 /** Выборочный пересчёт топологии редактора: граф связей и обновление представления. */
 
 import { compareText } from "./compare.js";
-import { buildEditorTopology } from "./editor-topology.js";
+import { buildEditorTopology, refreshEditorTopologyPresentation } from "./editor-topology.js";
 import {
   inspectedForEditorTopology,
   inspectSections,
@@ -66,10 +66,16 @@ function sortedUses(uses) {
     .sort(compareText);
 }
 
-function graphUses(section, bundle) {
-  if (bundle?.valid) return sortedUses(bundle.uses);
-  const mentions = portNetworkMentions(section?.scheme ?? "");
-  return mentions.map((item) => `${item.color}:${item.name}`).sort(compareText);
+function graphPortKeys(section, bundle, fallback) {
+  if (bundle?.valid) {
+    return portNetworkMentions(section?.scheme ?? "")
+      .map((item) => `${item.color}:${item.name}:${item.field}`)
+      .sort(compareText);
+  }
+  if (fallback?.uses?.length) return [...fallback.uses].sort(compareText);
+  return portNetworkMentions(section?.scheme ?? "")
+    .map((item) => `${item.color}:${item.name}:${item.field}`)
+    .sort(compareText);
 }
 
 function eventBindingKeys(section, bundle) {
@@ -107,7 +113,7 @@ function networkMentionsFromScenario(source) {
 }
 
 /** Срез входов графа проводов (без имён блоков, layout и текста сценария). */
-export function sectionWireGraphSlice(bundle, section) {
+export function sectionWireGraphSlice(bundle, section, fallback = null) {
   const networks = (Array.isArray(section.networks) ? section.networks : [])
     .map((item) => ({
       name: item?.name ?? "",
@@ -129,21 +135,47 @@ export function sectionWireGraphSlice(bundle, section) {
     id: section.id,
     broken: !bundle.valid,
     type: section.type ?? "section",
-    uses: graphUses(section, bundle),
+    uses: graphPortKeys(section, bundle, fallback),
     bindings: eventBindingKeys(section, bundle),
     networks,
   };
 }
 
-/** Ключ графа проводов: порты, привязки событий и записи владельцев (без layout и presentation). */
-export function wireGraphKey(snapshot, bundles, tree, sections) {
-  const byId = new Map((sections ?? []).map((section) => [section.id, section]));
-  const slices = (bundles ?? []).map((bundle) => sectionWireGraphSlice(bundle, byId.get(bundle.section.id) ?? bundle.section));
-  slices.sort((left, right) => compareText(left.id, right.id));
+function wireGraphKeyFromSlices(tree, slices) {
+  const rows = [...slices]
+    .map((slice) => ({
+      id: slice.id,
+      type: slice.type,
+      uses: slice.uses,
+      bindings: slice.bindings,
+      networks: slice.networks,
+    }))
+    .sort((left, right) => compareText(left.id, right.id));
   return JSON.stringify({
     owners: savedOwnerRecords(tree),
-    slices,
+    slices: rows,
   });
+}
+
+/** Ключ графа проводов: порты, привязки событий и записи владельцев (без layout и presentation). */
+export function wireGraphKey(snapshot, bundles, tree, sections, confirmedSlices = null) {
+  const byId = new Map((sections ?? []).map((section) => [section.id, section]));
+  const slices = (bundles ?? []).map((bundle) => {
+    const section = byId.get(bundle.section.id) ?? bundle.section;
+    const fallback = confirmedSlices?.get(section.id) ?? null;
+    return sectionWireGraphSlice(bundle, section, fallback);
+  });
+  return wireGraphKeyFromSlices(tree, slices);
+}
+
+function rememberConfirmedSlices(confirmedSlices, bundles, sections) {
+  const byId = new Map((sections ?? []).map((section) => [section.id, section]));
+  for (const bundle of bundles ?? []) {
+    if (!bundle?.valid) continue;
+    const section = byId.get(bundle.section.id) ?? bundle.section;
+    const slice = sectionWireGraphSlice(bundle, section);
+    confirmedSlices.set(section.id, { uses: slice.uses, bindings: slice.bindings });
+  }
 }
 
 function topologyFromInspected(inspected) {
@@ -166,6 +198,7 @@ export function createEditorTopologyPlanner(options = {}) {
   let topology = null;
   let recalcCount = 0;
   let pendingRevision = "";
+  const confirmedSlices = new Map();
 
   function attachWirePlan(topo) {
     return {
@@ -189,6 +222,7 @@ export function createEditorTopologyPlanner(options = {}) {
     topology = null;
     recalcCount = 0;
     pendingRevision = "";
+    confirmedSlices.clear();
   }
 
   return {
@@ -206,16 +240,26 @@ export function createEditorTopologyPlanner(options = {}) {
     /**
      * @returns {{ topology, graphChanged, needsHeavy, sourceRevision, graphKey }}
      */
-    sync(snapshot) {
+    sync(snapshot, options = {}) {
       const probed = probeSectionBundles(snapshot ?? {}, { profile });
       const { bundles, tree, sections } = probed;
-      const nextGraphKey = wireGraphKey(snapshot, bundles, tree, sections);
-      const revision = sectionSourceKey(snapshot ?? {});
+      const nextGraphKey = wireGraphKey(snapshot, bundles, tree, sections, confirmedSlices);
+      const revision = options.sourceRevision ?? sectionSourceKey(snapshot ?? {});
       const graphChanged = nextGraphKey !== graphKey;
       if (!graphChanged && topology) {
-        const refreshed = refreshPresentation(snapshot, probed);
-        topology = { ...refreshed, graphKey: nextGraphKey };
         pendingRevision = "";
+        rememberConfirmedSlices(confirmedSlices, bundles, sections);
+        if (options.refreshPresentation === true) {
+          const refreshed = refreshPresentation(snapshot, probed);
+          topology = { ...refreshed, graphKey: nextGraphKey };
+        } else if (options.refreshPresentation === "light") {
+          const refreshed = refreshEditorTopologyPresentation(topology, probed, {
+            listSections,
+            sectionPath,
+            revision,
+          });
+          if (refreshed) topology = { ...refreshed, graphKey: nextGraphKey, sourceRevision: revision };
+        }
         return {
           topology,
           graphChanged: false,
@@ -224,7 +268,7 @@ export function createEditorTopologyPlanner(options = {}) {
           graphKey: nextGraphKey,
         };
       }
-      pendingRevision = revision;
+      pendingRevision = options.pendingRevision ?? revision;
       return {
         topology,
         graphChanged,
@@ -236,7 +280,8 @@ export function createEditorTopologyPlanner(options = {}) {
     applyHeavy(snapshot, inspected) {
       const probed = probeSectionBundles(snapshot ?? {}, { profile });
       const { bundles, tree, sections } = probed;
-      const nextGraphKey = wireGraphKey(snapshot, bundles, tree, sections);
+      rememberConfirmedSlices(confirmedSlices, bundles, sections);
+      const nextGraphKey = wireGraphKey(snapshot, bundles, tree, sections, confirmedSlices);
       const next = topologyFromInspected(inspected);
       graphKey = nextGraphKey;
       pendingRevision = "";

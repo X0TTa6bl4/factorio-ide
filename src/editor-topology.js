@@ -243,3 +243,61 @@ export function editorTopologyForRevision(topology, revision) {
   if (!topology || topology.revision !== revision) return null;
   return topology;
 }
+
+function assignedFromIndex(bundle, combinatorIndex) {
+  const entries = (combinatorIndex?.entries ?? []).filter((entry) => entry.sectionId === bundle.section.id);
+  return (bundle.devices ?? []).map((item, position) => {
+    const entry = entries[position];
+    return {
+      id: entry?.deviceId ?? "",
+      sectionId: bundle.section.id,
+      name: item.name ?? null,
+      kind: item.kind,
+    };
+  });
+}
+
+/** Обновляет подписи и диапазоны переходов без пересборки плана проводов. */
+export function refreshEditorTopologyPresentation(topology, probed, helpers = {}) {
+  if (!topology) return null;
+  const listSections = helpers.listSections ?? (() => []);
+  const revision = helpers.revision ?? topology.revision ?? null;
+  const invalidSectionIds = new Set(
+    (probed.bundles ?? []).filter((bundle) => !bundle?.valid).map((bundle) => bundle.section.id),
+  );
+  const bundles = (probed.bundles ?? []).map((bundle) => ({ ...bundle }));
+  const validBundles = bundles.filter((bundle) => bundle.valid);
+  for (const bundle of validBundles) {
+    bundle.assigned = assignedFromIndex(bundle, topology.combinatorIndex);
+  }
+  const tree = probed.tree ?? [];
+  const names = sectionNameMap(tree, listSections);
+  const wires = topology.networks ?? [];
+  const freshLinks = topologyPortLinks(validBundles, wires);
+  const stalePorts = (topology.ports ?? []).filter((port) => invalidSectionIds.has(port.sectionId));
+  const links = [...freshLinks, ...stalePorts];
+  const freshIndex = indexCombinators(indexSections(validBundles), revision);
+  const staleEntries = (topology.combinatorIndex?.entries ?? []).filter((entry) => invalidSectionIds.has(entry.sectionId));
+  const combinatorIndex = {
+    revision,
+    entries: [...staleEntries, ...freshIndex.entries],
+  };
+  const freshConnections = groupTopologyConnections(freshLinks, combinatorIndex, names);
+  const staleConnections = (topology.connections ?? []).filter((row) => invalidSectionIds.has(row.sectionId));
+  const connectionKey = (row) => `${row.networkId}\u0000${row.deviceId}\u0000${row.view}`;
+  const connectionsByKey = new Map(staleConnections.map((row) => [connectionKey(row), row]));
+  for (const row of freshConnections) connectionsByKey.set(connectionKey(row), row);
+  const connections = [...connectionsByKey.values()].sort((left, right) => (
+    compareText(left.networkId, right.networkId)
+    || compareText(left.path, right.path)
+    || compareText(left.blockLabel, right.blockLabel)
+    || compareText(left.view, right.view)
+  ));
+  return {
+    ...topology,
+    revision,
+    combinatorIndex,
+    connections,
+    ports: links.map((link) => ({ ...link, range: copyRange(link.range) })),
+  };
+}

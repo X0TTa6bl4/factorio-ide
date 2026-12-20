@@ -688,7 +688,8 @@ export class Circuit {
       throw new ConfigError("invalid-id", `ID ${id} слишком велик`);
     }
     if (prefix === "d" && this.#retiredDevices.has(id)) {
-      throw new ConfigError("duplicate-id", `ID ${id} уже занят`);
+      if (this.#deviceIdLive(id)) throw new ConfigError("duplicate-id", `ID ${id} уже занят`);
+      this.#retiredDevices.delete(id);
     }
     if (issued.has(id)) {
       if (prefix === "d" && !this.#deviceIdLive(id)) return id;

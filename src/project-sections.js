@@ -11,6 +11,11 @@ const SECTION_NAME_PATTERN = /^[A-Z][A-Za-z0-9]*$/;
 
 const SECTION_TYPES = new Set(["section", "global-section"]);
 
+function cloneBook(book) {
+  if (book === null || book === undefined) return book;
+  return structuredClone(book);
+}
+
 function fail(code, message) {
   throw new ConfigError(code, message);
 }
@@ -289,7 +294,14 @@ export function retypeTreeNode(nodes, id, type) {
   if (!SECTION_TYPES.has(type)) fail("invalid-type", "Тип раздела — section или global-section");
   return requireMapped(nodes, id, (node) => {
     if (!SECTION_TYPES.has(node.type)) fail("invalid-type", `Узел ${id} не является разделом`);
-    return { ...node, type };
+    const next = { ...node, type };
+    if (node.type === "global-section" && type === "section" && Array.isArray(next.networks)) {
+      next.networks = next.networks.filter(
+        (item) => !(typeof item.ownerSectionId === "string" && item.ownerSectionId === id),
+      );
+      if (next.networks.length === 0) delete next.networks;
+    }
+    return next;
   });
 }
 
@@ -524,7 +536,7 @@ function parseDraftNode(item, path) {
     if (!item.book || typeof item.book !== "object" || Array.isArray(item.book)) {
       fail("invalid-project", `${path}.book заполнен неверно`);
     }
-    node.book = item.book;
+    node.book = cloneBook(item.book);
   }
   return node;
 }
@@ -548,7 +560,7 @@ function updateActive(nodes, active, snapshot) {
     }
     if (Object.hasOwn(snapshot, "book")) {
       if (snapshot.book == null) delete next.book;
-      else next.book = snapshot.book;
+      else next.book = cloneBook(snapshot.book);
     }
     if (Object.hasOwn(snapshot, "networks")) {
       const networks = readNetworks(snapshot.networks, "active");
@@ -569,7 +581,7 @@ function mirror(tree, active) {
     tree,
   };
   if (!snapshot.scenario) return null;
-  if (section.book !== undefined) snapshot.book = section.book;
+  if (section.book !== undefined) snapshot.book = cloneBook(section.book);
   return snapshot;
 }
 

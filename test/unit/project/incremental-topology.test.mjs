@@ -5,14 +5,18 @@ import test from "node:test";
 
 import { createEditorTopologyPlanner, sectionWireGraphSlice, wireGraphKey } from "../../../src/incremental-topology.js";
 import {
+  buildPlanCount,
   inspectedForEditorTopology,
   inspectSectionsWorkCount,
   previewEditorTopology,
   probeSectionBundles,
+  resetBuildPlanCount,
   resetInspectSectionsMemo,
   resetSectionBundleCache,
+  resetSectionSourceKeyCount,
   sectionPath,
   sectionSourceKey,
+  sectionSourceKeyCount,
 } from "../../../src/section-compile.js";
 import { buildEditorTopology } from "../../../src/editor-topology.js";
 import { findTreeNode, normalizeDraftSnapshot } from "../../../src/project-sections.js";
@@ -148,7 +152,7 @@ test("переименование блока не меняет wireGraphKey, н
   );
   const planner = createEditorTopologyPlanner();
   planner.applyHeavyLocal(before);
-  const sync = planner.sync(after);
+  const sync = planner.sync(after, { refreshPresentation: true });
   assert.equal(sync.needsHeavy, false);
   assert.equal(planner.current?.connections?.[0]?.blockLabel, "pump");
 });
@@ -163,8 +167,89 @@ test("valid bundle игнорирует упоминания порта в ко�
   const snapshot = project([section({ id: "s1", name: "Hub", scheme })], "s1");
   const probed = probeSectionBundles(snapshot, {});
   const slice = sectionWireGraphSlice(probed.bundles[0], probed.sections[0]);
-  assert.equal(slice.uses.includes("green:green_1"), true);
+  assert.equal(slice.uses.includes("green:green_1:green_output"), true);
   assert.equal(slice.uses.includes("red:red_9"), false);
+});
+
+test("смена направления red_output→red_input меняет wireGraphKey и требует heavy", () => {
+  const scheme = `arithmetic feed = new Arithmetic({
+  enabled: true,
+  red_output: red_1,
+  left_operand: { constant: 1 },
+  right_operand: { constant: 1 },
+  operation: Arithmetic.Operation.ADD,
+  return: ${signal}
+})`;
+  const snapshot = project([section({ id: "s1", name: "Hub", scheme })], "s1");
+  const rewired = project([section({
+    id: "s1",
+    name: "Hub",
+    scheme: scheme.replace("red_output: red_1", "red_input: red_1"),
+  })], "s1");
+  const probedA = probeSectionBundles(snapshot, {});
+  const probedB = probeSectionBundles(rewired, {});
+  assert.notEqual(
+    wireGraphKey(snapshot, probedA.bundles, probedA.tree, probedA.sections),
+    wireGraphKey(rewired, probedB.bundles, probedB.tree, probedB.sections),
+  );
+  resetSectionBundleCache();
+  const planner = createEditorTopologyPlanner();
+  planner.applyHeavyLocal(snapshot);
+  const sync = planner.sync(rewired);
+  assert.equal(sync.needsHeavy, true);
+});
+
+test("невалидный раздел сохраняет подтверждённый срез графа", () => {
+  const scheme = constant("feed", "green_1", 1);
+  const valid = project([section({ id: "s1", name: "Hub", scheme })], "s1");
+  const broken = project([section({ id: "s1", name: "Hub", scheme: "broken scheme {{{" })], "s1");
+  resetSectionBundleCache();
+  const probedValid = probeSectionBundles(valid, {});
+  const confirmed = new Map();
+  const slice = sectionWireGraphSlice(probedValid.bundles[0], probedValid.sections[0]);
+  confirmed.set("s1", { uses: slice.uses, bindings: slice.bindings });
+  resetSectionBundleCache();
+  const probedBroken = probeSectionBundles(broken, {});
+  assert.equal(probedBroken.bundles[0]?.valid, false);
+  const keyValid = wireGraphKey(valid, probedValid.bundles, probedValid.tree, probedValid.sections, confirmed);
+  const keyBroken = wireGraphKey(
+    broken,
+    probedBroken.bundles,
+    probedBroken.tree,
+    probedBroken.sections,
+    confirmed,
+  );
+  assert.equal(keyBroken, keyValid);
+  resetSectionBundleCache();
+  const planner = createEditorTopologyPlanner();
+  planner.applyHeavyLocal(valid);
+  const graphBefore = planner.current?.graphKey;
+  const sync = planner.sync(broken);
+  assert.equal(sync.needsHeavy, false);
+  assert.equal(sync.graphKey, graphBefore);
+});
+
+test("light refresh обновляет диапазон перехода без buildPlan", () => {
+  const scheme = constant("feed", "green_1", 1);
+  const snapshot = project([section({ id: "s1", name: "Hub", scheme })], "s1");
+  resetSectionBundleCache();
+  resetBuildPlanCount();
+  const planner = createEditorTopologyPlanner();
+  planner.applyHeavyLocal(snapshot);
+  const planBefore = buildPlanCount();
+  const inserted = project([section({
+    id: "s1",
+    name: "Hub",
+    scheme: `// note\n${scheme}`,
+  })], "s1");
+  const sync = planner.sync(inserted, { refreshPresentation: "light", sourceRevision: "tok:1" });
+  assert.equal(sync.needsHeavy, false);
+  assert.equal(buildPlanCount(), planBefore);
+  const range = sync.topology?.connections?.[0]?.range;
+  assert.ok(range);
+  const sectionText = inserted.scheme;
+  assert.equal(sectionText.slice(range.start, range.end).includes("feed"), true);
+  assert.equal(sectionText.slice(0, range.start).includes("// note"), true);
 });
 
 test("sync с тем же графом не вызывает inspectSectionsWork", () => {
@@ -183,6 +268,28 @@ test("sync с тем же графом не вызывает inspectSectionsWork
   })], "s1");
   for (let index = 0; index < 22; index += 1) planner.sync(spaced);
   assert.equal(inspectSectionsWorkCount() - workBefore, 0);
+});
+
+test("light sync с тем же графом не строит план и не сериализует схемы", () => {
+  const scheme = constant("feed", "green_1", 1);
+  const snapshot = project([section({ id: "s1", name: "Hub", scheme })], "s1");
+  resetSectionBundleCache();
+  resetBuildPlanCount();
+  resetSectionSourceKeyCount();
+  const planner = createEditorTopologyPlanner();
+  planner.applyHeavyLocal(snapshot);
+  const planBefore = buildPlanCount();
+  const keyBefore = sectionSourceKeyCount();
+  const spaced = project([section({
+    id: "s1",
+    name: "Hub",
+    scheme: scheme.replace("constant: 1", "constant: 2"),
+  })], "s1");
+  for (let index = 0; index < 12; index += 1) {
+    planner.sync(spaced, { sourceRevision: `tok:${index}`, refreshPresentation: false });
+  }
+  assert.equal(buildPlanCount(), planBefore);
+  assert.equal(sectionSourceKeyCount(), keyBefore);
 });
 
 test("inspectedForEditorTopology совпадает с полным расчётом связей", () => {

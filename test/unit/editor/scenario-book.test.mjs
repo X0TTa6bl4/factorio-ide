@@ -234,6 +234,39 @@ event clock = new EventCombinator({ state: {} })`;
   assert.equal(restored.persistent().blocks[0].bindings.length, 4);
 });
 
+test("consumeForm со вкладки Код не затирает pending.source", () => {
+  const text = `event clock = new EventCombinator({ state: {} })`;
+  const { editor, book } = openBook(text, scenario({ everyTick: true, inputChanged: false, stateText: "{}" }));
+  book.ensure(catalog(editor));
+  book.setSource(book.selected().id, "export class Keep extends EventCombinator {}");
+  book.consumeForm(scenario({ source: "", everyTick: true, inputChanged: false, stateText: "{}" }), { includeSource: false });
+  assert.match(book.selected().source, /class Keep/);
+});
+
+test("consumeForm с пустой формой не затирает source блока", () => {
+  const text = `event clock = new EventCombinator({ state: {} })`;
+  const { editor, book } = openBook(text, scenario({ everyTick: true, inputChanged: false, stateText: "{}" }));
+  book.ensure(catalog(editor));
+  book.setSource(book.selected().id, "export class Keep extends EventCombinator {}");
+  book.consumeForm(scenario({ source: "", everyTick: true, inputChanged: false, stateText: "{}" }), { includeSource: true });
+  assert.match(book.selected().source, /class Keep/);
+});
+
+test("consumeForm со вкладки Код не затирает pending.source без выбранного блока", () => {
+  const text = `event clock = new EventCombinator({ state: {} })
+event other = new EventCombinator({ state: {} })`;
+  const { editor, book } = openBook(text, scenario({ everyTick: true, inputChanged: false, stateText: "{}" }));
+  assert.equal(book.choice()?.kind, "block");
+  book.consumeForm(scenario({
+    source: "export class Pending extends EventCombinator {}",
+    everyTick: true,
+    inputChanged: false,
+    stateText: "{}",
+  }), { includeSource: true });
+  book.consumeForm(scenario({ source: "", everyTick: true, inputChanged: false, stateText: "{}" }), { includeSource: false });
+  assert.match(book.pending()?.source ?? "", /class Pending/);
+});
+
 test("снятие привязки и первый блок без выбора", () => {
   const text = `Constant({ enabled: true, green_output: green_1, signals: [] })
 event clock = new EventCombinator({ state: {} })

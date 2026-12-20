@@ -181,6 +181,17 @@ export function createScenarioBook() {
         const live = blockById(event.id);
         if (live) live.name = event.name;
       }
+      if (events.length > 0) {
+        const names = new Set(events.map((event) => event.name));
+        model.blocks = model.blocks.filter((block) => eventIds.has(block.id) || names.has(block.name));
+        let leftover = model.pending?.source ?? "";
+        for (const event of events) {
+          if (blockById(event.id)) continue;
+          if (model.blocks.some((block) => block.name === event.name)) continue;
+          adopt(event, leftover);
+          leftover = "";
+        }
+      }
       if (model.selected && !blockById(model.selected)) model.selected = null;
       const previous = model.seenNetworks.map(copyNetwork);
       const next = networksOf(catalog).map(copyNetwork);
@@ -201,12 +212,21 @@ export function createScenarioBook() {
         if (settings) model.choice.config = settingsOf(settings);
       }
     },
-    consumeForm(scenario) {
+    consumeForm(scenario, options = {}) {
+      const includeSource = options.includeSource !== false;
       const selected = blockById(model.selected);
       const target = selected ?? null;
-      if (target) target.source = scenario.source;
-      else if (model.pending) model.pending = copyScenario(scenario);
-      else model.pending = copyScenario(scenario);
+      if (target && includeSource) {
+        if (typeof scenario.source === "string" && scenario.source !== "") {
+          target.source = scenario.source;
+        }
+      } else if (!target) {
+        if (includeSource || !model.pending) model.pending = copyScenario(scenario);
+        else {
+          const next = copyScenario(scenario);
+          model.pending = { ...next, source: model.pending.source };
+        }
+      }
       if (!target || model.choice?.kind === "settings") return { config: null };
       const parsed = parseStateText(scenario.stateText);
       if (!parsed.ok) {

@@ -78,6 +78,7 @@ export function createConfigurationEditor(options = {}) {
   let sectionContext = () => ({ id: "", name: "" });
   let analysisHost = options.analysisHost ?? null;
   let analysisSerial = 0;
+  let analysisAppliedListener = null;
   const circuit = new Circuit({ profile });
   const editor = {
     get revision() {
@@ -427,6 +428,9 @@ export function createConfigurationEditor(options = {}) {
     },
     setAnalysisHost(host) {
       analysisHost = host ?? null;
+    },
+    setAnalysisAppliedListener(listener) {
+      analysisAppliedListener = typeof listener === "function" ? listener : null;
     },
     applyAnalysisResult(revision, checked, bumpUses = false) {
       if (revision !== state.revision || !checked) return { applied: false, revision: state.revision };
@@ -965,18 +969,46 @@ export function createConfigurationEditor(options = {}) {
       adoptCheck(adopted, bumpUses);
       return;
     }
-    const checked = checkConfiguration(state.text, profile);
-    rememberCheck(checked);
-    adoptCheck(checked, bumpUses);
     if (analysisHost?.active) {
       const revision = state.revision;
       const serial = ++analysisSerial;
-      void analysisHost.checkSection({ revision, text: state.text, profile }).then((outcome) => {
-        if (serial !== analysisSerial || outcome.revision !== state.revision) return;
+      state.model = null;
+      state.status = state.diagnostics.length > 0 ? "invalid" : "editing";
+      const applyWorkerOutcome = (outcome) => {
+        if (serial !== analysisSerial || outcome.revision !== state.revision) return false;
         rememberCheck(outcome.checked);
         adoptCheck(outcome.checked, bumpUses);
-      }).catch(() => {});
+        if (analysisAppliedListener) analysisAppliedListener();
+        return true;
+      };
+      void analysisHost.checkSection({ revision, text: state.text, profile })
+        .then((outcome) => {
+          applyWorkerOutcome(outcome);
+        })
+        .catch(async (error) => {
+          if (serial !== analysisSerial || state.revision !== revision) return;
+          const message = error?.message ?? "";
+          if (message === "analysis-reset" || message === "analysis-disposed") return;
+          try {
+            const outcome = await analysisHost.checkSection({
+              revision: state.revision,
+              text: state.text,
+              profile,
+            });
+            applyWorkerOutcome(outcome);
+          } catch {
+            if (serial !== analysisSerial || state.revision !== revision) return;
+            const checked = checkConfiguration(state.text, profile);
+            rememberCheck(checked);
+            adoptCheck(checked, bumpUses);
+            if (analysisAppliedListener) analysisAppliedListener();
+          }
+        });
+      return;
     }
+    const checked = checkConfiguration(state.text, profile);
+    rememberCheck(checked);
+    adoptCheck(checked, bumpUses);
   }
 
   function adoptCheck(checked, bumpUses) {
@@ -1030,6 +1062,9 @@ export function createConfigurationEditor(options = {}) {
     ensureNetworks(checked.referenced);
     const built = buildPrepared(checked.prepared, checked.peers, state.live, checked.groups);
     const keep = new Set(state.identities.map((item) => item.id));
+    for (const device of [...circuit.devices]) {
+      if (!keep.has(circuit.deviceId(device))) circuit.remove(device);
+    }
     const fresh = [];
     built.devices.forEach((item, index) => {
       const id = state.identities[index].id;
@@ -1038,9 +1073,6 @@ export function createConfigurationEditor(options = {}) {
       else circuit.add(item.device, id);
       fresh.push(item.device);
     });
-    for (const device of [...circuit.devices]) {
-      if (!keep.has(circuit.deviceId(device))) circuit.remove(device);
-    }
     if (fresh.length > 0) circuit.orderDevices(fresh);
     for (const link of built.links) circuit.setPeers(link.event, { receiver: link.receiver });
     stampStatements(state.statements);
@@ -1064,7 +1096,8 @@ export function createConfigurationEditor(options = {}) {
   }
 
   function ensureNetworks(names) {
-    for (const name of names) {
+    const liveNames = names instanceof Set ? names : new Set(names ?? []);
+    for (const name of liveNames) {
       const existing = state.live.get(name);
       if (!existing) {
         const network = circuit.network(name);
@@ -1074,7 +1107,7 @@ export function createConfigurationEditor(options = {}) {
       }
     }
     for (const [name, network] of [...state.live]) {
-      if (names.has(name)) continue;
+      if (liveNames.has(name)) continue;
       if (network.circuit === circuit) circuit.detachNetwork(network);
       state.live.delete(name);
     }
