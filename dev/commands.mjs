@@ -28,13 +28,16 @@ function run(args) {
   });
 }
 
-function runTests(directory) {
+function runTests(directory, options = {}) {
   const files = testFiles(directory);
   if (files.length === 0) {
     console.error(`Нет тестов в ${directory}`);
     return Promise.resolve(1);
   }
-  return run(["node", "--test", "--test-reporter=spec", ...files]);
+  const prefix = options.playwrightSetup
+    ? ["node", "--import=./test/browser/playwright-test-setup.mjs", "--test", "--test-reporter=spec"]
+    : ["node", "--test", "--test-reporter=spec"];
+  return run([...prefix, ...files]);
 }
 
 if (command === "test") {
@@ -42,7 +45,7 @@ if (command === "test") {
 }
 
 if (command === "test:browser") {
-  process.exit(await runTests("test/browser"));
+  process.exit(await runTests("test/browser", { playwrightSetup: true }));
 }
 
 if (command === "test:editor-timing") {
@@ -52,6 +55,19 @@ if (command === "test:editor-timing") {
 
 if (command === "serve") {
   process.exit(await run(["node", "dev/server.mjs"]));
+}
+
+if (command === "test:select") {
+  const { runRunnerCli } = await import("./runner-cli.mjs");
+  try {
+    const result = await runRunnerCli(process.argv.slice(3));
+    if (result.stdout) process.stdout.write(result.stdout);
+    if (result.stderr) process.stderr.write(result.stderr);
+    process.exit(result.exitCode);
+  } catch (error) {
+    console.error(error.message);
+    process.exit(error.exitCode ?? 2);
+  }
 }
 
 if (command === "test:full") {
@@ -71,7 +87,9 @@ if (command === "test:full") {
     "--reporter=html",
     "--reports-dir=dev/artifacts/coverage",
     "node",
+    "--import=./test/browser/playwright-test-setup.mjs",
     "--test",
+    "--test-concurrency=1",
     "--test-reporter=spec",
     ...testFiles("test/unit"),
     ...testFiles("test/browser"),
@@ -82,5 +100,5 @@ if (command === "test:full") {
 }
 
 console.error(`Неизвестная команда: ${command}`);
-console.error("Ожидается test, test:browser, test:editor-timing, test:full или serve.");
+console.error("Ожидается test, test:select, test:browser, test:editor-timing, test:full или serve.");
 process.exit(2);

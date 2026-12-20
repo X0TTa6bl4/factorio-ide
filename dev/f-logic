@@ -15,7 +15,9 @@ usage() {
 Использование: ./dev/f-logic <команда>
 
   build       Собрать образ ${LOCAL_TAG}
-  test        Быстрые unit-тесты
+  test        Быстрые unit-тесты, с путями — только указанные файлы
+  test:select --file|--level|--area|--changed … [--list] [--list-format json]
+              Выбор по реестру (runner-selection). Для legacy --file/--name без реестра: test <пути>.
   test:full   Unit, покрытие c8 и headless Chromium
   test:editor-timing  Матрица замеров редакторов (ручной прогон)
   serve       Статический сервер на 127.0.0.1:\${F_LOGIC_PORT:-4173}
@@ -210,9 +212,22 @@ case "$cmd" in
   test)
     need_docker
     ensure_image
-    docker_run "${LOCAL_TAG}" node dev/commands.mjs test
+    if [ "$#" -eq 0 ]; then
+      docker_run "${LOCAL_TAG}" node dev/commands.mjs test
+    else
+      docker_run --ipc=host "${LOCAL_TAG}" node dev/test-select.mjs "$@"
+    fi
+    ;;
+  test:select)
+    need_docker
+    ensure_image
+    docker_run --ipc=host "${LOCAL_TAG}" node dev/commands.mjs test:select "$@"
     ;;
   test:full)
+    if [ "$#" -ne 0 ]; then
+      echo "test:full не принимает фильтры. Для выборочного запуска используйте test:select." >&2
+      exit 2
+    fi
     need_docker
     ensure_image
     docker_run --ipc=host "${LOCAL_TAG}" node dev/commands.mjs test:full
