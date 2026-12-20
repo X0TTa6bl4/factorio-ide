@@ -3,20 +3,39 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const types = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".md": "text/plain" };
+const uiRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const workspaceRoot = path.resolve(uiRoot, "..");
+const types = {
+  ".html": "text/html",
+  ".css": "text/css",
+  ".js": "text/javascript",
+  ".mjs": "text/javascript",
+  ".json": "application/json",
+  ".md": "text/plain",
+};
+
+const srcRoot = path.join(workspaceRoot, "src");
+
+const routeTable = [
+  { prefix: "/factorio-ide/ui/", base: uiRoot },
+  { prefix: "/ui/", base: uiRoot },
+  { prefix: "/factorio-ide/src/", base: srcRoot },
+  { prefix: "/src/", base: srcRoot },
+  { prefix: "/factorio-ide/pages/", base: path.join(workspaceRoot, "pages") },
+  { prefix: "/pages/", base: path.join(workspaceRoot, "pages") },
+];
 
 export function startServer({ host = "127.0.0.1", port = 0 } = {}) {
   const server = http.createServer(async (request, response) => {
     const url = new URL(request.url, "http://localhost");
-    const prefix = ["/factorio-ide/ui/", "/ui/"].find(value => url.pathname.startsWith(value));
-    if (!prefix) { response.writeHead(404).end("Not found"); return; }
+    const route = routeTable.find((entry) => url.pathname.startsWith(entry.prefix));
+    if (!route) { response.writeHead(404).end("Not found"); return; }
     let relative;
-    try { relative = decodeURIComponent(url.pathname.slice(prefix.length)); }
+    try { relative = decodeURIComponent(url.pathname.slice(route.prefix.length)); }
     catch { response.writeHead(400).end("Invalid URL"); return; }
     if (!relative || relative.endsWith("/")) relative += "index.html";
-    const file = path.resolve(root, relative);
-    if (!file.startsWith(root + path.sep)) { response.writeHead(403).end("Forbidden"); return; }
+    const file = path.resolve(route.base, relative);
+    if (!file.startsWith(route.base + path.sep)) { response.writeHead(403).end("Forbidden"); return; }
     try {
       const content = await readFile(file);
       response.writeHead(200, { "Content-Type": `${types[path.extname(file)] ?? "application/octet-stream"}; charset=utf-8`, "Cache-Control": "no-store" });
