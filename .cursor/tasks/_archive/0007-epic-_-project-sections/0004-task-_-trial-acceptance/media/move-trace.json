@@ -53,7 +53,7 @@
       "id": "d2",
       "sectionId": "s1",
       "name": "clock",
-      "source": "export class Note extends EventCombinator {\n  main() {}\n}\n"
+      "source": "export class Clock extends EventCombinator {\n  main() {}\n}\n"
     },
     {
       "id": "d4",

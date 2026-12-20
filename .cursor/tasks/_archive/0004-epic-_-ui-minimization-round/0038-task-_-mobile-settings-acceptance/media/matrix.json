@@ -25,49 +25,49 @@
       "pathname": "/",
       "width": 1440,
       "stable": true,
-      "items": 5
+      "items": 6
     },
     {
       "pathname": "/pages/configure/",
       "width": 1440,
       "stable": true,
-      "items": 5
+      "items": 6
     },
     {
       "pathname": "/pages/event/",
       "width": 1440,
       "stable": true,
-      "items": 5
+      "items": 6
     },
     {
       "pathname": "/pages/debugger/",
       "width": 1440,
       "stable": true,
-      "items": 5
+      "items": 6
     },
     {
       "pathname": "/pages/circuit/",
       "width": 1440,
       "stable": true,
-      "items": 5
+      "items": 6
     },
     {
       "pathname": "/pages/networks/",
       "width": 1440,
       "stable": true,
-      "items": 5
+      "items": 6
     },
     {
       "pathname": "/pages/project/",
       "width": 1440,
       "stable": true,
-      "items": 5
+      "items": 6
     },
     {
       "pathname": "/pages/examples/",
       "width": 1440,
       "stable": true,
-      "items": 5
+      "items": 6
     },
     {
       "pathname": "/pages/docs/",
@@ -79,49 +79,49 @@
       "pathname": "/",
       "width": 390,
       "stable": true,
-      "items": 5
+      "items": 6
     },
     {
       "pathname": "/pages/configure/",
       "width": 390,
       "stable": true,
-      "items": 5
+      "items": 6
     },
     {
       "pathname": "/pages/event/",
       "width": 390,
       "stable": true,
-      "items": 5
+      "items": 6
     },
     {
       "pathname": "/pages/debugger/",
       "width": 390,
       "stable": true,
-      "items": 5
+      "items": 6
     },
     {
       "pathname": "/pages/circuit/",
       "width": 390,
       "stable": true,
-      "items": 5
+      "items": 6
     },
     {
       "pathname": "/pages/networks/",
       "width": 390,
       "stable": true,
-      "items": 5
+      "items": 6
     },
     {
       "pathname": "/pages/project/",
       "width": 390,
       "stable": true,
-      "items": 5
+      "items": 6
     },
     {
       "pathname": "/pages/examples/",
       "width": 390,
       "stable": true,
-      "items": 5
+      "items": 6
     },
     {
       "pathname": "/pages/docs/",

@@ -60,12 +60,12 @@
       },
       "book": {
         "migrated": true,
-        "selected": "d30",
+        "selected": "d5",
         "pending": null,
         "legacy": null,
         "blocks": [
           {
-            "id": "d30",
+            "id": "d5",
             "name": "choose",
             "source": "export class StationGate extends EventCombinator {\n  main() {\n    \n    const ready = Network.green_ready.get(Signal.Signals.signal_A);\n    if (ready !== 0) Network.red_pick.set(Signal.Signals.signal_C, 1);\n  }\n}\n",
             "stateEdit": null,
@@ -73,10 +73,10 @@
               {
                 "id": "b1",
                 "direction": "in",
-                "port": "green_ready",
-                "networkId": "n9",
-                "network": "green_ready",
-                "color": "green"
+                "port": "red_pick",
+                "networkId": "n10",
+                "network": "red_pick",
+                "color": "red"
               },
               {
                 "id": "b2",
@@ -129,12 +129,12 @@
       },
       "book": {
         "migrated": true,
-        "selected": "d33",
+        "selected": "d8",
         "pending": null,
         "legacy": null,
         "blocks": [
           {
-            "id": "d33",
+            "id": "d8",
             "name": "choose",
             "source": "export class StationGate extends EventCombinator {\n  main() {\n    // правка южного сценария\n    const ready = Network.green_ready.get(Signal.Signals.signal_A);\n    if (ready !== 0) Network.red_pick.set(Signal.Signals.signal_C, 1);\n  }\n}\n",
             "stateEdit": null,
@@ -229,12 +229,12 @@
   ],
   "book": {
     "migrated": true,
-    "selected": "d33",
+    "selected": "d8",
     "pending": null,
     "legacy": null,
     "blocks": [
       {
-        "id": "d33",
+        "id": "d8",
         "name": "choose",
         "source": "export class StationGate extends EventCombinator {\n  main() {\n    // правка южного сценария\n    const ready = Network.green_ready.get(Signal.Signals.signal_A);\n    if (ready !== 0) Network.red_pick.set(Signal.Signals.signal_C, 1);\n  }\n}\n",
         "stateEdit": null,
