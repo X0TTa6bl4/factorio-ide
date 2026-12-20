@@ -1,6 +1,6 @@
 /** Предупреждения и подтверждения приложения вместо системных alert/confirm. */
 
-import { showPageDialog } from "./page-dialog.js";
+import { ensurePageDialog, showPageDialog } from "./page-dialog.js";
 
 export const LEAVE_DRAFT_MESSAGE = "Не удалось сохранить черновик. Уйти и потерять несохранённый текст?";
 
@@ -60,7 +60,15 @@ function session(doc) {
   alertOk.addEventListener("click", () => alertDialog.close("ok"));
   confirmCancel.addEventListener("click", () => confirmDialog.close("cancel"));
   confirmOk.addEventListener("click", () => confirmDialog.close("ok"));
+  for (const dialog of [alertDialog, confirmDialog]) {
+    dialog.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      if (dialog.open) dialog.close(dialog === confirmDialog ? "cancel" : "ok");
+    });
+  }
   doc.body.append(alertDialog, confirmDialog);
+  ensurePageDialog(alertDialog);
+  ensurePageDialog(confirmDialog);
   entry = {
     alertDialog,
     alertTitle: alertDialog.querySelector("#app-alert-title"),

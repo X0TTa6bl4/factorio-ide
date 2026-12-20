@@ -53,13 +53,15 @@
 }
 
 .fl-network-block summary,
-.fl-network-block__empty {
+.fl-network-block__empty,
+.fl-network-block__signal.fl-network-block__signal-flat.fl-live-signals__row {
   display: flex;
   align-items: center;
   gap: 5px;
-  min-block-size: 31px;
+  min-block-size: 37px;
   padding: 4px 6px;
   overflow-wrap: anywhere;
+  box-sizing: border-box;
 }
 
 .fl-network-block summary { list-style: none; cursor: pointer; }

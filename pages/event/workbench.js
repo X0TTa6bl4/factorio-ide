@@ -644,7 +644,9 @@ export function mountEventWorkbench(root, options) {
   source.addEventListener("keyup", rememberCaret);
   source.addEventListener("mouseup", rememberCaret);
   source.addEventListener("blur", () => {
+    const currentBook = book();
     const current = selected();
+    if (currentBook && current) currentBook.setSource(current.id, source.value);
     if (current) saveCaret(current.id);
     refresh();
   });

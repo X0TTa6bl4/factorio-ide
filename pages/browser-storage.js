@@ -29,6 +29,16 @@ export function browserDraftAccess(view = globalThis) {
   };
 }
 
+export function removeLegacySessionDraft(view = globalThis, key) {
+  const { storage } = openBrowserStorage(view, "sessionStorage");
+  if (!storage) return;
+  try {
+    storage.removeItem(key);
+  } catch {
+    /* запись localStorage уже обновлена */
+  }
+}
+
 function accessError(name) {
   const error = new Error(`${name} недоступен`);
   error.name = "SecurityError";

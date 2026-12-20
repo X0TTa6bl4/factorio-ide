@@ -26,7 +26,7 @@ import {
 } from "../src/project-json-export.js";
 import { showDriveReadonlyOpenDialog } from "./drive-readonly-open-dialog.js";
 import { resolveDriveServices } from "./cloud-settings.js";
-import { showPageDialog } from "../ui/scripts/page-dialog.js";
+import { ensurePageDialog, showPageDialog } from "../ui/scripts/page-dialog.js";
 import { showAppAlert, showAppConfirm } from "../ui/scripts/app-dialog.js";
 
 const REPLACE_CONFIRM = "Заменить текущий проект? Несохранённые правки будут потеряны, если их не сохранить.";
@@ -53,13 +53,18 @@ function promptName(doc, { title, label, value, confirmLabel }) {
   const err = form.querySelector("[data-name-error]");
   input.value = value ?? "";
   doc.body.append(dialog);
+  ensurePageDialog(dialog);
   form.addEventListener("submit", (event) => event.preventDefault());
   return new Promise((resolve) => {
+    let settled = false;
     const finish = (result) => {
-      dialog.close();
+      if (settled) return;
+      settled = true;
+      if (dialog.open) dialog.close();
       dialog.remove();
       resolve(result);
     };
+    dialog.addEventListener("close", () => finish(null), { once: true });
     dialog.querySelector("[data-cancel]")?.addEventListener("click", () => finish(null));
     form.addEventListener("submit", () => {
       try {
@@ -121,6 +126,7 @@ function rowMenu(doc, actions) {
       close(button.dataset.action);
     });
     cancel.addEventListener("click", () => close(null));
+    ensurePageDialog(dialog);
     showPageDialog(dialog);
   });
 }
@@ -163,6 +169,7 @@ export function createDriveProjectsDialog(doc, options) {
     </form>`;
   dialog.querySelector("form")?.addEventListener("submit", (event) => event.preventDefault());
   doc.body.append(dialog);
+  ensurePageDialog(dialog);
 
   const notice = dialog.querySelector("[data-drive-projects-notice]");
   const draftTitle = dialog.querySelector("[data-drive-draft-title]");

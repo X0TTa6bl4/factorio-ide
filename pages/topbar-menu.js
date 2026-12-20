@@ -8,7 +8,7 @@ import {
   decodeDraftFile,
   encodeDraftFile,
 } from "../src/draft-store.js";
-import { browserDraftAccess } from "./browser-storage.js";
+import { browserDraftAccess, removeLegacySessionDraft } from "./browser-storage.js";
 import { pristineScenario } from "./event/defaults.js";
 import { showAppAlert, showAppConfirm } from "../ui/scripts/app-dialog.js";
 import { mountDetailsMenu } from "../ui/scripts/details-menu.js";
@@ -50,16 +50,6 @@ function scenarioChanged(scenario) {
 }
 
 function readChanged(session) {
-  try {
-    const raw = localStorage.getItem(session.key);
-    if (raw) {
-      const live = JSON.parse(raw);
-      if (live.scheme !== CONFIGURATION_EXAMPLE) return true;
-      if (scenarioChanged(live.scenario)) return true;
-    }
-  } catch {
-    return true;
-  }
   let loaded;
   try {
     loaded = session.load();
@@ -218,11 +208,7 @@ export function mountTopbarMenu(options = {}) {
       await notify(options, WRITE_FAILURE, "Не удалось записать");
       return;
     }
-    try {
-      window.sessionStorage?.removeItem(LEGACY_DRAFT_KEY);
-    } catch {
-      /* запись localStorage уже обновлена */
-    }
+    removeLegacySessionDraft(window, LEGACY_DRAFT_KEY);
     options.apply?.();
   });
 }

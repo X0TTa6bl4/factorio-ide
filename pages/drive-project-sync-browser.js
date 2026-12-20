@@ -2,6 +2,7 @@
 
 import { deploymentId } from "../src/draft-store.js";
 import { createDriveProjectSync } from "../src/drive-project-sync.js";
+import { browserDraftAccess } from "./browser-storage.js";
 import { resolveDriveServices } from "./cloud-settings.js";
 import { showDriveConflictDialog } from "./drive-conflict-dialog.js";
 
@@ -23,7 +24,7 @@ export function installDriveProjectSync(view, options = {}) {
     identitySession,
     bindingSession,
     connection,
-    local: options.access?.local ?? view.localStorage,
+    local: options.access?.local ?? browserDraftAccess(view).local,
     deploymentPath: deploymentId(options.pathname ?? view.location.pathname),
     fetch: (url, init) => view.fetch(url, init),
     schedule: (fn, ms) => view.setTimeout(fn, ms),

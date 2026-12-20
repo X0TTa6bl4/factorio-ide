@@ -1,7 +1,7 @@
 import { annotateChannels } from "../../src/channel-view.js";
 import { CONFIGURATION_EXAMPLE } from "../../src/config-editor.js";
 import { DRAFT_NOTICE, LEGACY_DRAFT_KEY, createDraftSession } from "../../src/draft-store.js";
-import { browserDraftAccess } from "../browser-storage.js";
+import { browserDraftAccess, openBrowserStorage, removeLegacySessionDraft } from "../browser-storage.js";
 import { pristineScenario, standScenario } from "./defaults.js";
 import { LEAVE_DRAFT_MESSAGE, showAppConfirm } from "../../ui/scripts/app-dialog.js";
 import { browserSession, mountTopbarMenu } from "../topbar-menu.js";
@@ -145,12 +145,8 @@ function currentStandSnapshot() {
 }
 
 function storageLeaveBlocked() {
-  try {
-    const probe = window.localStorage;
-    return !probe || typeof probe.getItem !== "function";
-  } catch {
-    return true;
-  }
+  const { storage } = openBrowserStorage(window, "localStorage");
+  return !storage || typeof storage.getItem !== "function";
 }
 
 function standNeedsConfirm(result) {
@@ -170,7 +166,7 @@ mountTopbarMenu({
     const result = workbenchDraft.clear({ scheme: CONFIGURATION_EXAMPLE, scenario: pristineScenario() });
     if (!result.ok) return false;
     try {
-      window.sessionStorage?.removeItem(LEGACY_DRAFT_KEY);
+      removeLegacySessionDraft(window, LEGACY_DRAFT_KEY);
     } catch {
       /* localStorage уже обновлён */
     }

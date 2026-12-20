@@ -14,7 +14,7 @@ function focusable(dialog) {
 }
 
 function openPageDialogs(doc) {
-  return [...doc.querySelectorAll("dialog.fl-dialog--page[open]")];
+  return [...doc.querySelectorAll("dialog[open]")].filter((dialog) => sessions.has(dialog));
 }
 
 function topOpenPageDialog(doc) {
@@ -31,16 +31,29 @@ function releaseSessionInert(dialog) {
 function hold(dialog) {
   const doc = dialog.ownerDocument;
   const session = sessions.get(dialog);
-  session.releaseInert = retainInert(inertRoots(dialog, [session.backdrop]));
+  const skip = [session.backdrop, ...openPageDialogs(doc)];
+  session.releaseInert = retainInert(inertRoots(dialog, skip));
   doc.documentElement.classList.add("fl-dialog-open");
 }
 
 /** Одна блокировка фона: только верхнее открытое окно, без inert на себе и нижних удержаний. */
-function refreshInertStack(doc) {
+function refreshInertStack(doc, { focusTop = false } = {}) {
   for (const open of openPageDialogs(doc)) releaseSessionInert(open);
+  for (const dialog of doc.querySelectorAll("dialog")) {
+    if (sessions.has(dialog)) dialog.inert = false;
+  }
   const top = topOpenPageDialog(doc);
-  if (top) hold(top);
-  else doc.documentElement.classList.remove("fl-dialog-open");
+  if (!top) {
+    doc.documentElement.classList.remove("fl-dialog-open");
+    return;
+  }
+  hold(top);
+  if (!focusTop) return;
+  const active = doc.activeElement;
+  if (!top.contains(active) || active === doc.body) {
+    const items = focusable(top);
+    if (items.length) items[0].focus({ preventScroll: true });
+  }
 }
 
 function ensure(dialog) {
@@ -60,13 +73,15 @@ function ensure(dialog) {
     session.backdrop.hidden = true;
     dialog.removeAttribute("aria-modal");
     releaseSessionInert(dialog);
-    refreshInertStack(doc);
+    refreshInertStack(doc, { focusTop: true });
     const opener = session.opener;
     session.opener = null;
     if (!opener?.isConnected || dialog.open) return;
+    const top = topOpenPageDialog(doc);
     const active = doc.activeElement;
+    if (top && top.contains(active) && active !== doc.body) return;
     if (active && active !== doc.body && !dialog.contains(active)) return;
-    opener.focus({ preventScroll: true });
+    if (top?.contains(opener)) opener.focus({ preventScroll: true });
   }, true);
   doc.addEventListener("keydown", (event) => {
     if (event.key !== "Escape" || topOpenPageDialog(doc) !== dialog || !dialog.open) return;
@@ -93,6 +108,10 @@ function ensure(dialog) {
   return session;
 }
 
+export function ensurePageDialog(dialog) {
+  return ensure(dialog);
+}
+
 export function showPageDialog(dialog) {
   const doc = dialog.ownerDocument;
   const session = ensure(dialog);
@@ -104,5 +123,7 @@ export function showPageDialog(dialog) {
   session.backdrop.hidden = false;
   if (!dialog.open) dialog.show();
   dialog.setAttribute("aria-modal", "true");
-  refreshInertStack(doc);
+  const host = dialog.parentElement ?? doc.body;
+  host.append(session.backdrop, dialog);
+  refreshInertStack(doc, { focusTop: true });
 }

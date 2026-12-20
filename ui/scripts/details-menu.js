@@ -23,16 +23,13 @@ function paintLogo(header, docked) {
   header.classList.remove("fl-topbar--collapsed", "fl-topbar--logo-off");
   header.removeAttribute("aria-hidden");
   if (!docked) return;
+  header.classList.add("fl-topbar--collapsed");
   const remainder = [...header.children].some((child) => {
     if (child.classList.contains("fl-brand") || child.classList.contains("fl-sr")) return false;
     if (child.classList.contains("fl-menu") || child.matches("[data-topbar-menu]")) return false;
     return true;
   });
-  if (remainder) {
-    header.classList.add("fl-topbar--logo-off");
-    return;
-  }
-  header.classList.add("fl-topbar--collapsed");
+  if (remainder) header.classList.add("fl-topbar--logo-off");
   if (!header.querySelector("h1, h2, [role='heading']")) header.setAttribute("aria-hidden", "true");
 }
 

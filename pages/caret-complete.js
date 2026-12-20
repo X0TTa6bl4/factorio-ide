@@ -242,6 +242,16 @@ export function mountCaretComplete(textarea, provider, { suggest = "caret" } = {
 
   textarea.addEventListener("beforeinput", (event) => {
     if (composing || event.isComposing) return;
+    if (event.inputType === "insertText" && event.data === ",") {
+      const offered = typeof provider.finish === "function"
+        ? provider.finish("comma", textarea)
+        : null;
+      if (offered?.handled) {
+        event.preventDefault();
+        if (offered.list?.items?.length) showList(offered.list);
+        return;
+      }
+    }
     if (event.inputType !== "insertLineBreak" && event.inputType !== "insertParagraph") return;
     if (lineBreakConsumed) {
       lineBreakConsumed = false;
@@ -260,6 +270,16 @@ export function mountCaretComplete(textarea, provider, { suggest = "caret" } = {
 
   textarea.addEventListener("keydown", (event) => {
     if (composing || event.isComposing) return;
+    if (event.key === "," && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      const offered = typeof provider.finish === "function"
+        ? provider.finish("comma", textarea)
+        : null;
+      if (offered?.handled) {
+        event.preventDefault();
+        if (offered.list?.items?.length) showList(offered.list);
+        return;
+      }
+    }
     if (event.key === "Enter") {
       lineBreakFromKey = true;
       if (open) {
@@ -338,7 +358,14 @@ export function mountCaretComplete(textarea, provider, { suggest = "caret" } = {
   menu.addEventListener("click", (event) => {
     const option = event.target.closest?.("[role='option']");
     if (!option) return;
-    accept(Number(option.dataset.index));
+    const index = Number(option.dataset.index);
+    if (!open || !current) {
+      const next = read();
+      if (!next.items?.length) return;
+      active = Math.min(next.items.length - 1, Math.max(0, index));
+      showList(next);
+    }
+    accept(index);
   });
 
   document.addEventListener("selectionchange", () => {
