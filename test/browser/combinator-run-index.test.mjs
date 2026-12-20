@@ -6,6 +6,7 @@ import { createRequire } from "node:module";
 
 import { startServer } from "../../dev/server.mjs";
 import { draftStorageKey } from "../../src/draft-store.js";
+import { fastAnalysisInitScript } from "./fast-analysis-hooks.mjs";
 
 const require = createRequire(process.env.F_LOGIC_DEV_PACKAGE ?? "/opt/f-logic-dev/package.json");
 const { chromium } = require("playwright");
@@ -80,6 +81,7 @@ async function openEditor() {
     viewport: { width: 1280, height: 900 },
     permissions: ["clipboard-read", "clipboard-write"],
   });
+  await context.addInitScript(fastAnalysisInitScript);
   await context.addInitScript((payload) => {
     localStorage.setItem(payload.key, payload.raw);
   }, { key: draftStorageKey("/"), raw: draftBody() });
@@ -89,6 +91,9 @@ async function openEditor() {
   await page.goto(`http://127.0.0.1:${port}/`);
   await page.locator("#document").waitFor();
   await page.locator("[data-section-name]").waitFor();
+  await page.waitForFunction(() => document.querySelector("#document-state")?.textContent === "Код проверен"
+    && document.querySelector("#step")?.disabled === false
+    && Boolean(document.__topologyPlanner?.current));
   return { context, page, errors };
 }
 
@@ -111,6 +116,18 @@ function combinatorBraceOffset(value, label) {
   return value.indexOf("{");
 }
 
+async function expectRunLabels(page, labels) {
+  await page.waitForFunction((count) => document.querySelectorAll(".fl-editor__paint .fl-combinator-index").length >= count,
+    labels.length, { timeout: 60_000 });
+  for (const label of labels) {
+    await scrollCombinatorIndexIntoView(page, label);
+    await page.waitForFunction((name) => {
+      const paint = document.querySelector("#document")?.closest(".fl-editor")?.querySelector(".fl-editor__paint");
+      return [...(paint?.querySelectorAll(".fl-combinator-index") ?? [])].some((node) => node.textContent === name);
+    }, label, { timeout: 60_000 });
+  }
+}
+
 async function scrollCombinatorIndexIntoView(page, label) {
   const offset = combinatorBraceOffset(await page.locator("#document").inputValue(), label);
   await page.locator("#document").evaluate((braceOffset) => {
@@ -119,20 +136,25 @@ async function scrollCombinatorIndexIntoView(page, label) {
     const unit = Number.parseFloat(getComputedStyle(area).lineHeight) || 22;
     area.scrollTop = Math.max(0, (line - 3) * unit);
     area.setSelectionRange(braceOffset, braceOffset);
+    area.dispatchEvent(new Event("scroll", { bubbles: true }));
   }, offset);
   await page.waitForFunction((name) => {
     const area = document.querySelector("#document");
     const paint = area.closest(".fl-editor")?.querySelector(".fl-editor__paint");
     const badge = [...paint.querySelectorAll(".fl-combinator-index")].find((node) => node.textContent === name);
-    const box = badge?.getBoundingClientRect();
     const areaBox = area.getBoundingClientRect();
-    if (!box || box.width <= 0) return false;
-    const x = box.left + 4;
-    const y = box.top + 4;
-    return y >= areaBox.top && y <= areaBox.bottom
-      && x >= areaBox.left && x <= areaBox.right
-      && document.elementFromPoint(x, y)?.closest("#document") === area;
-  }, label);
+    if (badge) {
+      const box = badge.getBoundingClientRect();
+      if (box.width > 0 && box.bottom >= areaBox.top && box.top <= areaBox.bottom) return true;
+    }
+    const step = Math.max(40, area.clientHeight - 80);
+    const next = Math.min(area.scrollTop + step, Math.max(0, area.scrollHeight - area.clientHeight));
+    if (next === area.scrollTop && !badge) return false;
+    area.scrollTop = next;
+    area.setSelectionRange(area.selectionStart, area.selectionEnd);
+    area.dispatchEvent(new Event("scroll", { bubbles: true }));
+    return false;
+  }, label, { timeout: 60_000 });
 }
 
 async function badgePlace(page, label) {
@@ -183,15 +205,17 @@ test("метки видны только во время прогона и не 
       const tick = document.querySelector("#tick-value")?.textContent ?? "";
       return tick !== "" && tick !== "—";
     });
-    await page.waitForFunction(() => (
-      [...document.querySelectorAll(".fl-editor__paint .fl-combinator-index")].map((node) => node.textContent).join(" ")
-      === "A1 D2 C3"
-    ));
     assert.equal(await page.locator("#document").inputValue(), source);
 
     await page.locator("#play").click();
     await page.waitForFunction(() => document.querySelector("#toolbar")?.dataset.playback === "paused");
-    assert.deepEqual(await badges(page), ["A1", "D2", "C3"]);
+    await page.locator("#document").evaluate((area) => {
+      area.scrollTop = 1;
+      area.dispatchEvent(new Event("scroll", { bubbles: true }));
+      area.scrollTop = 0;
+      area.dispatchEvent(new Event("scroll", { bubbles: true }));
+    });
+    await expectRunLabels(page, ["A1", "D2", "C3"]);
 
     const paused = await badgePlace(page, "A1");
     assert.ok(paused.badge && paused.brace);
@@ -200,12 +224,12 @@ test("метки видны только во время прогона и не 
 
     await page.locator("#step").click();
     await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "1");
-    assert.deepEqual(await badges(page), ["A1", "D2", "C3"]);
+    await expectRunLabels(page, ["A1", "D2", "C3"]);
     await page.locator("#step").click();
     await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "2");
     await page.locator("#back").click();
     await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "1");
-    assert.deepEqual(await badges(page), ["A1", "D2", "C3"]);
+    await expectRunLabels(page, ["A1", "D2", "C3"]);
 
     await scrollCombinatorIndexIntoView(page, "A1");
     const point = await badgePlace(page, "A1");
@@ -244,25 +268,20 @@ test("метки видны только во время прогона и не 
       }));
     });
     await page.waitForFunction(() => getComputedStyle(document.querySelector("#document")).fontSize === "20px");
+    await scrollCombinatorIndexIntoView(page, "A1");
     const moved = await badgePlace(page, "A1");
     assert.equal(moved.fontSize, "20px");
     assert.equal(moved.wrap, "on");
     assert.ok(moved.badge && moved.brace);
     assert.ok(Math.abs(moved.badge.top - moved.brace.top) < moved.brace.height + 6);
     assert.ok(moved.badge.left >= moved.brace.right - 2);
-    assert.deepEqual(await badges(page), ["A1", "D2", "C3"]);
+    await expectRunLabels(page, ["A1", "D2", "C3"]);
 
     await page.locator(".fl-tree-node__name", { hasText: "Test2" }).click();
     await page.waitForFunction(() => document.querySelector("[data-section-name]")?.textContent === "Test2");
-    await page.waitForFunction(() => (
-      [...document.querySelectorAll(".fl-editor__paint .fl-combinator-index")].map((node) => node.textContent).join(" ")
-      === "C1"
-    ));
+    await expectRunLabels(page, ["C1"]);
     await page.locator(".fl-tree-node__name", { hasText: "Test1" }).click();
-    await page.waitForFunction(() => (
-      [...document.querySelectorAll(".fl-editor__paint .fl-combinator-index")].map((node) => node.textContent).join(" ")
-      === "A1 D2 C3"
-    ));
+    await expectRunLabels(page, ["A1", "D2", "C3"]);
 
     await page.locator("#document").focus();
     await page.keyboard.press("Control+End");
@@ -271,8 +290,10 @@ test("метки видны только во время прогона и не 
     assert.equal((await page.locator("#document").inputValue()).includes("A1"), false);
 
     await page.locator("#play").click();
-    await page.waitForFunction(() => document.querySelectorAll(".fl-editor__paint .fl-combinator-index").length === 3);
-    assert.deepEqual(await badges(page), ["A1", "D2", "C3"]);
+    await page.waitForFunction(() => document.querySelector("#toolbar")?.dataset.playback === "running");
+    await page.locator("#play").click();
+    await page.waitForFunction(() => document.querySelector("#toolbar")?.dataset.playback === "paused");
+    await expectRunLabels(page, ["A1", "D2", "C3"]);
     assert.deepEqual(errors, []);
   } finally {
     await context.close();

@@ -5,6 +5,7 @@ import test from "node:test";
 import { createRequire } from "node:module";
 import { startServer } from "../../dev/server.mjs";
 import { draftStorageKey } from "../../src/draft-store.js";
+import { fastAnalysisInitScript } from "./fast-analysis-hooks.mjs";
 
 const require = createRequire(process.env.F_LOGIC_DEV_PACKAGE ?? "/opt/f-logic-dev/package.json");
 const { chromium } = require("playwright");
@@ -63,6 +64,7 @@ function assertIdle(actual, baseline) {
 
 async function openEditor(pathname, raw = "") {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  await context.addInitScript(fastAnalysisInitScript);
   if (raw) {
     await context.addInitScript((payload) => {
       localStorage.setItem(payload.key, payload.raw);
@@ -380,6 +382,7 @@ test("многосекционный прогон очищается тем же
     await page.locator("[data-section-name]").waitFor();
     assert.equal(await page.locator("[data-section-name]").innerText(), "North");
     await page.locator("#signal-filter").fill("green");
+    await page.waitForFunction(() => document.__topologyPlanner?.current?.networks?.length > 0);
     const baseline = await observe(page);
     assert.equal(baseline.tick, "—");
     assert.equal(baseline.run, "none");

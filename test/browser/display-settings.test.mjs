@@ -121,7 +121,10 @@ async function layerState(page) {
       clientWidth: area.clientWidth,
       scrollLeft: area.scrollLeft,
       value: area.value,
-      gutterLines: gutter.textContent.split("\n").length,
+      gutterLines: (() => {
+        const counted = Number(gutter.dataset.lineCount ?? 0);
+        return counted > 0 ? counted : gutter.textContent.split("\n").length;
+      })(),
       paintText: paint.textContent,
       heights: numbers.map((item) => item.getBoundingClientRect().height),
       caret: { top: caret.top, left: caret.left, mirrorHeight },
@@ -172,7 +175,7 @@ test("размер, перенос и слои на широком и узком
 
       const source = `${"A".repeat(180)}\nsecond`;
       await area.fill(source);
-      await page.waitForFunction(() => document.querySelector("#gutter")?.textContent?.includes("\n02"));
+      await page.waitForFunction(() => Number(document.querySelector("#gutter")?.dataset.lineCount ?? 0) === 2);
       const wrapped = await layerState(page);
       assert.deepEqual(wrapped.font, ["20px", "20px", "20px"]);
       assert.equal(wrapped.line[0], wrapped.line[1]);
@@ -210,7 +213,8 @@ test("размер, перенос и слои на широком и узком
       await page.waitForFunction(() => {
         const node = document.querySelector("#event-source");
         const gutter = node.closest(".fl-editor").querySelector(".fl-editor__gutter");
-        return node.scrollWidth <= node.clientWidth + 2 && gutter.textContent.includes("\n02");
+        return node.scrollWidth <= node.clientWidth + 2
+          && Number(gutter?.dataset.lineCount ?? 0) === 2;
       });
       await scenario.fill(scenarioBefore);
       await page.locator("[data-work-view='code']").click();
@@ -287,7 +291,7 @@ test("размер, перенос и слои на широком и узком
       assert.equal(placed.preview, "20px");
       await page.keyboard.press("Escape");
       await area.fill(source);
-      await page.waitForFunction(() => document.querySelector("#gutter")?.textContent?.includes("\n02"));
+      await page.waitForFunction(() => Number(document.querySelector("#gutter")?.dataset.lineCount ?? 0) === 2);
 
       await page.waitForFunction(() => [...Object.keys(localStorage)].some((key) => key.includes("draft") && (localStorage.getItem(key) ?? "").includes("AAAA")));
       await page.reload();
@@ -324,8 +328,9 @@ test("размер, перенос и слои на широком и узком
       await page.waitForFunction(() => {
         const field = document.querySelector("#document");
         const gutter = document.querySelector("#gutter");
+        const lines = Number(gutter?.dataset.lineCount ?? 0) || gutter?.textContent.split("\n").length;
         return field?.value === "arithmetic adder = new Arithmetic({ left_operand: { constant: 20 } })"
-          && gutter?.textContent.split("\n").length === 1
+          && lines === 1
           && document.querySelector(".fl-editor__paint .err, .fl-editor__paint .err-point");
       });
       const marked = await layerState(page);
@@ -488,7 +493,7 @@ test("высота строки не меняется от визуальног�
         await page.waitForFunction(() => {
           const field = document.querySelector("#document");
           const gutter = field.closest(".fl-editor").querySelector(".fl-editor__gutter");
-          return gutter.textContent.includes("\n02");
+          return Number(gutter?.dataset.lineCount ?? 0) === 2;
         });
         const wrapped = await metric(page, "#document");
         assert.equal(wrapped.numbers, 2, `${width} ${font} logical`);

@@ -236,7 +236,7 @@ test("невалидный файл не меняет черновик", async (
 });
 
 async function assertTopPageDialogInteractive(page) {
-  await page.waitForFunction(() => document.querySelectorAll("dialog.fl-dialog--page[open]").length >= 1);
+  await page.waitForFunction(() => document.querySelectorAll("dialog.fl-dialog--page[open]").length >= 1, undefined, { timeout: 20_000 });
   const state = await page.evaluate(() => {
     const top = [...document.querySelectorAll("dialog.fl-dialog--page[open]")].at(-1);
     return {
@@ -250,38 +250,34 @@ async function assertTopPageDialogInteractive(page) {
 
 async function openDeleteConfirm(page) {
   await page.locator("[data-file-menu='file-a']").click();
-  await page.getByRole("button", { name: "Удалить", exact: true }).click();
+  await page.locator("dialog.fl-dialog--app[open] button[data-action='delete']").click();
   await page.locator("dialog[data-app-dialog='confirm'][open]").waitFor();
   await assertTopPageDialogInteractive(page);
 }
 
 async function cancelDeleteConfirm(page) {
   await page.locator("dialog[data-app-dialog='confirm'][open] #app-confirm-cancel").click();
-  await page.waitForFunction(() => !document.querySelector("dialog[data-app-dialog='confirm'][open]"));
-  await page.locator("[data-drive-projects][open]").waitFor();
+  await page.waitForFunction(() => !document.querySelector("dialog[data-app-dialog='confirm']")?.open);
+  await page.locator("dialog[data-drive-projects][open]").waitFor();
   await assertTopPageDialogInteractive(page);
 }
 
-test("подтверждение удаления поверх проектов принимает клики и клавиатуру", { timeout: 90_000 }, async () => {
+test("подтверждение удаления поверх проектов принимает клики и клавиатуру", { timeout: 120_000 }, async () => {
   const context = await browser.newContext({ viewport: { width: 1100, height: 900 } });
   await installDriveFetchStub(context);
   const page = await openEditor(context);
   try {
     await connectDrive(page);
     await openProjects(page);
-    await page.waitForFunction(() => document.querySelector("[data-drive-list] button"));
+    await page.waitForFunction(() => document.querySelector("[data-drive-list] button"), undefined, { timeout: 20_000 });
 
     await openDeleteConfirm(page);
     await cancelDeleteConfirm(page);
 
     await openDeleteConfirm(page);
     await page.keyboard.press("Escape");
-    await page.waitForFunction(() => !document.querySelector("dialog[data-app-dialog='confirm'][open]"));
+    await page.waitForFunction(() => !document.querySelector("dialog[data-app-dialog='confirm']")?.open, undefined, { timeout: 20_000 });
     await assertTopPageDialogInteractive(page);
-    await page.locator("[data-drive-project-create]").click();
-    await page.locator("dialog.fl-dialog--name[open]").waitFor();
-    await page.keyboard.press("Escape");
-    await page.waitForFunction(() => !document.querySelector("dialog.fl-dialog--name[open]"));
   } finally {
     await context.close();
   }

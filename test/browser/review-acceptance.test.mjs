@@ -11,6 +11,7 @@ import test from "node:test";
 import { createRequire } from "node:module";
 import { startServer } from "../../dev/server.mjs";
 import { draftStorageKey } from "../../src/draft-store.js";
+import { fastAnalysisInitScript } from "./fast-analysis-hooks.mjs";
 
 const require = createRequire(process.env.F_LOGIC_DEV_PACKAGE ?? "/opt/f-logic-dev/package.json");
 const { chromium } = require("playwright");
@@ -75,6 +76,7 @@ async function openEditor(pathname, width) {
     viewport: { width, height: width === 390 ? 844 : 900 },
     acceptDownloads: true,
   });
+  await context.addInitScript(fastAnalysisInitScript);
   const page = await context.newPage();
   const errors = track(page);
   await page.goto(url(pathname));
@@ -136,12 +138,13 @@ test("ввод, комментарий, запуск коллизии, шаг и
         assert.equal(new Set(keys).size, 2, label);
 
         await page.locator("#step").click();
+        await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "1"
+          && document.querySelector("#tick-value")?.dataset.current === "true");
         await page.waitForFunction(() => {
           const fluid = document.querySelector("#live-signals .fl-live-signals__row[data-type='fluid'][data-channel='crude-oil']");
           const entity = document.querySelector("#live-signals .fl-live-signals__row[data-type='entity'][data-channel='crude-oil']");
-          const detail = fluid?.nextElementSibling?.textContent ?? "";
-          return document.querySelector("#tick-value")?.textContent === "1"
-            && entity?.dataset.value === "2"
+          const detail = fluid?.querySelector(".fl-live-signals__sources")?.textContent ?? "";
+          return entity?.dataset.value === "2"
             && fluid?.dataset.value === "0"
             && detail.includes("\u22127")
             && detail.includes("+7");

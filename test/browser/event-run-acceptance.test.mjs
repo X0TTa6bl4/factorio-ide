@@ -108,7 +108,7 @@ async function expandSignal(page, signal) {
 }
 
 async function contributionRows(page, id) {
-  return page.locator(`#${id} .fl-live-signals__sources div`).evaluateAll((nodes) => nodes.map((node) => ({
+  return page.locator(`#${id}`).locator(":scope > div").evaluateAll((nodes) => nodes.map((node) => ({
     name: node.querySelector("[data-source-jump]")?.textContent ?? "",
     value: node.querySelector("dd")?.textContent ?? "",
   })));
@@ -165,7 +165,7 @@ test("контрольный прогон на 1440 и 390: индексы, но
     await page.setViewportSize({ width: 390, height: 844 });
     await showSignals(page);
     const narrowId = await expandSignal(page, "signal-A");
-    const narrow = await page.locator(`#${narrowId} .fl-live-signals__sources div`).first().evaluate((node) => {
+    const narrow = await page.locator(`#${narrowId}`).locator(":scope > div").first().evaluate((node) => {
       const name = node.querySelector("dt").getBoundingClientRect();
       const value = node.querySelector("dd").getBoundingClientRect();
       const panel = document.querySelector("#networks-column").getBoundingClientRect();

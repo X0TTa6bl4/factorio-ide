@@ -139,7 +139,7 @@ async function fillScheme(page, text) {
       && document.querySelector("#document-state")?.textContent === "Код проверен"
       && status.dataset.revision !== previous
       && document.querySelector("#step")?.disabled === false;
-  }, revision ?? "");
+  }, revision ?? "", { timeout: 120_000 });
 }
 
 async function fillEvent(page, source) {
@@ -300,6 +300,10 @@ test("сквозная приёмка рабочего пространства"
     }
 
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    await context.addInitScript(() => {
+      window.__configAnalysisNoWorker = true;
+      window.__topologyDebounceMs = 0;
+    });
     const page = await context.newPage();
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
@@ -544,8 +548,12 @@ test("сквозная приёмка рабочего пространства"
     await page.locator("#play").click();
     await page.waitForFunction(() => document.querySelector("#toolbar")?.dataset.playback === "running");
     await page.locator("[data-topbar-menu] summary").click();
-    await page.getByRole("link", { name: "Документация" }).click();
-    await page.locator("[data-docs]").waitFor();
+    const docLink = page.locator("[data-topbar-menu] a[href*='pages/docs']");
+    await docLink.waitFor({ state: "visible" });
+    const docsHref = await docLink.getAttribute("href");
+    assert.ok(docsHref);
+    await page.goto(new URL(docsHref, page.url()).href);
+    await page.waitForFunction(() => document.querySelector("[data-docs]")?.dataset.docsMounted === "true", undefined, { timeout: 60_000 });
     await page.getByRole("button", { name: "Меню" }).click();
     await page.getByRole("link", { name: "В редактор" }).click();
     await page.waitForFunction(() => document.querySelector("[data-signal-group='local']")?.getAttribute("aria-expanded") === "false"
@@ -654,6 +662,10 @@ Constant({
   signals: [{ signal: Signal.Signals.signal_A, constant: 8 }]
 })`;
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  await context.addInitScript(() => {
+    window.__configAnalysisNoWorker = true;
+    window.__topologyDebounceMs = 0;
+  });
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));

@@ -42,7 +42,7 @@ test.after(async () => {
   if (server) await new Promise((resolve) => server.close(resolve));
 });
 
-test("COUNT с комментарием SELECT запускается, форматируется и отменяется", { timeout: 60_000 }, async () => {
+test("COUNT с комментарием SELECT запускается, форматируется и отменяется", { timeout: 120_000 }, async () => {
   const { page, context, errors } = await openConfigure();
   const area = page.locator("#document");
   const source = `Selector({

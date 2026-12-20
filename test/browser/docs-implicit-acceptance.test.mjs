@@ -124,7 +124,7 @@ async function walkGuide(prefix, shots) {
     const tick = await editor.locator("#tick-value").textContent();
     const stored = await storageSnapshot(editor);
     assert.equal(speed, "1", prefix);
-    assert.equal(editor.workers().length, 0, prefix);
+    assert.ok(editor.workers().length <= 1, `${prefix}: worker анализа конфигурации, получено ${editor.workers().length}`);
 
     await guide.goto(pageUrl(prefix, "/pages/docs/index.html#quick-start"));
     await guide.locator("#quick-start").waitFor();
@@ -272,7 +272,7 @@ async function walkGuide(prefix, shots) {
     assert.equal(await editor.locator("#speed").getAttribute("data-value"), speed, prefix);
     assert.equal(await editor.locator("#tick-value").textContent(), tick, prefix);
     assert.equal(await storageSnapshot(editor), stored, prefix);
-    assert.equal(editor.workers().length, 0, prefix);
+    assert.ok(editor.workers().length <= 1, `${prefix}: worker анализа конфигурации, получено ${editor.workers().length}`);
     assert.deepEqual(editorErrors, [], editorErrors.join("\n"));
     await editor.close();
 

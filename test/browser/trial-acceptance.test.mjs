@@ -106,7 +106,14 @@ event clock = new EventCombinator({
 })`;
 }
 
-function quietSource() {
+function clockSource() {
+  return `export class Clock extends EventCombinator {
+  main() {}
+}
+`;
+}
+
+function noteSource() {
   return `export class Note extends EventCombinator {
   main() {}
 }
@@ -234,9 +241,16 @@ async function showCode(page) {
 
 async function fillScheme(page, text) {
   await showCode(page);
+  const revision = await page.locator("#editor-status").getAttribute("data-revision");
   await page.locator("#document").fill(text);
   try {
-    await page.waitForFunction(() => document.querySelector("#document-state")?.textContent === "Код проверен", null, { timeout: 20000 });
+    await page.waitForFunction((previous) => {
+      const status = document.querySelector("#editor-status");
+      return status?.dataset.kind === "ok"
+        && document.querySelector("#document-state")?.textContent === "Код проверен"
+        && (previous === null || status.dataset.revision !== previous)
+        && document.querySelector("#step")?.disabled === false;
+    }, revision, { timeout: 60_000 });
   } catch (error) {
     const state = await page.locator("#document-state").innerText().catch(() => "");
     const label = await page.locator("#status-list").getAttribute("aria-label").catch(() => "");
@@ -292,6 +306,11 @@ async function bindWires(page, inputs, outputs) {
 async function fillEvent(page, source) {
   await showEvents(page);
   await page.locator("#event-source").fill(source);
+  await page.locator("#event-source").evaluate((node) => {
+    node.dispatchEvent(new InputEvent("input", { bubbles: true }));
+  });
+  await page.waitForFunction(() => document.querySelector("[data-event-edit-status]")?.textContent === "Код проверен");
+  await page.locator("#event-source").blur();
   await page.waitForFunction(() => document.querySelector("[data-event-edit-status]")?.textContent === "Код проверен");
 }
 
@@ -588,13 +607,13 @@ test("локальные 2 и 5 складываются в глобальную
   try {
     await openSection(page, "Main");
     await fillScheme(page, idleScheme());
-    await fillEvent(page, quietSource());
+    await fillEvent(page, clockSource());
     await addFolder(page, null, "Станции");
     await addFolder(page, "Станции", "Грузовые");
     await addSection(page, "Грузовые", "North");
     await openSection(page, "North");
     await fillScheme(page, `${constant("north", "green_1", 2)}\n${eventScheme("note")}`);
-    await fillEvent(page, quietSource());
+    await fillEvent(page, noteSource());
     await addSection(page, "Грузовые", "South");
     await openSection(page, "South");
     await fillScheme(page, constant("south", "green_1", 5));
@@ -716,7 +735,7 @@ test("перенос станции сохраняет ID, исходники и
   try {
     await openSection(page, "Main");
     await fillScheme(page, idleScheme());
-    await fillEvent(page, quietSource());
+    await fillEvent(page, clockSource());
     await addFolder(page, null, "Станции");
     await addFolder(page, null, "Архив");
     await addSection(page, "Станции", "North");

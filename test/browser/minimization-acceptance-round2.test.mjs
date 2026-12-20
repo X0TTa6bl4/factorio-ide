@@ -166,7 +166,10 @@ async function writeLines(page, selector, count) {
   await page.waitForFunction(({ selector, count }) => {
     const area = document.querySelector(selector);
     const gutter = area.closest(".fl-editor")?.querySelector(".fl-editor__gutter");
-    return gutter?.textContent.split("\n").length === count;
+    if (!gutter) return false;
+    const fromData = Number(gutter.dataset.lineCount ?? 0);
+    if (fromData === count) return true;
+    return gutter.textContent.split("\n").length === count;
   }, { selector, count });
 }
 

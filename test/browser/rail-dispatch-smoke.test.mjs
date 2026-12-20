@@ -58,17 +58,25 @@ test("rail-stations-dispatcher в редакторе даёт импульсы X
     await page.waitForFunction(() => document.querySelector("#document-state")?.textContent === "Код проверен", {
       timeout: 240_000,
     });
+    const busRow = (channel) => page.locator(
+      `#live-signals .fl-live-signals__row[data-network='green_rail_bus'][data-signal='${channel}'], `
+      + `#live-signals .fl-live-signals__row[data-network='green_rail_bus'][data-channel='${channel}']`,
+    );
     const seen = { x: false, y: false };
     for (let step = 0; step < 24; step++) {
+      await page.waitForFunction(() => document.querySelector("#step")?.disabled === false);
+      const beforeTick = await page.locator("#tick-value").textContent();
       await page.locator("#step").click();
       await page.waitForFunction(() => document.querySelector("#toolbar")?.getAttribute("aria-busy") === "false");
-      if (Number(await page.locator("#tick-value").textContent()) < 1) continue;
-      if (await page.locator("#live-signals .fl-live-signals__row[data-network='green_rail_bus'][data-signal='signal-X']").count() > 0) {
-        seen.x = true;
-      }
-      if (await page.locator("#live-signals .fl-live-signals__row[data-network='green_rail_bus'][data-signal='signal-Y']").count() > 0) {
-        seen.y = true;
-      }
+      await page.waitForFunction((prev) => {
+        const node = document.querySelector("#tick-value");
+        const text = node?.textContent ?? "";
+        if (text === "—" || text === prev) return false;
+        return node?.dataset.current === "true";
+      }, beforeTick, { timeout: 120_000 });
+      if (await busRow("signal-X").count() > 0) seen.x = true;
+      if (await busRow("signal-Y").count() > 0) seen.y = true;
+      if (seen.x && seen.y) break;
     }
     assert.equal(seen.x, true, "ожидался однотиковый импульс X на green_rail_bus");
     assert.equal(seen.y, true, "ожидался однотиковый импульс Y на green_rail_bus");

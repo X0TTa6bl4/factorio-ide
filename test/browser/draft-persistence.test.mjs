@@ -13,6 +13,7 @@ import { draftStorageKey, migrationStorageKey } from "../../src/draft-store.js";
 import { layoutStorageKey } from "../../pages/configure/panel-state.js";
 import { pristineScenario } from "../../pages/event/defaults.js";
 import { APP_DIALOG_OPEN, cancelAppDialog, confirmAppDialog, followEditorLink } from "./app-dialog-helpers.mjs";
+import { fastAnalysisInitScript } from "./fast-analysis-hooks.mjs";
 
 const require = createRequire(process.env.F_LOGIC_DEV_PACKAGE ?? "/opt/f-logic-dev/package.json");
 const { chromium } = require("playwright");
@@ -492,6 +493,7 @@ async function openPersistent(dir, pathname) {
     viewport: { width: 1440, height: 900 },
     args: ["--no-sandbox", "--disable-dev-shm-usage"],
   });
+  await context.addInitScript(fastAnalysisInitScript);
   const page = context.pages()[0] ?? await context.newPage();
   const errors = trackPage(page);
   await page.goto(url(pathname));
@@ -743,6 +745,7 @@ test("старый черновик с wire сохраняется дослов�
   const scheme = `wire red_main { label: "шины" }
 Constant({ enabled: true, red_output: red_main, signals: [{ signal: Signal.Signals.signal_A, constant: 1 }] })`;
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  await context.addInitScript(fastAnalysisInitScript);
   await context.addInitScript(({ key, raw }) => {
     localStorage.setItem(key, raw);
   }, {
@@ -798,7 +801,7 @@ Constant({ enabled: true, red_output: red_main, signals: [{ signal: Signal.Signa
     await page.locator("#step").click();
     await page.waitForFunction(() => document.querySelector("#live-signals [data-network='red_1'][data-channel='signal-clock']"));
     assert.equal(await page.locator("#live-signals [data-network='green_1']").count(), 0);
-    const shared = await page.locator("#live-signals [data-network='red_1']").count();
+    const shared = await page.locator("#live-signals .fl-live-signals__row[data-network='red_1']").count();
     assert.equal(shared, 1);
     assert.equal(errors.length, 0, errors.join("\n"));
   } finally {

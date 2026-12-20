@@ -509,6 +509,12 @@ async function walkPages() {
         ));
         if (docs) {
           assert.deepEqual(names, ["В редактор", "Настройки"], `${pathname} ${width}`);
+        } else if (names.includes("Сохранить")) {
+          assert.deepEqual(
+            names,
+            ["Документация", "Проекты", "Настройки", "Сохранить", "Загрузить", "Очистить проект"],
+            `${pathname} ${width}`,
+          );
         } else {
           assert.deepEqual(names, ["Документация", "Настройки", "Проекты", "Очистить проект"], `${pathname} ${width}`);
         }

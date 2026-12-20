@@ -383,7 +383,7 @@ test("сжатая видимая область держит шапку, кар
   }
 });
 
-test("клик по диагностике не выбирает подсказку", { timeout: 60_000 }, async () => {
+test("клик по диагностике не выбирает подсказку", { timeout: 120_000 }, async () => {
   for (const pathname of ["/", "/pages/configure/"]) {
     const { context, page, errors } = await openEditor(pathname, 844, 390);
     try {

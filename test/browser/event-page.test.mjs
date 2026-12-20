@@ -589,6 +589,8 @@ test("номера строк сценария прокручиваются вм
     const area = page.locator("#script-source");
     const gutter = page.locator("#code-gutter");
     await area.fill(source);
+    await page.waitForFunction(() => Number(document.querySelector("#script-source")
+      ?.closest(".fl-editor")?.querySelector(".fl-editor__paint")?.dataset.builds) > 0);
     await area.evaluate((node) => {
       node.scrollTop = 0;
       node.scrollLeft = 0;
@@ -596,7 +598,9 @@ test("номера строк сценария прокручиваются вм
     await page.waitForFunction(() => {
       const field = document.querySelector("#script-source");
       const numbers = document.querySelector("#code-gutter");
-      return field.scrollTop < 1 && Math.abs(field.scrollTop - numbers.scrollTop) < 1;
+      return field && numbers
+        && field.scrollTop < 1
+        && Math.abs(field.scrollTop - numbers.scrollTop) < 1;
     });
     const read = () => page.evaluate(() => {
       const field = document.querySelector("#script-source");
@@ -701,7 +705,29 @@ test("номера строк сценария прокручиваются вм
       node.setRangeText(extra, node.value.length, node.value.length, "end");
       node.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertFromPaste" }));
     });
-    await page.waitForFunction(() => document.querySelector("#code-gutter").textContent.includes("\n80"));
+    await page.waitForFunction(() => Number(document.querySelector("#code-gutter")?.dataset.lineCount ?? 0) >= 80);
+    await page.evaluate(() => {
+      const field = document.querySelector("#script-source");
+      const gutter = document.querySelector("#code-gutter");
+      const lineIndex = 79;
+      let start = 0;
+      for (let index = 0; index < lineIndex; index += 1) {
+        const next = field.value.indexOf("\n", start);
+        if (next < 0) break;
+        start = next + 1;
+      }
+      field.setSelectionRange(start, start);
+      field.focus();
+      const lineHeight = Number.parseFloat(getComputedStyle(field).lineHeight) || 20;
+      field.scrollTop = Math.max(0, lineIndex * lineHeight - field.clientHeight / 2);
+      gutter.scrollTop = field.scrollTop;
+      field.dispatchEvent(new Event("scroll", { bubbles: true }));
+    });
+    await page.waitForFunction(() => {
+      const gutter = document.querySelector("#code-gutter");
+      const lines = (gutter?.textContent ?? "").split("\n");
+      return lines.some((line) => line.trim() === "80");
+    });
     assertSync(await read(), "paste");
     await area.fill(beforePaste);
     await area.focus();
