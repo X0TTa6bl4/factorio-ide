@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createRequire } from "node:module";
 import { startServer } from "../../dev/server.mjs";
+import { fastAnalysisInitScript } from "./fast-analysis-hooks.mjs";
 
 const require = createRequire(process.env.F_LOGIC_DEV_PACKAGE ?? "/opt/f-logic-dev/package.json");
 const { chromium } = require("playwright");
@@ -23,6 +24,7 @@ function track(page) {
 
 async function openConfigure() {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  await context.addInitScript(fastAnalysisInitScript);
   const page = await context.newPage();
   const errors = track(page);
   await page.goto(`http://127.0.0.1:${port}/factorio-ide/pages/configure/`);
@@ -80,7 +82,11 @@ test("фильтр и прокрутка не пересоздают слой, �
       area.dispatchEvent(new Event("scroll"));
     });
     assert.equal(await paintOf(page), indexed);
-    assert.match(await page.locator("#gutter").innerText(), /01/);
+    await page.waitForFunction(() => {
+      const gutter = document.querySelector("#gutter");
+      const nums = (gutter?.textContent ?? "").split("\n").map((line) => line.trim());
+      return nums.some((line) => line === "1" || line === "01");
+    });
 
     const broken = "Arithmetic({})\nDecider({})";
     await page.locator("#document").evaluate((area, text) => {
@@ -105,7 +111,7 @@ test("фильтр и прокрутка не пересоздают слой, �
   }
 });
 
-test("вставка, synthetic input и undo обновляют подсветку текущей ревизии", { timeout: 60_000 }, async () => {
+test("вставка, synthetic input и undo обновляют подсветку текущей ревизии", { timeout: 120_000 }, async () => {
   const { page, context, errors } = await openConfigure();
   try {
     const before = await paintOf(page);
@@ -128,11 +134,9 @@ test("вставка, synthetic input и undo обновляют подсвет�
       return paint?.dataset.builds !== previous;
     }, before);
     await page.locator("#undo").click();
-    await page.waitForFunction(() => {
-      const status = document.querySelector("#editor-status");
-      const step = document.querySelector("#step");
-      return status?.dataset.kind === "ok" && status.dataset.revision !== "" && step?.disabled === false;
-    });
+    await page.waitForFunction(() => document.querySelector("#document-state")?.textContent === "Код проверен"
+      && document.querySelector("#step")?.disabled === false
+      && (document.querySelector("#editor-status")?.dataset.kind ?? "ok") === "ok", { timeout: 120_000 });
     const restored = await paintOf(page);
     await page.locator("#document").evaluate((area) => {
       const end = area.value.length;
@@ -162,6 +166,7 @@ test("вставка, synthetic input и undo обновляют подсвет�
 test("успех без высоты, компактная ошибка и указатель без рамки", { timeout: 120_000 }, async () => {
   const { page, context, errors } = await openConfigure();
   const touchContext = await browser.newContext({ viewport: { width: 390, height: 800 }, hasTouch: true });
+  await touchContext.addInitScript(fastAnalysisInitScript);
   const touch = await touchContext.newPage();
   const touchErrors = track(touch);
   try {

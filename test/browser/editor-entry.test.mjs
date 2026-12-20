@@ -79,7 +79,7 @@ test("прямое открытие сохраняет адрес, query, hash �
         assert.equal(new URL(brand, page.url()).pathname.endsWith("/index.html"), true, pathname);
         assert.equal(new URL(docs, page.url()).pathname.endsWith("/pages/docs/index.html"), true, pathname);
         const styles = await page.locator('link[rel="stylesheet"]').evaluateAll((nodes) => nodes.map((node) => node.href));
-        assert.equal(styles.length, 3, pathname);
+        assert.equal(styles.length, 4, pathname);
         assert.equal(errors.length, 0, errors.join("\n"));
       } finally {
         await page.close();

@@ -96,6 +96,7 @@ async function main() {
     .filter(() => phase === "all" || phase === "events");
 
   const viewports = [
+    { width: 1440, wrap: false, height: 900 },
     { width: 1024, wrap: false, height: 900 },
     { width: 1024, wrap: true, height: 900 },
     { width: 390, wrap: true, height: 700 },

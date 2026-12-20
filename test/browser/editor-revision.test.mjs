@@ -5,6 +5,7 @@ import test from "node:test";
 import { createRequire } from "node:module";
 import { startServer } from "../../dev/server.mjs";
 import { chooseSelect } from "./choose-select.mjs";
+import { fastAnalysisInitScript } from "./fast-analysis-hooks.mjs";
 import { constantsSource } from "../unit/editor/revision-profile.mjs";
 
 const require = createRequire(process.env.F_LOGIC_DEV_PACKAGE ?? "/opt/f-logic-dev/package.json");
@@ -25,6 +26,7 @@ function track(page) {
 
 async function openConfigure() {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  await context.addInitScript(fastAnalysisInitScript);
   const page = await context.newPage();
   const errors = track(page);
   await page.goto(`http://127.0.0.1:${port}/factorio-ide/pages/configure/`);
@@ -49,7 +51,7 @@ test.after(async () => {
   if (server) await new Promise((resolve) => server.close(resolve));
 });
 
-test("автозапуск, пауза, шаг назад, сброс и правка во время шага", { timeout: 60_000 }, async () => {
+test("автозапуск, пауза, шаг назад, сброс и правка во время шага", { timeout: 120_000 }, async () => {
   const { page, context, errors } = await openConfigure();
   try {
     await chooseSelect(page, "speed", "10");

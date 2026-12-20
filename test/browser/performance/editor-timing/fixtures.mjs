@@ -9,6 +9,14 @@ export function lineCount(text) {
   return text.trimEnd().split("\n").length;
 }
 
+/** Одна логическая строка на элемент; для замера ~4800 строк без 6× раздувания. */
+export function schemeLogicalLines(count) {
+  if (!Number.isInteger(count) || count < 1) {
+    throw new Error("Число строк должно быть целым от 1");
+  }
+  return `${Array.from({ length: count }, (_, index) => `// synthetic line ${index}`).join("\n")}\n`;
+}
+
 export function schemeCombinators(count) {
   if (!Number.isInteger(count) || count < 1) {
     throw new Error("Число комбинаторов должно быть целым от 1");

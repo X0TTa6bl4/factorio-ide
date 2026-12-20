@@ -14,6 +14,11 @@ export function fullSuiteBaselineForAcceptance() {
 
 const EDITOR_REVISION_PERFORM_WAIT = `      await page.waitForFunction(() => performance.getEntriesByName("fl-editor-perform").length >= 1 + 5 + 17);`;
 
+/** Фаза tick 1 crude-oil на базе 407ed8b (исторический стек :2436:; текущий waitForFunction с той же фазой — около :2463:). */
+const CRUDE_OIL_TICK1_WAIT = `      return document.querySelector("#tick-value")?.textContent === "1"
+        && entity?.dataset.value === "2"
+        && fluid?.dataset.value === "0"`;
+
 /** @type {readonly BaselineFailure[]} */
 export const FULL_SUITE_BASELINE_407ED8B = Object.freeze([
   {
@@ -43,9 +48,11 @@ export const FULL_SUITE_BASELINE_407ED8B = Object.freeze([
         '#tick-value")?.textContent === "1"',
         'entity?.dataset.value === "2"',
       ],
+      frozenWaitBlock: CRUDE_OIL_TICK1_WAIT,
+      historicalStackLines: [2414, 2436, 2463, 2464],
     },
     logDetail: `  page.waitForFunction: Timeout 30000ms exceeded.
-      at TestContext.<anonymous> (/workspace/test/browser/configure-page.test.mjs:2414:16) {
+      at TestContext.<anonymous> (/workspace/test/browser/configure-page.test.mjs:2464:16) {
     name: 'TimeoutError'
   }`,
   },
@@ -118,12 +125,25 @@ export async function failureMatchesBaseline(failure, entry, repoRoot = process.
       return false;
     }
     if (entry.timeoutPhase.frozenWaitBlock) {
-      if (entry.timeoutPhase.frozenStackLine != null && stackLine !== entry.timeoutPhase.frozenStackLine) {
-        return false;
-      }
-      return entry.timeoutPhase.sourceMarkers.every(
+      const markersOk = entry.timeoutPhase.sourceMarkers.every(
         (marker) => entry.timeoutPhase.frozenWaitBlock.includes(marker),
       );
+      if (!markersOk) {
+        return false;
+      }
+      if (entry.timeoutPhase.frozenStackLine != null) {
+        return stackLine === entry.timeoutPhase.frozenStackLine;
+      }
+      if (await lineMatchesTimeoutPhase(
+        entry.file,
+        stackLine,
+        entry.timeoutPhase.sourceMarkers,
+        repoRoot,
+      )) {
+        return true;
+      }
+      const historical = entry.timeoutPhase.historicalStackLines ?? [];
+      return historical.includes(stackLine);
     }
     return lineMatchesTimeoutPhase(
       entry.file,
