@@ -1,13 +1,13 @@
 {
   "task": "0007-incremental-network-topology",
-  "captured": "2026-12-17T21:50:41.505Z",
+  "captured": "2026-12-19T13:33:13.257Z",
   "debounceMs": 1000,
   "node": {
     "whitespacePasses": 22,
     "whitespace": {
       "syncMs": {
-        "median": 79.1,
-        "p95": 181.2,
+        "median": 58.2,
+        "p95": 148.4,
         "n": 9
       },
       "inspectWork": {
@@ -34,13 +34,13 @@
     "spaceInput": {
       "debounce1000": {
         "handlerMs": {
-          "median": 1803.1,
-          "p95": 1839.9,
+          "median": 1787.8,
+          "p95": 1837.8,
           "n": 9
         },
         "renderMsAfterSilence": {
-          "median": 51.2,
-          "p95": 69.7,
+          "median": 26.4,
+          "p95": 39.9,
           "n": 9
         },
         "inspectWork": {
@@ -61,13 +61,13 @@
       },
       "debounce0": {
         "handlerMs": {
-          "median": 183.3,
-          "p95": 283.7,
+          "median": 217.1,
+          "p95": 250.6,
           "n": 9
         },
         "renderMsAfterSilence": {
-          "median": 35.5,
-          "p95": 111.1,
+          "median": 35.1,
+          "p95": 44.2,
           "n": 9
         },
         "inspectWork": {
@@ -90,13 +90,13 @@
     "portChange": {
       "debounce1000": {
         "handlerMs": {
-          "median": 1661.8,
-          "p95": 1694.1,
+          "median": 1659.2,
+          "p95": 1694.2,
           "n": 9
         },
         "renderMsAfterSilence": {
-          "median": 38.1,
-          "p95": 58.6,
+          "median": 25.7,
+          "p95": 37.3,
           "n": 9
         },
         "topologyRecalc": {
@@ -108,23 +108,23 @@
       },
       "debounce0": {
         "handlerMs": {
-          "median": 179,
-          "p95": 186.1,
+          "median": 218.1,
+          "p95": 243.2,
           "n": 9
         },
         "renderMsAfterSilence": {
-          "median": 32.1,
-          "p95": 36.9,
+          "median": 29.4,
+          "p95": 53.3,
           "n": 9
         },
         "topologyRecalc": {
-          "median": 4,
-          "p95": 4,
+          "median": 1,
+          "p95": 1,
           "n": 9
         },
         "networkBlocksAtLeastInitial": true
       }
     }
   },
-  "delayRule": "Задержка 1 с: пробелы не растят inspectSectionsWork; серия смен порта при debounce 1000мс даёт меньше topologyRecalc, чем при debounce 0; метрики renderMsAfterSilence — после тишины; DOM `#live-signals [data-signal-body] .fl-network-block` стабилен в sync-mode. Browser-прогон с __configAnalysisNoWorker (Worker не клонирует часть inspected)."
+  "delayRule": "Задержка 1 с: пробелы не растят inspectSectionsWork; серия смен порта при debounce 1000мс даёт меньше topologyRecalc, чем при debounce 0; метрики renderMsAfterSilence — после тишины; DOM `#live-signals [data-signal-body] .fl-network-block` стабилен в sync-mode."
 }
