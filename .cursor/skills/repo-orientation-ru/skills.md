@@ -7,6 +7,8 @@
 | Выполнить описанную задачу | `work-orchestrator-ru` |
 | Запустить очередь Composer 2.5 Standard с ревью Grok | `sequential-task-launch` |
 | Разделить модель, сценарий и адаптеры | `layered-modules-architecture-ru` |
+| Изоляция UI, виджеты, каталог и демонстрационные состояния | [ui-development-ru](../ui-development-ru/SKILL.md) |
+| Уровни тестов, контракты, миграция проверок и измерения | [testing-ru](../testing-ru/SKILL.md) |
 | Исправить конкретный провал CI или теста | `ci-failure-fix` |
 | Структурное ревью | `thermo-nuclear-code-quality-review` |
 | Документация модуля и контрактов | `module-contract-docs-ru` |

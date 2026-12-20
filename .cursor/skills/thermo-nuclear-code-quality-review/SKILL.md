@@ -9,6 +9,12 @@ Use this skill for an unusually strict review focused on implementation quality,
 
 Above all, this skill should push the reviewer to be **ambitious** about code structure. Do not merely identify local cleanup opportunities. Actively search for "code judo" moves: restructurings that preserve behavior while making the implementation dramatically simpler, smaller, more direct, and more elegant.
 
+## Module boundaries in f logic
+
+For a migration, read the relevant [architecture rules](../layered-modules-architecture-ru/SKILL.md) and the parent epic’s current scope. Trace one write and its publication. Check ownership, dependency direction, hidden coupling through global state, stale replies and cleanup. Flag duplicated semantics in views, analysis triggered by painting, repeated project scans and permanent transitional adapters. Require evidence of impact and identify the smallest correction within scope.
+
+Check [UI isolation](../ui-development-ru/SKILL.md) and [test coverage](../testing-ru/SKILL.md). Verify that the app, catalog and isolated test mount the same widget, real producers and fixtures satisfy contracts, and the correct Worker mode and counters are observed. Review the mapping from retired tests to replacement behavior. During a read-only review, report findings without editing files.
+
 ## Core Prompt
 
 Start from this baseline:
