@@ -10,7 +10,8 @@ import {
   identityFromDraft,
 } from "../../src/project-identity.js";
 import { declareDraftNetwork, findTreeNode, focusDraftSection, normalizeDraftSnapshot } from "../../src/project-sections.js";
-import { attachSectionDeclarations, attachSectionScenario, countProjectSections, createSectionRun, previewSectionWires, projectEventCatalog, sectionSourceKey, stabilizeNetworkRecords, treeSectionLayoutKey } from "../../src/section-compile.js";
+import { checkConfiguration } from "../../src/config-check.js";
+import { attachSectionDeclarations, attachSectionScenario, countProjectSections, createSectionRun, inspectSections, projectEventCatalog, resetInspectSectionsMemo, schemeRevisionKey, sectionSourceKey, stabilizeNetworkRecords, treeSectionLayoutKey } from "../../src/section-compile.js";
 import { createConfigAnalysisHost } from "../../src/config-analysis-host.js";
 import { createEditorTopologyPlanner, wirePlanFromTopology } from "../../src/incremental-topology.js";
 import { editorTopologyForRevision } from "../../src/editor-topology.js";
@@ -29,7 +30,7 @@ import { RuntimeError } from "../../src/errors.js";
 import { compileBoundSources, compileDeclarationModule, formatDiagnostic, readTimeoutMs } from "../../src/event-script.js";
 import { parseEventDeclarations } from "../../src/event-declarations.js";
 import { createScenarioBook, readEventSettings } from "../../src/scenario-book.js";
-import { browserDraftAccess } from "../browser-storage.js";
+import { browserDraftAccess, removeLegacySessionDraft } from "../browser-storage.js";
 import { mountCaretComplete } from "../caret-complete.js";
 import { mountCodePaint, paintConfiguration } from "../code-paint.js";
 import { createPlayback, intervalForSpeed, paintPlaybackButton } from "../debugger/playback.js";
@@ -56,6 +57,10 @@ import { installDriveProjectSync } from "../drive-project-sync-browser.js";
 import { installDriveProjectsDialog } from "../drive-projects-dialog.js";
 import { mountEditorProjectChrome } from "../editor-project-chrome.js";
 import { identityAfterDriveOpen } from "../../src/drive-open-identity.js";
+import {
+  createConfigureNavigationOpenPort,
+  createConfigurePageNavigationHost,
+} from "../../src/modules/navigation/infrastructure/browser-open-port.mjs";
 
 const engineHref = new URL("../../src/index.js", import.meta.url).href;
 const storageAccess = browserDraftAccess(window);
@@ -103,12 +108,16 @@ const editor = createConfigurationEditor({
   text: sections.scheme,
   formats: openedPreferences.preferences.formats,
 });
-editor.setWireScope(() => {
-  const snapshot = wireSnapshot();
-  if (source.value === editor.text) topologyPlanner.sync(snapshot);
-  const plan = editorWirePlan();
+function publishedWirePlan() {
+  return editorWirePlan();
+}
+
+function publishedWireScope(snapshot = wireSnapshot()) {
+  const plan = publishedWirePlan();
   return projectWireScope(snapshot, sections.active, plan ? { plan } : {});
-});
+}
+
+editor.setWireScope(() => publishedWireScope(wireSnapshot()));
 editor.setSectionContext(() => {
   const node = findTreeNode(sections.tree, sections.active);
   return {
@@ -124,6 +133,29 @@ const configAnalysis = createConfigAnalysisHost(
     ? { worker: false, engineHref }
     : { engineHref },
 );
+editor.setAnalysisHost(configAnalysis);
+editor.setAnalysisAppliedListener(() => {
+  if (source.value !== editor.text) return;
+  const view = projectView(editor.view());
+  paintEditorSurface();
+  renderPlaybackControls(view);
+});
+let publishedProjectRevision = "";
+let publishedProjectGraphKey = "";
+let publishedProjectToken = "";
+let publishedProjectDiagnostics = [];
+const projectAnalysisMetrics = {
+  topologyRecalc: () => topologyPlanner.recalcCount,
+  pendingTopology: () => Boolean(topologyDelay) || Boolean(topologyPlanner.pendingRevision()),
+};
+if (typeof document !== "undefined") {
+  document.__flProjectAnalysisMetrics = projectAnalysisMetrics;
+  document.__configAnalysis = configAnalysis;
+}
+
+function editorProjectToken() {
+  return `${editor.revision}\0${sections.active}\0${treeSectionLayoutKey(sections.tree)}\0${workbenchRevision}`;
+}
 const TOPOLOGY_DEBOUNCE_OVERRIDE = typeof window !== "undefined" ? window.__topologyDebounceMs : undefined;
 const TOPOLOGY_DEBOUNCE_MS = TOPOLOGY_DEBOUNCE_OVERRIDE !== undefined
   && TOPOLOGY_DEBOUNCE_OVERRIDE !== null
@@ -134,6 +166,7 @@ let topologyDelay = null;
 let topologySerial = 0;
 let topologySyncMode = "full";
 let renderEditorTopo = null;
+let projectSchemeKey = "";
 let projectIssues = [];
 let networkIssueKey = "";
 let networkIssues = [];
@@ -222,6 +255,13 @@ let pendingLive = "";
 let announceTimer = 0;
 let codePaint = () => {};
 let indexNote = "";
+const schemePaintOptions = { globalNames: [], indexes: [], expandIndexViewport: "near" };
+
+function syncSchemePaintOptions(snapshot = wireSnapshot()) {
+  schemePaintOptions.globalNames = publishedWireScope(snapshot).shared.map((item) => item.name);
+  schemePaintOptions.indexes = visibleIndexMarks();
+  schemePaintOptions.expandIndexViewport = runningPublication() ? "full" : "near";
+}
 source.value = editor.text;
 
 const playback = createPlayback({
@@ -234,7 +274,16 @@ const playback = createPlayback({
     return { cancel() { clearTimeout(id); } };
   },
   interval: () => intervalForSpeed(speed.value),
-  onChange: render,
+  onChange() {
+    if (playback.mode === "running" && document.hidden) {
+      playback.pause();
+    }
+    if (heldSchemeSerial !== null || schemeRunInvalidated) {
+      renderPlaybackControls();
+      return;
+    }
+    render();
+  },
 });
 bindPlaybackLeave(playback);
 
@@ -254,6 +303,28 @@ function wireSnapshot() {
   return snapshot;
 }
 
+function projectWirePlanStamp(snapshot) {
+  let draft = snapshot;
+  if (Array.isArray(snapshot?.tree)) draft = stabilizeNetworkRecords(structuredClone(snapshot)) ?? snapshot;
+  const inspected = inspectSections(draft, { profile: "base" });
+  return (inspected.plan?.wires ?? [])
+    .map((wire) => `${wire.color}/${wire.name}:${wire.scope}:${wire.ownerSectionId ?? wire.sectionId ?? ""}`)
+    .sort()
+    .join("\n");
+}
+
+function inspectSnapshotForWireIssues() {
+  const book = scenarioBook ? scenarioBook.persistent() : sections.book;
+  const snapshot = {
+    scheme: editor.text,
+    scenario: eventScenarioForSnapshot(),
+    active: sections.active,
+    tree: sections.tree,
+  };
+  if (book) snapshot.book = book;
+  return normalizeDraftSnapshot(snapshot) ?? snapshot;
+}
+
 function eventSectionNames() {
   return projectEventCatalog(wireSnapshot()).sections.map((section) => section.name);
 }
@@ -266,9 +337,58 @@ function eventAddressCatalog() {
   return projectEventCatalog({ ...snapshot, scenario });
 }
 
+function activeCatalog() {
+  return catalogForSection(editor.text, scenarioBook?.persistent());
+}
+
+function pruneBookToScheme(book, schemeText) {
+  if (!book || !Array.isArray(book.blocks) || typeof schemeText !== "string") return book;
+  const events = catalogForSection(schemeText, book).events ?? [];
+  if (events.length === 0) return book.blocks.length === 0 ? book : { ...book, blocks: [] };
+  const names = new Set(events.map((event) => event.name));
+  const ids = new Set(events.map((event) => event.id));
+  const blocks = book.blocks.filter((block) => names.has(block.name) || ids.has(block.id));
+  if (blocks.length === book.blocks.length) return book;
+  return { ...book, blocks };
+}
+
+function pruneTreeBooks(nodes) {
+  if (!Array.isArray(nodes)) return nodes;
+  return nodes.map((node) => {
+    let next = node;
+    if ((node.type === "section" || node.type === "global-section") && node.book && typeof node.scheme === "string") {
+      const book = pruneBookToScheme(node.book, node.scheme);
+      if (book !== node.book) next = { ...node, book };
+    }
+    if (Array.isArray(node.children)) {
+      const children = pruneTreeBooks(node.children);
+      if (children !== node.children) next = next === node ? { ...node, children } : { ...next, children };
+    }
+    return next;
+  });
+}
+
+function catalogForSection(schemeText, book) {
+  const base = catalog();
+  if (typeof schemeText !== "string" || schemeText === "") return base;
+  const checked = checkConfiguration(schemeText, "base");
+  if (checked.diagnostics?.length > 0 || !Array.isArray(checked.prepared)) return base;
+  const names = checked.prepared
+    .filter((item) => item.kind === "event" && typeof item.name === "string" && item.name !== "")
+    .map((item) => item.name);
+  if (names.length === 0) return base;
+  const events = names.map((name) => {
+    const block = book?.blocks?.find((item) => item.name === name);
+    const indexed = base.events.find((item) => item.name === name);
+    const id = block?.id ?? indexed?.id;
+    return typeof id === "string" && id !== "" ? { id, name } : null;
+  }).filter(Boolean);
+  return events.length > 0 ? { ...base, events } : base;
+}
+
 function catalog() {
   const index = editor.index();
-  const scope = projectWireScope(wireSnapshot(), sections.active);
+  const scope = publishedWireScope(wireSnapshot());
   const networks = index.networks.map((network) => ({ id: network.id, name: network.name, color: network.color }));
   const seen = new Set(networks.map((network) => network.id));
   const named = new Set(networks.map((network) => network.name));
@@ -321,15 +441,116 @@ function catalog() {
   };
 }
 
+function eventScenarioForSnapshot() {
+  if (!eventUi) return sections.scenario ?? pristineScenario();
+  const snap = eventUi.scenarioSnapshot();
+  const schemeEvents = catalogForSection(editor.text, scenarioBook?.persistent()).events ?? [];
+  if (workPrimary === "events") {
+    const picked = scenarioBook?.selected();
+    if (
+      schemeEvents.length > 0
+      && picked
+      && typeof picked.source === "string"
+      && picked.source !== ""
+      && snap.source === ""
+    ) {
+      return { ...snap, source: picked.source };
+    }
+    return snap;
+  }
+  const selected = scenarioBook?.selected();
+  if (
+    schemeEvents.length > 0
+    && selected
+    && typeof selected.source === "string"
+    && selected.source !== ""
+  ) {
+    return { ...snap, source: selected.source };
+  }
+  const legacy = sections.scenario?.source;
+  if (
+    schemeEvents.length > 0
+    && typeof legacy === "string"
+    && legacy !== ""
+    && snap.source === ""
+  ) {
+    return { ...snap, source: legacy };
+  }
+  return snap;
+}
+
+function syncEventFormFromBook() {
+  if (!scenarioBook || !eventUi || workPrimary !== "events") return;
+  const picked = scenarioBook.selected();
+  if (!picked || typeof picked.source !== "string" || picked.source === "") return;
+  if (eventUi.source.value !== "") return;
+  eventWriting = true;
+  eventUi.showSource(picked.source);
+  eventWriting = false;
+}
+
+function rememberEventSourceInBook() {
+  if (!scenarioBook || !eventUi) return;
+  const picked = scenarioBook.selected();
+  if (!picked) return;
+  const text = eventUi.source.value;
+  if (typeof text === "string") scenarioBook.setSource(picked.id, text);
+}
+
+function mergeBookSourcesFromTree() {
+  if (!scenarioBook || !sections.active || typeof editor.text !== "string") return;
+  const stored = findTreeNode(sections.tree, sections.active)?.book;
+  if (!stored || !Array.isArray(stored.blocks)) return;
+  const events = catalogForSection(editor.text, stored).events ?? [];
+  if (events.length === 0) return;
+  const linkedNames = new Set(events.map((event) => event.name));
+  const linkedIds = new Set(events.map((event) => event.id));
+  for (const saved of stored.blocks) {
+    if (!saved || typeof saved.source !== "string" || saved.source === "") continue;
+    if (!linkedNames.has(saved.name) && !linkedIds.has(saved.id)) continue;
+    const live = scenarioBook.persistent().blocks.find((item) => item.id === saved.id
+      || (item.name && saved.name && item.name === saved.name));
+    if (!live || (typeof live.source === "string" && live.source !== "")) continue;
+    scenarioBook.setSource(live.id, saved.source);
+  }
+}
+
 function currentSnapshot() {
-  if (scenarioBook && eventUi) scenarioBook.consumeForm(eventUi.scenarioSnapshot());
+  if (scenarioBook && eventUi) {
+    mergeBookSourcesFromTree();
+    rememberEventSourceInBook();
+    syncEventFormFromBook();
+    scenarioBook.consumeForm(eventUi.scenarioSnapshot(), { includeSource: workPrimary === "events" });
+  }
   const patch = {
     scheme: editor.text,
-    scenario: eventUi ? eventUi.scenarioSnapshot() : (sections.scenario ?? pristineScenario()),
+    scenario: eventScenarioForSnapshot(),
     active: sections.active,
-    tree: sections.tree,
+    tree: pruneTreeBooks(sections.tree),
   };
-  if (scenarioBook) patch.book = scenarioBook.persistent();
+  if (scenarioBook) {
+    patch.book = pruneBookToScheme(scenarioBook.persistent(), editor.text);
+    const storedNode = findTreeNode(patch.tree, sections.active);
+    const storedBook = storedNode?.book;
+    if (storedBook && Array.isArray(storedBook.blocks) && Array.isArray(patch.book?.blocks)) {
+      for (const block of patch.book.blocks) {
+        if (typeof block.source === "string" && block.source !== "") continue;
+        const saved = storedBook.blocks.find((item) => item.id === block.id)
+          ?? (block.name ? storedBook.blocks.find((item) => item.name === block.name) : null);
+        if (saved && typeof saved.source === "string" && saved.source !== "") block.source = saved.source;
+      }
+    }
+    const blocks = patch.book?.blocks ?? [];
+    const schemeEvents = catalogForSection(editor.text, patch.book).events ?? [];
+    if (
+      schemeEvents.length > 0
+      && blocks.length === 1
+      && typeof blocks[0]?.source === "string"
+      && blocks[0].source !== ""
+    ) {
+      patch.scenario = { ...patch.scenario, source: blocks[0].source };
+    }
+  }
   const next = normalizeDraftSnapshot(patch) ?? sections;
   sections = next;
   const snapshot = {
@@ -363,46 +584,78 @@ function projectIssuesCacheKey(snapshot) {
   return `${sectionSourceKey(snapshot)}\u0000${treeSectionLayoutKey(snapshot?.tree)}`;
 }
 
+function isWireScopeDiagnostic(item) {
+  return item?.code === "unknown-network" || item?.code === "undeclared-global-network";
+}
+
+function publishedWireDiagnostics() {
+  if (publishedProjectToken === "" || editorProjectToken() !== publishedProjectToken) {
+    if (publishedProjectGraphKey !== ""
+      && topologyPlanner.current?.graphKey === publishedProjectGraphKey) {
+      return publishedProjectDiagnostics;
+    }
+    return [];
+  }
+  return publishedProjectDiagnostics;
+}
+
+function ingestPublishedInspection(revision, inspected, graphKey = topologyPlanner.current?.graphKey ?? "") {
+  publishedProjectRevision = revision;
+  publishedProjectGraphKey = (graphKey || topologyPlanner.current?.graphKey) ?? "";
+  publishedProjectToken = editorProjectToken();
+  publishedProjectDiagnostics = Array.isArray(inspected?.diagnostics) ? inspected.diagnostics : [];
+  if (source.value !== editor.text) return;
+  issueKey = editorProjectToken();
+  projectIssues = publishedProjectDiagnostics;
+  networkIssueKey = "";
+}
+
 function activeNetworkIssues() {
-  const snapshot = wireSnapshot();
-  const key = `${sections.active}\u0000${projectIssuesCacheKey(snapshot)}`;
+  const key = editorProjectToken();
   if (key === networkIssueKey) return networkIssues;
   networkIssueKey = key;
-  networkIssues = previewSectionWires(snapshot).diagnostics.filter((item) => (
-    item.sectionId === sections.active && (
-      item.code === "unknown-network" || item.code === "undeclared-global-network"
-    )
+  networkIssues = publishedWireDiagnostics().filter((item) => (
+    item.sectionId === sections.active && isWireScopeDiagnostic(item)
   ));
   return networkIssues;
 }
 
 function projectDiagnostics(view) {
-  const snapshot = wireSnapshot();
   const localItems = activeNetworkIssues();
   for (const item of projectIssues) {
     if (item.sectionId !== sections.active) continue;
-    if (item.code !== "undeclared-global-network" && item.code !== "unknown-network") continue;
+    if (!isWireScopeDiagnostic(item)) continue;
     if (localItems.some((entry) => entry.code === item.code && entry.message === item.message)) continue;
     localItems.push(item);
   }
   const local = localItems.map((item) => ({ ...item, home: false, revision: view.revision }));
   const merged = [...view.diagnostics, ...local];
   const seen = new Set(merged.map((item) => `${item.code}\u0000${item.sectionId ?? ""}\u0000${item.message}`));
-  for (const item of previewSectionWires(snapshot).diagnostics) {
-    if (item.code !== "undeclared-global-network" && item.code !== "unknown-network") continue;
-    const key = `${item.code}\u0000${item.sectionId ?? ""}\u0000${item.message}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
+  for (const item of publishedWireDiagnostics()) {
+    if (!isWireScopeDiagnostic(item)) continue;
+    const wireKey = `${item.code}\u0000${item.sectionId ?? ""}\u0000${item.message}`;
+    if (seen.has(wireKey)) continue;
+    seen.add(wireKey);
     merged.push({ ...item, home: false, revision: view.revision });
   }
-  if (!manySections()) return merged;
+  if (!manySections()) {
+    const inspected = inspectSections(inspectSnapshotForWireIssues(), { profile: "base", engineHref });
+    for (const item of inspected.diagnostics ?? []) {
+      if (!isWireScopeDiagnostic(item)) continue;
+      const wireKey = `${item.code}\u0000${item.sectionId ?? ""}\u0000${item.message}`;
+      if (seen.has(wireKey)) continue;
+      seen.add(wireKey);
+      merged.push({ ...item, home: false, revision: view.revision });
+    }
+    return merged;
+  }
   const foreign = projectIssues
     .filter((item) => item.sectionId && item.sectionId !== sections.active)
     .map((item) => ({ ...item, home: false, revision: view.revision }));
   for (const item of foreign) {
-    const key = `${item.code}\u0000${item.sectionId ?? ""}\u0000${item.message}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
+    const wireKey = `${item.code}\u0000${item.sectionId ?? ""}\u0000${item.message}`;
+    if (seen.has(wireKey)) continue;
+    seen.add(wireKey);
     merged.push(item);
   }
   return merged;
@@ -476,12 +729,16 @@ function restorePlace(id) {
 
 function reloadScenario(snapshot) {
   if (!scenarioBook) return;
+  if (typeof snapshot.scheme === "string") showEditorText(snapshot.scheme);
+  const node = findTreeNode(snapshot.tree, snapshot.active);
+  const book = pruneBookToScheme(node?.book ?? snapshot.book, snapshot.scheme);
   const opened = scenarioBook.open({
-    stored: Boolean(snapshot.book),
+    stored: Boolean(book),
     scenario: snapshot.scenario,
-    book: snapshot.book,
-    catalog: catalog(),
+    book,
+    catalog: catalogForSection(snapshot.scheme, book),
   });
+  mergeBookSourcesFromTree();
   if (opened?.form && eventUi) eventUi.applyRunState(opened.form);
 }
 
@@ -497,6 +754,27 @@ function adoptSnapshot(next) {
   if (!next) return false;
   const moving = next.active !== sections.active;
   if (moving) rememberPlace(sections.active);
+  if (manySections()) {
+    const merged = normalizeDraftSnapshot(next) ?? next;
+    const revisionBefore = schemeRevisionKey(currentSnapshot());
+    const revisionAfter = schemeRevisionKey(merged);
+    const stampBefore = projectWirePlanStamp(currentSnapshot());
+    const stampAfter = projectWirePlanStamp(merged);
+    if (revisionBefore !== revisionAfter || stampBefore !== stampAfter) {
+      resetInspectSectionsMemo();
+      if (projectRun.publication) {
+        projectRun.retire();
+      } else {
+        projectRun.abandon();
+      }
+      stopPlayback();
+      projectSchemeKey = "";
+      topologySyncMode = "full";
+      renderEditorTopo = null;
+      openSignals.clear();
+      openNetworkLinks.clear();
+    }
+  }
   sections = next;
   showEditorText(next.scheme);
   if (moving) {
@@ -520,6 +798,7 @@ function showProjectSection(id, { jump = false } = {}) {
   showEditorText(focused.scheme);
   reloadScenario(focused);
   eventWorkbench?.forgetBlock();
+  if (runningPublication()) topologySyncMode = "full";
   render();
   storeDraft();
   if (!jump) restorePlace(focused.active);
@@ -528,12 +807,20 @@ function showProjectSection(id, { jump = false } = {}) {
 
 function storeDraft() {
   const snapshot = currentSnapshot();
-  if (manySections(snapshot) && projectRun.sourceKey && projectRun.sourceKey !== sectionSourceKey(snapshot)) {
+  if (manySections(snapshot) && projectRun.publication) {
+    const schemeKey = schemeRevisionKey(snapshot);
+    if (projectSchemeKey && schemeKey !== projectSchemeKey) {
+      projectRun.retire();
+      stopPlayback();
+      projectSchemeKey = "";
+    }
+  } else if (manySections(snapshot) && projectRun.sourceKey && projectRun.sourceKey !== sectionSourceKey(snapshot)) {
     projectRun.retire();
     stopPlayback();
   }
   workbenchRevision += 1;
   const revision = workbenchRevision;
+  if (Array.isArray(snapshot.tree)) stabilizeNetworkRecords(snapshot);
   draft.note(snapshot);
   document.flDriveProjectSync?.noteWorkbenchChange(snapshot, revision);
 }
@@ -599,15 +886,52 @@ function placeRemovedSignalFocus() {
   return false;
 }
 
-function releaseSharedRun(focusTarget = "playback") {
+let schemeRunInvalidated = false;
+const schemeInputMetrics = {
+  renderViewCalls: 0,
+  runChromeCalls: 0,
+  workbenchRefreshCalls: 0,
+};
+if (typeof document !== "undefined") document.__flSchemeInputMetrics = schemeInputMetrics;
+
+function invalidateSharedRun(focusTarget = "playback") {
+  const hadRun = Boolean(runningPublication())
+    || Boolean(manySections() ? projectRun.staleRun : editor.view().staleRun)
+    || openSignals.size > 0;
   const removed = captureSignalFocus();
   runEpoch += 1;
   editor.abandonRun();
   projectRun.abandon();
+  projectSchemeKey = "";
   openSignals.clear();
   signalFocusFallback = removed ? focusTarget : null;
   stopPlayback();
+  if (hadRun) schemeRunInvalidated = true;
+  return hadRun;
+}
+
+function refreshIdleProjectTopology() {
+  if (!manySections() || source.value !== editor.text) return;
+  const snap = currentSnapshot();
+  if (Array.isArray(snap.tree)) stabilizeNetworkRecords(snap);
+  const revision = sectionSourceKey(snap);
+  if (configAnalysis.active) {
+    prepareEditorTopology({ immediateHeavy: true });
+    return;
+  }
+  topologyPlanner.applyHeavyLocal(snap);
+  topologySyncMode = "sync";
+  renderEditorTopo = topologyPlanner.current;
+  ingestPublishedInspection(revision, inspectSections(snap, { profile: "base", engineHref }));
+  paintSignalTable();
+  renderLines();
+}
+
+function releaseSharedRun(focusTarget = "playback") {
+  const hadRun = invalidateSharedRun(focusTarget);
   render();
+  if (hadRun) refreshIdleProjectTopology();
+  schemeRunInvalidated = false;
 }
 
 function revealPlace(item) {
@@ -637,15 +961,18 @@ function currentDiagnostics() {
   return editor.diagnostics.filter((item) => item.revision == null || item.revision === editor.revision);
 }
 
-function activeCombinatorIndex() {
+function topologyCombinatorIndex() {
   if (source.value !== editor.text) return null;
+  return renderEditorTopo?.combinatorIndex ?? topologyPlanner.current?.combinatorIndex ?? null;
+}
+
+function activeCombinatorIndex() {
+  if (!runningPublication()) return null;
+  const fromTopology = topologyCombinatorIndex();
   if (manySections()) {
-    const map = projectRun.combinatorIndex;
-    if (!map || !projectRun.publication) return null;
-    if (map.revision !== sectionSourceKey(wireSnapshot())) return null;
-    return map;
+    return projectRun.combinatorIndex ?? fromTopology;
   }
-  return editor.combinatorIndex();
+  return editor.combinatorIndex() ?? fromTopology;
 }
 
 function visibleIndexMarks() {
@@ -653,7 +980,7 @@ function visibleIndexMarks() {
   if (!map) return [];
   return map.entries
     .filter((entry) => entry.sectionId === sections.active)
-    .map((entry) => ({ anchor: entry.anchor, label: entry.label }));
+    .map((entry) => ({ anchor: entry.anchor, label: entry.indexLabel ?? entry.label }));
 }
 
 function renderLines() {
@@ -664,6 +991,7 @@ function renderLines() {
   const plan = editorWirePlan();
   const globals = projectWireScope(snap, sections.active, plan ? { plan } : {}).shared.map((item) => item.name).sort();
   indexNote = `${marks.map((item) => `${item.anchor}:${item.label}`).join("|")}\u0000${globals.join(",")}`;
+  syncSchemePaintOptions(snap);
   codePaint(items.map((item, index) => ({ ...item, selected: index === selectedDiagnostic })));
 }
 
@@ -788,76 +1116,172 @@ function resetEditorTopology() {
   topologyPlanner.reset();
   topologySyncMode = "full";
   renderEditorTopo = null;
+  publishedProjectRevision = "";
+  publishedProjectGraphKey = "";
+  publishedProjectToken = "";
+  publishedProjectDiagnostics = [];
+  issueKey = "";
+  networkIssueKey = "";
 }
 
 function editorWirePlan() {
   return topologyPlanner.wirePlan() ?? wirePlanFromTopology(renderEditorTopo);
 }
 
-function scheduleTopologyHeavy(sync, { immediate = false } = {}) {
+function scheduleTopologyHeavy(sync, { immediate = false, whenSettled = null } = {}) {
   const stale = sync.topology;
   const scheduledRevision = sync.sourceRevision;
   const serial = ++topologySerial;
   const runHeavy = () => {
-    if (serial !== topologySerial) return;
+    const settle = () => {
+      if (typeof whenSettled === "function") whenSettled();
+    };
+    if (serial !== topologySerial) {
+      settle();
+      return;
+    }
     const snap = wireSnapshot();
     const targetRevision = sectionSourceKey(snap);
-    if (source.value !== editor.text) return;
-    if (topologyPlanner.pendingRevision() && topologyPlanner.pendingRevision() !== targetRevision) return;
+    const pendingToken = editorProjectToken();
+    if (source.value !== editor.text) {
+      settle();
+      return;
+    }
+    if (topologyPlanner.pendingRevision() && topologyPlanner.pendingRevision() !== pendingToken) {
+      settle();
+      return;
+    }
     const finishHeavy = (inspected) => {
-      if (serial !== topologySerial) return;
-      if (sectionSourceKey(wireSnapshot()) !== targetRevision) return;
+      if (serial !== topologySerial) {
+        settle();
+        return;
+      }
+      if (sectionSourceKey(wireSnapshot()) !== targetRevision) {
+        settle();
+        return;
+      }
       topologyPlanner.applyHeavy(snap, inspected);
       topologySyncMode = "sync";
       renderEditorTopo = topologyPlanner.current;
+      ingestPublishedInspection(targetRevision, inspected, topologyPlanner.current?.graphKey ?? sync.graphKey);
       paintSignalTable();
       renderLines();
+      settle();
     };
     if (configAnalysis.active) {
       void configAnalysis.inspectProject({
         revision: targetRevision,
         snapshot: snap,
       }).then((outcome) => {
-        if (serial !== topologySerial || outcome.revision !== targetRevision) return;
+        if (serial !== topologySerial || outcome.revision !== targetRevision) {
+          settle();
+          return;
+        }
         finishHeavy(outcome.inspected);
       }).catch((error) => {
-        if (serial !== topologySerial) return;
-        if (source.value !== editor.text) return;
-        if (sectionSourceKey(wireSnapshot()) !== targetRevision) return;
-        if (error?.message === "analysis-reset" || error?.message === "analysis-disposed") return;
-        topologyPlanner.applyHeavyLocal(wireSnapshot());
-        topologySyncMode = "sync";
-        renderEditorTopo = topologyPlanner.current;
-        paintSignalTable();
-        renderLines();
+        if (serial !== topologySerial) {
+          settle();
+          return;
+        }
+        if (source.value !== editor.text || sectionSourceKey(wireSnapshot()) !== targetRevision) {
+          settle();
+          return;
+        }
+        if (error?.message === "analysis-reset" || error?.message === "analysis-disposed") {
+          settle();
+          return;
+        }
+        if (!configAnalysis.active) {
+          const fallbackSnap = wireSnapshot();
+          topologyPlanner.applyHeavyLocal(fallbackSnap);
+          topologySyncMode = "sync";
+          renderEditorTopo = topologyPlanner.current;
+          ingestPublishedInspection(targetRevision, inspectSections(fallbackSnap, { profile: "base", engineHref }));
+          paintSignalTable();
+          renderLines();
+          settle();
+          return;
+        }
+        const retrySnap = wireSnapshot();
+        void configAnalysis.inspectProject({
+          revision: targetRevision,
+          snapshot: retrySnap,
+        }).then((outcome) => {
+          if (serial !== topologySerial || outcome.revision !== targetRevision) {
+            settle();
+            return;
+          }
+          finishHeavy(outcome.inspected);
+        }).catch(() => settle());
       });
       return;
     }
-    topologyPlanner.applyHeavyLocal(snap);
-    if (serial !== topologySerial || sectionSourceKey(wireSnapshot()) !== targetRevision) return;
+    if (!configAnalysis.active) {
+      topologyPlanner.applyHeavyLocal(snap);
+    } else {
+      settle();
+      return;
+    }
+    if (serial !== topologySerial || sectionSourceKey(wireSnapshot()) !== targetRevision) {
+      settle();
+      return;
+    }
     topologySyncMode = "sync";
     renderEditorTopo = topologyPlanner.current;
+    ingestPublishedInspection(targetRevision, inspectSections(snap, { profile: "base", engineHref }));
     paintSignalTable();
     renderLines();
+    settle();
   };
   clearTimeout(topologyDelay);
   if (immediate || !stale) runHeavy();
   else topologyDelay = setTimeout(runHeavy, TOPOLOGY_DEBOUNCE_MS);
 }
 
-function prepareEditorTopology({ immediateHeavy = false } = {}) {
+function awaitPublishedTopology() {
+  if (source.value !== editor.text) return Promise.resolve();
+  const snapshot = wireSnapshot();
+  const revision = sectionSourceKey(snapshot);
+  if (publishedProjectRevision === revision && topologyPlanner.current) return Promise.resolve();
+  const sync = topologyPlanner.sync(snapshot, topologySyncOptions({ lightSync: true }));
+  if (!sync.needsHeavy && topologyPlanner.current) {
+    return Promise.resolve();
+  }
+  return new Promise((resolve) => {
+    scheduleTopologyHeavy(sync, {
+      immediate: true,
+      whenSettled: resolve,
+    });
+  });
+}
+
+function topologySyncOptions({ lightSync = false } = {}) {
+  const snapshot = wireSnapshot();
+  return {
+    sourceRevision: lightSync ? editorProjectToken() : sectionSourceKey(snapshot),
+    pendingRevision: editorProjectToken(),
+    refreshPresentation: lightSync ? "light" : true,
+  };
+}
+
+function prepareEditorTopology({ immediateHeavy = false, lightSync = false } = {}) {
   if (source.value !== editor.text) {
     renderEditorTopo = null;
     return null;
   }
   const snapshot = wireSnapshot();
-  const sync = topologyPlanner.sync(snapshot);
+  const sync = topologyPlanner.sync(snapshot, topologySyncOptions({ lightSync }));
   topologySyncMode = sync.needsHeavy ? "full" : "sync";
   if (sync.needsHeavy) {
     scheduleTopologyHeavy(sync, { immediate: immediateHeavy || !topologyPlanner.current });
   } else {
     clearTimeout(topologyDelay);
     topologyDelay = null;
+    if (publishedProjectGraphKey !== "" && sync.graphKey === publishedProjectGraphKey) {
+      publishedProjectRevision = sync.sourceRevision;
+      publishedProjectToken = editorProjectToken();
+      if (manySections()) issueKey = publishedProjectToken;
+    }
   }
   renderEditorTopo = sync.topology ?? topologyPlanner.current;
   return renderEditorTopo;
@@ -870,14 +1294,17 @@ function activeEditorTopology() {
   return editorTopologyForRevision(prepared, revision) ?? prepared;
 }
 
-function signalPanelTopology(bundle, runState) {
-  const editorTopo = renderEditorTopo ?? (source.value === editor.text ? topologyPlanner.current : null);
-  if (editorTopo) return editorTopo;
+function publicationPanelTopology(bundle, runState) {
   if (runState !== "current" || !bundle?.networks?.length) return null;
   const revision = bundle.revision ?? null;
-  const combinatorIndex = revision && revision === projectRun.sourceKey
-    ? projectRun.combinatorIndex
-    : activeCombinatorIndex();
+  const combinatorIndex = manySections()
+    ? (revision && revision === projectRun.sourceKey
+      ? projectRun.combinatorIndex
+      : activeCombinatorIndex())
+    : (revision && revision === editor.view().revision
+      ? editor.combinatorIndex()
+      : activeCombinatorIndex());
+  const editorTopo = renderEditorTopo ?? (source.value === editor.text ? topologyPlanner.current : null);
   return {
     revision,
     networks: bundle.networks.map((wire) => ({
@@ -891,9 +1318,18 @@ function signalPanelTopology(bundle, runState) {
       declared: true,
       sections: Array.isArray(wire.sections) ? wire.sections.slice() : [],
     })),
-    connections: [],
+    connections: editorTopo?.connections ?? [],
     combinatorIndex,
   };
+}
+
+function signalPanelTopology(bundle, runState) {
+  if (manySections() && runState === "current" && bundle?.networks?.length) {
+    return publicationPanelTopology(bundle, runState);
+  }
+  const editorTopo = renderEditorTopo ?? (source.value === editor.text ? topologyPlanner.current : null);
+  if (editorTopo) return editorTopo;
+  return publicationPanelTopology(bundle, runState);
 }
 
 function bundleSignalKeys(bundle) {
@@ -1268,13 +1704,18 @@ function render() {
   }
 }
 
+function paintEditorSurface() {
+  prepareEditorTopology({ immediateHeavy: false, lightSync: true });
+  renderLines();
+  paintSignalTable();
+  renderStatus(projectView(editor.view()));
+  paintHistoryButtons();
+}
+
 function renderEditorSurface() {
   const started = performance.now();
   try {
-    prepareEditorTopology({ immediateHeavy: false });
-    renderLines();
-    renderStatus(projectView(editor.view()));
-    paintHistoryButtons();
+    paintEditorSurface();
   } finally {
     recordDuration("fl-editor-render", started);
   }
@@ -1327,10 +1768,13 @@ function refreshProjectIssues() {
     issueKey = "";
     return;
   }
-  const key = projectIssuesCacheKey(wireSnapshot());
+  const key = editorProjectToken();
   if (key === issueKey) return;
-  issueKey = key;
-  projectIssues = projectRun.check(wireSnapshot()).diagnostics ?? [];
+  if (key === publishedProjectToken
+    || (publishedProjectGraphKey !== "" && topologyPlanner.current?.graphKey === publishedProjectGraphKey)) {
+    issueKey = key;
+    projectIssues = publishedProjectDiagnostics;
+  }
 }
 
 function paintSectionChrome() {
@@ -1343,7 +1787,42 @@ function paintSectionChrome() {
   projectTree.refresh();
 }
 
+function renderPlaybackControls(view = null) {
+  const model = view ?? projectView(editor.view());
+  const currentText = source.value === editor.text;
+  const publication = model.publication;
+  const runnable = currentText && model.canLaunch && playback.mode !== "failed";
+  playButton.disabled = playback.mode === "running" ? false : !(currentText && model.canLaunch);
+  paintPlaybackButton(playButton, playback.mode === "running", { paused: "Запустить", running: "Приостановить" });
+  playbackStatus.textContent = playback.mode === "running"
+    ? "Запущено"
+    : playback.mode === "failed"
+      ? "Остановлено"
+      : "Приостановлено";
+  const stepSettling = playback.mode === "running" || Boolean(playback.pending) || checking;
+  stepButton.disabled = !runnable || stepSettling;
+  backButton.disabled = !model.canStepBack || playback.mode !== "paused" || Boolean(playback.pending) || checking;
+  const resetSettling = playback.mode === "running" || Boolean(playback.pending) || checking;
+  resetButton.disabled = !currentText || !model.canLaunch || resetSettling;
+  paintHistoryButtons();
+  toolbar.dataset.playback = playback.mode;
+  toolbar.setAttribute("aria-busy", playback.pending || checking ? "true" : "false");
+  const shownTick = publication ? publication.tick : model.staleRun?.tick;
+  tickValue.textContent = shownTick === undefined || shownTick === null ? "—" : String(shownTick);
+  tickValue.dataset.current = publication ? "true" : "false";
+}
+
+function renderRunChrome(view = null) {
+  schemeInputMetrics.runChromeCalls += 1;
+  const model = view ?? projectView(editor.view());
+  renderPlaybackControls(model);
+  paintSignalTable(model);
+  schemeInputMetrics.workbenchRefreshCalls += 1;
+  eventWorkbench?.refresh();
+}
+
 function renderView() {
+  schemeInputMetrics.renderViewCalls += 1;
   prepareEditorTopology({ immediateHeavy: false });
   refreshProjectIssues();
   paintSectionChrome();
@@ -1351,30 +1830,21 @@ function renderView() {
   const holdingField = heldSchemeSerial !== null && heldSchemeSerial === schemeSerial;
   if (!holdingField && document.activeElement !== source && source.value !== view.text) source.value = view.text;
   renderLines();
-  const currentText = source.value === editor.text;
-  const publication = view.publication;
-  const runnable = currentText && view.canLaunch && playback.mode !== "failed";
-  playButton.disabled = playback.mode === "running" ? false : !(currentText && view.canLaunch);
-  paintPlaybackButton(playButton, playback.mode === "running", { paused: "Запустить", running: "Приостановить" });
-  playbackStatus.textContent = playback.mode === "running"
-    ? "Запущено"
-    : playback.mode === "failed"
-      ? "Остановлено"
-      : "Приостановлено";
-  stepButton.disabled = !runnable || playback.mode === "running" || Boolean(playback.pending);
-  backButton.disabled = !view.canStepBack || playback.mode !== "paused" || Boolean(playback.pending);
-  const resetSettling = playback.mode === "running" || Boolean(playback.pending) || checking;
-  resetButton.disabled = !currentText || !view.canLaunch || resetSettling;
-  paintHistoryButtons();
-  toolbar.dataset.playback = playback.mode;
-  toolbar.setAttribute("aria-busy", playback.pending ? "true" : "false");
-  const shownTick = publication ? publication.tick : view.staleRun?.tick;
-  tickValue.textContent = shownTick === undefined || shownTick === null ? "—" : String(shownTick);
-  tickValue.dataset.current = publication ? "true" : "false";
-  paintSignalTable(view);
-  eventWorkbench?.refresh();
-
+  renderRunChrome(view);
   renderStatus(view);
+}
+
+function renderSchemeTypingSurface({ runChrome = false } = {}) {
+  const started = performance.now();
+  try {
+    if (runChrome) {
+      schemeRunInvalidated = false;
+      renderRunChrome();
+    } else renderPlaybackControls();
+    paintEditorSurface();
+  } finally {
+    recordDuration("fl-editor-render", started);
+  }
 }
 
 function rejected(message) {
@@ -1467,12 +1937,14 @@ function scriptDiagnostic(code, message, block = null, extra = {}) {
 }
 
 function scenarioNetworkNames() {
-  const scope = projectWireScope(wireSnapshot(), sections.active);
+  const scope = publishedWireScope(wireSnapshot());
   return [...scope.local, ...scope.shared].map((wire) => wire.name);
 }
 
 function schemeRuntime() {
-  if (scenarioBook && eventUi) scenarioBook.consumeForm(eventUi.scenarioSnapshot());
+  if (scenarioBook && eventUi) {
+    scenarioBook.consumeForm(eventUi.scenarioSnapshot(), { includeSource: workPrimary === "events" });
+  }
   implicitEventId = null;
   const events = editor.index().devices.filter((device) => device.kind === "event" && device.id);
   const scenario = eventUi?.scenarioSnapshot() ?? null;
@@ -1601,6 +2073,7 @@ async function launchProject() {
     return launched;
   }
   projectIssues = [];
+  projectSchemeKey = schemeRevisionKey(snapshot);
   return launched;
 }
 
@@ -1620,6 +2093,7 @@ async function perform(scheduledEpoch) {
           if (launched.stale) return;
           throw failureOf(launched);
         }
+        paintEditorSurface();
         return;
       }
       const stepped = await projectRun.step();
@@ -1850,8 +2324,8 @@ function commitSchemeInput(operation) {
     if (heldSchemeSerial === operation.serial) heldSchemeSerial = null;
     return;
   }
-  if (operation.deferred && operation.text !== editor.text) releaseSharedRun(source);
   clearPlaybackNote();
+  const runChrome = schemeRunInvalidated;
   if (operation.text !== editor.text) {
     const replaced = editor.replace(operation.text, {
       before: operation.before,
@@ -1869,7 +2343,7 @@ function commitSchemeInput(operation) {
     placeCaret(operation.after);
     writing = false;
   }
-  render();
+  renderSchemeTypingSurface({ runChrome });
 }
 
 source.addEventListener("input", (event) => {
@@ -1891,7 +2365,7 @@ source.addEventListener("input", (event) => {
   inputCaret = null;
   if (operation.text !== editor.text) {
     heldSchemeSerial = operation.serial;
-    releaseSharedRun(source);
+    invalidateSharedRun(source);
   } else stopPlayback();
   const finish = () => commitSchemeInput(operation);
   if (pending) pending.then(finish, finish);
@@ -1899,10 +2373,11 @@ source.addEventListener("input", (event) => {
 });
 
 playButton.addEventListener("click", () => {
-  if (playback.mode === "running") {
+    if (playback.mode === "running") {
     playback.pause();
     checking = false;
     render();
+    if (manySections() && projectRun.publication) paintEditorSurface();
     return;
   }
   playback.clearFailure();
@@ -1910,7 +2385,10 @@ playButton.addEventListener("click", () => {
   const revision = editor.revision;
   checking = true;
   render();
-  playback.start().catch((error) => {
+  void awaitPublishedTopology().then(() => {
+    if (revision !== editor.revision || source.value !== editor.text) return;
+    return playback.start();
+  }).catch((error) => {
     notePlaybackError(revision, error);
   }).finally(() => {
     checking = false;
@@ -1927,6 +2405,8 @@ stepButton.addEventListener("click", async () => {
   checking = true;
   render();
   try {
+    await awaitPublishedTopology();
+    if (epoch !== runEpoch || revision !== editor.revision || source.value !== editor.text) return;
     if (!runningPublication()) {
       const launched = manySections() ? await launchProject() : await editor.launch();
       if (epoch !== runEpoch || revision !== editor.revision || source.value !== editor.text) return;
@@ -2023,7 +2503,7 @@ function applyStructural(plan) {
     echo = false;
     return;
   }
-  releaseSharedRun(source);
+  invalidateSharedRun(source);
   writing = true;
   source.value = plan.text;
   source.setSelectionRange(plan.caret, plan.caret);
@@ -2036,7 +2516,7 @@ function applyStructural(plan) {
     writing = false;
   }
   storeDraft(editor.text);
-  render();
+  renderSchemeTypingSurface({ runChrome: schemeRunInvalidated });
   echo = true;
   source.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertText", data: null }));
   echo = false;
@@ -2223,7 +2703,7 @@ async function onClearProject() {
     const ok = applyProjectClear();
     if (!ok) return false;
     try {
-      window.sessionStorage?.removeItem(LEGACY_DRAFT_KEY);
+      removeLegacySessionDraft(window, LEGACY_DRAFT_KEY);
     } catch {
       /* localStorage уже обновлён */
     }
@@ -2306,6 +2786,11 @@ window.addEventListener("beforeunload", (event) => {
 
 mountCaretComplete(source, {
   suggest(selectionStart, selectionEnd) {
+    if (source.value !== editor.text) {
+      releaseSharedRun(source);
+      editor.replace(source.value);
+      autoPairs = editor.pairs;
+    }
     return editor.suggestions({
       offset: selectionStart,
       selectionEnd,
@@ -2313,6 +2798,22 @@ mountCaretComplete(source, {
     });
   },
   finish(reason, area) {
+    if (area.value !== editor.text) {
+      releaseSharedRun(area);
+      editor.replace(area.value);
+      autoPairs = editor.pairs;
+    }
+    if (reason === "comma") {
+      const listed = editor.suggestions({
+        offset: area.selectionStart,
+        selectionEnd: area.selectionEnd,
+        revision: editor.revision,
+      });
+      if (listed.context?.kind === "key" && Array.isArray(listed.context.keys) && listed.items.length > 0) {
+        return { applied: false, handled: true, list: listed };
+      }
+      return { applied: false, handled: false };
+    }
     if (area.value !== editor.text) return { applied: false, reason: "stale", handled: reason === "tab" };
     const listed = editor.suggestions({
       offset: area.selectionStart,
@@ -2550,7 +3051,7 @@ eventUi = mountEventSession(document, {
   initialScenario: openedDraft.scenario ?? sections.scenario,
   onChange(detail) {
     if (detail?.settings && scenarioBook && !applyingSettings) {
-      pushEventSettings(scenarioBook.consumeForm(eventUi.scenarioSnapshot()));
+      pushEventSettings(scenarioBook.consumeForm(eventUi.scenarioSnapshot(), { includeSource: workPrimary === "events" }));
     }
     if (detail?.source) storeDraft();
     if (detail?.source) retireSchemeDraft();
@@ -2570,7 +3071,7 @@ eventUi = mountEventSession(document, {
     if (slot) slot.past[eventAt] = eventPast[eventAt];
   },
   networks() {
-    const scope = projectWireScope(wireSnapshot(), sections.active);
+    const scope = publishedWireScope(wireSnapshot());
     return [...scope.local, ...scope.shared];
   },
   addresses() {
@@ -2589,9 +3090,9 @@ eventUi = mountEventSession(document, {
   },
 });
 eventWorkbench = mountEventWorkbench(document, {
-  catalog,
+  catalog: activeCatalog,
   book: () => scenarioBook,
-  reservedNames: () => projectWireScope(wireSnapshot(), sections.active).reserved,
+  reservedNames: () => publishedWireScope(wireSnapshot()).reserved,
   schemeReady: () => source.value === editor.text && editor.diagnostics.length === 0,
   device: (id) => editor.publishedEvent(id || implicitEventId || ""),
   sectionSource: () => sections.scenario?.source ?? "",
@@ -2703,10 +3204,37 @@ views = createWorkViews(workbench, {
   onSelect: rememberViews,
 });
 
-codePaint = mountCodePaint(source, (text, diagnostics) => paintConfiguration(text, diagnostics, {
-  globalNames: projectWireScope(wireSnapshot(), sections.active).shared.map((item) => item.name),
-  indexes: visibleIndexMarks(),
-}), gutter, { signature: () => indexNote });
+let lastNavigationOpenPlan = null;
+const configureNavigationHost = createConfigurePageNavigationHost({
+  getSessionId: () => String(workbenchRevision),
+  getActiveSectionId: () => sections.active,
+  getActiveView: () => views.primary,
+  showProjectSection,
+  views,
+  revealPlace,
+});
+const configureNavigationOpenPort = createConfigureNavigationOpenPort(configureNavigationHost);
+document.flNavigationBrowser = {
+  openPort(plan) {
+    lastNavigationOpenPlan = plan ? structuredClone(plan) : null;
+    configureNavigationOpenPort.openPort(plan);
+  },
+  restoreEditorFocus() {
+    if (lastNavigationOpenPlan) configureNavigationOpenPort.restoreEditorFocus(lastNavigationOpenPlan);
+  },
+};
+
+syncSchemePaintOptions();
+codePaint = mountCodePaint(
+  source,
+  (text, diagnostics) => paintConfiguration(text, diagnostics, schemePaintOptions),
+  gutter,
+  {
+    signature: () => indexNote,
+    paintOptions: () => schemePaintOptions,
+    syncPaintOptions: () => syncSchemePaintOptions(),
+  },
+);
 showDraftNote(openedDraft.notice);
 projectTree = mountProjectTree(document, {
   nodes: () => sections.tree,

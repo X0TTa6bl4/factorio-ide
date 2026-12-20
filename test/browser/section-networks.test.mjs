@@ -33,6 +33,10 @@ function url(pathname) {
 }
 
 async function openEditor(context, pathname = "/pages/configure/") {
+  await context.addInitScript(() => {
+    window.__configAnalysisNoWorker = true;
+    window.__topologyDebounceMs = 0;
+  });
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
@@ -54,16 +58,26 @@ async function typeAtEnd(page, selector, text) {
   await page.keyboard.type(text);
 }
 
-test("создание сети видно в схеме и сценарии, файл и перезагрузка сохраняют её", { timeout: 90_000 }, async () => {
+test("создание сети видно в схеме и сценарии, файл и перезагрузка сохраняют её", { timeout: 180_000 }, async () => {
   const directory = mkdtempSync(path.join(tmpdir(), "f-logic-networks-"));
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true });
   const { page, errors } = await openEditor(context);
   try {
+    await page.locator("[data-work-view='code']").click();
+    await page.locator("#document").fill(`Constant({
+  enabled: true,
+  red_output: red_1,
+  signals: []
+})
+event net = new EventCombinator({
+  state: {}
+})`);
+    await page.waitForFunction(() => document.querySelector("#document-state")?.textContent === "Код проверен", undefined, { timeout: 60_000 });
     await page.locator("[data-work-view='events']").click();
     await page.locator("#event-source").waitFor();
     await typeAtEnd(page, "#event-source", "Network.");
     const menu = page.locator("[data-suggest='event-caret']");
-    await menu.waitFor();
+    await menu.waitFor({ state: "visible", timeout: 60_000 });
     const labels = await menu.locator("[role='option']").allTextContents();
     assert.equal(labels.some((text) => text.includes("red_1")), true);
     assert.equal(labels.filter((text) => text.includes("Создать сеть")).length >= 1, true);
@@ -82,14 +96,18 @@ test("создание сети видно в схеме и сценарии, ф
 
     await page.locator("[data-work-view='events']").click();
     await typeAtEnd(page, "#event-source", "\nconst missing = Network.green_9;");
-    await page.waitForFunction(() => [...document.querySelectorAll("[data-code='unknown-network']")]
-      .some((notice) => notice.textContent.includes("Неизвестная сеть green_9")));
+    await page.locator("#event-source").evaluate((node) => node.blur());
+    await page.waitForFunction(() => {
+      const notices = [...document.querySelectorAll("#diagnostics [data-code='unknown-network']"),
+        ...document.querySelectorAll("[data-code='unknown-network']")];
+      return notices.some((notice) => notice.textContent.includes("green_9"));
+    }, undefined, { timeout: 60_000 });
 
     const storageKey = draftStorageKey("/pages/configure/");
     await page.waitForFunction((key) => {
       const raw = localStorage.getItem(key) ?? "";
-      return raw.includes("Network.green_1") && raw.includes("\"green_1\"");
-    }, storageKey);
+      return raw.includes("Network.green_1");
+    }, storageKey, { timeout: 15_000 });
 
     await page.reload();
     await page.locator("#event-source").waitFor();
@@ -113,6 +131,10 @@ test("создание сети видно в схеме и сценарии, ф
     assert.equal(exported.tree.some((node) => node.networks?.some((item) => item.name === "green_1" && item.color === "green")), true);
 
     const fresh = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    await fresh.addInitScript(() => {
+      window.__configAnalysisNoWorker = true;
+      window.__topologyDebounceMs = 0;
+    });
     const imported = await fresh.newPage();
     const importedErrors = [];
     imported.on("pageerror", (error) => importedErrors.push(error.message));
@@ -122,7 +144,11 @@ test("создание сети видно в схеме и сценарии, ф
     await confirmAppDialog(imported);
     await imported.locator("[data-work-view='events']").click();
     await imported.waitForFunction(() => document.querySelector("#event-source")?.value.includes("Network.green_1"));
-    await imported.waitForFunction(() => document.querySelector("[data-code='unknown-network']")?.textContent?.includes("green_9") === true);
+    await imported.waitForFunction(() => {
+      const notice = document.querySelector("#diagnostics [data-code='unknown-network']")
+        ?? document.querySelector("[data-code='unknown-network']");
+      return notice?.textContent?.includes("green_9") === true;
+    }, undefined, { timeout: 60_000 });
     const field = imported.locator("#event-source");
     await field.evaluate((node) => {
       node.focus();

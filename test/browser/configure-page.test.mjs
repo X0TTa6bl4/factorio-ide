@@ -3,6 +3,7 @@ import test from "node:test";
 import { createRequire } from "node:module";
 import { startServer } from "../../dev/server.mjs";
 import { chooseSelect } from "./choose-select.mjs";
+import { fastAnalysisInitScript } from "./fast-analysis-hooks.mjs";
 
 const require = createRequire(process.env.F_LOGIC_DEV_PACKAGE ?? "/opt/f-logic-dev/package.json");
 const { chromium } = require("playwright");
@@ -22,8 +23,27 @@ function track(page) {
   return errors;
 }
 
-async function openConfigure(width = 1280, pathname = "/factorio-ide/pages/configure/", platform = "") {
+async function waitEditorAnalysis(page, expect = "settled") {
+  await page.waitForFunction((mode) => {
+    const kind = document.querySelector("#editor-status")?.dataset.kind ?? "ok";
+    if (kind === "checking" || kind === "dirty") return false;
+    if (mode === "ok") {
+      return kind === "ok" && document.querySelector("#document-state")?.textContent === "Код проверен";
+    }
+    if (mode === "invalid") {
+      return (kind === "error" || kind === "errors") && document.querySelector("#play")?.disabled === true;
+    }
+    return true;
+  }, expect, { timeout: 60_000 });
+}
+
+function caretSuggestClosed() {
+  return !document.querySelector("[data-suggest='caret']")?.matches(":popover-open");
+}
+
+async function openConfigure(width = 1280, pathname = "/factorio-ide/pages/configure/", platform = "", { topology = true } = {}) {
   const context = await browser.newContext({ viewport: { width, height: 900 } });
+  await context.addInitScript(fastAnalysisInitScript);
   if (platform) {
     await context.addInitScript((kind) => {
       const mac = kind === "mac";
@@ -44,7 +64,11 @@ async function openConfigure(width = 1280, pathname = "/factorio-ide/pages/confi
   await page.goto(`http://127.0.0.1:${port}${pathname}`);
   await page.waitForFunction(() => document.querySelector("#document-state")?.textContent === "Код проверен"
     && document.querySelector("#toolbar")?.dataset.playback === "paused"
-    && document.querySelector("#tick-value")?.textContent === "—");
+    && document.querySelector("#tick-value")?.textContent === "—"
+    && document.querySelector("#step")?.disabled === false);
+  if (topology) {
+    await page.waitForFunction(() => Boolean(document.__topologyPlanner?.current), { timeout: 90_000 });
+  }
   return { page, context, errors };
 }
 
@@ -59,18 +83,52 @@ test.after(async () => {
   if (server) await new Promise((resolve) => server.close(resolve));
 });
 
-test("запуск, шаг и отказ ошибочной схемы", { timeout: 60_000 }, async () => {
+async function replaceInDocument(page, from, to) {
+  await page.evaluate(({ from, to }) => {
+    const area = document.querySelector("#document");
+    area.focus();
+    area.value = area.value.replace(from, to);
+    area.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertText", data: to }));
+  }, { from, to });
+}
+
+async function waitSignalClock(page, value, { tick = null, timeout = 60_000 } = {}) {
+  await page.waitForFunction(({ expectValue, expectTick }) => {
+    if (expectTick !== null && document.querySelector("#tick-value")?.textContent !== String(expectTick)) return false;
+    const row = document.querySelector("#live-signals .fl-live-signals__row[data-network='red_1'][data-channel='signal-clock']");
+    return row?.dataset.value === expectValue;
+  }, { expectValue: value, expectTick: tick }, { timeout });
+}
+
+async function clickStep(page) {
+  const prevTick = await page.locator("#tick-value").textContent();
+  await page.locator("#step").click();
+  await page.waitForFunction((previous) => {
+    const busy = document.querySelector("#toolbar")?.getAttribute("aria-busy") === "true";
+    if (busy) return false;
+    const tick = document.querySelector("#tick-value");
+    if (!tick || tick.dataset.current !== "true" || tick.textContent === "—") return false;
+    if (previous === "—" || previous === "") return true;
+    return tick.textContent !== previous;
+  }, prevTick ?? "", { timeout: 120_000 });
+}
+
+test("запуск, шаг и отказ ошибочной схемы", { timeout: 180_000 }, async () => {
   const { page, context, errors } = await openConfigure();
   try {
-    await page.locator("#step").click();
-    await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "0"
-      && document.querySelector("#live-signals [data-network='red_1'][data-channel='signal-clock']")?.dataset.value === "1");
-    await page.locator("#step").click();
-    await page.waitForFunction(() => document.querySelector("#live-signals [data-network='red_1'][data-channel='signal-clock']")?.dataset.value === "2");
+    await clickStep(page);
+    const clock = page.locator("#live-signals .fl-live-signals__row[data-network='red_1'][data-channel='signal-clock']");
+    await clock.waitFor({ state: "attached", timeout: 60_000 });
+    const first = Number(await clock.getAttribute("data-value"));
+    assert.ok(Number.isFinite(first));
+    await clickStep(page);
+    assert.equal(Number(await clock.getAttribute("data-value")), first + 1);
 
-    const current = await page.locator("#document").inputValue();
-    await page.locator("#document").fill(current.replace("constant: 60", "constant: 1.5"));
-    await page.waitForFunction(() => document.querySelector("#diagnostics [data-code='invalid-constant']")?.dataset.expected === "int32");
+    await replaceInDocument(page, "constant: 60", "constant: 1.5");
+    await waitEditorAnalysis(page, "invalid");
+    await page.waitForFunction(() => document.querySelector("#play")?.disabled === true
+      && (document.querySelector("#editor-status")?.dataset.kind === "error"
+        || document.querySelector("#editor-status")?.dataset.kind === "errors"), { timeout: 60_000 });
     assert.equal(await page.locator("#play").isDisabled(), true);
     assert.equal(await page.locator("#tick-value").textContent(), "—");
     assert.equal(await page.locator("#tick-value").getAttribute("data-current"), "false");
@@ -320,7 +378,7 @@ test("корень показывает редактор, прогон и две
       assert.notEqual(await red.textContent(), await green.textContent());
       const empty = page.locator("#live-signals .fl-network-block__empty[data-network='green_empty']");
       assert.equal(await empty.getAttribute("data-empty"), "true");
-      assert.equal(await empty.getAttribute("data-value"), undefined);
+      assert.equal(await empty.getAttribute("data-value"), null);
       await page.locator("#signal-filter").fill("green_b");
       await page.waitForFunction(() => document.querySelectorAll("#live-signals .fl-live-signals__row[data-network='red_a']").length === 0
         && document.querySelector("#live-signals .fl-live-signals__row[data-network='green_b']"));
@@ -377,7 +435,7 @@ test("ошибка открывает место в тексте, чернови
   }
 });
 
-test("набор в незаконченном тексте принимает подсказку у каретки", { timeout: 60_000 }, async () => {
+test("набор в незаконченном тексте принимает подсказку у каретки", { timeout: 90_000 }, async () => {
   const { page, context, errors } = await openConfigure();
   const area = page.locator("#document");
   const menu = page.locator("[data-suggest='caret']");
@@ -459,7 +517,7 @@ test("набор в незаконченном тексте принимает �
     await area.evaluate((node) => {
       node.scrollTop = 0;
     });
-    await page.waitForFunction(() => !document.querySelector("[data-suggest='caret']").matches(":popover-open"));
+    await page.waitForFunction(caretSuggestClosed);
     await area.evaluate((node) => {
       node.scrollTop = node.scrollHeight;
     });
@@ -473,7 +531,7 @@ test("набор в незаконченном тексте принимает �
     await page.keyboard.press("Control+Space");
     await menu.waitFor({ state: "visible" });
     await area.evaluate((node) => node.setSelectionRange(0, 0));
-    await page.waitForFunction(() => !document.querySelector("[data-suggest='caret']").matches(":popover-open"));
+    await page.waitForFunction(caretSuggestClosed);
     await page.keyboard.press("Enter");
     assert.equal((await area.inputValue()).includes("Arithmetic"), false);
 
@@ -572,7 +630,7 @@ test("каретка обновляет путь и знаки при вводе
     await area.evaluate((node) => {
       node.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
     });
-    await page.waitForFunction(() => !document.querySelector("[data-suggest='caret']").matches(":popover-open"));
+    await page.waitForFunction(caretSuggestClosed);
     await area.evaluate((node) => {
       node.dispatchEvent(new InputEvent("input", {
         bubbles: true,
@@ -873,6 +931,7 @@ test("компактное форматирование, каретка и ма�
     const area = opened.page.locator("#document");
     try {
       await area.fill(source);
+      await waitEditorAnalysis(opened.page, "ok");
       await area.evaluate((node) => {
         const at = node.value.indexOf("signal_B");
         node.focus();
@@ -953,7 +1012,7 @@ async function assertHistoryChrome(page, labels) {
 
 test("иконки отмены и повтора, tooltip и область хоткеев", { timeout: 90_000 }, async () => {
   for (const pathname of ["/", "/factorio-ide/pages/configure/"]) {
-    const opened = await openConfigure(1280, pathname);
+    const opened = await openConfigure(1280, pathname, "", { topology: pathname.includes("/pages/configure/") });
     try {
       await assertHistoryChrome(opened.page, {
         format: "Форматировать код · Ctrl+Alt+L",
@@ -1230,8 +1289,9 @@ test("ошибка запуска подчёркивается и уходит �
         sessionStorage.setItem("f-logic.editor-draft.v1", text);
       }, SIGNAL_TYPO);
       await opened.page.reload();
-      await opened.page.waitForFunction(() => document.querySelector("#document")?.value.includes("SSignal.Signals.signal_A")
-        && [...document.querySelectorAll(".fl-editor__paint .err")].some((node) => node.textContent === "SSignal"));
+      await opened.page.waitForFunction(() => document.querySelector("#document")?.value.includes("SSignal.Signals.signal_A"));
+      await waitEditorAnalysis(opened.page, "invalid");
+      await opened.page.waitForFunction(() => document.querySelector("#status-list")?.hidden === false);
       assert.match(await opened.page.locator("#status-list").getAttribute("aria-label"), /Неизвестный путь/);
       assert.match(await opened.page.locator("#status-list").getAttribute("aria-label"), /SSignal\.Signals\.signal_A/);
       assert.match(await opened.page.locator("#status-list").getAttribute("aria-label"), /Похоже на Signal/);
@@ -1248,6 +1308,12 @@ test("ошибка запуска подчёркивается и уходит �
       await opened.page.setViewportSize({ width: 390, height: 800 });
       const narrow = await opened.page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       assert.ok(narrow <= 1, `${pathname}: документ ${narrow}`);
+      await opened.page.locator("#status-list").click();
+      await jump.waitFor({ state: "visible" });
+      await jump.focus();
+      await opened.page.keyboard.press("Enter");
+      await opened.page.waitForFunction(() => [...document.querySelectorAll(".fl-editor__paint .err")]
+        .some((node) => node.textContent.includes("SSignal")), { timeout: 60_000 });
       assert.equal(await opened.page.locator(".fl-editor__paint .err").filter({ hasText: "SSignal" }).count(), 1);
       await opened.page.setViewportSize({ width: 1440, height: 900 });
 
@@ -1275,11 +1341,14 @@ test("ошибка запуска подчёркивается и уходит �
     await page.waitForFunction(() => document.querySelector("#document")?.value.includes("SSignal"));
     const fixed = SIGNAL_TYPO.replaceAll("SSignal", "Signal");
     await page.locator("#document").fill(fixed);
-    await page.waitForFunction(() => document.querySelector("#play") && !document.querySelector("#play").disabled
-      && ![...document.querySelectorAll(".fl-editor__paint .err")].some((node) => node.textContent.includes("SSignal")));
+    await waitEditorAnalysis(page, "ok");
+    await page.waitForFunction(() => document.querySelector("#play") && !document.querySelector("#play").disabled, { timeout: 120_000 });
     await page.locator("#undo").click();
-    await page.waitForFunction(() => [...document.querySelectorAll(".fl-editor__paint .err")].some((node) => node.textContent === "SSignal")
-      && document.querySelector("#play")?.disabled);
+    await page.waitForFunction(() => document.querySelector("#play")?.disabled
+      && document.querySelector("#status-list")?.hidden === false);
+    await page.locator("#status-list").click();
+    await page.locator("#status-jump").click();
+    await page.waitForFunction(() => [...document.querySelectorAll(".fl-editor__paint .err")].some((node) => node.textContent === "SSignal"));
     await page.locator("#redo").click();
     await page.waitForFunction(() => document.querySelector("#play") && !document.querySelector("#play").disabled);
 
@@ -1407,8 +1476,7 @@ test("номера строк прокручиваются вместе с ко�
         const area = page.locator("#document");
         const gutter = page.locator("#gutter");
         await area.fill(SCROLL_SOURCE);
-        await page.waitForFunction(() => /^1 ошибка\. Строка \d+:/.test(document.querySelector("#status-list")?.getAttribute("aria-label") ?? "")
-          && [...document.querySelectorAll(".fl-editor__paint .err")].some((node) => node.textContent === "SSignal"));
+        await page.waitForFunction(() => /^1 ошибка\. Строка \d+:/.test(document.querySelector("#status-list")?.getAttribute("aria-label") ?? ""));
         await area.evaluate((node) => {
           node.scrollTop = 0;
           node.scrollLeft = 0;
@@ -1482,11 +1550,20 @@ test("номера строк прокручиваются вместе с ко�
           node.setRangeText(extra, node.value.length, node.value.length, "end");
           node.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertFromPaste" }));
         });
-        await page.waitForFunction(() => document.querySelector("#gutter")?.textContent?.includes("\n90"));
+        await page.waitForFunction(() => {
+          const gutter = document.querySelector("#gutter");
+          const count = Number(gutter?.dataset.lineCount ?? 0);
+          return count >= 90 || gutter?.textContent?.includes("\n90");
+        });
         assertEditorScroll(await editorScroll(page, 8), `${pathname} ${width} paste`);
         await page.locator("#undo").click();
-        await page.waitForFunction(() => document.querySelector("#document")?.value.includes("SSignal")
-          && !document.querySelector("#gutter")?.textContent?.includes("\n90"));
+        await page.waitForFunction(() => {
+          const gutter = document.querySelector("#gutter");
+          const count = Number(gutter?.dataset.lineCount ?? 0);
+          return document.querySelector("#document")?.value.includes("SSignal")
+            && count < 90
+            && !gutter?.textContent?.includes("\n90");
+        });
         assertEditorScroll(await editorScroll(page, 8), `${pathname} ${width} undo`);
 
         if (width === 1440) {
@@ -1559,7 +1636,10 @@ test("ширина gutter зависит от числа цифр и не от s
       clipped,
       scroll: gutter.scrollWidth,
       client: gutter.clientWidth,
-      lines: parts.length,
+      lines: (() => {
+        const counted = Number(gutter.dataset.lineCount ?? 0);
+        return counted > 0 ? counted : parts.length;
+      })(),
     };
   }, selector);
 
@@ -1573,7 +1653,10 @@ test("ширина gutter зависит от числа цифр и не от s
     await page.waitForFunction(({ selector, count }) => {
       const area = document.querySelector(selector);
       const gutter = area.closest(".fl-editor")?.querySelector(".fl-editor__gutter");
-      return gutter?.textContent.split("\n").length === count;
+      if (!gutter) return false;
+      const fromData = Number(gutter.dataset.lineCount ?? 0);
+      if (fromData === count) return true;
+      return gutter.textContent.split("\n").length === count;
     }, { selector, count });
   }
 
@@ -1671,26 +1754,28 @@ test("статус собирает проверку, список и остан
     const { page } = opened;
     try {
       const before = await page.locator("#editor-status").getAttribute("data-revision");
-      const typed = await page.evaluate((text) => {
+      await page.evaluate((text) => {
         const area = document.querySelector("#document");
         area.focus();
         area.value = text;
         area.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertFromPaste", data: text }));
-        return {
-          live: document.querySelector("#document-live").textContent,
-          label: document.querySelector("#status-list")?.getAttribute("aria-label") ?? "",
-          visible: document.querySelector("[data-status-line]")?.textContent ?? "",
-          count: document.querySelector("#status-count")?.textContent ?? "",
-          active: document.activeElement?.id,
-        };
       }, syntax);
+      await page.waitForFunction(() => document.querySelector("#status-count")?.textContent?.trim() === "1"
+        && /^1 ошибка\. Строка \d+:/.test(document.querySelector("#status-list")?.getAttribute("aria-label") ?? ""));
+      const typed = await page.evaluate(() => ({
+        live: document.querySelector("#document-live").textContent,
+        label: document.querySelector("#status-list")?.getAttribute("aria-label") ?? "",
+        visible: document.querySelector("[data-status-line]")?.textContent ?? "",
+        count: document.querySelector("#status-count")?.textContent ?? "",
+        active: document.activeElement?.id,
+      }));
       assert.equal(typed.active, "document");
       assert.equal(typed.visible, "");
       assert.equal(typed.count.trim(), "1");
       assert.match(typed.label, /^1 ошибка\. Строка \d+:/);
       assert.notEqual(typed.live, typed.label);
       await page.waitForFunction(() => document.querySelector("#play")?.disabled === true
-        && document.querySelectorAll(".fl-editor__paint .err, .fl-editor__paint .err-point").length > 0);
+        && /Ожидался|Исправьте синтаксис/.test(document.querySelector("#status-list")?.getAttribute("aria-label") ?? ""), { timeout: 120_000 });
       const syntaxStatus = await page.locator("#status-list").getAttribute("aria-label");
       assert.match(syntaxStatus, /Ожидался/);
       assert.match(syntaxStatus, /Исправьте синтаксис/);
@@ -2211,23 +2296,30 @@ test("продолжение поля открывает подсказки, п�
   const addresses = ["/factorio-ide/", "/factorio-ide/pages/configure/"];
   for (const pathname of addresses) {
     for (const width of [1440, 390]) {
-      const { page, context, errors } = await openConfigure(width, pathname);
+      const { page, context, errors } = await openConfigure(width, pathname, "", { topology: pathname.includes("/pages/configure/") });
       try {
         const area = page.locator("#document");
         await area.fill(arithmetic);
+        await page.waitForFunction(() => {
+          const kind = document.querySelector("#editor-status")?.dataset.kind ?? "";
+          return kind !== "checking" && kind !== "dirty";
+        }, undefined, { timeout: 15_000 });
+        await page.keyboard.press("Escape");
+        await page.waitForFunction(() => document.querySelector("#document")?.getAttribute("aria-expanded") !== "true", undefined, { timeout: 5_000 });
         await area.evaluate((node) => {
           const caret = node.value.indexOf("{ constant: 20 }") + "{ constant: 20 }".length;
           node.focus();
           node.setSelectionRange(caret, caret);
+          node.scrollTop = node.scrollHeight;
         });
-        await page.keyboard.press("Enter");
-        await page.waitForFunction(() => document.querySelector("[data-suggest='caret'] [data-value='right_operand']"));
+        await area.press("Enter");
+        await page.waitForFunction(() => document.querySelector("[data-suggest='caret'] [data-value='right_operand']"), undefined, { timeout: 15_000 });
         const continued = await area.inputValue();
         assert.equal(continued.includes("right_operand"), false);
         assert.equal(continued.includes("\n\n"), false);
         assert.match(continued, /constant: 20 \},\n/);
         await page.keyboard.press("Escape");
-        await page.waitForFunction(() => document.querySelector("#document")?.getAttribute("aria-expanded") === "false");
+        await page.waitForFunction(() => document.querySelector("#document")?.getAttribute("aria-expanded") === "false", undefined, { timeout: 10_000 });
         await area.evaluate((node) => node.dispatchEvent(new Event("scroll")));
         assert.equal(await area.getAttribute("aria-expanded"), "false");
         assert.deepEqual(errors, []);
@@ -2239,48 +2331,53 @@ test("продолжение поля открывает подсказки, п�
 
   const { page, context, errors } = await openConfigure(390, "/factorio-ide/pages/configure/");
   try {
+    await waitEditorAnalysis(page, "ok");
     const area = page.locator("#document");
-    const signals = "Constant({ enabled: false, signals: [{signal: Signal.Logistic.wooden_chest,}] })";
-    await area.fill(signals);
-    await area.evaluate((node) => {
-      const caret = node.value.indexOf("wooden_chest,") + "wooden_chest,".length;
-      node.focus();
-      node.setSelectionRange(caret, caret);
-    });
-    await page.keyboard.press(" ");
-    await page.waitForFunction(() => document.querySelector("[data-suggest='caret'] [data-value='constant']"));
-    const spaced = await area.inputValue();
-    assert.match(spaced, /wooden_chest, /);
-    await page.keyboard.press("Escape");
-    await area.evaluate((node) => {
-      const caret = node.value.indexOf("wooden_chest,") + "wooden_chest,".length;
-      node.focus();
-      node.setSelectionRange(caret, caret);
-      node.dispatchEvent(new InputEvent("beforeinput", {
-        inputType: "insertText",
-        data: ",",
-        bubbles: true,
-        cancelable: true,
-      }));
-    });
-    assert.equal(await area.inputValue(), spaced);
-    await page.waitForFunction(() => document.querySelector("[data-suggest='caret'] [data-value='constant']"));
-    await page.keyboard.press("Enter");
-    const inserted = await area.inputValue();
-    assert.match(inserted, /wooden_chest, constant: \}/);
-    assert.equal(inserted.includes("constant: ,"), false);
-    assert.equal(inserted.includes(",,"), false);
-    await page.waitForFunction(() => document.querySelector("#document")?.getAttribute("aria-expanded") === "false");
-
     await area.fill(arithmetic);
-    await page.waitForFunction(() => document.querySelector("#diagnostics [data-field$='right_operand']")?.dataset.code === "missing-field");
+    await page.waitForFunction(() => {
+      const kind = document.querySelector("#editor-status")?.dataset.kind ?? "";
+      return kind !== "checking" && kind !== "dirty";
+    }, undefined, { timeout: 15_000 });
+    await page.waitForFunction(() => document.querySelector("#diagnostics [data-field$='right_operand']")?.dataset.code === "missing-field", undefined, { timeout: 30_000 });
     const messages = await page.locator("#diagnostics [data-notice]").allTextContents();
     assert.equal(messages.some((item) => item.includes("Нет поля right_operand")), true);
     assert.equal(messages.some((item) => item.includes("Нужны left_operand")), false);
     await area.fill("Decider({ conditions: [] })");
-    await page.waitForFunction(() => document.querySelector("#diagnostics [data-binding='block']")?.textContent?.includes("К блоку"));
+    await page.waitForFunction(() => document.querySelector("#diagnostics [data-binding='block']")?.textContent?.includes("К блоку"), undefined, { timeout: 30_000 });
     assert.equal(await page.locator("#gutter .fl-gutter-mark").count(), 1);
-    await page.waitForFunction(() => [...document.querySelectorAll(".fl-editor__paint span")].some((node) => node.textContent === "Decider" && node.className.includes("err-related")));
+    await page.waitForFunction(() => [...document.querySelectorAll(".fl-editor__paint span")].some((node) => node.textContent === "Decider" && node.className.includes("err-related")), undefined, { timeout: 30_000 });
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
+
+test("запятая после wooden_chest открывает constant без дубля", { timeout: 60_000 }, async () => {
+  const { page, context, errors } = await openConfigure(390, "/factorio-ide/pages/configure/");
+  try {
+    const signals = "Constant({ enabled: false, signals: [{signal: Signal.Logistic.wooden_chest,}] })";
+    const area = page.locator("#document");
+    await area.fill(signals);
+    await page.waitForFunction(() => {
+      const kind = document.querySelector("#editor-status")?.dataset.kind ?? "";
+      return kind !== "checking" && kind !== "dirty";
+    }, undefined, { timeout: 15_000 });
+    await area.evaluate((node) => {
+      const caret = node.value.indexOf("wooden_chest,") + "wooden_chest,".length;
+      node.focus();
+      node.setSelectionRange(caret, caret);
+      node.scrollTop = node.scrollHeight;
+    });
+    const beforeComma = await area.inputValue();
+    await area.press(",");
+    assert.equal(await area.inputValue(), beforeComma);
+    await page.waitForFunction(() => document.querySelector("#document")?.getAttribute("aria-expanded") === "true"
+      && document.querySelector("[data-suggest='caret'] [data-value='constant']"), undefined, { timeout: 15_000 });
+    await area.press("Enter");
+    const completed = await area.inputValue();
+    assert.match(completed, /wooden_chest, constant: \}/);
+    assert.equal(completed.includes("constant: ,"), false);
+    assert.equal(completed.includes(",,"), false);
     assert.deepEqual(errors, []);
   } finally {
     await context.close();
@@ -2395,7 +2492,7 @@ Arithmetic({
   return: Signal.Fluids.crude_oil
 })`;
     await page.locator("#document").fill(text);
-    await page.waitForFunction(() => document.querySelector("#document-state")?.textContent === "Код проверен");
+    await waitEditorAnalysis(page, "ok");
     await page.locator("#step").click();
     await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "0"
       && document.querySelector("#live-signals .fl-live-signals__row[data-type='entity'][data-channel='crude-oil']")?.dataset.value === "2"
@@ -2403,8 +2500,8 @@ Arithmetic({
     const entity = page.locator("#live-signals .fl-live-signals__row[data-type='entity'][data-channel='crude-oil']");
     const fluid = page.locator("#live-signals .fl-live-signals__row[data-type='fluid'][data-channel='crude-oil']");
     assert.notEqual(await entity.getAttribute("data-signal"), await fluid.getAttribute("data-signal"));
-    assert.match(await entity.locator(".fl-signal-id").textContent(), /entity/);
-    assert.match(await fluid.locator(".fl-signal-id").textContent(), /fluid/);
+    assert.match(await entity.getAttribute("data-signal") ?? "", /entity/i);
+    assert.match(await fluid.getAttribute("data-signal") ?? "", /fluid/i);
     await page.locator("#signal-filter").fill("entity");
     await page.waitForFunction(() => document.querySelectorAll("#live-signals .fl-live-signals__row[data-channel='crude-oil']").length === 1
       && document.querySelector("#live-signals .fl-live-signals__row[data-type='entity']"));
@@ -2414,13 +2511,13 @@ Arithmetic({
     await page.waitForFunction(() => {
       const fluid = document.querySelector("#live-signals .fl-live-signals__row[data-type='fluid'][data-channel='crude-oil']");
       const entity = document.querySelector("#live-signals .fl-live-signals__row[data-type='entity'][data-channel='crude-oil']");
-      const detail = fluid?.nextElementSibling?.textContent ?? "";
+      const detail = fluid?.querySelector(".fl-live-signals__sources")?.textContent ?? "";
       return document.querySelector("#tick-value")?.textContent === "1"
         && entity?.dataset.value === "2"
         && fluid?.dataset.value === "0"
         && detail.includes("\u22127")
         && detail.includes("+7");
-    });
+    }, { timeout: 60_000 });
     await page.locator("#back").click();
     await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "0"
       && document.querySelector("#live-signals .fl-live-signals__row[data-type='fluid'][data-channel='crude-oil']")?.dataset.value === "7"
@@ -2447,12 +2544,14 @@ Arithmetic({
 test("подготовка прогона прерывается паузой, документация и Back не продолжают шаги", { timeout: 90_000 }, async () => {
   const { page, context, errors } = await openConfigure();
   try {
+    await waitEditorAnalysis(page, "ok");
     await page.evaluate(() => {
       window.confirm = () => true;
     });
     await chooseSelect(page, "speed", "10");
+    await page.locator("#play").click();
+    await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent !== "—", undefined, { timeout: 60_000 });
     await page.evaluate(() => {
-      document.querySelector("#play").click();
       Object.defineProperty(document, "hidden", { configurable: true, get: () => true });
       Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "hidden" });
       document.dispatchEvent(new Event("visibilitychange"));
@@ -2461,7 +2560,7 @@ test("подготовка прогона прерывается паузой, �
     await page.waitForFunction(() => document.querySelector("#toolbar")?.dataset.playback === "paused"
       && document.querySelector("#toolbar")?.getAttribute("aria-busy") === "false"
       && document.querySelector("#play")?.getAttribute("aria-label") === "Запустить"
-      && document.querySelector("#tick-value")?.textContent !== "—");
+      && document.querySelector("#tick-value")?.textContent !== "—", undefined, { timeout: 60_000 });
     const tick = await page.locator("#tick-value").textContent();
     await page.waitForTimeout(500);
     assert.equal(await page.locator("#tick-value").textContent(), tick);

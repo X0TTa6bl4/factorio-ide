@@ -645,6 +645,17 @@ function ensureSignalsColumn(block, network, signals, bundle, runState, scope, o
         node = renderFlatSignal(network, signal, key, runState, bundle, scope);
       }
       column.append(node);
+    } else if (signal.sources.length > 0 && !node.matches("details")) {
+      node.replaceWith(renderSignalDetails(
+        network,
+        signal,
+        key,
+        openSignals.has(key),
+        runState,
+        bundle,
+        scope,
+        { onJump, onSignalToggle, disclosureId },
+      ));
     } else {
       syncSignalNode(node, network, signal, key, bundle, runState, onJump);
     }

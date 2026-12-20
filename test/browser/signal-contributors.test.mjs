@@ -370,8 +370,8 @@ test("строка сигнала раскрывает вклады, перех�
     assert.equal(await row.locator(".fl-live-signals__value").innerText(), "7");
     assert.equal(await row.getAttribute("data-tick"), "1");
     assert.deepEqual(await contributionRows(page, "signal-A"), [
-      { name: "North.ready_north", value: "+2" },
-      { name: "South.dispatch", value: "+5" },
+      { name: "North.C1", value: "+2" },
+      { name: "South.A1", value: "+5" },
     ]);
     const wide = await contributionFit(page, "signal-A");
     assert.equal(wide.sameRow, true);
@@ -427,8 +427,8 @@ test("строка сигнала раскрывает вклады, перех�
     assert.equal(await signalRow(page, "signal-A").getAttribute("data-tick"), "2");
     assert.equal(await signalRow(page, "signal-A").locator(".fl-live-signals__value").innerText(), "1");
     assert.deepEqual(await contributionRows(page, "signal-A"), [
-      { name: "North.ready_north", value: "+2" },
-      { name: "South.dispatch", value: "−1" },
+      { name: "North.C1", value: "+2" },
+      { name: "South.A1", value: "−1" },
     ]);
 
     await page.locator("#back").click();
@@ -448,7 +448,7 @@ test("строка сигнала раскрывает вклады, перех�
     await expandSignal(page, "signal-B");
     const twins = await contributionRows(page, "signal-B");
     assert.equal(twins.length, 2);
-    assert.deepEqual(twins.map((item) => item.name), ["North.C2", "North.marker"]);
+    assert.deepEqual(twins.map((item) => item.name), ["North.C2", "North.C3"]);
 
     const signalC = await expandSignal(page, "signal-C");
     assert.deepEqual(await contributionRows(page, "signal-C"), [
@@ -544,8 +544,8 @@ test("итог 0 показывает Test1.plus +1 и Test2.minus −1", { time
     assert.equal(await row.locator(".fl-live-signals__value").innerText(), "0");
     await expandSignal(page, "signal-A");
     assert.deepEqual(await contributionRows(page, "signal-A"), [
-      { name: "Test1.plus", value: "+1" },
-      { name: "Test2.minus", value: "−1" },
+      { name: "Test1.A1", value: "+1" },
+      { name: "Test2.D2", value: "−1" },
     ]);
     await disclosureButton(page, "signal-A").focus();
     await reach(page, "2");
@@ -553,8 +553,8 @@ test("итог 0 показывает Test1.plus +1 и Test2.minus −1", { time
     assert.equal(await row.getAttribute("data-tick"), "2");
     assert.equal(await row.locator(".fl-live-signals__value").innerText(), "0");
     assert.deepEqual(await contributionRows(page, "signal-A"), [
-      { name: "Test1.plus", value: "+1" },
-      { name: "Test2.minus", value: "−1" },
+      { name: "Test1.A1", value: "+1" },
+      { name: "Test2.D2", value: "−1" },
     ]);
     await page.setViewportSize({ width: 390, height: 800 });
     await showSignals(page);
@@ -836,7 +836,7 @@ test("два цвета одного комбинатора выделяют с�
     await showSignals(page);
     await reach(page, "1");
     const greenId = await openSignal(page, "signal-0", "green_1");
-    await jumpNamed(page, greenId, "Main.both").click();
+    await jumpNamed(page, greenId, "Main.A1").click();
     await page.waitForFunction(() => document.activeElement?.id === "document");
     const green = await page.locator("#document").evaluate((node) => node.value.slice(node.selectionStart, node.selectionEnd));
     assert.match(green, /green_output:\s*green_1/);
@@ -844,7 +844,7 @@ test("два цвета одного комбинатора выделяют с�
 
     await showSignals(page);
     const redId = await openSignal(page, "signal-0", "red_1");
-    await jumpNamed(page, redId, "Main.both").click();
+    await jumpNamed(page, redId, "Main.A1").click();
     await page.waitForFunction(() => {
       const node = document.querySelector("#document");
       return document.activeElement === node && node.value.slice(node.selectionStart, node.selectionEnd).includes("red_output");

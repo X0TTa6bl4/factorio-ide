@@ -173,7 +173,7 @@ test("поле сети завершает введённое имя по Esc и
   }
 });
 
-test("одноимённые каналы различимы в таблице, фильтре и узкой прокрутке", { timeout: 60_000 }, async () => {
+test("одноимённые каналы различимы в таблице, фильтре и узкой прокрутке", { timeout: 120_000 }, async () => {
   const { page, errors } = await openNetworks();
   try {
     await chooseSelect(page, "port", "source.red_output");
@@ -188,6 +188,8 @@ wire reader {
   red_input: red_1
 }
 `);
+    await page.waitForFunction(() => document.querySelector("#launch")?.disabled === false
+      && document.querySelector("#document-state")?.textContent !== "Изменено · требуется проверка");
     await page.locator("#launch").click();
     await page.waitForFunction(() => document.querySelector("#tick-value")?.dataset.current === "true"
       && document.querySelector("#live-signals .fl-live-signals__row[data-type='entity'][data-channel='crude-oil']")?.dataset.value === "2"

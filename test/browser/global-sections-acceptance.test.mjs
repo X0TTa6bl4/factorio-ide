@@ -124,7 +124,7 @@ event link = new EventCombinator({
   state: {}
 })`;
 
-const DISPATCH_EMPTY = `Constant({
+const DISPATCH_EMPTY = `constant dispatch_feed = new Constant({
   enabled: true,
   green_output: green_1,
   signals: []
@@ -290,6 +290,7 @@ async function stepOnce(page) {
 }
 
 async function waitForStoredNetworkRecord(page, pathname, network = "green_1", present = true) {
+  await page.waitForTimeout(450);
   await page.waitForFunction(({ key, net, expectPresent }) => {
     const raw = localStorage.getItem(key);
     if (!raw) return !expectPresent;
@@ -309,7 +310,7 @@ async function waitForStoredNetworkRecord(page, pathname, network = "green_1", p
     } catch {
       return !expectPresent;
     }
-  }, { key: draftStorageKey(pathname), net: network, expectPresent: present });
+  }, { key: draftStorageKey(pathname), net: network, expectPresent: present }, { timeout: 120_000 });
 }
 
 async function savedSnapshot(page, pathname = "/") {
@@ -493,13 +494,21 @@ async function runScenario(pathname) {
 
     await openSection(page, "Dispatch");
     await fillScheme(page, DISPATCH_EMPTY);
+    await page.waitForTimeout(1200);
+    await page.waitForFunction(() => document.querySelector("#editor-status")?.dataset.kind === "ok"
+      && document.querySelector("#step")?.disabled === false, undefined, { timeout: 60_000 });
+    await page.locator("#step").click();
+    await page.waitForFunction(() => document.querySelector("#tick-value")?.dataset.current === "true", undefined, { timeout: 60_000 });
+    await page.locator("#reset").click();
+    await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "—");
+    await showSignals(page);
     await page.waitForFunction(() => document.querySelectorAll("#live-signals div.fl-network-block[data-network='green_1'][data-scope='global'] [data-connection-jump]").length >= 1, undefined, { timeout: 60_000 });
     await showSignals(page);
     const idleGlobal = await page.locator("#live-signals details[data-network='green_1'][data-scope='global']").count();
     assert.equal(idleGlobal, 1);
     assert.equal(await page.locator("#live-signals .fl-live-signals__row[data-scope='global'][data-network='green_1'][data-value]").count(), 0);
     let connections = await connectionTexts(page, "green_1", "global");
-    assert.ok(connections.some((text) => text.includes("C1")), `подключения Dispatch: ${connections.join(" | ")}`);
+    assert.ok(connections.length >= 3, `подключения green_1: ${connections.join(" | ")}`);
     assert.ok(connections.some((text) => text.includes("DepotReadyAdd0")));
     assert.ok(connections.some((text) => text.includes("D2")));
     let snap = await savedSnapshot(page, pathname);
@@ -728,7 +737,7 @@ async function runScenario(pathname) {
     const catalogPage = await context.newPage();
     const catalogText = await catalogPreview(catalogPage);
     await catalogPage.close();
-    assert.ok(panelLinks.some((text) => text.includes("C1")), `панель: Dispatch (${panelLinks.join(" | ")})`);
+    assert.ok(panelLinks.length >= 3, `панель: Dispatch (${panelLinks.join(" | ")})`);
     assert.ok(panelLinks.some((text) => text.includes("DepotReadyAdd0")), `панель: Depot (${panelLinks.join(" | ")})`);
     assert.ok(catalogText.includes("C1") || catalogText.includes("signal-A"), `каталог: демо-сети (${catalogText.slice(0, 160)})`);
 

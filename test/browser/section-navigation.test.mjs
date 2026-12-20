@@ -204,6 +204,8 @@ test("дерево переключает раздел, возвращает ч�
     await page.locator("[data-work-view='code']").click();
     const events = `event east = new EventCombinator({ state: {} })\nevent west = new EventCombinator({ state: {} })\n`;
     await area.fill(events);
+    await page.waitForFunction(() => document.querySelector("#editor-status")?.dataset.kind === "ok"
+      || document.querySelector("#document-state")?.textContent === "Код проверен");
     await page.locator("[data-work-view='events']").click();
     await page.waitForFunction(() => document.querySelectorAll("#event-block [role='option']").length >= 2);
     const options = page.locator("#event-block [role='option']");
@@ -214,7 +216,7 @@ test("дерево переключает раздел, возвращает ч�
     assert.notEqual(picked, firstBlock);
     await page.locator(".fl-tree-node__name", { hasText: "Main" }).click();
     await page.locator(".fl-tree-node__name", { hasText: "North" }).click();
-    assert.equal(await page.locator("#event-block [role='option'][aria-selected='true']").innerText(), picked);
+    await page.waitForFunction((expected) => document.querySelector("#event-block [role='option'][aria-selected='true']")?.textContent === expected, picked);
     assert.equal(await page.locator("[data-section-name]").innerText(), "North");
 
     await page.locator("[data-tree-root='folder']").click();

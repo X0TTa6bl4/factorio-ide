@@ -250,6 +250,7 @@ function render() {
       const networkMatch = network.name.toLowerCase().includes(filter);
       if (filter && !networkMatch && !signal.label.toLowerCase().includes(filter)) return;
       const row = document.createElement("tr");
+      row.className = "fl-live-signals__row";
       row.dataset.network = network.name;
       row.dataset.signal = signal.label;
       row.dataset.type = signal.type;
