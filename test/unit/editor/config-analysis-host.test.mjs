@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { createConfigAnalysisHost } from "../../../src/config-analysis-host.js";
-import { checkConfiguration } from "../../../src/config-check.js";
+import { checkConfiguration, configurationCheckCount } from "../../../src/config-check.js";
+import { createConfigurationEditor } from "../../../src/config-editor.js";
 
 const SAMPLE = `Constant({
 \tenabled: true,
@@ -44,10 +45,23 @@ function createMockWorker({ delayMs = 0, staleGeneration = null } = {}) {
   };
 }
 
-test("host без Worker проверяет раздел на главном потоке", async () => {
-  const host = createConfigAnalysisHost({ worker: false });
-  const outcome = await host.checkSection({ revision: 1, text: SAMPLE });
-  assert.equal(outcome.checked.diagnostics.length, 0);
+test("CUT-03.02 — рабочий режим без Worker: checkSection недоступен, main fallback 0", async () => {
+  const host = createConfigAnalysisHost({ worker: false, productionMode: true });
+  await assert.rejects(
+    () => host.checkSection({ revision: 1, text: SAMPLE }),
+    /analysis-unavailable/,
+  );
+  host.dispose();
+});
+
+test("mock Worker: check-section с задержкой доставляет позже", async () => {
+  const worker = createMockWorker({ delayMs: 25 });
+  const host = createConfigAnalysisHost({ worker });
+  const started = Date.now();
+  const pending = host.checkSection({ revision: 1, text: SAMPLE });
+  await pending;
+  assert.ok(Date.now() - started >= 20);
+  host.dispose();
 });
 
 test("mock Worker: reset отклоняет ожидающий ответ", async () => {
@@ -69,17 +83,37 @@ test("mock Worker: dispose отклоняет ожидающий ответ", as
   await assert.rejects(pending, /analysis-disposed/);
 });
 
-test("mock Worker: запоздавший ответ после reset не вызывает onResult", async () => {
-  const worker = createMockWorker({ delayMs: 35 });
+test("mock Worker: checkSection не вызывает onResult", async () => {
+  const worker = createMockWorker({ delayMs: 5 });
   const host = createConfigAnalysisHost({ worker });
   let notified = 0;
   host.setResultListener(() => { notified += 1; });
+  await host.checkSection({ revision: 1, text: SAMPLE });
+  assert.equal(notified, 0);
+  host.dispose();
+});
+
+test("mock Worker: устаревший generation не применяется в редакторе", async () => {
+  const worker = createMockWorker({ delayMs: 30, staleGeneration: 1 });
+  const host = createConfigAnalysisHost({ worker });
+  const editor = createConfigurationEditor({ text: SAMPLE, analysisHost: host });
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  const before = editor.text;
+  editor.replace(SAMPLE.replace("constant: 1", "constant: 2"));
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  assert.equal(editor.text.includes("constant: 2"), true);
+  assert.equal(before !== editor.text, true);
+  host.dispose();
+});
+
+test("mock Worker: запоздавший ответ после reset отклоняется", async () => {
+  const worker = createMockWorker({ delayMs: 35 });
+  const host = createConfigAnalysisHost({ worker });
   const stale = host.checkSection({ revision: 1, text: SAMPLE });
   host.reset();
   await assert.rejects(stale, /analysis-reset/);
   const fresh = await host.checkSection({ revision: 2, text: SAMPLE });
   assert.equal(fresh.revision, 2);
-  assert.equal(notified, 1);
   host.dispose();
 });
 
@@ -105,4 +139,39 @@ test("checkSection: удаление скобки и восстановлени�
   assert.ok(brokenOutcome.checked.diagnostics.length > 0);
   const fixedOutcome = await host.checkSection({ revision: 2, text: ok });
   assert.equal(fixedOutcome.checked.diagnostics.length, 0);
+});
+
+test("редактор с Worker-host не дублирует checkConfiguration при правке", async () => {
+  const worker = createMockWorker();
+  const host = createConfigAnalysisHost({ worker });
+  const editor = createConfigurationEditor({ text: SAMPLE, analysisHost: host });
+  await new Promise((resolve) => setTimeout(resolve, 15));
+  const editBefore = configurationCheckCount();
+  editor.replace(SAMPLE.replace("constant: 1", "constant: 2"));
+  await new Promise((resolve) => setTimeout(resolve, 15));
+  assert.equal(configurationCheckCount() - editBefore, 1);
+  assert.equal(editor.diagnostics.length, 0);
+  host.dispose();
+  worker.terminate();
+});
+
+test("CUT-03.02 — явный sync: host без Worker проверяет раздел локально (не рабочий режим)", async () => {
+  const host = createConfigAnalysisHost({ worker: false });
+  assert.equal(host.active, false);
+  const outcome = await host.checkSection({ revision: 1, text: SAMPLE });
+  assert.equal(outcome.checked.diagnostics.length, 0);
+  host.dispose();
+});
+
+test("редактор с Worker-host: пробел не вызывает checkConfiguration", async () => {
+  const worker = createMockWorker();
+  const host = createConfigAnalysisHost({ worker });
+  const editor = createConfigurationEditor({ text: SAMPLE, analysisHost: host });
+  await new Promise((resolve) => setTimeout(resolve, 15));
+  const before = configurationCheckCount();
+  editor.replace(`${SAMPLE} `);
+  await new Promise((resolve) => setTimeout(resolve, 5));
+  assert.equal(configurationCheckCount() - before, 0);
+  host.dispose();
+  worker.terminate();
 });

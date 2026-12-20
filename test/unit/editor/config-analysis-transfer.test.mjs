@@ -5,8 +5,10 @@ import { Worker } from "node:worker_threads";
 
 import {
   assertPostMessageCloneable,
+  serializableChecked,
   serializableInspected,
 } from "../../../src/config-analysis-transfer.js";
+import { checkConfiguration } from "../../../src/config-check.js";
 import { createConfigAnalysisHost } from "../../../src/config-analysis-host.js";
 import {
   inspectSections,
@@ -14,6 +16,10 @@ import {
   resetInspectSectionsMemo,
   resetSectionBundleCache,
 } from "../../../src/section-compile.js";
+import {
+  createRecoveryHarness,
+  defaultInspectEnvelope,
+} from "../../fixtures/analysis-recovery/harness.mjs";
 
 const SCHEME = `Constant(
 \tenabled: true,
@@ -72,6 +78,58 @@ test("serializableInspected клонируется structuredClone", () => {
   assert.ok(Array.isArray(payload.plan?.wires));
 });
 
+test("checked без сериализации содержит contextAt и не клонируется", () => {
+  const checked = checkConfiguration(SCHEME, "base");
+  assert.equal(typeof checked.structure?.contextAt, "function");
+  assert.throws(() => structuredClone(checked), (error) => error?.name === "DataCloneError");
+});
+
+test("serializableChecked клонируется structuredClone", () => {
+  const checked = checkConfiguration(SCHEME, "base");
+  const payload = serializableChecked(checked);
+  assert.equal(payload.structure?.contextAt, undefined);
+  assertPostMessageCloneable(payload);
+  assert.ok(Array.isArray(payload.diagnostics));
+});
+
+test("serializableChecked сохраняет referenced как массив имён сетей", () => {
+  const checked = checkConfiguration(SCHEME, "base");
+  assert.ok(checked.referenced instanceof Set);
+  assert.ok(checked.referenced.has("red_1"));
+  const payload = serializableChecked(checked);
+  assert.ok(Array.isArray(payload.referenced));
+  assert.deepEqual([...payload.referenced].sort(), ["red_1"]);
+});
+
+test("Worker check-section отдаёт cloneable checked", async () => {
+  const workerPath = fileURLToPath(new URL("../../../src/config-analysis-worker.js", import.meta.url));
+  const message = await new Promise((resolve, reject) => {
+    const worker = new Worker(workerPath, { type: "module" });
+    const id = "check-clone";
+    const timer = setTimeout(() => {
+      worker.terminate();
+      reject(new Error("worker-timeout"));
+    }, 30_000);
+    worker.once("error", reject);
+    worker.once("message", (data) => {
+      clearTimeout(timer);
+      worker.terminate();
+      if (data.kind !== "result" || data.id !== id) return;
+      resolve(data);
+    });
+    worker.postMessage({
+      kind: "check-section",
+      id,
+      generation: 0,
+      profile: "base",
+      revision: "r1",
+      text: SCHEME,
+    });
+  });
+  assert.equal(typeof message.checked?.structure?.contextAt, "undefined");
+  assertPostMessageCloneable(message.checked);
+});
+
 test("Worker inspect-project отдаёт cloneable inspected", async () => {
   resetSectionBundleCache();
   resetInspectSectionsMemo();
@@ -104,18 +162,16 @@ test("Worker inspect-project отдаёт cloneable inspected", async () => {
   assertPostMessageCloneable(message.inspected);
 });
 
-test("host: сбой postMessage inspect-project — fallback на главный поток", async () => {
-  const snapshot = projectSnapshot();
-  const worker = {
-    addEventListener() {},
-    postMessage(message) {
-      if (message.kind === "inspect-project") throw new DOMException("clone failed", "DataCloneError");
-    },
-    terminate() {},
-  };
-  const host = createConfigAnalysisHost({ worker });
-  const outcome = await host.inspectProject({ revision: "r1", snapshot, profile: "base" });
-  assert.ok(outcome.inspected?.plan?.wires?.length > 0);
+test("CUT-03.01 — DataCloneError при inspect-project: пересоздание без main fallback", async () => {
+  const before = inspectSectionsWorkCount();
+  const { host, worker } = createRecoveryHarness({ snapshot: projectSnapshot() });
+  worker.setFailPostWith("DataCloneError");
+  await host.requestInspect(defaultInspectEnvelope({ revision: "r1", snapshot: projectSnapshot() }));
+  assert.equal(host.readTelemetry().recreateCount, 1);
+  assert.equal(host.readTelemetry().mainFallbackCount, 0);
+  await host.completeRecovery(defaultInspectEnvelope({ revision: "r1", snapshot: projectSnapshot() }));
+  assert.equal(host.readTelemetry().status, "ready");
+  assert.equal(inspectSectionsWorkCount(), before);
   host.dispose();
 });
 
@@ -140,29 +196,25 @@ test("host: reset во время inspectProject не вызывает inspect �
   host.dispose();
 });
 
-test("host: ошибка Worker — fallback scheduleProjectInspect", async () => {
-  const snapshot = projectSnapshot();
-  let ready = null;
-  const worker = {
-    listeners: new Map(),
-    addEventListener(type, listener) {
-      this.listeners.set(type, listener);
-    },
-    postMessage(message) {
-      queueMicrotask(() => this.listeners.get("error")?.(new Error("worker-boom")));
-    },
-    terminate() {},
-  };
-  const host = createConfigAnalysisHost({ worker });
-  host.scheduleProjectInspect({
+test("CUT-03.02 — ошибка Worker при schedule: unavailable, main fallback 0", async () => {
+  const before = inspectSectionsWorkCount();
+  const { host, worker } = createRecoveryHarness({ snapshot: projectSnapshot() });
+  worker.setFailWithError(true);
+  await host.scheduleInspect({
     revision: "r2",
-    snapshot,
+    snapshot: projectSnapshot(),
     profile: "base",
-    onReady(outcome) {
-      ready = outcome;
-    },
   });
-  await new Promise((resolve) => setTimeout(resolve, 20));
-  assert.ok(ready?.inspected?.plan);
+  await host.failRecovery();
+  await host.scheduleInspect({
+    revision: "r3",
+    snapshot: projectSnapshot(),
+    profile: "base",
+  });
+  await host.failRecovery();
+  const telemetry = host.readTelemetry();
+  assert.equal(telemetry.status, "unavailable");
+  assert.equal(telemetry.mainFallbackCount, 0);
+  assert.equal(inspectSectionsWorkCount(), before);
   host.dispose();
 });

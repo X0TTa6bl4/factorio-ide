@@ -15,6 +15,15 @@ function cloneForTransfer(value, seen = new WeakMap()) {
     }
     return out;
   }
+  if (value instanceof Set) {
+    const out = [];
+    seen.set(value, out);
+    for (const entry of value) {
+      const next = cloneForTransfer(entry, seen);
+      if (next !== undefined) out.push(next);
+    }
+    return out;
+  }
   if (Array.isArray(value)) {
     const out = [];
     seen.set(value, out);
@@ -35,6 +44,10 @@ function cloneForTransfer(value, seen = new WeakMap()) {
 
 export function serializableInspected(inspected) {
   return cloneForTransfer(inspected);
+}
+
+export function serializableChecked(checked) {
+  return cloneForTransfer(checked);
 }
 
 /** Проверка, что значение передаётся через structuredClone / postMessage. */
