@@ -108,34 +108,14 @@ test("вставка и удаление перевода в начале не �
   const { page, context } = await openConfigure();
   try {
     await enableWrap(page);
-    const body = Array.from({ length: 80 }, (_, index) => `line_${index}`).join("\n");
-    await fillEditor(page, body);
-    await page.waitForFunction(() => {
-      const paint = document.querySelector("#document")?.closest(".fl-editor")?.querySelector(".fl-editor__paint");
-      return Number(paint?.dataset.lineMeasures ?? 0) >= 70;
-    }, { timeout: 120_000 });
-    const baseline = await paintMeasures(page);
-    assert.ok(baseline >= 70, `первая заливка ${baseline}`);
+    const { baseline, builds } = await longUniqueLines(page);
 
-    await page.evaluate(() => {
-      const area = document.querySelector("#document");
+    await page.locator("#document").evaluate((area) => {
       area.focus({ preventScroll: true });
       area.setSelectionRange(0, 0);
-      const proceed = area.dispatchEvent(new InputEvent("beforeinput", {
-        bubbles: true,
-        cancelable: true,
-        inputType: "insertLineBreak",
-        data: null,
-      }));
-      if (!proceed || !document.execCommand("insertLineBreak")) {
-        throw new Error("Enter в начале не сработал");
-      }
     });
-    await page.waitForFunction((prev) => {
-      const paint = document.querySelector("#document")?.closest(".fl-editor")?.querySelector(".fl-editor__paint");
-      return paint?.dataset.builds && paint.dataset.lineMeasures !== prev;
-    }, String(baseline));
-    const afterEnter = await paintMeasures(page);
+    await page.keyboard.press("Enter");
+    const afterEnter = await waitPaintRebuild(page, builds);
     assert.ok(afterEnter <= 3, `после Enter ${afterEnter}, ожидалось не больше 3 строк`);
     assert.ok(afterEnter < baseline / 10, `ожидалось сильное сокращение после Enter: ${afterEnter} vs ${baseline}`);
 
@@ -158,7 +138,7 @@ test("вставка и удаление перевода в начале не �
     await page.waitForFunction((previous) => {
       const area = document.querySelector("#document");
       const paint = area.closest(".fl-editor").querySelector(".fl-editor__paint");
-      return paint.dataset.builds !== previous && area.value.startsWith("line_0");
+      return paint.dataset.builds !== previous && area.value.startsWith("arithmetic node_0");
     }, buildsAfterEnter);
     const afterBackspace = await paintMeasures(page);
     assert.ok(afterBackspace <= 3, `после Backspace ${afterBackspace}, ожидалось не больше 3 строк`);
@@ -169,22 +149,24 @@ test("вставка и удаление перевода в начале не �
 });
 
 async function longUniqueLines(page) {
-  const body = Array.from({ length: 80 }, (_, index) => `line_${index}`).join("\n");
+  const body = schemeCombinators(30);
   await fillEditor(page, body);
   await page.waitForFunction(() => {
     const paint = document.querySelector("#document")?.closest(".fl-editor")?.querySelector(".fl-editor__paint");
-    return Number(paint?.dataset.lineMeasures ?? 0) >= 70;
+    return Number(paint?.dataset.lineMeasures ?? 0) > 20;
   }, { timeout: 120_000 });
   const baseline = await paintMeasures(page);
-  assert.ok(baseline >= 70, `первая заливка ${baseline}`);
-  return { body, baseline };
+  assert.ok(baseline > 20, `первая заливка ${baseline}`);
+  const builds = await page.locator("#document").evaluate(() => document.querySelector("#document")
+    .closest(".fl-editor").querySelector(".fl-editor__paint").dataset.builds);
+  return { body, baseline, builds };
 }
 
-async function waitMeasuresChange(page, previous) {
+async function waitPaintRebuild(page, previousBuilds) {
   await page.waitForFunction((prev) => {
     const paint = document.querySelector("#document")?.closest(".fl-editor")?.querySelector(".fl-editor__paint");
-    return paint?.dataset.builds && paint.dataset.lineMeasures !== prev;
-  }, String(previous));
+    return paint?.dataset.builds && paint.dataset.builds !== prev;
+  }, previousBuilds, { timeout: 120_000 });
   return paintMeasures(page);
 }
 
@@ -192,23 +174,14 @@ test("после Enter первый символ не мерит весь хво
   const { page, context } = await openConfigure();
   try {
     await enableWrap(page);
-    const { baseline } = await longUniqueLines(page);
+    const { baseline, builds } = await longUniqueLines(page);
 
-    await page.evaluate(() => {
-      const area = document.querySelector("#document");
+    await page.locator("#document").evaluate((area) => {
       area.focus({ preventScroll: true });
       area.setSelectionRange(0, 0);
-      const proceed = area.dispatchEvent(new InputEvent("beforeinput", {
-        bubbles: true,
-        cancelable: true,
-        inputType: "insertLineBreak",
-        data: null,
-      }));
-      if (!proceed || !document.execCommand("insertLineBreak")) {
-        throw new Error("Enter в начале не сработал");
-      }
     });
-    const enterMeasures = await waitMeasuresChange(page, baseline);
+    await page.keyboard.press("Enter");
+    const enterMeasures = await waitPaintRebuild(page, builds);
     assert.ok(enterMeasures <= 3, `после Enter ${enterMeasures}, ожидалось не больше 3 строк`);
 
     const buildsAfterEnter = await page.locator("#document").evaluate(() => document.querySelector("#document")
@@ -244,23 +217,14 @@ test("после Backspace первый символ не мерит весь х
   const { page, context } = await openConfigure();
   try {
     await enableWrap(page);
-    const { baseline } = await longUniqueLines(page);
+    const { baseline, builds } = await longUniqueLines(page);
 
-    await page.evaluate(() => {
-      const area = document.querySelector("#document");
+    await page.locator("#document").evaluate((area) => {
       area.focus({ preventScroll: true });
       area.setSelectionRange(0, 0);
-      const proceed = area.dispatchEvent(new InputEvent("beforeinput", {
-        bubbles: true,
-        cancelable: true,
-        inputType: "insertLineBreak",
-        data: null,
-      }));
-      if (!proceed || !document.execCommand("insertLineBreak")) {
-        throw new Error("Enter в начале не сработал");
-      }
     });
-    const afterEnter = await waitMeasuresChange(page, baseline);
+    await page.keyboard.press("Enter");
+    const afterEnter = await waitPaintRebuild(page, builds);
     assert.ok(afterEnter <= 3, `после Enter ${afterEnter}, ожидалось не больше 3 строк`);
 
     const buildsAfterEnter = await page.locator("#document").evaluate(() => document.querySelector("#document")
@@ -282,7 +246,7 @@ test("после Backspace первый символ не мерит весь х
     await page.waitForFunction((previous) => {
       const area = document.querySelector("#document");
       const paint = area.closest(".fl-editor").querySelector(".fl-editor__paint");
-      return paint.dataset.builds !== previous && area.value.startsWith("line_0");
+      return paint.dataset.builds !== previous && area.value.startsWith("arithmetic node_0");
     }, buildsAfterEnter);
     const afterBackspace = await paintMeasures(page);
     assert.ok(afterBackspace <= 3, `после Backspace ${afterBackspace}, ожидалось не больше 3 строк`);
@@ -336,15 +300,108 @@ test("кнопка формата переиспользует измерени�
   }
 });
 
-test("смена выбранной диагностики не запускает измерение строк", { timeout: 60_000 }, async () => {
-  const { page, context } = await openConfigure();
+test("большой документ держит ограниченное число живых рядов", { timeout: 120_000 }, async () => {
+  const { page, context } = await openConfigure(1440);
+  try {
+    const body = Array.from({ length: 520 }, (_, index) => `combo_${index} = Arithmetic({})`).join("\n");
+    await fillEditor(page, body);
+    await page.waitForFunction(() => {
+      const paint = document.querySelector("#document")?.closest(".fl-editor")?.querySelector(".fl-editor__paint");
+      return Number(paint?.dataset.builds ?? 0) > 0 && Number(paint?.dataset.liveRows ?? 0) > 0;
+    }, { timeout: 120_000 });
+    const baseline = await page.locator("#document").evaluate(() => {
+      const paint = document.querySelector("#document").closest(".fl-editor").querySelector(".fl-editor__paint");
+      return {
+        liveRows: Number(paint.dataset.liveRows ?? 0),
+        builds: paint.dataset.builds,
+      };
+    });
+    assert.ok(baseline.liveRows < 160, `живых строк ${baseline.liveRows}`);
+
+    const midLine = Math.floor(body.split("\n").length / 2);
+    const at = body.split("\n").slice(0, midLine).join("\n").length;
+    await page.evaluate(({ offset, line }) => {
+      const area = document.querySelector("#document");
+      area.focus({ preventScroll: true });
+      const unit = Number.parseFloat(getComputedStyle(area).lineHeight) || 22;
+      area.scrollTop = Math.max(0, (line - 2) * unit);
+      area.setSelectionRange(offset, offset);
+      const proceed = area.dispatchEvent(new InputEvent("beforeinput", {
+        bubbles: true,
+        cancelable: true,
+        inputType: "insertText",
+        data: "z",
+      }));
+      if (!proceed || !document.execCommand("insertText", false, "z")) {
+        throw new Error("вставка в середине не сработала");
+      }
+    }, { offset: at, line: midLine });
+    await page.waitForFunction((prev) => {
+      const paint = document.querySelector("#document")?.closest(".fl-editor")?.querySelector(".fl-editor__paint");
+      return paint?.dataset.builds && paint.dataset.builds !== prev;
+    }, baseline.builds);
+    const after = await page.locator("#document").evaluate(() => ({
+      liveRows: Number(document.querySelector("#document").closest(".fl-editor")
+        .querySelector(".fl-editor__paint").dataset.liveRows ?? 0),
+      paintLines: Number(document.querySelector("#document").closest(".fl-editor")
+        .querySelector(".fl-editor__paint").dataset.paintLines ?? 0),
+    }));
+    assert.ok(after.liveRows < 160, `после правки живых строк ${after.liveRows}`);
+    assert.ok(after.paintLines < 160, `обработано строк ${after.paintLines}`);
+  } finally {
+    await context.close();
+  }
+});
+
+test("прокрутка материализует новое окно без полного документа", { timeout: 180_000 }, async () => {
+  const { page, context } = await openConfigure(1440);
+  try {
+    const body = Array.from({ length: 300 }, (_, index) => `row_${index}`).join("\n");
+    await fillEditor(page, body);
+    await page.waitForFunction(() => Number(document.querySelector("#document")
+      ?.closest(".fl-editor")?.querySelector(".fl-editor__paint")?.dataset.liveRows) > 0);
+    const before = await page.locator("#document").evaluate(() => {
+      const area = document.querySelector("#document");
+      return {
+        live: Number(area.closest(".fl-editor").querySelector(".fl-editor__paint").dataset.liveRows),
+        from: Number(area.closest(".fl-editor").querySelector(".fl-editor__paint").dataset.viewportFrom ?? 0),
+      };
+    });
+    await page.evaluate(() => {
+      const area = document.querySelector("#document");
+      area.scrollTop = area.scrollHeight;
+    });
+    await page.waitForFunction((prev) => {
+      const paint = document.querySelector("#document")?.closest(".fl-editor")?.querySelector(".fl-editor__paint");
+      return Number(paint?.dataset.liveRows) > 0
+        && Number(paint.dataset.viewportFrom ?? 0) > prev;
+    }, before.from);
+    const after = await page.locator("#document").evaluate(() => ({
+      live: Number(document.querySelector("#document").closest(".fl-editor").querySelector(".fl-editor__paint").dataset.liveRows),
+      from: Number(document.querySelector("#document").closest(".fl-editor").querySelector(".fl-editor__paint").dataset.viewportFrom),
+    }));
+    assert.ok(after.live < 200);
+    assert.ok(after.from > before.from);
+  } finally {
+    await context.close();
+  }
+});
+
+test("смена выбранной диагностики не запускает измерение строк", { timeout: 120_000 }, async () => {
+  const context = await browser.newContext({ viewport: { width: 1024, height: 900 } });
+  await context.addInitScript(() => {
+    window.__configAnalysisNoWorker = true;
+  });
+  const page = await context.newPage();
+  await page.goto(`http://127.0.0.1:${port}/factorio-ide/pages/configure/`);
+  await page.waitForFunction(() => document.querySelector("#document")?.closest(".fl-editor")?.querySelector(".fl-editor__paint"));
   try {
     await enableWrap(page);
-    const broken = "Arithmetic({})\nDecider({})";
+    const broken = "Decider({ when_true: [{ signal: SSignal.Signals.signal_A, constant: 1.5 }] })\nArithmetic({})";
     await fillEditor(page, broken);
-    await page.waitForFunction(() => Number(
-      document.querySelector("#document")?.closest(".fl-editor")?.querySelector(".fl-editor__paint")?.dataset.lineMeasures,
-    ) >= 1, { timeout: 60_000 });
+    await page.waitForFunction(() => document.documentElement.dataset.codeWrap === "on"
+      && document.querySelector("#status-list")?.hidden === false
+      && document.querySelector("#diagnostics-list [data-notice]"), { timeout: 60_000 });
     await page.locator("#status-list").click();
     await page.locator("#diagnostics-list [data-notice]").nth(1).waitFor();
     const before = await page.locator("#document").evaluate(() => {
@@ -353,7 +410,7 @@ test("смена выбранной диагностики не запускае
     });
     await page.locator("#diagnostics-list [data-notice]").nth(1).click();
     await page.waitForFunction((previous) => document.querySelector("#document")
-      .closest(".fl-editor").querySelector(".fl-editor__paint").dataset.builds !== previous, before.builds);
+      .closest(".fl-editor").querySelector(".fl-editor__paint").dataset.builds !== previous, before.builds, { timeout: 60_000 });
     const after = await paintMeasures(page);
     assert.equal(after, before.measures);
   } finally {

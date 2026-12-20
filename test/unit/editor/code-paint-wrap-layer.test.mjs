@@ -102,6 +102,26 @@ test("renderWrapped сохраняет порядок рядов и скрыты
   }
 });
 
+test("renderWrapped с окном рисует только видимые логические строки", async () => {
+  installDomStub();
+  const { codePaintWrapLayer } = await import("../../../pages/code-paint.js");
+  const layer = document.createElement("pre");
+  let childCount = 0;
+  layer.replaceChildren = (...args) => {
+    const root = args.length === 1 && args[0]?.childNodes ? args[0].childNodes : args;
+    childCount = root.length;
+  };
+  const count = 500;
+  const lines = syntheticLines(count);
+  const parts = [{ text: lineText(count), className: "" }];
+  const viewport = { from: 40, to: 55, topPad: 480, bottomPad: 5328 };
+  const out = codePaintWrapLayer.renderWrapped(layer, parts, lines, 12, null, null, viewport);
+  assert.ok(childCount < 40, `ожидалось меньше узлов верхнего уровня, получено ${childCount}`);
+  assert.equal(out.liveRows, 16);
+  assert.equal(out.paintLines, 16);
+  assert.equal(out.dom.length, count);
+});
+
 test("renderWrapped переиспользует узлы рядов при неизменной геометрии", async () => {
   installDomStub();
   const { codePaintWrapLayer } = await import("../../../pages/code-paint.js");

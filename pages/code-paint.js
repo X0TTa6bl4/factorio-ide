@@ -2,6 +2,12 @@
 
 import { tokenize } from "../src/config-grammar.js";
 import { DISPLAY_PREFERENCES_EVENT } from "../src/preferences.js";
+import {
+  cumulativeLineHeight,
+  lineStartOffsets,
+  unionMeasureSpan,
+  visibleLogicalLines,
+} from "../ui/scripts/editor-line-viewport.js";
 
 const CONFIG_WORDS = new Set([
   "group", "peers", "arithmetic", "decider", "constant", "selector",
@@ -49,6 +55,181 @@ export function paintConfiguration(text, diagnostics = [], options = {}) {
   });
   pushPart(parts, text.slice(cursor), "");
   return placeIndexMarks(markDiagnostics(parts, diagnostics, text.length), options.indexes, text.length);
+}
+
+export function lineCharRange(text, fromLine, toLine) {
+  if (!Number.isInteger(fromLine) || !Number.isInteger(toLine) || fromLine > toLine) return null;
+  const lines = typeof text === "string" ? text.split("\n") : [];
+  if (lines.length === 0) return { start: 0, end: 0, fromLine: 0, toLine: 0 };
+  if (fromLine >= lines.length) return null;
+  const to = Math.min(toLine, lines.length - 1);
+  let start = 0;
+  for (let index = 0; index < fromLine; index += 1) start += lines[index].length + 1;
+  let end = start;
+  for (let index = fromLine; index <= to; index += 1) {
+    end += lines[index].length;
+    if (index < lines.length - 1) end += 1;
+  }
+  return { start, end, fromLine, toLine: to };
+}
+
+function diagnosticOverlaps(item, start, end) {
+  const spans = [];
+  if (item?.range && Number.isInteger(item.range.start)) spans.push(item.range);
+  for (const link of item?.links ?? []) {
+    if (link && Number.isInteger(link.start)) spans.push(link);
+  }
+  return spans.some((range) => {
+    const a = range.start;
+    const b = range.end ?? range.start;
+    return b > start && a < end;
+  });
+}
+
+function shiftDiagnostic(item, offset, clipStart, clipEnd) {
+  if (!diagnosticOverlaps(item, clipStart, clipEnd)) return null;
+  const shiftRange = (range) => {
+    if (!range || !Number.isInteger(range.start)) return range;
+    return {
+      ...range,
+      start: range.start - offset,
+      end: (range.end ?? range.start) - offset,
+    };
+  };
+  return {
+    ...item,
+    range: shiftRange(item.range),
+    links: (item.links ?? []).map((link) => ({ ...link, ...shiftRange(link) })),
+  };
+}
+
+function splitPartsIntoLines(parts, text) {
+  const lineCount = Math.max(1, text.split("\n").length);
+  const buckets = Array.from({ length: lineCount }, () => []);
+  let line = 0;
+  for (const part of parts) {
+    if (!part?.text) {
+      if (line < lineCount) buckets[line].push(part);
+      continue;
+    }
+    let local = 0;
+    while (local < part.text.length && line < lineCount) {
+      const next = part.text.indexOf("\n", local);
+      if (next === -1) {
+        buckets[line].push({ ...part, text: part.text.slice(local) });
+        break;
+      }
+      buckets[line].push({ ...part, text: part.text.slice(local, next + 1) });
+      line += 1;
+      local = next + 1;
+    }
+  }
+  return buckets.length === lineCount ? buckets : null;
+}
+
+function paintConfigurationLine(lineText, withNewline, diagnostics, lineStart, options) {
+  const chunk = withNewline ? `${lineText}\n` : lineText;
+  const end = lineStart + chunk.length;
+  const clipDiags = (diagnostics ?? [])
+    .map((item) => shiftDiagnostic(item, lineStart, lineStart, end))
+    .filter(Boolean);
+  const indexes = (options.indexes ?? [])
+    .filter((item) => item.anchor >= lineStart && item.anchor < end)
+    .map((item) => ({ ...item, anchor: item.anchor - lineStart }));
+  const painted = paintConfiguration(chunk, clipDiags, { ...options, indexes });
+  if (!withNewline && painted.length > 0) {
+    const last = painted.at(-1);
+    if (last?.text?.endsWith("\n")) {
+      last.text = last.text.slice(0, -1);
+      if (!last.text) painted.pop();
+    }
+  }
+  return painted;
+}
+
+function oldLineIndexFor(newIndex, span) {
+  const delta = span.lineDelta ?? 0;
+  if (delta === 0) return newIndex;
+  if (newIndex < span.from) return newIndex;
+  return newIndex - delta;
+}
+
+/** Расширяет `to: -1` и другие «удаление с from» до последней строки. */
+export function normalizePaintSpan(span, lineEnd) {
+  if (!span || !Number.isInteger(span.from)) return null;
+  const end = Number.isInteger(lineEnd) ? lineEnd : 0;
+  if (span.from > end) return null;
+  let to = span.to;
+  if (!Number.isInteger(to) || to < span.from) to = end;
+  else to = Math.min(to, end);
+  const lineDelta = span.lineDelta ?? 0;
+  const coreTo = Number.isInteger(span.to) && span.to >= span.from ? Math.min(span.to, end) : end;
+  if (lineDelta === 0 && span.from <= 0 && coreTo >= end) return null;
+  return { from: span.from, to, lineDelta };
+}
+
+function appendCopiedLineBuckets(out, lines, oldLines, oldBuckets, span, from, to) {
+  for (let index = from; index <= to; index += 1) {
+    const oldIndex = oldLineIndexFor(index, span);
+    if (oldIndex < 0
+      || oldIndex >= oldLines.length
+      || oldLines[oldIndex] !== lines[index]
+      || !oldBuckets[oldIndex]) return false;
+    out.push(...oldBuckets[oldIndex]);
+  }
+  return true;
+}
+
+/** Перекраска затронутых строк без tokenize всего документа. */
+export function paintConfigurationSpan(text, diagnostics, span, priorParts, priorText, options = {}, priorBuckets = null) {
+  if (!Array.isArray(priorParts) || priorParts.length === 0) return null;
+  if (typeof priorText !== "string" || typeof text !== "string") return null;
+  const lines = text.split("\n");
+  const lineCount = Math.max(1, lines.length);
+  const lineEnd = lineCount - 1;
+  const normalized = normalizePaintSpan(span, lineEnd);
+  if (!normalized) return null;
+  const expand = 1;
+  const from = Math.max(0, normalized.from - expand);
+  const to = Math.min(lineEnd, normalized.to + expand + Math.max(0, normalized.lineDelta));
+  const oldLines = priorText.split("\n");
+  const oldBuckets = priorBuckets ?? splitPartsIntoLines(priorParts, priorText);
+  if (!oldBuckets) return null;
+  const out = [];
+  if (from > 0 && !appendCopiedLineBuckets(out, lines, oldLines, oldBuckets, normalized, 0, from - 1)) return null;
+  for (let index = from; index <= to; index += 1) {
+    const range = lineCharRange(text, index, index);
+    if (!range) return null;
+    out.push(...paintConfigurationLine(
+      lines[index],
+      index < lineEnd,
+      diagnostics,
+      range.start,
+      options,
+    ));
+  }
+  if (to < lineEnd && !appendCopiedLineBuckets(out, lines, oldLines, oldBuckets, normalized, to + 1, lineEnd)) return null;
+  return out;
+}
+
+function stripDiagnosticClasses(className) {
+  if (!className) return "";
+  return String(className)
+    .split(/\s+/u)
+    .filter((name) => name && !name.startsWith("err"))
+    .join(" ");
+}
+
+function repaintDiagnosticsOnParts(parts, diagnostics, length, options = {}) {
+  const syntax = parts.map((part) => {
+    if (indexMark(part)) return part;
+    return { ...part, className: stripDiagnosticClasses(part.className) };
+  });
+  return placeIndexMarks(
+    markDiagnostics(syntax, diagnostics, length),
+    options.indexes,
+    length,
+  );
 }
 
 function markDiagnostics(parts, diagnostics, length) {
@@ -291,6 +472,24 @@ function cssPx(value) {
   return `${Math.round(value * 1000) / 1000}px`;
 }
 
+/** Ниже порога отрисовывается весь документ, как раньше. */
+export const VIRTUAL_MIN_LINES = 64;
+
+function shouldVirtualize(lineCount, literal) {
+  return !literal && lineCount >= VIRTUAL_MIN_LINES;
+}
+
+function viewportPad(className, height) {
+  if (!(height > 0)) return null;
+  const pad = document.createElement("span");
+  pad.className = className;
+  pad.style.display = "block";
+  pad.style.height = cssPx(height);
+  pad.style.pointerEvents = "none";
+  pad.setAttribute?.("aria-hidden", "true");
+  return pad;
+}
+
 function lineUnit(style) {
   const line = Number.parseFloat(style.lineHeight);
   if (Number.isFinite(line) && line > 0) return line;
@@ -304,16 +503,37 @@ function boxEdge(style, edge) {
   return Number.isFinite(value) ? value : 0;
 }
 
-function paintGutter(gutter, text, diagnostics, heights = null, unit = 0) {
+export function gutterNumberWidth(lineCount) {
+  return Math.max(2, String(Math.max(1, lineCount)).length);
+}
+
+export function applyGutterLineWidth(gutter, lineCount) {
+  if (!gutter) return;
+  const count = Math.max(1, lineCount);
+  const digits = gutterNumberWidth(count);
+  gutter.dataset.lineCount = String(count);
+  const ch = `${Math.max(2.5, digits + 0.5)}ch`;
+  gutter.style.setProperty("--fl-gutter-ch", ch);
+}
+
+function paintGutter(gutter, text, diagnostics, heights = null, unit = 0, viewport = null) {
   const source = typeof text === "string" ? text : "";
   const marked = new Set(blockMarkLines(source, diagnostics));
   const count = Math.max(1, source.split("\n").length);
+  applyGutterLineWidth(gutter, count);
+  const pad = gutterNumberWidth(count);
   const wrapping = Array.isArray(heights);
+  const from = viewport ? Math.max(0, viewport.from) : 0;
+  const to = viewport ? Math.min(count - 1, viewport.to) : count - 1;
   gutter.replaceChildren();
-  for (let index = 0; index < count; index += 1) {
+  if (viewport?.topPad > 0) {
+    const top = viewportPad("fl-editor__pad-top", viewport.topPad);
+    if (top) gutter.append(top);
+  }
+  for (let index = from; index <= to; index += 1) {
     const row = document.createElement("span");
     if (marked.has(index + 1)) row.className = "fl-gutter-mark";
-    row.textContent = String(index + 1).padStart(2, "0");
+    row.textContent = String(index + 1).padStart(pad, "0");
     if (wrapping) {
       const lines = unit > 0 ? Math.max(1, Math.round((heights[index] ?? unit) / unit)) : 1;
       row.style.flex = "none";
@@ -329,6 +549,10 @@ function paintGutter(gutter, text, diagnostics, heights = null, unit = 0) {
         gutter.append(hidden);
       } else gutter.append("\n");
     }
+  }
+  if (viewport?.bottomPad > 0) {
+    const bottom = viewportPad("fl-editor__pad-bottom", viewport.bottomPad);
+    if (bottom) gutter.append(bottom);
   }
 }
 
@@ -353,10 +577,73 @@ export function fillPaint(layer, parts) {
   }));
 }
 
+function fillFlatViewport(layer, parts, viewport, fieldLines, priorDom, reuse = {}) {
+  const text = parts.map((part) => part.text).join("");
+  const starts = lineStartOffsets(text);
+  const lineCount = Math.max(1, starts.length);
+  const from = Math.max(0, viewport.from);
+  const to = Math.min(lineCount - 1, viewport.to);
+  const windowStart = starts[from] ?? 0;
+  const windowEnd = to + 1 < starts.length ? starts[to + 1] : text.length;
+  const atoms = atomsForWindow(atomsOf(parts), windowStart, windowEnd);
+  const nextDom = priorDom?.slice() ?? new Array(lineCount).fill(null);
+  const fragment = document.createDocumentFragment();
+  const top = viewportPad("fl-editor__pad-top", viewport.topPad);
+  if (top) fragment.append(top);
+  for (let lineIndex = from; lineIndex <= to; lineIndex += 1) {
+    const start = starts[lineIndex] ?? 0;
+    const end = lineIndex + 1 < starts.length ? starts[lineIndex + 1] : text.length;
+    const atEnd = lineIndex === lineCount - 1;
+    const first = lineIndex === 0;
+    const lineText = fieldLines[lineIndex] ?? "";
+    const key = flatLineKey(lineText);
+    const prior = findFlatLineEntry(priorDom, lineIndex, lineText, reuse.lineDelta ?? 0);
+    if (prior?.root) {
+      fragment.append(prior.root);
+      nextDom[lineIndex] = prior;
+      continue;
+    }
+    const row = document.createElement("span");
+    row.className = "fl-editor__flat-line";
+    row.dataset.line = String(lineIndex + 1);
+    for (const node of nodesForRange(atoms, start, end, text.length, atEnd, first)) {
+      row.append(node);
+    }
+    const entry = { key, root: row };
+    nextDom[lineIndex] = entry;
+    fragment.append(row);
+  }
+  const bottom = viewportPad("fl-editor__pad-bottom", viewport.bottomPad);
+  if (bottom) fragment.append(bottom);
+  layer.replaceChildren(fragment);
+  const live = to >= from ? to - from + 1 : 0;
+  return { liveRows: live, paintLines: live, dom: nextDom };
+}
+
 function pointSpan(className) {
   const span = document.createElement("span");
   span.className = className;
   return span;
+}
+
+function atomsForWindow(atoms, start, end) {
+  return atoms.filter((atom) => {
+    if (atom.kind === "text") return atom.at < end && atom.end > start;
+    return atom.at >= start && atom.at <= end;
+  });
+}
+
+function flatLineKey(lineText) {
+  return lineText;
+}
+
+function findFlatLineEntry(priorDom, lineIndex, lineText, lineDelta) {
+  const key = flatLineKey(lineText);
+  const at = (index) => {
+    const entry = priorDom?.[index];
+    return entry?.key === key && entry.root ? entry : null;
+  };
+  return at(lineIndex) ?? (lineDelta ? at(lineIndex - lineDelta) : null);
 }
 
 function atomsOf(parts) {
@@ -514,10 +801,12 @@ function lineCacheEntry(store, priorLines, index, line, lineDelta) {
   return null;
 }
 
-function spanMustMeasure(span, index) {
+function spanMustMeasure(span, index, lineEnd = null) {
   if (span == null) return true;
-  if (span.from > span.to) return false;
-  return index >= span.from && index <= span.to;
+  const end = Number.isInteger(lineEnd) ? lineEnd : null;
+  const normalized = end == null ? span : (normalizePaintSpan(span, end) ?? span);
+  const to = normalized.to;
+  return index >= normalized.from && index <= to;
 }
 
 /** Максимум текстов строк вне актуального документа при той же геометрии переноса. */
@@ -599,7 +888,7 @@ function measureSource(text, probe, unit, cache = null, span = null) {
     if (nextTextEnds && !nextTextEnds.has(line)) nextTextEnds.set(line, ends);
   };
   const measured = lineTexts.map((line, index) => {
-    const mustMeasure = spanMustMeasure(span, index);
+    const mustMeasure = spanMustMeasure(span, index, lineTexts.length - 1);
     const cached = lineCacheEntry(store, priorLines, index, line, lineDelta);
     let ends;
     if (!mustMeasure && cached) {
@@ -691,13 +980,28 @@ function createWrappedBreak() {
   return hidden;
 }
 
-function renderWrapped(layer, parts, lines, unit, previousLines = null, previousDom = null) {
-  const atoms = atomsOf(parts);
+function renderWrapped(layer, parts, lines, unit, previousLines = null, previousDom = null, viewport = null) {
   const length = parts.reduce((sum, part) => sum + part.text.length, 0);
+  const text = parts.map((part) => part.text).join("");
+  const starts = lineStartOffsets(text);
   const lineCount = lines.length;
-  const nextDom = [];
+  const from = viewport ? Math.max(0, viewport.from) : 0;
+  const to = viewport ? Math.min(lineCount - 1, viewport.to) : lineCount - 1;
+  const windowStart = starts[from] ?? 0;
+  const windowEnd = to + 1 < starts.length ? starts[to + 1] : length;
+  const atoms = viewport
+    ? atomsForWindow(atomsOf(parts), windowStart, windowEnd)
+    : atomsOf(parts);
+  const nextDom = viewport
+    ? (previousDom?.slice() ?? new Array(lineCount).fill(null))
+    : [];
   const fragment = document.createDocumentFragment();
-  for (let lineIndex = 0; lineIndex < lineCount; lineIndex += 1) {
+  if (viewport?.topPad > 0) {
+    const top = viewportPad("fl-editor__pad-top", viewport.topPad);
+    if (top) fragment.append(top);
+  }
+  let liveRows = 0;
+  for (let lineIndex = from; lineIndex <= to; lineIndex += 1) {
     const line = lines[lineIndex];
     const prior = previousLines?.[lineIndex];
     const priorDom = previousDom?.[lineIndex];
@@ -709,13 +1013,16 @@ function renderWrapped(layer, parts, lines, unit, previousLines = null, previous
         const first = lineIndex === 0 && index === 0;
         fillWrappedRow(row, atoms, segment, length, atEnd, first);
         fragment.append(row);
+        liveRows += 1;
       });
       let breakNode = priorDom.break;
       if (line.newline) {
         if (!breakNode) breakNode = createWrappedBreak();
         fragment.append(breakNode);
       }
-      nextDom.push({ rows: priorDom.rows, break: line.newline ? breakNode : null });
+      const entry = { rows: priorDom.rows, break: line.newline ? breakNode : null };
+      if (viewport) nextDom[lineIndex] = entry;
+      else nextDom.push(entry);
       continue;
     }
     const rows = [];
@@ -723,16 +1030,22 @@ function renderWrapped(layer, parts, lines, unit, previousLines = null, previous
       const row = createWrappedRow(segment, lineIndex, lineCount, index, line.segments.length, atoms, length, unit);
       rows.push(row);
       fragment.append(row);
+      liveRows += 1;
     });
     let breakNode = null;
     if (line.newline) {
       breakNode = createWrappedBreak();
       fragment.append(breakNode);
     }
-    nextDom.push({ rows, break: breakNode });
+    if (viewport) nextDom[lineIndex] = { rows, break: breakNode };
+    else nextDom.push({ rows, break: breakNode });
+  }
+  if (viewport?.bottomPad > 0) {
+    const bottom = viewportPad("fl-editor__pad-bottom", viewport.bottomPad);
+    if (bottom) fragment.append(bottom);
   }
   layer.replaceChildren(fragment);
-  return nextDom;
+  return viewport ? { dom: nextDom, liveRows: liveRows, paintLines: to - from + 1 } : nextDom;
 }
 
 function contentWidthOf(textarea, style = getComputedStyle(textarea)) {
@@ -813,15 +1126,126 @@ export function mountCodePaint(textarea, paint, gutter, options = {}) {
     textEnds: new Map(), textHistory: createWrapTextHistoryState(),
   };
   let wrappedLineDom = null;
+  let flatLineDom = null;
+  let materializedFrom = 0;
+  let materializedTo = -1;
+  let scrollTicket = 0;
+  let partLineBuckets = null;
+  let partLineBucketsKey = "";
+  const resolvePaintOptions = () => (typeof options.paintOptions === "function" ? options.paintOptions() : null);
+
+  const lineBucketsFor = (sourceParts, text) => {
+    if (!text || partLineBucketsKey === text && partLineBuckets) return partLineBuckets;
+    partLineBuckets = splitPartsIntoLines(sourceParts, text);
+    partLineBucketsKey = text;
+    return partLineBuckets;
+  };
+  const invalidateLineBuckets = () => {
+    partLineBuckets = null;
+    partLineBucketsKey = "";
+  };
 
   const shownText = () => parts.map((part) => part.text).join("");
 
-  const paintFlat = () => {
+  const recordPaintStats = ({
+    liveRows, paintLines, lineMeasures, tokenLines, viewportFrom, viewportTo,
+  } = {}) => {
+    if (Number.isInteger(liveRows)) layer.dataset.liveRows = String(liveRows);
+    if (Number.isInteger(paintLines)) layer.dataset.paintLines = String(paintLines);
+    if (Number.isInteger(lineMeasures)) layer.dataset.lineMeasures = String(lineMeasures);
+    if (Number.isInteger(tokenLines)) layer.dataset.tokenLines = String(tokenLines);
+    if (Number.isInteger(viewportFrom)) layer.dataset.viewportFrom = String(viewportFrom);
+    if (Number.isInteger(viewportTo)) layer.dataset.viewportTo = String(viewportTo);
+  };
+
+  const indexAnchorLines = (lineCount) => {
+    const paintOpts = resolvePaintOptions();
+    const indexes = paintOpts?.indexes ?? [];
+    if (!indexes.length) return null;
+    const starts = lineStartOffsets(textarea.value);
+    const lines = new Set();
+    for (const item of indexes) {
+      if (!Number.isInteger(item?.anchor)) continue;
+      let line = 0;
+      for (let index = 0; index < starts.length; index += 1) {
+        if (starts[index] <= item.anchor) line = index;
+        else break;
+      }
+      lines.add(Math.max(0, Math.min(lineCount - 1, line)));
+    }
+    return lines.size > 0 ? lines : null;
+  };
+
+  const expandViewportForIndexes = (frame, lineCount, rows, unit) => {
+    const anchors = indexAnchorLines(lineCount);
+    if (!anchors) return frame;
+    const paintOpts = resolvePaintOptions();
+    const expandMode = paintOpts?.expandIndexViewport ?? "near";
+    let from = frame.from;
+    let to = frame.to;
+    if (expandMode === "full") {
+      for (const line of anchors) {
+        from = Math.min(from, line);
+        to = Math.max(to, line);
+      }
+    } else {
+      const slack = 6;
+      for (const line of anchors) {
+        if (line + slack < frame.from || line - slack > frame.to) continue;
+        from = Math.min(from, Math.max(0, line - slack));
+        to = Math.max(to, Math.min(lineCount - 1, line + slack));
+      }
+    }
+    if (from === frame.from && to === frame.to) return frame;
+    return {
+      ...frame,
+      from,
+      to,
+      topPad: cumulativeLineHeight(rows, unit, 0, from),
+      bottomPad: cumulativeLineHeight(rows, unit, to + 1, lineCount),
+    };
+  };
+
+  const lineViewport = (lineCount, rows, unit) => {
+    if (!shouldVirtualize(lineCount, literal)) {
+      return { from: 0, to: Math.max(0, lineCount - 1), topPad: 0, bottomPad: 0, virtual: false };
+    }
+    const frame = expandViewportForIndexes(visibleLogicalLines({
+      scrollTop: textarea.scrollTop,
+      clientHeight: textarea.clientHeight,
+      lineCount,
+      rows,
+      unit,
+    }), lineCount, rows, unit);
+    return { ...frame, virtual: true };
+  };
+
+  const paintFlat = (layoutOpts = {}) => {
     layer.style.width = "";
     layer.style.boxSizing = "";
     layer.style.minWidth = "";
-    fillPaint(layer, parts);
-    if (!literal && gutter) paintGutter(gutter, textarea.value, marks);
+    const style = getComputedStyle(textarea);
+    const unit = lineUnit(style);
+    const shown = shownText();
+    const lineCount = Math.max(1, shown.split("\n").length);
+    const viewport = lineViewport(lineCount, null, unit);
+    let stats;
+    if (viewport.virtual) {
+      const fieldLines = textarea.value.split("\n");
+      const reuse = { lineDelta: layoutOpts.span?.lineDelta ?? 0 };
+      const out = fillFlatViewport(layer, parts, viewport, fieldLines, flatLineDom, reuse);
+      flatLineDom = out.dom;
+      stats = out;
+      if (!literal && gutter) paintGutter(gutter, textarea.value, marks, null, unit, viewport);
+    } else {
+      flatLineDom = null;
+      fillPaint(layer, parts);
+      stats = { liveRows: lineCount, paintLines: lineCount };
+      if (!literal && gutter) paintGutter(gutter, textarea.value, marks);
+    }
+    recordPaintStats({ ...stats, viewportFrom: viewport.from, viewportTo: viewport.to });
+    materializedFrom = viewport.from;
+    materializedTo = viewport.to;
   };
 
   const clearWrapCache = (cache) => {
@@ -844,9 +1268,10 @@ export function mountCodePaint(textarea, paint, gutter, options = {}) {
         paintedRows = [];
         valueRows = [];
         wrappedLineDom = null;
+        flatLineDom = null;
       }
       probe.textContent = "";
-      paintFlat();
+      paintFlat(options);
       return;
     }
     const style = getComputedStyle(textarea);
@@ -857,7 +1282,8 @@ export function mountCodePaint(textarea, paint, gutter, options = {}) {
       paintedRows = [];
       valueRows = [];
       wrappedLineDom = null;
-      paintFlat();
+      flatLineDom = null;
+      paintFlat(options);
       return;
     }
     const unit = lineUnit(style);
@@ -883,17 +1309,51 @@ export function mountCodePaint(textarea, paint, gutter, options = {}) {
     const span = options.span;
     const lineCount = shown.split("\n").length;
     const canReuseGeometry = wrapCache.text === shown && paintedRows.length === lineCount;
+    const visForMeasure = lineViewport(lineCount, canReuseGeometry ? paintedRows : null, unit);
     if (!paintOnly || painted.length === 0 || !canReuseGeometry) {
       if (span === undefined && canReuseGeometry) {
         painted = paintedRows;
       } else {
-        const measureSpan = span ?? { from: 0, to: Math.max(0, lineCount - 1) };
+        let measureSpan = span ?? { from: 0, to: Math.max(0, lineCount - 1) };
+        const lineEnd = Math.max(0, lineCount - 1);
+        const normalizedMeasure = normalizePaintSpan(measureSpan, lineEnd);
+        if (normalizedMeasure) measureSpan = normalizedMeasure;
+        if (visForMeasure.virtual) measureSpan = unionMeasureSpan(measureSpan, visForMeasure);
         painted = measureSource(shown, probe, unit, wrapCache, measureSpan);
         paintedRows = painted;
-        layer.dataset.lineMeasures = String(wrapCache.lastMeasureCalls);
       }
     }
-    wrappedLineDom = renderWrapped(layer, parts, painted, unit, priorPainted, priorDom);
+    const viewport = lineViewport(lineCount, painted, unit);
+    const renderOut = renderWrapped(
+      layer,
+      parts,
+      painted,
+      unit,
+      priorPainted,
+      priorDom,
+      viewport.virtual ? viewport : null,
+    );
+    if (viewport.virtual) {
+      wrappedLineDom = renderOut.dom;
+      recordPaintStats({
+        liveRows: renderOut.liveRows,
+        paintLines: renderOut.paintLines,
+        lineMeasures: wrapCache.lastMeasureCalls,
+        viewportFrom: viewport.from,
+        viewportTo: viewport.to,
+      });
+    } else {
+      wrappedLineDom = renderOut;
+      recordPaintStats({
+        liveRows: lineCount,
+        paintLines: lineCount,
+        lineMeasures: wrapCache.lastMeasureCalls,
+        viewportFrom: 0,
+        viewportTo: lineCount - 1,
+      });
+    }
+    materializedFrom = viewport.from;
+    materializedTo = viewport.to;
     if (!literal && gutter) {
       let source = painted;
       if (shown !== fieldValue) {
@@ -901,7 +1361,9 @@ export function mountCodePaint(textarea, paint, gutter, options = {}) {
         const reuseValue = valueWrapCache.text === fieldValue && valueRows.length === valueLines;
         if (reuseValue && span === undefined) source = valueRows;
         else {
-          const valueSpan = span ?? { from: 0, to: Math.max(0, valueLines - 1) };
+          let valueSpan = span ?? { from: 0, to: Math.max(0, valueLines - 1) };
+          const valueVis = lineViewport(valueLines, reuseValue ? valueRows : null, unit);
+          if (valueVis.virtual) valueSpan = unionMeasureSpan(valueSpan, valueVis);
           source = measureSource(fieldValue, probe, unit, valueWrapCache, valueSpan);
           valueRows = source;
         }
@@ -909,7 +1371,14 @@ export function mountCodePaint(textarea, paint, gutter, options = {}) {
         valueRows = painted;
         mirrorWrapLineCache(valueWrapCache, wrapCache);
       }
-      paintGutter(gutter, fieldValue, marks, source.map((line) => line.height), unit);
+      paintGutter(
+        gutter,
+        fieldValue,
+        marks,
+        source.map((line) => line.height),
+        unit,
+        viewport.virtual ? viewport : null,
+      );
     }
     probe.textContent = "";
     const again = contentWidthOf(textarea);
@@ -926,24 +1395,101 @@ export function mountCodePaint(textarea, paint, gutter, options = {}) {
   const refresh = (diagnostics) => {
     if (!literal && Array.isArray(diagnostics)) marks = diagnostics;
     const fieldValue = textarea.value;
-    const next = `${fieldValue}\u0000${literal ? "literal" : markSignature(marks)}\u0000${noteOf()}`;
-    if (next === signature) return;
+    const chromeNote = noteOf();
+    const paintOptsEarly = resolvePaintOptions();
+    const indexGap = (paintOptsEarly?.indexes?.length ?? 0) > 0
+      && !parts.some((part) => indexMark(part));
+    const next = `${fieldValue}\u0000${literal ? "literal" : markSignature(marks)}\u0000${chromeNote}`;
+    if (next === signature && !indexGap) {
+      documentText = fieldValue;
+      return;
+    }
     const previous = signature;
+    const priorText = typeof documentText === "string"
+      ? documentText
+      : (parts.length > 0 ? shownText() : "");
     signature = next;
     builds += 1;
     layer.dataset.builds = String(builds);
-    parts = paint(fieldValue, literal ? [] : marks);
-    if (!literal && fieldValue.endsWith("\n")) parts.push({ text: "\n", className: "" });
-    const textOnly = previous !== null && previous.split("\u0000")[0] === fieldValue;
-    let span;
-    if (!textOnly) {
-      const lineEnd = Math.max(0, fieldValue.split("\n").length - 1);
-      span = documentText === null
+    const lineEnd = Math.max(0, fieldValue.split("\n").length - 1);
+    const prevChunks = previous === null ? [] : previous.split("\u0000");
+    const textUnchanged = priorText === fieldValue;
+    const chromeUnchanged = previous !== null && prevChunks[2] === chromeNote;
+    let span = null;
+    let editSpan = null;
+    if (!textUnchanged) {
+      const raw = priorText === null
         ? { from: 0, to: lineEnd }
-        : (changedLineSpan(documentText, fieldValue) ?? { from: 0, to: lineEnd });
+        : (changedLineSpan(priorText, fieldValue) ?? { from: 0, to: lineEnd });
+      span = normalizePaintSpan(raw, lineEnd) ?? { from: 0, to: lineEnd };
+      editSpan = span;
+    }
+    const storedTokenLines = Number.parseInt(layer.dataset.tokenLines ?? "", 10);
+    let tokenLines = textUnchanged && Number.isInteger(storedTokenLines) && storedTokenLines > 0
+      ? storedTokenLines
+      : lineEnd + 1;
+    let tokenLinesDirty = !textUnchanged;
+    const paintOpts = resolvePaintOptions();
+    const indexMarks = paintOpts?.indexes ?? [];
+    const partsHaveIndexes = parts.some((part) => indexMark(part));
+    const needsIndexPaint = indexMarks.length > 0 && !partsHaveIndexes;
+    if (needsIndexPaint || indexGap) {
+      flatLineDom = null;
+      wrappedLineDom = null;
+    }
+    if (!literal) {
+      if (textUnchanged && chromeUnchanged && !needsIndexPaint) {
+        parts = repaintDiagnosticsOnParts(parts, marks, fieldValue.length, paintOpts ?? {});
+        if (fieldValue.endsWith("\n") && parts.at(-1)?.text !== "\n") parts.push({ text: "\n", className: "" });
+      } else if (textUnchanged || needsIndexPaint) {
+        parts = paint(fieldValue, marks);
+        if (fieldValue.endsWith("\n")) parts.push({ text: "\n", className: "" });
+        invalidateLineBuckets();
+        tokenLinesDirty = true;
+      } else {
+        const incremental = span
+          && priorText !== null
+          && parts.length > 0
+          && shouldVirtualize(lineEnd + 1, literal)
+          && paintOpts;
+        const priorBuckets = incremental ? lineBucketsFor(parts, priorText) : null;
+        const painted = incremental
+          ? paintConfigurationSpan(fieldValue, marks, span, parts, priorText, paintOpts, priorBuckets)
+          : null;
+        if (painted) {
+          parts = painted;
+          invalidateLineBuckets();
+          const expand = 1;
+          const from = Math.max(0, span.from - expand);
+          const to = Math.min(lineEnd, span.to + expand + Math.max(0, span.lineDelta ?? 0));
+          tokenLines = Math.max(0, to - from + 1);
+        } else {
+          parts = paint(fieldValue, marks);
+          if (fieldValue.endsWith("\n")) parts.push({ text: "\n", className: "" });
+          invalidateLineBuckets();
+          if (span) {
+            const expand = 1;
+            const from = Math.max(0, span.from - expand);
+            const to = Math.min(lineEnd, span.to + expand + Math.max(0, span.lineDelta ?? 0));
+            tokenLines = Math.max(0, to - from + 1);
+          }
+        }
+      }
+    } else {
+      parts = paint(fieldValue, []);
+      invalidateLineBuckets();
     }
     documentText = fieldValue;
-    layout(0, textOnly ? { paintOnly: true } : { span });
+    if (editSpan) {
+      const normalized = normalizePaintSpan(editSpan, lineEnd) ?? editSpan;
+      const expand = 1;
+      const from = Math.max(0, normalized.from - expand);
+      const to = Math.min(lineEnd, normalized.to + expand + Math.max(0, normalized.lineDelta ?? 0));
+      tokenLines = Math.max(0, to - from + 1);
+      tokenLinesDirty = true;
+    }
+    recordPaintStats(tokenLinesDirty || textUnchanged ? { tokenLines } : {});
+    layout(0, textUnchanged && chromeUnchanged && !needsIndexPaint ? { paintOnly: true } : { span });
     align();
   };
   // Слой и номера пишет только refresh. input обновляет текст; повтор того же текста и отметок не пересоздаёт DOM.
@@ -955,8 +1501,36 @@ export function mountCodePaint(textarea, paint, gutter, options = {}) {
     gutter.scrollLeft = 0;
   };
 
-  if (!literal) textarea.addEventListener("input", () => refresh());
-  textarea.addEventListener("scroll", align, { passive: true });
+  if (!literal) {
+    textarea.addEventListener("input", () => {
+      options.syncPaintOptions?.();
+      refresh();
+    });
+  }
+  const onScroll = () => {
+    align();
+    const lineCount = Math.max(1, textarea.value.split("\n").length);
+    if (!shouldVirtualize(lineCount, literal)) return;
+    const view = textarea.ownerDocument?.defaultView;
+    if (!view) return;
+    if (scrollTicket) return;
+    scrollTicket = view.requestAnimationFrame(() => {
+      scrollTicket = 0;
+      const wrapping = document.documentElement.dataset.codeWrap === "on";
+      const unit = lineUnit(getComputedStyle(textarea));
+      const rows = wrapping && paintedRows.length ? paintedRows : null;
+      const next = expandViewportForIndexes(visibleLogicalLines({
+        scrollTop: textarea.scrollTop,
+        clientHeight: textarea.clientHeight,
+        lineCount,
+        rows,
+        unit,
+      }), lineCount, rows, unit);
+      if (next.from === materializedFrom && next.to === materializedTo) return;
+      layout(0, { paintOnly: true });
+    });
+  };
+  textarea.addEventListener("scroll", onScroll, { passive: true });
   document.addEventListener(DISPLAY_PREFERENCES_EVENT, () => {
     clearWrapCache(wrapCache);
     clearWrapCache(valueWrapCache);

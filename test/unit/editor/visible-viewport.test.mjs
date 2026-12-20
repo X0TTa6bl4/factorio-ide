@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { applyVisibleShell, fixedLayerBox, readVisibleFrame, shellOffsets } from "../../../ui/scripts/visible-viewport.js";
+import { visibleLogicalLines } from "../../../ui/scripts/editor-line-viewport.js";
 
 function viewOf({ width = 390, height = 844, visual = null } = {}) {
   return {
@@ -96,6 +97,14 @@ test("меню остаётся над клавиатурой и перевор�
   );
   assert.ok(above.top + 120 <= 476, JSON.stringify(above));
   assert.ok(above.top >= frame.offsetTop, JSON.stringify(above));
+});
+
+test("окно логических строк редактора учитывает прокрутку textarea", () => {
+  const unit = 22;
+  const frame = visibleLogicalLines({ scrollTop: 440, clientHeight: 220, lineCount: 120, unit });
+  assert.ok(frame.from > 0);
+  assert.ok(frame.to < 119);
+  assert.equal(frame.topPad, frame.from * unit);
 });
 
 test("узкий список скорости не растягивается до ширины подсказок", () => {
