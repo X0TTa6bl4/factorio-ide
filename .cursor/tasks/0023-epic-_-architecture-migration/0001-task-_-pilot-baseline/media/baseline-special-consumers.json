@@ -1,0 +1,233 @@
+{
+  "capturedAt": "2026-12-20T00:18:30.020Z",
+  "criterion": "BASE-03.02",
+  "snapshotNote": "Генерация из discovery-registry.json + scan копии",
+  "performanceStands": [
+    {
+      "file": "test/browser/performance/editor-timing/run-editor-timing.mjs",
+      "inTestFull": false,
+      "route": "test:editor-timing"
+    },
+    {
+      "file": "test/browser/performance/editor-timing/paired-project-input-timing.mjs",
+      "inTestFull": false,
+      "route": "manual docker node",
+      "selectorsAndCounters": [
+        "#live-signals details.fl-network-block__links",
+        "__signal"
+      ]
+    },
+    {
+      "file": "test/browser/performance/editor-timing/topology-debounce-timing.mjs",
+      "inTestFull": false,
+      "route": "manual docker node",
+      "selectorsAndCounters": [
+        "document.__topologyPlanner.pendingRevision",
+        "#live-signals [data-signal-body] .fl-network-block",
+        "inspectSectionsWorkCount"
+      ]
+    },
+    {
+      "file": "test/browser/performance/editor-timing/incremental-project-timing.mjs",
+      "inTestFull": false,
+      "route": "manual docker node"
+    },
+    {
+      "file": "test/browser/performance/editor-timing/revision-schema-perform.mjs",
+      "inTestFull": false,
+      "route": "manual docker node"
+    },
+    {
+      "file": "test/browser/performance/editor-timing/inspect-sections-baseline.mjs",
+      "inTestFull": false,
+      "route": "manual docker node",
+      "selectorsAndCounters": [
+        "inspectSectionsWorkCount",
+        "inspectSectionsCount",
+        "configurationCheckCount"
+      ],
+      "owner": "0009 baseline замер inspectSections",
+      "retirementRoute": "0009 убирает прямой доступ к счётчикам; 0011 снимает стенд после cutover"
+    },
+    {
+      "file": "test/browser/performance/editor-timing/smoke.test.mjs",
+      "inTestFull": true,
+      "route": "manual docker node"
+    }
+  ],
+  "preloadAndHooks": [
+    {
+      "file": "test/browser/playwright-test-setup.mjs",
+      "flags": [
+        "__configAnalysisNoWorker=true",
+        "__topologyDebounceMs=0",
+        "viewport 768x1024 default context"
+      ],
+      "owner": "0002",
+      "retirementRoute": "0002 явная регистрация Worker; 0011 снятие скрытого preload"
+    },
+    {
+      "file": "test/browser/fast-analysis-hooks.mjs",
+      "role": "fastAnalysisInitScript",
+      "owner": "0002/0009",
+      "retirementRoute": "0002 hooks; 0011 удаляет вытеснённый пилотный маршрут"
+    }
+  ],
+  "targetedRunner": {
+    "file": "dev/run-targeted-browser.mjs",
+    "listFile": "media/targeted-browser-list.txt",
+    "pathCount": 35,
+    "owner": "0002",
+    "retirementRoute": "0002 замена CLI; 0011 снимает подтверждённый дубль"
+  },
+  "uiCatalog": {
+    "file": "ui/tests/check.mjs",
+    "owner": "0008",
+    "retirementRoute": "0008 переписывает каталог; 0011 снимает ui/tests/check.mjs",
+    "cases": [
+      "каталог: структура, axe, модуль"
+    ]
+  },
+  "topologyPlannerConsumers": [
+    "test/browser/background-project-analysis.test.mjs",
+    "test/browser/combinator-run-index.test.mjs",
+    "test/browser/configure-page.test.mjs",
+    "test/browser/incremental-editor-paint.test.mjs",
+    "test/browser/shared-run-cleanup.test.mjs"
+  ],
+  "fastAnalysisLocalFiles": [
+    "test/browser/combinator-run-index.test.mjs",
+    "test/browser/configure-page.test.mjs",
+    "test/browser/draft-persistence.test.mjs",
+    "test/browser/editor-analysis.test.mjs",
+    "test/browser/editor-input-ui-updates.test.mjs",
+    "test/browser/editor-revision.test.mjs",
+    "test/browser/incremental-editor-paint.test.mjs",
+    "test/browser/review-acceptance.test.mjs",
+    "test/browser/shared-run-cleanup.test.mjs"
+  ],
+  "fastAnalysisLocalCount": 9,
+  "selectorMarkerFileCount": 32,
+  "inspectSectionsWorkConsumers": [
+    "test/browser/background-project-analysis.test.mjs",
+    "test/browser/performance/editor-timing/incremental-project-timing.mjs",
+    "test/browser/performance/editor-timing/inspect-sections-baseline.mjs",
+    "test/browser/performance/editor-timing/topology-debounce-timing.mjs",
+    "test/unit/editor/config-analysis-transfer.test.mjs",
+    "test/unit/editor/config-incremental.test.mjs",
+    "test/unit/project/incremental-topology.test.mjs"
+  ],
+  "inspectSectionsWorkTimingStands": [
+    "test/browser/performance/editor-timing/incremental-project-timing.mjs",
+    "test/browser/performance/editor-timing/inspect-sections-baseline.mjs",
+    "test/browser/performance/editor-timing/topology-debounce-timing.mjs"
+  ],
+  "inspectSectionsWorkTestAssertions": [
+    "test/browser/background-project-analysis.test.mjs",
+    "test/unit/editor/config-analysis-transfer.test.mjs",
+    "test/unit/editor/config-incremental.test.mjs",
+    "test/unit/project/incremental-topology.test.mjs"
+  ],
+  "inspectSectionsWorkUnlisted": [],
+  "legacyOutsidePilot": [
+    {
+      "file": "ui/tests/check.mjs",
+      "owner": "0008",
+      "route": "отдельный Docker каталог ui/",
+      "retirementRoute": "0008 переписывает каталог; 0011 снимает ui/tests/check.mjs после зелёного каталога",
+      "cases": [
+        "каталог: структура, axe, модуль"
+      ]
+    },
+    {
+      "file": "test/browser/display-settings.test.mjs",
+      "owner": "0020 UI",
+      "route": "test:full",
+      "retirementRoute": "вне пилота до cutover; 0011 после замены/дублирования в пилоте",
+      "cases": [
+        "размер, перенос и слои на широком и узком экране",
+        "высота строки не меняется от визуального переноса",
+        "чтение в руководстве держит тот же шаг строки",
+        "документация берёт тот же размер и не меняет пример",
+        "браузерная «Назад» из настроек возвращает якорь документации",
+        "после «Вперёд» кнопка «Назад» снова уходит history.back",
+        "экран настроек прокручивается и закрывается назад",
+        "селект типа, единый сброс и ширина формы",
+        "экран настроек полноэкранный и без подложки"
+      ]
+    },
+    {
+      "file": "test/browser/mobile-keyboard-layout.test.mjs",
+      "owner": "0020 UI",
+      "route": "test:full",
+      "retirementRoute": "вне пилота до cutover; 0011 после замены/дублирования в пилоте",
+      "cases": [
+        "шапка ниже, в одну строку, на обоих адресах",
+        "грубый указатель сохраняет зону нажатия",
+        "длинный код и сценарий прокручиваются под неподвижной шапкой",
+        "сжатая видимая область держит шапку, каретку, подсказки и фокус",
+        "клик по диагностике не выбирает подсказку"
+      ]
+    },
+    {
+      "file": "test/browser/drive-project-open.test.mjs",
+      "owner": "0018 Drive",
+      "route": "test:full",
+      "retirementRoute": "0018 Drive; снятие с файлом по задаче Drive, не пилот",
+      "cases": [
+        "список показывает одноимённые файлы и открывает выбранный",
+        "невалидный файл не меняет черновик",
+        "подтверждение удаления поверх проектов принимает клики и клавиатуру",
+        "подтверждение замены поверх проектов на привязанном черновике",
+        "ошибка импорта JSON не блокирует окно проектов"
+      ]
+    },
+    {
+      "file": "test/browser/editor-entry.test.mjs",
+      "owner": "страницы вне панели",
+      "route": "test:full",
+      "retirementRoute": "страница вне панели; 0011 после cutover на общий workbench entry",
+      "cases": [
+        "прямое открытие сохраняет адрес, query, hash и ссылки",
+        "черновик размещения общий и не переписывается до показа",
+        "reload оставляет введённый текст и адрес",
+        "руководство открывает оба адреса, назад не зацикливается",
+        "Worker сценария грузится по модульному пути с обоих префиксов"
+      ]
+    },
+    {
+      "file": "test/browser/event-page.test.mjs",
+      "owner": "страницы вне панели",
+      "route": "test:full",
+      "retirementRoute": "страница вне панели; 0011 после cutover на общий workbench entry",
+      "cases": [
+        "страница под /factorio-ide/ гоняет наследника в Worker",
+        "перезагрузка сбрасывает одноразовый маркер документа event-page",
+        "перезагрузка в копии сценария повторной проверки отклоняется сверкой документа",
+        "шаг доступен только после завершения проверки",
+        "зависание, повторный шаг, правка и сброс не публикуют частичный тик",
+        "диагностика Promise, состояния, синтаксиса и исключения указывает блок и тик",
+        "остановка и снимок восстанавливают границу без нового init",
+        "бесконечный цикл обрывается лимитом, интерфейс отвечает",
+        "узкие ширины не растягивают документ, обрыв Worker снимает занятость",
+        "два блока в одном Worker не публикуют частичный тик",
+        "сценарий дополняет поддержанный API у каретки",
+        "номера строк сценария прокручиваются вместе с кодом",
+        "телефон открывает настройки, сети и причину из рабочей области",
+        "пробел перед переносимой скобкой не требует второго форматирования",
+        "redo после insertReplacementText не подменяется снимком формата",
+        "redo после отменённого на всплытии beforeinput восстанавливает полный формат",
+        "отменённый beforeinput historyRedo не переносит намерение на следующий input",
+        "пара beforeinput и input historyRedo восстанавливает формат с сырого",
+        "redo после правки из отменённого формата не подменяет ветку истории",
+        "redo после формата без промежуточного ввода возвращает весь сценарий",
+        "нативная история сохраняет форматирование сценария",
+        "переключатели стенда — квадратные значки редактора",
+        "матрица U01: F01 формат, хоткей и undo/redo на странице событий",
+        "матрица U03: шаг F01 до и после форматирования на странице событий",
+        "матрица U04: форматирование S01 не сбрасывает активный прогон",
+        "матрица U05: E01 сохраняет ошибку при форматировании"
+      ]
+    }
+  ]
+}

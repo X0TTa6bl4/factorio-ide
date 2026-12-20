@@ -1,0 +1,17 @@
+{
+  "capturedAt": "2026-12-19T23:38:34.922Z",
+  "criterion": "BASE-01.01",
+  "dirtyCount": 77,
+  "hashVerifiedCount": 77,
+  "hashMismatchCount": 0,
+  "hashMismatchSample": [],
+  "copyPresentCount": 77,
+  "isolatedTreeSha256": "608b2d85d86a5f12b7dcfb973d78f0eddd8824d55bf6aef57b57ed760d4843b2",
+  "contentSnapshotId": "efb78054888f9e1fc41c1d9709953332ea55ace416597660e128727b1a470514",
+  "headMatch": true,
+  "hashAligned": true,
+  "detectsFullPresent": true,
+  "omitted": "dev/commands.mjs",
+  "detectsOmittedSkip": true,
+  "note": "Принятый прогон TESTS 0100 (rev.01). Повтор из хоста с расхождением copy↔host не перезаписывает этот файл — см. grok-0100-tests-01.md."
+}

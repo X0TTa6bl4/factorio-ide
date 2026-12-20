@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: RUN-04.01 — fast и ключ storage, затем чистый контекст на динамическом порту
+not ok 1 - RUN-04.01 — fast и ключ storage, затем чистый контекст на динамическом порту
+  ---
+  duration_ms: 4.798125
+  type: 'test'
+  location: '/workspace/test/integration/runner-browser.test.mjs:22:1'
+  failureType: 'testCodeFailure'
+  error: 'runner-browser-env: runBrowserIsolationSuite не реализован (этап IMPLEMENTATION 0300)'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    runBrowserIsolationSuite (file:///workspace/dev/runner-browser-env.mjs:17:9)
+    TestContext.<anonymous> (file:///workspace/test/integration/runner-browser.test.mjs:24:24)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: RUN-04.02 — прерывание после запуска браузера, следующий сценарий чист
+not ok 2 - RUN-04.02 — прерывание после запуска браузера, следующий сценарий чист
+  ---
+  duration_ms: 1.765833
+  type: 'test'
+  location: '/workspace/test/integration/runner-browser.test.mjs:44:1'
+  failureType: 'testCodeFailure'
+  error: 'runner-browser-env: runBrowserAbortIsolationSuite не реализован (этап IMPLEMENTATION 0300)'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    runBrowserAbortIsolationSuite (file:///workspace/dev/runner-browser-env.mjs:25:9)
+    TestContext.<anonymous> (file:///workspace/test/integration/runner-browser.test.mjs:48:24)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 64.466958

@@ -1,0 +1,36 @@
+{
+  "capturedAt": "2026-12-20T02:01:49.144Z",
+  "methodologyAttestation": {
+    "protocolScriptSha256": "351568ef92b787c92a60a083950dab4097b6931dfe14be6d6ef5f74ef7c222ef",
+    "controlProtocolScriptSha256": "351568ef92b787c92a60a083950dab4097b6931dfe14be6d6ef5f74ef7c222ef",
+    "sha256Match": true
+  },
+  "legacyRed": {
+    "isolated": {
+      "label": "isolated-legacy",
+      "skipped": false,
+      "issues": [
+        "isolated-legacy: tickBefore/tickAfterStep «—» в 10x10/390",
+        "isolated-legacy: tickBefore/tickAfterStep «—» в 10x10/1440",
+        "isolated-legacy: tickBefore/tickAfterStep «—» в scale-1000-combinators/1440",
+        "isolated-legacy: устаревшая метка scale-1000-combinators (нужны ключи сетей)",
+        "isolated-legacy: устаревшая метка scale-1000-combinators (нужны ключи сетей)",
+        "isolated-legacy: port debounce reps=9 < 30 для зачётной серии"
+      ]
+    },
+    "host": {
+      "label": "host-legacy",
+      "skipped": false,
+      "issues": [
+        "host-legacy: tickBefore/tickAfterStep «—» в 10x10/390",
+        "host-legacy: tickBefore/tickAfterStep «—» в 10x10/1440",
+        "host-legacy: tickBefore/tickAfterStep «—» в scale-800-combinators/1440"
+      ]
+    },
+    "expected": "issues.length>0 подтверждает чувствительность аудита к старой методике"
+  },
+  "controlGreen": {
+    "failures": [],
+    "pass": true
+  }
+}

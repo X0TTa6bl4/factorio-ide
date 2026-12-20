@@ -1,0 +1,25 @@
+{
+  "capturedAt": "2026-12-20T00:41:43.720Z",
+  "criterion": "BASE-02.01",
+  "probeCapturedAt": "2026-12-20T00:37:00.377Z",
+  "productionGreen": true,
+  "failures": [],
+  "detectsDisabledWorker": true,
+  "detectsBadRevision": true,
+  "detectsFastDebounce": true,
+  "productionUi": {
+    "workerCreated": true,
+    "documentEdited": true,
+    "usedInspectProject": true,
+    "revisionMatch": true,
+    "requestRevision": "[{\"id\":\"s1\",\"type\":\"section\",\"scheme\":\"Constant(\\n\\tenabled: true,\\n\\tsignals: [{ signal: Signal.Signals.signal_clock, constant: 1 }],\\n\\tred_output: red_1_probe\\n)\\n\\nDecider(\\n\\tred_input: red_1,\\n\\tred_output: red_1,\\n\\tconditions: [{\\n\\t\\tleft_operand: { red: true, green: false, signal: Signal.Signals.signal_clock },\\n\\t\\tright_operand: { constant: 60 },\\n\\t\\toperation: Decider.Operation.LTE\\n\\t}],\\n\\twhen_true: [{ red: true, green: false, signal: Signal.Signals.signal_clock }]\\n)\\n\",\"blocks\":[],\"scenario\":{\"source\":\"Block {\\n  main() {\\n  }\\n}\\n\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[]}]",
+    "responseRevision": "[{\"id\":\"s1\",\"type\":\"section\",\"scheme\":\"Constant(\\n\\tenabled: true,\\n\\tsignals: [{ signal: Signal.Signals.signal_clock, constant: 1 }],\\n\\tred_output: red_1_probe\\n)\\n\\nDecider(\\n\\tred_input: red_1,\\n\\tred_output: red_1,\\n\\tconditions: [{\\n\\t\\tleft_operand: { red: true, green: false, signal: Signal.Signals.signal_clock },\\n\\t\\tright_operand: { constant: 60 },\\n\\t\\toperation: Decider.Operation.LTE\\n\\t}],\\n\\twhen_true: [{ red: true, green: false, signal: Signal.Signals.signal_clock }]\\n)\\n\",\"blocks\":[],\"scenario\":{\"source\":\"Block {\\n  main() {\\n  }\\n}\\n\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[]}]",
+    "effectiveDebounceMs": 1000,
+    "debounceWaitMs": 1009,
+    "publicationWaitMs": 26
+  },
+  "testPreload": {
+    "workerCreated": false,
+    "noWorkerFlag": true
+  }
+}

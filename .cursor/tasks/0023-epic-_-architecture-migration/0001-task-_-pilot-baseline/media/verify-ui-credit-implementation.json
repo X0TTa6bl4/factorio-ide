@@ -1,0 +1,39 @@
+{
+  "capturedAt": "2026-12-20T02:01:49.024Z",
+  "criteria": [
+    "BASE-02.06"
+  ],
+  "creditArtifact": "baseline-performance-protocol-credit-01.json",
+  "creditCapturedAt": "2026-12-20T01:56:53.163Z",
+  "protocolScriptSha256": "351568ef92b787c92a60a083950dab4097b6931dfe14be6d6ef5f74ef7c222ef",
+  "approvedProtocolScriptSha256": "351568ef92b787c92a60a083950dab4097b6931dfe14be6d6ef5f74ef7c222ef",
+  "creditProtocolScriptSha256": "351568ef92b787c92a60a083950dab4097b6931dfe14be6d6ef5f74ef7c222ef",
+  "sha256Match": true,
+  "creditImplementationGreen": true,
+  "failures": [],
+  "tamperCases": {
+    "detectsUnderfilledCreditSeries": true
+  },
+  "combinationSummary": {
+    "tenByTen390": {
+      "n": 30,
+      "median": 42.6,
+      "p95": 52.1
+    },
+    "scale390": {
+      "n": 30,
+      "median": 11891,
+      "p95": 12562
+    },
+    "tenByTen1440": {
+      "n": 30,
+      "median": 43.6,
+      "p95": 54.1
+    },
+    "scale1440": {
+      "n": 30,
+      "median": 11291,
+      "p95": 12826
+    }
+  }
+}

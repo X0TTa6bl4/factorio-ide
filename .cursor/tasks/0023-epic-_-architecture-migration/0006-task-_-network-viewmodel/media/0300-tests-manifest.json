@@ -1,0 +1,24 @@
+{
+  "copy_root": null,
+  "files": {
+    "dev/runner-test-registry.mjs": "013ddc46ba6ebf3a1bb04243434555596afb766a3be97d33685193d31feb08d9",
+    "src/modules/network-presentation/application/index.mjs": "2188d378763c20c05d367f8cdd88e0ac506daef1a967fa45c7608d61c3678785",
+    "src/modules/network-presentation/application/versions.mjs": "e79b3c12a035ebec69026236a1fe8a1a5fd87be415a2ddcda4fd58accd35e95d",
+    "test/contract/projection-versions.test.mjs": "82614cc86c600c335202ce36444a7513c44add122f01ed15bcd727186c3ea8c2",
+    "test/fixtures/projection/expected.mjs": "387e2cfda266807fd6b5f357ebf5a90cb1332bad55461f797d8414e1a68d303a",
+    "test/fixtures/projection/version-scenarios.mjs": "3fc82935fefab0f7dd87c60bd8b20ea03b4110c201752b890cb6142851748411",
+    "test/fixtures/projection/versions-oracle.mjs": "56ce2332062c33a5e3745e8d9f6424251d4d26ec1e459aaccb909986d15e4d60"
+  },
+  "inputs": [
+    "dev/runner-test-registry.mjs",
+    "src/modules/network-presentation/application/index.mjs",
+    "src/modules/network-presentation/application/versions.mjs",
+    "test/contract/projection-versions.test.mjs",
+    "test/fixtures/projection/expected.mjs",
+    "test/fixtures/projection/version-scenarios.mjs",
+    "test/fixtures/projection/versions-oracle.mjs"
+  ],
+  "review": 2,
+  "schema": 1,
+  "task": ".cursor/tasks/0023-epic-_-architecture-migration/0006-task-_-network-viewmodel/0300-atomic-versions.md"
+}

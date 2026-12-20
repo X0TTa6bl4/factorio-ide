@@ -1,0 +1,23 @@
+{
+  "copy_root": null,
+  "files": {
+    "dev/runner-test-registry.mjs": "5d1e9fe6746a27dd111d6f2eda32b770ae3ba54ba81277f55b8e85dbaa73f144",
+    "src/modules/network-presentation/fixtures/index.mjs": "b03e9ab74cccddf54edc7954b4696f7a48c71883151f5440506e17e359d8d568",
+    "test/fixtures/network-widget/dom-oracle.mjs": "f95519b62ce305d45c1bbfb243e6aa773d7d882e325d283f7891f0fc259c8489",
+    "test/fixtures/network-widget/expected.mjs": "6b07e3edff63c3b1be4485f44e47379b80736876d8517cf916c0ea732648e695",
+    "test/fixtures/network-widget/harness.mjs": "4d6ee34c309e0884d914c849a0c6fc5101746f9eab441ee24eda54565b920bf8",
+    "test/fixtures/network-widget/isolated.html": "af232c2dcd03b98c9e4bfcaff49dcc7288b55a99fbb359e9970478b34489d61f",
+    "test/ui-component/network-widget.test.mjs": "65af326368051f201a1be1c9d6a029af0b0b2a1e123bae93742a528d4c6c7838",
+    "ui/widgets/network-panel/index.mjs": "6298a18de9b1c7d9bb41ddc272cf99a28be4aa404d19c33795862b9950d813b1"
+  },
+  "inputs": [
+    "dev/runner-test-registry.mjs",
+    "src/modules/network-presentation/fixtures/index.mjs",
+    "test/fixtures/network-widget",
+    "test/ui-component/network-widget.test.mjs",
+    "ui/widgets/network-panel/index.mjs"
+  ],
+  "review": 2,
+  "schema": 1,
+  "task": ".cursor/tasks/0023-epic-_-architecture-migration/0007-task-_-network-widget/0100-mount-layout.md"
+}

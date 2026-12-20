@@ -1,0 +1,11 @@
+{
+  "description": "Эпик 0019 rail-dispatch-combinators, оставшиеся задачи.",
+  "phases": [
+    {
+      "epic": "0019",
+      "mode": "remaining",
+      "order": "explicit",
+      "tasks": ["0001", "0002", "0003"]
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "capturedAt": "2026-12-20T00:18:29.930Z",
+  "criterion": "BASE-03.02",
+  "rowCount": 239,
+  "checks": [
+    {
+      "consumerFile": "test/browser/performance/editor-timing/topology-debounce-timing.mjs",
+      "removedInventoryCase": "topology-debounce-timing.mjs",
+      "detectsGap": true,
+      "fullHasConsumer": true
+    },
+    {
+      "consumerFile": "test/browser/performance/editor-timing/paired-project-input-timing.mjs",
+      "removedInventoryCase": "paired-project-input-timing.mjs",
+      "detectsGap": true,
+      "fullHasConsumer": true
+    }
+  ],
+  "detectsGap": true,
+  "fullHasConsumer": true
+}

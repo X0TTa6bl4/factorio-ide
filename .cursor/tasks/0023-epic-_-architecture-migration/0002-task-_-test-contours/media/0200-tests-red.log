@@ -1,0 +1,107 @@
+TAP version 13
+# Subtest: RUN-02.03 — неизвестный уровень, опечатка флага, отсутствующий --file, пустое пересечение
+not ok 1 - RUN-02.03 — неизвестный уровень, опечатка флага, отсутствующий --file, пустое пересечение
+  ---
+  duration_ms: 25.455208
+  type: 'test'
+  location: '/workspace/test/integration/runner-cli.test.mjs:91:1'
+  failureType: 'testCodeFailure'
+  error: 'неизвестный уровень: точный диагноз'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    runner-cli: runRunnerCli не реализован (этап IMPLEMENTATION 0200)
+    
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/test/integration/runner-cli.test.mjs:119:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: RUN-03.01 — диспетчер: PASS+FAIL ненулевой, затем только PASS нулевой
+not ok 2 - RUN-03.01 — диспетчер: PASS+FAIL ненулевой, затем только PASS нулевой
+  ---
+  duration_ms: 25.549958
+  type: 'test'
+  location: '/workspace/test/integration/runner-cli.test.mjs:125:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /CLI_PASS_RAN/. Input:
+    
+    ''
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: ''
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/test/integration/runner-cli.test.mjs:130:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: RUN-03.02 — shell и JS: --list совпадает с предвыборкой и профилями
+not ok 3 - RUN-03.02 — shell и JS: --list совпадает с предвыборкой и профилями
+  ---
+  duration_ms: 11.235084
+  type: 'test'
+  location: '/workspace/test/integration/runner-cli.test.mjs:139:1'
+  failureType: 'testCodeFailure'
+  error: 'runner-cli: runRunnerCli не реализован (этап IMPLEMENTATION 0200)'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    runRunnerCli (file:///workspace/dev/runner-cli.mjs:11:9)
+    TestContext.<anonymous> (file:///workspace/test/integration/runner-cli.test.mjs:156:26)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: RUN-01.01 — Unit U, Module M, контракт C, smoke S и профиль P; уровни Unit, затем Unit+Module
+ok 4 - RUN-01.01 — Unit U, Module M, контракт C, smoke S и профиль P; уровни Unit, затем Unit+Module
+  ---
+  duration_ms: 10.36825
+  type: 'test'
+  ...
+# Subtest: RUN-01.02 — вторая область, пересечение уровня и области, --file без дублей, --list без запуска
+ok 5 - RUN-01.02 — вторая область, пересечение уровня и области, --file без дублей, --list без запуска
+  ---
+  duration_ms: 0.87225
+  type: 'test'
+  ...
+# Subtest: RUN-01.03 — полный набор пяти записей; дубликат регистрации и незарегистрированный тест
+ok 6 - RUN-01.03 — полный набор пяти записей; дубликат регистрации и незарегистрированный тест
+  ---
+  duration_ms: 0.538417
+  type: 'test'
+  ...
+# Subtest: RUN-02.01 — --changed производителя и пересекающейся зависимости
+ok 7 - RUN-02.01 — --changed производителя и пересекающейся зависимости
+  ---
+  duration_ms: 0.352458
+  type: 'test'
+  ...
+# Subtest: RUN-02.02 — --changed absent.js --list: причина полного выбора без запуска
+ok 8 - RUN-02.02 — --changed absent.js --list: причина полного выбора без запуска
+  ---
+  duration_ms: 0.187334
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 5
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 162.667667

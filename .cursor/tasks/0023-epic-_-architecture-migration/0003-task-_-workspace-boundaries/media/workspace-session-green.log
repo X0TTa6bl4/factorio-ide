@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: реестр 0002 — workspace.test.mjs зарегистрирован в области network-panel
+ok 1 - реестр 0002 — workspace.test.mjs зарегистрирован в области network-panel
+  ---
+  duration_ms: 32.022709
+  type: 'test'
+  ...
+# Subtest: WS-01.01 — два подписчика на A/r1, r2 дважды, отписка, r3
+ok 2 - WS-01.01 — два подписчика на A/r1, r2 дважды, отписка, r3
+  ---
+  duration_ms: 0.931459
+  type: 'test'
+  ...
+# Subtest: WS-01.02 — два чтения без порта и неизменяемый снимок
+ok 3 - WS-01.02 — два чтения без порта и неизменяемый снимок
+  ---
+  duration_ms: 0.150333
+  type: 'test'
+  ...
+# Subtest: WS-02.01 — раздел сохраняет сессию, принятые open/import/clear создают новую
+ok 4 - WS-02.01 — раздел сохраняет сессию, принятые open/import/clear создают новую
+  ---
+  duration_ms: 0.303458
+  type: 'test'
+  ...
+# Subtest: WS-02.02 — после B отклонить ответ и команду A, отказ порта не меняет раздел
+ok 5 - WS-02.02 — после B отклонить ответ и команду A, отказ порта не меняет раздел
+  ---
+  duration_ms: 0.251417
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 83.93825

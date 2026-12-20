@@ -1,0 +1,43 @@
+{
+  "capturedAt": "2026-12-20T00:18:29.900Z",
+  "criterion": "BASE-01.02",
+  "passCount": 1160,
+  "registryTitleCount": 1143,
+  "staticRawCaseCount": 1146,
+  "falsePositiveRegexTestCount": 3,
+  "balanceFormula": "1146 − 3 − 6 + 23 = 1160",
+  "runtimeOnlyExplainedCount": 23,
+  "unexplainedStaticOnlyCount": 0,
+  "unexplainedStaticOnlySample": [],
+  "fullAligned": true,
+  "baselineGapCount": 0,
+  "baselineGapSample": [],
+  "multisetGapCount": 0,
+  "multisetGapSample": [],
+  "assignmentConsumed": 1160,
+  "assignmentTotal": 1160,
+  "assignmentComplete": true,
+  "duplicateTitle": {
+    "title": "пробел перед переносимой скобкой не требует второго форматирования",
+    "count": 2,
+    "files": [
+      "test/browser/event-page.test.mjs",
+      "test/browser/events-editor-ui.test.mjs"
+    ],
+    "expectedCount": 2,
+    "expectedFiles": [
+      "test/browser/event-page.test.mjs",
+      "test/browser/events-editor-ui.test.mjs"
+    ],
+    "aligned": true
+  },
+  "detectsDuplicateGap": true,
+  "omittedRegistryTitle": "образец покрытия исполняется",
+  "gapsAfterRegistryOmitCount": 1,
+  "detectsOmitted": true,
+  "reproMatch": true,
+  "reproHashAligned": true,
+  "reproSource": "discovery-repro-isolated.json",
+  "isolatedDiscoveryContentSha256": "a0acdfe61347dd83ccdfcb3cbcdfc49cccb86a92d24f78ba35e9d276b2e5feb5",
+  "isolatedRegistryContentSha256": "a0acdfe61347dd83ccdfcb3cbcdfc49cccb86a92d24f78ba35e9d276b2e5feb5"
+}

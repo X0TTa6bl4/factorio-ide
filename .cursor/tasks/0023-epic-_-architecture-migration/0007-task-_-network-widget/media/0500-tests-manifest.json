@@ -1,0 +1,34 @@
+{
+  "copy_root": null,
+  "files": {
+    "dev/runner-test-registry.mjs": "5d1e9fe6746a27dd111d6f2eda32b770ae3ba54ba81277f55b8e85dbaa73f144",
+    "test/fixtures/network-widget/dom-budget-oracle.mjs": "adb5ee889172e32e65b44da3851a54cee2057d5c19a68b5f6de0deb83c9d3311",
+    "test/fixtures/network-widget/dom-oracle.mjs": "f95519b62ce305d45c1bbfb243e6aa773d7d882e325d283f7891f0fc259c8489",
+    "test/fixtures/network-widget/events-oracle.mjs": "8b1c8bee9bf75b96219394db0a747b6363c08dc9ce875955e0cac3d888016ae2",
+    "test/fixtures/network-widget/expected.mjs": "6b07e3edff63c3b1be4485f44e47379b80736876d8517cf916c0ea732648e695",
+    "test/fixtures/network-widget/filter-oracle.mjs": "f21967454b4f33632f658a42062cf154d427af32713282f322c34f2e8c69f75f",
+    "test/fixtures/network-widget/focus-oracle.mjs": "5fbf3f920b17ffe14364666a69cc5fd49c335ea0d45d8d0518d157daae15da80",
+    "test/fixtures/network-widget/harness.mjs": "cf0798242154919d86a30a7387f84df99eb0743d6c4ed128aec206a28e5a457a",
+    "test/fixtures/network-widget/isolated.html": "d60dba24094c7159e17951fc6787a1503b61310f3e149c4fad590021c47430aa",
+    "test/fixtures/network-widget/patch-oracle.mjs": "03fa6c20e5d4690709f0c0a268a0066d8dd61038d9be0bed767a4fb7e6f5e49b",
+    "test/ui-component/network-widget.test.mjs": "2186165b745c7c7ba4c9a910b5373b472f7f93e15b3e1810d9fcd6e57efa6c18",
+    "ui/widgets/network-panel/filter-match.mjs": "5c3d91c2cd6429505c34ade8ce3e52976cc845f4b76345fb03c5cb24c2ab0e73",
+    "ui/widgets/network-panel/index.mjs": "1cc041eaa01a95a5b69bdf955784f4dc735f7a22c81324eb4a47fafdb796472f",
+    "ui/widgets/network-panel/panel.mjs": "c4e277720da41b77047f231758b7586677730f0add331eb40945ceb601e97328",
+    "ui/widgets/network-panel/render-dom.mjs": "505fbda5d406a7e72d378a5e05d5a003667328293bddb7cdd231adbac8c667ce",
+    "ui/widgets/network-panel/sync-dom.mjs": "5b78ba41940ec291eacf8c749567fde5a083ed9f31c6d25ea794a2d7d4723a45"
+  },
+  "inputs": [
+    "dev/runner-test-registry.mjs",
+    "test/fixtures/network-widget",
+    "test/ui-component/network-widget.test.mjs",
+    "ui/widgets/network-panel/filter-match.mjs",
+    "ui/widgets/network-panel/index.mjs",
+    "ui/widgets/network-panel/panel.mjs",
+    "ui/widgets/network-panel/render-dom.mjs",
+    "ui/widgets/network-panel/sync-dom.mjs"
+  ],
+  "review": 2,
+  "schema": 1,
+  "task": ".cursor/tasks/0023-epic-_-architecture-migration/0007-task-_-network-widget/0500-dom-budget.md"
+}

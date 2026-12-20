@@ -1,0 +1,144 @@
+✔ реестр 0002 — projection-versions.test.mjs зарегистрирован в области network-panel (24.228459ms)
+✔ CT-04.01 — A/v10→12, повторы и поздние v10/v11 ignored (2.800042ms)
+✔ CT-04.02 — needs-snapshot до базы и восстановление полным v13 (0.468042ms)
+✔ CT-04.03 — скачок 10→13, сессия B и фильтр поставщика (0.58075ms)
+✔ CT-05.01 — invalid пакет и конверт без частичного коммита (0.9795ms)
+✔ CT-05.02 — конфликты invalid и допустимое удаление родителя (0.997958ms)
+✔ CT-06.01 — A/v10: цепочка add/remove/fix/reorder/stale/back и полный снимок (56.54875ms)
+✔ CT-06.02 — восстановление, сессия B и контроль искажённого значения (53.907708ms)
+✔ контроль TESTS — заглушка versions предъявляет маркер RED (0.505875ms)
+✔ реестр 0002 — network-viewmodel.test.mjs зарегистрирован в области network-panel (24.314375ms)
+✔ VM-01.01 — плоский проект: активный B, затем C, green_1 и red_1 без смешения ключей (22.06725ms)
+✔ VM-01.02 — crude-oil по типу/качеству; обе иконки; смена подписи двунаправленного подключения (7.537583ms)
+✔ VM-02.01 — zero-total, пустая сеть и канал без показания не смешиваются с нулём (9.645625ms)
+✔ VM-02.02 — current→stale и none: tick null, сети сохранены, каналов и вкладов нет (2.059709ms)
+✔ VM-03.01 — v1→v2: дельта только затронутый ключ и повтор без версии (5.065583ms)
+✔ VM-03.02 — добавить и удалить строку: сосед без изменений (2.698375ms)
+✔ контроль TESTS — заглушка incremental предъявляет маркер RED (0.089708ms)
+✔ контроль TESTS — заглушка buildNetworkPanelSnapshot предъявляет маркер RED (0.360458ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 512.684292
+✔ реестр 0002 — network-widget.test.mjs в области network-panel, профиль browser (267.63975ms)
+✔ контроль заглушки — createNetworkPanel бросает NETWORK_WIDGET_STUB_MARKER (0.605375ms)
+✔ UI-01.01 — на пустой странице при 390 и 1440 px overview: группы, раскрытия, ARIA и геометрия (528.846334ms)
+✔ UI-01.02 — empty, no-signals, zero-total: прочерк, ноль и вклады со знаками (190.71675ms)
+✔ UI-01.03 — ten-by-ten и long-labels на 390/1440: scroll, колонки, HTML как текст (283.558917ms)
+✔ UI-02.01 — overview: one-value patch и свежий снимок той же сессии сохраняют узлы и фокус (210.438958ms)
+✔ UI-02.02 — add-remove: удаление активного вклада, сосед и другая группа (312.949292ms)
+✔ UI-03.01 — v2: ignored / needs-snapshot без мутаций и callbacks (148.885125ms)
+✔ UI-03.02 — invalid без мутаций, затем applied и одно навигационное событие (169.697ms)
+✔ UI-07.01 — v10→12: поздний снимок ignored, CT-05 invalid, состояние v12 (226.12775ms)
+✔ UI-07.02 — подтверждённая next-session сбрасывает строки и фильтр (197.36825ms)
+✔ UI-04.01 — два экземпляра: patch, red клавиатурой, green кликом, журналы NAV-05 (212.754875ms)
+✔ UI-04.02 — destroy с отложенной работой и повторный монтаж (366.04475ms)
+✔ UI-04.03 — onLayoutChange только от пользователя, не от setData/patch/сессии (163.210792ms)
+✖ UI-05.01 — identity-collision: фильтр по сети, каналу и filterTerms без смешения соседей (104.914416ms)
+✖ UI-05.02 — отсутствующий терм: пустое состояние и восстановление раскрытий (155.846083ms)
+✖ UI-08.01 — удаление вклада, сигнала и сети: фокус у родителя, сети, соседа или фильтра (197.529459ms)
+✖ UI-08.02 — фильтр скрывает цель, focusFilter и внешний фокус при обновлении (206.577042ms)
+✖ UI-08.03 — focusOwner workspace: без локального fallback при удалении цели (186.479417ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 14
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4484.529752
+
+✖ failing tests:
+
+test at test/ui-component/network-widget.test.mjs:703:1
+✖ UI-05.01 — identity-collision: фильтр по сети, каналу и filterTerms без смешения соседей (104.914416ms)
+  AssertionError [ERR_ASSERTION]: терм «fluid» (identity-collision)
+  + actual - expected
+  
+    [
+      '["w1","fluid","ore","normal"]',
+  +   '["w1","item","ore","normal"]'
+    ]
+  
+      at TestContext.<anonymous> (file:///workspace/test/ui-component/network-widget.test.mjs:713:14)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ '["w1","fluid","ore","normal"]', '["w1","item","ore","normal"]' ],
+    expected: [ '["w1","fluid","ore","normal"]' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test/ui-component/network-widget.test.mjs:746:1
+✖ UI-05.02 — отсутствующий терм: пустое состояние и восстановление раскрытий (155.846083ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (file:///workspace/test/ui-component/network-widget.test.mjs:759:12)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/ui-component/network-widget.test.mjs:774:1
+✖ UI-08.01 — удаление вклада, сигнала и сети: фокус у родителя, сети, соседа или фильтра (197.529459ms)
+  AssertionError [ERR_ASSERTION]: сигнал удалён — фокус у сети green_1
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///workspace/test/ui-component/network-widget.test.mjs:791:12)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/ui-component/network-widget.test.mjs:810:1
+✖ UI-08.02 — фильтр скрывает цель, focusFilter и внешний фокус при обновлении (206.577042ms)
+  AssertionError [ERR_ASSERTION]: скрытие цели фильтром переводит фокус в поле фильтра
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///workspace/test/ui-component/network-widget.test.mjs:821:12)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/ui-component/network-widget.test.mjs:841:1
+✖ UI-08.03 — focusOwner workspace: без локального fallback при удалении цели (186.479417ms)
+  AssertionError [ERR_ASSERTION]: локальный fallback не вызывает focusin на disclosure/фильтр
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///workspace/test/ui-component/network-widget.test.mjs:858:12)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,18 @@
+{
+  "copy_root": null,
+  "files": {
+    "test/fixtures/runner-acceptance/constants.mjs": "14b081a5efbfa6387d88a047436e17aebb27295db8b7f851e4c2fefadd5b8d50",
+    "test/fixtures/runner-acceptance/discovery-control.mjs": "9cab20968f844477bae8045958b67a002f6bef754e59dd402319f0c3f2d5e414",
+    "test/fixtures/runner-acceptance/discovery-input.mjs": "4e85d6d4cb261944a6ef14398806e79da311d0a6ca8ba7f32242853a6c37191d",
+    "test/fixtures/runner-acceptance/guard-control.mjs": "e57fd875f6f61f0eafa8faf7da7ff4b764ee245900b85b50f87b0d9a5f5daa0d",
+    "test/fixtures/runner-acceptance/guard-input.mjs": "c8b4abd139bed5564ec3a9219dd833837e76888ca2c7ed90b746fab797819a78",
+    "test/integration/runner-acceptance.test.mjs": "809f65bf3d5921a32f2eee105ce767b6a1fd877b3b05b9fd7cff208c51f0f287"
+  },
+  "inputs": [
+    "test/fixtures/runner-acceptance",
+    "test/integration/runner-acceptance.test.mjs"
+  ],
+  "review": 1,
+  "schema": 1,
+  "task": ".cursor/tasks/0023-epic-_-architecture-migration/0002-task-_-test-contours/0400-runner-acceptance.md"
+}

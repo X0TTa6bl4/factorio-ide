@@ -1,0 +1,28 @@
+{
+  "copy_root": null,
+  "files": {
+    "dev/runner-test-registry.mjs": "da8bd20ae973067f35e0703abc1053700e91adb3c6763fc84e28b11c5b44ca2a",
+    "src/modules/network-presentation/application/incremental.mjs": "ca9a4c29b58097141d926783a7017919fdc610dccbab153e39c71c56024f3b0a",
+    "src/modules/network-presentation/application/index.mjs": "c3acde3b37dac3a9e6814624b1d2f0152d64ccad42673531a3f2dce3215e6045",
+    "test/contract/projection-versions.test.mjs": "01a5e196d4322c88fdbff1e884a834a067fa9ecf4708fec141d5cd5ad977b8ba",
+    "test/fixtures/projection/incremental-expected.mjs": "a74aa4231f23ffec24726ff21a5c0833ff44f31b6c48ed88a066edb47fb120f6",
+    "test/fixtures/projection/incremental-oracle.mjs": "311f4a4eb8db1ad1d0f48d41829089fb7a7e434f89904f074c634a1908287eff",
+    "test/fixtures/projection/incremental-scenarios.mjs": "505da25ef11aa3fc7c2ba2132ff987a35b92eef1220abd0c936a8325c3f8bdd1",
+    "test/performance/projection-budget.test.mjs": "e975d4eecc95f00e46121efe494697d689681dd6122b3ec497bc12f9dc97c869",
+    "test/viewmodel/network-viewmodel.test.mjs": "b34fb14c5fffd19365a4e48880c379dc651bf2cbe72557640d475b83f562e94e"
+  },
+  "inputs": [
+    "dev/runner-test-registry.mjs",
+    "src/modules/network-presentation/application/incremental.mjs",
+    "src/modules/network-presentation/application/index.mjs",
+    "test/contract/projection-versions.test.mjs",
+    "test/fixtures/projection/incremental-expected.mjs",
+    "test/fixtures/projection/incremental-oracle.mjs",
+    "test/fixtures/projection/incremental-scenarios.mjs",
+    "test/performance/projection-budget.test.mjs",
+    "test/viewmodel/network-viewmodel.test.mjs"
+  ],
+  "review": 1,
+  "schema": 1,
+  "task": ".cursor/tasks/0023-epic-_-architecture-migration/0006-task-_-network-viewmodel/0400-incremental-projection.md"
+}

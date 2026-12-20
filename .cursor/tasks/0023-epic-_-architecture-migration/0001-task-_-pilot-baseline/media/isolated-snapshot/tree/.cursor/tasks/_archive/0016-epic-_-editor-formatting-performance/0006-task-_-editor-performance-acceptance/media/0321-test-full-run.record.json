@@ -1,0 +1,8 @@
+{
+  "captureId": "0321-8bd2ccde27e5-2026-12-10T18-11-35-641Z",
+  "appSha": "8bd2ccde27e5061a882bcef867a0184e2fe1bac5",
+  "role": "testFull",
+  "logFile": "0321-test-full-run.log",
+  "exitCode": 1,
+  "command": "./dev/f-logic test:full"
+}

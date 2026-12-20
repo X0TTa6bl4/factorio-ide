@@ -1,0 +1,213 @@
+M .cursor/skills/layered-modules-architecture-ru/EXAMPLES.md
+ M .cursor/skills/layered-modules-architecture-ru/LAYERS.md
+ M .cursor/skills/layered-modules-architecture-ru/SERVICE_FLOW.md
+ M .cursor/skills/layered-modules-architecture-ru/SKILL.md
+ M .cursor/skills/repo-orientation-ru/skills.md
+ M .cursor/skills/sequential-task-launch/launch.md
+ M .cursor/skills/sequential-task-launch/prompts.ru.md
+ M .cursor/skills/sequential-task-launch/review.md
+ M .cursor/skills/task-workflow-ru/SKILL.md
+ M .cursor/skills/task-workflow-ru/reference/quality.md
+ M .cursor/skills/task-workflow-ru/reference/skills-and-tests.md
+ M .cursor/skills/thermo-nuclear-code-quality-review/SKILL.md
+ M .cursor/skills/work-orchestrator-ru/SKILL.md
+ M .cursor/tasks/.task-sequence
+ M .cursor/tasks/0020-epic-_-global-sections-and-networks/0000-global-sections-and-networks.md
+ M .cursor/tasks/0020-epic-_-global-sections-and-networks/0005-task-_-acceptance/media/networks-1440-.png
+ M .cursor/tasks/0020-epic-_-global-sections-and-networks/0005-task-_-acceptance/media/networks-1440-factorio-ide-.png
+ M .cursor/tasks/0020-epic-_-global-sections-and-networks/0005-task-_-acceptance/media/networks-390-.png
+ M .cursor/tasks/0020-epic-_-global-sections-and-networks/0005-task-_-acceptance/media/networks-390-factorio-ide-.png
+ M .cursor/tasks/0020-epic-_-global-sections-and-networks/0005-task-_-acceptance/media/tree-head.txt
+ M .cursor/tasks/0020-epic-_-global-sections-and-networks/0006-task-_-incremental-editor-analysis/media/timing.json
+ M .cursor/tasks/0020-epic-_-global-sections-and-networks/0007-task-_-incremental-network-topology/media/timing.json
+ M .cursor/tasks/README.md
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0001-task-_-user-documentation/media/guide-desktop.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0009-task-_-minimization-acceptance/media/compact-1440.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0009-task-_-minimization-acceptance/media/editor-1440.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0009-task-_-minimization-acceptance/media/editor-1920.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0009-task-_-minimization-acceptance/media/editor-320.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0009-task-_-minimization-acceptance/media/editor-390.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0009-task-_-minimization-acceptance/media/editor-768.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0009-task-_-minimization-acceptance/media/editor-900.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0009-task-_-minimization-acceptance/media/editor-901.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0009-task-_-minimization-acceptance/media/editor-status-320.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0009-task-_-minimization-acceptance/media/editor-touch-390.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0009-task-_-minimization-acceptance/media/event-1440.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0009-task-_-minimization-acceptance/media/event-390.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0012-task-_-topbar-overflow-menu/media/menu-1440.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0012-task-_-topbar-overflow-menu/media/menu-320.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0012-task-_-topbar-overflow-menu/media/menu-390.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0013-task-_-minimization-acceptance-round2/media/gutter-1440.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0013-task-_-minimization-acceptance-round2/media/gutter-1920.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0013-task-_-minimization-acceptance-round2/media/menu-1440.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0013-task-_-minimization-acceptance-round2/media/menu-320.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0013-task-_-minimization-acceptance-round2/media/workbench-1440.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0013-task-_-minimization-acceptance-round2/media/workbench-1920.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0013-task-_-minimization-acceptance-round2/media/workbench-320.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0013-task-_-minimization-acceptance-round2/media/workbench-390.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0013-task-_-minimization-acceptance-round2/media/workbench-768.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0013-task-_-minimization-acceptance-round2/media/workbench-900.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0013-task-_-minimization-acceptance-round2/media/workbench-901.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0013-task-_-minimization-acceptance-round2/media/workbench-events-1440.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0013-task-_-minimization-acceptance-round2/media/workbench-text-200-390.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0013-task-_-minimization-acceptance-round2/media/workbench-touch-390.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0020-task-_-minimization-acceptance-round3/media/joint-1440.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0020-task-_-minimization-acceptance-round3/media/joint-1920.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0020-task-_-minimization-acceptance-round3/media/joint-320.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0020-task-_-minimization-acceptance-round3/media/joint-327.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0020-task-_-minimization-acceptance-round3/media/joint-390.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0020-task-_-minimization-acceptance-round3/media/joint-768.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0020-task-_-minimization-acceptance-round3/media/joint-900.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0020-task-_-minimization-acceptance-round3/media/joint-901.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0020-task-_-minimization-acceptance-round3/media/joint-diagnostic-1440.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0020-task-_-minimization-acceptance-round3/media/joint-diagnostic-390.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0020-task-_-minimization-acceptance-round3/media/joint-text-200-390.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0020-task-_-minimization-acceptance-round3/media/joint-touch-390.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0030-task-_-docs-implicit-networks-acceptance/media/docs-390.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0030-task-_-docs-implicit-networks-acceptance/media/docs-toolbar-320.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0030-task-_-docs-implicit-networks-acceptance/media/docs-touch-390.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0030-task-_-docs-implicit-networks-acceptance/media/editor-implicit-1440.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0030-task-_-docs-implicit-networks-acceptance/media/editor-implicit-320.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0030-task-_-docs-implicit-networks-acceptance/media/editor-wire-390.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0035-task-_-mobile-keyboard-code-controls/media/after-1440.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0035-task-_-mobile-keyboard-code-controls/media/after-320.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0035-task-_-mobile-keyboard-code-controls/media/after-390.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0035-task-_-mobile-keyboard-code-controls/media/after-configure-390.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0035-task-_-mobile-keyboard-code-controls/media/after-events-390.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0035-task-_-mobile-keyboard-code-controls/media/after-keyboard-390.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0035-task-_-mobile-keyboard-code-controls/media/after-landscape.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0035-task-_-mobile-keyboard-code-controls/media/after-touch-390.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0038-task-_-mobile-settings-acceptance/media/editor-1440.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0038-task-_-mobile-settings-acceptance/media/editor-390.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0038-task-_-mobile-settings-acceptance/media/keyboard-emulated-390.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0038-task-_-mobile-settings-acceptance/media/landscape-844.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0038-task-_-mobile-settings-acceptance/media/matrix.json
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0038-task-_-mobile-settings-acceptance/media/menu-1440.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0038-task-_-mobile-settings-acceptance/media/menu-390.png
+ M .cursor/tasks/_archive/0004-epic-_-ui-minimization-round/0038-task-_-mobile-settings-acceptance/media/tick-1000-1440.png
+ M .cursor/tasks/_archive/0006-epic-_-event-scenarios-on-scheme/0004-task-_-scenario-workbench/media/events-1440.png
+ M .cursor/tasks/_archive/0006-epic-_-event-scenarios-on-scheme/0004-task-_-scenario-workbench/media/events-320.png
+ M .cursor/tasks/_archive/0006-epic-_-event-scenarios-on-scheme/0004-task-_-scenario-workbench/media/events-390.png
+ M .cursor/tasks/_archive/0006-epic-_-event-scenarios-on-scheme/0004-task-_-scenario-workbench/media/events-bindings-1440.png
+ M .cursor/tasks/_archive/0006-epic-_-event-scenarios-on-scheme/0004-task-_-scenario-workbench/media/events-bindings-320.png
+ M .cursor/tasks/_archive/0006-epic-_-event-scenarios-on-scheme/0004-task-_-scenario-workbench/media/events-bindings-390.png
+ M .cursor/tasks/_archive/0006-epic-_-event-scenarios-on-scheme/0005-task-_-two-stations-acceptance/media/stations-1440.png
+ M .cursor/tasks/_archive/0006-epic-_-event-scenarios-on-scheme/0005-task-_-two-stations-acceptance/media/stations-390.png
+ M .cursor/tasks/_archive/0006-epic-_-event-scenarios-on-scheme/0005-task-_-two-stations-acceptance/media/stations-pulse-1440.png
+ M .cursor/tasks/_archive/0007-epic-_-project-sections/0004-task-_-trial-acceptance/media/global-green-1440.png
+ M .cursor/tasks/_archive/0007-epic-_-project-sections/0004-task-_-trial-acceptance/media/move-trace.json
+ M .cursor/tasks/_archive/0007-epic-_-project-sections/0004-task-_-trial-acceptance/media/stations-1440.png
+ M .cursor/tasks/_archive/0007-epic-_-project-sections/0004-task-_-trial-acceptance/media/stations-390.png
+ M .cursor/tasks/_archive/0007-epic-_-project-sections/0004-task-_-trial-acceptance/media/stations-draft.json
+ M .cursor/tasks/_archive/0009-epic-_-workbench-ui-polish/0013-task-_-ui-acceptance/media/controls-1440.png
+ M .cursor/tasks/_archive/0009-epic-_-workbench-ui-polish/0013-task-_-ui-acceptance/media/controls-390.png
+ M .cursor/tasks/_archive/0009-epic-_-workbench-ui-polish/0013-task-_-ui-acceptance/media/docs-station-390.png
+ M .cursor/tasks/_archive/0009-epic-_-workbench-ui-polish/0013-task-_-ui-acceptance/media/keyboard-1440.png
+ M .cursor/tasks/_archive/0009-epic-_-workbench-ui-polish/0013-task-_-ui-acceptance/media/keyboard-emulated-390.png
+ M .cursor/tasks/_archive/0009-epic-_-workbench-ui-polish/0013-task-_-ui-acceptance/media/layout-1024.png
+ M .cursor/tasks/_archive/0009-epic-_-workbench-ui-polish/0013-task-_-ui-acceptance/media/layout-1440.png
+ M .cursor/tasks/_archive/0009-epic-_-workbench-ui-polish/0013-task-_-ui-acceptance/media/layout-320.png
+ M .cursor/tasks/_archive/0009-epic-_-workbench-ui-polish/0013-task-_-ui-acceptance/media/layout-390.png
+ M .cursor/tasks/_archive/0009-epic-_-workbench-ui-polish/0013-task-_-ui-acceptance/media/layout-900.png
+ M .cursor/tasks/_archive/0009-epic-_-workbench-ui-polish/0013-task-_-ui-acceptance/media/layout-901.png
+ M .cursor/tasks/_archive/0009-epic-_-workbench-ui-polish/0013-task-_-ui-acceptance/media/matrix.json
+ M .cursor/tasks/_archive/0009-epic-_-workbench-ui-polish/0013-task-_-ui-acceptance/media/touch-390.png
+ M .cursor/tasks/_archive/0011-epic-_-event-and-network-cleanup/0006-task-_-section-event-editor/media/create-1440.png
+ M .cursor/tasks/_archive/0011-epic-_-event-and-network-cleanup/0006-task-_-section-event-editor/media/legacy-1440.png
+ M .cursor/tasks/_archive/0011-epic-_-event-and-network-cleanup/0006-task-_-section-event-editor/media/reload-1440.png
+ M .cursor/tasks/_archive/0011-epic-_-event-and-network-cleanup/0007-task-_-event-integration-acceptance/media/idle-1440.png
+ M .cursor/tasks/_archive/0011-epic-_-event-and-network-cleanup/0007-task-_-event-integration-acceptance/media/idle-390.png
+ M .cursor/tasks/_archive/0011-epic-_-event-and-network-cleanup/0007-task-_-event-integration-acceptance/media/legacy-1440.png
+ M .cursor/tasks/_archive/0011-epic-_-event-and-network-cleanup/0007-task-_-event-integration-acceptance/media/tick11-1440.png
+ M .cursor/tasks/_archive/0011-epic-_-event-and-network-cleanup/0007-task-_-event-integration-acceptance/media/tick11-390.png
+ M .cursor/tasks/_archive/0012-epic-_-named-events-and-run-inspection/0010-task-_-event-run-acceptance/media/acceptance-1440.png
+ M .cursor/tasks/_archive/0012-epic-_-named-events-and-run-inspection/0010-task-_-event-run-acceptance/media/acceptance-390.png
+ M dev/commands.mjs
+ M pages/browser-storage.js
+ M pages/caret-complete.js
+ M pages/code-paint.js
+ M pages/configure/network-panel.js
+ M pages/configure/page.js
+ M pages/drive-project-sync-browser.js
+ M pages/drive-projects-dialog.js
+ M pages/event/page.js
+ M pages/event/workbench.js
+ M pages/networks/page.js
+ M pages/topbar-menu.js
+ M src/circuit.js
+ M src/config-analysis-host.js
+ M src/config-analysis-transfer.js
+ M src/config-analysis-worker.js
+ M src/config-editor.js
+ M src/editor-topology.js
+ M src/incremental-topology.js
+ M src/project-sections.js
+ M src/scenario-book.js
+ M src/section-compile.js
+ M src/signal-contributors.js
+ M test/browser/code-paint-wrap-incremental.test.mjs
+ M test/browser/combinator-run-index.test.mjs
+ M test/browser/configure-page.test.mjs
+ M test/browser/display-settings.test.mjs
+ M test/browser/docs-implicit-acceptance.test.mjs
+ M test/browser/draft-persistence.test.mjs
+ M test/browser/drive-project-open.test.mjs
+ M test/browser/editor-analysis.test.mjs
+ M test/browser/editor-entry.test.mjs
+ M test/browser/editor-revision.test.mjs
+ M test/browser/event-page.test.mjs
+ M test/browser/event-run-acceptance.test.mjs
+ M test/browser/global-sections-acceptance.test.mjs
+ M test/browser/minimization-acceptance-round2.test.mjs
+ M test/browser/mobile-keyboard-layout.test.mjs
+ M test/browser/mobile-settings-acceptance.test.mjs
+ M test/browser/networks-page.test.mjs
+ M test/browser/performance/editor-timing/acceptance-baseline.mjs
+ M test/browser/performance/editor-timing/fixtures.mjs
+ M test/browser/performance/editor-timing/run-editor-timing.mjs
+ M test/browser/rail-dispatch-smoke.test.mjs
+ M test/browser/review-acceptance.test.mjs
+ M test/browser/section-navigation.test.mjs
+ M test/browser/section-networks.test.mjs
+ M test/browser/selector-mode.test.mjs
+ M test/browser/shared-run-cleanup.test.mjs
+ M test/browser/signal-contributors.test.mjs
+ M test/browser/trial-acceptance.test.mjs
+ M test/browser/workbench-ui-acceptance.test.mjs
+ M test/unit/editor/acceptance-bundle-verify.test.mjs
+ M test/unit/editor/code-paint-wrap-layer.test.mjs
+ M test/unit/editor/config-analysis-host.test.mjs
+ M test/unit/editor/config-analysis-transfer.test.mjs
+ M test/unit/editor/scenario-book.test.mjs
+ M test/unit/editor/visible-viewport.test.mjs
+ M test/unit/project/incremental-topology.test.mjs
+ M test/unit/project/section-compile.test.mjs
+ M test/unit/project/signal-contributors.test.mjs
+ M test/unit/runtime/event-run-acceptance.test.mjs
+ M test/unit/signals/networks.test.mjs
+ M ui/scripts/app-dialog.js
+ M ui/scripts/details-menu.js
+ M ui/scripts/page-dialog.js
+ M ui/styles/components.css
+ M ui/styles/network-blocks.css
+?? .cursor/skills/layered-modules-architecture-ru/CONTRACTS.md
+?? .cursor/skills/layered-modules-architecture-ru/MIGRATION.md
+?? .cursor/skills/layered-modules-architecture-ru/PERFORMANCE.md
+?? .cursor/skills/layered-modules-architecture-ru/UI_FLOW.md
+?? .cursor/skills/testing-ru/
+?? .cursor/skills/ui-development-ru/
+?? .cursor/tasks/0020-epic-_-global-sections-and-networks/0009-task-_-editor-input-ui-updates/
+?? .cursor/tasks/0020-epic-_-global-sections-and-networks/0010-task-_-background-project-analysis/
+?? .cursor/tasks/0020-epic-_-global-sections-and-networks/0011-task-_-incremental-editor-paint/
+?? .cursor/tasks/0020-epic-_-global-sections-and-networks/0012-task-_-real-project-input-latency/
+?? .cursor/tasks/0023-epic-_-architecture-migration/
+?? dev/run-targeted-browser.mjs
+?? test/browser/background-project-analysis.test.mjs
+?? test/browser/editor-input-ui-updates.test.mjs
+?? test/browser/fast-analysis-hooks.mjs
+?? test/browser/incremental-editor-paint.test.mjs
+?? test/browser/performance/editor-timing/paired-project-input-timing.mjs
+?? test/browser/playwright-test-setup.mjs
+?? test/unit/editor/code-paint-span.test.mjs
+?? test/unit/editor/editor-line-viewport.test.mjs
+?? ui/scripts/editor-line-viewport.js

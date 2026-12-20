@@ -1,0 +1,17 @@
+{
+  "description": "Эпик 0017 editor-interface-polish, оставшиеся задачи.",
+  "phases": [
+    {
+      "epic": "0017",
+      "mode": "remaining",
+      "order": "explicit",
+      "tasks": [
+        "0002",
+        "0003",
+        "0004",
+        "0005",
+        "0006"
+      ]
+    }
+  ]
+}

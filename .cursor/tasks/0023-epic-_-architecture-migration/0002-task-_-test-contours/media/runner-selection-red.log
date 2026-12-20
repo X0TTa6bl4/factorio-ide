@@ -1,0 +1,108 @@
+TAP version 13
+# Subtest: RUN-01.01 — Unit U, Module M, контракт C, smoke S и профиль P; уровни Unit, затем Unit+Module
+not ok 1 - RUN-01.01 — Unit U, Module M, контракт C, smoke S и профиль P; уровни Unit, затем Unit+Module
+  ---
+  duration_ms: 0.533708
+  type: 'test'
+  location: '/workspace/test/unit/runner-selection.test.mjs:36:1'
+  failureType: 'testCodeFailure'
+  error: 'runner-selection: createRunnerRegistry не реализован (этап IMPLEMENTATION 0100)'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    createRunnerRegistry (file:///workspace/dev/runner-selection.mjs:7:9)
+    registryFrom (file:///workspace/test/unit/runner-selection.test.mjs:31:32)
+    TestContext.<anonymous> (file:///workspace/test/unit/runner-selection.test.mjs:37:20)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: RUN-01.02 — вторая область, пересечение уровня и области, --file без дублей, --list без запуска
+not ok 2 - RUN-01.02 — вторая область, пересечение уровня и области, --file без дублей, --list без запуска
+  ---
+  duration_ms: 0.089916
+  type: 'test'
+  location: '/workspace/test/unit/runner-selection.test.mjs:50:1'
+  failureType: 'testCodeFailure'
+  error: 'runner-selection: createRunnerRegistry не реализован (этап IMPLEMENTATION 0100)'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    createRunnerRegistry (file:///workspace/dev/runner-selection.mjs:7:9)
+    registryFrom (file:///workspace/test/unit/runner-selection.test.mjs:31:32)
+    TestContext.<anonymous> (file:///workspace/test/unit/runner-selection.test.mjs:51:20)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: RUN-01.03 — полный набор пяти записей; дубликат регистрации и незарегистрированный тест
+not ok 3 - RUN-01.03 — полный набор пяти записей; дубликат регистрации и незарегистрированный тест
+  ---
+  duration_ms: 0.085208
+  type: 'test'
+  location: '/workspace/test/unit/runner-selection.test.mjs:71:1'
+  failureType: 'testCodeFailure'
+  error: 'runner-selection: createRunnerRegistry не реализован (этап IMPLEMENTATION 0100)'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    createRunnerRegistry (file:///workspace/dev/runner-selection.mjs:7:9)
+    registryFrom (file:///workspace/test/unit/runner-selection.test.mjs:31:32)
+    TestContext.<anonymous> (file:///workspace/test/unit/runner-selection.test.mjs:72:20)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: RUN-02.01 — --changed производителя и пересекающейся зависимости
+not ok 4 - RUN-02.01 — --changed производителя и пересекающейся зависимости
+  ---
+  duration_ms: 0.099458
+  type: 'test'
+  location: '/workspace/test/unit/runner-selection.test.mjs:93:1'
+  failureType: 'testCodeFailure'
+  error: 'runner-selection: createRunnerRegistry не реализован (этап IMPLEMENTATION 0100)'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    createRunnerRegistry (file:///workspace/dev/runner-selection.mjs:7:9)
+    registryFrom (file:///workspace/test/unit/runner-selection.test.mjs:31:32)
+    TestContext.<anonymous> (file:///workspace/test/unit/runner-selection.test.mjs:94:20)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: RUN-02.02 — --changed absent.js --list: причина полного выбора без запуска
+not ok 5 - RUN-02.02 — --changed absent.js --list: причина полного выбора без запуска
+  ---
+  duration_ms: 0.152708
+  type: 'test'
+  location: '/workspace/test/unit/runner-selection.test.mjs:106:1'
+  failureType: 'testCodeFailure'
+  error: 'runner-selection: createRunnerRegistry не реализован (этап IMPLEMENTATION 0100)'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    createRunnerRegistry (file:///workspace/dev/runner-selection.mjs:7:9)
+    registryFrom (file:///workspace/test/unit/runner-selection.test.mjs:31:32)
+    TestContext.<anonymous> (file:///workspace/test/unit/runner-selection.test.mjs:107:20)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 0
+# fail 5
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 49.5945

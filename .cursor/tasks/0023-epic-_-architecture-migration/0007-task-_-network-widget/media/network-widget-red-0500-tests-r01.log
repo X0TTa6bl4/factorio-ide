@@ -1,0 +1,100 @@
+✔ реестр 0002 — navigation-targets.test.mjs зарегистрирован в области network-panel (23.8015ms)
+✔ NAV-05.01 — dual-port до и после соседа: payload без range и по одному переходу (16.177792ms)
+✔ NAV-05.02 — удалённый ключ, ambiguous-target и новая одноимённая цель (5.264208ms)
+✔ реестр 0002 — projection-schema.test.mjs зарегистрирован в области network-panel (23.372916ms)
+✔ CT-01.01 — оба производителя и десять fixtures: единый потребитель и независимые копии (20.352958ms)
+✔ CT-01.02 — неверное направление, чужой родитель, дубль ключа и разрыв базы (0.425916ms)
+✔ CT-02.01 — цели подключения, выхода, события и привязки без абсолютного диапазона (7.492917ms)
+✔ CT-02.02 — dual-port без цвета и подмена bindingId отклонены; подключение без порта допустимо (2.56375ms)
+✔ CT-03.01 — живые производители: переименование, direction и тип значения (3.97025ms)
+✔ CT-03.02 — испорченная копия fixture отвергается тем же потребителем (0.201042ms)
+✔ контроль TESTS — заглушка schema предъявляет маркер RED (0.114958ms)
+✔ реестр 0002 — projection-versions.test.mjs зарегистрирован в области network-panel (23.429583ms)
+✔ CT-04.01 — A/v10→12, повторы и поздние v10/v11 ignored (2.4725ms)
+✔ CT-04.02 — needs-snapshot до базы и восстановление полным v13 (0.444917ms)
+✔ CT-04.03 — скачок 10→13, сессия B и фильтр поставщика (0.547959ms)
+✔ CT-05.01 — invalid пакет и конверт без частичного коммита (0.949041ms)
+✔ CT-05.02 — конфликты invalid и допустимое удаление родителя (0.988667ms)
+✔ CT-06.01 — A/v10: цепочка add/remove/fix/reorder/stale/back и полный снимок (49.262334ms)
+✔ CT-06.02 — восстановление, сессия B и контроль искажённого значения (54.91875ms)
+✔ контроль TESTS — заглушка versions предъявляет маркер RED (0.395833ms)
+✔ реестр 0002 — network-viewmodel.test.mjs зарегистрирован в области network-panel (23.748167ms)
+✔ VM-01.01 — плоский проект: активный B, затем C, green_1 и red_1 без смешения ключей (21.76575ms)
+✔ VM-01.02 — crude-oil по типу/качеству; обе иконки; смена подписи двунаправленного подключения (7.3365ms)
+✔ VM-02.01 — zero-total, пустая сеть и канал без показания не смешиваются с нулём (7.897625ms)
+✔ VM-02.02 — current→stale и none: tick null, сети сохранены, каналов и вкладов нет (2.441ms)
+✔ VM-03.01 — v1→v2: дельта только затронутый ключ и повтор без версии (6.542583ms)
+✔ VM-03.02 — добавить и удалить строку: сосед без изменений (2.994ms)
+✔ контроль TESTS — заглушка incremental предъявляет маркер RED (0.093291ms)
+✔ контроль TESTS — заглушка buildNetworkPanelSnapshot предъявляет маркер RED (0.347334ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 887.900917
+✔ реестр 0002 — network-widget.test.mjs в области network-panel, профиль browser (280.041ms)
+✔ контроль заглушки — createNetworkPanel бросает NETWORK_WIDGET_STUB_MARKER (0.605208ms)
+✔ UI-01.01 — на пустой странице при 390 и 1440 px overview: группы, раскрытия, ARIA и геометрия (501.420917ms)
+✔ UI-01.02 — empty, no-signals, zero-total: прочерк, ноль и вклады со знаками (197.015167ms)
+✔ UI-01.03 — ten-by-ten и long-labels на 390/1440: scroll, колонки, HTML как текст (265.435501ms)
+✔ UI-02.01 — overview: one-value patch и свежий снимок той же сессии сохраняют узлы и фокус (199.5825ms)
+✔ UI-02.02 — add-remove: удаление активного вклада, сосед и другая группа (323.476459ms)
+✔ UI-03.01 — v2: ignored / needs-snapshot без мутаций и callbacks (153.909083ms)
+✔ UI-03.02 — invalid без мутаций, затем applied и одно навигационное событие (159.138042ms)
+✔ UI-07.01 — v10→12: поздний снимок ignored, CT-05 invalid, состояние v12 (227.927833ms)
+✔ UI-07.02 — подтверждённая next-session сбрасывает строки и фильтр (202.821375ms)
+✔ UI-04.01 — два экземпляра: patch, red клавиатурой, green кликом, журналы NAV-05 (250.792709ms)
+✔ UI-04.02 — destroy с отложенной работой и повторный монтаж (353.515334ms)
+✔ UI-04.03 — onLayoutChange только от пользователя, не от setData/patch/сессии (156.826208ms)
+✔ UI-05.01 — identity-collision: фильтр по сети, каналу и filterTerms без смешения соседей (117.212417ms)
+✔ UI-05.02 — отсутствующий терм: пустое состояние и восстановление раскрытий (146.522917ms)
+✖ UI-06.01 — 1000 сетей: patch канала, счётчики DOM и MutationObserver (4818.351294ms)
+✖ UI-06.02 — фильтр активен: patch, контроль filterTerms, повтор версии без мутаций (4373.03496ms)
+✔ UI-08.01 — удаление вклада, сигнала и сети: фокус у родителя, сети, соседа или фильтра (232.102375ms)
+✔ UI-08.02 — фильтр скрывает цель, focusFilter и внешний фокус при обновлении (225.278751ms)
+✔ UI-08.03 — focusOwner workspace: без локального fallback при удалении цели (224.717833ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 19
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13877.601589
+
+✖ failing tests:
+
+test at test/ui-component/network-widget.test.mjs:788:1
+✖ UI-06.01 — 1000 сетей: patch канала, счётчики DOM и MutationObserver (4818.351294ms)
+  AssertionError [ERR_ASSERTION]: без лишних копий блоков сети (rowCount === unique)
+  
+  3000 !== 1000
+  
+      at TestContext.<anonymous> (file:///workspace/test/ui-component/network-widget.test.mjs:804:12)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 3000,
+    expected: 1000,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/ui-component/network-widget.test.mjs:845:1
+✖ UI-06.02 — фильтр активен: patch, контроль filterTerms, повтор версии без мутаций (4373.03496ms)
+  AssertionError [ERR_ASSERTION]: NETWORK_WIDGET_DOM_BUDGET_STUB
+      at assertDomBudgetMetrics (file:///workspace/test/fixtures/network-widget/dom-budget-oracle.mjs:129:10)
+      at TestContext.<anonymous> (file:///workspace/test/ui-component/network-widget.test.mjs:865:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

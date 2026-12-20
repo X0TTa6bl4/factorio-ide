@@ -1,0 +1,26 @@
+{
+  "runAt": "2026-12-19T13:56:17.727Z",
+  "isolatedTreeSha256": "608b2d85d86a5f12b7dcfb973d78f0eddd8824d55bf6aef57b57ed760d4843b2",
+  "command": "node dev/commands.mjs test",
+  "dockerImage": "f-logic-dev:1.56.1",
+  "mount": "/Users/maksimbazlov/My projects/f logic/.cursor/tasks/0023-epic-_-architecture-migration/0001-task-_-pilot-baseline/media/isolated-snapshot/tree",
+  "results": {
+    "pass": 844,
+    "fail": 0,
+    "durationMs": 17232.371757
+  },
+  "discoveryRepro": "{\"discoveryContentSha256\":\"d76b497ea64a6c8ffb457c25c891a150e8b295063562d39fc98d0f1ba651c574\",\"reproMatch\":true}",
+  "artifacts": {
+    "coverageWrittenInCopy": false,
+    "coveragePresentInCopyBeforeUnit": false,
+    "coveragePresentInCopyAfterUnit": false,
+    "coveragePathInCopy": "dev/artifacts/coverage (только после test:full в копии)",
+    "runArtifactsDir": "dev/artifacts/pilot-baseline-0023-runs",
+    "liveCopyStateNote": "На 2026-12-19 после test:full в копии есть lcov (619814 B); это не относится к unit-прогону выше — см. isolated-test-full-report.json"
+  },
+  "workingTreeUntouched": {
+    "hostCoverageLcovMtimeBefore": 1797688016517.0474,
+    "hostCoverageLcovMtimeAfter": 1797688016517.0474,
+    "unchanged": true
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "capturedAt": "2026-12-19T18:45:00Z",
+  "contentSnapshotId": "efb78054888f9e1fc41c1d9709953332ea55ace416597660e128727b1a470514",
+  "wallTimeSeconds": {
+    "testFullIsolated3x": {
+      "n": 3,
+      "median": 789.22,
+      "p95": 803.43,
+      "max": 803.43,
+      "values": [803.43, 789.22, 773.44]
+    },
+    "targetedBrowserIsolated3x": {
+      "n": 3,
+      "median": 473.99,
+      "p95": 482.06,
+      "max": 482.06
+    }
+  },
+  "testCounts": {
+    "testFullIsolated": 1160,
+    "targetedBrowser": 161,
+    "discoveryStatic": 1146,
+    "discoveryExecuted": 1160
+  },
+  "baselinePerformance": {
+    "canonicalIsolated": "baseline-performance-protocol-isolated.json",
+    "reps": 30,
+    "viewports": [390, 1440],
+    "scenarios": ["ten-by-ten-one-network", "scale-1000-network-keys"],
+    "legacyNonCompliantArtifact": "baseline-performance-protocol-isolated.json",
+    "portDebounceViewports": [390, 1440]
+  },
+  "limitations": [
+    "Simulation→Networks→Presentation→DOM stage counters unavailable",
+    "workerLogDelta in protocol run 0; worker-mode-probe.json is authoritative for production Worker"
+  ]
+}

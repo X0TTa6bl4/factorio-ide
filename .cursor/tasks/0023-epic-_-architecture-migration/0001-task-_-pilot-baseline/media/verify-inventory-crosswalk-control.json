@@ -1,0 +1,14 @@
+{
+  "capturedAt": "2026-12-20T00:18:30.056Z",
+  "criterion": "BASE-03.01",
+  "rowCount": 239,
+  "assignedCount": 151,
+  "outsidePilotCount": 86,
+  "consumerCount": 2,
+  "incompleteRowCount": 0,
+  "assignedNotInTestFullCount": 0,
+  "fullComplete": true,
+  "removedInventoryCase": "BG-01: лёгкий ввод без inspectSectionsWork и recalc",
+  "prunedRowCount": 238,
+  "detectsPrunedRow": true
+}

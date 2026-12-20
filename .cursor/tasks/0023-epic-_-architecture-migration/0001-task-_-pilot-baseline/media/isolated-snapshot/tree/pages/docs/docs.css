@@ -1,0 +1,42 @@
+@import "../../ui/styles/docs.css";
+
+.fl-docs__code { overflow: visible; max-height: none; }
+.fl-docs__code > pre {
+  overflow: visible;
+  max-height: none;
+  touch-action: pan-y;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 2;
+  font: var(--fl-code-size)/var(--fl-code-line) var(--fl-mono);
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+}
+.fl-docs__code > pre:focus-visible { outline: 2px solid var(--fl-accent); outline-offset: -2px; }
+.fl-docs__code > pre > code,
+.fl-docs__code > pre code span {
+  white-space: inherit;
+  overflow-wrap: inherit;
+  tab-size: inherit;
+  font: inherit;
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+}
+.fl-docs__token { white-space: pre-wrap; font-size: var(--fl-code-size); line-height: var(--fl-code-line); }
+
+.fl-docs__example { display: grid; gap: 10px; min-width: 0; margin: 16px 0 0; padding: 12px; border: 1px solid var(--fl-border); border-radius: var(--fl-radius); background: var(--fl-surface); overflow-x: auto; }
+.fl-docs__example figcaption { margin: 0; color: var(--fl-muted); font: 13px/1.5 var(--fl-font); }
+.fl-docs__example-stack { display: grid; gap: 8px; min-width: 0; }
+.fl-docs__example-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.fl-docs__example-label { flex: none; min-width: 5.5rem; color: var(--fl-muted); font-size: 13px; }
+.fl-docs__example .fl-work-edit { margin-left: 0; }
+.fl-docs__example .fl-work-edit .fl-button--icon { flex: none; width: 32px; min-width: 32px; height: 32px; min-height: 32px; padding: 6px; }
+.fl-docs__example-note { min-height: 1.4em; margin: 0; color: var(--fl-muted); font-size: 13px; }
+@media (pointer: coarse) {
+  .fl-docs__example .fl-work-edit .fl-button--icon { width: 36px; min-width: 36px; height: 40px; min-height: 40px; }
+}
+
+/* Публичная страница использует канонические .fl-docs-* библиотеки. */
+.fl-docs__header .fl-brand { color: inherit; text-decoration: none; }
+.fl-docs__header .fl-topnav a.fl-button { color: var(--fl-text); text-decoration: none; }
+.fl-docs__header .fl-topnav a.fl-button[aria-current="page"] { color: var(--fl-accent); border-color: var(--fl-accent); }

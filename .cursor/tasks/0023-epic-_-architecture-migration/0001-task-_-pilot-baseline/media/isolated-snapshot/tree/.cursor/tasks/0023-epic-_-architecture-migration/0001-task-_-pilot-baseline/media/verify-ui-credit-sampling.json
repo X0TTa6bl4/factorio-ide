@@ -1,0 +1,56 @@
+{
+  "capturedAt": "2026-12-20T02:01:52.393Z",
+  "criteria": [
+    "BASE-02.06"
+  ],
+  "controlCapturedAt": "2026-12-20T01:24:06.511Z",
+  "runContext": "isolated-snapshot/tree",
+  "protocolScriptSha256": "351568ef92b787c92a60a083950dab4097b6931dfe14be6d6ef5f74ef7c222ef",
+  "controlProtocolScriptSha256": "351568ef92b787c92a60a083950dab4097b6931dfe14be6d6ef5f74ef7c222ef",
+  "sha256Match": true,
+  "creditSamplingGreen": true,
+  "failures": [],
+  "tamperCases": {
+    "detectsPortWarmupOffByOne": true,
+    "detectsShortSequenceExpand": true,
+    "detectsShortSequenceScale": true,
+    "detectsShortSequencePort": true,
+    "detectsLegacyPortShortComposition": true,
+    "detectsWarmupLeakInAggregates": true
+  },
+  "methodology": {
+    "shortSequence": {
+      "input": "3 warmup + A(42) + invalid X + B(84)",
+      "expand": [
+        42,
+        84
+      ],
+      "scale": [
+        42,
+        84
+      ],
+      "space": [
+        42,
+        84
+      ],
+      "port": [
+        42,
+        84
+      ],
+      "legacyPortShort": [
+        42,
+        84
+      ],
+      "legacyPortFullN": 27
+    },
+    "portCreditConfigured": "PORT_WARMUP + PORT_REPS iterations → PORT_REPS samples",
+    "uiCreditConfigured": "WARMUP + REPS iterations → REPS samples (+ journal rep at WARMUP)",
+    "portJournalRep": "rep === PORT_WARMUP (0 при control PORT_WARMUP=0)"
+  },
+  "creditSeriesSampling": {
+    "tenByTen390n": 1,
+    "tenByTen1440n": 1,
+    "scale390n": 1,
+    "scale1440n": 1
+  }
+}

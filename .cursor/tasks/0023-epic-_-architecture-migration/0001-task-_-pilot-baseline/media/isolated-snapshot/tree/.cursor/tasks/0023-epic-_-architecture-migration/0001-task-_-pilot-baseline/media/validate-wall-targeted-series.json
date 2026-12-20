@@ -1,0 +1,30 @@
+{
+  "capturedAt": "2026-12-19T23:21:56.868Z",
+  "criterion": "BASE-02.07",
+  "targetedRun1": {
+    "integrityMarkedDamaged": true,
+    "logValidation": {
+      "ok": false,
+      "reason": "log-truncated",
+      "lineCount": 1,
+      "hasPassSummary": false
+    },
+    "reshootDeferredTo": "IMPLEMENTATION",
+    "note": "TESTS не переснимают full 3×; targeted run 1 подтверждён как повреждённый логом."
+  },
+  "targetedRun2": {
+    "ok": true,
+    "reason": "ok",
+    "lineCount": 178,
+    "hasPassSummary": true
+  },
+  "targetedRun3": {
+    "ok": true,
+    "reason": "ok",
+    "lineCount": 178,
+    "hasPassSummary": true
+  },
+  "fullSeriesUnchanged": true,
+  "pass": true,
+  "run1Ok": false
+}

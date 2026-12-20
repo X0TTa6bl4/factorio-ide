@@ -1,0 +1,23 @@
+{
+  "copy_root": null,
+  "files": {
+    "dev/runner-test-registry.mjs": "d30e031638e3d9a57fc5757664cbd062dd259685bb66f08e2e25c927878a6da4",
+    "src/modules/publications/application/connections.mjs": "639d0b005d6fda1e141849e1620390cb95aa6d900406dff681fac829f4292c85",
+    "test/contract/publication-keys.test.mjs": "af745bc7e4fe4fc335d2781509ae1bf1ddc778d81bbe9547bd7ac4aa39c8fc46",
+    "test/fixtures/publications/a1-oracle.mjs": "b48e374d3598ffb5fd400d5772efc952118f242de277115b41130f71b07e63dd",
+    "test/fixtures/publications/connections-oracle.mjs": "a558b02e176c7d1e0c45df40964e27ca672201c85b99ca3083dfb50673fcc18c",
+    "test/fixtures/publications/expected.mjs": "b46e6a637d30f29f3241a290fd1bc54c7bcb302f5df251ef5679574a69c023bc",
+    "test/fixtures/publications/scenarios.mjs": "cc3aed264d31203886edce96f570ce39a4557e9b93ba688e5e2c07b5227e3129",
+    "test/module/publications.test.mjs": "47c3127f52f9baf2cf64b106ed92b8a23d8ea8776eb431f8055059e45e38b6fd"
+  },
+  "inputs": [
+    "dev/runner-test-registry.mjs",
+    "src/modules/publications/application/connections.mjs",
+    "test/contract/publication-keys.test.mjs",
+    "test/fixtures/publications",
+    "test/module/publications.test.mjs"
+  ],
+  "review": 2,
+  "schema": 1,
+  "task": ".cursor/tasks/0023-epic-_-architecture-migration/0004-task-_-network-publications/0200-connections.md"
+}

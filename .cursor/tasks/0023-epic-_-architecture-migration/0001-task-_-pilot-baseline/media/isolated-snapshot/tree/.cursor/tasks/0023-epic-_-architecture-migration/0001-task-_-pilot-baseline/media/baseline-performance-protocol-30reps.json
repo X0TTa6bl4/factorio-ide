@@ -1,0 +1,21 @@
+{
+  "capturedAt": "2026-12-19T15:45:00Z",
+  "source": "merged: baseline-ui-timing (ui-timing-raw.json) + baseline-performance-protocol worker/journal shape",
+  "alignment0012": {
+    "publicFixture": "data/examples/rail-stations-dispatcher.f-logic-draft.json",
+    "viewports": [390, 1440],
+    "productionDebounceMs": 1000,
+    "warmup": 3,
+    "reps": 30,
+    "excludes0020InputBudget": true,
+    "note": "0012 — те же fixture/ширины/debounce/REPS; сравнение по protocol.md, не только contentSnapshotId."
+  },
+  "workerProduction": {
+    "profile": "production-ui",
+    "workerModeProbeRef": "./worker-mode-probe.json",
+    "authoritativeProductionWorker": "worker-mode-probe profiles.production-ui.workerCheckLogDelta=1"
+  },
+  "uiTimingFromBaselineUiTiming": "./ui-timing-raw.json",
+  "topologyDebounceRef": "./topology-debounce-timing.json",
+  "stageCountersLimitation": "Simulation→Networks→Presentation→DOM счётчики недоступны; см. ui-timing-raw mutation/expand и scale-800 в baseline-performance-protocol.mjs"
+}

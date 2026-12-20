@@ -1,0 +1,94 @@
+✔ реестр 0002 — publication-keys и publications в области network-panel (39.404292ms)
+✔ PUB-03.03 — именованное событие и явные привязки: цели навигации без wire.id (15.236375ms)
+✔ PUB-06.01 — вставка сети и сосед меняют n*, ключи неизменившихся сетей прежние (6.604291ms)
+✔ PUB-06.02 — смена владельца global и переименование: owner отдельно, rename remove/upsert (6.42925ms)
+✔ PUB-01.01 — один реальный тик с +12,+3,−5 и читателем: 4 подключения, 3 вклада, 10 (30.978791ms)
+✔ PUB-01.02 — отключить +12 и пересобрать план, тот же тик: −2 и без src12 (4.507875ms)
+✔ PUB-02.01 — ноль с вкладами, пустая сеть и переполнение int32 (10.597209ms)
+✔ PUB-02.02 — back, reset, abandon и новый запуск на фиксированной истории (21.568708ms)
+✔ PUB-03.01 — оба пути запуска: области сетей и dual-порт in+out в одной строке (5.911167ms)
+✔ PUB-03.02 — неверный цвет, неполный и неоднозначный адрес отклонены без чужого провода (0.913584ms)
+✔ PUB-04.01 — пробел и подпись: индекс актуален, ключ графа прежний, структурных разрешений 0 (2.176167ms)
+✔ PUB-04.02 — валидная смена порта и незавершённый ввод: подтверждённый срез сохраняется (1.910875ms)
+✔ PUB-07.01 — обмен сетей, выход и привязки событий: срез = полный preview на каждой ревизии (4.335208ms)
+✔ PUB-07.02 — владелец global и rename блока: выбор как в полном расчёте, targetKey сохранён (6.845ms)
+✔ PUB-09.01 — вставка, перестановка и rename: targetKey совпадает в публикации и индексе (4.094458ms)
+✔ PUB-09.02 — удаление и одноимённый блок: новый ключ, старый недоступен, неоднозначность отклонена (2.627583ms)
+✔ PUB-05.01 — два подписчика после принятого тика: одинаковый результат, повтор без новых агрегаций (2.646417ms)
+✔ PUB-05.02 — шаг, back и смена плана: растущий order, tick может уменьшаться (7.611292ms)
+✔ реестр 0002 — network-viewmodel.test.mjs зарегистрирован в области network-panel (27.858042ms)
+✖ VM-01.01 — плоский проект: активный B, затем C, green_1 и red_1 без смешения ключей (16.808583ms)
+✖ VM-01.02 — crude-oil по типу/качеству; обе иконки; смена подписи двунаправленного подключения (2.726834ms)
+✖ VM-02.01 — zero-total, пустая сеть и канал без показания не смешиваются с нулём (5.589042ms)
+✖ VM-02.02 — current→stale и none: tick null, сети сохранены, каналов и вкладов нет (1.574958ms)
+✔ контроль TESTS — заглушка buildNetworkPanelSnapshot предъявляет маркер RED (0.0985ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 20
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 747.532292
+
+✖ failing tests:
+
+test at test/viewmodel/network-viewmodel.test.mjs:80:1
+✖ VM-01.01 — плоский проект: активный B, затем C, green_1 и red_1 без смешения ключей (16.808583ms)
+  AssertionError [ERR_ASSERTION]: buildNetworkPanelSnapshot: network presentation snapshot не реализован (этап IMPLEMENTATION 0006/0100)
+      at assertSnapshotMatchesOracle (file:///workspace/test/viewmodel/network-viewmodel.test.mjs:49:12)
+      at TestContext.<anonymous> (file:///workspace/test/viewmodel/network-viewmodel.test.mjs:91:36)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test/viewmodel/network-viewmodel.test.mjs:125:1
+✖ VM-01.02 — crude-oil по типу/качеству; обе иконки; смена подписи двунаправленного подключения (2.726834ms)
+  AssertionError [ERR_ASSERTION]: buildNetworkPanelSnapshot: network presentation snapshot не реализован (этап IMPLEMENTATION 0006/0100)
+      at assertSnapshotMatchesOracle (file:///workspace/test/viewmodel/network-viewmodel.test.mjs:49:12)
+      at TestContext.<anonymous> (file:///workspace/test/viewmodel/network-viewmodel.test.mjs:137:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test/viewmodel/network-viewmodel.test.mjs:201:1
+✖ VM-02.01 — zero-total, пустая сеть и канал без показания не смешиваются с нулём (5.589042ms)
+  AssertionError [ERR_ASSERTION]: buildNetworkPanelSnapshot: network presentation snapshot не реализован (этап IMPLEMENTATION 0006/0100)
+      at assertSnapshotMatchesOracle (file:///workspace/test/viewmodel/network-viewmodel.test.mjs:49:12)
+      at TestContext.<anonymous> (file:///workspace/test/viewmodel/network-viewmodel.test.mjs:212:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test/viewmodel/network-viewmodel.test.mjs:274:1
+✖ VM-02.02 — current→stale и none: tick null, сети сохранены, каналов и вкладов нет (1.574958ms)
+  AssertionError [ERR_ASSERTION]: buildNetworkPanelSnapshot: network presentation snapshot не реализован (этап IMPLEMENTATION 0006/0100)
+      at assertSnapshotMatchesOracle (file:///workspace/test/viewmodel/network-viewmodel.test.mjs:49:12)
+      at TestContext.<anonymous> (file:///workspace/test/viewmodel/network-viewmodel.test.mjs:286:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }

@@ -1,0 +1,22 @@
+{
+  "copy_root": null,
+  "files": {
+    "dev/runner-test-registry.mjs": "d30e031638e3d9a57fc5757664cbd062dd259685bb66f08e2e25c927878a6da4",
+    "src/modules/publications/application/identity.mjs": "051ca5f7ee3e86666fa903ecb668b0b1784fd0a091abecacd00f9ae72da4dc42",
+    "test/contract/publication-keys.test.mjs": "95b1f2d605f3ebf65905d0cf9d51a8887a7a0db77925bb1a7dc2b99dca977e57",
+    "test/fixtures/publications/a1-oracle.mjs": "b48e374d3598ffb5fd400d5772efc952118f242de277115b41130f71b07e63dd",
+    "test/fixtures/publications/expected.mjs": "f709913ce5906365f41b49cebb3a3c21c6ef9c12e99188b5879b45c7b064fa37",
+    "test/fixtures/publications/scenarios.mjs": "a024765a919d76482cc1c5a54f0f98b90b408498b2e81c89cc0f4242def0c372",
+    "test/module/publications.test.mjs": "18d8ac321dd076f610ac03e93e5fe9b8092cb53dc03e8c80b84d2ceafb29c4ba"
+  },
+  "inputs": [
+    "dev/runner-test-registry.mjs",
+    "src/modules/publications/application/identity.mjs",
+    "test/contract/publication-keys.test.mjs",
+    "test/fixtures/publications",
+    "test/module/publications.test.mjs"
+  ],
+  "review": 1,
+  "schema": 1,
+  "task": ".cursor/tasks/0023-epic-_-architecture-migration/0004-task-_-network-publications/0100-identity.md"
+}

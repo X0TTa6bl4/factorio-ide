@@ -1,0 +1,79 @@
+✔ реестр 0002 — analysis-controller.test.mjs в области network-panel (47.113625ms)
+✔ контроль заглушки — createAnalysisController бросает ANALYSIS_CONTROLLER_STUB_MARKER (0.381417ms)
+✖ CUT-01.01 — подтвердить A, B в 0 и C в 600; 1599 без heavy, 1600 один heavy; пробел сдвигает срок (0.275708ms)
+✖ CUT-01.02 — откат до срока отменяет heavy; позднее подтверждение — один расчёт актуального (0.165709ms)
+✖ CUT-01.03 — явный шаг до срока; смена раздела при pending; dispose (0.322542ms)
+✔ PUB-01.01 — один реальный тик с +12,+3,−5 и читателем: 4 подключения, 3 вклада, 10 (29.372084ms)
+✔ PUB-01.02 — отключить +12 и пересобрать план, тот же тик: −2 и без src12 (4.654542ms)
+✔ PUB-02.01 — ноль с вкладами, пустая сеть и переполнение int32 (10.190208ms)
+✔ PUB-02.02 — back, reset, abandon и новый запуск на фиксированной истории (15.702667ms)
+✔ PUB-03.01 — оба пути запуска: области сетей и dual-порт in+out в одной строке (5.846417ms)
+✔ PUB-03.02 — неверный цвет, неполный и неоднозначный адрес отклонены без чужого провода (0.978333ms)
+✔ PUB-04.01 — пробел и подпись: индекс актуален, ключ графа прежний, структурных разрешений 0 (2.373583ms)
+✔ PUB-04.02 — валидная смена порта и незавершённый ввод: подтверждённый срез сохраняется (1.6855ms)
+✔ PUB-07.01 — обмен сетей, выход и привязки событий: срез = полный preview на каждой ревизии (3.975166ms)
+✔ PUB-07.02 — владелец global и rename блока: выбор как в полном расчёте, targetKey сохранён (7.622541ms)
+✔ PUB-09.01 — вставка, перестановка и rename: targetKey совпадает в публикации и индексе (6.994208ms)
+✔ PUB-09.02 — удаление и одноимённый блок: новый ключ, старый недоступен, неоднозначность отклонена (2.7795ms)
+✔ PUB-05.01 — два подписчика после принятого тика: одинаковый результат, повтор без новых агрегаций (2.925458ms)
+✔ PUB-05.02 — шаг, back и смена плана: растущий order, tick может уменьшаться (7.188417ms)
+✔ реестр 0002 — workspace.test.mjs зарегистрирован в области network-panel (32.66275ms)
+✔ WS-01.01 — два подписчика на A/r1, r2 дважды, отписка, r3 (0.97375ms)
+✔ WS-01.02 — два чтения без порта и неизменяемый снимок (0.137125ms)
+✔ WS-02.01 — раздел сохраняет сессию, принятые open/import/clear создают новую (0.407125ms)
+✔ WS-02.02 — после B отклонить ответ и команду A, отказ порта не меняет раздел (0.249292ms)
+✔ WS-03.01 — R/tick2/order8: принять back 1/9 и отклонить повтор 2/8 (0.291375ms)
+✔ WS-03.02 — после правки доставить 10 из R, затем новый прогон и сброс (0.252459ms)
+✔ WS-04.01 — несовместимый анализ при том же тексте не заменяет подтверждённый (0.310875ms)
+✔ WS-04.02 — ошибка порта, затем актуальный индекс при прежнем графе (0.442084ms)
+✔ WS-05.01 — на A/v10 две дельты, открыть B, доставить снимок и дельту A (0.695916ms)
+✔ WS-05.02 — дважды доставить первый подтверждённый снимок B (0.349166ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 27
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 506.722125
+
+✖ failing tests:
+
+test at test/module/analysis-controller.test.mjs:48:1
+✖ CUT-01.01 — подтвердить A, B в 0 и C в 600; 1599 без heavy, 1600 один heavy; пробел сдвигает срок (0.275708ms)
+  Error: analysis-controller не реализован (этап IMPLEMENTATION 0009/0100)
+      at createAnalysisController (file:///workspace/src/modules/analysis-controller/application/index.mjs:10:9)
+      at createControllerHarness (file:///workspace/test/fixtures/analysis-controller/harness.mjs:9:22)
+      at TestContext.<anonymous> (file:///workspace/test/module/analysis-controller.test.mjs:49:44)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/module/analysis-controller.test.mjs:114:1
+✖ CUT-01.02 — откат до срока отменяет heavy; позднее подтверждение — один расчёт актуального (0.165709ms)
+  Error: analysis-controller не реализован (этап IMPLEMENTATION 0009/0100)
+      at createAnalysisController (file:///workspace/src/modules/analysis-controller/application/index.mjs:10:9)
+      at createControllerHarness (file:///workspace/test/fixtures/analysis-controller/harness.mjs:9:22)
+      at TestContext.<anonymous> (file:///workspace/test/module/analysis-controller.test.mjs:115:22)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/module/analysis-controller.test.mjs:173:1
+✖ CUT-01.03 — явный шаг до срока; смена раздела при pending; dispose (0.322542ms)
+  Error: analysis-controller не реализован (этап IMPLEMENTATION 0009/0100)
+      at createAnalysisController (file:///workspace/src/modules/analysis-controller/application/index.mjs:10:9)
+      at createControllerHarness (file:///workspace/test/fixtures/analysis-controller/harness.mjs:9:22)
+      at TestContext.<anonymous> (file:///workspace/test/module/analysis-controller.test.mjs:174:20)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)

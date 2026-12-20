@@ -1,0 +1,25 @@
+{
+  "copy_root": null,
+  "files": {
+    "dev/runner-test-registry.mjs": "ef9ebb1ae6c6208547fbef3f5d72387fa38e5e9e5f4cb804374bc04d26de25ed",
+    "src/modules/network-presentation/application/index.mjs": "ca3a495d4e1cfc577a8a8d3e86450bcad954e50c346e132b15a482e6242866ad",
+    "src/modules/network-presentation/application/schema.mjs": "da44b3e2e445df11e4870af60349b7efd1b63ee28edd55be55ed8c7e450baa75",
+    "src/modules/network-presentation/fixtures/index.mjs": "622f7492896bddf3a827204baba688f1d26071c3b972e3d71b61344c1546c1ca",
+    "test/contract/projection-schema.test.mjs": "d54cc0fe56d673009a11659675c0ac7f131cb1e5c38717c4f010c538ba5aef7f",
+    "test/fixtures/projection/expected.mjs": "dcf97d4b5d41fa3beb57627a7ed92e242caf397bb8cc1fb19453cb4956afa5e6",
+    "test/fixtures/projection/harness.mjs": "fa8e6e24f2fd3357e3d4a02c3dc62cf8cfa71f8d8cba889ebd9c254640c2c2d8",
+    "test/fixtures/projection/schema-oracle.mjs": "a391aff1c576c22b745ba6158be439c619e800a1e45925338e6128b90e9b76a9",
+    "test/fixtures/projection/targets.mjs": "60c2c37ebef6176d9eb89d1c80372d1ee1a1f53f7390264b405f6e1a00b03a45"
+  },
+  "inputs": [
+    "dev/runner-test-registry.mjs",
+    "src/modules/network-presentation/application/index.mjs",
+    "src/modules/network-presentation/application/schema.mjs",
+    "src/modules/network-presentation/fixtures",
+    "test/contract/projection-schema.test.mjs",
+    "test/fixtures/projection"
+  ],
+  "review": 1,
+  "schema": 1,
+  "task": ".cursor/tasks/0023-epic-_-architecture-migration/0006-task-_-network-viewmodel/0200-schema-fixtures.md"
+}

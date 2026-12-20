@@ -1,0 +1,11 @@
+{
+  "discoveryContentSha256": "0d43a1ba8ebbd69a47acdf12e3243301753cbf35d91d6274c2f0b063a93e98f4",
+  "reproMatch": true,
+  "isolated": {
+    "isolatedTreeSha256": "608b2d85d86a5f12b7dcfb973d78f0eddd8824d55bf6aef57b57ed760d4843b2",
+    "discoveryContentSha256": "a0acdfe61347dd83ccdfcb3cbcdfc49cccb86a92d24f78ba35e9d276b2e5feb5",
+    "reproMatch": true,
+    "registryArtifact": "media/discovery-registry-isolated-snapshot.json",
+    "baselineRoot": "/Users/maksimbazlov/My projects/f logic/.cursor/tasks/0023-epic-_-architecture-migration/0001-task-_-pilot-baseline/media/isolated-snapshot/tree"
+  }
+}

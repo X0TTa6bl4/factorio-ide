@@ -1,0 +1,9 @@
+captureId=0324-8c57e2740e6b-2026-12-10T18-52-50-3NZ
+expectedSha=8c57e2740e6b50432e3a6d61628151e544831195
+>>> test
+exit=0
+>>> profile
+exit=0
+>>> timing-events
+>>> test-full
+exit=1

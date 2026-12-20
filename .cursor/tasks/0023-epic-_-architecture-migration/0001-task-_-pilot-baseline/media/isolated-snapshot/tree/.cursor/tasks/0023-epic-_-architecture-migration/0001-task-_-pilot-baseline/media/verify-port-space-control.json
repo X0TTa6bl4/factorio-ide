@@ -1,0 +1,12 @@
+{
+  "capturedAt": "2026-12-20T00:41:43.762Z",
+  "criterion": "BASE-02.04",
+  "controlCapturedAt": "2026-12-20T00:39:04.069Z",
+  "runContext": "isolated-snapshot/tree",
+  "caseCount": 8,
+  "eightCasesGreen": true,
+  "failures": [],
+  "detectsUnchangedPort": true,
+  "detectsMergedIntervals": true,
+  "detectsCollapsedPublication": true
+}

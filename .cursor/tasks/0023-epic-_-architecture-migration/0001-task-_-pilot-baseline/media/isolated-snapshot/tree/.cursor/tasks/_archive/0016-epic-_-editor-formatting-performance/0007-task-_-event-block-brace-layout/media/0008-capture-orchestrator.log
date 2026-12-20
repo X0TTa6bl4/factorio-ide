@@ -1,0 +1,21 @@
+captureId=0008-c4e81d2e0a8c-2026-12-12T10-30-00-000Z
+expectedSha=c4e81d2e0a8c0d0fcdba1cc0ca40c5dbdfe645a0
+
+>>> test
+exit=0 log=dev/artifacts/acceptance-0008/test-run.log
+
+>>> profile
+exit=0 log=dev/artifacts/acceptance-0008/profile-run.log (94/0)
+
+>>> timing-code
+exit=0 log=dev/artifacts/acceptance-0008/timing-code-run.log
+
+>>> timing-events
+exit=0 log=dev/artifacts/acceptance-0008/timing-events-run.log
+
+>>> test-full
+exit=1 log=dev/artifacts/acceptance-0008/test-full-run.log (914/7, cancelled=0)
+
+>>> validator
+exit=0 manifest=dev/artifacts/acceptance-0008/acceptance-manifest.json
+exit=1 manifest=dev/artifacts/acceptance-0008/acceptance-manifest-bad-sha.json

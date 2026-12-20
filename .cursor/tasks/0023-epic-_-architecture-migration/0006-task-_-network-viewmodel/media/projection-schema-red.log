@@ -1,0 +1,190 @@
+✔ реестр 0002 — navigation-targets.test.mjs зарегистрирован в области network-panel (26.00975ms)
+✔ NAV-05.01 — dual-port до и после соседа: payload без range и по одному переходу (23.464084ms)
+✔ NAV-05.02 — удалённый ключ, ambiguous-target и новая одноимённая цель (5.082ms)
+✔ реестр 0002 — projection-schema.test.mjs зарегистрирован в области network-panel (25.560708ms)
+✖ CT-01.01 — оба производителя и десять fixtures: единый потребитель и независимые копии (21.630584ms)
+✖ CT-01.02 — неверное направление, чужой родитель, дубль ключа и разрыв базы (0.400041ms)
+✖ CT-02.01 — цели подключения, выхода, события и привязки без абсолютного диапазона (8.463708ms)
+✖ CT-02.02 — dual-port без цвета и подмена bindingId отклонены; подключение без порта допустимо (2.444708ms)
+✖ CT-03.01 — живые производители: переименование, direction и тип значения (5.030708ms)
+✖ CT-03.02 — испорченная копия fixture отвергается тем же потребителем (0.603583ms)
+✔ контроль TESTS — заглушка schema предъявляет маркер RED (0.133833ms)
+✔ реестр 0002 — publication-keys и publications в области network-panel (38.850209ms)
+✔ PUB-03.03 — именованное событие и явные привязки: цели навигации без wire.id (13.925208ms)
+✔ PUB-06.01 — вставка сети и сосед меняют n*, ключи неизменившихся сетей прежние (5.367916ms)
+✔ PUB-06.02 — смена владельца global и переименование: owner отдельно, rename remove/upsert (5.031667ms)
+✔ реестр 0002 — navigation.test.mjs зарегистрирован в области network-panel (24.3095ms)
+✔ NAV-01.01 — при A1 в двух разделах red и green выход Side: два вызова и точные диапазоны (12.894709ms)
+✔ NAV-01.02 — цель подключения без порта выделяет объявление Side.A1, не выход (1.297209ms)
+✔ NAV-02.01 — вставка строки сверху: pending до r2, затем только новый диапазон (3.675459ms)
+✔ NAV-02.02 — после удаления A1 и r3: missing-target, порт 0, документ не тронут (1.538958ms)
+✔ NAV-03.01 — PUB-03 named Bravo, затем привязки paired по bindingId (5.721ms)
+✔ NAV-03.02 — сессия B: stale-session для A и несовместимый цвет привязки (1.11825ms)
+✔ реестр 0002 — network-viewmodel.test.mjs зарегистрирован в области network-panel (26.117209ms)
+✔ VM-01.01 — плоский проект: активный B, затем C, green_1 и red_1 без смешения ключей (21.340667ms)
+✔ VM-01.02 — crude-oil по типу/качеству; обе иконки; смена подписи двунаправленного подключения (6.989084ms)
+✔ VM-02.01 — zero-total, пустая сеть и канал без показания не смешиваются с нулём (7.195166ms)
+✔ VM-02.02 — current→stale и none: tick null, сети сохранены, каналов и вкладов нет (1.724459ms)
+✔ контроль TESTS — заглушка buildNetworkPanelSnapshot предъявляет маркер RED (0.096416ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 22
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1061.954126
+
+✖ failing tests:
+
+test at test/contract/projection-schema.test.mjs:97:1
+✖ CT-01.01 — оба производителя и десять fixtures: единый потребитель и независимые копии (21.630584ms)
+  AssertionError [ERR_ASSERTION]: section-run: потребитель presentation
+  + actual - expected
+  
+    {
+  +   code: 'stub',
+  +   ok: false,
+  +   reason: 'projection schema не реализован (этап IMPLEMENTATION 0006/0200)'
+  -   ok: true
+    }
+  
+      at assertConsumerAcceptsSnapshot (file:///workspace/test/contract/projection-schema.test.mjs:50:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/projection-schema.test.mjs:100:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { ok: false, code: 'stub', reason: 'projection schema не реализован (этап IMPLEMENTATION 0006/0200)' },
+    expected: { ok: true },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/projection-schema.test.mjs:117:1
+✖ CT-01.02 — неверное направление, чужой родитель, дубль ключа и разрыв базы (0.400041ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - 'invalid'
+  
+      at assertConsumerRejectsSnapshot (file:///workspace/test/contract/projection-schema.test.mjs:60:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/projection-schema.test.mjs:122:3)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'invalid',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/projection-schema.test.mjs:174:1
+✖ CT-02.01 — цели подключения, выхода, события и привязки без абсолютного диапазона (8.463708ms)
+  AssertionError [ERR_ASSERTION]: fixture-connection: потребитель
+  + actual - expected
+  
+    {
+  +   code: 'stub',
+  +   ok: false,
+  +   reason: 'projection schema не реализован (этап IMPLEMENTATION 0006/0200)'
+  -   ok: true
+    }
+  
+      at assertConsumerAcceptsTarget (file:///workspace/test/contract/projection-schema.test.mjs:79:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/projection-schema.test.mjs:189:5)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { ok: false, code: 'stub', reason: 'projection schema не реализован (этап IMPLEMENTATION 0006/0200)' },
+    expected: { ok: true },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/projection-schema.test.mjs:220:1
+✖ CT-02.02 — dual-port без цвета и подмена bindingId отклонены; подключение без порта допустимо (2.444708ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - 'target.port.color'
+  
+      at assertConsumerRejectsTarget (file:///workspace/test/contract/projection-schema.test.mjs:88:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/projection-schema.test.mjs:224:3)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'target.port.color',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/projection-schema.test.mjs:247:1
+✖ CT-03.01 — живые производители: переименование, direction и тип значения (5.030708ms)
+  AssertionError [ERR_ASSERTION]: section-run: исходный: потребитель presentation
+  + actual - expected
+  
+    {
+  +   code: 'stub',
+  +   ok: false,
+  +   reason: 'projection schema не реализован (этап IMPLEMENTATION 0006/0200)'
+  -   ok: true
+    }
+  
+      at assertConsumerAcceptsSnapshot (file:///workspace/test/contract/projection-schema.test.mjs:50:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/projection-schema.test.mjs:254:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { ok: false, code: 'stub', reason: 'projection schema не реализован (этап IMPLEMENTATION 0006/0200)' },
+    expected: { ok: true },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/projection-schema.test.mjs:283:1
+✖ CT-03.02 — испорченная копия fixture отвергается тем же потребителем (0.603583ms)
+  AssertionError [ERR_ASSERTION]: fixture one-value: потребитель presentation
+  + actual - expected
+  
+    {
+  +   code: 'stub',
+  +   ok: false,
+  +   reason: 'projection schema не реализован (этап IMPLEMENTATION 0006/0200)'
+  -   ok: true
+    }
+  
+      at assertConsumerAcceptsSnapshot (file:///workspace/test/contract/projection-schema.test.mjs:50:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/projection-schema.test.mjs:285:3)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { ok: false, code: 'stub', reason: 'projection schema не реализован (этап IMPLEMENTATION 0006/0200)' },
+    expected: { ok: true },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

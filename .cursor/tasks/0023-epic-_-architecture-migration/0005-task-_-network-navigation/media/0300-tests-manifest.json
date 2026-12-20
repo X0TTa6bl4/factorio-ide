@@ -1,0 +1,27 @@
+{
+  "copy_root": null,
+  "files": {
+    "dev/runner-test-registry.mjs": "daf3a520fff8413a076bf579b6e1e171c98d40d8163743fffafd95543890c5b0",
+    "src/modules/navigation/application/index.mjs": "d5a81804e1774dbf628016d427d4104e98e53a8f5a81561b0f9d88be9b561bfe",
+    "src/modules/navigation/infrastructure/browser-open-port.mjs": "f246c15a5b88db7cb05edc677d277bad5c85d2923b130f25a3c8d6634760428a",
+    "test/fixtures/navigation/browser-host.mjs": "853bb3ce6161ef65c451ff15487728fe012ee7391849346f5ea0e25e470717a2",
+    "test/fixtures/navigation/browser-oracle.mjs": "72134ab8c1ba5c724499c4d24adafe6a10efb3b6c1d9a587bb76e01b29ae448e",
+    "test/fixtures/navigation/commands-oracle.mjs": "c6cd42892caf974d121e052b283dccf8a14040dbc4aca74260f694cb7c6e0d7e",
+    "test/fixtures/navigation/events-oracle.mjs": "967a0bd55260c91b3995abc3c1aefd5605637ae7c2b4062fe6ab4636d8ca52b3",
+    "test/fixtures/navigation/expected.mjs": "99e3b1de75faf7e6482489058c0e08dc5790c7e4de8449327ed42240f8450c11",
+    "test/fixtures/navigation/harness.mjs": "aaaa53bea28805e7241de9ae831be4166096586d3b826880f9c2111bccd3143e",
+    "test/fixtures/navigation/ranges-oracle.mjs": "6561c9b4a994d1e7ba5d34777a92a659d35e33f4c403fc2ec5a8921fa8c21cde",
+    "test/fixtures/navigation/scenarios.mjs": "8248beea195db6b2360d20fadb1b52a5a2c6037347a59bb3db82f55f8116a1d2",
+    "test/integration/navigation-browser.test.mjs": "08e521d05a38892b81c4299ba6be1db60d28feb839cbc905345b28831f4b948c"
+  },
+  "inputs": [
+    "dev/runner-test-registry.mjs",
+    "src/modules/navigation/application/index.mjs",
+    "src/modules/navigation/infrastructure/browser-open-port.mjs",
+    "test/fixtures/navigation",
+    "test/integration/navigation-browser.test.mjs"
+  ],
+  "review": 1,
+  "schema": 1,
+  "task": ".cursor/tasks/0023-epic-_-architecture-migration/0005-task-_-network-navigation/0300-browser-effect.md"
+}

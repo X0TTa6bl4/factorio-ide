@@ -1,0 +1,110 @@
+TAP version 13
+# Subtest: реестр 0002 — workspace.test.mjs зарегистрирован в области network-panel
+not ok 1 - реестр 0002 — workspace.test.mjs зарегистрирован в области network-panel
+  ---
+  duration_ms: 30.611791
+  type: 'test'
+  location: '/workspace/test/module/workspace.test.mjs:37:1'
+  failureType: 'testCodeFailure'
+  error: 'test/module/workspace.test.mjs должен иметь область network-panel'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/test/module/workspace.test.mjs:40:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: WS-01.01 — два подписчика на A/r1, r2 дважды, отписка, r3
+not ok 2 - WS-01.01 — два подписчика на A/r1, r2 дважды, отписка, r3
+  ---
+  duration_ms: 0.313
+  type: 'test'
+  location: '/workspace/test/module/workspace.test.mjs:46:1'
+  failureType: 'testCodeFailure'
+  error: 'createWorkspace не реализован (этап IMPLEMENTATION 0003/0200)'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    createWorkspace (file:///workspace/src/modules/workspace/application/index.mjs:12:9)
+    makeWorkspace (file:///workspace/test/module/workspace.test.mjs:30:21)
+    TestContext.<anonymous> (file:///workspace/test/module/workspace.test.mjs:47:32)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: WS-01.02 — два чтения без порта и неизменяемый снимок
+not ok 3 - WS-01.02 — два чтения без порта и неизменяемый снимок
+  ---
+  duration_ms: 0.112292
+  type: 'test'
+  location: '/workspace/test/module/workspace.test.mjs:72:1'
+  failureType: 'testCodeFailure'
+  error: 'createWorkspace не реализован (этап IMPLEMENTATION 0003/0200)'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    createWorkspace (file:///workspace/src/modules/workspace/application/index.mjs:12:9)
+    makeWorkspace (file:///workspace/test/module/workspace.test.mjs:30:21)
+    TestContext.<anonymous> (file:///workspace/test/module/workspace.test.mjs:73:32)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: WS-02.01 — раздел сохраняет сессию, принятые open/import/clear создают новую
+not ok 4 - WS-02.01 — раздел сохраняет сессию, принятые open/import/clear создают новую
+  ---
+  duration_ms: 0.111792
+  type: 'test'
+  location: '/workspace/test/module/workspace.test.mjs:96:1'
+  failureType: 'testCodeFailure'
+  error: 'createWorkspace не реализован (этап IMPLEMENTATION 0003/0200)'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    createWorkspace (file:///workspace/src/modules/workspace/application/index.mjs:12:9)
+    makeWorkspace (file:///workspace/test/module/workspace.test.mjs:30:21)
+    TestContext.<anonymous> (file:///workspace/test/module/workspace.test.mjs:97:32)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: WS-02.02 — после B отклонить ответ и команду A, отказ порта не меняет раздел
+not ok 5 - WS-02.02 — после B отклонить ответ и команду A, отказ порта не меняет раздел
+  ---
+  duration_ms: 0.207167
+  type: 'test'
+  location: '/workspace/test/module/workspace.test.mjs:124:1'
+  failureType: 'testCodeFailure'
+  error: 'createWorkspace не реализован (этап IMPLEMENTATION 0003/0200)'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    createWorkspace (file:///workspace/src/modules/workspace/application/index.mjs:12:9)
+    makeWorkspace (file:///workspace/test/module/workspace.test.mjs:30:21)
+    TestContext.<anonymous> (file:///workspace/test/module/workspace.test.mjs:125:32)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 0
+# fail 5
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 87.372375

@@ -1,0 +1,23 @@
+{
+  "copy_root": null,
+  "files": {
+    "dev/runner-test-registry.mjs": "e111b8fae1015ed68b09f5e34657451c5f2f849e385124ee4d5aa3cf2328674b",
+    "test/fixtures/network-catalog/a11y-harness.mjs": "f3da4d372ab57a970319951c4fd6265bfcc1f5833b34c181ea66f1af9ad24f3e",
+    "test/fixtures/network-catalog/actions-oracle.mjs": "1347c08ac5a93af66d8e461a86ab92cd710e841915c9656d69d13303524be6c7",
+    "test/fixtures/network-catalog/catalog-oracle.mjs": "436b8da696620a36ea6a7b1ceb6b9503bdc51ea53c988dfeacfed249222b9e07",
+    "test/fixtures/network-catalog/expected.mjs": "2ec99ef3c6562246ccc84a527b8f92762daac98c797fe1ab349e0e3ac9022f0c",
+    "test/fixtures/network-catalog/harness.mjs": "04b9a83509c5bb7fc6da3759eaea3991a1a918593a63d6b807b5a37bae789ee4",
+    "test/fixtures/network-catalog/import-oracle.mjs": "71cde974d779bb9648912cf1bec5ecdf8777a8cef0fb91a8e8e23f776d9419f9",
+    "test/integration/network-catalog.test.mjs": "7b1950c340ff2ca03c06b6866dd5710a8cebf0c414a1518d79356e065caebc09",
+    "ui/tests/check.mjs": "2944998047500292a845b03b94c48c3d3ef66df4a8b808ec1926f04ab4dfa73d"
+  },
+  "inputs": [
+    "dev/runner-test-registry.mjs",
+    "test/fixtures/network-catalog",
+    "test/integration/network-catalog.test.mjs",
+    "ui/tests/check.mjs"
+  ],
+  "review": 1,
+  "schema": 1,
+  "task": ".cursor/tasks/0023-epic-_-architecture-migration/0008-task-_-interactive-ui-catalog/0300-catalog-accessibility.md"
+}

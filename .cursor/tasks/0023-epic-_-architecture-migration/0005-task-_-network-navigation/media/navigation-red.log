@@ -1,0 +1,86 @@
+✔ реестр 0002 — publication-keys и publications в области network-panel (38.106708ms)
+✔ PUB-03.03 — именованное событие и явные привязки: цели навигации без wire.id (13.368167ms)
+✔ PUB-06.01 — вставка сети и сосед меняют n*, ключи неизменившихся сетей прежние (4.960542ms)
+✔ PUB-06.02 — смена владельца global и переименование: owner отдельно, rename remove/upsert (6.065542ms)
+✔ реестр 0002 — navigation.test.mjs зарегистрирован в области network-panel (24.160334ms)
+✖ NAV-01.01 — при A1 в двух разделах red и green выход Side: два вызова и точные диапазоны (10.956208ms)
+✖ NAV-01.02 — цель подключения без порта выделяет объявление Side.A1, не выход (1.60025ms)
+✖ NAV-02.01 — вставка строки сверху: pending до r2, затем только новый диапазон (3.346083ms)
+✖ NAV-02.02 — после удаления A1 и r3: missing-target, порт 0, документ не тронут (1.72025ms)
+✔ реестр 0002 — workspace.test.mjs зарегистрирован в области network-panel (26.905042ms)
+✔ WS-01.01 — два подписчика на A/r1, r2 дважды, отписка, r3 (1.385625ms)
+✔ WS-01.02 — два чтения без порта и неизменяемый снимок (0.232458ms)
+✔ WS-02.01 — раздел сохраняет сессию, принятые open/import/clear создают новую (0.426416ms)
+✔ WS-02.02 — после B отклонить ответ и команду A, отказ порта не меняет раздел (0.520292ms)
+✔ WS-03.01 — R/tick2/order8: принять back 1/9 и отклонить повтор 2/8 (0.306708ms)
+✔ WS-03.02 — после правки доставить 10 из R, затем новый прогон и сброс (0.274083ms)
+✔ WS-04.01 — несовместимый анализ при том же тексте не заменяет подтверждённый (0.377375ms)
+✔ WS-04.02 — ошибка порта, затем актуальный индекс при прежнем графе (0.461959ms)
+✔ WS-05.01 — на A/v10 две дельты, открыть B, доставить снимок и дельту A (0.648125ms)
+✔ WS-05.02 — дважды доставить первый подтверждённый снимок B (0.268625ms)
+✔ вложенные объекты, массивы и вызовы держат свои уровни (3.779333ms)
+✔ скобки в строке, комментарии и экранирование не режут поле (0.344292ms)
+✔ запятая и двоеточие внутри значения не делят внешнее поле (0.750667ms)
+✔ незакрытая скобка и пропущенное значение оставляют соседние поля (0.261ms)
+✔ лишняя запятая и неверная пара не стирают соседний элемент (0.384209ms)
+✔ тип берётся из контекста и не выдумывается (0.639791ms)
+✔ чужая revision не отдаёт диапазоны (3.942917ms)
+✔ блок у каретки — внутренний объект, а не документ (0.251542ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 24
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 598.842333
+
+✖ failing tests:
+
+test at test/module/navigation.test.mjs:61:1
+✖ NAV-01.01 — при A1 в двух разделах red и green выход Side: два вызова и точные диапазоны (10.956208ms)
+  Error: navigation resolve-target не реализован (этап IMPLEMENTATION 0005/0100)
+      at runNavigationIntent (file:///workspace/src/modules/navigation/application/index.mjs:20:9)
+      at TestContext.<anonymous> (file:///workspace/test/module/navigation.test.mjs:93:21)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+
+test at test/module/navigation.test.mjs:106:1
+✖ NAV-01.02 — цель подключения без порта выделяет объявление Side.A1, не выход (1.60025ms)
+  Error: navigation resolve-target не реализован (этап IMPLEMENTATION 0005/0100)
+      at runNavigationIntent (file:///workspace/src/modules/navigation/application/index.mjs:20:9)
+      at TestContext.<anonymous> (file:///workspace/test/module/navigation.test.mjs:135:18)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/module/navigation.test.mjs:142:1
+✖ NAV-02.01 — вставка строки сверху: pending до r2, затем только новый диапазон (3.346083ms)
+  Error: navigation resolve-target не реализован (этап IMPLEMENTATION 0005/0100)
+      at runNavigationIntent (file:///workspace/src/modules/navigation/application/index.mjs:20:9)
+      at TestContext.<anonymous> (file:///workspace/test/module/navigation.test.mjs:172:17)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/module/navigation.test.mjs:190:1
+✖ NAV-02.02 — после удаления A1 и r3: missing-target, порт 0, документ не тронут (1.72025ms)
+  Error: navigation resolve-target не реализован (этап IMPLEMENTATION 0005/0100)
+      at runNavigationIntent (file:///workspace/src/modules/navigation/application/index.mjs:20:9)
+      at TestContext.<anonymous> (file:///workspace/test/module/navigation.test.mjs:211:18)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)

@@ -1,0 +1,96 @@
+{
+  "capturedAt": "2026-12-19T14:31:10.456Z",
+  "alignment0012": {
+    "publicFixture": "data/examples/rail-stations-dispatcher.f-logic-draft.json",
+    "viewports": [
+      390,
+      1440
+    ],
+    "productionDebounceMs": 1000,
+    "warmup": 1,
+    "reps": 2,
+    "excludes0020InputBudget": true,
+    "note": "0012 повторяет те же fixture/ширины/Worker/debounce по protocol.md; contentSnapshotId — только для неизменного снимка."
+  },
+  "workerProduction": {
+    "profile": "production-ui-debounce-1000",
+    "flags": {
+      "noWorker": false
+    },
+    "workerLogDelta": 0,
+    "last": null
+  },
+  "visibleChangeJournal": [
+    {
+      "label": "10x10",
+      "width": 390,
+      "tickBefore": "—",
+      "tickAfterStep": "—",
+      "mutationOnSpace": 3
+    },
+    {
+      "label": "10x10",
+      "width": 390,
+      "expandToFirstRafMs": {
+        "n": 2,
+        "median": 12.9,
+        "p95": 14.8,
+        "max": 14.800000011920929
+      },
+      "mutationCountOnSpace": {
+        "n": 2,
+        "median": 3,
+        "p95": 3,
+        "max": 3
+      }
+    },
+    {
+      "label": "10x10",
+      "width": 1440,
+      "tickBefore": "—",
+      "tickAfterStep": "—",
+      "mutationOnSpace": 3
+    },
+    {
+      "label": "10x10",
+      "width": 1440,
+      "expandToFirstRafMs": {
+        "n": 2,
+        "median": 1.7,
+        "p95": 3.4,
+        "max": 3.400000035762787
+      },
+      "mutationCountOnSpace": {
+        "n": 2,
+        "median": 3,
+        "p95": 3,
+        "max": 3
+      }
+    },
+    {
+      "label": "scale-800-combinators",
+      "width": 1440,
+      "tickBefore": "—",
+      "tickAfterStep": "—",
+      "mutationOnSpace": 3
+    },
+    {
+      "label": "scale-800-combinators",
+      "width": 1440,
+      "expandToFirstRafMs": {
+        "n": 2,
+        "median": 0.9,
+        "p95": 11.6,
+        "max": 11.600000023841858
+      },
+      "mutationCountOnSpace": {
+        "n": 2,
+        "median": 3,
+        "p95": 3,
+        "max": 3
+      }
+    }
+  ],
+  "stageCountersLimitation": "Simulation→Networks→Presentation→DOM счётчики недоступны; scale-800-combinators + mutation/expand как внешний замер.",
+  "portDebounceRef": "./topology-debounce-timing.json"
+}

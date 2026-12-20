@@ -1,0 +1,11 @@
+{
+  "description": "Эпик 0016, задача 0006 (editor-performance-acceptance). Fix-ups 0312–0318; субагент по одному scoped handoff (см. 0000 § после c3a718af).",
+  "phases": [
+    {
+      "epic": "0016",
+      "mode": "explicit",
+      "order": "explicit",
+      "tasks": ["0006"]
+    }
+  ]
+}

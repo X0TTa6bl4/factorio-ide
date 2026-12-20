@@ -1,0 +1,54 @@
+{
+  "capturedAt": "2026-12-20T00:30:01.092Z",
+  "controlScenario": "import rail-stations-dispatcher + edit red_dispatcher_timer + inspectProject on configure",
+  "profiles": {
+    "test-preload": {
+      "profile": "test-preload",
+      "workerCreated": false,
+      "noWorkerFlag": true,
+      "effectiveDebounceMs": 0
+    },
+    "production-ui": {
+      "profile": "production-ui",
+      "ok": true,
+      "documentEdited": true,
+      "usedInspectProject": true,
+      "usedCheckSection": false,
+      "inspectProjectAvoided": false,
+      "inputMs": 10.699999988079071,
+      "portBefore": "red_1",
+      "portAfterEdit": "red_1_probe",
+      "revisionBefore": 1,
+      "debounceWaitMs": 79,
+      "publicationWaitMs": 0,
+      "heavyInvoked": true,
+      "inspectProjectCount": 1,
+      "inspectProject": {
+        "requestRevision": "[{\"id\":\"s1\",\"type\":\"section\",\"scheme\":\"Constant(\\n\\tenabled: true,\\n\\tsignals: [{ signal: Signal.Signals.signal_clock, constant: 1 }],\\n\\tred_output: red_1_probe\\n)\\n\\nDecider(\\n\\tred_input: red_1,\\n\\tred_output: red_1,\\n\\tconditions: [{\\n\\t\\tleft_operand: { red: true, green: false, signal: Signal.Signals.signal_clock },\\n\\t\\tright_operand: { constant: 60 },\\n\\t\\toperation: Decider.Operation.LTE\\n\\t}],\\n\\twhen_true: [{ red: true, green: false, signal: Signal.Signals.signal_clock }]\\n)\\n\",\"blocks\":[],\"scenario\":{\"source\":\"Block {\\n  main() {\\n  }\\n}\\n\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[]}]",
+        "responseRevision": "[{\"id\":\"s1\",\"type\":\"section\",\"scheme\":\"Constant(\\n\\tenabled: true,\\n\\tsignals: [{ signal: Signal.Signals.signal_clock, constant: 1 }],\\n\\tred_output: red_1_probe\\n)\\n\\nDecider(\\n\\tred_input: red_1,\\n\\tred_output: red_1,\\n\\tconditions: [{\\n\\t\\tleft_operand: { red: true, green: false, signal: Signal.Signals.signal_clock },\\n\\t\\tright_operand: { constant: 60 },\\n\\t\\toperation: Decider.Operation.LTE\\n\\t}],\\n\\twhen_true: [{ red: true, green: false, signal: Signal.Signals.signal_clock }]\\n)\\n\",\"blocks\":[],\"scenario\":{\"source\":\"Block {\\n  main() {\\n  }\\n}\\n\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[]}]",
+        "revisionMatch": true,
+        "inspectDurationMs": 75.5,
+        "loggedAt": 329.10000002384186
+      },
+      "revisionMatch": true,
+      "requestRevision": "[{\"id\":\"s1\",\"type\":\"section\",\"scheme\":\"Constant(\\n\\tenabled: true,\\n\\tsignals: [{ signal: Signal.Signals.signal_clock, constant: 1 }],\\n\\tred_output: red_1_probe\\n)\\n\\nDecider(\\n\\tred_input: red_1,\\n\\tred_output: red_1,\\n\\tconditions: [{\\n\\t\\tleft_operand: { red: true, green: false, signal: Signal.Signals.signal_clock },\\n\\t\\tright_operand: { constant: 60 },\\n\\t\\toperation: Decider.Operation.LTE\\n\\t}],\\n\\twhen_true: [{ red: true, green: false, signal: Signal.Signals.signal_clock }]\\n)\\n\",\"blocks\":[],\"scenario\":{\"source\":\"Block {\\n  main() {\\n  }\\n}\\n\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[]}]",
+      "responseRevision": "[{\"id\":\"s1\",\"type\":\"section\",\"scheme\":\"Constant(\\n\\tenabled: true,\\n\\tsignals: [{ signal: Signal.Signals.signal_clock, constant: 1 }],\\n\\tred_output: red_1_probe\\n)\\n\\nDecider(\\n\\tred_input: red_1,\\n\\tred_output: red_1,\\n\\tconditions: [{\\n\\t\\tleft_operand: { red: true, green: false, signal: Signal.Signals.signal_clock },\\n\\t\\tright_operand: { constant: 60 },\\n\\t\\toperation: Decider.Operation.LTE\\n\\t}],\\n\\twhen_true: [{ red: true, green: false, signal: Signal.Signals.signal_clock }]\\n)\\n\",\"blocks\":[],\"scenario\":{\"source\":\"Block {\\n  main() {\\n  }\\n}\\n\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[]}]",
+      "workerCreated": true,
+      "noWorkerFlag": false,
+      "effectiveDebounceMs": 1000,
+      "revisionAfter": 2,
+      "afterSilencePort": "red_1_probe",
+      "workerActive": true,
+      "hasTopologyPlanner": true
+    }
+  },
+  "acceptance": {
+    "productionUi": "workerCreated=true, documentEdited, inspectProject revisionMatch, effectiveDebounceMs=1000",
+    "testPreload": "workerCreated=false, noWorkerFlag=true"
+  },
+  "notes": [
+    "test-preload соответствует playwright-test-setup.mjs + fast-analysis-hooks.mjs",
+    "production-ui без fast hooks; debounce по умолчанию 1000 мс из pages/configure/page.js",
+    "checkSection не используется; после правки порта фиксируется inspectProject Worker (request/response revision)"
+  ]
+}

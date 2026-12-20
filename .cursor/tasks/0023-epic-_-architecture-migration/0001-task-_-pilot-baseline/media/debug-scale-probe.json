@@ -1,0 +1,21 @@
+{
+  "tick": "1",
+  "run": "current",
+  "playback": "Приостановлено",
+  "combinatorIndex": "C1",
+  "rows1000": [
+    {
+      "signal": "signal-B",
+      "channel": "signal-B",
+      "value": "1",
+      "text": "1"
+    },
+    {
+      "signal": "signal-A",
+      "channel": "signal-A",
+      "value": "1111",
+      "text": "1111"
+    }
+  ],
+  "eventsInScheme": true
+}

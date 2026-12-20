@@ -1,0 +1,403 @@
+/** Браузер 0010: BG-01–BG-05 фоновый анализ и debounce топологии. */
+
+import assert from "node:assert/strict";
+import test from "node:test";
+import { createRequire } from "node:module";
+import { startServer } from "../../dev/server.mjs";
+import { draftStorageKey } from "../../src/draft-store.js";
+
+const require = createRequire(process.env.F_LOGIC_DEV_PACKAGE ?? "/opt/f-logic-dev/package.json");
+const { chromium } = require("playwright");
+
+const DEBOUNCE_MS = 1000;
+
+function constant(index, wire = "red_1") {
+  return `Constant(
+\tenabled: true,
+\tred_output: ${wire},
+\tsignals: [{ signal: Signal.Signals.signal_clock, constant: ${index} }]
+)`;
+}
+
+function manyConstants(count, wire = "red_1") {
+  return Array.from({ length: count }, (_, index) => constant(index + 1, wire)).join("\n\n");
+}
+
+function multiDraft(scheme, activeId = "s1") {
+  const schemes = {
+    s1: activeId === "s1" ? scheme : manyConstants(8),
+    s2: activeId === "s2" ? scheme : manyConstants(8),
+    g1: activeId === "g1" ? scheme : manyConstants(8),
+  };
+  return {
+    format: "f-logic-draft",
+    version: 1,
+    active: activeId,
+    scheme,
+    tree: [
+      { id: "s1", type: "section", name: "A", scheme: schemes.s1, children: [] },
+      { id: "s2", type: "section", name: "B", scheme: schemes.s2, children: [] },
+      { id: "g1", type: "global-section", name: "Global", scheme: schemes.g1, children: [] },
+    ],
+  };
+}
+
+let server;
+let browser;
+let port;
+
+async function openDraft(page, draft) {
+  const draftKey = draftStorageKey("/factorio-ide/pages/configure/");
+  await page.addInitScript(({ key, body, debounce }) => {
+    window.__topologyDebounceMs = debounce;
+    localStorage.setItem(key, body);
+  }, { key: draftKey, body: JSON.stringify(draft), debounce: DEBOUNCE_MS });
+  await page.goto(`http://127.0.0.1:${port}/factorio-ide/pages/configure/`);
+  await page.waitForFunction(() => document.querySelector("#step")?.disabled === false
+    && Boolean(document.__topologyPlanner?.current));
+}
+
+async function resetAnalysisCounters(page) {
+  return page.evaluate(async () => {
+    const mod = await import(`/factorio-ide/src/section-compile.js?${Date.now()}`);
+    mod.resetInspectSectionsMemo();
+    mod.resetSectionBundleCache?.();
+    mod.resetBuildPlanCount?.();
+    mod.resetSectionSourceKeyCount?.();
+    return {
+      inspectWork: mod.inspectSectionsWorkCount(),
+      inspectCalls: mod.inspectSectionsCount(),
+      buildPlan: mod.buildPlanCount(),
+      sourceKeys: mod.sectionSourceKeyCount(),
+    };
+  });
+}
+
+async function readCounters(page) {
+  return page.evaluate(async () => {
+    const mod = await import(`/factorio-ide/src/section-compile.js?${Date.now()}`);
+    const checkMod = await import(`/factorio-ide/src/config-check.js?${Date.now()}`);
+    return {
+      inspectWork: mod.inspectSectionsWorkCount(),
+      inspectCalls: mod.inspectSectionsCount(),
+      buildPlan: mod.buildPlanCount(),
+      sourceKeys: mod.sectionSourceKeyCount(),
+      checks: checkMod.configurationCheckCount(),
+      recalc: document.__topologyPlanner?.recalcCount ?? 0,
+      renderView: document.__flSchemeInputMetrics?.renderViewCalls ?? 0,
+    };
+  });
+}
+
+function dispatchInput(page) {
+  return page.locator("#document").evaluate((field) => {
+    field.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertText", data: null }));
+  });
+}
+
+async function openSection(page, name) {
+  const current = (await page.locator("[data-section-name]").innerText()).trim();
+  if (current === name) return;
+  if (await page.locator("#project-tree").isHidden()) {
+    await page.locator("[data-tree-open]").click();
+    await page.locator("#project-tree").waitFor({ state: "visible" });
+  }
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const pattern = new RegExp(`^${escaped}(?:\\s*Глобальный раздел)?$`);
+  const button = page.locator("[data-tree-section] .fl-tree-node__name").filter({ hasText: pattern });
+  await button.click();
+  await page.waitForFunction((expected) => document.querySelector("[data-section-name]")?.textContent === expected, name);
+}
+
+async function openJumpToBlock(page, { network = "red_1", blockLabel = "C1" } = {}) {
+  const links = page
+    .locator(`#live-signals .fl-network-block[data-network="${network}"] details.fl-network-block__links`)
+    .first();
+  await links.evaluate((node) => {
+    if (node instanceof HTMLDetailsElement) node.open = true;
+  });
+  const jump = links.locator("button[data-connection-jump]").filter({ hasText: new RegExp(`^${blockLabel}$`, "u") });
+  await jump.waitFor({ state: "visible" });
+  await jump.click();
+}
+
+async function waitTopologyIdle(page, deadlineMs = 8000) {
+  await page.waitForFunction(async (deadline) => {
+    const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    const end = performance.now() + deadline;
+    while (performance.now() < end) {
+      const pending = document.__topologyPlanner?.pendingRevision?.() ?? "";
+      if (!pending && !document.__flProjectAnalysisMetrics?.pendingTopology?.()) return true;
+      await sleep(40);
+    }
+    return false;
+  }, deadlineMs, { timeout: deadlineMs + 2000 });
+}
+
+test.before(async () => {
+  server = await startServer({ host: "127.0.0.1", port: 0 });
+  port = server.address().port;
+  browser = await chromium.launch({ args: ["--no-sandbox", "--disable-dev-shm-usage"] });
+});
+
+test.after(async () => {
+  await browser?.close();
+  if (server) await new Promise((resolve) => server.close(resolve));
+});
+
+test("BG-01: лёгкий ввод без inspectSectionsWork и recalc", { timeout: 120_000 }, async () => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await context.newPage();
+  try {
+    await openDraft(page, multiDraft(manyConstants(10)));
+    await resetAnalysisCounters(page);
+    const base = await readCounters(page);
+    const field = page.locator("#document");
+    await field.evaluate((area) => {
+      area.focus();
+      const end = area.value.length;
+      area.setSelectionRange(end, end);
+      area.setRangeText(" ", end, end, "end");
+    });
+    await dispatchInput(page);
+    await field.evaluate((area) => {
+      const start = area.value.indexOf("Constant(");
+      area.setSelectionRange(start, start);
+      area.setRangeText("// note\n", start, start, "end");
+    });
+    await dispatchInput(page);
+    await field.evaluate((area) => {
+      area.value = area.value.replace("constant: 1", "constant: 2");
+    });
+    await dispatchInput(page);
+    await page.waitForTimeout(120);
+    const after = await readCounters(page);
+    assert.equal(after.inspectWork, base.inspectWork);
+    assert.equal(after.buildPlan, base.buildPlan);
+    assert.equal(after.sourceKeys, base.sourceKeys);
+    assert.equal(after.recalc, base.recalc);
+    assert.equal(after.renderView, base.renderView);
+
+    await openJumpToBlock(page, { blockLabel: "C1", network: "red_1" });
+    const caret = await field.evaluate((area) => {
+      const start = area.selectionStart;
+      const firstConst = area.value.indexOf("Constant(");
+      const secondConst = area.value.indexOf("Constant(", firstConst + 1);
+      const lineText = area.value.split("\n")[area.value.slice(0, start).split("\n").length - 1] ?? "";
+      return {
+        lineText,
+        onFirstBlock: start >= firstConst && (secondConst === -1 || start < secondConst),
+        noteBeforeBlock: area.value.slice(0, firstConst).endsWith("// note\n"),
+      };
+    });
+    assert.equal(caret.onFirstBlock, true, "переход к первому Constant (C1)");
+    assert.equal(caret.noteBeforeBlock, true, "перед блоком C1 вставлен // note");
+    assert.match(caret.lineText, /Constant\(/u);
+  } finally {
+    await context.close();
+  }
+});
+
+test("BG-02: debounce порта — один recalc; возврат отменяет тяжёлый запуск", { timeout: 120_000 }, async () => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await context.newPage();
+  try {
+    await openDraft(page, multiDraft(manyConstants(10)));
+    await waitTopologyIdle(page);
+    const baseRecalc = await page.evaluate(() => document.__topologyPlanner?.recalcCount ?? 0);
+    const field = page.locator("#document");
+    const replacePort = async (wire) => {
+      await field.evaluate((area, name) => {
+        area.value = area.value.replace(/red_output: red_\d+/u, `red_output: ${name}`);
+        area.focus();
+      }, wire);
+      await dispatchInput(page);
+    };
+    const stamp = Date.now();
+    await replacePort("red_2");
+    await page.waitForTimeout(400);
+    const at400 = await page.evaluate(() => document.__topologyPlanner?.recalcCount ?? 0);
+    assert.equal(at400, baseRecalc);
+    await replacePort("red_3");
+    await page.waitForTimeout(450);
+    await field.evaluate((area) => {
+      area.value = `${area.value} `;
+      area.focus();
+    });
+    await dispatchInput(page);
+    const elapsed850 = Date.now() - stamp;
+    assert.ok(elapsed850 >= 800 && elapsed850 < 1200);
+    const at850 = await page.evaluate(() => document.__topologyPlanner?.recalcCount ?? 0);
+    assert.equal(at850, baseRecalc);
+    await page.waitForTimeout(Math.max(0, 1850 - elapsed850));
+    const at1850 = await page.evaluate(() => document.__topologyPlanner?.recalcCount ?? 0);
+    assert.equal(at1850, baseRecalc);
+    await page.waitForTimeout(DEBOUNCE_MS + 200);
+    await waitTopologyIdle(page);
+    const afterSeries = await page.evaluate(() => document.__topologyPlanner?.recalcCount ?? 0);
+    assert.equal(afterSeries - baseRecalc, 1);
+
+    const context2 = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const revertPage = await context2.newPage();
+  try {
+    await openDraft(revertPage, multiDraft(manyConstants(10)));
+    await waitTopologyIdle(revertPage);
+    const revertBase = await revertPage.evaluate(() => document.__topologyPlanner?.recalcCount ?? 0);
+    const field2 = revertPage.locator("#document");
+    const replacePort2 = async (wire) => {
+      await field2.evaluate((area, name) => {
+        area.value = area.value.replace(/red_output: red_\d+/u, `red_output: ${name}`);
+        area.focus();
+      }, wire);
+      await field2.evaluate((area) => {
+        area.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertText", data: null }));
+      });
+    };
+    await replacePort2("red_2");
+    await revertPage.waitForTimeout(400);
+    await replacePort2("red_1");
+    await revertPage.waitForTimeout(300);
+    const midRevert = await revertPage.evaluate(() => document.__topologyPlanner?.recalcCount ?? 0);
+    assert.equal(midRevert, revertBase);
+    await revertPage.waitForTimeout(DEBOUNCE_MS + 400);
+    await waitTopologyIdle(revertPage);
+    const afterRevert = await revertPage.evaluate(() => document.__topologyPlanner?.recalcCount ?? 0);
+    assert.equal(afterRevert, revertBase);
+  } finally {
+    await context2.close();
+  }
+  } finally {
+    await context.close();
+  }
+});
+
+test("BG-03: опубликованный план совпадает с полным previewSectionWires", { timeout: 120_000 }, async () => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await context.newPage();
+  try {
+    await openDraft(page, multiDraft(manyConstants(8)));
+    await fieldWaitAndPatch(page, (area) => {
+      area.value = area.value.replace(/red_output: red_1/u, "red_output: red_9");
+    });
+    await page.waitForTimeout(DEBOUNCE_MS + 300);
+    await waitTopologyIdle(page);
+    const match = await page.evaluate(async () => {
+      const { previewSectionWires } = await import(`/factorio-ide/src/section-compile.js?${Date.now()}`);
+      const { draftStorageKey } = await import(`/factorio-ide/src/draft-store.js?${Date.now()}`);
+      const key = draftStorageKey("/factorio-ide/pages/configure/");
+      const stored = JSON.parse(localStorage.getItem(key) || "{}");
+      const scheme = document.querySelector("#document").value;
+      const active = stored.active ?? "s1";
+      const tree = (stored.tree ?? []).map((node) => (
+        node.id === active ? { ...node, scheme } : node
+      ));
+      const snapshot = {
+        scheme,
+        active,
+        tree,
+        scenario: stored.scenario ?? { source: "" },
+      };
+      const full = previewSectionWires(snapshot);
+      const published = document.__topologyPlanner?.current;
+      const wireShape = (wires) => (wires ?? []).map((item) => `${item.color}:${item.name}:${item.scope ?? ""}:${item.ownerSectionId ?? ""}`).sort();
+      const connShape = (rows) => (rows ?? []).map((item) => `${item.color ?? ""}:${item.network ?? item.name ?? ""}:${item.direction ?? ""}`).sort();
+      const pubWires = wireShape(published?.networks);
+      const fullWires = wireShape(full.plan?.wires);
+      const wireKey = (wires) => (wires ?? []).map((item) => `${item.color}:${item.name}`).sort();
+      const pubConn = connShape(published?.connections);
+      const fullConn = connShape(full.editorTopology?.connections);
+      return {
+        match: JSON.stringify(wireKey(published?.networks)) === JSON.stringify(wireKey(full.plan?.wires)),
+        pubWires,
+        fullWires,
+        pubConn,
+        fullConn,
+      };
+    });
+    assert.equal(match.match, true, JSON.stringify(match));
+  } finally {
+    await context.close();
+  }
+});
+
+async function fieldWaitAndPatch(page, patch) {
+  const field = page.locator("#document");
+  await field.evaluate(patch);
+  await dispatchInput(page);
+}
+
+test("BG-04: незавершённый порт не обнуляет панель до валидной правки", { timeout: 120_000 }, async () => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await context.newPage();
+  try {
+    await openDraft(page, multiDraft(manyConstants(6)));
+    await waitTopologyIdle(page);
+    const blocksBefore = await page.locator("#live-signals [data-signal-body] .fl-network-block").count();
+    assert.ok(blocksBefore > 0);
+    const snapshotBefore = await page.evaluate(() => {
+      const wires = document.__topologyPlanner?.current?.networks ?? [];
+      const red = wires.find((item) => item.name === "red_1" && item.color === "red");
+      return { owner: red?.ownerSectionId ?? null, wireIds: wires.map((item) => item.id).sort() };
+    });
+    await fieldWaitAndPatch(page, (area) => {
+      area.value = area.value.replace(/red_output: red_1/u, "red_output: red_");
+    });
+    await page.waitForTimeout(DEBOUNCE_MS + 200);
+    await waitTopologyIdle(page);
+    const blocksBroken = await page.locator("#live-signals [data-signal-body] .fl-network-block").count();
+    assert.equal(blocksBroken, blocksBefore);
+    const snapshotBroken = await page.evaluate(() => {
+      const wires = document.__topologyPlanner?.current?.networks ?? [];
+      const red = wires.find((item) => item.name === "red_1" && item.color === "red");
+      return { owner: red?.ownerSectionId ?? null, wireIds: wires.map((item) => item.id).sort() };
+    });
+    assert.deepEqual(snapshotBroken.wireIds, snapshotBefore.wireIds);
+    assert.equal(snapshotBroken.owner, snapshotBefore.owner);
+
+    await fieldWaitAndPatch(page, (area) => {
+      area.value = area.value.replace(/red_output: red_/u, "red_output: red_9");
+    });
+    await page.waitForTimeout(DEBOUNCE_MS + 300);
+    await waitTopologyIdle(page);
+    const blocksAfter = await page.locator("#live-signals [data-signal-body] .fl-network-block").count();
+    assert.ok(blocksAfter > 0);
+  } finally {
+    await context.close();
+  }
+});
+
+test("BG-05: step без debounce и смена раздела при pending", { timeout: 120_000 }, async () => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await context.newPage();
+  try {
+    await openDraft(page, multiDraft(manyConstants(8)));
+    await waitTopologyIdle(page);
+    await fieldWaitAndPatch(page, (area) => {
+      area.value = area.value.replace(/red_output: red_1/u, "red_output: red_5");
+    });
+    const pendingBeforePlay = await page.evaluate(() => document.__flProjectAnalysisMetrics?.pendingTopology?.() ?? false);
+    assert.equal(pendingBeforePlay, true);
+    await page.locator("#step").click();
+    await page.waitForFunction(() => document.querySelector("#tick-value")?.textContent === "0");
+    const pendingAfterStep = await page.evaluate(() => document.__flProjectAnalysisMetrics?.pendingTopology?.() ?? true);
+    assert.equal(pendingAfterStep, false);
+
+    await fieldWaitAndPatch(page, (area) => {
+      area.value = area.value.replace(/red_output: red_5/u, "red_output: red_6");
+    });
+    const dirtyPort = await fieldWaitAndPatch(page, (area) => {
+      area.value = area.value.replace(/red_output: red_6/u, "red_output: red_7");
+    });
+    void dirtyPort;
+    await page.evaluate(() => document.__configAnalysis?.reset?.());
+    assert.equal(await page.evaluate(() => {
+      const area = document.querySelector("#document");
+      area.focus();
+      area.setRangeText("x", area.value.length, area.value.length, "end");
+      area.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertText", data: "x" }));
+      return area.value.endsWith("x");
+    }), true);
+  } finally {
+    await context.close();
+  }
+});

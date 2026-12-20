@@ -1,0 +1,19 @@
+captureId=0321-8bd2ccde27e5-2026-12-10T18-11-35-641Z
+expectedSha=8bd2ccde27e5061a882bcef867a0184e2fe1bac5
+
+>>> test
+exit=0 log=.cursor/tasks/0016-epic-_-editor-formatting-performance/0006-task-_-editor-performance-acceptance/media/0321-test-run.log
+
+>>> profile
+exit=0 log=.cursor/tasks/0016-epic-_-editor-formatting-performance/0006-task-_-editor-performance-acceptance/media/0321-profile-run.log
+
+>>> timing-code
+exit=0 log=.cursor/tasks/0016-epic-_-editor-formatting-performance/0006-task-_-editor-performance-acceptance/media/0321-timing-code-run.log
+
+>>> timing-events
+exit=0 log=.cursor/tasks/0016-epic-_-editor-formatting-performance/0006-task-_-editor-performance-acceptance/media/0321-timing-events-run.log
+
+>>> test-full
+exit=1 log=.cursor/tasks/0016-epic-_-editor-formatting-performance/0006-task-_-editor-performance-acceptance/media/0321-test-full-run.log
+
+manifest=.cursor/tasks/0016-epic-_-editor-formatting-performance/0006-task-_-editor-performance-acceptance/media/0321-acceptance-manifest.json

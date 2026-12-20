@@ -1,0 +1,77 @@
+✔ реестр 0002 — navigation-targets.test.mjs зарегистрирован в области network-panel (23.611584ms)
+✔ NAV-05.01 — dual-port до и после соседа: payload без range и по одному переходу (14.943708ms)
+✔ NAV-05.02 — удалённый ключ, ambiguous-target и новая одноимённая цель (5.066334ms)
+✔ реестр 0002 — projection-schema.test.mjs зарегистрирован в области network-panel (24.818375ms)
+✔ CT-01.01 — оба производителя и десять fixtures: единый потребитель и независимые копии (22.147834ms)
+✔ CT-01.02 — неверное направление, чужой родитель, дубль ключа и разрыв базы (0.432083ms)
+✔ CT-02.01 — цели подключения, выхода, события и привязки без абсолютного диапазона (8.328833ms)
+✔ CT-02.02 — dual-port без цвета и подмена bindingId отклонены; подключение без порта допустимо (2.654625ms)
+✔ CT-03.01 — живые производители: переименование, direction и тип значения (4.293ms)
+✔ CT-03.02 — испорченная копия fixture отвергается тем же потребителем (0.252834ms)
+✔ контроль TESTS — заглушка schema предъявляет маркер RED (0.120417ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 415.300208
+✔ реестр 0002 — network-widget.test.mjs в области network-panel, профиль browser (284.032791ms)
+✔ контроль заглушки — createNetworkPanel бросает NETWORK_WIDGET_STUB_MARKER (0.541667ms)
+✔ UI-01.01 — на пустой странице при 390 и 1440 px overview: группы, раскрытия, ARIA и геометрия (521.761125ms)
+✔ UI-01.02 — empty, no-signals, zero-total: прочерк, ноль и вклады со знаками (178.009958ms)
+✔ UI-01.03 — ten-by-ten и long-labels на 390/1440: scroll, колонки, HTML как текст (275.672167ms)
+✔ UI-02.01 — overview: one-value patch и свежий снимок той же сессии сохраняют узлы и фокус (218.639292ms)
+✔ UI-02.02 — add-remove: удаление активного вклада, сосед и другая группа (317.734417ms)
+✔ UI-03.01 — v2: ignored / needs-snapshot без мутаций и callbacks (154.357458ms)
+✔ UI-03.02 — invalid без мутаций, затем applied и одно навигационное событие (154.018709ms)
+✔ UI-07.01 — v10→12: поздний снимок ignored, CT-05 invalid, состояние v12 (205.176084ms)
+✔ UI-07.02 — подтверждённая next-session сбрасывает строки и фильтр (191.766917ms)
+✖ UI-04.01 — два экземпляра: patch, red клавиатурой, green кликом, журналы NAV-05 (118.807959ms)
+✔ UI-04.02 — destroy с отложенной работой и повторный монтаж (372.702333ms)
+✖ UI-04.03 — onLayoutChange только от пользователя, не от setData/patch/сессии (142.530042ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 12
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3519.921043
+
+✖ failing tests:
+
+test at test/ui-component/network-widget.test.mjs:558:1
+✖ UI-04.01 — два экземпляра: patch, red клавиатурой, green кликом, журналы NAV-05 (118.807959ms)
+  AssertionError [ERR_ASSERTION]: дубли id: nw-band-global, nw-group-global, nw-band-local, nw-group-local, nw-signal-panel-1, nw-band-global, nw-group-global, nw-band-local, nw-group-local, nw-signal-panel-1
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///workspace/test/ui-component/network-widget.test.mjs:577:12)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/ui-component/network-widget.test.mjs:642:1
+✖ UI-04.03 — onLayoutChange только от пользователя, не от setData/patch/сессии (142.530042ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///workspace/test/ui-component/network-widget.test.mjs:654:12)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

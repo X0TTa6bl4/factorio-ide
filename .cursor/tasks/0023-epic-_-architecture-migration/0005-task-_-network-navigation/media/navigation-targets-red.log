@@ -1,0 +1,99 @@
+✔ реестр 0002 — navigation-targets.test.mjs зарегистрирован в области network-panel (24.376458ms)
+✖ NAV-05.01 — dual-port до и после соседа: payload без range и по одному переходу (17.081792ms)
+✖ NAV-05.02 — удалённый ключ, ambiguous-target и новая одноимённая цель (7.003666ms)
+✔ реестр 0002 — publication-keys и publications в области network-panel (40.002833ms)
+✔ PUB-03.03 — именованное событие и явные привязки: цели навигации без wire.id (14.213667ms)
+✔ PUB-06.01 — вставка сети и сосед меняют n*, ключи неизменившихся сетей прежние (5.682375ms)
+✔ PUB-06.02 — смена владельца global и переименование: owner отдельно, rename remove/upsert (5.265084ms)
+✔ реестр 0002 — navigation.test.mjs зарегистрирован в области network-panel (23.6245ms)
+✔ NAV-01.01 — при A1 в двух разделах red и green выход Side: два вызова и точные диапазоны (12.897083ms)
+✔ NAV-01.02 — цель подключения без порта выделяет объявление Side.A1, не выход (1.008375ms)
+✔ NAV-02.01 — вставка строки сверху: pending до r2, затем только новый диапазон (3.426041ms)
+✔ NAV-02.02 — после удаления A1 и r3: missing-target, порт 0, документ не тронут (1.517666ms)
+✖ NAV-03.01 — PUB-03 named Bravo, затем привязки paired по bindingId (4.700084ms)
+✔ NAV-03.02 — сессия B: stale-session для A и несовместимый цвет привязки (1.089041ms)
+✔ реестр 0002 — workspace.test.mjs зарегистрирован в области network-panel (26.014667ms)
+✔ WS-01.01 — два подписчика на A/r1, r2 дважды, отписка, r3 (1.392291ms)
+✔ WS-01.02 — два чтения без порта и неизменяемый снимок (0.171333ms)
+✔ WS-02.01 — раздел сохраняет сессию, принятые open/import/clear создают новую (0.3615ms)
+✔ WS-02.02 — после B отклонить ответ и команду A, отказ порта не меняет раздел (0.375167ms)
+✔ WS-03.01 — R/tick2/order8: принять back 1/9 и отклонить повтор 2/8 (0.344125ms)
+✔ WS-03.02 — после правки доставить 10 из R, затем новый прогон и сброс (0.344583ms)
+✔ WS-04.01 — несовместимый анализ при том же тексте не заменяет подтверждённый (0.419333ms)
+✔ WS-04.02 — ошибка порта, затем актуальный индекс при прежнем графе (0.467583ms)
+✔ WS-05.01 — на A/v10 две дельты, открыть B, доставить снимок и дельту A (0.688459ms)
+✔ WS-05.02 — дважды доставить первый подтверждённый снимок B (0.288209ms)
+✔ вложенные объекты, массивы и вызовы держат свои уровни (3.314208ms)
+✔ скобки в строке, комментарии и экранирование не режут поле (0.347875ms)
+✔ запятая и двоеточие внутри значения не делят внешнее поле (0.651584ms)
+✔ незакрытая скобка и пропущенное значение оставляют соседние поля (0.286791ms)
+✔ лишняя запятая и неверная пара не стирают соседний элемент (0.364125ms)
+✔ тип берётся из контекста и не выдумывается (0.635709ms)
+✔ чужая revision не отдаёт диапазоны (3.483625ms)
+✔ блок у каретки — внутренний объект, а не документ (0.43425ms)
+ℹ tests 33
+ℹ suites 0
+ℹ pass 30
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 821.457834
+
+✖ failing tests:
+
+test at test/contract/navigation-targets.test.mjs:68:1
+✖ NAV-05.01 — dual-port до и после соседа: payload без range и по одному переходу (17.081792ms)
+  Error: navigation event-targets не реализован (этап IMPLEMENTATION 0005/0200)
+      at validateNavigationCommand (file:///workspace/src/modules/navigation/application/index.mjs:111:9)
+      at TestContext.<anonymous> (file:///workspace/test/contract/navigation-targets.test.mjs:93:25)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+
+test at test/contract/navigation-targets.test.mjs:110:1
+✖ NAV-05.02 — удалённый ключ, ambiguous-target и новая одноимённая цель (7.003666ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'missing-target'
+  - 'ambiguous-target'
+  
+      at TestContext.<anonymous> (file:///workspace/test/contract/navigation-targets.test.mjs:145:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'missing-target',
+    expected: 'ambiguous-target',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/module/navigation.test.mjs:232:1
+✖ NAV-03.01 — PUB-03 named Bravo, затем привязки paired по bindingId (4.700084ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///workspace/test/module/navigation.test.mjs:265:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

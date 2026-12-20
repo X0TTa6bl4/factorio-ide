@@ -1,0 +1,136 @@
+✔ реестр 0002 — navigation-targets.test.mjs зарегистрирован в области network-panel (31.240709ms)
+✔ NAV-05.01 — dual-port до и после соседа: payload без range и по одному переходу (16.873208ms)
+✔ NAV-05.02 — удалённый ключ, ambiguous-target и новая одноимённая цель (4.515292ms)
+✔ реестр 0002 — projection-schema.test.mjs зарегистрирован в области network-panel (24.966ms)
+✔ CT-01.01 — оба производителя и десять fixtures: единый потребитель и независимые копии (23.328417ms)
+✔ CT-01.02 — неверное направление, чужой родитель, дубль ключа и разрыв базы (0.42575ms)
+✔ CT-02.01 — цели подключения, выхода, события и привязки без абсолютного диапазона (8.279667ms)
+✔ CT-02.02 — dual-port без цвета и подмена bindingId отклонены; подключение без порта допустимо (3.307292ms)
+✔ CT-03.01 — живые производители: переименование, direction и тип значения (4.473125ms)
+✔ CT-03.02 — испорченная копия fixture отвергается тем же потребителем (0.343292ms)
+✔ контроль TESTS — заглушка schema предъявляет маркер RED (0.1335ms)
+✔ реестр 0002 — projection-versions.test.mjs зарегистрирован в области network-panel (25.436667ms)
+✔ CT-04.01 — A/v10→12, повторы и поздние v10/v11 ignored (3.003334ms)
+✔ CT-04.02 — needs-snapshot до базы и восстановление полным v13 (0.549958ms)
+✔ CT-04.03 — скачок 10→13, сессия B и фильтр поставщика (0.599417ms)
+✔ CT-05.01 — invalid пакет и конверт без частичного коммита (0.992041ms)
+✔ CT-05.02 — конфликты invalid и допустимое удаление родителя (1.314875ms)
+✔ CT-06.01 — A/v10: цепочка add/remove/fix/reorder/stale/back и полный снимок (54.4735ms)
+✔ CT-06.02 — восстановление, сессия B и контроль искажённого значения (59.842334ms)
+✔ контроль TESTS — заглушка versions предъявляет маркер RED (0.430583ms)
+✔ реестр 0002 — publication-keys и publications в области network-panel (40.621208ms)
+✔ PUB-03.03 — именованное событие и явные привязки: цели навигации без wire.id (14.868667ms)
+✔ PUB-06.01 — вставка сети и сосед меняют n*, ключи неизменившихся сетей прежние (5.67525ms)
+✔ PUB-06.02 — смена владельца global и переименование: owner отдельно, rename remove/upsert (6.584916ms)
+✔ реестр 0002 — navigation.test.mjs зарегистрирован в области network-panel (24.572417ms)
+✔ NAV-01.01 — при A1 в двух разделах red и green выход Side: два вызова и точные диапазоны (12.71975ms)
+✔ NAV-01.02 — цель подключения без порта выделяет объявление Side.A1, не выход (1.075292ms)
+✔ NAV-02.01 — вставка строки сверху: pending до r2, затем только новый диапазон (3.551ms)
+✔ NAV-02.02 — после удаления A1 и r3: missing-target, порт 0, документ не тронут (1.540041ms)
+✔ NAV-03.01 — PUB-03 named Bravo, затем привязки paired по bindingId (5.773666ms)
+✔ NAV-03.02 — сессия B: stale-session для A и несовместимый цвет привязки (1.116375ms)
+✔ PUB-01.01 — один реальный тик с +12,+3,−5 и читателем: 4 подключения, 3 вклада, 10 (29.331916ms)
+✔ PUB-01.02 — отключить +12 и пересобрать план, тот же тик: −2 и без src12 (5.145333ms)
+✔ PUB-02.01 — ноль с вкладами, пустая сеть и переполнение int32 (10.390375ms)
+✔ PUB-02.02 — back, reset, abandon и новый запуск на фиксированной истории (18.244875ms)
+✔ PUB-03.01 — оба пути запуска: области сетей и dual-порт in+out в одной строке (6.408625ms)
+✔ PUB-03.02 — неверный цвет, неполный и неоднозначный адрес отклонены без чужого провода (0.901708ms)
+✔ PUB-04.01 — пробел и подпись: индекс актуален, ключ графа прежний, структурных разрешений 0 (2.501209ms)
+✔ PUB-04.02 — валидная смена порта и незавершённый ввод: подтверждённый срез сохраняется (1.789375ms)
+✔ PUB-07.01 — обмен сетей, выход и привязки событий: срез = полный preview на каждой ревизии (4.398291ms)
+✔ PUB-07.02 — владелец global и rename блока: выбор как в полном расчёте, targetKey сохранён (7.176209ms)
+✔ PUB-09.01 — вставка, перестановка и rename: targetKey совпадает в публикации и индексе (5.482125ms)
+✔ PUB-09.02 — удаление и одноимённый блок: новый ключ, старый недоступен, неоднозначность отклонена (2.35725ms)
+✔ PUB-05.01 — два подписчика после принятого тика: одинаковый результат, повтор без новых агрегаций (2.616375ms)
+✔ PUB-05.02 — шаг, back и смена плана: растущий order, tick может уменьшаться (7.533791ms)
+✔ реестр 0002 — projection-budget.test.mjs зарегистрирован в области network-panel (23.966709ms)
+✖ VM-04.01 — 1000 сетей: одна дельта, метрики и локальный фильтр (1631.714292ms)
+✖ VM-04.02 — сосед и смена владельца global: ключи и локальный порядок (6.331333ms)
+✔ контроль TESTS — заглушка incremental budget предъявляет маркер RED (0.141375ms)
+✔ реестр 0002 — network-viewmodel.test.mjs зарегистрирован в области network-panel (24.459083ms)
+✔ VM-01.01 — плоский проект: активный B, затем C, green_1 и red_1 без смешения ключей (22.381625ms)
+✔ VM-01.02 — crude-oil по типу/качеству; обе иконки; смена подписи двунаправленного подключения (6.394792ms)
+✔ VM-02.01 — zero-total, пустая сеть и канал без показания не смешиваются с нулём (6.983ms)
+✔ VM-02.02 — current→stale и none: tick null, сети сохранены, каналов и вкладов нет (2.4675ms)
+✖ VM-03.01 — v1→v2: дельта только затронутый ключ и повтор без версии (4.7505ms)
+✖ VM-03.02 — добавить и удалить строку: сосед без изменений (4.116208ms)
+✔ контроль TESTS — заглушка incremental предъявляет маркер RED (0.110042ms)
+✔ контроль TESTS — заглушка buildNetworkPanelSnapshot предъявляет маркер RED (0.332083ms)
+ℹ tests 58
+ℹ suites 0
+ℹ pass 54
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3462.591877
+
+✖ failing tests:
+
+test at test/performance/projection-budget.test.mjs:66:1
+✖ VM-04.01 — 1000 сетей: одна дельта, метрики и локальный фильтр (1631.714292ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'stub' !== 'applied'
+  
+      at TestContext.<anonymous> (file:///workspace/test/performance/projection-budget.test.mjs:104:10)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'stub',
+    expected: 'applied',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/performance/projection-budget.test.mjs:115:1
+✖ VM-04.02 — сосед и смена владельца global: ключи и локальный порядок (6.331333ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'stub' !== 'applied'
+  
+      at TestContext.<anonymous> (file:///workspace/test/performance/projection-budget.test.mjs:137:10)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'stub',
+    expected: 'applied',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/viewmodel/network-viewmodel.test.mjs:369:1
+✖ VM-03.01 — v1→v2: дельта только затронутый ключ и повтор без версии (4.7505ms)
+  AssertionError [ERR_ASSERTION]: incremental update
+  
+  'stub' !== 'applied'
+  
+      at TestContext.<anonymous> (file:///workspace/test/viewmodel/network-viewmodel.test.mjs:386:10)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'stub',
+    expected: 'applied',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/viewmodel/network-viewmodel.test.mjs:398:1
+✖ VM-03.02 — добавить и удалить строку: сосед без изменений (4.116208ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'stub' !== 'applied'
+  
+      at TestContext.<anonymous> (file:///workspace/test/viewmodel/network-viewmodel.test.mjs:433:10)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'stub',
+    expected: 'applied',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

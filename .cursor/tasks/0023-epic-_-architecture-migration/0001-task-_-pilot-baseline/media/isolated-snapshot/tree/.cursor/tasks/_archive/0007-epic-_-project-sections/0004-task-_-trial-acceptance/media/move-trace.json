@@ -1,0 +1,139 @@
+{
+  "seed": 1,
+  "beforeOrder": [
+    "Main",
+    "North",
+    "South"
+  ],
+  "afterOrder": [
+    "Main",
+    "South",
+    "North"
+  ],
+  "devices": [
+    {
+      "id": "d1",
+      "sectionId": "s1",
+      "name": "idle",
+      "kind": "constant"
+    },
+    {
+      "id": "d2",
+      "sectionId": "s1",
+      "name": "clock",
+      "kind": "event"
+    },
+    {
+      "id": "d3",
+      "sectionId": "s2",
+      "name": "north",
+      "kind": "constant"
+    },
+    {
+      "id": "d4",
+      "sectionId": "s2",
+      "name": "roll",
+      "kind": "event"
+    },
+    {
+      "id": "d5",
+      "sectionId": "s3",
+      "name": "south",
+      "kind": "constant"
+    },
+    {
+      "id": "d6",
+      "sectionId": "s3",
+      "name": "mark",
+      "kind": "event"
+    }
+  ],
+  "events": [
+    {
+      "id": "d2",
+      "sectionId": "s1",
+      "name": "clock",
+      "source": "export class Clock extends EventCombinator {\n  main() {}\n}\n"
+    },
+    {
+      "id": "d4",
+      "sectionId": "s2",
+      "name": "roll",
+      "source": "export class NorthRoll extends EventCombinator {\n  init() {\n    Network.red_1.set(Signal.Signals.signal_B, 2);\n  }\n  main() {\n    Network.red_1.set(Signal.Signals.signal_B, this.tick + 0);\n  }\n}\n"
+    },
+    {
+      "id": "d6",
+      "sectionId": "s3",
+      "name": "mark",
+      "source": "export class SouthMark extends EventCombinator {\n  init() {\n    Network.red_1.set(Signal.Signals.signal_B, 5);\n  }\n  main() {\n    Network.red_1.set(Signal.Signals.signal_B, this.tick + 1);\n  }\n}\n"
+    }
+  ],
+  "ticks": [
+    {
+      "tick": 0,
+      "north": {
+        "green": 2,
+        "red": 2
+      },
+      "south": {
+        "green": 5,
+        "red": 5
+      }
+    },
+    {
+      "tick": 1,
+      "north": {
+        "green": 2,
+        "red": 0
+      },
+      "south": {
+        "green": 5,
+        "red": 1
+      }
+    },
+    {
+      "tick": 2,
+      "north": {
+        "green": 2,
+        "red": 1
+      },
+      "south": {
+        "green": 5,
+        "red": 2
+      }
+    },
+    {
+      "tick": 3,
+      "north": {
+        "green": 2,
+        "red": 2
+      },
+      "south": {
+        "green": 5,
+        "red": 3
+      }
+    },
+    {
+      "tick": 4,
+      "north": {
+        "green": 2,
+        "red": 3
+      },
+      "south": {
+        "green": 5,
+        "red": 4
+      }
+    },
+    {
+      "tick": 5,
+      "north": {
+        "green": 2,
+        "red": 4
+      },
+      "south": {
+        "green": 5,
+        "red": 5
+      }
+    }
+  ]
+}

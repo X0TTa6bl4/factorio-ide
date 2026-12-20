@@ -1,0 +1,125 @@
+{
+  "capturedAt": "2026-12-20T02:13:43.234Z",
+  "criterion": "BASE-02.07",
+  "contentSnapshotId": "efb78054888f9e1fc41c1d9709953332ea55ace416597660e128727b1a470514",
+  "methodologyGreen": false,
+  "redOk": false,
+  "red": {
+    "detectsTruncatedLog": true,
+    "detectsMissingPassSummary": true,
+    "detectsSyntheticIntactLog": true,
+    "detectsIntactRun2": true,
+    "detectsIntactRun3": true,
+    "detectsDamagedRun1": false,
+    "detectsZeroChromiumRow": true
+  },
+  "integrityTable": [
+    {
+      "series": "full run 1",
+      "status": "подтверждён",
+      "detail": {
+        "logCheck": {
+          "ok": true,
+          "reason": "ok",
+          "lineCount": 1296,
+          "hasPassSummary": true
+        },
+        "rowPass": 1160,
+        "logPass": 1160,
+        "exitCode": 0
+      }
+    },
+    {
+      "series": "full run 2",
+      "status": "подтверждён",
+      "detail": {
+        "logCheck": {
+          "ok": true,
+          "reason": "ok",
+          "lineCount": 1296,
+          "hasPassSummary": true
+        },
+        "rowPass": 1160,
+        "logPass": 1160,
+        "exitCode": 0
+      }
+    },
+    {
+      "series": "full run 3",
+      "status": "подтверждён",
+      "detail": {
+        "logCheck": {
+          "ok": true,
+          "reason": "ok",
+          "lineCount": 1296,
+          "hasPassSummary": true
+        },
+        "rowPass": 1160,
+        "logPass": 1160,
+        "exitCode": 0
+      }
+    },
+    {
+      "series": "targeted run 1",
+      "status": "подтверждён",
+      "detail": {
+        "logCheck": {
+          "ok": true,
+          "reason": "ok",
+          "lineCount": 178,
+          "hasPassSummary": true
+        },
+        "integrity": "ok",
+        "rowPass": 161,
+        "logPass": 161
+      }
+    },
+    {
+      "series": "targeted run 2",
+      "status": "подтверждён",
+      "detail": {
+        "logCheck": {
+          "ok": true,
+          "reason": "ok",
+          "lineCount": 178,
+          "hasPassSummary": true
+        },
+        "rowPass": 161,
+        "logPass": 161
+      }
+    },
+    {
+      "series": "targeted run 3",
+      "status": "подтверждён",
+      "detail": {
+        "logCheck": {
+          "ok": true,
+          "reason": "ok",
+          "lineCount": 178,
+          "hasPassSummary": true
+        },
+        "rowPass": 161,
+        "logPass": 161
+      }
+    }
+  ],
+  "targetedListFileCount": 35,
+  "discoveryPasses": {
+    "targeted": 161,
+    "full": 1160
+  },
+  "browserContextsLimitation": "Число browserContext на прогон не инструментировано в журнале. Внешнее наблюдение: 1 docker run → node test runner → playwright.chromium.launch в test/browser/playwright-test-setup.mjs (один launch на процесс; контексты создаются внутри тестов).",
+  "chromiumDockerInvocationsMethod": "wall-time-series-isolated.mjs выставляет chromiumDockerInvocations: 1 только при фактическом docker(); metadata-only сохраняет ранее записанные строки.",
+  "reshootDeferred": {
+    "targetedRun1": "--retargeted-run=1 после docker ps --no-trunc без второго тест-контейнера f-logic-dev",
+    "fullSeries": "не требуется на TESTS"
+  },
+  "failures": [
+    "RED tamper: {\"detectsTruncatedLog\":true,\"detectsMissingPassSummary\":true,\"detectsSyntheticIntactLog\":true,\"detectsIntactRun2\":true,\"detectsIntactRun3\":true,\"detectsDamagedRun1\":false,\"detectsZeroChromiumRow\":true}"
+  ],
+  "hashes": {
+    "wall-time-series-isolated.mjs": "bbbca7755a45116911108fb5d772a2c2687e7cc7e0378e229156fa6c03f0a560",
+    "validate-wall-targeted-series.mjs": "f291b4ffc8dc5126b2873a45b2bf6d9972dd8aed88cba2355f26680bcc9999e2",
+    "wall-time-isolated-series.json": "9c280627549d5e3afd6c8dd85bb25965609e51315dd7ee29f4e84a021f7fcafe"
+  }
+}

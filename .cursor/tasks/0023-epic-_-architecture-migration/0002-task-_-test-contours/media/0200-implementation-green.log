@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: RUN-02.03 — неизвестный уровень, опечатка флага, отсутствующий --file, пустое пересечение
+ok 1 - RUN-02.03 — неизвестный уровень, опечатка флага, отсутствующий --file, пустое пересечение
+  ---
+  duration_ms: 120.64025
+  type: 'test'
+  ...
+# Subtest: RUN-03.01 — диспетчер: PASS+FAIL ненулевой, затем только PASS нулевой
+ok 2 - RUN-03.01 — диспетчер: PASS+FAIL ненулевой, затем только PASS нулевой
+  ---
+  duration_ms: 165.373458
+  type: 'test'
+  ...
+# Subtest: RUN-03.02 — shell и JS: --list совпадает с предвыборкой и профилями
+ok 3 - RUN-03.02 — shell и JS: --list совпадает с предвыборкой и профилями
+  ---
+  duration_ms: 45.775916
+  type: 'test'
+  ...
+# Subtest: RUN-01.01 — Unit U, Module M, контракт C, smoke S и профиль P; уровни Unit, затем Unit+Module
+ok 4 - RUN-01.01 — Unit U, Module M, контракт C, smoke S и профиль P; уровни Unit, затем Unit+Module
+  ---
+  duration_ms: 10.061375
+  type: 'test'
+  ...
+# Subtest: RUN-01.02 — вторая область, пересечение уровня и области, --file без дублей, --list без запуска
+ok 5 - RUN-01.02 — вторая область, пересечение уровня и области, --file без дублей, --list без запуска
+  ---
+  duration_ms: 0.708459
+  type: 'test'
+  ...
+# Subtest: RUN-01.03 — полный набор пяти записей; дубликат регистрации и незарегистрированный тест
+ok 6 - RUN-01.03 — полный набор пяти записей; дубликат регистрации и незарегистрированный тест
+  ---
+  duration_ms: 0.453208
+  type: 'test'
+  ...
+# Subtest: RUN-02.01 — --changed производителя и пересекающейся зависимости
+ok 7 - RUN-02.01 — --changed производителя и пересекающейся зависимости
+  ---
+  duration_ms: 0.270708
+  type: 'test'
+  ...
+# Subtest: RUN-02.02 — --changed absent.js --list: причина полного выбора без запуска
+ok 8 - RUN-02.02 — --changed absent.js --list: причина полного выбора без запуска
+  ---
+  duration_ms: 0.15675
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 425.862042

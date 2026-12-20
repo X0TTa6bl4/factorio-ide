@@ -1,0 +1,78 @@
+{
+  "capturedAt": "2026-12-19T23:52:41.683Z",
+  "criterion": "BASE-01.03",
+  "unitReportCoverageWrittenInCopy": false,
+  "phases": {
+    "unit": {
+      "hostCoverageUnchanged": true,
+      "copyCoverageNotWrittenByUnit": true,
+      "hostProductInputsMatchSnapshotCopy": true,
+      "devCommandsSnapshotDrift": {
+        "drift": false,
+        "note": null
+      },
+      "pass": true
+    },
+    "browser": {
+      "hostHistoricalMediaUnchanged": true,
+      "copyAcceptanceMediaWritten": true,
+      "pass": true
+    },
+    "c8": {
+      "hostCoverageUnchanged": true,
+      "copyCoveragePresent": true,
+      "pass": true
+    },
+    "pass": true
+  },
+  "negativeControls": {
+    "simulatedHostMediaWrite": {
+      "expectPhaseFail": "browser",
+      "detected": true
+    },
+    "simulatedHostCoverageWrite": {
+      "expectPhaseFail": "unit+c8",
+      "detected": true
+    },
+    "simulatedCopyMissingLcov": {
+      "expectPhaseFail": "c8",
+      "detected": true
+    },
+    "mountScriptsIsoTreeOnly": true,
+    "allNegativeSelfTestsPass": true
+  },
+  "hostAppAvailability": {
+    "pass": true,
+    "http": {
+      "attempted": true,
+      "host": "127.0.0.1:4178",
+      "checks": [
+        {
+          "url": "http://127.0.0.1:4178/factorio-ide/pages/configure/",
+          "statusCode": 200,
+          "ok": true
+        },
+        {
+          "url": "http://127.0.0.1:4178/ui/",
+          "statusCode": 200,
+          "ok": true
+        }
+      ]
+    },
+    "fileChecks": [
+      {
+        "path": "pages/configure/index.html",
+        "productInputsMatchCopy": true
+      },
+      {
+        "path": "pages/event/index.html",
+        "productInputsMatchCopy": true
+      },
+      {
+        "path": "pages/networks/index.html",
+        "productInputsMatchCopy": true
+      }
+    ]
+  },
+  "pass": true
+}

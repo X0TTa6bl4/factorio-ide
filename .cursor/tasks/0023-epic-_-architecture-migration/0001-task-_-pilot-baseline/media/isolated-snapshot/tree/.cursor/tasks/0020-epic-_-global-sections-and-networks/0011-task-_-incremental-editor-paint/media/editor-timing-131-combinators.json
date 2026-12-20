@@ -1,0 +1,239 @@
+{
+  "generatedAt": "2026-12-18T11:32:39.305Z",
+  "harnessVersion": "0016-0001-3",
+  "appSha": "956e151edc49f68f83ecf5fd90e39a3a689101fe",
+  "quick": false,
+  "phase": "code",
+  "uiMax": 1200,
+  "reps": 7,
+  "samples": [
+    {
+      "kind": "meta",
+      "browser": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/141.0.7390.37 Safari/537.36",
+      "idleToSecondFrame": {
+        "m": 33,
+        "max": 34
+      },
+      "reps": 7,
+      "harnessVersion": "0016-0001-3",
+      "appSha": "956e151edc49f68f83ecf5fd90e39a3a689101fe"
+    },
+    {
+      "kind": "pure",
+      "view": "code",
+      "sizeKey": 131,
+      "lines": 786,
+      "chars": 24955,
+      "formattedLines": 916,
+      "pure": {
+        "tokenize": {
+          "m": 0.8,
+          "max": 0.9
+        },
+        "parse": {
+          "m": 0.3,
+          "max": 0.3
+        },
+        "blocks": {
+          "m": 4.8,
+          "max": 6.7
+        },
+        "check": {
+          "m": 11.1,
+          "max": 17.3
+        },
+        "format": {
+          "m": 5.1,
+          "max": 7.5
+        },
+        "syntaxColors": {
+          "m": 1.3,
+          "max": 2.6
+        }
+      }
+    },
+    {
+      "kind": "ui",
+      "view": "code",
+      "sizeKey": 131,
+      "lines": 786,
+      "chars": 24955,
+      "wrap": false,
+      "width": 1024,
+      "format": {
+        "n": 7,
+        "median": [
+          39.7,
+          57.6,
+          34.7,
+          0,
+          2
+        ],
+        "max": [
+          64.5,
+          80.6,
+          56.7,
+          0,
+          2
+        ]
+      },
+      "formatButton": {
+        "status": "measured",
+        "reason": null,
+        "attempted": 7,
+        "completed": 7
+      },
+      "matrix": {
+        "status": "measured",
+        "reason": null,
+        "attempted": 7,
+        "completed": 7
+      },
+      "unchanged": {
+        "n": 7,
+        "median": [
+          3.4,
+          33.3,
+          0.6,
+          0,
+          1
+        ],
+        "max": [
+          6.7,
+          35.3,
+          1,
+          0,
+          1
+        ]
+      },
+      "input": {
+        "n": 7,
+        "median": [
+          8.5,
+          33,
+          5.3,
+          1,
+          1
+        ],
+        "max": [
+          19.1,
+          37.7,
+          14.7,
+          1,
+          1
+        ]
+      },
+      "paste": {
+        "n": 7,
+        "median": [
+          29.6,
+          47.8,
+          21.6,
+          1,
+          1
+        ],
+        "max": [
+          85.4,
+          97.6,
+          74.2,
+          1,
+          1
+        ]
+      },
+      "oneInput": null,
+      "repetitions": 7
+    },
+    {
+      "kind": "ui",
+      "view": "code",
+      "sizeKey": 131,
+      "lines": 786,
+      "chars": 24955,
+      "wrap": true,
+      "width": 1024,
+      "format": {
+        "n": 7,
+        "median": [
+          41.9,
+          66.7,
+          36.3,
+          0,
+          2
+        ],
+        "max": [
+          126.6,
+          158.5,
+          116.7,
+          0,
+          2
+        ]
+      },
+      "formatButton": {
+        "status": "measured",
+        "reason": null,
+        "attempted": 7,
+        "completed": 7
+      },
+      "matrix": {
+        "status": "measured",
+        "reason": null,
+        "attempted": 7,
+        "completed": 7
+      },
+      "unchanged": {
+        "n": 7,
+        "median": [
+          3.4,
+          34.5,
+          0.6,
+          0,
+          1
+        ],
+        "max": [
+          5.2,
+          36.4,
+          0.8,
+          0,
+          1
+        ]
+      },
+      "input": {
+        "n": 7,
+        "median": [
+          10.3,
+          33.4,
+          7.2,
+          1,
+          1
+        ],
+        "max": [
+          26.8,
+          35.5,
+          22.1,
+          1,
+          1
+        ]
+      },
+      "paste": {
+        "n": 7,
+        "median": [
+          33.8,
+          56.6,
+          23.4,
+          1,
+          1
+        ],
+        "max": [
+          252.5,
+          298.4,
+          242.6,
+          1,
+          1
+        ]
+      },
+      "oneInput": null,
+      "repetitions": 7
+    }
+  ],
+  "skipped": []
+}

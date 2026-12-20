@@ -1,0 +1,14 @@
+{
+  "capturedAt": "2026-12-19T23:21:56.815Z",
+  "criterion": "BASE-01.02",
+  "passCount": 1160,
+  "registryTitleCount": 1146,
+  "runtimeOnlyExplainedCount": 23,
+  "fullAligned": true,
+  "baselineGapCount": 0,
+  "baselineGapSample": [],
+  "omittedRegistryTitle": "образец покрытия исполняется",
+  "gapsAfterRegistryOmitCount": 1,
+  "detectsOmitted": true,
+  "reproMatch": true
+}
