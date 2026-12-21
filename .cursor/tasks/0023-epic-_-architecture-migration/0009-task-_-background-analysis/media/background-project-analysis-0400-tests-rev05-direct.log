@@ -1,0 +1,16 @@
+✔ BG-01: лёгкий ввод без inspectSectionsWork и recalc (910.123792ms)
+✖ test/browser/background-project-analysis.test.mjs (15434.363757ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15453.340466
+
+✖ failing tests:
+
+test at test/browser/background-project-analysis.test.mjs:1:1
+✖ test/browser/background-project-analysis.test.mjs (15434.363757ms)
+  'test failed'

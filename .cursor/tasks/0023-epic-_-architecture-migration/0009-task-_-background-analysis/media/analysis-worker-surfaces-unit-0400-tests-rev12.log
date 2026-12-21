@@ -1,0 +1,19 @@
+✔ T03 — позитив B: контент согласован с wire и accepted (1.250709ms)
+✔ T03 — негатив unit: диагностика DOM ≠ renderStatus journal (0.388959ms)
+✔ T03 — негатив unit: панель без red_9 (0.128792ms)
+✔ T03 — негатив unit: пустая карта activeCombinatorIndex в journal (0.145458ms)
+✔ T03 — негатив unit: подсказки без red_9 (0.230958ms)
+✔ T03 — контрпример grok-08/10: panel B, hints red_1 (0.20775ms)
+✔ T05b — isTopologyIdleSnapshot: pending false, мост не готов, blocks > 0 (0.10275ms)
+✔ T03 — пустая запись wire oracle запрещает успех (0.237833ms)
+✔ T05b — isTopologyIdleSnapshot: pendingTopology true не idle (0.307833ms)
+✔ T05b — isTopologyIdleSnapshot: мост готов при metrics false (0.531958ms)
+✔ T03 — observableAnalysisRevisions включает renderStatusMark (0.174417ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 133.513833

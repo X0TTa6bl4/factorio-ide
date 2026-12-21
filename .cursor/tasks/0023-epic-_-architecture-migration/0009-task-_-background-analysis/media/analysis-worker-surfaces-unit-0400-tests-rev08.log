@@ -1,0 +1,18 @@
+✔ T03 — позитив B: appliedGraphKey на всех поверхностях (1.121917ms)
+✔ T03 — негатив: диагностика на A при accepted B (0.343042ms)
+✔ T03 — негатив: панель на A при accepted B (0.113542ms)
+✔ T03 — негатив: индекс на A при accepted B (0.108042ms)
+✔ T03 — негатив: подсказки на A при accepted B (0.208375ms)
+✔ T03 — контрпример grok-07: diag+hints A, panel+index B, getter accepted (0.109417ms)
+✔ T03 — маскировка getter при расхождении журнала (0.159667ms)
+✔ T03 — пустая запись потребителя запрещает успех (0.101333ms)
+✔ T05b — isTopologyIdleSnapshot: pendingTopology true не idle (0.380959ms)
+✔ T05b — isTopologyIdleSnapshot: мост готов при metrics false (0.548166ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 139.131292

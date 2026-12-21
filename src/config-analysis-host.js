@@ -37,11 +37,14 @@ export function createConfigAnalysisHost(options = {}) {
     const onMessage = (event) => {
       const message = event?.data ?? event;
       if (!message || message.kind !== "result") return;
+      noteTestCheckDelivered(message);
       const slot = pending.get(message.id);
       if (!slot) return;
       pending.delete(message.id);
-      if (message.generation !== generation) return;
-      noteTestCheckDelivered(message);
+      if (message.generation !== generation) {
+        slot.reject(new Error("analysis-stale-generation"));
+        return;
+      }
       slot.resolve(message);
     };
     const onError = () => {
@@ -92,16 +95,29 @@ export function createConfigAnalysisHost(options = {}) {
   function noteTestCheckDelivered(message) {
     if (typeof globalThis === "undefined" || !message?.checked) return;
     const at = Date.now();
+    const diagnostics = message.checked?.diagnostics?.length ?? 0;
     const entry = {
       at,
       revision: message.revision,
-      diagnostics: message.checked?.diagnostics?.length ?? 0,
+      diagnostics,
     };
     globalThis.__configAnalysisTestLastCheckDeliveredAt = at;
     globalThis.__configAnalysisTestLastCheckRevision = message.revision;
     const log = globalThis.__configAnalysisTestCheckLog;
     if (Array.isArray(log)) log.push(entry);
     else globalThis.__configAnalysisTestCheckLog = [entry];
+  }
+
+  function peekTestWorkerDelayMs(kind) {
+    if (typeof globalThis === "undefined") return 0;
+    const keys = kind === "check-section"
+      ? ["__configAnalysisDelayNextCheckMs"]
+      : ["__configAnalysisDelayNextInspectMs", "__configAnalysisDelayNextMs"];
+    for (const key of keys) {
+      const delayMs = Number(globalThis[key]);
+      if (Number.isFinite(delayMs) && delayMs > 0) return delayMs;
+    }
+    return 0;
   }
 
   function readTestWorkerDelayMs(kind) {
@@ -116,6 +132,17 @@ export function createConfigAnalysisHost(options = {}) {
       return delayMs;
     }
     return 0;
+  }
+
+  function ensureWorkerForDelayedCheck() {
+    if (worker || typeof Worker === "undefined") return;
+    try {
+      worker = new Worker(WORKER_MODULE, { type: "module" });
+      ownedWorker = true;
+      attachWorker(worker);
+    } catch {
+      worker = null;
+    }
   }
 
   function post(kind, payload) {
@@ -163,6 +190,9 @@ export function createConfigAnalysisHost(options = {}) {
       ownedWorker = false;
     },
     async checkSection({ revision, text, profile = profileDefault }) {
+      if (!worker && peekTestWorkerDelayMs("check-section") > 0) {
+        ensureWorkerForDelayedCheck();
+      }
       if (!worker) {
         if (productionMode && !allowSyncOnMain) {
           throw analysisUnavailable();

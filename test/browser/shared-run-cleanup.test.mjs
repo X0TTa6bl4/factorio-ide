@@ -6,6 +6,7 @@ import { createRequire } from "node:module";
 import { startServer } from "../../dev/server.mjs";
 import { draftStorageKey } from "../../src/draft-store.js";
 import { fastAnalysisInitScript } from "./fast-analysis-hooks.mjs";
+import { waitEditorTopologyPublished } from "./analysis-topology-readiness.mjs";
 
 const require = createRequire(process.env.F_LOGIC_DEV_PACKAGE ?? "/opt/f-logic-dev/package.json");
 const { chromium } = require("playwright");
@@ -382,7 +383,9 @@ test("многосекционный прогон очищается тем же
     await page.locator("[data-section-name]").waitFor();
     assert.equal(await page.locator("[data-section-name]").innerText(), "North");
     await page.locator("#signal-filter").fill("green");
-    await page.waitForFunction(() => document.__topologyPlanner?.current?.networks?.length > 0);
+    await waitEditorTopologyPublished(page, 90_000, { requireNetworkBlocks: true });
+    const networkBlocks = await page.locator("#live-signals [data-signal-body] .fl-network-block").count();
+    assert.ok(networkBlocks > 0, "после фильтра green сети не пусты");
     const baseline = await observe(page);
     assert.equal(baseline.tick, "—");
     assert.equal(baseline.run, "none");

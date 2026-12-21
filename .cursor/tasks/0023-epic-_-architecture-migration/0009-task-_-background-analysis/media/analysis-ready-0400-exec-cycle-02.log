@@ -1,0 +1,24 @@
+✔ реестр 0002 — analysis-ready.test.mjs в области network-panel (155.326375ms)
+✔ контроль заглушки — createAnalysisEditorBridge бросает ANALYSIS_EDITOR_BRIDGE_STUB_MARKER (0.818291ms)
+✖ BG-READY.01 — открыть / и configure, старый ответ не завершает ожидание (158869.701366ms)
+✔ BG-READY.02 — debounce 1000 и 0 мс: режимы различены, не planner recalc (16717.658216ms)
+✔ BG-READY.I06 — журнал dual-probe pending (8318.094003ms)
+✔ BG-READY.I06 — корень: без draftKey pathname схема не подхватывается (1769.132917ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 5
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 186236.284586
+
+✖ failing tests:
+
+test at test/integration/analysis-ready.test.mjs:72:1
+✖ BG-READY.01 — открыть / и configure, старый ответ не завершает ожидание (158869.701366ms)
+  page.waitForFunction: Timeout 150000ms exceeded.
+      at waitFreshAcceptedPublication (/workspace/test/fixtures/analysis-ready/harness.mjs:199:14)
+      at TestContext.<anonymous> (/workspace/test/integration/analysis-ready.test.mjs:104:13) {
+    name: 'TimeoutError'
+  }

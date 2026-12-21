@@ -11,6 +11,7 @@ import { schemeCombinators } from "./performance/editor-timing/fixtures.mjs";
 import { fastAnalysisInitScript } from "./fast-analysis-hooks.mjs";
 import { confirmAppDialog } from "./app-dialog-helpers.mjs";
 import { closeSettings, openSettings } from "./settings-screen-helpers.mjs";
+import { waitEditorTopologyPublished } from "./analysis-topology-readiness.mjs";
 
 const RAIL_DRAFT_PATH = path.join(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -59,9 +60,8 @@ async function openConfigure(width = 1440, { fastAnalysis = true } = {}) {
   if (fastAnalysis) await context.addInitScript(fastAnalysisInitScript);
   const page = await context.newPage();
   await page.goto(`http://127.0.0.1:${port}/factorio-ide/pages/configure/`);
-  await page.waitForFunction(() => document.querySelector("#document-state")?.textContent === "Код проверен"
-    && document.querySelector("#step")?.disabled === false
-    && Boolean(document.__topologyPlanner?.current));
+  await page.waitForFunction(() => document.querySelector("#document-state")?.textContent === "Код проверен");
+  await waitEditorTopologyPublished(page, 120_000);
   return { page, context };
 }
 

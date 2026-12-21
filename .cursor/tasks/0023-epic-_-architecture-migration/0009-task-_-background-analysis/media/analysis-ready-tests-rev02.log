@@ -1,0 +1,12 @@
+✔ реестр 0002 — analysis-ready.test.mjs в области network-panel (363.201334ms)
+✔ контроль заглушки — createAnalysisEditorBridge бросает ANALYSIS_EDITOR_BRIDGE_STUB_MARKER (0.824417ms)
+✔ BG-READY.01 — открыть / и configure, старый ответ не завершает ожидание (17486.729466ms)
+✔ BG-READY.02 — debounce 1000 и 0 мс: режимы различены, не planner recalc (16798.69809ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 35225.95964

@@ -1,0 +1,38 @@
+✔ реестр 0002 — analysis-ready.test.mjs в области network-panel (283.995541ms)
+✔ контроль заглушки — createAnalysisEditorBridge бросает ANALYSIS_EDITOR_BRIDGE_STUB_MARKER (0.55025ms)
+✖ BG-READY.01 — открыть / и configure, старый ответ не завершает ожидание (8796.264253ms)
+✔ BG-READY.02 — debounce 1000 и 0 мс: режимы различены, не planner recalc (16629.717549ms)
+✔ BG-READY.I06 — журнал контроль pending: legacy vs metrics (8298.417128ms)
+✔ BG-READY.I06 — корень: без draftKey pathname схема не подхватывается (1770.166251ms)
+✔ реестр 0002 — analysis-worker.test.mjs в области network-panel (64.300334ms)
+✔ контроль заглушки — createAnalysisEditorBridge бросает ANALYSIS_EDITOR_BRIDGE_STUB_MARKER (0.463042ms)
+✖ CUT-02.01 — Chromium без fast изменить реальный порт; Worker, ID и единая ревизия (19527.910468ms)
+✔ CUT-02.02 — незавершённый порт: связь сохранена до валидной правки (20793.635259ms)
+✔ CUT-02.03 — две быстрые правки с Worker: PAINT-04 не откатывает свежую ревизию (17426.199258ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 9
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 94288.0925
+
+✖ failing tests:
+
+test at test/integration/analysis-ready.test.mjs:71:1
+✖ BG-READY.01 — открыть / и configure, старый ответ не завершает ожидание (8796.264253ms)
+  Error: force-mark без inspect-project: {"forceOnly":true,"accepted":"{\"owners\":[],\"slices\":[{\"id\":\"s1\",\"type\":\"section\",\"uses\":[\"red:red_1:red_input\",\"red:red_1:red_output\",\"red:red_1:red_output\"],\"bindings\":[],\"networks\":[]}]}\u0000[{\"id\":\"s1\",\"type\":\"section\",\"scheme\":\"Constant(\\n\\tenabled: true,\\n\\tsignals: [{ signal: Signal.Signals.signal_clock, constant: 1 }],\\n\\tred_output: red_1\\n)\\n\\nDecider(\\n\\tred_input: red_1,\\n\\tred_output: red_1,\\n\\tconditions: [{\\n\\t\\tleft_operand: { red: true, green: false, signal: Signal.Signals.signal_clock },\\n\\t\\tright_operand: { constant: 60 },\\n\\t\\toperation: Decider.Operation.LTE\\n\\t}],\\n\\twhen_true: [{ red: true, green: false, signal: Signal.Signals.signal_clock }]\\n)\\n \",\"blocks\":[],\"scenario\":{\"source\":\"Block {\\n  main() {\\n  }\\n}\\n\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[]}]"}
+      at assertNoForceReadyWithoutInspect (file:///workspace/test/fixtures/analysis-ready/harness.mjs:165:11)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/analysis-ready.test.mjs:93:7)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/analysis-worker.test.mjs:80:1
+✖ CUT-02.01 — Chromium без fast изменить реальный порт; Worker, ID и единая ревизия (19527.910468ms)
+  Error: диагностика sourceRevision ≠ accepted: {"diagnostics":"[{\"id\":\"s1\",\"type\":\"section\",\"scheme\":\"Constant(\\n\\tenabled: true,\\n\\tsignals: [{ signal: Signal.Signals.signal_clock, constant: 1 }],\\n\\tred_output: red_9\\n)\\n\\nDecider(\\n\\tred_input: red_1,\\n\\tred_output: red_1,\\n\\tconditions: [{\\n\\t\\tleft_operand: { red: true, green: false, signal: Signal.Signals.signal_clock },\\n\\t\\tright_operand: { constant: 60 },\\n\\t\\toperation: Decider.Operation.LTE\\n\\t}],\\n\\twhen_true: [{ red: true, green: false, signal: Signal.Signals.signal_clock }]\\n)\\n\",\"blocks\":[],\"scenario\":{\"source\":\"\",\"everyTick\":false,\"inputChanged\":false,\"stateText\":\"\",\"timeoutMs\":\"\"},\"networks\":[]}]","acceptedSourceRevision":"2\u0000s1\u0000[{\"id\":\"s1\",\"name\":\"Main\",\"path\":\"Main\"}]\u00001","editorRevision":"2"}
+      at assertSurfacesAligned (file:///workspace/test/fixtures/analysis-worker/harness.mjs:284:11)
+      at readRevisionUnity (file:///workspace/test/fixtures/analysis-worker/harness.mjs:260:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/analysis-worker.test.mjs:102:19)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)

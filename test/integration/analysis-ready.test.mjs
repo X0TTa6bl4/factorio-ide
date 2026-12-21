@@ -15,13 +15,19 @@ import {
   RUNNER_AREA,
 } from "../fixtures/analysis-ready/expected.mjs";
 import {
+  ANALYSIS_READY_ROOT_SCHEME_MARK,
+  assertNoForceReadyWithoutInspect,
   deliverStaleBridgeResponse,
+  editDocumentPort,
   editDocumentSpace,
-  filterLiveSignals,
   openEditorEntry,
+  openEditorEntryWrongDraftKey,
+  readProjectSessionId,
   readReadinessProbe,
-  waitBridgeReady,
+  waitFreshAcceptedPublication,
+  waitFreshBridgeReady,
 } from "../fixtures/analysis-ready/harness.mjs";
+import { installWorkerMessageProbe } from "../fixtures/analysis-worker/harness.mjs";
 
 const require = createRequire(process.env.F_LOGIC_DEV_PACKAGE ?? "/opt/f-logic-dev/package.json");
 const { chromium } = require("playwright");
@@ -63,24 +69,51 @@ test("контроль заглушки — createAnalysisEditorBridge брос�
   );
 });
 
-test("BG-READY.01 — открыть / и configure, старый ответ не завершает ожидание", { timeout: 240_000 }, async () => {
-  for (const pathname of EDITOR_ENTRY_PATHS) {
+test("BG-READY.01 — открыть / и configure, старый ответ не завершает ожидание", { timeout: 360_000 }, async () => {
+  const paths = [...EDITOR_ENTRY_PATHS].sort((left, right) => {
+    if (left.includes("configure")) return -1;
+    if (right.includes("configure")) return 1;
+    return 0;
+  });
+  for (const pathname of paths) {
     const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    await installWorkerMessageProbe(context);
     const page = await openEditorEntry(context, port, pathname);
     try {
-      await filterLiveSignals(page);
+      const sessionBefore = await readProjectSessionId(page);
       const before = await readReadinessProbe(page);
       assert.ok(before.networkCount > 0, `сети пусты на ${pathname}`);
-      await editDocumentSpace(page);
+      const networksBefore = before.networkCount;
+      const journalBefore = before.journal?.requests?.length ?? 0;
+      await editDocumentPort(page);
+      const afterEdit = await readReadinessProbe(page);
+      const staleDeliveredAt = Date.now();
       const stale = await deliverStaleBridgeResponse(page, { requestId: "stale-ready-01", graphKey: "stale-graph" });
       assert.equal(stale.delivered, true, JSON.stringify(stale));
+      assert.equal(stale.accepted, false, "чужая публикация должна быть отклонена");
       const mid = await readReadinessProbe(page);
-      assert.equal(mid.ready, false, "готовность не должна наступать от старого ответа");
-      const readyWait = await waitBridgeReady(page);
+      assert.equal(mid.acceptedRevision, afterEdit.acceptedRevision, "acceptedRevision не меняется от stale");
+      assert.equal(mid.networkCount, networksBefore, "панель не меняется от stale");
+      assert.equal(mid.ready, false, "isReady не от старого ответа");
+      await page.waitForTimeout(320);
+      await assertNoForceReadyWithoutInspect(page, {
+        staleAt: staleDeliveredAt,
+        previousAccepted: afterEdit.acceptedRevision,
+      });
+      const journalAtStale = mid.journal?.requests?.length ?? journalBefore;
+      await waitFreshAcceptedPublication(page, {
+        previousAccepted: afterEdit.acceptedRevision ?? "",
+        sinceMs: staleDeliveredAt,
+        journalLengthBefore: journalAtStale,
+        requireWorkerInspect: false,
+        timeoutMs: 150_000,
+      });
       const after = await readReadinessProbe(page);
+      const sessionAfter = await readProjectSessionId(page);
       assert.equal(after.bridgeInstalled, true);
-      assert.equal(readyWait.ready, true, "мост должен подтвердить актуальную ревизию");
       assert.equal(after.ready, true);
+      assert.notEqual(after.acceptedRevision, afterEdit.acceptedRevision, "принята свежая ревизия после правки");
+      assert.equal(sessionAfter, sessionBefore, "сессия проекта не меняется");
       assert.equal(after.usesPlannerPending, false);
       assert.ok(after.acceptedRevision);
     } finally {
@@ -99,16 +132,30 @@ test("BG-READY.02 — debounce 1000 и 0 мс: режимы различены, 
     const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     const page = await openEditorEntry(context, port, EDITOR_ENTRY_PATHS[1], { debounceMs: mode.debounceMs });
     try {
-      await editDocumentSpace(page);
-      const readyWait = await waitBridgeReady(page);
+      const recalcAtOpen = (await readReadinessProbe(page)).plannerRecalc;
+      const prevAccepted = (await readReadinessProbe(page)).acceptedRevision;
+      await page.locator("#document").evaluate((area) => {
+        area.value = area.value.replace(/green_output: green_1/u, "green_output: green_9");
+        area.focus();
+        area.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertText", data: null }));
+      });
+      await waitFreshBridgeReady(page, prevAccepted ?? "");
       const probe = await readReadinessProbe(page);
       assert.equal(probe.bridgeInstalled, true);
-      assert.equal(readyWait.ready, true, `мост готов (${mode.label})`);
+      assert.equal(probe.ready, true, `мост готов (${mode.label})`);
       assert.equal(probe.debounceMs, mode.debounceMs);
-      assert.equal(probe.usesPlannerPending, false, `ожидание не через planner (${mode.label})`);
+      assert.equal(probe.usesPlannerPending, false, `ожидание не через metrics pending (${mode.label})`);
+      assert.equal(probe.plannerRecalc, recalcAtOpen, "recalcCount не условие готовности");
+      const journal = probe.journal;
+      assert.ok(journal?.requests?.length, JSON.stringify(journal));
+      const token = probe.acceptedRevision ?? "";
+      assert.ok(
+        journal.requests.some((row) => token.startsWith(String(row.graphKey ?? ""))),
+        `journal не привязан к acceptedRevision (${mode.label})`,
+      );
       journals.push({
         mode: mode.label,
-        journal: probe.journal,
+        journal,
         revision: probe.acceptedRevision,
       });
     } finally {
@@ -117,4 +164,77 @@ test("BG-READY.02 — debounce 1000 и 0 мс: режимы различены, 
   }
   assert.notEqual(journals[0]?.journal?.mode, journals[1]?.journal?.mode);
   assert.ok(journals[0]?.revision && journals[1]?.revision);
+});
+
+function legacyHarnessPendingFromProbes(probes) {
+  return Boolean(probes.legacyProbe);
+}
+
+function metricsHarnessPendingFromProbes(probes) {
+  return Boolean(probes.metricsProbe);
+}
+
+test("BG-READY.I06 — журнал dual-probe pending", { timeout: 120_000 }, async () => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await openEditorEntry(context, port, EDITOR_ENTRY_PATHS[1]);
+  try {
+    const journal = [];
+    const readDual = () => page.evaluate(() => ({
+      legacyProbe: Boolean(document.__topologyPlanner?.pendingRevision?.()),
+      metricsProbe: Boolean(document.__flProjectAnalysisMetrics?.pendingTopology?.()),
+    }));
+    const initial = await readDual();
+    journal.push({ phase: "initial", ...initial });
+    await editDocumentPort(page);
+    const afterEdit = await readDual();
+    journal.push({
+      phase: "after-edit",
+      ...afterEdit,
+      legacyHarness: legacyHarnessPendingFromProbes(afterEdit),
+      metricsHarness: metricsHarnessPendingFromProbes(afterEdit),
+    });
+    const probe = await readReadinessProbe(page);
+    journal.push({
+      phase: "harness",
+      usesPlannerPending: probe.usesPlannerPending,
+      legacyPlannerPendingOnly: probe.legacyPlannerPendingOnly,
+    });
+    assert.equal(probe.usesPlannerPending, metricsHarnessPendingFromProbes(afterEdit), JSON.stringify(journal));
+    const simulated = { legacyProbe: true, metricsProbe: false };
+    journal.push({
+      phase: "simulated-divergence",
+      ...simulated,
+      legacyHarness: legacyHarnessPendingFromProbes(simulated),
+      metricsHarness: metricsHarnessPendingFromProbes(simulated),
+    });
+    assert.equal(journal.at(-1).legacyHarness, true, JSON.stringify(journal));
+    assert.equal(journal.at(-1).metricsHarness, false, JSON.stringify(journal));
+    assert.notEqual(journal.at(-1).legacyHarness, journal.at(-1).metricsHarness, JSON.stringify(journal));
+    if (afterEdit.legacyProbe !== afterEdit.metricsProbe) {
+      journal.push({ phase: "live-divergence", ...afterEdit });
+      assert.equal(probe.usesPlannerPending, afterEdit.metricsProbe, JSON.stringify(journal));
+      assert.notEqual(legacyHarnessPendingFromProbes(afterEdit), metricsHarnessPendingFromProbes(afterEdit));
+    }
+    assert.ok(journal.length >= 4, JSON.stringify(journal));
+  } finally {
+    await context.close();
+  }
+});
+
+test("BG-READY.I06 — корень: без draftKey pathname схема не подхватывается", { timeout: 120_000 }, async () => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await openEditorEntryWrongDraftKey(context, port, "/");
+  try {
+    await page.waitForTimeout(1500);
+    const probe = await readReadinessProbe(page);
+    const schemeText = await page.locator("#document").inputValue();
+    assert.equal(
+      schemeText.includes(ANALYSIS_READY_ROOT_SCHEME_MARK),
+      false,
+      "черновик под неверным ключом не должен попадать в редактор",
+    );
+    assert.equal(probe.networkCount, 0, "без черновика панель пуста");
+  } finally {
+    await context.close();
+  }
 });

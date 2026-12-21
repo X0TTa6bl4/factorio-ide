@@ -142,6 +142,20 @@ export function mountCaretComplete(textarea, provider, { suggest = "caret" } = {
       textarea.setAttribute("aria-activedescendant", chosen.id);
       chosen.scrollIntoView({ block: "nearest" });
     }
+    if (globalThis.__flConsumerObserve === true && current) {
+      globalThis.__flObserveConsumerApply?.("hints", {
+        suggestionRevision: current.revision,
+        contextKind: current.context?.kind ?? "none",
+        optionsFingerprint: current.items.slice(0, 12).map(
+          (item) => item.insert ?? item.value ?? item.name ?? "",
+        ).join("|"),
+        domOptionsFingerprint: [...menu.querySelectorAll(".fl-suggest__option")]
+          .map((node) => node.dataset.value ?? "")
+          .join("|"),
+      }, globalThis.__flLastHintsPublication ?? {
+        sourceRevision: current.revision ?? "",
+      });
+    }
   }
 
   function move(delta) {

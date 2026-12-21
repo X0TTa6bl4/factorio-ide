@@ -1,0 +1,51 @@
+✔ T03 — позитив B: контент согласован с wire и accepted (1.408792ms)
+✔ T03 — негатив unit: диагностика DOM ≠ renderStatus journal (0.58275ms)
+✔ T03 — негатив unit: панель без red_9 (0.159667ms)
+✔ T03 — негатив unit: индекс journalMark ≠ B (0.123625ms)
+✔ T03 — негатив unit: подсказки без red_9 (0.462959ms)
+✔ T03 — контрпример grok-08/10: panel B, hints red_1 (0.16175ms)
+✔ T03 — пустая запись wire oracle запрещает успех (0.277625ms)
+✔ T05b — isTopologyIdleSnapshot: pendingTopology true не idle (0.134708ms)
+✔ T05b — isTopologyIdleSnapshot: мост готов при metrics false (0.367667ms)
+✔ T03 — observableAnalysisRevisions включает renderStatusMark (0.468541ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 151.724167
+✔ реестр 0002 — analysis-ready.test.mjs в области network-panel (125.5165ms)
+✔ контроль заглушки — createAnalysisEditorBridge бросает ANALYSIS_EDITOR_BRIDGE_STUB_MARKER (0.461042ms)
+✖ BG-READY.01 — открыть / и configure, старый ответ не завершает ожидание (158731.643324ms)
+✔ BG-READY.02 — debounce 1000 и 0 мс: режимы различены, не planner recalc (16647.351965ms)
+✔ BG-READY.I06 — журнал dual-probe pending (8338.796712ms)
+✔ BG-READY.I06 — корень: без draftKey pathname схема не подхватывается (1777.486875ms)
+✔ реестр 0002 — analysis-worker.test.mjs в области network-panel (73.803333ms)
+✔ контроль заглушки — createAnalysisEditorBridge бросает ANALYSIS_EDITOR_BRIDGE_STUB_MARKER (0.450666ms)
+✔ CUT-02.01 — Chromium без fast изменить реальный порт; Worker, ID и единая ревизия (19512.049467ms)
+✔ T03 chromium negative — панель устарела (DOM) (19594.870426ms)
+✔ T03 chromium negative — диагностика устарела (DOM) (19615.493008ms)
+✔ T03 chromium negative — индекс устарел (DOM) (68600.167865ms)
+✔ T03 chromium negative — подсказки устарели (DOM) (19680.801717ms)
+✔ CUT-02.02 — незавершённый порт: связь сохранена до валидной правки (20737.207718ms)
+✔ CUT-02.03 — две быстрые правки с Worker: PAINT-04 не откатывает свежую ревизию (17359.579467ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 14
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 371375.176711
+
+✖ failing tests:
+
+test at test/integration/analysis-ready.test.mjs:72:1
+✖ BG-READY.01 — открыть / и configure, старый ответ не завершает ожидание (158731.643324ms)
+  page.waitForFunction: Timeout 150000ms exceeded.
+      at waitFreshAcceptedPublication (/workspace/test/fixtures/analysis-ready/harness.mjs:200:14)
+      at TestContext.<anonymous> (/workspace/test/integration/analysis-ready.test.mjs:104:13) {
+    name: 'TimeoutError'
+  }

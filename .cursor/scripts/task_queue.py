@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Очередь задач по JSON-плану (list | next | prompt)."""
+"""Очередь задач по плану или файлу (list | next | prompt | route)."""
 
 from __future__ import annotations
 
@@ -15,6 +15,7 @@ _SCRIPT_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(_SCRIPT_DIR))
 
 from lib import tasks as T  # noqa: E402
+from lib.reviews import route  # noqa: E402
 
 DEFAULT_PLAN = (
     _SCRIPT_DIR.parent
@@ -138,28 +139,43 @@ def git_branch(root: Path) -> str:
         return ""
 
 
-def build_prompt(task: T.TaskMeta, branch: str, repo: Path) -> str:
-    if task.epic:
-        epic_path = f".cursor/tasks/{task.epic}/"
-        area = f"эпик {task.epic_id}"
-    else:
-        epic_path = str(task.dir.relative_to(repo)) + "/"
-        area = "самостоятельная задача"
-    handoff = f"""
+def build_prompt(task: T.TaskMeta, branch: str, repo: Path, stage: str, assignment: str) -> str:
+    action = {
+        "TESTS": "Только проверки и RED или контроль. Передай входы манифеста и остановись до правки продукта.",
+        "IMPLEMENTATION": "Только после TESTS PASS и check. Доведи выборку до GREEN. При изменении проверок остановись.",
+    }[stage]
+    path = Path(assignment)
+    output = path.parent / "media" / path.name[:4] / stage.lower()
+    parent = f"\nКонтракт {task.rel_root}" if task.rel_root != assignment else ""
+    return f"""начинай делать {task.number}
+Исполнитель · {stage} · {assignment}{parent}
+Проект {repo} · ветка {branch or "(не задана)"} · без коммита.
+AGENTS.md и .cursor/skills/work-orchestrator-ru/SKILL.md, раздел «Задание из очереди».
+{action}
+Материалы этапа сохраняй в {output}/ по подпапкам назначения. Создай нужные папки и укажи ссылки.
+Веди статусы и галочки корня и шага. Корень закрывай только по подтверждению управляющего.
+Верни изменённые пути, проверки по ID, ограничения и статусы."""
 
---- контекст передачи ---
-Область: {area} `{epic_path}`.
-Корневой файл: `{task.rel_root}`.
-Репозиторий: {repo}. Ветка: {branch or "(не задана)"}. Коммит не делать без явного запроса.
-Выполнить одно задание, указанное управляющим агентом, по work-orchestrator-ru и AGENTS.md.
-Вернуть изменённые пути, фактические проверки и ограничения для ревью Grok. Статус done и галочки приёмки оставь управляющему агенту."""
-    return f"начинай делать {task.number}{handoff}"
+
+def assignment_path(root: Path, path: Path) -> Path:
+    if (path.parts[:2] != (".cursor", "tasks") or ".." in path.parts or "media" in path.parts
+            or not re.fullmatch(r"[0-9]{4}-.+\.md", path.name)
+            or not re.fullmatch(r"[0-9]{4}-(task|bug)-.+", path.parent.name)
+            or (root / path).resolve() != root / path or not (root / path).is_file()
+            or (root / path.parent / "media").is_symlink()
+            or not T.task_root_file(root / path.parent)):
+        raise ValueError("Нужен путь к файлу задания от корня проекта")
+    return root / path
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Очередь задач по плану")
-    parser.add_argument("command", choices=["list", "next", "prompt", "help"])
-    parser.add_argument("--plan", type=Path, default=DEFAULT_PLAN)
+    parser.add_argument("command", choices=["list", "next", "prompt", "route", "help"])
+    parser.add_argument("--plan", type=Path)
+    parser.add_argument("--path", type=Path, help="Файл задания вместо выбора из плана")
+    parser.add_argument("--stage", type=str.upper, choices=["TESTS", "IMPLEMENTATION"])
+    parser.add_argument("--stalled", action="store_true", help="Дважды подтверждена одна причина без прогресса")
+    parser.add_argument("--reopen", action="store_true", help="Прежний PASS утратил силу")
     parser.add_argument("--epic")
     parser.add_argument("--task")
     parser.add_argument("--repo", type=Path)
@@ -173,7 +189,29 @@ def main() -> None:
 
     root = T.find_repo_root()
     repo = args.repo.resolve() if args.repo else root
-    plan_path = args.plan if args.plan.is_absolute() else root / args.plan
+    if args.command in ("prompt", "route") and not args.stage:
+        parser.error("Укажите --stage TESTS или IMPLEMENTATION")
+    if args.command != "route" and (args.stalled or args.reopen):
+        parser.error("--stalled и --reopen применимы только к route")
+    if args.command == "route" and not args.path:
+        parser.error("Для route укажите --path")
+    if args.path:
+        if args.command not in ("route", "prompt") or args.epic or args.task or args.plan:
+            parser.error("--path задаёт одно задание для prompt или route без --plan, --epic и --task")
+        try:
+            path = assignment_path(root, args.path)
+            if args.command == "route":
+                result = route(path, args.stage, stalled=args.stalled, reopen=args.reopen)
+                if "report" in result:
+                    result["report"] = Path(result["report"]).relative_to(root).as_posix()
+                print(json.dumps(result, ensure_ascii=False))
+                return
+            target = T.meta_from_dir(path.parent, None, root)
+            print(build_prompt(target, args.branch or git_branch(root), repo, args.stage, str(args.path)))
+            return
+        except (ValueError, OSError) as exc:
+            parser.error(str(exc))
+    plan_path = root / (args.plan or DEFAULT_PLAN)
     plan = json.loads(plan_path.read_text(encoding="utf-8"))
     queue = flatten_plan(plan, root)
     branch = args.branch or git_branch(root)
@@ -253,7 +291,7 @@ def main() -> None:
         return
 
     if args.command == "prompt":
-        sys.stdout.write(build_prompt(target, branch, repo))
+        print(build_prompt(target, branch, repo, args.stage, target.rel_root))
 
 
 if __name__ == "__main__":

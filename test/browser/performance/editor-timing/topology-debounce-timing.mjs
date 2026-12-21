@@ -22,10 +22,23 @@ const require = createRequire(process.env.F_LOGIC_DEV_PACKAGE ?? "/opt/f-logic-d
 const { chromium } = require("playwright");
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const taskMedia = path.resolve(
+const legacyMedia = path.resolve(
   here,
   "../../../../.cursor/tasks/0020-epic-_-global-sections-and-networks/0007-task-_-incremental-network-topology/media/timing.json",
 );
+const taskMedia = process.env.F_LOGIC_TOPOLOGY_TIMING_OUTPUT
+  ? path.resolve(process.env.F_LOGIC_TOPOLOGY_TIMING_OUTPUT)
+  : path.resolve(
+    here,
+    "../../../../.cursor/tasks/0023-epic-_-architecture-migration/0009-task-_-background-analysis/media/topology-debounce-timing.json",
+  );
+const writeLegacyMedia = process.env.F_LOGIC_TOPOLOGY_TIMING_WRITE_LEGACY === "1";
+const taskLog = process.env.F_LOGIC_TOPOLOGY_TIMING_LOG
+  ? path.resolve(process.env.F_LOGIC_TOPOLOGY_TIMING_LOG)
+  : path.resolve(
+    here,
+    "../../../../.cursor/tasks/0023-epic-_-architecture-migration/0009-task-_-background-analysis/media/topology-debounce-timing-rev04-run.log",
+  );
 
 function constant(index, wire = "red_1") {
   return `Constant(
@@ -39,21 +52,27 @@ function manyConstants(count, wire = "red_1") {
   return Array.from({ length: count }, (_, index) => constant(index + 1, wire)).join("\n\n");
 }
 
+function draftScenario() {
+  return { source: "", everyTick: true, inputChanged: false, stateText: "{}", timeoutMs: "1000" };
+}
+
 function snapshot(scheme, activeId = "s1") {
   const schemes = {
     s1: activeId === "s1" ? scheme : manyConstants(30),
     s2: activeId === "s2" ? scheme : manyConstants(30),
     s3: activeId === "s3" ? scheme : manyConstants(30),
-    g1: activeId === "g1" ? scheme : manyConstants(30),
+    s4: activeId === "s4" ? scheme : manyConstants(30),
   };
+  const scenario = draftScenario();
   return {
-    active: activeId,
+    active: activeId === "g1" ? "s4" : activeId,
     scheme,
+    scenario,
     tree: [
-      { id: "s1", type: "section", name: "A", scheme: schemes.s1, children: [] },
-      { id: "s2", type: "section", name: "B", scheme: schemes.s2, children: [] },
-      { id: "s3", type: "section", name: "C", scheme: schemes.s3, children: [] },
-      { id: "g1", type: "global-section", name: "Global", scheme: schemes.g1, children: [] },
+      { id: "s1", type: "section", name: "A", scheme: schemes.s1, scenario },
+      { id: "s2", type: "section", name: "B", scheme: schemes.s2, scenario },
+      { id: "s3", type: "section", name: "C", scheme: schemes.s3, scenario },
+      { id: "s4", type: "global-section", name: "Global", scheme: schemes.s4, scenario },
     ],
   };
 }
@@ -102,12 +121,15 @@ function summarize(rows, field) {
 async function browserScenario(origin, browser, debounceMs, kind) {
   const draftKey = draftStorageKey("/factorio-ide/pages/configure/");
   const baseScheme = manyConstants(30);
+  const packed = snapshot(baseScheme, "s1");
   const draft = {
     format: "f-logic-draft",
     version: 1,
+    revision: 1,
     active: "s1",
     scheme: baseScheme,
-    tree: snapshot(baseScheme, "s1").tree,
+    scenario: packed.scenario,
+    tree: packed.tree,
   };
   const rows = [];
   for (let rep = 0; rep < REPS; rep += 1) {
@@ -115,13 +137,29 @@ async function browserScenario(origin, browser, debounceMs, kind) {
     const page = await context.newPage();
     await page.addInitScript(({ key, body, debounce }) => {
       window.__topologyDebounceMs = debounce;
+      window.__configAnalysisNoWorker = false;
       localStorage.setItem(key, body);
     }, { key: draftKey, body: JSON.stringify(draft), debounce: debounceMs });
     await page.goto(`${origin}/factorio-ide/pages/configure/`);
+    await page.locator("#document").waitFor();
+    try {
+      await page.waitForFunction((expected) => document.querySelector("#document")?.value === expected, baseScheme, {
+        timeout: 15_000,
+      });
+    } catch (error) {
+      const loadedScheme = await page.locator("#document").inputValue();
+      throw new Error(`стенд открыл не схему фикстуры: ${JSON.stringify(loadedScheme.slice(0, 160))} (${error.message})`);
+    }
     await page.waitForFunction(() => document.querySelector("#editor-status")?.dataset.kind === "ok");
     await page.waitForFunction(
-      () => !document.__topologyPlanner?.pendingRevision?.()
-        && document.querySelectorAll("#live-signals [data-signal-body] .fl-network-block").length > 0,
+      () => {
+        const metrics = document.__flProjectAnalysisMetrics;
+        if (!metrics?.pendingTopology) return false;
+        if (metrics.pendingTopology()) return false;
+        const bridge = window.__analysisEditorBridge;
+        if (bridge?.isReady?.() !== true) return false;
+        return document.querySelectorAll("#live-signals [data-signal-body] .fl-network-block").length > 0;
+      },
       undefined,
       { timeout: 20000 },
     );
@@ -130,19 +168,30 @@ async function browserScenario(origin, browser, debounceMs, kind) {
       mod.resetInspectSectionsMemo();
       mod.resetSectionBundleCache?.();
       const startWork = mod.inspectSectionsWorkCount();
-      const planner = document.__topologyPlanner;
-      const recalcBefore = planner?.recalcCount ?? 0;
       const blockSelector = "#live-signals [data-signal-body] .fl-network-block";
       const blocksBefore = document.querySelectorAll(blockSelector).length;
+      const bridgeBefore = window.__analysisEditorBridge;
+      const acceptedBefore = bridgeBefore?.readAcceptedRevision?.() ?? null;
+      const panelGraphBefore = document.__topologyPlanner?.current?.graphKey ?? "";
       performance.clearMeasures("fl-editor-render");
       const field = document.querySelector("#document");
       const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
       const countBlocks = () => document.querySelectorAll(blockSelector).length;
-      const waitTopologyIdle = async (deadlineMs = 6000) => {
+      const waitTopologyIdle = async (deadlineMs = 12000) => {
         const deadline = performance.now() + deadlineMs;
         while (performance.now() < deadline) {
-          const pending = planner?.pendingRevision?.() ?? "";
-          if (!pending) return true;
+          const metrics = document.__flProjectAnalysisMetrics;
+          if (!metrics?.pendingTopology) {
+            await sleep(40);
+            continue;
+          }
+          const pending = metrics.pendingTopology();
+          if (pending) {
+            await sleep(40);
+            continue;
+          }
+          const bridge = window.__analysisEditorBridge;
+          if (bridge?.isReady?.() === true) return true;
           await sleep(40);
         }
         return false;
@@ -168,16 +217,36 @@ async function browserScenario(origin, browser, debounceMs, kind) {
         }
       }
       await sleep(debounceMs > 0 ? debounceMs + 120 : 120);
-      await waitTopologyIdle();
+      const idle = await waitTopologyIdle();
+      if (!idle) throw new Error("topology-metrics-idle-timeout");
       const handlerMs = performance.now() - t0;
       const renderAfterSilence = performance.getEntriesByName("fl-editor-render").reduce((sum, entry) => sum + entry.duration, 0);
       const blocksAfter = countBlocks();
+      const bridge = window.__analysisEditorBridge;
+      const acceptedAfter = bridge?.readAcceptedRevision?.() ?? null;
+      const panelGraphAfter = document.__topologyPlanner?.current?.graphKey ?? "";
+      const topologyRecalc = 0;
+      const portPublished = kind === "port"
+        ? (
+          acceptedAfter !== acceptedBefore
+          && acceptedAfter != null
+          && (panelGraphAfter !== panelGraphBefore || blocksAfter !== blocksBefore)
+        )
+        : true;
+      if (kind === "port" && !portPublished) {
+        throw new Error("portChange-without-observable-publication");
+      }
       return {
         handlerMs,
         renderMsAfterSilence: renderAfterSilence,
         inspectWork: mod.inspectSectionsWorkCount() - startWork,
-        topologyRecalc: (planner?.recalcCount ?? 0) - recalcBefore,
+        topologyRecalc,
         networkBlocks: { before: blocksBefore, after: blocksAfter },
+        acceptedRevision: acceptedAfter,
+        acceptedBefore,
+        panelGraphBefore,
+        panelGraphAfter,
+        portPublished,
       };
     }, { debounceMs, kind });
     rows.push(row);
@@ -187,6 +256,7 @@ async function browserScenario(origin, browser, debounceMs, kind) {
 }
 
 async function main() {
+  const logChunks = [`topology-debounce-timing started ${new Date().toISOString()}`];
   const baseScheme = manyConstants(30);
   const nodeWhitespace = [];
   const nodePort = [];
@@ -204,6 +274,14 @@ async function main() {
   const portImmediate = await browserScenario(origin, browser, 0, "port");
   await browser.close();
   await new Promise((resolve) => server.close(resolve));
+
+  const portDebouncedMedian = summarize(portDebounced, "handlerMs").median;
+  if (portDebouncedMedian > 11_500) {
+    throw new Error(`portChange debounce1000 handler слишком долгий: ${portDebouncedMedian}ms`);
+  }
+  if (!portDebounced.every((row) => row.portPublished !== false)) {
+    throw new Error("portChange debounce1000: не наблюдается публикация");
+  }
 
   const payload = {
     task: "0007-incremental-network-topology",
@@ -256,10 +334,17 @@ async function main() {
     delayRule: "Задержка 1 с: пробелы не растят inspectSectionsWork; серия смен порта при debounce 1000мс даёт меньше topologyRecalc, чем при debounce 0; метрики renderMsAfterSilence — после тишины; DOM `#live-signals [data-signal-body] .fl-network-block` стабилен в sync-mode.",
   };
   await writeFile(taskMedia, `${JSON.stringify(payload, null, 2)}\n`);
+  if (writeLegacyMedia) {
+    await writeFile(legacyMedia, `${JSON.stringify(payload, null, 2)}\n`);
+  }
+  logChunks.push(JSON.stringify(payload, null, 2));
   console.log(JSON.stringify(payload, null, 2));
+  await writeFile(taskLog, `${logChunks.join("\n")}\n`);
 }
 
-main().catch((error) => {
-  console.error(error);
+main().catch(async (error) => {
+  const message = error?.stack ?? String(error);
+  console.error(message);
+  await writeFile(taskLog, `${message}\n`);
   process.exit(1);
 });

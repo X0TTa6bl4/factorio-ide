@@ -1,0 +1,5 @@
+json: /workspace/dev/artifacts/editor-timing/run-2026-12-21T01-46-37-607Z.json
+idle median: 34.9 ms
+skipped: 2
+- UI для code на 4800 строках пропущен (ui-max=1200).
+- UI для events на 4800 строках пропущен (ui-max=1200).

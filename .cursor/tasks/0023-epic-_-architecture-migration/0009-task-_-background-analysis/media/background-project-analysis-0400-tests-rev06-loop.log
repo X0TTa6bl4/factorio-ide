@@ -1,0 +1,30 @@
+=== BG-01: ===
+✔ BG-01: лёгкий ввод без inspectSectionsWork и recalc (945.360292ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1361.932418
+=== BG-02: ===
+✖ BG-02: debounce порта — один recalc; возврат отменяет тяжёлый запуск (123416.709558ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 123708.211891
+
+✖ failing tests:
+
+test at test/browser/background-project-analysis.test.mjs:208:1
+✖ BG-02: debounce порта — один recalc; возврат отменяет тяжёлый запуск (123416.709558ms)
+  Error: page.waitForFunction: Timeout 120000ms exceeded. lastWaitProbe={"pending":true,"bridgeReady":null,"graphSettled":null,"blocks":2}
+      at waitTopologyIdle (file:///workspace/test/browser/background-project-analysis.test.mjs:140:11)
+      at async TestContext.<anonymous> (file:///workspace/test/browser/background-project-analysis.test.mjs:243:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)

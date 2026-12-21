@@ -56,15 +56,19 @@ export function createAnalysisGraphPort(deps) {
   }
 
   return {
-    acceptWorkerPublication({ snapshot, outcome }) {
+    acceptWorkerPublication({ snapshot, outcome, allowPublication = true } = {}) {
       if (!outcome?.ok || !outcome.publication) {
         return { accepted: false, reason: "invalid-outcome" };
+      }
+      if (!allowPublication) {
+        return { accepted: false, reason: "stale-envelope" };
       }
       rememberBlockRanges(snapshot);
       primeInspectSectionsMemo(snapshot);
       const next = {
         ...structuredClone(outcome.publication),
         requestId: outcome.requestId,
+        revision: outcome.revision ? structuredClone(outcome.revision) : null,
       };
       publication = next;
       metrics.acceptedRequestIds.push(outcome.requestId);

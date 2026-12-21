@@ -960,6 +960,14 @@ export function createConfigurationEditor(options = {}) {
     return held.result;
   }
 
+  function usesAnalysisHostForCommit() {
+    if (!analysisHost) return false;
+    if (analysisHost.active) return true;
+    if (typeof globalThis === "undefined") return false;
+    const delayMs = Number(globalThis.__configAnalysisDelayNextCheckMs);
+    return Number.isFinite(delayMs) && delayMs > 0;
+  }
+
   function commit(bumpUses) {
     const adopted = state.checked?.text
       ? adoptCheckedTextEdit(state.checked, state.checked.text, state.text, profile)
@@ -969,7 +977,7 @@ export function createConfigurationEditor(options = {}) {
       adoptCheck(adopted, bumpUses);
       return;
     }
-    if (analysisHost?.active) {
+    if (usesAnalysisHostForCommit()) {
       const revision = state.revision;
       const serial = ++analysisSerial;
       state.model = null;

@@ -1,0 +1,29 @@
+✔ реестр 0002 — analysis-ready.test.mjs в области network-panel (205.790625ms)
+✔ контроль заглушки — createAnalysisEditorBridge бросает ANALYSIS_EDITOR_BRIDGE_STUB_MARKER (0.73875ms)
+✖ BG-READY.01 — открыть / и configure, старый ответ не завершает ожидание (158985.205989ms)
+✔ BG-READY.02 — debounce 1000 и 0 мс: режимы различены, не planner recalc (16890.953675ms)
+✔ BG-READY.I06 — журнал dual-probe pending (8347.832503ms)
+✔ BG-READY.I06 — корень: без draftKey pathname схема не подхватывается (1779.110209ms)
+✔ реестр 0002 — analysis-worker.test.mjs в области network-panel (141.468083ms)
+✔ контроль заглушки — createAnalysisEditorBridge бросает ANALYSIS_EDITOR_BRIDGE_STUB_MARKER (0.569208ms)
+✔ CUT-02.01 — Chromium без fast изменить реальный порт; Worker, ID и единая ревизия (39405.930435ms)
+✔ CUT-02.02 — незавершённый порт: связь сохранена до валидной правки (20711.157635ms)
+✔ CUT-02.03 — две быстрые правки с Worker: PAINT-04 не откатывает свежую ревизию (17392.711842ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 10
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 264736.916413
+
+✖ failing tests:
+
+test at test/integration/analysis-ready.test.mjs:72:1
+✖ BG-READY.01 — открыть / и configure, старый ответ не завершает ожидание (158985.205989ms)
+  page.waitForFunction: Timeout 150000ms exceeded.
+      at waitFreshAcceptedPublication (/workspace/test/fixtures/analysis-ready/harness.mjs:200:14)
+      at TestContext.<anonymous> (/workspace/test/integration/analysis-ready.test.mjs:104:13) {
+    name: 'TimeoutError'
+  }

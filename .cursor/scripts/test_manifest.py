@@ -12,6 +12,7 @@ import sys
 import tempfile
 
 from lib.tasks import find_repo_root
+from lib.reviews import reports, stage_dir, verdict
 
 
 def relative(value: str) -> Path:
@@ -76,13 +77,13 @@ def changes(before, after):
 
 
 def require_pass(media: Path, step: str, review: int, digest: str):
-    report = media / f"grok-{step}-tests-{review:02d}.md"
-    reports = sorted(media.glob(f"grok-{step}-tests-[0-9][0-9].md"))
-    if not reports or reports[-1] != report or report.is_symlink():
-        raise ValueError(f"Нет актуальной сводки TESTS для {report.name}")
+    history = reports(media, step, "tests")
+    if not history or len(history) != review:
+        raise ValueError(f"Нет актуальной сводки TESTS для {step}, ревью {review}")
+    report = history[-1]
     text = report.read_text(encoding="utf-8")
     markers = re.findall(r"^TESTS PASS SHA256=([0-9a-f]{64})$", text, re.M)
-    if "CHANGES_REQUIRED" in text or markers != [digest]:
+    if "CHANGES_REQUIRED" in text or markers != [digest] or verdict(report) != "PASS":
         raise ValueError(f"Нет TESTS PASS для этой версии в {report.name}")
 
 
@@ -95,19 +96,28 @@ def execute(args):
         raise ValueError("Укажите файл задания .cursor/tasks/.../NNNN-имя.md")
     step = task.name[:4]
     media = local(root, task.parent / "media")
-    manifest = local(root, task.parent / "media" / f"{step}-tests-manifest.json")
+    manifest = local(root, stage_dir(task.parent / "media", step, "tests") / "manifest.json")
+    legacy = media / f"{step}-tests-manifest.json"
     checking = args.action == "check"
     if checking:
+        if not manifest.exists() and legacy.exists():
+            manifest = local(media, legacy.relative_to(media))
         raw = manifest.read_bytes()
         data = json.loads(raw)
         if not isinstance(data, dict) or data.get("schema") != 1 or data.get("task") != task.as_posix():
             raise ValueError("Неверная схема или задание в манифесте")
     else:
+        if args.action == "preview":
+            expected_review = len(reports(media, step, "tests")) + 1
+            if args.review != expected_review:
+                raise ValueError(f"Следующий индекс TESTS для {step} — {expected_review}")
         inputs = sorted({relative(p).as_posix() for p in args.include})
         for value in inputs:
             path = local(root, Path(value))
-            if path == media or path in media.parents or path == manifest or (
-                    path.parent == media and path.name.startswith("grok-")):
+            if (path in manifest.parents or path == manifest or path == legacy
+                    or (path.parent == media and path.name.startswith("grok-"))
+                    or (media in path.parents and "reviews" in path.relative_to(media).parts)
+                    or path == stage_dir(media, step, "implementation")):
                 raise ValueError(f"Укажите входы проверки отдельно от отчётов: {value}")
         data = {
             "schema": 1,
@@ -142,7 +152,8 @@ def execute(args):
 
     if args.action == "save" and not mismatch:
         # Замена возможна только для версии, отмеченной в последнем TESTS PASS.
-        with tempfile.TemporaryDirectory(dir=media) as tmp:
+        manifest.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=manifest.parent) as tmp:
             pending = Path(tmp) / manifest.name
             pending.write_bytes(raw)
             pending.replace(manifest)
@@ -158,7 +169,7 @@ def main():
         sub = commands.add_parser(action, allow_abbrev=False)
         sub.add_argument("--task", required=True, help="Путь к файлу задания от корня проекта")
         if action != "check":
-            sub.add_argument("--review", required=True, type=int, choices=range(1, 11))
+            sub.add_argument("--review", required=True, type=int)
             sub.add_argument("--include", required=True, action="append", help="Файл или каталог, можно повторять")
             sub.add_argument("--copy-root", help="Корень изолированной копии внутри проекта")
     args = parser.parse_args()

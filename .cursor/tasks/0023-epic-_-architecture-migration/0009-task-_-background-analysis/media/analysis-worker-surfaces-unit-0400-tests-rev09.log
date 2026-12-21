@@ -1,0 +1,17 @@
+✔ T03 — позитив B: контент согласован с wire и accepted (0.833333ms)
+✔ T03 — негатив unit: диагностика red_1 при wire B (0.416208ms)
+✔ T03 — негатив unit: панель без red_9 (0.104209ms)
+✔ T03 — негатив unit: индекс jump ≠ панель (0.105334ms)
+✔ T03 — негатив unit: подсказки без signal_clock (0.132083ms)
+✔ T03 — контрпример grok-08: diag устарела, panel/index B, getter accepted (0.113ms)
+✔ T03 — пустая запись wire oracle запрещает успех (0.108542ms)
+✔ T05b — isTopologyIdleSnapshot: pendingTopology true не idle (0.12025ms)
+✔ T05b — isTopologyIdleSnapshot: мост готов при metrics false (0.36475ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 128.538833

@@ -1,0 +1,155 @@
+✖ PAINT-01 ~500 start: локальная правка ограничена окном (90157.116708ms)
+✖ PAINT-01 ~500 middle: локальная правка ограничена окном (90007.732749ms)
+✖ PAINT-01 ~500 end: локальная правка ограничена окном (90004.319916ms)
+✖ PAINT-01 ~4800 start: локальная правка ограничена окном (120334.066887ms)
+✖ PAINT-01 ~4800 middle: локальная правка ограничена окном (120397.440388ms)
+✖ PAINT-01 ~4800 end: локальная правка ограничена окном (120357.969845ms)
+✖ PAINT-01 инкрементальный tokenize на среднем документе (90006.029708ms)
+✖ PAINT-02 прокрутка, правка выше окна и переход по диагностике (120336.101972ms)
+✖ PAINT-02 длинный файл: диагностика вне видимого окна (120328.189137ms)
+✖ PAINT-02 переход из панели Сети к выходу порта (120331.814597ms)
+✖ PAINT-03 перенос 390 px: правка, смена wrap и откат (120436.604472ms)
+✖ PAINT-03 перенос 1440 px: длинная строка и выделение (120354.319762ms)
+✖ PAINT-03 390 px: горизонтальная прокрутка без переноса (120009.616638ms)
+✖ PAINT-03 1440 px: горизонтальная прокрутка без переноса (120008.872054ms)
+✖ PAINT-04 исправление убирает устаревшие отметки в слое (120016.419221ms)
+✖ PAINT-04 Worker: отложенный ответ не откатывает свежую ревизию (120330.722431ms)
+✖ PAINT-04 Worker (настоящий): две правки без устаревшей диагностики (120363.159012ms)
+✖ PAINT-04 Worker: актуальная диагностика после двух правок (120011.457846ms)
+✖ PAINT-04 IME: композиция при открытой кареточной подсказке (90008.043166ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 0
+ℹ fail 10
+ℹ cancelled 9
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2134274.402261
+
+✖ failing tests:
+
+test at test/browser/incremental-editor-paint.test.mjs:334:5
+✖ PAINT-01 ~500 start: локальная правка ограничена окном (90157.116708ms)
+  'test timed out after 90000ms'
+
+test at test/browser/incremental-editor-paint.test.mjs:334:5
+✖ PAINT-01 ~500 middle: локальная правка ограничена окном (90007.732749ms)
+  'test timed out after 90000ms'
+
+test at test/browser/incremental-editor-paint.test.mjs:334:5
+✖ PAINT-01 ~500 end: локальная правка ограничена окном (90004.319916ms)
+  'test timed out after 90000ms'
+
+test at test/browser/incremental-editor-paint.test.mjs:334:5
+✖ PAINT-01 ~4800 start: локальная правка ограничена окном (120334.066887ms)
+  page.waitForFunction: Timeout 120000ms exceeded.
+      at waitEditorTopologyPublished (/workspace/test/browser/analysis-topology-readiness.mjs:27:14)
+      at openConfigure (/workspace/test/browser/incremental-editor-paint.test.mjs:64:9)
+      at async TestContext.<anonymous> (/workspace/test/browser/incremental-editor-paint.test.mjs:335:33) {
+    name: 'TimeoutError'
+  }
+
+test at test/browser/incremental-editor-paint.test.mjs:334:5
+✖ PAINT-01 ~4800 middle: локальная правка ограничена окном (120397.440388ms)
+  page.waitForFunction: Timeout 120000ms exceeded.
+      at waitEditorTopologyPublished (/workspace/test/browser/analysis-topology-readiness.mjs:27:14)
+      at openConfigure (/workspace/test/browser/incremental-editor-paint.test.mjs:64:9)
+      at async TestContext.<anonymous> (/workspace/test/browser/incremental-editor-paint.test.mjs:335:33) {
+    name: 'TimeoutError'
+  }
+
+test at test/browser/incremental-editor-paint.test.mjs:334:5
+✖ PAINT-01 ~4800 end: локальная правка ограничена окном (120357.969845ms)
+  page.waitForFunction: Timeout 120000ms exceeded.
+      at waitEditorTopologyPublished (/workspace/test/browser/analysis-topology-readiness.mjs:27:14)
+      at openConfigure (/workspace/test/browser/incremental-editor-paint.test.mjs:64:9)
+      at async TestContext.<anonymous> (/workspace/test/browser/incremental-editor-paint.test.mjs:335:33) {
+    name: 'TimeoutError'
+  }
+
+test at test/browser/incremental-editor-paint.test.mjs:415:1
+✖ PAINT-01 инкрементальный tokenize на среднем документе (90006.029708ms)
+  'test timed out after 90000ms'
+
+test at test/browser/incremental-editor-paint.test.mjs:436:1
+✖ PAINT-02 прокрутка, правка выше окна и переход по диагностике (120336.101972ms)
+  page.waitForFunction: Timeout 120000ms exceeded.
+      at waitEditorTopologyPublished (/workspace/test/browser/analysis-topology-readiness.mjs:27:14)
+      at openConfigure (/workspace/test/browser/incremental-editor-paint.test.mjs:64:9)
+      at async TestContext.<anonymous> (/workspace/test/browser/incremental-editor-paint.test.mjs:437:29) {
+    name: 'TimeoutError'
+  }
+
+test at test/browser/incremental-editor-paint.test.mjs:547:1
+✖ PAINT-02 длинный файл: диагностика вне видимого окна (120328.189137ms)
+  page.waitForFunction: Timeout 120000ms exceeded.
+      at waitEditorTopologyPublished (/workspace/test/browser/analysis-topology-readiness.mjs:27:14)
+      at openConfigure (/workspace/test/browser/incremental-editor-paint.test.mjs:64:9)
+      at async TestContext.<anonymous> (/workspace/test/browser/incremental-editor-paint.test.mjs:548:29) {
+    name: 'TimeoutError'
+  }
+
+test at test/browser/incremental-editor-paint.test.mjs:604:1
+✖ PAINT-02 переход из панели Сети к выходу порта (120331.814597ms)
+  page.waitForFunction: Timeout 120000ms exceeded.
+      at waitEditorTopologyPublished (/workspace/test/browser/analysis-topology-readiness.mjs:27:14)
+      at openConfigure (/workspace/test/browser/incremental-editor-paint.test.mjs:64:9)
+      at async TestContext.<anonymous> (/workspace/test/browser/incremental-editor-paint.test.mjs:605:29) {
+    name: 'TimeoutError'
+  }
+
+test at test/browser/incremental-editor-paint.test.mjs:708:1
+✖ PAINT-03 перенос 390 px: правка, смена wrap и откат (120436.604472ms)
+  page.waitForFunction: Timeout 120000ms exceeded.
+      at waitEditorTopologyPublished (/workspace/test/browser/analysis-topology-readiness.mjs:27:14)
+      at openConfigure (/workspace/test/browser/incremental-editor-paint.test.mjs:64:9)
+      at async TestContext.<anonymous> (/workspace/test/browser/incremental-editor-paint.test.mjs:709:29) {
+    name: 'TimeoutError'
+  }
+
+test at test/browser/incremental-editor-paint.test.mjs:792:1
+✖ PAINT-03 перенос 1440 px: длинная строка и выделение (120354.319762ms)
+  page.waitForFunction: Timeout 120000ms exceeded.
+      at waitEditorTopologyPublished (/workspace/test/browser/analysis-topology-readiness.mjs:27:14)
+      at openConfigure (/workspace/test/browser/incremental-editor-paint.test.mjs:64:9)
+      at async TestContext.<anonymous> (/workspace/test/browser/incremental-editor-paint.test.mjs:793:29) {
+    name: 'TimeoutError'
+  }
+
+test at test/browser/incremental-editor-paint.test.mjs:870:3
+✖ PAINT-03 390 px: горизонтальная прокрутка без переноса (120009.616638ms)
+  'test timed out after 120000ms'
+
+test at test/browser/incremental-editor-paint.test.mjs:870:3
+✖ PAINT-03 1440 px: горизонтальная прокрутка без переноса (120008.872054ms)
+  'test timed out after 120000ms'
+
+test at test/browser/incremental-editor-paint.test.mjs:923:1
+✖ PAINT-04 исправление убирает устаревшие отметки в слое (120016.419221ms)
+  'test timed out after 120000ms'
+
+test at test/browser/incremental-editor-paint.test.mjs:992:1
+✖ PAINT-04 Worker: отложенный ответ не откатывает свежую ревизию (120330.722431ms)
+  page.waitForFunction: Timeout 120000ms exceeded.
+      at waitEditorTopologyPublished (/workspace/test/browser/analysis-topology-readiness.mjs:27:14)
+      at openConfigure (/workspace/test/browser/incremental-editor-paint.test.mjs:64:9)
+      at async TestContext.<anonymous> (/workspace/test/browser/incremental-editor-paint.test.mjs:993:29) {
+    name: 'TimeoutError'
+  }
+
+test at test/browser/incremental-editor-paint.test.mjs:1068:1
+✖ PAINT-04 Worker (настоящий): две правки без устаревшей диагностики (120363.159012ms)
+  page.waitForFunction: Timeout 120000ms exceeded.
+      at waitEditorTopologyPublished (/workspace/test/browser/analysis-topology-readiness.mjs:27:14)
+      at openConfigure (/workspace/test/browser/incremental-editor-paint.test.mjs:64:9)
+      at async TestContext.<anonymous> (/workspace/test/browser/incremental-editor-paint.test.mjs:1069:29) {
+    name: 'TimeoutError'
+  }
+
+test at test/browser/incremental-editor-paint.test.mjs:1090:1
+✖ PAINT-04 Worker: актуальная диагностика после двух правок (120011.457846ms)
+  'test timed out after 120000ms'
+
+test at test/browser/incremental-editor-paint.test.mjs:1111:1
+✖ PAINT-04 IME: композиция при открытой кареточной подсказке (90008.043166ms)
+  'test timed out after 90000ms'

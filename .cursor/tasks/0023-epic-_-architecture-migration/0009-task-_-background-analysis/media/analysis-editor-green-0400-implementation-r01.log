@@ -1,0 +1,167 @@
+✔ реестр 0002 — analysis-graph.test.mjs в области network-panel (36.138001ms)
+✔ контроль заглушки — createAnalysisGraphPort бросает ANALYSIS_GRAPH_STUB_MARKER (0.406834ms)
+✔ BG-GRAPH.01 — провести через порт Analysis перестановки PUB-07 и перенос выхода с неизменным набором имён (29.297375ms)
+✔ BG-GRAPH.02 — переставить глобальных кандидатов с владельцем и без него, подтвердить rename блока (12.452625ms)
+✔ реестр 0002 — analysis-recovery.test.mjs в области network-panel (42.900583ms)
+✔ контроль заглушки — createAnalysisRecoveryHost бросает ANALYSIS_RECOVERY_STUB_MARKER (0.395625ms)
+✔ CUT-03.01 — DataCloneError и ошибка Worker: одно пересоздание, ready, новый эпизод (1.03425ms)
+✔ CUT-03.02 — двойной сбой до подтверждения: unavailable и main fallback 0 (0.433125ms)
+✔ CUT-03.03 — смена сессии B и отбрасывание чужих конвертов (0.642625ms)
+✔ реестр 0002 — analysis-controller.test.mjs в области network-panel (37.861959ms)
+✔ контроль заглушки — createAnalysisController бросает ANALYSIS_CONTROLLER_STUB_MARKER (0.370042ms)
+✔ CUT-01.01 — подтвердить A, B в 0 и C в 600; 1599 без heavy, 1600 один heavy; пробел сдвигает срок (1.267208ms)
+✔ CUT-01.02 — откат до срока отменяет heavy; позднее подтверждение — один расчёт актуального (0.522292ms)
+✔ CUT-01.03 — явный шаг до срока; смена раздела при pending; dispose (0.524167ms)
+✔ CUT-03.02 — рабочий режим без Worker: checkSection недоступен, main fallback 0 (1.326917ms)
+✔ mock Worker: check-section с задержкой доставляет позже (32.888ms)
+✔ mock Worker: reset отклоняет ожидающий ответ (0.340083ms)
+✔ mock Worker: dispose отклоняет ожидающий ответ (0.142ms)
+✔ mock Worker: checkSection не вызывает onResult (7.151167ms)
+✔ mock Worker: устаревший generation не применяется в редакторе (71.923167ms)
+✔ mock Worker: запоздавший ответ после reset отклоняется (37.39775ms)
+✔ checkSection: пропущенная запятая и восстановление (1.15175ms)
+✔ checkSection: удаление скобки и восстановление (4.170209ms)
+✔ редактор с Worker-host не дублирует checkConfiguration при правке (31.781208ms)
+✔ CUT-03.02 — явный sync: host без Worker проверяет раздел локально (не рабочий режим) (0.667333ms)
+✔ редактор с Worker-host: пробел не вызывает checkConfiguration (21.694125ms)
+✔ inspected без сериализации содержит contextAt и не клонируется (10.718708ms)
+✔ serializableInspected клонируется structuredClone (5.861208ms)
+✔ checked без сериализации содержит contextAt и не клонируется (1.274375ms)
+✔ serializableChecked клонируется structuredClone (3.018333ms)
+✔ serializableChecked сохраняет referenced как массив имён сетей (3.425042ms)
+✔ Worker check-section отдаёт cloneable checked (128.332583ms)
+✔ Worker inspect-project отдаёт cloneable inspected (124.766459ms)
+✔ CUT-03.01 — DataCloneError при inspect-project: пересоздание без main fallback (0.837834ms)
+✔ host: reset во время inspectProject не вызывает inspect на главном потоке (1.685083ms)
+✔ CUT-03.02 — ошибка Worker при schedule: unavailable, main fallback 0 (0.605792ms)
+ℹ tests 36
+ℹ suites 0
+ℹ pass 36
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1569.656751
+✔ BG-01: лёгкий ввод без inspectSectionsWork и recalc (894.340542ms)
+✔ BG-02: debounce порта — один recalc; возврат отменяет тяжёлый запуск (14087.048214ms)
+✔ BG-03: опубликованный план совпадает с полным previewSectionWires (9715.149254ms)
+✔ BG-04: незавершённый порт не обнуляет панель до валидной правки (10939.950172ms)
+✔ BG-05: step без debounce и смена раздела при pending (616.503125ms)
+✔ метки видны только во время прогона и не попадают в текст (1389.419959ms)
+✔ запуск, шаг и отказ ошибочной схемы (701.022459ms)
+✔ редактор подсвечивает слова конфигурации и пути сигналов (359.60075ms)
+✔ код и таблица не растягивают документ на контрольных ширинах (363.672375ms)
+✔ инспектор справа прокручивает секции и не забирает фокус (10621.859296ms)
+✔ станция публикует присутствие и снимает его на следующем шаге (752.559708ms)
+✔ корень показывает редактор, прогон и две сети одного сигнала (3515.318377ms)
+✔ ошибка открывает место в тексте, черновик возвращается со страницы событий (1543.159626ms)
+✔ набор в незаконченном тексте принимает подсказку у каретки (2672.802418ms)
+✔ каретка обновляет путь и знаки при вводе и удалении (1457.009417ms)
+✔ сетевое имя завершается по Esc, Tab и клику без чужой подсказки (914.848667ms)
+✔ структурная вставка ведёт от класса к полю, значению и вложенности (2041.616583ms)
+✔ форматирование, Tab и история действуют только в документе (965.209625ms)
+✔ компактное форматирование, каретка и маркер на обоих адресах (1090.224375ms)
+✔ иконки отмены и повтора, tooltip и область хоткеев (2760.522418ms)
+✔ ошибка запуска подчёркивается и уходит после исправления (3021.08496ms)
+✔ номера строк прокручиваются вместе с кодом (5028.31996ms)
+✔ ширина gutter зависит от числа цифр и не от stage (1247.394417ms)
+✔ подсказка форматирования живёт в руководстве, не в статусе (480.595709ms)
+✔ статус собирает проверку, список и остановку (6334.395753ms)
+✔ кнопка форматирования и меню диагностики (1265.237459ms)
+✔ превью вложенной конфигурации без фигурных скобок не меняет вставку (382.173167ms)
+✔ подчёркивание остаётся на значении и снимается со старой revision (315.487625ms)
+✔ каноническое форматирование, один undo и узкая ширина (765.673417ms)
+✔ структурный ввод схемы: скобки, Enter, вставка и сценарий (588.266167ms)
+✔ продолжение поля открывает подсказки, последнее поле и ошибка блока видны (1732.407543ms)
+✔ запятая после wooden_chest открывает constant без дубля (318.315833ms)
+✔ счётчик, скобка пропуска и курсор без выделения блока (1510.057251ms)
+✔ одноимённые crude-oil различимы в таблице, фильтре и шаге назад (768.7245ms)
+✔ подготовка прогона прерывается паузой, документация и Back не продолжают шаги (3124.005877ms)
+@@PAINT01@@{"label":"~500","place":"start","budget":79,"identityReuse":42,"viewportSpan":43,"before":{"liveRows":43,"paintLines":43,"tokenLines":500,"gutterLiveRows":43,"viewportFrom":0,"viewportTo":42},"after":{"liveRows":43,"paintLines":43,"tokenLines":3,"gutterLiveRows":43,"viewportFrom":0,"viewportTo":42}}
+✔ PAINT-01 ~500 start: локальная правка ограничена окном (858.514667ms)
+@@PAINT01@@{"label":"~500","place":"middle","budget":91,"identityReuse":54,"viewportSpan":55,"before":{"liveRows":55,"paintLines":55,"tokenLines":500,"gutterLiveRows":55,"viewportFrom":230,"viewportTo":284},"after":{"liveRows":55,"paintLines":55,"tokenLines":3,"gutterLiveRows":55,"viewportFrom":230,"viewportTo":284}}
+✔ PAINT-01 ~500 middle: локальная правка ограничена окном (757.525875ms)
+@@PAINT01@@{"label":"~500","place":"end","budget":78,"identityReuse":41,"viewportSpan":42,"before":{"liveRows":42,"paintLines":42,"tokenLines":500,"gutterLiveRows":42,"viewportFrom":458,"viewportTo":499},"after":{"liveRows":42,"paintLines":42,"tokenLines":3,"gutterLiveRows":42,"viewportFrom":458,"viewportTo":499}}
+✔ PAINT-01 ~500 end: локальная правка ограничена окном (758.016042ms)
+@@PAINT01@@{"label":"~4800","place":"start","budget":81,"identityReuse":42,"viewportSpan":43,"before":{"liveRows":45,"paintLines":45,"tokenLines":4801,"gutterLiveRows":45,"viewportFrom":0,"viewportTo":44},"after":{"liveRows":43,"paintLines":43,"tokenLines":3,"gutterLiveRows":43,"viewportFrom":0,"viewportTo":42}}
+✔ PAINT-01 ~4800 start: локальная правка ограничена окном (2595.596084ms)
+@@PAINT01@@{"label":"~4800","place":"middle","budget":93,"identityReuse":54,"viewportSpan":55,"before":{"liveRows":57,"paintLines":57,"tokenLines":4801,"gutterLiveRows":57,"viewportFrom":2380,"viewportTo":2436},"after":{"liveRows":55,"paintLines":55,"tokenLines":3,"gutterLiveRows":55,"viewportFrom":2380,"viewportTo":2434}}
+✔ PAINT-01 ~4800 middle: локальная правка ограничена окном (2526.154418ms)
+@@PAINT01@@{"label":"~4800","place":"end","budget":80,"identityReuse":43,"viewportSpan":44,"before":{"liveRows":44,"paintLines":44,"tokenLines":4801,"gutterLiveRows":44,"viewportFrom":4757,"viewportTo":4800},"after":{"liveRows":44,"paintLines":44,"tokenLines":3,"gutterLiveRows":44,"viewportFrom":4757,"viewportTo":4800}}
+✔ PAINT-01 ~4800 end: локальная правка ограничена окном (2449.024626ms)
+✔ PAINT-01 инкрементальный tokenize на среднем документе (374.580083ms)
+✔ PAINT-02 прокрутка, правка выше окна и переход по диагностике (1811.997417ms)
+✔ PAINT-02 длинный файл: диагностика вне видимого окна (1371.510209ms)
+✔ PAINT-02 переход из панели Сети к выходу порта (16754.969633ms)
+✔ PAINT-03 перенос 390 px: правка, смена wrap и откат (911.662208ms)
+✔ PAINT-03 перенос 1440 px: длинная строка и выделение (855.28525ms)
+✔ PAINT-03 390 px: горизонтальная прокрутка без переноса (414.792042ms)
+✔ PAINT-03 1440 px: горизонтальная прокрутка без переноса (437.793625ms)
+✖ PAINT-04 исправление убирает устаревшие отметки в слое (791.326042ms)
+✖ PAINT-04 Worker: отложенный ответ не откатывает свежую ревизию (23948.724761ms)
+✔ PAINT-04 Worker (настоящий): две правки без устаревшей диагностики (411.81325ms)
+✔ PAINT-04 Worker: актуальная диагностика после двух правок (393.470958ms)
+✔ PAINT-04 IME: композиция при открытой кареточной подсказке (417.221959ms)
+✔ односекционный редактор очищает сброс и правку к виду до запуска (8231.577837ms)
+✔ ввод без фокуса остаётся в истории и диагностике (803.2845ms)
+✔ многосекционный прогон очищается тем же способом (1162.5125ms)
+✔ реестр 0002 — analysis-ready.test.mjs в области network-panel (89.78175ms)
+✔ контроль заглушки — createAnalysisEditorBridge бросает ANALYSIS_EDITOR_BRIDGE_STUB_MARKER (0.448542ms)
+✔ BG-READY.01 — открыть / и configure, старый ответ не завершает ожидание (2919.854293ms)
+✔ BG-READY.02 — debounce 1000 и 0 мс: режимы различены, не planner recalc (1838.019084ms)
+✔ реестр 0002 — analysis-worker.test.mjs в области network-panel (67.538167ms)
+✔ контроль заглушки — createAnalysisEditorBridge бросает ANALYSIS_EDITOR_BRIDGE_STUB_MARKER (0.598875ms)
+✔ CUT-02.01 — Chromium без fast изменить реальный порт; Worker, ID и единая ревизия (2476.201835ms)
+✖ CUT-02.02 — незавершённый порт: связь сохранена до валидной правки (7251.236087ms)
+✔ CUT-02.03 — две быстрые правки с Worker: PAINT-04 не откатывает свежую ревизию (4003.507501ms)
+ℹ tests 66
+ℹ suites 0
+ℹ pass 63
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 184105.855541
+
+✖ failing tests:
+
+test at test/browser/incremental-editor-paint.test.mjs:923:1
+✖ PAINT-04 исправление убирает устаревшие отметки в слое (791.326042ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///workspace/test/browser/incremental-editor-paint.test.mjs:978:12)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/browser/incremental-editor-paint.test.mjs:992:1
+✖ PAINT-04 Worker: отложенный ответ не откатывает свежую ревизию (23948.724761ms)
+  page.waitForFunction: Timeout 23500ms exceeded.
+      at TestContext.<anonymous> (/workspace/test/browser/incremental-editor-paint.test.mjs:1026:16) {
+    name: 'TimeoutError'
+  }
+
+test at test/integration/analysis-worker.test.mjs:96:1
+✖ CUT-02.02 — незавершённый порт: связь сохранена до валидной правки (7251.236087ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  '' !== 'Код проверен'
+  
+      at TestContext.<anonymous> (file:///workspace/test/integration/analysis-worker.test.mjs:121:12)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: 'Код проверен',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

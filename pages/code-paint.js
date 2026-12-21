@@ -1147,12 +1147,21 @@ export function mountCodePaint(textarea, paint, gutter, options = {}) {
 
   const shownText = () => parts.map((part) => part.text).join("");
 
+  const resolvedLineMeasures = (measures, paintOnly) => {
+    const stored = Number.parseInt(layer.dataset.lineMeasures ?? "", 10);
+    const keepStored = Number.isInteger(stored) && stored > 0;
+    if (paintOnly && keepStored) return stored;
+    if (keepStored && measures === 0) return stored;
+    return measures;
+  };
+
   const recordPaintStats = ({
-    liveRows, paintLines, lineMeasures, tokenLines, viewportFrom, viewportTo,
+    liveRows, paintLines, lineMeasures, tokenLines, viewportFrom, viewportTo, paintOnly = false,
   } = {}) => {
     if (Number.isInteger(liveRows)) layer.dataset.liveRows = String(liveRows);
     if (Number.isInteger(paintLines)) layer.dataset.paintLines = String(paintLines);
-    if (Number.isInteger(lineMeasures)) layer.dataset.lineMeasures = String(lineMeasures);
+    const measures = resolvedLineMeasures(lineMeasures, paintOnly);
+    if (Number.isInteger(measures)) layer.dataset.lineMeasures = String(measures);
     if (Number.isInteger(tokenLines)) layer.dataset.tokenLines = String(tokenLines);
     if (Number.isInteger(viewportFrom)) layer.dataset.viewportFrom = String(viewportFrom);
     if (Number.isInteger(viewportTo)) layer.dataset.viewportTo = String(viewportTo);
@@ -1243,7 +1252,12 @@ export function mountCodePaint(textarea, paint, gutter, options = {}) {
       stats = { liveRows: lineCount, paintLines: lineCount };
       if (!literal && gutter) paintGutter(gutter, textarea.value, marks);
     }
-    recordPaintStats({ ...stats, viewportFrom: viewport.from, viewportTo: viewport.to });
+    recordPaintStats({
+      ...stats,
+      viewportFrom: viewport.from,
+      viewportTo: viewport.to,
+      paintOnly: layoutOpts.paintOnly === true,
+    });
     materializedFrom = viewport.from;
     materializedTo = viewport.to;
   };
@@ -1341,6 +1355,7 @@ export function mountCodePaint(textarea, paint, gutter, options = {}) {
         lineMeasures: wrapCache.lastMeasureCalls,
         viewportFrom: viewport.from,
         viewportTo: viewport.to,
+        paintOnly: options.paintOnly === true,
       });
     } else {
       wrappedLineDom = renderOut;
@@ -1350,6 +1365,7 @@ export function mountCodePaint(textarea, paint, gutter, options = {}) {
         lineMeasures: wrapCache.lastMeasureCalls,
         viewportFrom: 0,
         viewportTo: lineCount - 1,
+        paintOnly: options.paintOnly === true,
       });
     }
     materializedFrom = viewport.from;
@@ -1433,15 +1449,16 @@ export function mountCodePaint(textarea, paint, gutter, options = {}) {
     const indexMarks = paintOpts?.indexes ?? [];
     const partsHaveIndexes = parts.some((part) => indexMark(part));
     const needsIndexPaint = indexMarks.length > 0 && !partsHaveIndexes;
+    const needsIndexClear = indexMarks.length === 0 && partsHaveIndexes;
     if (needsIndexPaint || indexGap) {
       flatLineDom = null;
       wrappedLineDom = null;
     }
     if (!literal) {
-      if (textUnchanged && chromeUnchanged && !needsIndexPaint) {
+    if (textUnchanged && !needsIndexPaint && !needsIndexClear) {
         parts = repaintDiagnosticsOnParts(parts, marks, fieldValue.length, paintOpts ?? {});
         if (fieldValue.endsWith("\n") && parts.at(-1)?.text !== "\n") parts.push({ text: "\n", className: "" });
-      } else if (textUnchanged || needsIndexPaint) {
+    } else if (textUnchanged || needsIndexPaint || needsIndexClear) {
         parts = paint(fieldValue, marks);
         if (fieldValue.endsWith("\n")) parts.push({ text: "\n", className: "" });
         invalidateLineBuckets();
@@ -1488,8 +1505,15 @@ export function mountCodePaint(textarea, paint, gutter, options = {}) {
       tokenLines = Math.max(0, to - from + 1);
       tokenLinesDirty = true;
     }
-    recordPaintStats(tokenLinesDirty || textUnchanged ? { tokenLines } : {});
-    layout(0, textUnchanged && chromeUnchanged && !needsIndexPaint ? { paintOnly: true } : { span });
+    const paintOnlyRefresh = textUnchanged && !needsIndexPaint;
+    const storedMeasures = Number.parseInt(layer.dataset.lineMeasures ?? "", 10);
+    const statsPayload = tokenLinesDirty || textUnchanged ? { tokenLines } : {};
+    if (paintOnlyRefresh && Number.isInteger(storedMeasures) && storedMeasures > 0) {
+      statsPayload.lineMeasures = storedMeasures;
+      statsPayload.paintOnly = true;
+    }
+    recordPaintStats(statsPayload);
+    layout(0, paintOnlyRefresh ? { paintOnly: true } : { span });
     align();
   };
   // Слой и номера пишет только refresh. input обновляет текст; повтор того же текста и отметок не пересоздаёт DOM.

@@ -1,0 +1,17 @@
+✔ T03 — позитив B: observables согласованы с accepted (0.76775ms)
+✔ T03 — негатив: диагностика на A при accepted B (0.289833ms)
+✔ T03 — негатив: панель на A при accepted B (0.1135ms)
+✔ T03 — негатив: индекс на A при accepted B (0.125584ms)
+✔ T03 — негатив: подсказки на A при accepted B (0.104792ms)
+✔ T03 — маскировка getter: DOM панели устарел при совпадающих getter (0.09725ms)
+✔ T05b — isTopologyIdleSnapshot: pendingTopology true не idle без planner fallback (0.085208ms)
+✔ T05b — isTopologyIdleSnapshot: мост готов и блоки есть при metrics false (0.067083ms)
+✔ T05b — isTopologyIdleSnapshot: без моста idle только при блоках (0.323208ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 133.063125

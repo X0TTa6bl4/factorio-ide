@@ -1,0 +1,38 @@
+✔ реестр 0002 — analysis-ready.test.mjs в области network-panel (137.440834ms)
+✔ контроль заглушки — createAnalysisEditorBridge бросает ANALYSIS_EDITOR_BRIDGE_STUB_MARKER (0.488375ms)
+✖ BG-READY.01 — открыть / и configure, старый ответ не завершает ожидание (158720.779655ms)
+✔ BG-READY.02 — debounce 1000 и 0 мс: режимы различены, не planner recalc (16700.709257ms)
+✔ BG-READY.I06 — журнал dual-probe pending (8333.659046ms)
+✔ BG-READY.I06 — корень: без draftKey pathname схема не подхватывается (1767.876084ms)
+✔ реестр 0002 — analysis-worker.test.mjs в области network-panel (64.967709ms)
+✔ контроль заглушки — createAnalysisEditorBridge бросает ANALYSIS_EDITOR_BRIDGE_STUB_MARKER (0.470917ms)
+✖ CUT-02.01 — Chromium без fast изменить реальный порт; Worker, ID и единая ревизия (19474.419967ms)
+✔ CUT-02.02 — незавершённый порт: связь сохранена до валидной правки (20770.546842ms)
+✔ CUT-02.03 — две быстрые правки с Worker: PAINT-04 не откатывает свежую ревизию (17361.565425ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 9
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 243933.919902
+
+✖ failing tests:
+
+test at test/integration/analysis-ready.test.mjs:72:1
+✖ BG-READY.01 — открыть / и configure, старый ответ не завершает ожидание (158720.779655ms)
+  page.waitForFunction: Timeout 150000ms exceeded.
+      at waitFreshAcceptedPublication (/workspace/test/fixtures/analysis-ready/harness.mjs:200:14)
+      at TestContext.<anonymous> (/workspace/test/integration/analysis-ready.test.mjs:104:13) {
+    name: 'TimeoutError'
+  }
+
+test at test/integration/analysis-worker.test.mjs:80:1
+✖ CUT-02.01 — Chromium без fast изменить реальный порт; Worker, ID и единая ревизия (19474.419967ms)
+  Error: диагностика editor.revision ≠ accepted sourceRevision: {"observed":"2","acceptedSourceRevision":"2\u0000s1\u0000[{\"id\":\"s1\",\"name\":\"Main\",\"path\":\"Main\"}]\u00001","kind":"ok"}
+      at assertSurfacesAligned (file:///workspace/test/fixtures/analysis-worker/harness.mjs:278:11)
+      at readRevisionUnity (file:///workspace/test/fixtures/analysis-worker/harness.mjs:239:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/analysis-worker.test.mjs:102:19)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)

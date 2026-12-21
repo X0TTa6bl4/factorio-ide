@@ -1,0 +1,26 @@
+=== BG-01 ===
+✔ BG-01: лёгкий ввод без inspectSectionsWork и recalc (1138.856834ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1645.495626
+=== BG-02 ===
+✖ test/browser/background-project-analysis.test.mjs (18722.865634ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 18737.940468
+
+✖ failing tests:
+
+test at test/browser/background-project-analysis.test.mjs:1:1
+✖ test/browser/background-project-analysis.test.mjs (18722.865634ms)
+  'test failed'

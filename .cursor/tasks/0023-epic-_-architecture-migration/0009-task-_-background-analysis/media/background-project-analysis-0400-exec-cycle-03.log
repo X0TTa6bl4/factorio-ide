@@ -1,0 +1,55 @@
+✖ BG-01: лёгкий ввод без inspectSectionsWork и recalc (120522.086637ms)
+✖ BG-02: debounce порта — один recalc; возврат отменяет тяжёлый запуск (120414.321054ms)
+✖ BG-03: опубликованный план совпадает с полным previewSectionWires (120372.372846ms)
+✖ BG-04: незавершённый порт не обнуляет панель до валидной правки (120357.70539ms)
+✖ BG-05: step без debounce и смена раздела при pending (120769.70468ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 0
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 602939.416649
+
+✖ failing tests:
+
+test at test/browser/background-project-analysis.test.mjs:198:1
+✖ BG-01: лёгкий ввод без inspectSectionsWork и recalc (120522.086637ms)
+  Error: page.waitForFunction: Timeout 120000ms exceeded. lastOpenProbe={"stepDisabled":false,"pending":false,"bridgeInstalled":false,"bridgeReady":null,"accepted":null,"blocks":1}
+      at openDraft (file:///workspace/test/browser/background-project-analysis.test.mjs:75:11)
+      at async TestContext.<anonymous> (file:///workspace/test/browser/background-project-analysis.test.mjs:202:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+
+test at test/browser/background-project-analysis.test.mjs:251:1
+✖ BG-02: debounce порта — один recalc; возврат отменяет тяжёлый запуск (120414.321054ms)
+  Error: page.waitForFunction: Timeout 120000ms exceeded. lastOpenProbe={"stepDisabled":false,"pending":false,"bridgeInstalled":false,"bridgeReady":null,"accepted":null,"blocks":1}
+      at openDraft (file:///workspace/test/browser/background-project-analysis.test.mjs:75:11)
+      at async TestContext.<anonymous> (file:///workspace/test/browser/background-project-analysis.test.mjs:255:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/browser/background-project-analysis.test.mjs:322:1
+✖ BG-03: опубликованный план совпадает с полным previewSectionWires (120372.372846ms)
+  Error: page.waitForFunction: Timeout 120000ms exceeded. lastOpenProbe={"stepDisabled":false,"pending":false,"bridgeInstalled":false,"bridgeReady":null,"accepted":null,"blocks":1}
+      at openDraft (file:///workspace/test/browser/background-project-analysis.test.mjs:75:11)
+      at async TestContext.<anonymous> (file:///workspace/test/browser/background-project-analysis.test.mjs:326:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/browser/background-project-analysis.test.mjs:377:1
+✖ BG-04: незавершённый порт не обнуляет панель до валидной правки (120357.70539ms)
+  Error: page.waitForFunction: Timeout 120000ms exceeded. lastOpenProbe={"stepDisabled":false,"pending":false,"bridgeInstalled":false,"bridgeReady":null,"accepted":null,"blocks":1}
+      at openDraft (file:///workspace/test/browser/background-project-analysis.test.mjs:75:11)
+      at async TestContext.<anonymous> (file:///workspace/test/browser/background-project-analysis.test.mjs:381:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/browser/background-project-analysis.test.mjs:416:1
+✖ BG-05: step без debounce и смена раздела при pending (120769.70468ms)
+  Error: page.waitForFunction: Timeout 120000ms exceeded. lastOpenProbe={"stepDisabled":false,"pending":false,"bridgeInstalled":false,"bridgeReady":null,"accepted":null,"blocks":1}
+      at openDraft (file:///workspace/test/browser/background-project-analysis.test.mjs:75:11)
+      at async TestContext.<anonymous> (file:///workspace/test/browser/background-project-analysis.test.mjs:420:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)

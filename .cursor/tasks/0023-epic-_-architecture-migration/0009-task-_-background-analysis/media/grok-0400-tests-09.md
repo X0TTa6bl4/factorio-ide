@@ -1,0 +1,11 @@
+# Grok: TESTS 09 — 0023/0009/0400
+- **Задание:** `0400-editor-worker.md` · **Этап:** tests · **Индекс:** 09 · **Вердикт:** CHANGES_REQUIRED · **Объём:** повтор после tests-08
+- **Предыдущая сводка:** [grok-0400-tests-08.md](./grok-0400-tests-08.md) · preview review=9 sha256=`3073b53b5267f3f90e4245f013a10768183595265fbda9daf2fee9e0cb3cccc1` count=17
+- **Доказательства:** [0400-tests-evidence-rev09.md](./0400-tests-evidence-rev09.md) · `consumer-surfaces-dom.mjs` · `harness.mjs` · unit/integration · [analysis-worker-0400-tests-rev09.log](./analysis-worker-0400-tests-rev09.log) 9/9
+
+## Блокеры
+
+1. **0400-T03** · `CUT-02.01` · `assertSurfacesAligned` / `readConsumerDomSnapshot` / четыре `tamper*DomStale` · критерий CUT-02.01 и «Наблюдение за применением»  
+   Ложный журнал снят, панель после B требует сеть `red_9`. Для этой фикстуры A=`red_1` и B=`red_9` диагностика валидной схемы остаётся `kind=ok`, пустые `items`, summary «Код проверен»; подсказки на `Signal.Signals` в A и B содержат `signal_clock`. Задача: пустой список ошибок ревизию не подтверждает; при одинаковом видимом результате нужно наблюдение в точке потребления (`renderStatus`, `editor.suggestions`). Сейчас успех диагностики — непустой summary; успех подсказок — наличие `signal_clock`. Контрпример grok-08 сохраняется: панель уже B, диагностика и подсказки ещё на данных A — `assertSurfacesAligned` проходит, CUT-02.01 GREEN. Индекс: `wire` копируется из текста `#document`, `jumps` — из тех же panel jumps; `index.wire !== wire` на Chromium недостижим; `activeCombinatorIndex` и якорь на строке не читаются; badge проверяется только если список непуст и только `badges[0]`. Chromium-негативы портят DOM (`red_1` в inject, `STALE_INDEX`, `Signal.Signals.STALE`) и не оставляют потребителя на данных A. `assert.throws` без сверки сообщения.  
+   **Сначала:** для диагностики и подсказок зафиксировать публикацию/данные, которые взяли `renderStatus` и `editor.suggestions`; падение, если набор A при уже принятой B. Индекс читать из карты комбинаторов и позиции метки, не из текста и panel jumps. Негативы: по очереди оставить одного потребителя на A.  
+   **Проверка:** контроль B успешен; четыре Chromium-отказа, когда только диагностика, только подсказки, только индекс или только панель остаются на A, в том числе при валидном «Код проверен» и `signal_clock` в меню.

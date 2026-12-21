@@ -1,0 +1,18 @@
+✔ T03 — позитив B: контент согласован с wire и accepted (1.235959ms)
+✔ T03 — негатив unit: диагностика DOM ≠ renderStatus journal (0.395083ms)
+✔ T03 — негатив unit: панель без red_9 (0.123709ms)
+✔ T03 — негатив unit: индекс journalMark ≠ B (0.116625ms)
+✔ T03 — негатив unit: подсказки без red_9 (0.281ms)
+✔ T03 — контрпример grok-08/10: panel B, hints red_1 (0.11925ms)
+✔ T03 — пустая запись wire oracle запрещает успех (0.261333ms)
+✔ T05b — isTopologyIdleSnapshot: pendingTopology true не idle (0.103792ms)
+✔ T05b — isTopologyIdleSnapshot: мост готов при metrics false (0.340333ms)
+✔ T03 — observableAnalysisRevisions включает renderStatusMark (0.371125ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 180.806583

@@ -1,0 +1,4 @@
+✔ реестр 0002 — analysis-worker.test.mjs в области network-panel (308.931292ms)
+✔ контроль заглушки — createAnalysisEditorBridge бросает ANALYSIS_EDITOR_BRIDGE_STUB_MARKER (0.617375ms)
+✖ CUT-02.01 — Chromium без fast изменить реальный порт; Worker, ID и единая ревизия (120395.47668ms)
+✖ CUT-02.02 — незавершённый порт: связь сохранена до валидной правки (120305.25993ms)

@@ -7,6 +7,7 @@ import { createRequire } from "node:module";
 import { startServer } from "../../dev/server.mjs";
 import { draftStorageKey } from "../../src/draft-store.js";
 import { fastAnalysisInitScript } from "./fast-analysis-hooks.mjs";
+import { waitEditorTopologyPublished } from "./analysis-topology-readiness.mjs";
 
 const require = createRequire(process.env.F_LOGIC_DEV_PACKAGE ?? "/opt/f-logic-dev/package.json");
 const { chromium } = require("playwright");
@@ -92,8 +93,8 @@ async function openEditor() {
   await page.locator("#document").waitFor();
   await page.locator("[data-section-name]").waitFor();
   await page.waitForFunction(() => document.querySelector("#document-state")?.textContent === "Код проверен"
-    && document.querySelector("#step")?.disabled === false
-    && Boolean(document.__topologyPlanner?.current));
+    && document.querySelector("#step")?.disabled === false);
+  await waitEditorTopologyPublished(page, 90_000);
   return { context, page, errors };
 }
 

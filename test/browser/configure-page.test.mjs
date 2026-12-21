@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createRequire } from "node:module";
 import { startServer } from "../../dev/server.mjs";
+import { waitEditorTopologyPublished } from "./analysis-topology-readiness.mjs";
 import { chooseSelect } from "./choose-select.mjs";
 import { fastAnalysisInitScript } from "./fast-analysis-hooks.mjs";
 
@@ -67,7 +68,7 @@ async function openConfigure(width = 1280, pathname = "/factorio-ide/pages/confi
     && document.querySelector("#tick-value")?.textContent === "—"
     && document.querySelector("#step")?.disabled === false);
   if (topology) {
-    await page.waitForFunction(() => Boolean(document.__topologyPlanner?.current), { timeout: 90_000 });
+    await waitEditorTopologyPublished(page, 90_000);
   }
   return { page, context, errors };
 }
