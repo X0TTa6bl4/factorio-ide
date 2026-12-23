@@ -1,0 +1,9 @@
+=== runner-acceptance --list ===
+f-logic: лимит запуска 120 с, затем до 10 с на остановку
+test/integration/runner-acceptance.test.mjs
+=== analysis-draft --list ===
+f-logic: лимит запуска 120 с, затем до 10 с на остановку
+test/integration/analysis-draft.test.mjs
+=== analysis-budget --list ===
+f-logic: лимит запуска 120 с, затем до 10 с на остановку
+test/performance/analysis-budget.test.mjs

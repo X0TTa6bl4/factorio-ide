@@ -1,0 +1,7 @@
+STAND-0400 iter 3
+pwd=/workspace (контейнер f-logic-dev, см. topology-debounce-iter3.log)
+reps=2
+fixtureScheme=manyConstants(30)
+сверка с 0401/tests/manifest.json: topology-debounce-timing.mjs был bb9d413f…; после правок (query + draft-storage-key helper) — новый хеш в preview review 3
+журнал: topology-debounce-iter3.log
+режимы: space@1000/0, port@1000/0 — все ok reps=2

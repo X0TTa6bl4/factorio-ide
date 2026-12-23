@@ -1,0 +1,88 @@
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+RUN-F4 child journal
+test/module/workspace.test.mjs	реестр 0002 — workspace.test.mjs зарегистрирован в области network-panel	pass
+test/module/workspace.test.mjs	WS-01.01 — два подписчика на A/r1, r2 дважды, отписка, r3	pass
+test/module/workspace.test.mjs	WS-01.02 — два чтения без порта и неизменяемый снимок	pass
+test/module/workspace.test.mjs	WS-02.01 — раздел сохраняет сессию, принятые open/import/clear создают новую	pass
+test/module/workspace.test.mjs	WS-02.02 — после B отклонить ответ и команду A, отказ порта не меняет раздел	pass
+test/module/workspace.test.mjs	WS-03.01 — R/tick2/order8: принять back 1/9 и отклонить повтор 2/8	pass
+test/module/workspace.test.mjs	WS-03.02 — после правки доставить 10 из R, затем новый прогон и сброс	pass
+test/module/workspace.test.mjs	WS-04.01 — несовместимый анализ при том же тексте не заменяет подтверждённый	pass
+test/module/workspace.test.mjs	WS-04.02 — ошибка порта, затем актуальный индекс при прежнем графе	pass
+test/module/workspace.test.mjs	WS-05.01 — на A/v10 две дельты, открыть B, доставить снимок и дельту A	pass
+test/module/workspace.test.mjs	WS-05.02 — дважды доставить первый подтверждённый снимок B	pass
+test/unit/smoke.test.mjs	smoke-модуль возвращает маркер	pass
+test/unit/smoke.test.mjs	статические страницы не требуют Node, Playwright и прикладного сервера	pass
+ℹ tests 13
+ℹ pass 13
+ℹ fail 0
+RUN-F7 empty-e2e journal
+✔ RUN-F7 — якорный unit-контроль (0.546042ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 52.979041
+RUN-F8 pass journal
+✔ RUN-F8 — первый e2e в полном наборе (0.502292ms)
+ℹ tests 2
+✔ RUN-05.01 — сверить реестр 0001 с --list и журналами наборов (2.818875ms)
+✔ RUN-05.02 — c8, структура UI и снимок media без вложенного test:full (0.541584ms)
+✔ RUN-F4 — полный набор без фикстур (481.7785ms)
+✔ RUN-F7 — отсутствующий и пустой E2E (288.379292ms)
+✔ RUN-F8 — первый E2E попадает в полный запуск (513.239291ms)
+✖ RUN-F9 — ошибка обхода не скрывается (242.946792ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 5
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1594.280626
+
+✖ failing tests:
+
+test at test/integration/runner-acceptance.test.mjs:396:1
+✖ RUN-F9 — ошибка обхода не скрывается (242.946792ms)
+  AssertionError [ERR_ASSERTION]: RUN-F9 RED: пустой обязательный состав должен фиксироваться как молчаливый успех до IMPLEMENTATION 0404: ✔ test/browser/playwright-test-setup.mjs (22.752333ms)
+  ℹ tests 1
+  ℹ suites 0
+  ℹ pass 1
+  ℹ fail 0
+  ℹ cancelled 0
+  ℹ skipped 0
+  ℹ todo 0
+  ℹ duration_ms 38.734625
+  ----------------|---------|----------|---------|---------|-------------------
+  File            | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+  ----------------|---------|----------|---------|---------|-------------------
+  All files       |       0 |        0 |       0 |       0 |                   
+   sample         |       0 |        0 |       0 |       0 |                   
+    executed.js   |       0 |        0 |       0 |       0 | 1-3               
+    unexecuted.js |       0 |        0 |       0 |       0 | 1-3               
+   smoke          |       0 |        0 |       0 |       0 |                   
+    app.js        |       0 |        0 |       0 |       0 | 1-3               
+  ----------------|---------|----------|---------|---------|-------------------
+  
+  
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///workspace/test/integration/runner-acceptance.test.mjs:416:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

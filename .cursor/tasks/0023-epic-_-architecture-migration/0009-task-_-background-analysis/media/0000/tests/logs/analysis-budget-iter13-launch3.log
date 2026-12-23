@@ -1,0 +1,58 @@
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✔ реестр 0002 — analysis-budget.test.mjs в области network-panel (199.022959ms)
+✖ CUT-06.01 — контроль счётчиков на 1 и 1000 сетях (1087.788168ms)
+✖ CUT-06.02 — пробел, каретка и повторный render (20381.048008ms)
+✖ CUT-06.03 — открытие, структурная правка и тяжёлый ответ (641.204834ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 1
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 22770.394135
+
+✖ failing tests:
+
+test at test/performance/analysis-budget.test.mjs:153:1
+✖ CUT-06.01 — контроль счётчиков на 1 и 1000 сетях (1087.788168ms)
+  Error: эталон: операция полного ключа не привязана; штатный inspect-project не исполняет wireGraphKey (загружены: /factorio-ide/src/config-analysis-worker.js, /factorio-ide/src/config-analysis-transfer.js, /factorio-ide/src/section-compile.js, /factorio-ide/src/config-check.js, /factorio-ide/src/combinator-index.js, /factorio-ide/src/compare.js, /factorio-ide/src/editor-topology.js, /factorio-ide/src/config-incremental.js, /factorio-ide/src/signal-contributors.js, /factorio-ide/src/circuit.js, /factorio-ide/src/errors.js, /factorio-ide/src/json-value.js, /factorio-ide/src/event-addresses.js, /factorio-ide/src/event-script.js, /factorio-ide/src/event.js, /factorio-ide/src/event-declarations.js, /factorio-ide/src/network-document.js, /factorio-ide/src/project-sections.js, /factorio-ide/src/constant.js, /factorio-ide/src/arithmetic.js, /factorio-ide/src/signal-profile.js, /factorio-ide/src/modules/publications/application/publication-delta.mjs, /factorio-ide/src/config-schema.js, /factorio-ide/src/config-blocks.js, /factorio-ide/src/train.js, /factorio-ide/src/decider.js, /factorio-ide/src/lamp.js, /factorio-ide/src/config-grammar.js, /factorio-ide/src/int32.js, /factorio-ide/src/scenario.js, /factorio-ide/src/runtime.js, /factorio-ide/src/storage.js, /factorio-ide/src/signal-token.js, /factorio-ide/src/selector.js, /factorio-ide/src/signal-count.js, /factorio-ide/src/train-event.js, /factorio-ide/src/signal-table.js, /factorio-ide/src/modules/publications/application/publication-metrics.mjs, /factorio-ide/src/selector-modes.js, /factorio-ide/src/signal-tree.js, /factorio-ide/src/modules/publications/application/identity.mjs, /factorio-ide/src/checkpoint.js, /factorio-ide/src/rng.js, /factorio-ide/src/signal-codec.js, /factorio-ide/src/item-facts.js)
+      at discoverBoundKeyOperation (file:///workspace/test/fixtures/analysis-budget/worker-reference.mjs:137:9)
+      at async installIndependentObserver (file:///workspace/test/fixtures/analysis-budget/worker-reference.mjs:272:20)
+      at async measureWorkerInspectReference (file:///workspace/test/fixtures/analysis-budget/worker-reference.mjs:356:16)
+      at async measureReferenceOnFreshPage (file:///workspace/test/performance/analysis-budget.test.mjs:132:12)
+      at async TestContext.<anonymous> (file:///workspace/test/performance/analysis-budget.test.mjs:160:23)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/performance/analysis-budget.test.mjs:367:1
+✖ CUT-06.02 — пробел, каретка и повторный render (20381.048008ms)
+  AssertionError [ERR_ASSERTION]: пробел без локального ответа check-section B: page.waitForFunction: Timeout 20000ms exceeded.; outbound=[]
+      at TestContext.<anonymous> (file:///workspace/test/performance/analysis-budget.test.mjs:402:16)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test/performance/analysis-budget.test.mjs:548:1
+✖ CUT-06.03 — открытие, структурная правка и тяжёлый ответ (641.204834ms)
+  AssertionError [ERR_ASSERTION]: владельцы счётчиков D open: {"ok":false,"missing":[{"key":"configurationCheck","stream":"worker"},{"key":"sectionVisits","stream":"worker"},{"key":"fullTreeScans","stream":"worker"},{"key":"fullGraphKeys","stream":"worker"},{"key":"projectSerializations","stream":"main"},{"key":"topologyBuilds","stream":"worker"},{"key":"contributionAggregations","stream":"main"}]}
+  
+  false !== true
+  
+      at requireSensors (file:///workspace/test/performance/analysis-budget.test.mjs:99:10)
+      at TestContext.<anonymous> (file:///workspace/test/performance/analysis-budget.test.mjs:568:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

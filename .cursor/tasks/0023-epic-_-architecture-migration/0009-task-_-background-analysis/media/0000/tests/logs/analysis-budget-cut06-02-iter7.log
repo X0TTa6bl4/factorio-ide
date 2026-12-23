@@ -1,0 +1,19 @@
+f-logic: лимит запуска 180 с, затем до 10 с на остановку
+✖ CUT-06.02 — пробел, каретка и повторный render (11611.918714ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12016.562297
+
+✖ failing tests:
+
+test at test/performance/analysis-budget.test.mjs:195:1
+✖ CUT-06.02 — пробел, каретка и повторный render (11611.918714ms)
+  Error: page.waitForFunction: Timeout 11000ms exceeded. probe={"outbound":[{"at":1797970382203,"kind":"inspect-project","id":"647f155d-81db-44c5-bbf0-ca4f0dd6b505","revision":"[{\"id\":\"s1\",\"type\":\"global-section\",\"scheme\":\"constant c1 = new Constant({\\n  enabled: true,\\n  red_output: red_1,\\n  signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]\\n})\",\"blocks\":[],\"scenario\":{\"source\":\"\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[{\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"}]},{\"id\":\"s2\",\"type\":\"section\",\"scheme\":\"\",\"blocks\":[],\"scenario\":{\"source\":\"\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[]}]","generation":0,"workerIndex":0},{"at":1797970382303,"kind":"inspect-project","id":"069909c4-4ce1-47ae-a442-87a8af2e1308","revision":"[{\"id\":\"s1\",\"type\":\"global-section\",\"scheme\":\"constant c1 = new Constant({\\n  enabled: true,\\n  red_output: red_1,\\n  signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]\\n})\",\"blocks\":[],\"scenario\":{\"source\":\"\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[{\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"}]},{\"id\":\"s2\",\"type\":\"section\",\"scheme\":\"\",\"blocks\":[],\"scenario\":{\"source\":\"\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[]}]","generation":0,"workerIndex":0}],"inbound":[{"at":1797970382300,"kind":"result","id":"647f155d-81db-44c5-bbf0-ca4f0dd6b505","inspected":true,"checked":false,"revision":"[{\"id\":\"s1\",\"type\":\"global-section\",\"scheme\":\"constant c1 = new Constant({\\n  enabled: true,\\n  red_output: red_1,\\n  signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]\\n})\",\"blocks\":[],\"scenario\":{\"source\":\"\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[{\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"}]},{\"id\":\"s2\",\"type\":\"section\",\"scheme\":\"\",\"blocks\":[],\"scenario\":{\"source\":\"\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[]}]","generation":0,"workerIndex":0},{"at":1797970382305,"kind":"result","id":"069909c4-4ce1-47ae-a442-87a8af2e1308","inspected":true,"checked":false,"revision":"[{\"id\":\"s1\",\"type\":\"global-section\",\"scheme\":\"constant c1 = new Constant({\\n  enabled: true,\\n  red_output: red_1,\\n  signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]\\n})\",\"blocks\":[],\"scenario\":{\"source\":\"\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[{\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"}]},{\"id\":\"s2\",\"type\":\"section\",\"scheme\":\"\",\"blocks\":[],\"scenario\":{\"source\":\"\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[]}]","generation":0,"workerIndex":0}],"since":1797970382349,"now":1797970393383,"text":" constant c1 = new Constant({\n  enabled: true,\n  red_output: red_1,\n  signals: [","state":"Код проверен"}
+      at TestContext.<anonymous> (file:///workspace/test/performance/analysis-budget.test.mjs:236:15)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)

@@ -1,0 +1,66 @@
+f-logic: лимит запуска 1800 с, затем до 10 с на остановку
+✔ реестр 0002 — analysis-budget.test.mjs в области network-panel (135.15825ms)
+✖ CUT-06.01 — контроль счётчиков на 1 и 1000 сетях (710.235084ms)
+✖ CUT-06.02 — пробел, каретка и повторный render (20364.316635ms)
+✖ CUT-06.03 — открытие, структурная правка и тяжёлый ответ (346.994376ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 1
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 21890.108636
+
+✖ failing tests:
+
+test at test/performance/analysis-budget.test.mjs:127:1
+✖ CUT-06.01 — контроль счётчиков на 1 и 1000 сетях (710.235084ms)
+  AssertionError [ERR_ASSERTION]: владельцы счётчиков G(1) open: {"ok":false,"missing":[{"key":"configurationCheck","stream":"worker"},{"key":"sectionVisits","stream":"worker"},{"key":"fullTreeScans","stream":"worker"},{"key":"fullGraphKeys","stream":"worker"},{"key":"topologyBuilds","stream":"worker"},{"key":"contributionAggregations","stream":"main"}]}
+  
+  false !== true
+  
+      at requireSensors (file:///workspace/test/performance/analysis-budget.test.mjs:96:10)
+      at TestContext.<anonymous> (file:///workspace/test/performance/analysis-budget.test.mjs:148:7)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/performance/analysis-budget.test.mjs:265:1
+✖ CUT-06.02 — пробел, каретка и повторный render (20364.316635ms)
+  AssertionError [ERR_ASSERTION]: пробел без локального ответа check-section B: page.waitForFunction: Timeout 20000ms exceeded.; outbound=[]
+      at TestContext.<anonymous> (file:///workspace/test/performance/analysis-budget.test.mjs:300:16)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test/performance/analysis-budget.test.mjs:439:1
+✖ CUT-06.03 — открытие, структурная правка и тяжёлый ответ (346.994376ms)
+  AssertionError [ERR_ASSERTION]: владельцы счётчиков D open: {"ok":false,"missing":[{"key":"configurationCheck","stream":"worker"},{"key":"sectionVisits","stream":"worker"},{"key":"fullTreeScans","stream":"worker"},{"key":"fullGraphKeys","stream":"worker"},{"key":"topologyBuilds","stream":"worker"},{"key":"contributionAggregations","stream":"main"}]}
+  
+  false !== true
+  
+      at requireSensors (file:///workspace/test/performance/analysis-budget.test.mjs:96:10)
+      at TestContext.<anonymous> (file:///workspace/test/performance/analysis-budget.test.mjs:448:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+DURATION_SEC=22 EXIT=0

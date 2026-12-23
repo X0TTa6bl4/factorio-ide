@@ -1,0 +1,26 @@
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+file:///workspace/test/performance/analysis-budget.test.mjs:31
+import { appendSpace, readMainDraftCostCounters, resetMainDraftCostCounters } from "../fixtures/analysis-draft/observe.mjs";
+         ^^^^^^^^^^^
+SyntaxError: The requested module '../fixtures/analysis-draft/observe.mjs' does not provide an export named 'appendSpace'
+    at ModuleJob._instantiate (node:internal/modules/esm/module_job:228:21)
+    at async ModuleJob.run (node:internal/modules/esm/module_job:337:5)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:665:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+
+Node.js v22.20.0
+✖ test/performance/analysis-budget.test.mjs (169.693792ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 170.632751
+
+✖ failing tests:
+
+test at test/performance/analysis-budget.test.mjs:1:1
+✖ test/performance/analysis-budget.test.mjs (169.693792ms)
+  'test failed'
