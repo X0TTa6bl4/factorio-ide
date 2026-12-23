@@ -1,0 +1,65 @@
+{
+  "stage": "TESTS",
+  "iteration": 5,
+  "return": "RUN-F4-EXEC",
+  "runLimitSeconds": 600,
+  "devChanged": false,
+  "manifestPreview": {
+    "review": 5,
+    "count": 21,
+    "sha256": "d72ae3ddb1c40884b8215135c73ac12f2251ec8e5f1936d1bd4a55397f7b1e0c",
+    "status": "ok"
+  },
+  "ids": {
+    "RUN-F1": {
+      "status": "GREEN",
+      "testFile": "test/integration/runner-cli.test.mjs",
+      "testName": "RUN-F1 — смешанная выборка не теряет файл",
+      "command": "./dev/f-logic --timeout 600 test:select --file test/unit/runner-selection.test.mjs --file test/integration/runner-cli.test.mjs --file test/integration/runner-acceptance.test.mjs",
+      "containerExitCode": 0,
+      "log": "media/0402/tests/three-file-regression.log"
+    },
+    "RUN-F2": {
+      "status": "GREEN",
+      "testFile": "test/integration/runner-cli.test.mjs",
+      "testName": "RUN-F2 — файл и фактическое имя",
+      "command": "./dev/f-logic --timeout 600 test:select --file test/unit/runner-selection.test.mjs --file test/integration/runner-cli.test.mjs --file test/integration/runner-acceptance.test.mjs",
+      "containerExitCode": 0,
+      "log": "media/0402/tests/three-file-regression.log"
+    },
+    "RUN-F3": {
+      "status": "GREEN",
+      "testFile": "test/unit/runner-selection.test.mjs",
+      "testName": "RUN-F3 — карта известного изменения pages/configure/page.js",
+      "command": "./dev/f-logic --timeout 600 test:select --file test/unit/runner-selection.test.mjs --file test/integration/runner-cli.test.mjs --file test/integration/runner-acceptance.test.mjs",
+      "containerExitCode": 0,
+      "log": "media/0402/tests/three-file-regression.log"
+    },
+    "RUN-F4": {
+      "status": "GREEN",
+      "reason": "Отдельный процесс test:select. Отказ при recursive skip, tests 0 и отсутствии pass файла. Дочерний журнал: tests 13, pass 13, оба файла pass",
+      "testFile": "test/integration/runner-acceptance.test.mjs",
+      "testName": "RUN-F4 — полный набор без фикстур",
+      "command": "./dev/f-logic --timeout 600 test:select --file test/integration/runner-acceptance.test.mjs",
+      "containerExitCode": 0,
+      "log": "media/0402/tests/runner-acceptance.log",
+      "childJournal": "media/0402/tests/run-f4-child.log"
+    }
+  },
+  "regression": {
+    "RUN-01.01": { "status": "GREEN" },
+    "RUN-01.02": { "status": "GREEN" },
+    "RUN-01.03": { "status": "GREEN" },
+    "RUN-02.01": { "status": "GREEN" },
+    "RUN-02.02": { "status": "GREEN" },
+    "RUN-02.03": { "status": "GREEN" },
+    "RUN-03.01": { "status": "GREEN" },
+    "RUN-03.02": { "status": "GREEN" },
+    "RUN-05.01": { "status": "GREEN" },
+    "RUN-05.02": { "status": "GREEN" },
+    "threeFileExitCode": 0,
+    "tests": 14,
+    "pass": 14,
+    "fail": 0
+  }
+}

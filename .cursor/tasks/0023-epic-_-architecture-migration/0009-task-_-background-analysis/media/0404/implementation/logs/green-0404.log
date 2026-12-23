@@ -1,0 +1,68 @@
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+RUN-F4 child journal
+test/module/workspace.test.mjs	реестр 0002 — workspace.test.mjs зарегистрирован в области network-panel	pass
+test/module/workspace.test.mjs	WS-01.01 — два подписчика на A/r1, r2 дважды, отписка, r3	pass
+test/module/workspace.test.mjs	WS-01.02 — два чтения без порта и неизменяемый снимок	pass
+test/module/workspace.test.mjs	WS-02.01 — раздел сохраняет сессию, принятые open/import/clear создают новую	pass
+test/module/workspace.test.mjs	WS-02.02 — после B отклонить ответ и команду A, отказ порта не меняет раздел	pass
+test/module/workspace.test.mjs	WS-03.01 — R/tick2/order8: принять back 1/9 и отклонить повтор 2/8	pass
+test/module/workspace.test.mjs	WS-03.02 — после правки доставить 10 из R, затем новый прогон и сброс	pass
+test/module/workspace.test.mjs	WS-04.01 — несовместимый анализ при том же тексте не заменяет подтверждённый	pass
+test/module/workspace.test.mjs	WS-04.02 — ошибка порта, затем актуальный индекс при прежнем графе	pass
+test/module/workspace.test.mjs	WS-05.01 — на A/v10 две дельты, открыть B, доставить снимок и дельту A	pass
+test/module/workspace.test.mjs	WS-05.02 — дважды доставить первый подтверждённый снимок B	pass
+test/unit/smoke.test.mjs	smoke-модуль возвращает маркер	pass
+test/unit/smoke.test.mjs	статические страницы не требуют Node, Playwright и прикладного сервера	pass
+ℹ tests 13
+ℹ pass 13
+ℹ fail 0
+RUN-F7 absent-e2e snapshot evidence ENOENT=false mentionsE2e=false status=0
+test/unit/run-f7-anchor.test.mjs	RUN-F7 — якорный unit-контроль	pass
+✔ RUN-F7 — якорный unit-контроль (0.762ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 76.609375
+RUN-F7 empty-e2e events
+test/unit/run-f7-anchor.test.mjs	RUN-F7 — якорный unit-контроль	pass
+RUN-F8 pass events
+test/e2e/first-e2e.test.mjs	RUN-F8 — первый e2e в полном наборе	pass
+test/unit/run-f7-anchor.test.mjs	RUN-F7 — якорный unit-контроль	pass
+RUN-F8 nested-panel events
+test/e2e/panel/first-e2e.test.mjs	RUN-F8 — первый e2e в полном наборе	pass
+test/unit/run-f7-anchor.test.mjs	RUN-F7 — якорный unit-контроль	pass
+RUN-F8 loss events
+test/unit/run-f7-anchor.test.mjs	RUN-F7 — якорный unit-контроль	pass
+RUN-F9 empty-required status=1
+
+RUN-F9 empty-optional control status=0
+test/unit/run-f7-anchor.test.mjs	RUN-F7 — якорный unit-контроль	pass
+✔ RUN-05.01 — сверить реестр 0001 с --list и журналами наборов (3.135583ms)
+✔ RUN-05.02 — c8, структура UI и снимок media без вложенного test:full (0.892083ms)
+✔ RUN-F4 — полный набор без фикстур (589.098958ms)
+✔ RUN-F7 — отсутствующий и пустой E2E (551.70825ms)
+✔ RUN-F8 — первый E2E попадает в полный запуск (1119.936167ms)
+✔ RUN-F9 — ошибка обхода не скрывается (317.242667ms)
+✔ RUN-02.03 — неизвестный уровень, опечатка флага, отсутствующий --file, пустое пересечение (143.584875ms)
+✔ RUN-03.01 — диспетчер: PASS+FAIL ненулевой, затем только PASS нулевой (194.072292ms)
+✔ RUN-03.02 — shell и JS: --list совпадает с предвыборкой и профилями (48.430375ms)
+✔ RUN-F1 — смешанная выборка не теряет файл (276.537125ms)
+✔ RUN-F2 — файл и фактическое имя (308.381292ms)
+✔ RUN-01.01 — Unit U, Module M, контракт C, smoke S и профиль P; уровни Unit, затем Unit+Module (0.9965ms)
+✔ RUN-01.02 — вторая область, пересечение уровня и области, --file без дублей, --list без запуска (0.203208ms)
+✔ RUN-01.03 — полный набор пяти записей; дубликат регистрации и незарегистрированный тест (0.347125ms)
+✔ RUN-02.01 — --changed производителя и пересекающейся зависимости (0.40875ms)
+✔ RUN-02.02 — --changed absent.js --list: причина полного выбора без запуска (0.183416ms)
+✔ RUN-F3 — карта известного изменения pages/configure/page.js (27.7995ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3780.831919

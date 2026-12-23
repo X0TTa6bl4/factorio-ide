@@ -1,0 +1,12 @@
+IMPLEMENTATION iter 2 — FILTER-AREA (grok-0402-implementation-01)
+
+Изменение: dev/runner-test-registry.mjs — удалена строка
+test/unit/analysis-worker-surfaces.test.mjs из NETWORK_PANEL_TESTS.
+CONFIGURE_PAGE_CONSUMERS без изменений.
+
+✔ test:select --area network-panel --list — 21 файл, surfaces отсутствует
+✔ test:select --changed pages/configure/page.js --list — surfaces присутствует
+✔ RUN-F3 — pass
+✔ обязательный GREEN — 14 pass, 0 fail (duration_ms ~1141)
+
+Манифест tests не менялся.

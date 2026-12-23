@@ -1,0 +1,6 @@
+Verdict: CHANGES_REQUIRED
+Executor: composer-2.5
+
+Задание: 0403-runner-readiness.md. Этап: TESTS. Индекс: 7. Полное ревью, новый чат. Охват: RUN-F5, RUN-F6, RUN-04.01, RUN-04.02. Предыдущая сводка: ./grok-0403-tests-06.md. Preview review=7 count=14 sha256=96120df8ff1092c41a23b2c1acbb7df7251db82ec6ce20ebfc651ef42409552a.
+
+MANIFEST-HELPER. Место: preview review=7, count=14. Критерий: манифест закрепляет утверждаемые тесты и независимые входы ожиданий, включая помощники и настройки выборки. Факт: в составе есть analysis-worker/harness.mjs и analysis-ready helpers, но harness.mjs статически импортирует test/fixtures/analysis-worker/consumer-surfaces-dom.mjs, consumer-surface-snapshots.mjs, cut0201-baseline.mjs и expected.mjs. BG-READY.01 сравнивает diagnostics.renderStatusMark, panel.networkFingerprint, index.journalMark и hints.optionsFingerprint через readConsumerSurfaces, а эти поля собирает consumer-surfaces-dom.mjs. analysis-ready.test.mjs читает реестр через dev/runner-test-registry.mjs в тесте «реестр 0002»; runner-cli для этого файла ставит executionProfile browser и --import=./test/browser/playwright-test-setup.mjs. Этих шести путей нет в preview из 14 файлов. Первый шаг: добавить перечисленные входы в preview. Подтверждение: count больше 14, в списке есть четыре файла analysis-worker, runner-test-registry.mjs и playwright-test-setup.mjs.

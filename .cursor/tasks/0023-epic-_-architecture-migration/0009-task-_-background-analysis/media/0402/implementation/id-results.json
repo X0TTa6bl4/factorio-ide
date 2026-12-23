@@ -1,0 +1,80 @@
+{
+  "stage": "IMPLEMENTATION",
+  "iteration": 3,
+  "context": "После TESTS review 5 (RUN-F4-EXEC). Тесты не менялись.",
+  "runLimitSeconds": 600,
+  "devChanged": false,
+  "manifestCheck": {
+    "status": "ok",
+    "review": 5,
+    "count": 21,
+    "sha256": "d72ae3ddb1c40884b8215135c73ac12f2251ec8e5f1936d1bd4a55397f7b1e0c"
+  },
+  "productDiffPriorIterations": [
+    "dev/runner-cli.mjs",
+    "dev/runner-test-registry.mjs",
+    "dev/commands.mjs"
+  ],
+  "iteration2": {
+    "blocker": "FILTER-AREA",
+    "change": "Удалён test/unit/analysis-worker-surfaces.test.mjs из NETWORK_PANEL_TESTS; путь остаётся в CONFIGURE_PAGE_CONSUMERS"
+  },
+  "ids": {
+    "RUN-F1": {
+      "status": "GREEN",
+      "testFile": "test/integration/runner-cli.test.mjs",
+      "testName": "RUN-F1 — смешанная выборка не теряет файл",
+      "containerExitCode": 0
+    },
+    "RUN-F2": {
+      "status": "GREEN",
+      "testFile": "test/integration/runner-cli.test.mjs",
+      "testName": "RUN-F2 — файл и фактическое имя",
+      "containerExitCode": 0
+    },
+    "RUN-F3": {
+      "status": "GREEN",
+      "testFile": "test/unit/runner-selection.test.mjs",
+      "testName": "RUN-F3 — карта известного изменения pages/configure/page.js",
+      "containerExitCode": 0
+    },
+    "RUN-F4": {
+      "status": "GREEN",
+      "testFile": "test/integration/runner-acceptance.test.mjs",
+      "testName": "RUN-F4 — полный набор без фикстур",
+      "containerExitCode": 0,
+      "childSubprocess": {
+        "evidence": "RUN-F4 child journal в mandatory GREEN",
+        "tests": 13,
+        "pass": 13,
+        "fail": 0,
+        "recursiveSkip": false,
+        "smallSuiteFiles": [
+          "test/unit/smoke.test.mjs",
+          "test/module/workspace.test.mjs"
+        ]
+      }
+    }
+  },
+  "mandatoryGreen": {
+    "command": "./dev/f-logic --timeout 600 test:select --file test/unit/runner-selection.test.mjs --file test/integration/runner-cli.test.mjs --file test/integration/runner-acceptance.test.mjs",
+    "containerExitCode": 0,
+    "tests": 14,
+    "pass": 14,
+    "fail": 0,
+    "durationMs": 1322.099584,
+    "log": "media/0402/implementation/iter3-combined-green.log"
+  },
+  "regression": {
+    "RUN-01.01": { "status": "GREEN" },
+    "RUN-01.02": { "status": "GREEN" },
+    "RUN-01.03": { "status": "GREEN" },
+    "RUN-02.01": { "status": "GREEN" },
+    "RUN-02.02": { "status": "GREEN" },
+    "RUN-02.03": { "status": "GREEN" },
+    "RUN-03.01": { "status": "GREEN" },
+    "RUN-03.02": { "status": "GREEN" },
+    "RUN-05.01": { "status": "GREEN" },
+    "RUN-05.02": { "status": "GREEN" }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "status": "GREEN",
+  "tests": 17,
+  "passed": 17,
+  "failed": 0,
+  "skipped": 0,
+  "cancelled": 0,
+  "log": ".cursor/tasks/0023-epic-_-architecture-migration/0009-task-_-background-analysis/media/0404/implementation/logs/green-0404.log",
+  "command": "./dev/f-logic --timeout 600 test:select --file test/unit/runner-selection.test.mjs --file test/integration/runner-cli.test.mjs --file test/integration/runner-acceptance.test.mjs",
+  "testsManifest": {
+    "review": 13,
+    "sha256": "0005ac3819e703c5159d31060d3e2dbdd3bb712fe24ef4115c9319c879820f79",
+    "check": "ok"
+  },
+  "anchors": {
+    "U": {
+      "path": "test/unit/run-f7-anchor.test.mjs",
+      "name": "RUN-F7 — якорный unit-контроль"
+    },
+    "E": {
+      "path": "test/e2e/first-e2e.test.mjs",
+      "name": "RUN-F8 — первый e2e в полном наборе"
+    }
+  },
+  "runF7F9": {
+    "log": ".cursor/tasks/0023-epic-_-architecture-migration/0009-task-_-background-analysis/media/0404/runner-f7-f9-implementation.log",
+    "RUN-F7": "GREEN",
+    "RUN-F8": "GREEN",
+    "RUN-F9": "GREEN"
+  },
+  "implementationFiles": {
+    "dev/commands.mjs": "09c85ad7351d3734a7eddaf2f60dfc6be5b3c1dbf1e654a475465b714d7667a7"
+  }
+}

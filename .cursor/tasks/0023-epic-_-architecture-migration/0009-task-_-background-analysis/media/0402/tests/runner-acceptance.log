@@ -1,0 +1,29 @@
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+RUN-F4 child journal
+test/module/workspace.test.mjs	реестр 0002 — workspace.test.mjs зарегистрирован в области network-panel	pass
+test/module/workspace.test.mjs	WS-01.01 — два подписчика на A/r1, r2 дважды, отписка, r3	pass
+test/module/workspace.test.mjs	WS-01.02 — два чтения без порта и неизменяемый снимок	pass
+test/module/workspace.test.mjs	WS-02.01 — раздел сохраняет сессию, принятые open/import/clear создают новую	pass
+test/module/workspace.test.mjs	WS-02.02 — после B отклонить ответ и команду A, отказ порта не меняет раздел	pass
+test/module/workspace.test.mjs	WS-03.01 — R/tick2/order8: принять back 1/9 и отклонить повтор 2/8	pass
+test/module/workspace.test.mjs	WS-03.02 — после правки доставить 10 из R, затем новый прогон и сброс	pass
+test/module/workspace.test.mjs	WS-04.01 — несовместимый анализ при том же тексте не заменяет подтверждённый	pass
+test/module/workspace.test.mjs	WS-04.02 — ошибка порта, затем актуальный индекс при прежнем графе	pass
+test/module/workspace.test.mjs	WS-05.01 — на A/v10 две дельты, открыть B, доставить снимок и дельту A	pass
+test/module/workspace.test.mjs	WS-05.02 — дважды доставить первый подтверждённый снимок B	pass
+test/unit/smoke.test.mjs	smoke-модуль возвращает маркер	pass
+test/unit/smoke.test.mjs	статические страницы не требуют Node, Playwright и прикладного сервера	pass
+ℹ tests 13
+ℹ pass 13
+ℹ fail 0
+✔ RUN-05.01 — сверить реестр 0001 с --list и журналами наборов (2.670958ms)
+✔ RUN-05.02 — c8, структура UI и снимок media без вложенного test:full (0.563166ms)
+✔ RUN-F4 — полный набор без фикстур (361.580208ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 433.494625

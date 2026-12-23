@@ -1,0 +1,38 @@
+{
+  "copy_root": null,
+  "files": {
+    ".cursor/tasks/0023-epic-_-architecture-migration/0001-task-_-pilot-baseline/media/discovery-alignment.mjs": "e368653c51fcfb92991a931089cea77b1806e01e090263e10672042e7d2b16f7",
+    "test/fixtures/runner-acceptance/constants.mjs": "14b081a5efbfa6387d88a047436e17aebb27295db8b7f851e4c2fefadd5b8d50",
+    "test/fixtures/runner-acceptance/discovery-control.mjs": "9cab20968f844477bae8045958b67a002f6bef754e59dd402319f0c3f2d5e414",
+    "test/fixtures/runner-acceptance/discovery-input.mjs": "4e85d6d4cb261944a6ef14398806e79da311d0a6ca8ba7f32242853a6c37191d",
+    "test/fixtures/runner-acceptance/guard-control.mjs": "e57fd875f6f61f0eafa8faf7da7ff4b764ee245900b85b50f87b0d9a5f5daa0d",
+    "test/fixtures/runner-acceptance/guard-input.mjs": "c8b4abd139bed5564ec3a9219dd833837e76888ca2c7ed90b746fab797819a78",
+    "test/fixtures/runner-acceptance/suite-planning-control.mjs": "2e5e73b5d4a0406bd59322c32411702b925de76c7404ba181793b39508afbcaf",
+    "test/fixtures/runner-acceptance/suite-planning-plan-fixtures.mjs": "c27f8fd12de06f467f186b3135367169ba0deefcd25f02ed0b3a8b025d219802",
+    "test/fixtures/runner-acceptance/suite-planning.mjs": "c79e354f28a1e31fd734bbe5a3fd430393c33f13e022cc98756a0df073da642b",
+    "test/fixtures/runner-acceptance/tiny-suite-journal.mjs": "5a2bccf5f7e0c2f25a084cd5e91ffb47209863b9531c45c4348f1c334daacc85",
+    "test/fixtures/runner-cli/browser-case.test.mjs": "bf1da129988a7ce7f145fd597694a293cf6635809aede5155cd5e20d91cae8a7",
+    "test/fixtures/runner-cli/fail.test.mjs": "59ce53674bee045955c34993627e0860574e6a3773d379e6aeed7515ffeeaa1d",
+    "test/fixtures/runner-cli/pass.test.mjs": "e7e68425df3ee83c31143e25c52d1b5932b656b8f04d2dcdfbd357c1d7cfbab9",
+    "test/fixtures/runner-cli/registry-fixtures.mjs": "0f62470714d72c40b13a962ae5c710f12ee5ef2a173fc4fc13334cbd38f14872",
+    "test/fixtures/runner-selection/project-dependency-fixtures.mjs": "4a1b9b188d3773fe5442d5774fb9a5e15086106323fef0747590d802d05a63db",
+    "test/fixtures/runner-selection/registry-fixtures.mjs": "3d75f75397338c46e0ae88b2856e7002c0efd55339ae19b67f9149e4e336d90a",
+    "test/fixtures/runner-selection/unit-u.test.mjs": "b7b33ed0e4b0180b6447dd0e8033a21803f699a9b6e5d8384b19e166697b6867",
+    "test/fixtures/runner-selection/unregistered.test.mjs": "4ec7f859b97239795f0cf6a6d6a6e366044c12f0968a39e430a22d68bc9deae7",
+    "test/integration/runner-acceptance.test.mjs": "cd985642f9adb5fc7ab9dc57fb7359edcf2d158fa1854dc26334fb895387b85f",
+    "test/integration/runner-cli.test.mjs": "57f66913088533ad6710937b04bad96df56038235730d9d5209b63f76fa3b327",
+    "test/unit/runner-selection.test.mjs": "e92035b40e0157b3c9c88747fe2604debea10c21586831f1e49a3e313a4bd6f0"
+  },
+  "inputs": [
+    ".cursor/tasks/0023-epic-_-architecture-migration/0001-task-_-pilot-baseline/media/discovery-alignment.mjs",
+    "test/fixtures/runner-acceptance",
+    "test/fixtures/runner-cli",
+    "test/fixtures/runner-selection",
+    "test/integration/runner-acceptance.test.mjs",
+    "test/integration/runner-cli.test.mjs",
+    "test/unit/runner-selection.test.mjs"
+  ],
+  "review": 5,
+  "schema": 1,
+  "task": ".cursor/tasks/0023-epic-_-architecture-migration/0009-task-_-background-analysis/0402-runner-evidence.md"
+}
