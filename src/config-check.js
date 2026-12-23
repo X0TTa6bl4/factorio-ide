@@ -1178,6 +1178,10 @@ export function configurationCheckCount() {
   return configurationChecks;
 }
 
+export function resetConfigurationCheckCount() {
+  configurationChecks = 0;
+}
+
 export function checkConfiguration(text, profileName = "base") {
   configurationChecks += 1;
   const previousIndex = spanIndex;

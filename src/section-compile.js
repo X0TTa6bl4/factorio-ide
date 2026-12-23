@@ -4,7 +4,7 @@ import { compareText } from "./compare.js";
 import { indexCombinators } from "./combinator-index.js";
 import { buildEditorTopology } from "./editor-topology.js";
 import { createSectionBundleCache, inspectSectionBundle } from "./config-incremental.js";
-import { buildPrepared, checkConfiguration } from "./config-check.js";
+import { buildPrepared, checkConfiguration, resetConfigurationCheckCount } from "./config-check.js";
 import { describeNetworkSignals, signalContributors } from "./signal-contributors.js";
 import { Circuit } from "./circuit.js";
 import { ConfigError } from "./errors.js";
@@ -24,6 +24,7 @@ import {
   publicationMarkStale,
   publicationRetireView,
 } from "./modules/publications/application/publication-delta.mjs";
+import { noteMainBudgetMetric } from "./analysis-budget-metrics.js";
 
 const SECTION_TYPES = new Set(["section", "global-section"]);
 
@@ -46,6 +47,7 @@ export function inspectSectionsWorkCount() {
 export function resetInspectSectionsMemo() {
   inspectMemoKey = "";
   inspectMemoResult = null;
+  resetConfigurationCheckCount();
 }
 
 export function resetSectionBundleCache() {
@@ -859,6 +861,7 @@ export function resetSectionSourceKeyCount() {
 
 function buildPlan(bundles, tree, sections) {
   buildPlanCalls += 1;
+  noteMainBudgetMetric("topologyBuilds", 1);
   const order = sectionsInTreeOrder(tree);
   const orderIndex = new Map(order.map((id, index) => [id, index]));
   const schemeBroken = schemeBrokenSections(bundles);
@@ -1452,6 +1455,7 @@ export function probeSectionBundles(snapshot, options = {}) {
   if (!tree) return { tree: null, sections: [], bundles: [], diagnostics };
   const bundles = [];
   for (const section of sections) {
+    noteMainBudgetMetric("sectionVisits", 1);
     const path = sectionPath(tree, section.id);
     const bundleCacheKey = sectionBundleCacheKey(section, profile, tree);
     const cached = sectionBundleCache.get(bundleCacheKey);
@@ -1701,6 +1705,7 @@ export function primeInspectSectionsMemo(snapshot, options = {}) {
 
 function inspectSectionsImpl(snapshot, options) {
   inspectSectionsWork += 1;
+  noteMainBudgetMetric("fullTreeScans", 1);
   const probed = probeSectionBundles(snapshot, options);
   return assembleInspectedFromProbed(snapshot, probed, options);
 }
@@ -2122,6 +2127,13 @@ function syncNetworkRecords(tree, plan) {
     networks.push(networkRecordEntry(wire));
     owner.networks = networks;
   }
+}
+
+/** Применяет владельцев сетей из готового плана без повторного разбора. */
+export function applyNetworkOwnersFromPlan(snapshot, plan) {
+  if (!snapshot || !Array.isArray(snapshot.tree) || !plan) return snapshot;
+  syncNetworkRecords(snapshot.tree, plan);
+  return snapshot;
 }
 
 /** Записывает владельца глобальных сетей в дерево черновика перед сохранением. */

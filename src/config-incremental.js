@@ -58,7 +58,7 @@ export function editBetweenTokens(tokens, at, removedLength = 0) {
     if (!token || !Number.isInteger(token.start)) continue;
     const start = token.start;
     const end = token.end ?? start;
-    if (removedLength === 0 && at > start && at < end) return false;
+    if (removedLength === 0 && at >= start && at < end) return false;
     if (removedLength > 0) {
       if (remEnd > start && remEnd < end) return false;
       if (at > start && at < end) return false;

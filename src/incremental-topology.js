@@ -9,8 +9,34 @@ import {
   probeSectionBundles,
   sectionPath,
   sectionSourceKey,
+  treeSectionLayoutKey,
 } from "./section-compile.js";
+import { noteMainBudgetMetric } from "./analysis-budget-metrics.js";
 const SECTION_TYPES = new Set(["section", "global-section"]);
+
+/** Стабильная подпись выходных портов по дереву (без полного probe). */
+export function wireOutputStamp(snapshot) {
+  const parts = [];
+  const collectScheme = (scheme, sectionId) => {
+    if (typeof scheme !== "string" || scheme === "") return;
+    for (const match of scheme.matchAll(/red_output:\s*(\S+)/gu)) {
+      parts.push(`${sectionId}:${match[1]}`);
+    }
+  };
+  walk(snapshot?.tree, (node) => {
+    if (!SECTION_TYPES.has(node?.type)) return;
+    collectScheme(node.scheme, node.id ?? "");
+  });
+  if (parts.length === 0 && typeof snapshot?.scheme === "string") {
+    collectScheme(snapshot.scheme, snapshot.active ?? "root");
+  }
+  return parts.sort().join("|");
+}
+
+/** Подпись структуры дерева и портов без probe разделов. */
+export function projectGraphStamp(snapshot) {
+  return `${treeSectionLayoutKey(snapshot?.tree)}\0${wireOutputStamp(snapshot)}`;
+}
 
 function walk(nodes, visit) {
   for (const node of nodes ?? []) {
@@ -159,6 +185,7 @@ function wireGraphKeyFromSlices(tree, slices) {
 
 /** Ключ графа проводов: порты, привязки событий и записи владельцев (без layout и presentation). */
 export function wireGraphKey(snapshot, bundles, tree, sections, confirmedSlices = null) {
+  noteMainBudgetMetric("fullGraphKeys", 1);
   const byId = new Map((sections ?? []).map((section) => [section.id, section]));
   const slices = (bundles ?? []).map((bundle) => {
     const section = byId.get(bundle.section.id) ?? bundle.section;
@@ -241,10 +268,10 @@ export function createEditorTopologyPlanner(options = {}) {
      * @returns {{ topology, graphChanged, needsHeavy, sourceRevision, graphKey }}
      */
     sync(snapshot, options = {}) {
+      const revision = options.sourceRevision ?? sectionSourceKey(snapshot ?? {});
       const probed = probeSectionBundles(snapshot ?? {}, { profile });
       const { bundles, tree, sections } = probed;
       const nextGraphKey = wireGraphKey(snapshot, bundles, tree, sections, confirmedSlices);
-      const revision = options.sourceRevision ?? sectionSourceKey(snapshot ?? {});
       const graphChanged = nextGraphKey !== graphKey;
       if (!graphChanged && topology) {
         pendingRevision = "";
