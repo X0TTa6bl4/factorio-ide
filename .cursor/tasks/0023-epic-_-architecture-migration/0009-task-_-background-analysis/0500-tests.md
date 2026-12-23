@@ -1,6 +1,6 @@
 ---
 type: subtask
-status: in-progress
+status: blocked
 priority: high
 created: 2026-12-20
 updated: 2026-12-23
@@ -9,6 +9,8 @@ predecessor: ./0403-runner-readiness.md
 ---
 
 # 0500. TESTS — Черновик, стоимость анализа и регрессия
+
+Шаг приостановлен 2026-12-23 вместе с задачей 0009 и эпиком 0023. Статус `blocked`; шаг не закрыт как выполненный.
 
 [Контракт](./0000-background-analysis.md) · [Предшественник](./0403-runner-readiness.md)
 
