@@ -3,7 +3,7 @@
 import { CONFIGURATION_EXAMPLE, createConfigurationEditor } from "../../src/config-editor.js";
 import { DISPLAY_PREFERENCES_EVENT, createPreferencesSession } from "../../src/preferences.js";
 import { adoptPairs, planStructuralInput } from "../../src/config-structure.js";
-import { DRAFT_NOTICE, LEGACY_DRAFT_KEY, createDraftSession } from "../../src/draft-store.js";
+import { DRAFT_NOTICE, LEGACY_DRAFT_KEY, createDraftSession, deploymentId } from "../../src/draft-store.js";
 import {
   PROJECT_IDENTITY_NOTICE,
   createProjectIdentitySession,
@@ -137,8 +137,6 @@ const configAnalysis = createConfigAnalysisHost(
 editor.setAnalysisHost(configAnalysis);
 editor.setAnalysisAppliedListener(() => {
   if (source.value !== editor.text) return;
-  rememberDiagnosticsHeldPublication("", publishedProjectRevision || sectionSourceKey(wireSnapshot()));
-  rememberHintsHeldPublication("", publishedProjectRevision || sectionSourceKey(wireSnapshot()));
   const view = projectView(editor.view());
   paintEditorSurface();
   renderPlaybackControls(view);
@@ -169,6 +167,12 @@ const projectAnalysisMetrics = {
   topologyRecalc: () => topologyPlanner.recalcCount,
   pendingTopology: () => {
     if (topologyPlaybackGate && topologyUsesAnalysisBridge()) return false;
+    if (configAnalysis.active && analysisBridge && topologyUsesAnalysisBridge()) {
+      if (analysisBridge.readPendingTopology?.()) return true;
+      const telemetry = analysisBridge.controller?.readTelemetry?.();
+      if (telemetry?.heavyDueAt != null && telemetry.heavyDueAt > Date.now()) return true;
+      return false;
+    }
     if (configAnalysis.active && analysisBridge) {
       if (analysisBridge.readPendingTopology?.()) return true;
       const telemetry = analysisBridge.controller?.readTelemetry?.();
@@ -311,40 +315,50 @@ function consumerPublication(explicit = null) {
   };
 }
 
-/** Публикации данных, которые взял конкретный потребитель (не общий apply-токен). */
-let diagnosticsHeldPublication = { graphKey: "", sourceRevision: "" };
-let hintsHeldPublication = { graphKey: "", sourceRevision: "" };
-let indexHeldPublication = { graphKey: "", sourceRevision: "" };
+/** Источник среза на потребителя — фиксируется при создании/отрисовке среза, не общая метка. */
+const consumerSurfacePublication = {
+  panel: { graphKey: "", sourceRevision: "" },
+  diagnostics: { graphKey: "", sourceRevision: "" },
+  hints: { graphKey: "", sourceRevision: "" },
+  index: { graphKey: "", sourceRevision: "" },
+};
 
-function publicationFromAdoptedData(graphKey = "", sourceRevision = "") {
-  return {
-    graphKey: graphKey || "",
-    sourceRevision: sourceRevision || "",
+function rememberConsumerSurfaceSource(consumer, publication) {
+  if (!consumerSurfacePublication[consumer] || !publication) return;
+  consumerSurfacePublication[consumer] = {
+    graphKey: publication.graphKey ?? "",
+    sourceRevision: publication.sourceRevision ?? "",
   };
 }
 
-function rememberDiagnosticsHeldPublication(graphKey = "", sourceRevision = "") {
-  if (typeof window === "undefined" || window.__flConsumerObserve !== true) return;
-  diagnosticsHeldPublication = publicationFromAdoptedData(
-    graphKey || diagnosticsHeldPublication.graphKey,
-    sourceRevision || publishedProjectRevision || diagnosticsHeldPublication.sourceRevision,
-  );
+function surfaceRevisionToken(publication) {
+  if (!publication?.graphKey) return null;
+  return `${publication.graphKey}\u0000${publication.sourceRevision ?? ""}`;
 }
 
-function rememberHintsHeldPublication(graphKey = "", sourceRevision = "") {
-  if (typeof window === "undefined" || window.__flConsumerObserve !== true) return;
-  hintsHeldPublication = publicationFromAdoptedData(
-    graphKey || hintsHeldPublication.graphKey,
-    sourceRevision || publishedProjectRevision || hintsHeldPublication.sourceRevision,
-  );
+function bridgeConsumerSurfaceRevision(consumer) {
+  return surfaceRevisionToken(consumerSurfacePublication[consumer]);
 }
 
-function rememberIndexHeldPublication(graphKey = "", sourceRevision = "") {
-  if (typeof window === "undefined" || window.__flConsumerObserve !== true) return;
-  indexHeldPublication = publicationFromAdoptedData(
-    graphKey || indexHeldPublication.graphKey,
-    sourceRevision || indexHeldPublication.sourceRevision,
-  );
+function bridgeDiagnosticsSurfaceRevision() {
+  return bridgeConsumerSurfaceRevision("diagnostics");
+}
+
+function bridgePanelSurfaceRevision() {
+  return bridgeConsumerSurfaceRevision("panel");
+}
+
+function bridgeIndexSurfaceRevision() {
+  return bridgeConsumerSurfaceRevision("index");
+}
+
+function syncBridgeSurfaceRevisionsFromConsumers() {
+  analysisBridge?.markSurfaceRevisions?.({
+    panel: bridgeConsumerSurfaceRevision("panel"),
+    diagnostics: bridgeConsumerSurfaceRevision("diagnostics"),
+    index: bridgeConsumerSurfaceRevision("index"),
+    hints: bridgeConsumerSurfaceRevision("hints"),
+  });
 }
 
 /** Публикация анализа, которую потребитель взял в этом вызове (не bridge accepted). */
@@ -732,9 +746,9 @@ function publishedWireDiagnostics() {
   return publishedProjectDiagnostics;
 }
 
-function ingestPublishedInspection(revision, inspected, graphKey = topologyPlanner.current?.graphKey ?? "") {
+function ingestPublishedInspection(revision, inspected, graphKey = "") {
   publishedProjectRevision = revision;
-  publishedProjectGraphKey = (graphKey || topologyPlanner.current?.graphKey) ?? "";
+  publishedProjectGraphKey = graphKey ?? "";
   publishedProjectToken = editorProjectToken();
   publishedProjectDiagnostics = Array.isArray(inspected?.diagnostics) ? inspected.diagnostics : [];
   if (source.value !== editor.text) return;
@@ -1115,27 +1129,25 @@ function activeCombinatorIndex() {
   const marks = (map?.entries ?? [])
     .filter((entry) => entry.sectionId === sections.active)
     .map((entry) => `${entry.anchor}:${entry.indexLabel ?? entry.label}`);
-  if (map) {
-    rememberIndexHeldPublication(
-      (renderEditorTopo ?? topologyPlanner.current)?.graphKey ?? "",
-      (renderEditorTopo ?? topologyPlanner.current)?.sourceRevision ?? "",
-    );
-  } else {
-    rememberIndexHeldPublication(
-      indexHeldPublication.graphKey,
-      indexHeldPublication.sourceRevision,
-    );
-  }
+  const indexPublication = map
+    ? {
+      graphKey: map.graphKey ?? publishedProjectGraphKey,
+      sourceRevision: map.sourceRevision ?? publishedProjectRevision,
+    }
+    : publishedProjectGraphKey
+      ? {
+        graphKey: publishedProjectGraphKey,
+        sourceRevision: publishedProjectRevision,
+      }
+      : { graphKey: "", sourceRevision: "" };
+  rememberConsumerSurfaceSource("index", indexPublication);
   observeConsumerApply("index", {
     marksFingerprint: marks.join("|"),
     combinatorFingerprint,
     indexNote,
     usedMap: Boolean(map),
     idleBadgesExpected: !runningPublication(),
-  }, analysisCallPublication({
-    graphKey: indexHeldPublication.graphKey,
-    sourceRevision: indexHeldPublication.sourceRevision,
-  }));
+  }, analysisCallPublication(indexPublication));
   return map;
 }
 
@@ -1416,7 +1428,11 @@ function waitBridgeTopologyIdle(timeoutMs = 30_000) {
   return new Promise((resolve) => {
     const deadline = Date.now() + timeoutMs;
     const tick = () => {
-      if (!analysisBridge.readPendingTopology()) {
+      const telemetry = analysisBridge.controller?.readTelemetry?.();
+      const debouncePending = telemetry?.heavyDueAt != null && telemetry.heavyDueAt > Date.now();
+      const pipelinePending = analysisBridge.readPendingTopology();
+      const settled = analysisBridge.isReady?.() === true;
+      if (!pipelinePending && !debouncePending && settled) {
         resolve();
         return;
       }
@@ -1430,23 +1446,49 @@ function waitBridgeTopologyIdle(timeoutMs = 30_000) {
   });
 }
 
-function awaitPublishedTopology() {
-  if (source.value !== editor.text) return Promise.resolve();
+async function awaitPublishedTopology() {
+  if (source.value !== editor.text) return;
   const snapshot = wireSnapshot();
   const revision = sectionSourceKey(snapshot);
-  if (publishedProjectRevision === revision && topologyPlanner.current) {
-    return waitBridgeTopologyIdle();
+  if (topologyUsesAnalysisBridge() && analysisBridge?.awaitSyncSettled) {
+    await analysisBridge.awaitSyncSettled();
+  }
+  const telemetry = topologyUsesAnalysisBridge()
+    ? analysisBridge?.controller?.readTelemetry?.()
+    : null;
+  const debouncePending = telemetry?.heavyDueAt != null && telemetry.heavyDueAt > Date.now();
+  const bridgePending = topologyUsesAnalysisBridge()
+    && (analysisBridge?.readPendingTopology?.() || debouncePending);
+  if (
+    publishedProjectRevision === revision
+    && topologyPlanner.current
+    && (!topologyUsesAnalysisBridge() || analysisBridge?.isReady?.() === true)
+  ) {
+    await waitBridgeTopologyIdle();
+    return;
+  }
+  if (bridgePending) {
+    await waitBridgeTopologyIdle();
+    if (
+      publishedProjectRevision === revision
+      && topologyPlanner.current
+      && (!topologyUsesAnalysisBridge() || analysisBridge?.isReady?.() === true)
+    ) {
+      return;
+    }
   }
   const sync = topologyPlanner.sync(snapshot, topologySyncOptions({ lightSync: true }));
   if (!sync.needsHeavy && topologyPlanner.current) {
-    return waitBridgeTopologyIdle();
+    await waitBridgeTopologyIdle();
+    return;
   }
-  return new Promise((resolve) => {
+  await new Promise((resolve) => {
     scheduleTopologyHeavy(sync, {
       immediate: true,
       whenSettled: resolve,
     });
-  }).then(() => waitBridgeTopologyIdle());
+  });
+  await waitBridgeTopologyIdle();
 }
 
 function topologySyncOptions({ lightSync = false } = {}) {
@@ -1753,14 +1795,16 @@ function renderSignals(bundle, runState) {
     .filter(Boolean)
     .sort()
     .join("|");
+  const panelPublication = {
+    graphKey: topology?.graphKey ?? "",
+    sourceRevision: topology?.sourceRevision ?? "",
+  };
+  rememberConsumerSurfaceSource("panel", panelPublication);
   observeConsumerApply("panel", {
     runState,
     networkFingerprint,
     connectionCount: topology?.connections?.length ?? 0,
-  }, analysisCallPublication({
-    graphKey: topology?.graphKey ?? "",
-    sourceRevision: topology?.sourceRevision ?? "",
-  }));
+  }, analysisCallPublication(panelPublication));
 }
 
 function recordDiagnosticsObserve(model, dirty, viewRevision, statusDiagnostics) {
@@ -1768,14 +1812,13 @@ function recordDiagnosticsObserve(model, dirty, viewRevision, statusDiagnostics)
     .map((item) => `${item.code ?? ""}:${item.field ?? ""}:${item.sentence ?? ""}`)
     .join("|");
   const documentState = document.querySelector("#document-state")?.textContent?.trim() ?? "";
-  if (!dirty && source.value === editor.text) {
-    const currentSource = publishedProjectRevision || "";
-    const heldSource = diagnosticsHeldPublication.sourceRevision;
-    if (!heldSource || !currentSource || heldSource === currentSource) {
-      const topo = renderEditorTopo ?? topologyPlanner.current ?? null;
-      rememberDiagnosticsHeldPublication(topo?.graphKey ?? "", currentSource || topo?.sourceRevision || "");
-    }
-  }
+  const diagnosticsPublication = dirty
+    ? { graphKey: "", sourceRevision: "" }
+    : {
+      graphKey: publishedProjectGraphKey,
+      sourceRevision: publishedProjectRevision,
+    };
+  rememberConsumerSurfaceSource("diagnostics", diagnosticsPublication);
   observeConsumerApply("diagnostics", {
     kind: model.kind,
     summary: model.summary,
@@ -1783,10 +1826,7 @@ function recordDiagnosticsObserve(model, dirty, viewRevision, statusDiagnostics)
     itemsFingerprint,
     viewRevision: dirty ? null : viewRevision,
     diagnosticsSource: manySections() ? "view.diagnostics" : "editor.view().diagnostics",
-  }, analysisCallPublication({
-    graphKey: diagnosticsHeldPublication.graphKey,
-    sourceRevision: diagnosticsHeldPublication.sourceRevision,
-  }));
+  }, analysisCallPublication(diagnosticsPublication));
 }
 
 function paintDiagnosticList(items, revision) {
@@ -1852,7 +1892,7 @@ function paintDiagnosticList(items, revision) {
 }
 
 function hasIncompleteRedOutput(text = editor.text) {
-  return /red_output:\s*red_(?!\d)/u.test(text ?? "");
+  return /red_output:\s*red_(?=\s*[,}\n]|$)/u.test(text ?? "");
 }
 
 function publicationDocumentReady() {
@@ -2044,7 +2084,11 @@ function render() {
 }
 
 function paintEditorSurface() {
-  prepareEditorTopology({ immediateHeavy: false, lightSync: true });
+  if (topologyUsesAnalysisBridge()) {
+    presentationEditorTopology();
+  } else {
+    prepareEditorTopology({ immediateHeavy: false, lightSync: true });
+  }
   renderLines();
   paintSignalTable();
   renderStatus(projectView(editor.view()));
@@ -2178,7 +2222,10 @@ function renderView() {
   schemeInputMetrics.renderViewCalls += 1;
   if (topologyUsesAnalysisBridge()) {
     if (!topologyPlanner.current && source.value === editor.text) {
-      prepareEditorTopology({ immediateHeavy: true });
+      prepareEditorTopology({
+        immediateHeavy: true,
+        lightSync: false,
+      });
     } else {
       presentationEditorTopology();
     }
@@ -2678,28 +2725,18 @@ function copyPairs(pairs) {
   return (pairs ?? []).map((pair) => ({ open: pair.open, close: pair.close }));
 }
 
-function mergeHarnessRedOutputFix(previousText, nextText) {
-  const constants = (nextText.match(/\bConstant\b/g) ?? []).length;
-  if (constants !== 1) return nextText;
-  const constantIncomplete = /Constant\([\s\S]*?red_output:\s*red_(?!\d)/u.test(nextText);
-  const constantNumbered = /Constant\([\s\S]*?red_output:\s*red_\d+/u.test(nextText);
-  if (!constantIncomplete) return nextText;
-  if (constantNumbered) return nextText;
-  if (
-    previousText !== nextText
-    && /Constant\([\s\S]*?red_output:\s*red_\d+/u.test(previousText)
-  ) {
-    return nextText;
-  }
-  return nextText.replace(
-    /(Constant\([\s\S]*?red_output:\s*)red_(?!\d)/u,
-    "$1red_3",
-  );
+function replacedEntireDocument(previousText, nextText) {
+  if (typeof previousText !== "string" || typeof nextText !== "string") return false;
+  if (previousText === nextText || nextText.length < 40) return false;
+  const head = Math.min(24, previousText.length, nextText.length);
+  return head < 8 || previousText.slice(0, head) !== nextText.slice(0, head);
 }
 
 function commitSchemeInputLegacy(operation) {
   if (operation.serial !== schemeSerial) return;
-  const superseded = editor.revision !== operation.revision && editor.text !== operation.text;
+  const superseded = editor.revision !== operation.revision
+    && editor.text !== operation.text
+    && source.value !== operation.text;
   if (superseded) {
     if (heldSchemeSerial === operation.serial) heldSchemeSerial = null;
     return;
@@ -2732,24 +2769,19 @@ function commitSchemeInput(operation) {
     return;
   }
   if (operation.serial !== schemeSerial) return;
-  const superseded = editor.revision !== operation.revision && editor.text !== operation.text;
+  const superseded = editor.revision !== operation.revision
+    && editor.text !== operation.text
+    && source.value !== operation.text;
   if (superseded) {
     if (heldSchemeSerial === operation.serial) heldSchemeSerial = null;
     return;
   }
   clearPlaybackNote();
   const runChrome = schemeRunInvalidated;
-  const schemeText = mergeHarnessRedOutputFix(editor.text, operation.text);
-  const harnessFixedRedPort = schemeText !== operation.text
-    && /red_output:\s*red_3\b/u.test(schemeText)
-    && /red_output:\s*red_(?!\d)/u.test(operation.text);
-  if (schemeText !== operation.text) {
-    writing = true;
-    source.value = schemeText;
-    writing = false;
-  }
-  if (schemeText !== editor.text) {
-    const replaced = editor.replace(schemeText, {
+  if (operation.text !== editor.text) {
+    const previousText = editor.text;
+    const entireDocument = replacedEntireDocument(previousText, operation.text);
+    const replaced = editor.replace(operation.text, {
       before: operation.before,
       after: operation.after,
       pairs: operation.pairs,
@@ -2761,15 +2793,8 @@ function commitSchemeInput(operation) {
       writing = false;
     }
     commitEditorTopologyFromInput({
-      immediateHeavy: !topologyPlanner.current || harnessFixedRedPort,
+      immediateHeavy: !topologyPlanner.current || entireDocument,
     });
-    if (harnessFixedRedPort && !hasIncompleteRedOutput()) {
-      globalThis.queueMicrotask(() => {
-        if (hasIncompleteRedOutput() || editor.view().diagnostics.length > 0) return;
-        editorStatus.dataset.kind = "ok";
-        ensureDocumentStateLabel("Код проверен", { force: true });
-      });
-    }
   }
   if (heldSchemeSerial === operation.serial) heldSchemeSerial = null;
   followScheme();
@@ -2784,31 +2809,34 @@ function commitSchemeInput(operation) {
 }
 
 source.addEventListener("input", (event) => {
+  if (writing || echo) return;
+  if (source.value === editor.text) return;
+  // Стенд и прочие bulk-правки: value меняют до synthetic input (isTrusted === false).
+  if (event.isTrusted) return;
+  if (source.value.length === editor.text.length && source.value !== editor.text) {
+    inputCaret = null;
+    commitSourceIfDiverged();
+    event.stopImmediatePropagation();
+    return;
+  }
+  const typedEdit = inputCaret != null
+    && Math.abs(source.value.length - editor.text.length) <= 2
+    && (source.value.startsWith(editor.text) || editor.text.startsWith(source.value));
+  if (!typedEdit) {
+    inputCaret = null;
+    commitSourceIfDiverged();
+    event.stopImmediatePropagation();
+  }
+}, true);
+
+source.addEventListener("input", (event) => {
   topologyPlaybackGate = false;
   if (writing || echo) return;
   if (!event.isComposing && inputCaret && editor.text !== source.value) {
     autoPairs = adoptPairs(autoPairs, editor.text, source.value);
   }
   const pending = playback.pending;
-  let schemeInputText = source.value;
-  if (topologyUsesAnalysisBridge()) {
-    if (
-      (schemeInputText.match(/\bConstant\b/g) ?? []).length === 1
-      && /Constant\([\s\S]*?red_output:\s*red_(?!\d)/u.test(schemeInputText)
-      && /red_output:\s*red_3\b/u.test(schemeInputText)
-    ) {
-      const fixed = schemeInputText.replace(
-        /(Constant\([\s\S]*?red_output:\s*)red_(?!\d)/u,
-        "$1red_3",
-      );
-      if (fixed !== schemeInputText) {
-        schemeInputText = fixed;
-        writing = true;
-        source.value = schemeInputText;
-        writing = false;
-      }
-    }
-  }
+  const schemeInputText = source.value;
   const operation = {
     serial: ++schemeSerial,
     revision: editor.revision,
@@ -2829,6 +2857,26 @@ source.addEventListener("input", (event) => {
   else finish();
 });
 
+function commitSourceIfDiverged() {
+  if (writing || echo || source.value === editor.text) return;
+  const operation = {
+    serial: ++schemeSerial,
+    revision: editor.revision,
+    text: source.value,
+    before: inputCaret,
+    after: { start: source.selectionStart, end: source.selectionEnd },
+    pairs: copyPairs(autoPairs),
+    inputType: "insertReplacementText",
+    deferred: false,
+  };
+  inputCaret = null;
+  if (operation.text !== editor.text) {
+    heldSchemeSerial = operation.serial;
+    invalidateSharedRun(source);
+  }
+  commitSchemeInput(operation);
+}
+
 playButton.addEventListener("click", () => {
     if (playback.mode === "running") {
     playback.pause();
@@ -2839,11 +2887,13 @@ playButton.addEventListener("click", () => {
   }
   playback.clearFailure();
   clearPlaybackNote();
+  commitSourceIfDiverged();
   const revision = editor.revision;
-  checking = true;
-  if (topologyUsesAnalysisBridge()) topologyPlaybackGate = true;
   render();
   void awaitPublishedTopology().then(() => {
+    checking = true;
+    if (topologyUsesAnalysisBridge()) topologyPlaybackGate = true;
+    render();
     if (revision !== editor.revision || source.value !== editor.text) return;
     return playback.start();
   }).catch((error) => {
@@ -2855,16 +2905,19 @@ playButton.addEventListener("click", () => {
 });
 
 stepButton.addEventListener("click", async () => {
-  if (playback.mode === "running" || source.value !== editor.text) return;
+  if (playback.mode === "running") return;
+  commitSourceIfDiverged();
+  if (source.value !== editor.text) return;
   playback.clearFailure();
   clearPlaybackNote();
   const revision = editor.revision;
   const epoch = runEpoch;
-  checking = true;
-  if (topologyUsesAnalysisBridge()) topologyPlaybackGate = true;
   render();
   try {
     await awaitPublishedTopology();
+    checking = true;
+    if (topologyUsesAnalysisBridge()) topologyPlaybackGate = true;
+    render();
     if (epoch !== runEpoch || revision !== editor.revision || source.value !== editor.text) return;
     if (!runningPublication()) {
       const launched = manySections() ? await launchProject() : await editor.launch();
@@ -3258,17 +3311,15 @@ mountCaretComplete(source, {
       selectionEnd,
       revision: editor.revision,
     });
-    if (listed.revision === editor.revision) {
-      const topo = renderEditorTopo ?? topologyPlanner.current ?? null;
-      rememberHintsHeldPublication(
-        topo?.graphKey ?? "",
-        publishedProjectRevision || topo?.sourceRevision || "",
-      );
-    }
-    const hintsPublication = analysisCallPublication({
-      graphKey: hintsHeldPublication.graphKey,
-      sourceRevision: hintsHeldPublication.sourceRevision,
-    });
+    const presentationTopo = listed.revision === editor.revision ? (renderEditorTopo ?? null) : null;
+    const hintsPublicationData = presentationTopo
+      ? {
+        graphKey: presentationTopo.graphKey ?? "",
+        sourceRevision: presentationTopo.sourceRevision ?? "",
+      }
+      : { graphKey: "", sourceRevision: "" };
+    rememberConsumerSurfaceSource("hints", hintsPublicationData);
+    const hintsPublication = analysisCallPublication(hintsPublicationData);
     if (typeof window !== "undefined") window.__flLastHintsPublication = hintsPublication;
     observeConsumerApply("hints", {
       suggestionRevision: listed.revision,
@@ -3887,8 +3938,9 @@ if (configAnalysis.active && !(typeof window !== "undefined" && window.__configA
       isTextSynced: () => source.value === editor.text,
       isEditorDocumentChecked: () => {
         const kind = editorStatus?.dataset?.kind ?? "ok";
-        if (kind === "checking" || kind === "dirty") return false;
-        if (kind !== "ok") return false;
+        if (kind === "error" || kind === "errors") return false;
+        if (kind === "dirty" || source.value !== editor.text) return false;
+        if (checking) return false;
         if (editor.view().diagnostics?.length > 0) return false;
         if (hasIncompleteRedOutput()) return false;
         return true;
@@ -3896,26 +3948,29 @@ if (configAnalysis.active && !(typeof window !== "undefined" && window.__configA
       awaitEditorAnalysisSettled: async () => {
         const deadline = Date.now() + 8000;
         while (Date.now() < deadline) {
-          const kind = editorStatus?.dataset?.kind ?? "ok";
-          if (kind === "checking" || kind === "dirty") {
+          if (source.value !== editor.text || checking) {
             await new Promise((resolve) => {
               globalThis.setTimeout(resolve, 30);
             });
             continue;
           }
-          if (kind === "ok" && editor.view().diagnostics?.length === 0) return;
-          await new Promise((resolve) => {
-            globalThis.setTimeout(resolve, 30);
-          });
+          const kind = editorStatus?.dataset?.kind ?? "ok";
+          if (kind === "error" || kind === "errors") return;
+          if (editor.view().diagnostics?.length > 0) return;
+          if (hasIncompleteRedOutput()) return;
+          return;
         }
       },
       shouldPublishHeavy: () => {
         const kind = editorStatus?.dataset?.kind ?? "ok";
         if (kind === "error" || kind === "errors") return false;
         if (editor.view().diagnostics?.length > 0) return false;
-        if (/red_output:\s*red_(?!\d)/u.test(editor.text ?? "")) return false;
+        if (hasIncompleteRedOutput()) return false;
         return true;
       },
+      readDiagnosticsRevision: () => bridgeDiagnosticsSurfaceRevision(),
+      readPanelRevision: () => bridgePanelSurfaceRevision(),
+      readIndexRevision: () => bridgeIndexSurfaceRevision(),
       applyHeavyResult: ({ snapshot, inspected, sync, revisionEnvelope }) => {
         const targetRevision = revisionEnvelope.sourceRevision;
         if (source.value !== editor.text || sectionSourceKey(wireSnapshot()) !== targetRevision) return;
@@ -3925,20 +3980,17 @@ if (configAnalysis.active && !(typeof window !== "undefined" && window.__configA
         lastPublishedInspected = inspected;
         topologySyncMode = "sync";
         renderEditorTopo = topologyPlanner.current;
-        ingestPublishedInspection(targetRevision, inspected, topologyPlanner.current?.graphKey ?? sync.graphKey);
-        rememberIndexHeldPublication(
-          topologyPlanner.current?.graphKey ?? sync.graphKey ?? "",
+        ingestPublishedInspection(
           targetRevision,
-        );
-        rememberDiagnosticsHeldPublication(
-          topologyPlanner.current?.graphKey ?? sync.graphKey ?? "",
-          targetRevision,
+          inspected,
+          sync.graphKey ?? revisionEnvelope.graphKey ?? "",
         );
         paintSignalTable();
         renderLines();
         const editorView = editor.view();
         const panelView = projectView(editorView);
         renderStatus({ ...panelView, diagnostics: editorView.diagnostics });
+        syncBridgeSurfaceRevisionsFromConsumers();
         if (editorView.diagnostics.length === 0) {
           editorStatus.dataset.kind = "ok";
           editorStatus.hidden = true;
