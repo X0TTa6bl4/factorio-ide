@@ -1,6 +1,6 @@
 ---
 type: subtask
-status: planned
+status: in-progress
 priority: high
 created: 2026-12-20
 updated: 2026-12-23

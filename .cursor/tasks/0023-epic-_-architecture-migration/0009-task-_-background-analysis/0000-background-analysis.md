@@ -24,7 +24,7 @@ predecessor: ../0008-task-_-interactive-ui-catalog/0000-interactive-ui-catalog.m
 - [x] [0400. Подключение контроллера и готовность редактора](./0400-editor-worker.md) — CUT-02, BG-READY. Исполнение и оба ревью — [0401](./0401-editor-verification.md). TESTS [grok-0401-tests-06.md](./media/0401/tests/reviews/grok-0401-tests-06.md), SHA256=`e912d3881baf95a8da65b153031bacd0603d043b055dae883d7257000e9dba1c`; IMPLEMENTATION [grok-0401-implementation-04.md](./media/0401/implementation/reviews/grok-0401-implementation-04.md).
 - [x] [0402. Достоверность запусков](./0402-runner-evidence.md) — RUN-F1–F4.
 - [x] [0403. Готовность без planner](./0403-runner-readiness.md) — RUN-F5–F6. TESTS [grok-0403-tests-08.md](./media/0403/tests/reviews/grok-0403-tests-08.md), SHA256=`f741a6417f9602468bc21e0191fbe689468908be863078b90c536fbee551efb9`; IMPLEMENTATION [grok-0403-implementation-01.md](./media/0403/implementation/reviews/grok-0403-implementation-01.md).
-- [x] [0500. Общий план TESTS](./0500-tests.md) — Черновик, стоимость анализа и регрессия.
+- [ ] [0500. Общий план TESTS](./0500-tests.md) — Черновик, стоимость анализа и регрессия.
 - [x] [0404. Полный прогон до появления E2E](./0404-runner-discovery.md) — RUN-F7–F9, реализация после 0500 в общем цикле.
 - [ ] [0600. Черновик без повторного анализа](./0600-autosave.md) — BG-DRAFT.
 - [ ] [0700. Стоимость ввода и принятия ответа](./0700-analysis-cost.md) — CUT-06.
