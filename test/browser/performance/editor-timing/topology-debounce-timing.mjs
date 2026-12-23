@@ -14,7 +14,9 @@ import {
   resetSectionBundleCache,
 } from "../../../../src/section-compile.js";
 import { createEditorTopologyPlanner } from "../../../../src/incremental-topology.js";
-import { draftStorageKey } from "../../../../src/draft-store.js";
+import { draftStorageKey } from "../../../fixtures/analysis-draft/draft-storage-key.mjs";
+import { SECTION_COMPILE_URL } from "../../analysis-counter-probe.mjs";
+import { productionBrowserContextOptions } from "../../editor-browser-profile.mjs";
 import { median, p95 } from "./stats.mjs";
 
 const REPS = Number(process.env.EDITOR_TIMING_REPS ?? 9);
@@ -133,11 +135,12 @@ async function browserScenario(origin, browser, debounceMs, kind) {
   };
   const rows = [];
   for (let rep = 0; rep < REPS; rep += 1) {
-    const context = await browser.newContext({ viewport: { width: 1024, height: 900 } });
+    const context = await browser.newContext(
+      productionBrowserContextOptions({ viewport: { width: 1024, height: 900 } }),
+    );
     const page = await context.newPage();
     await page.addInitScript(({ key, body, debounce }) => {
       window.__topologyDebounceMs = debounce;
-      window.__configAnalysisNoWorker = false;
       localStorage.setItem(key, body);
     }, { key: draftKey, body: JSON.stringify(draft), debounce: debounceMs });
     await page.goto(`${origin}/factorio-ide/pages/configure/`);
@@ -163,8 +166,8 @@ async function browserScenario(origin, browser, debounceMs, kind) {
       undefined,
       { timeout: 20000 },
     );
-    const row = await page.evaluate(async ({ debounceMs, kind }) => {
-      const mod = await import(`/factorio-ide/src/section-compile.js?${Date.now()}`);
+    const row = await page.evaluate(async ({ debounceMs, kind, sectionUrl }) => {
+      const mod = await import(sectionUrl);
       mod.resetInspectSectionsMemo();
       mod.resetSectionBundleCache?.();
       const startWork = mod.inspectSectionsWorkCount();
@@ -172,7 +175,7 @@ async function browserScenario(origin, browser, debounceMs, kind) {
       const blocksBefore = document.querySelectorAll(blockSelector).length;
       const bridgeBefore = window.__analysisEditorBridge;
       const acceptedBefore = bridgeBefore?.readAcceptedRevision?.() ?? null;
-      const panelGraphBefore = document.__topologyPlanner?.current?.graphKey ?? "";
+      const panelGraphBefore = acceptedBefore?.split("\u0000")?.[0] ?? "";
       performance.clearMeasures("fl-editor-render");
       const field = document.querySelector("#document");
       const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -218,13 +221,28 @@ async function browserScenario(origin, browser, debounceMs, kind) {
       }
       await sleep(debounceMs > 0 ? debounceMs + 120 : 120);
       const idle = await waitTopologyIdle();
-      if (!idle) throw new Error("topology-metrics-idle-timeout");
+      if (!idle) {
+        return {
+          error: "topology-metrics-idle-timeout",
+          probe: {
+            kind,
+            debounceMs,
+            pending: document.__flProjectAnalysisMetrics?.pendingTopology?.() ?? null,
+            bridgeInstalled: Boolean(window.__analysisEditorBridge),
+            bridgeReady: window.__analysisEditorBridge?.isReady?.() ?? null,
+            acceptedBefore,
+            acceptedAfter: window.__analysisEditorBridge?.readAcceptedRevision?.() ?? null,
+            blocksBefore,
+            blocksAfter: countBlocks(),
+          },
+        };
+      }
       const handlerMs = performance.now() - t0;
       const renderAfterSilence = performance.getEntriesByName("fl-editor-render").reduce((sum, entry) => sum + entry.duration, 0);
       const blocksAfter = countBlocks();
       const bridge = window.__analysisEditorBridge;
       const acceptedAfter = bridge?.readAcceptedRevision?.() ?? null;
-      const panelGraphAfter = document.__topologyPlanner?.current?.graphKey ?? "";
+      const panelGraphAfter = acceptedAfter?.split("\u0000")?.[0] ?? "";
       const topologyRecalc = 0;
       const portPublished = kind === "port"
         ? (
@@ -248,15 +266,40 @@ async function browserScenario(origin, browser, debounceMs, kind) {
         panelGraphAfter,
         portPublished,
       };
-    }, { debounceMs, kind });
+    }, { debounceMs, kind, sectionUrl: SECTION_COMPILE_URL });
+    if (row?.error) {
+      throw new Error(`${row.error} probe=${JSON.stringify(row.probe)} kind=${kind} debounce=${debounceMs}`);
+    }
     rows.push(row);
     await context.close();
   }
   return rows;
 }
 
+async function runBrowserScenarioLogged(logChunks, origin, browser, debounceMs, kind) {
+  const label = `${kind}@${debounceMs}ms`;
+  logChunks.push(`scenario ${label} pwd=${process.cwd()}`);
+  try {
+    const rows = await browserScenario(origin, browser, debounceMs, kind);
+    logChunks.push(`scenario ${label} ok reps=${rows.length}`);
+    return rows;
+  } catch (error) {
+    logChunks.push(`scenario ${label} FAIL ${error.message}`);
+    throw error;
+  }
+}
+
+const logChunks = [];
+
 async function main() {
-  const logChunks = [`topology-debounce-timing started ${new Date().toISOString()}`];
+  logChunks.length = 0;
+  logChunks.push(
+    `topology-debounce-timing started ${new Date().toISOString()}`,
+    `pwd=${process.cwd()}`,
+    `reps=${REPS}`,
+    `EDITOR_TIMING_REPS=${process.env.EDITOR_TIMING_REPS ?? ""}`,
+    `fixtureScheme=manyConstants(30)`,
+  );
   const baseScheme = manyConstants(30);
   const nodeWhitespace = [];
   const nodePort = [];
@@ -268,10 +311,27 @@ async function main() {
   const server = await startServer({ host: "127.0.0.1", port: 0 });
   const origin = `http://127.0.0.1:${server.address().port}`;
   const browser = await chromium.launch({ args: ["--no-sandbox", "--disable-dev-shm-usage"] });
-  const spaceDebounced = await browserScenario(origin, browser, 1000, "space");
-  const spaceImmediate = await browserScenario(origin, browser, 0, "space");
-  const portDebounced = await browserScenario(origin, browser, 1000, "port");
-  const portImmediate = await browserScenario(origin, browser, 0, "port");
+  let spaceDebounced;
+  let spaceImmediate;
+  let portDebounced;
+  let portImmediate;
+  try {
+    spaceDebounced = await runBrowserScenarioLogged(logChunks, origin, browser, 1000, "space");
+    spaceImmediate = await runBrowserScenarioLogged(logChunks, origin, browser, 0, "space");
+    portDebounced = await runBrowserScenarioLogged(logChunks, origin, browser, 1000, "port");
+    portImmediate = await runBrowserScenarioLogged(logChunks, origin, browser, 0, "port");
+  } catch (error) {
+    if (!spaceImmediate) {
+      logChunks.push("control: debounce 0 space (первый режим не завершился)");
+      try {
+        spaceImmediate = await runBrowserScenarioLogged(logChunks, origin, browser, 0, "space");
+        logChunks.push("control debounce0-space ok");
+      } catch (controlError) {
+        logChunks.push(`control debounce0-space FAIL ${controlError.message}`);
+      }
+    }
+    throw error;
+  }
   await browser.close();
   await new Promise((resolve) => server.close(resolve));
 
@@ -345,6 +405,16 @@ async function main() {
 main().catch(async (error) => {
   const message = error?.stack ?? String(error);
   console.error(message);
-  await writeFile(taskLog, `${message}\n`);
+  if (!logChunks.length) {
+    logChunks.push(`topology-debounce-timing aborted ${new Date().toISOString()}`);
+  }
+  logChunks.push(`FATAL ${error?.message ?? error}`);
+  logChunks.push(`pwd=${process.cwd()}`);
+  logChunks.push(message);
+  try {
+    await writeFile(taskLog, `${logChunks.join("\n")}\n`);
+  } catch (writeError) {
+    console.error(writeError?.stack ?? writeError);
+  }
   process.exit(1);
 });

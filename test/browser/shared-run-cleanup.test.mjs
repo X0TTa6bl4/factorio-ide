@@ -5,8 +5,12 @@ import test from "node:test";
 import { createRequire } from "node:module";
 import { startServer } from "../../dev/server.mjs";
 import { draftStorageKey } from "../../src/draft-store.js";
-import { fastAnalysisInitScript } from "./fast-analysis-hooks.mjs";
 import { waitEditorTopologyPublished } from "./analysis-topology-readiness.mjs";
+import {
+  PROFILE_FAST_MOCK,
+  PROFILE_PRODUCTION,
+  withBrowserProfile,
+} from "./editor-browser-profile.mjs";
 
 const require = createRequire(process.env.F_LOGIC_DEV_PACKAGE ?? "/opt/f-logic-dev/package.json");
 const { chromium } = require("playwright");
@@ -63,9 +67,10 @@ function assertIdle(actual, baseline) {
   assert.equal(actual.tick, baseline.tick);
 }
 
-async function openEditor(pathname, raw = "") {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
-  await context.addInitScript(fastAnalysisInitScript);
+async function openEditor(pathname, raw = "", { profile = PROFILE_FAST_MOCK } = {}) {
+  const context = await browser.newContext(
+    withBrowserProfile({ viewport: { width: 1280, height: 900 } }, profile),
+  );
   if (raw) {
     await context.addInitScript((payload) => {
       localStorage.setItem(payload.key, payload.raw);
@@ -378,12 +383,12 @@ test("ввод без фокуса остаётся в истории и диа�
 });
 
 test("многосекционный прогон очищается тем же способом", { timeout: 120_000 }, async () => {
-  const { context, page, errors } = await openEditor("/", multiDraft());
+  const { context, page, errors } = await openEditor("/", multiDraft(), { profile: PROFILE_PRODUCTION });
   try {
     await page.locator("[data-section-name]").waitFor();
     assert.equal(await page.locator("[data-section-name]").innerText(), "North");
     await page.locator("#signal-filter").fill("green");
-    await waitEditorTopologyPublished(page, 90_000, { requireNetworkBlocks: true });
+    await waitEditorTopologyPublished(page, undefined, { requireNetworkBlocks: true });
     const networkBlocks = await page.locator("#live-signals [data-signal-body] .fl-network-block").count();
     assert.ok(networkBlocks > 0, "после фильтра green сети не пусты");
     const baseline = await observe(page);

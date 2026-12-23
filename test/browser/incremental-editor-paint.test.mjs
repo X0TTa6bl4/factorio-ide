@@ -8,10 +8,19 @@ import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { startServer } from "../../dev/server.mjs";
 import { schemeCombinators } from "./performance/editor-timing/fixtures.mjs";
-import { fastAnalysisInitScript } from "./fast-analysis-hooks.mjs";
+import {
+  PROFILE_FAST_MOCK,
+  PROFILE_PRODUCTION,
+  withBrowserProfile,
+} from "./editor-browser-profile.mjs";
 import { confirmAppDialog } from "./app-dialog-helpers.mjs";
 import { closeSettings, openSettings } from "./settings-screen-helpers.mjs";
 import { waitEditorTopologyPublished } from "./analysis-topology-readiness.mjs";
+import { installWorkerMessageProbe } from "../fixtures/analysis-worker/harness.mjs";
+import {
+  assertPaint04FreshBeforeStale,
+  runPaint04FreshStaleRace,
+} from "../fixtures/analysis-worker/paint04-race.mjs";
 
 const RAIL_DRAFT_PATH = path.join(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -55,13 +64,18 @@ async function waitEditorAnalysis(page, expect = "settled") {
   }, expect, { timeout: 60_000 });
 }
 
-async function openConfigure(width = 1440, { fastAnalysis = true } = {}) {
-  const context = await browser.newContext({ viewport: { width, height: 900 } });
-  if (fastAnalysis) await context.addInitScript(fastAnalysisInitScript);
+async function openConfigure(width = 1440, { fastAnalysis = true, transportGate = false } = {}) {
+  const profile = fastAnalysis ? PROFILE_FAST_MOCK : PROFILE_PRODUCTION;
+  const context = await browser.newContext(
+    withBrowserProfile({ viewport: { width, height: 900 } }, profile),
+  );
+  if (transportGate) await installWorkerMessageProbe(context);
   const page = await context.newPage();
   await page.goto(`http://127.0.0.1:${port}/factorio-ide/pages/configure/`);
   await page.waitForFunction(() => document.querySelector("#document-state")?.textContent === "Код проверен");
-  await waitEditorTopologyPublished(page, 120_000);
+  if (!fastAnalysis) {
+    await waitEditorTopologyPublished(page);
+  }
   return { page, context };
 }
 
@@ -990,75 +1004,14 @@ test("PAINT-04 исправление убирает устаревшие отм
 });
 
 test("PAINT-04 Worker: отложенный ответ не откатывает свежую ревизию", { timeout: 180_000 }, async () => {
-  const { page, context } = await openConfigure(1440, { fastAnalysis: false });
+  const { page, context } = await openConfigure(1440, { fastAnalysis: false, transportGate: true });
   try {
     const broken = "Constant({ enabled: true, signals: [{ signal: SSignal.Signals.signal_A, constant: 1 }] })";
     const fixed = broken.replaceAll("SSignal", "Signal");
-    await page.evaluate((delayMs) => {
-      window.__configAnalysisDelayNextCheckMs = delayMs;
-      window.__configAnalysisTestCheckLog = [];
-      window.__paint04FreshOkAt = 0;
-    }, PAINT04_CHECK_DELAY_MS);
-    await page.locator("#document").fill(broken);
-    const gapBeforeFixed = Date.now();
-    await page.evaluate(() => {
-      window.__configAnalysisDelayNextCheckMs = 0;
-    });
-    await page.locator("#document").fill(fixed);
-    const gapMs = Date.now() - gapBeforeFixed;
-    assert.ok(gapMs < PAINT04_CHECK_DELAY_MS - 500, `fixed слишком поздно: ${gapMs}ms`);
-    await waitEditorAnalysis(page, "ok");
-    await page.evaluate(() => {
-      window.__paint04FreshOkAt = Date.now();
-    });
-    const settled = await page.locator("#document").evaluate((area) => ({
-      value: area.value,
-      start: area.selectionStart,
-      end: area.selectionEnd,
-      errs: area.closest(".fl-editor").querySelector(".fl-editor__paint")
-        .querySelectorAll(".err, .err-point, .err-related").length,
-      log: [...(window.__configAnalysisTestCheckLog ?? [])],
-      freshOkAt: window.__paint04FreshOkAt,
-      scheduledAt: window.__configAnalysisTestCheckScheduledAt,
-    }));
-    assert.equal(settled.value, fixed);
-    assert.equal(settled.errs, 0);
-    await page.waitForFunction((delayMs) => {
-      const log = window.__configAnalysisTestCheckLog ?? [];
-      const scheduledAt = Number(window.__configAnalysisTestCheckScheduledAt ?? 0);
-      const freshAt = Number(window.__paint04FreshOkAt ?? 0);
-      const stale = log.find((entry) => entry.diagnostics > 0 && entry.at >= scheduledAt + delayMs - 200);
-      return Boolean(stale && freshAt > 0);
-    }, PAINT04_CHECK_DELAY_MS, { timeout: PAINT04_CHECK_DELAY_MS + 20_000 });
-    const afterStale = await page.locator("#document").evaluate((area) => ({
-      value: area.value,
-      start: area.selectionStart,
-      end: area.selectionEnd,
-      errs: area.closest(".fl-editor").querySelector(".fl-editor__paint")
-        .querySelectorAll(".err, .err-point, .err-related").length,
-      kind: document.querySelector("#editor-status")?.dataset.kind ?? "",
-      log: [...(window.__configAnalysisTestCheckLog ?? [])],
-      freshOkAt: window.__paint04FreshOkAt,
-    }));
-    assert.equal(afterStale.value, fixed, "устаревший check-section сменил текст");
-    assert.equal(afterStale.errs, 0, "устаревший ответ вернул отметки");
-    assert.equal(afterStale.kind, "ok");
-    assert.equal(afterStale.start, settled.start);
-    assert.equal(afterStale.end, settled.end);
-    const freshEntry = afterStale.log.find((entry) => entry.diagnostics === 0);
-    const staleEntry = afterStale.log.find((entry) => entry.diagnostics > 0);
-    assert.ok(freshEntry && staleEntry, afterStale.log);
-    assert.ok(freshEntry.at <= afterStale.freshOkAt + 500, "fresh после UI OK");
-    assert.ok(staleEntry.at > freshEntry.at, "stale не после fresh");
-    assert.ok(staleEntry.at >= afterStale.freshOkAt - 100, "stale дошёл после fresh path");
-    assert.ok(staleEntry.revision < freshEntry.revision, `rev ${staleEntry.revision} vs ${freshEntry.revision}`);
-    recordPaint04Order({
-      gapMs,
-      fresh: freshEntry,
-      stale: staleEntry,
-      freshOkAt: afterStale.freshOkAt,
-      log: afterStale.log,
-    });
+    const race = await runPaint04FreshStaleRace(page, { broken, fixed });
+    recordPaint04Order(race.logLine);
+    assert.equal(race.snapshot.value, fixed);
+    assertPaint04FreshBeforeStale(race);
     assert.equal(await page.evaluate(() => Boolean(document.__configAnalysis?.active)), true);
   } finally {
     await context.close();
@@ -1075,10 +1028,10 @@ test("PAINT-04 Worker (настоящий): две правки без уста�
       await page.waitForFunction(() => {
         const kind = document.querySelector("#editor-status")?.dataset.kind;
         return (kind === "error" || kind === "errors") && document.querySelector("#status-list")?.hidden === false;
-      }, { timeout: 90_000 });
+      }, undefined, { timeout: 90_000 });
       await page.locator("#document").fill(fixed);
       await page.waitForFunction(() => document.querySelector("#document-state")?.textContent === "Код проверен",
-        { timeout: 90_000 });
+        undefined, { timeout: 90_000 });
     }
     assert.equal(await page.locator("#document").inputValue(), fixed);
     assert.equal(await countPaintErrors(page), 0);

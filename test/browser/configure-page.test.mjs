@@ -2,9 +2,21 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createRequire } from "node:module";
 import { startServer } from "../../dev/server.mjs";
-import { waitEditorTopologyPublished } from "./analysis-topology-readiness.mjs";
+import { CONFIGURATION_EXAMPLE } from "../../src/config-editor.js";
+import {
+  ANALYSIS_READY_FIXTURE_NETWORKS,
+  STARTER_EXAMPLE_NETWORK,
+  readStarterExamplePanel,
+  starterExamplePanelAccepted,
+  waitEditorTopologyPublished,
+  waitStarterExampleNetworkVisible,
+} from "./analysis-topology-readiness.mjs";
 import { chooseSelect } from "./choose-select.mjs";
-import { fastAnalysisInitScript } from "./fast-analysis-hooks.mjs";
+import {
+  PROFILE_FAST_MOCK,
+  PROFILE_PRODUCTION,
+  withBrowserProfile,
+} from "./editor-browser-profile.mjs";
 
 const require = createRequire(process.env.F_LOGIC_DEV_PACKAGE ?? "/opt/f-logic-dev/package.json");
 const { chromium } = require("playwright");
@@ -43,8 +55,10 @@ function caretSuggestClosed() {
 }
 
 async function openConfigure(width = 1280, pathname = "/factorio-ide/pages/configure/", platform = "", { topology = true } = {}) {
-  const context = await browser.newContext({ viewport: { width, height: 900 } });
-  await context.addInitScript(fastAnalysisInitScript);
+  const profile = topology ? PROFILE_PRODUCTION : PROFILE_FAST_MOCK;
+  const context = await browser.newContext(
+    withBrowserProfile({ viewport: { width, height: 900 } }, profile),
+  );
   if (platform) {
     await context.addInitScript((kind) => {
       const mac = kind === "mac";
@@ -68,7 +82,7 @@ async function openConfigure(width = 1280, pathname = "/factorio-ide/pages/confi
     && document.querySelector("#tick-value")?.textContent === "—"
     && document.querySelector("#step")?.disabled === false);
   if (topology) {
-    await waitEditorTopologyPublished(page, 90_000);
+    await waitEditorTopologyPublished(page, undefined, { requireNetworkBlocks: pathname.includes("/pages/configure/") });
   }
   return { page, context, errors };
 }
@@ -329,6 +343,30 @@ test("корень показывает редактор, прогон и две
         signals: document.querySelector("#signal-panel").getBoundingClientRect().width,
       }));
       assert.ok(widths.code > widths.signals, `${pathname}: код ${widths.code}, сети ${widths.signals}`);
+
+      const schemeBeforePlay = await page.locator("#document").inputValue();
+      assert.equal(schemeBeforePlay, CONFIGURATION_EXAMPLE, `${pathname}: без собственного черновика открыт CONFIGURATION_EXAMPLE`);
+      assert.equal(await page.locator("#tick-value").textContent(), "—", `${pathname}: наблюдение панели до Play`);
+      await waitStarterExampleNetworkVisible(page, 10_000);
+      const panelBeforePlay = await readStarterExamplePanel(page);
+      assert.equal(panelBeforePlay.noWorker, false, JSON.stringify(panelBeforePlay));
+      assert.equal(panelBeforePlay.bridgeInstalled, true, JSON.stringify(panelBeforePlay));
+      assert.equal(panelBeforePlay.bridgeReady, true, JSON.stringify(panelBeforePlay));
+      assert.equal(panelBeforePlay.pending, false, JSON.stringify(panelBeforePlay));
+      assert.equal(panelBeforePlay.tick, "—", JSON.stringify(panelBeforePlay));
+      assert.equal(panelBeforePlay.run, "none", JSON.stringify(panelBeforePlay));
+      assert.equal(
+        starterExamplePanelAccepted({
+          ...panelBeforePlay,
+          exampleLoaded: schemeBeforePlay === CONFIGURATION_EXAMPLE,
+        }),
+        true,
+        `${pathname}: до Play панель показывает сеть ${STARTER_EXAMPLE_NETWORK}: ${JSON.stringify(panelBeforePlay)}`,
+      );
+      assert.ok(panelBeforePlay.networks.includes(STARTER_EXAMPLE_NETWORK), JSON.stringify(panelBeforePlay));
+      for (const foreignNetwork of ANALYSIS_READY_FIXTURE_NETWORKS) {
+        assert.equal(panelBeforePlay.networks.includes(foreignNetwork), false, JSON.stringify(panelBeforePlay));
+      }
 
       await chooseSelect(page, "speed", "10");
       await page.locator("#play").click();

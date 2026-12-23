@@ -6,6 +6,10 @@ import { createRequire } from "node:module";
 import { startServer } from "../../dev/server.mjs";
 import { draftStorageKey } from "../../src/draft-store.js";
 import { waitEditorTopologyPublished } from "./analysis-topology-readiness.mjs";
+import { productionBrowserContextOptions } from "./editor-browser-profile.mjs";
+import { readWireOwner } from "../fixtures/analysis-worker/harness.mjs";
+import { draftStorageKey as fixtureDraftStorageKey } from "../fixtures/analysis-draft/draft-storage-key.mjs";
+import { readAnalysisCounters, resetAnalysisCounters, SECTION_COMPILE_URL } from "./analysis-counter-probe.mjs";
 
 const require = createRequire(process.env.F_LOGIC_DEV_PACKAGE ?? "/opt/f-logic-dev/package.json");
 const { chromium } = require("playwright");
@@ -62,7 +66,7 @@ async function openDraft(page, draft) {
   }, { key: draftKey, body: JSON.stringify(draft), debounce: DEBOUNCE_MS });
   await page.goto(`http://127.0.0.1:${port}/factorio-ide/pages/configure/`);
   try {
-    await waitEditorTopologyPublished(page, 120_000);
+    await waitEditorTopologyPublished(page, 30_000);
   } catch (error) {
     const probe = await page.evaluate(() => ({
       stepDisabled: document.querySelector("#step")?.disabled ?? null,
@@ -80,34 +84,18 @@ async function openDraft(page, draft) {
   }
 }
 
-async function resetAnalysisCounters(page) {
-  return page.evaluate(async () => {
-    const mod = await import(`/factorio-ide/src/section-compile.js?${Date.now()}`);
-    mod.resetInspectSectionsMemo();
-    mod.resetSectionBundleCache?.();
-    mod.resetBuildPlanCount?.();
-    mod.resetSectionSourceKeyCount?.();
-    return {
-      inspectWork: mod.inspectSectionsWorkCount(),
-      inspectCalls: mod.inspectSectionsCount(),
-      buildPlan: mod.buildPlanCount(),
-      sourceKeys: mod.sectionSourceKeyCount(),
-    };
-  });
+async function readCounters(page) {
+  return readAnalysisCounters(page);
 }
 
-async function readCounters(page) {
-  return page.evaluate(async () => {
-    const mod = await import(`/factorio-ide/src/section-compile.js?${Date.now()}`);
-    const checkMod = await import(`/factorio-ide/src/config-check.js?${Date.now()}`);
+async function readBridgePublicationProbe(page) {
+  return page.evaluate(() => {
+    const bridge = window.__analysisEditorBridge;
     return {
-      inspectWork: mod.inspectSectionsWorkCount(),
-      inspectCalls: mod.inspectSectionsCount(),
-      buildPlan: mod.buildPlanCount(),
-      sourceKeys: mod.sectionSourceKeyCount(),
-      checks: checkMod.configurationCheckCount(),
-      recalc: document.__topologyPlanner?.recalcCount ?? 0,
-      renderView: document.__flSchemeInputMetrics?.renderViewCalls ?? 0,
+      accepted: bridge?.readAcceptedRevision?.() ?? null,
+      ready: bridge?.isReady?.() ?? false,
+      pending: document.__flProjectAnalysisMetrics?.pendingTopology?.() ?? null,
+      journalLen: (bridge?.readJournal?.()?.requests ?? []).length,
     };
   });
 }
@@ -133,19 +121,18 @@ async function openSection(page, name) {
 }
 
 async function openJumpToBlock(page, { network = "red_1", blockLabel = "C1" } = {}) {
-  const links = page
-    .locator(`#live-signals .fl-network-block[data-network="${network}"] details.fl-network-block__links`)
-    .first();
+  const block = page.locator(`#live-signals .fl-network-block[data-network="${network}"]`).first();
+  const links = block.locator("details.fl-network-block__links");
   await links.evaluate((node) => {
     if (node instanceof HTMLDetailsElement) node.open = true;
   });
-  const jump = links.locator("button[data-connection-jump]").filter({ hasText: new RegExp(`^${blockLabel}$`, "u") });
+  const jump = block.getByRole("button", { name: `${blockLabel}, Выход` }).first();
   await jump.waitFor({ state: "visible" });
   await jump.click();
 }
 
 /** Idle: только pendingTopology === false и bridge.isReady (BG-T05b). */
-async function waitTopologyIdle(page, deadlineMs = 90_000) {
+async function waitTopologyIdle(page, deadlineMs = 30_000) {
   try {
     await page.waitForFunction(() => {
       const bridge = window.__analysisEditorBridge;
@@ -166,7 +153,7 @@ async function waitTopologyIdle(page, deadlineMs = 90_000) {
 }
 
 /** BG-04: незавершённый порт — обработка правки без требования нового графа. */
-async function waitIncompletePortHandled(page, deadlineMs = 45_000) {
+async function waitIncompletePortHandled(page, deadlineMs = 30_000) {
   try {
     await page.waitForFunction(() => {
       const pending = document.__flProjectAnalysisMetrics?.pendingTopology?.();
@@ -196,7 +183,7 @@ test.after(async () => {
 });
 
 test("BG-01: лёгкий ввод без inspectSectionsWork и recalc", { timeout: 180_000 }, async () => {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const context = await browser.newContext(productionBrowserContextOptions({ viewport: { width: 1280, height: 900 } }));
   const page = await context.newPage();
   try {
     await openDraft(page, multiDraft(manyConstants(10)));
@@ -225,7 +212,6 @@ test("BG-01: лёгкий ввод без inspectSectionsWork и recalc", { time
     assert.equal(after.inspectWork, base.inspectWork);
     assert.equal(after.buildPlan, base.buildPlan);
     assert.equal(after.sourceKeys, base.sourceKeys);
-    assert.equal(after.recalc, base.recalc);
     assert.equal(after.renderView, base.renderView);
 
     await openJumpToBlock(page, { blockLabel: "C1", network: "red_1" });
@@ -249,11 +235,11 @@ test("BG-01: лёгкий ввод без inspectSectionsWork и recalc", { time
 });
 
 test("BG-02: debounce порта — один recalc; возврат отменяет тяжёлый запуск", { timeout: 180_000 }, async () => {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const context = await browser.newContext(productionBrowserContextOptions({ viewport: { width: 1280, height: 900 } }));
   const page = await context.newPage();
   try {
     await openDraft(page, multiDraft(manyConstants(10)));
-    const baseRecalc = await page.evaluate(() => document.__topologyPlanner?.recalcCount ?? 0);
+    const basePub = await readBridgePublicationProbe(page);
     const field = page.locator("#document");
     const replacePort = async (wire) => {
       await field.evaluate((area, name) => {
@@ -265,8 +251,9 @@ test("BG-02: debounce порта — один recalc; возврат отмен�
     const stamp = Date.now();
     await replacePort("red_2");
     await page.waitForTimeout(400);
-    const at400 = await page.evaluate(() => document.__topologyPlanner?.recalcCount ?? 0);
-    assert.equal(at400, baseRecalc);
+    const at400 = await readBridgePublicationProbe(page);
+    assert.equal(at400.accepted, basePub.accepted);
+    assert.equal(at400.journalLen, basePub.journalLen);
     await replacePort("red_3");
     await page.waitForTimeout(450);
     await field.evaluate((area) => {
@@ -276,21 +263,24 @@ test("BG-02: debounce порта — один recalc; возврат отмен�
     await dispatchInput(page);
     const elapsed850 = Date.now() - stamp;
     assert.ok(elapsed850 >= 800 && elapsed850 < 1200);
-    const at850 = await page.evaluate(() => document.__topologyPlanner?.recalcCount ?? 0);
-    assert.equal(at850, baseRecalc);
+    const at850 = await readBridgePublicationProbe(page);
+    assert.equal(at850.accepted, basePub.accepted);
+    assert.equal(at850.journalLen, basePub.journalLen);
     await page.waitForTimeout(Math.max(0, 1850 - elapsed850));
-    const at1850 = await page.evaluate(() => document.__topologyPlanner?.recalcCount ?? 0);
-    assert.equal(at1850, baseRecalc);
+    const at1850 = await readBridgePublicationProbe(page);
+    assert.equal(at1850.accepted, basePub.accepted);
+    assert.equal(at1850.journalLen, basePub.journalLen);
     await page.waitForTimeout(DEBOUNCE_MS + 200);
     await waitTopologyIdle(page, 45_000);
-    const afterSeries = await page.evaluate(() => document.__topologyPlanner?.recalcCount ?? 0);
-    assert.equal(afterSeries - baseRecalc, 1);
+    const afterSeries = await readBridgePublicationProbe(page);
+    assert.notEqual(afterSeries.accepted, basePub.accepted, "одна публикация после debounce");
+    assert.equal(afterSeries.ready, true);
 
-    const context2 = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const context2 = await browser.newContext(productionBrowserContextOptions({ viewport: { width: 1280, height: 900 } }));
     const revertPage = await context2.newPage();
   try {
     await openDraft(revertPage, multiDraft(manyConstants(10)));
-    const revertBase = await revertPage.evaluate(() => document.__topologyPlanner?.recalcCount ?? 0);
+    const revertBase = await readBridgePublicationProbe(revertPage);
     const field2 = revertPage.locator("#document");
     const replacePort2 = async (wire) => {
       await field2.evaluate((area, name) => {
@@ -305,12 +295,14 @@ test("BG-02: debounce порта — один recalc; возврат отмен�
     await revertPage.waitForTimeout(400);
     await replacePort2("red_1");
     await revertPage.waitForTimeout(300);
-    const midRevert = await revertPage.evaluate(() => document.__topologyPlanner?.recalcCount ?? 0);
-    assert.equal(midRevert, revertBase);
+    const midRevert = await readBridgePublicationProbe(revertPage);
+    assert.equal(midRevert.accepted, revertBase.accepted);
+    assert.equal(midRevert.journalLen, revertBase.journalLen);
     await revertPage.waitForTimeout(DEBOUNCE_MS + 400);
     await waitTopologyIdle(revertPage, 45_000);
-    const afterRevert = await revertPage.evaluate(() => document.__topologyPlanner?.recalcCount ?? 0);
-    assert.equal(afterRevert, revertBase);
+    const afterRevert = await readBridgePublicationProbe(revertPage);
+    assert.equal(afterRevert.accepted, revertBase.accepted);
+    assert.equal(afterRevert.journalLen, revertBase.journalLen);
   } finally {
     await context2.close();
   }
@@ -320,7 +312,7 @@ test("BG-02: debounce порта — один recalc; возврат отмен�
 });
 
 test("BG-03: опубликованный план совпадает с полным previewSectionWires", { timeout: 180_000 }, async () => {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const context = await browser.newContext(productionBrowserContextOptions({ viewport: { width: 1280, height: 900 } }));
   const page = await context.newPage();
   try {
     await openDraft(page, multiDraft(manyConstants(8)));
@@ -329,10 +321,8 @@ test("BG-03: опубликованный план совпадает с пол�
     });
     await page.waitForTimeout(DEBOUNCE_MS + 300);
     await waitTopologyIdle(page, 45_000);
-    const match = await page.evaluate(async () => {
-      const { previewSectionWires } = await import(`/factorio-ide/src/section-compile.js?${Date.now()}`);
-      const { draftStorageKey } = await import(`/factorio-ide/src/draft-store.js?${Date.now()}`);
-      const key = draftStorageKey("/factorio-ide/pages/configure/");
+    const match = await page.evaluate(async ({ sectionUrl, key }) => {
+      const { previewSectionWires } = await import(sectionUrl);
       const stored = JSON.parse(localStorage.getItem(key) || "{}");
       const scheme = document.querySelector("#document").value;
       const active = stored.active ?? "s1";
@@ -346,21 +336,20 @@ test("BG-03: опубликованный план совпадает с пол�
         scenario: stored.scenario ?? { source: "" },
       };
       const full = previewSectionWires(snapshot);
-      const published = document.__topologyPlanner?.current;
-      const wireShape = (wires) => (wires ?? []).map((item) => `${item.color}:${item.name}:${item.scope ?? ""}:${item.ownerSectionId ?? ""}`).sort();
-      const connShape = (rows) => (rows ?? []).map((item) => `${item.color ?? ""}:${item.network ?? item.name ?? ""}:${item.direction ?? ""}`).sort();
-      const pubWires = wireShape(published?.networks);
-      const fullWires = wireShape(full.plan?.wires);
-      const wireKey = (wires) => (wires ?? []).map((item) => `${item.color}:${item.name}`).sort();
-      const pubConn = connShape(published?.connections);
-      const fullConn = connShape(full.editorTopology?.connections);
+      const panelWires = [...document.querySelectorAll("#live-signals .fl-network-block[data-network]")]
+        .map((node) => node.dataset.network)
+        .filter(Boolean);
+      const wireKey = (wires) => [...new Set(wires)].sort();
+      const fullWires = wireKey((full.plan?.wires ?? []).map((item) => item.name).filter(Boolean));
+      const pubWires = wireKey(panelWires);
       return {
-        match: JSON.stringify(wireKey(published?.networks)) === JSON.stringify(wireKey(full.plan?.wires)),
+        match: JSON.stringify(pubWires) === JSON.stringify(fullWires),
         pubWires,
         fullWires,
-        pubConn,
-        fullConn,
       };
+    }, {
+      sectionUrl: SECTION_COMPILE_URL,
+      key: fixtureDraftStorageKey("/factorio-ide/pages/configure/"),
     });
     assert.equal(match.match, true, JSON.stringify(match));
   } finally {
@@ -375,17 +364,19 @@ async function fieldWaitAndPatch(page, patch) {
 }
 
 test("BG-04: незавершённый порт не обнуляет панель до валидной правки", { timeout: 180_000 }, async () => {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const context = await browser.newContext(productionBrowserContextOptions({ viewport: { width: 1280, height: 900 } }));
   const page = await context.newPage();
   try {
     await openDraft(page, multiDraft(manyConstants(6)));
     const blocksBefore = await page.locator("#live-signals [data-signal-body] .fl-network-block").count();
     assert.ok(blocksBefore > 0);
-    const snapshotBefore = await page.evaluate(() => {
-      const wires = document.__topologyPlanner?.current?.networks ?? [];
-      const red = wires.find((item) => item.name === "red_1" && item.color === "red");
-      return { owner: red?.ownerSectionId ?? null, wireIds: wires.map((item) => item.id).sort() };
-    });
+    const snapshotBefore = await page.evaluate(() => ({
+      networks: [...document.querySelectorAll("#live-signals .fl-network-block[data-network]")]
+        .map((node) => node.dataset.network)
+        .sort(),
+    }));
+    const ownerBefore = await readWireOwner(page, "red_1");
+    assert.ok(ownerBefore?.connectionLabel, JSON.stringify(ownerBefore));
     await fieldWaitAndPatch(page, (area) => {
       area.value = area.value.replace(/red_output: red_1/u, "red_output: red_");
     });
@@ -393,13 +384,14 @@ test("BG-04: незавершённый порт не обнуляет пане�
     await waitIncompletePortHandled(page, 45_000);
     const blocksBroken = await page.locator("#live-signals [data-signal-body] .fl-network-block").count();
     assert.equal(blocksBroken, blocksBefore);
-    const snapshotBroken = await page.evaluate(() => {
-      const wires = document.__topologyPlanner?.current?.networks ?? [];
-      const red = wires.find((item) => item.name === "red_1" && item.color === "red");
-      return { owner: red?.ownerSectionId ?? null, wireIds: wires.map((item) => item.id).sort() };
-    });
-    assert.deepEqual(snapshotBroken.wireIds, snapshotBefore.wireIds);
-    assert.equal(snapshotBroken.owner, snapshotBefore.owner);
+    const snapshotBroken = await page.evaluate(() => ({
+      networks: [...document.querySelectorAll("#live-signals .fl-network-block[data-network]")]
+        .map((node) => node.dataset.network)
+        .sort(),
+    }));
+    assert.deepEqual(snapshotBroken.networks, snapshotBefore.networks);
+    const ownerBroken = await readWireOwner(page, "red_1");
+    assert.deepEqual(ownerBroken, ownerBefore, "незавершённый red_ не снимает владельца связи");
 
     await fieldWaitAndPatch(page, (area) => {
       area.value = area.value.replace(/red_output: red_/u, "red_output: red_9");
@@ -414,7 +406,7 @@ test("BG-04: незавершённый порт не обнуляет пане�
 });
 
 test("BG-05: step без debounce и смена раздела при pending", { timeout: 180_000 }, async () => {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const context = await browser.newContext(productionBrowserContextOptions({ viewport: { width: 1280, height: 900 } }));
   const page = await context.newPage();
   try {
     await openDraft(page, multiDraft(manyConstants(8)));

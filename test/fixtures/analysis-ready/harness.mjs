@@ -1,15 +1,21 @@
 /** Готовность редактора и отказ от legacy planner (BG-READY). */
 
 import { draftStorageKey } from "../../../src/draft-store.js";
+import {
+  waitEditorTopologyPublished,
+  rejectWrongBrowserProfile,
+} from "../../browser/analysis-topology-readiness.mjs";
 import { EDITOR_ENTRY_PATHS } from "./expected.mjs";
 
 const ROOT_SCHEME_MARK = "Signal.Signals.signal_A";
+const OPEN_BUDGET_MS = 30_000;
+const FRESH_PUBLICATION_BUDGET_MS = 30_000;
 
 function scenario() {
   return { source: "", everyTick: true, inputChanged: false, stateText: "{}", timeoutMs: "1000" };
 }
 
-function baseDraft() {
+export function baseDraft() {
   const scheme = `Constant({
   enabled: true,
   green_output: green_1,
@@ -25,12 +31,12 @@ Constant({
     format: "f-logic-draft",
     version: 1,
     revision: 1,
-    active: "north",
+    active: "s1",
     scheme,
     scenario: scen,
     tree: [
-      { id: "north", type: "section", name: "North", scheme, scenario: scen, children: [] },
-      { id: "south", type: "section", name: "South", scheme: constantSouth(), scenario: scen, children: [] },
+      { id: "s1", type: "section", name: "North", scheme, scenario: scen },
+      { id: "s2", type: "section", name: "South", scheme: constantSouth(), scenario: scen },
     ],
   };
 }
@@ -45,16 +51,27 @@ function constantSouth() {
 
 export const ANALYSIS_READY_ROOT_SCHEME_MARK = ROOT_SCHEME_MARK;
 
-export async function waitEditorTopologyPublished(page, timeoutMs = 120_000) {
-  await page.waitForFunction(() => {
-    const stepOk = document.querySelector("#step")?.disabled === false;
-    if (!stepOk) return false;
-    const pending = document.__flProjectAnalysisMetrics?.pendingTopology?.() ?? true;
-    if (pending) return false;
+export async function collectReadinessFailureProbe(page) {
+  return page.evaluate(() => {
     const bridge = window.__analysisEditorBridge;
-    if (bridge?.isReady?.() !== true) return false;
-    return true;
-  }, { timeout: timeoutMs });
+    const metrics = document.__flProjectAnalysisMetrics;
+    const journal = bridge?.readJournal?.() ?? null;
+    const lastReq = journal?.requests?.length ? journal.requests[journal.requests.length - 1] : null;
+    return {
+      url: location.href,
+      profileNoWorker: window.__configAnalysisNoWorker === true,
+      stepDisabled: document.querySelector("#step")?.disabled ?? null,
+      pending: metrics?.pendingTopology?.() ?? null,
+      bridgeInstalled: Boolean(bridge),
+      bridgeReady: bridge?.isReady?.() ?? null,
+      acceptedRevision: bridge?.readAcceptedRevision?.() ?? null,
+      requestId: lastReq?.requestId ?? lastReq?.id ?? null,
+      networkCount: document.querySelectorAll("#live-signals [data-signal-body] .fl-network-block").length,
+      documentState: document.querySelector("#document-state")?.textContent ?? null,
+      debounceMs: Number(window.__topologyDebounceMs ?? -1),
+      gateHeld: globalThis.__flWorkerTransportGate?.heldCount?.() ?? 0,
+    };
+  });
 }
 
 export async function openEditorEntry(context, port, pathname, options = {}) {
@@ -75,19 +92,54 @@ export async function openEditorEntry(context, port, pathname, options = {}) {
   const url = `http://127.0.0.1:${port}${pathname.startsWith("/") ? pathname : `/${pathname}`}`;
   await page.goto(url);
   await page.waitForFunction(() => document.querySelector("#document") && document.querySelector("#step"));
-  await waitEditorTopologyPublished(page, options.readyTimeoutMs ?? 90_000);
+  await rejectWrongBrowserProfile(page);
+  await waitEditorTopologyPublished(page, options.readyTimeoutMs ?? OPEN_BUDGET_MS);
   await page.waitForFunction(
     () => document.querySelectorAll("#live-signals [data-signal-body] .fl-network-block").length > 0,
-    { timeout: options.readyTimeoutMs ?? 90_000 },
+    undefined,
+    { timeout: options.readyTimeoutMs ?? OPEN_BUDGET_MS },
   );
+  const expectedScheme = baseDraft().scheme;
+  const loaded = await page.locator("#document").inputValue();
+  const storageProbe = await page.evaluate((key) => ({
+    url: location.href,
+    pathname: location.pathname,
+    draftKey: key,
+    stored: localStorage.getItem(key),
+    keys: Object.keys(localStorage),
+  }), draftKey);
+  if (loaded.includes("Decider(") || loaded.includes("CONFIGURATION_EXAMPLE")) {
+    throw new Error(
+      `открыт CONFIGURATION_EXAMPLE вместо фикстуры analysis-ready: ${JSON.stringify({
+        loaded: loaded.slice(0, 220),
+        expected: expectedScheme.slice(0, 220),
+        storageProbe,
+      })}`,
+    );
+  }
+  if (loaded !== expectedScheme) {
+    throw new Error(
+      `черновик не загружен: ожидалась схема baseDraft(), получено ${JSON.stringify({
+        loaded: loaded.slice(0, 220),
+        expected: expectedScheme.slice(0, 220),
+        storageProbe,
+      })}`,
+    );
+  }
   return page;
+}
+
+export function wrongDraftStorageKeys(pathname = "/") {
+  return {
+    wrongKey: draftStorageKey("/__analysis-ready-wrong-draft-key__"),
+    rightKey: draftStorageKey(pathname),
+  };
 }
 
 /** Контроль I06: черновик под неверным ключом не подхватывается на `/`. */
 export async function openEditorEntryWrongDraftKey(context, port, pathname = "/") {
   const page = await context.newPage();
-  const wrongKey = draftStorageKey("/__analysis-ready-wrong-draft-key__");
-  const rightKey = draftStorageKey(pathname);
+  const { wrongKey, rightKey } = wrongDraftStorageKeys(pathname);
   await page.addInitScript(({ wrongKey: bad, rightKey: good, body, debounce }) => {
     window.__topologyDebounceMs = debounce;
     window.__configAnalysisNoWorker = false;
@@ -101,14 +153,13 @@ export async function openEditorEntryWrongDraftKey(context, port, pathname = "/"
   });
   await page.goto(`http://127.0.0.1:${port}${pathname}`);
   await page.waitForFunction(() => document.querySelector("#document") && document.querySelector("#step"));
+  await rejectWrongBrowserProfile(page);
   return page;
 }
 
 export async function readReadinessProbe(page) {
   return page.evaluate(() => {
     const bridge = window.__analysisEditorBridge;
-    const planner = document.__topologyPlanner;
-    const plannerPending = Boolean(planner?.pendingRevision?.());
     const metricsPending = Boolean(document.__flProjectAnalysisMetrics?.pendingTopology?.());
     return {
       bridgeInstalled: Boolean(bridge),
@@ -116,8 +167,7 @@ export async function readReadinessProbe(page) {
       acceptedRevision: bridge?.readAcceptedRevision?.() ?? null,
       journal: bridge?.readJournal?.() ?? null,
       usesPlannerPending: metricsPending,
-      legacyPlannerPendingOnly: plannerPending && !metricsPending,
-      plannerRecalc: planner?.recalcCount ?? null,
+      legacyPlannerPendingOnly: false,
       networkCount: document.querySelectorAll("#live-signals [data-signal-body] .fl-network-block").length,
       schemeMarkPresent: document.querySelector("#document")?.value?.includes("Signal.Signals.signal_A") ?? false,
       sectionLabel: document.querySelector("[data-section-name]")?.textContent?.trim() ?? "",
@@ -149,14 +199,20 @@ export async function editDocumentPort(page) {
   });
 }
 
-export async function deliverStaleBridgeResponse(page, staleRevision) {
-  return page.evaluate((revision) => {
-    const bridge = window.__analysisEditorBridge;
-    if (!bridge?.deliverStaleForTest) {
-      return { delivered: false, reason: "no-bridge" };
-    }
-    return bridge.deliverStaleForTest(revision);
-  }, staleRevision);
+export async function replayCapturedInspectProjectResult(page) {
+  return page.evaluate(() => globalThis.__flWorkerTransportGate?.replayLastInspectResult?.() ?? { ok: false });
+}
+
+export async function readTransportGateProbe(page) {
+  return page.evaluate(() => {
+    const gate = globalThis.__flWorkerTransportGate;
+    return {
+      held: gate?.heldCount?.() ?? 0,
+      heldRows: gate?.heldSnapshot?.() ?? [],
+      lastInspect: gate?.lastInspectSnapshot?.() ?? null,
+      replay: gate?.readReplayProbe?.() ?? null,
+    };
+  });
 }
 
 export async function readProjectSessionId(page) {
@@ -180,52 +236,36 @@ export async function assertNoForceReadyWithoutInspect(page, { staleAt, previous
   }
 }
 
-export async function waitFreshBridgeReady(page, previousAcceptedRevision, timeoutMs = 60_000) {
-  await page.waitForFunction((prev) => {
-    const bridge = window.__analysisEditorBridge;
-    const next = bridge?.readAcceptedRevision?.() ?? null;
-    return bridge?.isReady?.() === true && next != null && next !== prev;
-  }, previousAcceptedRevision, { timeout: timeoutMs });
-  return { ready: true };
+export async function waitFreshBridgeReady(page, previousAcceptedRevision, timeoutMs = FRESH_PUBLICATION_BUDGET_MS) {
+  try {
+    await page.waitForFunction((prev) => {
+      const bridge = window.__analysisEditorBridge;
+      const next = bridge?.readAcceptedRevision?.() ?? null;
+      return bridge?.isReady?.() === true && next != null && next !== prev;
+    }, previousAcceptedRevision, { timeout: timeoutMs });
+    return { ready: true };
+  } catch (error) {
+    const probe = await collectReadinessFailureProbe(page);
+    throw new Error(`${error.message} probe=${JSON.stringify(probe)}`);
+  }
 }
 
 export async function waitFreshAcceptedPublication(page, {
   previousAccepted,
-  sinceMs,
-  journalLengthBefore,
-  requireWorkerInspect = false,
-  timeoutMs = 120_000,
-}) {
-  await page.waitForFunction((args) => {
-    const bridge = window.__analysisEditorBridge;
-    const probe = globalThis.__flWorkerMessageProbe;
-    if (!bridge) return false;
-    const accepted = bridge.readAcceptedRevision?.();
-    const journal = bridge.readJournal?.();
-    const requests = journal?.requests ?? [];
-    const journalGrew = requests.length > args.journalBefore;
-    const freshRequest = requests.find(
-      (row) => (row.acceptedAt ?? 0) >= args.since && String(row.graphKey ?? "") !== "stale-graph",
-    );
-    const freshAccepted = Boolean(accepted && accepted !== args.prev);
-    if (!freshAccepted || bridge.isReady?.() !== true) return false;
-    if (!journalGrew && !freshRequest) return false;
-    if (!args.requireInspect) return true;
-    if (!probe) return false;
-    const inspectOut = probe.outbound.some(
-      (row) => row.kind === "inspect-project" && row.at >= args.since,
-    );
-    const inspectIn = probe.inbound.some(
-      (row) => row.kind === "result" && row.at >= args.since,
-    );
-    return inspectOut && inspectIn;
-  }, {
-    prev: previousAccepted,
-    since: sinceMs,
-    journalBefore: journalLengthBefore,
-    requireInspect: requireWorkerInspect,
-  }, { timeout: timeoutMs });
-  return { ready: true };
+  timeoutMs = FRESH_PUBLICATION_BUDGET_MS,
+} = {}) {
+  try {
+    await page.waitForFunction((prev) => {
+      const bridge = window.__analysisEditorBridge;
+      if (!bridge) return false;
+      const accepted = bridge.readAcceptedRevision?.();
+      return bridge.isReady?.() === true && accepted && accepted !== prev;
+    }, previousAccepted, { timeout: timeoutMs });
+    return { ready: true };
+  } catch (error) {
+    const probe = await collectReadinessFailureProbe(page);
+    throw new Error(`${error.message} probe=${JSON.stringify(probe)}`);
+  }
 }
 
 export { EDITOR_ENTRY_PATHS };

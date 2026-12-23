@@ -9,8 +9,13 @@ import {
   captureDomConsumerSnapshots,
   restoreDomConsumerFromSnapshot,
 } from "./consumer-surface-snapshots.mjs";
-import { cut0201IndependentBaselineB, diagnosticsContentMarkPlain } from "./cut0201-baseline.mjs";
+import {
+  CUT0201_HINTS_FINGERPRINT_B,
+  cut0201IndependentBaselineB,
+  diagnosticsContentMarkPlain,
+} from "./cut0201-baseline.mjs";
 import { CONFIGURE_PATH, STANDARD_DEBOUNCE_MS } from "./expected.mjs";
+import { installWorkerTransportGate } from "./transport-gate.mjs";
 
 export { readConsumerDomSnapshot };
 export { captureDomConsumerSnapshots, restoreDomConsumerFromSnapshot, baselineBFromSurfaces };
@@ -58,39 +63,7 @@ export async function installConsumerObserve(context) {
 }
 
 export async function installWorkerMessageProbe(context) {
-  await context.addInitScript(() => {
-    const outbound = [];
-    const inbound = [];
-    const OrigWorker = globalThis.Worker;
-    globalThis.Worker = class ProbedWorker extends OrigWorker {
-      constructor(url, options) {
-        super(url, options);
-        const workerRef = this;
-        const nativePost = OrigWorker.prototype.postMessage;
-        workerRef.postMessage = function postMessage(message, transfer) {
-          if (message && typeof message === "object") {
-            outbound.push({
-              at: Date.now(),
-              kind: message.kind ?? null,
-              id: message.id ?? null,
-            });
-          }
-          return nativePost.call(workerRef, message, transfer);
-        };
-        workerRef.addEventListener("message", (event) => {
-          const data = event.data;
-          if (data && typeof data === "object") {
-            inbound.push({
-              at: Date.now(),
-              kind: data.kind ?? null,
-              id: data.id ?? null,
-            });
-          }
-        });
-      }
-    };
-    globalThis.__flWorkerMessageProbe = { outbound, inbound };
-  });
+  return installWorkerTransportGate(context);
 }
 
 export async function openConfigureRealWorker(context, port, options = {}) {
@@ -107,7 +80,7 @@ export async function openConfigureRealWorker(context, port, options = {}) {
     localStorage.setItem(key, body);
   }, { key: draftKey, body: JSON.stringify(draft), debounceMs: debounce });
   await page.goto(`http://127.0.0.1:${port}${CONFIGURE_PATH}`);
-  await waitEditorTopologyPublished(page, 240_000, { requireNetworkBlocks: true });
+  await waitEditorTopologyPublished(page, undefined, { requireNetworkBlocks: true });
   const loaded = await page.locator("#document").inputValue();
   if (loaded !== scheme) {
     throw new Error(`черновик не загружен: ожидалась схема фикстуры, получено ${JSON.stringify(loaded.slice(0, 180))}`);
@@ -129,10 +102,9 @@ export async function readWorkerIntegrationProbe(page) {
       consumerRevision: bridge?.readConsumerRevision?.() ?? null,
       workerActive: host?.active === true && window.__configAnalysisNoWorker !== true,
       debounceMs: Number(window.__topologyDebounceMs ?? 0),
-      plannerRecalc: document.__topologyPlanner?.recalcCount ?? null,
       diagnosticsKind: document.querySelector("#editor-status")?.dataset.kind ?? null,
       documentState: document.querySelector("#document-state")?.textContent ?? null,
-      panelNetworks: document.__topologyPlanner?.current?.networks?.length ?? 0,
+      panelNetworks: document.querySelectorAll("#live-signals [data-signal-body] .fl-network-block").length,
       caretSuggestVisible: suggestOpen,
     };
   });
@@ -544,6 +516,10 @@ export function assertSurfacesAligned(surfaces, {
     throw new Error(`панель: нет jumps для wire: ${JSON.stringify({ wire, panel })}`);
   }
   const idle = journal?.index?.content?.usedMap !== true;
+  const idleFingerprint = index?.idleCombinatorFingerprint
+    ?? index?.combinatorFingerprint
+    ?? journal?.index?.content?.combinatorFingerprint
+    ?? "";
   if (idle) {
     if ((index.badges ?? []).length > 0) {
       throw new Error(
@@ -563,12 +539,49 @@ export function assertSurfacesAligned(surfaces, {
         })}`,
       );
     }
+    if (idleFingerprint !== (journal?.index?.content?.combinatorFingerprint ?? idleFingerprint)
+      && journal?.index?.content?.combinatorFingerprint) {
+      throw new Error(
+        `индекс: idle fingerprint не от journal: ${JSON.stringify({
+          idle: idleFingerprint,
+          journal: journal.index.content.combinatorFingerprint,
+        })}`,
+      );
+    }
+    if (journal?.index?.graphKey && journal.index.graphKey !== acceptedGraphKey) {
+      throw new Error(
+        `индекс: idle карта A при принятой B: ${JSON.stringify({
+          idle: idleFingerprint,
+          journalGraphKey: journal.index.graphKey,
+          acceptedGraphKey,
+        })}`,
+      );
+    }
+    if (idleFingerprint && wire && idleFingerprint.includes("red_") && !idleFingerprint.includes(wire)
+      && wireContradiction(idleFingerprint, wire)) {
+      throw new Error(
+        `индекс: idle карта не от публикации B: ${JSON.stringify({
+          idle: idleFingerprint,
+          wire,
+        })}`,
+      );
+    }
   } else {
     if (!indexCombinatorMark) {
       throw new Error(
         `индекс: пустая карта activeCombinatorIndex: ${JSON.stringify({
           journalIndex: journal?.index,
           index,
+        })}`,
+      );
+    }
+    const unmatchedBadge = (index.badges ?? []).find((b) => b.label && !(b.line > 0));
+    if (unmatchedBadge) {
+      throw new Error(
+        `индекс: метка без сопоставления строки gutter/paint: ${JSON.stringify({
+          badge: unmatchedBadge,
+          constLine: index.constLine,
+          badges: index.badges,
         })}`,
       );
     }
@@ -621,6 +634,15 @@ export function assertSurfacesAligned(surfaces, {
     if (!hintsMentionWire(hints, wire)) {
       throw new Error(`подсказки: нет сети ${wire} в options: ${JSON.stringify(hints)}`);
     }
+    const hintsOracle = baselineB?.hintsRedOutputFingerprint ?? "";
+    if (hintsOracle && !hints.optionsFingerprint?.includes(hintsOracle)) {
+      throw new Error(
+        `подсказки: fingerprint не соответствует B: ${JSON.stringify({
+          observed: hints.optionsFingerprint,
+          expected: hintsOracle,
+        })}`,
+      );
+    }
     if (requireJournal || journal?.hints) {
       assertJournalAccepted("подсказки", journal?.hints, acceptedGraphKey);
     }
@@ -672,15 +694,79 @@ export function surfaceFingerprints(surfaces) {
   };
 }
 
+async function collectCut0201WaitProbe(page) {
+  return page.evaluate(() => {
+    const bridge = window.__analysisEditorBridge;
+    const metrics = document.__flProjectAnalysisMetrics;
+    const journal = bridge?.readJournal?.() ?? null;
+    const lastReq = journal?.requests?.length ? journal.requests[journal.requests.length - 1] : null;
+    const consumerJournal = globalThis.__flConsumerApplyJournal ?? [];
+    const lastIndex = [...consumerJournal].reverse().find((row) => row?.consumer === "index") ?? null;
+    return {
+      url: location.href,
+      profileNoWorker: window.__configAnalysisNoWorker === true,
+      tick: document.querySelector("#tick-value")?.textContent ?? null,
+      badges: document.querySelectorAll(".fl-combinator-index").length,
+      pending: metrics?.pendingTopology?.() ?? null,
+      bridgeInstalled: Boolean(bridge),
+      bridgeReady: bridge?.isReady?.() ?? null,
+      acceptedRevision: bridge?.readAcceptedRevision?.() ?? null,
+      requestId: lastReq?.requestId ?? lastReq?.id ?? null,
+      networkCount: document.querySelectorAll("#live-signals [data-signal-body] .fl-network-block").length,
+      indexJournal: lastIndex,
+      stepDisabled: document.querySelector("#step")?.disabled ?? null,
+    };
+  });
+}
+
+async function waitCut0201IndexCondition(page, predicate, timeoutMs, label) {
+  try {
+    await page.waitForFunction(predicate, undefined, { timeout: timeoutMs });
+  } catch (error) {
+    const probe = await collectCut0201WaitProbe(page);
+    throw new Error(`${label}: ${error.message} probe=${JSON.stringify(probe)}`);
+  }
+}
+
+async function captureCut0201IndexMapDuringRun(page) {
+  await page.locator("#step").click();
+  await waitCut0201IndexCondition(
+    page,
+    () => document.querySelector("#tick-value")?.textContent === "0"
+      && document.querySelector(".fl-combinator-index"),
+    30_000,
+    "CUT-02.01: нет карты индекса A в прогоне",
+  );
+  const runSnap = await captureDomConsumerSnapshots(page);
+  await page.locator("#reset").click();
+  await waitCut0201IndexCondition(
+    page,
+    () => document.querySelector("#tick-value")?.textContent === "—"
+      && document.querySelectorAll(".fl-combinator-index").length === 0,
+    30_000,
+    "CUT-02.01: метки индекса A не скрылись после остановки",
+  );
+  return runSnap;
+}
+
 /** Снимки A (red_1) и B (red_9) + baseline публикации B для негативов T03. */
 export async function buildCut0201SurfaceSnapshots(page) {
   await waitConsumerSurfacesSettled(page);
   await probeCaretRedOutputHints(page, { leaveOpen: true });
-  const snapshotA = await captureDomConsumerSnapshots(page);
+  const snapshotAIdle = await captureDomConsumerSnapshots(page);
   await page.locator("#document").press("Escape");
+  const snapshotARun = await captureCut0201IndexMapDuringRun(page);
+  const snapshotA = {
+    ...snapshotAIdle,
+    index: snapshotARun.index,
+    journal: {
+      ...snapshotAIdle.journal,
+      index: snapshotARun.journal?.index ?? snapshotAIdle.journal?.index,
+    },
+  };
   await prepareCut0201PublicationB(page);
-  const hintsB = await probeCaretRedOutputHints(page);
-  const baselineB = cut0201IndependentBaselineB(hintsB.optionsFingerprint);
+  await probeCaretRedOutputHints(page);
+  const baselineB = cut0201IndependentBaselineB(CUT0201_HINTS_FINGERPRINT_B);
   const unityB = await readRevisionUnity(page, { baselineB, hintsProbe: "red_output" });
   const snapshotB = await captureDomConsumerSnapshots(page);
   await page.locator("#document").press("Escape");
@@ -754,8 +840,60 @@ export async function setBrokenPort(page) {
 
 export async function readWireOwner(page, wire = "red_1") {
   return page.evaluate((name) => {
-    const wires = document.__topologyPlanner?.current?.networks ?? [];
-    const row = wires.find((item) => item.name === name && item.color === "red");
-    return row?.ownerSectionId ?? null;
+    const block = document.querySelector(`#live-signals .fl-network-block[data-network="${name}"]`);
+    if (!block) return null;
+    const jump = block.querySelector("button[data-connection-jump]");
+    return {
+      ownerSectionId: block.dataset.sectionId ?? null,
+      connectionLabel: jump?.textContent?.trim() ?? null,
+      scope: block.dataset.scope ?? null,
+    };
   }, wire);
+}
+
+/** После публикации B: шаг и проверка карты индекса в точке потребителя. */
+export async function assertCut0201IndexObservationAfterStep(page, wire = "red_9") {
+  await page.locator("#step").click();
+  await waitCut0201IndexCondition(
+    page,
+    () => document.querySelector("#tick-value")?.textContent === "0"
+      && document.querySelector(".fl-combinator-index"),
+    30_000,
+    "CUT-02.01: нет метки индекса после шага",
+  );
+  const running = await readConsumerSurfaces(page);
+  assertSurfacesAligned(running, {
+    requireHints: false,
+    baselineB: cut0201IndependentBaselineB(CUT0201_HINTS_FINGERPRINT_B),
+    requireJournal: true,
+  });
+  await page.locator("#reset").click();
+  await waitCut0201IndexCondition(
+    page,
+    () => document.querySelector("#tick-value")?.textContent === "—"
+      && document.querySelectorAll(".fl-combinator-index").length === 0,
+    30_000,
+    "CUT-02.01: idle без скрытия меток после остановки",
+  );
+  const idle = await readConsumerSurfaces(page);
+  if ((idle.index?.badges ?? []).length > 0) {
+    throw new Error(`индекс: idle с badge после шага: ${JSON.stringify(idle.index)}`);
+  }
+  if (idle.journal?.index?.content?.usedMap === true) {
+    throw new Error(`индекс: idle journal всё ещё usedMap: ${JSON.stringify(idle.journal.index)}`);
+  }
+  const idleMap = idle.index?.idleCombinatorFingerprint
+    ?? idle.index?.combinatorFingerprint
+    ?? idle.journal?.index?.content?.combinatorFingerprint
+    ?? "";
+  if (idle.journal?.index?.graphKey !== idle.acceptedGraphKey) {
+    throw new Error(
+      `индекс: idle карта A при принятой B: ${JSON.stringify({
+        idle: idleMap,
+        journal: idle.journal?.index,
+        acceptedGraphKey: idle.acceptedGraphKey,
+        wire,
+      })}`,
+    );
+  }
 }

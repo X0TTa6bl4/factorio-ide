@@ -2,6 +2,8 @@
 
 export const CUT0201_WIRE_A = "red_1";
 export const CUT0201_WIRE_B = "red_9";
+/** Эталон fingerprint подсказок red_output на B (до наблюдения caret). */
+export const CUT0201_HINTS_FINGERPRINT_B = "red_9";
 
 /** Эталон B по схеме и контракту потребителей (без копирования marks снимка). */
 export function cut0201IndependentBaselineB(hintsRedOutputFingerprint = "") {

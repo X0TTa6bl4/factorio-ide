@@ -51,9 +51,7 @@ export function readConsumerDomSnapshot() {
   const bridgeGraphKey = bridgeAccepted.includes("\u0000")
     ? bridgeAccepted.slice(0, bridgeAccepted.indexOf("\u0000"))
     : bridgeAccepted;
-  const graphKeyNow = bridgeGraphKey
-    || document.__topologyPlanner?.current?.graphKey
-    || "";
+  const graphKeyNow = bridgeGraphKey || "";
   const lastJournal = (consumer) => {
     if (!Array.isArray(journal)) return null;
     for (let index = journal.length - 1; index >= 0; index -= 1) {
@@ -117,31 +115,33 @@ export function readConsumerDomSnapshot() {
   const constLine = constIndex >= 0 && area
     ? area.value.slice(0, constIndex).split("\n").length
     : 0;
-  const gutterLines = gutter
-    ? [...gutter.querySelectorAll(".fl-editor__line, .fl-gutter-line")]
-    : [];
-  const badges = [...(paint?.querySelectorAll(".fl-combinator-index") ?? [])].map((node) => {
+  const lineHeight = area ? Number.parseFloat(getComputedStyle(area).lineHeight) || 22 : 22;
+  const padTop = area ? Number.parseFloat(getComputedStyle(area).paddingTop) || 16 : 16;
+  const gutterLineCount = gutter
+    ? (Number(gutter.dataset.lineCount ?? 0) || gutter.textContent.split("\n").length)
+    : 0;
+
+  function badgeLineForNode(node) {
     const parentTop = node.parentElement?.offsetTop ?? node.offsetTop;
     let line = 0;
-    if (gutterLines.length > 0) {
-      let best = 0;
-      let bestDelta = Infinity;
-      for (let index = 0; index < gutterLines.length; index += 1) {
-        const top = gutterLines[index].offsetTop;
-        const delta = Math.abs(top - parentTop);
-        if (delta < bestDelta) {
-          bestDelta = delta;
-          best = index + 1;
-        }
-      }
-      line = bestDelta < 28 ? best : 0;
+    if (gutter && area && lineHeight > 0) {
+      const badgeMid = node.getBoundingClientRect().top + node.getBoundingClientRect().height / 2;
+      const gutterRect = gutter.getBoundingClientRect();
+      const yInContent = badgeMid - gutterRect.top + gutter.scrollTop - padTop;
+      line = Math.max(1, Math.round(yInContent / lineHeight) + 1);
+      if (gutterLineCount > 0 && line > gutterLineCount) line = 0;
     }
-    return {
-      label: node.textContent?.trim() ?? "",
-      top: Math.round(parentTop),
-      line,
-    };
-  });
+    if (!line && paint && lineHeight > 0) {
+      line = Math.max(1, Math.round((parentTop - padTop) / lineHeight) + 1);
+    }
+    return line;
+  }
+
+  const badges = [...(paint?.querySelectorAll(".fl-combinator-index") ?? [])].map((node) => ({
+    label: node.textContent?.trim() ?? "",
+    top: Math.round(node.parentElement?.offsetTop ?? node.offsetTop),
+    line: badgeLineForNode(node),
+  }));
   const badgeOnConstant = badges.find((b) => b.line === constLine && constLine > 0)
     ?? badges.find((b) => b.line === constLine + 1)
     ?? badges[0]
@@ -150,9 +150,12 @@ export function readConsumerDomSnapshot() {
   const combinatorFingerprint = journalIndex?.content?.combinatorFingerprint
     ?? journalIndex?.content?.marksFingerprint
     ?? "";
+  const tickText = document.querySelector("#tick-value")?.textContent ?? "";
+  const running = Boolean(tickText && tickText !== "—");
+  const usedMap = journalIndex?.content?.usedMap === true;
   const idleCombinatorFingerprint = combinatorFingerprint;
-  const idleConstantLine = 0;
-  const idleConstantLabel = "";
+  const idleConstantLine = constLine;
+  const idleConstantLabel = badgeOnConstant?.label ?? "";
   const domFingerprint = `${builds}|${badges.map((b) => `${b.line}:${b.label}@${b.top}`).join(",")}`;
   const domItemsFingerprint = items.map((i) => `${i.code}:${i.field}:${i.text}`).join("|");
   const domDiagnosticsMark = contentMark({
@@ -212,9 +215,8 @@ export function readConsumerDomSnapshot() {
       idleCombinatorFingerprint,
       idleConstantLine,
       idleConstantLabel,
-      usedMap: journalIndex?.content?.usedMap === true,
-      running: Boolean(document.querySelector("#tick-value")?.textContent
-        && document.querySelector("#tick-value")?.textContent !== "—"),
+      usedMap,
+      running,
       domFingerprint,
       journalMark: `${combinatorFingerprint || idleCombinatorFingerprint}\u0000${domFingerprint}`,
       bindingFingerprint: `${panelWire}|${domFingerprint}`,

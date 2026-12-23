@@ -3,7 +3,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { isBridgeTopologyIdle, isTopologyIdleSnapshot } from "../browser/analysis-topology-readiness.mjs";
+import {
+  isBridgeTopologyIdle,
+  isTopologyIdleSnapshot,
+} from "../browser/analysis-topology-readiness.mjs";
 import {
   assertSurfacesAligned,
   cut0201IndependentBaselineB,
@@ -176,6 +179,65 @@ test("T03 — idle: карта combinatorIndex без run-only badge", () => {
   }));
 });
 
+test("T03 — idle: карта A при принятой B отвергается", () => {
+  const surfaces = syntheticSurfaces(null);
+  surfaces.journal.index = {
+    graphKey: GRAPH_A,
+    accepted: ACCEPTED_A,
+    content: { combinatorFingerprint: "anchor:C1:1", marksFingerprint: "a:C1", usedMap: false },
+  };
+  surfaces.index.usedMap = false;
+  surfaces.index.running = false;
+  surfaces.index.badges = [];
+  surfaces.index.badgeOnConstant = "";
+  surfaces.index.badgeOnConstantLine = 0;
+  surfaces.index.combinatorFingerprint = "anchor:C1:1";
+  surfaces.index.idleCombinatorFingerprint = "anchor:C1:1";
+  assert.throws(
+    () => assertSurfacesAligned(surfaces, {
+      baselineB: surfaces.baselineB,
+      requireJournal: true,
+    }),
+    /индекс:/,
+  );
+});
+
+test("T03 — run: неверная строка при версии карты B", () => {
+  const surfaces = syntheticSurfaces(null);
+  surfaces.journal.index.graphKey = surfaces.acceptedGraphKey;
+  surfaces.journal.index.accepted = ACCEPTED_B;
+  surfaces.journal.index.content.usedMap = true;
+  surfaces.journal.index.content.combinatorFingerprint = "anchor:C1:1";
+  surfaces.index.usedMap = true;
+  surfaces.index.running = true;
+  surfaces.index.constLine = 1;
+  surfaces.index.badgeOnConstant = "C1";
+  surfaces.index.badgeOnConstantLine = 7;
+  surfaces.index.badges = [{ label: "C1", top: 240, line: 7 }];
+  assert.throws(
+    () => assertSurfacesAligned(surfaces, {
+      baselineB: surfaces.baselineB,
+      requireJournal: true,
+    }),
+    /индекс: badge не на строке Constant|индекс:/,
+  );
+});
+
+test("T03 — допустимое переиспользование диагностики B при том же ok", () => {
+  const surfaces = syntheticSurfaces(null);
+  surfaces.diagnostics.renderStatusMark = DIAG_MARK_B;
+  surfaces.diagnostics.domDiagnosticsMark = DIAG_MARK_B;
+  surfaces.journal.diagnostics = {
+    graphKey: surfaces.acceptedGraphKey,
+    accepted: ACCEPTED_B,
+    content: { kind: "ok", itemsFingerprint: "", documentState: "Код проверен" },
+  };
+  assert.doesNotThrow(() => assertSurfacesAligned(surfaces, {
+    baselineB: surfaces.baselineB,
+    requireJournal: true,
+  }));
+});
+
 test("T03 — idle: planner-карта B не подтверждает индекс A", () => {
   const surfaces = syntheticSurfaces(null);
   surfaces.journal.index = {
@@ -194,6 +256,20 @@ test("T03 — idle: planner-карта B не подтверждает инде�
       requireJournal: true,
     }),
     /индекс:/,
+  );
+});
+
+test("T03 — run: метка C1 без строки gutter — дефект наблюдения", () => {
+  const surfaces = syntheticSurfaces(null);
+  surfaces.index.badges = [{ label: "C1", top: 120, line: 0 }];
+  surfaces.index.badgeOnConstant = "";
+  surfaces.index.badgeOnConstantLine = 0;
+  assert.throws(
+    () => assertSurfacesAligned(surfaces, {
+      baselineB: surfaces.baselineB,
+      requireJournal: true,
+    }),
+    /метка без сопоставления строки gutter|нет метки на строке Constant/,
   );
 });
 
@@ -314,6 +390,27 @@ test("T05b — isTopologyIdleSnapshot: pendingTopology true не idle", () => {
       metricsPending: true,
       bridgeInstalled: true,
       bridgeReady: null,
+      blocks: 4,
+    }),
+    false,
+  );
+});
+
+test("T05b — старая панель без моста не idle", () => {
+  assert.equal(
+    isBridgeTopologyIdle({
+      metricsPending: false,
+      bridgeInstalled: false,
+      blocks: 4,
+    }),
+    false,
+  );
+  assert.equal(
+    isTopologyIdleSnapshot({
+      stepDisabled: false,
+      metricsPending: false,
+      bridgeInstalled: false,
+      bridgeReady: false,
       blocks: 4,
     }),
     false,

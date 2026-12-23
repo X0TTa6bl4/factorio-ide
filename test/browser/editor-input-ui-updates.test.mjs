@@ -4,7 +4,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createRequire } from "node:module";
 import { startServer } from "../../dev/server.mjs";
-import { draftStorageKey } from "../../src/draft-store.js";
+import { draftStorageKey } from "../fixtures/analysis-draft/draft-storage-key.mjs";
+import { readAnalysisCounters, resetAnalysisCounters } from "./analysis-counter-probe.mjs";
 import { fastAnalysisInitScript } from "./fast-analysis-hooks.mjs";
 
 const require = createRequire(process.env.F_LOGIC_DEV_PACKAGE ?? "/opt/f-logic-dev/package.json");
@@ -133,6 +134,8 @@ test.after(async () => {
 test("UI-01: пробел и комментарий без renderView", { timeout: 60_000 }, async () => {
   const { page, context, errors } = await openConfigure();
   try {
+    await resetAnalysisCounters(page);
+    const counterBase = await readAnalysisCounters(page);
     await resetMetrics(page);
     await appendInput(page, " ");
     await page.waitForFunction(() => document.querySelector("#document")?.value.endsWith(" "));
@@ -148,6 +151,10 @@ test("UI-01: пробел и комментарий без renderView", { timeou
     metrics = await readMetrics(page);
     assert.equal(metrics.renderViewCalls, 0);
     assert.equal(metrics.renderMeasures, 1);
+    const counterAfter = await readAnalysisCounters(page);
+    assert.equal(counterAfter.inspectWork, counterBase.inspectWork, "BG-01: пробел без inspectSectionsWork");
+    assert.equal(counterAfter.buildPlan, counterBase.buildPlan, "BG-01: комментарий без recalc");
+    assert.equal(counterAfter.renderView, counterBase.renderView, "BG-01: лёгкий ввод без renderView");
     assert.deepEqual(errors, []);
   } finally {
     await context.close();

@@ -7,6 +7,7 @@ import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { startServer } from "../../dev/server.mjs";
 import { loadProjectTestRegistry } from "../../dev/runner-test-registry.mjs";
+import { CONFIGURATION_EXAMPLE } from "../../src/config-editor.js";
 import { createAnalysisEditorBridge } from "../../src/modules/analysis-editor-bridge/application/index.mjs";
 import {
   ANALYSIS_EDITOR_BRIDGE_STUB_MARKER,
@@ -16,9 +17,11 @@ import {
 } from "../fixtures/analysis-ready/expected.mjs";
 import {
   ANALYSIS_READY_ROOT_SCHEME_MARK,
+  baseDraft,
   assertNoForceReadyWithoutInspect,
-  deliverStaleBridgeResponse,
   editDocumentPort,
+  readTransportGateProbe,
+  replayCapturedInspectProjectResult,
   editDocumentSpace,
   openEditorEntry,
   openEditorEntryWrongDraftKey,
@@ -26,8 +29,19 @@ import {
   readReadinessProbe,
   waitFreshAcceptedPublication,
   waitFreshBridgeReady,
+  wrongDraftStorageKeys,
 } from "../fixtures/analysis-ready/harness.mjs";
-import { installWorkerMessageProbe } from "../fixtures/analysis-worker/harness.mjs";
+import { installWorkerMessageProbe, readConsumerSurfaces } from "../fixtures/analysis-worker/harness.mjs";
+import { waitForOutboundKind, waitHeldInspectDelivery } from "../fixtures/analysis-worker/transport-gate.mjs";
+import { productionBrowserContextOptions } from "../browser/editor-browser-profile.mjs";
+import {
+  ANALYSIS_READY_FIXTURE_NETWORKS,
+  STARTER_EXAMPLE_NETWORK,
+  readStarterExamplePanel,
+  starterExamplePanelAccepted,
+  waitEditorTopologyPublished,
+  waitStarterExampleNetworkVisible,
+} from "../browser/analysis-topology-readiness.mjs";
 
 const require = createRequire(process.env.F_LOGIC_DEV_PACKAGE ?? "/opt/f-logic-dev/package.json");
 const { chromium } = require("playwright");
@@ -76,37 +90,137 @@ test("BG-READY.01 — открыть / и configure, старый ответ н�
     return 0;
   });
   for (const pathname of paths) {
-    const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const context = await browser.newContext(productionBrowserContextOptions({ viewport: { width: 1280, height: 900 } }));
     await installWorkerMessageProbe(context);
     const page = await openEditorEntry(context, port, pathname);
     try {
+      const loaded = await page.locator("#document").inputValue();
+      assert.equal(loaded, baseDraft().scheme, `на ${pathname} должна быть схема фикстуры analysis-ready`);
+      assert.equal(loaded.includes("Decider("), false, loaded);
+      assert.match(loaded, /green_output: green_1/u);
+      console.log(`@@BGREADY01@@${JSON.stringify({
+        phase: "open",
+        pathname,
+        url: page.url(),
+        scheme: loaded,
+        hasGreen1: loaded.includes("green_output: green_1"),
+        hasDecider: loaded.includes("Decider("),
+      })}`);
       const sessionBefore = await readProjectSessionId(page);
       const before = await readReadinessProbe(page);
       assert.ok(before.networkCount > 0, `сети пусты на ${pathname}`);
-      const networksBefore = before.networkCount;
-      const journalBefore = before.journal?.requests?.length ?? 0;
+      const gateBefore = await readTransportGateProbe(page);
+      assert.ok(gateBefore.lastInspect, `нет capture inspect A: ${JSON.stringify(gateBefore)}`);
+      await page.evaluate(() => {
+        globalThis.__flWorkerTransportGate?.setHoldInspectProject(true);
+      });
+      const editAt = Date.now();
       await editDocumentPort(page);
+      const edited = await page.locator("#document").inputValue();
+      assert.match(edited, /green_output: green_9/u, `правка B должна дать green_9: ${edited}`);
+      assert.equal(edited.includes("green_output: green_1"), false, edited);
+      await waitForOutboundKind(page, "inspect-project", { sinceMs: editAt, timeoutMs: 35_000 });
+      await waitHeldInspectDelivery(page, { minCount: 1, timeoutMs: 15_000 });
       const afterEdit = await readReadinessProbe(page);
-      const staleDeliveredAt = Date.now();
-      const stale = await deliverStaleBridgeResponse(page, { requestId: "stale-ready-01", graphKey: "stale-graph" });
-      assert.equal(stale.delivered, true, JSON.stringify(stale));
-      assert.equal(stale.accepted, false, "чужая публикация должна быть отклонена");
+      const consumersAfterEdit = await readConsumerSurfaces(page);
+      const networksAfterEdit = afterEdit.networkCount;
+      const heldBeforeReplay = await readTransportGateProbe(page);
+      assert.ok(heldBeforeReplay.held >= 1, `B не удерживается до replay A: ${JSON.stringify(heldBeforeReplay)}`);
+      console.log(`@@BGREADY01@@${JSON.stringify({
+        phase: "held-B",
+        pathname,
+        held: heldBeforeReplay.held,
+        heldRows: heldBeforeReplay.heldRows,
+        lastInspect: heldBeforeReplay.lastInspect,
+        acceptedRevision: afterEdit.acceptedRevision,
+        ready: afterEdit.ready,
+        editedSchemeHasGreen9: edited.includes("green_output: green_9"),
+        editedSchemeHasGreen1: edited.includes("green_output: green_1"),
+      })}`);
+      const replayAt = Date.now();
+      const replay = await replayCapturedInspectProjectResult(page);
+      const gateAfterReplay = await readTransportGateProbe(page);
+      const probeOnRefuse = {
+        replay,
+        gate: gateAfterReplay,
+        readiness: await readReadinessProbe(page),
+      };
+      assert.equal(replay.ok, true, JSON.stringify(probeOnRefuse));
+      assert.ok(replay.payloadId, `нет payloadId replay A: ${JSON.stringify(probeOnRefuse)}`);
+      assert.equal(
+        replay.delivered,
+        true,
+        `replay A не дошёл до обработчика inbound/id: ${JSON.stringify(probeOnRefuse)}`,
+      );
+      assert.ok(
+        (replay.inboundReplay ?? []).some((row) => row.id === replay.payloadId && row.kind === "result"),
+        `inbound не содержит payloadId A: ${JSON.stringify(probeOnRefuse)}`,
+      );
+      console.log(`@@BGREADY01@@${JSON.stringify({
+        phase: "replay-A",
+        pathname,
+        payloadId: replay.payloadId,
+        delivered: replay.delivered,
+        inboundReplay: replay.inboundReplay,
+        held: replay.held,
+      })}`);
+      assert.equal(replay.refused, true, `ожидался отказ inspect A при held B: ${JSON.stringify(probeOnRefuse)}`);
       const mid = await readReadinessProbe(page);
-      assert.equal(mid.acceptedRevision, afterEdit.acceptedRevision, "acceptedRevision не меняется от stale");
-      assert.equal(mid.networkCount, networksBefore, "панель не меняется от stale");
-      assert.equal(mid.ready, false, "isReady не от старого ответа");
+      const consumersAfterReplay = await readConsumerSurfaces(page);
+      assert.equal(mid.acceptedRevision, afterEdit.acceptedRevision, "acceptedRevision не меняется от stale A");
+      assert.equal(mid.networkCount, networksAfterEdit, "панель не меняется от stale A после edit");
+      assert.equal(mid.ready, false, "isReady не от старого inspect");
+      assert.equal(
+        consumersAfterReplay.diagnostics?.renderStatusMark,
+        consumersAfterEdit.diagnostics?.renderStatusMark,
+        `диагностика изменилась от stale A: ${JSON.stringify({ before: consumersAfterEdit.diagnostics, after: consumersAfterReplay.diagnostics })}`,
+      );
+      assert.equal(
+        consumersAfterReplay.panel?.networkFingerprint,
+        consumersAfterEdit.panel?.networkFingerprint,
+        `панель изменилась от stale A: ${JSON.stringify({ before: consumersAfterEdit.panel, after: consumersAfterReplay.panel })}`,
+      );
+      assert.equal(
+        consumersAfterReplay.index?.journalMark,
+        consumersAfterEdit.index?.journalMark,
+        `индекс изменился от stale A: ${JSON.stringify({ before: consumersAfterEdit.index, after: consumersAfterReplay.index })}`,
+      );
+      assert.equal(
+        consumersAfterReplay.hints?.optionsFingerprint ?? "",
+        consumersAfterEdit.hints?.optionsFingerprint ?? "",
+        `подсказки изменились от stale A: ${JSON.stringify({ before: consumersAfterEdit.hints, after: consumersAfterReplay.hints })}`,
+      );
+      console.log(`@@BGREADY01@@${JSON.stringify({
+        phase: "refused-A",
+        pathname,
+        payloadId: replay.payloadId,
+        refused: replay.refused,
+        acceptedBefore: replay.acceptedBefore,
+        acceptedAfter: replay.acceptedAfter,
+        readyAfter: replay.readyAfter,
+        journalGrew: replay.journalGrew,
+        consumersUnchanged: true,
+      })}`);
       await page.waitForTimeout(320);
       await assertNoForceReadyWithoutInspect(page, {
-        staleAt: staleDeliveredAt,
+        staleAt: replayAt,
         previousAccepted: afterEdit.acceptedRevision,
       });
-      const journalAtStale = mid.journal?.requests?.length ?? journalBefore;
+      const held = await readTransportGateProbe(page);
+      assert.ok(held.held >= 1, `inspect B всё ещё удерживается: ${JSON.stringify(held)}`);
+      const released = await page.evaluate(() => {
+        globalThis.__flWorkerTransportGate?.setHoldInspectProject(false);
+        return globalThis.__flWorkerTransportGate?.releaseHeld();
+      });
+      console.log(`@@BGREADY01@@${JSON.stringify({
+        phase: "release-B",
+        pathname,
+        released,
+      })}`);
+      await waitFreshBridgeReady(page, afterEdit.acceptedRevision ?? "", 30_000);
       await waitFreshAcceptedPublication(page, {
         previousAccepted: afterEdit.acceptedRevision ?? "",
-        sinceMs: staleDeliveredAt,
-        journalLengthBefore: journalAtStale,
-        requireWorkerInspect: false,
-        timeoutMs: 150_000,
+        timeoutMs: 30_000,
       });
       const after = await readReadinessProbe(page);
       const sessionAfter = await readProjectSessionId(page);
@@ -129,11 +243,12 @@ test("BG-READY.02 — debounce 1000 и 0 мс: режимы различены, 
   ];
   const journals = [];
   for (const mode of modes) {
-    const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const context = await browser.newContext(productionBrowserContextOptions({ viewport: { width: 1280, height: 900 } }));
     const page = await openEditorEntry(context, port, EDITOR_ENTRY_PATHS[1], { debounceMs: mode.debounceMs });
     try {
-      const recalcAtOpen = (await readReadinessProbe(page)).plannerRecalc;
-      const prevAccepted = (await readReadinessProbe(page)).acceptedRevision;
+      const probeOpen = await readReadinessProbe(page);
+      const journalOpen = probeOpen.journal?.requests?.length ?? 0;
+      const prevAccepted = probeOpen.acceptedRevision;
       await page.locator("#document").evaluate((area) => {
         area.value = area.value.replace(/green_output: green_1/u, "green_output: green_9");
         area.focus();
@@ -145,7 +260,7 @@ test("BG-READY.02 — debounce 1000 и 0 мс: режимы различены, 
       assert.equal(probe.ready, true, `мост готов (${mode.label})`);
       assert.equal(probe.debounceMs, mode.debounceMs);
       assert.equal(probe.usesPlannerPending, false, `ожидание не через metrics pending (${mode.label})`);
-      assert.equal(probe.plannerRecalc, recalcAtOpen, "recalcCount не условие готовности");
+      assert.ok((probe.journal?.requests?.length ?? 0) >= journalOpen, "journal не регрессировал");
       const journal = probe.journal;
       assert.ok(journal?.requests?.length, JSON.stringify(journal));
       const token = probe.acceptedRevision ?? "";
@@ -166,74 +281,121 @@ test("BG-READY.02 — debounce 1000 и 0 мс: режимы различены, 
   assert.ok(journals[0]?.revision && journals[1]?.revision);
 });
 
-function legacyHarnessPendingFromProbes(probes) {
-  return Boolean(probes.legacyProbe);
-}
-
-function metricsHarnessPendingFromProbes(probes) {
-  return Boolean(probes.metricsProbe);
-}
-
-test("BG-READY.I06 — журнал dual-probe pending", { timeout: 120_000 }, async () => {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+test("BG-READY.I06 — pending только через metrics и мост", { timeout: 120_000 }, async () => {
+  const context = await browser.newContext(productionBrowserContextOptions({ viewport: { width: 1280, height: 900 } }));
   const page = await openEditorEntry(context, port, EDITOR_ENTRY_PATHS[1]);
   try {
     const journal = [];
-    const readDual = () => page.evaluate(() => ({
-      legacyProbe: Boolean(document.__topologyPlanner?.pendingRevision?.()),
+    const readMetricsPending = () => page.evaluate(() => ({
       metricsProbe: Boolean(document.__flProjectAnalysisMetrics?.pendingTopology?.()),
+      bridgeReady: window.__analysisEditorBridge?.isReady?.() ?? false,
+      bridgeInstalled: Boolean(window.__analysisEditorBridge),
     }));
-    const initial = await readDual();
+    const initial = await readMetricsPending();
     journal.push({ phase: "initial", ...initial });
     await editDocumentPort(page);
-    const afterEdit = await readDual();
-    journal.push({
-      phase: "after-edit",
-      ...afterEdit,
-      legacyHarness: legacyHarnessPendingFromProbes(afterEdit),
-      metricsHarness: metricsHarnessPendingFromProbes(afterEdit),
-    });
+    const afterEdit = await readMetricsPending();
+    journal.push({ phase: "after-edit", ...afterEdit });
     const probe = await readReadinessProbe(page);
     journal.push({
       phase: "harness",
       usesPlannerPending: probe.usesPlannerPending,
       legacyPlannerPendingOnly: probe.legacyPlannerPendingOnly,
     });
-    assert.equal(probe.usesPlannerPending, metricsHarnessPendingFromProbes(afterEdit), JSON.stringify(journal));
-    const simulated = { legacyProbe: true, metricsProbe: false };
-    journal.push({
-      phase: "simulated-divergence",
-      ...simulated,
-      legacyHarness: legacyHarnessPendingFromProbes(simulated),
-      metricsHarness: metricsHarnessPendingFromProbes(simulated),
-    });
-    assert.equal(journal.at(-1).legacyHarness, true, JSON.stringify(journal));
-    assert.equal(journal.at(-1).metricsHarness, false, JSON.stringify(journal));
-    assert.notEqual(journal.at(-1).legacyHarness, journal.at(-1).metricsHarness, JSON.stringify(journal));
-    if (afterEdit.legacyProbe !== afterEdit.metricsProbe) {
-      journal.push({ phase: "live-divergence", ...afterEdit });
-      assert.equal(probe.usesPlannerPending, afterEdit.metricsProbe, JSON.stringify(journal));
-      assert.notEqual(legacyHarnessPendingFromProbes(afterEdit), metricsHarnessPendingFromProbes(afterEdit));
-    }
-    assert.ok(journal.length >= 4, JSON.stringify(journal));
+    assert.equal(probe.usesPlannerPending, afterEdit.metricsProbe, JSON.stringify(journal));
+    assert.equal(probe.legacyPlannerPendingOnly, false, JSON.stringify(journal));
+    assert.ok(journal.length >= 3, JSON.stringify(journal));
   } finally {
     await context.close();
   }
 });
 
+test("BG-READY.I06 — контроль панели примера: пусто, фикстура, red_1", () => {
+  assert.equal(
+    starterExamplePanelAccepted({
+      networks: [],
+      exampleLoaded: true,
+      fixtureMarkPresent: false,
+    }),
+    false,
+    "пустая панель не принимается за сеть примера",
+  );
+  assert.equal(
+    starterExamplePanelAccepted({
+      networks: [...ANALYSIS_READY_FIXTURE_NETWORKS],
+      exampleLoaded: false,
+      fixtureMarkPresent: true,
+    }),
+    false,
+    "сети чужой фикстуры не принимаются за сеть примера",
+  );
+  assert.equal(
+    starterExamplePanelAccepted({
+      networks: [STARTER_EXAMPLE_NETWORK],
+      exampleLoaded: true,
+      fixtureMarkPresent: false,
+    }),
+    true,
+    "сеть red_1 стартового примера принимается",
+  );
+});
+
 test("BG-READY.I06 — корень: без draftKey pathname схема не подхватывается", { timeout: 120_000 }, async () => {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const context = await browser.newContext(productionBrowserContextOptions({ viewport: { width: 1280, height: 900 } }));
   const page = await openEditorEntryWrongDraftKey(context, port, "/");
+  const { wrongKey, rightKey } = wrongDraftStorageKeys("/");
   try {
-    await page.waitForTimeout(1500);
-    const probe = await readReadinessProbe(page);
-    const schemeText = await page.locator("#document").inputValue();
+    const opened = await page.evaluate(({ ownKey, foreignKey }) => ({
+      ownDraft: localStorage.getItem(ownKey),
+      foreignDraft: localStorage.getItem(foreignKey),
+      keys: Object.keys(localStorage),
+      scheme: document.querySelector("#document")?.value ?? "",
+      tick: document.querySelector("#tick-value")?.textContent ?? null,
+    }), { ownKey: rightKey, foreignKey: wrongKey });
+    assert.equal(opened.ownDraft, null, `собственный черновик pathname должен отсутствовать: ${JSON.stringify(opened)}`);
+    assert.ok(opened.foreignDraft, `чужой черновик должен лежать под неправильным ключом: ${JSON.stringify(opened)}`);
+    const foreign = JSON.parse(opened.foreignDraft);
+    assert.equal(foreign.scheme, baseDraft().scheme, "чужой черновик содержит схему фикстуры analysis-ready");
+    assert.match(foreign.scheme, /green_output: green_1/u);
     assert.equal(
-      schemeText.includes(ANALYSIS_READY_ROOT_SCHEME_MARK),
+      opened.scheme.includes(ANALYSIS_READY_ROOT_SCHEME_MARK),
       false,
       "черновик под неверным ключом не должен попадать в редактор",
     );
-    assert.equal(probe.networkCount, 0, "без черновика панель пуста");
+    assert.equal(opened.scheme.includes("green_output: green_1"), false, opened.scheme);
+    assert.equal(opened.scheme, CONFIGURATION_EXAMPLE, "на `/` без собственного черновика открыт CONFIGURATION_EXAMPLE");
+    assert.equal(opened.tick, "—", "наблюдение панели выполняется до Play");
+
+    await waitEditorTopologyPublished(page, 10_000, { requireNetworkBlocks: true });
+    await waitStarterExampleNetworkVisible(page, 10_000);
+    const probe = await readReadinessProbe(page);
+    const panel = await readStarterExamplePanel(page);
+    const schemeText = await page.locator("#document").inputValue();
+    assert.equal(probe.bridgeInstalled, true, JSON.stringify(probe));
+    assert.equal(probe.ready, true, JSON.stringify(probe));
+    assert.equal(probe.usesPlannerPending, false, JSON.stringify(probe));
+    assert.ok(probe.acceptedRevision, JSON.stringify(probe));
+    assert.equal(panel.pending, false, JSON.stringify(panel));
+    assert.equal(panel.bridgeReady, true, JSON.stringify(panel));
+    assert.equal(panel.noWorker, false, JSON.stringify(panel));
+    assert.equal(panel.tick, "—", "панель наблюдается до Play");
+    assert.equal(panel.run, "none", JSON.stringify(panel));
+    assert.equal(schemeText, CONFIGURATION_EXAMPLE);
+    assert.equal(schemeText.includes(ANALYSIS_READY_ROOT_SCHEME_MARK), false);
+    assert.equal(
+      starterExamplePanelAccepted({
+        ...panel,
+        exampleLoaded: schemeText === CONFIGURATION_EXAMPLE,
+        fixtureMarkPresent: schemeText.includes(ANALYSIS_READY_ROOT_SCHEME_MARK),
+      }),
+      true,
+      `панель должна показывать сеть ${STARTER_EXAMPLE_NETWORK} примера: ${JSON.stringify(panel)}`,
+    );
+    assert.ok(panel.networks.includes(STARTER_EXAMPLE_NETWORK), JSON.stringify(panel));
+    for (const foreignNetwork of ANALYSIS_READY_FIXTURE_NETWORKS) {
+      assert.equal(panel.networks.includes(foreignNetwork), false, JSON.stringify(panel));
+    }
+    assert.notEqual(panel.networkCount, 0, "пустая панель не выполняет критерий стартового примера");
   } finally {
     await context.close();
   }
