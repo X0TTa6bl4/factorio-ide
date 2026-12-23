@@ -141,9 +141,15 @@ export function createAnalysisController(deps) {
 
     flushDueTimers,
 
+    clearHeavySchedule() {
+      clearHeavyTimer();
+      heavyDueAt = null;
+    },
+
     readTelemetry() {
       return {
         heavyDueAt,
+        heavyTimerPending: heavyTimerId != null,
         publishedGraphKey,
         publishedSectionId,
         activeSectionId,

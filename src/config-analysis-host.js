@@ -2,6 +2,7 @@
 
 import { analyzeBlocks } from "./config-blocks.js";
 import { checkConfiguration } from "./config-check.js";
+import { noteMainBudgetMetric, noteWorkerBudgetMetrics } from "./analysis-budget-metrics.js";
 import { inspectSections, resetInspectSectionsMemo } from "./section-compile.js";
 
 const WORKER_MODULE = new URL("./config-analysis-worker.js", import.meta.url);
@@ -31,6 +32,7 @@ export function createConfigAnalysisHost(options = {}) {
   let worker = options.worker === false ? null : options.worker ?? null;
   let ownedWorker = false;
   const pending = new Map();
+  let inFlightInspect = null;
   let onResult = typeof options.onResult === "function" ? options.onResult : null;
 
   function attachWorker(instance) {
@@ -45,6 +47,7 @@ export function createConfigAnalysisHost(options = {}) {
         slot.reject(new Error("analysis-stale-generation"));
         return;
       }
+      if (message.budget) noteWorkerBudgetMetrics(message.budget);
       slot.resolve(message);
     };
     const onError = () => {
@@ -130,6 +133,9 @@ export function createConfigAnalysisHost(options = {}) {
     return new Promise((resolve, reject) => {
       pending.set(id, { resolve, reject });
       try {
+        if (kind === "inspect-project") {
+          noteMainBudgetMetric("projectSerializations", 1);
+        }
         worker.postMessage({
           kind,
           id,
@@ -154,6 +160,7 @@ export function createConfigAnalysisHost(options = {}) {
     },
     reset() {
       generation += 1;
+      inFlightInspect = null;
       for (const [, slot] of pending) slot.reject(new Error("analysis-reset"));
       pending.clear();
       resetInspectSectionsMemo();
@@ -188,26 +195,49 @@ export function createConfigAnalysisHost(options = {}) {
         checked: hydrateCheckedFromWorker(message.checked, text),
       };
     },
+    async packDraft({ revision, snapshot }) {
+      if (!worker) {
+        if (productionMode) throw analysisUnavailable();
+        const { packWorkbenchDraft } = await import("./draft-store.js");
+        const packed = packWorkbenchDraft(snapshot ?? {});
+        return { revision, draft: packed ? { snapshot: packed } : null };
+      }
+      const message = await post("pack-draft", { revision, snapshot });
+      return {
+        revision: message.revision ?? revision,
+        draft: message.draft ?? null,
+      };
+    },
     async inspectProject({ revision, snapshot, profile = profileDefault }) {
       if (!worker) {
         if (productionMode) throw analysisUnavailable();
         const inspected = inspectOnMainThread({ snapshot, profile });
         return { revision, inspected };
       }
-      try {
-        const message = await post("inspect-project", { revision, snapshot, profile, engineHref: engineHrefDefault });
-        if (!message?.inspected) {
+      if (inFlightInspect) {
+        return inFlightInspect.promise;
+      }
+      const promise = (async () => {
+        try {
+          const message = await post("inspect-project", { revision, snapshot, profile, engineHref: engineHrefDefault });
+          if (!message?.inspected) {
+            if (productionMode) throw analysisUnavailable();
+            const inspected = inspectOnMainThread({ snapshot, profile });
+            return { revision, inspected };
+          }
+          return { revision: message.revision ?? revision, inspected: message.inspected };
+        } catch (error) {
+          if (isAnalysisLifecycleError(error)) throw error;
           if (productionMode) throw analysisUnavailable();
           const inspected = inspectOnMainThread({ snapshot, profile });
           return { revision, inspected };
         }
-        return { revision: message.revision ?? revision, inspected: message.inspected };
-      } catch (error) {
-        if (isAnalysisLifecycleError(error)) throw error;
-        if (productionMode) throw analysisUnavailable();
-        const inspected = inspectOnMainThread({ snapshot, profile });
-        return { revision, inspected };
-      }
+      })();
+      inFlightInspect = { promise };
+      void promise.finally(() => {
+        if (inFlightInspect?.promise === promise) inFlightInspect = null;
+      });
+      return promise;
     },
     scheduleProjectInspect({ revision, snapshot, profile = profileDefault, onReady }) {
       const serial = generation;
@@ -216,22 +246,7 @@ export function createConfigAnalysisHost(options = {}) {
         if (typeof onReady === "function") onReady(outcome);
         if (onResult) onResult(outcome);
       };
-      const run = worker
-        ? post("inspect-project", { revision, snapshot, profile, engineHref: engineHrefDefault })
-            .then((message) => {
-              if (!message?.inspected) {
-                if (productionMode) throw analysisUnavailable();
-                return { revision, inspected: inspectOnMainThread({ snapshot, profile }) };
-              }
-              return { revision: message.revision ?? revision, inspected: message.inspected };
-            })
-        : productionMode
-          ? Promise.reject(analysisUnavailable())
-          : Promise.resolve({
-            revision,
-            inspected: inspectOnMainThread({ snapshot, profile }),
-          });
-      void run.then(finish).catch((error) => {
+      void this.inspectProject({ revision, snapshot, profile }).then(finish).catch((error) => {
         if (isAnalysisLifecycleError(error)) return;
         if (productionMode) return;
         finish({ revision, inspected: inspectOnMainThread({ snapshot, profile }) });
