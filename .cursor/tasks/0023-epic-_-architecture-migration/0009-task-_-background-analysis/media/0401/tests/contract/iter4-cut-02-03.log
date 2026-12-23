@@ -1,0 +1,10 @@
+@@PAINT04@@{"at":1797869178146,"gapMs":13,"freshOkAt":1797869168883,"releaseAt":1797869168883,"released":[{"at":1797869168866,"kind":"check-section","id":"a679e28b-80aa-407f-bda8-aee9c8ec3b97"}],"snapshot":{"value":"Constant({ enabled: true, signals: [{ signal: Signal.Signals.signal_A, constant: 1 }] })","start":88,"end":88,"errs":0,"kind":"ok","freshOkAt":1797869168883,"released":[{"at":1797869168866,"kind":"check-section","id":"a679e28b-80aa-407f-bda8-aee9c8ec3b97"}],"probe":[]}}
+✔ CUT-02.03 — две быстрые правки с Worker: PAINT-04 не откатывает свежую ревизию (17734.9158ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 18051.689967

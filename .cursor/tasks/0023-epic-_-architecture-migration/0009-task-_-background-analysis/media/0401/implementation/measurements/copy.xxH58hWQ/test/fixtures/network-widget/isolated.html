@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>network-widget isolated</title>
+  <link rel="stylesheet" href="/ui/styles/tokens.css">
+  <link rel="stylesheet" href="/ui/styles/components.css">
+  <link rel="stylesheet" href="/ui/styles/layout.css">
+  <link rel="stylesheet" href="/ui/styles/network-blocks.css">
+  <style>
+    html, body { margin: 0; height: 100%; background: var(--fl-color-surface, #171a18); color: var(--fl-color-text, #e8ece9); }
+  </style>
+</head>
+<body style="display:flex;flex-direction:column;height:100vh;margin:0;">
+  <button type="button" id="external-workspace-focus" style="flex:0 0 auto;margin:8px;">workspace-focus</button>
+  <div id="network-widget-host" style="box-sizing:border-box;flex:1 1 50%;min-height:0;padding:8px;display:flex;flex-direction:column;"></div>
+  <div id="network-widget-host-secondary" style="box-sizing:border-box;flex:1 1 50%;min-height:0;padding:8px;display:flex;flex-direction:column;border-top:1px solid #333;"></div>
+  <script type="module">
+    import { createNetworkPanel } from "/ui/widgets/network-panel/index.mjs";
+
+    const HOST_BY_INSTANCE = {
+      primary: "network-widget-host",
+      secondary: "network-widget-host-secondary",
+    };
+
+    /** @type {{ lastError: string | null, mutationObserver: MutationObserver | null }} */
+    const state = {
+      lastError: null,
+      mutationObserver: null,
+      focusinHandler: null,
+      focusinLog: [],
+    };
+
+    function makeSlot(key) {
+      return {
+        key,
+        panel: null,
+        journals: { navigate: [], layoutChange: [] },
+        anchors: {},
+        deferredToken: 0,
+      };
+    }
+
+    const slots = {
+      primary: makeSlot("primary"),
+      secondary: makeSlot("secondary"),
+    };
+
+    const journals = slots.primary.journals;
+    /** @type {Record<string, Element>} */
+    const anchors = slots.primary.anchors;
+
+    function resolveInstance(key = "primary") {
+      return slots[key] ?? slots.primary;
+    }
+
+    function destroySlot(key = "primary") {
+      const slot = resolveInstance(key);
+      slot.panel?.destroy?.();
+      slot.panel = null;
+      document.getElementById(HOST_BY_INSTANCE[key])?.replaceChildren();
+    }
+
+    function destroyPanel(key = "primary") {
+      destroySlot(key);
+    }
+
+    function serializeStatus(status) {
+      if (!status) return { ok: false, error: "missing-status" };
+      if (status.ok === false) {
+        return {
+          ok: false,
+          status: status.status ?? status.field ?? "invalid",
+          field: status.field,
+        };
+      }
+      return {
+        ok: true,
+        status: status.status ?? "applied",
+        field: status.field,
+      };
+    }
+
+    function pickDeliveryOptions(options = {}) {
+      if (options.setDataOptions) return options.setDataOptions;
+      const picked = {};
+      if (options.confirmedSession === true) picked.confirmedSession = true;
+      if (options.initialLayout) picked.initialLayout = options.initialLayout;
+      if (options.focusOwner === "widget" || options.focusOwner === "workspace") {
+        picked.focusOwner = options.focusOwner;
+      }
+      return Object.keys(picked).length > 0 ? picked : undefined;
+    }
+
+    window.__flNetworkWidgetTest = {
+      journals,
+      async mount(snapshot, options = {}) {
+        const instanceKey = options.instance ?? "primary";
+        const slot = resolveInstance(instanceKey);
+        destroySlot(instanceKey);
+        slot.journals.navigate.length = 0;
+        slot.journals.layoutChange.length = 0;
+        state.lastError = null;
+        const container = document.getElementById(HOST_BY_INSTANCE[instanceKey]);
+        try {
+          const panel = createNetworkPanel({
+            container,
+            initialLayout: options.initialLayout ?? {},
+            onLayoutChange: (payload) => slot.journals.layoutChange.push(structuredClone(payload)),
+            onNavigate: (target) => slot.journals.navigate.push(structuredClone(target)),
+          });
+          const status = panel.setData(snapshot, pickDeliveryOptions(options));
+          const parsed = serializeStatus(status);
+          if (!parsed.ok) {
+            destroySlot(instanceKey);
+            return parsed;
+          }
+          slot.panel = panel;
+          return parsed;
+        } catch (error) {
+          state.lastError = error instanceof Error ? error.message : String(error);
+          return { ok: false, status: state.lastError };
+        }
+      },
+      setData(snapshot, options = {}) {
+        const instanceKey = options.instance ?? "primary";
+        const slot = resolveInstance(instanceKey);
+        if (!slot.panel) return { ok: false, status: "panel-not-mounted" };
+        const status = slot.panel.setData(snapshot, pickDeliveryOptions(options));
+        return serializeStatus(status);
+      },
+      patch(patchEnvelope, instanceKey = "primary", options = {}) {
+        const slot = resolveInstance(instanceKey);
+        if (!slot.panel) return { ok: false, status: "panel-not-mounted" };
+        const deliveryOptions = pickDeliveryOptions(options);
+        const status = deliveryOptions
+          ? slot.panel.patch(patchEnvelope, deliveryOptions)
+          : slot.panel.patch(patchEnvelope);
+        return serializeStatus(status);
+      },
+      focusFilter(instanceKey = "primary") {
+        resolveInstance(instanceKey).panel?.focusFilter?.();
+      },
+      focusExternal() {
+        document.getElementById("external-workspace-focus")?.focus();
+      },
+      startFocusinWatch(instanceKey = "primary") {
+        state.focusinHandler?.();
+        state.focusinLog.length = 0;
+        const host = document.getElementById(HOST_BY_INSTANCE[instanceKey] ?? "network-widget-host");
+        const handler = (event) => {
+          const target = event.target;
+          if (!(target instanceof Element) || !host.contains(target)) return;
+          state.focusinLog.push({
+            tag: target.tagName,
+            id: target.id || "",
+            signalDisclosure: target.dataset?.signalDisclosure === "true",
+            sourceJump: target.dataset?.sourceJump === "true",
+            connectionJump: target.dataset?.connectionJump === "true",
+            filterInput: target.classList?.contains("fl-input") ?? false,
+            networkLinksSummary: target.closest("details.fl-network-block__links")?.querySelector("summary") === target,
+          });
+        };
+        host.addEventListener("focusin", handler, true);
+        state.focusinHandler = () => {
+          host.removeEventListener("focusin", handler, true);
+          state.focusinHandler = null;
+        };
+      },
+      stopFocusinWatch() {
+        state.focusinHandler?.();
+      },
+      resetFocusinLog() {
+        state.focusinLog.length = 0;
+      },
+      readFocusinLog() {
+        return [...state.focusinLog];
+      },
+      readFilterProbe() {
+        const keys = [...document.querySelectorAll("[data-signal-key]")]
+          .filter((node) => !node.closest(".fl-network-panel__filter-stash"))
+          .map((node) => node.dataset.signalKey);
+        const blocks = [...document.querySelectorAll(".fl-network-panel__group-body > .fl-network-block")].map((node) => ({
+          networkId: node.dataset.networkId,
+          label: node.dataset.network,
+          signalKeys: [...node.querySelectorAll("[data-signal-key]")].map((row) => row.dataset.signalKey),
+        }));
+        const hints = [...document.querySelectorAll(".fl-network-panel__group-body .fl-field__hint")].map(
+          (node) => node.textContent?.trim() ?? "",
+        );
+        return {
+          signalKeys: keys,
+          blocks,
+          orderNetworkIds: blocks.map((row) => row.networkId),
+          emptyHints: hints,
+        };
+      },
+      destroyPanel,
+      readJournals(instanceKey = "primary") {
+        const slot = resolveInstance(instanceKey);
+        return {
+          navigate: [...slot.journals.navigate],
+          layoutChange: [...slot.journals.layoutChange],
+        };
+      },
+      resetJournals(instanceKey = "primary") {
+        const slot = resolveInstance(instanceKey);
+        slot.journals.navigate.length = 0;
+        slot.journals.layoutChange.length = 0;
+      },
+      readPanelDomIds() {
+        const ids = [...document.querySelectorAll("[id^='nw-']")].map((node) => node.id);
+        return { ids, unique: new Set(ids).size === ids.length };
+      },
+      armDeferredNavigateProbe(instanceKey = "primary") {
+        const slot = resolveInstance(instanceKey);
+        const token = slot.deferredToken + 1;
+        slot.deferredToken = token;
+        const capturedPanel = slot.panel;
+        const baseline = slot.journals.navigate.length;
+        queueMicrotask(() => {
+          if (slot.deferredToken !== token) return;
+          if (slot.panel !== capturedPanel || !capturedPanel) return;
+          if (slot.journals.navigate.length > baseline) return;
+          slot.journals.navigate.push({ probe: "deferred-after-destroy-leak" });
+        });
+        return token;
+      },
+      clearDeferredProbe(instanceKey = "primary") {
+        resolveInstance(instanceKey).deferredToken += 1;
+      },
+      resetMutationLog() {
+        const log = window.__flMutationLog;
+        if (log) log.length = 0;
+      },
+      startMutationWatch() {
+        state.mutationObserver?.disconnect();
+        const host = document.getElementById("network-widget-host");
+        const log = [];
+        state.mutationObserver = new MutationObserver((records) => {
+          for (const record of records) {
+            const el = record.target;
+            let signalKey = null;
+            let networkId = null;
+            let networkLabel = null;
+            if (el instanceof Element) {
+              const row = el.closest("[data-signal-key]");
+              signalKey = row?.dataset?.signalKey ?? null;
+              const block = el.closest(".fl-network-block");
+              networkId = block?.dataset?.networkId ?? null;
+              networkLabel = block?.dataset?.network ?? null;
+            }
+            log.push({
+              type: record.type,
+              nodeName: el.nodeName,
+              signalKey,
+              networkId,
+              networkLabel,
+              childList: record.type === "childList",
+              attributeName: record.attributeName ?? null,
+            });
+          }
+        });
+        state.mutationObserver.observe(host, {
+          subtree: true,
+          childList: true,
+          characterData: true,
+          attributes: true,
+        });
+        window.__flMutationLog = log;
+      },
+      stopMutationWatch() {
+        state.mutationObserver?.disconnect();
+        state.mutationObserver = null;
+      },
+      readMutationLog() {
+        return [...(window.__flMutationLog ?? [])];
+      },
+      analyzeMutationBudget(targetSignalKey, targetNetworkLabel) {
+        const log = window.__flMutationLog ?? [];
+        let foreignChildList = 0;
+        let foreignNetworkTouches = 0;
+        let onTarget = 0;
+        for (const row of log) {
+          const matchesSignal = targetSignalKey && row.signalKey === targetSignalKey;
+          const matchesNetwork = targetNetworkLabel && row.networkLabel === targetNetworkLabel;
+          if (matchesSignal || (matchesNetwork && !row.signalKey)) {
+            onTarget += 1;
+            continue;
+          }
+          if (row.networkId || row.networkLabel) {
+            foreignNetworkTouches += 1;
+            if (row.childList) foreignChildList += 1;
+          }
+        }
+        return {
+          total: log.length,
+          onTarget,
+          foreignChildList,
+          foreignNetworkTouches,
+        };
+      },
+      resetDomBudgetMetrics(instanceKey = "primary") {
+        const panel = resolveInstance(instanceKey).panel;
+        panel?.resetDomBudgetMetrics?.();
+      },
+      readDomBudgetMetrics(instanceKey = "primary") {
+        const panel = resolveInstance(instanceKey).panel;
+        return panel?.readDomBudgetMetrics?.() ?? null;
+      },
+      findBySignalKey(key) {
+        return [...document.querySelectorAll("[data-signal-key]")]
+          .find((node) => node.dataset.signalKey === key) ?? null;
+      },
+      rememberAnchors(keys, instanceKey = "primary") {
+        const slot = resolveInstance(instanceKey);
+        for (const key of keys) {
+          const node = this.findBySignalKey(key);
+          if (node) slot.anchors[key] = node;
+        }
+      },
+      anchorsAlive(keys, instanceKey = "primary") {
+        const slot = resolveInstance(instanceKey);
+        return keys.every((key) => {
+          const node = slot.anchors[key];
+          if (!node) return false;
+          if (!node.isConnected) return false;
+          return this.findBySignalKey(key) === node;
+        });
+      },
+      readUiProbe() {
+        const scroller = document.querySelector(".fl-network-panel__scroll");
+        const active = document.activeElement;
+        const host = document.getElementById("network-widget-host");
+        return {
+          scrollTop: scroller?.scrollTop ?? 0,
+          activeTag: active?.tagName ?? "",
+          activeId: active?.id ?? "",
+          focusInWidget: Boolean(host && active instanceof Element && host.contains(active)),
+          focusExternal: active?.id === "external-workspace-focus",
+          focusFilterField: active?.classList?.contains("fl-input") === true,
+          focusNetworkLinksSummary: active instanceof Element
+            && active.closest("details.fl-network-block__links")?.querySelector("summary") === active,
+          activeSignalKey: active?.dataset?.signalKey
+            ?? active?.closest("[data-signal-key]")?.dataset?.signalKey
+            ?? null,
+          activeDisclosure: active?.dataset?.signalDisclosure === "true"
+            || active?.closest("[data-signal-disclosure]")?.dataset?.signalDisclosure === "true",
+          activeSourceJump: active?.dataset?.sourceJump === "true",
+          filterValue: document.querySelector(".fl-input")?.value ?? "",
+          groupsOpen: ["local", "global"].map((key) => (
+            document.getElementById(`nw-band-${key}`)?.open ?? false
+          )),
+          primaryValue: (() => {
+            const row = window.__flNetworkWidgetTest.findBySignalKey('["w1","item","green_1","normal"]');
+            return row?.querySelector(".fl-live-signals__value, strong")?.textContent?.trim() ?? "";
+          })(),
+          displayVersion: window.__flNetworkWidgetTest.findBySignalKey('["w1","item","green_1","normal"]')?.dataset?.value ?? "",
+        };
+      },
+      readSignalValue(signalKey) {
+        const row = this.findBySignalKey(signalKey);
+        return row?.querySelector(".fl-live-signals__value, strong")?.textContent?.trim() ?? "";
+      },
+      readState(instanceKey = "primary") {
+        const slot = resolveInstance(instanceKey);
+        const hostId = HOST_BY_INSTANCE[instanceKey];
+        return {
+          mounted: Boolean(slot.panel),
+          lastError: state.lastError,
+          hostChildCount: document.getElementById(hostId)?.childElementCount ?? 0,
+        };
+      },
+      hasNoPanelArtifacts(instanceKey = "primary") {
+        const host = document.getElementById(HOST_BY_INSTANCE[instanceKey]);
+        const panel = host?.querySelector("[data-network-panel='true']");
+        const orphanJumps = host
+          ? [...host.querySelectorAll("[data-connection-jump], [data-source-jump]")].length
+          : 0;
+        return {
+          hostChildCount: host?.childElementCount ?? 0,
+          hasPanel: Boolean(panel),
+          orphanJumps,
+        };
+      },
+    };
+
+    document.documentElement.dataset.networkWidgetHostReady = "true";
+  </script>
+</body>
+</html>

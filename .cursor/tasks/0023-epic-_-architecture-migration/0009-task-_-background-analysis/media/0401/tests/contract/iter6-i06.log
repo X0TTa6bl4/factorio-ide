@@ -1,0 +1,12 @@
+f-logic: лимит запуска 300 с, затем до 10 с на остановку
+✔ BG-READY.I06 — контроль панели примера: пусто, фикстура, red_1 (216.049083ms)
+✔ BG-READY.I06 — корень: без draftKey pathname схема не подхватывается (493.479167ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1194.369376
+exit=0 duration_s=2

@@ -1,0 +1,45 @@
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✔ реестр 0002 — analysis-graph.test.mjs в области network-panel (22.420916ms)
+✔ контроль заглушки — createAnalysisGraphPort бросает ANALYSIS_GRAPH_STUB_MARKER (0.540042ms)
+✔ BG-GRAPH.01 — провести через порт Analysis перестановки PUB-07 и перенос выхода с неизменным набором имён (21.715542ms)
+✔ BG-GRAPH.02 — переставить глобальных кандидатов с владельцем и без него, подтвердить rename блока (14.416458ms)
+✔ реестр 0002 — analysis-recovery.test.mjs в области network-panel (22.632458ms)
+✔ контроль заглушки — createAnalysisRecoveryHost бросает ANALYSIS_RECOVERY_STUB_MARKER (0.407584ms)
+✔ CUT-03.01 — DataCloneError и ошибка Worker: одно пересоздание, ready, новый эпизод (0.766958ms)
+✔ CUT-03.02 — двойной сбой до подтверждения: unavailable и main fallback 0 (0.315458ms)
+✔ CUT-03.03 — смена сессии B и отбрасывание чужих конвертов (0.443875ms)
+✔ реестр 0002 — analysis-controller.test.mjs в области network-panel (25.811041ms)
+✔ контроль заглушки — createAnalysisController бросает ANALYSIS_CONTROLLER_STUB_MARKER (0.346542ms)
+✔ CUT-01.01 — подтвердить A, B в 0 и C в 600; 1599 без heavy, 1600 один heavy; пробел сдвигает срок (0.936875ms)
+✔ CUT-01.02 — откат до срока отменяет heavy; позднее подтверждение — один расчёт актуального (0.42575ms)
+✔ CUT-01.03 — явный шаг до срока; смена раздела при pending; dispose (0.481292ms)
+✔ CUT-03.02 — рабочий режим без Worker: checkSection недоступен, main fallback 0 (0.960541ms)
+✔ mock Worker: check-section с задержкой доставляет позже (34.233667ms)
+✔ mock Worker: reset отклоняет ожидающий ответ (0.319458ms)
+✔ mock Worker: dispose отклоняет ожидающий ответ (0.136459ms)
+✔ mock Worker: checkSection не вызывает onResult (7.215333ms)
+✔ mock Worker: устаревший generation не применяется в редакторе (80.688917ms)
+✔ mock Worker: запоздавший ответ после reset отклоняется (37.536708ms)
+✔ checkSection: пропущенная запятая и восстановление (1.001333ms)
+✔ checkSection: удаление скобки и восстановление (1.658458ms)
+✔ редактор с Worker-host не дублирует checkConfiguration при правке (32.895959ms)
+✔ CUT-03.02 — явный sync: host без Worker проверяет раздел локально (не рабочий режим) (1.079917ms)
+✔ редактор с Worker-host: пробел не вызывает checkConfiguration (26.693209ms)
+✔ inspected без сериализации содержит contextAt и не клонируется (11.064667ms)
+✔ serializableInspected клонируется structuredClone (5.1235ms)
+✔ checked без сериализации содержит contextAt и не клонируется (1.239709ms)
+✔ serializableChecked клонируется structuredClone (3.08725ms)
+✔ serializableChecked сохраняет referenced как массив имён сетей (3.721542ms)
+✔ Worker check-section отдаёт cloneable checked (103.29825ms)
+✔ Worker inspect-project отдаёт cloneable inspected (99.741625ms)
+✔ CUT-03.01 — DataCloneError при inspect-project: пересоздание без main fallback (0.723042ms)
+✔ host: reset во время inspectProject не вызывает inspect на главном потоке (3.96875ms)
+✔ CUT-03.02 — ошибка Worker при schedule: unavailable, main fallback 0 (0.561292ms)
+ℹ tests 36
+ℹ suites 0
+ℹ pass 36
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1063.80625

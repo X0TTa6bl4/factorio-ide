@@ -1,0 +1,7 @@
+exit=0 duration_s=8
+pwd=/var/folders/v4/rp74fc2x2ts6lkpnr5b7nt640000gn/T/tmp.HIGa9O463O
+copy=/var/folders/v4/rp74fc2x2ts6lkpnr5b7nt640000gn/T/tmp.HIGa9O463O
+run=/Users/maksimbazlov/My projects/f logic/.cursor/tasks/0023-epic-_-architecture-migration/0009-task-_-background-analysis/media/0401/implementation/measurements/topology.V6bobg0w
+repo=/Users/maksimbazlov/My projects/f logic
+image=f-logic-dev:1.56.1
+timeout=1800s

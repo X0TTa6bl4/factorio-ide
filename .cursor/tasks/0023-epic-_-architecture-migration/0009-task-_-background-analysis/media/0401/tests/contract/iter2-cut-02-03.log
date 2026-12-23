@@ -1,0 +1,20 @@
+@@PAINT04@@{"at":1797866832559,"gapMs":12,"freshOkAt":1797866832129,"released":[{"at":1797866832112,"kind":"check-section","id":"16b35070-dc3d-4910-9d81-191482251447"}],"snapshot":{"value":"Constant({ enabled: true, signals: [{ signal: Signal.Signals.signal_A, constant: 1 }] })","start":88,"end":88,"errs":0,"kind":"checking","freshOkAt":1797866832129,"released":[{"at":1797866832112,"kind":"check-section","id":"16b35070-dc3d-4910-9d81-191482251447"}],"probe":[]}}
+✖ CUT-02.03 — две быстрые правки с Worker: PAINT-04 не откатывает свежую ревизию (8954.220088ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9270.279129
+
+✖ failing tests:
+
+test at test/integration/analysis-worker.test.mjs:230:1
+✖ CUT-02.03 — две быстрые правки с Worker: PAINT-04 не откатывает свежую ревизию (8954.220088ms)
+  Error: PAINT-04: UI после stale испорчен snapshot={"value":"Constant({ enabled: true, signals: [{ signal: Signal.Signals.signal_A, constant: 1 }] })","start":88,"end":88,"errs":0,"kind":"checking","freshOkAt":1797866832129,"released":[{"at":1797866832112,"kind":"check-section","id":"16b35070-dc3d-4910-9d81-191482251447"}],"probe":[]}
+      at assertPaint04FreshBeforeStale (file:///workspace/test/fixtures/analysis-worker/paint04-race.mjs:67:11)
+      at TestContext.<anonymous> (file:///workspace/test/integration/analysis-worker.test.mjs:240:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)

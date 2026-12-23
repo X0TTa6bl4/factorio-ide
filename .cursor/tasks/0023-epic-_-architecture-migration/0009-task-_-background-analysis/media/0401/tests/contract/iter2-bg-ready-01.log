@@ -1,0 +1,28 @@
+✖ BG-READY.01 — открыть / и configure, старый ответ не завершает ожидание (17535.462508ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 17877.993383
+
+✖ failing tests:
+
+test at test/integration/analysis-ready.test.mjs:74:1
+✖ BG-READY.01 — открыть / и configure, старый ответ не завершает ожидание (17535.462508ms)
+  AssertionError [ERR_ASSERTION]: панель не меняется от stale
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (file:///workspace/test/integration/analysis-ready.test.mjs:102:14)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

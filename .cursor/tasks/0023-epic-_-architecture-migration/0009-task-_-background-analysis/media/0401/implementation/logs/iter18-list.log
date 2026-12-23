@@ -1,0 +1,17 @@
+f-logic: лимит запуска 120 с, затем до 10 с на остановку
+test/browser/background-project-analysis.test.mjs
+test/browser/combinator-run-index.test.mjs
+test/browser/configure-page.test.mjs
+test/browser/incremental-editor-paint.test.mjs
+test/browser/shared-run-cleanup.test.mjs
+test/contract/analysis-graph.test.mjs
+test/integration/analysis-ready.test.mjs
+test/integration/analysis-recovery.test.mjs
+test/integration/analysis-worker.test.mjs
+test/integration/runner-browser.test.mjs
+test/module/analysis-controller.test.mjs
+test/unit/analysis-worker-surfaces.test.mjs
+test/unit/editor/config-analysis-host.test.mjs
+test/unit/editor/config-analysis-transfer.test.mjs
+test/unit/runner-selection.test.mjs
+exit=0 duration_s=1

@@ -1,0 +1,9 @@
+✔ BG-04: незавершённый порт не обнуляет панель до валидной правки (21629.996218ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 22104.693969

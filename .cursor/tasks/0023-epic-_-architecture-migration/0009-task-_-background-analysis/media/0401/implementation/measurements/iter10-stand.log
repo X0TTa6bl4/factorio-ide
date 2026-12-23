@@ -1,0 +1,131 @@
+{
+  "task": "0007-incremental-network-topology",
+  "captured": "2026-12-21T20:33:10.860Z",
+  "debounceMs": 1000,
+  "node": {
+    "whitespacePasses": 22,
+    "whitespace": {
+      "syncMs": {
+        "median": 128.6,
+        "p95": 128.6,
+        "n": 1
+      },
+      "inspectWork": {
+        "median": 0,
+        "p95": 0,
+        "n": 1
+      },
+      "topologyRecalc": {
+        "median": 1,
+        "p95": 1,
+        "n": 1
+      }
+    },
+    "portChange": {
+      "edits": 4,
+      "topologyRecalc": {
+        "median": 5,
+        "p95": 5,
+        "n": 1
+      }
+    }
+  },
+  "browser": {
+    "spaceInput": {
+      "debounce1000": {
+        "handlerMs": {
+          "median": 1861.6,
+          "p95": 1861.6,
+          "n": 1
+        },
+        "renderMsAfterSilence": {
+          "median": 55.5,
+          "p95": 55.5,
+          "n": 1
+        },
+        "inspectWork": {
+          "median": 0,
+          "p95": 0,
+          "n": 1
+        },
+        "topologyRecalc": {
+          "median": 0,
+          "p95": 0,
+          "n": 1
+        },
+        "networkBlocksAfter": {
+          "median": 1,
+          "p95": 1,
+          "n": 1
+        }
+      },
+      "debounce0": {
+        "handlerMs": {
+          "median": 244.4,
+          "p95": 244.4,
+          "n": 1
+        },
+        "renderMsAfterSilence": {
+          "median": 41.6,
+          "p95": 41.6,
+          "n": 1
+        },
+        "inspectWork": {
+          "median": 0,
+          "p95": 0,
+          "n": 1
+        },
+        "topologyRecalc": {
+          "median": 0,
+          "p95": 0,
+          "n": 1
+        },
+        "networkBlocksAfter": {
+          "median": 1,
+          "p95": 1,
+          "n": 1
+        }
+      }
+    },
+    "portChange": {
+      "debounce1000": {
+        "handlerMs": {
+          "median": 2175.3,
+          "p95": 2175.3,
+          "n": 1
+        },
+        "renderMsAfterSilence": {
+          "median": 28.9,
+          "p95": 28.9,
+          "n": 1
+        },
+        "topologyRecalc": {
+          "median": 0,
+          "p95": 0,
+          "n": 1
+        },
+        "networkBlocksAtLeastInitial": true
+      },
+      "debounce0": {
+        "handlerMs": {
+          "median": 245.8,
+          "p95": 245.8,
+          "n": 1
+        },
+        "renderMsAfterSilence": {
+          "median": 25.5,
+          "p95": 25.5,
+          "n": 1
+        },
+        "topologyRecalc": {
+          "median": 0,
+          "p95": 0,
+          "n": 1
+        },
+        "networkBlocksAtLeastInitial": true
+      }
+    }
+  },
+  "delayRule": "Задержка 1 с: пробелы не растят inspectSectionsWork; серия смен порта при debounce 1000мс даёт меньше topologyRecalc, чем при debounce 0; метрики renderMsAfterSilence — после тишины; DOM `#live-signals [data-signal-body] .fl-network-block` стабилен в sync-mode."
+}
+EXIT=0 COPY=/var/folders/v4/rp74fc2x2ts6lkpnr5b7nt640000gn/T/tmp.XMArqklIoF RUN=/Users/maksimbazlov/My projects/f logic/.cursor/tasks/0023-epic-_-architecture-migration/0009-task-_-background-analysis/media/0401/implementation/measurements/topology.gBxRITSA

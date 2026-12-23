@@ -1,0 +1,27 @@
+✔ T03 — позитив B: контент согласован с wire и accepted (1.850208ms)
+✔ T03 — контрпример: диагностика A с ok||Код проверен, панель и hints B (0.41775ms)
+✔ T03 — без записи renderStatus успех запрещён (0.133833ms)
+✔ T03 — негатив unit: панель без red_9 (0.137916ms)
+✔ T03 — негатив unit: пустая карта activeCombinatorIndex в journal (0.294083ms)
+✔ T03 — idle: карта combinatorIndex без run-only badge (0.147208ms)
+✔ T03 — idle: planner-карта B не подтверждает индекс A (0.34275ms)
+✔ T03 — idle: run-only badge запрещён (0.19725ms)
+✔ T03 — негатив unit: подсказки без red_9 (0.455875ms)
+✔ T03 — контрпример grok-08/10: panel B, hints red_1 (0.462042ms)
+✔ T05b — waitTopologyIdle: нет моста, pending false, панель непуста (0.201083ms)
+✔ T05b — waitTopologyIdle: pending false, isReady !== true, панель непуста (0.076084ms)
+✔ T05b — waitTopologyIdle: pending false и bridge.isReady (0.074167ms)
+✔ T05b — isTopologyIdleSnapshot: нет моста, pending false, панель непуста (0.11025ms)
+✔ T05b — isTopologyIdleSnapshot: pending false, мост не готов, blocks > 0 (0.091417ms)
+✔ T03 — пустая запись wire oracle запрещает успех (0.249584ms)
+✔ T05b — isTopologyIdleSnapshot: pendingTopology true не idle (0.074ms)
+✔ T05b — isTopologyIdleSnapshot: мост готов при metrics false (0.08975ms)
+✔ T03 — observableAnalysisRevisions включает renderStatusMark (0.095959ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 155.513584

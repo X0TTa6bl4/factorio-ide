@@ -1,0 +1,4 @@
+f-logic: лимит запуска 120 с, затем до 10 с на остановку
+test/browser/configure-page.test.mjs
+test/integration/analysis-ready.test.mjs
+exit=0 duration_s=1

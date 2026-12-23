@@ -1,0 +1,19 @@
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✔ реестр 0002 — analysis-worker.test.mjs в области network-panel (257.419458ms)
+✔ контроль заглушки — createAnalysisEditorBridge бросает ANALYSIS_EDITOR_BRIDGE_STUB_MARKER (0.673375ms)
+✔ CUT-02.01 — Chromium без fast изменить реальный порт; Worker, ID и единая ревизия (1981.470126ms)
+✔ T03 chromium negative — панель устарела (DOM) (1698.857917ms)
+✔ T03 chromium negative — диагностика устарела (DOM) (1871.615459ms)
+✔ T03 chromium negative — индекс устарел (DOM) (1759.692793ms)
+✔ T03 chromium negative — подсказки устарели (DOM) (1852.227667ms)
+✔ CUT-02.02 — незавершённый порт: связь сохранена до валидной правки (2762.447335ms)
+@@PAINT04@@{"at":1797885350959,"gapMs":14,"freshOkAt":1797885349728,"releaseAt":1797885349728,"released":[{"at":1797885349705,"kind":"check-section","id":"af1ed5fd-de2b-4183-8651-bae4e9597db9"}],"snapshot":{"value":"Constant({ enabled: true, signals: [{ signal: Signal.Signals.signal_A, constant: 1 }] })","start":88,"end":88,"errs":0,"kind":"ok","freshOkAt":1797885349728,"released":[{"at":1797885349705,"kind":"check-section","id":"af1ed5fd-de2b-4183-8651-bae4e9597db9"}],"probe":[]}}
+✔ CUT-02.03 — две быстрые правки с Worker: PAINT-04 не откатывает свежую ревизию (1661.970251ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14367.341048

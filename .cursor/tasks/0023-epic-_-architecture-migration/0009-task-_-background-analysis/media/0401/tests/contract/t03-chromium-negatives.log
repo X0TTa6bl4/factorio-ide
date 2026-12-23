@@ -1,0 +1,12 @@
+✔ T03 chromium negative — панель устарела (DOM) (19636.999592ms)
+✔ T03 chromium negative — диагностика устарела (DOM) (19565.413716ms)
+✔ T03 chromium negative — индекс устарел (DOM) (19531.020051ms)
+✔ T03 chromium negative — подсказки устарели (DOM) (19529.298259ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 78552.554952

@@ -1,0 +1,42 @@
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✔ BG-01: лёгкий ввод без inspectSectionsWork и recalc (843.908126ms)
+✔ BG-02: debounce порта — один recalc; возврат отменяет тяжёлый запуск (6078.760253ms)
+✔ BG-03: опубликованный план совпадает с полным previewSectionWires (1703.090418ms)
+✔ BG-04: незавершённый порт не обнуляет панель до валидной правки (2935.882543ms)
+✔ BG-05: step без debounce и смена раздела при pending (1603.067668ms)
+✔ метки видны только во время прогона и не попадают в текст (1297.825084ms)
+@@PAINT01@@{"label":"~500","place":"start","budget":79,"identityReuse":42,"viewportSpan":43,"before":{"liveRows":43,"paintLines":43,"tokenLines":500,"gutterLiveRows":43,"viewportFrom":0,"viewportTo":42},"after":{"liveRows":43,"paintLines":43,"tokenLines":3,"gutterLiveRows":43,"viewportFrom":0,"viewportTo":42}}
+✔ PAINT-01 ~500 start: локальная правка ограничена окном (736.866417ms)
+@@PAINT01@@{"label":"~500","place":"middle","budget":91,"identityReuse":54,"viewportSpan":55,"before":{"liveRows":55,"paintLines":55,"tokenLines":500,"gutterLiveRows":55,"viewportFrom":230,"viewportTo":284},"after":{"liveRows":55,"paintLines":55,"tokenLines":3,"gutterLiveRows":55,"viewportFrom":230,"viewportTo":284}}
+✔ PAINT-01 ~500 middle: локальная правка ограничена окном (687.999084ms)
+@@PAINT01@@{"label":"~500","place":"end","budget":78,"identityReuse":41,"viewportSpan":42,"before":{"liveRows":42,"paintLines":42,"tokenLines":500,"gutterLiveRows":42,"viewportFrom":458,"viewportTo":499},"after":{"liveRows":42,"paintLines":42,"tokenLines":3,"gutterLiveRows":42,"viewportFrom":458,"viewportTo":499}}
+✔ PAINT-01 ~500 end: локальная правка ограничена окном (691.545957ms)
+@@PAINT01@@{"label":"~4800","place":"start","budget":81,"identityReuse":42,"viewportSpan":43,"before":{"liveRows":45,"paintLines":45,"tokenLines":4801,"gutterLiveRows":45,"viewportFrom":0,"viewportTo":44},"after":{"liveRows":43,"paintLines":43,"tokenLines":3,"gutterLiveRows":43,"viewportFrom":0,"viewportTo":42}}
+✔ PAINT-01 ~4800 start: локальная правка ограничена окном (2703.178168ms)
+@@PAINT01@@{"label":"~4800","place":"middle","budget":93,"identityReuse":54,"viewportSpan":55,"before":{"liveRows":57,"paintLines":57,"tokenLines":4801,"gutterLiveRows":57,"viewportFrom":2380,"viewportTo":2436},"after":{"liveRows":55,"paintLines":55,"tokenLines":3,"gutterLiveRows":55,"viewportFrom":2380,"viewportTo":2434}}
+✔ PAINT-01 ~4800 middle: локальная правка ограничена окном (2443.942709ms)
+@@PAINT01@@{"label":"~4800","place":"end","budget":80,"identityReuse":43,"viewportSpan":44,"before":{"liveRows":44,"paintLines":44,"tokenLines":4801,"gutterLiveRows":44,"viewportFrom":4757,"viewportTo":4800},"after":{"liveRows":44,"paintLines":44,"tokenLines":3,"gutterLiveRows":44,"viewportFrom":4757,"viewportTo":4800}}
+✔ PAINT-01 ~4800 end: локальная правка ограничена окном (2409.052001ms)
+✔ PAINT-01 инкрементальный tokenize на среднем документе (294.004125ms)
+✔ PAINT-02 прокрутка, правка выше окна и переход по диагностике (1581.493043ms)
+✔ PAINT-02 длинный файл: диагностика вне видимого окна (1240.872876ms)
+✔ PAINT-02 переход из панели Сети к выходу порта (12482.139923ms)
+✔ PAINT-03 перенос 390 px: правка, смена wrap и откат (798.548ms)
+✔ PAINT-03 перенос 1440 px: длинная строка и выделение (711.588459ms)
+✔ PAINT-03 390 px: горизонтальная прокрутка без переноса (270.20325ms)
+✔ PAINT-03 1440 px: горизонтальная прокрутка без переноса (277.4085ms)
+✔ PAINT-04 исправление убирает устаревшие отметки в слое (668.177709ms)
+@@PAINT04@@{"at":1797886371011,"gapMs":15,"freshOkAt":1797886369770,"releaseAt":1797886369771,"released":[{"at":1797886369749,"kind":"check-section","id":"5731908d-2ff4-4eb6-a4a3-0abf78e1d60b"}],"snapshot":{"value":"Constant({ enabled: true, signals: [{ signal: Signal.Signals.signal_A, constant: 1 }] })","start":88,"end":88,"errs":0,"kind":"ok","freshOkAt":1797886369770,"released":[{"at":1797886369749,"kind":"check-section","id":"5731908d-2ff4-4eb6-a4a3-0abf78e1d60b"}],"probe":[]}}
+@@PAINT04@@{"at":1797886371011,"gapMs":15,"freshOkAt":1797886369770,"releaseAt":1797886369771,"released":[{"at":1797886369749,"kind":"check-section","id":"5731908d-2ff4-4eb6-a4a3-0abf78e1d60b"}],"snapshot":{"value":"Constant({ enabled: true, signals: [{ signal: Signal.Signals.signal_A, constant: 1 }] })","start":88,"end":88,"errs":0,"kind":"ok","freshOkAt":1797886369770,"released":[{"at":1797886369749,"kind":"check-section","id":"5731908d-2ff4-4eb6-a4a3-0abf78e1d60b"}],"probe":[]}}
+✔ PAINT-04 Worker: отложенный ответ не откатывает свежую ревизию (1590.921251ms)
+✔ PAINT-04 Worker (настоящий): две правки без устаревшей диагностики (442.723958ms)
+✔ PAINT-04 Worker: актуальная диагностика после двух правок (301.790666ms)
+✔ PAINT-04 IME: композиция при открытой кареточной подсказке (328.388959ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 45933.498563

@@ -1,0 +1,10 @@
+{
+  "description": "Эпик 0020 global-sections-and-networks, оставшиеся задачи.",
+  "phases": [
+    {
+      "epic": "0020",
+      "mode": "remaining",
+      "order": "epic"
+    }
+  ]
+}

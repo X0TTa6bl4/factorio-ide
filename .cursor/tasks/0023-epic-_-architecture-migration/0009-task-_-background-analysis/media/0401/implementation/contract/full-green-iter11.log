@@ -1,0 +1,216 @@
+✔ реестр 0002 — analysis-graph.test.mjs в области network-panel (21.868875ms)
+✔ контроль заглушки — createAnalysisGraphPort бросает ANALYSIS_GRAPH_STUB_MARKER (0.464458ms)
+✔ BG-GRAPH.01 — провести через порт Analysis перестановки PUB-07 и перенос выхода с неизменным набором имён (20.144417ms)
+✔ BG-GRAPH.02 — переставить глобальных кандидатов с владельцем и без него, подтвердить rename блока (8.139667ms)
+✔ реестр 0002 — analysis-recovery.test.mjs в области network-panel (26.03925ms)
+✔ контроль заглушки — createAnalysisRecoveryHost бросает ANALYSIS_RECOVERY_STUB_MARKER (0.379708ms)
+✔ CUT-03.01 — DataCloneError и ошибка Worker: одно пересоздание, ready, новый эпизод (0.942541ms)
+✔ CUT-03.02 — двойной сбой до подтверждения: unavailable и main fallback 0 (0.337083ms)
+✔ CUT-03.03 — смена сессии B и отбрасывание чужих конвертов (0.932417ms)
+✔ RUN-04.01 — fast и ключ storage, затем чистый контекст на динамическом порту (1143.040792ms)
+✔ RUN-04.02 — прерывание после запуска браузера, следующий сценарий чист (300.824667ms)
+✔ реестр 0002 — analysis-controller.test.mjs в области network-panel (38.958459ms)
+✔ контроль заглушки — createAnalysisController бросает ANALYSIS_CONTROLLER_STUB_MARKER (0.264833ms)
+✔ CUT-01.01 — подтвердить A, B в 0 и C в 600; 1599 без heavy, 1600 один heavy; пробел сдвигает срок (0.717541ms)
+✔ CUT-01.02 — откат до срока отменяет heavy; позднее подтверждение — один расчёт актуального (0.387125ms)
+✔ CUT-01.03 — явный шаг до срока; смена раздела при pending; dispose (0.431292ms)
+✔ T03 — позитив B: контент согласован с wire и accepted (1.370125ms)
+✔ T03 — контрпример: диагностика A с ok||Код проверен, панель и hints B (0.4295ms)
+✔ T03 — без записи renderStatus успех запрещён (0.154917ms)
+✔ T03 — негатив unit: панель без red_9 (0.142041ms)
+✔ T03 — негатив unit: пустая карта activeCombinatorIndex в journal (0.293833ms)
+✔ T03 — idle: карта combinatorIndex без run-only badge (0.14775ms)
+✔ T03 — idle: карта A при принятой B отвергается (0.319667ms)
+✔ T03 — run: неверная строка при версии карты B (0.167625ms)
+✔ T03 — допустимое переиспользование диагностики B при том же ok (0.386ms)
+✔ T03 — idle: planner-карта B не подтверждает индекс A (0.414208ms)
+✔ T03 — run: метка C1 без строки gutter — дефект наблюдения (0.231208ms)
+✔ T03 — idle: run-only badge запрещён (0.126166ms)
+✔ T03 — негатив unit: подсказки без red_9 (0.147ms)
+✔ T03 — контрпример grok-08/10: panel B, hints red_1 (0.1115ms)
+✔ T05b — waitTopologyIdle: нет моста, pending false, панель непуста (0.139584ms)
+✔ T05b — waitTopologyIdle: pending false, isReady !== true, панель непуста (0.088541ms)
+✔ T05b — waitTopologyIdle: pending false и bridge.isReady (0.092416ms)
+✔ T05b — isTopologyIdleSnapshot: нет моста, pending false, панель непуста (0.096ms)
+✔ T05b — isTopologyIdleSnapshot: pending false, мост не готов, blocks > 0 (0.079166ms)
+✔ T03 — пустая запись wire oracle запрещает успех (0.232291ms)
+✔ T05b — isTopologyIdleSnapshot: pendingTopology true не idle (0.075041ms)
+✔ T05b — старая панель без моста не idle (0.106125ms)
+✔ T05b — isTopologyIdleSnapshot: мост готов при metrics false (0.166625ms)
+✔ T03 — observableAnalysisRevisions включает renderStatusMark (0.094333ms)
+✔ CUT-03.02 — рабочий режим без Worker: checkSection недоступен, main fallback 0 (1.216417ms)
+✔ mock Worker: check-section с задержкой доставляет позже (32.93725ms)
+✔ mock Worker: reset отклоняет ожидающий ответ (0.451417ms)
+✔ mock Worker: dispose отклоняет ожидающий ответ (0.146375ms)
+✔ mock Worker: checkSection не вызывает onResult (6.639708ms)
+✔ mock Worker: устаревший generation не применяется в редакторе (73.686417ms)
+✔ mock Worker: запоздавший ответ после reset отклоняется (35.987125ms)
+✔ checkSection: пропущенная запятая и восстановление (0.687833ms)
+✔ checkSection: удаление скобки и восстановление (1.101834ms)
+✔ редактор с Worker-host не дублирует checkConfiguration при правке (32.878417ms)
+✔ CUT-03.02 — явный sync: host без Worker проверяет раздел локально (не рабочий режим) (0.74025ms)
+✔ редактор с Worker-host: пробел не вызывает checkConfiguration (21.809708ms)
+✔ inspected без сериализации содержит contextAt и не клонируется (15.576709ms)
+✔ serializableInspected клонируется structuredClone (15.72175ms)
+✔ checked без сериализации содержит contextAt и не клонируется (1.662167ms)
+✔ serializableChecked клонируется structuredClone (3.722792ms)
+✔ serializableChecked сохраняет referenced как массив имён сетей (4.685167ms)
+✔ Worker check-section отдаёт cloneable checked (111.608209ms)
+✔ Worker inspect-project отдаёт cloneable inspected (110.283209ms)
+✔ CUT-03.01 — DataCloneError при inspect-project: пересоздание без main fallback (0.950583ms)
+✔ host: reset во время inspectProject не вызывает inspect на главном потоке (4.432417ms)
+✔ CUT-03.02 — ошибка Worker при schedule: unavailable, main fallback 0 (0.692834ms)
+✔ RUN-01.01 — Unit U, Module M, контракт C, smoke S и профиль P; уровни Unit, затем Unit+Module (10.069666ms)
+✔ RUN-01.02 — вторая область, пересечение уровня и области, --file без дублей, --list без запуска (0.620583ms)
+✔ RUN-01.03 — полный набор пяти записей; дубликат регистрации и незарегистрированный тест (0.433333ms)
+✔ RUN-02.01 — --changed производителя и пересекающейся зависимости (0.273583ms)
+✔ RUN-02.02 — --changed absent.js --list: причина полного выбора без запуска (0.197042ms)
+ℹ tests 67
+ℹ suites 0
+ℹ pass 67
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2939.04525
+✔ BG-01: лёгкий ввод без inspectSectionsWork и recalc (764.991834ms)
+✔ BG-02: debounce порта — один recalc; возврат отменяет тяжёлый запуск (6528.68417ms)
+✔ BG-03: опубликованный план совпадает с полным previewSectionWires (1818.191626ms)
+✔ BG-04: незавершённый порт не обнуляет панель до валидной правки (3009.010834ms)
+✔ BG-05: step без debounce и смена раздела при pending (1636.39271ms)
+✔ метки видны только во время прогона и не попадают в текст (1371.690626ms)
+✔ запуск, шаг и отказ ошибочной схемы (785.280876ms)
+✔ редактор подсвечивает слова конфигурации и пути сигналов (348.913708ms)
+✔ код и таблица не растягивают документ на контрольных ширинах (380.043125ms)
+✔ инспектор справа прокручивает секции и не забирает фокус (9469.938213ms)
+✔ станция публикует присутствие и снимает его на следующем шаге (669.625667ms)
+✔ корень показывает редактор, прогон и две сети одного сигнала (3685.598667ms)
+✔ ошибка открывает место в тексте, черновик возвращается со страницы событий (1273.117459ms)
+✖ набор в незаконченном тексте принимает подсказку у каретки (90003.023375ms)
+✖ каретка обновляет путь и знаки при вводе и удалении (30371.051181ms)
+✖ сетевое имя завершается по Esc, Tab и клику без чужой подсказки (30444.421389ms)
+✖ структурная вставка ведёт от класса к полю, значению и вложенности (30339.738264ms)
+✖ форматирование, Tab и история действуют только в документе (30231.488889ms)
+✔ компактное форматирование, каретка и маркер на обоих адресах (1647.750542ms)
+✔ иконки отмены и повтора, tooltip и область хоткеев (3488.71496ms)
+✔ ошибка запуска подчёркивается и уходит после исправления (3530.556418ms)
+✔ номера строк прокручиваются вместе с кодом (5758.775045ms)
+✔ ширина gutter зависит от числа цифр и не от stage (1675.651543ms)
+✔ подсказка форматирования живёт в руководстве, не в статусе (616.416375ms)
+✔ статус собирает проверку, список и остановку (6772.82767ms)
+✔ кнопка форматирования и меню диагностики (1722.934792ms)
+✔ превью вложенной конфигурации без фигурных скобок не меняет вставку (583.515ms)
+✔ подчёркивание остаётся на значении и снимается со старой revision (494.479542ms)
+✔ каноническое форматирование, один undo и узкая ширина (1060.892583ms)
+✔ структурный ввод схемы: скобки, Enter, вставка и сценарий (797.703917ms)
+✔ продолжение поля открывает подсказки, последнее поле и ошибка блока видны (2377.697085ms)
+✔ запятая после wooden_chest открывает constant без дубля (418.815834ms)
+✔ счётчик, скобка пропуска и курсор без выделения блока (1744.547751ms)
+✔ одноимённые crude-oil различимы в таблице, фильтре и шаге назад (994.757208ms)
+✔ подготовка прогона прерывается паузой, документация и Back не продолжают шаги (3272.60846ms)
+@@PAINT01@@{"label":"~500","place":"start","budget":79,"identityReuse":42,"viewportSpan":43,"before":{"liveRows":43,"paintLines":43,"tokenLines":500,"gutterLiveRows":43,"viewportFrom":0,"viewportTo":42},"after":{"liveRows":43,"paintLines":43,"tokenLines":3,"gutterLiveRows":43,"viewportFrom":0,"viewportTo":42}}
+✔ PAINT-01 ~500 start: локальная правка ограничена окном (800.18475ms)
+@@PAINT01@@{"label":"~500","place":"middle","budget":91,"identityReuse":54,"viewportSpan":55,"before":{"liveRows":55,"paintLines":55,"tokenLines":500,"gutterLiveRows":55,"viewportFrom":230,"viewportTo":284},"after":{"liveRows":55,"paintLines":55,"tokenLines":3,"gutterLiveRows":55,"viewportFrom":230,"viewportTo":284}}
+✔ PAINT-01 ~500 middle: локальная правка ограничена окном (818.502ms)
+@@PAINT01@@{"label":"~500","place":"end","budget":78,"identityReuse":41,"viewportSpan":42,"before":{"liveRows":42,"paintLines":42,"tokenLines":500,"gutterLiveRows":42,"viewportFrom":458,"viewportTo":499},"after":{"liveRows":42,"paintLines":42,"tokenLines":3,"gutterLiveRows":42,"viewportFrom":458,"viewportTo":499}}
+✔ PAINT-01 ~500 end: локальная правка ограничена окном (781.433001ms)
+@@PAINT01@@{"label":"~4800","place":"start","budget":81,"identityReuse":42,"viewportSpan":43,"before":{"liveRows":45,"paintLines":45,"tokenLines":4801,"gutterLiveRows":45,"viewportFrom":0,"viewportTo":44},"after":{"liveRows":43,"paintLines":43,"tokenLines":3,"gutterLiveRows":43,"viewportFrom":0,"viewportTo":42}}
+✔ PAINT-01 ~4800 start: локальная правка ограничена окном (2590.76146ms)
+@@PAINT01@@{"label":"~4800","place":"middle","budget":93,"identityReuse":54,"viewportSpan":55,"before":{"liveRows":57,"paintLines":57,"tokenLines":4801,"gutterLiveRows":57,"viewportFrom":2380,"viewportTo":2436},"after":{"liveRows":55,"paintLines":55,"tokenLines":3,"gutterLiveRows":55,"viewportFrom":2380,"viewportTo":2434}}
+✔ PAINT-01 ~4800 middle: локальная правка ограничена окном (2669.152501ms)
+@@PAINT01@@{"label":"~4800","place":"end","budget":80,"identityReuse":43,"viewportSpan":44,"before":{"liveRows":44,"paintLines":44,"tokenLines":4801,"gutterLiveRows":44,"viewportFrom":4757,"viewportTo":4800},"after":{"liveRows":44,"paintLines":44,"tokenLines":3,"gutterLiveRows":44,"viewportFrom":4757,"viewportTo":4800}}
+✔ PAINT-01 ~4800 end: локальная правка ограничена окном (2873.703668ms)
+✔ PAINT-01 инкрементальный tokenize на среднем документе (574.53025ms)
+✔ PAINT-02 прокрутка, правка выше окна и переход по диагностике (2471.663168ms)
+✔ PAINT-02 длинный файл: диагностика вне видимого окна (1346.231459ms)
+✔ PAINT-02 переход из панели Сети к выходу порта (13208.007422ms)
+✔ PAINT-03 перенос 390 px: правка, смена wrap и откат (729.74575ms)
+✔ PAINT-03 перенос 1440 px: длинная строка и выделение (714.22875ms)
+✔ PAINT-03 390 px: горизонтальная прокрутка без переноса (307.902916ms)
+✔ PAINT-03 1440 px: горизонтальная прокрутка без переноса (301.129084ms)
+✔ PAINT-04 исправление убирает устаревшие отметки в слое (650.680708ms)
+@@PAINT04@@{"at":1797885517228,"gapMs":16,"freshOkAt":1797885515996,"releaseAt":1797885515996,"released":[{"at":1797885515974,"kind":"check-section","id":"723db382-2b0a-4289-9022-1b5f01db949f"}],"snapshot":{"value":"Constant({ enabled: true, signals: [{ signal: Signal.Signals.signal_A, constant: 1 }] })","start":88,"end":88,"errs":0,"kind":"ok","freshOkAt":1797885515996,"released":[{"at":1797885515974,"kind":"check-section","id":"723db382-2b0a-4289-9022-1b5f01db949f"}],"probe":[]}}
+@@PAINT04@@{"at":1797885517228,"gapMs":16,"freshOkAt":1797885515996,"releaseAt":1797885515996,"released":[{"at":1797885515974,"kind":"check-section","id":"723db382-2b0a-4289-9022-1b5f01db949f"}],"snapshot":{"value":"Constant({ enabled: true, signals: [{ signal: Signal.Signals.signal_A, constant: 1 }] })","start":88,"end":88,"errs":0,"kind":"ok","freshOkAt":1797885515996,"released":[{"at":1797885515974,"kind":"check-section","id":"723db382-2b0a-4289-9022-1b5f01db949f"}],"probe":[]}}
+✔ PAINT-04 Worker: отложенный ответ не откатывает свежую ревизию (1569.318042ms)
+✔ PAINT-04 Worker (настоящий): две правки без устаревшей диагностики (399.9285ms)
+✔ PAINT-04 Worker: актуальная диагностика после двух правок (304.814875ms)
+✔ PAINT-04 IME: композиция при открытой кареточной подсказке (308.783416ms)
+✔ односекционный редактор очищает сброс и правку к виду до запуска (7999.342337ms)
+✔ ввод без фокуса остаётся в истории и диагностике (773.875084ms)
+✔ многосекционный прогон очищается тем же способом (1245.149334ms)
+✔ реестр 0002 — analysis-ready.test.mjs в области network-panel (82.200917ms)
+✔ контроль заглушки — createAnalysisEditorBridge бросает ANALYSIS_EDITOR_BRIDGE_STUB_MARKER (0.455583ms)
+@@BGREADY01@@{"phase":"open","pathname":"/factorio-ide/pages/configure/","url":"http://127.0.0.1:37145/factorio-ide/pages/configure/","scheme":"Constant({\n  enabled: true,\n  green_output: green_1,\n  signals: [{ signal: Signal.Signals.signal_A, constant: 3 }]\n})\nConstant({\n  enabled: true,\n  green_output: green_2,\n  signals: []\n})","hasGreen1":true,"hasDecider":false}
+@@BGREADY01@@{"phase":"held-B","pathname":"/factorio-ide/pages/configure/","held":1,"heldRows":[{"at":1797885530363,"kind":"inspect-project","id":"2fb3957e-f05e-4204-a94b-175c6355aa67"}],"lastInspect":{"id":"1ecfd4ee-fff7-4c9c-aea5-8680c69ac8b5","revision":"[{\"id\":\"s1\",\"type\":\"section\",\"scheme\":\"Constant({\\n  enabled: true,\\n  green_output: green_1,\\n  signals: [{ signal: Signal.Signals.signal_A, constant: 3 }]\\n})\\nConstant({\\n  enabled: true,\\n  green_output: green_2,\\n  signals: []\\n})\",\"blocks\":[],\"scenario\":{\"source\":\"\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[]},{\"id\":\"s2\",\"type\":\"section\",\"scheme\":\"Constant({\\n  enabled: true,\\n  green_output: green_2,\\n  signals: []\\n})\",\"blocks\":[],\"scenario\":{\"source\":\"\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[]}]"},"acceptedRevision":"{\"owners\":[],\"slices\":[{\"id\":\"s1\",\"type\":\"section\",\"uses\":[\"green:green_1:green_output\",\"green:green_2:green_output\"],\"bindings\":[],\"networks\":[]},{\"id\":\"s2\",\"type\":\"section\",\"uses\":[\"green:green_2:green_output\"],\"bindings\":[],\"networks\":[]}]}\u0000[{\"id\":\"s1\",\"type\":\"section\",\"scheme\":\"Constant({\\n  enabled: true,\\n  green_output: green_1,\\n  signals: [{ signal: Signal.Signals.signal_A, constant: 3 }]\\n})\\nConstant({\\n  enabled: true,\\n  green_output: green_2,\\n  signals: []\\n})\",\"blocks\":[],\"scenario\":{\"source\":\"\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[]},{\"id\":\"s2\",\"type\":\"section\",\"scheme\":\"Constant({\\n  enabled: true,\\n  green_output: green_2,\\n  signals: []\\n})\",\"blocks\":[],\"scenario\":{\"source\":\"\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[]}]","ready":false,"editedSchemeHasGreen9":true,"editedSchemeHasGreen1":false}
+@@BGREADY01@@{"phase":"replay-A","pathname":"/factorio-ide/pages/configure/","payloadId":"1ecfd4ee-fff7-4c9c-aea5-8680c69ac8b5","delivered":true,"inboundReplay":[{"at":1797885530382,"kind":"result","id":"1ecfd4ee-fff7-4c9c-aea5-8680c69ac8b5","inspected":true,"checked":false}],"held":1}
+@@BGREADY01@@{"phase":"refused-A","pathname":"/factorio-ide/pages/configure/","payloadId":"1ecfd4ee-fff7-4c9c-aea5-8680c69ac8b5","refused":true,"acceptedBefore":"{\"owners\":[],\"slices\":[{\"id\":\"s1\",\"type\":\"section\",\"uses\":[\"green:green_1:green_output\",\"green:green_2:green_output\"],\"bindings\":[],\"networks\":[]},{\"id\":\"s2\",\"type\":\"section\",\"uses\":[\"green:green_2:green_output\"],\"bindings\":[],\"networks\":[]}]}\u0000[{\"id\":\"s1\",\"type\":\"section\",\"scheme\":\"Constant({\\n  enabled: true,\\n  green_output: green_1,\\n  signals: [{ signal: Signal.Signals.signal_A, constant: 3 }]\\n})\\nConstant({\\n  enabled: true,\\n  green_output: green_2,\\n  signals: []\\n})\",\"blocks\":[],\"scenario\":{\"source\":\"\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[]},{\"id\":\"s2\",\"type\":\"section\",\"scheme\":\"Constant({\\n  enabled: true,\\n  green_output: green_2,\\n  signals: []\\n})\",\"blocks\":[],\"scenario\":{\"source\":\"\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[]}]","acceptedAfter":"{\"owners\":[],\"slices\":[{\"id\":\"s1\",\"type\":\"section\",\"uses\":[\"green:green_1:green_output\",\"green:green_2:green_output\"],\"bindings\":[],\"networks\":[]},{\"id\":\"s2\",\"type\":\"section\",\"uses\":[\"green:green_2:green_output\"],\"bindings\":[],\"networks\":[]}]}\u0000[{\"id\":\"s1\",\"type\":\"section\",\"scheme\":\"Constant({\\n  enabled: true,\\n  green_output: green_1,\\n  signals: [{ signal: Signal.Signals.signal_A, constant: 3 }]\\n})\\nConstant({\\n  enabled: true,\\n  green_output: green_2,\\n  signals: []\\n})\",\"blocks\":[],\"scenario\":{\"source\":\"\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[]},{\"id\":\"s2\",\"type\":\"section\",\"scheme\":\"Constant({\\n  enabled: true,\\n  green_output: green_2,\\n  signals: []\\n})\",\"blocks\":[],\"scenario\":{\"source\":\"\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[]}]","readyAfter":false,"journalGrew":false,"consumersUnchanged":true}
+@@BGREADY01@@{"phase":"release-B","pathname":"/factorio-ide/pages/configure/","released":[{"at":1797885530363,"kind":"inspect-project","id":"2fb3957e-f05e-4204-a94b-175c6355aa67"}]}
+@@BGREADY01@@{"phase":"open","pathname":"/","url":"http://127.0.0.1:37145/","scheme":"Constant({\n  enabled: true,\n  green_output: green_1,\n  signals: [{ signal: Signal.Signals.signal_A, constant: 3 }]\n})\nConstant({\n  enabled: true,\n  green_output: green_2,\n  signals: []\n})","hasGreen1":true,"hasDecider":false}
+@@BGREADY01@@{"phase":"held-B","pathname":"/","held":1,"heldRows":[{"at":1797885532181,"kind":"inspect-project","id":"4078ecea-f5d6-45e8-8bbd-26a65c78f9ff"}],"lastInspect":{"id":"f26c97ad-afc1-4313-a767-5d57d2e488c9","revision":"[{\"id\":\"s1\",\"type\":\"section\",\"scheme\":\"Constant({\\n  enabled: true,\\n  green_output: green_1,\\n  signals: [{ signal: Signal.Signals.signal_A, constant: 3 }]\\n})\\nConstant({\\n  enabled: true,\\n  green_output: green_2,\\n  signals: []\\n})\",\"blocks\":[],\"scenario\":{\"source\":\"\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[]},{\"id\":\"s2\",\"type\":\"section\",\"scheme\":\"Constant({\\n  enabled: true,\\n  green_output: green_2,\\n  signals: []\\n})\",\"blocks\":[],\"scenario\":{\"source\":\"\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[]}]"},"acceptedRevision":"{\"owners\":[],\"slices\":[{\"id\":\"s1\",\"type\":\"section\",\"uses\":[\"green:green_1:green_output\",\"green:green_2:green_output\"],\"bindings\":[],\"networks\":[]},{\"id\":\"s2\",\"type\":\"section\",\"uses\":[\"green:green_2:green_output\"],\"bindings\":[],\"networks\":[]}]}\u0000[{\"id\":\"s1\",\"type\":\"section\",\"scheme\":\"Constant({\\n  enabled: true,\\n  green_output: green_1,\\n  signals: [{ signal: Signal.Signals.signal_A, constant: 3 }]\\n})\\nConstant({\\n  enabled: true,\\n  green_output: green_2,\\n  signals: []\\n})\",\"blocks\":[],\"scenario\":{\"source\":\"\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[]},{\"id\":\"s2\",\"type\":\"section\",\"scheme\":\"Constant({\\n  enabled: true,\\n  green_output: green_2,\\n  signals: []\\n})\",\"blocks\":[],\"scenario\":{\"source\":\"\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[]}]","ready":false,"editedSchemeHasGreen9":true,"editedSchemeHasGreen1":false}
+@@BGREADY01@@{"phase":"replay-A","pathname":"/","payloadId":"f26c97ad-afc1-4313-a767-5d57d2e488c9","delivered":true,"inboundReplay":[{"at":1797885532202,"kind":"result","id":"f26c97ad-afc1-4313-a767-5d57d2e488c9","inspected":true,"checked":false}],"held":1}
+@@BGREADY01@@{"phase":"refused-A","pathname":"/","payloadId":"f26c97ad-afc1-4313-a767-5d57d2e488c9","refused":true,"acceptedBefore":"{\"owners\":[],\"slices\":[{\"id\":\"s1\",\"type\":\"section\",\"uses\":[\"green:green_1:green_output\",\"green:green_2:green_output\"],\"bindings\":[],\"networks\":[]},{\"id\":\"s2\",\"type\":\"section\",\"uses\":[\"green:green_2:green_output\"],\"bindings\":[],\"networks\":[]}]}\u0000[{\"id\":\"s1\",\"type\":\"section\",\"scheme\":\"Constant({\\n  enabled: true,\\n  green_output: green_1,\\n  signals: [{ signal: Signal.Signals.signal_A, constant: 3 }]\\n})\\nConstant({\\n  enabled: true,\\n  green_output: green_2,\\n  signals: []\\n})\",\"blocks\":[],\"scenario\":{\"source\":\"\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[]},{\"id\":\"s2\",\"type\":\"section\",\"scheme\":\"Constant({\\n  enabled: true,\\n  green_output: green_2,\\n  signals: []\\n})\",\"blocks\":[],\"scenario\":{\"source\":\"\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[]}]","acceptedAfter":"{\"owners\":[],\"slices\":[{\"id\":\"s1\",\"type\":\"section\",\"uses\":[\"green:green_1:green_output\",\"green:green_2:green_output\"],\"bindings\":[],\"networks\":[]},{\"id\":\"s2\",\"type\":\"section\",\"uses\":[\"green:green_2:green_output\"],\"bindings\":[],\"networks\":[]}]}\u0000[{\"id\":\"s1\",\"type\":\"section\",\"scheme\":\"Constant({\\n  enabled: true,\\n  green_output: green_1,\\n  signals: [{ signal: Signal.Signals.signal_A, constant: 3 }]\\n})\\nConstant({\\n  enabled: true,\\n  green_output: green_2,\\n  signals: []\\n})\",\"blocks\":[],\"scenario\":{\"source\":\"\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[]},{\"id\":\"s2\",\"type\":\"section\",\"scheme\":\"Constant({\\n  enabled: true,\\n  green_output: green_2,\\n  signals: []\\n})\",\"blocks\":[],\"scenario\":{\"source\":\"\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[]}]","readyAfter":false,"journalGrew":false,"consumersUnchanged":true}
+@@BGREADY01@@{"phase":"release-B","pathname":"/","released":[{"at":1797885532181,"kind":"inspect-project","id":"4078ecea-f5d6-45e8-8bbd-26a65c78f9ff"}]}
+✔ BG-READY.01 — открыть / и configure, старый ответ не завершает ожидание (3677.844169ms)
+✔ BG-READY.02 — debounce 1000 и 0 мс: режимы различены, не planner recalc (1868.276042ms)
+✔ BG-READY.I06 — pending только через metrics и мост (432.036084ms)
+✔ BG-READY.I06 — корень: без draftKey pathname схема не подхватывается (1821.718251ms)
+✔ реестр 0002 — analysis-worker.test.mjs в области network-panel (74.495209ms)
+✔ контроль заглушки — createAnalysisEditorBridge бросает ANALYSIS_EDITOR_BRIDGE_STUB_MARKER (0.48375ms)
+✔ CUT-02.01 — Chromium без fast изменить реальный порт; Worker, ID и единая ревизия (1694.427126ms)
+✔ T03 chromium negative — панель устарела (DOM) (1689.066084ms)
+✔ T03 chromium negative — диагностика устарела (DOM) (1648.960209ms)
+✔ T03 chromium negative — индекс устарел (DOM) (1622.085709ms)
+✔ T03 chromium negative — подсказки устарели (DOM) (1751.094376ms)
+✔ CUT-02.02 — незавершённый порт: связь сохранена до валидной правки (2716.253251ms)
+@@PAINT04@@{"at":1797885549695,"gapMs":11,"freshOkAt":1797885548484,"releaseAt":1797885548484,"released":[{"at":1797885548469,"kind":"check-section","id":"84b843ff-6afd-4c21-acc4-ee0f9112e4fc"}],"snapshot":{"value":"Constant({ enabled: true, signals: [{ signal: Signal.Signals.signal_A, constant: 1 }] })","start":88,"end":88,"errs":0,"kind":"ok","freshOkAt":1797885548484,"released":[{"at":1797885548469,"kind":"check-section","id":"84b843ff-6afd-4c21-acc4-ee0f9112e4fc"}],"probe":[]}}
+✔ CUT-02.03 — две быстрые правки с Worker: PAINT-04 не откатывает свежую ревизию (1552.647376ms)
+ℹ tests 72
+ℹ suites 0
+ℹ pass 67
+ℹ fail 4
+ℹ cancelled 1
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 346094.906077
+
+✖ failing tests:
+
+test at test/browser/configure-page.test.mjs:445:1
+✖ набор в незаконченном тексте принимает подсказку у каретки (90003.023375ms)
+  'test timed out after 90000ms'
+
+test at test/browser/configure-page.test.mjs:568:1
+✖ каретка обновляет путь и знаки при вводе и удалении (30371.051181ms)
+  Error: page.waitForFunction: Timeout 30000ms exceeded. probe={"url":"http://127.0.0.1:41697/factorio-ide/pages/configure/","stepDisabled":false,"noWorker":false,"pending":false,"bridgeInstalled":true,"bridgeReady":false,"documentState":"Код проверен","blocks":0}
+      at waitEditorTopologyPublished (file:///workspace/test/browser/analysis-topology-readiness.mjs:102:11)
+      at async openConfigure (file:///workspace/test/browser/configure-page.test.mjs:77:5)
+      at async TestContext.<anonymous> (file:///workspace/test/browser/configure-page.test.mjs:569:37)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/browser/configure-page.test.mjs:657:1
+✖ сетевое имя завершается по Esc, Tab и клику без чужой подсказки (30444.421389ms)
+  Error: page.waitForFunction: Timeout 30000ms exceeded. probe={"url":"http://127.0.0.1:41697/factorio-ide/pages/configure/","stepDisabled":false,"noWorker":false,"pending":false,"bridgeInstalled":true,"bridgeReady":false,"documentState":"Код проверен","blocks":0}
+      at waitEditorTopologyPublished (file:///workspace/test/browser/analysis-topology-readiness.mjs:102:11)
+      at async openConfigure (file:///workspace/test/browser/configure-page.test.mjs:77:5)
+      at async TestContext.<anonymous> (file:///workspace/test/browser/configure-page.test.mjs:658:37)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/browser/configure-page.test.mjs:736:1
+✖ структурная вставка ведёт от класса к полю, значению и вложенности (30339.738264ms)
+  Error: page.waitForFunction: Timeout 30000ms exceeded. probe={"url":"http://127.0.0.1:41697/factorio-ide/pages/configure/","stepDisabled":false,"noWorker":false,"pending":false,"bridgeInstalled":true,"bridgeReady":false,"documentState":"Код проверен","blocks":0}
+      at waitEditorTopologyPublished (file:///workspace/test/browser/analysis-topology-readiness.mjs:102:11)
+      at async openConfigure (file:///workspace/test/browser/configure-page.test.mjs:77:5)
+      at async TestContext.<anonymous> (file:///workspace/test/browser/configure-page.test.mjs:737:37)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/browser/configure-page.test.mjs:845:1
+✖ форматирование, Tab и история действуют только в документе (30231.488889ms)
+  Error: page.waitForFunction: Timeout 30000ms exceeded. probe={"url":"http://127.0.0.1:41697/factorio-ide/pages/configure/","stepDisabled":false,"noWorker":false,"pending":false,"bridgeInstalled":true,"bridgeReady":false,"documentState":"Код проверен","blocks":0}
+      at waitEditorTopologyPublished (file:///workspace/test/browser/analysis-topology-readiness.mjs:102:11)
+      at async openConfigure (file:///workspace/test/browser/configure-page.test.mjs:77:5)
+      at async TestContext.<anonymous> (file:///workspace/test/browser/configure-page.test.mjs:846:37)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)

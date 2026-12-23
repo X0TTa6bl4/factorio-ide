@@ -1,0 +1,27 @@
+<div class="fl-stack fl-network-catalog-stand" data-network-catalog-stand>
+  <p class="fl-field__hint">Живой стенд панели «Сети»: те же фикстуры, что в UI Component-тестах. Без проекта, симуляции и Worker.</p>
+  <div class="fl-row fl-network-catalog-stand__toolbar" role="toolbar" aria-label="Тестовые сценарии панели сетей">
+    <button type="button" class="fl-button" data-network-catalog-fixture="overview">overview</button>
+    <button type="button" class="fl-button" data-network-catalog-fixture="empty">empty</button>
+    <button type="button" class="fl-button" data-network-catalog-fixture="no-signals">no-signals</button>
+    <button type="button" class="fl-button" data-network-catalog-fixture="zero-total">zero-total</button>
+    <button type="button" class="fl-button" data-network-catalog-fixture="ten-by-ten">ten-by-ten</button>
+    <button type="button" class="fl-button" data-network-catalog-fixture="long-labels">long-labels</button>
+    <button type="button" class="fl-button" data-network-catalog-fixture="dual-bindings">dual-bindings</button>
+  </div>
+  <div class="fl-row fl-network-catalog-stand__toolbar" role="toolbar" aria-label="Команды стенда панели сетей">
+    <button type="button" class="fl-button" data-network-catalog-command="add-remove">add-remove</button>
+    <button type="button" class="fl-button" data-network-catalog-command="clear-journal">clear-journal</button>
+    <button type="button" class="fl-button" data-network-catalog-command="reset">reset</button>
+    <button type="button" class="fl-button" id="network-catalog-external-focus" data-network-catalog-external-focus>Вне панели</button>
+  </div>
+  <label class="fl-field">
+    <span class="fl-field__label">Подпись журнала</span>
+    <input class="fl-input" type="text" data-network-catalog-journal-label value="" autocomplete="off" />
+  </label>
+  <ul class="fl-stack fl-network-catalog-stand__journal" data-network-catalog-journal aria-label="Журнал исходящих действий"></ul>
+  <p class="fl-field__hint" data-network-catalog-stand-status role="status" aria-live="polite"></p>
+  <div class="fl-network-catalog-stand__panel">
+    <div class="fl-network-catalog-stand__host" data-network-catalog-panel-host style="display:flex;flex-direction:column;min-height:320px;flex:1 1 auto;"></div>
+  </div>
+</div>
