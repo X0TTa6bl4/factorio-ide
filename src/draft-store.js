@@ -6,6 +6,7 @@ import { explainSectionNames, findTreeNode, normalizeDraftSnapshot } from "./pro
 export const DRAFT_DELAY_MS = 400;
 export const DRAFT_FILE_FORMAT = "f-logic-draft";
 export const DRAFT_FILE_VERSION = 1;
+export const DRAFT_SNAPSHOT_NOT_READY = "Актуальный снимок ещё не готов";
 export const LEGACY_DRAFT_KEY = "f-logic.editor-draft.v1";
 
 export const DRAFT_NOTICE = Object.freeze({
@@ -34,6 +35,10 @@ export function draftStorageKey(pathname, slot = "workbench") {
   return `f-logic.draft.v1:${deploymentId(pathname)}:${slot}`;
 }
 
+export function draftRecoveryStorageKey(pathname, slot = "workbench") {
+  return `${draftStorageKey(pathname, slot)}:recovery`;
+}
+
 export function migrationStorageKey(pathname) {
   return `f-logic.draft.v1:${deploymentId(pathname)}:migrated`;
 }
@@ -41,8 +46,8 @@ export function migrationStorageKey(pathname) {
 export function sameSnapshot(left, right, slot = "workbench") {
   if (!left || !right) return false;
   if (slot === "workbench") {
-    const a = packWorkbench(left);
-    const b = packWorkbench(right);
+    const a = packWorkbenchDraft(left);
+    const b = packWorkbenchDraft(right);
     if (!a || !b) return false;
     return a.active === b.active && JSON.stringify(a.tree) === JSON.stringify(b.tree);
   }
@@ -134,6 +139,20 @@ function canonTree(nodes) {
     next.push(section);
   }
   return next;
+}
+
+/** Упаковка черновика без пересчёта владельцев (Worker pack-draft, подтверждённое дерево). */
+export function packWorkbenchDraft(snapshot) {
+  const normalized = normalizeDraftSnapshot(snapshot);
+  if (!normalized) return null;
+  const tree = canonTree(normalized.tree);
+  if (!tree) return null;
+  const section = findTreeNode(tree, normalized.active);
+  const scenario = scenarioOf(section?.scenario);
+  if (!section || !scenario) return null;
+  const packed = { scheme: section.scheme, scenario, active: normalized.active, tree };
+  if (section.book) packed.book = section.book;
+  return packed;
 }
 
 export function packWorkbench(snapshot) {
@@ -238,7 +257,7 @@ function classify(raw, slot) {
   if (parsed.version !== 1) return { status: "unknown-version" };
   if (!Number.isInteger(parsed.revision) || parsed.revision < 1) return { status: "corrupt" };
   if (slot === "workbench") {
-    const packed = packWorkbench({
+    const packed = packWorkbenchDraft({
       scheme: parsed.scheme,
       scenario: parsed.scenario,
       book: parsed.book,
@@ -286,7 +305,9 @@ export function createDraftSession(options) {
   const schedule = options.schedule;
   const cancel = options.cancel;
   const onResult = options.onResult ?? (() => {});
+  const packager = typeof options.packager === "function" ? options.packager : null;
   const pristine = options.pristineScenario ?? (() => null);
+  const recoveryKey = `${key}:recovery`;
   let expected = null;
   let saved = null;
   let pending = null;
@@ -357,10 +378,10 @@ export function createDraftSession(options) {
     };
   }
 
-  function write(snapshot, { force = false, replaceBlocked = false } = {}) {
+  function write(snapshot, { force = false, replaceBlocked = false, prepacked = false } = {}) {
     let normalized;
     if (slot === "workbench") {
-      normalized = packWorkbench(snapshot);
+      normalized = prepacked ? snapshot : packWorkbench(snapshot);
       if (!normalized) return { ok: false, code: "invalid" };
     } else {
       const scenario = scenarioOf(snapshot?.scenario);
@@ -391,6 +412,85 @@ export function createDraftSession(options) {
   function cancelTimer() {
     if (timer) cancel(timer);
     timer = 0;
+  }
+
+  let packagingSerial = 0;
+  /** @type {{ serial: number, promise: Promise<unknown> } | null} */
+  let packFlight = null;
+
+  function startPackaging(snapshot) {
+    if (!packager) return;
+    const serial = ++packagingSerial;
+    packFlight = {
+      serial,
+      promise: packager(snapshot),
+    };
+  }
+
+  async function runPackagedFlush() {
+    const next = pending;
+    if (next === null) {
+      packFlight = null;
+      return { ok: true, code: "idle" };
+    }
+    if (saved && sameSnapshot(next, saved, slot)) {
+      pending = null;
+      packFlight = null;
+      return { ok: true, code: "idle" };
+    }
+    if (!packager) {
+      if (held) return { ok: false, code: "conflict" };
+      return write(next);
+    }
+    try {
+      let outcome;
+      const flight = packFlight;
+      if (flight && flight.serial === packagingSerial) {
+        outcome = await flight.promise;
+      } else {
+        const serial = ++packagingSerial;
+        outcome = await packager(next);
+        if (serial !== packagingSerial) return { ok: false, code: "stale" };
+      }
+      if (flight && flight.serial !== packagingSerial) return { ok: false, code: "stale" };
+      pending = null;
+      packFlight = null;
+      if (held) return { ok: false, code: "conflict" };
+      if (!outcome?.ok) return outcome;
+      const packed = outcome.snapshot;
+      const written = write(packed, { prepacked: true, force: outcome.force, replaceBlocked: outcome.replaceBlocked });
+      if (written.ok) {
+        try {
+          local?.removeItem?.(recoveryKey);
+        } catch {
+          /* recovery уже неактуален или недоступен */
+        }
+      }
+      return written;
+    } catch {
+      return { ok: false, code: "unavailable" };
+    }
+  }
+
+  function writeRecovery(record) {
+    if (!record || typeof record !== "object") return { ok: false, code: "invalid" };
+    cancelTimer();
+    const body = JSON.stringify(record);
+    return writeRaw(recoveryKey, body);
+  }
+
+  function readRecovery() {
+    return readLocal(recoveryKey);
+  }
+
+  function clearRecovery() {
+    if (!local) return { ok: true };
+    try {
+      local.removeItem(recoveryKey);
+      return { ok: true };
+    } catch (error) {
+      return { ok: false, code: storageCode(error) };
+    }
   }
 
   function readState() {
@@ -459,10 +559,18 @@ export function createDraftSession(options) {
     },
     note(snapshot) {
       pending = snapshot;
-      if (held) return;
       cancelTimer();
+      if (typeof globalThis !== "undefined") {
+        const trace = globalThis.__flDraftPackTrace ?? (globalThis.__flDraftPackTrace = []);
+        trace.push({ at: Date.now(), phase: "note", held, hasPackager: Boolean(packager) });
+      }
+      startPackaging(snapshot);
       timer = schedule(() => {
         timer = 0;
+        if (packager) {
+          void runPackagedFlush().then((result) => onResult(result));
+          return;
+        }
         onResult(this.flush());
       }, delay);
     },
@@ -471,9 +579,15 @@ export function createDraftSession(options) {
       if (pending === null) return { ok: true, code: "idle" };
       if (saved && sameSnapshot(pending, saved, slot)) {
         pending = null;
+        packFlight = null;
         return { ok: true, code: "idle" };
       }
       if (held) return { ok: false, code: "conflict" };
+      if (packager) {
+        if (!packFlight) startPackaging(pending);
+        void runPackagedFlush().then((result) => onResult(result));
+        return { ok: false, code: "packaging" };
+      }
       const result = write(pending);
       if (!result.ok) {
         if (result.code === "conflict") held = true;
@@ -481,6 +595,31 @@ export function createDraftSession(options) {
       }
       return result;
     },
+    async flushAsync() {
+      cancelTimer();
+      if (pending === null) return { ok: true, code: "idle" };
+      if (saved && sameSnapshot(pending, saved, slot)) {
+        pending = null;
+        packFlight = null;
+        return { ok: true, code: "idle" };
+      }
+      if (held) return { ok: false, code: "conflict" };
+      if (packager && !packFlight) startPackaging(pending);
+      const result = packager ? await runPackagedFlush() : write(pending);
+      if (!result.ok && result.code === "conflict") held = true;
+      return result;
+    },
+    writeRecovery(record) {
+      return writeRecovery(record);
+    },
+    readRecoveryRaw() {
+      const raw = readRecovery();
+      return raw.ok ? raw.value : null;
+    },
+    clearRecovery() {
+      return clearRecovery();
+    },
+    recoveryKey,
     clear(snapshot) {
       cancelTimer();
       pending = null;
@@ -498,11 +637,11 @@ export function createDraftSession(options) {
       opened = true;
       return result;
     },
-    writeNow(snapshot) {
+    writeNow(snapshot, { prepacked = false } = {}) {
       cancelTimer();
       pending = null;
       held = false;
-      const result = write(snapshot, { force: true, replaceBlocked: true });
+      const result = write(snapshot, { force: true, replaceBlocked: true, prepacked });
       opened = true;
       return result;
     },
@@ -550,6 +689,12 @@ export function createDraftSession(options) {
     },
     savedSnapshot() {
       return saved;
+    },
+    savedRevision() {
+      return expected;
+    },
+    isHeld() {
+      return held;
     },
     same(left, right) {
       return sameSnapshot(left, right, slot);
