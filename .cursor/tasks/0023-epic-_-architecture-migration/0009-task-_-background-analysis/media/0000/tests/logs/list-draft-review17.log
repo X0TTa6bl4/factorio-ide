@@ -1,0 +1,2 @@
+f-logic: лимит запуска 120 с, затем до 10 с на остановку
+test/integration/analysis-draft.test.mjs

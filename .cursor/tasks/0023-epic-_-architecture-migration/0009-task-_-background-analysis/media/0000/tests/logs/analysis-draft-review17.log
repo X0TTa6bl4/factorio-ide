@@ -1,0 +1,16 @@
+f-logic: лимит запуска 3600 с, затем до 10 с на остановку
+✔ реестр 0002 — analysis-draft.test.mjs в области network-panel (227.062166ms)
+✔ BG-DRAFT.01 — пробел и порт на границах таймеров (1080.014126ms)
+✔ BG-DRAFT.02 — запись с реальным Worker (906.960042ms)
+✔ BG-DRAFT.03 — смена владельца сети при pending (1150.965626ms)
+✔ BG-DRAFT.04 — pagehide, :recovery и полный слот (4473.237502ms)
+✔ BG-DRAFT.05 — задержка записи и конфликт хранения (6678.251502ms)
+✔ BG-DRAFT.06 — экспорт до и после готовности снимка (3638.61496ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 18687.99905

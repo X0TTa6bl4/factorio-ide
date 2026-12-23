@@ -1,0 +1,150 @@
+f-logic: лимит запуска 3600 с, затем до 10 с на остановку
+✔ реестр 0002 — analysis-controller.test.mjs в области network-panel (22.454667ms)
+✔ контроль заглушки — createAnalysisController бросает ANALYSIS_CONTROLLER_STUB_MARKER (0.329792ms)
+✔ CUT-01.01 — подтвердить A, B в 0 и C в 600; 1599 без heavy, 1600 один heavy; пробел сдвигает срок (0.837ms)
+✔ CUT-01.02 — откат до срока отменяет heavy; позднее подтверждение — один расчёт актуального (0.415083ms)
+✔ CUT-01.03 — явный шаг до срока; смена раздела при pending; dispose (0.517709ms)
+✔ размещение отделяет страницы одного приложения и чужой префикс (1.00675ms)
+✔ пустой, ошибочный и точный текст пишутся с задержкой и сбрасываются сразу (8.365834ms)
+✔ отмена таймера после очистки не возвращает старый текст (1.840042ms)
+✔ старая сессия переносится один раз и не затирает новую запись (0.823291ms)
+✔ сбой записи не помечает перенос и оставляет текст (0.434875ms)
+✔ повреждение, неизвестная версия, quota и отказ не затирают запись (1.766667ms)
+✔ явная очистка заменяет повреждённую запись и не трогает чужой ключ (0.561875ms)
+✔ две записи одного ключа не затирают друг друга молча (2.08025ms)
+✔ файл копии отличается от схемы и не применяет чужой или битый текст (1.664625ms)
+✔ стенд хранится отдельно и не подменяет сценарий редактора (0.57125ms)
+✔ отказ local и session не смешивает перенос и запись (0.620292ms)
+✔ экспорт и импорт сохраняют ID, связи, качество, профиль и исходник (8.958208ms)
+✔ метасигнал и указатель качества проходят тем же кодированием (1.311042ms)
+✔ ошибочный импорт не меняет открытую схему (2.738709ms)
+✔ коллизия имени, квота и недоступное хранилище не портят запись (7.421416ms)
+✔ сбой каталога после записи схемы откатывает новую запись (1.370458ms)
+✔ привязки события сохраняются, старая схема открывается, чужая сеть не создаётся (2.522375ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 367.995459
+✔ текст схемы и сценарий живут после reload, закрытия вкладки и нового профиля (2875.34896ms)
+✔ перенос sessionStorage однократный, битая запись не затирается (2252.516126ms)
+✔ сохранённый стенд событий не спрашивает подтверждение ухода (1084.400917ms)
+✖ уход до задержки, очистка и вторичная страница не воскрешают черновик (1213.142834ms)
+✔ файл копии возвращает тексты и не запускает код (1368.640209ms)
+✔ две вкладки и два размещения не теряют текст молча (2862.66596ms)
+✔ совместный сценарий ввода, диагностики и нового запуска браузера (6878.448211ms)
+✔ старый черновик с wire сохраняется дословно, схема не запускается, очистка возвращает пример (826.116958ms)
+✔ раскладка живёт после документации, Back, ширины и обоих адресов (2295.375793ms)
+✔ список диагностики возвращается только для той же редакции (1786.046585ms)
+✔ реестр 0002 — analysis-draft.test.mjs в области network-panel (64.222ms)
+✖ BG-DRAFT.01 — пробел и порт на границах таймеров (348.649375ms)
+✖ BG-DRAFT.02 — запись с реальным Worker (338.982833ms)
+✖ BG-DRAFT.03 — смена владельца сети при pending (414.155334ms)
+✖ BG-DRAFT.04 — pagehide, :recovery и полный слот (20347.012426ms)
+✖ BG-DRAFT.05 — задержка записи и конфликт хранения (2568.37871ms)
+✖ BG-DRAFT.06 — экспорт до и после готовности снимка (20713.560634ms)
+✔ реестр 0002 — analysis-worker.test.mjs в области network-panel (76.313708ms)
+✔ контроль заглушки — createAnalysisEditorBridge бросает ANALYSIS_EDITOR_BRIDGE_STUB_MARKER (0.485792ms)
+✔ CUT-02.01 — Chromium без fast изменить реальный порт; Worker, ID и единая ревизия (1563.220376ms)
+✔ T03 chromium negative — панель устарела (DOM) (1538.905709ms)
+✔ T03 chromium negative — диагностика устарела (DOM) (1609.159876ms)
+✔ T03 chromium negative — индекс устарел (DOM) (1551.608ms)
+✔ T03 chromium negative — подсказки устарели (DOM) (1567.049668ms)
+✔ CUT-02.02 — незавершённый порт: связь сохранена до валидной правки (2674.792959ms)
+@@PAINT04@@{"at":1797987175213,"gapMs":9,"freshOkAt":1797987173982,"releaseAt":1797987173982,"released":[{"at":1797987173967,"kind":"check-section","id":"8cbf1382-6c1e-4138-b2d6-aa49bf07c158"}],"snapshot":{"value":"Constant({ enabled: true, signals: [{ signal: Signal.Signals.signal_A, constant: 1 }] })","start":88,"end":88,"errs":0,"kind":"ok","freshOkAt":1797987173982,"released":[{"at":1797987173967,"kind":"check-section","id":"8cbf1382-6c1e-4138-b2d6-aa49bf07c158"}],"probe":[]}}
+✔ CUT-02.03 — две быстрые правки с Worker: PAINT-04 не откатывает свежую ревизию (1552.48175ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 19
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 81271.721954
+
+✖ failing tests:
+
+test at test/browser/draft-persistence.test.mjs:215:1
+✖ уход до задержки, очистка и вторичная страница не воскрешают черновик (1213.142834ms)
+  AssertionError [ERR_ASSERTION]: ранний уход: полный слот не перезаписан
+  + actual - expected
+  
+  + '{"version":1,"revision":2,"scenario":{"source":"Block {\\n  main() {\\n  }\\n}\\n","everyTick":true,"inputChanged":false,"stateText":"{}","timeoutMs":"1000"},"book":{"migrated":true,"selected":null,"pending":{"source":"Block {\\n  main() {\\n  }\\n}\\n","everyTick":true,"inputChanged":false,"stateText":"{}","timeoutMs":"1000"},"legacy":null,"blocks":[],"nextBinding":1,"seenNetworks":[{"id":"n1","name":"red_1","color":"red"}],"choice":null},"scheme":"left-early","active":"s1","tree":[{"id":"s1","type":"section","name":"Main","scheme":"left-early","scenario":{"source":"Block {\\n  main() {\\n  }\\n}\\n","everyTick":true,"inputChanged":false,"stateText":"{}","timeoutMs":"1000"},"book":{"migrated":true,"selected":null,"pending":{"source":"Block {\\n  main() {\\n  }\\n}\\n","everyTick":true,"inputChanged":false,"stateText":"{}","timeoutMs":"1000"},"legacy":null,"blocks":[],"nextBinding":1,"seenNetworks":[{"id":"n1","name":"red_1","color":"red"}],"choice":null}}]}'
+  - '{"version":1,"revision":1,"scenario":{"source":"Block {\\n  main() {\\n  }\\n}\\n","everyTick":true,"inputChanged":false,"stateText":"{}","timeoutMs":"1000"},"book":{"migrated":true,"selected":null,"pending":{"source":"Block {\\n  main() {\\n  }\\n}\\n","everyTick":true,"inputChanged":false,"stateText":"{}","timeoutMs":"1000"},"legacy":null,"blocks":[],"nextBinding":1,"seenNetworks":[{"id":"n1","name":"red_1","color":"red"}],"choice":null},"scheme":"Constant(\\n\\tenabled: true,\\n\\tsignals: [{ signal: Signal.Signals.signal_clock, constant: 1 }],\\n\\tred_output: red_1\\n)\\n\\nDecider(\\n\\tred_input: red_1,\\n\\tred_output: red_1,\\n\\tconditions: [{\\n\\t\\tleft_operand: { red: true, green: false, signal: Signal.Signals.signal_clock },\\n\\t\\tright_operand: { constant: 60 },\\n\\t\\toperation: Decider.Operation.LTE\\n\\t}],\\n\\twhen_true: [{ red: true, green: false, signal: Signal.Signals.signal_clock }]\\n)\\n","active":"s1","tree":[{"id":"s1","type":"section","name":"Main","scheme":"Constant(\\n\\tenabled: true,\\n\\tsignals: [{ signal: Signal.Signals.signal_clock, constant: 1 }],\\n\\tred_output: red_1\\n)\\n\\nDecider(\\n\\tred_input: red_1,\\n\\tred_output: red_1,\\n\\tconditions: [{\\n\\t\\tleft_operand: { red: true, green: false, signal: Signal.Signals.signal_clock },\\n\\t\\tright_operand: { constant: 60 },\\n\\t\\toperation: Decider.Operation.LTE\\n\\t}],\\n\\twhen_true: [{ red: true, green: false, signal: Signal.Signals.signal_clock }]\\n)\\n","scenario":{"source":"Block {\\n  main() {\\n  }\\n}\\n","everyTick":true,"inputChanged":false,"stateText":"{}","timeoutMs":"1000"},"book":{"migrated":true,"selected":null,"pending":{"source":"Block {\\n  main() {\\n  }\\n}\\n","everyTick":true,"inputChanged":false,"stateText":"{}","timeoutMs":"1000"},"legacy":null,"blocks":[],"nextBinding":1,"seenNetworks":[{"id":"n1","name":"red_1","color":"red"}],"choice":null}}]}'
+  
+      at TestContext.<anonymous> (file:///workspace/test/browser/draft-persistence.test.mjs:241:12)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '{"version":1,"revision":2,"scenario":{"source":"Block {\\n  main() {\\n  }\\n}\\n","everyTick":true,"inputChanged":false,"stateText":"{}","timeoutMs":"1000"},"book":{"migrated":true,"selected":null,"pending":{"source":"Block {\\n  main() {\\n  }\\n}\\n","everyTick":true,"inputChanged":false,"stateText":"{}","timeoutMs":"1000"},"legacy":null,"blocks":[],"nextBinding":1,"seenNetworks":[{"id":"n1","name":"red_1","color":"red"}],"choice":null},"scheme":"left-early","active":"s1","tree":[{"id":"s1","type":"section","name":"Main","scheme":"left-early","scenario":{"source":"Block {\\n  main() {\\n  }\\n}\\n","everyTick":true,"inputChanged":false,"stateText":"{}","timeoutMs":"1000"},"book":{"migrated":true,"selected":null,"pending":{"source":"Block {\\n  main() {\\n  }\\n}\\n","everyTick":true,"inputChanged":false,"stateText":"{}","timeoutMs":"1000"},"legacy":null,"blocks":[],"nextBinding":1,"seenNetworks":[{"id":"n1","name":"red_1","color":"red"}],"choice":null}}]}',
+    expected: '{"version":1,"revision":1,"scenario":{"source":"Block {\\n  main() {\\n  }\\n}\\n","everyTick":true,"inputChanged":false,"stateText":"{}","timeoutMs":"1000"},"book":{"migrated":true,"selected":null,"pending":{"source":"Block {\\n  main() {\\n  }\\n}\\n","everyTick":true,"inputChanged":false,"stateText":"{}","timeoutMs":"1000"},"legacy":null,"blocks":[],"nextBinding":1,"seenNetworks":[{"id":"n1","name":"red_1","color":"red"}],"choice":null},"scheme":"Constant(\\n\\tenabled: true,\\n\\tsignals: [{ signal: Signal.Signals.signal_clock, constant: 1 }],\\n\\tred_output: red_1\\n)\\n\\nDecider(\\n\\tred_input: red_1,\\n\\tred_output: red_1,\\n\\tconditions: [{\\n\\t\\tleft_operand: { red: true, green: false, signal: Signal.Signals.signal_clock },\\n\\t\\tright_operand: { constant: 60 },\\n\\t\\toperation: Decider.Operation.LTE\\n\\t}],\\n\\twhen_true: [{ red: true, green: false, signal: Signal.Signals.signal_clock }]\\n)\\n","active":"s1","tree":[{"id":"s1","type":"section","name":"Main","scheme":"Constant(\\n\\tenabled: true,\\n\\tsignals: [{ signal: Signal.Signals.signal_clock, constant: 1 }],\\n\\tred_output: red_1\\n)\\n\\nDecider(\\n\\tred_input: red_1,\\n\\tred_output: red_1,\\n\\tconditions: [{\\n\\t\\tleft_operand: { red: true, green: false, signal: Signal.Signals.signal_clock },\\n\\t\\tright_operand: { constant: 60 },\\n\\t\\toperation: Decider.Operation.LTE\\n\\t}],\\n\\twhen_true: [{ red: true, green: false, signal: Signal.Signals.signal_clock }]\\n)\\n","scenario":{"source":"Block {\\n  main() {\\n  }\\n}\\n","everyTick":true,"inputChanged":false,"stateText":"{}","timeoutMs":"1000"},"book":{"migrated":true,"selected":null,"pending":{"source":"Block {\\n  main() {\\n  }\\n}\\n","everyTick":true,"inputChanged":false,"stateText":"{}","timeoutMs":"1000"},"legacy":null,"blocks":[],"nextBinding":1,"seenNetworks":[{"id":"n1","name":"red_1","color":"red"}],"choice":null}}]}',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/integration/analysis-draft.test.mjs:222:1
+✖ BG-DRAFT.01 — пробел и порт на границах таймеров (348.649375ms)
+  Error: 0 мс пробел: fullTreeScans +1 > 0
+      at assertMainFullTreeScansUnchanged (file:///workspace/test/fixtures/analysis-draft/observe.mjs:524:11)
+      at TestContext.<anonymous> (file:///workspace/test/integration/analysis-draft.test.mjs:237:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/analysis-draft.test.mjs:324:1
+✖ BG-DRAFT.02 — запись с реальным Worker (338.982833ms)
+  Error: ввод порта до flush: fullTreeScans +2 > 0
+      at assertMainPathWithinBudget (file:///workspace/test/fixtures/analysis-draft/observe.mjs:571:13)
+      at TestContext.<anonymous> (file:///workspace/test/integration/analysis-draft.test.mjs:346:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/analysis-draft.test.mjs:438:1
+✖ BG-DRAFT.03 — смена владельца сети при pending (414.155334ms)
+  AssertionError [ERR_ASSERTION]: до графа red_1→s1
+  
+  's3' !== 's1'
+  
+      at TestContext.<anonymous> (file:///workspace/test/integration/analysis-draft.test.mjs:464:12)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 's3',
+    expected: 's1',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/integration/analysis-draft.test.mjs:499:1
+✖ BG-DRAFT.04 — pagehide, :recovery и полный слот (20347.012426ms)
+  page.waitForFunction: Timeout 20000ms exceeded.
+      at waitForPackagingOutbound (/workspace/test/fixtures/analysis-draft/packaging.mjs:15:14)
+      at TestContext.<anonymous> (/workspace/test/integration/analysis-draft.test.mjs:517:33) {
+    name: 'TimeoutError'
+  }
+
+test at test/integration/analysis-draft.test.mjs:696:1
+✖ BG-DRAFT.05 — задержка записи и конфликт хранения (2568.37871ms)
+  AssertionError [ERR_ASSERTION]: 05г: writer записал :recovery
+      at TestContext.<anonymous> (file:///workspace/test/integration/analysis-draft.test.mjs:787:12)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/integration/analysis-draft.test.mjs:815:1
+✖ BG-DRAFT.06 — экспорт до и после готовности снимка (20713.560634ms)
+  page.waitForFunction: Timeout 20000ms exceeded.
+      at waitForPackagingOutbound (/workspace/test/fixtures/analysis-draft/packaging.mjs:15:14)
+      at TestContext.<anonymous> (/workspace/test/integration/analysis-draft.test.mjs:830:28) {
+    name: 'TimeoutError'
+  }

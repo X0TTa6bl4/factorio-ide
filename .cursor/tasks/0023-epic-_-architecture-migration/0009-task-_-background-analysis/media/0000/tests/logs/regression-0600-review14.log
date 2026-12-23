@@ -1,0 +1,122 @@
+f-logic: лимит запуска 3600 с, затем до 10 с на остановку
+✔ реестр 0002 — analysis-controller.test.mjs в области network-panel (24.395708ms)
+✔ контроль заглушки — createAnalysisController бросает ANALYSIS_CONTROLLER_STUB_MARKER (0.496292ms)
+✔ CUT-01.01 — подтвердить A, B в 0 и C в 600; 1599 без heavy, 1600 один heavy; пробел сдвигает срок (0.842333ms)
+✔ CUT-01.02 — откат до срока отменяет heavy; позднее подтверждение — один расчёт актуального (0.423291ms)
+✔ CUT-01.03 — явный шаг до срока; смена раздела при pending; dispose (0.513333ms)
+✔ размещение отделяет страницы одного приложения и чужой префикс (0.878042ms)
+✔ пустой, ошибочный и точный текст пишутся с задержкой и сбрасываются сразу (7.63425ms)
+✔ отмена таймера после очистки не возвращает старый текст (1.74475ms)
+✔ старая сессия переносится один раз и не затирает новую запись (0.966083ms)
+✔ сбой записи не помечает перенос и оставляет текст (0.571ms)
+✔ повреждение, неизвестная версия, quota и отказ не затирают запись (1.560583ms)
+✔ явная очистка заменяет повреждённую запись и не трогает чужой ключ (0.446709ms)
+✔ две записи одного ключа не затирают друг друга молча (1.872542ms)
+✔ файл копии отличается от схемы и не применяет чужой или битый текст (1.829167ms)
+✔ стенд хранится отдельно и не подменяет сценарий редактора (0.731042ms)
+✔ отказ local и session не смешивает перенос и запись (0.69575ms)
+✔ экспорт и импорт сохраняют ID, связи, качество, профиль и исходник (9.492834ms)
+✔ метасигнал и указатель качества проходят тем же кодированием (1.6255ms)
+✔ ошибочный импорт не меняет открытую схему (3.233875ms)
+✔ коллизия имени, квота и недоступное хранилище не портят запись (7.332959ms)
+✔ сбой каталога после записи схемы откатывает новую запись (1.307666ms)
+✔ привязки события сохраняются, старая схема открывается, чужая сеть не создаётся (2.463666ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 332.047375
+✔ текст схемы и сценарий живут после reload, закрытия вкладки и нового профиля (2852.991834ms)
+✔ перенос sessionStorage однократный, битая запись не затирается (2298.298543ms)
+✔ сохранённый стенд событий не спрашивает подтверждение ухода (1123.484459ms)
+✔ уход до задержки, очистка и вторичная страница не воскрешают черновик (3585.03896ms)
+✔ файл копии возвращает тексты и не запускает код (1354.833584ms)
+✔ две вкладки и два размещения не теряют текст молча (2944.077751ms)
+✔ совместный сценарий ввода, диагностики и нового запуска браузера (6997.096212ms)
+✔ старый черновик с wire сохраняется дословно, схема не запускается, очистка возвращает пример (851.239124ms)
+✔ раскладка живёт после документации, Back, ширины и обоих адресов (2373.125585ms)
+✔ список диагностики возвращается только для той же редакции (1894.561292ms)
+✔ реестр 0002 — analysis-draft.test.mjs в области network-panel (69.176208ms)
+✖ BG-DRAFT.01 — пробел и порт на границах таймеров (378.658501ms)
+✖ BG-DRAFT.02 — запись с реальным Worker (394.044584ms)
+✖ BG-DRAFT.03 — смена владельца сети при pending (485.312208ms)
+✖ BG-DRAFT.04 — pagehide, :recovery и полный слот (20372.857468ms)
+✖ BG-DRAFT.05 — задержка записи и конфликт хранения (2801.692584ms)
+✔ реестр 0002 — analysis-worker.test.mjs в области network-panel (67.158ms)
+✔ контроль заглушки — createAnalysisEditorBridge бросает ANALYSIS_EDITOR_BRIDGE_STUB_MARKER (0.48225ms)
+✔ CUT-02.01 — Chromium без fast изменить реальный порт; Worker, ID и единая ревизия (1561.096792ms)
+✔ T03 chromium negative — панель устарела (DOM) (1608.728334ms)
+✔ T03 chromium negative — диагностика устарела (DOM) (1591.34971ms)
+✔ T03 chromium negative — индекс устарел (DOM) (1637.942084ms)
+✔ T03 chromium negative — подсказки устарели (DOM) (1627.40225ms)
+✔ CUT-02.02 — незавершённый порт: связь сохранена до валидной правки (2682.994876ms)
+@@PAINT04@@{"at":1797985511730,"gapMs":8,"freshOkAt":1797985510468,"releaseAt":1797985510468,"released":[{"at":1797985510453,"kind":"check-section","id":"57e33122-09c0-4121-b7ac-1e8f58c5df94"}],"snapshot":{"value":"Constant({ enabled: true, signals: [{ signal: Signal.Signals.signal_A, constant: 1 }] })","start":88,"end":88,"errs":0,"kind":"ok","freshOkAt":1797985510468,"released":[{"at":1797985510453,"kind":"check-section","id":"57e33122-09c0-4121-b7ac-1e8f58c5df94"}],"probe":[]}}
+✔ CUT-02.03 — две быстрые правки с Worker: PAINT-04 не откатывает свежую ревизию (1594.763418ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 20
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 64035.785571
+
+✖ failing tests:
+
+test at test/integration/analysis-draft.test.mjs:104:1
+✖ BG-DRAFT.01 — пробел и порт на границах таймеров (378.658501ms)
+  Error: 0 мс пробел: fullTreeScans +1 > 0
+      at assertMainFullTreeScansUnchanged (file:///workspace/test/fixtures/analysis-draft/observe.mjs:517:11)
+      at TestContext.<anonymous> (file:///workspace/test/integration/analysis-draft.test.mjs:119:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/analysis-draft.test.mjs:200:1
+✖ BG-DRAFT.02 — запись с реальным Worker (394.044584ms)
+  Error: ввод порта до flush: fullTreeScans +2 > 0
+      at assertMainPathWithinBudget (file:///workspace/test/fixtures/analysis-draft/observe.mjs:544:13)
+      at TestContext.<anonymous> (file:///workspace/test/integration/analysis-draft.test.mjs:221:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/analysis-draft.test.mjs:310:1
+✖ BG-DRAFT.03 — смена владельца сети при pending (485.312208ms)
+  AssertionError [ERR_ASSERTION]: до графа red_1→s1
+  
+  's3' !== 's1'
+  
+      at TestContext.<anonymous> (file:///workspace/test/integration/analysis-draft.test.mjs:333:12)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 's3',
+    expected: 's1',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/integration/analysis-draft.test.mjs:369:1
+✖ BG-DRAFT.04 — pagehide, :recovery и полный слот (20372.857468ms)
+  page.waitForFunction: Timeout 20000ms exceeded.
+      at waitForDraftPackagingOutbound (/workspace/test/fixtures/analysis-draft/harness.mjs:357:14)
+      at TestContext.<anonymous> (/workspace/test/integration/analysis-draft.test.mjs:381:11) {
+    name: 'TimeoutError'
+  }
+
+test at test/integration/analysis-draft.test.mjs:538:1
+✖ BG-DRAFT.05 — задержка записи и конфликт хранения (2801.692584ms)
+  AssertionError [ERR_ASSERTION]: 05г: при следующем открытии явный конфликт или остаток recovery
+      at TestContext.<anonymous> (file:///workspace/test/integration/analysis-draft.test.mjs:631:12)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

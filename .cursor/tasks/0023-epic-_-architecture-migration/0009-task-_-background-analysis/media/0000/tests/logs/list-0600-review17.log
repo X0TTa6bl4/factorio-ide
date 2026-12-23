@@ -1,0 +1,7 @@
+f-logic: лимит запуска 120 с, затем до 10 с на остановку
+test/browser/draft-persistence.test.mjs
+test/integration/analysis-draft.test.mjs
+test/integration/analysis-worker.test.mjs
+test/module/analysis-controller.test.mjs
+test/unit/editor/draft-store.test.mjs
+test/unit/project/persistence.test.mjs

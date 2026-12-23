@@ -1,0 +1,81 @@
+f-logic: лимит запуска 3600 с, затем до 10 с на остановку
+✔ реестр 0002 — analysis-draft.test.mjs в области network-panel (193.467792ms)
+✖ BG-DRAFT.01 — пробел и порт на границах таймеров (418.614625ms)
+✖ BG-DRAFT.02 — запись с реальным Worker (369.842042ms)
+✖ BG-DRAFT.03 — смена владельца сети при pending (431.544209ms)
+✖ BG-DRAFT.04 — pagehide, :recovery и полный слот (20360.056509ms)
+✖ BG-DRAFT.05 — задержка записи и конфликт хранения (2531.112376ms)
+✖ BG-DRAFT.06 — экспорт до и после готовности снимка (20390.532009ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 1
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 45098.332771
+
+✖ failing tests:
+
+test at test/integration/analysis-draft.test.mjs:222:1
+✖ BG-DRAFT.01 — пробел и порт на границах таймеров (418.614625ms)
+  Error: 0 мс пробел: fullTreeScans +1 > 0
+      at assertMainFullTreeScansUnchanged (file:///workspace/test/fixtures/analysis-draft/observe.mjs:524:11)
+      at TestContext.<anonymous> (file:///workspace/test/integration/analysis-draft.test.mjs:237:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/analysis-draft.test.mjs:324:1
+✖ BG-DRAFT.02 — запись с реальным Worker (369.842042ms)
+  Error: ввод порта до flush: fullTreeScans +2 > 0
+      at assertMainPathWithinBudget (file:///workspace/test/fixtures/analysis-draft/observe.mjs:571:13)
+      at TestContext.<anonymous> (file:///workspace/test/integration/analysis-draft.test.mjs:346:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/analysis-draft.test.mjs:438:1
+✖ BG-DRAFT.03 — смена владельца сети при pending (431.544209ms)
+  AssertionError [ERR_ASSERTION]: до графа red_1→s1
+  
+  's3' !== 's1'
+  
+      at TestContext.<anonymous> (file:///workspace/test/integration/analysis-draft.test.mjs:464:12)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 's3',
+    expected: 's1',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/integration/analysis-draft.test.mjs:499:1
+✖ BG-DRAFT.04 — pagehide, :recovery и полный слот (20360.056509ms)
+  page.waitForFunction: Timeout 20000ms exceeded.
+      at waitForPackagingOutbound (/workspace/test/fixtures/analysis-draft/packaging.mjs:15:14)
+      at TestContext.<anonymous> (/workspace/test/integration/analysis-draft.test.mjs:517:33) {
+    name: 'TimeoutError'
+  }
+
+test at test/integration/analysis-draft.test.mjs:696:1
+✖ BG-DRAFT.05 — задержка записи и конфликт хранения (2531.112376ms)
+  AssertionError [ERR_ASSERTION]: 05г: writer записал :recovery
+      at TestContext.<anonymous> (file:///workspace/test/integration/analysis-draft.test.mjs:787:12)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/integration/analysis-draft.test.mjs:815:1
+✖ BG-DRAFT.06 — экспорт до и после готовности снимка (20390.532009ms)
+  page.waitForFunction: Timeout 20000ms exceeded.
+      at waitForPackagingOutbound (/workspace/test/fixtures/analysis-draft/packaging.mjs:15:14)
+      at TestContext.<anonymous> (/workspace/test/integration/analysis-draft.test.mjs:830:28) {
+    name: 'TimeoutError'
+  }
