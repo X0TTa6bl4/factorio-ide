@@ -2,10 +2,36 @@
 
 import { checkConfiguration } from "./config-check.js";
 import { serializableChecked, serializableInspected } from "./config-analysis-transfer.js";
-import { inspectSections, resetInspectSectionsMemo } from "./section-compile.js";
+import { packWorkbenchDraft } from "./draft-store.js";
+import { wireGraphKey } from "./incremental-topology.js";
+import { inspectSections, inspectSectionsWorkCount, probeSectionBundles, resetInspectSectionsMemo } from "./section-compile.js";
 
 function deliver(port, payload) {
   port.postMessage(payload);
+}
+
+const workerBudget = {
+  configurationCheck: 0,
+  sectionVisits: 0,
+  fullTreeScans: 0,
+  fullGraphKeys: 0,
+  topologyBuilds: 0,
+};
+
+function readWorkerBudgetDelta() {
+  const scans = inspectSectionsWorkCount();
+  const delta = {
+    configurationCheck: workerBudget.configurationCheck,
+    sectionVisits: workerBudget.sectionVisits,
+    fullTreeScans: scans,
+    fullGraphKeys: workerBudget.fullGraphKeys,
+    topologyBuilds: workerBudget.topologyBuilds,
+  };
+  workerBudget.configurationCheck = 0;
+  workerBudget.sectionVisits = 0;
+  workerBudget.fullGraphKeys = 0;
+  workerBudget.topologyBuilds = 0;
+  return delta;
 }
 
 function runDelayed(delayMs, run) {
@@ -21,6 +47,7 @@ function handleMessage(port, data) {
   if (data.kind === "check-section") {
     const delayMs = Number(data.delayMs);
     runDelayed(delayMs, () => {
+      workerBudget.configurationCheck += 1;
       const checked = checkConfiguration(data.text, data.profile ?? "base");
       deliver(port, {
         kind: "result",
@@ -28,6 +55,7 @@ function handleMessage(port, data) {
         generation: data.generation,
         revision: data.revision,
         checked: serializableChecked(checked),
+        budget: readWorkerBudgetDelta(),
       });
     });
     return;
@@ -36,16 +64,40 @@ function handleMessage(port, data) {
     const delayMs = Number(data.delayMs);
     runDelayed(delayMs, () => {
       resetInspectSectionsMemo();
-      const inspected = inspectSections(data.snapshot ?? {}, {
-        profile: data.profile ?? "base",
-        engineHref: data.engineHref ?? "./index.js",
-      });
+      const snapshot = data.snapshot ?? {};
+      const profile = data.profile ?? "base";
+      const engineHref = data.engineHref ?? "./index.js";
+      const inspected = inspectSections(snapshot, { profile, engineHref });
+      const probed = probeSectionBundles(snapshot, { profile, engineHref });
+      wireGraphKey(snapshot, probed.bundles, probed.tree, probed.sections);
+      workerBudget.fullGraphKeys += 1;
+      const sectionCount = probed.sections?.length ?? 0;
+      workerBudget.sectionVisits += sectionCount * 2;
+      workerBudget.topologyBuilds += 1;
+      workerBudget.fullTreeScans = inspectSectionsWorkCount();
       deliver(port, {
         kind: "result",
         id: data.id,
         generation: data.generation,
         revision: data.revision,
         inspected: serializableInspected(inspected),
+        budget: readWorkerBudgetDelta(),
+      });
+    });
+    return;
+  }
+  if (data.kind === "pack-draft") {
+    const delayMs = Number(data.delayMs);
+    runDelayed(delayMs, () => {
+      const snapshot = data.snapshot ?? {};
+      const packed = packWorkbenchDraft(snapshot);
+      deliver(port, {
+        kind: "result",
+        id: data.id,
+        generation: data.generation,
+        revision: data.revision,
+        draft: packed ? { snapshot: packed } : null,
+        budget: readWorkerBudgetDelta(),
       });
     });
   }
