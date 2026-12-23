@@ -1,0 +1,72 @@
+f-logic: лимит запуска 300 с, затем до 10 с на остановку
+✔ реестр 0002 — analysis-draft.test.mjs в области network-panel (212.123959ms)
+✖ BG-DRAFT.01 — пробел и порт на границах таймеров (45242.255937ms)
+✖ BG-DRAFT.02 — запись с реальным Worker (45215.631603ms)
+✖ BG-DRAFT.03 — смена владельца сети при pending (45184.313688ms)
+✖ BG-DRAFT.04 — pagehide, :recovery и полный слот (45242.351355ms)
+✖ BG-DRAFT.05 — задержка записи и конфликт хранения (45204.339063ms)
+✖ BG-DRAFT.06 — экспорт до и после готовности снимка (45266.380478ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 1
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 272040.542582
+
+✖ failing tests:
+
+test at test/integration/analysis-draft.test.mjs:222:1
+✖ BG-DRAFT.01 — пробел и порт на границах таймеров (45242.255937ms)
+  Error: page.waitForFunction: Timeout 45000ms exceeded. probe={"url":"http://127.0.0.1:40891/factorio-ide/pages/configure/","stepDisabled":false,"noWorker":false,"pending":null,"bridgeInstalled":false,"bridgeReady":null,"documentState":"Код проверен","blocks":0}
+      at waitEditorTopologyPublished (file:///workspace/test/browser/analysis-topology-readiness.mjs:100:11)
+      at async openDraftPage (file:///workspace/test/fixtures/analysis-draft/harness.mjs:152:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/analysis-draft.test.mjs:228:21)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/analysis-draft.test.mjs:324:1
+✖ BG-DRAFT.02 — запись с реальным Worker (45215.631603ms)
+  Error: page.waitForFunction: Timeout 45000ms exceeded. probe={"url":"http://127.0.0.1:40891/factorio-ide/pages/configure/","stepDisabled":false,"noWorker":false,"pending":null,"bridgeInstalled":false,"bridgeReady":null,"documentState":"Код проверен","blocks":0}
+      at waitEditorTopologyPublished (file:///workspace/test/browser/analysis-topology-readiness.mjs:100:11)
+      at async openDraftPage (file:///workspace/test/fixtures/analysis-draft/harness.mjs:152:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/analysis-draft.test.mjs:329:16)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/analysis-draft.test.mjs:438:1
+✖ BG-DRAFT.03 — смена владельца сети при pending (45184.313688ms)
+  Error: page.waitForFunction: Timeout 45000ms exceeded. probe={"url":"http://127.0.0.1:40891/factorio-ide/pages/configure/","stepDisabled":false,"noWorker":false,"pending":null,"bridgeInstalled":false,"bridgeReady":null,"documentState":"Код проверен","blocks":0}
+      at waitEditorTopologyPublished (file:///workspace/test/browser/analysis-topology-readiness.mjs:100:11)
+      at async openDraftPage (file:///workspace/test/fixtures/analysis-draft/harness.mjs:152:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/analysis-draft.test.mjs:443:16)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/analysis-draft.test.mjs:499:1
+✖ BG-DRAFT.04 — pagehide, :recovery и полный слот (45242.351355ms)
+  Error: page.waitForFunction: Timeout 45000ms exceeded. probe={"url":"http://127.0.0.1:40891/factorio-ide/pages/configure/","stepDisabled":false,"noWorker":false,"pending":null,"bridgeInstalled":false,"bridgeReady":null,"documentState":"Код проверен","blocks":0}
+      at waitEditorTopologyPublished (file:///workspace/test/browser/analysis-topology-readiness.mjs:100:11)
+      at async openDraftPage (file:///workspace/test/fixtures/analysis-draft/harness.mjs:152:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/analysis-draft.test.mjs:506:21)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/analysis-draft.test.mjs:696:1
+✖ BG-DRAFT.05 — задержка записи и конфликт хранения (45204.339063ms)
+  Error: page.waitForFunction: Timeout 45000ms exceeded. probe={"url":"http://127.0.0.1:40891/factorio-ide/pages/configure/","stepDisabled":false,"noWorker":false,"pending":null,"bridgeInstalled":false,"bridgeReady":null,"documentState":"Код проверен","blocks":0}
+      at waitEditorTopologyPublished (file:///workspace/test/browser/analysis-topology-readiness.mjs:100:11)
+      at async openDraftPage (file:///workspace/test/fixtures/analysis-draft/harness.mjs:152:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/analysis-draft.test.mjs:701:17)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/analysis-draft.test.mjs:815:1
+✖ BG-DRAFT.06 — экспорт до и после готовности снимка (45266.380478ms)
+  Error: page.waitForFunction: Timeout 45000ms exceeded. probe={"url":"http://127.0.0.1:40891/factorio-ide/pages/configure/","stepDisabled":false,"noWorker":false,"pending":null,"bridgeInstalled":false,"bridgeReady":null,"documentState":"Код проверен","blocks":0}
+      at waitEditorTopologyPublished (file:///workspace/test/browser/analysis-topology-readiness.mjs:100:11)
+      at async openDraftPage (file:///workspace/test/fixtures/analysis-draft/harness.mjs:152:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/analysis-draft.test.mjs:820:16)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)

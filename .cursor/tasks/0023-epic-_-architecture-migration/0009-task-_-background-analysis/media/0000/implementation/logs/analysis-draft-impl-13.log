@@ -1,0 +1,58 @@
+f-logic: лимит запуска 300 с, затем до 10 с на остановку
+✔ реестр 0002 — analysis-draft.test.mjs в области network-panel (225.10325ms)
+✔ BG-DRAFT.01 — пробел и порт на границах таймеров (875.387ms)
+✖ BG-DRAFT.02 — запись с реальным Worker (662.208333ms)
+✖ BG-DRAFT.03 — смена владельца сети при pending (90490.681791ms)
+✖ BG-DRAFT.04 — pagehide, :recovery и полный слот (22550.908303ms)
+✖ BG-DRAFT.05 — задержка записи и конфликт хранения (121463.31314ms)
+✔ BG-DRAFT.06 — экспорт до и после готовности снимка (3590.671919ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 3
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 240318.168444
+
+✖ failing tests:
+
+test at test/integration/analysis-draft.test.mjs:324:1
+✖ BG-DRAFT.02 — запись с реальным Worker (662.208333ms)
+  AssertionError [ERR_ASSERTION]: та же сохранённая v
+  
+  3 !== 2
+  
+      at TestContext.<anonymous> (file:///workspace/test/integration/analysis-draft.test.mjs:412:12)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 3,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/integration/analysis-draft.test.mjs:438:1
+✖ BG-DRAFT.03 — смена владельца сети при pending (90490.681791ms)
+  Error: page.waitForFunction: Timeout 90000ms exceeded. probe={"url":"http://127.0.0.1:37857/factorio-ide/pages/configure/","stepDisabled":false,"noWorker":false,"pending":true,"bridgeInstalled":true,"bridgeReady":false,"documentState":null,"blocks":2}
+      at waitEditorTopologyPublished (file:///workspace/test/browser/analysis-topology-readiness.mjs:100:11)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/analysis-draft.test.mjs:471:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/analysis-draft.test.mjs:499:1
+✖ BG-DRAFT.04 — pagehide, :recovery и полный слот (22550.908303ms)
+  page.waitForFunction: Timeout 20000ms exceeded.
+      at waitForPackagingOutbound (/workspace/test/fixtures/analysis-draft/packaging.mjs:15:14)
+      at TestContext.<anonymous> (/workspace/test/integration/analysis-draft.test.mjs:624:24) {
+    name: 'TimeoutError'
+  }
+
+test at test/integration/analysis-draft.test.mjs:696:1
+✖ BG-DRAFT.05 — задержка записи и конфликт хранения (121463.31314ms)
+  page.waitForFunction: Timeout 120000ms exceeded.
+      at TestContext.<anonymous> (/workspace/test/integration/analysis-draft.test.mjs:759:16) {
+    name: 'TimeoutError'
+  }

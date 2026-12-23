@@ -1,0 +1,46 @@
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✔ реестр 0002 — analysis-budget.test.mjs в области network-panel (313.947876ms)
+✖ CUT-06.01 — контроль счётчиков на 1 и 1000 сетях (1843.778834ms)
+✖ CUT-06.02 — пробел, каретка и повторный render (602.631667ms)
+✖ CUT-06.03 — открытие, структурная правка и тяжёлый ответ (121332.664721ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 1
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 124587.714472
+
+✖ failing tests:
+
+test at test/performance/analysis-budget.test.mjs:153:1
+✖ CUT-06.01 — контроль счётчиков на 1 и 1000 сетях (1843.778834ms)
+  AssertionError [ERR_ASSERTION]: G(1) WL-AL M.C=9
+      at assertPhaseZeroExcept (file:///workspace/test/performance/analysis-budget.test.mjs:119:16)
+      at TestContext.<anonymous> (file:///workspace/test/performance/analysis-budget.test.mjs:250:7)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/performance/analysis-budget.test.mjs:367:1
+✖ CUT-06.02 — пробел, каретка и повторный render (602.631667ms)
+  Error: пробел (п.2): configurationCheck +10 > 1
+      at assertMainPathWithinBudget (file:///workspace/test/fixtures/analysis-draft/observe.mjs:571:13)
+      at TestContext.<anonymous> (file:///workspace/test/performance/analysis-budget.test.mjs:465:7)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/performance/analysis-budget.test.mjs:548:1
+✖ CUT-06.03 — открытие, структурная правка и тяжёлый ответ (121332.664721ms)
+  Error: page.waitForFunction: Timeout 120000ms exceeded. probe={"url":"http://127.0.0.1:45563/factorio-ide/pages/configure/","stepDisabled":false,"noWorker":false,"pending":false,"bridgeInstalled":true,"bridgeReady":false,"documentState":"Код проверен","blocks":1}
+      at waitEditorTopologyPublished (file:///workspace/test/browser/analysis-topology-readiness.mjs:100:11)
+      at async TestContext.<anonymous> (file:///workspace/test/performance/analysis-budget.test.mjs:575:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)

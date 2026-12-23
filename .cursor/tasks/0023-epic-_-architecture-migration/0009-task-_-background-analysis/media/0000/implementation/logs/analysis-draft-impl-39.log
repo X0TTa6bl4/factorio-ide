@@ -1,0 +1,32 @@
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✔ реестр 0002 — analysis-draft.test.mjs в области network-panel (220.891959ms)
+✔ BG-DRAFT.01 — пробел и порт на границах таймеров (893.60025ms)
+✔ BG-DRAFT.02 — запись с реальным Worker (650.923834ms)
+✔ BG-DRAFT.03 — смена владельца сети при pending (714.312834ms)
+✔ BG-DRAFT.04 — pagehide, :recovery и полный слот (3232.097377ms)
+✖ BG-DRAFT.05 — задержка записи и конфликт хранения (2528.855876ms)
+✔ BG-DRAFT.06 — экспорт до и после готовности снимка (3495.329168ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 6
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12112.401506
+
+✖ failing tests:
+
+test at test/integration/analysis-draft.test.mjs:696:1
+✖ BG-DRAFT.05 — задержка записи и конфликт хранения (2528.855876ms)
+  AssertionError [ERR_ASSERTION]: 05г: writer записал :recovery
+      at TestContext.<anonymous> (file:///workspace/test/integration/analysis-draft.test.mjs:787:12)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

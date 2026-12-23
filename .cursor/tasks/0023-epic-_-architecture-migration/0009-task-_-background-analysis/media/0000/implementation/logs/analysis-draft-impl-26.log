@@ -1,0 +1,29 @@
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✖ BG-DRAFT.03 — смена владельца сети при pending (954.814875ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1327.687084
+
+✖ failing tests:
+
+test at test/integration/analysis-draft.test.mjs:438:1
+✖ BG-DRAFT.03 — смена владельца сети при pending (954.814875ms)
+  AssertionError [ERR_ASSERTION]: BG-DRAFT.03: r ввода не изменилась после reload
+  
+  '1' !== '2'
+  
+      at TestContext.<anonymous> (file:///workspace/test/integration/analysis-draft.test.mjs:488:12)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '1',
+    expected: '2',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

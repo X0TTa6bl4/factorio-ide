@@ -1,0 +1,63 @@
+f-logic: лимит запуска 300 с, затем до 10 с на остановку
+✔ реестр 0002 — analysis-draft.test.mjs в области network-panel (213.966166ms)
+✔ BG-DRAFT.01 — пробел и порт на границах таймеров (875.433292ms)
+✖ BG-DRAFT.02 — запись с реальным Worker (652.557792ms)
+✖ BG-DRAFT.03 — смена владельца сети при pending (90493.839166ms)
+✖ BG-DRAFT.04 — pagehide, :recovery и полный слот (22848.23401ms)
+✖ BG-DRAFT.05 — задержка записи и конфликт хранения (123997.57914ms)
+✔ BG-DRAFT.06 — экспорт до и после готовности снимка (3608.681585ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 3
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 243101.954694
+
+✖ failing tests:
+
+test at test/integration/analysis-draft.test.mjs:324:1
+✖ BG-DRAFT.02 — запись с реальным Worker (652.557792ms)
+  AssertionError [ERR_ASSERTION]: рост v не выдаётся за r
+      at TestContext.<anonymous> (file:///workspace/test/integration/analysis-draft.test.mjs:431:12)
+      at runNextTicks (node:internal/process/task_queues:65:5)
+      at process.processImmediate (node:internal/timers:453:9)
+      at process.callbackTrampoline (node:internal/async_hooks:130:17)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '2',
+    expected: '2',
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at test/integration/analysis-draft.test.mjs:438:1
+✖ BG-DRAFT.03 — смена владельца сети при pending (90493.839166ms)
+  Error: page.waitForFunction: Timeout 90000ms exceeded. probe={"url":"http://127.0.0.1:41365/factorio-ide/pages/configure/","stepDisabled":false,"noWorker":false,"pending":false,"bridgeInstalled":true,"bridgeReady":false,"documentState":null,"blocks":2}
+      at waitEditorTopologyPublished (file:///workspace/test/browser/analysis-topology-readiness.mjs:100:11)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/analysis-draft.test.mjs:471:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/analysis-draft.test.mjs:499:1
+✖ BG-DRAFT.04 — pagehide, :recovery и полный слот (22848.23401ms)
+  page.waitForFunction: Timeout 20000ms exceeded.
+      at waitForPackagingOutbound (/workspace/test/fixtures/analysis-draft/packaging.mjs:15:14)
+      at TestContext.<anonymous> (/workspace/test/integration/analysis-draft.test.mjs:624:24) {
+    name: 'TimeoutError'
+  }
+
+test at test/integration/analysis-draft.test.mjs:696:1
+✖ BG-DRAFT.05 — задержка записи и конфликт хранения (123997.57914ms)
+  locator.waitFor: Timeout 120000ms exceeded.
+  Call log:
+    - waiting for locator('#draft-conflict') to be visible
+      239 × locator resolved to hidden <dialog class="fl-dialog" id="draft-conflict">…</dialog>
+  
+      at runRecoveryVersionMismatchChoice (/workspace/test/integration/analysis-draft.test.mjs:164:43)
+      at async TestContext.<anonymous> (/workspace/test/integration/analysis-draft.test.mjs:807:5) {
+    name: 'TimeoutError'
+  }

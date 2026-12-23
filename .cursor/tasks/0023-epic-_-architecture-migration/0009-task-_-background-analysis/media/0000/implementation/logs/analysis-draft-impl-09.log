@@ -1,0 +1,82 @@
+f-logic: лимит запуска 300 с, затем до 10 с на остановку
+✔ реестр 0002 — analysis-draft.test.mjs в области network-panel (218.414833ms)
+✖ BG-DRAFT.01 — пробел и порт на границах таймеров (862.609292ms)
+✖ BG-DRAFT.02 — запись с реальным Worker (401.540584ms)
+✖ BG-DRAFT.03 — смена владельца сети при pending (90538.215417ms)
+✖ BG-DRAFT.04 — pagehide, :recovery и полный слот (22606.099594ms)
+✖ BG-DRAFT.05 — задержка записи и конфликт хранения (2776.145335ms)
+✔ BG-DRAFT.06 — экспорт до и после готовности снимка (3561.010792ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 2
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 121376.650889
+
+✖ failing tests:
+
+test at test/integration/analysis-draft.test.mjs:222:1
+✖ BG-DRAFT.01 — пробел и порт на границах таймеров (862.609292ms)
+  AssertionError [ERR_ASSERTION]: 0 мс порт: inspect-project ещё 0
+  
+  3 !== 2
+  
+      at TestContext.<anonymous> (file:///workspace/test/integration/analysis-draft.test.mjs:283:12)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 3,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/integration/analysis-draft.test.mjs:324:1
+✖ BG-DRAFT.02 — запись с реальным Worker (401.540584ms)
+  Error: ввод порта до flush: projectSerializations +1 > 0
+      at assertMainPathWithinBudget (file:///workspace/test/fixtures/analysis-draft/observe.mjs:571:13)
+      at TestContext.<anonymous> (file:///workspace/test/integration/analysis-draft.test.mjs:346:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/analysis-draft.test.mjs:438:1
+✖ BG-DRAFT.03 — смена владельца сети при pending (90538.215417ms)
+  Error: page.waitForFunction: Timeout 90000ms exceeded. probe={"url":"http://127.0.0.1:38997/factorio-ide/pages/configure/","stepDisabled":false,"noWorker":false,"pending":true,"bridgeInstalled":true,"bridgeReady":false,"documentState":null,"blocks":2}
+      at waitEditorTopologyPublished (file:///workspace/test/browser/analysis-topology-readiness.mjs:100:11)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/analysis-draft.test.mjs:471:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/analysis-draft.test.mjs:499:1
+✖ BG-DRAFT.04 — pagehide, :recovery и полный слот (22606.099594ms)
+  page.waitForFunction: Timeout 20000ms exceeded.
+      at waitForPackagingOutbound (/workspace/test/fixtures/analysis-draft/packaging.mjs:15:14)
+      at TestContext.<anonymous> (/workspace/test/integration/analysis-draft.test.mjs:624:24) {
+    name: 'TimeoutError'
+  }
+
+test at test/integration/analysis-draft.test.mjs:696:1
+✖ BG-DRAFT.05 — задержка записи и конфликт хранения (2776.145335ms)
+  AssertionError [ERR_ASSERTION]: 05г: при той же v накладывается текст recovery
+  + actual - expected
+  
+    'constant a = new Constant({\n' +
+      '  enabled: true,\n' +
+  +   '  red_output: red_1,\n' +
+  -   '  red_output: red_,\n' +
+      '  signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]\n' +
+      '})'
+  
+      at TestContext.<anonymous> (file:///workspace/test/integration/analysis-draft.test.mjs:803:12)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'constant a = new Constant({\n  enabled: true,\n  red_output: red_1,\n  signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]\n})',
+    expected: 'constant a = new Constant({\n  enabled: true,\n  red_output: red_,\n  signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]\n})',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

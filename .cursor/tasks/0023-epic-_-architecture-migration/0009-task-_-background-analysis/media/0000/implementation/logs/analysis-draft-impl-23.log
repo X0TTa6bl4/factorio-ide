@@ -1,0 +1,20 @@
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✖ BG-DRAFT.03 — смена владельца сети при pending (90643.214916ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 90957.919582
+
+✖ failing tests:
+
+test at test/integration/analysis-draft.test.mjs:438:1
+✖ BG-DRAFT.03 — смена владельца сети при pending (90643.214916ms)
+  Error: page.waitForFunction: Timeout 90000ms exceeded. probe={"url":"http://127.0.0.1:35857/factorio-ide/pages/configure/","stepDisabled":false,"noWorker":false,"pending":false,"bridgeInstalled":true,"bridgeReady":false,"documentState":null,"blocks":2}
+      at waitEditorTopologyPublished (file:///workspace/test/browser/analysis-topology-readiness.mjs:100:11)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/analysis-draft.test.mjs:471:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)

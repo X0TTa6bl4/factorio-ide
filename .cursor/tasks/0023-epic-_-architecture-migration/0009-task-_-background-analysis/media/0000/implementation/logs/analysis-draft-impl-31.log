@@ -1,0 +1,72 @@
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✔ реестр 0002 — analysis-draft.test.mjs в области network-panel (202.777875ms)
+✖ BG-DRAFT.01 — пробел и порт на границах таймеров (461.580334ms)
+✖ BG-DRAFT.02 — запись с реальным Worker (712.081876ms)
+✔ BG-DRAFT.03 — смена владельца сети при pending (747.062917ms)
+✖ BG-DRAFT.04 — pagehide, :recovery и полный слот (22454.534886ms)
+✖ BG-DRAFT.05 — задержка записи и конфликт хранения (34147.491056ms)
+✔ BG-DRAFT.06 — экспорт до и после готовности снимка (3590.263169ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 3
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 62727.395278
+
+✖ failing tests:
+
+test at test/integration/analysis-draft.test.mjs:222:1
+✖ BG-DRAFT.01 — пробел и порт на границах таймеров (461.580334ms)
+  AssertionError [ERR_ASSERTION]: 399 мс: 0 commit
+  
+  3 !== 2
+  
+      at TestContext.<anonymous> (file:///workspace/test/integration/analysis-draft.test.mjs:244:12)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 3,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/integration/analysis-draft.test.mjs:324:1
+✖ BG-DRAFT.02 — запись с реальным Worker (712.081876ms)
+  AssertionError [ERR_ASSERTION]: та же сохранённая v
+  
+  3 !== 2
+  
+      at TestContext.<anonymous> (file:///workspace/test/integration/analysis-draft.test.mjs:412:12)
+      at runNextTicks (node:internal/process/task_queues:65:5)
+      at process.processImmediate (node:internal/timers:453:9)
+      at process.callbackTrampoline (node:internal/async_hooks:130:17)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 3,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/integration/analysis-draft.test.mjs:499:1
+✖ BG-DRAFT.04 — pagehide, :recovery и полный слот (22454.534886ms)
+  page.waitForFunction: Timeout 20000ms exceeded.
+      at waitForPackagingOutbound (/workspace/test/fixtures/analysis-draft/packaging.mjs:15:14)
+      at TestContext.<anonymous> (/workspace/test/integration/analysis-draft.test.mjs:624:24) {
+    name: 'TimeoutError'
+  }
+
+test at test/integration/analysis-draft.test.mjs:696:1
+✖ BG-DRAFT.05 — задержка записи и конфликт хранения (34147.491056ms)
+  page.waitForFunction: Timeout 30000ms exceeded.
+      at waitForFullSlotCommit (/workspace/test/fixtures/analysis-draft/packaging.mjs:47:14)
+      at runRecoveryVersionMismatchChoice (/workspace/test/integration/analysis-draft.test.mjs:192:30)
+      at async TestContext.<anonymous> (/workspace/test/integration/analysis-draft.test.mjs:807:5) {
+    name: 'TimeoutError'
+  }

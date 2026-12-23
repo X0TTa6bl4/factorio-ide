@@ -1,0 +1,359 @@
+{
+  "phase": "poll",
+  "tick": 5,
+  "probe": {
+    "ready": false,
+    "accepted": "{\"owners\":[{\"sectionId\":\"s1\",\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"},{\"sectionId\":\"s3\",\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}],\"slices\":[{\"id\":\"s1\",\"type\":\"section\",\"uses\":[\"red:red_1:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"}]},{\"id\":\"s3\",\"type\":\"global-section\",\"uses\":[\"red:red_9:red_output\",\"red:red_9:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}]}]}\u0000[{\"id\":\"s1\",\"type\":\"section\",\"scheme\":\"constant a = new Constant({\\n  enabled: true,\\n  red_output: red_1,\\n  signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]\\n})\",\"blocks\":[],\"scenario\":{\"source\":\"\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[{\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"}]},{\"id\":\"s3\",\"type\":\"global-section\",\"scheme\":\"constant x = new Constant({\\n  enabled: true,\\n  red_output: red_9,\\n  signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]\\n})\\n\\nconstant y = new Constant({\\n  enabled: true,\\n  red_output: red_9,\\n  signals: [{ signal: Signal.Signals.signal_A, constant: 2 }]\\n})\",\"blocks\":[],\"scenario\":{\"source\":\"\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[{\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}]}]",
+    "pendingTopology": true,
+    "pendingBridge": true,
+    "telemetry": {
+      "heavyDueAt": null,
+      "heavyTimerPending": false,
+      "publishedGraphKey": "{\"owners\":[{\"sectionId\":\"s1\",\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"},{\"sectionId\":\"s3\",\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}],\"slices\":[{\"id\":\"s1\",\"type\":\"section\",\"uses\":[\"red:red_1:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"}]},{\"id\":\"s3\",\"type\":\"global-section\",\"uses\":[\"red:red_1:red_output\",\"red:red_9:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}]}]}",
+      "publishedSectionId": "s3",
+      "activeSectionId": null,
+      "disposed": false,
+      "latestHeavyRequestId": 3
+    },
+    "journal": {
+      "mode": "debounced",
+      "debounceMs": 1000,
+      "requests": [
+        {
+          "requestId": 1,
+          "graphKey": "{\"owners\":[{\"sectionId\":\"s1\",\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"},{\"sectionId\":\"s3\",\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}],\"slices\":[{\"id\":\"s1\",\"type\":\"section\",\"uses\":[\"red:red_1:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"}]},{\"id\":\"s3\",\"type\":\"global-section\",\"uses\":[\"red:red_9:red_output\",\"red:red_9:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}]}]}",
+          "acceptedAt": 1798003445634
+        },
+        {
+          "requestId": 2,
+          "graphKey": "{\"owners\":[{\"sectionId\":\"s1\",\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"},{\"sectionId\":\"s3\",\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}],\"slices\":[{\"id\":\"s1\",\"type\":\"section\",\"uses\":[\"red:red_1:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"}]},{\"id\":\"s3\",\"type\":\"global-section\",\"uses\":[\"red:red_9:red_output\",\"red:red_9:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}]}]}",
+          "acceptedAt": 1798003445647
+        }
+      ]
+    },
+    "publication": {
+      "graphKey": "{\"owners\":[{\"sectionId\":\"s1\",\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"},{\"sectionId\":\"s3\",\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}],\"slices\":[{\"id\":\"s1\",\"type\":\"section\",\"uses\":[\"red:red_1:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"}]},{\"id\":\"s3\",\"type\":\"global-section\",\"uses\":[\"red:red_9:red_output\",\"red:red_9:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}]}]}",
+      "slices": [],
+      "portAttachments": [],
+      "eventBindings": [],
+      "globalOwnerSectionId": null,
+      "connections": [
+        "a::",
+        "x::",
+        "y::"
+      ],
+      "requestId": 2,
+      "revision": {
+        "sessionId": "e8784da0-3131-4b6e-9fae-d9ae4b6b2530",
+        "requestId": 2,
+        "generation": 1,
+        "scope": "project",
+        "sectionId": "s3",
+        "sourceRevision": "[{\"id\":\"s1\",\"type\":\"section\",\"scheme\":\"constant a = new Constant({\\n  enabled: true,\\n  red_output: red_1,\\n  signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]\\n})\",\"blocks\":[],\"scenario\":{\"source\":\"\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[{\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"}]},{\"id\":\"s3\",\"type\":\"global-section\",\"scheme\":\"constant x = new Constant({\\n  enabled: true,\\n  red_output: red_9,\\n  signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]\\n})\\n\\nconstant y = new Constant({\\n  enabled: true,\\n  red_output: red_9,\\n  signals: [{ signal: Signal.Signals.signal_A, constant: 2 }]\\n})\",\"blocks\":[],\"scenario\":{\"source\":\"\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[{\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}]}]",
+        "treeRevision": "[{\"id\":\"s1\",\"name\":\"A\",\"path\":\"A\"},{\"id\":\"s3\",\"name\":\"Global\",\"path\":\"Global\"}]",
+        "dependencyRevision": "1\u0000s3\u0000[{\"id\":\"s1\",\"name\":\"A\",\"path\":\"A\"},{\"id\":\"s3\",\"name\":\"Global\",\"path\":\"Global\"}]",
+        "graphKey": "{\"owners\":[{\"sectionId\":\"s1\",\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"},{\"sectionId\":\"s3\",\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}],\"slices\":[{\"id\":\"s1\",\"type\":\"section\",\"uses\":[\"red:red_1:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"}]},{\"id\":\"s3\",\"type\":\"global-section\",\"uses\":[\"red:red_9:red_output\",\"red:red_9:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}]}]}"
+      }
+    },
+    "documentState": null,
+    "blocks": 2,
+    "inspectCount": 2,
+    "lastInspect": {
+      "at": 1798003445637,
+      "kind": "inspect-project",
+      "id": "382f0612-b6cf-4ea9-9224-b35cd4f518b6",
+      "revision": "[{\"id\":\"s1\",\"type\":\"section\",\"scheme\":\"constant a = new Constant({\\n  enabled: true,\\n  red_output: red_1,\\n  signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]\\n})\",\"blocks\":[],\"scenario\":{\"source\":\"\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[{\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"}]},{\"id\":\"s3\",\"type\":\"global-section\",\"scheme\":\"constant x = new Constant({\\n  enabled: true,\\n  red_output: red_9,\\n  signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]\\n})\\n\\nconstant y = new Constant({\\n  enabled: true,\\n  red_output: red_9,\\n  signals: [{ signal: Signal.Signals.signal_A, constant: 2 }]\\n})\",\"blocks\":[],\"scenario\":{\"source\":\"\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[{\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}]}]",
+      "generation": 0,
+      "workerIndex": 0,
+      "text": null,
+      "sectionId": null
+    },
+    "checking": "error"
+  }
+}
+{
+  "phase": "poll",
+  "tick": 15,
+  "probe": {
+    "ready": false,
+    "accepted": "{\"owners\":[{\"sectionId\":\"s1\",\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"},{\"sectionId\":\"s3\",\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}],\"slices\":[{\"id\":\"s1\",\"type\":\"section\",\"uses\":[\"red:red_1:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"}]},{\"id\":\"s3\",\"type\":\"global-section\",\"uses\":[\"red:red_9:red_output\",\"red:red_9:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}]}]}\u0000[{\"id\":\"s1\",\"type\":\"section\",\"scheme\":\"constant a = new Constant({\\n  enabled: true,\\n  red_output: red_1,\\n  signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]\\n})\",\"blocks\":[],\"scenario\":{\"source\":\"\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[{\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"}]},{\"id\":\"s3\",\"type\":\"global-section\",\"scheme\":\"constant x = new Constant({\\n  enabled: true,\\n  red_output: red_9,\\n  signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]\\n})\\n\\nconstant y = new Constant({\\n  enabled: true,\\n  red_output: red_9,\\n  signals: [{ signal: Signal.Signals.signal_A, constant: 2 }]\\n})\",\"blocks\":[],\"scenario\":{\"source\":\"\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[{\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}]}]",
+    "pendingTopology": true,
+    "pendingBridge": true,
+    "telemetry": {
+      "heavyDueAt": null,
+      "heavyTimerPending": false,
+      "publishedGraphKey": "{\"owners\":[{\"sectionId\":\"s1\",\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"},{\"sectionId\":\"s3\",\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}],\"slices\":[{\"id\":\"s1\",\"type\":\"section\",\"uses\":[\"red:red_1:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"}]},{\"id\":\"s3\",\"type\":\"global-section\",\"uses\":[\"red:red_1:red_output\",\"red:red_9:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}]}]}",
+      "publishedSectionId": "s3",
+      "activeSectionId": null,
+      "disposed": false,
+      "latestHeavyRequestId": 3
+    },
+    "journal": {
+      "mode": "debounced",
+      "debounceMs": 1000,
+      "requests": [
+        {
+          "requestId": 1,
+          "graphKey": "{\"owners\":[{\"sectionId\":\"s1\",\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"},{\"sectionId\":\"s3\",\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}],\"slices\":[{\"id\":\"s1\",\"type\":\"section\",\"uses\":[\"red:red_1:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"}]},{\"id\":\"s3\",\"type\":\"global-section\",\"uses\":[\"red:red_9:red_output\",\"red:red_9:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}]}]}",
+          "acceptedAt": 1798003445634
+        },
+        {
+          "requestId": 2,
+          "graphKey": "{\"owners\":[{\"sectionId\":\"s1\",\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"},{\"sectionId\":\"s3\",\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}],\"slices\":[{\"id\":\"s1\",\"type\":\"section\",\"uses\":[\"red:red_1:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"}]},{\"id\":\"s3\",\"type\":\"global-section\",\"uses\":[\"red:red_9:red_output\",\"red:red_9:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}]}]}",
+          "acceptedAt": 1798003445647
+        }
+      ]
+    },
+    "publication": {
+      "graphKey": "{\"owners\":[{\"sectionId\":\"s1\",\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"},{\"sectionId\":\"s3\",\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}],\"slices\":[{\"id\":\"s1\",\"type\":\"section\",\"uses\":[\"red:red_1:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"}]},{\"id\":\"s3\",\"type\":\"global-section\",\"uses\":[\"red:red_9:red_output\",\"red:red_9:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}]}]}",
+      "slices": [],
+      "portAttachments": [],
+      "eventBindings": [],
+      "globalOwnerSectionId": null,
+      "connections": [
+        "a::",
+        "x::",
+        "y::"
+      ],
+      "requestId": 2,
+      "revision": {
+        "sessionId": "e8784da0-3131-4b6e-9fae-d9ae4b6b2530",
+        "requestId": 2,
+        "generation": 1,
+        "scope": "project",
+        "sectionId": "s3",
+        "sourceRevision": "[{\"id\":\"s1\",\"type\":\"section\",\"scheme\":\"constant a = new Constant({\\n  enabled: true,\\n  red_output: red_1,\\n  signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]\\n})\",\"blocks\":[],\"scenario\":{\"source\":\"\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[{\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"}]},{\"id\":\"s3\",\"type\":\"global-section\",\"scheme\":\"constant x = new Constant({\\n  enabled: true,\\n  red_output: red_9,\\n  signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]\\n})\\n\\nconstant y = new Constant({\\n  enabled: true,\\n  red_output: red_9,\\n  signals: [{ signal: Signal.Signals.signal_A, constant: 2 }]\\n})\",\"blocks\":[],\"scenario\":{\"source\":\"\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[{\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}]}]",
+        "treeRevision": "[{\"id\":\"s1\",\"name\":\"A\",\"path\":\"A\"},{\"id\":\"s3\",\"name\":\"Global\",\"path\":\"Global\"}]",
+        "dependencyRevision": "1\u0000s3\u0000[{\"id\":\"s1\",\"name\":\"A\",\"path\":\"A\"},{\"id\":\"s3\",\"name\":\"Global\",\"path\":\"Global\"}]",
+        "graphKey": "{\"owners\":[{\"sectionId\":\"s1\",\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"},{\"sectionId\":\"s3\",\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}],\"slices\":[{\"id\":\"s1\",\"type\":\"section\",\"uses\":[\"red:red_1:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"}]},{\"id\":\"s3\",\"type\":\"global-section\",\"uses\":[\"red:red_9:red_output\",\"red:red_9:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}]}]}"
+      }
+    },
+    "documentState": null,
+    "blocks": 2,
+    "inspectCount": 2,
+    "lastInspect": {
+      "at": 1798003445637,
+      "kind": "inspect-project",
+      "id": "382f0612-b6cf-4ea9-9224-b35cd4f518b6",
+      "revision": "[{\"id\":\"s1\",\"type\":\"section\",\"scheme\":\"constant a = new Constant({\\n  enabled: true,\\n  red_output: red_1,\\n  signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]\\n})\",\"blocks\":[],\"scenario\":{\"source\":\"\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[{\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"}]},{\"id\":\"s3\",\"type\":\"global-section\",\"scheme\":\"constant x = new Constant({\\n  enabled: true,\\n  red_output: red_9,\\n  signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]\\n})\\n\\nconstant y = new Constant({\\n  enabled: true,\\n  red_output: red_9,\\n  signals: [{ signal: Signal.Signals.signal_A, constant: 2 }]\\n})\",\"blocks\":[],\"scenario\":{\"source\":\"\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[{\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}]}]",
+      "generation": 0,
+      "workerIndex": 0,
+      "text": null,
+      "sectionId": null
+    },
+    "checking": "error"
+  }
+}
+{
+  "phase": "poll",
+  "tick": 39,
+  "probe": {
+    "ready": false,
+    "accepted": "{\"owners\":[{\"sectionId\":\"s1\",\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"},{\"sectionId\":\"s3\",\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}],\"slices\":[{\"id\":\"s1\",\"type\":\"section\",\"uses\":[\"red:red_1:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"}]},{\"id\":\"s3\",\"type\":\"global-section\",\"uses\":[\"red:red_9:red_output\",\"red:red_9:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}]}]}\u0000[{\"id\":\"s1\",\"type\":\"section\",\"scheme\":\"constant a = new Constant({\\n  enabled: true,\\n  red_output: red_1,\\n  signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]\\n})\",\"blocks\":[],\"scenario\":{\"source\":\"\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[{\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"}]},{\"id\":\"s3\",\"type\":\"global-section\",\"scheme\":\"constant x = new Constant({\\n  enabled: true,\\n  red_output: red_9,\\n  signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]\\n})\\n\\nconstant y = new Constant({\\n  enabled: true,\\n  red_output: red_9,\\n  signals: [{ signal: Signal.Signals.signal_A, constant: 2 }]\\n})\",\"blocks\":[],\"scenario\":{\"source\":\"\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[{\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}]}]",
+    "pendingTopology": false,
+    "pendingBridge": false,
+    "telemetry": {
+      "heavyDueAt": null,
+      "heavyTimerPending": false,
+      "publishedGraphKey": "{\"owners\":[{\"sectionId\":\"s1\",\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"},{\"sectionId\":\"s3\",\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}],\"slices\":[{\"id\":\"s1\",\"type\":\"section\",\"uses\":[\"red:red_1:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"}]},{\"id\":\"s3\",\"type\":\"global-section\",\"uses\":[\"red:red_1:red_output\",\"red:red_9:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}]}]}",
+      "publishedSectionId": "s3",
+      "activeSectionId": null,
+      "disposed": false,
+      "latestHeavyRequestId": 3
+    },
+    "journal": {
+      "mode": "debounced",
+      "debounceMs": 1000,
+      "requests": [
+        {
+          "requestId": 1,
+          "graphKey": "{\"owners\":[{\"sectionId\":\"s1\",\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"},{\"sectionId\":\"s3\",\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}],\"slices\":[{\"id\":\"s1\",\"type\":\"section\",\"uses\":[\"red:red_1:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"}]},{\"id\":\"s3\",\"type\":\"global-section\",\"uses\":[\"red:red_9:red_output\",\"red:red_9:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}]}]}",
+          "acceptedAt": 1798003445634
+        },
+        {
+          "requestId": 2,
+          "graphKey": "{\"owners\":[{\"sectionId\":\"s1\",\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"},{\"sectionId\":\"s3\",\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}],\"slices\":[{\"id\":\"s1\",\"type\":\"section\",\"uses\":[\"red:red_1:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"}]},{\"id\":\"s3\",\"type\":\"global-section\",\"uses\":[\"red:red_9:red_output\",\"red:red_9:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}]}]}",
+          "acceptedAt": 1798003445647
+        }
+      ]
+    },
+    "publication": {
+      "graphKey": "{\"owners\":[{\"sectionId\":\"s1\",\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"},{\"sectionId\":\"s3\",\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}],\"slices\":[{\"id\":\"s1\",\"type\":\"section\",\"uses\":[\"red:red_1:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"}]},{\"id\":\"s3\",\"type\":\"global-section\",\"uses\":[\"red:red_9:red_output\",\"red:red_9:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}]}]}",
+      "slices": [],
+      "portAttachments": [],
+      "eventBindings": [],
+      "globalOwnerSectionId": null,
+      "connections": [
+        "a::",
+        "x::",
+        "y::"
+      ],
+      "requestId": 2,
+      "revision": {
+        "sessionId": "e8784da0-3131-4b6e-9fae-d9ae4b6b2530",
+        "requestId": 2,
+        "generation": 1,
+        "scope": "project",
+        "sectionId": "s3",
+        "sourceRevision": "[{\"id\":\"s1\",\"type\":\"section\",\"scheme\":\"constant a = new Constant({\\n  enabled: true,\\n  red_output: red_1,\\n  signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]\\n})\",\"blocks\":[],\"scenario\":{\"source\":\"\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[{\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"}]},{\"id\":\"s3\",\"type\":\"global-section\",\"scheme\":\"constant x = new Constant({\\n  enabled: true,\\n  red_output: red_9,\\n  signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]\\n})\\n\\nconstant y = new Constant({\\n  enabled: true,\\n  red_output: red_9,\\n  signals: [{ signal: Signal.Signals.signal_A, constant: 2 }]\\n})\",\"blocks\":[],\"scenario\":{\"source\":\"\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[{\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}]}]",
+        "treeRevision": "[{\"id\":\"s1\",\"name\":\"A\",\"path\":\"A\"},{\"id\":\"s3\",\"name\":\"Global\",\"path\":\"Global\"}]",
+        "dependencyRevision": "1\u0000s3\u0000[{\"id\":\"s1\",\"name\":\"A\",\"path\":\"A\"},{\"id\":\"s3\",\"name\":\"Global\",\"path\":\"Global\"}]",
+        "graphKey": "{\"owners\":[{\"sectionId\":\"s1\",\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"},{\"sectionId\":\"s3\",\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}],\"slices\":[{\"id\":\"s1\",\"type\":\"section\",\"uses\":[\"red:red_1:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"}]},{\"id\":\"s3\",\"type\":\"global-section\",\"uses\":[\"red:red_9:red_output\",\"red:red_9:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}]}]}"
+      }
+    },
+    "documentState": null,
+    "blocks": 2,
+    "inspectCount": 2,
+    "lastInspect": {
+      "at": 1798003445637,
+      "kind": "inspect-project",
+      "id": "382f0612-b6cf-4ea9-9224-b35cd4f518b6",
+      "revision": "[{\"id\":\"s1\",\"type\":\"section\",\"scheme\":\"constant a = new Constant({\\n  enabled: true,\\n  red_output: red_1,\\n  signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]\\n})\",\"blocks\":[],\"scenario\":{\"source\":\"\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[{\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"}]},{\"id\":\"s3\",\"type\":\"global-section\",\"scheme\":\"constant x = new Constant({\\n  enabled: true,\\n  red_output: red_9,\\n  signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]\\n})\\n\\nconstant y = new Constant({\\n  enabled: true,\\n  red_output: red_9,\\n  signals: [{ signal: Signal.Signals.signal_A, constant: 2 }]\\n})\",\"blocks\":[],\"scenario\":{\"source\":\"\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[{\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}]}]",
+      "generation": 0,
+      "workerIndex": 0,
+      "text": null,
+      "sectionId": null
+    },
+    "checking": "error"
+  }
+}
+{
+  "beforeRelease": {
+    "ready": false,
+    "accepted": "{\"owners\":[{\"sectionId\":\"s1\",\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"},{\"sectionId\":\"s3\",\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}],\"slices\":[{\"id\":\"s1\",\"type\":\"section\",\"uses\":[\"red:red_1:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"}]},{\"id\":\"s3\",\"type\":\"global-section\",\"uses\":[\"red:red_9:red_output\",\"red:red_9:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}]}]}\u0000[{\"id\":\"s1\",\"type\":\"section\",\"scheme\":\"constant a = new Constant({\\n  enabled: true,\\n  red_output: red_1,\\n  signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]\\n})\",\"blocks\":[],\"scenario\":{\"source\":\"\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[{\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"}]},{\"id\":\"s3\",\"type\":\"global-section\",\"scheme\":\"constant x = new Constant({\\n  enabled: true,\\n  red_output: red_9,\\n  signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]\\n})\\n\\nconstant y = new Constant({\\n  enabled: true,\\n  red_output: red_9,\\n  signals: [{ signal: Signal.Signals.signal_A, constant: 2 }]\\n})\",\"blocks\":[],\"scenario\":{\"source\":\"\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[{\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}]}]",
+    "pendingTopology": true,
+    "pendingBridge": true,
+    "telemetry": {
+      "heavyDueAt": null,
+      "heavyTimerPending": false,
+      "publishedGraphKey": "{\"owners\":[{\"sectionId\":\"s1\",\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"},{\"sectionId\":\"s3\",\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}],\"slices\":[{\"id\":\"s1\",\"type\":\"section\",\"uses\":[\"red:red_1:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"}]},{\"id\":\"s3\",\"type\":\"global-section\",\"uses\":[\"red:red_1:red_output\",\"red:red_9:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}]}]}",
+      "publishedSectionId": "s3",
+      "activeSectionId": null,
+      "disposed": false,
+      "latestHeavyRequestId": 3
+    },
+    "journal": {
+      "mode": "debounced",
+      "debounceMs": 1000,
+      "requests": [
+        {
+          "requestId": 1,
+          "graphKey": "{\"owners\":[{\"sectionId\":\"s1\",\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"},{\"sectionId\":\"s3\",\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}],\"slices\":[{\"id\":\"s1\",\"type\":\"section\",\"uses\":[\"red:red_1:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"}]},{\"id\":\"s3\",\"type\":\"global-section\",\"uses\":[\"red:red_9:red_output\",\"red:red_9:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}]}]}",
+          "acceptedAt": 1798003445634
+        },
+        {
+          "requestId": 2,
+          "graphKey": "{\"owners\":[{\"sectionId\":\"s1\",\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"},{\"sectionId\":\"s3\",\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}],\"slices\":[{\"id\":\"s1\",\"type\":\"section\",\"uses\":[\"red:red_1:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"}]},{\"id\":\"s3\",\"type\":\"global-section\",\"uses\":[\"red:red_9:red_output\",\"red:red_9:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}]}]}",
+          "acceptedAt": 1798003445647
+        }
+      ]
+    },
+    "publication": {
+      "graphKey": "{\"owners\":[{\"sectionId\":\"s1\",\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"},{\"sectionId\":\"s3\",\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}],\"slices\":[{\"id\":\"s1\",\"type\":\"section\",\"uses\":[\"red:red_1:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"}]},{\"id\":\"s3\",\"type\":\"global-section\",\"uses\":[\"red:red_9:red_output\",\"red:red_9:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}]}]}",
+      "slices": [],
+      "portAttachments": [],
+      "eventBindings": [],
+      "globalOwnerSectionId": null,
+      "connections": [
+        "a::",
+        "x::",
+        "y::"
+      ],
+      "requestId": 2,
+      "revision": {
+        "sessionId": "e8784da0-3131-4b6e-9fae-d9ae4b6b2530",
+        "requestId": 2,
+        "generation": 1,
+        "scope": "project",
+        "sectionId": "s3",
+        "sourceRevision": "[{\"id\":\"s1\",\"type\":\"section\",\"scheme\":\"constant a = new Constant({\\n  enabled: true,\\n  red_output: red_1,\\n  signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]\\n})\",\"blocks\":[],\"scenario\":{\"source\":\"\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[{\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"}]},{\"id\":\"s3\",\"type\":\"global-section\",\"scheme\":\"constant x = new Constant({\\n  enabled: true,\\n  red_output: red_9,\\n  signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]\\n})\\n\\nconstant y = new Constant({\\n  enabled: true,\\n  red_output: red_9,\\n  signals: [{ signal: Signal.Signals.signal_A, constant: 2 }]\\n})\",\"blocks\":[],\"scenario\":{\"source\":\"\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[{\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}]}]",
+        "treeRevision": "[{\"id\":\"s1\",\"name\":\"A\",\"path\":\"A\"},{\"id\":\"s3\",\"name\":\"Global\",\"path\":\"Global\"}]",
+        "dependencyRevision": "1\u0000s3\u0000[{\"id\":\"s1\",\"name\":\"A\",\"path\":\"A\"},{\"id\":\"s3\",\"name\":\"Global\",\"path\":\"Global\"}]",
+        "graphKey": "{\"owners\":[{\"sectionId\":\"s1\",\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"},{\"sectionId\":\"s3\",\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}],\"slices\":[{\"id\":\"s1\",\"type\":\"section\",\"uses\":[\"red:red_1:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"}]},{\"id\":\"s3\",\"type\":\"global-section\",\"uses\":[\"red:red_9:red_output\",\"red:red_9:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}]}]}"
+      }
+    },
+    "documentState": null,
+    "blocks": 2,
+    "inspectCount": 2,
+    "lastInspect": {
+      "at": 1798003445637,
+      "kind": "inspect-project",
+      "id": "382f0612-b6cf-4ea9-9224-b35cd4f518b6",
+      "revision": "[{\"id\":\"s1\",\"type\":\"section\",\"scheme\":\"constant a = new Constant({\\n  enabled: true,\\n  red_output: red_1,\\n  signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]\\n})\",\"blocks\":[],\"scenario\":{\"source\":\"\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[{\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"}]},{\"id\":\"s3\",\"type\":\"global-section\",\"scheme\":\"constant x = new Constant({\\n  enabled: true,\\n  red_output: red_9,\\n  signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]\\n})\\n\\nconstant y = new Constant({\\n  enabled: true,\\n  red_output: red_9,\\n  signals: [{ signal: Signal.Signals.signal_A, constant: 2 }]\\n})\",\"blocks\":[],\"scenario\":{\"source\":\"\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[{\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}]}]",
+      "generation": 0,
+      "workerIndex": 0,
+      "text": null,
+      "sectionId": null
+    },
+    "checking": "error"
+  },
+  "after": {
+    "ready": false,
+    "accepted": "{\"owners\":[{\"sectionId\":\"s1\",\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"},{\"sectionId\":\"s3\",\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}],\"slices\":[{\"id\":\"s1\",\"type\":\"section\",\"uses\":[\"red:red_1:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"}]},{\"id\":\"s3\",\"type\":\"global-section\",\"uses\":[\"red:red_9:red_output\",\"red:red_9:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}]}]}\u0000[{\"id\":\"s1\",\"type\":\"section\",\"scheme\":\"constant a = new Constant({\\n  enabled: true,\\n  red_output: red_1,\\n  signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]\\n})\",\"blocks\":[],\"scenario\":{\"source\":\"\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[{\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"}]},{\"id\":\"s3\",\"type\":\"global-section\",\"scheme\":\"constant x = new Constant({\\n  enabled: true,\\n  red_output: red_9,\\n  signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]\\n})\\n\\nconstant y = new Constant({\\n  enabled: true,\\n  red_output: red_9,\\n  signals: [{ signal: Signal.Signals.signal_A, constant: 2 }]\\n})\",\"blocks\":[],\"scenario\":{\"source\":\"\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[{\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}]}]",
+    "pendingTopology": false,
+    "pendingBridge": false,
+    "telemetry": {
+      "heavyDueAt": null,
+      "heavyTimerPending": false,
+      "publishedGraphKey": "{\"owners\":[{\"sectionId\":\"s1\",\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"},{\"sectionId\":\"s3\",\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}],\"slices\":[{\"id\":\"s1\",\"type\":\"section\",\"uses\":[\"red:red_1:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"}]},{\"id\":\"s3\",\"type\":\"global-section\",\"uses\":[\"red:red_1:red_output\",\"red:red_9:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}]}]}",
+      "publishedSectionId": "s3",
+      "activeSectionId": null,
+      "disposed": false,
+      "latestHeavyRequestId": 3
+    },
+    "journal": {
+      "mode": "debounced",
+      "debounceMs": 1000,
+      "requests": [
+        {
+          "requestId": 1,
+          "graphKey": "{\"owners\":[{\"sectionId\":\"s1\",\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"},{\"sectionId\":\"s3\",\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}],\"slices\":[{\"id\":\"s1\",\"type\":\"section\",\"uses\":[\"red:red_1:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"}]},{\"id\":\"s3\",\"type\":\"global-section\",\"uses\":[\"red:red_9:red_output\",\"red:red_9:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}]}]}",
+          "acceptedAt": 1798003445634
+        },
+        {
+          "requestId": 2,
+          "graphKey": "{\"owners\":[{\"sectionId\":\"s1\",\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"},{\"sectionId\":\"s3\",\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}],\"slices\":[{\"id\":\"s1\",\"type\":\"section\",\"uses\":[\"red:red_1:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"}]},{\"id\":\"s3\",\"type\":\"global-section\",\"uses\":[\"red:red_9:red_output\",\"red:red_9:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}]}]}",
+          "acceptedAt": 1798003445647
+        }
+      ]
+    },
+    "publication": {
+      "graphKey": "{\"owners\":[{\"sectionId\":\"s1\",\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"},{\"sectionId\":\"s3\",\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}],\"slices\":[{\"id\":\"s1\",\"type\":\"section\",\"uses\":[\"red:red_1:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"}]},{\"id\":\"s3\",\"type\":\"global-section\",\"uses\":[\"red:red_9:red_output\",\"red:red_9:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}]}]}",
+      "slices": [],
+      "portAttachments": [],
+      "eventBindings": [],
+      "globalOwnerSectionId": null,
+      "connections": [
+        "a::",
+        "x::",
+        "y::"
+      ],
+      "requestId": 2,
+      "revision": {
+        "sessionId": "e8784da0-3131-4b6e-9fae-d9ae4b6b2530",
+        "requestId": 2,
+        "generation": 1,
+        "scope": "project",
+        "sectionId": "s3",
+        "sourceRevision": "[{\"id\":\"s1\",\"type\":\"section\",\"scheme\":\"constant a = new Constant({\\n  enabled: true,\\n  red_output: red_1,\\n  signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]\\n})\",\"blocks\":[],\"scenario\":{\"source\":\"\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[{\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"}]},{\"id\":\"s3\",\"type\":\"global-section\",\"scheme\":\"constant x = new Constant({\\n  enabled: true,\\n  red_output: red_9,\\n  signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]\\n})\\n\\nconstant y = new Constant({\\n  enabled: true,\\n  red_output: red_9,\\n  signals: [{ signal: Signal.Signals.signal_A, constant: 2 }]\\n})\",\"blocks\":[],\"scenario\":{\"source\":\"\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[{\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}]}]",
+        "treeRevision": "[{\"id\":\"s1\",\"name\":\"A\",\"path\":\"A\"},{\"id\":\"s3\",\"name\":\"Global\",\"path\":\"Global\"}]",
+        "dependencyRevision": "1\u0000s3\u0000[{\"id\":\"s1\",\"name\":\"A\",\"path\":\"A\"},{\"id\":\"s3\",\"name\":\"Global\",\"path\":\"Global\"}]",
+        "graphKey": "{\"owners\":[{\"sectionId\":\"s1\",\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"},{\"sectionId\":\"s3\",\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}],\"slices\":[{\"id\":\"s1\",\"type\":\"section\",\"uses\":[\"red:red_1:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"}]},{\"id\":\"s3\",\"type\":\"global-section\",\"uses\":[\"red:red_9:red_output\",\"red:red_9:red_output\"],\"bindings\":[],\"networks\":[{\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}]}]}"
+      }
+    },
+    "documentState": null,
+    "blocks": 2,
+    "inspectCount": 2,
+    "lastInspect": {
+      "at": 1798003445637,
+      "kind": "inspect-project",
+      "id": "382f0612-b6cf-4ea9-9224-b35cd4f518b6",
+      "revision": "[{\"id\":\"s1\",\"type\":\"section\",\"scheme\":\"constant a = new Constant({\\n  enabled: true,\\n  red_output: red_1,\\n  signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]\\n})\",\"blocks\":[],\"scenario\":{\"source\":\"\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[{\"name\":\"red_1\",\"color\":\"red\",\"ownerSectionId\":\"s1\"}]},{\"id\":\"s3\",\"type\":\"global-section\",\"scheme\":\"constant x = new Constant({\\n  enabled: true,\\n  red_output: red_9,\\n  signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]\\n})\\n\\nconstant y = new Constant({\\n  enabled: true,\\n  red_output: red_9,\\n  signals: [{ signal: Signal.Signals.signal_A, constant: 2 }]\\n})\",\"blocks\":[],\"scenario\":{\"source\":\"\",\"everyTick\":true,\"inputChanged\":false,\"stateText\":\"{}\",\"timeoutMs\":\"1000\"},\"networks\":[{\"name\":\"red_9\",\"color\":\"red\",\"ownerSectionId\":\"s3\"}]}]",
+      "generation": 0,
+      "workerIndex": 0,
+      "text": null,
+      "sectionId": null
+    },
+    "checking": "error"
+  }
+}

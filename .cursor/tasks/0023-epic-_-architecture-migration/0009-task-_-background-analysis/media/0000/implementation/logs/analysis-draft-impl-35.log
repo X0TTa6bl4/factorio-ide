@@ -1,0 +1,48 @@
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✔ реестр 0002 — analysis-draft.test.mjs в области network-panel (207.230042ms)
+✔ BG-DRAFT.01 — пробел и порт на границах таймеров (885.584917ms)
+✖ BG-DRAFT.02 — запись с реальным Worker (396.566375ms)
+✔ BG-DRAFT.03 — смена владельца сети при pending (718.744667ms)
+✖ BG-DRAFT.04 — pagehide, :recovery и полный слот (22366.098927ms)
+✖ BG-DRAFT.05 — задержка записи и конфликт хранения (2488.449001ms)
+✔ BG-DRAFT.06 — экспорт до и после готовности снимка (3503.667335ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 4
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 30987.765847
+
+✖ failing tests:
+
+test at test/integration/analysis-draft.test.mjs:324:1
+✖ BG-DRAFT.02 — запись с реальным Worker (396.566375ms)
+  Error: BG-DRAFT.02 r/v: v storage не совпала с журналом записи: {"storedV":2,"journalV":null}
+      at assertDraftStorageLinksInputRevision (file:///workspace/test/fixtures/analysis-draft/observe.mjs:486:11)
+      at TestContext.<anonymous> (file:///workspace/test/integration/analysis-draft.test.mjs:372:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/analysis-draft.test.mjs:499:1
+✖ BG-DRAFT.04 — pagehide, :recovery и полный слот (22366.098927ms)
+  page.waitForFunction: Timeout 20000ms exceeded.
+      at waitForPackagingOutbound (/workspace/test/fixtures/analysis-draft/packaging.mjs:15:14)
+      at TestContext.<anonymous> (/workspace/test/integration/analysis-draft.test.mjs:624:24) {
+    name: 'TimeoutError'
+  }
+
+test at test/integration/analysis-draft.test.mjs:696:1
+✖ BG-DRAFT.05 — задержка записи и конфликт хранения (2488.449001ms)
+  AssertionError [ERR_ASSERTION]: 05г: writer записал :recovery
+      at TestContext.<anonymous> (file:///workspace/test/integration/analysis-draft.test.mjs:787:12)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

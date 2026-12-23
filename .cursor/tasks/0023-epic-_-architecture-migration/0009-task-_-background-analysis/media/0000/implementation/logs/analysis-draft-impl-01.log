@@ -1,0 +1,73 @@
+f-logic: лимит запуска 300 с, затем до 10 с на остановку
+✔ реестр 0002 — analysis-draft.test.mjs в области network-panel (152.820209ms)
+✖ BG-DRAFT.01 — пробел и порт на границах таймеров (394.753501ms)
+✖ BG-DRAFT.02 — запись с реальным Worker (393.438042ms)
+✖ BG-DRAFT.03 — смена владельца сети при pending (422.103917ms)
+✖ BG-DRAFT.04 — pagehide, :recovery и полный слот (20370.743926ms)
+✖ BG-DRAFT.05 — задержка записи и конфликт хранения (3185.197751ms)
+✔ BG-DRAFT.06 — экспорт до и после готовности снимка (3567.031668ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 2
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 28828.879221
+
+✖ failing tests:
+
+test at test/integration/analysis-draft.test.mjs:222:1
+✖ BG-DRAFT.01 — пробел и порт на границах таймеров (394.753501ms)
+  Error: 400 мс пробел: fullTreeScans +2 > 0
+      at assertMainFullTreeScansUnchanged (file:///workspace/test/fixtures/analysis-draft/observe.mjs:524:11)
+      at TestContext.<anonymous> (file:///workspace/test/integration/analysis-draft.test.mjs:257:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/analysis-draft.test.mjs:324:1
+✖ BG-DRAFT.02 — запись с реальным Worker (393.438042ms)
+  Error: autosave flush: fullTreeScans +3 > 0
+      at assertMainPathWithinBudget (file:///workspace/test/fixtures/analysis-draft/observe.mjs:571:13)
+      at TestContext.<anonymous> (file:///workspace/test/integration/analysis-draft.test.mjs:386:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/analysis-draft.test.mjs:438:1
+✖ BG-DRAFT.03 — смена владельца сети при pending (422.103917ms)
+  Error: pending: текст не совпал с вводом: {"expectedHead":"constant x = new Constant({\n  enabled: true,\n  red_output: red_1,\n  signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]\n})\n\nconstant y = new Constant({\n","storedHead":"constant x = new Constant({\n  enabled: true,\n  red_output: red_9,\n  signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]\n})\n\nconstant y = new Constant({\n","revision":1}
+      at assertStoredSchemeMatchesInput (file:///workspace/test/fixtures/analysis-draft/observe.mjs:438:11)
+      at TestContext.<anonymous> (file:///workspace/test/integration/analysis-draft.test.mjs:461:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/analysis-draft.test.mjs:499:1
+✖ BG-DRAFT.04 — pagehide, :recovery и полный слот (20370.743926ms)
+  page.waitForFunction: Timeout 20000ms exceeded.
+      at waitForPackagingOutbound (/workspace/test/fixtures/analysis-draft/packaging.mjs:15:14)
+      at TestContext.<anonymous> (/workspace/test/integration/analysis-draft.test.mjs:517:33) {
+    name: 'TimeoutError'
+  }
+
+test at test/integration/analysis-draft.test.mjs:696:1
+✖ BG-DRAFT.05 — задержка записи и конфликт хранения (3185.197751ms)
+  AssertionError [ERR_ASSERTION]: 05г: при той же v накладывается текст recovery
+  + actual - expected
+  
+    'constant a = new Constant({\n' +
+      '  enabled: true,\n' +
+  +   '  red_output: red_1,\n' +
+  -   '  red_output: red_,\n' +
+      '  signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]\n' +
+      '})'
+  
+      at TestContext.<anonymous> (file:///workspace/test/integration/analysis-draft.test.mjs:803:12)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'constant a = new Constant({\n  enabled: true,\n  red_output: red_1,\n  signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]\n})',
+    expected: 'constant a = new Constant({\n  enabled: true,\n  red_output: red_,\n  signals: [{ signal: Signal.Signals.signal_A, constant: 1 }]\n})',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

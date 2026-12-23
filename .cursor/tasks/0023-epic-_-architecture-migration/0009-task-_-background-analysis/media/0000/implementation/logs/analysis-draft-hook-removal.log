@@ -1,0 +1,38 @@
+f-logic: лимит запуска 900 с, затем до 10 с на остановку
+✔ реестр 0002 — analysis-draft.test.mjs в области network-panel (252.987709ms)
+✔ BG-DRAFT.01 — пробел и порт на границах таймеров (1217.1715ms)
+✖ BG-DRAFT.02 — запись с реальным Worker (693.651ms)
+✔ BG-DRAFT.03 — смена владельца сети при pending (748.105375ms)
+✔ BG-DRAFT.04 — pagehide, :recovery и полный слот (3453.08546ms)
+✔ BG-DRAFT.05 — задержка записи и конфликт хранения (6212.892044ms)
+✔ BG-DRAFT.06 — экспорт до и после готовности снимка (3520.78546ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 6
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16538.577174
+
+✖ failing tests:
+
+test at test/integration/analysis-draft.test.mjs:324:1
+✖ BG-DRAFT.02 — запись с реальным Worker (693.651ms)
+  AssertionError [ERR_ASSERTION]: та же сохранённая v
+  
+  3 !== 2
+  
+      at TestContext.<anonymous> (file:///workspace/test/integration/analysis-draft.test.mjs:412:12)
+      at runNextTicks (node:internal/process/task_queues:65:5)
+      at process.processImmediate (node:internal/timers:453:9)
+      at process.callbackTrampoline (node:internal/async_hooks:130:17)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 3,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
