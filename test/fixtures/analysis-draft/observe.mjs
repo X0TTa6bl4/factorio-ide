@@ -1,6 +1,6 @@
 /** Наблюдение записи черновика и тяжёлого анализа без доступа к памяти редактора. */
 
-import { draftStorageKey } from "./draft-storage-key.mjs";
+import { draftRecoveryStorageKey, draftStorageKey } from "./draft-storage-key.mjs";
 import { BUDGET_COUNTER_KEYS } from "../analysis-budget/expected.mjs";
 import { CONFIGURE_PATH } from "./expected.mjs";
 
@@ -17,12 +17,16 @@ export function draftObserveInitScript() {
     inputRevisionTargets: [],
     workbenchRevisions: [],
     editorRevisions: [],
+    pagehideEvents: [],
   };
+  window.addEventListener("pagehide", () => {
+    window.__flDraftObserve.pagehideEvents.push({ at: Date.now() });
+  }, true);
   const keyPrefix = "f-logic.draft.v1:";
   const storage = window.localStorage;
   const originalSet = storage.setItem.bind(storage);
   storage.setItem = (key, value) => {
-    if (typeof key === "string" && key.startsWith(keyPrefix)) {
+    if (typeof key === "string" && key.startsWith(keyPrefix) && !key.endsWith(":input-revision")) {
       let revision = null;
       try {
         revision = JSON.parse(String(value)).revision ?? null;
@@ -60,8 +64,10 @@ export function draftObserveInitScript() {
       const editorRevision = (statusRev != null && statusRev !== "" ? statusRev : null)
         ?? window.__flDraftObserve.editorRevisions.at(-1)?.revision
         ?? outboundRevision;
+      const lastPagehide = window.__flDraftObserve.pagehideEvents.at(-1)?.at ?? null;
+      const now = Date.now();
       const attempt = {
-        at: Date.now(),
+        at: now,
         session: window.__analysisEditorBridge?.readAcceptedRevision?.() ?? null,
         section: active,
         r: editorRevision,
@@ -70,6 +76,7 @@ export function draftObserveInitScript() {
         vAfter: revision,
         schemeBefore,
         schemeAfter: scheme,
+        source: lastPagehide != null && now - lastPagehide <= 500 ? "pagehide" : "autosave",
       };
       window.__flDraftObserve.writeAttempts.push(attempt);
       window.__flDraftObserve.writes.push({
@@ -118,7 +125,7 @@ export function draftObserveInitScript() {
     if (ms >= 350 && ms <= 450) {
       window.__flDraftObserve.flushStarts.push({ at: clockArmed ? fakeNow : Date.now(), delayMs: ms });
     }
-    if (!clockArmed) {
+    if (!clockArmed || ms < 200) {
       return scheduleNative(handler, delay, ...args);
     }
     const id = nextTimerId++;
@@ -269,6 +276,27 @@ export async function releaseHeldDraftWrite(page) {
 
 export async function readHeldDraftWrite(page) {
   return page.evaluate(() => window.__flDraftHold?.held ?? null);
+}
+
+export async function readStoredRecovery(page, pathname = CONFIGURE_PATH) {
+  const key = draftRecoveryStorageKey(pathname);
+  return page.evaluate((storageKey) => {
+    const raw = localStorage.getItem(storageKey);
+    if (!raw) return null;
+    try {
+      return JSON.parse(raw);
+    } catch {
+      return { corrupt: true, raw: raw.slice(0, 200) };
+    }
+  }, key);
+}
+
+export async function assertRecoveryKeyAbsent(page, pathname = CONFIGURE_PATH, label = "recovery") {
+  const key = draftRecoveryStorageKey(pathname);
+  const present = await page.evaluate((storageKey) => localStorage.getItem(storageKey) != null, key);
+  if (present) {
+    throw new Error(`${label}: ключ :recovery не должен существовать (${key})`);
+  }
 }
 
 export async function readStoredDraft(page, pathname = CONFIGURE_PATH) {
@@ -494,6 +522,26 @@ export function assertMainFullTreeScansUnchanged(beforeMain, afterMain, label = 
   }
   if ((delta ?? 0) !== 0) {
     throw new Error(`${label}: fullTreeScans +${delta} > 0`);
+  }
+}
+
+export function assertMainBudgetZeroWindow(beforeMain, afterMain, label) {
+  for (const key of BUDGET_COUNTER_KEYS) {
+    const { delta, connected } = counterDelta(beforeMain, afterMain, key);
+    if (!connected) {
+      throw new Error(`${label}: датчик ${key} не подключён`);
+    }
+    if ((delta ?? 0) !== 0) {
+      throw new Error(`${label}: ${key} +${delta} > 0`);
+    }
+  }
+}
+
+export function assertLastWriteSource(observe, source, label = "запись") {
+  const attempts = observe?.writeAttempts ?? [];
+  const last = attempts.filter((row) => !String(row.key ?? "").endsWith(":recovery")).at(-1);
+  if (!last || last.source !== source) {
+    throw new Error(`${label}: ожидали source=${source}, получили ${JSON.stringify(last)}`);
   }
 }
 

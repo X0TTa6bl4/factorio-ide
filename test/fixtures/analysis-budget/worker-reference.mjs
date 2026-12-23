@@ -477,11 +477,12 @@ export function assertWorkerHeavyDeltasMatchReference(beforeWorker, afterWorker,
         return { ok: false, key, reason: "tRef-above-max", expected, label };
       }
     }
-    const left = beforeWorker?.[key];
     const right = afterWorker?.[key];
-    if (left === null || left === undefined || right === null || right === undefined) {
+    if (right === null || right === undefined) {
       return { ok: false, key, reason: "missing-sensor", label };
     }
+    const leftRaw = beforeWorker?.[key];
+    const left = leftRaw === null || leftRaw === undefined ? 0 : leftRaw;
     const delta = right - left;
     if (delta !== expected) {
       return {

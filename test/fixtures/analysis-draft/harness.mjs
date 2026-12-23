@@ -342,3 +342,26 @@ export async function readWorkerHeavyStarts(page) {
     return outbound.filter((row) => row.kind === "inspect-project");
   });
 }
+
+export { readPackagingOutbound as readWorkerDraftPackagingOutbound, waitForPackagingOutbound as waitForDraftPackagingOutbound } from "./packaging.mjs";
+
+export async function dispatchPagehide(page) {
+  await page.evaluate(() => {
+    window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: false }));
+  });
+}
+
+/** Блокировать только запись :recovery (BG-DRAFT.04c). */
+export async function installRecoveryWriteFailure(context) {
+  await context.addInitScript(() => {
+    if (window.__flRecoveryWriteGuard) return;
+    window.__flRecoveryWriteGuard = true;
+    const original = localStorage.setItem.bind(localStorage);
+    localStorage.setItem = (key, value) => {
+      if (typeof key === "string" && key.endsWith(":recovery")) {
+        throw new DOMException("QuotaExceededError", "QuotaExceededError");
+      }
+      return original(key, value);
+    };
+  });
+}

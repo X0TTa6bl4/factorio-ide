@@ -14,6 +14,11 @@ import { layoutStorageKey } from "../../pages/configure/panel-state.js";
 import { pristineScenario } from "../../pages/event/defaults.js";
 import { APP_DIALOG_OPEN, cancelAppDialog, confirmAppDialog, followEditorLink } from "./app-dialog-helpers.mjs";
 import { fastAnalysisInitScript } from "./fast-analysis-hooks.mjs";
+import { draftRecoveryStorageKey } from "../fixtures/analysis-draft/draft-storage-key.mjs";
+import { armDraftClock } from "../fixtures/analysis-draft/observe.mjs";
+import { installDraftObserve } from "../fixtures/analysis-draft/harness.mjs";
+import { installWorkerMessageProbe } from "../fixtures/analysis-worker/harness.mjs";
+import { installWorkerTransportGate } from "../fixtures/analysis-worker/transport-gate.mjs";
 
 const require = createRequire(process.env.F_LOGIC_DEV_PACKAGE ?? "/opt/f-logic-dev/package.json");
 const { chromium } = require("playwright");
@@ -210,9 +215,22 @@ test("сохранённый стенд событий не спрашивает
 
 test("уход до задержки, очистка и вторичная страница не воскрешают черновик", { timeout: 180_000 }, async () => {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  await installDraftObserve(context);
+  await installWorkerMessageProbe(context);
+  await installWorkerTransportGate(context);
   try {
     const { page, errors } = await openEditor(context, "/");
+    await page.locator("#document").fill(CONFIGURATION_EXAMPLE);
+    await page.waitForFunction(
+      ({ key, marker }) => localStorage.getItem(key)?.includes(marker),
+      { key: draftStorageKey("/"), marker: "signal_clock" },
+      { timeout: 45_000 },
+    );
+    const baselineFull = await stored(page, "/");
+    assert.ok(baselineFull, "есть исходный полный черновик перед ранним уходом");
+    await armDraftClock(page);
     await page.evaluate(() => {
+      globalThis.__flWorkerTransportGate?.setHoldDraftPackaging?.(true);
       const original = window.setTimeout.bind(window);
       window.setTimeout = (fn, delay, ...args) => original(fn, Math.max(Number(delay) || 0, 8000), ...args);
     });
@@ -220,7 +238,11 @@ test("уход до задержки, очистка и вторичная ст�
     await page.locator("[data-topbar-menu] summary").click();
     await page.getByRole("link", { name: "Документация" }).click();
     await page.waitForSelector("#start, h1");
-    assert.match(await stored(page, "/pages/docs/"), /left-early/);
+    const fullSlot = await page.evaluate((key) => localStorage.getItem(key), draftStorageKey("/"));
+    const recoverySlot = await page.evaluate((key) => localStorage.getItem(key), draftRecoveryStorageKey("/"));
+    assert.equal(fullSlot, baselineFull, "ранний уход: полный слот не перезаписан");
+    assert.doesNotMatch(String(fullSlot ?? ""), /left-early/u);
+    assert.match(String(recoverySlot ?? ""), /left-early/u, "ранний уход: :recovery с текстом");
     await page.goBack();
     await page.locator("#document").waitFor();
     assert.equal(await page.locator("#document").inputValue(), "left-early");

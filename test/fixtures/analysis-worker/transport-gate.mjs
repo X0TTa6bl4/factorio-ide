@@ -7,7 +7,10 @@ export async function installWorkerTransportGate(context) {
     const heldDeliveries = [];
     const workerRefs = [];
     let holdInspectProjectResults = false;
+    let inspectHoldLatch = false;
     let holdCheckSectionResults = 0;
+    let holdDraftPackagingResults = false;
+    const packagingRequestIds = new Set();
     let bypassHold = false;
     let lastInspectResult = null;
     let lastInspectRejectedAt = 0;
@@ -18,6 +21,16 @@ export async function installWorkerTransportGate(context) {
 
     function isCheckResult(data) {
       return data?.kind === "result" && data?.checked != null && data?.inspected == null;
+    }
+
+    function isPackagingOutbound(message) {
+      return message?.kind === "pack-draft";
+    }
+
+    function isPackagingResult(data) {
+      if (data?.kind !== "result" || isInspectResult(data) || isCheckResult(data)) return false;
+      const id = data?.id ?? null;
+      return id != null && packagingRequestIds.has(id);
     }
 
     const OrigWorker = globalThis.Worker;
@@ -34,6 +47,9 @@ export async function installWorkerTransportGate(context) {
             const revision = typeof revisionPayload === "object" && revisionPayload !== null
               ? (revisionPayload.sourceRevision ?? revisionPayload.dependencyRevision ?? null)
               : revisionPayload ?? message.envelope?.sourceRevision ?? null;
+            if (isPackagingOutbound(message) && message.id != null) {
+              packagingRequestIds.add(message.id);
+            }
             outbound.push({
               at: Date.now(),
               kind,
@@ -70,6 +86,39 @@ export async function installWorkerTransportGate(context) {
           if (type !== "message") return nativeAdd(type, listener, options);
           const wrapped = (event) => {
             const data = event.data;
+            const heavyHeld = !bypassHold
+              && holdInspectProjectResults
+              && isInspectResult(data);
+            const checkHeld = !bypassHold
+              && holdCheckSectionResults > 0
+              && isCheckResult(data);
+            const packagingHeld = !bypassHold
+              && holdDraftPackagingResults
+              && isPackagingResult(data);
+            if (heavyHeld || checkHeld || packagingHeld) {
+              heldDeliveries.push({
+                workerRef,
+                listener: wrapped,
+                event,
+                at: Date.now(),
+                kind: heavyHeld ? "inspect-project" : (checkHeld ? "check-section" : "draft-packaging"),
+                id: data?.id ?? null,
+              });
+              if (checkHeld) holdCheckSectionResults -= 1;
+              if (!heavyHeld && !checkHeld && data && typeof data === "object") {
+                inbound.push({
+                  at: Date.now(),
+                  kind: data.kind ?? null,
+                  id: data.id ?? null,
+                  inspected: Boolean(data.inspected),
+                  checked: Boolean(data.checked),
+                  revision: data.revision ?? data.envelope?.sourceRevision ?? null,
+                  generation: data.generation ?? data.envelope?.generation ?? null,
+                  workerIndex: workerRefs.indexOf(workerRef),
+                });
+              }
+              return;
+            }
             if (data && typeof data === "object") {
               inbound.push({
                 at: Date.now(),
@@ -81,24 +130,6 @@ export async function installWorkerTransportGate(context) {
                 generation: data.generation ?? data.envelope?.generation ?? null,
                 workerIndex: workerRefs.indexOf(workerRef),
               });
-            }
-            const heavyHeld = !bypassHold
-              && holdInspectProjectResults
-              && isInspectResult(data);
-            const checkHeld = !bypassHold
-              && holdCheckSectionResults > 0
-              && isCheckResult(data);
-            if (heavyHeld || checkHeld) {
-              heldDeliveries.push({
-                workerRef,
-                listener: wrapped,
-                event,
-                at: Date.now(),
-                kind: heavyHeld ? "inspect-project" : "check-section",
-                id: data?.id ?? null,
-              });
-              if (checkHeld) holdCheckSectionResults -= 1;
-              return;
             }
             if (isInspectResult(data)) {
               lastInspectResult = structuredClone(data);
@@ -114,9 +145,24 @@ export async function installWorkerTransportGate(context) {
     globalThis.__flWorkerTransportGate = {
       setHoldInspectProject(enabled) {
         holdInspectProjectResults = Boolean(enabled);
+        if (holdInspectProjectResults) inspectHoldLatch = true;
+      },
+      peekInspectHoldLatch() {
+        return inspectHoldLatch;
+      },
+      consumeInspectHoldLatch() {
+        const latched = inspectHoldLatch;
+        inspectHoldLatch = false;
+        return latched;
       },
       setHoldCheckSection(count) {
         holdCheckSectionResults = Number(count) || 0;
+      },
+      setHoldDraftPackaging(enabled) {
+        holdDraftPackagingResults = Boolean(enabled);
+      },
+      isHoldDraftPackaging() {
+        return holdDraftPackagingResults;
       },
       releaseHeld() {
         const batch = heldDeliveries.splice(0);

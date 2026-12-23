@@ -11,3 +11,7 @@ export function deploymentId(pathname) {
 export function draftStorageKey(pathname, slot = "workbench") {
   return `f-logic.draft.v1:${deploymentId(pathname)}:${slot}`;
 }
+
+export function draftRecoveryStorageKey(pathname, slot = "workbench") {
+  return `${draftStorageKey(pathname, slot)}:recovery`;
+}
