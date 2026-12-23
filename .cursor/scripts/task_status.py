@@ -11,6 +11,7 @@ from pathlib import Path
 _SCRIPT_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(_SCRIPT_DIR))
 
+from lib import workflow
 from lib import tasks as T  # noqa: E402
 
 VALID_STATUS = {
@@ -78,6 +79,8 @@ def main() -> None:
         action="store_true",
         help="Не обновлять поле updated",
     )
+    parser.add_argument("--stage", type=str.upper, choices=["TESTS", "IMPLEMENTATION"])
+    parser.add_argument("--green", help="Подтверждение локального GREEN шага")
     args = parser.parse_args()
 
     root = T.find_repo_root()
@@ -85,6 +88,31 @@ def main() -> None:
     if not paths:
         raise SystemExit("Задачи не найдены")
 
+    selected = paths[-1]
+    if workflow.state_path(selected).exists() or any(workflow.state_path(p).exists() for p in paths):
+        if len(paths) != 1 and not args.with_parent:
+            parser.error("Управляемые задания обновляются отдельно")
+        try:
+            workflow.step_status(root, selected, args, args.dry_run)
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            parser.error(str(exc))
+        print(f"{selected.relative_to(root)} -> {args.status}" + (" (dry-run)" if args.dry_run else ""))
+        return
+    if args.status == "done":
+        for path in paths:
+            media = path.parent / "media"
+            if any(media.glob("grok-*.md")) or any(media.glob("*/**/reviews/grok-*.md")):
+                parser.error("Для задачи с ревью нужна проверяемая приёмка через очередь")
+    if selected.name[:4] != "0000" and T.task_root_file(selected.parent):
+        try:
+            updates = workflow.change_status(selected, args.status, touch=not args.no_touch_updated,
+                                             parent_status=args.status if args.with_parent else None)
+            if not args.dry_run:
+                workflow.write_files(updates)
+            print(f"{selected.relative_to(root)} -> {args.status}" + (" (dry-run)" if args.dry_run else ""))
+            return
+        except (ValueError, OSError) as exc:
+            parser.error(str(exc))
     for p in paths:
         doc = T.read_task_doc(p)
         old = doc.status

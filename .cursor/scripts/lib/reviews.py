@@ -52,26 +52,42 @@ def verdict(report: Path) -> str:
     raise ValueError(f"Не удалось определить вердикт {report}")
 
 
-def route(task: Path, stage: str, *, stalled=False, reopen=False) -> dict:
-    """Выбрать исполнителя для следующего ревью. Допуск к работе проверяет управляющий."""
+def plan_route(task: Path, stage: str, history: list[Path], *, after_review: int,
+               launch: int, stalled=False, reopen=False) -> dict:
+    """Лимит и модель локальны для запуска; индекс файла сквозной для пути и этапа."""
     media = task.parent / "media"
     step = task.name[:4]
-    history = reports(media, step, stage)
+    last_review = len(history)
+    history = history[after_review:]
     decisions = [verdict(path) for path in history]
     count = len(history)
     previous = decisions[-1] if history else None
-    result = dict(stage=stage, completed=count, previous=previous)
+    result = dict(stage=stage, launch=launch, completed=count,
+                  last_review=last_review, previous=previous)
     if stalled and (count != 2 or decisions != ["CHANGES_REQUIRED"] * 2):
         raise ValueError("--stalled применим только после двух возвратов Composer")
-    if previous == "PASS" and not reopen:
-        return dict(result, action="verify_pass")
     early = stalled or (
         count >= 3 and "Executor: grok" in history[2].read_text(encoding="utf-8").splitlines()
     )
     limit = 5 if early else 6
+    issues = []
+    if early and decisions[:2] != ["CHANGES_REQUIRED"] * 2:
+        issues.append("Досрочная смена без двух возвратов")
+    for index, path in enumerate(history, 1):
+        expected = "composer-2.5" if index <= (2 if early else 3) else "grok"
+        actual = re.findall(r"^Executor: (.+)$", path.read_text(encoding="utf-8"), re.M)
+        if actual and actual != [expected]:
+            issues.append(f"{path.name}: ожидался {expected}, записано {actual}")
+    if count > limit:
+        issues.append(f"Превышен лимит {count}/{limit}")
+    if issues:
+        return dict(result, action="escalate", limit=limit, issues=issues)
+    if previous == "PASS" and not reopen:
+        return dict(result, action="verify_pass", limit=limit)
     if count >= limit:
         return dict(result, action="escalate", limit=limit)
     executor = "grok" if early or count >= 3 else "composer-2.5"
-    report = stage_dir(media, step, stage) / "reviews" / f"grok-{step}-{stage.lower()}-{count + 1:02d}.md"
+    review = last_review + 1
+    report = stage_dir(media, step, stage) / "reviews" / f"grok-{step}-{stage.lower()}-{review:02d}.md"
     return dict(result, action="assign", executor=executor, limit=limit,
-                review=count + 1, report=report.as_posix())
+                attempt=count + 1, review=review, report=report.as_posix())

@@ -103,11 +103,11 @@ class ManifestTest(unittest.TestCase):
         for number in ("0000", "0100", "0101"):
             self.task = f".cursor/tasks/0001-task-_-demo/{number}-demo.md"
             self.write(self.task, "# Demo")
-            for index in range(1, 10):
+            for index in range(1, 6):
                 self.write(self.media / f"grok-{number}-tests-{index:02}.md", "CHANGES_REQUIRED")
-            args = ["--review", "10", *self.inputs]
+            args = ["--review", "6", *self.inputs]
             version = self.cli("preview", *args)["sha256"]
-            self.write(self.media / f"grok-{number}-tests-10.md", f"TESTS PASS SHA256={version}\n")
+            self.write(self.media / f"grok-{number}-tests-06.md", f"TESTS PASS SHA256={version}\n")
             self.cli("save", *args)
             self.assertEqual(self.cli("check")["sha256"], version)
         self.assertEqual(len(list(self.media.glob("*/tests/manifest.json"))), 3)
@@ -124,10 +124,11 @@ class ManifestTest(unittest.TestCase):
         for index in range(1, 13):
             self.write(self.media / f"grok-0100-tests-{index:02}.md", "CHANGES_REQUIRED")
         self.cli("preview", "--review", "10", *self.inputs, code=2)
-        self.cli("save", *self.review(13))
-        self.assertEqual(self.cli("check")["review"], 13)
-        self.write(self.media / "grok-0100-tests-14.md", "CHANGES_REQUIRED")
-        self.cli("check", code=2)
+        self.cli("preview", "--review", "13", *self.inputs, code=2)
+        self.write(self.media / "grok-0100-tests-13.md", "TESTS PASS SHA256=" + "0" * 64)
+        self.cli("save", "--review", "13", *self.inputs, code=2)
+        self.assertEqual(len(list(self.media.glob("grok-*.md"))), 13)
+        self.assertFalse(self.manifest.exists())
 
     def test_check_legacy_then_save_new_without_changing_history(self):
         args = self.review()

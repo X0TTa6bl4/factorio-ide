@@ -43,6 +43,8 @@ def main() -> None:
     p_show = sub.add_parser("show", parents=[common], help="Весь frontmatter")
 
     args = parser.parse_args()
+    if args.cmd in ("set", "unset") and args.key == "status":
+        parser.error("Для status используйте task_status.py или task_queue.py close")
     root = T.find_repo_root()
     paths = T.resolve_task_roots(
         root=root,

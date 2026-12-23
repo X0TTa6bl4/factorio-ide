@@ -12,6 +12,7 @@ import sys
 import tempfile
 
 from lib.tasks import find_repo_root
+from lib.workflow import launches, read_state, validate_manifest_action
 from lib.reviews import reports, stage_dir, verdict
 
 
@@ -87,6 +88,39 @@ def require_pass(media: Path, step: str, review: int, digest: str):
         raise ValueError(f"Нет TESTS PASS для этой версии в {report.name}")
 
 
+def manifest_paths(root, task, state, *, existing=False):
+    """Новый бюджет TESTS не перезаписывает манифест предыдущего запуска."""
+    step = task.name[:4]
+    media = task.parent / "media"
+    launch = 1 + len(launches(task, "TESTS", state))
+    filename = "manifest.json" if launch == 1 else f"manifest-launch-{launch:02d}.json"
+    current = local(root, (stage_dir(media, step, "tests") / filename).relative_to(root))
+    legacy = media / f"{step}-tests-manifest.json"
+    if existing and launch == 1 and not current.exists() and legacy.exists():
+        current = local(root, legacy.relative_to(root))
+    return current, legacy
+
+
+def check_manifest(root, task, state):
+    """Сверка для допуска к реализации и приёмки без вывода CLI."""
+    step = task.name[:4]
+    media = task.parent / "media"
+    path, _ = manifest_paths(root, task, state, existing=True)
+    raw = path.read_bytes()
+    data = json.loads(raw)
+    if data["schema"] != 1 or data["task"] != task.relative_to(root).as_posix():
+        raise ValueError("Неверный манифест")
+    digest = hashlib.sha256(raw).hexdigest()
+    require_pass(media, step, data["review"], digest)
+    roots = [root]
+    if data["copy_root"]:
+        roots.append(local(root, relative(data["copy_root"])))
+    for base in roots:
+        if not data["files"] or collect(base, data["inputs"]) != data["files"]:
+            raise ValueError("Изменились входы TESTS")
+    return digest
+
+
 def execute(args):
     root = find_repo_root()
     task = relative(args.task)
@@ -96,12 +130,11 @@ def execute(args):
         raise ValueError("Укажите файл задания .cursor/tasks/.../NNNN-имя.md")
     step = task.name[:4]
     media = local(root, task.parent / "media")
-    manifest = local(root, stage_dir(task.parent / "media", step, "tests") / "manifest.json")
-    legacy = media / f"{step}-tests-manifest.json"
+    state = read_state(root / task)
+    validate_manifest_action(root / task, args.action, getattr(args, "review", None), state)
     checking = args.action == "check"
+    manifest, legacy = manifest_paths(root, root / task, state, existing=checking)
     if checking:
-        if not manifest.exists() and legacy.exists():
-            manifest = local(media, legacy.relative_to(media))
         raw = manifest.read_bytes()
         data = json.loads(raw)
         if not isinstance(data, dict) or data.get("schema") != 1 or data.get("task") != task.as_posix():
@@ -115,6 +148,7 @@ def execute(args):
         for value in inputs:
             path = local(root, Path(value))
             if (path in manifest.parents or path == manifest or path == legacy
+                    or (path.parent == manifest.parent and re.fullmatch(r"manifest(?:-launch-[0-9]+)?\.json", path.name))
                     or (path.parent == media and path.name.startswith("grok-"))
                     or (media in path.parents and "reviews" in path.relative_to(media).parts)
                     or path == stage_dir(media, step, "implementation")):

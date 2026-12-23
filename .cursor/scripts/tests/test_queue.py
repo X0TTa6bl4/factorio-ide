@@ -83,6 +83,18 @@ class QueueTest(unittest.TestCase):
             self.finish(proposed)
         self.assertEqual(self.route()["action"], "escalate")
 
+    def test_overrun_or_wrong_assignment_cannot_be_hidden_by_pass(self):
+        for _ in range(6):
+            self.finish(self.route())
+        self.media.joinpath("grok-0000-tests-07.md").write_text("Verdict: PASS\nExecutor: grok\n")
+        self.assertEqual(self.route()["action"], "escalate")
+        self.media.joinpath("grok-0000-tests-07.md").unlink()
+        self.media.joinpath("0000/tests/reviews/grok-0000-tests-06.md").write_text(
+            "Verdict: PASS\nExecutor: composer-2.5\n")
+        result = self.route()
+        self.assertEqual(result["action"], "escalate")
+        self.assertIn("06.md", result["issues"][0])
+
     def test_pass_then_reopen_keeps_count(self):
         for _ in range(2):
             self.finish(self.route())

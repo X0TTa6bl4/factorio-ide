@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Очередь задач по плану или файлу (list | next | prompt | route)."""
+"""Очередь задач, регистрация назначений и проверяемая приёмка."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ _SCRIPT_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(_SCRIPT_DIR))
 
 from lib import tasks as T  # noqa: E402
-from lib.reviews import route  # noqa: E402
+from lib import workflow
 
 DEFAULT_PLAN = (
     _SCRIPT_DIR.parent
@@ -153,7 +153,7 @@ def build_prompt(task: T.TaskMeta, branch: str, repo: Path, stage: str, assignme
 AGENTS.md и .cursor/skills/work-orchestrator-ru/SKILL.md, раздел «Задание из очереди».
 {action}
 Материалы этапа сохраняй в {output}/ по подпапкам назначения. Создай нужные папки и укажи ссылки.
-Веди статусы и галочки корня и шага. Корень закрывай только по подтверждению управляющего.
+Веди статусы и галочки по work-orchestrator-ru. Итоговый close выполняет управляющий через CLI.
 Верни изменённые пути, проверки по ID, ограничения и статусы."""
 
 
@@ -170,7 +170,17 @@ def assignment_path(root: Path, path: Path) -> Path:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Очередь задач по плану")
-    parser.add_argument("command", choices=["list", "next", "prompt", "route", "help"])
+    operations = ("state", "new-launch", "reserve", "register", "record", "return-tests", "close", "replace-reviewer")
+    parser.add_argument("command", choices=["list", "next", "prompt", "route", "help", *operations])
+    parser.add_argument("--adopt-history", action="store_true", help="Подтвердить проверенную историю до введения регистрации")
+    parser.add_argument("--agent", help="Фактический Agent ID исполнителя")
+    parser.add_argument("--model", choices=["composer-2.5", "grok"])
+    parser.add_argument("--reviewer", help="Agent ID независимого Grok")
+    parser.add_argument("--review", type=int)
+    parser.add_argument("--after-review", type=int, help="Глобальный индекс отказа перед явно порученным новым запуском")
+    parser.add_argument("--green", help="JSON результата в media задания")
+    parser.add_argument("--issue", action="append", default=[])
+    parser.add_argument("--reason")
     parser.add_argument("--plan", type=Path)
     parser.add_argument("--path", type=Path, help="Файл задания вместо выбора из плана")
     parser.add_argument("--stage", type=str.upper, choices=["TESTS", "IMPLEMENTATION"])
@@ -183,33 +193,39 @@ def main() -> None:
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
 
+    if args.adopt_history and args.command not in ("reserve", "new-launch"):
+        parser.error("--adopt-history применим только к reserve и new-launch")
+    if args.after_review is not None and args.command != "new-launch":
+        parser.error("--after-review применим только к new-launch")
     if args.command == "help":
         parser.print_help()
         return
 
     root = T.find_repo_root()
     repo = args.repo.resolve() if args.repo else root
-    if args.command in ("prompt", "route") and not args.stage:
+    if args.command in ("prompt", "route", "new-launch", "reserve", "register", "record", "return-tests") and not args.stage:
         parser.error("Укажите --stage TESTS или IMPLEMENTATION")
-    if args.command != "route" and (args.stalled or args.reopen):
-        parser.error("--stalled и --reopen применимы только к route")
-    if args.command == "route" and not args.path:
-        parser.error("Для route укажите --path")
+    if args.command not in ("route", "reserve") and (args.stalled or args.reopen):
+        parser.error("--stalled и --reopen применимы только к route и reserve")
+    if args.command in ("route", *operations) and not args.path:
+        parser.error("Укажите --path")
     if args.path:
-        if args.command not in ("route", "prompt") or args.epic or args.task or args.plan:
-            parser.error("--path задаёт одно задание для prompt или route без --plan, --epic и --task")
+        if args.command not in ("route", "prompt", *operations) or args.epic or args.task or args.plan:
+            parser.error("--path задаёт одно задание без --plan, --epic и --task")
         try:
             path = assignment_path(root, args.path)
+            if args.command in operations:
+                print(json.dumps(workflow.run(root, path, args), ensure_ascii=False))
+                return
             if args.command == "route":
-                result = route(path, args.stage, stalled=args.stalled, reopen=args.reopen)
-                if "report" in result:
-                    result["report"] = Path(result["report"]).relative_to(root).as_posix()
+                result = workflow.relative_route(root, path, args.stage, workflow.read_state(path),
+                                                 stalled=args.stalled, reopen=args.reopen)
                 print(json.dumps(result, ensure_ascii=False))
                 return
             target = T.meta_from_dir(path.parent, None, root)
             print(build_prompt(target, args.branch or git_branch(root), repo, args.stage, str(args.path)))
             return
-        except (ValueError, OSError) as exc:
+        except (ValueError, OSError, KeyError, TypeError) as exc:
             parser.error(str(exc))
     plan_path = root / (args.plan or DEFAULT_PLAN)
     plan = json.loads(plan_path.read_text(encoding="utf-8"))
