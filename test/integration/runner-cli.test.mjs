@@ -52,6 +52,17 @@ function registryFixture(t) {
   return { registryPath, spawnCli };
 }
 
+function countOccurrences(haystack, needle) {
+  if (!needle) return 0;
+  let count = 0;
+  let index = haystack.indexOf(needle);
+  while (index !== -1) {
+    count += 1;
+    index = haystack.indexOf(needle, index + needle.length);
+  }
+  return count;
+}
+
 function isolatedRunFixture(t) {
   const cwd = mkdtempSync(path.join(tmpdir(), "f-logic-runner-cli-run-"));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
@@ -59,6 +70,8 @@ function isolatedRunFixture(t) {
   const registryPath = path.join(cwd, "registry.json");
   const passRel = "test/fixtures/runner-cli/pass.test.mjs";
   const failRel = "test/fixtures/runner-cli/fail.test.mjs";
+  const orphanRel = "test/fixtures/runner-cli/orphan-on-disk.test.mjs";
+  const unknownRel = "test/fixtures/runner-cli/missing.test.mjs";
   writeFileSync(
     path.join(cwd, passRel),
     `import test from "node:test";\ntest("PASS marker", () => { console.log("CLI_PASS_RAN"); });\n`,
@@ -67,10 +80,34 @@ function isolatedRunFixture(t) {
     path.join(cwd, failRel),
     `import test from "node:test";\ntest("FAIL marker", () => { throw new Error("CLI_FAIL_RAN"); });\n`,
   );
+  writeFileSync(
+    path.join(cwd, orphanRel),
+    `import test from "node:test";\ntest("ORPHAN marker", () => { console.log("CLI_ORPHAN_RAN"); });\n`,
+  );
+  writeFileSync(
+    path.join(cwd, "test/fixtures/runner-cli/name-alpha.test.mjs"),
+    `import test from "node:test";\ntest("ALPHA_ONLY", () => { console.log("CLI_ALPHA_RAN"); });\n`,
+  );
+  writeFileSync(
+    path.join(cwd, "test/fixtures/runner-cli/name-beta.test.mjs"),
+    `import test from "node:test";\ntest("BETA_ONLY", () => { console.log("CLI_BETA_RAN"); });\n`,
+  );
   writeRegistryFile(registryPath, {
     entries: [
       { path: passRel, level: "unit", areas: ["cli-run"], executionProfile: "default" },
       { path: failRel, level: "integration", areas: ["cli-run"], executionProfile: "default" },
+      {
+        path: "test/fixtures/runner-cli/name-alpha.test.mjs",
+        level: "unit",
+        areas: ["cli-run"],
+        executionProfile: "default",
+      },
+      {
+        path: "test/fixtures/runner-cli/name-beta.test.mjs",
+        level: "module",
+        areas: ["cli-run"],
+        executionProfile: "default",
+      },
     ],
     dependencyMap: {},
   });
@@ -85,7 +122,16 @@ function isolatedRunFixture(t) {
       timeout: 60_000,
     });
 
-  return { cwd, passRel, failRel, spawnCli };
+  return {
+    cwd,
+    passRel,
+    failRel,
+    orphanRel,
+    unknownRel,
+  alphaRel: "test/fixtures/runner-cli/name-alpha.test.mjs",
+    betaRel: "test/fixtures/runner-cli/name-beta.test.mjs",
+    spawnCli,
+  };
 }
 
 test("RUN-02.03 — неизвестный уровень, опечатка флага, отсутствующий --file, пустое пересечение", (t) => {
@@ -168,4 +214,70 @@ test("RUN-03.02 — shell и JS: --list совпадает с предвыбор
   assert.equal(shell.status, jsResult.exitCode, shell.stderr);
   const shellPayload = parseListJson(shell.stdout);
   assert.deepEqual(shellPayload.files, jsPayload.files);
+});
+
+test("RUN-F1 — смешанная выборка не теряет файл", (t) => {
+  const { passRel, failRel, orphanRel, unknownRel, spawnCli } = isolatedRunFixture(t);
+
+  for (const args of [
+    ["--file", passRel, "--file", unknownRel],
+    ["--file", passRel, "--file", orphanRel],
+    ["--file", passRel, "--file", unknownRel, "--list"],
+    ["--file", passRel, "--file", orphanRel, "--list"],
+  ]) {
+    const result = spawnCli(args);
+    assert.notEqual(result.status, 0, `ожидается ошибка до запуска: ${args.join(" ")}`);
+    const badPath = args.includes(unknownRel) ? unknownRel : orphanRel;
+    assert.match(result.stderr + result.stdout, new RegExp(badPath.replace(/\./g, "\\.")));
+    assert.equal(countOccurrences(result.stdout, "CLI_PASS_RAN"), 0);
+    assert.equal(countOccurrences(result.stdout, "CLI_ORPHAN_RAN"), 0);
+  }
+
+  const both = spawnCli(["--file", passRel, "--file", failRel]);
+  assert.notEqual(both.status, 0);
+  assert.equal(countOccurrences(both.stdout, "CLI_PASS_RAN"), 1);
+  assert.match(both.stdout + both.stderr, /CLI_FAIL_RAN/);
+
+  const dup = spawnCli(["--file", passRel, "--file", passRel]);
+  assert.equal(dup.status, 0, dup.stderr + dup.stdout);
+  assert.equal(countOccurrences(dup.stdout, "CLI_PASS_RAN"), 1);
+});
+
+test("RUN-F2 — файл и фактическое имя", (t) => {
+  const { passRel, alphaRel, betaRel, spawnCli } = isolatedRunFixture(t);
+
+  const missingName = spawnCli([
+    "--file",
+    alphaRel,
+    "--file",
+    betaRel,
+    "--name",
+    "ABSENT_NAME_MARKER",
+  ]);
+  assert.notEqual(missingName.status, 0);
+  assert.match(missingName.stderr, /ABSENT_NAME_MARKER/);
+
+  const alphaOnly = spawnCli(["--file", alphaRel, "--name", "ALPHA_ONLY"]);
+  assert.equal(alphaOnly.status, 0, alphaOnly.stderr + alphaOnly.stdout);
+  assert.match(alphaOnly.stdout, /CLI_ALPHA_RAN/);
+  assert.doesNotMatch(alphaOnly.stdout, /CLI_BETA_RAN/);
+
+  const betaOnly = spawnCli(["--file", betaRel, "--name", "BETA_ONLY"]);
+  assert.equal(betaOnly.status, 0, betaOnly.stderr + betaOnly.stdout);
+  assert.match(betaOnly.stdout, /CLI_BETA_RAN/);
+
+  const listOnly = spawnCli(["--file", passRel, "--list"]);
+  assert.equal(listOnly.status, 0);
+  assert.match(listOnly.stdout, /pass\.test\.mjs/);
+  assert.doesNotMatch(listOnly.stdout, /CLI_PASS_RAN/);
+
+  const listWithName = spawnCli(["--file", passRel, "--list", "--name", "PASS marker"]);
+  assert.equal(listWithName.status, 0, listWithName.stderr);
+  const stderr = listWithName.stderr.trim();
+  assert.ok(stderr.length > 0, "при --list и --name stderr обязан содержать диагностику ограничения");
+  assert.match(stderr, /ограничен|не\s+подтвержд|не\s+исполня|нельзя\s+совмещ/i);
+  assert.doesNotMatch(stderr, /^--name$/i);
+  assert.match(listWithName.stdout, /pass\.test\.mjs/);
+  assert.doesNotMatch(listWithName.stdout, /PASS marker/);
+  assert.doesNotMatch(listWithName.stdout, /CLI_PASS_RAN/);
 });
