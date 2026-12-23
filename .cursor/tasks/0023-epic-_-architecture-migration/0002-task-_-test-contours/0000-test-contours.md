@@ -3,7 +3,7 @@ type: task
 status: done
 priority: high
 created: 2026-12-19
-updated: 2026-12-20
+updated: 2026-12-23
 parent: ../0000-architecture-migration.md
 predecessor: ../0001-task-_-pilot-baseline/0000-pilot-baseline.md
 ---
@@ -18,10 +18,10 @@ predecessor: ../0001-task-_-pilot-baseline/0000-pilot-baseline.md
 
 ## Шаги
 
-- [ ] [0100. Отбор по реестру и карте зависимостей](./0100-selection.md) — RUN-01, RUN-02.01, RUN-02.02.
-- [ ] [0200. Команда выбора, список и код возврата](./0200-cli.md) — RUN-02.03, RUN-03.
-- [ ] [0300. Изоляция браузерных профилей](./0300-browser-isolation.md) — RUN-04.
-- [ ] [0400. Полнота обнаружения и смена раннера](./0400-runner-acceptance.md) — RUN-05.
+- [x] [0100. Отбор по реестру и карте зависимостей](./0100-selection.md) — RUN-01, RUN-02.01, RUN-02.02.
+- [x] [0200. Команда выбора, список и код возврата](./0200-cli.md) — RUN-02.03, RUN-03.
+- [x] [0300. Изоляция браузерных профилей](./0300-browser-isolation.md) — RUN-04.
+- [x] [0400. Полнота обнаружения и смена раннера](./0400-runner-acceptance.md) — RUN-05.
 
 ## Контекст и цель
 

@@ -1,9 +1,9 @@
 ---
 type: task
-status: planned
+status: done
 priority: high
 created: 2026-12-19
-updated: 2026-12-20
+updated: 2026-12-23
 parent: ../0000-architecture-migration.md
 predecessor: ../0004-task-_-network-publications/0000-network-publications.md
 ---
@@ -18,9 +18,9 @@ predecessor: ../0004-task-_-network-publications/0000-network-publications.md
 
 ## Шаги
 
-- [ ] [0100. Адрес блока и выхода по актуальному индексу](./0100-resolve-target.md) — NAV-01, NAV-02.
-- [ ] [0200. Цели событий и контракт навигации](./0200-event-targets.md) — NAV-03, NAV-05.
-- [ ] [0300. Применение перехода и отмена в браузере](./0300-browser-effect.md) — NAV-04.
+- [x] [0100. Адрес блока и выхода по актуальному индексу](./0100-resolve-target.md) — NAV-01, NAV-02.
+- [x] [0200. Цели событий и контракт навигации](./0200-event-targets.md) — NAV-03, NAV-05.
+- [x] [0300. Применение перехода и отмена в браузере](./0300-browser-effect.md) — NAV-04.
 
 ## Контекст и цель
 

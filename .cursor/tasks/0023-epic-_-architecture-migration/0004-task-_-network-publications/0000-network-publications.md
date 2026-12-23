@@ -1,9 +1,9 @@
 ---
 type: task
-status: in-progress
+status: done
 priority: high
 created: 2026-12-19
-updated: 2026-12-20
+updated: 2026-12-23
 parent: ../0000-architecture-migration.md
 predecessor: ../0003-task-_-workspace-boundaries/0000-workspace-boundaries.md
 ---
@@ -18,11 +18,11 @@ predecessor: ../0003-task-_-workspace-boundaries/0000-workspace-boundaries.md
 
 ## Шаги
 
-- [ ] [0100. Ключи сетей и идентичность источников](./0100-identity.md) — PUB-06, PUB-09.
-- [ ] [0200. Подключения и цели портов](./0200-connections.md) — PUB-03.
-- [ ] [0300. Подтверждённые срезы графа](./0300-graph-slices.md) — PUB-04, PUB-07.
-- [ ] [0400. Итог и вклады на границе тика](./0400-channel-values.md) — PUB-01, PUB-02.
-- [ ] [0500. Дельта тика и стоимость чтения](./0500-publication-delta.md) — PUB-05, PUB-08.
+- [x] [0100. Ключи сетей и идентичность источников](./0100-identity.md) — PUB-06, PUB-09.
+- [x] [0200. Подключения и цели портов](./0200-connections.md) — PUB-03.
+- [x] [0300. Подтверждённые срезы графа](./0300-graph-slices.md) — PUB-04, PUB-07.
+- [x] [0400. Итог и вклады на границе тика](./0400-channel-values.md) — PUB-01, PUB-02.
+- [x] [0500. Дельта тика и стоимость чтения](./0500-publication-delta.md) — PUB-05, PUB-08.
 
 ## Контекст и цель
 

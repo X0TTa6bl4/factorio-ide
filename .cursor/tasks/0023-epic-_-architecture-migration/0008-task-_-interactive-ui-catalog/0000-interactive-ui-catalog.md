@@ -1,9 +1,9 @@
 ---
 type: task
-status: planned
+status: done
 priority: high
 created: 2026-12-19
-updated: 2026-12-20
+updated: 2026-12-23
 parent: ../0000-architecture-migration.md
 predecessor: ../0007-task-_-network-widget/0000-network-widget.md
 ---
@@ -18,9 +18,9 @@ predecessor: ../0007-task-_-network-widget/0000-network-widget.md
 
 ## Шаги
 
-- [ ] [0100. Живой стенд каталога](./0100-catalog-mount.md) — CAT-01.
-- [ ] [0200. Действия, обновления и журнал](./0200-catalog-actions.md) — CAT-02, CAT-03.
-- [ ] [0300. Единственный импорт и доступность каталога](./0300-catalog-accessibility.md) — CAT-04.
+- [x] [0100. Живой стенд каталога](./0100-catalog-mount.md) — CAT-01.
+- [x] [0200. Действия, обновления и журнал](./0200-catalog-actions.md) — CAT-02, CAT-03.
+- [x] [0300. Единственный импорт и доступность каталога](./0300-catalog-accessibility.md) — CAT-04.
 
 ## Контекст и цель
 

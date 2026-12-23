@@ -3,7 +3,7 @@ type: task
 status: done
 priority: high
 created: 2026-12-19
-updated: 2026-12-20
+updated: 2026-12-23
 parent: ../0000-architecture-migration.md
 predecessor: ../0002-task-_-test-contours/0000-test-contours.md
 ---
@@ -18,9 +18,9 @@ predecessor: ../0002-task-_-test-contours/0000-test-contours.md
 
 ## Шаги
 
-- [ ] [0100. Публичные входы и граф импортов](./0100-import-boundaries.md) — ARC-01.
-- [ ] [0200. Владение сессией и подписки](./0200-workspace-session.md) — WS-01, WS-02.
-- [ ] [0300. Согласованность публикаций и восстановление](./0300-publication-order.md) — WS-03, WS-04, WS-05.
+- [x] [0100. Публичные входы и граф импортов](./0100-import-boundaries.md) — ARC-01.
+- [x] [0200. Владение сессией и подписки](./0200-workspace-session.md) — WS-01, WS-02.
+- [x] [0300. Согласованность публикаций и восстановление](./0300-publication-order.md) — WS-03, WS-04, WS-05.
 
 ## Контекст и цель
 

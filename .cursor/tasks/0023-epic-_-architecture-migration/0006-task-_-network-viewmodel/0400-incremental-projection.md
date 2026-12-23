@@ -1,9 +1,9 @@
 ---
 type: subtask
-status: planned
+status: done
 priority: high
 created: 2026-12-20
-updated: 2026-12-20
+updated: 2026-12-23
 parent: ./0000-network-viewmodel.md
 predecessor: ./0300-atomic-versions.md
 ---
@@ -49,7 +49,7 @@ predecessor: ./0300-atomic-versions.md
 
 - [x] TESTS. Подготовить тесты ниже. Предъявить RED по ожидаемой причине или контроль, выявляющий дефект. Остановиться и передать управляющему на ревью Grok. → r01: [media/0400-tests-evidence.md](./media/0400-tests-evidence.md), остановка до `grok-0400-tests-01.md`.
 - [x] После TESTS PASS выполнить работу шага и подтвердить весь перечень GREEN. Изменённые проверки вернуть на TESTS. → [0400-implementation-evidence.md](./media/0400-implementation-evidence.md), **58/58**, остановка до `grok-0400-implementation-01.md`.
-- [ ] Передать результаты по ID на ревью IMPLEMENTATION. Передать управляющему сводку задачи после PASS.
+- [x] Передать результаты по ID на ревью IMPLEMENTATION. Передать управляющему сводку задачи после PASS.
 
 ## Критерии приёмки
 

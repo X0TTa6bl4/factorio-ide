@@ -3,7 +3,7 @@ type: task
 status: done
 priority: high
 created: 2026-12-19
-updated: 2026-12-20
+updated: 2026-12-23
 parent: ../0000-architecture-migration.md
 ---
 
@@ -28,12 +28,12 @@ parent: ../0000-architecture-migration.md
 
 ## Шаги
 
-- [ ] [0100. Идентичность снимка и изоляция записей](./0100-snapshot-integrity.md) — BASE-01.01, BASE-01.03.
-- [ ] [0200. Обнаружение тестов и карта переноса](./0200-discovery-crosswalk.md) — BASE-01.02, BASE-03.
-- [ ] [0300. Реальный Worker и реакция на ввод](./0300-worker-and-input.md) — BASE-02.01, BASE-02.04.
-- [ ] [0400. Раскрытие, шаг и отбраковка неверного измерения](./0400-ui-controls.md) — BASE-02.02, BASE-02.03, BASE-02.05.
-- [ ] [0500. Зачётная выборка UI и статистика](./0500-ui-samples.md) — BASE-02.06.
-- [ ] [0600. Время целевого и полного наборов](./0600-suite-timing.md) — BASE-02.07.
+- [x] [0100. Идентичность снимка и изоляция записей](./0100-snapshot-integrity.md) — BASE-01.01, BASE-01.03.
+- [x] [0200. Обнаружение тестов и карта переноса](./0200-discovery-crosswalk.md) — BASE-01.02, BASE-03.
+- [x] [0300. Реальный Worker и реакция на ввод](./0300-worker-and-input.md) — BASE-02.01, BASE-02.04.
+- [x] [0400. Раскрытие, шаг и отбраковка неверного измерения](./0400-ui-controls.md) — BASE-02.02, BASE-02.03, BASE-02.05.
+- [x] [0500. Зачётная выборка UI и статистика](./0500-ui-samples.md) — BASE-02.06.
+- [x] [0600. Время целевого и полного наборов](./0600-suite-timing.md) — BASE-02.07.
 
 ## Контекст, цель и границы
 

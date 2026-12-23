@@ -1,9 +1,9 @@
 ---
 type: task
-status: planned
+status: done
 priority: high
 created: 2026-12-19
-updated: 2026-12-20
+updated: 2026-12-23
 parent: ../0000-architecture-migration.md
 predecessor: ../0006-task-_-network-viewmodel/0000-network-viewmodel.md
 ---
@@ -18,11 +18,11 @@ predecessor: ../0006-task-_-network-viewmodel/0000-network-viewmodel.md
 
 ## Шаги
 
-- [ ] [0100. Изолированный монтаж и раскладка](./0100-mount-layout.md) — UI-01.
-- [ ] [0200. Атомарное обновление DOM и смена сессии](./0200-patch-session.md) — UI-02, UI-03, UI-07.
-- [ ] [0300. Команды, раскладка и освобождение ресурсов](./0300-events-lifecycle.md) — UI-04.
-- [ ] [0400. Фильтр и принадлежность фокуса](./0400-filter-focus.md) — UI-05, UI-08.
-- [ ] [0500. Стоимость одного изменения DOM](./0500-dom-budget.md) — UI-06.
+- [x] [0100. Изолированный монтаж и раскладка](./0100-mount-layout.md) — UI-01.
+- [x] [0200. Атомарное обновление DOM и смена сессии](./0200-patch-session.md) — UI-02, UI-03, UI-07.
+- [x] [0300. Команды, раскладка и освобождение ресурсов](./0300-events-lifecycle.md) — UI-04.
+- [x] [0400. Фильтр и принадлежность фокуса](./0400-filter-focus.md) — UI-05, UI-08.
+- [x] [0500. Стоимость одного изменения DOM](./0500-dom-budget.md) — UI-06.
 
 ## Контекст и цель
 

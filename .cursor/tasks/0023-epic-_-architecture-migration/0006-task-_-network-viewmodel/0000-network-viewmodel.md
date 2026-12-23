@@ -1,9 +1,9 @@
 ---
 type: task
-status: planned
+status: done
 priority: high
 created: 2026-12-19
-updated: 2026-12-20
+updated: 2026-12-23
 parent: ../0000-architecture-migration.md
 predecessor: ../0005-task-_-network-navigation/0000-network-navigation.md
 ---
@@ -18,10 +18,10 @@ predecessor: ../0005-task-_-network-navigation/0000-network-navigation.md
 
 ## Шаги
 
-- [ ] [0100. Представление сетей и состояний прогона](./0100-snapshot.md) — VM-01, VM-02.
-- [ ] [0200. Общие данные и контракт целей](./0200-schema-fixtures.md) — CT-01, CT-02, CT-03.
-- [ ] [0300. Атомарность и восстановление версии](./0300-atomic-versions.md) — CT-04, CT-05.
-- [ ] [0400. Локальная проекция и равенство полному снимку](./0400-incremental-projection.md) — VM-03, VM-04, CT-06.
+- [x] [0100. Представление сетей и состояний прогона](./0100-snapshot.md) — VM-01, VM-02.
+- [x] [0200. Общие данные и контракт целей](./0200-schema-fixtures.md) — CT-01, CT-02, CT-03.
+- [x] [0300. Атомарность и восстановление версии](./0300-atomic-versions.md) — CT-04, CT-05.
+- [x] [0400. Локальная проекция и равенство полному снимку](./0400-incremental-projection.md) — VM-03, VM-04, CT-06.
 
 ## Контекст и цель
 
