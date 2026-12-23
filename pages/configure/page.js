@@ -3,7 +3,15 @@
 import { CONFIGURATION_EXAMPLE, createConfigurationEditor } from "../../src/config-editor.js";
 import { DISPLAY_PREFERENCES_EVENT, createPreferencesSession } from "../../src/preferences.js";
 import { adoptPairs, planStructuralInput } from "../../src/config-structure.js";
-import { DRAFT_NOTICE, LEGACY_DRAFT_KEY, createDraftSession, deploymentId } from "../../src/draft-store.js";
+import {
+  DRAFT_NOTICE,
+  DRAFT_SNAPSHOT_NOT_READY,
+  LEGACY_DRAFT_KEY,
+  createDraftSession,
+  deploymentId,
+  packWorkbenchDraft,
+} from "../../src/draft-store.js";
+import { createAnalysisBudgetMetrics } from "../../src/analysis-budget-metrics.js";
 import {
   PROJECT_IDENTITY_NOTICE,
   createProjectIdentitySession,
@@ -11,10 +19,10 @@ import {
 } from "../../src/project-identity.js";
 import { declareDraftNetwork, findTreeNode, focusDraftSection, normalizeDraftSnapshot } from "../../src/project-sections.js";
 import { checkConfiguration } from "../../src/config-check.js";
-import { attachSectionDeclarations, attachSectionScenario, countProjectSections, createSectionRun, inspectSections, projectEventCatalog, resetInspectSectionsMemo, schemeRevisionKey, sectionSourceKey, stabilizeNetworkRecords, treeSectionLayoutKey } from "../../src/section-compile.js";
+import { attachSectionDeclarations, attachSectionScenario, countProjectSections, createSectionRun, inspectedForEditorTopology, inspectSections, primeInspectSectionsMemo, projectEventCatalog, resetInspectSectionsMemo, schemeRevisionKey, sectionSourceKey, stabilizeNetworkRecords, treeSectionLayoutKey } from "../../src/section-compile.js";
 import { createConfigAnalysisHost } from "../../src/config-analysis-host.js";
 import { createAnalysisEditorBridge } from "../../src/modules/analysis-editor-bridge/application/index.mjs";
-import { createEditorTopologyPlanner, wirePlanFromTopology } from "../../src/incremental-topology.js";
+import { createEditorTopologyPlanner, projectGraphStamp, wirePlanFromTopology } from "../../src/incremental-topology.js";
 import { editorTopologyForRevision } from "../../src/editor-topology.js";
 import {
   networkRowKey,
@@ -62,15 +70,25 @@ import {
   createConfigureNavigationOpenPort,
   createConfigurePageNavigationHost,
 } from "../../src/modules/navigation/infrastructure/browser-open-port.mjs";
+import { createWorkbenchDraftSaveBridge, mergeRecoveryIntoSeed } from "./draft-save-bridge.js";
 
 const engineHref = new URL("../../src/index.js", import.meta.url).href;
+if (typeof window !== "undefined") {
+  window.__flAnalysisBudgetMetrics = createAnalysisBudgetMetrics();
+}
 const storageAccess = browserDraftAccess(window);
 const workspaceLayout = readLayout(storageAccess.session, window.location.pathname);
+let draftSaveBridge = null;
 const draft = createDraftSession({
   ...storageAccess,
   pathname: window.location.pathname,
   slot: "workbench",
   pristineScenario,
+  packager: (snapshot) => (
+    draftSaveBridge
+      ? draftSaveBridge.packager(snapshot)
+      : Promise.resolve({ ok: false, code: "unavailable" })
+  ),
   onResult: reportDraft,
   schedule(fn, delay) {
     return setTimeout(fn, delay);
@@ -80,7 +98,16 @@ const draft = createDraftSession({
   },
 });
 const openedDraft = draft.load();
-const openedSeed = openedDraft.scheme === null
+function readDraftStorageRevision() {
+  try {
+    const raw = storageAccess.local?.getItem?.(draft.key);
+    if (raw) return JSON.parse(String(raw))?.revision ?? draft.savedRevision();
+  } catch {
+    /* оставляем savedRevision сессии */
+  }
+  return draft.savedRevision();
+}
+const openedSeedRaw = openedDraft.scheme === null
   ? { scheme: CONFIGURATION_EXAMPLE, scenario: openedDraft.scenario ?? pristineScenario() }
   : {
     scheme: openedDraft.scheme,
@@ -88,10 +115,15 @@ const openedSeed = openedDraft.scheme === null
     active: openedDraft.active,
     tree: openedDraft.tree,
   };
-if (openedDraft.book) openedSeed.book = openedDraft.book;
+if (openedDraft.book) openedSeedRaw.book = openedDraft.book;
+const openedSeed = mergeRecoveryIntoSeed(openedSeedRaw, {
+  draft,
+  readStorageRevision: readDraftStorageRevision,
+});
 let sections = normalizeDraftSnapshot(openedSeed)
   ?? normalizeDraftSnapshot({ scheme: CONFIGURATION_EXAMPLE, scenario: pristineScenario() });
 let workbenchRevision = 0;
+let draftInputRevision = "";
 const projectIdentitySession = createProjectIdentitySession({
   local: storageAccess.local,
   localError: storageAccess.localError,
@@ -105,10 +137,40 @@ const preferenceSession = createPreferencesSession({
   pathname: window.location.pathname,
 });
 const openedPreferences = preferenceSession.load();
+function draftEditorRevisionSessionKey() {
+  return `${draft.key}:input-revision`;
+}
+function readPersistedEditorRevision() {
+  if (!storageAccess.local) return null;
+  try {
+    const raw = storageAccess.local.getItem(draftEditorRevisionSessionKey());
+    if (raw == null || raw === "") return null;
+    const value = Number(raw);
+    return Number.isInteger(value) && value > 0 ? value : null;
+  } catch {
+    return null;
+  }
+}
+function rememberEditorInputRevision() {
+  if (!storageAccess.local) return;
+  try {
+    storageAccess.local.setItem(draftEditorRevisionSessionKey(), String(editor.revision ?? ""));
+  } catch {
+    /* storage недоступен */
+  }
+}
+const persistedEditorRevision = readPersistedEditorRevision();
+const storageRevisionForEditor = readDraftStorageRevision();
+const editorStartRevision = persistedEditorRevision
+  ?? (storageRevisionForEditor != null ? Number(storageRevisionForEditor) + 1 : null);
 const editor = createConfigurationEditor({
   text: sections.scheme,
   formats: openedPreferences.preferences.formats,
+  ...(Number.isInteger(editorStartRevision) && editorStartRevision > 0
+    ? { initialRevision: editorStartRevision }
+    : {}),
 });
+const editorBootstrapRevision = editor.revision;
 function publishedWirePlan() {
   return editorWirePlan();
 }
@@ -131,12 +193,41 @@ const topologyPlanner = createEditorTopologyPlanner();
 if (typeof document !== "undefined") document.__topologyPlanner = topologyPlanner;
 const configAnalysis = createConfigAnalysisHost(
   typeof window !== "undefined" && window.__configAnalysisNoWorker === true
-    ? { worker: false, engineHref }
+    ? { worker: false, engineHref, productionMode: true }
     : { engineHref },
 );
+draftSaveBridge = createWorkbenchDraftSaveBridge({
+  draft,
+  configAnalysis,
+  readSnapshot: () => currentSnapshot({ forDraft: true }),
+  readEditorRevision: () => (
+    draftInputRevision !== ""
+      ? String(draftInputRevision)
+      : String(editor.revision ?? "")
+  ),
+  manySections,
+  readSavedRevision: () => draft.savedRevision(),
+  readStorageRevision: () => {
+    try {
+      const raw = storageAccess.local?.getItem?.(draft.key);
+      if (raw) return JSON.parse(String(raw))?.revision ?? draft.savedRevision();
+    } catch {
+      /* оставляем savedRevision сессии */
+    }
+    return draft.savedRevision();
+  },
+  hasIncompleteScheme: () => hasIncompleteRedOutput(),
+  syncBeforePagehide: () => {
+    if (source.value !== editor.text) commitSourceIfDiverged();
+  },
+});
+draftSaveBridge.rememberConfirmedTree(sections.tree);
 editor.setAnalysisHost(configAnalysis);
 editor.setAnalysisAppliedListener(() => {
   if (source.value !== editor.text) return;
+  if (topologyUsesAnalysisBridge()) {
+    analysisBridge?.publishLightCheckConsumers?.();
+  }
   const view = projectView(editor.view());
   paintEditorSurface();
   renderPlaybackControls(view);
@@ -157,6 +248,8 @@ let publishedProjectGraphKey = "";
 let publishedProjectToken = "";
 let publishedProjectDiagnostics = [];
 let analysisBridge = null;
+let analysisBootstrapPending = false;
+let deferredHeavyInspected = null;
 const analysisGraphMetrics = {
   fullGraphKeys: 0,
   probeSectionBundles: 0,
@@ -170,13 +263,13 @@ const projectAnalysisMetrics = {
     if (configAnalysis.active && analysisBridge && topologyUsesAnalysisBridge()) {
       if (analysisBridge.readPendingTopology?.()) return true;
       const telemetry = analysisBridge.controller?.readTelemetry?.();
-      if (telemetry?.heavyDueAt != null && telemetry.heavyDueAt > Date.now()) return true;
+      if (telemetry?.heavyTimerPending) return true;
       return false;
     }
     if (configAnalysis.active && analysisBridge) {
       if (analysisBridge.readPendingTopology?.()) return true;
       const telemetry = analysisBridge.controller?.readTelemetry?.();
-      if (telemetry?.heavyDueAt != null && telemetry.heavyDueAt > Date.now()) return true;
+      if (telemetry?.heavyTimerPending) return true;
       return Boolean(topologyPlanner.pendingRevision());
     }
     return Boolean(topologyDelay) || Boolean(topologyPlanner.pendingRevision());
@@ -336,6 +429,19 @@ function surfaceRevisionToken(publication) {
   return `${publication.graphKey}\u0000${publication.sourceRevision ?? ""}`;
 }
 
+function confirmedConsumerPublication(fresh) {
+  if (typeof editor.hasPendingWorkerCheck === "function" && editor.hasPendingWorkerCheck()) {
+    if (publishedProjectGraphKey) {
+      return {
+        graphKey: publishedProjectGraphKey,
+        sourceRevision: publishedProjectRevision,
+      };
+    }
+    return { graphKey: "", sourceRevision: "" };
+  }
+  return fresh;
+}
+
 function bridgeConsumerSurfaceRevision(consumer) {
   return surfaceRevisionToken(consumerSurfacePublication[consumer]);
 }
@@ -453,7 +559,7 @@ function wireSnapshot() {
 function projectWirePlanStamp(snapshot) {
   let draft = snapshot;
   if (Array.isArray(snapshot?.tree)) draft = stabilizeNetworkRecords(structuredClone(snapshot)) ?? snapshot;
-  const inspected = inspectSections(draft, { profile: "base" });
+  const inspected = primeInspectSectionsMemo(draft, { profile: "base", engineHref });
   return (inspected.plan?.wires ?? [])
     .map((wire) => `${wire.color}/${wire.name}:${wire.scope}:${wire.ownerSectionId ?? wire.sectionId ?? ""}`)
     .sort()
@@ -518,6 +624,7 @@ function pruneTreeBooks(nodes) {
 function catalogForSection(schemeText, book) {
   const base = catalog();
   if (typeof schemeText !== "string" || schemeText === "") return base;
+  if (draftSaveBridge?.isPagehideFlushActive?.()) return base;
   const checked = checkConfiguration(schemeText, "base");
   if (checked.diagnostics?.length > 0 || !Array.isArray(checked.prepared)) return base;
   const names = checked.prepared
@@ -662,8 +769,8 @@ function mergeBookSourcesFromTree() {
   }
 }
 
-function currentSnapshot() {
-  if (scenarioBook && eventUi) {
+function currentSnapshot({ forDraft = false } = {}) {
+  if (scenarioBook && eventUi && !forDraft) {
     mergeBookSourcesFromTree();
     rememberEventSourceInBook();
     syncEventFormFromBook();
@@ -687,15 +794,17 @@ function currentSnapshot() {
         if (saved && typeof saved.source === "string" && saved.source !== "") block.source = saved.source;
       }
     }
-    const blocks = patch.book?.blocks ?? [];
-    const schemeEvents = catalogForSection(editor.text, patch.book).events ?? [];
-    if (
-      schemeEvents.length > 0
-      && blocks.length === 1
-      && typeof blocks[0]?.source === "string"
-      && blocks[0].source !== ""
-    ) {
-      patch.scenario = { ...patch.scenario, source: blocks[0].source };
+    if (!forDraft) {
+      const blocks = patch.book?.blocks ?? [];
+      const schemeEvents = catalogForSection(editor.text, patch.book).events ?? [];
+      if (
+        schemeEvents.length > 0
+        && blocks.length === 1
+        && typeof blocks[0]?.source === "string"
+        && blocks[0].source !== ""
+      ) {
+        patch.scenario = { ...patch.scenario, source: blocks[0].source };
+      }
     }
   }
   const next = normalizeDraftSnapshot(patch) ?? sections;
@@ -725,6 +834,57 @@ function showDraftNote(text) {
 
 function manySections(snapshot = sections) {
   return countProjectSections(snapshot?.tree) > 1;
+}
+
+function draftTreeOwnerSignature(snapshot) {
+  const packed = packWorkbenchDraft(snapshot);
+  if (!packed?.tree) return "";
+  const parts = [];
+  const walk = (nodes) => {
+    for (const node of nodes) {
+      if (Array.isArray(node.networks)) {
+        for (const net of node.networks) {
+          parts.push(`${node.id}\0${net.name}\0${net.ownerSectionId ?? ""}`);
+        }
+      }
+      if (Array.isArray(node.children)) walk(node.children);
+    }
+  };
+  walk(packed.tree);
+  return parts.sort().join("\n");
+}
+
+/** Карта «секция×имя сети» → ownerSectionId для сравнения без лишней v при переименовании сети. */
+function draftNetworkOwnerBindings(snapshot) {
+  const packed = packWorkbenchDraft(snapshot);
+  const map = new Map();
+  if (!packed?.tree) return map;
+  const walk = (nodes) => {
+    for (const node of nodes) {
+      if (Array.isArray(node.networks)) {
+        for (const net of node.networks) {
+          map.set(`${node.id}\0${net.name}`, net.ownerSectionId ?? "");
+        }
+      }
+      if (Array.isArray(node.children)) walk(node.children);
+    }
+  };
+  walk(packed.tree);
+  return map;
+}
+
+function draftNetworkOwnerBindingsChanged(before, after) {
+  for (const [key, owner] of after) {
+    if (before.has(key) && before.get(key) !== owner) return true;
+  }
+  return false;
+}
+
+function draftNetworkOwnersStaleInStorage(storageMap, liveMap) {
+  for (const [key, owner] of liveMap) {
+    if (storageMap.has(key) && storageMap.get(key) !== owner) return true;
+  }
+  return false;
 }
 
 function projectIssuesCacheKey(snapshot) {
@@ -953,7 +1113,8 @@ function showProjectSection(id, { jump = false } = {}) {
 }
 
 function storeDraft() {
-  const snapshot = currentSnapshot();
+  const snapshot = currentSnapshot({ forDraft: true });
+  draftInputRevision = editor.revision;
   if (manySections(snapshot) && projectRun.publication) {
     const schemeKey = schemeRevisionKey(snapshot);
     if (projectSchemeKey && schemeKey !== projectSchemeKey) {
@@ -967,27 +1128,29 @@ function storeDraft() {
   }
   workbenchRevision += 1;
   const revision = workbenchRevision;
-  if (Array.isArray(snapshot.tree)) stabilizeNetworkRecords(snapshot);
   draft.note(snapshot);
   document.flDriveProjectSync?.noteWorkbenchChange(snapshot, revision);
 }
 
-function reportDraft(result) {
-  document.flDriveProjectSync?.onLocalDraftResult(result, currentSnapshot());
+function reportDraft(result, { pagehide = false } = {}) {
+  if (!pagehide) {
+    document.flDriveProjectSync?.onLocalDraftResult(result, currentSnapshot({ forDraft: true }));
+  }
   if (result?.ok && result.snapshot?.tree) {
-    const liveRun = manySections() && projectRun.sourceKey;
-    if (!liveRun) {
-      const merged = normalizeDraftSnapshot({
-        ...currentSnapshot(),
-        tree: result.snapshot.tree,
-      });
-      if (merged) {
-        stabilizeNetworkRecords(merged);
-        sections = merged;
+    draftSaveBridge?.rememberConfirmedTree(result.snapshot.tree);
+    if (!pagehide && !manySections()) {
+      const liveRun = projectRun.sourceKey;
+      if (!liveRun) {
+        const merged = normalizeDraftSnapshot({
+          ...currentSnapshot({ forDraft: true }),
+          tree: result.snapshot.tree,
+        });
+        if (merged) sections = merged;
       }
     }
   }
   if (result?.ok && scenarioBook) scenarioBook.markSaved();
+  if (result?.ok) rememberEditorInputRevision();
   if (!result || result.ok || result.code === "idle") {
     if (result?.ok || result?.code === "idle") showDraftNote("");
     return true;
@@ -1129,17 +1292,17 @@ function activeCombinatorIndex() {
   const marks = (map?.entries ?? [])
     .filter((entry) => entry.sectionId === sections.active)
     .map((entry) => `${entry.anchor}:${entry.indexLabel ?? entry.label}`);
-  const indexPublication = map
+  const indexPublication = confirmedConsumerPublication(map
     ? {
       graphKey: map.graphKey ?? publishedProjectGraphKey,
-      sourceRevision: map.sourceRevision ?? publishedProjectRevision,
+      sourceRevision: editorProjectToken(),
     }
     : publishedProjectGraphKey
       ? {
         graphKey: publishedProjectGraphKey,
-        sourceRevision: publishedProjectRevision,
+        sourceRevision: editorProjectToken(),
       }
-      : { graphKey: "", sourceRevision: "" };
+      : { graphKey: "", sourceRevision: "" });
   rememberConsumerSurfaceSource("index", indexPublication);
   observeConsumerApply("index", {
     marksFingerprint: marks.join("|"),
@@ -1429,7 +1592,7 @@ function waitBridgeTopologyIdle(timeoutMs = 30_000) {
     const deadline = Date.now() + timeoutMs;
     const tick = () => {
       const telemetry = analysisBridge.controller?.readTelemetry?.();
-      const debouncePending = telemetry?.heavyDueAt != null && telemetry.heavyDueAt > Date.now();
+      const debouncePending = telemetry?.heavyTimerPending === true;
       const pipelinePending = analysisBridge.readPendingTopology();
       const settled = analysisBridge.isReady?.() === true;
       if (!pipelinePending && !debouncePending && settled) {
@@ -1795,10 +1958,10 @@ function renderSignals(bundle, runState) {
     .filter(Boolean)
     .sort()
     .join("|");
-  const panelPublication = {
+  const panelPublication = confirmedConsumerPublication({
     graphKey: topology?.graphKey ?? "",
     sourceRevision: topology?.sourceRevision ?? "",
-  };
+  });
   rememberConsumerSurfaceSource("panel", panelPublication);
   observeConsumerApply("panel", {
     runState,
@@ -1808,12 +1971,14 @@ function renderSignals(bundle, runState) {
 }
 
 function recordDiagnosticsObserve(model, dirty, viewRevision, statusDiagnostics) {
+  const pendingCheck = typeof editor.hasPendingWorkerCheck === "function" && editor.hasPendingWorkerCheck();
+  const withheld = dirty || pendingCheck;
   const itemsFingerprint = (statusDiagnostics ?? [])
     .map((item) => `${item.code ?? ""}:${item.field ?? ""}:${item.sentence ?? ""}`)
     .join("|");
   const documentState = document.querySelector("#document-state")?.textContent?.trim() ?? "";
-  const diagnosticsPublication = dirty
-    ? { graphKey: "", sourceRevision: "" }
+  const diagnosticsPublication = withheld
+    ? confirmedConsumerPublication({ graphKey: "", sourceRevision: "" })
     : {
       graphKey: publishedProjectGraphKey,
       sourceRevision: publishedProjectRevision,
@@ -1824,7 +1989,7 @@ function recordDiagnosticsObserve(model, dirty, viewRevision, statusDiagnostics)
     summary: model.summary,
     documentState,
     itemsFingerprint,
-    viewRevision: dirty ? null : viewRevision,
+    viewRevision: withheld ? null : viewRevision,
     diagnosticsSource: manySections() ? "view.diagnostics" : "editor.view().diagnostics",
   }, analysisCallPublication(diagnosticsPublication));
 }
@@ -1892,7 +2057,10 @@ function paintDiagnosticList(items, revision) {
 }
 
 function hasIncompleteRedOutput(text = editor.text) {
-  return /red_output:\s*red_(?=\s*[,}\n]|$)/u.test(text ?? "");
+  const body = (source.value !== editor.text && typeof source.value === "string")
+    ? source.value
+    : text;
+  return /red_output:\s*red_(?=\s*[,}\n]|$)/u.test(body ?? "");
 }
 
 function publicationDocumentReady() {
@@ -2221,7 +2389,7 @@ function renderRunChrome(view = null) {
 function renderView() {
   schemeInputMetrics.renderViewCalls += 1;
   if (topologyUsesAnalysisBridge()) {
-    if (!topologyPlanner.current && source.value === editor.text) {
+    if (!topologyPlanner.current && source.value === editor.text && !analysisBootstrapPending) {
       prepareEditorTopology({
         immediateHeavy: true,
         lightSync: false,
@@ -2554,7 +2722,11 @@ function draftNeedsConfirm(result) {
 function leaveEditor(event) {
   const link = event.currentTarget;
   const targetHref = link instanceof HTMLAnchorElement ? link.href : null;
-  const result = draft.flush();
+  const result = draftSaveBridge ? draftSaveBridge.flushPagehide() : draft.flush();
+  if (result?.code === "recovery") {
+    allowLeave = true;
+    return;
+  }
   if (!draftNeedsConfirm(result)) {
     reportDraft(result);
     allowLeave = true;
@@ -3289,10 +3461,23 @@ document.querySelectorAll("a[href]").forEach((link) => {
   link.addEventListener("click", leaveEditor);
 });
 window.addEventListener("pagehide", () => {
-  reportDraft(draft.flush());
+  if (draftSaveBridge) {
+    const result = draftSaveBridge.flushPagehide();
+    if (result?.ok || result?.code === "recovery") {
+      if (result?.ok) showDraftNote("");
+      return;
+    }
+    reportDraft(result, { pagehide: true });
+    return;
+  }
+  reportDraft(draft.flush(), { pagehide: true });
 });
 window.addEventListener("beforeunload", (event) => {
   if (allowLeave) return;
+  if (draftSaveBridge) {
+    if (draft.readRecoveryRaw?.()) return;
+    return;
+  }
   const result = draft.flush();
   if (!draftNeedsConfirm(result)) return;
   event.preventDefault();
@@ -3712,6 +3897,11 @@ mountTopbarMenu({
   clear: applyProjectClear,
   replace: applyImported,
   notify: showDraftNote,
+  beforeExport: () => {
+    if (draftSaveBridge?.snapshotReadyForExport()) return true;
+    showDraftNote(DRAFT_SNAPSHOT_NOT_READY);
+    return false;
+  },
   onClearProject,
   openProjects: () => driveProjectsUi?.openDialog(),
 });
@@ -3824,15 +4014,58 @@ conflictDialog.addEventListener("cancel", (event) => {
 });
 document.body.append(conflictDialog);
 
-function showConflict(result) {
+function showConflict(result, { modal = true } = {}) {
   if (result && Object.hasOwn(result, "snapshot")) {
     incoming = { snapshot: result.snapshot, revision: result.revision ?? null };
   }
   showDraftNote(DRAFT_NOTICE.conflict);
-  if (!conflictDialog.open) conflictDialog.showModal();
+  if (modal && !conflictDialog.open) conflictDialog.showModal();
 }
 
 conflictKeep.addEventListener("click", () => {
+  const rawRecovery = draft.readRecoveryRaw?.();
+  if (rawRecovery && draftSaveBridge) {
+  const recoveryOpened = draftSaveBridge.tryApplyRecoveryOnLoad({
+    scheme: sections.scheme,
+    scenario: sections.scenario,
+    active: sections.active,
+    tree: sections.tree,
+    revision: draft.savedRevision(),
+  });
+    if (recoveryOpened.kind === "recovery-conflict" && recoveryOpened.record) {
+      const record = recoveryOpened.record;
+      const sectionId = record.sectionId ?? record.activeSection ?? record.active;
+      const scheme = String(record.scheme ?? record.sectionScheme ?? record.text ?? "");
+      if (scheme && sectionId) {
+        const tree = structuredClone(sections.tree ?? []);
+        const node = findTreeNode(tree, sectionId);
+        if (node) node.scheme = scheme;
+        const snap = normalizeDraftSnapshot({
+          ...currentSnapshot({ forDraft: true }),
+          scheme: sectionId === sections.active ? scheme : sections.scheme,
+          tree,
+        });
+        if (snap) {
+          sections = snap;
+          editor.replace(sections.scheme);
+          source.value = sections.scheme;
+          draftInputRevision = String(editor.revision ?? "");
+          const result = draft.writeNow(snap);
+          if (!result.ok) {
+            showDraftNote(DRAFT_NOTICE[result.code] ?? DRAFT_NOTICE.unavailable);
+            return;
+          }
+          draft.clearRecovery?.();
+          incoming = null;
+          showDraftNote("");
+          conflictDialog.close();
+          rememberEditorInputRevision();
+          render();
+          return;
+        }
+      }
+    }
+  }
   const result = draft.writeNow(currentSnapshot());
   if (!result.ok) {
     showDraftNote(DRAFT_NOTICE[result.code] ?? DRAFT_NOTICE.unavailable);
@@ -3852,6 +4085,7 @@ conflictTake.addEventListener("click", () => {
     paintSnapshot(chosen);
     showDraftNote("");
   }
+  draft.clearRecovery?.();
   incoming = null;
   conflictDialog.close();
 });
@@ -3860,11 +4094,13 @@ conflictDownload.addEventListener("click", () => {
 });
 
 window.addEventListener("storage", (event) => {
+  if (event.key?.endsWith(":recovery")) return;
   if (event.key !== draft.key) return;
   const outcome = draft.observe(event.newValue, currentSnapshot());
   if (outcome.kind === "conflict") {
     incoming = { snapshot: outcome.snapshot, revision: outcome.revision };
-    showConflict({ snapshot: outcome.snapshot, revision: outcome.revision });
+    const crossTabModal = editor.revision > editorBootstrapRevision;
+    showConflict({ snapshot: outcome.snapshot, revision: outcome.revision }, { modal: crossTabModal });
     return;
   }
   if (outcome.notice) showDraftNote(outcome.notice);
@@ -3919,6 +4155,7 @@ document.flBindCloudDriveSync?.(driveSync);
 editorProjectChrome?.bindDriveSync?.(driveSync);
 
 if (configAnalysis.active && !(typeof window !== "undefined" && window.__configAnalysisNoWorker === true)) {
+  analysisBootstrapPending = true;
   analysisBridge = createAnalysisEditorBridge({
     host: configAnalysis,
     graphMetrics: analysisGraphMetrics,
@@ -3926,6 +4163,12 @@ if (configAnalysis.active && !(typeof window !== "undefined" && window.__configA
     sessionId: () => projectIdentitySession.snapshot().identity.projectId,
     hooks: {
       readSnapshot: () => wireSnapshot(),
+      readTopology: () => topologyPlanner.current,
+      hasTopologyCurrent: () => Boolean(topologyPlanner.current),
+      shouldWithholdLightConsumerMark: () => (
+        source.value !== editor.text
+        || (typeof editor.hasPendingWorkerCheck === "function" && editor.hasPendingWorkerCheck())
+      ),
       readSectionSourceKey: (snapshot) => sectionSourceKey(snapshot),
       readEditorProjectToken: () => editorProjectToken(),
       readDependencyRevision: () => editorDependencyRevision(),
@@ -3946,35 +4189,39 @@ if (configAnalysis.active && !(typeof window !== "undefined" && window.__configA
         return true;
       },
       awaitEditorAnalysisSettled: async () => {
-        const deadline = Date.now() + 8000;
-        while (Date.now() < deadline) {
+        const deadline = performance.now() + 8000;
+        while (performance.now() < deadline) {
           if (source.value !== editor.text || checking) {
             await new Promise((resolve) => {
               globalThis.setTimeout(resolve, 30);
             });
             continue;
           }
-          const kind = editorStatus?.dataset?.kind ?? "ok";
-          if (kind === "error" || kind === "errors") return;
           if (editor.view().diagnostics?.length > 0) return;
           if (hasIncompleteRedOutput()) return;
           return;
         }
       },
       shouldPublishHeavy: () => {
-        const kind = editorStatus?.dataset?.kind ?? "ok";
-        if (kind === "error" || kind === "errors") return false;
         if (editor.view().diagnostics?.length > 0) return false;
         if (hasIncompleteRedOutput()) return false;
         return true;
+      },
+      validateHeavyInspect: (snapshot, inspected) => {
+        if (!inspected?.plan) return false;
+        const live = topologyPlanner.sync(snapshot, topologySyncOptions({ lightSync: false }));
+        if (live.needsHeavy !== true) return true;
+        const local = inspectSections(snapshot, {});
+        return JSON.stringify(local?.plan ?? null) === JSON.stringify(inspected?.plan ?? null);
       },
       readDiagnosticsRevision: () => bridgeDiagnosticsSurfaceRevision(),
       readPanelRevision: () => bridgePanelSurfaceRevision(),
       readIndexRevision: () => bridgeIndexSurfaceRevision(),
       applyHeavyResult: ({ snapshot, inspected, sync, revisionEnvelope }) => {
         const targetRevision = revisionEnvelope.sourceRevision;
-        if (source.value !== editor.text || sectionSourceKey(wireSnapshot()) !== targetRevision) return;
+        if (source.value !== editor.text) return;
         topologyPlanner.applyHeavy(snapshot, inspected);
+        deferredHeavyInspected = inspected;
         const nextCount = topologyPlanner.current?.networks?.length ?? 0;
         if (nextCount === 0) return;
         lastPublishedInspected = inspected;
@@ -4003,11 +4250,67 @@ if (configAnalysis.active && !(typeof window !== "undefined" && window.__configA
         }
       },
       onHeavyConsumersMarked: () => {
-        if (editor.view().diagnostics?.length > 0) return;
-        if (hasIncompleteRedOutput()) return;
+        let consumersMarked = false;
+        if (deferredHeavyInspected) {
+          const snapBeforeOwners = currentSnapshot({ forDraft: true });
+          const ownerBindingsBefore = draftNetworkOwnerBindings(snapBeforeOwners);
+          draftSaveBridge?.applyOwnersFromInspection(sections, deferredHeavyInspected);
+          deferredHeavyInspected = null;
+          analysisBridge?.confirmCurrentGraphFromPage?.();
+          consumersMarked = true;
+          const liveSnap = currentSnapshot({ forDraft: true });
+          const ownerBindingsAfter = draftNetworkOwnerBindings(liveSnap);
+          const ownersAfter = draftTreeOwnerSignature(liveSnap);
+          const savedSnap = draft.savedSnapshot?.();
+          const ownersInStorage = savedSnap
+            ? draftTreeOwnerSignature({ ...liveSnap, tree: savedSnap.tree })
+            : "";
+          const ownerBindingsChanged = draftNetworkOwnerBindingsChanged(
+            ownerBindingsBefore,
+            ownerBindingsAfter,
+          );
+          const ownerBindingsStale = savedSnap
+            ? draftNetworkOwnersStaleInStorage(
+              draftNetworkOwnerBindings({ ...liveSnap, tree: savedSnap.tree }),
+              ownerBindingsAfter,
+            )
+            : false;
+          if (ownerBindingsChanged) {
+            const flushOwnersNow = analysisBridge?.consumeImmediateOwnerFlush?.() === true;
+            draftSaveBridge?.rememberConfirmedTree(sections.tree);
+            draftSaveBridge?.syncLastPacked?.();
+            const packedFlight = draftSaveBridge?.readLastPacked?.();
+            const persistOwnersNow = Boolean(
+              packedFlight?.snapshot
+              && (flushOwnersNow || ownerBindingsStale),
+            );
+            if (persistOwnersNow) {
+              const written = draft.writeNow(packedFlight.snapshot, { prepacked: true });
+              if (written?.ok) rememberEditorInputRevision();
+            } else {
+              storeDraft();
+            }
+          } else if (ownersInStorage && ownersAfter === ownersInStorage) {
+            draftSaveBridge?.rememberConfirmedTree(sections.tree);
+            draftSaveBridge?.syncLastPacked?.();
+          } else if (savedSnap) {
+            const packedLive = packWorkbenchDraft(liveSnap);
+            if (packedLive && draft.same?.(packedLive, savedSnap)) {
+              draftSaveBridge?.rememberConfirmedTree(sections.tree);
+              draftSaveBridge?.syncLastPacked?.();
+            } else {
+              storeDraft();
+            }
+          } else {
+            storeDraft();
+          }
+        }
+        if (editor.view().diagnostics?.length > 0) return consumersMarked;
+        if (hasIncompleteRedOutput()) return consumersMarked;
         editorStatus.dataset.kind = "ok";
         editorStatus.hidden = true;
         ensureDocumentStateLabel("Код проверен", { force: true });
+        return consumersMarked;
       },
     },
   });
@@ -4015,11 +4318,96 @@ if (configAnalysis.active && !(typeof window !== "undefined" && window.__configA
     window.__analysisEditorBridge = analysisBridge;
   }
   if (topologyUsesAnalysisBridge()) {
-    void analysisBridge.bootstrapFromPage();
+    void analysisBridge.bootstrapFromPage().finally(() => {
+      analysisBootstrapPending = false;
+      applyOpenedRecovery();
+      render();
+    });
   }
 }
 
-render();
+function applyOpenedRecovery() {
+  if (!draftSaveBridge) return;
+  const rawRecovery = draft.readRecoveryRaw?.();
+  if (rawRecovery) {
+    let record;
+    try {
+      record = JSON.parse(String(rawRecovery));
+    } catch {
+      record = null;
+    }
+    const base = record?.baseRevision ?? record?.baseDraftRevision ?? null;
+    let storageRev = draft.savedRevision();
+    if (storageAccess.local) {
+      try {
+        const fullRaw = storageAccess.local.getItem(draft.key);
+        if (fullRaw) storageRev = JSON.parse(fullRaw)?.revision ?? storageRev;
+      } catch {
+        /* оставляем savedRevision сессии */
+      }
+    }
+    if (
+      record
+      && !record.crossTabRecovery
+      && base != null
+      && storageRev != null
+      && String(base) === String(storageRev)
+    ) {
+      const sectionId = record.sectionId ?? record.activeSection ?? record.active;
+      const scheme = String(record.scheme ?? record.sectionScheme ?? record.text ?? "");
+      if (scheme && sectionId === sections.active) {
+        const tree = structuredClone(sections.tree ?? []);
+        const node = findTreeNode(tree, sectionId);
+        if (node) node.scheme = scheme;
+        const snap = normalizeDraftSnapshot({
+          scheme,
+          scenario: sections.scenario,
+          active: sections.active,
+          tree,
+        });
+        if (snap) {
+          sections = snap;
+          editor.replace(sections.scheme);
+          source.value = sections.scheme;
+          draftInputRevision = String(editor.revision ?? "");
+          draft.clearRecovery?.();
+          return;
+        }
+      }
+    }
+  }
+  const recoveryOpened = draftSaveBridge.tryApplyRecoveryOnLoad({
+    scheme: sections.scheme,
+    scenario: sections.scenario,
+    active: sections.active,
+    tree: sections.tree,
+    revision: draft.savedRevision(),
+  });
+  if (recoveryOpened.kind === "recovery-conflict") {
+    incoming = { snapshot: recoveryOpened.snapshot, revision: recoveryOpened.snapshot?.revision ?? null };
+    showDraftNote(DRAFT_NOTICE.conflict);
+    if (conflictDialog && !conflictDialog.open) conflictDialog.showModal();
+    return;
+  }
+  if (!recoveryOpened.snapshot) return;
+  const recoveryText = recoveryOpened.snapshot.scheme;
+  if (typeof recoveryText !== "string" || recoveryText === "") return;
+  if (recoveryText === sections.scheme && recoveryText === editor.text) return;
+  const normalized = normalizeDraftSnapshot(recoveryOpened.snapshot);
+  if (!normalized) return;
+  sections = normalized;
+  editor.replace(sections.scheme);
+  source.value = sections.scheme;
+  draftInputRevision = String(editor.revision ?? "");
+  if (recoveryOpened.kind === "ok" && draft.readRecoveryRaw?.()) {
+    draft.clearRecovery?.();
+  }
+}
+
+if (!topologyUsesAnalysisBridge()) {
+  applyOpenedRecovery();
+  render();
+}
 ensureSignalGroupUi();
 
 function suggestionChoice(item) {

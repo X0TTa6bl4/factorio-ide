@@ -134,6 +134,12 @@ export function createConfigurationEditor(options = {}) {
         structure: state.structure,
       };
     },
+    hasPendingWorkerCheck() {
+      if (!analysisHost?.active) return false;
+      const held = state.checked;
+      if (!held) return false;
+      return held.text !== state.text || held.revision !== state.revision;
+    },
     index() {
       return {
         revision: state.revision,
@@ -715,7 +721,9 @@ export function createConfigurationEditor(options = {}) {
   };
 
   const state = {
-    revision: 1,
+    revision: Number.isInteger(options.initialRevision) && options.initialRevision > 0
+      ? options.initialRevision
+      : 1,
     text,
     diagnostics: [],
     statements: [],

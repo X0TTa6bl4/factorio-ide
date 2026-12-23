@@ -109,6 +109,7 @@ function ensureDraftTransfer(menu, options, snapshot) {
   items.append(input);
   save.addEventListener("click", () => {
     closeMenu(menu);
+    if (options.beforeExport?.() === false) return;
     const snap = snapshot();
     if (snap) downloadSnapshot(snap);
   });
