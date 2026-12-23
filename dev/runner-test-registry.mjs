@@ -1,6 +1,18 @@
 import { existsSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 
+const DISCOVERY_EXCLUDED_PREFIXES = ["test/fixtures/"];
+const DISCOVERY_EXCLUDED_BASENAMES = new Set(["fail.test.mjs"]);
+const EDITOR_TIMING_SERIES_GLOB = "test/browser/performance/editor-timing/";
+
+function isDiscoveryExcluded(relativePosix) {
+  if (DISCOVERY_EXCLUDED_PREFIXES.some((prefix) => relativePosix.startsWith(prefix))) return true;
+  const base = relativePosix.split("/").pop();
+  if (DISCOVERY_EXCLUDED_BASENAMES.has(base)) return true;
+  if (relativePosix.startsWith(EDITOR_TIMING_SERIES_GLOB)) return true;
+  return false;
+}
+
 const LEVEL_BY_DIR = {
   unit: "unit",
   module: "module",
@@ -20,12 +32,16 @@ function walkTests(directory, root) {
   for (const entry of readdirSync(absolute, { withFileTypes: true })) {
     const relative = path.join(directory, entry.name);
     if (entry.isDirectory()) found.push(...walkTests(relative, root));
-    else if (entry.name.endsWith(".test.mjs")) found.push(relative);
+    else if (entry.name.endsWith(".test.mjs")) {
+      const posix = relative.split(path.sep).join("/");
+      if (!isDiscoveryExcluded(posix)) found.push(relative);
+    }
   }
   return found;
 }
 
 const BROWSER_PROFILE_TESTS = new Set([
+  "test/integration/analysis-draft.test.mjs",
   "test/integration/analysis-ready.test.mjs",
   "test/integration/analysis-worker.test.mjs",
   "test/integration/navigation-browser.test.mjs",
@@ -69,10 +85,54 @@ const NETWORK_PANEL_TESTS = new Set([
   "test/contract/projection-versions.test.mjs",
   "test/ui-component/network-widget.test.mjs",
   "test/integration/network-catalog.test.mjs",
+  "test/integration/analysis-draft.test.mjs",
+  "test/performance/analysis-budget.test.mjs",
 ]);
 
 function areasFor(relativePosix) {
   return NETWORK_PANEL_TESTS.has(relativePosix) ? ["network-panel"] : [];
+}
+
+const CONFIGURE_PAGE_SRC = "pages/configure/page.js";
+
+const CONFIGURE_PAGE_PRODUCER = "test/browser/configure-page.test.mjs";
+
+const CONFIGURE_PAGE_CONTRACTS = [
+  "test/contract/analysis-graph.test.mjs",
+  "test/contract/publication-keys.test.mjs",
+  "test/contract/projection-schema.test.mjs",
+  "test/contract/projection-versions.test.mjs",
+  "test/contract/navigation-targets.test.mjs",
+];
+
+const CONFIGURE_PAGE_CONSUMERS = [
+  "test/unit/architecture.test.mjs",
+  "test/unit/editor/editor-entry.test.mjs",
+  "test/unit/project/incremental-topology.test.mjs",
+  "test/unit/analysis-worker-surfaces.test.mjs",
+  "test/module/workspace.test.mjs",
+  "test/module/analysis-controller.test.mjs",
+  "test/module/publications.test.mjs",
+  "test/module/navigation.test.mjs",
+  "test/viewmodel/network-viewmodel.test.mjs",
+  "test/integration/analysis-ready.test.mjs",
+  "test/integration/analysis-worker.test.mjs",
+  "test/integration/analysis-recovery.test.mjs",
+  "test/integration/navigation-browser.test.mjs",
+  "test/integration/network-catalog.test.mjs",
+  "test/ui-component/network-widget.test.mjs",
+  "test/performance/publication-budget.test.mjs",
+  "test/performance/projection-budget.test.mjs",
+];
+
+export function projectConfigureDependencyMap() {
+  return {
+    [CONFIGURE_PAGE_SRC]: {
+      producer: CONFIGURE_PAGE_PRODUCER,
+      contracts: [...CONFIGURE_PAGE_CONTRACTS],
+      consumers: [...CONFIGURE_PAGE_CONSUMERS],
+    },
+  };
 }
 
 /**
@@ -90,5 +150,5 @@ export function loadProjectTestRegistry(root = process.cwd()) {
     });
   }
   entries.sort((a, b) => a.path.localeCompare(b.path, "en"));
-  return { entries, dependencyMap: {} };
+  return { entries, dependencyMap: projectConfigureDependencyMap() };
 }

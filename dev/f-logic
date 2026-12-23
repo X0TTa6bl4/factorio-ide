@@ -12,7 +12,10 @@ CONTAINER_PORT=4173
 
 usage() {
   cat <<EOF
-Использование: ./dev/f-logic <команда>
+Использование: ./dev/f-logic [--timeout СЕКУНДЫ] <команда>
+  Лимит одного тестового запуска в контейнере (1–3600 с).
+  test и test:select — 600 с, test:full и test:editor-timing — 1800 с.
+  verify ограничивает каждый тестовый запуск отдельно.
 
   build       Собрать образ ${LOCAL_TAG}
   test        Быстрые unit-тесты, с путями — только указанные файлы
@@ -49,6 +52,21 @@ docker_run() {
     -v "${ROOT}:/workspace" \
     -w /workspace \
     "$@"
+}
+
+run_test() {
+  seconds=${test_timeout:-$1}
+  shift
+  runner=$1
+  suite=$2
+  set -- "${LOCAL_TAG}" timeout --verbose --kill-after=10s "${seconds}s" node "$@"
+  if [ "$cmd" = verify ] && [ "$suite" = test:full ]; then
+    set -- --name "$full_name" --ipc=host "$@"
+  elif [ "$runner" = dev/test-select.mjs ] || [ "$suite" != test ]; then
+    set -- --ipc=host "$@"
+  fi
+  echo "f-logic: лимит запуска ${seconds} с, затем до 10 с на остановку" >&2
+  docker_run "$@"
 }
 
 ensure_image() {
@@ -104,7 +122,7 @@ verify() {
   echo "ENV-3: файл создан uid=${uid} gid=${gid} и дополнен на хосте"
 
   echo "ENV-2: быстрый прогон"
-  docker_run "${LOCAL_TAG}" node dev/commands.mjs test
+  run_test 600 dev/commands.mjs test
   echo "ENV-2: unit ok"
 
   cat > "$fail_test" <<'EOF'
@@ -116,7 +134,7 @@ test("временная ложная проверка", () => {
 });
 EOF
   set +e
-  docker_run "${LOCAL_TAG}" node dev/commands.mjs test
+  run_test 600 dev/commands.mjs test
   status=$?
   set -e
   rm -f "$fail_test"
@@ -128,7 +146,7 @@ EOF
   echo "ENV-6: runner_exit=${status}, ложная проверка удалена"
 
   echo "ENV-2: полный прогон"
-  docker_run --name "$full_name" --ipc=host "${LOCAL_TAG}" node dev/commands.mjs test:full
+  run_test 1800 dev/commands.mjs test:full
   test -f "${ROOT}/dev/artifacts/coverage/lcov.info"
   test -f "${ROOT}/dev/artifacts/coverage/index.html"
   gone=$(docker ps -aq --filter "name=${full_name}")
@@ -186,6 +204,19 @@ EOF
   echo "verify: ok"
 }
 
+test_timeout=
+if [ "${1:-}" = --timeout ]; then
+  case "${2:-}" in
+    ''|0*|*[!0-9]*|?????*) usage >&2; exit 2 ;;
+  esac
+  if [ "$2" -gt 3600 ]; then usage >&2; exit 2; fi
+  test_timeout=$2
+  shift 2
+  case "${1:-}" in
+    test|test:select|test:full|test:editor-timing|verify) ;;
+    *) usage >&2; exit 2 ;;
+  esac
+fi
 cmd=${1:-help}
 if [ "$#" -gt 0 ]; then
   shift
@@ -213,15 +244,15 @@ case "$cmd" in
     need_docker
     ensure_image
     if [ "$#" -eq 0 ]; then
-      docker_run "${LOCAL_TAG}" node dev/commands.mjs test
+      run_test 600 dev/commands.mjs test
     else
-      docker_run --ipc=host "${LOCAL_TAG}" node dev/test-select.mjs "$@"
+      run_test 600 dev/test-select.mjs "$@"
     fi
     ;;
   test:select)
     need_docker
     ensure_image
-    docker_run --ipc=host "${LOCAL_TAG}" node dev/commands.mjs test:select "$@"
+    run_test 600 dev/commands.mjs test:select "$@"
     ;;
   test:full)
     if [ "$#" -ne 0 ]; then
@@ -230,12 +261,12 @@ case "$cmd" in
     fi
     need_docker
     ensure_image
-    docker_run --ipc=host "${LOCAL_TAG}" node dev/commands.mjs test:full
+    run_test 1800 dev/commands.mjs test:full
     ;;
   test:editor-timing)
     need_docker
     ensure_image
-    docker_run --ipc=host "${LOCAL_TAG}" node dev/commands.mjs test:editor-timing "$@"
+    run_test 1800 dev/commands.mjs test:editor-timing "$@"
     ;;
   serve)
     need_docker

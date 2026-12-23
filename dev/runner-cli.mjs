@@ -7,7 +7,7 @@ import path from "node:path";
 import { run } from "node:test";
 import { spec } from "node:test/reporters";
 import { parseArgs } from "node:util";
-import { createRunnerRegistry, selectRunnerTests } from "./runner-selection.mjs";
+import { createRunnerRegistry, selectRunnerTests, validateRunnerRegistry } from "./runner-selection.mjs";
 import { loadProjectTestRegistry } from "./runner-test-registry.mjs";
 
 const KNOWN_LEVELS = new Set([
@@ -109,6 +109,25 @@ function ensureQueryPresent(query) {
   }
 }
 
+function ensureRegisteredFileSelection(files, registry, pathsOnDisk = []) {
+  if (!files?.length) return;
+
+  const { errors: orphanErrors } = validateRunnerRegistry(registry, { pathsOnDisk });
+  const orphanByPath = new Map(orphanErrors.map((error) => [error.path, error.message]));
+
+  for (const filePath of [...new Set(files)]) {
+    if (orphanByPath.has(filePath)) {
+      throw new CliError(2, orphanByPath.get(filePath));
+    }
+    if (!registry.byPath.has(filePath)) {
+      throw new CliError(2, `Тест не зарегистрирован в реестре: ${filePath}`);
+    }
+  }
+}
+
+const LIST_NAME_LIMITATION =
+  "Режим --list не подтверждает имена тестов; фильтр --name не исполняется при выводе списка.\n";
+
 function formatListOutput(selection, registry, listFormat) {
   if (listFormat === "json") {
     const payload = {
@@ -196,6 +215,10 @@ export async function runRunnerCli(argv, options = {}) {
     throw new CliError(2, errors[0].message);
   }
 
+  if (query.files?.length) {
+    ensureRegisteredFileSelection(query.files, registry, query.files);
+  }
+
   const dependencyMap = document.dependencyMap ?? {};
   const selection = selectRunnerTests(registry, query, dependencyMap);
 
@@ -204,18 +227,22 @@ export async function runRunnerCli(argv, options = {}) {
   }
 
   const listFormat = values["list-format"] ?? "paths";
-  if (selection.listOnly) {
-    return {
-      exitCode: 0,
-      stdout: formatListOutput(selection, registry, listFormat),
-      stderr: selection.reason ? `${selection.reason}\n` : "",
-      selection,
-    };
-  }
-
   const names = values.name ?? [];
   for (const name of names) {
     if (!name.trim()) throw new CliError(2, "Пустое имя теста в --name.");
+  }
+
+  if (selection.listOnly) {
+    let stderr = selection.reason ? `${selection.reason}\n` : "";
+    if (names.length > 0) {
+      stderr += LIST_NAME_LIMITATION;
+    }
+    return {
+      exitCode: 0,
+      stdout: formatListOutput(selection, registry, listFormat),
+      stderr,
+      selection,
+    };
   }
 
   const exitCode = await runTestFiles(selection.files, registry, cwd, names);

@@ -1,17 +1,53 @@
 import { spawn } from "node:child_process";
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const command = process.argv[2] ?? "test";
 
-function testFiles(directory) {
+const DISCOVERY_EXCLUDED_PREFIXES = ["test/fixtures/"];
+const DISCOVERY_EXCLUDED_BASENAMES = new Set(["fail.test.mjs"]);
+const EDITOR_TIMING_SERIES_GLOB = "test/browser/performance/editor-timing/";
+
+function isDiscoveryExcluded(relativePath) {
+  const posix = relativePath.split(path.sep).join("/");
+  if (DISCOVERY_EXCLUDED_PREFIXES.some((prefix) => posix.startsWith(prefix))) return true;
+  const base = posix.split("/").pop();
+  if (DISCOVERY_EXCLUDED_BASENAMES.has(base)) return true;
+  if (posix.startsWith(EDITOR_TIMING_SERIES_GLOB)) return true;
+  return false;
+}
+
+function discoverRootOrExit(directory, options = {}) {
+  const absolute = path.join(root, directory);
+  if (!existsSync(absolute)) {
+    if (options.optionalAbsent) return null;
+    console.error(`Отсутствует обязательный каталог: ${directory}`);
+    process.exit(1);
+  }
+  let stat;
+  try {
+    stat = statSync(absolute);
+  } catch (error) {
+    console.error(`Ошибка обхода ${directory}: ${error.message}`);
+    process.exit(1);
+  }
+  if (!stat.isDirectory()) {
+    console.error(`Ошибка обхода ${directory}: ENOTDIR (not a directory)`);
+    process.exit(1);
+  }
+  return absolute;
+}
+
+function testFiles(directory, options = {}) {
+  const absolute = discoverRootOrExit(directory, options);
+  if (absolute === null) return [];
   const result = [];
-  for (const entry of readdirSync(path.join(root, directory), { withFileTypes: true })) {
+  for (const entry of readdirSync(absolute, { withFileTypes: true })) {
     const relative = path.join(directory, entry.name);
     if (entry.isDirectory()) result.push(...testFiles(relative));
-    else if (entry.name.endsWith(".test.mjs")) result.push(relative);
+    else if (entry.name.endsWith(".test.mjs") && !isDiscoveryExcluded(relative)) result.push(relative);
   }
   return result;
 }
@@ -41,7 +77,12 @@ function runTests(directory, options = {}) {
 }
 
 if (command === "test") {
-  process.exit(await runTests("test/unit"));
+  let code = 0;
+  code ||= await runTests("test/unit");
+  code ||= await runTests("test/module");
+  code ||= await runTests("test/viewmodel");
+  code ||= await runTests("test/contract");
+  process.exit(code);
 }
 
 if (command === "test:browser") {
@@ -76,6 +117,21 @@ if (command === "test:full") {
     "--include=dev/sample/**/*.js",
   ];
   if (existsSync(path.join(root, "src"))) include.push("--include=src/**/*.js");
+  const fullFiles = [
+    ...testFiles("test/unit"),
+    ...testFiles("test/browser"),
+    ...testFiles("test/module"),
+    ...testFiles("test/viewmodel"),
+    ...testFiles("test/contract"),
+    ...testFiles("test/ui-component"),
+    ...testFiles("test/integration"),
+    ...testFiles("test/e2e", { optionalAbsent: true }),
+    ...testFiles("test/performance"),
+  ];
+  if (fullFiles.length === 0) {
+    console.error("Полный набор: нет тестовых файлов в обязательных корнях");
+    process.exit(1);
+  }
   const code = await run([
     "c8",
     "--all",
@@ -91,8 +147,7 @@ if (command === "test:full") {
     "--test",
     "--test-concurrency=1",
     "--test-reporter=spec",
-    ...testFiles("test/unit"),
-    ...testFiles("test/browser"),
+    ...fullFiles,
   ]);
   if (code !== 0) process.exit(code);
   await import("./check-coverage.mjs");

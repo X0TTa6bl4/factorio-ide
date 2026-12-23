@@ -14,6 +14,22 @@ export { fastAnalysisInitScript };
 export const PROFILE_FAST_MOCK = "fast-mock";
 export const PROFILE_PRODUCTION = "production";
 
+/** Ключ опции Playwright `browser.newContext` — один init-скрипт профиля до загрузки. */
+export const RUNNER_BROWSER_PROFILE_OPTION = "flBrowserProfile";
+
+/**
+ * @param {Record<string, unknown> | undefined} options
+ * @returns {{ profile: RunnerBrowserProfile, contextOptions: Record<string, unknown> }}
+ */
+export function resolveBrowserContextProfile(options) {
+  const source = options ?? {};
+  const { [RUNNER_BROWSER_PROFILE_OPTION]: profile = PROFILE_FAST_MOCK, ...contextOptions } = source;
+  if (profile !== PROFILE_FAST_MOCK && profile !== PROFILE_PRODUCTION) {
+    throw new Error(`Неизвестный браузерный профиль: ${profile}`);
+  }
+  return { profile, contextOptions };
+}
+
 /** Файлы, которые пока остаются на глобальном preload (снимает 0011). */
 export const LEGACY_GLOBAL_PRELOAD_PATHS = new Set([
   // Пусто: все browser-тесты пока на legacy preload через playwright-test-setup.
@@ -43,8 +59,9 @@ export function applyLegacyPlaywrightPreload(chromium, { timeoutMs = 120_000 } =
     const browser = await launch(...args);
     const newContext = browser.newContext.bind(browser);
     browser.newContext = async (options) => {
-      const context = await newContext(options);
-      await context.addInitScript(fastAnalysisInitScript);
+      const { profile, contextOptions } = resolveBrowserContextProfile(options);
+      const context = await newContext(contextOptions);
+      await context.addInitScript(initScriptSourceForProfile(profile));
       context.setDefaultTimeout(timeoutMs);
       context.setDefaultNavigationTimeout(timeoutMs);
       return context;

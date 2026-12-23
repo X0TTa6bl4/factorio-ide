@@ -116,13 +116,25 @@ async function readProductionSignals(page) {
   });
 }
 
+/** Бюджет открытия configure с Worker и debounce 1000 (0401 §1). */
+const CONFIGURE_OPEN_BUDGET_MS = 30_000;
+
 async function waitForConfigureReady(page) {
   await page.waitForFunction(
-    () =>
-      document.querySelector("#step")?.disabled === false &&
-      Boolean(document.__topologyPlanner?.current),
+    () => {
+      const pending = document.__flProjectAnalysisMetrics?.pendingTopology?.() ?? true;
+      if (pending !== false) return false;
+      const bridge = window.__analysisEditorBridge;
+      if (!bridge || bridge.isReady?.() !== true) return false;
+      const accepted = bridge.readAcceptedRevision?.() ?? "";
+      const source = document.querySelector("#document")?.value ?? "";
+      if (!accepted || !source) return false;
+      if (accepted.includes(source)) return true;
+      const escaped = JSON.stringify(source).slice(1, -1);
+      return Boolean(escaped) && accepted.includes(escaped);
+    },
     null,
-    { timeout: 240_000 },
+    { timeout: CONFIGURE_OPEN_BUDGET_MS },
   );
 }
 
