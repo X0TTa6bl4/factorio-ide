@@ -92,7 +92,6 @@ export function createAnalysisEditorBridge(deps) {
   let heavyPromise = null;
   let requestCounter = 0;
   let ready = false;
-  let staleGate = false;
 
   const journal = {
     mode: heavyDebounceMs > 0 ? "debounced" : "immediate",
@@ -166,20 +165,26 @@ export function createAnalysisEditorBridge(deps) {
     return true;
   }
 
-  function markConsumers(envelope, { force = false } = {}) {
-    if (staleGate && !force) return;
-    staleGate = false;
+  function markConsumers(envelope) {
     const token = revisionToken(envelope);
     acceptedRevision = token;
     consumerRevision = token;
-    diagnosticsRevision = token;
-    panelRevision = token;
-    indexRevision = token;
+    const hasSurfaceHooks = typeof hooks.readDiagnosticsRevision === "function"
+      || typeof hooks.readPanelRevision === "function"
+      || typeof hooks.readIndexRevision === "function";
+    if (!hasSurfaceHooks) {
+      diagnosticsRevision = token;
+      panelRevision = token;
+      indexRevision = token;
+    }
     ready = true;
     graphSettled = true;
     pendingEnvelope = null;
     heavyInFlight = false;
     latestHeavyRequestId = envelope.requestId ?? latestHeavyRequestId;
+  }
+
+  function recordHeavyJournal(envelope) {
     journal.requests.push({
       requestId: envelope.requestId,
       graphKey: envelope.graphKey,
@@ -284,6 +289,7 @@ export function createAnalysisEditorBridge(deps) {
           pendingEnvelope = null;
           return { ok: false, reason: acceptResult?.reason ?? "publication-rejected" };
         }
+        recordHeavyJournal(envelope);
         markConsumers(envelope);
         hooks.onHeavyConsumersMarked?.();
         return { ok: true, revision: envelope, requestId };
@@ -346,15 +352,33 @@ export function createAnalysisEditorBridge(deps) {
   });
 
   let topologySyncChain = Promise.resolve();
+  let topologySyncEpoch = 0;
+
+  async function awaitScheduledHeavy() {
+    if (heavyDebounceMs === 0) {
+      await controller.runExplicitInspect({ at: Date.now() });
+      await waitHeavyPipeline();
+      return;
+    }
+    await new Promise((resolve) => {
+      globalThis.setTimeout(resolve, heavyDebounceMs + 100);
+    });
+    await controller.flushDueTimers({ at: Date.now() });
+    if (!heavyInFlight && !heavyPromise) {
+      await controller.runExplicitInspect({ at: Date.now() });
+    }
+    await waitHeavyPipeline(45_000);
+  }
 
   const api = {
     controller,
     graphPort,
 
-    notifyTopologySync(sync, { immediate = false, whenSettled = null, alwaysDebounce = false } = {}) {
+    notifyTopologySync(sync, { immediate = false, whenSettled = null } = {}) {
+      const epoch = ++topologySyncEpoch;
       topologySyncChain = topologySyncChain.then(async () => {
         try {
-          if (!sync) return;
+          if (!sync || epoch !== topologySyncEpoch) return;
           ready = false;
           graphSettled = false;
           const snapshot = hooks.readSnapshot();
@@ -373,14 +397,12 @@ export function createAnalysisEditorBridge(deps) {
             });
             if (immediate || heavyDebounceMs === 0) {
               await controller.runExplicitInspect({ at: Date.now() });
+              await waitHeavyPipeline();
             } else {
-              await new Promise((resolve) => {
-                globalThis.setTimeout(resolve, heavyDebounceMs);
-              });
-              await controller.flushDueTimers({ at: Date.now() });
+              await awaitScheduledHeavy();
             }
-            await waitHeavyPipeline();
-          } else {
+            if (epoch !== topologySyncEpoch) return;
+          } else if (epoch === topologySyncEpoch) {
             markConsumers(envelope);
             hooks.onHeavyConsumersMarked?.();
           }
@@ -397,7 +419,7 @@ export function createAnalysisEditorBridge(deps) {
       if (!sync) return;
       const snapshot = hooks.readSnapshot();
       const envelope = buildEnvelope(snapshot, sync, { requestId: `light-${++requestCounter}` });
-      markConsumers(envelope);
+      void controller.confirmGraph({ at: Date.now(), revision: envelope, label: "light-sync" });
     },
 
     async ensureInitialGraph(sync) {
@@ -407,8 +429,6 @@ export function createAnalysisEditorBridge(deps) {
       await controller.confirmGraph({ at: Date.now(), revision: envelope, label: "initial" });
       if (sync.needsHeavy) {
         await api.notifyTopologySync(sync, { immediate: true });
-      } else {
-        markConsumers(envelope);
       }
     },
 
@@ -458,7 +478,6 @@ export function createAnalysisEditorBridge(deps) {
     },
 
     isReady() {
-      if (staleGate) return false;
       if (heavyInFlight) return false;
       if (pendingEnvelope) return false;
       const telemetry = controller.readTelemetry();
@@ -471,51 +490,8 @@ export function createAnalysisEditorBridge(deps) {
       return { ...journal, requests: [...journal.requests] };
     },
 
-    deliverStaleForTest(staleRevision) {
-      const beforeAccepted = acceptedRevision;
-      const envelope = {
-        sessionId: readSessionId(),
-        requestId: staleRevision?.requestId ?? "stale-test",
-        graphKey: staleRevision?.graphKey ?? "stale-graph",
-        sourceRevision: "stale-src",
-        treeRevision: "stale-tree",
-        dependencyRevision: "stale-dep",
-        sectionId: null,
-      };
-      const outcome = {
-        ok: true,
-        requestId: envelope.requestId,
-        revision: envelope,
-        publication: { graphKey: envelope.graphKey, slices: [], connections: [] },
-      };
-      const allowPublication = envelopeCorrelates(envelope);
-      const acceptResult = graphPort.acceptWorkerPublication({
-        snapshot: hooks.readSnapshot(),
-        outcome,
-        allowPublication,
-      });
-      const accepted = Boolean(acceptResult?.accepted);
-      acceptedRevision = beforeAccepted;
-      consumerRevision = beforeAccepted;
-      ready = false;
-      graphSettled = false;
-      if (!accepted) {
-        staleGate = true;
-        const reassertDelayMs = Math.max(80, Math.min(heavyDebounceMs, 240));
-        globalThis.setTimeout(() => {
-          if (!hooks.isTextSynced()) return;
-          const snapshot = hooks.readSnapshot();
-          const sync = hooks.syncTopology(snapshot, {
-            sourceRevision: hooks.readSectionSourceKey(snapshot),
-            pendingRevision: hooks.readEditorProjectToken(),
-            refreshPresentation: "light",
-          });
-          if (sync.needsHeavy) return;
-          markConsumers(buildEnvelope(snapshot, sync), { force: true });
-          hooks.onHeavyConsumersMarked?.();
-        }, reassertDelayMs);
-      }
-      return { delivered: true, accepted: Boolean(accepted) };
+    awaitSyncSettled() {
+      return topologySyncChain;
     },
 
     async bootstrapFromPage() {

@@ -890,7 +890,7 @@ export function createConfigurationEditor(options = {}) {
     state.revision += 1;
     if (run) state.staleRun = run;
     releaseHeldRun();
-    commit(false);
+    commit(false, { immediateLocal: true });
     return { applied: true, revision: state.revision, cursor: state.caret, pairs: copyPairs(state.autoPairs) };
   };
 
@@ -961,14 +961,10 @@ export function createConfigurationEditor(options = {}) {
   }
 
   function usesAnalysisHostForCommit() {
-    if (!analysisHost) return false;
-    if (analysisHost.active) return true;
-    if (typeof globalThis === "undefined") return false;
-    const delayMs = Number(globalThis.__configAnalysisDelayNextCheckMs);
-    return Number.isFinite(delayMs) && delayMs > 0;
+    return analysisHost?.active === true;
   }
 
-  function commit(bumpUses) {
+  function commit(bumpUses, { immediateLocal = false } = {}) {
     const adopted = state.checked?.text
       ? adoptCheckedTextEdit(state.checked, state.checked.text, state.text, profile)
       : null;
@@ -981,7 +977,13 @@ export function createConfigurationEditor(options = {}) {
       const revision = state.revision;
       const serial = ++analysisSerial;
       state.model = null;
-      state.status = state.diagnostics.length > 0 ? "invalid" : "editing";
+      if (immediateLocal) {
+        const checked = checkConfiguration(state.text, profile);
+        rememberCheck(checked);
+        adoptCheck(checked, bumpUses);
+      } else {
+        state.status = state.diagnostics.length > 0 ? "invalid" : "editing";
+      }
       const applyWorkerOutcome = (outcome) => {
         if (serial !== analysisSerial || outcome.revision !== state.revision) return false;
         rememberCheck(outcome.checked);

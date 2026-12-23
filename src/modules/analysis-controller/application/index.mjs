@@ -35,6 +35,16 @@ export function createAnalysisController(deps) {
     }
   }
 
+  async function flushDueTimers({ at }) {
+    if (disposed) return;
+    clock.set?.(at);
+    if (debounceSuppressed) return;
+    if (heavyDueAt == null || at < heavyDueAt || !lastHeavyRevision) return;
+    clearHeavyTimer();
+    heavyDueAt = null;
+    dispatchHeavy(lastHeavyRevision);
+  }
+
   function scheduleHeavy(at, revision) {
     clearHeavyTimer();
     debounceSuppressed = false;
@@ -129,15 +139,7 @@ export function createAnalysisController(deps) {
       activeSectionId = sectionId;
     },
 
-    async flushDueTimers({ at }) {
-      if (disposed) return;
-      clock.set?.(at);
-      if (debounceSuppressed) return;
-      if (heavyDueAt == null || at < heavyDueAt || !lastHeavyRevision) return;
-      clearHeavyTimer();
-      heavyDueAt = null;
-      dispatchHeavy(lastHeavyRevision);
-    },
+    flushDueTimers,
 
     readTelemetry() {
       return {
