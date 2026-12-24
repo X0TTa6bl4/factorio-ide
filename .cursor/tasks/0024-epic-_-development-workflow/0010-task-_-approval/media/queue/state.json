@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "reviewer": "grok-w10-reviewer",
+  "active": null,
+  "history": {
+    "0000-approval.md:TESTS": [
+      {
+        "stage": "TESTS",
+        "launch": 1,
+        "completed": 1,
+        "last_review": 1,
+        "previous": "PASS",
+        "action": "assign",
+        "executor": "composer-2.5",
+        "limit": 6,
+        "attempt": 1,
+        "review": 1,
+        "report": "grok-0000-tests-01.md",
+        "task": "0000-approval.md",
+        "agent": "w10-executor-tests",
+        "reviewer": "grok-w10-reviewer",
+        "sha256": "e6a19ce9638c2ff457636725542c8a2f8866c596d298803d77c2d3f8df104fd1",
+        "verdict": "PASS",
+        "issues": []
+      }
+    ],
+    "0100-tests.md:TESTS": [
+      {
+        "stage": "TESTS",
+        "launch": 1,
+        "completed": 0,
+        "last_review": 0,
+        "previous": null,
+        "action": "assign",
+        "executor": "composer-2.5",
+        "limit": 6,
+        "attempt": 1,
+        "review": 1,
+        "report": "grok-0100-tests-01.md",
+        "task": "0100-tests.md",
+        "agent": "w10-executor-tests",
+        "reviewer": "grok-w10-reviewer",
+        "sha256": "1af8e0a2237f047732fa79128c6c2448f23152d9b37ca1ee08d118c4d5edb977",
+        "verdict": "PASS",
+        "issues": []
+      }
+    ],
+    "0000-approval.md:IMPLEMENTATION": [
+      {
+        "stage": "IMPLEMENTATION",
+        "launch": 1,
+        "completed": 0,
+        "last_review": 0,
+        "previous": null,
+        "action": "assign",
+        "executor": "composer-2.5",
+        "limit": 6,
+        "attempt": 1,
+        "review": 1,
+        "report": "grok-0000-implementation-01.md",
+        "task": "0000-approval.md",
+        "manifest": "5007b17cf918dda95806cf442a1728bd711bd3c07fba875440e84b10f7d46c78",
+        "agent": "w10-executor-impl",
+        "approvals": {},
+        "green": {
+          "path": ".cursor/tasks/0024-epic-_-development-workflow/0010-task-_-approval/media/0000/implementation/p10-green.json",
+          "sha256": "3634182e5f2f8673c6238c0560bc599538b04670fb49600a77c31407fdc94c44",
+          "log_sha256": "a080728538461bbaaa225a1dca6ce5d7de83731b68c0f55bc36844256cf8aa84"
+        },
+        "reviewer": "grok-w10-reviewer",
+        "sha256": "b5a3d71b82f1ffafb6fad9e2501aeb335e112ecc45de8d76d9fef259104b9cc6",
+        "verdict": "PASS",
+        "issues": []
+      }
+    ]
+  },
+  "closed": {
+    "0000-approval.md": "b5a3d71b82f1ffafb6fad9e2501aeb335e112ecc45de8d76d9fef259104b9cc6"
+  },
+  "agent_models": {
+    "w10-executor-tests": "composer-2.5",
+    "w10-executor-impl": "composer-2.5"
+  },
+  "agents": [
+    "w10-executor-tests",
+    "w10-executor-impl"
+  ]
+}
