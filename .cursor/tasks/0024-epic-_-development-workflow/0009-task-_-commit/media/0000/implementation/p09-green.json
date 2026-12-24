@@ -1,0 +1,43 @@
+{
+  "status": "GREEN",
+  "selection": "P(09)",
+  "attempt": 1,
+  "stage": "IMPLEMENTATION",
+  "tests": 6,
+  "passed": 6,
+  "failed": 0,
+  "skipped": 0,
+  "cancelled": 0,
+  "subtests": 14,
+  "sensitivityPass": 3,
+  "log": ".cursor/tasks/0024-epic-_-development-workflow/0009-task-_-commit/media/0000/implementation/runs/p09-green/p09.log",
+  "command": "P(09); P(03); P(08)",
+  "timeoutSeconds": 180,
+  "durationSeconds": 12,
+  "exitCode": 0,
+  "outcome": "GREEN",
+  "manifestSha256": "2771e9567273f1a35f231f15bcd8a2948f26a3bb5d5fc722f69e21101b8387d8",
+  "modules": [
+    ".cursor/scripts/workflow_v2/close_git.py",
+    ".cursor/scripts/workflow_v2/revision.py",
+    ".cursor/scripts/workflow_v2/workflow.py",
+    ".cursor/scripts/workflow_v2/journal_ops.py"
+  ],
+  "regression": {
+    "P03": "GREEN",
+    "P08": "GREEN"
+  },
+  "steps": {
+    "0200": {
+      "runId": "p09-0200",
+      "log": ".cursor/tasks/0024-epic-_-development-workflow/0009-task-_-commit/media/0200/implementation/runs/p09-0200/p09.log",
+      "selection": "P(09,01+02)",
+      "durationSeconds": 2
+    },
+    "0300": {
+      "runId": "p09-0300",
+      "log": ".cursor/tasks/0024-epic-_-development-workflow/0009-task-_-commit/media/0300/implementation/runs/p09-0300/p09.log",
+      "durationSeconds": 2
+    }
+  }
+}

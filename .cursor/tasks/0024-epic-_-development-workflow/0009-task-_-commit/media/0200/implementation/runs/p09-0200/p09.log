@@ -1,0 +1,17 @@
+test_W09_01 (test_w09.WorkflowW09Tests) ... SUBTEST W09-01-a
+SUBTEST W09-01-b
+SUBTEST W09-01-c
+SUBTEST W09-01-d
+SUBTEST W09-01-x
+ok
+test_W09_01_sensitivity (test_w09.WorkflowW09Tests) ... ok
+test_W09_02 (test_w09.WorkflowW09Tests) ... SUBTEST W09-02-a
+SUBTEST W09-02-b
+SUBTEST W09-02-x
+ok
+test_W09_02_sensitivity (test_w09.WorkflowW09Tests) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.339s
+
+OK

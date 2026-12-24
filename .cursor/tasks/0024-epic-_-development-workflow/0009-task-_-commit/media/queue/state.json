@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "reviewer": "11d46a1b-4e56-4410-8fd1-e64a6ffa8e3a",
+  "active": null,
+  "history": {
+    "0000-commit.md:TESTS": [
+      {
+        "stage": "TESTS",
+        "launch": 1,
+        "completed": 0,
+        "last_review": 0,
+        "previous": null,
+        "action": "assign",
+        "executor": "composer-2.5",
+        "limit": 6,
+        "attempt": 1,
+        "review": 1,
+        "report": "grok-0000-tests-01.md",
+        "task": "0000-commit.md",
+        "agent": "w09-executor",
+        "reviewer": "11d46a1b-4e56-4410-8fd1-e64a6ffa8e3a",
+        "sha256": "3004c00ac251934c65aa93c59ba16cff4b5a6815ef38d9a96dd4b39447aef4f7",
+        "verdict": "PASS",
+        "issues": []
+      }
+    ],
+    "0000-commit.md:IMPLEMENTATION": [
+      {
+        "stage": "IMPLEMENTATION",
+        "launch": 1,
+        "completed": 0,
+        "last_review": 0,
+        "previous": null,
+        "action": "assign",
+        "executor": "composer-2.5",
+        "limit": 6,
+        "attempt": 1,
+        "review": 1,
+        "report": "grok-0000-implementation-01.md",
+        "task": "0000-commit.md",
+        "manifest": "2771e9567273f1a35f231f15bcd8a2948f26a3bb5d5fc722f69e21101b8387d8",
+        "agent": "adf710a7-e334-4fe6-b246-0be0d2d61684",
+        "approvals": {},
+        "green": {
+          "path": ".cursor/tasks/0024-epic-_-development-workflow/0009-task-_-commit/media/0000/implementation/p09-green.json",
+          "sha256": "d988d3cb7cb29b8f5d7a9619a511d02ff2ef4d49d3b18d6b3a1b0660e8992aa6",
+          "log_sha256": "3406e12b29a97d251848ecdf54564358009a578cea2d9828907b407d55e8c396"
+        },
+        "reviewer": "11d46a1b-4e56-4410-8fd1-e64a6ffa8e3a",
+        "sha256": "1779cb9d58ded7820d296da25305da58e7ab3d1d050677cb51bd6c2a028bc933",
+        "verdict": "PASS",
+        "issues": []
+      }
+    ]
+  },
+  "closed": {
+    "0000-commit.md": "1779cb9d58ded7820d296da25305da58e7ab3d1d050677cb51bd6c2a028bc933"
+  },
+  "agent_models": {
+    "w09-executor": "composer-2.5",
+    "adf710a7-e334-4fe6-b246-0be0d2d61684": "composer-2.5"
+  },
+  "agents": [
+    "w09-executor",
+    "adf710a7-e334-4fe6-b246-0be0d2d61684"
+  ]
+}

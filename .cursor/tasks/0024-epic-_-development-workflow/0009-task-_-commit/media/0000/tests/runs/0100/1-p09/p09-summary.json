@@ -1,0 +1,15 @@
+{
+  "profile": "P(09)",
+  "attempt": 1,
+  "command": "PYTHONPATH=.cursor/scripts/tests python3 -B -m unittest discover -s .cursor/scripts/tests -p 'test_w09.py' -v",
+  "timeoutSeconds": 180,
+  "durationSeconds": 2,
+  "exitCode": 1,
+  "outcome": "RED",
+  "tests": 6,
+  "passed": 3,
+  "failed": 3,
+  "redReason": "workflow_v2.close_git отсутствует (W09-01-a prove); сценарии требуют порт",
+  "sensitivityPass": 3,
+  "log": ".cursor/tasks/0024-epic-_-development-workflow/0009-task-_-commit/media/0000/tests/runs/0100/1-p09/p09.log"
+}
