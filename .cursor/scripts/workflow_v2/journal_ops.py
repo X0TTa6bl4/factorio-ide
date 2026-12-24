@@ -40,7 +40,20 @@ from .json_strict import JsonStrictError
 from .paths import resolve_inside_root
 from .postings import evaluate_draft_admission
 from .revision import content_revision_digest_for_path
+from .assignments import (
+    assignment_response,
+    build_assignment_package,
+    evaluate_assignment_config,
+    standard_assignment_intent,
+    strict_phase_after_gate,
+    validate_register_against_package,
+    wait_active_response,
+    apply_register,
+    deny_reuse_previous_chat,
+    recover_chat_assignment,
+)
 from .workflow import (
+    _admissions,
     assignment_for_focus,
     clear_blocked_on_resume,
     evaluate_transition_gate,
@@ -56,6 +69,182 @@ STAND_HANDLER = (
 ADMISSION = (
     ".cursor/tasks/9001-epic-_-workflow-stand/media/0000/tests/fixtures/admission-fixed.json"
 )
+
+
+def _assignment_profile(state: dict[str, Any], task: str) -> dict[str, Any] | None:
+    profiles = state.get("assignmentProfiles")
+    if not isinstance(profiles, dict):
+        return None
+    prof = profiles.get(task)
+    return prof if isinstance(prof, dict) else None
+
+
+def _resolve_phase_step_role(
+    state: dict[str, Any],
+    *,
+    workflow: str,
+    task_status: str,
+    task: str,
+    epic_dir: Path,
+) -> tuple[str, str, str, str]:
+    if workflow == "STRICT" and task_status == "in-progress":
+        intent = strict_phase_after_gate(state, task=task)
+        if intent is not None:
+            return intent
+    if workflow == "STANDARD":
+        intent = standard_assignment_intent(state, task=task, task_status=task_status)
+        if intent is not None:
+            return intent
+    phase, step, role = assignment_for_focus(workflow, status=task_status, task=task, epic_dir=epic_dir)
+    return phase, step, role, "EXECUTE"
+
+
+def _config_for_assignment(
+    root: Path,
+    state: dict[str, Any],
+    *,
+    launch: str,
+    payload: dict[str, Any],
+) -> tuple[str | None, str | None, dict[str, Any] | None, list[str]]:
+    bound = state.get("configBinding")
+    if (
+        isinstance(bound, dict)
+        and bound.get("launch") == launch
+        and isinstance(bound.get("digest"), str)
+        and isinstance(bound.get("snapshot"), dict)
+        and payload.get("resumeConfig") is not False
+    ):
+        return bound["digest"], None, bound["snapshot"], []
+    config_path = payload.get("configPath") if isinstance(payload.get("configPath"), str) else None
+    capabilities = payload.get("capabilities") if isinstance(payload.get("capabilities"), dict) else None
+    return evaluate_assignment_config(root, config_path=config_path, capabilities=capabilities)
+
+
+def _issue_reserved_assignment(
+    root: Path,
+    queue_dir: Path,
+    state: dict[str, Any],
+    *,
+    epic_id: str | None,
+    request_id: str,
+    seq: int,
+    payload: dict[str, Any],
+    task_num: str,
+    task_root: Path,
+    workflow: str,
+    task_status: str,
+    epic_dir: Path,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    launch = str(payload.get("launch") or state.get("launch") or "L1")
+    digest, block_reason, snapshot, unavailable = _config_for_assignment(
+        root, state, launch=launch, payload=payload
+    )
+    if block_reason:
+        data: dict[str, Any] = {"action": "WAIT", "phase": "TESTS"}
+        if unavailable:
+            data["unavailableModels"] = unavailable
+        response = response_envelope(
+            status="BLOCKED",
+            reason=block_reason,
+            action="NONE",
+            seq=seq,
+            data=data,
+            next_ops=[],
+        )
+        return response, state
+    assert digest and snapshot
+    adm = _admissions(state, task_num)
+    profile = _assignment_profile(state, task_num)
+    phase, step, role, action = _resolve_phase_step_role(
+        state, workflow=workflow, task_status=task_status, task=task_num, epic_dir=epic_dir
+    )
+    wrong_role = payload.get("role")
+    if isinstance(wrong_role, str) and wrong_role != role:
+        return (
+            response_envelope(
+                status="DENIED",
+                reason="role_mismatch",
+                seq=seq,
+                data={"expectedRole": role, "role": wrong_role},
+                next_ops=[],
+            ),
+            state,
+        )
+    recover = payload.get("recoverChat")
+    if isinstance(recover, dict) and recover.get("confirmed"):
+        rec = recover_chat_assignment(
+            state,
+            task=task_num,
+            role=str(recover.get("role") or role),
+            launch=launch,
+            adm=adm,
+            new_chat_id=str(recover.get("newChatId") or ""),
+        )
+        if rec is None:
+            return (
+                response_envelope(status="BLOCKED", reason="chat_recovery_blocked", seq=seq, next_ops=[]),
+                state,
+            )
+        adm = {**adm, f"{rec.get('role') or role}ChatId": rec.get("chatId")}
+    prev_launch = str(payload.get("previousLaunch") or "")
+    chat_probe = payload.get("chatId")
+    if isinstance(chat_probe, str) and prev_launch and deny_reuse_previous_chat(
+        state, launch=launch, previous_launch=prev_launch, chat_id=chat_probe
+    ):
+        return (
+            response_envelope(status="DENIED", reason="chat_reuse_forbidden", seq=seq, next_ops=[]),
+            state,
+        )
+    assignment = next_assignment_id(state, offset=1)
+    package = build_assignment_package(
+        root,
+        state=state,
+        task=task_num,
+        workflow=workflow,
+        launch=launch,
+        assignment_id=assignment,
+        phase=phase,
+        step=step,
+        role=role,
+        action=action,
+        config_digest=digest,
+        snapshot=snapshot,
+        adm=adm,
+        profile=profile,
+        seq=seq + 1,
+    )
+    new_seq = seq + 1
+    extra = {"epic": epic_id}
+    event = {
+        "schema": 1,
+        "seq": new_seq,
+        "requestId": request_id,
+        "requestDigest": request_digest("next", payload, extra),
+        "actor": "orchestrator",
+        "timestamp": utc_now_iso(),
+        "kind": "next",
+        "scope": {"task": task_num, "step": step},
+        "handlerPath": STAND_HANDLER,
+        "admissionPath": ADMISSION,
+        "prevSeq": seq if seq > 0 else None,
+        "result": {"status": "accepted", "phase": phase},
+    }
+    response = assignment_response(seq=new_seq, package=package)
+    try:
+        publish_event(queue_dir, event=event, response=response)
+    except OSError:
+        return (
+            response_envelope(status="ERROR", reason="event_publish_failed", seq=seq, next_ops=[]),
+            state,
+        )
+    state = dict(state)
+    state["seq"] = new_seq
+    state["launch"] = launch
+    state["assignment"] = assignment
+    state["activePackage"] = package
+    state["configBinding"] = {"launch": launch, "digest": digest, "snapshot": snapshot}
+    save_state(queue_dir, state)
+    return response, state
 
 
 def _epic_context(
@@ -148,65 +337,49 @@ def handle_next(
             return gate
 
         active = state.get("assignment")
+        launch_val = str(state.get("launch") or payload.get("launch") or "L1")
         if active and expected_seq is not None and expected_seq == seq:
-            return response_envelope(
-                status="WAIT",
-                reason="active",
-                seq=seq,
-                data={
-                    "assignment": active,
-                    "launch": state.get("launch") or payload.get("launch"),
-                },
-                next_ops=["resume"],
-            )
+            return wait_active_response(seq=seq, state=state, launch=launch_val)
 
         focus = find_focus_task(epic_dir, queue_dir)
         if focus is not None:
             task_num, task_root, workflow, task_status = focus
             if workflow == "STRICT" and task_status == "in-progress":
-                launch = payload.get("launch") or state.get("launch") or "L1"
-                assignment = next_assignment_id(state, offset=1)
-                phase, step, role = assignment_for_focus(
-                    workflow, status=task_status, task=task_num, epic_dir=epic_dir
+                response, _updated = _issue_reserved_assignment(
+                    root,
+                    queue_dir,
+                    state,
+                    epic_id=epic_id,
+                    request_id=request_id,
+                    seq=seq,
+                    payload=payload,
+                    task_num=task_num,
+                    task_root=task_root,
+                    workflow=workflow,
+                    task_status=task_status,
+                    epic_dir=epic_dir,
                 )
-                new_seq = seq + 1
-                extra = {"epic": epic_id}
-                event = {
-                    "schema": 1,
-                    "seq": new_seq,
-                    "requestId": request_id,
-                    "requestDigest": request_digest("next", payload, extra),
-                    "actor": actor,
-                    "timestamp": utc_now_iso(),
-                    "kind": "next",
-                    "scope": {"task": task_num, "step": step},
-                    "handlerPath": STAND_HANDLER,
-                    "admissionPath": ADMISSION,
-                    "prevSeq": seq if seq > 0 else None,
-                    "result": {"status": "accepted", "phase": phase},
-                }
-                response = next_assignment_response(
-                    seq=new_seq,
-                    assignment=assignment,
-                    launch=str(launch),
-                    phase=phase,
-                    step=step,
-                    role=role,
-                )
-                try:
-                    publish_event(queue_dir, event=event, response=response)
-                except OSError:
-                    return response_envelope(
-                        status="ERROR",
-                        reason="event_publish_failed",
-                        seq=seq,
-                        next_ops=[],
-                    )
-                state["seq"] = new_seq
-                state["launch"] = launch
-                state["assignment"] = assignment
-                save_state(queue_dir, state)
                 return response
+            if workflow == "STANDARD" and task_status == "in-progress":
+                intent = standard_assignment_intent(
+                    state, task=task_num, task_status=task_status
+                )
+                if intent is not None and intent[0] == "FIX":
+                    response, _updated = _issue_reserved_assignment(
+                        root,
+                        queue_dir,
+                        state,
+                        epic_id=epic_id,
+                        request_id=request_id,
+                        seq=seq,
+                        payload=payload,
+                        task_num=task_num,
+                        task_root=task_root,
+                        workflow=workflow,
+                        task_status=task_status,
+                        epic_dir=epic_dir,
+                    )
+                    return response
 
         if expected_seq is not None and expected_seq != seq:
             return response_envelope(
@@ -218,16 +391,7 @@ def handle_next(
             )
 
         if active:
-            return response_envelope(
-                status="WAIT",
-                reason="active",
-                seq=seq,
-                data={
-                    "assignment": active,
-                    "launch": state.get("launch") or payload.get("launch"),
-                },
-                next_ops=["resume"],
-            )
+            return wait_active_response(seq=seq, state=state, launch=launch_val)
 
         planned = find_planned_task_in_epic(epic_dir)
         if planned is None:
@@ -771,4 +935,65 @@ def handle_new_launch(
             return response_envelope(status="DENIED", reason="seq_mismatch", seq=seq, next_ops=[])
         return handle_new_launch_intent(
             queue_dir, actor=actor, seq=seq, state=state, payload=payload, root=root
+        )
+
+
+def handle_register(
+    root: Path,
+    *,
+    actor: str,
+    epic_id: str | None,
+    task_id: str | None,
+    request_id: str,
+    expected_seq: int | None,
+    payload: dict[str, Any],
+) -> dict[str, Any]:
+    if actor not in ("executor", "reviewer", "orchestrator"):
+        return response_envelope(status="DENIED", reason="register_denied", next_ops=[])
+    ctx = _epic_context(root, epic_id)
+    if ctx is None:
+        return response_envelope(status="INVALID", reason="request_epic", next_ops=["register"])
+    _root, _epic_dir, queue_dir = ctx
+    extra: dict[str, Any] = {"epic": epic_id}
+    if task_id:
+        extra["task"] = task_id
+    with queue_lock(queue_dir):
+        state = load_state(queue_dir)
+        seq = int(state.get("seq") or 0)
+        replay = _replay_or_mismatch(
+            queue_dir, request_id=request_id, op="register", payload=payload, extra=extra
+        )
+        if isinstance(replay, dict) and replay.get("schema"):
+            return replay
+        if expected_seq is not None and expected_seq != seq:
+            return response_envelope(status="DENIED", reason="seq_mismatch", seq=seq, next_ops=[])
+        active_pkg = state.get("activePackage")
+        assignment = state.get("assignment")
+        if not isinstance(active_pkg, dict) or not assignment:
+            return response_envelope(
+                status="BLOCKED",
+                reason="no_active_assignment",
+                seq=seq,
+                next_ops=["next"],
+            )
+        if task_id and active_pkg.get("task") != task_id:
+            return response_envelope(status="DENIED", reason="task_mismatch", seq=seq, next_ops=[])
+        expected_role = active_pkg.get("role")
+        if actor == "executor" and expected_role not in ("executor",):
+            return response_envelope(status="DENIED", reason="role_mismatch", seq=seq, next_ops=[])
+        if actor == "reviewer" and expected_role != "reviewer":
+            return response_envelope(status="DENIED", reason="role_mismatch", seq=seq, next_ops=[])
+        mismatch = validate_register_against_package(active_pkg, payload, state=state)
+        if mismatch:
+            return response_envelope(status="DENIED", reason=mismatch, seq=seq, next_ops=[])
+        new_seq = seq + 1
+        state = apply_register(state, package=active_pkg, payload=payload)
+        state["seq"] = new_seq
+        save_state(queue_dir, state)
+        return response_envelope(
+            status="OK",
+            reason="registered",
+            seq=new_seq,
+            data={"assignment": assignment, "replay": False},
+            next_ops=["next"],
         )

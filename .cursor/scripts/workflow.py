@@ -26,6 +26,7 @@ from workflow_v2.operations import (  # noqa: E402
     handle_create_op,
     handle_new_launch_op,
     handle_next_op,
+    handle_register_op,
     handle_resume_op,
     handle_step_complete_op,
     handle_step_start_op,
@@ -41,6 +42,7 @@ KNOWN_OPS = frozenset(
         "create",
         "new-launch",
         "next",
+        "register",
         "resume",
         "step-complete",
         "step-start",
@@ -204,6 +206,19 @@ def main(argv: list[str] | None = None) -> None:
                 root,
                 actor=actor,
                 epic_id=epic_id if isinstance(epic_id, str) else None,
+                request_id=request_id,
+                expected_seq=expected_seq if isinstance(expected_seq, int) else None,
+                payload=payload,
+            )
+        )
+
+    if op == "register":
+        emit_response(
+            handle_register_op(
+                root,
+                actor=actor,
+                epic_id=epic_id if isinstance(epic_id, str) else None,
+                task_id=task_id if isinstance(task_id, str) else None,
                 request_id=request_id,
                 expected_seq=expected_seq if isinstance(expected_seq, int) else None,
                 payload=payload,

@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "handlerId": "w03-single-event",
+  "kinds": ["task-start", "step-complete", "test-projection"],
+  "admissionFactPath": "media/0000/tests/fixtures/admission-fixed.json",
+  "note": "Тестовый обработчик одного события; факт допуска фиксирован фикстурой."
+}

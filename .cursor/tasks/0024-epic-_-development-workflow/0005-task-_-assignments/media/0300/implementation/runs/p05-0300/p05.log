@@ -1,0 +1,10 @@
+test_W05_03 (test_w05.WorkflowW05Tests) ... SUBTEST W05-03-a
+SUBTEST W05-03-b
+SUBTEST W05-03-c
+SUBTEST W05-03-d-recover
+ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.981s
+
+OK

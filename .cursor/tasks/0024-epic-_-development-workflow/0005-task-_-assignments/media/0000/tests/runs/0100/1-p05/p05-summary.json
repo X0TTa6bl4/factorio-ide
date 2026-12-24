@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "profile": "P(05)",
+  "attempt": 1,
+  "command": "PYTHONPATH=.cursor/scripts/tests python3 -B -m unittest discover -s .cursor/scripts/tests -p 'test_w05.py' -v",
+  "limitSeconds": 180,
+  "durationSeconds": 3,
+  "exitCode": 0,
+  "methods": 6,
+  "subtests": 20,
+  "sensitivityPass": 3,
+  "outcome": "GREEN",
+  "log": ".cursor/tasks/0024-epic-_-development-workflow/0005-task-_-assignments/media/0000/tests/runs/0100/1-p05/p05.log"
+}

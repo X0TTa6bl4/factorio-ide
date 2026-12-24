@@ -35,7 +35,34 @@ CREATE_PAYLOAD_KEYS = frozenset({"author", "kind", "slug", "parent", "template",
 
 VALIDATE_PAYLOAD_KEYS = frozenset({"path", "author", "requirementsPath"})
 
-NEXT_PAYLOAD_KEYS = frozenset({"launch", "configPath", "capabilities", "testsSnapshotPath"})
+NEXT_PAYLOAD_KEYS = frozenset(
+    {
+        "launch",
+        "configPath",
+        "capabilities",
+        "testsSnapshotPath",
+        "role",
+        "chatId",
+        "previousLaunch",
+        "recoverChat",
+        "resumeConfig",
+    }
+)
+
+REGISTER_PAYLOAD_KEYS = frozenset(
+    {
+        "assignment",
+        "launch",
+        "task",
+        "phase",
+        "role",
+        "modelId",
+        "chatId",
+        "revision",
+        "reviewPass",
+        "verdict",
+    }
+)
 
 RESUME_PAYLOAD_KEYS = frozenset({"launch", "queuePath", "action", "summaryPath"})
 
@@ -317,6 +344,11 @@ def validate_request_envelope(body: dict[str, Any], *, op: str | None = None) ->
             return "request_epic"
         if body.get("task") is None:
             return "request_task"
+    if op == "register":
+        if body.get("epic") is None:
+            return "request_epic"
+        if body.get("task") is None:
+            return "request_task"
     if op == "new-launch":
         if body.get("epic") is None:
             return "request_epic"
@@ -343,6 +375,15 @@ def validate_request_envelope(body: dict[str, Any], *, op: str | None = None) ->
         return validate_close_payload(payload)
     if op == "new-launch":
         return validate_new_launch_payload(payload)
+    if op == "register":
+        return validate_register_payload(payload)
+    return None
+
+
+def validate_register_payload(payload: dict[str, Any]) -> str | None:
+    extra = set(payload) - REGISTER_PAYLOAD_KEYS
+    if extra:
+        return "payload_unknown"
     return None
 
 

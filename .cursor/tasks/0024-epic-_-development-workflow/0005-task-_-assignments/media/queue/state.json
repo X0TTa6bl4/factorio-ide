@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "reviewer": "11d46a1b-4e56-4410-8fd1-e64a6ffa8e3a",
+  "active": null,
+  "history": {
+    "0000-assignments.md:TESTS": [
+      {
+        "stage": "TESTS",
+        "launch": 1,
+        "completed": 0,
+        "last_review": 0,
+        "previous": null,
+        "action": "assign",
+        "executor": "composer-2.5",
+        "limit": 6,
+        "attempt": 1,
+        "review": 1,
+        "report": "grok-0000-tests-01.md",
+        "task": "0000-assignments.md",
+        "agent": "d0ee0cb9-be81-4a53-b431-7fe98a409e89",
+        "reviewer": "11d46a1b-4e56-4410-8fd1-e64a6ffa8e3a",
+        "sha256": "4d405620a4df7a9f3fdd7ab2efbd7d5d469e332502c4d791c1652162953f9127",
+        "verdict": "PASS",
+        "issues": []
+      }
+    ],
+    "0000-assignments.md:IMPLEMENTATION": [
+      {
+        "stage": "IMPLEMENTATION",
+        "launch": 1,
+        "completed": 0,
+        "last_review": 0,
+        "previous": null,
+        "action": "assign",
+        "executor": "composer-2.5",
+        "limit": 6,
+        "attempt": 1,
+        "review": 1,
+        "report": "grok-0000-implementation-01.md",
+        "task": "0000-assignments.md",
+        "manifest": "7d0883dc5629a148569deaaef7f9ea5a5f0f6b7124bf9930a3e78cba8d145598",
+        "agent": "d0ee0cb9-be81-4a53-b431-7fe98a409e89",
+        "approvals": {},
+        "green": {
+          "path": ".cursor/tasks/0024-epic-_-development-workflow/0005-task-_-assignments/media/0000/implementation/p05-green.json",
+          "sha256": "56d41f20a368cd579bae82f7085349b7771ced4a989d9bb85655a82b39babaca",
+          "log_sha256": "694b11af379d76ce43a50ea34dc56d77cbe5f40cdd77cb59401baa944d923c77"
+        },
+        "reviewer": "11d46a1b-4e56-4410-8fd1-e64a6ffa8e3a",
+        "sha256": "be9f25b9425bb326151e5a9bd23d14e1b892747b67a96c48b89e708505be28b5",
+        "verdict": "PASS",
+        "issues": []
+      }
+    ]
+  },
+  "closed": {
+    "0000-assignments.md": "be9f25b9425bb326151e5a9bd23d14e1b892747b67a96c48b89e708505be28b5"
+  },
+  "agent_models": {
+    "d0ee0cb9-be81-4a53-b431-7fe98a409e89": "composer-2.5"
+  },
+  "agents": [
+    "d0ee0cb9-be81-4a53-b431-7fe98a409e89"
+  ]
+}

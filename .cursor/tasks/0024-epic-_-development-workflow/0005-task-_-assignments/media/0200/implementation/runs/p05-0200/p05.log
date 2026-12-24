@@ -1,0 +1,17 @@
+test_W05_01 (test_w05.WorkflowW05Tests) ... SUBTEST W05-01-a
+SUBTEST W05-01-b
+SUBTEST W05-01-c
+SUBTEST W05-01-x-config-blocked
+SUBTEST W05-01-x-digest-stable
+SUBTEST W05-01-m21-fix
+ok
+test_W05_02 (test_w05.WorkflowW05Tests) ... SUBTEST W05-02-a
+SUBTEST W05-02-b
+SUBTEST W05-02-c
+SUBTEST W05-02-x-register
+ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 2.401s
+
+OK

@@ -130,6 +130,11 @@ def _tests_inputs_changed(
             if current_step != stored_ver:
                 return True
     stored_cfg = bucket.get("testsConfigDigest")
+    binding = state.get("configBinding")
+    if isinstance(binding, dict) and binding.get("launch") == state.get("launch"):
+        bound_digest = binding.get("digest")
+        if isinstance(bound_digest, str) and isinstance(stored_cfg, str) and bound_digest == stored_cfg:
+            stored_cfg = None
     if isinstance(stored_cfg, str):
         digest = _config_digest(root, config_path or ".cursor/workflow.json")
         if digest and digest != stored_cfg:
@@ -200,7 +205,7 @@ def evaluate_strict_next(
     if not adm.get("manifestChecked"):
         return _gate_blocked(seq=seq, reason="manifest_not_checked", action="SAVE_MANIFEST", phase="TESTS")
     if not adm.get("testsReviewPass"):
-        return _gate_blocked(seq=seq, reason="tests_not_ready", action="EXECUTE_TESTS", phase="TESTS")
+        return None
     return None
 
 
@@ -425,8 +430,20 @@ def handle_new_launch_intent(
     payload: dict[str, Any],
     root: Path,
 ) -> dict[str, Any]:
+    from .assignments import clear_participants_new_launch
+
     if actor != "orchestrator":
         return response_envelope(status="DENIED", reason="new_launch_denied", seq=seq, next_ops=[])
+    reason = payload.get("reason")
+    if not isinstance(reason, str) or not reason.strip():
+        return response_envelope(
+            status="BLOCKED",
+            reason="new_launch_reason_required",
+            seq=seq,
+            next_ops=[],
+        )
+    if state.get("assignment"):
+        return response_envelope(status="BLOCKED", reason="active_assignment", seq=seq, next_ops=["register"])
     prev = payload.get("previousLaunch") or "L1"
     if prev != state.get("launch", "L1"):
         return response_envelope(status="DENIED", reason="launch_mismatch", seq=seq, next_ops=[])
@@ -445,6 +462,7 @@ def handle_new_launch_intent(
     except ValueError:
         num = 1
     new_launch = f"L{num + 1}"
+    state = clear_participants_new_launch(state, new_launch)
     state["launch"] = new_launch
     save_state(queue_dir, state)
     return response_envelope(

@@ -17,6 +17,7 @@ from .journal_ops import (
     handle_close,
     handle_new_launch,
     handle_next,
+    handle_register,
     handle_resume,
     handle_step_complete,
     handle_step_start,
@@ -209,6 +210,27 @@ def handle_close_op(
     payload: dict[str, Any],
 ) -> dict[str, Any]:
     return handle_close(
+        root,
+        actor=actor,
+        epic_id=epic_id,
+        task_id=task_id,
+        request_id=request_id,
+        expected_seq=expected_seq,
+        payload=payload,
+    )
+
+
+def handle_register_op(
+    root: Path,
+    *,
+    actor: str,
+    epic_id: str | None,
+    task_id: str | None,
+    request_id: str,
+    expected_seq: int | None,
+    payload: dict[str, Any],
+) -> dict[str, Any]:
+    return handle_register(
         root,
         actor=actor,
         epic_id=epic_id,
