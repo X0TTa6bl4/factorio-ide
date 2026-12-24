@@ -40,8 +40,8 @@
 ```
 
 
-- `test` без аргументов запускает все тесты из `test/unit`. Для [выборочного запуска](#выборочный-запуск) укажи пути к файлам.
-- `test:full` — `test/unit`, `test/browser`, отчёт c8 в `dev/artifacts/coverage/` (каталог в `.gitignore`). Когда появится `src/`, его `*.js` входят в тот же отчёт. `dev/sample/unexecuted.js` специально нигде не импортируется: в отчёте у него нулевые попадания, поэтому общий процент меньше 100%. Это образец контура, не код движка.
+- `test` без аргументов запускает `test/unit`. Пустые продуктовые уровни `module`, `viewmodel` и `contract` печатают `NOT_APPLICABLE`. Для [выборочного запуска](#выборочный-запуск) укажи пути к файлам.
+- `test:full` — unit, browser, integration и остальные существующие уровни, плюс отчёт c8 в `dev/artifacts/coverage/` (каталог в `.gitignore`). Пустые продуктовые уровни дают `NOT_APPLICABLE`. Пустой инфраструктурный уровень — ошибка. Когда появится `src/`, его `*.js` входят в тот же отчёт. `dev/sample/unexecuted.js` специально нигде не импортируется: в отчёте у него нулевые попадания, поэтому общий процент меньше 100%. Это образец контура, не код движка.
 - `serve` публикует порт **только на 127.0.0.1**. Внутри контейнера процесс слушает `0.0.0.0`, иначе Docker Desktop не пробросит localhost-порт. Другой порт хоста: `F_LOGIC_PORT=4180 ./dev/f-logic serve`.
 - `verify` заново собирает образ без кэша и проходит матрицу ENV-1…ENV-8. Порт этой проверки по умолчанию 4193 (`F_LOGIC_VERIFY_PORT`).
 - `catalog` собирает производную таблицу Signal в `data/signal-catalog/2.1.24` из уже сохранённого снимка. Сырые файлы `data/factorio` не перезаписываются. Конечному пользователю готовая таблица нужна без Docker и без Factorio.
@@ -56,18 +56,7 @@
 - http://127.0.0.1:4173/factorio-ide/
 - http://127.0.0.1:4173/ui/
 - http://127.0.0.1:4173/ui/workspace.html
-- http://127.0.0.1:4173/pages/event/
-- http://127.0.0.1:4173/pages/circuit/
-- http://127.0.0.1:4173/pages/debugger/
-- http://127.0.0.1:4173/pages/networks/
-- http://127.0.0.1:4173/pages/configure/
-- http://127.0.0.1:4173/pages/project/
-- http://127.0.0.1:4173/factorio-ide/pages/event/
-- http://127.0.0.1:4173/factorio-ide/pages/circuit/
-- http://127.0.0.1:4173/factorio-ide/pages/debugger/
-- http://127.0.0.1:4173/factorio-ide/pages/networks/
-- http://127.0.0.1:4173/factorio-ide/pages/configure/
-- http://127.0.0.1:4173/factorio-ide/pages/project/
+- http://127.0.0.1:4173/factorio-ide/ui/
 - http://127.0.0.1:4173/dev/smoke/
 
 `dev/smoke/` — служебная страница контура, не приложение. Каталог `ui/` — готовая статическая библиотека. Прикладного сервера нет: dev-server только читает файлы.

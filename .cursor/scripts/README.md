@@ -6,8 +6,8 @@
 
 ```sh
 python3 .cursor/scripts/task_queue.py list
-python3 .cursor/scripts/task_status.py done --epic 0005 --task 0009
-python3 .cursor/scripts/task_flags.py set priority high --epic 0006 --task 0001
+python3 .cursor/scripts/task_status.py done --epic 0024 --task 0001
+python3 .cursor/scripts/task_flags.py set priority high --epic 0024 --task 0001
 ```
 
 ## task_queue.py
@@ -17,7 +17,7 @@ python3 .cursor/scripts/task_flags.py set priority high --epic 0006 --task 0001
 ```sh
 python3 -B .cursor/scripts/task_queue.py next
 python3 -B .cursor/scripts/task_queue.py list --json
-task=.cursor/tasks/0001-task-_-demo/0000-demo.md
+task=.cursor/tasks/0024-task-_-demo/0000-demo.md
 python3 -B .cursor/scripts/task_queue.py route --path "$task" --stage TESTS
 python3 -B .cursor/scripts/task_queue.py prompt --path "$task" --stage TESTS
 ```
@@ -38,7 +38,7 @@ python3 -B .cursor/scripts/task_queue.py prompt --path "$task" --stage TESTS
 
 ```sh
 q=.cursor/scripts/task_queue.py
-task=.cursor/tasks/0001-task-_-demo/0000-demo.md
+task=.cursor/tasks/0024-task-_-demo/0000-demo.md
 stage=TESTS
 python3 -B "$q" state --path "$task"
 # 6 — last_review выбранного этапа при поступлении нового поручения; сохрани его.
@@ -78,7 +78,7 @@ python3 -B "$q" close --path "$task"
 Исполнитель передаёт пути от корня проекта. JSON и отдельный непустой лог храни в подкаталогах `media/<номер задания>/implementation/`. У общего плана номер задания 0000. Для каждого шага и итогового запуска используй собственные файлы. Пример формата с условными значениями
 
 ```json
-{"status":"GREEN","tests":3,"passed":3,"failed":0,"skipped":0,"cancelled":0,"log":".cursor/tasks/0001-task-_-demo/media/0000/implementation/logs/run.log"}
+{"status":"GREEN","tests":3,"passed":3,"failed":0,"skipped":0,"cancelled":0,"log":".cursor/tasks/0024-task-_-demo/media/0000/implementation/logs/run.log"}
 ```
 
 Скрипт сверяет числа, наличие и неизменность файлов, манифеста и сводок. Управляющий и Grok сверяют реальные события с перечнем задания. Не используй произвольный лог вместо доказательств. Приёмка привязана к заявленным входам. Изменения продукта вне манифеста проверяй по diff и версии в сводке.
@@ -95,7 +95,7 @@ python3 -B "$q" close --path "$task"
 
 ```sh
 # Подставь файл задания, номер текущего ревью и его входы.
-task=.cursor/tasks/0001-task-_-demo/0100-example.md
+task=.cursor/tasks/0024-task-_-demo/0100-example.md
 python3 -B .cursor/scripts/test_manifest.py preview --task "$task" --review 1 --include test/unit/example --include test/fixtures/example.json
 # После TESTS PASS повтори с теми же аргументами.
 python3 -B .cursor/scripts/test_manifest.py save --task "$task" --review 1 --include test/unit/example --include test/fixtures/example.json
@@ -121,7 +121,7 @@ python3 -B .cursor/scripts/test_manifest.py check --task "$task"
 python3 .cursor/scripts/task_status.py in-progress --epic 0005 --task 0009
 python3 .cursor/scripts/task_status.py in-progress --path "$step" --with-parent
 python3 .cursor/scripts/task_status.py done --path "$step"
-python3 .cursor/scripts/task_status.py done --path .cursor/tasks/_archive/0008-task-_-mobile-control-layout/
+python3 .cursor/scripts/task_status.py done --path .cursor/tasks/0024-task-_-demo/
 python3 .cursor/scripts/task_status.py planned --epic 0006 --all-in-epic --dry-run
 ```
 
