@@ -1,27 +1,47 @@
-<div class="fl-stack fl-network-catalog-stand" data-network-catalog-stand>
-  <p class="fl-field__hint">Живой стенд панели «Сети»: те же фикстуры, что в UI Component-тестах. Без проекта, симуляции и Worker.</p>
-  <div class="fl-row fl-network-catalog-stand__toolbar" role="toolbar" aria-label="Тестовые сценарии панели сетей">
-    <button type="button" class="fl-button" data-network-catalog-fixture="overview">overview</button>
-    <button type="button" class="fl-button" data-network-catalog-fixture="empty">empty</button>
-    <button type="button" class="fl-button" data-network-catalog-fixture="no-signals">no-signals</button>
-    <button type="button" class="fl-button" data-network-catalog-fixture="zero-total">zero-total</button>
-    <button type="button" class="fl-button" data-network-catalog-fixture="ten-by-ten">ten-by-ten</button>
-    <button type="button" class="fl-button" data-network-catalog-fixture="long-labels">long-labels</button>
-    <button type="button" class="fl-button" data-network-catalog-fixture="dual-bindings">dual-bindings</button>
-  </div>
-  <div class="fl-row fl-network-catalog-stand__toolbar" role="toolbar" aria-label="Команды стенда панели сетей">
-    <button type="button" class="fl-button" data-network-catalog-command="add-remove">add-remove</button>
-    <button type="button" class="fl-button" data-network-catalog-command="clear-journal">clear-journal</button>
-    <button type="button" class="fl-button" data-network-catalog-command="reset">reset</button>
-    <button type="button" class="fl-button" id="network-catalog-external-focus" data-network-catalog-external-focus>Вне панели</button>
-  </div>
-  <label class="fl-field">
-    <span class="fl-field__label">Подпись журнала</span>
-    <input class="fl-input" type="text" data-network-catalog-journal-label value="" autocomplete="off" />
-  </label>
-  <ul class="fl-stack fl-network-catalog-stand__journal" data-network-catalog-journal aria-label="Журнал исходящих действий"></ul>
-  <p class="fl-field__hint" data-network-catalog-stand-status role="status" aria-live="polite"></p>
-  <div class="fl-network-catalog-stand__panel">
-    <div class="fl-network-catalog-stand__host" data-network-catalog-panel-host style="display:flex;flex-direction:column;min-height:320px;flex:1 1 auto;"></div>
-  </div>
+<div class="fl-stack">
+  <p class="fl-field__hint">Статический образец панели «Сети». Разметка снята с отрисованного виджета V1: красная и зелёная сети, подключение, направления, сигналы, значения и раскрытый вклад. Живой стенд и прикладная логика не подключены.</p>
+  <section class="fl-panel fl-network-widget-root fl-network-panel" style="display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0px;">
+    <label class="fl-field">Фильтр<input type="text" class="fl-input" autocomplete="off" spellcheck="false" placeholder="Сеть или сигнал"></label>
+    <div class="fl-network-panel__scroll fl-signal-scroll" tabindex="0" role="region" aria-label="Глобальные сети и сети раздела" style="flex: 1 1 auto; min-height: 0px; overflow: auto;">
+      <div class="fl-network-panel__tree" data-network-panel="true">
+        <details class="fl-network-panel__group" id="nw-band-global" open>
+          <summary id="nw-group-global" data-network-group="global" data-signal-group="global" aria-controls="nw-band-global" aria-expanded="true">Глобальные сети</summary>
+          <div class="fl-network-panel__group-body" data-signal-body="global">
+            <div class="fl-network-block fl-network-panel__block" data-color="red" data-scope="global" data-network-id="fixture-overview-global" data-network="red_1" data-run="current" data-empty="true" data-tick="1" role="group" aria-label="red_1">
+              <details class="fl-network-block__links fl-network-panel__disclosure" data-scope="global" data-network-id="fixture-overview-global" open>
+                <summary aria-label="Глобальная сеть red_1, подключений 0"><span class="fl-wire-name fl-wire-name--global"><span class="fl-wire-dot" data-color="red" aria-hidden="true"></span>red_1</span><small aria-label="Подключений 0">0</small></summary>
+                <ul class="fl-network-panel__connections" aria-label="Подключения к red_1"></ul>
+              </details>
+              <div class="fl-network-block__signals">
+                <div class="fl-network-block__empty fl-live-signals__row" aria-label="Сигнал и значение отсутствуют" data-color="red" data-scope="global" data-empty="true"><span>—</span><span>—</span></div>
+              </div>
+            </div>
+          </div>
+        </details>
+        <details class="fl-network-panel__group" id="nw-band-local" open>
+          <summary id="nw-group-local" data-network-group="local" data-signal-group="local" aria-controls="nw-band-local" aria-expanded="true">Сети раздела</summary>
+          <div class="fl-network-panel__group-body" data-signal-body="local">
+            <div class="fl-network-block fl-network-panel__block" data-color="green" data-scope="local" data-network-id="fixture-overview-local" data-network="green_1" data-section-id="s1" data-run="current" data-tick="1" role="group" aria-label="green_1">
+              <details class="fl-network-block__links fl-network-panel__disclosure" data-scope="local" data-network-id="fixture-overview-local" open>
+                <summary aria-label="Сеть green_1, подключений 1"><span class="fl-wire-name"><span class="fl-wire-dot" data-color="green" aria-hidden="true"></span>green_1</span><small aria-label="Подключений 1">1</small></summary>
+                <ul class="fl-network-panel__connections" aria-label="Подключения к green_1">
+                  <li>
+                    <span class="fl-network-block__identity"><small>Раздел</small><button type="button" class="fl-live-signals__jump" data-connection-jump="true" aria-label="mux, Вход global red_1 / Выход local green_1">mux</button></span>
+                    <span class="fl-network-block__ports"><svg viewBox="0 0 16 16" role="img" class="fl-network-block__port--in" aria-label="Вход"><path d="M2 8h8m-3-3 3 3-3 3m6-8v10"></path></svg><svg viewBox="0 0 16 16" role="img" class="fl-network-block__port--out" aria-label="Выход"><path d="M3 3v10m3-5h8m-3-3 3 3-3 3"></path></svg></span>
+                  </li>
+                </ul>
+              </details>
+              <div class="fl-network-block__signals">
+                <details class="fl-network-block__signal fl-network-panel__signal fl-live-signals__row" data-color="green" data-scope="local" data-channel="green_1" data-type="item" data-quality="normal" data-signal-key="[&quot;w1&quot;,&quot;item&quot;,&quot;green_1&quot;,&quot;normal&quot;]" data-run="current" data-value="3" data-tick="1" open>
+                  <summary data-signal-disclosure="true" data-signal-key="[&quot;w1&quot;,&quot;item&quot;,&quot;green_1&quot;,&quot;normal&quot;]" aria-controls="nw-signal-panel-1" aria-expanded="true"><span class="fl-live-signals__toggle"><span class="fl-live-signals__chevron" aria-hidden="true"></span><span class="fl-live-signals__name">item · green_1</span></span><strong class="fl-live-signals__value">3</strong></summary>
+                  <dl class="fl-live-signals__sources" aria-label="Вклады в item · green_1" id="nw-signal-panel-1"><div><dt><button type="button" class="fl-live-signals__jump" data-source-jump="true" data-signal-key="[&quot;w1&quot;,&quot;item&quot;,&quot;green_1&quot;,&quot;normal&quot;]" aria-label="feed, +2">feed</button></dt><dd>+2</dd></div></dl>
+                </details>
+                <div class="fl-network-block__signal fl-network-block__signal-flat fl-live-signals__row" data-color="green" data-scope="local" data-channel="copper_1" data-type="item" data-quality="normal" data-signal-key="[&quot;w1&quot;,&quot;item&quot;,&quot;copper_1&quot;,&quot;normal&quot;]" data-run="current" data-value="1" data-tick="1"><span class="fl-live-signals__name">item · copper_1</span><strong class="fl-live-signals__value">1</strong></div>
+              </div>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
 </div>
