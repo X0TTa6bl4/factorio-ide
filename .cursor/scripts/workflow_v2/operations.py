@@ -22,6 +22,7 @@ from .journal_ops import (
     handle_step_complete,
     handle_step_start,
 )
+from .evidence import handle_submit
 from .test_run import handle_test
 from .validate_task import validate_task_at
 
@@ -290,6 +291,16 @@ def handle_test_op(
     payload: dict[str, Any],
 ) -> dict[str, Any]:
     return handle_test(root, actor=actor, request_id=request_id, payload=payload)
+
+
+def handle_submit_op(
+    root: Path,
+    *,
+    actor: str,
+    request_id: str,
+    payload: dict[str, Any],
+) -> dict[str, Any]:
+    return handle_submit(root, actor=actor, payload=payload)
 
 
 def handle_validate(

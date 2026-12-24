@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "reviewer": "11d46a1b-4e56-4410-8fd1-e64a6ffa8e3a",
+  "active": null,
+  "history": {
+    "0000-evidence.md:TESTS": [
+      {
+        "stage": "TESTS",
+        "launch": 1,
+        "completed": 0,
+        "last_review": 0,
+        "previous": null,
+        "action": "assign",
+        "executor": "composer-2.5",
+        "limit": 6,
+        "attempt": 1,
+        "review": 1,
+        "report": "grok-0000-tests-01.md",
+        "task": "0000-evidence.md",
+        "agent": "000a7a8b-19d7-4d20-b4f4-d2264d2fbe0b",
+        "reviewer": "11d46a1b-4e56-4410-8fd1-e64a6ffa8e3a",
+        "sha256": "be94b3e04a17b4788d096191976f134f80324106136a91e51997913c7aa231f0",
+        "verdict": "PASS",
+        "issues": []
+      },
+      {
+        "stage": "TESTS",
+        "launch": 1,
+        "completed": 1,
+        "last_review": 1,
+        "previous": "PASS",
+        "action": "assign",
+        "executor": "composer-2.5",
+        "limit": 6,
+        "attempt": 2,
+        "review": 2,
+        "report": "grok-0000-tests-02.md",
+        "task": "0000-evidence.md",
+        "agent": "000a7a8b-19d7-4d20-b4f4-d2264d2fbe0b",
+        "reviewer": "11d46a1b-4e56-4410-8fd1-e64a6ffa8e3a",
+        "sha256": "ca5bf7b865e930c180fbb3d72bb415f931baa930eb2b88f87c617f4b0eaa8483",
+        "verdict": "PASS",
+        "issues": []
+      }
+    ],
+    "0000-evidence.md:IMPLEMENTATION": [
+      {
+        "stage": "IMPLEMENTATION",
+        "launch": 1,
+        "completed": 0,
+        "last_review": 0,
+        "previous": null,
+        "action": "assign",
+        "executor": "composer-2.5",
+        "limit": 6,
+        "attempt": 1,
+        "review": 1,
+        "report": "grok-0000-implementation-01.md",
+        "task": "0000-evidence.md",
+        "manifest": "a2f59eb8a9602a098a478a1c1c161bb6c29a698b30c2b690e99f263e170f75ab",
+        "agent": "000a7a8b-19d7-4d20-b4f4-d2264d2fbe0b",
+        "approvals": {},
+        "green": {
+          "path": ".cursor/tasks/0024-epic-_-development-workflow/0007-task-_-evidence/media/0000/implementation/p07-green.json",
+          "sha256": "f47ba7f3b74723c854c1eaea447fc613dbf7f1f0acad6be2ec5b1219b1a9474b",
+          "log_sha256": "a043a29bbd0cab6d7835babfaa8644617eb56dcdfbee22d07bf7962cac93ad15"
+        },
+        "reviewer": "11d46a1b-4e56-4410-8fd1-e64a6ffa8e3a",
+        "sha256": "f7ba2875342647254b029839b097a46e120fff476ff04d6c3f26f2e290a2e953",
+        "verdict": "PASS",
+        "issues": []
+      }
+    ]
+  },
+  "closed": {
+    "0000-evidence.md": "f7ba2875342647254b029839b097a46e120fff476ff04d6c3f26f2e290a2e953"
+  },
+  "agent_models": {
+    "000a7a8b-19d7-4d20-b4f4-d2264d2fbe0b": "composer-2.5"
+  },
+  "agents": [
+    "000a7a8b-19d7-4d20-b4f4-d2264d2fbe0b"
+  ]
+}

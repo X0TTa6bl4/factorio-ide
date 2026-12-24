@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "profile": "STANDARD",
+  "expectedSum": 5,
+  "inputs": [2, 3],
+  "note": "исходное ожидание для W07-01-f"
+}

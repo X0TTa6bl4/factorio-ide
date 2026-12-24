@@ -1,0 +1,20 @@
+test_W07_01 (test_w07.WorkflowW07Tests) ... SUBTEST W07-01-a
+SUBTEST W07-01-b
+SUBTEST W07-01-c
+SUBTEST W07-01-d
+SUBTEST W07-01-e
+SUBTEST W07-01-f
+SUBTEST W07-01-x
+ok
+test_W07_01_sensitivity (test_w07.WorkflowW07Tests) ... ok
+test_W07_02 (test_w07.WorkflowW07Tests) ... SUBTEST W07-02-a
+SUBTEST W07-02-b
+SUBTEST W07-02-c
+SUBTEST W07-02-x
+ok
+test_W07_02_sensitivity (test_w07.WorkflowW07Tests) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.004s
+
+OK

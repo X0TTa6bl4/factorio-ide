@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "runId": "w07-ab-v1",
+  "revision": "evidence-ab-v1",
+  "selectionId": "SEL-W07-AB",
+  "profile": "evidence",
+  "timeout": 120,
+  "cases": [
+    {
+      "path": "test/fixtures/workflow-plan-stand/evidence/w07-case-a.test.mjs",
+      "fullName": "[W07-AB-A] scenario A",
+      "id": "W07-AB-A",
+      "variant": "default",
+      "profile": "unit",
+      "repeat": 1,
+      "level": "unit",
+      "timeout": 30
+    },
+    {
+      "path": "test/fixtures/workflow-plan-stand/evidence/module/w07-case-b.test.mjs",
+      "fullName": "[W07-AB-B] scenario B",
+      "id": "W07-AB-B",
+      "variant": "default",
+      "profile": "module",
+      "repeat": 1,
+      "level": "module",
+      "timeout": 30
+    }
+  ]
+}

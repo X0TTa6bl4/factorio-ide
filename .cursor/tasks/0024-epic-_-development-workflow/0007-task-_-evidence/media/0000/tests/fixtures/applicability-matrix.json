@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "modules": [
+    {
+      "id": "M-missing",
+      "implementation": false,
+      "tests": [],
+      "manualProof": null,
+      "contractReason": "модуль не в текущей волне"
+    },
+    {
+      "id": "M-no-tests",
+      "implementation": true,
+      "tests": [],
+      "manualProof": null,
+      "contractReason": null
+    },
+    {
+      "id": "M-green",
+      "implementation": true,
+      "tests": ["unit", "contract"],
+      "manualProof": null,
+      "contractReason": null
+    },
+    {
+      "id": "M-explicit-na",
+      "implementation": true,
+      "tests": [],
+      "manualProof": null,
+      "contractReason": "критерий неприменим по контракту этапа"
+    },
+    {
+      "id": "M-manual",
+      "implementation": true,
+      "tests": [],
+      "manualProof": {
+        "id": "MAN-01",
+        "role": "architect",
+        "version": "manual-v1",
+        "ref": "media/manual-proof.json"
+      },
+      "contractReason": null
+    }
+  ]
+}

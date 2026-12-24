@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "profile": "P(07)",
+  "attempt": 1,
+  "command": "PYTHONPATH=.cursor/scripts/tests python3 -B -m unittest discover -s .cursor/scripts/tests -p 'test_w07.py' -v",
+  "limitSeconds": 600,
+  "durationSeconds": 1.785,
+  "exitCode": 1,
+  "methods": 6,
+  "subtests": 14,
+  "sensitivityPass": 3,
+  "subtestsRed": 1,
+  "redReason": "workflow_v2.evidence отсутствует (W07-01-a); остальные ID — support/адаптер 0006",
+  "log": ".cursor/tasks/0024-epic-_-development-workflow/0007-task-_-evidence/media/0000/tests/runs/0100/1-p07/p07.log"
+}

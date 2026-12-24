@@ -78,6 +78,8 @@ NEW_LAUNCH_PAYLOAD_KEYS = frozenset(
     {"previousLaunch", "reason", "ownerDecision", "externalPort"}
 )
 
+SUBMIT_PAYLOAD_KEYS = frozenset({"resultPath", "digest", "eventsPath"})
+
 CREATE_KINDS = frozenset(
     {"epic", "task", "bug", "step", "tests-step", "fix-up", "test-case", "test-matrix"}
 )
@@ -377,6 +379,24 @@ def validate_request_envelope(body: dict[str, Any], *, op: str | None = None) ->
         return validate_new_launch_payload(payload)
     if op == "register":
         return validate_register_payload(payload)
+    if op == "submit":
+        return validate_submit_payload(payload)
+    return None
+
+
+def validate_submit_payload(payload: dict[str, Any]) -> str | None:
+    extra = set(payload) - SUBMIT_PAYLOAD_KEYS
+    if extra:
+        return "payload_unknown"
+    result_path = payload.get("resultPath")
+    if result_path is not None and not isinstance(result_path, str):
+        return "result_path"
+    digest = payload.get("digest")
+    if digest is not None and not isinstance(digest, str):
+        return "submit_digest"
+    events_path = payload.get("eventsPath")
+    if events_path is not None and not isinstance(events_path, str):
+        return "events_path"
     return None
 
 
