@@ -1,0 +1,52 @@
+{
+  "status": "GREEN",
+  "selection": "FINAL",
+  "attempt": 1,
+  "stage": "IMPLEMENTATION",
+  "tests": 8,
+  "passed": 8,
+  "failed": 0,
+  "skipped": 0,
+  "cancelled": 0,
+  "subtests": 22,
+  "sensitivityPass": 3,
+  "log": ".cursor/tasks/0024-epic-_-development-workflow/0012-task-_-acceptance/media/0000/implementation/runs/p12-final/p12-final.log",
+  "command": "P(12); regression A1-A6 (P01,P13,P14 sample); BASE manifest/workflow/queue",
+  "timeoutSeconds": 600,
+  "durationSeconds": 20,
+  "exitCode": 0,
+  "outcome": "GREEN",
+  "manifestSha256": "5aac4b49aa4014da457faf16ee542fa79992384ffd296f75b36c65c66c5af5a1",
+  "modules": [
+    ".cursor/scripts/workflow_v2/acceptance.py"
+  ],
+  "regression": {
+    "A1": "GREEN",
+    "A3": "GREEN",
+    "A4": "GREEN",
+    "A2": "GREEN",
+    "A5": "GREEN",
+    "A6": "GREEN",
+    "P01": "GREEN",
+    "P13": "GREEN",
+    "P14_sample": "GREEN"
+  },
+  "package10_10": {
+    "revision": "3e0a52705df8490d",
+    "packagePath": ".cursor/tasks/0024-epic-_-development-workflow/0012-task-_-acceptance/media/0012/implementation/architecture-review/3e0a52705df8490d/package.json",
+    "promptPath": ".cursor/tasks/0024-epic-_-development-workflow/0012-task-_-acceptance/media/0012/implementation/architecture-review/3e0a52705df8490d/prompt.md",
+    "packageDigest": "39e521168c3715a183ecc7b8dcda2aa9c813291ff383dab0d6f8038ef18d2edc"
+  },
+  "steps": {
+    "0200": {
+      "runId": "p12-0200",
+      "log": ".cursor/tasks/0024-epic-_-development-workflow/0012-task-_-acceptance/media/0000/implementation/runs/p12-final/p12-final.log",
+      "selection": "P(12,01+02)"
+    },
+    "0300": {
+      "runId": "p12-0300",
+      "log": ".cursor/tasks/0024-epic-_-development-workflow/0012-task-_-acceptance/media/0000/implementation/runs/p12-final/p12-final.log",
+      "selection": "FINAL"
+    }
+  }
+}

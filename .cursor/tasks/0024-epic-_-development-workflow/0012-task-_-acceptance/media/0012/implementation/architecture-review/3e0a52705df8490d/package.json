@@ -1,0 +1,189 @@
+{
+  "decision": {
+    "note": "Передать старшему архитектору; автоматизация не выдаёт APPROVED.",
+    "verdict": null
+  },
+  "epic": "0024",
+  "packageDigest": "39e521168c3715a183ecc7b8dcda2aa9c813291ff383dab0d6f8038ef18d2edc",
+  "regression": {
+    "A1": "P(01)+P(13)",
+    "A2": "W14-01 UTF-8/requestId",
+    "A3": "config snapshot",
+    "A4": "paths inside root",
+    "A5": "schema rejects",
+    "A6": "attempt/runId linkage"
+  },
+  "revision": "3e0a52705df8490d",
+  "schema": 1,
+  "stage": "10.10",
+  "wfEvidence": [
+    {
+      "manifestSha256": null,
+      "path": ".cursor/tasks/0024-epic-_-development-workflow/0001-task-_-configuration/media/0000/implementation/p01-green.json",
+      "selection": "P(01)",
+      "status": "GREEN",
+      "task": "0001"
+    },
+    {
+      "manifestSha256": null,
+      "path": ".cursor/tasks/0024-epic-_-development-workflow/0002-task-_-validation/media/0000/implementation/p01-green.json",
+      "selection": "P(01)",
+      "status": "GREEN",
+      "task": "0002"
+    },
+    {
+      "manifestSha256": "ff2586a1be88ca662704739ca72fe7398c48319c28674039bacb2030bcb6efcd",
+      "path": ".cursor/tasks/0024-epic-_-development-workflow/0002-task-_-validation/media/0000/implementation/p02-green.json",
+      "selection": "P(02)",
+      "status": "GREEN",
+      "task": "0002"
+    },
+    {
+      "manifestSha256": "79ef44694b947cfab2fdfaf3c15f3afa8630a224a6a77df7b4c213625765b828",
+      "path": ".cursor/tasks/0024-epic-_-development-workflow/0003-task-_-journal/media/0000/implementation/p03-green.json",
+      "selection": "P(03)",
+      "status": "GREEN",
+      "task": "0003"
+    },
+    {
+      "manifestSha256": "af629c5eeba96b2846b3786563706fb1686bce981d2bad9f41af66d7be182260",
+      "path": ".cursor/tasks/0024-epic-_-development-workflow/0004-task-_-transitions/media/0000/implementation/p04-green.json",
+      "selection": "P(04)",
+      "status": "GREEN",
+      "task": "0004"
+    },
+    {
+      "manifestSha256": "af629c5eeba96b2846b3786563706fb1686bce981d2bad9f41af66d7be182260",
+      "path": ".cursor/tasks/0024-epic-_-development-workflow/0004-task-_-transitions/media/0200/implementation/p04-green.json",
+      "selection": "P(04)",
+      "status": "GREEN",
+      "task": "0004"
+    },
+    {
+      "manifestSha256": "af629c5eeba96b2846b3786563706fb1686bce981d2bad9f41af66d7be182260",
+      "path": ".cursor/tasks/0024-epic-_-development-workflow/0004-task-_-transitions/media/0300/implementation/p04-green.json",
+      "selection": "P(04)",
+      "status": "GREEN",
+      "task": "0004"
+    },
+    {
+      "manifestSha256": "7d0883dc5629a148569deaaef7f9ea5a5f0f6b7124bf9930a3e78cba8d145598",
+      "path": ".cursor/tasks/0024-epic-_-development-workflow/0005-task-_-assignments/media/0000/implementation/p05-green.json",
+      "selection": "P(05)",
+      "status": "GREEN",
+      "task": "0005"
+    },
+    {
+      "manifestSha256": "a34d8e865c243186f00365a33089ecbe1355e46b3663d6c1f985933c68c158eb",
+      "path": ".cursor/tasks/0024-epic-_-development-workflow/0006-task-_-test-run/media/0000/implementation/p06-green.json",
+      "selection": "P(06)",
+      "status": "GREEN",
+      "task": "0006"
+    },
+    {
+      "manifestSha256": "a2f59eb8a9602a098a478a1c1c161bb6c29a698b30c2b690e99f263e170f75ab",
+      "path": ".cursor/tasks/0024-epic-_-development-workflow/0007-task-_-evidence/media/0000/implementation/p07-green.json",
+      "selection": "P(07)",
+      "status": "GREEN",
+      "task": "0007"
+    },
+    {
+      "manifestSha256": "0f2930095316dce92b5d798e90b7b59570b6ee1c0e61bccd9d44b3471de3610f",
+      "path": ".cursor/tasks/0024-epic-_-development-workflow/0008-task-_-reviews/media/0000/implementation/p08-green.json",
+      "selection": "P(08)",
+      "status": "GREEN",
+      "task": "0008"
+    },
+    {
+      "manifestSha256": "2771e9567273f1a35f231f15bcd8a2948f26a3bb5d5fc722f69e21101b8387d8",
+      "path": ".cursor/tasks/0024-epic-_-development-workflow/0009-task-_-commit/media/0000/implementation/p09-green.json",
+      "selection": "P(09)",
+      "status": "GREEN",
+      "task": "0009"
+    },
+    {
+      "manifestSha256": "5007b17cf918dda95806cf442a1728bd711bd3c07fba875440e84b10f7d46c78",
+      "path": ".cursor/tasks/0024-epic-_-development-workflow/0010-task-_-approval/media/0000/implementation/p10-green.json",
+      "selection": "P(10)",
+      "status": "GREEN",
+      "task": "0010"
+    },
+    {
+      "manifestSha256": "85678226d96b078e8cc912e7f907c972ce0cb1b4d62d836e193ff6ca8eb5968a",
+      "path": ".cursor/tasks/0024-epic-_-development-workflow/0011-task-_-statistics/media/0000/implementation/p11-green.json",
+      "selection": "P(11)",
+      "status": "GREEN",
+      "task": "0011"
+    },
+    {
+      "manifestSha256": null,
+      "path": ".cursor/tasks/0024-epic-_-development-workflow/0013-task-_-configuration-fix/media/0000/implementation/0200-green.json",
+      "selection": "P(01,01+02); P(13,01+02)",
+      "status": "GREEN",
+      "task": "0013"
+    },
+    {
+      "manifestSha256": null,
+      "path": ".cursor/tasks/0024-epic-_-development-workflow/0013-task-_-configuration-fix/media/0000/implementation/0300-green.json",
+      "selection": "P(01); P(13)",
+      "status": "GREEN",
+      "task": "0013"
+    },
+    {
+      "manifestSha256": null,
+      "path": ".cursor/tasks/0024-epic-_-development-workflow/0013-task-_-configuration-fix/media/0000/implementation/p01-green.json",
+      "selection": "P(01)",
+      "status": "GREEN",
+      "task": "0013"
+    },
+    {
+      "manifestSha256": null,
+      "path": ".cursor/tasks/0024-epic-_-development-workflow/0013-task-_-configuration-fix/media/0000/implementation/p13-green.json",
+      "selection": "P(13)",
+      "status": "GREEN",
+      "task": "0013"
+    },
+    {
+      "manifestSha256": null,
+      "path": ".cursor/tasks/0024-epic-_-development-workflow/0014-task-_-configuration-audit/media/0000/implementation/0200-green.json",
+      "selection": "P(01); P(13); P(14)",
+      "status": "GREEN",
+      "task": "0014"
+    },
+    {
+      "manifestSha256": null,
+      "path": ".cursor/tasks/0024-epic-_-development-workflow/0014-task-_-configuration-audit/media/0000/implementation/runs/0200/1-p01/p01-green.json",
+      "selection": "P(01)",
+      "status": "GREEN",
+      "task": "0014"
+    },
+    {
+      "manifestSha256": null,
+      "path": ".cursor/tasks/0024-epic-_-development-workflow/0014-task-_-configuration-audit/media/0000/implementation/runs/0200/1-p13/p13-green.json",
+      "selection": "P(13)",
+      "status": "GREEN",
+      "task": "0014"
+    },
+    {
+      "manifestSha256": null,
+      "path": ".cursor/tasks/0024-epic-_-development-workflow/0014-task-_-configuration-audit/media/0000/implementation/runs/0200/1-p14/p14-green.json",
+      "selection": "P(14)",
+      "status": "GREEN",
+      "task": "0014"
+    },
+    {
+      "manifestSha256": null,
+      "path": ".cursor/tasks/0024-epic-_-development-workflow/0014-task-_-configuration-audit/media/0000/tests/runs/0100/1-p01/p01-green.json",
+      "selection": "P(01)",
+      "status": "GREEN",
+      "task": "0014"
+    },
+    {
+      "manifestSha256": null,
+      "path": ".cursor/tasks/0024-epic-_-development-workflow/0014-task-_-configuration-audit/media/0000/tests/runs/0100/2-p01/p01-green.json",
+      "selection": "P(01)",
+      "status": "GREEN",
+      "task": "0014"
+    }
+  ]
+}

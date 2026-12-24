@@ -1,0 +1,29 @@
+test_W12_01 (test_w12.WorkflowW12Tests) ... SUBTEST W12-01-a
+SUBTEST W12-01-b
+SUBTEST W12-01-c
+SUBTEST W12-01-x
+ok
+test_W12_01_sensitivity (test_w12.WorkflowW12Tests) ... ok
+test_W12_02 (test_w12.WorkflowW12Tests) ... SUBTEST W12-02-a
+SUBTEST W12-02-b
+SUBTEST W12-02-c
+SUBTEST W12-02-d
+SUBTEST W12-02-x
+ok
+test_W12_02_sensitivity (test_w12.WorkflowW12Tests) ... ok
+test_W12_03 (test_w12.WorkflowW12Tests) ... SUBTEST W12-03-a
+SUBTEST W12-03-b
+SUBTEST W12-03-c
+SUBTEST W12-03-d
+SUBTEST W12-03-x
+ok
+test_W12_03_sensitivity (test_w12.WorkflowW12Tests) ... ok
+test_W12_prove_red (test_w12.WorkflowW12Tests) ... ok
+test_W12_regression_a1_a6 (test_w12.WorkflowW12Tests) ... SUBTEST A1-A3-A4-P01-P13
+SUBTEST A2-A5-A6-P14-sample
+ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 19.502s
+
+OK
