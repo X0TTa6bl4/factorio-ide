@@ -31,6 +31,14 @@ REQUEST_KEYS = frozenset(
 
 CONFIG_PAYLOAD_KEYS = frozenset({"configPath", "capabilities"})
 
+CREATE_PAYLOAD_KEYS = frozenset({"author", "kind", "slug", "parent", "template", "fields"})
+
+VALIDATE_PAYLOAD_KEYS = frozenset({"path", "author", "requirementsPath"})
+
+CREATE_KINDS = frozenset(
+    {"epic", "task", "bug", "step", "tests-step", "fix-up", "test-case", "test-matrix"}
+)
+
 CAPABILITY_KEYS = frozenset({"schema", "models"})
 
 CAPABILITY_MODEL_KEYS = frozenset({"modelId", "resume"})
@@ -92,6 +100,47 @@ def validate_capabilities_shape(capabilities: Any) -> str | None:
     return None
 
 
+def validate_create_payload(payload: dict[str, Any]) -> str | None:
+    extra = set(payload) - CREATE_PAYLOAD_KEYS
+    if extra:
+        return "payload_unknown"
+    kind = payload.get("kind")
+    if not isinstance(kind, str) or kind not in CREATE_KINDS:
+        return "create_kind"
+    slug = payload.get("slug")
+    if not isinstance(slug, str) or not slug.strip():
+        return "create_slug"
+    parent = payload.get("parent")
+    if parent is not None and not isinstance(parent, str):
+        return "create_parent"
+    fields = payload.get("fields")
+    if fields is not None and not isinstance(fields, dict):
+        return "create_fields"
+    template = payload.get("template")
+    if template is not None and not isinstance(template, str):
+        return "create_template"
+    author = payload.get("author")
+    if author is not None and not isinstance(author, str):
+        return "create_author"
+    return None
+
+
+def validate_validate_payload(payload: dict[str, Any]) -> str | None:
+    extra = set(payload) - VALIDATE_PAYLOAD_KEYS
+    if extra:
+        return "payload_unknown"
+    path = payload.get("path")
+    if not isinstance(path, str) or not path:
+        return "validate_path"
+    author = payload.get("author")
+    if author is not None and not isinstance(author, str):
+        return "validate_author"
+    req_path = payload.get("requirementsPath")
+    if req_path is not None and not isinstance(req_path, str):
+        return "validate_path"
+    return None
+
+
 def validate_config_payload(payload: dict[str, Any]) -> str | None:
     extra = set(payload) - CONFIG_PAYLOAD_KEYS
     if extra:
@@ -134,11 +183,20 @@ def validate_request_envelope(body: dict[str, Any], *, op: str | None = None) ->
             return "request_seq"
         if "task" in body or "step" in body:
             return "request_extra"
+    if op in ("create", "validate"):
+        if body.get("epic") is not None:
+            return "request_epic"
+        if "task" in body or "step" in body:
+            return "request_extra"
     payload = body.get("payload")
     if not isinstance(payload, dict):
         return "request_payload"
     if op == "config":
         return validate_config_payload(payload)
+    if op == "create":
+        return validate_create_payload(payload)
+    if op == "validate":
+        return validate_validate_payload(payload)
     return None
 
 

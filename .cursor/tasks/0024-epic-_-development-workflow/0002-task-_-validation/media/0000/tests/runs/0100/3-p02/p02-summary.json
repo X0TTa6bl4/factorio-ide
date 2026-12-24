@@ -1,0 +1,18 @@
+{
+  "selection": "P(02)",
+  "command": "python3 -B -m unittest discover -s .cursor/scripts/tests -p 'test_w02.py' -v",
+  "timeoutSeconds": 180,
+  "durationSeconds": 4.975,
+  "exitCode": 1,
+  "outcome": "FAILED",
+  "log": ".cursor/tasks/0024-epic-_-development-workflow/0002-task-_-validation/media/0000/tests/runs/0100/3-p02/p02.log",
+  "attempt": 3,
+  "methods": 6,
+  "subtestsExecuted": 41,
+  "subtestsFailed": 40,
+  "subtestsPassed": 1,
+  "subtestPassedId": "W02-03-x-scenarioKey-actors",
+  "sensitivity": "PASS (test_W02_01/02/03_sensitivity; paired mock admission в W02_03_sensitivity)",
+  "previewSha256": "be3bd8dbab03e3fb142660a4877eaa50671f6d630987f5071b7a344a093e3820",
+  "behavior": "RED CLI — unknown_command на create/validate (37). RED admission — явный AssertionError «evaluate_draft_admission ещё не подключён» (3), без ModuleNotFoundError. Парный mock admission в подтестах admission и sensitivity PASS до вызова продукта."
+}

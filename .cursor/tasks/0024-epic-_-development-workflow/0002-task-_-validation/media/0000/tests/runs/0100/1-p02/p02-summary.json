@@ -1,0 +1,15 @@
+{
+  "selection": "P(02)",
+  "command": "python3 -B -m unittest discover -s .cursor/scripts/tests -p 'test_w02.py' -v",
+  "timeoutSeconds": 180,
+  "durationSeconds": 4.641,
+  "exitCode": 1,
+  "outcome": "FAILED",
+  "log": ".cursor/tasks/0024-epic-_-development-workflow/0002-task-_-validation/media/0000/tests/runs/0100/1-p02/p02.log",
+  "attempt": 1,
+  "methods": 6,
+  "subtestsExecuted": 35,
+  "subtestsFailed": 35,
+  "sensitivity": "PASS (test_W02_01/02/03_sensitivity)",
+  "behavior": "RED — workflow.py отвечает unknown_command на create/validate; workflow_v2.postings.evaluate_draft_admission отсутствует (W02-01-b, W02-02-x admission)"
+}

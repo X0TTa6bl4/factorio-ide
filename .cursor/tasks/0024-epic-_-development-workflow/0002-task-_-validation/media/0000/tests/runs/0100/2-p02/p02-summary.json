@@ -1,0 +1,15 @@
+{
+  "selection": "P(02)",
+  "command": "python3 -B -m unittest discover -s .cursor/scripts/tests -p 'test_w02.py' -v",
+  "timeoutSeconds": 180,
+  "durationSeconds": 5.268,
+  "exitCode": 1,
+  "outcome": "FAILED",
+  "log": ".cursor/tasks/0024-epic-_-development-workflow/0002-task-_-validation/media/0000/tests/runs/0100/2-p02/p02.log",
+  "attempt": 2,
+  "methods": 6,
+  "subtestsExecuted": 40,
+  "subtestsFailed": 40,
+  "sensitivity": "PASS (test_W02_01/02/03_sensitivity)",
+  "behavior": "RED CLI — unknown_command на create/validate (37); RED admission — явный отказ workflow_v2.postings (3 подтеста: W02-01-b-admission, W02-02-x-admission-deny/allow). Сырой ImportError в итог FAIL не маскируется."
+}

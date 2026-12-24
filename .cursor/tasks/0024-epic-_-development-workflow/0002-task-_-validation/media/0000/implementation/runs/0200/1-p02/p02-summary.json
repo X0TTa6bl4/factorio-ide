@@ -1,0 +1,11 @@
+{
+  "selection": "P(02)",
+  "step": "0200-core",
+  "attempt": 1,
+  "runId": "1-p02",
+  "outcome": "GREEN",
+  "exitCode": 0,
+  "durationSeconds": 6.246,
+  "log": ".cursor/tasks/0024-epic-_-development-workflow/0002-task-_-validation/media/0000/implementation/runs/0200/1-p02/p02.log",
+  "note": "Полный P(02): AC-01 и AC-02 в одном прогоне с 0300; отдельный журнал по runId."
+}

@@ -1,0 +1,192 @@
+{
+  "schema": 1,
+  "reviewer": "3e8da7e6-76e8-4842-9813-a4f5c519716a",
+  "active": null,
+  "history": {
+    "0000-validation.md:TESTS": [
+      {
+        "stage": "TESTS",
+        "launch": 1,
+        "completed": 0,
+        "last_review": 0,
+        "previous": null,
+        "action": "assign",
+        "executor": "composer-2.5",
+        "limit": 6,
+        "attempt": 1,
+        "review": 1,
+        "report": "grok-0000-tests-01.md",
+        "task": "0000-validation.md",
+        "agent": "88302044-7a08-4a88-a290-8aeb1de7bc51",
+        "reviewer": "3e8da7e6-76e8-4842-9813-a4f5c519716a",
+        "sha256": "16a7ebdbfe9c21180c4ac371647b5c25d480ba053008d9f48b27b887a6c688fb",
+        "verdict": "CHANGES_REQUIRED",
+        "issues": [
+          "T02-1: база стенда противоречит контракту WF-02",
+          "T02-2: W02-01-a и отказ create сломают GREEN",
+          "T02-3: create не проверяет структуру шаблона",
+          "T02-4: мутации W02-02 не совпадают с карточками",
+          "T02-5: W02-03-x не исполняет заявленные мутации",
+          "T02-6: validate ждёт INVALID вместо DENIED для роли",
+          "T02-7: sensitivity и таблица покрытия неполные",
+          "T02-8: preview без w01/w13 helpers"
+        ]
+      },
+      {
+        "stage": "TESTS",
+        "launch": 1,
+        "completed": 1,
+        "last_review": 1,
+        "previous": "CHANGES_REQUIRED",
+        "action": "assign",
+        "executor": "composer-2.5",
+        "limit": 6,
+        "attempt": 2,
+        "review": 2,
+        "report": "grok-0000-tests-02.md",
+        "task": "0000-validation.md",
+        "agent": "88302044-7a08-4a88-a290-8aeb1de7bc51",
+        "reviewer": "3e8da7e6-76e8-4842-9813-a4f5c519716a",
+        "sha256": "e732b97af2a6c01c92672bb7b94bd21a0ec0a3093aecc9ebd7b846b6a108acbe",
+        "verdict": "CHANGES_REQUIRED",
+        "issues": [
+          "T02-1: у R1 нет отдельного контрпримера",
+          "T02-2: байты не сверяются на части отказов",
+          "T02-3: fix-up ждёт type subtask",
+          "T02-6: нет проверки разных сценариев actor",
+          "T02-7: RED допуска через ImportError и таблица vs preview"
+        ]
+      },
+      {
+        "stage": "TESTS",
+        "launch": 1,
+        "completed": 2,
+        "last_review": 2,
+        "previous": "CHANGES_REQUIRED",
+        "action": "assign",
+        "executor": "composer-2.5",
+        "limit": 6,
+        "attempt": 3,
+        "review": 3,
+        "report": "grok-0000-tests-03.md",
+        "task": "0000-validation.md",
+        "agent": "88302044-7a08-4a88-a290-8aeb1de7bc51",
+        "reviewer": "3e8da7e6-76e8-4842-9813-a4f5c519716a",
+        "sha256": "107494db5e42f1c9529c46be033561bdf166b63e9377dc01b9e16c52361d96b7",
+        "verdict": "CHANGES_REQUIRED",
+        "issues": [
+          "T02-1: контрпример R1 с тем же kind",
+          "T02-6: actor-сценарии без продукта, подтест PASS",
+          "T02-7: admission RED из отсутствия модуля; таблица SHA"
+        ]
+      },
+      {
+        "stage": "TESTS",
+        "launch": 1,
+        "completed": 3,
+        "last_review": 3,
+        "previous": "CHANGES_REQUIRED",
+        "action": "assign",
+        "executor": "grok",
+        "limit": 6,
+        "attempt": 4,
+        "review": 4,
+        "report": "grok-0000-tests-04.md",
+        "task": "0000-validation.md",
+        "agent": "3e37983d-f651-493b-bdbd-16fa7e025207",
+        "reviewer": "3e8da7e6-76e8-4842-9813-a4f5c519716a",
+        "sha256": "2859947768ad84faed6d4d453854eddbdff7e9db39e9fefcd459677f646e2e36",
+        "verdict": "CHANGES_REQUIRED",
+        "issues": [
+          "T02-6: actor-сценарии после IMPLEMENTATION не ловят склейку"
+        ]
+      },
+      {
+        "stage": "TESTS",
+        "launch": 1,
+        "completed": 4,
+        "last_review": 4,
+        "previous": "CHANGES_REQUIRED",
+        "action": "assign",
+        "executor": "grok",
+        "limit": 6,
+        "attempt": 5,
+        "review": 5,
+        "report": "grok-0000-tests-05.md",
+        "task": "0000-validation.md",
+        "agent": "3e37983d-f651-493b-bdbd-16fa7e025207",
+        "reviewer": "3e8da7e6-76e8-4842-9813-a4f5c519716a",
+        "sha256": "2e6a03cc487f91a996780bfadfa4d495c8252cde8f755c57477173ff93f30f83",
+        "verdict": "PASS",
+        "issues": []
+      }
+    ],
+    "0000-validation.md:IMPLEMENTATION": [
+      {
+        "stage": "IMPLEMENTATION",
+        "launch": 1,
+        "completed": 0,
+        "last_review": 0,
+        "previous": null,
+        "action": "assign",
+        "executor": "composer-2.5",
+        "limit": 6,
+        "attempt": 1,
+        "review": 1,
+        "report": "grok-0000-implementation-01.md",
+        "task": "0000-validation.md",
+        "manifest": "ff2586a1be88ca662704739ca72fe7398c48319c28674039bacb2030bcb6efcd",
+        "agent": "75f434ec-2473-499c-92b5-349dc5e6e568",
+        "reviewer": "3e8da7e6-76e8-4842-9813-a4f5c519716a",
+        "sha256": "5f083fb806737e939daf7a63b6c80c97fe2ba88fab61729fb0bedf50cc02adc3",
+        "verdict": "CHANGES_REQUIRED",
+        "issues": [
+          "I02-1: шаблоны STANDARD/LIGHT",
+          "I02-2: эталон требований",
+          "I02-3: writeScope предок",
+          "I02-4: журналы 0200=0300"
+        ]
+      },
+      {
+        "stage": "IMPLEMENTATION",
+        "launch": 1,
+        "completed": 1,
+        "last_review": 1,
+        "previous": "CHANGES_REQUIRED",
+        "action": "assign",
+        "executor": "composer-2.5",
+        "limit": 6,
+        "attempt": 2,
+        "review": 2,
+        "report": "grok-0000-implementation-02.md",
+        "task": "0000-validation.md",
+        "manifest": "ff2586a1be88ca662704739ca72fe7398c48319c28674039bacb2030bcb6efcd",
+        "agent": "75f434ec-2473-499c-92b5-349dc5e6e568",
+        "pending_report_sha256": "a29d332fb31505e05713b74114b2c4de0ea43a056594fa41b618dd20e9a05b1f",
+        "approvals": {},
+        "green": {
+          "path": ".cursor/tasks/0024-epic-_-development-workflow/0002-task-_-validation/media/0000/implementation/p02-green.json",
+          "sha256": "56df4790af6b6bebd7407d4c3e2b4edac1e14ca7e2c2ba83f2f310777eeeb8a7",
+          "log_sha256": "4ace99ca45878a4b384408f3b887804b70d918ab45617396c1711c82c9b5a550"
+        },
+        "reviewer": "3e8da7e6-76e8-4842-9813-a4f5c519716a",
+        "sha256": "a29d332fb31505e05713b74114b2c4de0ea43a056594fa41b618dd20e9a05b1f",
+        "verdict": "PASS",
+        "issues": []
+      }
+    ]
+  },
+  "closed": {
+    "0000-validation.md": "a29d332fb31505e05713b74114b2c4de0ea43a056594fa41b618dd20e9a05b1f"
+  },
+  "agent_models": {
+    "88302044-7a08-4a88-a290-8aeb1de7bc51": "composer-2.5",
+    "3e37983d-f651-493b-bdbd-16fa7e025207": "grok",
+    "75f434ec-2473-499c-92b5-349dc5e6e568": "composer-2.5"
+  },
+  "agents": [
+    "88302044-7a08-4a88-a290-8aeb1de7bc51",
+    "3e37983d-f651-493b-bdbd-16fa7e025207",
+    "75f434ec-2473-499c-92b5-349dc5e6e568"
+  ]
+}

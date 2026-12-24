@@ -19,10 +19,10 @@ from workflow_v2.envelope import (  # noqa: E402
     validate_request_envelope,
 )
 from workflow_v2.json_strict import JsonStrictError  # noqa: E402
-from workflow_v2.operations import handle_config  # noqa: E402
+from workflow_v2.operations import handle_config, handle_create_op, handle_validate  # noqa: E402
 from workflow_v2.repo import WorkflowRootError, find_workflow_root  # noqa: E402
 
-KNOWN_OPS = frozenset({"config"})
+KNOWN_OPS = frozenset({"config", "create", "validate"})
 
 
 class _WorkflowArgumentParser(argparse.ArgumentParser):
@@ -79,9 +79,18 @@ def main(argv: list[str] | None = None) -> None:
 
     actor = body["actor"]
     payload = body["payload"]
+    request_id = body["requestId"]
 
     if op == "config":
         emit_response(handle_config(root, actor=actor, payload=payload))
+
+    if op == "create":
+        emit_response(
+            handle_create_op(root, actor=actor, request_id=request_id, payload=payload)
+        )
+
+    if op == "validate":
+        emit_response(handle_validate(root, actor=actor, payload=payload))
 
     emit_response(
         response_envelope(status="ERROR", reason="unreachable", next_ops=[])

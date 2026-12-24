@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "contractRevision": "wf-02-tests-1",
+  "rules": [
+    {
+      "id": "R1",
+      "source": ".cursor/workflow.json policy.push",
+      "scenarioKey": "policy-push",
+      "kind": "negative",
+      "expected": false,
+      "criterionId": "AC-03"
+    },
+    {
+      "id": "R2",
+      "source": ".cursor/workflow.json policy.parallelTasks",
+      "scenarioKey": "policy-parallel",
+      "kind": "positive",
+      "expected": 1,
+      "criterionId": "AC-03"
+    }
+  ]
+}

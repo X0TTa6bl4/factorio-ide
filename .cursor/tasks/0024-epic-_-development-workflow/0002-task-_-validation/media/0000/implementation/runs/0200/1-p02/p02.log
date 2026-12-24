@@ -1,0 +1,52 @@
+test_W02_01 (test_w02.WorkflowW02Tests) ... SUBTEST W02-01-base-epic
+SUBTEST W02-01-base-task-strict
+SUBTEST W02-01-base-task-standard
+SUBTEST W02-01-base-task-light
+SUBTEST W02-01-base-step
+SUBTEST W02-01-base-fixup
+SUBTEST W02-01-base-tests-step
+SUBTEST W02-01-a
+SUBTEST W02-01-b-validate
+SUBTEST W02-01-b-admission
+SUBTEST W02-01-x-epic
+SUBTEST W02-01-x-task
+SUBTEST W02-01-x-bug
+SUBTEST W02-01-x-step
+SUBTEST W02-01-x-tests-step
+SUBTEST W02-01-x-fix-up
+SUBTEST W02-01-x-test-case
+SUBTEST W02-01-x-test-matrix
+SUBTEST W02-01-x-parent-symlink
+SUBTEST W02-01-x-slug-traversal
+ok
+test_W02_01_sensitivity (test_w02.WorkflowW02Tests) ... ok
+test_W02_02 (test_w02.WorkflowW02Tests) ... SUBTEST W02-02-base
+SUBTEST W02-02-a
+SUBTEST W02-02-b
+SUBTEST W02-02-c
+SUBTEST W02-02-x-validate
+SUBTEST W02-02-x-admission-deny
+SUBTEST W02-02-x-repair-validate
+SUBTEST W02-02-x-admission-allow
+ok
+test_W02_02_sensitivity (test_w02.WorkflowW02Tests) ... ok
+test_W02_03 (test_w02.WorkflowW02Tests) ... SUBTEST W02-03-base
+SUBTEST W02-03-a
+SUBTEST W02-03-b
+SUBTEST W02-03-c
+SUBTEST W02-03-d
+SUBTEST W02-03-x-drop-R2-with-test
+SUBTEST W02-03-x-drop-negative
+SUBTEST W02-03-x-drop-positive
+SUBTEST W02-03-x-drop-selection
+SUBTEST W02-03-x-opposite
+SUBTEST W02-03-x-scenarioKey-actors
+SUBTEST W02-03-x-actor-orchestrator
+SUBTEST W02-03-x-actor-executor
+ok
+test_W02_03_sensitivity (test_w02.WorkflowW02Tests) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 5.878s
+
+OK

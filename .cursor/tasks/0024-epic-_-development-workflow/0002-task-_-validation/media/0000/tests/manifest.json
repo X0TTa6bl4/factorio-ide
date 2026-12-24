@@ -1,0 +1,29 @@
+{
+  "copy_root": null,
+  "files": {
+    ".cursor/scripts/tests/test_w02.py": "82958f4c7397869778c7a2c033f52347fddd3a6247cb977f1c566dc3a305c1fb",
+    ".cursor/scripts/tests/w01_support.py": "f9168e11b435db868a96263f9e38fd880260ad6b5a24b4e7ef8bc8ed5c61b328",
+    ".cursor/scripts/tests/w02_support.py": "df8aace2307945c2830b6cf27531cf800ac5429a619c380af03e5f7c55efa588",
+    ".cursor/scripts/tests/w13_support.py": "bac9ceffa447c0a7e103cd2c786084eb754746f3531e99d4d932b5d82a491c51",
+    ".cursor/tasks/0024-epic-_-development-workflow/0002-task-_-validation/0100-tests.md": "edac4e348056cdec743a3e6d77f21bc1b7f0ef799e564628d8bdf55ba8bf9836",
+    ".cursor/tasks/0024-epic-_-development-workflow/0002-task-_-validation/media/0000/tests/contract-coverage.md": "733249037ee9a4e117f93bdce44ba92603bb17f4a1618dc9754192433f1c00c7",
+    ".cursor/tasks/0024-epic-_-development-workflow/0002-task-_-validation/media/0000/tests/fixtures/decision-valid.json": "b5fe88972cf4daea005f44da15119eb955ef645e3a35deb2448bb7e32a697800",
+    ".cursor/tasks/0024-epic-_-development-workflow/0002-task-_-validation/media/0000/tests/fixtures/requirements-stand.json": "d282ec9eb8d29bf90c66e074ef7064875a3363416a0812fe7ab268e917132f53",
+    ".cursor/tasks/0024-epic-_-development-workflow/0002-task-_-validation/tests/W02-01.md": "d6d6a2ef8d5f0ddb4b7819905caede3fd73e8e0de3387041cfa64edf2551c427",
+    ".cursor/tasks/0024-epic-_-development-workflow/0002-task-_-validation/tests/W02-02.md": "42f10f93ede2ca6bf8c397f2d30f1433a24ee72332d1687c5032f92767ef7c2f",
+    ".cursor/tasks/0024-epic-_-development-workflow/0002-task-_-validation/tests/W02-03.md": "9a4886291d6e1d9928482d99e222d716a0e5a05e1df752671919cd15ae1764fc"
+  },
+  "inputs": [
+    ".cursor/scripts/tests/test_w02.py",
+    ".cursor/scripts/tests/w01_support.py",
+    ".cursor/scripts/tests/w02_support.py",
+    ".cursor/scripts/tests/w13_support.py",
+    ".cursor/tasks/0024-epic-_-development-workflow/0002-task-_-validation/0100-tests.md",
+    ".cursor/tasks/0024-epic-_-development-workflow/0002-task-_-validation/media/0000/tests/contract-coverage.md",
+    ".cursor/tasks/0024-epic-_-development-workflow/0002-task-_-validation/media/0000/tests/fixtures",
+    ".cursor/tasks/0024-epic-_-development-workflow/0002-task-_-validation/tests"
+  ],
+  "review": 5,
+  "schema": 1,
+  "task": ".cursor/tasks/0024-epic-_-development-workflow/0002-task-_-validation/0000-validation.md"
+}

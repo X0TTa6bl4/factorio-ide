@@ -1,0 +1,25 @@
+{
+  "selection": "P(02)",
+  "command": "python3 -B -m unittest discover -s .cursor/scripts/tests -p 'test_w02.py' -v",
+  "timeoutSeconds": 180,
+  "durationSeconds": 5.245,
+  "wallClockSeconds": 5.325,
+  "exitCode": 1,
+  "outcome": "FAILED",
+  "log": ".cursor/tasks/0024-epic-_-development-workflow/0002-task-_-validation/media/0000/tests/runs/0100/4-p02/p02.log",
+  "attempt": 4,
+  "methods": 6,
+  "subtestsExecuted": 41,
+  "subtestsFailed": 38,
+  "subtestsPassed": 3,
+  "subtestPassedIds": [
+    "W02-01-b-admission",
+    "W02-02-x-admission-deny",
+    "W02-02-x-admission-allow"
+  ],
+  "sensitivity": "PASS (test_W02_01/02/03_sensitivity; paired mock admission и mock эталона actor)",
+  "previewSha256Review3": "343d678a5660949f9eb6cf8e087030308e06b0379840b439e3be6c5a9a9b8708",
+  "previewSha256": "c783218852daaf626edc50d407fb234a5c5bad5d57f3b017a4219829f1e119f9",
+  "previewReview": 4,
+  "behavior": "RED CLI — unknown_command на create/validate (37). W02-03-x-scenarioKey-actors — FAIL с явной причиной: mock эталона прошёл, продукт недоступен. Admission ID — PASS парного mock внутри варианта, без AssertionError missing module. После IMPLEMENTATION admission читает поля продукта без правки теста."
+}

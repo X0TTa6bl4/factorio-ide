@@ -1,4 +1,4 @@
-"""Обработчики операций CLI (WF-01: config)."""
+"""Обработчики операций CLI (WF-01 config, WF-02 create/validate)."""
 
 from __future__ import annotations
 
@@ -7,10 +7,14 @@ from pathlib import Path
 from typing import Any
 
 from .config import CONFIG_ACTORS, evaluate_config, load_config_file
+from .create import handle_create as _handle_create
 from .digest import digest_for_config
 from .json_strict import JsonStrictError
 from .envelope import response_envelope
 from .paths import resolve_inside_root
+from .validate_task import validate_task_at
+
+VALIDATE_ACTORS = frozenset({"author", "senior"})
 
 
 def handle_config(
@@ -88,4 +92,49 @@ def handle_config(
         reason=outcome.reason,
         data=data,
         next_ops=[],
+    )
+
+
+def handle_create_op(
+    root: Path,
+    *,
+    actor: str,
+    request_id: str,
+    payload: dict[str, Any],
+) -> dict[str, Any]:
+    return _handle_create(root, actor=actor, request_id=request_id, payload=payload)
+
+
+def handle_validate(
+    root: Path,
+    *,
+    actor: str,
+    payload: dict[str, Any],
+) -> dict[str, Any]:
+    if actor not in VALIDATE_ACTORS:
+        return response_envelope(status="DENIED", reason="validate_denied", next_ops=[])
+    path = payload.get("path")
+    if not isinstance(path, str) or not path:
+        return response_envelope(status="INVALID", reason="validate_path", next_ops=["validate"])
+    req_path = payload.get("requirementsPath")
+    if req_path is not None and not isinstance(req_path, str):
+        return response_envelope(status="INVALID", reason="validate_path", next_ops=["validate"])
+    violations = validate_task_at(
+        root,
+        path,
+        actor=actor,
+        requirements_path=req_path if isinstance(req_path, str) else None,
+    )
+    if violations:
+        return response_envelope(
+            status="INVALID",
+            reason="validation_failed",
+            data={"violations": violations},
+            next_ops=[],
+        )
+    return response_envelope(
+        status="OK",
+        reason="valid",
+        data={"violations": []},
+        next_ops=["approve"],
     )

@@ -1,0 +1,473 @@
+test_W02_01 (test_w02.WorkflowW02Tests) ... SUBTEST W02-01-base-epic
+SUBTEST W02-01-base-task-strict
+SUBTEST W02-01-base-task-standard
+SUBTEST W02-01-base-task-light
+SUBTEST W02-01-base-step
+SUBTEST W02-01-base-fixup
+SUBTEST W02-01-base-tests-step
+SUBTEST W02-01-a
+SUBTEST W02-01-b
+SUBTEST W02-01-x-epic
+SUBTEST W02-01-x-task
+SUBTEST W02-01-x-bug
+SUBTEST W02-01-x-step
+SUBTEST W02-01-x-tests-step
+SUBTEST W02-01-x-fix-up
+SUBTEST W02-01-x-test-case
+SUBTEST W02-01-x-test-matrix
+SUBTEST W02-01-x-parent-symlink
+SUBTEST W02-01-x-slug-traversal
+test_W02_01_sensitivity (test_w02.WorkflowW02Tests) ... /Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/tempfile.py:817: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/v4/rp74fc2x2ts6lkpnr5b7nt640000gn/T/tmpsph287yd'>
+  _warnings.warn(warn_message, ResourceWarning)
+/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/tempfile.py:817: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/v4/rp74fc2x2ts6lkpnr5b7nt640000gn/T/tmpgvy48dil'>
+  _warnings.warn(warn_message, ResourceWarning)
+ok
+test_W02_02 (test_w02.WorkflowW02Tests) ... SUBTEST W02-02-base
+SUBTEST W02-02-a
+SUBTEST W02-02-b
+SUBTEST W02-02-c
+SUBTEST W02-02-x
+test_W02_02_sensitivity (test_w02.WorkflowW02Tests) ... /Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/tempfile.py:817: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/v4/rp74fc2x2ts6lkpnr5b7nt640000gn/T/tmpt683ufck'>
+  _warnings.warn(warn_message, ResourceWarning)
+/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/tempfile.py:817: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/v4/rp74fc2x2ts6lkpnr5b7nt640000gn/T/tmp5j0smfc_'>
+  _warnings.warn(warn_message, ResourceWarning)
+/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/tempfile.py:817: ResourceWarning: Implicitly cleaning up <TemporaryDirectory '/var/folders/v4/rp74fc2x2ts6lkpnr5b7nt640000gn/T/tmpnw81l0ia'>
+  _warnings.warn(warn_message, ResourceWarning)
+ok
+test_W02_03 (test_w02.WorkflowW02Tests) ... SUBTEST W02-03-base
+SUBTEST W02-03-a
+SUBTEST W02-03-b
+SUBTEST W02-03-c
+SUBTEST W02-03-d
+SUBTEST W02-03-x-drop-R2
+SUBTEST W02-03-x-drop-negative
+SUBTEST W02-03-x-drop-positive
+SUBTEST W02-03-x-opposite
+SUBTEST W02-03-x-actor-orchestrator
+SUBTEST W02-03-x-actor-executor
+test_W02_03_sensitivity (test_w02.WorkflowW02Tests) ... ok
+
+======================================================================
+FAIL: test_W02_01 (test_w02.WorkflowW02Tests) [W02-01-base-epic]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w02.py", line 98, in test_W02_01
+    data = assert_create_ok(resp, variant_id="W02-01-base-epic", stand=stand)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 405, in assert_create_ok
+    assert_cli_available(response, variant_id=variant_id, op="create")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 399, in assert_cli_available
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W02-01-base-epic: операция 'create' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'create'}, 'next': []}
+
+======================================================================
+FAIL: test_W02_01 (test_w02.WorkflowW02Tests) [W02-01-base-task-strict]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w02.py", line 119, in test_W02_01
+    assert_create_ok(resp, variant_id="W02-01-base-task-strict", stand=stand)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 405, in assert_create_ok
+    assert_cli_available(response, variant_id=variant_id, op="create")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 399, in assert_cli_available
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W02-01-base-task-strict: операция 'create' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'create'}, 'next': []}
+
+======================================================================
+FAIL: test_W02_01 (test_w02.WorkflowW02Tests) [W02-01-base-task-standard]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w02.py", line 131, in test_W02_01
+    assert_create_ok(resp, variant_id="W02-01-base-task-standard", stand=stand)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 405, in assert_create_ok
+    assert_cli_available(response, variant_id=variant_id, op="create")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 399, in assert_cli_available
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W02-01-base-task-standard: операция 'create' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'create'}, 'next': []}
+
+======================================================================
+FAIL: test_W02_01 (test_w02.WorkflowW02Tests) [W02-01-base-task-light]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w02.py", line 143, in test_W02_01
+    assert_create_ok(resp, variant_id="W02-01-base-task-light", stand=stand)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 405, in assert_create_ok
+    assert_cli_available(response, variant_id=variant_id, op="create")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 399, in assert_cli_available
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W02-01-base-task-light: операция 'create' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'create'}, 'next': []}
+
+======================================================================
+FAIL: test_W02_01 (test_w02.WorkflowW02Tests) [W02-01-base-step]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w02.py", line 154, in test_W02_01
+    assert_create_ok(resp, variant_id="W02-01-base-step", stand=stand)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 405, in assert_create_ok
+    assert_cli_available(response, variant_id=variant_id, op="create")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 399, in assert_cli_available
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W02-01-base-step: операция 'create' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'create'}, 'next': []}
+
+======================================================================
+FAIL: test_W02_01 (test_w02.WorkflowW02Tests) [W02-01-base-fixup]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w02.py", line 165, in test_W02_01
+    assert_create_ok(resp, variant_id="W02-01-base-fixup", stand=stand)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 405, in assert_create_ok
+    assert_cli_available(response, variant_id=variant_id, op="create")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 399, in assert_cli_available
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W02-01-base-fixup: операция 'create' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'create'}, 'next': []}
+
+======================================================================
+FAIL: test_W02_01 (test_w02.WorkflowW02Tests) [W02-01-base-tests-step]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w02.py", line 176, in test_W02_01
+    assert_create_ok(resp, variant_id="W02-01-base-tests-step", stand=stand)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 405, in assert_create_ok
+    assert_cli_available(response, variant_id=variant_id, op="create")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 399, in assert_cli_available
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W02-01-base-tests-step: операция 'create' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'create'}, 'next': []}
+
+======================================================================
+FAIL: test_W02_01 (test_w02.WorkflowW02Tests) [W02-01-a]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w02.py", line 188, in test_W02_01
+    assert_create_ok(first, variant_id="W02-01-a-first", stand=stand)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 405, in assert_create_ok
+    assert_cli_available(response, variant_id=variant_id, op="create")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 399, in assert_cli_available
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W02-01-a-first: операция 'create' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'create'}, 'next': []}
+
+======================================================================
+FAIL: test_W02_01 (test_w02.WorkflowW02Tests) [W02-01-b]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w02.py", line 221, in test_W02_01
+    assert_create_ok(bug, variant_id="W02-01-b-bug", stand=stand)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 405, in assert_create_ok
+    assert_cli_available(response, variant_id=variant_id, op="create")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 399, in assert_cli_available
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W02-01-b-bug: операция 'create' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'create'}, 'next': []}
+
+======================================================================
+FAIL: test_W02_01 (test_w02.WorkflowW02Tests) [W02-01-x-epic]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w02.py", line 258, in test_W02_01
+    assert_create_ok(resp, variant_id=f"W02-01-x-{kind}", stand=stand)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 405, in assert_create_ok
+    assert_cli_available(response, variant_id=variant_id, op="create")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 399, in assert_cli_available
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W02-01-x-epic: операция 'create' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'create'}, 'next': []}
+
+======================================================================
+FAIL: test_W02_01 (test_w02.WorkflowW02Tests) [W02-01-x-task]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w02.py", line 258, in test_W02_01
+    assert_create_ok(resp, variant_id=f"W02-01-x-{kind}", stand=stand)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 405, in assert_create_ok
+    assert_cli_available(response, variant_id=variant_id, op="create")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 399, in assert_cli_available
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W02-01-x-task: операция 'create' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'create'}, 'next': []}
+
+======================================================================
+FAIL: test_W02_01 (test_w02.WorkflowW02Tests) [W02-01-x-bug]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w02.py", line 258, in test_W02_01
+    assert_create_ok(resp, variant_id=f"W02-01-x-{kind}", stand=stand)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 405, in assert_create_ok
+    assert_cli_available(response, variant_id=variant_id, op="create")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 399, in assert_cli_available
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W02-01-x-bug: операция 'create' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'create'}, 'next': []}
+
+======================================================================
+FAIL: test_W02_01 (test_w02.WorkflowW02Tests) [W02-01-x-step]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w02.py", line 258, in test_W02_01
+    assert_create_ok(resp, variant_id=f"W02-01-x-{kind}", stand=stand)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 405, in assert_create_ok
+    assert_cli_available(response, variant_id=variant_id, op="create")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 399, in assert_cli_available
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W02-01-x-step: операция 'create' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'create'}, 'next': []}
+
+======================================================================
+FAIL: test_W02_01 (test_w02.WorkflowW02Tests) [W02-01-x-tests-step]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w02.py", line 258, in test_W02_01
+    assert_create_ok(resp, variant_id=f"W02-01-x-{kind}", stand=stand)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 405, in assert_create_ok
+    assert_cli_available(response, variant_id=variant_id, op="create")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 399, in assert_cli_available
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W02-01-x-tests-step: операция 'create' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'create'}, 'next': []}
+
+======================================================================
+FAIL: test_W02_01 (test_w02.WorkflowW02Tests) [W02-01-x-fix-up]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w02.py", line 258, in test_W02_01
+    assert_create_ok(resp, variant_id=f"W02-01-x-{kind}", stand=stand)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 405, in assert_create_ok
+    assert_cli_available(response, variant_id=variant_id, op="create")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 399, in assert_cli_available
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W02-01-x-fix-up: операция 'create' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'create'}, 'next': []}
+
+======================================================================
+FAIL: test_W02_01 (test_w02.WorkflowW02Tests) [W02-01-x-test-case]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w02.py", line 258, in test_W02_01
+    assert_create_ok(resp, variant_id=f"W02-01-x-{kind}", stand=stand)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 405, in assert_create_ok
+    assert_cli_available(response, variant_id=variant_id, op="create")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 399, in assert_cli_available
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W02-01-x-test-case: операция 'create' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'create'}, 'next': []}
+
+======================================================================
+FAIL: test_W02_01 (test_w02.WorkflowW02Tests) [W02-01-x-test-matrix]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w02.py", line 258, in test_W02_01
+    assert_create_ok(resp, variant_id=f"W02-01-x-{kind}", stand=stand)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 405, in assert_create_ok
+    assert_cli_available(response, variant_id=variant_id, op="create")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 399, in assert_cli_available
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W02-01-x-test-matrix: операция 'create' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'create'}, 'next': []}
+
+======================================================================
+FAIL: test_W02_01 (test_w02.WorkflowW02Tests) [W02-01-x-parent-symlink]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w02.py", line 277, in test_W02_01
+    assert_create_reject(resp, variant_id="W02-01-x-parent-symlink", stand=stand, tree_before=tree_before)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 425, in assert_create_reject
+    assert_cli_available(response, variant_id=variant_id, op="create")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 399, in assert_cli_available
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W02-01-x-parent-symlink: операция 'create' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'create'}, 'next': []}
+
+======================================================================
+FAIL: test_W02_01 (test_w02.WorkflowW02Tests) [W02-01-x-slug-traversal]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w02.py", line 289, in test_W02_01
+    assert_create_reject(resp, variant_id="W02-01-x-slug-traversal", stand=stand, tree_before=tree_before)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 425, in assert_create_reject
+    assert_cli_available(response, variant_id=variant_id, op="create")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 399, in assert_cli_available
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W02-01-x-slug-traversal: операция 'create' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'create'}, 'next': []}
+
+======================================================================
+FAIL: test_W02_02 (test_w02.WorkflowW02Tests) [W02-02-base]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w02.py", line 301, in test_W02_02
+    assert_validate_ok(resp, variant_id="W02-02-base", stand=stand)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 436, in assert_validate_ok
+    assert_cli_available(response, variant_id=variant_id, op="validate")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 399, in assert_cli_available
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W02-02-base: операция 'validate' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'validate'}, 'next': []}
+
+======================================================================
+FAIL: test_W02_02 (test_w02.WorkflowW02Tests) [W02-02-a]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w02.py", line 311, in test_W02_02
+    assert_validate_invalid(resp, variant_id="W02-02-a", stand=stand, expected_ids=frozenset({"MAP-STEP"}), tree_before=tree_before)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 456, in assert_validate_invalid
+    assert_cli_available(response, variant_id=variant_id, op="validate")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 399, in assert_cli_available
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W02-02-a: операция 'validate' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'validate'}, 'next': []}
+
+======================================================================
+FAIL: test_W02_02 (test_w02.WorkflowW02Tests) [W02-02-b]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w02.py", line 320, in test_W02_02
+    assert_validate_invalid(resp, variant_id="W02-02-b", stand=stand, expected_ids=frozenset({"LINK-MD"}), tree_before=tree_before)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 456, in assert_validate_invalid
+    assert_cli_available(response, variant_id=variant_id, op="validate")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 399, in assert_cli_available
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W02-02-b: операция 'validate' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'validate'}, 'next': []}
+
+======================================================================
+FAIL: test_W02_02 (test_w02.WorkflowW02Tests) [W02-02-c]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w02.py", line 329, in test_W02_02
+    assert_validate_invalid(resp, variant_id="W02-02-c", stand=stand, expected_ids=frozenset({"FILE-STEP"}), tree_before=tree_before)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 456, in assert_validate_invalid
+    assert_cli_available(response, variant_id=variant_id, op="validate")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 399, in assert_cli_available
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W02-02-c: операция 'validate' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'validate'}, 'next': []}
+
+======================================================================
+FAIL: test_W02_02 (test_w02.WorkflowW02Tests) [W02-02-x]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w02.py", line 338, in test_W02_02
+    assert_validate_invalid(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 456, in assert_validate_invalid
+    assert_cli_available(response, variant_id=variant_id, op="validate")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 399, in assert_cli_available
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W02-02-x: операция 'validate' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'validate'}, 'next': []}
+
+======================================================================
+FAIL: test_W02_03 (test_w02.WorkflowW02Tests) [W02-03-base]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w02.py", line 377, in test_W02_03
+    assert_validate_ok(stand.validate(path=task_root), variant_id="W02-03-base", stand=stand)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 436, in assert_validate_ok
+    assert_cli_available(response, variant_id=variant_id, op="validate")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 399, in assert_cli_available
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W02-03-base: операция 'validate' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'validate'}, 'next': []}
+
+======================================================================
+FAIL: test_W02_03 (test_w02.WorkflowW02Tests) [W02-03-a]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w02.py", line 393, in test_W02_03
+    assert_validate_invalid(resp, variant_id=variant_id, stand=stand, expected_ids=frozenset({viol_id}), tree_before=tree_before)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 456, in assert_validate_invalid
+    assert_cli_available(response, variant_id=variant_id, op="validate")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 399, in assert_cli_available
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W02-03-a: операция 'validate' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'validate'}, 'next': []}
+
+======================================================================
+FAIL: test_W02_03 (test_w02.WorkflowW02Tests) [W02-03-b]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w02.py", line 393, in test_W02_03
+    assert_validate_invalid(resp, variant_id=variant_id, stand=stand, expected_ids=frozenset({viol_id}), tree_before=tree_before)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 456, in assert_validate_invalid
+    assert_cli_available(response, variant_id=variant_id, op="validate")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 399, in assert_cli_available
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W02-03-b: операция 'validate' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'validate'}, 'next': []}
+
+======================================================================
+FAIL: test_W02_03 (test_w02.WorkflowW02Tests) [W02-03-c]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w02.py", line 393, in test_W02_03
+    assert_validate_invalid(resp, variant_id=variant_id, stand=stand, expected_ids=frozenset({viol_id}), tree_before=tree_before)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 456, in assert_validate_invalid
+    assert_cli_available(response, variant_id=variant_id, op="validate")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 399, in assert_cli_available
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W02-03-c: операция 'validate' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'validate'}, 'next': []}
+
+======================================================================
+FAIL: test_W02_03 (test_w02.WorkflowW02Tests) [W02-03-d]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w02.py", line 393, in test_W02_03
+    assert_validate_invalid(resp, variant_id=variant_id, stand=stand, expected_ids=frozenset({viol_id}), tree_before=tree_before)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 456, in assert_validate_invalid
+    assert_cli_available(response, variant_id=variant_id, op="validate")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 399, in assert_cli_available
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W02-03-d: операция 'validate' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'validate'}, 'next': []}
+
+======================================================================
+FAIL: test_W02_03 (test_w02.WorkflowW02Tests) [W02-03-x-drop-R2]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w02.py", line 416, in test_W02_03
+    assert_validate_invalid(resp, variant_id=variant_id, stand=stand, expected_ids=frozenset({viol_id}), tree_before=tree_before)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 456, in assert_validate_invalid
+    assert_cli_available(response, variant_id=variant_id, op="validate")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 399, in assert_cli_available
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W02-03-x-drop-R2: операция 'validate' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'validate'}, 'next': []}
+
+======================================================================
+FAIL: test_W02_03 (test_w02.WorkflowW02Tests) [W02-03-x-drop-negative]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w02.py", line 416, in test_W02_03
+    assert_validate_invalid(resp, variant_id=variant_id, stand=stand, expected_ids=frozenset({viol_id}), tree_before=tree_before)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 456, in assert_validate_invalid
+    assert_cli_available(response, variant_id=variant_id, op="validate")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 399, in assert_cli_available
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W02-03-x-drop-negative: операция 'validate' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'validate'}, 'next': []}
+
+======================================================================
+FAIL: test_W02_03 (test_w02.WorkflowW02Tests) [W02-03-x-drop-positive]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w02.py", line 416, in test_W02_03
+    assert_validate_invalid(resp, variant_id=variant_id, stand=stand, expected_ids=frozenset({viol_id}), tree_before=tree_before)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 456, in assert_validate_invalid
+    assert_cli_available(response, variant_id=variant_id, op="validate")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 399, in assert_cli_available
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W02-03-x-drop-positive: операция 'validate' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'validate'}, 'next': []}
+
+======================================================================
+FAIL: test_W02_03 (test_w02.WorkflowW02Tests) [W02-03-x-opposite]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w02.py", line 416, in test_W02_03
+    assert_validate_invalid(resp, variant_id=variant_id, stand=stand, expected_ids=frozenset({viol_id}), tree_before=tree_before)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 456, in assert_validate_invalid
+    assert_cli_available(response, variant_id=variant_id, op="validate")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 399, in assert_cli_available
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W02-03-x-opposite: операция 'validate' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'validate'}, 'next': []}
+
+======================================================================
+FAIL: test_W02_03 (test_w02.WorkflowW02Tests) [W02-03-x-actor-orchestrator]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w02.py", line 423, in test_W02_03
+    assert_validate_invalid(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 456, in assert_validate_invalid
+    assert_cli_available(response, variant_id=variant_id, op="validate")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 399, in assert_cli_available
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W02-03-x-actor-orchestrator: операция 'validate' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'validate'}, 'next': []}
+
+======================================================================
+FAIL: test_W02_03 (test_w02.WorkflowW02Tests) [W02-03-x-actor-executor]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w02.py", line 435, in test_W02_03
+    assert_validate_invalid(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 456, in assert_validate_invalid
+    assert_cli_available(response, variant_id=variant_id, op="validate")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 399, in assert_cli_available
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W02-03-x-actor-executor: операция 'validate' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'validate'}, 'next': []}
+
+----------------------------------------------------------------------
+Ran 6 tests in 4.641s
+
+FAILED (failures=35)

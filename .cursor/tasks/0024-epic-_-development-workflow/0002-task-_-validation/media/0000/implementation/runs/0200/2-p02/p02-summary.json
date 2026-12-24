@@ -1,0 +1,12 @@
+{
+  "selection": "P(02,01+02)",
+  "step": "0200-core",
+  "attempt": 2,
+  "runId": "2-p02",
+  "outcome": "GREEN",
+  "exitCode": 0,
+  "durationSeconds": 5.874,
+  "log": ".cursor/tasks/0024-epic-_-development-workflow/0002-task-_-validation/media/0000/implementation/runs/0200/2-p02/p02.log",
+  "logSha256": "9f98c80377dd27815aec7228966d72d2e884d2afc4bbfd87e68daba23bf0fdc1",
+  "note": "Отдельный фактический прогон; журнал 0300/2-p02 имеет другой SHA (4ace99ca…)."
+}
