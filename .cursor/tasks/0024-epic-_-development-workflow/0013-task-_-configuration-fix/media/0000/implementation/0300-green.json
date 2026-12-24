@@ -1,0 +1,26 @@
+{
+  "status": "GREEN",
+  "selection": "P(01); P(13)",
+  "attempt": 2,
+  "stage": "IMPLEMENTATION",
+  "step": "0300",
+  "tests": 12,
+  "passed": 12,
+  "failed": 0,
+  "skipped": 0,
+  "cancelled": 0,
+  "log": ".cursor/tasks/0024-epic-_-development-workflow/0013-task-_-configuration-fix/media/0000/implementation/logs/0300-combined-attempt2.log",
+  "fixes": [
+    "I1-argparse-json"
+  ],
+  "p01": {
+    "green": "p01-green.json",
+    "log": ".cursor/tasks/0024-epic-_-development-workflow/0013-task-_-configuration-fix/media/0000/implementation/logs/p01-0300-attempt2.log",
+    "attempt": 2
+  },
+  "p13": {
+    "green": "p13-green.json",
+    "log": ".cursor/tasks/0024-epic-_-development-workflow/0013-task-_-configuration-fix/media/0000/implementation/logs/p13-0300-attempt2.log",
+    "attempt": 2
+  }
+}

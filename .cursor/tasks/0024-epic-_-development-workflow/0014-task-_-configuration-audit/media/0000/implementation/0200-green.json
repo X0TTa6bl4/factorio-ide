@@ -1,0 +1,54 @@
+{
+  "status": "GREEN",
+  "selection": "P(01); P(13); P(14)",
+  "attempt": 1,
+  "stage": "IMPLEMENTATION",
+  "step": "0200",
+  "tests": 18,
+  "passed": 18,
+  "failed": 0,
+  "skipped": 0,
+  "cancelled": 0,
+  "log": ".cursor/tasks/0024-epic-_-development-workflow/0014-task-_-configuration-audit/media/0000/implementation/runs/0200/1-combined/combined.log",
+  "testsManifest": "57d17b7baa366a609fd72ec2485875043ad86c4830206be63beb0a0eb363d7ba",
+  "versions": {
+    ".cursor/scripts/workflow.py": "cdd8fcd14c323b0e9f367c7cbfb863474efb904ddc06c10261bad87f6e9f1d84",
+    ".cursor/scripts/workflow_v2/config.py": "5a8390a6b58d81e02dd3e1b3313329c8a24cd00866238f6d32f1d78e241f94ea",
+    ".cursor/scripts/workflow_v2/envelope.py": "366c8e143a43ae217f021a162eb3941ea56903ede42bf4b7254bb0759ae8a4b7",
+    ".cursor/scripts/workflow_v2/json_strict.py": "c20babb4d17d4566d59e9352228e5fe12f6d8e56955b2f813ac3539a08aecc18",
+    ".cursor/scripts/workflow_v2/operations.py": "c48dfb66cfb893a79368ff67bfbfa51381c431d9e0dbaa189ce2dd779ec88fcc",
+    ".cursor/scripts/workflow_v2/paths.py": "b74ee0b599eae1b0d2dd9386bfba15ae4b6dfd73753080b320216751049c2763",
+    ".cursor/scripts/workflow_v2/repo.py": "48c2f23a7b7f250af80dee960009d45de251d34a9429ea226ad9bdca4d958500",
+    ".cursor/scripts/workflow_v2/digest.py": "882265d1b8b7f833bb412d98da7a5614be8dd5f3ef4d3606135add3faae52df2",
+    ".cursor/scripts/workflow_v2/context.py": "79b459ff93c003533a755b2f8607f2bd2c5a1bbe0ee8d2f1568a63aa9b91e77a",
+    ".cursor/scripts/tests/test_w01.py": "e52649f9309ff716a910d48a38ae8aba3ef7b98873ca10f3b67f786b4e158406",
+    ".cursor/scripts/tests/test_w13.py": "b88005919e9422515a8c1609733aff0e3502f40ded62138316a9c3b4296248ed",
+    ".cursor/scripts/tests/test_w14.py": "e04341df1c345458a6b11cd6f7f49e56cbe73a4bb3dc7f3ffabac0aab1189425",
+    ".cursor/scripts/tests/w01_support.py": "f9168e11b435db868a96263f9e38fd880260ad6b5a24b4e7ef8bc8ed5c61b328",
+    ".cursor/scripts/tests/w13_support.py": "bac9ceffa447c0a7e103cd2c786084eb754746f3531e99d4d932b5d82a491c51",
+    ".cursor/scripts/tests/w14_support.py": "18d618136ca525280b9f893f968e118043449409b3f61ec9d8bc4af561a1a30d",
+    "implementation": "d567273a2f73480215fe054af2960a5ada6ee8873e5fc5a7615be945793fabae",
+    "testsManifest": "57d17b7baa366a609fd72ec2485875043ad86c4830206be63beb0a0eb363d7ba"
+  },
+  "p01": {
+    "green": ".cursor/tasks/0024-epic-_-development-workflow/0014-task-_-configuration-audit/media/0000/implementation/runs/0200/1-p01/p01-green.json",
+    "log": ".cursor/tasks/0024-epic-_-development-workflow/0014-task-_-configuration-audit/media/0000/implementation/runs/0200/1-p01/p01.log",
+    "summary": ".cursor/tasks/0024-epic-_-development-workflow/0014-task-_-configuration-audit/media/0000/implementation/runs/0200/1-p01/p01-summary.json",
+    "attempt": 1,
+    "runId": "p01"
+  },
+  "p13": {
+    "green": ".cursor/tasks/0024-epic-_-development-workflow/0014-task-_-configuration-audit/media/0000/implementation/runs/0200/1-p13/p13-green.json",
+    "log": ".cursor/tasks/0024-epic-_-development-workflow/0014-task-_-configuration-audit/media/0000/implementation/runs/0200/1-p13/p13.log",
+    "summary": ".cursor/tasks/0024-epic-_-development-workflow/0014-task-_-configuration-audit/media/0000/implementation/runs/0200/1-p13/p13-summary.json",
+    "attempt": 1,
+    "runId": "p13"
+  },
+  "p14": {
+    "green": ".cursor/tasks/0024-epic-_-development-workflow/0014-task-_-configuration-audit/media/0000/implementation/runs/0200/1-p14/p14-green.json",
+    "log": ".cursor/tasks/0024-epic-_-development-workflow/0014-task-_-configuration-audit/media/0000/implementation/runs/0200/1-p14/p14.log",
+    "summary": ".cursor/tasks/0024-epic-_-development-workflow/0014-task-_-configuration-audit/media/0000/implementation/runs/0200/1-p14/p14-summary.json",
+    "attempt": 1,
+    "runId": "p14"
+  }
+}

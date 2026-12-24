@@ -1,0 +1,50 @@
+test_W14_01 (test_w14.WorkflowW14Tests) ... SUBTEST W14-01-a-file-stdin
+SUBTEST W14-01-b-ff-file
+SUBTEST W14-01-b-ff-stdin
+SUBTEST W14-01-b-d0-file
+SUBTEST W14-01-b-d0-stdin
+SUBTEST W14-01-c-config-ff
+SUBTEST W14-01-c-executor-damaged
+SUBTEST W14-01-d-empty-file
+SUBTEST W14-01-d-spaces-file
+SUBTEST W14-01-d-escapes-file
+SUBTEST W14-01-d-one-char-file
+SUBTEST W14-01-d-empty-stdin
+SUBTEST W14-01-d-spaces-stdin
+SUBTEST W14-01-d-escapes-stdin
+SUBTEST W14-01-d-one-char-stdin
+ok
+test_W14_01_sensitivity (test_w14.WorkflowW14Tests) ... ok
+test_W14_02 (test_w14.WorkflowW14Tests) ... SUBTEST W14-02-a-ref-w13-01-b
+SUBTEST W14-02-b-dup-schema
+SUBTEST W14-02-b-dup-resume
+SUBTEST W14-02-b-nan
+SUBTEST W14-02-b-expected-bool
+SUBTEST W14-02-c-agent-reviews-9
+SUBTEST W14-02-c-missing-grok
+SUBTEST W14-02-d-drop-schema
+SUBTEST W14-02-d-schema-2
+SUBTEST W14-02-d-ref-w13-negatives
+ok
+test_W14_02_sensitivity (test_w14.WorkflowW14Tests) ... SUBTEST W13-01-b-policy-push-true-reason-swap
+SUBTEST W13-01-b-policy-push-true-field-swap
+SUBTEST W13-01-b-timeout-list-bool-reason-swap
+SUBTEST W13-01-b-timeout-list-bool-field-swap
+SUBTEST W13-01-c-agent-reviews-9-reason-swap
+SUBTEST W13-01-d-missing-grok-reason-swap
+SUBTEST W14-02-c-reason-swap-denied
+ok
+test_W14_03 (test_w14.WorkflowW14Tests) ... SUBTEST W14-03-a-consistent
+SUBTEST W14-03-a-swap-log
+SUBTEST W14-03-a-reverse-ok
+SUBTEST W14-03-a-version
+SUBTEST W14-03-a-lost-id
+SUBTEST W14-03-a-reuse-path
+SUBTEST W14-03-c-w13-control
+ok
+test_W14_03_sensitivity (test_w14.WorkflowW14Tests) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 2.337s
+
+OK

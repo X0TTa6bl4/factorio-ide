@@ -1,0 +1,133 @@
+{
+  "selection": "P(01)",
+  "attempt": 2,
+  "runId": "p01",
+  "stage": "TESTS",
+  "step": "0100",
+  "command": "python3 -B -m unittest discover -s .cursor/scripts/tests -p 'test_w01.py' -v",
+  "timeoutSeconds": 180,
+  "durationSeconds": 1.157,
+  "exitCode": 0,
+  "timedOut": false,
+  "outcome": "GREEN",
+  "log": ".cursor/tasks/0024-epic-_-development-workflow/0014-task-_-configuration-audit/media/0000/tests/runs/0100/2-p01/p01.log",
+  "versions": {
+    ".cursor/scripts/tests/test_w01.py": "e52649f9309ff716a910d48a38ae8aba3ef7b98873ca10f3b67f786b4e158406",
+    ".cursor/scripts/tests/test_w13.py": "b88005919e9422515a8c1609733aff0e3502f40ded62138316a9c3b4296248ed",
+    ".cursor/scripts/tests/test_w14.py": "e04341df1c345458a6b11cd6f7f49e56cbe73a4bb3dc7f3ffabac0aab1189425",
+    ".cursor/scripts/tests/w01_support.py": "f9168e11b435db868a96263f9e38fd880260ad6b5a24b4e7ef8bc8ed5c61b328",
+    ".cursor/scripts/tests/w13_support.py": "bac9ceffa447c0a7e103cd2c786084eb754746f3531e99d4d932b5d82a491c51",
+    ".cursor/scripts/tests/w14_support.py": "18d618136ca525280b9f893f968e118043449409b3f61ec9d8bc4af561a1a30d",
+    ".cursor/scripts/workflow.py": "196f91ef5a861fae7c3fb7c0375461593f7f31a343c13536a29a1c7002d01596",
+    ".cursor/tasks/0024-epic-_-development-workflow/0014-task-_-configuration-audit/media/0000/tests/fixtures/expected-reasons.json": "f6e5f566099498ff8beabbf969099ce2d932caf2af3cac952c84ec488d0feea6",
+    "implementation": "9362daae8302be00e0560e678bcf49ca7ea1be7fe3ce63b8cf85ec9b0dd2e87c"
+  },
+  "methods": {
+    "test_W01_01": "PASS",
+    "test_W01_01_sensitivity": "PASS",
+    "test_W01_02": "PASS",
+    "test_W01_02_sensitivity": "PASS",
+    "test_W01_03": "PASS",
+    "test_W01_03_sensitivity": "PASS"
+  },
+  "mainVariants": [
+    {
+      "id": "W01-01-base",
+      "outcome": "PASS",
+      "method": "test_W01_01",
+      "kind": "main"
+    },
+    {
+      "id": "W01-01-a",
+      "outcome": "PASS",
+      "method": "test_W01_01",
+      "kind": "main"
+    },
+    {
+      "id": "W01-01-b",
+      "outcome": "PASS",
+      "method": "test_W01_01",
+      "kind": "main"
+    },
+    {
+      "id": "W01-01-c",
+      "outcome": "PASS",
+      "method": "test_W01_01",
+      "kind": "main"
+    },
+    {
+      "id": "W01-01-base-retry",
+      "outcome": "PASS",
+      "method": "test_W01_01",
+      "kind": "main"
+    },
+    {
+      "id": "W01-02-base",
+      "outcome": "PASS",
+      "method": "test_W01_02",
+      "kind": "main"
+    },
+    {
+      "id": "W01-02-a",
+      "outcome": "PASS",
+      "method": "test_W01_02",
+      "kind": "main"
+    },
+    {
+      "id": "W01-02-b",
+      "outcome": "PASS",
+      "method": "test_W01_02",
+      "kind": "main"
+    },
+    {
+      "id": "W01-02-c",
+      "outcome": "PASS",
+      "method": "test_W01_02",
+      "kind": "main"
+    },
+    {
+      "id": "W01-03-setup-A",
+      "outcome": "PASS",
+      "method": "test_W01_03",
+      "kind": "main"
+    },
+    {
+      "id": "W01-03-a",
+      "outcome": "PASS",
+      "method": "test_W01_03",
+      "kind": "main"
+    },
+    {
+      "id": "W01-03-b",
+      "outcome": "PASS",
+      "method": "test_W01_03",
+      "kind": "main"
+    }
+  ],
+  "controlVariants": [
+    {
+      "id": "test_W01_01_sensitivity",
+      "outcome": "PASS",
+      "method": "test_W01_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "test_W01_02_sensitivity",
+      "outcome": "PASS",
+      "method": "test_W01_02_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "test_W01_03_sensitivity",
+      "outcome": "PASS",
+      "method": "test_W01_03_sensitivity",
+      "kind": "control"
+    }
+  ],
+  "mainCount": 12,
+  "controlCount": 3,
+  "failedVariantIds": [],
+  "executor": "grok",
+  "assignment": "direct",
+  "fix": "T14-1"
+}

@@ -1,0 +1,14 @@
+{
+  "selection": "P(01)",
+  "attempt": 4,
+  "review": 4,
+  "command": "python3 -B -m unittest discover -s .cursor/scripts/tests -p 'test_w01.py' -v",
+  "timeoutSeconds": 180,
+  "durationSeconds": 0.42,
+  "exitCode": 1,
+  "outcome": "FAILED",
+  "log": ".cursor/tasks/0024-epic-_-development-workflow/0001-task-_-configuration/media/0000/tests/p01-run-attempt4.log",
+  "sensitivity": "PASS (все три test_*_sensitivity; DENIED со снимком reviews=9 падает)",
+  "behavior": "RED — workflow_entry_missing",
+  "blockersClosed": ["B5", "B7"]
+}

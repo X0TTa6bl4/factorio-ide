@@ -1,0 +1,16 @@
+{
+  "task": ".cursor/tasks/0024-epic-_-development-workflow/0014-task-_-configuration-audit/0000-configuration-audit.md",
+  "stage": "TESTS",
+  "launch": 1,
+  "queueAttempt": 1,
+  "queueExecutor": "composer-2.5",
+  "directExecutor": "grok",
+  "directAgentId": "0d29411b-1332-4791-aab3-4d4dfaee0d42",
+  "ownerDecision": "корень 0014 — прямое назначение Grok с попытки 1",
+  "runs": [
+    "media/0000/tests/runs/0100/1-p01",
+    "media/0000/tests/runs/0100/1-p13",
+    "media/0000/tests/runs/0100/1-p14"
+  ],
+  "inputsSha256": "media/0000/tests/direct/inputs-sha256.json"
+}

@@ -1,0 +1,217 @@
+{
+  "schema": 1,
+  "reviewer": "50e2dc8a-1df2-4c1b-b2d3-60a275299988",
+  "active": null,
+  "history": {
+    "0000-configuration.md:TESTS": [
+      {
+        "stage": "TESTS",
+        "launch": 1,
+        "completed": 0,
+        "last_review": 0,
+        "previous": null,
+        "action": "assign",
+        "executor": "composer-2.5",
+        "limit": 6,
+        "attempt": 1,
+        "review": 1,
+        "report": "grok-0000-tests-01.md",
+        "task": "0000-configuration.md",
+        "agent": "1800d196-61bf-46cb-83f3-2f1a7a424c18",
+        "reviewer": "50e2dc8a-1df2-4c1b-b2d3-60a275299988",
+        "sha256": "4ff5b22d8de413ed4025f23998195fd0d0d061e395d4754439251de24417ea05",
+        "verdict": "CHANGES_REQUIRED",
+        "issues": [
+          "B1: run_op отбрасывает контрактные отказы при ненулевом коде",
+          "B2: симлинк .cursor/scripts из временного корня против методики",
+          "B3: assert_roles_independent не по контракту workflow.json",
+          "B4: W01-02 неизменность снимается до записи варианта",
+          "B5: W01-02-c и W01-03-b ждут DENIED на поля вне config",
+          "B6: W01-03 через next и configVersion вне контракта 0001",
+          "B7: sensitivity не прогоняет те же assert что поведенческие тесты"
+        ]
+      },
+      {
+        "stage": "TESTS",
+        "launch": 1,
+        "completed": 1,
+        "last_review": 1,
+        "previous": "CHANGES_REQUIRED",
+        "action": "assign",
+        "executor": "composer-2.5",
+        "limit": 6,
+        "attempt": 2,
+        "review": 2,
+        "report": "grok-0000-tests-02.md",
+        "task": "0000-configuration.md",
+        "agent": "1800d196-61bf-46cb-83f3-2f1a7a424c18",
+        "reviewer": "50e2dc8a-1df2-4c1b-b2d3-60a275299988",
+        "sha256": "d82179392273280d9d2e71739f3d202d68da94bb4796b42754df831bc9e2f249",
+        "verdict": "CHANGES_REQUIRED",
+        "issues": [
+          "B8: config_view подменяет ответ фикстурой при OK без roles/models/limits",
+          "B5: W01-02-c не проверяет отказ агенту при reviews=8",
+          "B6: digest SHA-256 и полный снимок A vs B не сверяются",
+          "B7: sensitivity не покрывает B8 и W01-02-c"
+        ]
+      },
+      {
+        "stage": "TESTS",
+        "launch": 1,
+        "completed": 2,
+        "last_review": 2,
+        "previous": "CHANGES_REQUIRED",
+        "action": "assign",
+        "executor": "composer-2.5",
+        "limit": 6,
+        "attempt": 3,
+        "review": 3,
+        "report": "grok-0000-tests-03.md",
+        "task": "0000-configuration.md",
+        "agent": "1800d196-61bf-46cb-83f3-2f1a7a424c18",
+        "reviewer": "50e2dc8a-1df2-4c1b-b2d3-60a275299988",
+        "sha256": "c0bb4588d5c0a4db68445977012b31aaf9d5353cfc8e3b2a776c01d804a97d20",
+        "verdict": "CHANGES_REQUIRED",
+        "issues": [
+          "B5/B7: assert_w01_02_c_outcome глотает AssertionError при reviews=8 в ответе отказа"
+        ]
+      },
+      {
+        "stage": "TESTS",
+        "launch": 1,
+        "completed": 3,
+        "last_review": 3,
+        "previous": "CHANGES_REQUIRED",
+        "action": "assign",
+        "executor": "grok",
+        "limit": 6,
+        "attempt": 4,
+        "review": 4,
+        "report": "grok-0000-tests-04.md",
+        "task": "0000-configuration.md",
+        "agent": "8acabc3c-49a5-4dfa-9d73-900ecec17e2b",
+        "reviewer": "50e2dc8a-1df2-4c1b-b2d3-60a275299988",
+        "sha256": "56bb10de4251652203208ba7b7be4e74509e68934cf5faf6dbebac80c858c837",
+        "verdict": "PASS",
+        "issues": []
+      },
+      {
+        "stage": "TESTS",
+        "launch": 1,
+        "completed": 4,
+        "last_review": 4,
+        "previous": "PASS",
+        "action": "assign",
+        "executor": "grok",
+        "limit": 6,
+        "attempt": 5,
+        "review": 5,
+        "report": "grok-0000-tests-05.md",
+        "task": "0000-configuration.md",
+        "agent": "8acabc3c-49a5-4dfa-9d73-900ecec17e2b",
+        "reviewer": "50e2dc8a-1df2-4c1b-b2d3-60a275299988",
+        "sha256": "ae097a232d945bf5b71249468a5dbd4f03750469ea859ef12f228badefe67c5d",
+        "verdict": "PASS",
+        "issues": []
+      }
+    ],
+    "0000-configuration.md:IMPLEMENTATION": [
+      {
+        "stage": "IMPLEMENTATION",
+        "launch": 1,
+        "completed": 0,
+        "last_review": 0,
+        "previous": null,
+        "action": "assign",
+        "executor": "composer-2.5",
+        "limit": 6,
+        "attempt": 1,
+        "review": 1,
+        "report": "grok-0000-implementation-01.md",
+        "task": "0000-configuration.md",
+        "manifest": "15831ad301457e6cf0968aff439e6c2a8de45fcab41f21c974786c7d168b69b4",
+        "agent": "922c55e6-70c6-4ebd-95ab-c13c20707b38",
+        "approvals": {},
+        "green": {
+          "path": ".cursor/tasks/0024-epic-_-development-workflow/0001-task-_-configuration/media/0000/implementation/p01-green.json",
+          "sha256": "8553c9bb791910792f77203a61cb3090935eaccbcdeb740394f6557869559829",
+          "log_sha256": "5b2f86e404e853b0e1eb40869db3d418e5a8a8f747a761f420f6ca64f98cfc9e"
+        },
+        "reviewer": "50e2dc8a-1df2-4c1b-b2d3-60a275299988",
+        "sha256": "d285475b1d977469deaf2b8ccc145947e2ed83d04b4a3b09ec025187306394fd",
+        "verdict": "CHANGES_REQUIRED",
+        "issues": [
+          "I1: неизвестные поля конверта и дубли JSON до эффекта",
+          "I2: обязательные ключи timeouts/containers/policy и типы modelId"
+        ]
+      },
+      {
+        "stage": "IMPLEMENTATION",
+        "launch": 1,
+        "completed": 1,
+        "last_review": 1,
+        "previous": "CHANGES_REQUIRED",
+        "action": "assign",
+        "executor": "composer-2.5",
+        "limit": 6,
+        "attempt": 2,
+        "review": 2,
+        "report": "grok-0000-implementation-02.md",
+        "task": "0000-configuration.md",
+        "manifest": "15831ad301457e6cf0968aff439e6c2a8de45fcab41f21c974786c7d168b69b4",
+        "agent": "922c55e6-70c6-4ebd-95ab-c13c20707b38",
+        "approvals": {},
+        "green": {
+          "path": ".cursor/tasks/0024-epic-_-development-workflow/0001-task-_-configuration/media/0000/implementation/p01-green.json",
+          "sha256": "f9b7a28b2d6b3f40df158f973d24143a0c1a480bc4e714dfee07fe715d814240",
+          "log_sha256": "e363efac497e6d5f0bd32b006fc002d167325a0102ebb593469b99be0b2d2229"
+        },
+        "reviewer": "50e2dc8a-1df2-4c1b-b2d3-60a275299988",
+        "sha256": "6d565b35355cac1f4d65406a81190b27973f20c6654376341081dc471d5e2d12",
+        "verdict": "CHANGES_REQUIRED",
+        "issues": [
+          "I2: bool принимается как int в timeouts и policy.parallelTasks"
+        ]
+      },
+      {
+        "stage": "IMPLEMENTATION",
+        "launch": 1,
+        "completed": 2,
+        "last_review": 2,
+        "previous": "CHANGES_REQUIRED",
+        "action": "assign",
+        "executor": "composer-2.5",
+        "limit": 6,
+        "attempt": 3,
+        "review": 3,
+        "report": "grok-0000-implementation-03.md",
+        "task": "0000-configuration.md",
+        "manifest": "15831ad301457e6cf0968aff439e6c2a8de45fcab41f21c974786c7d168b69b4",
+        "agent": "922c55e6-70c6-4ebd-95ab-c13c20707b38",
+        "approvals": {},
+        "green": {
+          "path": ".cursor/tasks/0024-epic-_-development-workflow/0001-task-_-configuration/media/0000/implementation/p01-green.json",
+          "sha256": "af9a74ce5091888c8c12ec4bd83f6682b7e9fb1feae54e46bbbaf78e176a55f4",
+          "log_sha256": "5cdc1b792d7101786c8e2107842b777e622554498b99db87ef3d84469d6e0707"
+        },
+        "reviewer": "50e2dc8a-1df2-4c1b-b2d3-60a275299988",
+        "sha256": "093a0b8b6d6092ce6eeab6c9befdc2c66b13179862de56c36eb1de138c6b1b77",
+        "verdict": "PASS",
+        "issues": []
+      }
+    ]
+  },
+  "closed": {
+    "0000-configuration.md": "093a0b8b6d6092ce6eeab6c9befdc2c66b13179862de56c36eb1de138c6b1b77"
+  },
+  "agent_models": {
+    "1800d196-61bf-46cb-83f3-2f1a7a424c18": "composer-2.5",
+    "8acabc3c-49a5-4dfa-9d73-900ecec17e2b": "grok",
+    "922c55e6-70c6-4ebd-95ab-c13c20707b38": "composer-2.5"
+  },
+  "agents": [
+    "1800d196-61bf-46cb-83f3-2f1a7a424c18",
+    "8acabc3c-49a5-4dfa-9d73-900ecec17e2b",
+    "922c55e6-70c6-4ebd-95ab-c13c20707b38"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "selection": "P(13)",
+  "command": "python3 -B -m unittest discover -s .cursor/scripts/tests -p 'test_w13.py' -v",
+  "timeoutSeconds": 180,
+  "durationSeconds": 5.15,
+  "exitCode": 1,
+  "outcome": "FAILED",
+  "log": ".cursor/tasks/0024-epic-_-development-workflow/0013-task-_-configuration-fix/media/0000/tests/p13-run.log",
+  "attempt": 1,
+  "review": 1,
+  "sensitivity": "PASS (test_W13_01/02/03_sensitivity)",
+  "behavior": "RED — политика/конверт/launch; W13-02-c non-git exit 2 вместо ERROR/5"
+}

@@ -1,0 +1,15 @@
+command: python3 -B -m unittest discover -s .cursor/scripts/tests -p 'test_w01.py' -v
+attempt: 3 (I2 strict int)
+2026-12-24T09:18:13Z
+test_W01_01 (test_w01.WorkflowW01Tests) ... ok
+test_W01_01_sensitivity (test_w01.WorkflowW01Tests) ... ok
+test_W01_02 (test_w01.WorkflowW01Tests) ... ok
+test_W01_02_sensitivity (test_w01.WorkflowW01Tests) ... ok
+test_W01_03 (test_w01.WorkflowW01Tests) ... ok
+test_W01_03_sensitivity (test_w01.WorkflowW01Tests) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.990s
+
+OK
+python3 -B -m unittest discover -s .cursor/scripts/tests -p 'test_w01.py' -v  0.63s user 0.39s system 86% cpu 1.180 total

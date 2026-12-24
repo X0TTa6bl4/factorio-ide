@@ -1,0 +1,1159 @@
+{
+  "W13-01-b-containers-equal": {
+    "exit": 2,
+    "field": "containers.server",
+    "next": [
+      "config"
+    ],
+    "reason": "limit_out_of_policy",
+    "status": "INVALID"
+  },
+  "W13-01-b-containers-server-rename": {
+    "exit": 2,
+    "field": "containers.server",
+    "next": [
+      "config"
+    ],
+    "reason": "limit_out_of_policy",
+    "status": "INVALID"
+  },
+  "W13-01-b-containers-tests-rename": {
+    "exit": 2,
+    "field": "containers.tests",
+    "next": [
+      "config"
+    ],
+    "reason": "limit_out_of_policy",
+    "status": "INVALID"
+  },
+  "W13-01-b-limits-earlySwitch+1": {
+    "exit": 2,
+    "field": "limits.earlySwitch",
+    "next": [
+      "config"
+    ],
+    "reason": "limit_out_of_policy",
+    "status": "INVALID"
+  },
+  "W13-01-b-limits-earlySwitch-1": {
+    "exit": 2,
+    "field": "limits.earlySwitch",
+    "next": [
+      "config"
+    ],
+    "reason": "limit_out_of_policy",
+    "status": "INVALID"
+  },
+  "W13-01-b-limits-fallback+1": {
+    "exit": 2,
+    "field": "limits.fallback",
+    "next": [
+      "config"
+    ],
+    "reason": "limit_out_of_policy",
+    "status": "INVALID"
+  },
+  "W13-01-b-limits-fallback-1": {
+    "exit": 2,
+    "field": "limits.fallback",
+    "next": [
+      "config"
+    ],
+    "reason": "limit_out_of_policy",
+    "status": "INVALID"
+  },
+  "W13-01-b-limits-primary+1": {
+    "exit": 2,
+    "field": "limits.primary",
+    "next": [
+      "config"
+    ],
+    "reason": "limit_out_of_policy",
+    "status": "INVALID"
+  },
+  "W13-01-b-limits-primary-1": {
+    "exit": 2,
+    "field": "limits.primary",
+    "next": [
+      "config"
+    ],
+    "reason": "limit_out_of_policy",
+    "status": "INVALID"
+  },
+  "W13-01-b-limits-reviews+1": {
+    "exit": 2,
+    "field": "limits.reviews",
+    "next": [
+      "config"
+    ],
+    "reason": "limit_out_of_policy",
+    "status": "INVALID"
+  },
+  "W13-01-b-limits-reviews-1": {
+    "exit": 2,
+    "field": "limits.reviews",
+    "next": [
+      "config"
+    ],
+    "reason": "limit_out_of_policy",
+    "status": "INVALID"
+  },
+  "W13-01-b-limits-sameInfra+1": {
+    "exit": 2,
+    "field": "limits.sameInfra",
+    "next": [
+      "config"
+    ],
+    "reason": "limit_out_of_policy",
+    "status": "INVALID"
+  },
+  "W13-01-b-limits-sameInfra-1": {
+    "exit": 2,
+    "field": "limits.sameInfra",
+    "next": [
+      "config"
+    ],
+    "reason": "limit_out_of_policy",
+    "status": "INVALID"
+  },
+  "W13-01-b-policy-arch-false": {
+    "exit": 2,
+    "field": "policy.architectureRequired",
+    "next": [
+      "config"
+    ],
+    "reason": "limit_out_of_policy",
+    "status": "INVALID"
+  },
+  "W13-01-b-policy-localCommit-false": {
+    "exit": 2,
+    "field": "policy.localCommit",
+    "next": [
+      "config"
+    ],
+    "reason": "limit_out_of_policy",
+    "status": "INVALID"
+  },
+  "W13-01-b-policy-parallel-0": {
+    "exit": 2,
+    "field": "policy.parallelTasks",
+    "next": [
+      "config"
+    ],
+    "reason": "limit_out_of_policy",
+    "status": "INVALID"
+  },
+  "W13-01-b-policy-parallel-2": {
+    "exit": 2,
+    "field": "policy.parallelTasks",
+    "next": [
+      "config"
+    ],
+    "reason": "limit_out_of_policy",
+    "status": "INVALID"
+  },
+  "W13-01-b-policy-push-true": {
+    "exit": 2,
+    "field": "policy.push",
+    "next": [
+      "config"
+    ],
+    "reason": "limit_out_of_policy",
+    "status": "INVALID"
+  },
+  "W13-01-b-timeout-full-bad--1": {
+    "exit": 2,
+    "field": "timeouts.full",
+    "next": [
+      "config"
+    ],
+    "reason": "limit_out_of_policy",
+    "status": "INVALID"
+  },
+  "W13-01-b-timeout-full-bad-0": {
+    "exit": 2,
+    "field": "timeouts.full",
+    "next": [
+      "config"
+    ],
+    "reason": "limit_out_of_policy",
+    "status": "INVALID"
+  },
+  "W13-01-b-timeout-full-bad-1801": {
+    "exit": 2,
+    "field": "timeouts.full",
+    "next": [
+      "config"
+    ],
+    "reason": "limit_out_of_policy",
+    "status": "INVALID"
+  },
+  "W13-01-b-timeout-full-bool": {
+    "exit": 2,
+    "field": "timeouts.full",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-b-timeout-full-float": {
+    "exit": 2,
+    "field": "timeouts.full",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-b-timeout-integration-bad--1": {
+    "exit": 2,
+    "field": "timeouts.integration",
+    "next": [
+      "config"
+    ],
+    "reason": "limit_out_of_policy",
+    "status": "INVALID"
+  },
+  "W13-01-b-timeout-integration-bad-0": {
+    "exit": 2,
+    "field": "timeouts.integration",
+    "next": [
+      "config"
+    ],
+    "reason": "limit_out_of_policy",
+    "status": "INVALID"
+  },
+  "W13-01-b-timeout-integration-bad-601": {
+    "exit": 2,
+    "field": "timeouts.integration",
+    "next": [
+      "config"
+    ],
+    "reason": "limit_out_of_policy",
+    "status": "INVALID"
+  },
+  "W13-01-b-timeout-integration-bool": {
+    "exit": 2,
+    "field": "timeouts.integration",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-b-timeout-integration-float": {
+    "exit": 2,
+    "field": "timeouts.integration",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-b-timeout-list-bad--1": {
+    "exit": 2,
+    "field": "timeouts.list",
+    "next": [
+      "config"
+    ],
+    "reason": "limit_out_of_policy",
+    "status": "INVALID"
+  },
+  "W13-01-b-timeout-list-bad-0": {
+    "exit": 2,
+    "field": "timeouts.list",
+    "next": [
+      "config"
+    ],
+    "reason": "limit_out_of_policy",
+    "status": "INVALID"
+  },
+  "W13-01-b-timeout-list-bad-61": {
+    "exit": 2,
+    "field": "timeouts.list",
+    "next": [
+      "config"
+    ],
+    "reason": "limit_out_of_policy",
+    "status": "INVALID"
+  },
+  "W13-01-b-timeout-list-bool": {
+    "exit": 2,
+    "field": "timeouts.list",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-b-timeout-list-float": {
+    "exit": 2,
+    "field": "timeouts.list",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-b-timeout-targeted-bad--1": {
+    "exit": 2,
+    "field": "timeouts.targeted",
+    "next": [
+      "config"
+    ],
+    "reason": "limit_out_of_policy",
+    "status": "INVALID"
+  },
+  "W13-01-b-timeout-targeted-bad-0": {
+    "exit": 2,
+    "field": "timeouts.targeted",
+    "next": [
+      "config"
+    ],
+    "reason": "limit_out_of_policy",
+    "status": "INVALID"
+  },
+  "W13-01-b-timeout-targeted-bad-181": {
+    "exit": 2,
+    "field": "timeouts.targeted",
+    "next": [
+      "config"
+    ],
+    "reason": "limit_out_of_policy",
+    "status": "INVALID"
+  },
+  "W13-01-b-timeout-targeted-bool": {
+    "exit": 2,
+    "field": "timeouts.targeted",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-b-timeout-targeted-float": {
+    "exit": 2,
+    "field": "timeouts.targeted",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-c-agent-reviews-9": {
+    "exit": 3,
+    "field": null,
+    "next": [],
+    "reason": "agent_limit_override_denied",
+    "status": "DENIED"
+  },
+  "W13-01-c-containers-drop-server": {
+    "exit": 2,
+    "field": "containers.server",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-c-containers-drop-tests": {
+    "exit": 2,
+    "field": "containers.tests",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-c-containers-type-server": {
+    "exit": 2,
+    "field": "containers.server",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-c-containers-type-tests": {
+    "exit": 2,
+    "field": "containers.tests",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-c-containers-unknown-key": {
+    "exit": 2,
+    "field": "containers.__unknown__",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-c-drop-containers": {
+    "exit": 2,
+    "field": "containers",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-c-drop-limits": {
+    "exit": 2,
+    "field": "limits",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-c-drop-models": {
+    "exit": 2,
+    "field": "models",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-c-drop-policy": {
+    "exit": 2,
+    "field": "policy",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-c-drop-roles": {
+    "exit": 2,
+    "field": "roles",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-c-drop-schema": {
+    "exit": 2,
+    "field": "schema",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-c-drop-timeouts": {
+    "exit": 2,
+    "field": "timeouts",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-c-empty-modelId": {
+    "exit": 2,
+    "field": "models.C1",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-c-limits-drop-earlySwitch": {
+    "exit": 2,
+    "field": "limits.earlySwitch",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-c-limits-drop-fallback": {
+    "exit": 2,
+    "field": "limits.fallback",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-c-limits-drop-primary": {
+    "exit": 2,
+    "field": "limits.primary",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-c-limits-drop-reviews": {
+    "exit": 2,
+    "field": "limits.reviews",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-c-limits-drop-sameInfra": {
+    "exit": 2,
+    "field": "limits.sameInfra",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-c-limits-type-earlySwitch": {
+    "exit": 2,
+    "field": "limits.earlySwitch",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-c-limits-type-fallback": {
+    "exit": 2,
+    "field": "limits.fallback",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-c-limits-type-primary": {
+    "exit": 2,
+    "field": "limits.primary",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-c-limits-type-reviews": {
+    "exit": 2,
+    "field": "limits.reviews",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-c-limits-type-sameInfra": {
+    "exit": 2,
+    "field": "limits.sameInfra",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-c-limits-unknown-key": {
+    "exit": 2,
+    "field": "limits.__unknown__",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-c-missing-model-key": {
+    "exit": 2,
+    "field": "models.NOKEY",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-c-models-drop-C1": {
+    "exit": 2,
+    "field": "models.C1",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-c-models-drop-G1": {
+    "exit": 2,
+    "field": "models.G1",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-c-models-type-C1": {
+    "exit": 2,
+    "field": "models.C1",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-c-models-type-G1": {
+    "exit": 2,
+    "field": "models.G1",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-c-models-unknown-key": {
+    "exit": 2,
+    "field": "models.__unknown__",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-c-policy-drop-architectureRequired": {
+    "exit": 2,
+    "field": "policy.architectureRequired",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-c-policy-drop-localCommit": {
+    "exit": 2,
+    "field": "policy.localCommit",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-c-policy-drop-parallelTasks": {
+    "exit": 2,
+    "field": "policy.parallelTasks",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-c-policy-drop-push": {
+    "exit": 2,
+    "field": "policy.push",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-c-policy-type-architectureRequired": {
+    "exit": 2,
+    "field": "policy.architectureRequired",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-c-policy-type-localCommit": {
+    "exit": 2,
+    "field": "policy.localCommit",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-c-policy-type-parallelTasks": {
+    "exit": 2,
+    "field": "policy.parallelTasks",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-c-policy-type-push": {
+    "exit": 2,
+    "field": "policy.push",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-c-policy-unknown-key": {
+    "exit": 2,
+    "field": "policy.__unknown__",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-c-role-as-modelId": {
+    "exit": 2,
+    "field": "roles.executor",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-c-roles-drop-executor": {
+    "exit": 2,
+    "field": "roles.executor",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-c-roles-drop-fallbackExecutor": {
+    "exit": 2,
+    "field": "roles.fallbackExecutor",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-c-roles-drop-orchestrator": {
+    "exit": 2,
+    "field": "roles.orchestrator",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-c-roles-drop-reviewer": {
+    "exit": 2,
+    "field": "roles.reviewer",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-c-roles-type-executor": {
+    "exit": 2,
+    "field": "roles.executor",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-c-roles-type-fallbackExecutor": {
+    "exit": 2,
+    "field": "roles.fallbackExecutor",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-c-roles-type-orchestrator": {
+    "exit": 2,
+    "field": "roles.orchestrator",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-c-roles-type-reviewer": {
+    "exit": 2,
+    "field": "roles.reviewer",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-c-roles-unknown-key": {
+    "exit": 2,
+    "field": "roles.__unknown__",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-c-schema-float": {
+    "exit": 2,
+    "field": "schema",
+    "next": [
+      "config"
+    ],
+    "reason": "schema_version",
+    "status": "INVALID"
+  },
+  "W13-01-c-schema-true": {
+    "exit": 2,
+    "field": "schema",
+    "next": [
+      "config"
+    ],
+    "reason": "schema_version",
+    "status": "INVALID"
+  },
+  "W13-01-c-timeouts-drop-full": {
+    "exit": 2,
+    "field": "timeouts.full",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-c-timeouts-drop-integration": {
+    "exit": 2,
+    "field": "timeouts.integration",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-c-timeouts-drop-list": {
+    "exit": 2,
+    "field": "timeouts.list",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-c-timeouts-drop-targeted": {
+    "exit": 2,
+    "field": "timeouts.targeted",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-c-timeouts-type-full": {
+    "exit": 2,
+    "field": "timeouts.full",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-c-timeouts-type-integration": {
+    "exit": 2,
+    "field": "timeouts.integration",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-c-timeouts-type-list": {
+    "exit": 2,
+    "field": "timeouts.list",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-c-timeouts-type-targeted": {
+    "exit": 2,
+    "field": "timeouts.targeted",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-c-timeouts-unknown-key": {
+    "exit": 2,
+    "field": "timeouts.__unknown__",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W13-01-c-unknown-top": {
+    "exit": 2,
+    "field": "unexpected",
+    "next": [
+      "config"
+    ],
+    "reason": "unknown_fields",
+    "status": "INVALID"
+  },
+  "W13-01-d-dup-capabilities": {
+    "exit": 2,
+    "field": null,
+    "next": [],
+    "reason": "capabilities_models",
+    "status": "INVALID"
+  },
+  "W13-01-d-missing-grok": {
+    "exit": 3,
+    "field": null,
+    "next": [],
+    "reason": "model_unavailable",
+    "status": "DENIED",
+    "unavailableModels": [
+      "grok"
+    ]
+  },
+  "W13-02-a-actor-list": {
+    "exit": 2,
+    "field": null,
+    "next": [],
+    "reason": "request_actor",
+    "status": "INVALID"
+  },
+  "W13-02-a-bad-epic": {
+    "exit": 2,
+    "field": null,
+    "next": [],
+    "reason": "request_epic",
+    "status": "INVALID"
+  },
+  "W13-02-a-capabilities-drop-schema": {
+    "exit": 2,
+    "field": null,
+    "next": [],
+    "reason": "capabilities_schema",
+    "status": "INVALID"
+  },
+  "W13-02-a-capabilities-resume-str": {
+    "exit": 2,
+    "field": null,
+    "next": [],
+    "reason": "capabilities_models",
+    "status": "INVALID"
+  },
+  "W13-02-a-capabilities-schema-bool": {
+    "exit": 2,
+    "field": null,
+    "next": [],
+    "reason": "capabilities_schema",
+    "status": "INVALID"
+  },
+  "W13-02-a-capabilities-schema-float": {
+    "exit": 2,
+    "field": null,
+    "next": [],
+    "reason": "capabilities_schema",
+    "status": "INVALID"
+  },
+  "W13-02-a-capabilities-unknown-field": {
+    "exit": 2,
+    "field": null,
+    "next": [],
+    "reason": "capabilities_unknown",
+    "status": "INVALID"
+  },
+  "W13-02-a-drop-actor": {
+    "exit": 2,
+    "field": null,
+    "next": [],
+    "reason": "request_actor",
+    "status": "INVALID"
+  },
+  "W13-02-a-drop-epic": {
+    "exit": 2,
+    "field": null,
+    "next": [],
+    "reason": "request_epic",
+    "status": "INVALID"
+  },
+  "W13-02-a-drop-expectedSeq": {
+    "exit": 2,
+    "field": null,
+    "next": [],
+    "reason": "request_seq",
+    "status": "INVALID"
+  },
+  "W13-02-a-drop-payload": {
+    "exit": 2,
+    "field": null,
+    "next": [],
+    "reason": "request_payload",
+    "status": "INVALID"
+  },
+  "W13-02-a-drop-requestId": {
+    "exit": 2,
+    "field": null,
+    "next": [],
+    "reason": "request_id",
+    "status": "INVALID"
+  },
+  "W13-02-a-drop-schema": {
+    "exit": 2,
+    "field": null,
+    "next": [],
+    "reason": "request_schema",
+    "status": "INVALID"
+  },
+  "W13-02-a-dup-key": {
+    "exit": 2,
+    "field": null,
+    "next": [],
+    "reason": "duplicate_key",
+    "status": "INVALID"
+  },
+  "W13-02-a-empty-request-id": {
+    "exit": 2,
+    "field": null,
+    "next": [],
+    "reason": "request_id",
+    "status": "INVALID"
+  },
+  "W13-02-a-executor-denied": {
+    "exit": 3,
+    "field": null,
+    "next": [],
+    "reason": "agent_limit_override_denied",
+    "status": "DENIED"
+  },
+  "W13-02-a-expected-bool": {
+    "exit": 2,
+    "field": null,
+    "next": [],
+    "reason": "request_seq",
+    "status": "INVALID"
+  },
+  "W13-02-a-expected-neg": {
+    "exit": 2,
+    "field": null,
+    "next": [],
+    "reason": "request_seq",
+    "status": "INVALID"
+  },
+  "W13-02-a-expected-one": {
+    "exit": 2,
+    "field": null,
+    "next": [],
+    "reason": "request_seq",
+    "status": "INVALID"
+  },
+  "W13-02-a-extra-step": {
+    "exit": 2,
+    "field": null,
+    "next": [],
+    "reason": "request_extra",
+    "status": "INVALID"
+  },
+  "W13-02-a-extra-task": {
+    "exit": 2,
+    "field": null,
+    "next": [],
+    "reason": "request_extra",
+    "status": "INVALID"
+  },
+  "W13-02-a-nan": {
+    "exit": 2,
+    "field": null,
+    "next": [],
+    "reason": "request_parse",
+    "status": "INVALID"
+  },
+  "W13-02-a-no-request": {
+    "exit": 2,
+    "field": null,
+    "next": [],
+    "reason": "request_parse",
+    "status": "INVALID"
+  },
+  "W13-02-a-schema-bool": {
+    "exit": 2,
+    "field": null,
+    "next": [],
+    "reason": "request_schema",
+    "status": "INVALID"
+  },
+  "W13-02-a-schema-float": {
+    "exit": 2,
+    "field": null,
+    "next": [],
+    "reason": "request_schema",
+    "status": "INVALID"
+  },
+  "W13-02-a-unknown-op": {
+    "exit": 2,
+    "field": null,
+    "next": [],
+    "reason": "unknown_command",
+    "status": "INVALID"
+  },
+  "W13-02-a-unknown-top": {
+    "exit": 2,
+    "field": null,
+    "next": [],
+    "reason": "request_unknown",
+    "status": "INVALID"
+  },
+  "W13-02-a-utf8-broken": {
+    "exit": 2,
+    "field": null,
+    "next": [],
+    "reason": "request_parse",
+    "status": "INVALID"
+  },
+  "W14-02-b-dup-resume": {
+    "exit": 2,
+    "field": null,
+    "next": [],
+    "reason": "duplicate_key",
+    "status": "INVALID"
+  },
+  "W14-02-b-dup-schema": {
+    "exit": 2,
+    "field": null,
+    "next": [],
+    "reason": "duplicate_key",
+    "status": "INVALID"
+  },
+  "W14-02-b-expected-bool": {
+    "exit": 2,
+    "field": null,
+    "next": [],
+    "reason": "request_seq",
+    "status": "INVALID"
+  },
+  "W14-02-b-nan": {
+    "exit": 2,
+    "field": null,
+    "next": [],
+    "reason": "request_parse",
+    "status": "INVALID"
+  },
+  "W14-02-d-drop-schema": {
+    "exit": 2,
+    "field": "schema",
+    "next": [
+      "config"
+    ],
+    "reason": "role_model_missing",
+    "status": "INVALID"
+  },
+  "W14-02-d-schema-2": {
+    "exit": 2,
+    "field": "schema",
+    "next": [
+      "config"
+    ],
+    "reason": "schema_version",
+    "status": "INVALID"
+  }
+}

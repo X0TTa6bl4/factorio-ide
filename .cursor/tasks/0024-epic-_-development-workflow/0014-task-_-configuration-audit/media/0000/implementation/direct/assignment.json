@@ -1,0 +1,11 @@
+{
+  "task": ".cursor/tasks/0024-epic-_-development-workflow/0014-task-_-configuration-audit/0000-configuration-audit.md",
+  "stage": "IMPLEMENTATION",
+  "launch": 1,
+  "queueAttempt": 1,
+  "queueExecutor": "composer-2.5",
+  "directExecutor": "grok",
+  "directAgentId": "0d29411b-1332-4791-aab3-4d4dfaee0d42",
+  "green": "media/0000/implementation/0200-green.json",
+  "testsManifest": "57d17b7baa366a609fd72ec2485875043ad86c4830206be63beb0a0eb363d7ba"
+}

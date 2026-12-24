@@ -1,0 +1,287 @@
+{
+  "selection": "P(14)",
+  "attempt": 1,
+  "runId": "p14",
+  "stage": "TESTS",
+  "step": "0100",
+  "command": "python3 -B -m unittest discover -s .cursor/scripts/tests -p 'test_w14.py' -v",
+  "timeoutSeconds": 180,
+  "durationSeconds": 1.89,
+  "exitCode": 1,
+  "timedOut": false,
+  "outcome": "FAILED",
+  "log": ".cursor/tasks/0024-epic-_-development-workflow/0014-task-_-configuration-audit/media/0000/tests/runs/0100/1-p14/p14.log",
+  "versions": {
+    ".cursor/scripts/tests/test_w01.py": "e52649f9309ff716a910d48a38ae8aba3ef7b98873ca10f3b67f786b4e158406",
+    ".cursor/scripts/tests/test_w13.py": "8ed63086f95374e6ef1c74d85297681dfe69c4983f8010b25137d85ad095f655",
+    ".cursor/scripts/tests/test_w14.py": "f221cc726e2978afac654eba007e3a24e8beda96fc2bc5bec43de54ae9cb7465",
+    ".cursor/scripts/tests/w01_support.py": "f9168e11b435db868a96263f9e38fd880260ad6b5a24b4e7ef8bc8ed5c61b328",
+    ".cursor/scripts/tests/w13_support.py": "e7e56047d5515531116cf1f60af5c50904410c935b40456fe971a62e6af09ede",
+    ".cursor/scripts/tests/w14_support.py": "18d618136ca525280b9f893f968e118043449409b3f61ec9d8bc4af561a1a30d",
+    ".cursor/scripts/workflow.py": "196f91ef5a861fae7c3fb7c0375461593f7f31a343c13536a29a1c7002d01596",
+    ".cursor/tasks/0024-epic-_-development-workflow/0014-task-_-configuration-audit/media/0000/tests/fixtures/expected-reasons.json": "f6e5f566099498ff8beabbf969099ce2d932caf2af3cac952c84ec488d0feea6",
+    "implementation": "9362daae8302be00e0560e678bcf49ca7ea1be7fe3ce63b8cf85ec9b0dd2e87c"
+  },
+  "methods": {
+    "test_W14_01_sensitivity": "PASS",
+    "test_W14_03_sensitivity": "PASS",
+    "test_W14_01": "FAIL",
+    "test_W14_02": "FAIL",
+    "test_W14_02_sensitivity": "PASS",
+    "test_W14_03": "PASS"
+  },
+  "mainVariants": [
+    {
+      "id": "W14-01-a-file-stdin",
+      "outcome": "PASS",
+      "method": "test_W14_01",
+      "kind": "main"
+    },
+    {
+      "id": "W14-01-b-ff-file",
+      "outcome": "PASS",
+      "method": "test_W14_01",
+      "kind": "main"
+    },
+    {
+      "id": "W14-01-b-ff-stdin",
+      "outcome": "FAIL",
+      "method": "test_W14_01",
+      "kind": "main"
+    },
+    {
+      "id": "W14-01-b-d0-file",
+      "outcome": "PASS",
+      "method": "test_W14_01",
+      "kind": "main"
+    },
+    {
+      "id": "W14-01-b-d0-stdin",
+      "outcome": "FAIL",
+      "method": "test_W14_01",
+      "kind": "main"
+    },
+    {
+      "id": "W14-01-c-config-ff",
+      "outcome": "FAIL",
+      "method": "test_W14_01",
+      "kind": "main"
+    },
+    {
+      "id": "W14-01-c-executor-damaged",
+      "outcome": "PASS",
+      "method": "test_W14_01",
+      "kind": "main"
+    },
+    {
+      "id": "W14-01-d-empty-file",
+      "outcome": "PASS",
+      "method": "test_W14_01",
+      "kind": "main"
+    },
+    {
+      "id": "W14-01-d-spaces-file",
+      "outcome": "FAIL",
+      "method": "test_W14_01",
+      "kind": "main"
+    },
+    {
+      "id": "W14-01-d-escapes-file",
+      "outcome": "FAIL",
+      "method": "test_W14_01",
+      "kind": "main"
+    },
+    {
+      "id": "W14-01-d-one-char-file",
+      "outcome": "PASS",
+      "method": "test_W14_01",
+      "kind": "main"
+    },
+    {
+      "id": "W14-01-d-empty-stdin",
+      "outcome": "PASS",
+      "method": "test_W14_01",
+      "kind": "main"
+    },
+    {
+      "id": "W14-01-d-spaces-stdin",
+      "outcome": "FAIL",
+      "method": "test_W14_01",
+      "kind": "main"
+    },
+    {
+      "id": "W14-01-d-escapes-stdin",
+      "outcome": "FAIL",
+      "method": "test_W14_01",
+      "kind": "main"
+    },
+    {
+      "id": "W14-01-d-one-char-stdin",
+      "outcome": "PASS",
+      "method": "test_W14_01",
+      "kind": "main"
+    },
+    {
+      "id": "W14-02-a-ref-w13-01-b",
+      "outcome": "PASS",
+      "method": "test_W14_02",
+      "kind": "main"
+    },
+    {
+      "id": "W14-02-b-dup-schema",
+      "outcome": "PASS",
+      "method": "test_W14_02",
+      "kind": "main"
+    },
+    {
+      "id": "W14-02-b-dup-resume",
+      "outcome": "PASS",
+      "method": "test_W14_02",
+      "kind": "main"
+    },
+    {
+      "id": "W14-02-b-nan",
+      "outcome": "FAIL",
+      "method": "test_W14_02",
+      "kind": "main"
+    },
+    {
+      "id": "W14-02-b-expected-bool",
+      "outcome": "PASS",
+      "method": "test_W14_02",
+      "kind": "main"
+    },
+    {
+      "id": "W14-02-c-agent-reviews-9",
+      "outcome": "PASS",
+      "method": "test_W14_02",
+      "kind": "main"
+    },
+    {
+      "id": "W14-02-c-missing-grok",
+      "outcome": "PASS",
+      "method": "test_W14_02",
+      "kind": "main"
+    },
+    {
+      "id": "W14-02-d-drop-schema",
+      "outcome": "FAIL",
+      "method": "test_W14_02",
+      "kind": "main"
+    },
+    {
+      "id": "W14-02-d-schema-2",
+      "outcome": "FAIL",
+      "method": "test_W14_02",
+      "kind": "main"
+    },
+    {
+      "id": "W14-02-d-ref-w13-negatives",
+      "outcome": "PASS",
+      "method": "test_W14_02",
+      "kind": "main"
+    },
+    {
+      "id": "W14-03-a-consistent",
+      "outcome": "PASS",
+      "method": "test_W14_03",
+      "kind": "main"
+    },
+    {
+      "id": "W14-03-a-swap-log",
+      "outcome": "PASS",
+      "method": "test_W14_03",
+      "kind": "main"
+    },
+    {
+      "id": "W14-03-a-reverse-ok",
+      "outcome": "PASS",
+      "method": "test_W14_03",
+      "kind": "main"
+    },
+    {
+      "id": "W14-03-a-version",
+      "outcome": "PASS",
+      "method": "test_W14_03",
+      "kind": "main"
+    },
+    {
+      "id": "W14-03-a-lost-id",
+      "outcome": "PASS",
+      "method": "test_W14_03",
+      "kind": "main"
+    },
+    {
+      "id": "W14-03-a-reuse-path",
+      "outcome": "PASS",
+      "method": "test_W14_03",
+      "kind": "main"
+    },
+    {
+      "id": "W14-03-c-w13-control",
+      "outcome": "PASS",
+      "method": "test_W14_03",
+      "kind": "main"
+    }
+  ],
+  "controlVariants": [
+    {
+      "id": "W13-01-b-policy-push-true-reason-swap",
+      "outcome": "PASS",
+      "method": "test_W14_02_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "W13-01-b-policy-push-true-field-swap",
+      "outcome": "PASS",
+      "method": "test_W14_02_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "W13-01-b-timeout-list-bool-reason-swap",
+      "outcome": "PASS",
+      "method": "test_W14_02_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "W13-01-b-timeout-list-bool-field-swap",
+      "outcome": "PASS",
+      "method": "test_W14_02_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "W13-01-c-agent-reviews-9-reason-swap",
+      "outcome": "PASS",
+      "method": "test_W14_02_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "W13-01-d-missing-grok-reason-swap",
+      "outcome": "PASS",
+      "method": "test_W14_02_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "W14-02-c-reason-swap-denied",
+      "outcome": "PASS",
+      "method": "test_W14_02_sensitivity",
+      "kind": "control"
+    }
+  ],
+  "mainCount": 32,
+  "controlCount": 7,
+  "failedVariantIds": [
+    "W14-01-b-d0-stdin",
+    "W14-01-b-ff-stdin",
+    "W14-01-c-config-ff",
+    "W14-01-d-escapes-file",
+    "W14-01-d-escapes-stdin",
+    "W14-01-d-spaces-file",
+    "W14-01-d-spaces-stdin",
+    "W14-02-b-nan",
+    "W14-02-d-drop-schema",
+    "W14-02-d-schema-2"
+  ],
+  "executor": "grok",
+  "assignment": "direct"
+}

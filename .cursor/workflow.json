@@ -1,0 +1,36 @@
+{
+  "containers": {
+    "server": "f-logic-server",
+    "tests": "f-logic-tests"
+  },
+  "limits": {
+    "earlySwitch": 2,
+    "fallback": 3,
+    "primary": 3,
+    "reviews": 8,
+    "sameInfra": 2
+  },
+  "models": {
+    "C1": "composer-2.5",
+    "G1": "grok"
+  },
+  "policy": {
+    "architectureRequired": true,
+    "localCommit": true,
+    "parallelTasks": 1,
+    "push": false
+  },
+  "roles": {
+    "executor": "C1",
+    "fallbackExecutor": "G1",
+    "orchestrator": "C1",
+    "reviewer": "G1"
+  },
+  "schema": 1,
+  "timeouts": {
+    "full": 1800,
+    "integration": 600,
+    "list": 60,
+    "targeted": 180
+  }
+}

@@ -1,0 +1,228 @@
+{
+  "schema": 1,
+  "reviewer": "1fdca830-4283-436f-bdf6-87e7f08941fe",
+  "active": null,
+  "history": {
+    "0000-configuration-fix.md:TESTS": [
+      {
+        "stage": "TESTS",
+        "launch": 1,
+        "completed": 0,
+        "last_review": 0,
+        "previous": null,
+        "action": "assign",
+        "executor": "composer-2.5",
+        "limit": 6,
+        "attempt": 1,
+        "review": 1,
+        "report": "grok-0000-tests-01.md",
+        "task": "0000-configuration-fix.md",
+        "agent": "31d4857d-5b8e-4d92-aff1-422a76d45336",
+        "reviewer": "1fdca830-4283-436f-bdf6-87e7f08941fe",
+        "sha256": "62140c702df4e2571b1e3ff4605b5f48a57986911c98cc939bc259ed57ecf316",
+        "verdict": "CHANGES_REQUIRED",
+        "issues": [
+          "B1: W13-01 неполные мутации и sensitivity",
+          "B2: W13-02 пропущены ветви конверта и путей",
+          "B3: W13-03 фабрика не продуктовая",
+          "B4: W01-02-b должен DENIED/3 только",
+          "B5: нет таблицы покрытия контракт→ID"
+        ]
+      },
+      {
+        "stage": "TESTS",
+        "launch": 1,
+        "completed": 1,
+        "last_review": 1,
+        "previous": "CHANGES_REQUIRED",
+        "action": "assign",
+        "executor": "composer-2.5",
+        "limit": 6,
+        "attempt": 2,
+        "review": 2,
+        "report": "grok-0000-tests-02.md",
+        "task": "0000-configuration-fix.md",
+        "agent": "31d4857d-5b8e-4d92-aff1-422a76d45336",
+        "reviewer": "1fdca830-4283-436f-bdf6-87e7f08941fe",
+        "sha256": "ba6ea34b1e843ebdc88e4a7458eaac9b16213d40496a8c5f3650e3db85e9e0fc",
+        "verdict": "CHANGES_REQUIRED",
+        "issues": [
+          "B1: W13-01-c неполный перебор полей",
+          "B2: no-request JSON и симлинки",
+          "B3: W13-03 sensitivity vacuous ImportError",
+          "B5: contract-coverage не совпадает",
+          "B6: W01-02-c snapshot leak in DENIED"
+        ]
+      },
+      {
+        "stage": "TESTS",
+        "launch": 1,
+        "completed": 2,
+        "last_review": 2,
+        "previous": "CHANGES_REQUIRED",
+        "action": "assign",
+        "executor": "composer-2.5",
+        "limit": 6,
+        "attempt": 3,
+        "review": 3,
+        "report": "grok-0000-tests-03.md",
+        "task": "0000-configuration-fix.md",
+        "agent": "31d4857d-5b8e-4d92-aff1-422a76d45336",
+        "reviewer": "1fdca830-4283-436f-bdf6-87e7f08941fe",
+        "sha256": "202d9f3ce89c70b12fd6ab38fe9dfee4f264bb0aa68c821c4d8ec1c6bd0bee4e",
+        "verdict": "CHANGES_REQUIRED",
+        "issues": [
+          "B1: policy-type bool mutations vacuous",
+          "B2: missing outbound symlinks and good-relative",
+          "B3: W13-03-b bypasses factory; remove context stub from TESTS",
+          "B5: contract-coverage drift"
+        ]
+      },
+      {
+        "stage": "TESTS",
+        "launch": 1,
+        "completed": 3,
+        "last_review": 3,
+        "previous": "CHANGES_REQUIRED",
+        "action": "assign",
+        "executor": "grok",
+        "limit": 6,
+        "attempt": 4,
+        "review": 4,
+        "report": "grok-0000-tests-04.md",
+        "task": "0000-configuration-fix.md",
+        "agent": "11c419aa-47f2-46a4-aa7a-7226bc7da45d",
+        "reviewer": "1fdca830-4283-436f-bdf6-87e7f08941fe",
+        "sha256": "1c3628daaec41c8b0fd0d212783b324cd16ec43693159aaf235a4f0f909eb286",
+        "verdict": "PASS",
+        "issues": []
+      },
+      {
+        "stage": "TESTS",
+        "launch": 1,
+        "completed": 4,
+        "last_review": 4,
+        "previous": "PASS",
+        "action": "assign",
+        "executor": "grok",
+        "limit": 6,
+        "attempt": 5,
+        "review": 5,
+        "report": "grok-0000-tests-05.md",
+        "task": "0000-configuration-fix.md",
+        "agent": "11c419aa-47f2-46a4-aa7a-7226bc7da45d",
+        "reviewer": "1fdca830-4283-436f-bdf6-87e7f08941fe",
+        "sha256": "28d1312275322352b274162fd14fda5aaff4802128a26623b816389ee08c1a6d",
+        "verdict": "PASS",
+        "issues": []
+      },
+      {
+        "stage": "TESTS",
+        "launch": 1,
+        "completed": 5,
+        "last_review": 5,
+        "previous": "PASS",
+        "action": "assign",
+        "executor": "grok",
+        "limit": 6,
+        "attempt": 6,
+        "review": 6,
+        "report": "grok-0000-tests-06.md",
+        "task": "0000-configuration-fix.md",
+        "agent": "11c419aa-47f2-46a4-aa7a-7226bc7da45d",
+        "reviewer": "1fdca830-4283-436f-bdf6-87e7f08941fe",
+        "sha256": "e6db3c9812da0131cdb7f634c481b01b105bf58c74dda89f27f9c999e25b3bb5",
+        "verdict": "PASS",
+        "issues": []
+      }
+    ],
+    "0000-configuration-fix.md:IMPLEMENTATION": [
+      {
+        "stage": "IMPLEMENTATION",
+        "launch": 1,
+        "completed": 0,
+        "last_review": 0,
+        "previous": null,
+        "action": "assign",
+        "executor": "composer-2.5",
+        "limit": 6,
+        "attempt": 1,
+        "review": 1,
+        "report": "grok-0000-implementation-01.md",
+        "task": "0000-configuration-fix.md",
+        "manifest": "76a6ba126681c5f1bb8f16ec33069640eefbd96a8880fb00d41b0605e53a1792",
+        "agent": "4479998a-04ac-4067-8908-f6f085273ae4",
+        "approvals": {},
+        "green": {
+          "path": ".cursor/tasks/0024-epic-_-development-workflow/0013-task-_-configuration-fix/media/0000/implementation/0300-green.json",
+          "sha256": "0e888449980342c8b51500ffb5eec9db8c5ed01f26dcdf02729a31c69311c6e4",
+          "log_sha256": "c54257eaf78d007866213c2cc8a3a429ea54600f7e88b5e5caebdcbac8fcf67b"
+        },
+        "reviewer": "1fdca830-4283-436f-bdf6-87e7f08941fe",
+        "sha256": "ee0081cae7af20fa61e2b8b2a4f833386151401e679accbe9544f9a4cbad4c2d",
+        "verdict": "CHANGES_REQUIRED",
+        "issues": [
+          "I1: argparse-ошибки CLI без JSON-конверта (A2 аналог)"
+        ]
+      },
+      {
+        "stage": "IMPLEMENTATION",
+        "launch": 1,
+        "completed": 1,
+        "last_review": 1,
+        "previous": "CHANGES_REQUIRED",
+        "action": "assign",
+        "executor": "composer-2.5",
+        "limit": 6,
+        "attempt": 2,
+        "review": 2,
+        "report": "grok-0000-implementation-02.md",
+        "task": "0000-configuration-fix.md",
+        "manifest": "76a6ba126681c5f1bb8f16ec33069640eefbd96a8880fb00d41b0605e53a1792",
+        "agent": "4479998a-04ac-4067-8908-f6f085273ae4",
+        "approvals": {},
+        "green": {
+          "path": ".cursor/tasks/0024-epic-_-development-workflow/0013-task-_-configuration-fix/media/0000/implementation/0300-green.json",
+          "sha256": "bba76dfbfdebb7d15d61395bafde8e40eb1adc520e9329e4b0814326dc5b9048",
+          "log_sha256": "55b2b7ace80e9dec5984849ea73fffde08f4457f4bdffa444014d4ebf6f1a179"
+        },
+        "reviewer": "1fdca830-4283-436f-bdf6-87e7f08941fe",
+        "sha256": "fb4540a1ac3b67fac3ff5e95d6733931314eb0bfa966ca4fd1e08dfb96cb4cc3",
+        "verdict": "PASS",
+        "issues": []
+      }
+    ]
+  },
+  "closed": {
+    "0000-configuration-fix.md": "fb4540a1ac3b67fac3ff5e95d6733931314eb0bfa966ca4fd1e08dfb96cb4cc3"
+  },
+  "agent_models": {
+    "31d4857d-5b8e-4d92-aff1-422a76d45336": "composer-2.5",
+    "11c419aa-47f2-46a4-aa7a-7226bc7da45d": "grok",
+    "4479998a-04ac-4067-8908-f6f085273ae4": "composer-2.5"
+  },
+  "agents": [
+    "31d4857d-5b8e-4d92-aff1-422a76d45336",
+    "11c419aa-47f2-46a4-aa7a-7226bc7da45d",
+    "4479998a-04ac-4067-8908-f6f085273ae4"
+  ],
+  "returns": [
+    {
+      "stage": "IMPLEMENTATION",
+      "launch": 1,
+      "completed": 0,
+      "last_review": 0,
+      "previous": null,
+      "action": "assign",
+      "executor": "composer-2.5",
+      "limit": 6,
+      "attempt": 1,
+      "review": 1,
+      "report": ".cursor/tasks/0024-epic-_-development-workflow/0013-task-_-configuration-fix/media/0000/implementation/reviews/grok-0000-implementation-01.md",
+      "task": "0000-configuration-fix.md",
+      "manifest": "6bee665c06bb4649052ee32376f291101e61d8ee54e718b30f940351ebca7146",
+      "reason": "w01_support.py: заглушка .cursor/w01-request.json в write_workflow_json для прохождения W13-03-a без побочных файлов от CLI"
+    }
+  ],
+  "invalidated": {}
+}

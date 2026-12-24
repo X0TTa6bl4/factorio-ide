@@ -1,0 +1,140 @@
+test_W01_01 (test_w01.WorkflowW01Tests) ... test_W01_01_sensitivity (test_w01.WorkflowW01Tests) ... ok
+test_W01_02 (test_w01.WorkflowW01Tests) ... test_W01_02_sensitivity (test_w01.WorkflowW01Tests) ... ok
+test_W01_03 (test_w01.WorkflowW01Tests) ... test_W01_03_sensitivity (test_w01.WorkflowW01Tests) ... ok
+
+======================================================================
+FAIL: test_W01_01 (test_w01.WorkflowW01Tests) [W01-01-base]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w01.py", line 259, in test_W01_01
+    self.assert_product_response(response, variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w01.py", line 47, in assert_product_response
+    assert_response_envelope(response)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w01_support.py", line 178, in assert_response_envelope
+    raise AssertionError(f"ответ без поля {field!r}: {response!r}")
+AssertionError: ответ без поля 'seq': {'schema': 1, 'status': 'OK', 'reason': 'config_valid', 'data': {'snapshot': {'containers': {'server': 'f-logic-server', 'tests': 'f-logic-tests'}, 'limits': {'earlySwitch': 2, 'fallback': 3, 'primary': 3, 'reviews': 8, 'sameInfra': 2}, 'models': {'C1': 'composer-2.5', 'G1': 'grok'}, 'policy': {'architectureRequired': True, 'localCommit': True, 'parallelTasks': 1, 'push': False}, 'roles': {'executor': 'C1', 'fallbackExecutor': 'G1', 'orchestrator': 'C1', 'reviewer': 'G1'}, 'schema': 1, 'timeouts': {'full': 1800, 'integration': 600, 'list': 60, 'targeted': 180}}, 'digest': 'b0ef1772eeec663c676196d1f36553d0e9b1fa6a71c3a00186431bbcf57e9ff0', 'snapshotPath': 'media/queue/launches/L1/config-snapshot.json', 'launch': 'L1', 'unavailableModels': []}, 'next': ['next']}
+
+======================================================================
+FAIL: test_W01_01 (test_w01.WorkflowW01Tests) [W01-01-a]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w01.py", line 259, in test_W01_01
+    self.assert_product_response(response, variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w01.py", line 47, in assert_product_response
+    assert_response_envelope(response)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w01_support.py", line 178, in assert_response_envelope
+    raise AssertionError(f"ответ без поля {field!r}: {response!r}")
+AssertionError: ответ без поля 'seq': {'schema': 1, 'status': 'INVALID', 'reason': 'role_model_missing', 'data': {}, 'next': ['config']}
+
+======================================================================
+FAIL: test_W01_01 (test_w01.WorkflowW01Tests) [W01-01-b]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w01.py", line 259, in test_W01_01
+    self.assert_product_response(response, variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w01.py", line 47, in assert_product_response
+    assert_response_envelope(response)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w01_support.py", line 178, in assert_response_envelope
+    raise AssertionError(f"ответ без поля {field!r}: {response!r}")
+AssertionError: ответ без поля 'seq': {'schema': 1, 'status': 'OK', 'reason': 'config_valid', 'data': {'snapshot': {'containers': {'server': 'f-logic-server', 'tests': 'f-logic-tests'}, 'limits': {'earlySwitch': 2, 'fallback': 3, 'primary': 3, 'reviews': 8, 'sameInfra': 2}, 'models': {'C1': 'composer-2.5', 'G1': 'grok'}, 'policy': {'architectureRequired': True, 'localCommit': True, 'parallelTasks': 1, 'push': False}, 'roles': {'executor': 'C1', 'fallbackExecutor': 'G1', 'orchestrator': 'C1', 'reviewer': 'G1'}, 'schema': 1, 'timeouts': {'full': 1800, 'integration': 600, 'list': 60, 'targeted': 180}}, 'digest': 'b0ef1772eeec663c676196d1f36553d0e9b1fa6a71c3a00186431bbcf57e9ff0', 'snapshotPath': 'media/queue/launches/L2/config-snapshot.json', 'launch': 'L2', 'unavailableModels': []}, 'next': ['next']}
+
+======================================================================
+FAIL: test_W01_01 (test_w01.WorkflowW01Tests) [W01-01-c]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w01.py", line 259, in test_W01_01
+    self.assert_product_response(response, variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w01.py", line 47, in assert_product_response
+    assert_response_envelope(response)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w01_support.py", line 178, in assert_response_envelope
+    raise AssertionError(f"ответ без поля {field!r}: {response!r}")
+AssertionError: ответ без поля 'seq': {'schema': 1, 'status': 'INVALID', 'reason': 'role_model_missing', 'data': {}, 'next': ['config']}
+
+======================================================================
+FAIL: test_W01_02 (test_w01.WorkflowW01Tests) [W01-02-base]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w01.py", line 283, in test_W01_02
+    self.assert_product_response(base, "W01-02-base")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w01.py", line 47, in assert_product_response
+    assert_response_envelope(response)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w01_support.py", line 178, in assert_response_envelope
+    raise AssertionError(f"ответ без поля {field!r}: {response!r}")
+AssertionError: ответ без поля 'seq': {'schema': 1, 'status': 'OK', 'reason': 'config_valid', 'data': {'snapshot': {'containers': {'server': 'f-logic-server', 'tests': 'f-logic-tests'}, 'limits': {'earlySwitch': 2, 'fallback': 3, 'primary': 3, 'reviews': 8, 'sameInfra': 2}, 'models': {'C1': 'composer-2.5', 'G1': 'grok'}, 'policy': {'architectureRequired': True, 'localCommit': True, 'parallelTasks': 1, 'push': False}, 'roles': {'executor': 'C1', 'fallbackExecutor': 'G1', 'orchestrator': 'C1', 'reviewer': 'G1'}, 'schema': 1, 'timeouts': {'full': 1800, 'integration': 600, 'list': 60, 'targeted': 180}}, 'digest': 'b0ef1772eeec663c676196d1f36553d0e9b1fa6a71c3a00186431bbcf57e9ff0', 'snapshotPath': 'media/queue/launches/L1/config-snapshot.json', 'launch': 'L1', 'unavailableModels': []}, 'next': ['next']}
+
+======================================================================
+FAIL: test_W01_02 (test_w01.WorkflowW01Tests) [W01-02-a]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w01.py", line 291, in test_W01_02
+    self.assert_product_response(response, "W01-02-a")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w01.py", line 47, in assert_product_response
+    assert_response_envelope(response)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w01_support.py", line 178, in assert_response_envelope
+    raise AssertionError(f"ответ без поля {field!r}: {response!r}")
+AssertionError: ответ без поля 'seq': {'schema': 1, 'status': 'INVALID', 'reason': 'limit_out_of_policy', 'data': {}, 'next': ['config']}
+
+======================================================================
+FAIL: test_W01_02 (test_w01.WorkflowW01Tests) [W01-02-b]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w01.py", line 302, in test_W01_02
+    self.assert_product_response(response, "W01-02-b")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w01.py", line 47, in assert_product_response
+    assert_response_envelope(response)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w01_support.py", line 178, in assert_response_envelope
+    raise AssertionError(f"ответ без поля {field!r}: {response!r}")
+AssertionError: ответ без поля 'seq': {'schema': 1, 'status': 'DENIED', 'reason': 'model_unavailable', 'data': {'unavailableModels': ['composer-2.5-pro']}, 'next': ['config']}
+
+======================================================================
+FAIL: test_W01_02 (test_w01.WorkflowW01Tests) [W01-02-c]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w01.py", line 309, in test_W01_02
+    self.assert_product_response(response, "W01-02-c")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w01.py", line 47, in assert_product_response
+    assert_response_envelope(response)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w01_support.py", line 178, in assert_response_envelope
+    raise AssertionError(f"ответ без поля {field!r}: {response!r}")
+AssertionError: ответ без поля 'seq': {'schema': 1, 'status': 'DENIED', 'reason': 'agent_limit_override_denied', 'data': {'snapshot': {'containers': {'server': 'f-logic-server', 'tests': 'f-logic-tests'}, 'limits': {'earlySwitch': 2, 'fallback': 3, 'primary': 3, 'reviews': 8, 'sameInfra': 2}, 'models': {'C1': 'composer-2.5', 'G1': 'grok'}, 'policy': {'architectureRequired': True, 'localCommit': True, 'parallelTasks': 1, 'push': False}, 'roles': {'executor': 'C1', 'fallbackExecutor': 'G1', 'orchestrator': 'C1', 'reviewer': 'G1'}, 'schema': 1, 'timeouts': {'full': 1800, 'integration': 600, 'list': 60, 'targeted': 180}}}, 'next': ['config']}
+
+======================================================================
+FAIL: test_W01_03 (test_w01.WorkflowW01Tests) [W01-03-setup-A]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w01.py", line 326, in test_W01_03
+    self.assert_product_response(launch_a, "W01-03-launch-a")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w01.py", line 47, in assert_product_response
+    assert_response_envelope(response)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w01_support.py", line 178, in assert_response_envelope
+    raise AssertionError(f"ответ без поля {field!r}: {response!r}")
+AssertionError: ответ без поля 'seq': {'schema': 1, 'status': 'OK', 'reason': 'config_valid', 'data': {'snapshot': {'containers': {'server': 'f-logic-server', 'tests': 'f-logic-tests'}, 'limits': {'earlySwitch': 2, 'fallback': 3, 'primary': 3, 'reviews': 8, 'sameInfra': 2}, 'models': {'C1': 'composer-2.5', 'G1': 'grok'}, 'policy': {'architectureRequired': True, 'localCommit': True, 'parallelTasks': 1, 'push': False}, 'roles': {'executor': 'C1', 'fallbackExecutor': 'G1', 'orchestrator': 'C1', 'reviewer': 'G1'}, 'schema': 1, 'timeouts': {'full': 1800, 'integration': 600, 'list': 60, 'targeted': 180}}, 'digest': 'b0ef1772eeec663c676196d1f36553d0e9b1fa6a71c3a00186431bbcf57e9ff0', 'snapshotPath': 'media/queue/launches/L1/config-snapshot.json', 'launch': 'L1', 'unavailableModels': []}, 'next': ['next']}
+
+======================================================================
+FAIL: test_W01_03 (test_w01.WorkflowW01Tests) [W01-03-a]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w01.py", line 337, in test_W01_03
+    self.assert_product_response(launch_b, "W01-03-launch-b")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w01.py", line 47, in assert_product_response
+    assert_response_envelope(response)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w01_support.py", line 178, in assert_response_envelope
+    raise AssertionError(f"ответ без поля {field!r}: {response!r}")
+AssertionError: ответ без поля 'seq': {'schema': 1, 'status': 'OK', 'reason': 'config_valid', 'data': {'snapshot': {'containers': {'server': 'f-logic-server', 'tests': 'f-logic-tests'}, 'limits': {'earlySwitch': 2, 'fallback': 3, 'primary': 3, 'reviews': 8, 'sameInfra': 2}, 'models': {'C1': 'composer-2.5', 'C2': 'composer-2.5-medium', 'G1': 'grok'}, 'policy': {'architectureRequired': True, 'localCommit': True, 'parallelTasks': 1, 'push': False}, 'roles': {'executor': 'C2', 'fallbackExecutor': 'G1', 'orchestrator': 'C2', 'reviewer': 'G1'}, 'schema': 1, 'timeouts': {'full': 1800, 'integration': 600, 'list': 60, 'targeted': 120}}, 'digest': '037d0d98577340bd6f3b1675d0724f37e0c2773dd81ef15652b34866b937cb31', 'snapshotPath': 'media/queue/launches/L1/config-snapshot.json', 'launch': 'L1', 'unavailableModels': []}, 'next': ['next']}
+
+======================================================================
+FAIL: test_W01_03 (test_w01.WorkflowW01Tests) [W01-03-b]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w01.py", line 352, in test_W01_03
+    self.assert_product_response(response, "W01-03-b")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w01.py", line 47, in assert_product_response
+    assert_response_envelope(response)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w01_support.py", line 178, in assert_response_envelope
+    raise AssertionError(f"ответ без поля {field!r}: {response!r}")
+AssertionError: ответ без поля 'seq': {'schema': 1, 'status': 'DENIED', 'reason': 'agent_limit_override_denied', 'data': {'snapshot': {'containers': {'server': 'f-logic-server', 'tests': 'f-logic-tests'}, 'limits': {'earlySwitch': 2, 'fallback': 3, 'primary': 3, 'reviews': 8, 'sameInfra': 2}, 'models': {'C1': 'composer-2.5', 'C2': 'composer-2.5-medium', 'G1': 'grok'}, 'policy': {'architectureRequired': True, 'localCommit': True, 'parallelTasks': 1, 'push': False}, 'roles': {'executor': 'C2', 'fallbackExecutor': 'G1', 'orchestrator': 'C2', 'reviewer': 'G1'}, 'schema': 1, 'timeouts': {'full': 1800, 'integration': 600, 'list': 60, 'targeted': 120}}}, 'next': ['config']}
+
+----------------------------------------------------------------------
+Ran 6 tests in 1.092s
+
+FAILED (failures=11)

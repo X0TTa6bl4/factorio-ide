@@ -1,0 +1,154 @@
+test_W14_01 (test_w14.WorkflowW14Tests) ... SUBTEST W14-01-a-file-stdin
+SUBTEST W14-01-b-ff-file
+SUBTEST W14-01-b-ff-stdin
+SUBTEST W14-01-b-d0-file
+SUBTEST W14-01-b-d0-stdin
+SUBTEST W14-01-c-config-ff
+SUBTEST W14-01-c-executor-damaged
+SUBTEST W14-01-d-empty-file
+SUBTEST W14-01-d-spaces-file
+SUBTEST W14-01-d-escapes-file
+SUBTEST W14-01-d-one-char-file
+SUBTEST W14-01-d-empty-stdin
+SUBTEST W14-01-d-spaces-stdin
+SUBTEST W14-01-d-escapes-stdin
+SUBTEST W14-01-d-one-char-stdin
+test_W14_01_sensitivity (test_w14.WorkflowW14Tests) ... ok
+test_W14_02 (test_w14.WorkflowW14Tests) ... SUBTEST W14-02-a-ref-w13-01-b
+SUBTEST W14-02-b-dup-schema
+SUBTEST W14-02-b-dup-resume
+SUBTEST W14-02-b-nan
+SUBTEST W14-02-b-expected-bool
+SUBTEST W14-02-c-agent-reviews-9
+SUBTEST W14-02-c-missing-grok
+SUBTEST W14-02-d-drop-schema
+SUBTEST W14-02-d-schema-2
+SUBTEST W14-02-d-ref-w13-negatives
+test_W14_02_sensitivity (test_w14.WorkflowW14Tests) ... SUBTEST W13-01-b-policy-push-true-reason-swap
+SUBTEST W13-01-b-policy-push-true-field-swap
+SUBTEST W13-01-b-timeout-list-bool-reason-swap
+SUBTEST W13-01-b-timeout-list-bool-field-swap
+SUBTEST W13-01-c-agent-reviews-9-reason-swap
+SUBTEST W13-01-d-missing-grok-reason-swap
+SUBTEST W14-02-c-reason-swap-denied
+ok
+test_W14_03 (test_w14.WorkflowW14Tests) ... SUBTEST W14-03-a-consistent
+SUBTEST W14-03-a-swap-log
+SUBTEST W14-03-a-reverse-ok
+SUBTEST W14-03-a-version
+SUBTEST W14-03-a-lost-id
+SUBTEST W14-03-a-reuse-path
+SUBTEST W14-03-c-w13-control
+ok
+test_W14_03_sensitivity (test_w14.WorkflowW14Tests) ... ok
+
+======================================================================
+FAIL: test_W14_01 (test_w14.WorkflowW14Tests) [W14-01-b-ff-stdin]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w14.py", line 268, in test_W14_01
+    assert_reject_without_payload(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w14_support.py", line 167, in assert_reject_without_payload
+    raise AssertionError(f"exit {proc.returncode} != {exit_code}: {response!r}")
+AssertionError: exit 0 != 2: {'schema': 1, 'seq': 0, 'status': 'OK', 'action': 'NONE', 'reason': 'config_valid', 'data': {'snapshot': {'containers': {'server': 'f-logic-server', 'tests': 'f-logic-tests'}, 'limits': {'earlySwitch': 2, 'fallback': 3, 'primary': 3, 'reviews': 8, 'sameInfra': 2}, 'models': {'C1': 'composer-2.5', 'G1': 'grok'}, 'policy': {'architectureRequired': True, 'localCommit': True, 'parallelTasks': 1, 'push': False}, 'roles': {'executor': 'C1', 'fallbackExecutor': 'G1', 'orchestrator': 'C1', 'reviewer': 'G1'}, 'schema': 1, 'timeouts': {'full': 1800, 'integration': 600, 'list': 60, 'targeted': 180}}, 'digest': 'b0ef1772eeec663c676196d1f36553d0e9b1fa6a71c3a00186431bbcf57e9ff0', 'unavailableModels': []}, 'next': []}
+
+======================================================================
+FAIL: test_W14_01 (test_w14.WorkflowW14Tests) [W14-01-b-d0-stdin]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w14.py", line 268, in test_W14_01
+    assert_reject_without_payload(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w14_support.py", line 167, in assert_reject_without_payload
+    raise AssertionError(f"exit {proc.returncode} != {exit_code}: {response!r}")
+AssertionError: exit 0 != 2: {'schema': 1, 'seq': 0, 'status': 'OK', 'action': 'NONE', 'reason': 'config_valid', 'data': {'snapshot': {'containers': {'server': 'f-logic-server', 'tests': 'f-logic-tests'}, 'limits': {'earlySwitch': 2, 'fallback': 3, 'primary': 3, 'reviews': 8, 'sameInfra': 2}, 'models': {'C1': 'composer-2.5', 'G1': 'grok'}, 'policy': {'architectureRequired': True, 'localCommit': True, 'parallelTasks': 1, 'push': False}, 'roles': {'executor': 'C1', 'fallbackExecutor': 'G1', 'orchestrator': 'C1', 'reviewer': 'G1'}, 'schema': 1, 'timeouts': {'full': 1800, 'integration': 600, 'list': 60, 'targeted': 180}}, 'digest': 'b0ef1772eeec663c676196d1f36553d0e9b1fa6a71c3a00186431bbcf57e9ff0', 'unavailableModels': []}, 'next': []}
+
+======================================================================
+FAIL: test_W14_01 (test_w14.WorkflowW14Tests) [W14-01-c-config-ff]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w14.py", line 287, in test_W14_01
+    assert_reject_without_payload(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w14_support.py", line 167, in assert_reject_without_payload
+    raise AssertionError(f"exit {proc.returncode} != {exit_code}: {response!r}")
+AssertionError: exit 5 != 2: {'schema': 1, 'seq': 0, 'status': 'ERROR', 'action': 'NONE', 'reason': 'internal', 'data': {'detail': "'utf-8' codec can't decode byte 0xff in position 226: invalid start byte"}, 'next': []}
+
+======================================================================
+FAIL: test_W14_01 (test_w14.WorkflowW14Tests) [W14-01-d-spaces-file]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w14.py", line 336, in test_W14_01
+    assert_reject_without_payload(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w14_support.py", line 167, in assert_reject_without_payload
+    raise AssertionError(f"exit {proc.returncode} != {exit_code}: {response!r}")
+AssertionError: exit 0 != 2: {'schema': 1, 'seq': 0, 'status': 'OK', 'action': 'NONE', 'reason': 'config_valid', 'data': {'snapshot': {'containers': {'server': 'f-logic-server', 'tests': 'f-logic-tests'}, 'limits': {'earlySwitch': 2, 'fallback': 3, 'primary': 3, 'reviews': 8, 'sameInfra': 2}, 'models': {'C1': 'composer-2.5', 'G1': 'grok'}, 'policy': {'architectureRequired': True, 'localCommit': True, 'parallelTasks': 1, 'push': False}, 'roles': {'executor': 'C1', 'fallbackExecutor': 'G1', 'orchestrator': 'C1', 'reviewer': 'G1'}, 'schema': 1, 'timeouts': {'full': 1800, 'integration': 600, 'list': 60, 'targeted': 180}}, 'digest': 'b0ef1772eeec663c676196d1f36553d0e9b1fa6a71c3a00186431bbcf57e9ff0', 'unavailableModels': []}, 'next': []}
+
+======================================================================
+FAIL: test_W14_01 (test_w14.WorkflowW14Tests) [W14-01-d-escapes-file]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w14.py", line 336, in test_W14_01
+    assert_reject_without_payload(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w14_support.py", line 167, in assert_reject_without_payload
+    raise AssertionError(f"exit {proc.returncode} != {exit_code}: {response!r}")
+AssertionError: exit 0 != 2: {'schema': 1, 'seq': 0, 'status': 'OK', 'action': 'NONE', 'reason': 'config_valid', 'data': {'snapshot': {'containers': {'server': 'f-logic-server', 'tests': 'f-logic-tests'}, 'limits': {'earlySwitch': 2, 'fallback': 3, 'primary': 3, 'reviews': 8, 'sameInfra': 2}, 'models': {'C1': 'composer-2.5', 'G1': 'grok'}, 'policy': {'architectureRequired': True, 'localCommit': True, 'parallelTasks': 1, 'push': False}, 'roles': {'executor': 'C1', 'fallbackExecutor': 'G1', 'orchestrator': 'C1', 'reviewer': 'G1'}, 'schema': 1, 'timeouts': {'full': 1800, 'integration': 600, 'list': 60, 'targeted': 180}}, 'digest': 'b0ef1772eeec663c676196d1f36553d0e9b1fa6a71c3a00186431bbcf57e9ff0', 'unavailableModels': []}, 'next': []}
+
+======================================================================
+FAIL: test_W14_01 (test_w14.WorkflowW14Tests) [W14-01-d-spaces-stdin]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w14.py", line 336, in test_W14_01
+    assert_reject_without_payload(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w14_support.py", line 167, in assert_reject_without_payload
+    raise AssertionError(f"exit {proc.returncode} != {exit_code}: {response!r}")
+AssertionError: exit 0 != 2: {'schema': 1, 'seq': 0, 'status': 'OK', 'action': 'NONE', 'reason': 'config_valid', 'data': {'snapshot': {'containers': {'server': 'f-logic-server', 'tests': 'f-logic-tests'}, 'limits': {'earlySwitch': 2, 'fallback': 3, 'primary': 3, 'reviews': 8, 'sameInfra': 2}, 'models': {'C1': 'composer-2.5', 'G1': 'grok'}, 'policy': {'architectureRequired': True, 'localCommit': True, 'parallelTasks': 1, 'push': False}, 'roles': {'executor': 'C1', 'fallbackExecutor': 'G1', 'orchestrator': 'C1', 'reviewer': 'G1'}, 'schema': 1, 'timeouts': {'full': 1800, 'integration': 600, 'list': 60, 'targeted': 180}}, 'digest': 'b0ef1772eeec663c676196d1f36553d0e9b1fa6a71c3a00186431bbcf57e9ff0', 'unavailableModels': []}, 'next': []}
+
+======================================================================
+FAIL: test_W14_01 (test_w14.WorkflowW14Tests) [W14-01-d-escapes-stdin]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w14.py", line 336, in test_W14_01
+    assert_reject_without_payload(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w14_support.py", line 167, in assert_reject_without_payload
+    raise AssertionError(f"exit {proc.returncode} != {exit_code}: {response!r}")
+AssertionError: exit 0 != 2: {'schema': 1, 'seq': 0, 'status': 'OK', 'action': 'NONE', 'reason': 'config_valid', 'data': {'snapshot': {'containers': {'server': 'f-logic-server', 'tests': 'f-logic-tests'}, 'limits': {'earlySwitch': 2, 'fallback': 3, 'primary': 3, 'reviews': 8, 'sameInfra': 2}, 'models': {'C1': 'composer-2.5', 'G1': 'grok'}, 'policy': {'architectureRequired': True, 'localCommit': True, 'parallelTasks': 1, 'push': False}, 'roles': {'executor': 'C1', 'fallbackExecutor': 'G1', 'orchestrator': 'C1', 'reviewer': 'G1'}, 'schema': 1, 'timeouts': {'full': 1800, 'integration': 600, 'list': 60, 'targeted': 180}}, 'digest': 'b0ef1772eeec663c676196d1f36553d0e9b1fa6a71c3a00186431bbcf57e9ff0', 'unavailableModels': []}, 'next': []}
+
+======================================================================
+FAIL: test_W14_02 (test_w14.WorkflowW14Tests) [W14-02-b-nan]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w14.py", line 409, in test_W14_02
+    assert_reject_without_payload(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w14_support.py", line 168, in assert_reject_without_payload
+    assert_reject_envelope(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w13_support.py", line 163, in assert_reject_envelope
+    raise AssertionError(
+AssertionError: reason 'request_seq' не в ['request_parse']: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'request_seq', 'data': {}, 'next': []}
+
+======================================================================
+FAIL: test_W14_02 (test_w14.WorkflowW14Tests) [W14-02-d-drop-schema]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w14.py", line 494, in test_W14_02
+    assert_reject_without_payload(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w14_support.py", line 168, in assert_reject_without_payload
+    assert_reject_envelope(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w13_support.py", line 170, in assert_reject_envelope
+    raise AssertionError(
+AssertionError: ожидался путь поля 'schema', получено None: {}
+
+======================================================================
+FAIL: test_W14_02 (test_w14.WorkflowW14Tests) [W14-02-d-schema-2]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w14.py", line 513, in test_W14_02
+    assert_reject_without_payload(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w14_support.py", line 168, in assert_reject_without_payload
+    assert_reject_envelope(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w13_support.py", line 170, in assert_reject_envelope
+    raise AssertionError(
+AssertionError: ожидался путь поля 'schema', получено None: {}
+
+----------------------------------------------------------------------
+Ran 6 tests in 2.097s
+
+FAILED (failures=10)

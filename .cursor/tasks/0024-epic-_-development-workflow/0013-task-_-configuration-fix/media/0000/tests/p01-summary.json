@@ -1,0 +1,13 @@
+{
+  "selection": "P(01)",
+  "command": "python3 -B -m unittest discover -s .cursor/scripts/tests -p 'test_w01.py' -v",
+  "timeoutSeconds": 180,
+  "durationSeconds": 1.02,
+  "exitCode": 1,
+  "outcome": "FAILED",
+  "log": ".cursor/tasks/0024-epic-_-development-workflow/0013-task-_-configuration-fix/media/0000/tests/p01-run.log",
+  "attempt": 1,
+  "review": 1,
+  "sensitivity": "PASS (test_W01_01/02/03_sensitivity)",
+  "behavior": "RED — отсутствуют seq/action, next=['next'], launch/snapshotPath при config OK"
+}

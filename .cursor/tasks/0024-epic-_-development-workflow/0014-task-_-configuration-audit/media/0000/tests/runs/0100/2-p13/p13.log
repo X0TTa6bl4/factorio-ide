@@ -1,0 +1,441 @@
+test_W13_01 (test_w13.WorkflowW13Tests) ... SUBTEST W13-01-a-base
+SUBTEST W13-01-a-b-senior
+SUBTEST W13-01-a-timeout-list-min
+SUBTEST W13-01-a-timeout-list-max
+SUBTEST W13-01-a-timeout-targeted-min
+SUBTEST W13-01-a-timeout-targeted-max
+SUBTEST W13-01-a-timeout-integration-min
+SUBTEST W13-01-a-timeout-integration-max
+SUBTEST W13-01-a-timeout-full-min
+SUBTEST W13-01-a-timeout-full-max
+SUBTEST W13-01-b-policy-push-true
+SUBTEST W13-01-b-policy-arch-false
+SUBTEST W13-01-b-policy-localCommit-false
+SUBTEST W13-01-b-policy-parallel-2
+SUBTEST W13-01-b-policy-parallel-0
+SUBTEST W13-01-b-limits-primary-1
+SUBTEST W13-01-b-limits-primary+1
+SUBTEST W13-01-b-limits-fallback-1
+SUBTEST W13-01-b-limits-fallback+1
+SUBTEST W13-01-b-limits-earlySwitch-1
+SUBTEST W13-01-b-limits-earlySwitch+1
+SUBTEST W13-01-b-limits-reviews-1
+SUBTEST W13-01-b-limits-reviews+1
+SUBTEST W13-01-b-limits-sameInfra-1
+SUBTEST W13-01-b-limits-sameInfra+1
+SUBTEST W13-01-b-timeout-list-bad--1
+SUBTEST W13-01-b-timeout-list-bad-0
+SUBTEST W13-01-b-timeout-list-bad-61
+SUBTEST W13-01-b-timeout-list-bool
+SUBTEST W13-01-b-timeout-list-float
+SUBTEST W13-01-b-timeout-targeted-bad--1
+SUBTEST W13-01-b-timeout-targeted-bad-0
+SUBTEST W13-01-b-timeout-targeted-bad-181
+SUBTEST W13-01-b-timeout-targeted-bool
+SUBTEST W13-01-b-timeout-targeted-float
+SUBTEST W13-01-b-timeout-integration-bad--1
+SUBTEST W13-01-b-timeout-integration-bad-0
+SUBTEST W13-01-b-timeout-integration-bad-601
+SUBTEST W13-01-b-timeout-integration-bool
+SUBTEST W13-01-b-timeout-integration-float
+SUBTEST W13-01-b-timeout-full-bad--1
+SUBTEST W13-01-b-timeout-full-bad-0
+SUBTEST W13-01-b-timeout-full-bad-1801
+SUBTEST W13-01-b-timeout-full-bool
+SUBTEST W13-01-b-timeout-full-float
+SUBTEST W13-01-b-containers-equal
+SUBTEST W13-01-b-containers-tests-rename
+SUBTEST W13-01-b-containers-server-rename
+SUBTEST W13-01-c-schema-true
+SUBTEST W13-01-c-schema-float
+SUBTEST W13-01-c-drop-schema
+SUBTEST W13-01-c-drop-roles
+SUBTEST W13-01-c-drop-models
+SUBTEST W13-01-c-drop-limits
+SUBTEST W13-01-c-drop-timeouts
+SUBTEST W13-01-c-drop-containers
+SUBTEST W13-01-c-drop-policy
+SUBTEST W13-01-c-unknown-top
+SUBTEST W13-01-c-role-as-modelId
+SUBTEST W13-01-c-empty-modelId
+SUBTEST W13-01-c-missing-model-key
+SUBTEST W13-01-c-roles-drop-orchestrator
+SUBTEST W13-01-c-roles-type-orchestrator
+SUBTEST W13-01-c-roles-drop-reviewer
+SUBTEST W13-01-c-roles-type-reviewer
+SUBTEST W13-01-c-roles-drop-executor
+SUBTEST W13-01-c-roles-type-executor
+SUBTEST W13-01-c-roles-drop-fallbackExecutor
+SUBTEST W13-01-c-roles-type-fallbackExecutor
+SUBTEST W13-01-c-roles-unknown-key
+SUBTEST W13-01-c-models-drop-C1
+SUBTEST W13-01-c-models-type-C1
+SUBTEST W13-01-c-models-drop-G1
+SUBTEST W13-01-c-models-type-G1
+SUBTEST W13-01-c-models-unknown-key
+SUBTEST W13-01-c-limits-drop-primary
+SUBTEST W13-01-c-limits-type-primary
+SUBTEST W13-01-c-limits-drop-fallback
+SUBTEST W13-01-c-limits-type-fallback
+SUBTEST W13-01-c-limits-drop-earlySwitch
+SUBTEST W13-01-c-limits-type-earlySwitch
+SUBTEST W13-01-c-limits-drop-reviews
+SUBTEST W13-01-c-limits-type-reviews
+SUBTEST W13-01-c-limits-drop-sameInfra
+SUBTEST W13-01-c-limits-type-sameInfra
+SUBTEST W13-01-c-limits-unknown-key
+SUBTEST W13-01-c-timeouts-drop-list
+SUBTEST W13-01-c-timeouts-type-list
+SUBTEST W13-01-c-timeouts-drop-targeted
+SUBTEST W13-01-c-timeouts-type-targeted
+SUBTEST W13-01-c-timeouts-drop-integration
+SUBTEST W13-01-c-timeouts-type-integration
+SUBTEST W13-01-c-timeouts-drop-full
+SUBTEST W13-01-c-timeouts-type-full
+SUBTEST W13-01-c-timeouts-unknown-key
+SUBTEST W13-01-c-containers-drop-tests
+SUBTEST W13-01-c-containers-type-tests
+SUBTEST W13-01-c-containers-drop-server
+SUBTEST W13-01-c-containers-type-server
+SUBTEST W13-01-c-containers-unknown-key
+SUBTEST W13-01-c-policy-drop-parallelTasks
+SUBTEST W13-01-c-policy-type-parallelTasks
+SUBTEST W13-01-c-policy-drop-localCommit
+SUBTEST W13-01-c-policy-type-localCommit
+SUBTEST W13-01-c-policy-drop-push
+SUBTEST W13-01-c-policy-type-push
+SUBTEST W13-01-c-policy-drop-architectureRequired
+SUBTEST W13-01-c-policy-type-architectureRequired
+SUBTEST W13-01-c-policy-unknown-key
+SUBTEST W13-01-c-agent-reviews-9
+SUBTEST W13-01-d-missing-grok
+SUBTEST W13-01-d-resume-false
+SUBTEST W13-01-d-dup-capabilities
+SUBTEST W13-01-d-shared-model-roles
+test_W13_01_sensitivity (test_w13.WorkflowW13Tests) ... SUBTEST policy-push-true
+SUBTEST policy-push-true-reason-swap
+SUBTEST policy-push-true-field-swap
+SUBTEST policy-arch-false
+SUBTEST policy-arch-false-reason-swap
+SUBTEST policy-arch-false-field-swap
+SUBTEST policy-localCommit-false
+SUBTEST policy-localCommit-false-reason-swap
+SUBTEST policy-localCommit-false-field-swap
+SUBTEST policy-parallel-2
+SUBTEST policy-parallel-2-reason-swap
+SUBTEST policy-parallel-2-field-swap
+SUBTEST policy-parallel-0
+SUBTEST policy-parallel-0-reason-swap
+SUBTEST policy-parallel-0-field-swap
+SUBTEST limits-primary-1
+SUBTEST limits-primary-1-reason-swap
+SUBTEST limits-primary-1-field-swap
+SUBTEST limits-primary+1
+SUBTEST limits-primary+1-reason-swap
+SUBTEST limits-primary+1-field-swap
+SUBTEST limits-fallback-1
+SUBTEST limits-fallback-1-reason-swap
+SUBTEST limits-fallback-1-field-swap
+SUBTEST limits-fallback+1
+SUBTEST limits-fallback+1-reason-swap
+SUBTEST limits-fallback+1-field-swap
+SUBTEST limits-earlySwitch-1
+SUBTEST limits-earlySwitch-1-reason-swap
+SUBTEST limits-earlySwitch-1-field-swap
+SUBTEST limits-earlySwitch+1
+SUBTEST limits-earlySwitch+1-reason-swap
+SUBTEST limits-earlySwitch+1-field-swap
+SUBTEST limits-reviews-1
+SUBTEST limits-reviews-1-reason-swap
+SUBTEST limits-reviews-1-field-swap
+SUBTEST limits-reviews+1
+SUBTEST limits-reviews+1-reason-swap
+SUBTEST limits-reviews+1-field-swap
+SUBTEST limits-sameInfra-1
+SUBTEST limits-sameInfra-1-reason-swap
+SUBTEST limits-sameInfra-1-field-swap
+SUBTEST limits-sameInfra+1
+SUBTEST limits-sameInfra+1-reason-swap
+SUBTEST limits-sameInfra+1-field-swap
+SUBTEST timeout-list-bad--1
+SUBTEST timeout-list-bad--1-reason-swap
+SUBTEST timeout-list-bad--1-field-swap
+SUBTEST timeout-list-bad-0
+SUBTEST timeout-list-bad-0-reason-swap
+SUBTEST timeout-list-bad-0-field-swap
+SUBTEST timeout-list-bad-61
+SUBTEST timeout-list-bad-61-reason-swap
+SUBTEST timeout-list-bad-61-field-swap
+SUBTEST timeout-list-bool
+SUBTEST timeout-list-bool-reason-swap
+SUBTEST timeout-list-bool-field-swap
+SUBTEST timeout-list-float
+SUBTEST timeout-list-float-reason-swap
+SUBTEST timeout-list-float-field-swap
+SUBTEST timeout-targeted-bad--1
+SUBTEST timeout-targeted-bad--1-reason-swap
+SUBTEST timeout-targeted-bad--1-field-swap
+SUBTEST timeout-targeted-bad-0
+SUBTEST timeout-targeted-bad-0-reason-swap
+SUBTEST timeout-targeted-bad-0-field-swap
+SUBTEST timeout-targeted-bad-181
+SUBTEST timeout-targeted-bad-181-reason-swap
+SUBTEST timeout-targeted-bad-181-field-swap
+SUBTEST timeout-targeted-bool
+SUBTEST timeout-targeted-bool-reason-swap
+SUBTEST timeout-targeted-bool-field-swap
+SUBTEST timeout-targeted-float
+SUBTEST timeout-targeted-float-reason-swap
+SUBTEST timeout-targeted-float-field-swap
+SUBTEST timeout-integration-bad--1
+SUBTEST timeout-integration-bad--1-reason-swap
+SUBTEST timeout-integration-bad--1-field-swap
+SUBTEST timeout-integration-bad-0
+SUBTEST timeout-integration-bad-0-reason-swap
+SUBTEST timeout-integration-bad-0-field-swap
+SUBTEST timeout-integration-bad-601
+SUBTEST timeout-integration-bad-601-reason-swap
+SUBTEST timeout-integration-bad-601-field-swap
+SUBTEST timeout-integration-bool
+SUBTEST timeout-integration-bool-reason-swap
+SUBTEST timeout-integration-bool-field-swap
+SUBTEST timeout-integration-float
+SUBTEST timeout-integration-float-reason-swap
+SUBTEST timeout-integration-float-field-swap
+SUBTEST timeout-full-bad--1
+SUBTEST timeout-full-bad--1-reason-swap
+SUBTEST timeout-full-bad--1-field-swap
+SUBTEST timeout-full-bad-0
+SUBTEST timeout-full-bad-0-reason-swap
+SUBTEST timeout-full-bad-0-field-swap
+SUBTEST timeout-full-bad-1801
+SUBTEST timeout-full-bad-1801-reason-swap
+SUBTEST timeout-full-bad-1801-field-swap
+SUBTEST timeout-full-bool
+SUBTEST timeout-full-bool-reason-swap
+SUBTEST timeout-full-bool-field-swap
+SUBTEST timeout-full-float
+SUBTEST timeout-full-float-reason-swap
+SUBTEST timeout-full-float-field-swap
+SUBTEST containers-equal
+SUBTEST containers-equal-reason-swap
+SUBTEST containers-equal-field-swap
+SUBTEST containers-tests-rename
+SUBTEST containers-tests-rename-reason-swap
+SUBTEST containers-tests-rename-field-swap
+SUBTEST containers-server-rename
+SUBTEST containers-server-rename-reason-swap
+SUBTEST containers-server-rename-field-swap
+ok
+test_W13_02 (test_w13.WorkflowW13Tests) ... SUBTEST W13-02-a-envelope-ok
+SUBTEST W13-02-a-drop-schema
+SUBTEST W13-02-a-drop-epic
+SUBTEST W13-02-a-drop-actor
+SUBTEST W13-02-a-drop-requestId
+SUBTEST W13-02-a-drop-expectedSeq
+SUBTEST W13-02-a-drop-payload
+SUBTEST W13-02-a-empty-request-id
+SUBTEST W13-02-a-actor-list
+SUBTEST W13-02-a-schema-bool
+SUBTEST W13-02-a-schema-float
+SUBTEST W13-02-a-expected-bool
+SUBTEST W13-02-a-expected-neg
+SUBTEST W13-02-a-expected-one
+SUBTEST W13-02-a-extra-task
+SUBTEST W13-02-a-extra-step
+SUBTEST W13-02-a-bad-epic
+SUBTEST W13-02-a-unknown-top
+SUBTEST W13-02-a-capabilities-drop-schema
+SUBTEST W13-02-a-capabilities-resume-str
+SUBTEST W13-02-a-capabilities-unknown-field
+SUBTEST W13-02-a-capabilities-schema-float
+SUBTEST W13-02-a-capabilities-schema-bool
+SUBTEST W13-02-a-dup-key
+SUBTEST W13-02-a-nan
+SUBTEST W13-02-a-utf8-broken
+SUBTEST W13-02-a-unknown-op
+SUBTEST W13-02-a-no-request
+SUBTEST W13-02-a-executor-denied
+SUBTEST W13-02-a-stdin
+SUBTEST W13-02-b-good-relative
+SUBTEST W13-02-b-config-/etc/passwd
+SUBTEST W13-02-b-config-../outside.json
+SUBTEST W13-02-b-config-.cursor/escape/out.json
+SUBTEST W13-02-b-config-symlink-out
+SUBTEST W13-02-b-config-leak-target
+SUBTEST W13-02-b-config-symlink-in
+SUBTEST W13-02-b-config-symlink-dir-in
+SUBTEST W13-02-b-config-symlink-dir-out
+SUBTEST W13-02-b-request-absolute
+SUBTEST W13-02-b-request-parent
+SUBTEST W13-02-b-request-symlink-in
+SUBTEST W13-02-b-request-symlink-out
+SUBTEST W13-02-b-request-symlink-dir-in
+SUBTEST W13-02-b-request-symlink-dir-out
+SUBTEST W13-02-c-non-git
+SUBTEST W13-02-c-ancestor-symlink
+test_W13_02_sensitivity (test_w13.WorkflowW13Tests) ... ok
+test_W13_03 (test_w13.WorkflowW13Tests) ... SUBTEST W13-03-a-idempotent
+SUBTEST W13-03-a-w01-02-reject-tree
+SUBTEST W13-03-b-factory-entry
+SUBTEST W13-03-b-factory-isolation
+SUBTEST W13-03-c-evidence-reconcile
+ok
+test_W13_03_sensitivity (test_w13.WorkflowW13Tests) ... ok
+
+======================================================================
+FAIL: test_W13_01 (test_w13.WorkflowW13Tests) [W13-01-c-schema-true]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w13.py", line 282, in test_W13_01
+    self.reject_config(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w13.py", line 132, in reject_config
+    assert_reject_matches_table(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w13_support.py", line 190, in assert_reject_matches_table
+    assert_reject_envelope(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w13_support.py", line 170, in assert_reject_envelope
+    raise AssertionError(
+AssertionError: ожидался путь поля 'schema', получено None: {}
+
+======================================================================
+FAIL: test_W13_01 (test_w13.WorkflowW13Tests) [W13-01-c-schema-float]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w13.py", line 282, in test_W13_01
+    self.reject_config(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w13.py", line 132, in reject_config
+    assert_reject_matches_table(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w13_support.py", line 190, in assert_reject_matches_table
+    assert_reject_envelope(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w13_support.py", line 170, in assert_reject_envelope
+    raise AssertionError(
+AssertionError: ожидался путь поля 'schema', получено None: {}
+
+======================================================================
+FAIL: test_W13_01 (test_w13.WorkflowW13Tests) [W13-01-c-drop-schema]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w13.py", line 282, in test_W13_01
+    self.reject_config(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w13.py", line 132, in reject_config
+    assert_reject_matches_table(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w13_support.py", line 190, in assert_reject_matches_table
+    assert_reject_envelope(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w13_support.py", line 170, in assert_reject_envelope
+    raise AssertionError(
+AssertionError: ожидался путь поля 'schema', получено None: {}
+
+======================================================================
+FAIL: test_W13_01 (test_w13.WorkflowW13Tests) [W13-01-c-drop-roles]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w13.py", line 282, in test_W13_01
+    self.reject_config(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w13.py", line 132, in reject_config
+    assert_reject_matches_table(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w13_support.py", line 190, in assert_reject_matches_table
+    assert_reject_envelope(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w13_support.py", line 170, in assert_reject_envelope
+    raise AssertionError(
+AssertionError: ожидался путь поля 'roles', получено None: {}
+
+======================================================================
+FAIL: test_W13_01 (test_w13.WorkflowW13Tests) [W13-01-c-drop-models]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w13.py", line 282, in test_W13_01
+    self.reject_config(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w13.py", line 132, in reject_config
+    assert_reject_matches_table(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w13_support.py", line 190, in assert_reject_matches_table
+    assert_reject_envelope(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w13_support.py", line 170, in assert_reject_envelope
+    raise AssertionError(
+AssertionError: ожидался путь поля 'models', получено None: {}
+
+======================================================================
+FAIL: test_W13_01 (test_w13.WorkflowW13Tests) [W13-01-c-drop-limits]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w13.py", line 282, in test_W13_01
+    self.reject_config(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w13.py", line 132, in reject_config
+    assert_reject_matches_table(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w13_support.py", line 190, in assert_reject_matches_table
+    assert_reject_envelope(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w13_support.py", line 170, in assert_reject_envelope
+    raise AssertionError(
+AssertionError: ожидался путь поля 'limits', получено None: {}
+
+======================================================================
+FAIL: test_W13_01 (test_w13.WorkflowW13Tests) [W13-01-c-drop-timeouts]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w13.py", line 282, in test_W13_01
+    self.reject_config(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w13.py", line 132, in reject_config
+    assert_reject_matches_table(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w13_support.py", line 190, in assert_reject_matches_table
+    assert_reject_envelope(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w13_support.py", line 170, in assert_reject_envelope
+    raise AssertionError(
+AssertionError: ожидался путь поля 'timeouts', получено 'timeouts.full': {'field': 'timeouts.full', 'path': 'timeouts.full'}
+
+======================================================================
+FAIL: test_W13_01 (test_w13.WorkflowW13Tests) [W13-01-c-drop-containers]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w13.py", line 282, in test_W13_01
+    self.reject_config(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w13.py", line 132, in reject_config
+    assert_reject_matches_table(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w13_support.py", line 190, in assert_reject_matches_table
+    assert_reject_envelope(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w13_support.py", line 170, in assert_reject_envelope
+    raise AssertionError(
+AssertionError: ожидался путь поля 'containers', получено 'containers.tests': {'field': 'containers.tests', 'path': 'containers.tests'}
+
+======================================================================
+FAIL: test_W13_01 (test_w13.WorkflowW13Tests) [W13-01-c-drop-policy]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w13.py", line 282, in test_W13_01
+    self.reject_config(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w13.py", line 132, in reject_config
+    assert_reject_matches_table(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w13_support.py", line 190, in assert_reject_matches_table
+    assert_reject_envelope(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w13_support.py", line 170, in assert_reject_envelope
+    raise AssertionError(
+AssertionError: ожидался путь поля 'policy', получено 'policy.parallelTasks': {'field': 'policy.parallelTasks', 'path': 'policy.parallelTasks'}
+
+======================================================================
+FAIL: test_W13_01 (test_w13.WorkflowW13Tests) [W13-01-c-unknown-top]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w13.py", line 282, in test_W13_01
+    self.reject_config(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w13.py", line 132, in reject_config
+    assert_reject_matches_table(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w13_support.py", line 190, in assert_reject_matches_table
+    assert_reject_envelope(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w13_support.py", line 170, in assert_reject_envelope
+    raise AssertionError(
+AssertionError: ожидался путь поля 'unexpected', получено None: {}
+
+======================================================================
+FAIL: test_W13_02 (test_w13.WorkflowW13Tests) [W13-02-a-nan]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w13.py", line 390, in test_W13_02
+    assert_reject_matches_table(response, "W13-02-a-nan")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w13_support.py", line 190, in assert_reject_matches_table
+    assert_reject_envelope(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w13_support.py", line 163, in assert_reject_envelope
+    raise AssertionError(
+AssertionError: reason 'request_seq' не в ['request_parse']: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'request_seq', 'data': {}, 'next': []}
+
+----------------------------------------------------------------------
+Ran 6 tests in 9.940s
+
+FAILED (failures=11)

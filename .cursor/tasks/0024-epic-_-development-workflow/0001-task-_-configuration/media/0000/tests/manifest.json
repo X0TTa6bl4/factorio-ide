@@ -1,0 +1,30 @@
+{
+  "copy_root": null,
+  "files": {
+    ".cursor/scripts/tests/test_w01.py": "a005ac786ea71f848e7b7985341b36c04cfa3039a536d5f2589e56a601c5c06b",
+    ".cursor/scripts/tests/w01_support.py": "8bf06ff612b97c2a0a936ba73b9d29a91a8c446dbab2a1770b6a70022f861a9d",
+    ".cursor/tasks/0024-epic-_-development-workflow/0001-task-_-configuration/0100-tests.md": "370203098bc7db478bb14d0d2f07e868257b17f371490fc0ebc0be030b4d02c6",
+    ".cursor/tasks/0024-epic-_-development-workflow/0001-task-_-configuration/media/0000/tests/fixtures/workflow-W01-01-a.json": "d2dcf67910b29eb37f288db9e6057f6c2535a070151d21ad58eef049085852a3",
+    ".cursor/tasks/0024-epic-_-development-workflow/0001-task-_-configuration/media/0000/tests/fixtures/workflow-W01-01-b.json": "37b89bf64b00c290a5c761e7edb555786f5e99623d7971cef34fde407eec9591",
+    ".cursor/tasks/0024-epic-_-development-workflow/0001-task-_-configuration/media/0000/tests/fixtures/workflow-W01-01-c.json": "0fa8bcbfe1b55db0b5f385ee16ee59ffc7aabe3136277fa713d028632019b049",
+    ".cursor/tasks/0024-epic-_-development-workflow/0001-task-_-configuration/media/0000/tests/fixtures/workflow-W01-02-a.json": "02cab40f7c62ea1a0dce2758825a16b48319ffd61891ad3f143fd243dba4b46f",
+    ".cursor/tasks/0024-epic-_-development-workflow/0001-task-_-configuration/media/0000/tests/fixtures/workflow-W01-02-b.json": "0292de06a1ca7023bf93e845e9bcd391977bb993e2f730740679461bd3b610d1",
+    ".cursor/tasks/0024-epic-_-development-workflow/0001-task-_-configuration/media/0000/tests/fixtures/workflow-W01-03-a.json": "37b89bf64b00c290a5c761e7edb555786f5e99623d7971cef34fde407eec9591",
+    ".cursor/tasks/0024-epic-_-development-workflow/0001-task-_-configuration/media/0000/tests/fixtures/workflow-W01-03-b.json": "7f5b8e083ffcf31fe4c97f49ae5b1ab583da16bc54351b4653f1cd55cb6a9be5",
+    ".cursor/tasks/0024-epic-_-development-workflow/0001-task-_-configuration/media/0000/tests/fixtures/workflow-agent-reviews-9.json": "848518238abca1ab48757b799a3f724efcdee03db4297efe6cb77e37c1515b69",
+    ".cursor/tasks/0024-epic-_-development-workflow/0001-task-_-configuration/media/0000/tests/fixtures/workflow-base.json": "37b89bf64b00c290a5c761e7edb555786f5e99623d7971cef34fde407eec9591",
+    ".cursor/tasks/0024-epic-_-development-workflow/0001-task-_-configuration/tests/W01-01.md": "1d9dec5a75e4c2da0751681c677682d3d42f3bfb154509ae6f0501a433eebad0",
+    ".cursor/tasks/0024-epic-_-development-workflow/0001-task-_-configuration/tests/W01-02.md": "bdd58510e4d2a14507cae0836dd122820e4ea2c546f47c623042c249f281ec22",
+    ".cursor/tasks/0024-epic-_-development-workflow/0001-task-_-configuration/tests/W01-03.md": "ae5940ea7dea9f56cfb8ebd9daf20acd15cf3c24e6f98545ee70c6ea9d6056ae"
+  },
+  "inputs": [
+    ".cursor/scripts/tests/test_w01.py",
+    ".cursor/scripts/tests/w01_support.py",
+    ".cursor/tasks/0024-epic-_-development-workflow/0001-task-_-configuration/0100-tests.md",
+    ".cursor/tasks/0024-epic-_-development-workflow/0001-task-_-configuration/media/0000/tests/fixtures",
+    ".cursor/tasks/0024-epic-_-development-workflow/0001-task-_-configuration/tests"
+  ],
+  "review": 5,
+  "schema": 1,
+  "task": ".cursor/tasks/0024-epic-_-development-workflow/0001-task-_-configuration/0000-configuration.md"
+}

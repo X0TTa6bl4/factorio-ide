@@ -1,0 +1,95 @@
+command: /Users/maksimbazlov/.pyenv/versions/3.9.2/bin/python3 -B -m unittest discover -s .cursor/scripts/tests -p test_w01.py -v
+timeoutSeconds: 180
+durationSeconds: 0.42
+exitCode: 1
+timedOut: False
+---
+test_W01_01 (test_w01.WorkflowW01Tests) ... test_W01_01_sensitivity (test_w01.WorkflowW01Tests) ... ok
+test_W01_02 (test_w01.WorkflowW01Tests) ... FAIL
+test_W01_02_sensitivity (test_w01.WorkflowW01Tests) ... ok
+test_W01_03 (test_w01.WorkflowW01Tests) ... test_W01_03_sensitivity (test_w01.WorkflowW01Tests) ... ok
+
+======================================================================
+FAIL: test_W01_01 (test_w01.WorkflowW01Tests) [W01-01-base]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w01.py", line 254, in test_W01_01
+    self.assert_product_response(response, variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w01.py", line 34, in assert_product_response
+    self.assertNotEqual(
+AssertionError: 'ERROR' == 'ERROR' : W01-01-base: ожидался продуктовый ответ, получено {'schema': 1, 'status': 'ERROR', 'reason': 'workflow_entry_missing', 'data': {'path': '/Users/maksimbazlov/My projects/f logic/.cursor/scripts/workflow.py'}, 'next': []}
+
+======================================================================
+FAIL: test_W01_01 (test_w01.WorkflowW01Tests) [W01-01-a]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w01.py", line 254, in test_W01_01
+    self.assert_product_response(response, variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w01.py", line 34, in assert_product_response
+    self.assertNotEqual(
+AssertionError: 'ERROR' == 'ERROR' : W01-01-a: ожидался продуктовый ответ, получено {'schema': 1, 'status': 'ERROR', 'reason': 'workflow_entry_missing', 'data': {'path': '/Users/maksimbazlov/My projects/f logic/.cursor/scripts/workflow.py'}, 'next': []}
+
+======================================================================
+FAIL: test_W01_01 (test_w01.WorkflowW01Tests) [W01-01-b]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w01.py", line 254, in test_W01_01
+    self.assert_product_response(response, variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w01.py", line 34, in assert_product_response
+    self.assertNotEqual(
+AssertionError: 'ERROR' == 'ERROR' : W01-01-b: ожидался продуктовый ответ, получено {'schema': 1, 'status': 'ERROR', 'reason': 'workflow_entry_missing', 'data': {'path': '/Users/maksimbazlov/My projects/f logic/.cursor/scripts/workflow.py'}, 'next': []}
+
+======================================================================
+FAIL: test_W01_01 (test_w01.WorkflowW01Tests) [W01-01-c]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w01.py", line 254, in test_W01_01
+    self.assert_product_response(response, variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w01.py", line 34, in assert_product_response
+    self.assertNotEqual(
+AssertionError: 'ERROR' == 'ERROR' : W01-01-c: ожидался продуктовый ответ, получено {'schema': 1, 'status': 'ERROR', 'reason': 'workflow_entry_missing', 'data': {'path': '/Users/maksimbazlov/My projects/f logic/.cursor/scripts/workflow.py'}, 'next': []}
+
+======================================================================
+FAIL: test_W01_02 (test_w01.WorkflowW01Tests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w01.py", line 277, in test_W01_02
+    self.assert_product_response(base, "W01-02-base")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w01.py", line 34, in assert_product_response
+    self.assertNotEqual(
+AssertionError: 'ERROR' == 'ERROR' : W01-02-base: ожидался продуктовый ответ, получено {'schema': 1, 'status': 'ERROR', 'reason': 'workflow_entry_missing', 'data': {'path': '/Users/maksimbazlov/My projects/f logic/.cursor/scripts/workflow.py'}, 'next': []}
+
+======================================================================
+FAIL: test_W01_03 (test_w01.WorkflowW01Tests) [W01-03-setup-A]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w01.py", line 309, in test_W01_03
+    self.assert_product_response(launch_a, "W01-03-launch-a")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w01.py", line 34, in assert_product_response
+    self.assertNotEqual(
+AssertionError: 'ERROR' == 'ERROR' : W01-03-launch-a: ожидался продуктовый ответ, получено {'schema': 1, 'status': 'ERROR', 'reason': 'workflow_entry_missing', 'data': {'path': '/Users/maksimbazlov/My projects/f logic/.cursor/scripts/workflow.py'}, 'next': []}
+
+======================================================================
+FAIL: test_W01_03 (test_w01.WorkflowW01Tests) [W01-03-a]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w01.py", line 315, in test_W01_03
+    self.assert_product_response(launch_b, "W01-03-launch-b")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w01.py", line 34, in assert_product_response
+    self.assertNotEqual(
+AssertionError: 'ERROR' == 'ERROR' : W01-03-launch-b: ожидался продуктовый ответ, получено {'schema': 1, 'status': 'ERROR', 'reason': 'workflow_entry_missing', 'data': {'path': '/Users/maksimbazlov/My projects/f logic/.cursor/scripts/workflow.py'}, 'next': []}
+
+======================================================================
+FAIL: test_W01_03 (test_w01.WorkflowW01Tests) [W01-03-b]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w01.py", line 329, in test_W01_03
+    self.assert_product_response(response, "W01-03-b")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w01.py", line 34, in assert_product_response
+    self.assertNotEqual(
+AssertionError: 'ERROR' == 'ERROR' : W01-03-b: ожидался продуктовый ответ, получено {'schema': 1, 'status': 'ERROR', 'reason': 'workflow_entry_missing', 'data': {'path': '/Users/maksimbazlov/My projects/f logic/.cursor/scripts/workflow.py'}, 'next': []}
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.367s
+
+FAILED (failures=8)

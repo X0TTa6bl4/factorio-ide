@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "reviewer": "ca2029a3-1f89-4652-9f93-5180361c5b75",
+  "active": null,
+  "history": {
+    "0000-configuration-audit.md:TESTS": [
+      {
+        "stage": "TESTS",
+        "launch": 1,
+        "completed": 0,
+        "last_review": 0,
+        "previous": null,
+        "action": "assign",
+        "executor": "composer-2.5",
+        "limit": 6,
+        "attempt": 1,
+        "review": 1,
+        "report": "grok-0000-tests-01.md",
+        "task": "0000-configuration-audit.md",
+        "agent": "4479998a-04ac-4067-8908-f6f085273ae4",
+        "reviewer": "ca2029a3-1f89-4652-9f93-5180361c5b75",
+        "sha256": "d19768f81f370d982afdf6ccead196f3b96018f592dd0d09dfb15a942908ea01",
+        "verdict": "CHANGES_REQUIRED",
+        "issues": [
+          "T14-1: W13-01-c верхний уровень без require_field data.field"
+        ]
+      },
+      {
+        "stage": "TESTS",
+        "launch": 1,
+        "completed": 1,
+        "last_review": 1,
+        "previous": "CHANGES_REQUIRED",
+        "action": "assign",
+        "executor": "composer-2.5",
+        "limit": 6,
+        "attempt": 2,
+        "review": 2,
+        "report": "grok-0000-tests-02.md",
+        "task": "0000-configuration-audit.md",
+        "agent": "4479998a-04ac-4067-8908-f6f085273ae4",
+        "reviewer": "ca2029a3-1f89-4652-9f93-5180361c5b75",
+        "sha256": "15bb56a6969a95db6b506c5f3c194410ceb7eb3ed48b92e7dfd845b82def1ec6",
+        "verdict": "PASS",
+        "issues": []
+      }
+    ],
+    "0000-configuration-audit.md:IMPLEMENTATION": [
+      {
+        "stage": "IMPLEMENTATION",
+        "launch": 1,
+        "completed": 0,
+        "last_review": 0,
+        "previous": null,
+        "action": "assign",
+        "executor": "composer-2.5",
+        "limit": 6,
+        "attempt": 1,
+        "review": 1,
+        "report": "grok-0000-implementation-01.md",
+        "task": "0000-configuration-audit.md",
+        "manifest": "57d17b7baa366a609fd72ec2485875043ad86c4830206be63beb0a0eb363d7ba",
+        "agent": "4479998a-04ac-4067-8908-f6f085273ae4",
+        "approvals": {},
+        "green": {
+          "path": ".cursor/tasks/0024-epic-_-development-workflow/0014-task-_-configuration-audit/media/0000/implementation/0200-green.json",
+          "sha256": "8a23d07fce2ba790580c0ee019b5f0f292c54e6dd894b5541d5392cd994bb497",
+          "log_sha256": "fa6ede3b2e2b483f0898b8bbd6bb90c35d66d33e62e15dba2ac314fcc5af889a"
+        },
+        "reviewer": "ca2029a3-1f89-4652-9f93-5180361c5b75",
+        "sha256": "6973acc4faad26e40c6f5d5d412e3de730d93bd94ed09d43147e2922733c068e",
+        "verdict": "PASS",
+        "issues": []
+      }
+    ]
+  },
+  "closed": {
+    "0000-configuration-audit.md": "6973acc4faad26e40c6f5d5d412e3de730d93bd94ed09d43147e2922733c068e"
+  },
+  "agent_models": {
+    "4479998a-04ac-4067-8908-f6f085273ae4": "composer-2.5"
+  },
+  "agents": [
+    "4479998a-04ac-4067-8908-f6f085273ae4"
+  ]
+}

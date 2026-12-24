@@ -1,0 +1,1730 @@
+{
+  "selection": "P(13)",
+  "attempt": 1,
+  "runId": "p13",
+  "stage": "IMPLEMENTATION",
+  "step": "0200",
+  "command": "python3 -B -m unittest discover -s .cursor/scripts/tests -p 'test_w13.py' -v",
+  "timeoutSeconds": 180,
+  "durationSeconds": 10.902,
+  "exitCode": 0,
+  "timedOut": false,
+  "outcome": "GREEN",
+  "log": ".cursor/tasks/0024-epic-_-development-workflow/0014-task-_-configuration-audit/media/0000/implementation/runs/0200/1-p13/p13.log",
+  "versions": {
+    ".cursor/scripts/workflow.py": "cdd8fcd14c323b0e9f367c7cbfb863474efb904ddc06c10261bad87f6e9f1d84",
+    ".cursor/scripts/workflow_v2/config.py": "5a8390a6b58d81e02dd3e1b3313329c8a24cd00866238f6d32f1d78e241f94ea",
+    ".cursor/scripts/workflow_v2/envelope.py": "366c8e143a43ae217f021a162eb3941ea56903ede42bf4b7254bb0759ae8a4b7",
+    ".cursor/scripts/workflow_v2/json_strict.py": "c20babb4d17d4566d59e9352228e5fe12f6d8e56955b2f813ac3539a08aecc18",
+    ".cursor/scripts/workflow_v2/operations.py": "c48dfb66cfb893a79368ff67bfbfa51381c431d9e0dbaa189ce2dd779ec88fcc",
+    ".cursor/scripts/workflow_v2/paths.py": "b74ee0b599eae1b0d2dd9386bfba15ae4b6dfd73753080b320216751049c2763",
+    ".cursor/scripts/workflow_v2/repo.py": "48c2f23a7b7f250af80dee960009d45de251d34a9429ea226ad9bdca4d958500",
+    ".cursor/scripts/workflow_v2/digest.py": "882265d1b8b7f833bb412d98da7a5614be8dd5f3ef4d3606135add3faae52df2",
+    ".cursor/scripts/workflow_v2/context.py": "79b459ff93c003533a755b2f8607f2bd2c5a1bbe0ee8d2f1568a63aa9b91e77a",
+    ".cursor/scripts/tests/test_w01.py": "e52649f9309ff716a910d48a38ae8aba3ef7b98873ca10f3b67f786b4e158406",
+    ".cursor/scripts/tests/test_w13.py": "b88005919e9422515a8c1609733aff0e3502f40ded62138316a9c3b4296248ed",
+    ".cursor/scripts/tests/test_w14.py": "e04341df1c345458a6b11cd6f7f49e56cbe73a4bb3dc7f3ffabac0aab1189425",
+    ".cursor/scripts/tests/w01_support.py": "f9168e11b435db868a96263f9e38fd880260ad6b5a24b4e7ef8bc8ed5c61b328",
+    ".cursor/scripts/tests/w13_support.py": "bac9ceffa447c0a7e103cd2c786084eb754746f3531e99d4d932b5d82a491c51",
+    ".cursor/scripts/tests/w14_support.py": "18d618136ca525280b9f893f968e118043449409b3f61ec9d8bc4af561a1a30d",
+    "implementation": "d567273a2f73480215fe054af2960a5ada6ee8873e5fc5a7615be945793fabae",
+    "testsManifest": "57d17b7baa366a609fd72ec2485875043ad86c4830206be63beb0a0eb363d7ba"
+  },
+  "methods": {
+    "test_W13_01": "PASS",
+    "test_W13_01_sensitivity": "PASS",
+    "test_W13_02": "PASS",
+    "test_W13_02_sensitivity": "PASS",
+    "test_W13_03": "PASS",
+    "test_W13_03_sensitivity": "PASS"
+  },
+  "mainVariants": [
+    {
+      "id": "W13-01-a-base",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-a-b-senior",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-a-timeout-list-min",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-a-timeout-list-max",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-a-timeout-targeted-min",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-a-timeout-targeted-max",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-a-timeout-integration-min",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-a-timeout-integration-max",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-a-timeout-full-min",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-a-timeout-full-max",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-b-policy-push-true",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-b-policy-arch-false",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-b-policy-localCommit-false",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-b-policy-parallel-2",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-b-policy-parallel-0",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-b-limits-primary-1",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-b-limits-primary+1",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-b-limits-fallback-1",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-b-limits-fallback+1",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-b-limits-earlySwitch-1",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-b-limits-earlySwitch+1",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-b-limits-reviews-1",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-b-limits-reviews+1",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-b-limits-sameInfra-1",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-b-limits-sameInfra+1",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-b-timeout-list-bad--1",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-b-timeout-list-bad-0",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-b-timeout-list-bad-61",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-b-timeout-list-bool",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-b-timeout-list-float",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-b-timeout-targeted-bad--1",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-b-timeout-targeted-bad-0",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-b-timeout-targeted-bad-181",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-b-timeout-targeted-bool",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-b-timeout-targeted-float",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-b-timeout-integration-bad--1",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-b-timeout-integration-bad-0",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-b-timeout-integration-bad-601",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-b-timeout-integration-bool",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-b-timeout-integration-float",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-b-timeout-full-bad--1",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-b-timeout-full-bad-0",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-b-timeout-full-bad-1801",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-b-timeout-full-bool",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-b-timeout-full-float",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-b-containers-equal",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-b-containers-tests-rename",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-b-containers-server-rename",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-schema-true",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-schema-float",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-drop-schema",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-drop-roles",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-drop-models",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-drop-limits",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-drop-timeouts",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-drop-containers",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-drop-policy",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-unknown-top",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-role-as-modelId",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-empty-modelId",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-missing-model-key",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-roles-drop-orchestrator",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-roles-type-orchestrator",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-roles-drop-reviewer",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-roles-type-reviewer",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-roles-drop-executor",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-roles-type-executor",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-roles-drop-fallbackExecutor",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-roles-type-fallbackExecutor",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-roles-unknown-key",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-models-drop-C1",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-models-type-C1",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-models-drop-G1",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-models-type-G1",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-models-unknown-key",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-limits-drop-primary",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-limits-type-primary",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-limits-drop-fallback",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-limits-type-fallback",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-limits-drop-earlySwitch",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-limits-type-earlySwitch",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-limits-drop-reviews",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-limits-type-reviews",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-limits-drop-sameInfra",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-limits-type-sameInfra",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-limits-unknown-key",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-timeouts-drop-list",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-timeouts-type-list",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-timeouts-drop-targeted",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-timeouts-type-targeted",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-timeouts-drop-integration",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-timeouts-type-integration",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-timeouts-drop-full",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-timeouts-type-full",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-timeouts-unknown-key",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-containers-drop-tests",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-containers-type-tests",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-containers-drop-server",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-containers-type-server",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-containers-unknown-key",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-policy-drop-parallelTasks",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-policy-type-parallelTasks",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-policy-drop-localCommit",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-policy-type-localCommit",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-policy-drop-push",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-policy-type-push",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-policy-drop-architectureRequired",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-policy-type-architectureRequired",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-policy-unknown-key",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-c-agent-reviews-9",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-d-missing-grok",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-d-resume-false",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-d-dup-capabilities",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-01-d-shared-model-roles",
+      "outcome": "PASS",
+      "method": "test_W13_01",
+      "kind": "main"
+    },
+    {
+      "id": "W13-02-a-envelope-ok",
+      "outcome": "PASS",
+      "method": "test_W13_02",
+      "kind": "main"
+    },
+    {
+      "id": "W13-02-a-drop-schema",
+      "outcome": "PASS",
+      "method": "test_W13_02",
+      "kind": "main"
+    },
+    {
+      "id": "W13-02-a-drop-epic",
+      "outcome": "PASS",
+      "method": "test_W13_02",
+      "kind": "main"
+    },
+    {
+      "id": "W13-02-a-drop-actor",
+      "outcome": "PASS",
+      "method": "test_W13_02",
+      "kind": "main"
+    },
+    {
+      "id": "W13-02-a-drop-requestId",
+      "outcome": "PASS",
+      "method": "test_W13_02",
+      "kind": "main"
+    },
+    {
+      "id": "W13-02-a-drop-expectedSeq",
+      "outcome": "PASS",
+      "method": "test_W13_02",
+      "kind": "main"
+    },
+    {
+      "id": "W13-02-a-drop-payload",
+      "outcome": "PASS",
+      "method": "test_W13_02",
+      "kind": "main"
+    },
+    {
+      "id": "W13-02-a-empty-request-id",
+      "outcome": "PASS",
+      "method": "test_W13_02",
+      "kind": "main"
+    },
+    {
+      "id": "W13-02-a-actor-list",
+      "outcome": "PASS",
+      "method": "test_W13_02",
+      "kind": "main"
+    },
+    {
+      "id": "W13-02-a-schema-bool",
+      "outcome": "PASS",
+      "method": "test_W13_02",
+      "kind": "main"
+    },
+    {
+      "id": "W13-02-a-schema-float",
+      "outcome": "PASS",
+      "method": "test_W13_02",
+      "kind": "main"
+    },
+    {
+      "id": "W13-02-a-expected-bool",
+      "outcome": "PASS",
+      "method": "test_W13_02",
+      "kind": "main"
+    },
+    {
+      "id": "W13-02-a-expected-neg",
+      "outcome": "PASS",
+      "method": "test_W13_02",
+      "kind": "main"
+    },
+    {
+      "id": "W13-02-a-expected-one",
+      "outcome": "PASS",
+      "method": "test_W13_02",
+      "kind": "main"
+    },
+    {
+      "id": "W13-02-a-extra-task",
+      "outcome": "PASS",
+      "method": "test_W13_02",
+      "kind": "main"
+    },
+    {
+      "id": "W13-02-a-extra-step",
+      "outcome": "PASS",
+      "method": "test_W13_02",
+      "kind": "main"
+    },
+    {
+      "id": "W13-02-a-bad-epic",
+      "outcome": "PASS",
+      "method": "test_W13_02",
+      "kind": "main"
+    },
+    {
+      "id": "W13-02-a-unknown-top",
+      "outcome": "PASS",
+      "method": "test_W13_02",
+      "kind": "main"
+    },
+    {
+      "id": "W13-02-a-capabilities-drop-schema",
+      "outcome": "PASS",
+      "method": "test_W13_02",
+      "kind": "main"
+    },
+    {
+      "id": "W13-02-a-capabilities-resume-str",
+      "outcome": "PASS",
+      "method": "test_W13_02",
+      "kind": "main"
+    },
+    {
+      "id": "W13-02-a-capabilities-unknown-field",
+      "outcome": "PASS",
+      "method": "test_W13_02",
+      "kind": "main"
+    },
+    {
+      "id": "W13-02-a-capabilities-schema-float",
+      "outcome": "PASS",
+      "method": "test_W13_02",
+      "kind": "main"
+    },
+    {
+      "id": "W13-02-a-capabilities-schema-bool",
+      "outcome": "PASS",
+      "method": "test_W13_02",
+      "kind": "main"
+    },
+    {
+      "id": "W13-02-a-dup-key",
+      "outcome": "PASS",
+      "method": "test_W13_02",
+      "kind": "main"
+    },
+    {
+      "id": "W13-02-a-nan",
+      "outcome": "PASS",
+      "method": "test_W13_02",
+      "kind": "main"
+    },
+    {
+      "id": "W13-02-a-utf8-broken",
+      "outcome": "PASS",
+      "method": "test_W13_02",
+      "kind": "main"
+    },
+    {
+      "id": "W13-02-a-unknown-op",
+      "outcome": "PASS",
+      "method": "test_W13_02",
+      "kind": "main"
+    },
+    {
+      "id": "W13-02-a-no-request",
+      "outcome": "PASS",
+      "method": "test_W13_02",
+      "kind": "main"
+    },
+    {
+      "id": "W13-02-a-executor-denied",
+      "outcome": "PASS",
+      "method": "test_W13_02",
+      "kind": "main"
+    },
+    {
+      "id": "W13-02-a-stdin",
+      "outcome": "PASS",
+      "method": "test_W13_02",
+      "kind": "main"
+    },
+    {
+      "id": "W13-02-b-good-relative",
+      "outcome": "PASS",
+      "method": "test_W13_02",
+      "kind": "main"
+    },
+    {
+      "id": "W13-02-b-config-/etc/passwd",
+      "outcome": "PASS",
+      "method": "test_W13_02",
+      "kind": "main"
+    },
+    {
+      "id": "W13-02-b-config-../outside.json",
+      "outcome": "PASS",
+      "method": "test_W13_02",
+      "kind": "main"
+    },
+    {
+      "id": "W13-02-b-config-.cursor/escape/out.json",
+      "outcome": "PASS",
+      "method": "test_W13_02",
+      "kind": "main"
+    },
+    {
+      "id": "W13-02-b-config-symlink-out",
+      "outcome": "PASS",
+      "method": "test_W13_02",
+      "kind": "main"
+    },
+    {
+      "id": "W13-02-b-config-leak-target",
+      "outcome": "PASS",
+      "method": "test_W13_02",
+      "kind": "main"
+    },
+    {
+      "id": "W13-02-b-config-symlink-in",
+      "outcome": "PASS",
+      "method": "test_W13_02",
+      "kind": "main"
+    },
+    {
+      "id": "W13-02-b-config-symlink-dir-in",
+      "outcome": "PASS",
+      "method": "test_W13_02",
+      "kind": "main"
+    },
+    {
+      "id": "W13-02-b-config-symlink-dir-out",
+      "outcome": "PASS",
+      "method": "test_W13_02",
+      "kind": "main"
+    },
+    {
+      "id": "W13-02-b-request-absolute",
+      "outcome": "PASS",
+      "method": "test_W13_02",
+      "kind": "main"
+    },
+    {
+      "id": "W13-02-b-request-parent",
+      "outcome": "PASS",
+      "method": "test_W13_02",
+      "kind": "main"
+    },
+    {
+      "id": "W13-02-b-request-symlink-in",
+      "outcome": "PASS",
+      "method": "test_W13_02",
+      "kind": "main"
+    },
+    {
+      "id": "W13-02-b-request-symlink-out",
+      "outcome": "PASS",
+      "method": "test_W13_02",
+      "kind": "main"
+    },
+    {
+      "id": "W13-02-b-request-symlink-dir-in",
+      "outcome": "PASS",
+      "method": "test_W13_02",
+      "kind": "main"
+    },
+    {
+      "id": "W13-02-b-request-symlink-dir-out",
+      "outcome": "PASS",
+      "method": "test_W13_02",
+      "kind": "main"
+    },
+    {
+      "id": "W13-02-c-non-git",
+      "outcome": "PASS",
+      "method": "test_W13_02",
+      "kind": "main"
+    },
+    {
+      "id": "W13-02-c-ancestor-symlink",
+      "outcome": "PASS",
+      "method": "test_W13_02",
+      "kind": "main"
+    },
+    {
+      "id": "W13-03-a-idempotent",
+      "outcome": "PASS",
+      "method": "test_W13_03",
+      "kind": "main"
+    },
+    {
+      "id": "W13-03-a-w01-02-reject-tree",
+      "outcome": "PASS",
+      "method": "test_W13_03",
+      "kind": "main"
+    },
+    {
+      "id": "W13-03-b-factory-entry",
+      "outcome": "PASS",
+      "method": "test_W13_03",
+      "kind": "main"
+    },
+    {
+      "id": "W13-03-b-factory-isolation",
+      "outcome": "PASS",
+      "method": "test_W13_03",
+      "kind": "main"
+    },
+    {
+      "id": "W13-03-c-evidence-reconcile",
+      "outcome": "PASS",
+      "method": "test_W13_03",
+      "kind": "main"
+    }
+  ],
+  "controlVariants": [
+    {
+      "id": "policy-push-true",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "policy-push-true-reason-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "policy-push-true-field-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "policy-arch-false",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "policy-arch-false-reason-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "policy-arch-false-field-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "policy-localCommit-false",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "policy-localCommit-false-reason-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "policy-localCommit-false-field-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "policy-parallel-2",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "policy-parallel-2-reason-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "policy-parallel-2-field-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "policy-parallel-0",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "policy-parallel-0-reason-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "policy-parallel-0-field-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "limits-primary-1",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "limits-primary-1-reason-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "limits-primary-1-field-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "limits-primary+1",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "limits-primary+1-reason-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "limits-primary+1-field-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "limits-fallback-1",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "limits-fallback-1-reason-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "limits-fallback-1-field-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "limits-fallback+1",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "limits-fallback+1-reason-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "limits-fallback+1-field-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "limits-earlySwitch-1",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "limits-earlySwitch-1-reason-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "limits-earlySwitch-1-field-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "limits-earlySwitch+1",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "limits-earlySwitch+1-reason-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "limits-earlySwitch+1-field-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "limits-reviews-1",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "limits-reviews-1-reason-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "limits-reviews-1-field-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "limits-reviews+1",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "limits-reviews+1-reason-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "limits-reviews+1-field-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "limits-sameInfra-1",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "limits-sameInfra-1-reason-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "limits-sameInfra-1-field-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "limits-sameInfra+1",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "limits-sameInfra+1-reason-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "limits-sameInfra+1-field-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-list-bad--1",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-list-bad--1-reason-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-list-bad--1-field-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-list-bad-0",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-list-bad-0-reason-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-list-bad-0-field-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-list-bad-61",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-list-bad-61-reason-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-list-bad-61-field-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-list-bool",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-list-bool-reason-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-list-bool-field-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-list-float",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-list-float-reason-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-list-float-field-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-targeted-bad--1",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-targeted-bad--1-reason-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-targeted-bad--1-field-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-targeted-bad-0",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-targeted-bad-0-reason-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-targeted-bad-0-field-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-targeted-bad-181",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-targeted-bad-181-reason-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-targeted-bad-181-field-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-targeted-bool",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-targeted-bool-reason-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-targeted-bool-field-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-targeted-float",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-targeted-float-reason-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-targeted-float-field-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-integration-bad--1",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-integration-bad--1-reason-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-integration-bad--1-field-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-integration-bad-0",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-integration-bad-0-reason-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-integration-bad-0-field-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-integration-bad-601",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-integration-bad-601-reason-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-integration-bad-601-field-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-integration-bool",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-integration-bool-reason-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-integration-bool-field-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-integration-float",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-integration-float-reason-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-integration-float-field-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-full-bad--1",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-full-bad--1-reason-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-full-bad--1-field-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-full-bad-0",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-full-bad-0-reason-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-full-bad-0-field-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-full-bad-1801",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-full-bad-1801-reason-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-full-bad-1801-field-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-full-bool",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-full-bool-reason-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-full-bool-field-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-full-float",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-full-float-reason-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "timeout-full-float-field-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "containers-equal",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "containers-equal-reason-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "containers-equal-field-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "containers-tests-rename",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "containers-tests-rename-reason-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "containers-tests-rename-field-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "containers-server-rename",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "containers-server-rename-reason-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    },
+    {
+      "id": "containers-server-rename-field-swap",
+      "outcome": "PASS",
+      "method": "test_W13_01_sensitivity",
+      "kind": "control"
+    }
+  ],
+  "mainCount": 166,
+  "controlCount": 114,
+  "failedVariantIds": [],
+  "executor": "grok",
+  "assignment": "direct"
+}

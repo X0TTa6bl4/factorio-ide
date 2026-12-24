@@ -1,0 +1,11 @@
+test_W01_01 (test_w01.WorkflowW01Tests) ... ok
+test_W01_01_sensitivity (test_w01.WorkflowW01Tests) ... ok
+test_W01_02 (test_w01.WorkflowW01Tests) ... ok
+test_W01_02_sensitivity (test_w01.WorkflowW01Tests) ... ok
+test_W01_03 (test_w01.WorkflowW01Tests) ... ok
+test_W01_03_sensitivity (test_w01.WorkflowW01Tests) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 1.107s
+
+OK
