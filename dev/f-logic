@@ -1,7 +1,8 @@
 #!/bin/sh
 set -eu
 
-ROOT=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
+SCRIPT_ROOT=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
+ROOT=${F_LOGIC_WORKSPACE_ROOT:-"$SCRIPT_ROOT"}
 cd "$ROOT"
 # shellcheck disable=SC1091
 . "${ROOT}/dev/versions.env"
@@ -19,6 +20,7 @@ usage() {
 
   build       Собрать образ ${LOCAL_TAG}
   test        Быстрые unit-тесты, с путями — только указанные файлы
+  test:plan   --plan PATH --events PATH [--results PATH] — прогон назначенного плана
   test:select --file|--level|--area|--changed … [--list] [--list-format json]
               Выбор по реестру (runner-selection). Для legacy --file/--name без реестра: test <пути>.
   test:full   Unit, покрытие c8 и headless Chromium
@@ -44,11 +46,17 @@ need_docker() {
   fi
 }
 
+f_logic_forwarded_env() {
+  env | awk -F= '/^F_LOGIC_/ {print "-e " $0}'
+}
+
 docker_run() {
+  # shellcheck disable=SC2046
   docker run --rm --init --user "${uid}:${gid}" \
     -e HOME=/tmp \
     -e npm_config_cache=/tmp/npm-cache \
     -e F_LOGIC_DEV_PACKAGE=/opt/f-logic-dev/package.json \
+    $(f_logic_forwarded_env) \
     -v "${ROOT}:/workspace" \
     -w /workspace \
     "$@"
@@ -216,7 +224,7 @@ if [ "${1:-}" = --timeout ]; then
   test_timeout=$2
   shift 2
   case "${1:-}" in
-    test|test:select|test:full|test:editor-timing|verify) ;;
+    test|test:select|test:plan|test:full|test:editor-timing|verify) ;;
     *) usage >&2; exit 2 ;;
   esac
 fi
@@ -256,6 +264,12 @@ case "$cmd" in
     need_docker
     ensure_image
     run_test 600 dev/commands.mjs test:select "$@"
+    ;;
+  test:plan)
+    need_docker
+    ensure_image
+    seconds=${test_timeout:-600}
+    run_test "$seconds" dev/commands.mjs test:plan "$@"
     ;;
   test:full)
     if [ "$#" -ne 0 ]; then

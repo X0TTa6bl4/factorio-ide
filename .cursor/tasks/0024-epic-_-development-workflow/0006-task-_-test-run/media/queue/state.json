@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "reviewer": "11d46a1b-4e56-4410-8fd1-e64a6ffa8e3a",
+  "active": null,
+  "history": {
+    "0000-test-run.md:TESTS": [
+      {
+        "stage": "TESTS",
+        "launch": 1,
+        "completed": 0,
+        "last_review": 0,
+        "previous": null,
+        "action": "assign",
+        "executor": "composer-2.5",
+        "limit": 6,
+        "attempt": 1,
+        "review": 1,
+        "report": "grok-0000-tests-01.md",
+        "task": "0000-test-run.md",
+        "agent": "fde2dcc1-0000-0000-0000-000000000001",
+        "reviewer": "11d46a1b-4e56-4410-8fd1-e64a6ffa8e3a",
+        "sha256": "8c395e53f96d56777c9fe90dce7b8c8ba3df24f014e93d0268f2503b2fc8289d",
+        "verdict": "PASS",
+        "issues": []
+      }
+    ],
+    "0000-test-run.md:IMPLEMENTATION": [
+      {
+        "stage": "IMPLEMENTATION",
+        "launch": 1,
+        "completed": 0,
+        "last_review": 0,
+        "previous": null,
+        "action": "assign",
+        "executor": "composer-2.5",
+        "limit": 6,
+        "attempt": 1,
+        "review": 1,
+        "report": "grok-0000-implementation-01.md",
+        "task": "0000-test-run.md",
+        "manifest": "a34d8e865c243186f00365a33089ecbe1355e46b3663d6c1f985933c68c158eb",
+        "agent": "fde2dcc1-0000-0000-0000-000000000001",
+        "approvals": {},
+        "green": {
+          "path": ".cursor/tasks/0024-epic-_-development-workflow/0006-task-_-test-run/media/0000/implementation/p06-green.json",
+          "sha256": "1091782e0fb279e7a066aa9e99f8c28a558056b5ceb6a6de5cdb3f6cd061d9d4",
+          "log_sha256": "2a495b90ef777382acfc08bc7b24ba969278ddf3fd9b6ef8c4c0cf162eacabd8"
+        },
+        "reviewer": "11d46a1b-4e56-4410-8fd1-e64a6ffa8e3a",
+        "sha256": "069d31982aad9bea11288c309bb809bab5e5105be2c5ddb69097ffae956d1989",
+        "verdict": "PASS",
+        "issues": []
+      }
+    ]
+  },
+  "closed": {
+    "0000-test-run.md": "069d31982aad9bea11288c309bb809bab5e5105be2c5ddb69097ffae956d1989"
+  },
+  "agent_models": {
+    "fde2dcc1-0000-0000-0000-000000000001": "composer-2.5"
+  },
+  "agents": [
+    "fde2dcc1-0000-0000-0000-000000000001"
+  ]
+}

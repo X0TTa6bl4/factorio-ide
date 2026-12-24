@@ -133,6 +133,17 @@ if (command === "serve") {
   process.exit(await run(["node", "dev/server.mjs"]));
 }
 
+if (command === "test:plan") {
+  const { runPlanCli } = await import("./test-plan-cli.mjs");
+  try {
+    const result = await runPlanCli(process.argv.slice(3));
+    process.exit(result.exitCode);
+  } catch (error) {
+    console.error(error.message);
+    process.exit(error.exitCode ?? 2);
+  }
+}
+
 if (command === "test:select") {
   const { runRunnerCli } = await import("./runner-cli.mjs");
   try {

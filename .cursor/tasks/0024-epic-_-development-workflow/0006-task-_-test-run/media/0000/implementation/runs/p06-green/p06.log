@@ -1,0 +1,103 @@
+P(06)
+SUBTEST W06-01-a
+SUBTEST W06-01-b
+SUBTEST W06-01-c
+SUBTEST W06-01-x-path
+SUBTEST W06-01-x-fullName
+SUBTEST W06-01-x-timeout
+SUBTEST W06-02-a
+SUBTEST W06-02-b
+SUBTEST W06-02-c
+SUBTEST W06-02-d
+SUBTEST W06-02-e
+SUBTEST W06-02-f
+SUBTEST W06-03-a
+SUBTEST W06-03-b
+SUBTEST W06-03-c
+SUBTEST W06-03-x-runId
+SUBTEST W06-f-logic-plan
+----------------------------------------------------------------------
+Ran 7 tests in 53.551s
+
+OK
+P03
+SUBTEST W03-01-base
+SUBTEST W03-01-a
+SUBTEST W03-01-b
+SUBTEST W03-01-c
+SUBTEST W03-01-d
+SUBTEST W03-01-x-confirmed-status
+SUBTEST W03-01-x-criterion-checkbox
+SUBTEST W03-01-x-map-path
+SUBTEST W03-01-x-example-text
+SUBTEST W03-01-x-norm-version
+SUBTEST W03-01-x-double-status
+SUBTEST W03-01-x-projection-without-journal
+SUBTEST W03-02-a
+SUBTEST W03-02-b
+SUBTEST W03-02-x
+SUBTEST W03-03-a
+SUBTEST W03-03-b
+SUBTEST W03-03-c
+SUBTEST W03-03-d
+SUBTEST W03-03-x-restore-snapshot
+SUBTEST W03-03-x-corrupt-digest
+SUBTEST W03-03-x-delete-mid-event
+SUBTEST W03-03-x-substitute-prev
+----------------------------------------------------------------------
+Ran 6 tests in 4.753s
+
+OK
+P04
+SUBTEST W04-01-a
+SUBTEST W04-01-b
+SUBTEST W04-01-c
+SUBTEST W04-01-d
+SUBTEST W04-01-e
+SUBTEST W04-01-x-step-pass
+SUBTEST W04-01-x-verification-changed
+SUBTEST W04-02-a
+SUBTEST W04-02-b
+SUBTEST W04-02-c
+SUBTEST W04-02-x
+SUBTEST W04-03-a
+SUBTEST W04-03-b
+SUBTEST W04-03-c
+SUBTEST W04-03-x-manual-ok
+SUBTEST W04-03-x-programmatic
+----------------------------------------------------------------------
+Ran 6 tests in 3.810s
+
+OK
+P05
+SUBTEST W05-01-a
+SUBTEST W05-01-b
+SUBTEST W05-01-c
+SUBTEST W05-01-x-config-blocked
+SUBTEST W05-01-x-digest-stable
+SUBTEST W05-01-m21-fix
+SUBTEST W05-02-a
+SUBTEST W05-02-b
+SUBTEST W05-02-c
+SUBTEST W05-02-x-register
+SUBTEST W05-03-a
+SUBTEST W05-03-b
+SUBTEST W05-03-c
+SUBTEST W05-03-d-recover
+----------------------------------------------------------------------
+Ran 6 tests in 3.249s
+
+OK
+BASE
+----------------------------------------------------------------------
+Ran 13 tests in 3.719s
+
+OK
+----------------------------------------------------------------------
+Ran 11 tests in 2.983s
+
+OK
+----------------------------------------------------------------------
+Ran 21 tests in 17.504s
+
+OK

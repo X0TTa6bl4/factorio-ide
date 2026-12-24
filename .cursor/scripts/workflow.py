@@ -30,6 +30,7 @@ from workflow_v2.operations import (  # noqa: E402
     handle_resume_op,
     handle_step_complete_op,
     handle_step_start_op,
+    handle_test_op,
     handle_validate,
 )
 from workflow_v2.repo import WorkflowRootError, find_workflow_root  # noqa: E402
@@ -46,6 +47,7 @@ KNOWN_OPS = frozenset(
         "resume",
         "step-complete",
         "step-start",
+        "test",
         "validate",
     }
 )
@@ -117,6 +119,16 @@ def main(argv: list[str] | None = None) -> None:
     if op == "create":
         emit_response(
             handle_create_op(root, actor=actor, request_id=request_id, payload=payload)
+        )
+
+    if op == "test":
+        emit_response(
+            handle_test_op(
+                root,
+                actor=actor,
+                request_id=request_id,
+                payload=payload,
+            )
         )
 
     if op == "validate":

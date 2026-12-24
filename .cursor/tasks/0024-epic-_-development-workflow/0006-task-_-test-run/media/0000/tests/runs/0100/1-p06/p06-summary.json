@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "profile": "P(06)",
+  "attempt": 1,
+  "command": "PYTHONPATH=.cursor/scripts/tests python3 -B -m unittest discover -s .cursor/scripts/tests -p 'test_w06.py' -v",
+  "limitSeconds": 600,
+  "durationSeconds": 54,
+  "exitCode": 0,
+  "methods": 7,
+  "subtests": 13,
+  "sensitivityPass": 3,
+  "outcome": "GREEN",
+  "redNote": "Осмысленный RED до реализации не записан: отсутствие test/test:plan давало бы ошибку входа, не контрактный mismatch.",
+  "log": ".cursor/tasks/0024-epic-_-development-workflow/0006-task-_-test-run/media/0000/tests/runs/0100/1-p06/p06.log"
+}

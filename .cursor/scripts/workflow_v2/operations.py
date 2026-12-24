@@ -22,6 +22,7 @@ from .journal_ops import (
     handle_step_complete,
     handle_step_start,
 )
+from .test_run import handle_test
 from .validate_task import validate_task_at
 
 VALIDATE_ACTORS = frozenset({"author", "senior"})
@@ -279,6 +280,16 @@ def handle_approve_op(
         expected_seq=expected_seq,
         payload=payload,
     )
+
+
+def handle_test_op(
+    root: Path,
+    *,
+    actor: str,
+    request_id: str,
+    payload: dict[str, Any],
+) -> dict[str, Any]:
+    return handle_test(root, actor=actor, request_id=request_id, payload=payload)
 
 
 def handle_validate(
