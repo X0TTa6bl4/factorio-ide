@@ -302,6 +302,8 @@ def record(root, task, args, data, active):
             "Этот чат ревьюера уже завершён. Для нового запуска нужен новый Agent ID")
     entries, paths = history(task, args.stage, data, incoming=True)
     report = paths[-1]
+    if "pending_report_sha256" in active:
+        require(digest(report) == active["pending_report_sha256"], "Сводка изменилась после восстановления GREEN")
     lines = report.read_text().splitlines()
     decision = verdict(report)
     require(report == root / active["report"] and lines[:2] == [
@@ -428,7 +430,18 @@ def run(root, task, args):
             if "report" in result:
                 result["report"] = str(Path(result["report"]).relative_to(root))
             return result
-        history(task, args.stage, data)
+        # Resume only the already registered executor's outstanding PASS.
+        pending = (args.command == "register" and args.stage == "IMPLEMENTATION"
+                   and args.green and (root / active["report"]).is_file())
+        _, paths = history(task, args.stage, data, incoming=bool(pending))
+        if pending:
+            report = paths[-1]
+            require(active.get("agent") == args.agent and not active.get("green")
+                    and report == root / active["report"] and verdict(report) == "PASS"
+                    and report.read_text().splitlines()[:2] == [
+                        "Verdict: PASS", "Executor: " + active["executor"]],
+                    "Нельзя привязать GREEN к этой сводке")
+            active["pending_report_sha256"] = digest(report)
         if args.command == "return-tests":
             require(args.stage == "IMPLEMENTATION" and args.reason, "Укажите причину возврата на TESTS")
             data.setdefault("returns", []).append(dict(active, reason=args.reason))
@@ -453,6 +466,12 @@ def run(root, task, args):
                 parent = T.task_root_file(task.parent)
                 active["approvals"] = require_steps(task) if task == parent else gates(parent, task)
                 active["green"] = green(task, args.green)
+                if pending:
+                    info = json.loads((root / args.green).read_text())
+                    require(info.get("manifestSha256") == active["manifest"]
+                            and info.get("attempt") == active["attempt"]
+                            and info.get("stage") == args.stage,
+                            "GREEN другой попытки или версии TESTS")
         return active
 
 

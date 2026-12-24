@@ -1,0 +1,296 @@
+test_W03_01 (test_w03.WorkflowW03Tests) ... SUBTEST W03-01-base
+SUBTEST W03-01-a
+SUBTEST W03-01-b
+SUBTEST W03-01-c
+SUBTEST W03-01-d
+SUBTEST W03-01-x-confirmed-status
+SUBTEST W03-01-x-example-text
+SUBTEST W03-01-x-double-status
+SUBTEST W03-01-x-projection-without-journal
+test_W03_01_sensitivity (test_w03.WorkflowW03Tests) ... ok
+test_W03_02 (test_w03.WorkflowW03Tests) ... SUBTEST W03-02-a
+SUBTEST W03-02-b
+SUBTEST W03-02-x
+test_W03_02_sensitivity (test_w03.WorkflowW03Tests) ... ok
+test_W03_03 (test_w03.WorkflowW03Tests) ... SUBTEST W03-03-a
+SUBTEST W03-03-b
+SUBTEST W03-03-c
+SUBTEST W03-03-d
+SUBTEST W03-03-x-restore-snapshot
+SUBTEST W03-03-x-corrupt-digest
+SUBTEST W03-03-x-delete-mid-event
+SUBTEST W03-03-x-substitute-prev
+test_W03_03_sensitivity (test_w03.WorkflowW03Tests) ... ok
+
+======================================================================
+FAIL: test_W03_01 (test_w03.WorkflowW03Tests) [W03-01-base]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w03.py", line 64, in test_W03_01
+    assert_event_ok(resp, variant_id="W03-01-base", stand=stand)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 556, in assert_event_ok
+    assert_cli_available(response, variant_id=variant_id, op="event")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 533, in assert_cli_available
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W03-01-base: операция 'event' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'event'}, 'next': []}
+
+======================================================================
+FAIL: test_W03_01 (test_w03.WorkflowW03Tests) [W03-01-a]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w03.py", line 72, in test_W03_01
+    assert_event_ok(first, variant_id="W03-01-a-first", stand=stand)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 556, in assert_event_ok
+    assert_cli_available(response, variant_id=variant_id, op="event")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 533, in assert_cli_available
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W03-01-a-first: операция 'event' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'event'}, 'next': []}
+
+======================================================================
+FAIL: test_W03_01 (test_w03.WorkflowW03Tests) [W03-01-b]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w03.py", line 96, in test_W03_01
+    assert_event_reject(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 601, in assert_event_reject
+    assert_cli_available(response, variant_id=variant_id, op="event")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 533, in assert_cli_available
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W03-01-b: операция 'event' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'event'}, 'next': []}
+
+======================================================================
+FAIL: test_W03_01 (test_w03.WorkflowW03Tests) [W03-01-c]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w03.py", line 115, in test_W03_01
+    assert_event_reject(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 601, in assert_event_reject
+    assert_cli_available(response, variant_id=variant_id, op="event")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 533, in assert_cli_available
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W03-01-c: операция 'event' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'event'}, 'next': []}
+
+======================================================================
+FAIL: test_W03_01 (test_w03.WorkflowW03Tests) [W03-01-d]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w03.py", line 133, in test_W03_01
+    assert_event_reject(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 601, in assert_event_reject
+    assert_cli_available(response, variant_id=variant_id, op="event")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 533, in assert_cli_available
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W03-01-d: операция 'event' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'event'}, 'next': []}
+
+======================================================================
+FAIL: test_W03_01 (test_w03.WorkflowW03Tests) [W03-01-x-confirmed-status]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w03.py", line 157, in test_W03_01
+    assert_event_ok(resp, variant_id="W03-01-x-confirmed-status", stand=stand)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 556, in assert_event_ok
+    assert_cli_available(response, variant_id=variant_id, op="event")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 533, in assert_cli_available
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W03-01-x-confirmed-status: операция 'event' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'event'}, 'next': []}
+
+======================================================================
+FAIL: test_W03_01 (test_w03.WorkflowW03Tests) [W03-01-x-example-text]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w03.py", line 175, in test_W03_01
+    assert_event_ok(resp, variant_id="W03-01-x-example-text-inner", stand=stand)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 556, in assert_event_ok
+    assert_cli_available(response, variant_id=variant_id, op="event")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 533, in assert_cli_available
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W03-01-x-example-text-inner: операция 'event' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'event'}, 'next': []}
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w03.py", line 178, in test_W03_01
+    assert_event_reject(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 601, in assert_event_reject
+    assert_cli_available(response, variant_id=variant_id, op="event")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 533, in assert_cli_available
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W03-01-x-example-text: операция 'event' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'event'}, 'next': []}
+
+======================================================================
+FAIL: test_W03_01 (test_w03.WorkflowW03Tests) [W03-01-x-double-status]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w03.py", line 195, in test_W03_01
+    assert_event_reject(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 601, in assert_event_reject
+    assert_cli_available(response, variant_id=variant_id, op="event")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 533, in assert_cli_available
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W03-01-x-double-status: операция 'event' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'event'}, 'next': []}
+
+======================================================================
+FAIL: test_W03_01 (test_w03.WorkflowW03Tests) [W03-01-x-projection-without-journal]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w03.py", line 214, in test_W03_01
+    assert_next_ok_or_wait(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 622, in assert_next_ok_or_wait
+    assert_cli_available(response, variant_id=variant_id, op="next")
+AssertionError: W03-01-x-projection-without-journal: операция 'next' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'next'}, 'next': []}
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w03.py", line 221, in test_W03_01
+    assert_cli_available(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 533, in assert_cli_available
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W03-01-x-projection-without-journal: операция 'next' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'next'}, 'next': []}
+
+======================================================================
+FAIL: test_W03_02 (test_w03.WorkflowW03Tests) [W03-02-a]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w03.py", line 240, in test_W03_02
+    assert_race_next_outcomes(first, second, variant_id="W03-02-a")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 704, in assert_race_next_outcomes
+    raise AssertionError(f"{variant_id}: гонка next без победителя/отказа: {first!r} | {second!r}")
+AssertionError: W03-02-a: гонка next без победителя/отказа: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'next'}, 'next': []} | {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'next'}, 'next': []}
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w03.py", line 250, in test_W03_02
+    assert_cli_available(resp, variant_id=f"W03-02-a-{label}", op="next")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 533, in assert_cli_available
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W03-02-a-a-first: операция 'next' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'next'}, 'next': []}
+
+======================================================================
+FAIL: test_W03_02 (test_w03.WorkflowW03Tests) [W03-02-b]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w03.py", line 257, in test_W03_02
+    data = assert_next_ok_or_wait(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 622, in assert_next_ok_or_wait
+    assert_cli_available(response, variant_id=variant_id, op="next")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 533, in assert_cli_available
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W03-02-b-first: операция 'next' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'next'}, 'next': []}
+
+======================================================================
+FAIL: test_W03_02 (test_w03.WorkflowW03Tests) [W03-02-x]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w03.py", line 285, in test_W03_02
+    assert_journal_ok(resp, variant_id="W03-02-x", stand=stand)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 668, in assert_journal_ok
+    assert_cli_available(response, variant_id=variant_id, op="journal")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 533, in assert_cli_available
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W03-02-x: операция 'journal' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'journal'}, 'next': []}
+
+======================================================================
+FAIL: test_W03_03 (test_w03.WorkflowW03Tests) [W03-03-a]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w03.py", line 301, in test_W03_03
+    assert_event_reject(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 601, in assert_event_reject
+    assert_cli_available(response, variant_id=variant_id, op="event")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 533, in assert_cli_available
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W03-03-a-fault: операция 'event' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'event'}, 'next': []}
+
+======================================================================
+FAIL: test_W03_03 (test_w03.WorkflowW03Tests) [W03-03-b]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w03.py", line 321, in test_W03_03
+    assert_journal_ok(pending, variant_id="W03-03-b-stage", stand=stand)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 668, in assert_journal_ok
+    assert_cli_available(response, variant_id=variant_id, op="journal")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 533, in assert_cli_available
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W03-03-b-stage: операция 'journal' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'journal'}, 'next': []}
+
+======================================================================
+FAIL: test_W03_03 (test_w03.WorkflowW03Tests) [W03-03-c]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w03.py", line 331, in test_W03_03
+    assert_journal_ok(first, variant_id="W03-03-c-first", stand=stand)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 668, in assert_journal_ok
+    assert_cli_available(response, variant_id=variant_id, op="journal")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 533, in assert_cli_available
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W03-03-c-first: операция 'journal' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'journal'}, 'next': []}
+
+======================================================================
+FAIL: test_W03_03 (test_w03.WorkflowW03Tests) [W03-03-d]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w03.py", line 347, in test_W03_03
+    assert_journal_blocked(rec, variant_id="W03-03-d", stand=stand)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 683, in assert_journal_blocked
+    assert_cli_available(response, variant_id=variant_id, op="journal")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 533, in assert_cli_available
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W03-03-d: операция 'journal' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'journal'}, 'next': []}
+
+======================================================================
+FAIL: test_W03_03 (test_w03.WorkflowW03Tests) [W03-03-x-restore-snapshot]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w03.py", line 363, in test_W03_03
+    assert_journal_ok(rec, variant_id="W03-03-x-restore-snapshot", stand=stand)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 668, in assert_journal_ok
+    assert_cli_available(response, variant_id=variant_id, op="journal")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 533, in assert_cli_available
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W03-03-x-restore-snapshot: операция 'journal' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'journal'}, 'next': []}
+
+======================================================================
+FAIL: test_W03_03 (test_w03.WorkflowW03Tests) [W03-03-x-corrupt-digest]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w03.py", line 374, in test_W03_03
+    assert_journal_blocked(rec, variant_id="W03-03-x-corrupt-digest", stand=stand)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 683, in assert_journal_blocked
+    assert_cli_available(response, variant_id=variant_id, op="journal")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 533, in assert_cli_available
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W03-03-x-corrupt-digest: операция 'journal' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'journal'}, 'next': []}
+
+======================================================================
+FAIL: test_W03_03 (test_w03.WorkflowW03Tests) [W03-03-x-delete-mid-event]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w03.py", line 385, in test_W03_03
+    assert_journal_blocked(rec, variant_id="W03-03-x-delete-mid-event", stand=stand)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 683, in assert_journal_blocked
+    assert_cli_available(response, variant_id=variant_id, op="journal")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 533, in assert_cli_available
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W03-03-x-delete-mid-event: операция 'journal' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'journal'}, 'next': []}
+
+======================================================================
+FAIL: test_W03_03 (test_w03.WorkflowW03Tests) [W03-03-x-substitute-prev]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w03.py", line 396, in test_W03_03
+    assert_journal_blocked(rec, variant_id="W03-03-x-substitute-prev", stand=stand)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 683, in assert_journal_blocked
+    assert_cli_available(response, variant_id=variant_id, op="journal")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 533, in assert_cli_available
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W03-03-x-substitute-prev: операция 'journal' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'journal'}, 'next': []}
+
+----------------------------------------------------------------------
+Ran 6 tests in 2.418s
+
+FAILED (failures=20)
+real 2.67
+user 1.44
+sys 1.01

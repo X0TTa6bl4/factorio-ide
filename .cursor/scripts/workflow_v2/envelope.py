@@ -35,6 +35,16 @@ CREATE_PAYLOAD_KEYS = frozenset({"author", "kind", "slug", "parent", "template",
 
 VALIDATE_PAYLOAD_KEYS = frozenset({"path", "author", "requirementsPath"})
 
+NEXT_PAYLOAD_KEYS = frozenset({"launch", "configPath", "capabilities"})
+
+RESUME_PAYLOAD_KEYS = frozenset({"launch", "queuePath", "action", "summaryPath"})
+
+STEP_START_PAYLOAD_KEYS = frozenset({"step", "path"})
+
+STEP_COMPLETE_PAYLOAD_KEYS = frozenset({"step", "path", "evidence"})
+
+APPROVE_PAYLOAD_KEYS = frozenset({"path", "revision", "decisionPath"})
+
 CREATE_KINDS = frozenset(
     {"epic", "task", "bug", "step", "tests-step", "fix-up", "test-case", "test-matrix"}
 )
@@ -141,6 +151,73 @@ def validate_validate_payload(payload: dict[str, Any]) -> str | None:
     return None
 
 
+def validate_next_payload(payload: dict[str, Any]) -> str | None:
+    extra = set(payload) - NEXT_PAYLOAD_KEYS
+    if extra:
+        return "payload_unknown"
+    launch = payload.get("launch")
+    if launch is not None and not isinstance(launch, str):
+        return "next_launch"
+    config_path = payload.get("configPath")
+    if config_path is not None and not isinstance(config_path, str):
+        return "config_path"
+    if "capabilities" in payload:
+        return validate_capabilities_shape(payload.get("capabilities"))
+    return None
+
+
+def validate_resume_payload(payload: dict[str, Any]) -> str | None:
+    extra = set(payload) - RESUME_PAYLOAD_KEYS
+    if extra:
+        return "payload_unknown"
+    action = payload.get("action")
+    if action is not None and not isinstance(action, str):
+        return "resume_action"
+    queue_path = payload.get("queuePath")
+    if queue_path is not None and not isinstance(queue_path, str):
+        return "queue_path"
+    return None
+
+
+def validate_step_start_payload(payload: dict[str, Any]) -> str | None:
+    extra = set(payload) - STEP_START_PAYLOAD_KEYS
+    if extra:
+        return "payload_unknown"
+    step = payload.get("step")
+    if step is not None and not isinstance(step, str):
+        return "step_id"
+    path = payload.get("path")
+    if path is not None and not isinstance(path, str):
+        return "step_path"
+    return None
+
+
+def validate_step_complete_payload(payload: dict[str, Any]) -> str | None:
+    extra = set(payload) - STEP_COMPLETE_PAYLOAD_KEYS
+    if extra:
+        return "payload_unknown"
+    evidence = payload.get("evidence")
+    if evidence is not None and not isinstance(evidence, dict):
+        return "evidence_shape"
+    return None
+
+
+def validate_approve_payload(payload: dict[str, Any]) -> str | None:
+    extra = set(payload) - APPROVE_PAYLOAD_KEYS
+    if extra:
+        return "payload_unknown"
+    path = payload.get("path")
+    if not isinstance(path, str) or not path:
+        return "approve_path"
+    decision_path = payload.get("decisionPath")
+    if not isinstance(decision_path, str) or not decision_path:
+        return "approve_path"
+    revision = payload.get("revision")
+    if revision is not None and not isinstance(revision, str):
+        return "approve_revision"
+    return None
+
+
 def validate_config_payload(payload: dict[str, Any]) -> str | None:
     extra = set(payload) - CONFIG_PAYLOAD_KEYS
     if extra:
@@ -188,6 +265,25 @@ def validate_request_envelope(body: dict[str, Any], *, op: str | None = None) ->
             return "request_epic"
         if "task" in body or "step" in body:
             return "request_extra"
+    if op == "next":
+        if body.get("epic") is None:
+            return "request_epic"
+        if "task" in body or "step" in body:
+            return "request_extra"
+    if op in ("step-start", "step-complete", "approve"):
+        if body.get("epic") is None:
+            return "request_epic"
+        if body.get("task") is None:
+            return "request_task"
+    if op == "step-start":
+        if body.get("step") is None:
+            return "request_step"
+    if op == "step-complete":
+        if body.get("step") is None:
+            return "request_step"
+    if op == "resume":
+        if body.get("epic") is None:
+            return "request_epic"
     payload = body.get("payload")
     if not isinstance(payload, dict):
         return "request_payload"
@@ -197,6 +293,16 @@ def validate_request_envelope(body: dict[str, Any], *, op: str | None = None) ->
         return validate_create_payload(payload)
     if op == "validate":
         return validate_validate_payload(payload)
+    if op == "next":
+        return validate_next_payload(payload)
+    if op == "resume":
+        return validate_resume_payload(payload)
+    if op == "step-start":
+        return validate_step_start_payload(payload)
+    if op == "step-complete":
+        return validate_step_complete_payload(payload)
+    if op == "approve":
+        return validate_approve_payload(payload)
     return None
 
 

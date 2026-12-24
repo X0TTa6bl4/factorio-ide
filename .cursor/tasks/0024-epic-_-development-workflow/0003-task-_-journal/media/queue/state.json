@@ -1,0 +1,169 @@
+{
+  "schema": 1,
+  "reviewer": "4a398f9f-1bc2-4e02-84dd-827d7a3f301a",
+  "active": null,
+  "history": {
+    "0000-journal.md:TESTS": [
+      {
+        "stage": "TESTS",
+        "launch": 1,
+        "completed": 0,
+        "last_review": 0,
+        "previous": null,
+        "action": "assign",
+        "executor": "composer-2.5",
+        "limit": 6,
+        "attempt": 1,
+        "review": 1,
+        "report": "grok-0000-tests-01.md",
+        "task": "0000-journal.md",
+        "agent": "2c10d2a8-f109-46f3-883d-b28d2401f1dd",
+        "reviewer": "4a398f9f-1bc2-4e02-84dd-827d7a3f301a",
+        "sha256": "9b95c12158aa960d06e871621eb673c9d9a78d4cf128526ffabc4ef86837e704",
+        "verdict": "CHANGES_REQUIRED",
+        "issues": [
+          "T03-1: skipTest/except на GREEN",
+          "T03-2: внеконтрактные event/journal",
+          "T03-3: W03-01 replay/поля",
+          "T03-4: W03-01-x digest",
+          "T03-5: гонка WAIT",
+          "T03-6: W03-03 recovery",
+          "T03-7: preview/coverage"
+        ]
+      },
+      {
+        "stage": "TESTS",
+        "launch": 1,
+        "completed": 1,
+        "last_review": 1,
+        "previous": "CHANGES_REQUIRED",
+        "action": "assign",
+        "executor": "composer-2.5",
+        "limit": 6,
+        "attempt": 2,
+        "review": 2,
+        "report": "grok-0000-tests-02.md",
+        "task": "0000-journal.md",
+        "agent": "2c10d2a8-f109-46f3-883d-b28d2401f1dd",
+        "reviewer": "4a398f9f-1bc2-4e02-84dd-827d7a3f301a",
+        "sha256": "5a166b90988e19affb2d93e40a6af00c296d4692ae39218bc4bd90844eda4844",
+        "verdict": "CHANGES_REQUIRED",
+        "issues": [
+          "T03-2: task-start",
+          "T03-3: W03-01 поля",
+          "T03-4: W03-01-x helper",
+          "T03-5: W03-02-x create",
+          "T03-6: recovery",
+          "T03-7: preview w01"
+        ]
+      },
+      {
+        "stage": "TESTS",
+        "launch": 1,
+        "completed": 2,
+        "last_review": 2,
+        "previous": "CHANGES_REQUIRED",
+        "action": "assign",
+        "executor": "composer-2.5",
+        "limit": 6,
+        "attempt": 3,
+        "review": 3,
+        "report": "grok-0000-tests-03.md",
+        "task": "0000-journal.md",
+        "agent": "2c10d2a8-f109-46f3-883d-b28d2401f1dd",
+        "reviewer": "4a398f9f-1bc2-4e02-84dd-827d7a3f301a",
+        "sha256": "f60312bfdeb227138aad3faaff357d7f371a0248fde69009f95077fb02d2f19b",
+        "verdict": "CHANGES_REQUIRED",
+        "issues": [
+          "T03-2: task-start env",
+          "T03-3: task vs step",
+          "T03-4: content-revision digest",
+          "T03-5: W03-02-x numbers",
+          "T03-6: restore digest"
+        ]
+      },
+      {
+        "stage": "TESTS",
+        "launch": 1,
+        "completed": 3,
+        "last_review": 3,
+        "previous": "CHANGES_REQUIRED",
+        "action": "assign",
+        "executor": "grok",
+        "limit": 6,
+        "attempt": 4,
+        "review": 4,
+        "report": "grok-0000-tests-04.md",
+        "task": "0000-journal.md",
+        "agent": "7788f27a-fcda-461e-a16c-60335beb1251",
+        "reviewer": "4a398f9f-1bc2-4e02-84dd-827d7a3f301a",
+        "sha256": "f7514018d237f440f27acc6145cfc1f6c9f129856c6fb6addc1e32bed4e6ea9c",
+        "verdict": "CHANGES_REQUIRED",
+        "issues": [
+          "T03-4: norm-version digest",
+          "T03-6: W03-03-a abort"
+        ]
+      },
+      {
+        "stage": "TESTS",
+        "launch": 1,
+        "completed": 4,
+        "last_review": 4,
+        "previous": "CHANGES_REQUIRED",
+        "action": "assign",
+        "executor": "grok",
+        "limit": 6,
+        "attempt": 5,
+        "review": 5,
+        "report": "grok-0000-tests-05.md",
+        "task": "0000-journal.md",
+        "agent": "7788f27a-fcda-461e-a16c-60335beb1251",
+        "reviewer": "4a398f9f-1bc2-4e02-84dd-827d7a3f301a",
+        "sha256": "63ad3ba036204d57f7ebe7713069caccc0a321cdc3bf9879ec60104239201c4a",
+        "verdict": "PASS",
+        "issues": []
+      }
+    ],
+    "0000-journal.md:IMPLEMENTATION": [
+      {
+        "stage": "IMPLEMENTATION",
+        "launch": 1,
+        "completed": 0,
+        "last_review": 0,
+        "previous": null,
+        "action": "assign",
+        "executor": "composer-2.5",
+        "limit": 6,
+        "attempt": 1,
+        "review": 1,
+        "report": "grok-0000-implementation-01.md",
+        "task": "0000-journal.md",
+        "manifest": "79ef44694b947cfab2fdfaf3c15f3afa8630a224a6a77df7b4c213625765b828",
+        "agent": "0755647b-7810-4899-9070-d1915d266454",
+        "approvals": {},
+        "green": {
+          "path": ".cursor/tasks/0024-epic-_-development-workflow/0003-task-_-journal/media/0000/implementation/p03-green.json",
+          "sha256": "4ce998580686f59c49cd05f92914db5f75d9163379cdc0667c5c05da85e6bc51",
+          "log_sha256": "21e55fb9222cf9c3e79df563756f4cacffc842623d725434eb5f5bafb5e7de6d"
+        },
+        "reviewer": "4a398f9f-1bc2-4e02-84dd-827d7a3f301a",
+        "sha256": "47e793e7ba4f234fba279d3204c11639eebd7e6e5cf5f6c8feeb308d2436320a",
+        "verdict": "PASS",
+        "issues": []
+      }
+    ]
+  },
+  "closed": {
+    "0000-journal.md": "47e793e7ba4f234fba279d3204c11639eebd7e6e5cf5f6c8feeb308d2436320a"
+  },
+  "agent_models": {
+    "2c10d2a8-f109-46f3-883d-b28d2401f1dd": "composer-2.5",
+    "7788f27a-fcda-461e-a16c-60335beb1251": "grok",
+    "0755647b-7810-4899-9070-d1915d266454": "composer-2.5"
+  },
+  "agents": [
+    "2c10d2a8-f109-46f3-883d-b28d2401f1dd",
+    "7788f27a-fcda-461e-a16c-60335beb1251",
+    "0755647b-7810-4899-9070-d1915d266454"
+  ]
+}

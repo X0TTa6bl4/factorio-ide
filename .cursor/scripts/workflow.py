@@ -19,10 +19,21 @@ from workflow_v2.envelope import (  # noqa: E402
     validate_request_envelope,
 )
 from workflow_v2.json_strict import JsonStrictError  # noqa: E402
-from workflow_v2.operations import handle_config, handle_create_op, handle_validate  # noqa: E402
+from workflow_v2.operations import (  # noqa: E402
+    handle_approve_op,
+    handle_config,
+    handle_create_op,
+    handle_next_op,
+    handle_resume_op,
+    handle_step_complete_op,
+    handle_step_start_op,
+    handle_validate,
+)
 from workflow_v2.repo import WorkflowRootError, find_workflow_root  # noqa: E402
 
-KNOWN_OPS = frozenset({"config", "create", "validate"})
+KNOWN_OPS = frozenset(
+    {"approve", "config", "create", "next", "resume", "step-complete", "step-start", "validate"}
+)
 
 
 class _WorkflowArgumentParser(argparse.ArgumentParser):
@@ -80,6 +91,10 @@ def main(argv: list[str] | None = None) -> None:
     actor = body["actor"]
     payload = body["payload"]
     request_id = body["requestId"]
+    expected_seq = body.get("expectedSeq")
+    epic_id = body.get("epic")
+    task_id = body.get("task")
+    step_id = body.get("step")
 
     if op == "config":
         emit_response(handle_config(root, actor=actor, payload=payload))
@@ -91,6 +106,71 @@ def main(argv: list[str] | None = None) -> None:
 
     if op == "validate":
         emit_response(handle_validate(root, actor=actor, payload=payload))
+
+    if op == "next":
+        emit_response(
+            handle_next_op(
+                root,
+                actor=actor,
+                epic_id=epic_id if isinstance(epic_id, str) else None,
+                request_id=request_id,
+                expected_seq=expected_seq if isinstance(expected_seq, int) else None,
+                payload=payload,
+            )
+        )
+
+    if op == "resume":
+        emit_response(
+            handle_resume_op(
+                root,
+                actor=actor,
+                epic_id=epic_id if isinstance(epic_id, str) else None,
+                request_id=request_id,
+                expected_seq=expected_seq if isinstance(expected_seq, int) else None,
+                payload=payload,
+            )
+        )
+
+    if op == "step-start":
+        emit_response(
+            handle_step_start_op(
+                root,
+                actor=actor,
+                epic_id=epic_id if isinstance(epic_id, str) else None,
+                task_id=task_id if isinstance(task_id, str) else None,
+                step_id=step_id if isinstance(step_id, str) else None,
+                request_id=request_id,
+                expected_seq=expected_seq if isinstance(expected_seq, int) else None,
+                payload=payload,
+            )
+        )
+
+    if op == "step-complete":
+        emit_response(
+            handle_step_complete_op(
+                root,
+                actor=actor,
+                epic_id=epic_id if isinstance(epic_id, str) else None,
+                task_id=task_id if isinstance(task_id, str) else None,
+                step_id=step_id if isinstance(step_id, str) else None,
+                request_id=request_id,
+                expected_seq=expected_seq if isinstance(expected_seq, int) else None,
+                payload=payload,
+            )
+        )
+
+    if op == "approve":
+        emit_response(
+            handle_approve_op(
+                root,
+                actor=actor,
+                epic_id=epic_id if isinstance(epic_id, str) else None,
+                task_id=task_id if isinstance(task_id, str) else None,
+                request_id=request_id,
+                expected_seq=expected_seq if isinstance(expected_seq, int) else None,
+                payload=payload,
+            )
+        )
 
     emit_response(
         response_envelope(status="ERROR", reason="unreachable", next_ops=[])

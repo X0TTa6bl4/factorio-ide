@@ -1,0 +1,39 @@
+{
+  "copy_root": null,
+  "files": {
+    ".cursor/scripts/tests/test_w03.py": "98c8ede42c4e7598aee519daf10475ffc7e64b5a7270e559e441cde8ee4ade39",
+    ".cursor/scripts/tests/w01_support.py": "f9168e11b435db868a96263f9e38fd880260ad6b5a24b4e7ef8bc8ed5c61b328",
+    ".cursor/scripts/tests/w02_support.py": "df8aace2307945c2830b6cf27531cf800ac5429a619c380af03e5f7c55efa588",
+    ".cursor/scripts/tests/w03_support.py": "ed02b5e23b1bb230586ca0335c8ac8e4d4a4e512a99b3b45401e9fea455e0844",
+    ".cursor/scripts/tests/w13_support.py": "bac9ceffa447c0a7e103cd2c786084eb754746f3531e99d4d932b5d82a491c51",
+    ".cursor/tasks/0024-epic-_-development-workflow/0003-task-_-journal/0100-tests.md": "fa90189f435bb4c4ffd353ad4f5d523327c139ace3edad86ee1536e7664a3932",
+    ".cursor/tasks/0024-epic-_-development-workflow/0003-task-_-journal/media/0000/tests/contract-coverage.md": "f9cf8df9bbc7b66d02fab55a67dc915adba00315b080641183a153a06e5b55d8",
+    ".cursor/tasks/0024-epic-_-development-workflow/0003-task-_-journal/media/0000/tests/fixtures/admission-fixed.json": "c7a21d15a99905433841189fa69708f2815e9680f879ff6e8ed067ba1b2e2390",
+    ".cursor/tasks/0024-epic-_-development-workflow/0003-task-_-journal/media/0000/tests/fixtures/test-event-handler.json": "dc1c8aee2e9715add68acc137cdd84155586658890eb0e94ad1850ffa24dcaa7",
+    ".cursor/tasks/0024-epic-_-development-workflow/0003-task-_-journal/media/0000/tests/fixtures/workflow-base.json": "37b89bf64b00c290a5c761e7edb555786f5e99623d7971cef34fde407eec9591",
+    ".cursor/tasks/0024-epic-_-development-workflow/0003-task-_-journal/media/0000/tests/preview-includes.md": "5f13033f1dd34cec1b19df34abcb300a54b3edac763fc4b6b511a398f77c7aee",
+    ".cursor/tasks/0024-epic-_-development-workflow/0003-task-_-journal/tests/W03-01.md": "19fd977f02c140d43bf0b41fd9a03ea5a28252dd71a61e86cb28056426a3974b",
+    ".cursor/tasks/0024-epic-_-development-workflow/0003-task-_-journal/tests/W03-02.md": "eb8400727a5ac4a50093a7a7b586e62736132913088adc8fba31ec75507a04ff",
+    ".cursor/tasks/0024-epic-_-development-workflow/0003-task-_-journal/tests/W03-03.md": "9741fa2d3c87fc8720fc04dcd4c2f0660196428f2c370f30c4b46a6f46fce2d1"
+  },
+  "inputs": [
+    ".cursor/scripts/tests/test_w03.py",
+    ".cursor/scripts/tests/w01_support.py",
+    ".cursor/scripts/tests/w02_support.py",
+    ".cursor/scripts/tests/w03_support.py",
+    ".cursor/scripts/tests/w13_support.py",
+    ".cursor/tasks/0024-epic-_-development-workflow/0003-task-_-journal/0100-tests.md",
+    ".cursor/tasks/0024-epic-_-development-workflow/0003-task-_-journal/media/0000/tests/contract-coverage.md",
+    ".cursor/tasks/0024-epic-_-development-workflow/0003-task-_-journal/media/0000/tests/fixtures/admission-fixed.json",
+    ".cursor/tasks/0024-epic-_-development-workflow/0003-task-_-journal/media/0000/tests/fixtures/test-event-handler.json",
+    ".cursor/tasks/0024-epic-_-development-workflow/0003-task-_-journal/media/0000/tests/fixtures/workflow-base.json",
+    ".cursor/tasks/0024-epic-_-development-workflow/0003-task-_-journal/media/0000/tests/preview-includes.md",
+    ".cursor/tasks/0024-epic-_-development-workflow/0003-task-_-journal/tests/W03-01.md",
+    ".cursor/tasks/0024-epic-_-development-workflow/0003-task-_-journal/tests/W03-02.md",
+    ".cursor/tasks/0024-epic-_-development-workflow/0003-task-_-journal/tests/W03-03.md"
+  ],
+  "plan_hash": "metadata-v1",
+  "review": 5,
+  "schema": 1,
+  "task": ".cursor/tasks/0024-epic-_-development-workflow/0003-task-_-journal/0000-journal.md"
+}

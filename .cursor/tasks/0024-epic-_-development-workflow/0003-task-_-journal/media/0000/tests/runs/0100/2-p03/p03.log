@@ -1,0 +1,262 @@
+test_W03_01 (test_w03.WorkflowW03Tests) ... SUBTEST W03-01-base
+SUBTEST W03-01-a
+SUBTEST W03-01-b
+SUBTEST W03-01-c
+SUBTEST W03-01-d
+SUBTEST W03-01-x-confirmed-status
+SUBTEST W03-01-x-criterion-checkbox
+SUBTEST W03-01-x-map-path
+SUBTEST W03-01-x-example-text
+SUBTEST W03-01-x-norm-version
+SUBTEST W03-01-x-double-status
+SUBTEST W03-01-x-projection-without-journal
+test_W03_01_sensitivity (test_w03.WorkflowW03Tests) ... ok
+test_W03_02 (test_w03.WorkflowW03Tests) ... SUBTEST W03-02-a
+SUBTEST W03-02-b
+SUBTEST W03-02-x
+test_W03_02_sensitivity (test_w03.WorkflowW03Tests) ... ok
+test_W03_03 (test_w03.WorkflowW03Tests) ... SUBTEST W03-03-a
+SUBTEST W03-03-b
+SUBTEST W03-03-c
+SUBTEST W03-03-d
+SUBTEST W03-03-x-restore-snapshot
+SUBTEST W03-03-x-corrupt-digest
+SUBTEST W03-03-x-delete-mid-event
+SUBTEST W03-03-x-substitute-prev
+test_W03_03_sensitivity (test_w03.WorkflowW03Tests) ... ok
+
+======================================================================
+FAIL: test_W03_01 (test_w03.WorkflowW03Tests) [W03-01-base]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w03.py", line 72, in test_W03_01
+    assert_step_start_ok(resp, variant_id="W03-01-base", stand=stand, before=before)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 733, in assert_step_start_ok
+    guard_product_cli(response, variant_id=variant_id, op="step-start")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 149, in guard_product_cli
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W03-01-base: операция 'step-start' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'step-start'}, 'next': []}
+
+======================================================================
+FAIL: test_W03_01 (test_w03.WorkflowW03Tests) [W03-01-a]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w03.py", line 81, in test_W03_01
+    assert_step_start_ok(first, variant_id="W03-01-a-first", stand=stand, before=before)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 733, in assert_step_start_ok
+    guard_product_cli(response, variant_id=variant_id, op="step-start")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 149, in guard_product_cli
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W03-01-a-first: операция 'step-start' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'step-start'}, 'next': []}
+
+======================================================================
+FAIL: test_W03_01 (test_w03.WorkflowW03Tests) [W03-01-b]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w03.py", line 105, in test_W03_01
+    assert_step_complete_evidence_reject(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 774, in assert_step_complete_evidence_reject
+    guard_product_cli(response, variant_id=variant_id, op="step-complete")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 149, in guard_product_cli
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W03-01-b: операция 'step-complete' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'step-complete'}, 'next': []}
+
+======================================================================
+FAIL: test_W03_01 (test_w03.WorkflowW03Tests) [W03-01-c]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w03.py", line 132, in test_W03_01
+    assert_step_start_reject_id_mismatch(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 794, in assert_step_start_reject_id_mismatch
+    guard_product_cli(response, variant_id=variant_id, op="step-start")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 149, in guard_product_cli
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W03-01-c: операция 'step-start' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'step-start'}, 'next': []}
+
+======================================================================
+FAIL: test_W03_01 (test_w03.WorkflowW03Tests) [W03-01-d]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w03.py", line 144, in test_W03_01
+    assert_step_start_reject_id_mismatch(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 794, in assert_step_start_reject_id_mismatch
+    guard_product_cli(response, variant_id=variant_id, op="step-start")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 149, in guard_product_cli
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W03-01-d: операция 'step-start' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'step-start'}, 'next': []}
+
+======================================================================
+FAIL: test_W03_01 (test_w03.WorkflowW03Tests) [W03-01-x-confirmed-status]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w03.py", line 161, in test_W03_01
+    assert_resume_ok(resp, variant_id="W03-01-x-confirmed-status", stand=stand)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 883, in assert_resume_ok
+    guard_product_cli(response, variant_id=variant_id, op="resume")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 149, in guard_product_cli
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W03-01-x-confirmed-status: операция 'resume' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'resume'}, 'next': []}
+
+======================================================================
+FAIL: test_W03_01 (test_w03.WorkflowW03Tests) [W03-01-x-double-status]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w03.py", line 221, in test_W03_01
+    assert_next_blocked_ambiguous(resp, variant_id="W03-01-x-double-status", stand=stand)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 918, in assert_next_blocked_ambiguous
+    guard_product_cli(response, variant_id=variant_id, op="next")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 149, in guard_product_cli
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W03-01-x-double-status: операция 'next' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'next'}, 'next': []}
+
+======================================================================
+FAIL: test_W03_01 (test_w03.WorkflowW03Tests) [W03-01-x-projection-without-journal]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w03.py", line 232, in test_W03_01
+    assert_next_blocked_ambiguous(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 918, in assert_next_blocked_ambiguous
+    guard_product_cli(response, variant_id=variant_id, op="next")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 149, in guard_product_cli
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W03-01-x-projection-without-journal: операция 'next' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'next'}, 'next': []}
+
+======================================================================
+FAIL: test_W03_02 (test_w03.WorkflowW03Tests) [W03-02-a]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w03.py", line 245, in test_W03_02
+    winner, _denied = assert_race_next_exact(first, second, variant_id="W03-02-a")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 861, in assert_race_next_exact
+    guard_product_cli(first, variant_id=f"{variant_id}-a", op="next")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 149, in guard_product_cli
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W03-02-a-a: операция 'next' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'next'}, 'next': []}
+
+======================================================================
+FAIL: test_W03_02 (test_w03.WorkflowW03Tests) [W03-02-b]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w03.py", line 265, in test_W03_02
+    data = assert_next_reservation_ok(first, variant_id="W03-02-b-first", stand=stand)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 808, in assert_next_reservation_ok
+    guard_product_cli(response, variant_id=variant_id, op="next")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 149, in guard_product_cli
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W03-02-b-first: операция 'next' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'next'}, 'next': []}
+
+======================================================================
+FAIL: test_W03_02 (test_w03.WorkflowW03Tests) [W03-02-x]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w03.py", line 292, in test_W03_02
+    assert_resume_ok(recover, variant_id="W03-02-x-recover", stand=stand)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 883, in assert_resume_ok
+    guard_product_cli(response, variant_id=variant_id, op="resume")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 149, in guard_product_cli
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W03-02-x-recover: операция 'resume' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'resume'}, 'next': []}
+
+======================================================================
+FAIL: test_W03_03 (test_w03.WorkflowW03Tests) [W03-03-a]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w03.py", line 305, in test_W03_03
+    assert_resume_ok(rec, variant_id="W03-03-a", stand=stand)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 883, in assert_resume_ok
+    guard_product_cli(response, variant_id=variant_id, op="resume")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 149, in guard_product_cli
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W03-03-a: операция 'resume' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'resume'}, 'next': []}
+
+======================================================================
+FAIL: test_W03_03 (test_w03.WorkflowW03Tests) [W03-03-b]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w03.py", line 315, in test_W03_03
+    data = assert_resume_ok(rec, variant_id="W03-03-b", stand=stand, expect_applied=1)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 883, in assert_resume_ok
+    guard_product_cli(response, variant_id=variant_id, op="resume")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 149, in guard_product_cli
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W03-03-b: операция 'resume' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'resume'}, 'next': []}
+
+======================================================================
+FAIL: test_W03_03 (test_w03.WorkflowW03Tests) [W03-03-c]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w03.py", line 333, in test_W03_03
+    assert_resume_ok(first, variant_id="W03-03-c-first", stand=stand, expect_applied=1)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 883, in assert_resume_ok
+    guard_product_cli(response, variant_id=variant_id, op="resume")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 149, in guard_product_cli
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W03-03-c-first: операция 'resume' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'resume'}, 'next': []}
+
+======================================================================
+FAIL: test_W03_03 (test_w03.WorkflowW03Tests) [W03-03-d]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w03.py", line 349, in test_W03_03
+    assert_resume_blocked(rec, variant_id="W03-03-d", stand=stand)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 905, in assert_resume_blocked
+    guard_product_cli(response, variant_id=variant_id, op="resume")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 149, in guard_product_cli
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W03-03-d: операция 'resume' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'resume'}, 'next': []}
+
+======================================================================
+FAIL: test_W03_03 (test_w03.WorkflowW03Tests) [W03-03-x-restore-snapshot]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w03.py", line 360, in test_W03_03
+    assert_resume_ok(rec, variant_id="W03-03-x-restore-snapshot", stand=stand)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 883, in assert_resume_ok
+    guard_product_cli(response, variant_id=variant_id, op="resume")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 149, in guard_product_cli
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W03-03-x-restore-snapshot: операция 'resume' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'resume'}, 'next': []}
+
+======================================================================
+FAIL: test_W03_03 (test_w03.WorkflowW03Tests) [W03-03-x-corrupt-digest]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w03.py", line 371, in test_W03_03
+    assert_resume_blocked(rec, variant_id="W03-03-x-corrupt-digest", stand=stand)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 905, in assert_resume_blocked
+    guard_product_cli(response, variant_id=variant_id, op="resume")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 149, in guard_product_cli
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W03-03-x-corrupt-digest: операция 'resume' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'resume'}, 'next': []}
+
+======================================================================
+FAIL: test_W03_03 (test_w03.WorkflowW03Tests) [W03-03-x-delete-mid-event]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w03.py", line 379, in test_W03_03
+    assert_resume_blocked(rec, variant_id="W03-03-x-delete-mid-event", stand=stand)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 905, in assert_resume_blocked
+    guard_product_cli(response, variant_id=variant_id, op="resume")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 149, in guard_product_cli
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W03-03-x-delete-mid-event: операция 'resume' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'resume'}, 'next': []}
+
+======================================================================
+FAIL: test_W03_03 (test_w03.WorkflowW03Tests) [W03-03-x-substitute-prev]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w03.py", line 387, in test_W03_03
+    assert_resume_blocked(rec, variant_id="W03-03-x-substitute-prev", stand=stand)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 905, in assert_resume_blocked
+    guard_product_cli(response, variant_id=variant_id, op="resume")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w03_support.py", line 149, in guard_product_cli
+    raise AssertionError(f"{variant_id}: операция {op!r} CLI ещё не реализована: {response!r}")
+AssertionError: W03-03-x-substitute-prev: операция 'resume' CLI ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'resume'}, 'next': []}
+
+----------------------------------------------------------------------
+Ran 6 tests in 2.334s
+
+FAILED (failures=19)
+real 2.53
+user 1.44
+sys 0.98

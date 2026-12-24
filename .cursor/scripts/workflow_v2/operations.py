@@ -12,6 +12,13 @@ from .digest import digest_for_config
 from .json_strict import JsonStrictError
 from .envelope import response_envelope
 from .paths import resolve_inside_root
+from .journal_ops import (
+    handle_approve,
+    handle_next,
+    handle_resume,
+    handle_step_complete,
+    handle_step_start,
+)
 from .validate_task import validate_task_at
 
 VALIDATE_ACTORS = frozenset({"author", "senior"})
@@ -103,6 +110,111 @@ def handle_create_op(
     payload: dict[str, Any],
 ) -> dict[str, Any]:
     return _handle_create(root, actor=actor, request_id=request_id, payload=payload)
+
+
+def handle_next_op(
+    root: Path,
+    *,
+    actor: str,
+    epic_id: str | None,
+    request_id: str,
+    expected_seq: int | None,
+    payload: dict[str, Any],
+) -> dict[str, Any]:
+    return handle_next(
+        root,
+        actor=actor,
+        epic_id=epic_id,
+        request_id=request_id,
+        expected_seq=expected_seq,
+        payload=payload,
+    )
+
+
+def handle_resume_op(
+    root: Path,
+    *,
+    actor: str,
+    epic_id: str | None,
+    request_id: str,
+    expected_seq: int | None,
+    payload: dict[str, Any],
+) -> dict[str, Any]:
+    return handle_resume(
+        root,
+        actor=actor,
+        epic_id=epic_id,
+        request_id=request_id,
+        expected_seq=expected_seq,
+        payload=payload,
+    )
+
+
+def handle_step_start_op(
+    root: Path,
+    *,
+    actor: str,
+    epic_id: str | None,
+    task_id: str | None,
+    step_id: str | None,
+    request_id: str,
+    expected_seq: int | None,
+    payload: dict[str, Any],
+) -> dict[str, Any]:
+    return handle_step_start(
+        root,
+        actor=actor,
+        epic_id=epic_id,
+        task_id=task_id,
+        step_id=step_id,
+        request_id=request_id,
+        expected_seq=expected_seq,
+        payload=payload,
+    )
+
+
+def handle_step_complete_op(
+    root: Path,
+    *,
+    actor: str,
+    epic_id: str | None,
+    task_id: str | None,
+    step_id: str | None,
+    request_id: str,
+    expected_seq: int | None,
+    payload: dict[str, Any],
+) -> dict[str, Any]:
+    return handle_step_complete(
+        root,
+        actor=actor,
+        epic_id=epic_id,
+        task_id=task_id,
+        step_id=step_id,
+        request_id=request_id,
+        expected_seq=expected_seq,
+        payload=payload,
+    )
+
+
+def handle_approve_op(
+    root: Path,
+    *,
+    actor: str,
+    epic_id: str | None,
+    task_id: str | None,
+    request_id: str,
+    expected_seq: int | None,
+    payload: dict[str, Any],
+) -> dict[str, Any]:
+    return handle_approve(
+        root,
+        actor=actor,
+        epic_id=epic_id,
+        task_id=task_id,
+        request_id=request_id,
+        expected_seq=expected_seq,
+        payload=payload,
+    )
 
 
 def handle_validate(

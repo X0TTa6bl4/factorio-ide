@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "profile": "P(03)",
+  "attempt": 4,
+  "command": "python3 -B -m unittest discover -s .cursor/scripts/tests -p 'test_w03.py' -v",
+  "limitSeconds": 180,
+  "durationSeconds": 2.83,
+  "exitCode": 1,
+  "methods": 6,
+  "subtests": 23,
+  "subtestsFailed": 23,
+  "subtestsPassed": 0,
+  "sensitivityPass": 3,
+  "redReason": "unknown_command on next / resume / step-start; W03-02-x create publishes without reserve window; W03-01-x requires product digest",
+  "log": ".cursor/tasks/0024-epic-_-development-workflow/0003-task-_-journal/media/0000/tests/runs/0100/4-p03/p03.log"
+}

@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "profile": "P(03)",
+  "attempt": 5,
+  "command": "python3 -B -m unittest discover -s .cursor/scripts/tests -p 'test_w03.py' -v",
+  "limitSeconds": 180,
+  "durationSeconds": 2.59,
+  "exitCode": 1,
+  "methods": 6,
+  "subtests": 23,
+  "subtestsFailed": 23,
+  "subtestsPassed": 0,
+  "sensitivityPass": 3,
+  "redReason": "unknown_command on next / resume; W03-01-x requires workflow_v2.revision without next/resume probe; W03-02-x create publishes without reserve window",
+  "log": ".cursor/tasks/0024-epic-_-development-workflow/0003-task-_-journal/media/0000/tests/runs/0100/5-p03/p03.log",
+  "previewReview": 5,
+  "previewSha256": "79ef44694b947cfab2fdfaf3c15f3afa8630a224a6a77df7b4c213625765b828",
+  "previewFiles": 14,
+  "previewCli": "test_manifest.py preview --review 5: Нет регистрации TESTS; SHA собран той же схемой collect/preview"
+}

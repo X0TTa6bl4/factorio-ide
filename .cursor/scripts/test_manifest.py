@@ -41,7 +41,30 @@ def file_hash(path: Path) -> str:
     return digest.hexdigest()
 
 
-def collect(root: Path, inputs: list[str], *, require_all=False) -> dict[str, str]:
+def plan_hash(path: Path, legacy: str | None) -> str:
+    """Only flat TESTS step metadata can change after acceptance."""
+    raw = path.read_bytes()
+    header = re.match(rb"---\r?\n(.*?)^---\r?$", raw, re.M | re.S)
+    if not header or not re.search(rb"^type: subtask\r?$", header[1], re.M):
+        return hashlib.sha256(raw).hexdigest()
+    fields = header[1]
+    for key in (b"status", b"updated"):
+        if len(re.findall(rb"^" + key + rb":", fields, re.M)) > 1:
+            return hashlib.sha256(raw).hexdigest()
+    if legacy is not None:
+        # Old manifests signed the exact in-progress bytes. Never rewrite them.
+        previous = re.sub(rb"^status: done(?=\r?$)", b"status: in-progress", fields, flags=re.M)
+        if hashlib.sha256(raw[:header.start(1)] + previous + raw[header.end(1):]).hexdigest() == legacy:
+            return legacy
+        return hashlib.sha256(raw).hexdigest()
+    fields = re.sub(rb"^status: (?:draft|planned|in-progress|blocked|done|cancelled)(?=\r?$)",
+                    b"status: <status>", fields, flags=re.M)
+    fields = re.sub(rb"^updated: [0-9]{4}-[0-9]{2}-[0-9]{2}(?=\r?$)",
+                    b"updated: <updated>", fields, flags=re.M)
+    return hashlib.sha256(raw[:header.start(1)] + fields + raw[header.end(1):]).hexdigest()
+
+
+def collect(root: Path, inputs: list[str], *, task: Path, require_all=False, legacy=None) -> dict[str, str]:
     files = {}
 
     def visit(path: Path):
@@ -55,7 +78,11 @@ def collect(root: Path, inputs: list[str], *, require_all=False) -> dict[str, st
         elif path.is_file():
             relative(key)
             if key not in files:
-                files[key] = file_hash(path)
+                if (path.parent == root / task.parent
+                        and re.fullmatch(r"[0-9]{2}00-tests(?:-[^/]+)?\.md", path.name)):
+                    files[key] = plan_hash(path, legacy.get(key) if legacy is not None else None)
+                else:
+                    files[key] = file_hash(path)
         else:
             raise ValueError(f"Ожидался обычный файл: {key}")
 
@@ -67,6 +94,14 @@ def collect(root: Path, inputs: list[str], *, require_all=False) -> dict[str, st
     if require_all and not files:
         raise ValueError("Нет файлов для фиксации")
     return files
+
+
+def current_files(root, data):
+    mode = data.get("plan_hash", "raw")
+    if mode not in ("raw", "metadata-v1"):
+        raise ValueError("Неизвестное правило хеширования плана TESTS")
+    return collect(root, data["inputs"], task=relative(data["task"]),
+                   legacy=data["files"] if mode == "raw" else None)
 
 
 def changes(before, after):
@@ -116,7 +151,7 @@ def check_manifest(root, task, state):
     if data["copy_root"]:
         roots.append(local(root, relative(data["copy_root"])))
     for base in roots:
-        if not data["files"] or collect(base, data["inputs"]) != data["files"]:
+        if not data["files"] or current_files(base, data) != data["files"]:
             raise ValueError("Изменились входы TESTS")
     return digest
 
@@ -159,7 +194,8 @@ def execute(args):
             "review": args.review,
             "inputs": inputs,
             "copy_root": relative(args.copy_root).as_posix() if args.copy_root is not None else None,
-            "files": collect(root, inputs, require_all=True),
+            "plan_hash": "metadata-v1",
+            "files": collect(root, inputs, task=task, require_all=True),
         }
         raw = (json.dumps(data, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode()
 
@@ -175,12 +211,12 @@ def execute(args):
         result["files"] = sorted(expected)
     mismatch = False
     if checking:
-        diff = changes(expected, collect(root, data["inputs"]))
+        diff = changes(expected, current_files(root, data))
         result.update(diff)
         mismatch = any(diff.values())
     if data["copy_root"]:
         copy = local(root, relative(data["copy_root"]))
-        diff = changes(expected, collect(copy, data["inputs"]))
+        diff = changes(expected, current_files(copy, data))
         result["copy"] = diff
         mismatch = mismatch or any(diff.values())
 
