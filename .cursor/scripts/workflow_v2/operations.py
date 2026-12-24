@@ -23,6 +23,7 @@ from .journal_ops import (
     handle_step_start,
 )
 from .evidence import handle_submit
+from .statistics import handle_stats
 from .test_run import handle_test
 from .validate_task import validate_task_at
 
@@ -336,3 +337,12 @@ def handle_validate(
         data={"violations": []},
         next_ops=["approve"],
     )
+
+
+def handle_stats_op(
+    root: Path,
+    *,
+    actor: str,
+    payload: dict[str, Any],
+) -> dict[str, Any]:
+    return handle_stats(root, actor=actor, payload=payload)

@@ -31,6 +31,7 @@ from workflow_v2.operations import (  # noqa: E402
     handle_step_complete_op,
     handle_step_start_op,
     handle_submit_op,
+    handle_stats_op,
     handle_test_op,
     handle_validate,
 )
@@ -49,6 +50,7 @@ KNOWN_OPS = frozenset(
         "step-complete",
         "step-start",
         "submit",
+        "stats",
         "test",
         "validate",
     }
@@ -245,6 +247,15 @@ def main(argv: list[str] | None = None) -> None:
                 task_id=task_id if isinstance(task_id, str) else None,
                 request_id=request_id,
                 expected_seq=expected_seq if isinstance(expected_seq, int) else None,
+                payload=payload,
+            )
+        )
+
+    if op == "stats":
+        emit_response(
+            handle_stats_op(
+                root,
+                actor=actor,
                 payload=payload,
             )
         )

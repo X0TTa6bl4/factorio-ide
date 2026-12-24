@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "reviewer": "11d46a1b-4e56-4410-8fd1-e64a6ffa8e3a",
+  "active": null,
+  "history": {
+    "0000-statistics.md:TESTS": [
+      {
+        "stage": "TESTS",
+        "launch": 1,
+        "completed": 0,
+        "last_review": 0,
+        "previous": null,
+        "action": "assign",
+        "executor": "composer-2.5",
+        "agent": "w11-executor-tests",
+        "limit": 6,
+        "attempt": 1,
+        "review": 1,
+        "report": "grok-0000-tests-01.md",
+        "task": "0000-statistics.md",
+        "reviewer": "11d46a1b-4e56-4410-8fd1-e64a6ffa8e3a",
+        "sha256": "e854a780b9ce2826678ead99a12d0e4b1b6cffc9c6cc39f35db7d92f8113f3c1",
+        "verdict": "PASS",
+        "issues": []
+      }
+    ],
+    "0000-statistics.md:IMPLEMENTATION": [
+      {
+        "stage": "IMPLEMENTATION",
+        "launch": 1,
+        "completed": 0,
+        "last_review": 0,
+        "previous": null,
+        "action": "assign",
+        "executor": "composer-2.5",
+        "limit": 6,
+        "attempt": 1,
+        "review": 1,
+        "report": "grok-0000-implementation-01.md",
+        "task": "0000-statistics.md",
+        "manifest": "85678226d96b078e8cc912e7f907c972ce0cb1b4d62d836e193ff6ca8eb5968a",
+        "agent": "ac1809be-6767-4079-b52c-aa7bcd12bb6b",
+        "approvals": {},
+        "green": {
+          "path": ".cursor/tasks/0024-epic-_-development-workflow/0011-task-_-statistics/media/0000/implementation/p11-green.json",
+          "sha256": "7ed4e717d834123889d2458799fbd4d8c225c7d4f6e1852af80d043b5b56f387",
+          "log_sha256": "d125b5d766ba3ff3ec97919139fba70daa37ed43f3a1b8ce4dc9a166db9ea410"
+        },
+        "reviewer": "11d46a1b-4e56-4410-8fd1-e64a6ffa8e3a",
+        "sha256": "2bda2df93481331a58f995e2f470a0a8be398fe20ec86030ddbd28a04a8952c4",
+        "verdict": "PASS",
+        "issues": []
+      }
+    ]
+  },
+  "closed": {
+    "0000-statistics.md": "2bda2df93481331a58f995e2f470a0a8be398fe20ec86030ddbd28a04a8952c4"
+  },
+  "agent_models": {
+    "w11-executor-tests": "composer-2.5",
+    "ac1809be-6767-4079-b52c-aa7bcd12bb6b": "composer-2.5"
+  },
+  "agents": [
+    "w11-executor-tests",
+    "ac1809be-6767-4079-b52c-aa7bcd12bb6b"
+  ]
+}

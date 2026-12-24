@@ -1,0 +1,41 @@
+{
+  "status": "GREEN",
+  "selection": "P(11)",
+  "attempt": 1,
+  "stage": "IMPLEMENTATION",
+  "tests": 7,
+  "passed": 7,
+  "failed": 0,
+  "skipped": 0,
+  "cancelled": 0,
+  "subtests": 17,
+  "sensitivityPass": 3,
+  "log": ".cursor/tasks/0024-epic-_-development-workflow/0011-task-_-statistics/media/0000/implementation/runs/p11-green/p11-impl.log",
+  "command": "P(11); P(03)",
+  "timeoutSeconds": 180,
+  "durationSeconds": 5,
+  "exitCode": 0,
+  "outcome": "GREEN",
+  "manifestSha256": "85678226d96b078e8cc912e7f907c972ce0cb1b4d62d836e193ff6ca8eb5968a",
+  "modules": [
+    ".cursor/scripts/workflow_v2/statistics.py"
+  ],
+  "regression": {
+    "P03": "GREEN",
+    "BASE_manifest": "GREEN",
+    "BASE_workflow": "GREEN",
+    "BASE_queue": "GREEN"
+  },
+  "steps": {
+    "0200": {
+      "runId": "p11-0200",
+      "log": ".cursor/tasks/0024-epic-_-development-workflow/0011-task-_-statistics/media/0000/implementation/runs/p11-green/p11-impl.log",
+      "selection": "P(11,01+02)"
+    },
+    "0300": {
+      "runId": "p11-0300",
+      "log": ".cursor/tasks/0024-epic-_-development-workflow/0011-task-_-statistics/media/0000/implementation/runs/p11-green/p11-impl.log",
+      "selection": "P(11)"
+    }
+  }
+}
