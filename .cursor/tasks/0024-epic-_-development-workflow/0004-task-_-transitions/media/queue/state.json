@@ -1,0 +1,127 @@
+{
+  "schema": 1,
+  "reviewer": "11d46a1b-4e56-4410-8fd1-e64a6ffa8e3a",
+  "active": null,
+  "history": {
+    "0000-transitions.md:TESTS": [
+      {
+        "stage": "TESTS",
+        "launch": 1,
+        "completed": 0,
+        "last_review": 0,
+        "previous": null,
+        "action": "assign",
+        "executor": "composer-2.5",
+        "limit": 6,
+        "attempt": 1,
+        "review": 1,
+        "report": "grok-0000-tests-01.md",
+        "task": "0000-transitions.md",
+        "agent": "fde2dcc1-9983-4c23-a5c1-5eab3ed0730a",
+        "reviewer": "11d46a1b-4e56-4410-8fd1-e64a6ffa8e3a",
+        "sha256": "a863c6eadd48abc39d2611eff0ef2389b32d52f32fb3d0da0cdb9318f6305213",
+        "verdict": "CHANGES_REQUIRED",
+        "issues": [
+          "T04-1: W04-01-x-step-pass стабильная версия",
+          "T04-2: W04-01-d-revision в step-start"
+        ]
+      },
+      {
+        "stage": "TESTS",
+        "launch": 1,
+        "completed": 1,
+        "last_review": 1,
+        "previous": "CHANGES_REQUIRED",
+        "action": "assign",
+        "executor": "composer-2.5",
+        "limit": 6,
+        "attempt": 2,
+        "review": 2,
+        "report": "grok-0000-tests-02.md",
+        "task": "0000-transitions.md",
+        "agent": "fde2dcc1-9983-4c23-a5c1-5eab3ed0730a",
+        "reviewer": "11d46a1b-4e56-4410-8fd1-e64a6ffa8e3a",
+        "sha256": "a492f830cb0dfab8246dfe5cbdd7392366edcce0266cefd33d29994eeede51f8",
+        "verdict": "PASS",
+        "issues": []
+      },
+      {
+        "stage": "TESTS",
+        "launch": 1,
+        "completed": 2,
+        "last_review": 2,
+        "previous": "PASS",
+        "action": "assign",
+        "executor": "composer-2.5",
+        "limit": 6,
+        "attempt": 3,
+        "review": 3,
+        "report": "grok-0000-tests-03.md",
+        "task": "0000-transitions.md",
+        "agent": "fde2dcc1-9983-4c23-a5c1-5eab3ed0730a",
+        "reviewer": "11d46a1b-4e56-4410-8fd1-e64a6ffa8e3a",
+        "sha256": "9c99bd498e20f9bf9e7ddc28d4b624aa2f90b4f52b6c896e442556ebe1036462",
+        "verdict": "PASS",
+        "issues": []
+      }
+    ],
+    "0000-transitions.md:IMPLEMENTATION": [
+      {
+        "stage": "IMPLEMENTATION",
+        "launch": 1,
+        "completed": 0,
+        "last_review": 0,
+        "previous": null,
+        "action": "assign",
+        "executor": "composer-2.5",
+        "limit": 6,
+        "attempt": 1,
+        "review": 1,
+        "report": "grok-0000-implementation-01.md",
+        "task": "0000-transitions.md",
+        "manifest": "af629c5eeba96b2846b3786563706fb1686bce981d2bad9f41af66d7be182260",
+        "agent": "fde2dcc1-9983-4c23-a5c1-5eab3ed0730a",
+        "pending_report_sha256": "422c4a89d529150cd8a440b08e24da63ca6578acce92478b010a389a66831a08",
+        "approvals": {},
+        "green": {
+          "path": ".cursor/tasks/0024-epic-_-development-workflow/0004-task-_-transitions/media/0000/implementation/p04-green.json",
+          "sha256": "e33e49eef74a53b3113f6be057fe9779e75cce5c06b68ac7826b7c355ca526a6",
+          "log_sha256": "bdd6253e241e4fc82b8d8dd3bdbb39fdfd2f1d44b713241406eef7d93beba7a7"
+        },
+        "reviewer": "11d46a1b-4e56-4410-8fd1-e64a6ffa8e3a",
+        "sha256": "422c4a89d529150cd8a440b08e24da63ca6578acce92478b010a389a66831a08",
+        "verdict": "PASS",
+        "issues": []
+      }
+    ]
+  },
+  "closed": {
+    "0000-transitions.md": "422c4a89d529150cd8a440b08e24da63ca6578acce92478b010a389a66831a08"
+  },
+  "agent_models": {
+    "fde2dcc1-9983-4c23-a5c1-5eab3ed0730a": "composer-2.5"
+  },
+  "agents": [
+    "fde2dcc1-9983-4c23-a5c1-5eab3ed0730a"
+  ],
+  "returns": [
+    {
+      "stage": "IMPLEMENTATION",
+      "launch": 1,
+      "completed": 0,
+      "last_review": 0,
+      "previous": null,
+      "action": "assign",
+      "executor": "composer-2.5",
+      "limit": 6,
+      "attempt": 1,
+      "review": 1,
+      "report": ".cursor/tasks/0024-epic-_-development-workflow/0004-task-_-transitions/media/0000/implementation/reviews/grok-0000-implementation-01.md",
+      "task": "0000-transitions.md",
+      "manifest": "51c105dfad7d41e3ed504a1d7f0734ecb9ac6090b38ad750b534ed833e20fb8f",
+      "agent": "fde2dcc1-9983-4c23-a5c1-5eab3ed0730a",
+      "reason": "w04_support после GREEN — обновить манифест"
+    }
+  ],
+  "invalidated": {}
+}

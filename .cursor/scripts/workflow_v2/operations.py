@@ -14,6 +14,8 @@ from .envelope import response_envelope
 from .paths import resolve_inside_root
 from .journal_ops import (
     handle_approve,
+    handle_close,
+    handle_new_launch,
     handle_next,
     handle_resume,
     handle_step_complete,
@@ -190,6 +192,46 @@ def handle_step_complete_op(
         epic_id=epic_id,
         task_id=task_id,
         step_id=step_id,
+        request_id=request_id,
+        expected_seq=expected_seq,
+        payload=payload,
+    )
+
+
+def handle_close_op(
+    root: Path,
+    *,
+    actor: str,
+    epic_id: str | None,
+    task_id: str | None,
+    request_id: str,
+    expected_seq: int | None,
+    payload: dict[str, Any],
+) -> dict[str, Any]:
+    return handle_close(
+        root,
+        actor=actor,
+        epic_id=epic_id,
+        task_id=task_id,
+        request_id=request_id,
+        expected_seq=expected_seq,
+        payload=payload,
+    )
+
+
+def handle_new_launch_op(
+    root: Path,
+    *,
+    actor: str,
+    epic_id: str | None,
+    request_id: str,
+    expected_seq: int | None,
+    payload: dict[str, Any],
+) -> dict[str, Any]:
+    return handle_new_launch(
+        root,
+        actor=actor,
+        epic_id=epic_id,
         request_id=request_id,
         expected_seq=expected_seq,
         payload=payload,

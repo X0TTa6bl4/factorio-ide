@@ -1,0 +1,39 @@
+{
+  "status": "GREEN",
+  "selection": "P(04)",
+  "attempt": 1,
+  "stage": "IMPLEMENTATION",
+  "tests": 6,
+  "passed": 6,
+  "failed": 0,
+  "skipped": 0,
+  "cancelled": 0,
+  "subtests": 19,
+  "sensitivityPass": 3,
+  "log": ".cursor/tasks/0024-epic-_-development-workflow/0004-task-_-transitions/media/0000/implementation/runs/p04-green/p04.log",
+  "command": "PYTHONPATH=.cursor/scripts/tests python3 -B -m unittest discover -s .cursor/scripts/tests -p 'test_w04.py' -v",
+  "timeoutSeconds": 180,
+  "durationSeconds": 4,
+  "exitCode": 0,
+  "outcome": "GREEN",
+  "manifestSha256": "af629c5eeba96b2846b3786563706fb1686bce981d2bad9f41af66d7be182260",
+  "modules": [
+    "workflow_v2/workflow.py",
+    "workflow_v2/journal_ops.py",
+    "workflow_v2/envelope.py",
+    "workflow_v2/operations.py",
+    "workflow.py"
+  ],
+  "regression": {
+    "P03": "GREEN",
+    "BASE": "GREEN"
+  },
+  "steps": {
+    "0200": {
+      "runId": "p04-green",
+      "log": ".cursor/tasks/0024-epic-_-development-workflow/0004-task-_-transitions/media/0000/implementation/runs/p04-green/p04.log",
+      "durationSeconds": 4,
+      "logSha256": "bdd6253e241e4fc82b8d8dd3bdbb39fdfd2f1d44b713241406eef7d93beba7a7"
+    }
+  }
+}

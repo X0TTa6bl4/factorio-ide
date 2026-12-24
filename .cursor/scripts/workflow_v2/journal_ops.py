@@ -39,6 +39,16 @@ from .journal import (
 from .json_strict import JsonStrictError
 from .paths import resolve_inside_root
 from .postings import evaluate_draft_admission
+from .revision import content_revision_digest_for_path
+from .workflow import (
+    assignment_for_focus,
+    clear_blocked_on_resume,
+    evaluate_transition_gate,
+    find_focus_task,
+    handle_close_intent,
+    handle_new_launch_intent,
+    next_assignment_response,
+)
 
 STAND_HANDLER = (
     ".cursor/tasks/9001-epic-_-workflow-stand/media/0000/tests/fixtures/test-event-handler.json"
@@ -117,6 +127,26 @@ def handle_next(
                 return replay
             return replay  # pragma: no cover
 
+        if queue_blocked_ambiguous(root, epic_dir, queue_dir):
+            return response_envelope(
+                status="BLOCKED",
+                reason="ambiguous",
+                seq=seq,
+                next_ops=["resume"],
+            )
+
+        gate = evaluate_transition_gate(
+            root,
+            epic_dir,
+            queue_dir,
+            state,
+            seq=seq,
+            config_path=payload.get("configPath") if isinstance(payload.get("configPath"), str) else None,
+            extra_payload=payload,
+        )
+        if gate is not None:
+            return gate
+
         active = state.get("assignment")
         if active and expected_seq is not None and expected_seq == seq:
             return response_envelope(
@@ -130,13 +160,53 @@ def handle_next(
                 next_ops=["resume"],
             )
 
-        if queue_blocked_ambiguous(root, epic_dir, queue_dir):
-            return response_envelope(
-                status="BLOCKED",
-                reason="ambiguous",
-                seq=seq,
-                next_ops=["resume"],
-            )
+        focus = find_focus_task(epic_dir, queue_dir)
+        if focus is not None:
+            task_num, task_root, workflow, task_status = focus
+            if workflow == "STRICT" and task_status == "in-progress":
+                launch = payload.get("launch") or state.get("launch") or "L1"
+                assignment = next_assignment_id(state, offset=1)
+                phase, step, role = assignment_for_focus(
+                    workflow, status=task_status, task=task_num, epic_dir=epic_dir
+                )
+                new_seq = seq + 1
+                extra = {"epic": epic_id}
+                event = {
+                    "schema": 1,
+                    "seq": new_seq,
+                    "requestId": request_id,
+                    "requestDigest": request_digest("next", payload, extra),
+                    "actor": actor,
+                    "timestamp": utc_now_iso(),
+                    "kind": "next",
+                    "scope": {"task": task_num, "step": step},
+                    "handlerPath": STAND_HANDLER,
+                    "admissionPath": ADMISSION,
+                    "prevSeq": seq if seq > 0 else None,
+                    "result": {"status": "accepted", "phase": phase},
+                }
+                response = next_assignment_response(
+                    seq=new_seq,
+                    assignment=assignment,
+                    launch=str(launch),
+                    phase=phase,
+                    step=step,
+                    role=role,
+                )
+                try:
+                    publish_event(queue_dir, event=event, response=response)
+                except OSError:
+                    return response_envelope(
+                        status="ERROR",
+                        reason="event_publish_failed",
+                        seq=seq,
+                        next_ops=[],
+                    )
+                state["seq"] = new_seq
+                state["launch"] = launch
+                state["assignment"] = assignment
+                save_state(queue_dir, state)
+                return response
 
         if expected_seq is not None and expected_seq != seq:
             return response_envelope(
@@ -309,9 +379,22 @@ def handle_step_start(
         if queue_blocked_ambiguous(root, epic_dir, queue_dir):
             return response_envelope(status="BLOCKED", reason="ambiguous", seq=seq, next_ops=["resume"])
 
-        step_path = step_path_for_task(epic_dir, task_id, str(step))
-        if step_path is None:
-            return response_envelope(status="INVALID", reason="step_path", seq=seq, next_ops=[])
+        path_rel = payload.get("path")
+        if isinstance(path_rel, str):
+            step_path = resolve_inside_root(root, path_rel)
+            if step_path is None or not step_path.is_file():
+                return response_envelope(status="INVALID", reason="step_path", seq=seq, next_ops=[])
+        else:
+            step_path = step_path_for_task(epic_dir, task_id, str(step))
+            if step_path is None:
+                return response_envelope(status="INVALID", reason="step_path", seq=seq, next_ops=[])
+
+        revision = payload.get("revision")
+        if isinstance(revision, str):
+            rel = str(step_path.relative_to(root))
+            expected = content_revision_digest_for_path(root, rel) or "stand-admission-v1"
+            if revision != expected:
+                return response_envelope(status="DENIED", reason="revision_mismatch", seq=seq, next_ops=[])
 
         prepared: dict[Path, str] = {}
         text = step_path.read_text(encoding="utf-8")
@@ -568,6 +651,10 @@ def handle_resume(
 
         clear_counter_intent(queue_dir)
 
+        state = load_state(queue_dir)
+        state = clear_blocked_on_resume(state, None)
+        save_state(queue_dir, state)
+
         replay_flag = applied == 0 and bool(events)
         return response_envelope(
             status="OK",
@@ -626,3 +713,62 @@ def handle_approve(
         data={"replay": False},
         next_ops=[],
     )
+
+
+def handle_close(
+    root: Path,
+    *,
+    actor: str,
+    epic_id: str | None,
+    task_id: str | None,
+    request_id: str,
+    expected_seq: int | None,
+    payload: dict[str, Any],
+) -> dict[str, Any]:
+    ctx = _epic_context(root, epic_id)
+    if ctx is None:
+        return response_envelope(status="INVALID", reason="request_epic", next_ops=["close"])
+    _root, epic_dir, queue_dir = ctx
+    with queue_lock(queue_dir):
+        state = load_state(queue_dir)
+        seq = int(state.get("seq") or 0)
+        replay = _replay_or_mismatch(
+            queue_dir, request_id=request_id, op="close", payload=payload, extra={"epic": epic_id, "task": task_id}
+        )
+        if isinstance(replay, dict) and replay.get("schema"):
+            return replay
+        if expected_seq is not None and expected_seq != seq:
+            return response_envelope(status="DENIED", reason="seq_mismatch", seq=seq, next_ops=[])
+        return handle_close_intent(
+            root, epic_dir, queue_dir, actor=actor, task_id=task_id, seq=seq, payload=payload
+        )
+
+
+def handle_new_launch(
+    root: Path,
+    *,
+    actor: str,
+    epic_id: str | None,
+    request_id: str,
+    expected_seq: int | None,
+    payload: dict[str, Any],
+) -> dict[str, Any]:
+    ctx = _epic_context(root, epic_id)
+    if ctx is None:
+        return response_envelope(status="INVALID", reason="request_epic", next_ops=["new-launch"])
+    _root, epic_dir, queue_dir = ctx
+    with queue_lock(queue_dir):
+        state = load_state(queue_dir)
+        seq = int(state.get("seq") or 0)
+        replay = replay_from_journal(
+            queue_dir=queue_dir,
+            request_id=request_id,
+            digest=request_digest("new-launch", payload, {"epic": epic_id}),
+        )
+        if replay is not None:
+            return replay
+        if expected_seq is not None and expected_seq != seq:
+            return response_envelope(status="DENIED", reason="seq_mismatch", seq=seq, next_ops=[])
+        return handle_new_launch_intent(
+            queue_dir, actor=actor, seq=seq, state=state, payload=payload, root=root
+        )

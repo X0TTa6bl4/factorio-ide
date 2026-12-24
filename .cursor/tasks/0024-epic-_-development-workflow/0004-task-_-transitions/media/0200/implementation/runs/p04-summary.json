@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "profile": "P(04)",
+  "attempt": 1,
+  "command": "PYTHONPATH=.cursor/scripts/tests python3 -B -m unittest discover -s .cursor/scripts/tests -p 'test_w04.py' -v",
+  "limitSeconds": 180,
+  "durationSeconds": 4,
+  "exitCode": 0,
+  "methods": 6,
+  "subtests": 19,
+  "sensitivityPass": 3,
+  "subtestsRed": 0,
+  "log": ".cursor/tasks/0024-epic-_-development-workflow/0004-task-_-transitions/media/0000/implementation/runs/p04-green/p04.log"
+}

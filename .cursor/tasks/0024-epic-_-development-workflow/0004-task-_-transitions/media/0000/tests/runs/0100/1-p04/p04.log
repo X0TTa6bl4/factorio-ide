@@ -1,0 +1,185 @@
+test_W04_01 (test_w04.WorkflowW04Tests) ... SUBTEST W04-01-a
+SUBTEST W04-01-b
+SUBTEST W04-01-c
+SUBTEST W04-01-d
+SUBTEST W04-01-e
+SUBTEST W04-01-x-step-pass
+SUBTEST W04-01-x-verification-changed
+test_W04_01_sensitivity (test_w04.WorkflowW04Tests) ... ok
+test_W04_02 (test_w04.WorkflowW04Tests) ... SUBTEST W04-02-a
+SUBTEST W04-02-b
+SUBTEST W04-02-c
+SUBTEST W04-02-x
+test_W04_02_sensitivity (test_w04.WorkflowW04Tests) ... ok
+test_W04_03 (test_w04.WorkflowW04Tests) ... SUBTEST W04-03-a
+SUBTEST W04-03-b
+SUBTEST W04-03-c
+SUBTEST W04-03-x-manual-ok
+SUBTEST W04-03-x-programmatic
+test_W04_03_sensitivity (test_w04.WorkflowW04Tests) ... ok
+
+======================================================================
+FAIL: test_W04_01 (test_w04.WorkflowW04Tests) [W04-01-a]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w04.py", line 68, in test_W04_01
+    assert_gate_blocked(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w04_support.py", line 444, in assert_gate_blocked
+    raise AssertionError(f"{variant_id}: reason {reason!r} != {expect_reason!r}: {response!r}")
+AssertionError: W04-01-a: reason 'ambiguous' != 'tests_not_ready': {'schema': 1, 'seq': 1, 'status': 'BLOCKED', 'action': 'NONE', 'reason': 'ambiguous', 'data': {}, 'next': ['resume']}
+
+======================================================================
+FAIL: test_W04_01 (test_w04.WorkflowW04Tests) [W04-01-b]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w04.py", line 85, in test_W04_01
+    assert_gate_blocked(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w04_support.py", line 444, in assert_gate_blocked
+    raise AssertionError(f"{variant_id}: reason {reason!r} != {expect_reason!r}: {response!r}")
+AssertionError: W04-01-b: reason 'ambiguous' != 'manifest_not_checked': {'schema': 1, 'seq': 1, 'status': 'BLOCKED', 'action': 'NONE', 'reason': 'ambiguous', 'data': {}, 'next': ['resume']}
+
+======================================================================
+FAIL: test_W04_01 (test_w04.WorkflowW04Tests) [W04-01-c]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w04.py", line 103, in test_W04_01
+    assert_transition_assignment(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w04_support.py", line 468, in assert_transition_assignment
+    raise AssertionError(f"{variant_id}: ожидался {expect_status}: {response!r}")
+AssertionError: W04-01-c: ожидался OK: {'schema': 1, 'seq': 1, 'status': 'BLOCKED', 'action': 'NONE', 'reason': 'ambiguous', 'data': {}, 'next': ['resume']}
+
+======================================================================
+FAIL: test_W04_01 (test_w04.WorkflowW04Tests) (variant_id='W04-01-d-revision-mismatch')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w04.py", line 166, in test_W04_01
+    self.assertEqual(resp.get("status"), entry["expectStatus"], msg=f"{variant}: {resp!r}")
+AssertionError: 'INVALID' != 'DENIED'
+- INVALID
++ DENIED
+ : W04-01-d-revision-mismatch: {'schema': 1, 'seq': 1, 'status': 'INVALID', 'action': 'NONE', 'reason': 'step_path', 'data': {}, 'next': []}
+
+======================================================================
+FAIL: test_W04_01 (test_w04.WorkflowW04Tests) [W04-01-e]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w04.py", line 179, in test_W04_01
+    assert_transition_assignment(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w04_support.py", line 468, in assert_transition_assignment
+    raise AssertionError(f"{variant_id}: ожидался {expect_status}: {response!r}")
+AssertionError: W04-01-e-first: ожидался OK: {'schema': 1, 'seq': 1, 'status': 'BLOCKED', 'action': 'NONE', 'reason': 'ambiguous', 'data': {}, 'next': ['resume']}
+
+======================================================================
+FAIL: test_W04_01 (test_w04.WorkflowW04Tests) [W04-01-x-step-pass]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w04.py", line 222, in test_W04_01
+    assert_transition_assignment(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w04_support.py", line 468, in assert_transition_assignment
+    raise AssertionError(f"{variant_id}: ожидался {expect_status}: {response!r}")
+AssertionError: W04-01-x: ожидался OK: {'schema': 1, 'seq': 1, 'status': 'BLOCKED', 'action': 'NONE', 'reason': 'ambiguous', 'data': {}, 'next': ['resume']}
+
+======================================================================
+FAIL: test_W04_01 (test_w04.WorkflowW04Tests) [W04-01-x-verification-changed]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w04.py", line 253, in test_W04_01
+    assert_gate_blocked(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w04_support.py", line 444, in assert_gate_blocked
+    raise AssertionError(f"{variant_id}: reason {reason!r} != {expect_reason!r}: {response!r}")
+AssertionError: W04-01-x-verification-changed: reason 'ambiguous' != 'tests_inputs_changed': {'schema': 1, 'seq': 1, 'status': 'BLOCKED', 'action': 'NONE', 'reason': 'ambiguous', 'data': {}, 'next': ['resume']}
+
+======================================================================
+FAIL: test_W04_02 (test_w04.WorkflowW04Tests) [W04-02-a]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w04.py", line 270, in test_W04_02
+    assert_gate_blocked(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w04_support.py", line 441, in assert_gate_blocked
+    raise AssertionError(f"{variant_id}: ожидался BLOCKED ({expect_reason}): {response!r}")
+AssertionError: W04-02-a: ожидался BLOCKED (tests_snapshot_missing): {'schema': 1, 'seq': 1, 'status': 'OK', 'action': 'NONE', 'reason': 'reserved', 'data': {'assignment': 'A1', 'launch': 'L1', 'replay': False}, 'next': []}
+
+======================================================================
+FAIL: test_W04_02 (test_w04.WorkflowW04Tests) [W04-02-b]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w04.py", line 289, in test_W04_02
+    guard_transition_cli(close_resp, variant_id="W04-02-b", op="close")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w04_support.py", line 421, in guard_transition_cli
+    raise AssertionError(f"{variant_id}: операция {op!r} ещё не реализована: {response!r}")
+AssertionError: W04-02-b: операция 'close' ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'close'}, 'next': []}
+
+======================================================================
+FAIL: test_W04_02 (test_w04.WorkflowW04Tests) [W04-02-c]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w04.py", line 315, in test_W04_02
+    assert_gate_blocked(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w04_support.py", line 441, in assert_gate_blocked
+    raise AssertionError(f"{variant_id}: ожидался BLOCKED ({expect_reason}): {response!r}")
+AssertionError: W04-02-c: ожидался BLOCKED (review_pending): {'schema': 1, 'seq': 1, 'status': 'OK', 'action': 'NONE', 'reason': 'reserved', 'data': {'assignment': 'A1', 'launch': 'L1', 'replay': False}, 'next': []}
+
+======================================================================
+FAIL: test_W04_02 (test_w04.WorkflowW04Tests) [W04-02-x]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w04.py", line 344, in test_W04_02
+    assert_gate_blocked(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w04_support.py", line 441, in assert_gate_blocked
+    raise AssertionError(f"{variant_id}: ожидался BLOCKED ({expect_reason}): {response!r}")
+AssertionError: W04-02-x: ожидался BLOCKED (step_evidence_stale): {'schema': 1, 'seq': 1, 'status': 'OK', 'action': 'NONE', 'reason': 'reserved', 'data': {'assignment': 'A1', 'launch': 'L1', 'replay': False}, 'next': []}
+
+======================================================================
+FAIL: test_W04_03 (test_w04.WorkflowW04Tests) [W04-03-a]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w04.py", line 373, in test_W04_03
+    guard_transition_cli(resp, variant_id="W04-03-a", op="close")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w04_support.py", line 421, in guard_transition_cli
+    raise AssertionError(f"{variant_id}: операция {op!r} ещё не реализована: {response!r}")
+AssertionError: W04-03-a: операция 'close' ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'close'}, 'next': []}
+
+======================================================================
+FAIL: test_W04_03 (test_w04.WorkflowW04Tests) [W04-03-b]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w04.py", line 389, in test_W04_03
+    assert_gate_blocked(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w04_support.py", line 444, in assert_gate_blocked
+    raise AssertionError(f"{variant_id}: reason {reason!r} != {expect_reason!r}: {response!r}")
+AssertionError: W04-03-b-blocked: reason 'ambiguous' != 'blocked': {'schema': 1, 'seq': 3, 'status': 'BLOCKED', 'action': 'NONE', 'reason': 'ambiguous', 'data': {}, 'next': ['resume']}
+
+======================================================================
+FAIL: test_W04_03 (test_w04.WorkflowW04Tests) [W04-03-c]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w04.py", line 412, in test_W04_03
+    guard_transition_cli(first, variant_id="W04-03-c", op="new-launch")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w04_support.py", line 421, in guard_transition_cli
+    raise AssertionError(f"{variant_id}: операция {op!r} ещё не реализована: {response!r}")
+AssertionError: W04-03-c: операция 'new-launch' ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'new-launch'}, 'next': []}
+
+======================================================================
+FAIL: test_W04_03 (test_w04.WorkflowW04Tests) [W04-03-x-manual-ok]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w04.py", line 433, in test_W04_03
+    assert_gate_blocked(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w04_support.py", line 444, in assert_gate_blocked
+    raise AssertionError(f"{variant_id}: reason {reason!r} != {expect_reason!r}: {response!r}")
+AssertionError: W04-03-x-manual: reason 'ambiguous' != 'programmatic_behavior_requires_tdd': {'schema': 1, 'seq': 2, 'status': 'BLOCKED', 'action': 'NONE', 'reason': 'ambiguous', 'data': {}, 'next': ['resume']}
+
+======================================================================
+FAIL: test_W04_03 (test_w04.WorkflowW04Tests) [W04-03-x-programmatic]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w04.py", line 455, in test_W04_03
+    assert_gate_blocked(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w04_support.py", line 444, in assert_gate_blocked
+    raise AssertionError(f"{variant_id}: reason {reason!r} != {expect_reason!r}: {response!r}")
+AssertionError: W04-03-x-programmatic: reason 'ambiguous' != 'programmatic_behavior_requires_tdd': {'schema': 1, 'seq': 2, 'status': 'BLOCKED', 'action': 'NONE', 'reason': 'ambiguous', 'data': {}, 'next': ['resume']}
+
+----------------------------------------------------------------------
+Ran 6 tests in 2.508s
+
+FAILED (failures=16)

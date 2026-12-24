@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "profile": "P(04)",
+  "attempt": 2,
+  "command": "PYTHONPATH=.cursor/scripts/tests python3 -B -m unittest discover -s .cursor/scripts/tests -p 'test_w04.py' -v",
+  "limitSeconds": 180,
+  "durationSeconds": 3.173,
+  "exitCode": 1,
+  "methods": 6,
+  "subtests": 19,
+  "sensitivityPass": 3,
+  "subtestsRed": 16,
+  "redReason": "next ambiguous/reserved вместо gate; step-start revision payload_unknown; close/new-launch unknown_command",
+  "log": ".cursor/tasks/0024-epic-_-development-workflow/0004-task-_-transitions/media/0000/tests/runs/0100/2-p04/p04.log"
+}

@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "modes": ["STRICT", "STANDARD", "LIGHT"],
+  "forbidden": [
+    {
+      "id": "W04-01-d-orchestrator-approve",
+      "workflow": "STRICT",
+      "state": "strict-gates-a",
+      "op": "approve",
+      "actor": "orchestrator",
+      "expectStatus": "DENIED"
+    },
+    {
+      "id": "W04-01-d-executor-next",
+      "workflow": "STRICT",
+      "state": "strict-gates-c",
+      "op": "next",
+      "actor": "executor",
+      "expectStatus": "DENIED"
+    },
+    {
+      "id": "W04-01-d-revision-mismatch",
+      "workflow": "STRICT",
+      "state": "strict-gates-c",
+      "op": "step-start",
+      "actor": "executor",
+      "revision": "stale-revision-v0",
+      "expectStatus": "DENIED"
+    }
+  ]
+}

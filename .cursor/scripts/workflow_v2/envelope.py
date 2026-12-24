@@ -35,15 +35,21 @@ CREATE_PAYLOAD_KEYS = frozenset({"author", "kind", "slug", "parent", "template",
 
 VALIDATE_PAYLOAD_KEYS = frozenset({"path", "author", "requirementsPath"})
 
-NEXT_PAYLOAD_KEYS = frozenset({"launch", "configPath", "capabilities"})
+NEXT_PAYLOAD_KEYS = frozenset({"launch", "configPath", "capabilities", "testsSnapshotPath"})
 
 RESUME_PAYLOAD_KEYS = frozenset({"launch", "queuePath", "action", "summaryPath"})
 
-STEP_START_PAYLOAD_KEYS = frozenset({"step", "path"})
+STEP_START_PAYLOAD_KEYS = frozenset({"step", "path", "revision"})
 
 STEP_COMPLETE_PAYLOAD_KEYS = frozenset({"step", "path", "evidence"})
 
 APPROVE_PAYLOAD_KEYS = frozenset({"path", "revision", "decisionPath"})
+
+CLOSE_PAYLOAD_KEYS = frozenset({"task", "launch", "revision", "evidence"})
+
+NEW_LAUNCH_PAYLOAD_KEYS = frozenset(
+    {"previousLaunch", "reason", "ownerDecision", "externalPort"}
+)
 
 CREATE_KINDS = frozenset(
     {"epic", "task", "bug", "step", "tests-step", "fix-up", "test-case", "test-matrix"}
@@ -218,6 +224,28 @@ def validate_approve_payload(payload: dict[str, Any]) -> str | None:
     return None
 
 
+def validate_close_payload(payload: dict[str, Any]) -> str | None:
+    extra = set(payload) - CLOSE_PAYLOAD_KEYS
+    if extra:
+        return "payload_unknown"
+    if payload.get("task") is not None and not isinstance(payload.get("task"), str):
+        return "close_payload"
+    evidence = payload.get("evidence")
+    if evidence is not None and not isinstance(evidence, dict):
+        return "missing_evidence"
+    return None
+
+
+def validate_new_launch_payload(payload: dict[str, Any]) -> str | None:
+    extra = set(payload) - NEW_LAUNCH_PAYLOAD_KEYS
+    if extra:
+        return "payload_unknown"
+    prev = payload.get("previousLaunch")
+    if prev is not None and not isinstance(prev, str):
+        return "new_launch_payload"
+    return None
+
+
 def validate_config_payload(payload: dict[str, Any]) -> str | None:
     extra = set(payload) - CONFIG_PAYLOAD_KEYS
     if extra:
@@ -284,6 +312,14 @@ def validate_request_envelope(body: dict[str, Any], *, op: str | None = None) ->
     if op == "resume":
         if body.get("epic") is None:
             return "request_epic"
+    if op == "close":
+        if body.get("epic") is None:
+            return "request_epic"
+        if body.get("task") is None:
+            return "request_task"
+    if op == "new-launch":
+        if body.get("epic") is None:
+            return "request_epic"
     payload = body.get("payload")
     if not isinstance(payload, dict):
         return "request_payload"
@@ -303,6 +339,10 @@ def validate_request_envelope(body: dict[str, Any], *, op: str | None = None) ->
         return validate_step_complete_payload(payload)
     if op == "approve":
         return validate_approve_payload(payload)
+    if op == "close":
+        return validate_close_payload(payload)
+    if op == "new-launch":
+        return validate_new_launch_payload(payload)
     return None
 
 

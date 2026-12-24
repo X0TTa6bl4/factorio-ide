@@ -21,8 +21,10 @@ from workflow_v2.envelope import (  # noqa: E402
 from workflow_v2.json_strict import JsonStrictError  # noqa: E402
 from workflow_v2.operations import (  # noqa: E402
     handle_approve_op,
+    handle_close_op,
     handle_config,
     handle_create_op,
+    handle_new_launch_op,
     handle_next_op,
     handle_resume_op,
     handle_step_complete_op,
@@ -32,7 +34,18 @@ from workflow_v2.operations import (  # noqa: E402
 from workflow_v2.repo import WorkflowRootError, find_workflow_root  # noqa: E402
 
 KNOWN_OPS = frozenset(
-    {"approve", "config", "create", "next", "resume", "step-complete", "step-start", "validate"}
+    {
+        "approve",
+        "close",
+        "config",
+        "create",
+        "new-launch",
+        "next",
+        "resume",
+        "step-complete",
+        "step-start",
+        "validate",
+    }
 )
 
 
@@ -166,6 +179,31 @@ def main(argv: list[str] | None = None) -> None:
                 actor=actor,
                 epic_id=epic_id if isinstance(epic_id, str) else None,
                 task_id=task_id if isinstance(task_id, str) else None,
+                request_id=request_id,
+                expected_seq=expected_seq if isinstance(expected_seq, int) else None,
+                payload=payload,
+            )
+        )
+
+    if op == "close":
+        emit_response(
+            handle_close_op(
+                root,
+                actor=actor,
+                epic_id=epic_id if isinstance(epic_id, str) else None,
+                task_id=task_id if isinstance(task_id, str) else None,
+                request_id=request_id,
+                expected_seq=expected_seq if isinstance(expected_seq, int) else None,
+                payload=payload,
+            )
+        )
+
+    if op == "new-launch":
+        emit_response(
+            handle_new_launch_op(
+                root,
+                actor=actor,
+                epic_id=epic_id if isinstance(epic_id, str) else None,
                 request_id=request_id,
                 expected_seq=expected_seq if isinstance(expected_seq, int) else None,
                 payload=payload,
