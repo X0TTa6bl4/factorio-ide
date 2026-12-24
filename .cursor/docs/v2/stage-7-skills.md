@@ -34,9 +34,9 @@
 | work-orchestrator-ru и testing-ru | 726 + 1 794 = 2 520 | Для повтора нужны свой этап, применимый уровень и правила запуска |
 | review.md | 1 249 | Содержит правила обоих этапов. Ревьюер читает применимую часть |
 | task-workflow-ru, quality.md, skills-and-tests.md и composer-package.md | 831 + 1 194 + 1 226 + 308 = 3 559 | Преимущественно материал автора и проверяющего постановки |
-| [Корень 0009](../../tasks/0023-epic-_-architecture-migration/0009-task-_-background-analysis/0000-background-analysis.md) и [общий TESTS](../../tasks/0023-epic-_-architecture-migration/0009-task-_-background-analysis/0500-tests.md) | 2 539 + 5 523 = 8 062 | Без исходников, журналов, остальных шагов и инструкций |
-| [Шаг 0600](../../tasks/0023-epic-_-architecture-migration/0009-task-_-background-analysis/0600-autosave.md) | 809 | Короткий шаг всё равно зависит от общего плана |
-| [17 сводок общего TESTS](../../tasks/0023-epic-_-architecture-migration/0009-task-_-background-analysis/media/0000/tests/reviews/) | 9 841, последняя 375 | Полная история существенно длиннее одной сводки. Последней недостаточно при нескольких открытых ID |
+| Корень 0009 (V1 `2dea0f6:.cursor/tasks/0023-epic-_-architecture-migration/0009-task-_-background-analysis/0000-background-analysis.md`) и общий TESTS (V1 `2dea0f6:.cursor/tasks/0023-epic-_-architecture-migration/0009-task-_-background-analysis/0500-tests.md`) | 2 539 + 5 523 = 8 062 | Без исходников, журналов, остальных шагов и инструкций |
+| Шаг 0600 (V1 `2dea0f6:.cursor/tasks/0023-epic-_-architecture-migration/0009-task-_-background-analysis/0600-autosave.md`) | 809 | Короткий шаг всё равно зависит от общего плана |
+| 17 сводок общего TESTS (V1 `2dea0f6:.cursor/tasks/0023-epic-_-architecture-migration/0009-task-_-background-analysis/media/0000/tests/reviews`) | 9 841, последняя 375 | Полная история существенно длиннее одной сводки. Последней недостаточно при нескольких открытых ID |
 
 По [правилам подготовки](../../skills/task-workflow-ru/reference/composer-package.md) исполнитель должен начинать без чтения будущих шагов. Это совместимо с чтением всего TESTS, если там уже есть условия, ожидаемые результаты, наблюдатели и зависимости. Условия, оставленные только в будущем шаге, вынуждают открывать всю задачу или рисковать пропуском.
 

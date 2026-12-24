@@ -15,14 +15,14 @@ export const GOOD_GUARD_INPUT = {
   writePathSnapshot: {
     hostHistoricalMedia: [
       {
-        path: ".cursor/tasks/0023-epic-_-architecture-migration/0001-task-_-pilot-baseline/media/discovery-executable.json",
+        path: "test/fixtures/runner-acceptance/baseline/discovery-executable.json",
         sha256: "frozen-snapshot-sha",
         mtimeMs: 1_000_000,
       },
     ],
     hostHistoricalMediaLive: [
       {
-        path: ".cursor/tasks/0023-epic-_-architecture-migration/0001-task-_-pilot-baseline/media/discovery-executable.json",
+        path: "test/fixtures/runner-acceptance/baseline/discovery-executable.json",
         sha256: "frozen-snapshot-sha",
         mtimeMs: 1_000_000,
       },

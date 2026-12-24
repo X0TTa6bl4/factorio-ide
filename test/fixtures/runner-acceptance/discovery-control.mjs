@@ -5,7 +5,7 @@ import {
   multisetAlignsForNonTemplates,
   registryCaseTitles,
   unexplainedExecutableGaps,
-} from "../../../.cursor/tasks/0023-epic-_-architecture-migration/0001-task-_-pilot-baseline/media/discovery-alignment.mjs";
+} from "./baseline/discovery-alignment.mjs";
 import { GOOD_DISCOVERY_INPUT } from "./discovery-input.mjs";
 
 function listDuplicates(paths) {

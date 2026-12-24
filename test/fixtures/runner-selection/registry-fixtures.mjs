@@ -12,9 +12,9 @@ export const CONSUMER_A = "test/fixtures/runner-selection/consumer-a.test.mjs";
 export const CONSUMER_B = "test/fixtures/runner-selection/consumer-b.test.mjs";
 export const STRANGER = "test/fixtures/runner-selection/stranger.test.mjs";
 
-export const PRODUCER_SRC = "src/fixtures/runner-selection/producer.mjs";
-export const SHARED_DEP = "src/fixtures/runner-selection/shared.mjs";
-export const ABSENT_CHANGED = "src/fixtures/runner-selection/absent.js";
+export const PRODUCER_SRC = "test/fixtures/runner-selection/producer.mjs";
+export const SHARED_DEP = "test/fixtures/runner-selection/shared.mjs";
+export const ABSENT_CHANGED = "test/fixtures/runner-selection/absent.js";
 
 export const UNREGISTERED_TEST = "test/fixtures/runner-selection/unregistered.test.mjs";
 
