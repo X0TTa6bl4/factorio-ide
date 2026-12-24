@@ -1,0 +1,45 @@
+{
+  "status": "GREEN",
+  "selection": "P(08)",
+  "attempt": 1,
+  "stage": "IMPLEMENTATION",
+  "tests": 6,
+  "passed": 6,
+  "failed": 0,
+  "skipped": 0,
+  "cancelled": 0,
+  "subtests": 22,
+  "sensitivityPass": 3,
+  "log": ".cursor/tasks/0024-epic-_-development-workflow/0008-task-_-reviews/media/0000/implementation/runs/p08-green/p08.log",
+  "command": "P(08); P(04); P(05)",
+  "timeoutSeconds": 180,
+  "durationSeconds": 7,
+  "exitCode": 0,
+  "outcome": "GREEN",
+  "manifestSha256": "0f2930095316dce92b5d798e90b7b59570b6ee1c0e61bccd9d44b3471de3610f",
+  "modules": [
+    ".cursor/scripts/workflow_v2/review.py",
+    ".cursor/scripts/workflow_v2/evidence.py",
+    ".cursor/scripts/workflow_v2/assignments.py",
+    ".cursor/scripts/workflow_v2/journal_ops.py",
+    ".cursor/scripts/workflow_v2/envelope.py",
+    ".cursor/scripts/workflow_v2/operations.py",
+    ".cursor/scripts/lib/reviews.py"
+  ],
+  "regression": {
+    "P04": "GREEN",
+    "P05": "GREEN"
+  },
+  "steps": {
+    "0200": {
+      "runId": "p08-0200",
+      "log": ".cursor/tasks/0024-epic-_-development-workflow/0008-task-_-reviews/media/0200/implementation/runs/p08-0200/p08.log",
+      "durationSeconds": 1
+    },
+    "0300": {
+      "runId": "p08-0300",
+      "log": ".cursor/tasks/0024-epic-_-development-workflow/0008-task-_-reviews/media/0300/implementation/runs/p08-0300/p08.log",
+      "durationSeconds": 1
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "profile": "P(08)",
+  "attempt": 1,
+  "command": "PYTHONPATH=.cursor/scripts/tests python3 -B -m unittest discover -s .cursor/scripts/tests -p 'test_w08.py' -v",
+  "timeoutSeconds": 180,
+  "durationSeconds": 1,
+  "exitCode": 1,
+  "outcome": "RED",
+  "tests": 6,
+  "passed": 3,
+  "failed": 3,
+  "redReason": "workflow_v2.review отсутствует (W08-01-a); test_W08_01 b/c/x требуют порт",
+  "sensitivityPass": 3,
+  "log": ".cursor/tasks/0024-epic-_-development-workflow/0008-task-_-reviews/media/0000/tests/runs/0100/1-p08/p08.log"
+}

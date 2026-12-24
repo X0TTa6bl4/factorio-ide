@@ -1,0 +1,108 @@
+{
+  "first": {
+    "schema": 1,
+    "task": "0008",
+    "phase": "IMPLEMENTATION",
+    "launch": "L1",
+    "assignment": "B-1",
+    "executorId": "composer-2.5",
+    "reviewerId": "grok",
+    "attempt": 1,
+    "reviewIndex": 1,
+    "revision": "impl-r1",
+    "base": "impl-r0",
+    "previous": null,
+    "verdict": "CHANGES_REQUIRED",
+    "filesChecked": ["review.py"],
+    "omitted": [],
+    "criteria": ["AC-02"],
+    "cases": ["W08-02-a"],
+    "counts": {"BLOCKER": 2, "MAJOR": 0, "MINOR": 1, "SUGGESTION": 0},
+    "findings": [
+      {
+        "id": "F-a",
+        "severity": "BLOCKER",
+        "origin": "INITIAL",
+        "requirement": "WF-07",
+        "location": "review.py:10",
+        "state": "OPEN"
+      },
+      {
+        "id": "F-b",
+        "severity": "BLOCKER",
+        "origin": "INITIAL",
+        "requirement": "WF-07",
+        "location": "review.py:40",
+        "state": "OPEN"
+      },
+      {
+        "id": "F-minor",
+        "severity": "MINOR",
+        "origin": "INITIAL",
+        "requirement": "WF-07",
+        "location": "review.py:99",
+        "state": "OPEN"
+      }
+    ]
+  },
+  "repeat": {
+    "schema": 1,
+    "task": "0008",
+    "phase": "IMPLEMENTATION",
+    "launch": "L1",
+    "assignment": "B-2",
+    "executorId": "composer-2.5",
+    "reviewerId": "grok",
+    "attempt": 2,
+    "reviewIndex": 2,
+    "revision": "impl-r2",
+    "base": "impl-r1",
+    "previous": 1,
+    "verdict": "CHANGES_REQUIRED",
+    "filesChecked": ["review.py"],
+    "omitted": [],
+    "criteria": ["AC-02"],
+    "cases": ["W08-02-b", "W08-02-x"],
+    "counts": {"BLOCKER": 2, "MAJOR": 0, "MINOR": 0, "SUGGESTION": 0},
+    "findings": [
+      {
+        "id": "F-a",
+        "severity": "BLOCKER",
+        "origin": "REGRESSION",
+        "requirement": "WF-07",
+        "location": "review.py:10",
+        "state": "OPEN",
+        "previousId": "F-a"
+      },
+      {
+        "id": "F-b",
+        "severity": "BLOCKER",
+        "origin": "REGRESSION",
+        "requirement": "WF-07",
+        "location": "review.py:40",
+        "state": "OPEN",
+        "previousId": "F-b"
+      },
+      {
+        "id": "F-missed",
+        "severity": "BLOCKER",
+        "origin": "MISSED",
+        "requirement": "WF-07",
+        "location": "review.py:80",
+        "state": "OPEN",
+        "missedProof": {
+          "priorRevision": "impl-r0",
+          "defectAvailable": true
+        }
+      }
+    ]
+  },
+  "missed_unconfirmed": {
+    "id": "F-fake",
+    "severity": "BLOCKER",
+    "origin": "MISSED",
+    "requirement": "WF-07",
+    "location": "review.py:1",
+    "state": "OPEN"
+  }
+}

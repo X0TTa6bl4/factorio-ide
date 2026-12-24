@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "task": "0008",
+  "phase": "TESTS",
+  "launch": "L1",
+  "assignment": "A-2",
+  "executorId": "composer-2.5",
+  "reviewerId": "grok",
+  "attempt": 1,
+  "reviewIndex": 2,
+  "revision": "rev-changes-1",
+  "base": "rev-pass-0",
+  "previous": 1,
+  "verdict": "CHANGES_REQUIRED",
+  "relatedChecksComplete": true,
+  "filesChecked": [
+    ".cursor/scripts/workflow_v2/envelope.py"
+  ],
+  "omitted": [],
+  "criteria": ["AC-01"],
+  "cases": ["W08-01-b"],
+  "counts": {"BLOCKER": 1, "MAJOR": 0, "MINOR": 0, "SUGGESTION": 0},
+  "findings": [
+    {
+      "id": "F-block-1",
+      "severity": "BLOCKER",
+      "origin": "INITIAL",
+      "requirement": "WF-07",
+      "location": "envelope.py:10",
+      "state": "OPEN",
+      "correction": "fix bool envelope field"
+    }
+  ]
+}

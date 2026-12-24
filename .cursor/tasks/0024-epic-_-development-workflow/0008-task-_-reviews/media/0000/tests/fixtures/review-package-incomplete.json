@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "task": "0008",
+  "phase": "TESTS",
+  "launch": "L1",
+  "revision": "rev-incomplete",
+  "criteria": ["AC-01"],
+  "cases": ["W08-01-a"]
+}

@@ -1,0 +1,152 @@
+test_W08_01 (test_w08.WorkflowW08Tests) ... SUBTEST W08-01-a
+SUBTEST W08-01-b
+SUBTEST W08-01-c
+SUBTEST W08-01-x
+test_W08_01_sensitivity (test_w08.WorkflowW08Tests) ... ok
+test_W08_02 (test_w08.WorkflowW08Tests) ... SUBTEST W08-02-a
+SUBTEST W08-02-b
+SUBTEST W08-02-c
+SUBTEST W08-02-d
+SUBTEST W08-02-e
+SUBTEST W08-02-x
+test_W08_02_sensitivity (test_w08.WorkflowW08Tests) ... ok
+test_W08_03 (test_w08.WorkflowW08Tests) ... SUBTEST W08-03-a
+SUBTEST W08-03-b
+SUBTEST W08-03-c
+SUBTEST W08-03-d
+SUBTEST W08-03-e
+SUBTEST W08-03-x
+test_W08_03_sensitivity (test_w08.WorkflowW08Tests) ... ok
+
+======================================================================
+FAIL: test_W08_01 (test_w08.WorkflowW08Tests) [W08-01-a]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w08.py", line 52, in test_W08_01
+    self.fail("RED: workflow_v2.review отсутствует — ожидаемый дефект до IMPLEMENTATION")
+AssertionError: RED: workflow_v2.review отсутствует — ожидаемый дефект до IMPLEMENTATION
+
+======================================================================
+FAIL: test_W08_01 (test_w08.WorkflowW08Tests) [W08-01-b]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w08.py", line 63, in test_W08_01
+    port = import_review_port() or self.fail("review port required")
+AssertionError: review port required
+
+======================================================================
+FAIL: test_W08_01 (test_w08.WorkflowW08Tests) [W08-01-c]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w08.py", line 71, in test_W08_01
+    port = import_review_port() or self.fail("review port required")
+AssertionError: review port required
+
+======================================================================
+FAIL: test_W08_01 (test_w08.WorkflowW08Tests) [W08-01-x]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w08.py", line 85, in test_W08_01
+    port = import_review_port() or self.fail("review port required")
+AssertionError: review port required
+
+======================================================================
+FAIL: test_W08_02 (test_w08.WorkflowW08Tests) [W08-02-a]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w08.py", line 118, in test_W08_02
+    port = port or self.fail("review port required")
+AssertionError: review port required
+
+======================================================================
+FAIL: test_W08_02 (test_w08.WorkflowW08Tests) [W08-02-b]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w08.py", line 126, in test_W08_02
+    port = import_review_port() or self.fail("review port required")
+AssertionError: review port required
+
+======================================================================
+FAIL: test_W08_02 (test_w08.WorkflowW08Tests) [W08-02-c]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w08.py", line 135, in test_W08_02
+    port = import_review_port() or self.fail("review port required")
+AssertionError: review port required
+
+======================================================================
+FAIL: test_W08_02 (test_w08.WorkflowW08Tests) [W08-02-d]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w08.py", line 156, in test_W08_02
+    port = import_review_port() or self.fail("review port required")
+AssertionError: review port required
+
+======================================================================
+FAIL: test_W08_02 (test_w08.WorkflowW08Tests) [W08-02-e]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w08.py", line 177, in test_W08_02
+    port = import_review_port() or self.fail("review port required")
+AssertionError: review port required
+
+======================================================================
+FAIL: test_W08_02 (test_w08.WorkflowW08Tests) [W08-02-x]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w08.py", line 184, in test_W08_02
+    port = import_review_port() or self.fail("review port required")
+AssertionError: review port required
+
+======================================================================
+FAIL: test_W08_03 (test_w08.WorkflowW08Tests) [W08-03-a]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w08.py", line 205, in test_W08_03
+    port = port or self.fail("review port required")
+AssertionError: review port required
+
+======================================================================
+FAIL: test_W08_03 (test_w08.WorkflowW08Tests) [W08-03-b]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w08.py", line 212, in test_W08_03
+    port = import_review_port() or self.fail("review port required")
+AssertionError: review port required
+
+======================================================================
+FAIL: test_W08_03 (test_w08.WorkflowW08Tests) [W08-03-c]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w08.py", line 221, in test_W08_03
+    port = import_review_port() or self.fail("review port required")
+AssertionError: review port required
+
+======================================================================
+FAIL: test_W08_03 (test_w08.WorkflowW08Tests) [W08-03-d]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w08.py", line 231, in test_W08_03
+    port = import_review_port() or self.fail("review port required")
+AssertionError: review port required
+
+======================================================================
+FAIL: test_W08_03 (test_w08.WorkflowW08Tests) [W08-03-e]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w08.py", line 240, in test_W08_03
+    port = import_review_port() or self.fail("review port required")
+AssertionError: review port required
+
+======================================================================
+FAIL: test_W08_03 (test_w08.WorkflowW08Tests) [W08-03-x]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w08.py", line 252, in test_W08_03
+    port = import_review_port() or self.fail("review port required")
+AssertionError: review port required
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.002s
+
+FAILED (failures=16)

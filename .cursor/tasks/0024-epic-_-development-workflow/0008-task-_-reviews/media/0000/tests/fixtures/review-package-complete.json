@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "task": "0008",
+  "phase": "TESTS",
+  "launch": "L1",
+  "revision": "rev-pass-1",
+  "verifiedRevision": "rev-pass-1",
+  "previewDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "previewFiles": [
+    ".cursor/scripts/tests/test_w08.py",
+    ".cursor/scripts/tests/w08_support.py"
+  ],
+  "mandatoryFiles": [
+    ".cursor/scripts/workflow_v2/envelope.py",
+    ".cursor/scripts/workflow_v2/operations.py",
+    ".cursor/scripts/workflow.py"
+  ],
+  "criteria": ["AC-01", "AC-02"],
+  "cases": ["W08-01-a", "W08-02-a"],
+  "resultsDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "baseRevision": "rev-pass-0"
+}

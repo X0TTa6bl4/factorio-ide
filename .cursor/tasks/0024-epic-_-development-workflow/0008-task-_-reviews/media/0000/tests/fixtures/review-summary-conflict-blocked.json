@@ -1,0 +1,55 @@
+{
+  "conflict": {
+    "schema": 1,
+    "task": "0008",
+    "phase": "TESTS",
+    "launch": "L1",
+    "assignment": "A-3c1",
+    "executorId": "composer-2.5",
+    "reviewerId": "grok",
+    "attempt": 1,
+    "reviewIndex": 3,
+    "revision": "rev-conflict",
+    "base": "rev-pass-0",
+    "previous": null,
+    "verdict": "CONTRACT_CONFLICT",
+    "filesChecked": [".cursor/scripts/workflow_v2/envelope.py"],
+    "omitted": [],
+    "criteria": ["AC-01"],
+    "cases": ["W08-01-c"],
+    "counts": {"BLOCKER": 1, "MAJOR": 0, "MINOR": 0, "SUGGESTION": 0},
+    "findings": [
+      {
+        "id": "F-conflict",
+        "severity": "BLOCKER",
+        "origin": "CONTRACT_CHANGE",
+        "requirement": "WF-07",
+        "location": "envelope.py",
+        "state": "ESCALATED",
+        "conflictSources": ["stage-10-contract", "stage-7-workflow"]
+      }
+    ]
+  },
+  "blocked": {
+    "schema": 1,
+    "task": "0008",
+    "phase": "TESTS",
+    "launch": "L1",
+    "assignment": "A-3c2",
+    "executorId": "composer-2.5",
+    "reviewerId": "grok",
+    "attempt": 1,
+    "reviewIndex": 4,
+    "revision": "rev-blocked",
+    "base": "rev-pass-0",
+    "previous": null,
+    "verdict": "BLOCKED",
+    "filesChecked": [],
+    "omitted": [".cursor/scripts/workflow_v2/external-check.py"],
+    "criteria": ["AC-01"],
+    "cases": ["W08-01-c"],
+    "counts": {"BLOCKER": 0, "MAJOR": 0, "MINOR": 0, "SUGGESTION": 0},
+    "findings": [],
+    "externalBlocked": true
+  }
+}

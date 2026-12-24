@@ -1,0 +1,27 @@
+test_W08_01 (test_w08.WorkflowW08Tests) ... SUBTEST W08-01-a
+SUBTEST W08-01-b
+SUBTEST W08-01-c
+SUBTEST W08-01-x
+ok
+test_W08_01_sensitivity (test_w08.WorkflowW08Tests) ... ok
+test_W08_02 (test_w08.WorkflowW08Tests) ... SUBTEST W08-02-a
+SUBTEST W08-02-b
+SUBTEST W08-02-c
+SUBTEST W08-02-d
+SUBTEST W08-02-e
+SUBTEST W08-02-x
+ok
+test_W08_02_sensitivity (test_w08.WorkflowW08Tests) ... ok
+test_W08_03 (test_w08.WorkflowW08Tests) ... SUBTEST W08-03-a
+SUBTEST W08-03-b
+SUBTEST W08-03-c
+SUBTEST W08-03-d
+SUBTEST W08-03-e
+SUBTEST W08-03-x
+ok
+test_W08_03_sensitivity (test_w08.WorkflowW08Tests) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.266s
+
+OK
