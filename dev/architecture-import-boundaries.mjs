@@ -1,51 +1,10 @@
 /**
- * Исполняемая проверка графа импортов пилота (0023/0003/0100).
+ * Универсальная проверка графа импортов и изолированных контрольных образцов.
  */
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-
-const PILOT_JS_ENTRIES = [
-  "pages/configure/page.js",
-  "pages/configure/network-panel.js",
-  "pages/configure/editor-markup.js",
-  "pages/configure/project-tree.js",
-];
-
-const POLICY = {
-  publicEntries: [
-    "pages/configure/page.js",
-    "pages/configure/network-panel.js",
-    "pages/configure/editor-markup.js",
-    "pages/configure/project-tree.js",
-    "index.html",
-    "pages/configure/index.html",
-  ],
-  legacyExceptions: [
-    {
-      from: "ui/scripts/docs.js",
-      to: "pages/settings-screen.js",
-      owner: "docs-settings-bridge",
-      removal:
-        "после выноса parseSettingsHash в общий контракт без импорта UI из pages (второй потребитель или отдельный пакет настроек)",
-    },
-  ],
-  computedDynamicImports: [
-    {
-      file: "pages/configure/page.js",
-      note: "динамический доступ к движку через new URL и import() вне статического литерала",
-    },
-  ],
-};
-
-export function loadPilotImportPolicy() {
-  return {
-    publicEntries: [...POLICY.publicEntries],
-    legacyExceptions: POLICY.legacyExceptions.map((item) => ({ ...item })),
-    computedDynamicImports: POLICY.computedDynamicImports.map((item) => ({ ...item })),
-  };
-}
 
 function toRepoPath(root, absolutePath) {
   return path.relative(root, absolutePath).split(path.sep).join("/");
@@ -85,10 +44,6 @@ function resolveSpecifier(fromRepoPath, specifier, root) {
   const resolved = path.resolve(baseDir, specifier);
   if (!resolved.startsWith(root)) return null;
   return toRepoPath(root, resolved);
-}
-
-function isLegacyEdge(from, to, legacyExceptions) {
-  return legacyExceptions.some((item) => item.from === from && item.to === to);
 }
 
 function layerRole(repoPath) {
@@ -229,62 +184,6 @@ function analyzeSampleGraph(root, sampleAbsolute, overlayFiles) {
   };
 }
 
-function collectPilotFiles(root, overlayFiles) {
-  const files = new Set();
-  for (const entry of PILOT_JS_ENTRIES) files.add(entry);
-  files.add("ui/scripts/docs.js");
-
-  const queue = [...files];
-  while (queue.length > 0) {
-    const from = queue.pop();
-    const source = readModuleSource(root, from, overlayFiles);
-    const { static: staticSpecifiers } = parseSpecifiers(source);
-    for (const specifier of staticSpecifiers) {
-      const target = resolveSpecifier(from, specifier, root);
-      if (!target || !target.endsWith(".js") && !target.endsWith(".mjs")) continue;
-      if (!existsSync(path.join(root, target)) && overlayFiles?.[target] === undefined) continue;
-      if (files.has(target)) continue;
-      if (target.startsWith("pages/configure/") || target.startsWith("src/") || target.startsWith("pages/") || target.startsWith("ui/")) {
-        files.add(target);
-        queue.push(target);
-      }
-    }
-  }
-  return [...files];
-}
-
-function analyzePilotGraph(root, overlayFiles) {
-  const legacyExceptions = POLICY.legacyExceptions;
-  const filePaths = collectPilotFiles(root, overlayFiles);
-  const adjacency = buildAdjacency(root, filePaths, overlayFiles);
-  const violations = [];
-  const legacyApplied = [];
-
-  for (const from of filePaths) {
-    for (const edge of adjacency.get(from) ?? []) {
-      const to = edge.target;
-      if (isLegacyEdge(from, to, legacyExceptions)) {
-        legacyApplied.push({ from, to });
-        continue;
-      }
-      if (from.startsWith("ui/scripts/") && to.startsWith("pages/configure/")) {
-        violations.push({
-          rule: "ui-script-no-configure-page",
-          edge: { from, to },
-          chain: [from, to],
-        });
-      }
-    }
-  }
-
-  return {
-    ok: violations.length === 0,
-    violations,
-    cycles: [],
-    legacyApplied,
-  };
-}
-
 export function analyzeImportGraph(options = {}) {
   const root = options.root ?? process.cwd();
   const overlayFiles = options.overlayFiles ?? {};
@@ -297,7 +196,14 @@ export function analyzeImportGraph(options = {}) {
   }
 
   if (options.scope === "pilot") {
-    return analyzePilotGraph(root, overlayFiles);
+    return {
+      ok: false,
+      status: "FAIL",
+      reason: "режим pilot снят и больше не поддерживается",
+      violations: [],
+      cycles: [],
+      legacyApplied: [],
+    };
   }
 
   const productRoots = ["src", "pages"].filter((name) => existsSync(path.join(root, name)));

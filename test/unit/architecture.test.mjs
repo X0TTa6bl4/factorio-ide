@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
@@ -72,6 +74,45 @@ test("ARC-01.02 — Widget→Workspace, транзитивный реэкспо�
     sample: path.join(SAMPLE_ROOT, ALLOWED_DYNAMIC.sample),
   });
   assert.equal(allowedDynamic.ok, true, allowedDynamic.violations?.map((v) => v.rule).join("; "));
+});
+
+test("TC-07 — продуктовый граф без политики V2 даёт FAIL", (t) => {
+  const root = mkdtempSync(path.join(tmpdir(), "f-logic-arch-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  mkdirSync(path.join(root, "src"), { recursive: true });
+  writeFileSync(path.join(root, "src/index.js"), "export const ready = true;\n");
+  const report = analyzeImportGraph({ root });
+  assert.equal(report.status, "FAIL");
+  assert.equal(report.ok, false);
+  assert.match(report.reason, /политика V2/);
+});
+
+test("TC-08 — снятый режим pilot даёт отказ без чтения удалённых страниц", () => {
+  const report = analyzeImportGraph({ root: repoRoot, scope: "pilot" });
+  assert.equal(report.ok, false);
+  assert.equal(report.status, "FAIL");
+  assert.match(report.reason, /pilot/);
+  assert.doesNotMatch(JSON.stringify(report), /ENOENT|pages\/configure/);
+});
+
+test("TC-09 — overlayFiles обнаруживает запрещённую зависимость в корректном образце", (t) => {
+  const root = mkdtempSync(path.join(tmpdir(), "f-logic-overlay-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  mkdirSync(path.join(root, "sample/widget"), { recursive: true });
+  mkdirSync(path.join(root, "sample/workspace"), { recursive: true });
+  writeFileSync(path.join(root, "sample/widget/public.mjs"), "export const ready = true;\n");
+  writeFileSync(path.join(root, "sample/workspace/app.mjs"), "export const value = 1;\n");
+  const clean = analyzeImportGraph({ root, sample: path.join(root, "sample") });
+  assert.equal(clean.ok, true, clean.violations?.map((item) => item.rule).join("; "));
+  const report = analyzeImportGraph({
+    root,
+    sample: path.join(root, "sample"),
+    overlayFiles: {
+      "sample/widget/public.mjs": 'export { value } from "../workspace/app.mjs";\n',
+    },
+  });
+  assert.equal(report.ok, false);
+  assert.ok(report.violations.some((item) => item.rule === "widget-no-workspace"));
 });
 
 test("ARC-01.03 — цикл импортов на изолированном образце", () => {
