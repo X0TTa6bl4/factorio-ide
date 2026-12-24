@@ -10,6 +10,15 @@ const DISCOVERY_EXCLUDED_PREFIXES = ["test/fixtures/"];
 const DISCOVERY_EXCLUDED_BASENAMES = new Set(["fail.test.mjs"]);
 const EDITOR_TIMING_SERIES_GLOB = "test/browser/performance/editor-timing/";
 
+const PRODUCT_ROOTS = new Set([
+  "test/module",
+  "test/viewmodel",
+  "test/contract",
+  "test/ui-component",
+  "test/performance",
+  "test/e2e",
+]);
+
 function isDiscoveryExcluded(relativePath) {
   const posix = relativePath.split(path.sep).join("/");
   if (DISCOVERY_EXCLUDED_PREFIXES.some((prefix) => posix.startsWith(prefix))) return true;
@@ -17,6 +26,11 @@ function isDiscoveryExcluded(relativePath) {
   if (DISCOVERY_EXCLUDED_BASENAMES.has(base)) return true;
   if (posix.startsWith(EDITOR_TIMING_SERIES_GLOB)) return true;
   return false;
+}
+
+function isProductRoot(directory) {
+  const posix = directory.split(path.sep).join("/");
+  return [...PRODUCT_ROOTS].some((rootName) => posix === rootName || posix.startsWith(`${rootName}/`));
 }
 
 function discoverRootOrExit(directory, options = {}) {
@@ -41,12 +55,13 @@ function discoverRootOrExit(directory, options = {}) {
 }
 
 function testFiles(directory, options = {}) {
-  const absolute = discoverRootOrExit(directory, options);
+  const product = options.product ?? isProductRoot(directory);
+  const absolute = discoverRootOrExit(directory, { optionalAbsent: product || options.optionalAbsent });
   if (absolute === null) return [];
   const result = [];
   for (const entry of readdirSync(absolute, { withFileTypes: true })) {
     const relative = path.join(directory, entry.name);
-    if (entry.isDirectory()) result.push(...testFiles(relative));
+    if (entry.isDirectory()) result.push(...testFiles(relative, { product }));
     else if (entry.name.endsWith(".test.mjs") && !isDiscoveryExcluded(relative)) result.push(relative);
   }
   return result;
@@ -64,34 +79,50 @@ function run(args) {
   });
 }
 
-function runTests(directory, options = {}) {
-  const files = testFiles(directory);
+async function runTests(directory, options = {}) {
+  const product = options.product ?? isProductRoot(directory);
+  const files = testFiles(directory, { product });
   if (files.length === 0) {
-    console.error(`Нет тестов в ${directory}`);
-    return Promise.resolve(1);
+    if (product) {
+      console.log(`NOT_APPLICABLE: продуктовый уровень ${directory} ещё не реализован`);
+      return { code: 0, executed: 0 };
+    }
+    console.error(`FAIL: обязательный инфраструктурный уровень ${directory} пуст`);
+    return { code: 1, executed: 0 };
   }
   const prefix = options.playwrightSetup
     ? ["node", "--import=./test/browser/playwright-test-setup.mjs", "--test", "--test-reporter=spec"]
     : ["node", "--test", "--test-reporter=spec"];
-  return run([...prefix, ...files]);
+  const code = await run([...prefix, ...files]);
+  return { code, executed: files.length };
 }
 
-if (command === "test") {
-  let code = 0;
-  code ||= await runTests("test/unit");
-  code ||= await runTests("test/module");
-  code ||= await runTests("test/viewmodel");
-  code ||= await runTests("test/contract");
+function finishRun(results) {
+  const executed = results.reduce((sum, item) => sum + item.executed, 0);
+  const code = results.reduce((acc, item) => acc || item.code, 0);
+  if (executed === 0) {
+    console.error("FAIL: за обязательный прогон не выполнено ни одного теста");
+    process.exit(1);
+  }
   process.exit(code);
 }
 
+if (command === "test") {
+  const results = [];
+  results.push(await runTests("test/unit"));
+  results.push(await runTests("test/module", { product: true }));
+  results.push(await runTests("test/viewmodel", { product: true }));
+  results.push(await runTests("test/contract", { product: true }));
+  finishRun(results);
+}
+
 if (command === "test:browser") {
-  process.exit(await runTests("test/browser", { playwrightSetup: true }));
+  finishRun([await runTests("test/browser", { playwrightSetup: true })]);
 }
 
 if (command === "test:editor-timing") {
-  const extra = process.argv.slice(3);
-  process.exit(await run(["node", "test/browser/performance/editor-timing/run-editor-timing.mjs", ...extra]));
+  console.error("FAIL: набор test:editor-timing отсутствует");
+  process.exit(1);
 }
 
 if (command === "serve") {
@@ -117,19 +148,32 @@ if (command === "test:full") {
     "--include=dev/sample/**/*.js",
   ];
   if (existsSync(path.join(root, "src"))) include.push("--include=src/**/*.js");
+
+  function takeLevel(directory, product) {
+    const files = testFiles(directory, { product });
+    if (files.length === 0) {
+      if (product) {
+        console.log(`NOT_APPLICABLE: продуктовый уровень ${directory} ещё не реализован`);
+        return [];
+      }
+      console.error(`FAIL: обязательный инфраструктурный уровень ${directory} пуст`);
+      process.exit(1);
+    }
+    return files;
+  }
   const fullFiles = [
-    ...testFiles("test/unit"),
-    ...testFiles("test/browser"),
-    ...testFiles("test/module"),
-    ...testFiles("test/viewmodel"),
-    ...testFiles("test/contract"),
-    ...testFiles("test/ui-component"),
-    ...testFiles("test/integration"),
-    ...testFiles("test/e2e", { optionalAbsent: true }),
-    ...testFiles("test/performance"),
+    ...takeLevel("test/unit", false),
+    ...takeLevel("test/browser", false),
+    ...takeLevel("test/module", true),
+    ...takeLevel("test/viewmodel", true),
+    ...takeLevel("test/contract", true),
+    ...takeLevel("test/ui-component", true),
+    ...takeLevel("test/integration", false),
+    ...takeLevel("test/e2e", true),
+    ...takeLevel("test/performance", true),
   ];
   if (fullFiles.length === 0) {
-    console.error("Полный набор: нет тестовых файлов в обязательных корнях");
+    console.error("FAIL: за обязательный прогон не выполнено ни одного теста");
     process.exit(1);
   }
   const code = await run([

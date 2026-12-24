@@ -1,4 +1,4 @@
-import { parseSettingsHash } from "../../pages/settings-screen.js";
+import { parseSettingsHash } from "./settings-hash.js";
 
 /** Поведение библиотечного образца; не обращается к редактору или симулятору. */
 export function mountDocumentation(root) {

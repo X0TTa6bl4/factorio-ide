@@ -149,15 +149,17 @@ export function readCommandsPlanningFromSource(source, root = REPO_ROOT, registr
   );
 
   const fullBlock = source.match(/command === "test:full"[\s\S]*?process\.exit\(0\)/);
-  const fullUsesUnit = fullBlock ? commandsTreeWalk(fullBlock[0], "test/unit") : false;
-  const fullUsesBrowser = fullBlock ? commandsTreeWalk(fullBlock[0], "test/browser") : false;
+  const fullUsesUnit = fullBlock ? /takeLevel\("test\/unit"|testFiles\("test\/unit"\)/.test(fullBlock[0]) : false;
+  const fullUsesBrowser = fullBlock ? /takeLevel\("test\/browser"|testFiles\("test\/browser"\)/.test(fullBlock[0]) : false;
   const fullUsesC8 = /c8/.test(fullBlock?.[0] ?? "");
-  const fullUsesModuleTree = fullBlock ? /testFiles\("test\/module"\)/.test(fullBlock[0]) : false;
+  const fullUsesOtherLevels = fullBlock
+    ? /takeLevel\("test\/module"|testFiles\("test\/module"\)/.test(fullBlock[0])
+    : false;
 
   let commandsActualFull = [];
   if (fullUsesUnit) commandsActualFull.push(...walkDiscoveredTests(root, "test/unit"));
   if (fullUsesBrowser) commandsActualFull.push(...walkDiscoveredTests(root, "test/browser"));
-  if (fullUsesModuleTree) {
+  if (fullUsesOtherLevels) {
     for (const dir of [
       "test/module",
       "test/viewmodel",

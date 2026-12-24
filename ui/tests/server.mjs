@@ -4,7 +4,6 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const uiRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const workspaceRoot = path.resolve(uiRoot, "..");
 const types = {
   ".html": "text/html",
   ".css": "text/css",
@@ -14,15 +13,9 @@ const types = {
   ".md": "text/plain",
 };
 
-const srcRoot = path.join(workspaceRoot, "src");
-
 const routeTable = [
   { prefix: "/factorio-ide/ui/", base: uiRoot },
   { prefix: "/ui/", base: uiRoot },
-  { prefix: "/factorio-ide/src/", base: srcRoot },
-  { prefix: "/src/", base: srcRoot },
-  { prefix: "/factorio-ide/pages/", base: path.join(workspaceRoot, "pages") },
-  { prefix: "/pages/", base: path.join(workspaceRoot, "pages") },
 ];
 
 export function startServer({ host = "127.0.0.1", port = 0 } = {}) {

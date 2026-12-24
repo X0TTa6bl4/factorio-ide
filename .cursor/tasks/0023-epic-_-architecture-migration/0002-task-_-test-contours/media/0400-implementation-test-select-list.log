@@ -1,1 +1,0 @@
-{"files":[{"path":"test/integration/runner-acceptance.test.mjs","executionProfile":"default"},{"path":"test/integration/runner-browser.test.mjs","executionProfile":"default"},{"path":"test/integration/runner-cli.test.mjs","executionProfile":"default"},{"path":"test/unit/runner-selection.test.mjs","executionProfile":"default"}]}

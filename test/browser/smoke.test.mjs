@@ -22,8 +22,14 @@ test("headless Chromium исполняет ES-модуль и открывает
     await page.waitForFunction(() => document.querySelector("#status")?.textContent === "f-logic-smoke-ok");
     assert.equal(await page.locator("#status").textContent(), "f-logic-smoke-ok");
 
+    await page.goto(`http://127.0.0.1:${port}/`);
+    assert.match(await page.locator("h1").textContent(), /V2 ещё не собрано/);
+
     await page.goto(`http://127.0.0.1:${port}/ui/`);
     await page.waitForFunction(() => document.documentElement.dataset.uiReady === "true");
+    await page.waitForFunction(() => document.getElementById("network-connections-preview")?.dataset?.loaded === "true");
+    assert.equal(await page.locator("#network-connections-preview .fl-network-block[data-color='red']").count(), 1);
+    assert.equal(await page.locator("#network-connections-preview .fl-network-block[data-color='green']").count(), 1);
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

@@ -48,8 +48,11 @@ import {
   detectsOmittedFastLevel,
   detectsWrongProfileInFast,
   fastRegistryIncludesCoreLevels,
+  fastRegistryIncludesUnit,
+  isolatedPlanningEntries,
   rejectsFixturePathInFast,
 } from "../fixtures/runner-acceptance/suite-planning-control.mjs";
+import { EXPECTED_CLEANED_SUITE } from "../fixtures/runner-acceptance/expected-cleaned-suite.mjs";
 import {
   assessTinySuiteExecution,
   declaredTestNames,
@@ -82,7 +85,7 @@ import {
 } from "../fixtures/runner-acceptance/e2e-discovery.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const TINY_SUITE_FILES = ["test/unit/smoke.test.mjs", "test/module/workspace.test.mjs"];
+const TINY_SUITE_FILES = ["test/unit/smoke.test.mjs", "test/unit/architecture.test.mjs"];
 
 function tinySuiteFiles() {
   return TINY_SUITE_FILES.map((filePath) => ({
@@ -196,11 +199,12 @@ test("RUN-F4 — полный набор без фикстур", async () => {
   );
   assert.equal(detectsDuplicateInPlannedList(discovered), false);
   assert.equal(rejectsFixturePathInFast(entries), true);
-  assert.equal(detectsOmittedFastLevel(cloneEntries, repoRoot), true);
-  assert.equal(detectsWrongProfileInFast(cloneEntries, repoRoot), true);
-  assert.equal(detectsFixtureInFastSuite(cloneEntries, repoRoot), true);
-  assert.equal(detectsDuplicateInFastPlanning(cloneEntries, repoRoot), true);
-  assert.equal(detectsMissingFromDiscovery(cloneEntries, repoRoot), true);
+  assert.equal(detectsOmittedFastLevel(), true);
+  assert.equal(detectsWrongProfileInFast(), true);
+  assert.equal(detectsFixtureInFastSuite(), true);
+  assert.equal(detectsDuplicateInFastPlanning(), true);
+  assert.equal(detectsMissingFromDiscovery(), true);
+  assert.deepEqual(discovered, EXPECTED_CLEANED_SUITE, "обнаруженный состав совпадает с независимым перечнем");
 
   assert.equal(
     fastPlanningMatchesIndependent({
@@ -209,22 +213,22 @@ test("RUN-F4 — полный набор без фикстур", async () => {
       root: repoRoot,
     }),
     true,
-    "unit+module+viewmodel+contract совпадают с реестром",
+    "пустые продуктовые уровни не добавляют файлов к быстрому набору",
   );
   assert.equal(
     fastPlanningMatchesIndependent({
       commandsSource: SNIPPET_FAST_UNIT_ONLY,
-      registryEntries: entries,
-      root: repoRoot,
+      registryEntries: isolatedPlanningEntries(),
+      root: path.join(repoRoot, "test/fixtures/runner-acceptance/planning-tree"),
     }),
     false,
-    "только test/unit расходится с быстрым реестром",
+    "только test/unit расходится с изолированным быстрым реестром",
   );
   assert.equal(
     fastPlanningMatchesIndependent({
       commandsSource: SNIPPET_FAST_TOKEN_COMMENT_UNIT_ONLY,
-      registryEntries: entries,
-      root: repoRoot,
+      registryEntries: isolatedPlanningEntries(),
+      root: path.join(repoRoot, "test/fixtures/runner-acceptance/planning-tree"),
     }),
     false,
     "комментарий suite:fast не подменяет фактический runTests unit",
@@ -232,7 +236,13 @@ test("RUN-F4 — полный набор без фикстур", async () => {
 
   const planning = compareSuitePlanning({ registryEntries: entries, root: repoRoot });
   assert.equal(planning.nonUnitBrowserCount, walkedNonUnitBrowser, "сверка числа с обходом");
-  assert.ok(fastRegistryIncludesCoreLevels(planning.independentFast));
+  assert.ok(fastRegistryIncludesUnit(planning.independentFast));
+  const isolatedPlanning = compareSuitePlanning({
+    registryEntries: isolatedPlanningEntries(),
+    root: path.join(repoRoot, "test/fixtures/runner-acceptance/planning-tree"),
+    commandsSource: SNIPPET_FAST_ALL_NODE_ROOTS,
+  });
+  assert.ok(fastRegistryIncludesCoreLevels(isolatedPlanning.independentFast));
   assert.equal(
     detectsDuplicateInPlannedList(planning.commands.fullPlannedBeforeDedup),
     false,
@@ -254,19 +264,19 @@ test("RUN-F4 — полный набор без фикстур", async () => {
 
   const files = tinySuiteFiles();
   const smokePath = "test/unit/smoke.test.mjs";
-  const workspacePath = "test/module/workspace.test.mjs";
+  const architecturePath = "test/unit/architecture.test.mjs";
   const smokeName = "smoke-модуль возвращает маркер";
-  const workspaceName = "реестр 0002 — workspace.test.mjs зарегистрирован в области network-panel";
+  const architectureName = "продуктовый архитектурный граф отсутствует — NOT_APPLICABLE";
   assert.ok(files.find((file) => file.path === smokePath)?.names.includes(smokeName));
-  assert.ok(files.find((file) => file.path === workspacePath)?.names.includes(workspaceName));
+  assert.ok(files.find((file) => file.path === architecturePath)?.names.includes(architectureName));
   const anchors = [
     { path: smokePath, names: [smokeName] },
-    { path: workspacePath, names: [workspaceName] },
+    { path: architecturePath, names: [architectureName] },
   ];
   const accepted = assessTinySuiteExecution(
     [
       `✔ ${smokeName} (1.2ms)`,
-      `✔ ${workspaceName} (3ms)`,
+      `✔ ${architectureName} (3ms)`,
       "ℹ tests 2",
       "ℹ pass 2",
     ].join("\n"),
@@ -275,14 +285,14 @@ test("RUN-F4 — полный набор без фикстур", async () => {
   assert.equal(accepted.ok, true, accepted.reasons.join(", "));
   assert.deepEqual(formatTinySuiteJournal(accepted.rows), [
     `${smokePath}\t${smokeName}\tpass`,
-    `${workspacePath}\t${workspaceName}\tpass`,
+    `${architecturePath}\t${architectureName}\tpass`,
   ].join("\n"));
 
   const recursiveSkip = assessTinySuiteExecution(
     [
       "Warning: run() is being called recursively within a test file. skipping running files.",
       `✔ ${smokeName} (1ms)`,
-      `✔ ${workspaceName} (1ms)`,
+      `✔ ${architectureName} (1ms)`,
       "ℹ tests 2",
       "ℹ pass 2",
     ].join("\n"),
@@ -299,16 +309,16 @@ test("RUN-F4 — полный набор без фикстур", async () => {
   assert.ok(zeroTests.reasons.includes("tests-0"));
   assert.ok(zeroTests.reasons.includes("pass-0"));
   assert.ok(zeroTests.reasons.includes(`missing-pass:${smokePath}`));
-  assert.ok(zeroTests.reasons.includes(`missing-pass:${workspacePath}`));
+  assert.ok(zeroTests.reasons.includes(`missing-pass:${architecturePath}`));
 
-  const missingWorkspace = assessTinySuiteExecution(
+  const missingArchitecture = assessTinySuiteExecution(
     [`✔ ${smokeName} (1ms)`, "ℹ tests 1", "ℹ pass 1"].join("\n"),
     anchors,
   );
-  assert.equal(missingWorkspace.ok, false);
+  assert.equal(missingArchitecture.ok, false);
   assert.deepEqual(
-    missingWorkspace.reasons,
-    [`missing-pass:${workspacePath}`],
+    missingArchitecture.reasons,
+    [`missing-pass:${architecturePath}`],
   );
 
   const child = runTinySuiteCli();

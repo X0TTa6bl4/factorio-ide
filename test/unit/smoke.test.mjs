@@ -12,6 +12,9 @@ test("smoke-модуль возвращает маркер", () => {
 });
 
 test("статические страницы не требуют Node, Playwright и прикладного сервера", async () => {
+  const indexHtml = await readFile(path.join(root, "index.html"), "utf8");
+  assert.match(indexHtml, /V2 ещё не собрано/);
+  assert.doesNotMatch(indexHtml, /pages\/configure/);
   for (const relative of ["dev/smoke/index.html", "ui/index.html"]) {
     const html = await readFile(path.join(root, relative), "utf8");
     assert.match(html, /type="module"/);

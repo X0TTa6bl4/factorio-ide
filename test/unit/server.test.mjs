@@ -66,7 +66,7 @@ test("префикс GitHub Pages отдаёт те же файлы и не пр
   assert.equal(redirect.status, 308);
   assert.equal(redirect.location, "/factorio-ide/dev/smoke/");
   assert.equal((await request("/factorio-ide/%2e%2e/etc/passwd")).status, 403);
-  const posted = await request("/factorio-ide/pages/event/", "POST");
+  const posted = await request("/factorio-ide/ui/", "POST");
   assert.equal(posted.status, 405);
   assert.equal(posted.body, "Method Not Allowed");
 });

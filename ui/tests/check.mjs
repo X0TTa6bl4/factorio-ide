@@ -108,29 +108,24 @@ try {
     await ncPage.goto(`${base}${pathname}index.html#network-connections-preview`);
     await ncPage.waitForFunction(() => document.documentElement.dataset.uiReady === "true");
     await ncPage.waitForFunction(() => document.getElementById("network-connections-preview")?.dataset?.loaded === "true");
-    await ncPage.waitForFunction(() => window.__flNetworkCatalogTest?.ready === true);
     const prefix = pathname.includes("factorio") ? "factorio-" : "";
     for (const width of [390, 1440]) {
       await ncPage.setViewportSize({ width, height: 1000 });
       await checkStructure(ncPage);
+      assert.equal(await ncPage.locator("#network-connections-preview .fl-network-block[data-color='red']").count(), 1);
+      assert.equal(await ncPage.locator("#network-connections-preview .fl-network-block[data-color='green']").count(), 1);
+      assert.equal(await ncPage.locator("#network-connections-preview .fl-live-signals__value").first().textContent(), "3");
+      assert.equal(await ncPage.locator("#network-connections-preview .fl-live-signals__sources dd").textContent(), "+2");
       report.push(`${pathname}index.html#network-connections-preview @ ${width}: layout OK`);
       await ncPage.screenshot({ path: `${output}/${prefix}network-connections-${width}.png`, fullPage: true });
       if (pathname.includes("factorio")) await checkAxe(ncPage, `${prefix}network-connections-${width}`);
     }
-    const fixtureBtn = ncPage.locator('#network-connections-preview [data-network-catalog-fixture="empty"]');
-    await fixtureBtn.focus();
-    await ncPage.keyboard.press("Enter");
-    await ncPage.waitForFunction(() => window.__flNetworkCatalogTest?.readProbe?.()?.fixtureName === "empty");
     const linksSummary = ncPage.locator("#network-connections-preview details.fl-network-block__links summary").first();
-    if (await linksSummary.count()) {
-      await linksSummary.focus();
-      await ncPage.keyboard.press("Enter");
-    }
+    await linksSummary.focus();
+    await ncPage.keyboard.press("Enter");
     const signalToggle = ncPage.locator("#network-connections-preview [data-signal-disclosure]").first();
-    if (await signalToggle.count()) {
-      await signalToggle.focus();
-      await ncPage.keyboard.press("Enter");
-    }
+    await signalToggle.focus();
+    await ncPage.keyboard.press("Enter");
     report.push(`${pathname}index.html#network-connections-preview: keyboard OK`);
     assert.deepEqual(errors, []);
     await ncPage.close();

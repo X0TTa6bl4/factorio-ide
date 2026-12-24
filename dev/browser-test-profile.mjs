@@ -1,13 +1,10 @@
 /**
- * Явные браузерные профили раннера (0023/0002/0300).
- * Legacy preload test:browser / test:full — отдельный путь.
+ * Явные браузерные профили раннера.
  */
 
 import { createRequire } from "node:module";
-import { fastAnalysisInitScript } from "../test/browser/fast-analysis-hooks.mjs";
 
 const require = createRequire(process.env.F_LOGIC_DEV_PACKAGE ?? "/opt/f-logic-dev/package.json");
-export { fastAnalysisInitScript };
 
 /** @typedef {'fast-mock' | 'production'} RunnerBrowserProfile */
 
@@ -16,6 +13,16 @@ export const PROFILE_PRODUCTION = "production";
 
 /** Ключ опции Playwright `browser.newContext` — один init-скрипт профиля до загрузки. */
 export const RUNNER_BROWSER_PROFILE_OPTION = "flBrowserProfile";
+
+export function fastProfileInitScript() {
+  window.__flRunnerProfile = "fast-mock";
+}
+
+export function productionInitScript() {
+  return () => {
+    window.__flRunnerProfile = "production";
+  };
+}
 
 /**
  * @param {Record<string, unknown> | undefined} options
@@ -30,27 +37,15 @@ export function resolveBrowserContextProfile(options) {
   return { profile, contextOptions };
 }
 
-/** Файлы, которые пока остаются на глобальном preload (снимает 0011). */
-export const LEGACY_GLOBAL_PRELOAD_PATHS = new Set([
-  // Пусто: все browser-тесты пока на legacy preload через playwright-test-setup.
-  // Новые integration/RUN-04 используют createRunnerBrowserContext без патча chromium.
-]);
-
-export function productionInitScript() {
-  return () => {
-    window.__topologyDebounceMs = 1000;
-    delete window.__configAnalysisNoWorker;
-  };
-}
+export const LEGACY_GLOBAL_PRELOAD_PATHS = new Set([]);
 
 export function initScriptSourceForProfile(profile) {
-  if (profile === PROFILE_FAST_MOCK) return fastAnalysisInitScript;
+  if (profile === PROFILE_FAST_MOCK) return fastProfileInitScript;
   if (profile === PROFILE_PRODUCTION) return productionInitScript();
   throw new Error(`Неизвестный браузерный профиль: ${profile}`);
 }
 
 /**
- * Патч chromium для legacy test:browser / test:full (прежнее поведение).
  * @param {import('playwright').ChromiumBrowser} chromium
  */
 export function applyLegacyPlaywrightPreload(chromium, { timeoutMs = 120_000 } = {}) {

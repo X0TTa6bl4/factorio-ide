@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 
 const DISCOVERY_EXCLUDED_PREFIXES = ["test/fixtures/"];
@@ -22,7 +22,7 @@ const LEVEL_BY_DIR = {
   integration: "integration",
   e2e: "e2e",
   performance: "performance",
-  browser: "contract",
+  browser: "browser",
 };
 
 function walkTests(directory, root) {
@@ -40,19 +40,8 @@ function walkTests(directory, root) {
   return found;
 }
 
-const BROWSER_PROFILE_TESTS = new Set([
-  "test/integration/analysis-draft.test.mjs",
-  "test/integration/analysis-ready.test.mjs",
-  "test/integration/analysis-worker.test.mjs",
-  "test/integration/navigation-browser.test.mjs",
-  "test/integration/network-catalog.test.mjs",
-  "test/ui-component/network-widget.test.mjs",
-]);
-
 function profileFor(relativePath) {
-  const posix = relativePath.split(path.sep).join("/");
   if (relativePath.startsWith("test/browser/")) return "browser";
-  if (BROWSER_PROFILE_TESTS.has(posix)) return "browser";
   if (relativePath.startsWith("test/performance/")) return "performance-smoke";
   return "default";
 }
@@ -63,74 +52,16 @@ function levelFor(relativePath) {
   return LEVEL_BY_DIR[parts[1]] ?? "integration";
 }
 
-const NETWORK_PANEL_TESTS = new Set([
-  "test/unit/architecture.test.mjs",
-  "test/unit/editor/editor-entry.test.mjs",
-  "test/module/workspace.test.mjs",
-  "test/module/analysis-controller.test.mjs",
-  "test/integration/analysis-recovery.test.mjs",
-  "test/integration/analysis-ready.test.mjs",
-  "test/integration/analysis-worker.test.mjs",
-  "test/contract/analysis-graph.test.mjs",
-  "test/contract/publication-keys.test.mjs",
-  "test/module/publications.test.mjs",
-  "test/module/navigation.test.mjs",
-  "test/contract/navigation-targets.test.mjs",
-  "test/integration/navigation-browser.test.mjs",
-  "test/performance/publication-budget.test.mjs",
-  "test/performance/projection-budget.test.mjs",
-  "test/unit/project/incremental-topology.test.mjs",
-  "test/viewmodel/network-viewmodel.test.mjs",
-  "test/contract/projection-schema.test.mjs",
-  "test/contract/projection-versions.test.mjs",
-  "test/ui-component/network-widget.test.mjs",
-  "test/integration/network-catalog.test.mjs",
-  "test/integration/analysis-draft.test.mjs",
-  "test/performance/analysis-budget.test.mjs",
-]);
-
-function areasFor(relativePosix) {
-  return NETWORK_PANEL_TESTS.has(relativePosix) ? ["network-panel"] : [];
+function areasFor() {
+  return [];
 }
-
-const CONFIGURE_PAGE_SRC = "pages/configure/page.js";
-
-const CONFIGURE_PAGE_PRODUCER = "test/browser/configure-page.test.mjs";
-
-const CONFIGURE_PAGE_CONTRACTS = [
-  "test/contract/analysis-graph.test.mjs",
-  "test/contract/publication-keys.test.mjs",
-  "test/contract/projection-schema.test.mjs",
-  "test/contract/projection-versions.test.mjs",
-  "test/contract/navigation-targets.test.mjs",
-];
-
-const CONFIGURE_PAGE_CONSUMERS = [
-  "test/unit/architecture.test.mjs",
-  "test/unit/editor/editor-entry.test.mjs",
-  "test/unit/project/incremental-topology.test.mjs",
-  "test/unit/analysis-worker-surfaces.test.mjs",
-  "test/module/workspace.test.mjs",
-  "test/module/analysis-controller.test.mjs",
-  "test/module/publications.test.mjs",
-  "test/module/navigation.test.mjs",
-  "test/viewmodel/network-viewmodel.test.mjs",
-  "test/integration/analysis-ready.test.mjs",
-  "test/integration/analysis-worker.test.mjs",
-  "test/integration/analysis-recovery.test.mjs",
-  "test/integration/navigation-browser.test.mjs",
-  "test/integration/network-catalog.test.mjs",
-  "test/ui-component/network-widget.test.mjs",
-  "test/performance/publication-budget.test.mjs",
-  "test/performance/projection-budget.test.mjs",
-];
 
 export function projectConfigureDependencyMap() {
   return {
-    [CONFIGURE_PAGE_SRC]: {
-      producer: CONFIGURE_PAGE_PRODUCER,
-      contracts: [...CONFIGURE_PAGE_CONTRACTS],
-      consumers: [...CONFIGURE_PAGE_CONSUMERS],
+    "ui/scripts/catalog.js": {
+      producer: "test/browser/smoke.test.mjs",
+      contracts: [],
+      consumers: ["test/unit/smoke.test.mjs"],
     },
   };
 }

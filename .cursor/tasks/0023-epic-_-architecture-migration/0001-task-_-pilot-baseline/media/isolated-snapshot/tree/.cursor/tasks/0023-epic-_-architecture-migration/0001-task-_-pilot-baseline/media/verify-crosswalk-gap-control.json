@@ -1,9 +1,0 @@
-{
-  "capturedAt": "2026-12-19T23:21:56.844Z",
-  "criterion": "BASE-03.02",
-  "consumerFile": "test/browser/performance/editor-timing/topology-debounce-timing.mjs",
-  "removedInventoryCase": "topology-debounce-timing.mjs",
-  "rowCount": 239,
-  "detectsGap": true,
-  "fullHasConsumer": true
-}

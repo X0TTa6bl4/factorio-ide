@@ -1,6 +1,0 @@
-Verdict: CHANGES_REQUIRED
-Executor: composer-2.5
-
-Задание: [0402-runner-evidence.md](../../../../0402-runner-evidence.md). Этап: IMPLEMENTATION. Индекс: 1. Вердикт: CHANGES_REQUIRED. Версия: manifest review 4, check ok, SHA256=9a7ae2e140061afdf50eb905e8b9161c2430d14532d82471e0b1a2b0d0231811. Объём: полное ревью, новый чат. Охват: RUN-F1–F4, регрессия случаев трёх файлов обязательного GREEN, границы dev/, неизменность манифеста. Предыдущей сводки IMPLEMENTATION нет. Доказательства: [id-results.json](../id-results.json), [combined-green.log](../combined-green.log). Diff: dev/runner-cli.mjs, dev/runner-test-registry.mjs, dev/commands.mjs. Манифест: [manifest.json](../../tests/manifest.json), код раннера в состав не входит.
-
-- FILTER-AREA — dev/runner-test-registry.mjs, NETWORK_PANEL_TESTS. Критерий: сохранить фильтры. Факт: в область network-panel добавлен test/unit/analysis-worker-surfaces.test.mjs; для RUN-F3 этот путь нужен в consumers карты pages/configure/page.js, а не в фильтре области, поэтому --area network-panel расширен. Первый шаг: удалить путь из NETWORK_PANEL_TESTS и оставить его в CONFIGURE_PAGE_CONSUMERS. Подтверждение: test:select --area network-panel --list без этого файла, RUN-F3 по --changed pages/configure/page.js по-прежнему его включает, обязательный GREEN трёх файлов снова 14 pass, манифест не менять.

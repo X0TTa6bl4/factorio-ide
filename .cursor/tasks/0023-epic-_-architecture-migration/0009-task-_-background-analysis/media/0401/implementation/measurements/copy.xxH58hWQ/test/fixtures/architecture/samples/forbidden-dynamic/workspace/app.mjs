@@ -1,1 +1,0 @@
-export default { sessionId: "dynamic-forbidden" };

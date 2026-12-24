@@ -2,7 +2,6 @@ import { mountWidgets } from "./widgets.js";
 import { mountCompact } from "./compact.js";
 import { mountDocumentation } from "./docs.js";
 import { mountDetailsMenu } from "./details-menu.js";
-import { mountNetworkCatalogStand } from "./network-catalog-stand.mjs";
 
 // Demo-only composition. Production pages can use these HTML fragments directly.
 const componentURL = new URL("../components/", import.meta.url);
@@ -244,7 +243,6 @@ if (results.some(result => result.status === "rejected")) {
   wireDemo();
   mountCompact(document);
   document.querySelectorAll("[data-docs]").forEach(mountDocumentation);
-  document.querySelectorAll("[data-network-catalog-stand]").forEach(mountNetworkCatalogStand);
   document.querySelectorAll("[data-signal-disclosure]").forEach(button => {
     if (button.closest(".fl-network-panel")) return;
     const row = document.getElementById(button.getAttribute("aria-controls"));

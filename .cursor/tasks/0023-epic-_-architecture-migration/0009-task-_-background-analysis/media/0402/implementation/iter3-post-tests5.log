@@ -1,7 +1,0 @@
-IMPLEMENTATION iter 3 — после TESTS review 5 (RUN-F4-EXEC)
-
-manifest check: status ok, review 5, count 21, sha256=d72ae3ddb1c40884b8215135c73ac12f2251ec8e5f1936d1bd4a55397f7b1e0c
-dev/: без изменений (правки iter 1–2: runner-cli, runner-test-registry, commands)
-mandatory GREEN: код 0, tests 14, pass 14, fail 0, duration_ms 1322.099584
-RUN-F4 child subprocess: RUN-F4 child journal в stdout; tests 13, pass 13; smoke + workspace pass; recursive skip нет
-журнал прогона: iter3-combined-green.log

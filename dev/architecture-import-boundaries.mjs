@@ -300,8 +300,22 @@ export function analyzeImportGraph(options = {}) {
     return analyzePilotGraph(root, overlayFiles);
   }
 
+  const productRoots = ["src", "pages"].filter((name) => existsSync(path.join(root, name)));
+  if (productRoots.length === 0) {
+    return {
+      ok: false,
+      status: "NOT_APPLICABLE",
+      reason: "продуктовый архитектурный граф отсутствует",
+      violations: [],
+      cycles: [],
+      legacyApplied: [],
+    };
+  }
+
   return {
-    ok: true,
+    ok: false,
+    status: "FAIL",
+    reason: "продуктовый граф появился, но политика V2 ещё не подключена",
     violations: [],
     cycles: [],
     legacyApplied: [],

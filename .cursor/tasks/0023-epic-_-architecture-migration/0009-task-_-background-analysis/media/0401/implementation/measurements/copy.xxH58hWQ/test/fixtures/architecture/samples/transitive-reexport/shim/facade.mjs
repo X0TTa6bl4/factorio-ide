@@ -1,1 +1,0 @@
-export { openSession as facade } from "../workspace/app.mjs";

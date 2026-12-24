@@ -100,6 +100,15 @@ function materializeScaffold(root) {
     "/** Изоляция RUN-F7–F9: unit/e2e без Playwright-зависимостей. */\n",
   );
   writeUnitAnchor(root);
+  writeFileSync(
+    path.join(root, "test/browser/run-f7-browser.test.mjs"),
+    'import test from "node:test";\ntest("RUN-F7 — инфраструктурный browser-якорь", () => {});\n',
+  );
+  mkdirSync(path.join(root, "test/integration"), { recursive: true });
+  writeFileSync(
+    path.join(root, "test/integration/run-f7-integration.test.mjs"),
+    'import test from "node:test";\ntest("RUN-F7 — инфраструктурный integration-якорь", () => {});\n',
+  );
 }
 
 function writeE2eCase(root, relativePath, testName, { fail = false } = {}) {

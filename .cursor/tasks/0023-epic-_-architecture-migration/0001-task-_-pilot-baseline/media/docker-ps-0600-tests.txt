@@ -1,5 +1,0 @@
-# docker ps --no-trunc перед verify 0600 TESTS (2026-12-20T02:03Z)
-CONTAINER ID                                                       IMAGE                  NAMES
-1f22a6455ce6240cb75cbe8fb5933a60afe489193aa10a3a8b440171b395dc6c   app-app                app
-457d04ee561f8402ab74c289ae5829fd11e37080cc51936293577c8379901280   rabbitmq:3.13-alpine   rabbitmq (Paused)
-# f-logic-dev: отсутствует — retarget run1 допустим на IMPLEMENTATION при сохранении правила «один тест-контейнер».

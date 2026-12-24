@@ -1,6 +1,0 @@
-STAND-0400 iter 4
-isolated_copy=/var/folders/v4/rp74fc2x2ts6lkpnr5b7nt640000gn/T/tmp.rYrZNzi6WB
-host_pwd_in_container=/workspace (see topology-debounce-iter4.log)
-reps=2 fixture=manyConstants(30)
-modes: space@1000/0 ok, port@1000/0 ok
-log=media/0000/tests/logs/topology-debounce-iter4.log

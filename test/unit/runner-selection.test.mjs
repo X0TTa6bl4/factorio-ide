@@ -30,11 +30,11 @@ import { loadProjectTestRegistry } from "../../dev/runner-test-registry.mjs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  CONFIGURE_PAGE_SRC,
-  UNKNOWN_CONFIGURE_SRC,
-  independentConfigureChangedPaths,
+  CATALOG_SRC,
+  UNKNOWN_CHANGED_SRC,
+  independentCatalogChangedPaths,
   independentFullDeterministicPaths,
-  projectConfigureDependencyMap,
+  projectCatalogDependencyMap,
   sortedPosix,
 } from "../fixtures/runner-selection/project-dependency-fixtures.mjs";
 import { registryEntriesForSuites } from "../fixtures/runner-acceptance/suite-planning.mjs";
@@ -135,25 +135,25 @@ test("RUN-02.02 — --changed absent.js --list: причина полного в
   assert.deepEqual(sortedPaths(unknown.files), sortedPaths(fullDeterministic.files));
 });
 
-test("RUN-F3 — карта известного изменения pages/configure/page.js", () => {
+test("RUN-F3 — карта известного изменения ui/scripts/catalog.js", () => {
   const { entries, dependencyMap: registryDocumentMap } = loadProjectTestRegistry(repoRoot);
   const { registry } = createRunnerRegistry(entries);
-  const fixtureMap = projectConfigureDependencyMap();
-  const expected = independentConfigureChangedPaths(registry.byPath);
+  const fixtureMap = projectCatalogDependencyMap();
+  const expected = independentCatalogChangedPaths(registry.byPath);
 
-  assert.deepEqual(registryDocumentMap, fixtureMap, "реестр проекта обязан публиковать карту configure/page.js");
+  assert.deepEqual(registryDocumentMap, fixtureMap, "реестр проекта обязан публиковать карту catalog.js");
 
-  const selected = selectRunnerTests(registry, { changed: [CONFIGURE_PAGE_SRC] }, registryDocumentMap);
+  const selected = selectRunnerTests(registry, { changed: [CATALOG_SRC] }, registryDocumentMap);
   assert.deepEqual(sortedPosix(selected.files), expected);
   assert.ok(!selected.files.includes("test/integration/runner-cli.test.mjs"));
-  assert.ok(selected.files.includes("test/integration/analysis-ready.test.mjs"));
-  assert.ok(selected.files.includes("test/integration/analysis-worker.test.mjs"));
+  assert.ok(selected.files.includes("test/browser/smoke.test.mjs"));
+  assert.ok(selected.files.includes("test/unit/smoke.test.mjs"));
 
   const tamperedMap = structuredClone(registryDocumentMap);
-  tamperedMap[CONFIGURE_PAGE_SRC].consumers = tamperedMap[CONFIGURE_PAGE_SRC].consumers.slice(1);
+  tamperedMap[CATALOG_SRC].consumers = tamperedMap[CATALOG_SRC].consumers.slice(1);
   const fromTamperedMap = selectRunnerTests(
     registry,
-    { changed: [CONFIGURE_PAGE_SRC] },
+    { changed: [CATALOG_SRC] },
     tamperedMap,
   );
   assert.notDeepEqual(sortedPosix(fromTamperedMap.files), expected);
@@ -163,7 +163,7 @@ test("RUN-F3 — карта известного изменения pages/config
 
   const unknown = selectRunnerTests(
     registry,
-    { changed: [UNKNOWN_CONFIGURE_SRC], list: true },
+    { changed: [UNKNOWN_CHANGED_SRC], list: true },
     registryDocumentMap,
   );
   assert.equal(unknown.listOnly, true);
@@ -175,7 +175,7 @@ test("RUN-F3 — карта известного изменения pages/config
 
   const mix = selectRunnerTests(
     registry,
-    { changed: [CONFIGURE_PAGE_SRC, UNKNOWN_CONFIGURE_SRC], list: true },
+    { changed: [CATALOG_SRC, UNKNOWN_CHANGED_SRC], list: true },
     registryDocumentMap,
   );
   assert.match(mix.reason, /неизвестн|полн/i);

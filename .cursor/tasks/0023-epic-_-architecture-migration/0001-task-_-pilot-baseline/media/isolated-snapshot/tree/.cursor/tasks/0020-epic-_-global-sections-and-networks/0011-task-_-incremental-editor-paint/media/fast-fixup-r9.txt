@@ -1,5 +1,0 @@
-test/browser/draft-persistence.test.mjs
-test/browser/drive-project-open.test.mjs
-test/browser/storage-access.test.mjs
-test/browser/topbar-menu.test.mjs
-test/browser/editor-entry.test.mjs

@@ -1,5 +1,0 @@
-page.evaluate: Error: topology-metrics-idle-timeout
-    at eval (eval at evaluate (:290:30), <anonymous>:56:24)
-    at async <anonymous>:316:30
-    at browserScenario (/workspace/test/browser/performance/editor-timing/topology-debounce-timing.mjs:168:28)
-    at async main (/workspace/test/browser/performance/editor-timing/topology-debounce-timing.mjs:275:25)

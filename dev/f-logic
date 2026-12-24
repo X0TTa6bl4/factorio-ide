@@ -195,7 +195,10 @@ EOF
   curl -fsS "http://127.0.0.1:${host_port}/dev/smoke/" | grep -q 'type="module"'
   curl -fsS "http://127.0.0.1:${host_port}/dev/smoke/app.js" | grep -q 'smokeValue'
   curl -fsS "http://127.0.0.1:${host_port}/dev/smoke/app.css" | grep -q '#status'
+  curl -fsS "http://127.0.0.1:${host_port}/" | grep -q 'V2 ещё не собрано'
+  curl -fsS "http://127.0.0.1:${host_port}/factorio-ide/" | grep -q 'V2 ещё не собрано'
   curl -fsS "http://127.0.0.1:${host_port}/ui/" | grep -q 'библиотека интерфейса'
+  curl -fsS "http://127.0.0.1:${host_port}/factorio-ide/ui/" | grep -q 'библиотека интерфейса'
   echo "ENV-4: статические страницы открыты через 127.0.0.1:${host_port}"
   echo "ENV-8: страницы отданы как файлы, без Node на хосте"
   docker rm -f "$server_name" >/dev/null
