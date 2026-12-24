@@ -7,7 +7,7 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import { createRunnerRegistry, selectRunnerTests, validateRunnerRegistry } from "./runner-selection.mjs";
 import { loadProjectTestRegistry } from "./runner-test-registry.mjs";
-import { runNodeTestFiles } from "./test-execution.mjs";
+import { runSelection } from "./test-execution.mjs";
 
 const KNOWN_LEVELS = new Set([
   "unit",
@@ -145,42 +145,6 @@ function usesBrowserProfile(filePath, registry) {
   return profile === "browser" || filePath.startsWith("test/browser/");
 }
 
-async function runTestFiles(files, registry, cwd, names) {
-  const groups = [
-    { files: files.filter((f) => !usesBrowserProfile(f, registry)), execArgv: [] },
-    {
-      files: files.filter((f) => usesBrowserProfile(f, registry)),
-      execArgv: ["--import=./test/browser/playwright-test-setup.mjs"],
-    },
-  ];
-
-  let failed = false;
-  const missing = new Set(names);
-  let completedCases = 0;
-
-  for (const { files: groupFiles, execArgv } of groups) {
-    if (!groupFiles.length) continue;
-    const result = await runNodeTestFiles({
-      files: groupFiles,
-      cwd,
-      execArgv,
-      names,
-      checkMissingNames: false,
-    });
-    completedCases += result.summary.completedCases;
-    if (result.code !== 0) failed = true;
-    for (const testCase of result.summary.cases) {
-      if (testCase.outcome === "passed" || testCase.outcome === "failed") missing.delete(testCase.name);
-    }
-  }
-
-  if (completedCases === 0) failed = true;
-  for (const name of missing) {
-    process.stderr.write(`Тест не выполнен: ${name}\n`);
-  }
-  return failed || missing.size ? 1 : 0;
-}
-
 /**
  * @param {string[]} argv
  * @param {{ cwd?: string }} [options]
@@ -228,7 +192,13 @@ export async function runRunnerCli(argv, options = {}) {
     };
   }
 
-  const exitCode = await runTestFiles(selection.files, registry, cwd, names);
+  const exitCode = await runSelection({
+    unit: selection.files.filter(file => !usesBrowserProfile(file, registry)),
+    browser: selection.files.filter(file => usesBrowserProfile(file, registry)),
+    requiredFiles: selection.files.filter(file => query.files?.includes(file)),
+    cwd,
+    names,
+  });
   return {
     exitCode,
     stdout: "",

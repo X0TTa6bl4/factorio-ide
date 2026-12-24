@@ -20,7 +20,7 @@ export function createExecutionSummary(plannedFiles = []) {
     skipped: 0,
     todo: 0,
     cancelled: 0,
-    emptyFiles: [],
+    completedFiles: [],
     infrastructureErrors: [],
     cases: [],
   };
@@ -66,8 +66,6 @@ export function observeTestEvent(summary, event) {
         file: fileKey(data.name),
         message: data.details?.error?.message ?? "ошибка загрузки тестового файла",
       });
-    } else {
-      summary.emptyFiles.push(fileKey(data.name));
     }
     return;
   }
@@ -88,6 +86,9 @@ export function observeTestEvent(summary, event) {
     return;
   }
 
+  if (data.file && !summary.completedFiles.includes(data.file)) {
+    summary.completedFiles.push(data.file);
+  }
   summary.completedCases += 1;
   if (event.type === "test:pass") {
     summary.passed += 1;
@@ -115,9 +116,17 @@ export function evaluateExecution(summary, options = {}) {
   if (summary.cancelled > 0) {
     reasons.push(`отменено тест-кейсов: ${summary.cancelled}`);
   }
-  if (options.requireRequestedNames) {
-    for (const name of options.missingNames ?? []) {
-      reasons.push(`Тест не выполнен: ${name}`);
+  if (options.names?.length) {
+    const missing = new Set(options.names);
+    for (const { name, outcome } of summary.cases) {
+      if (outcome === "passed" || outcome === "failed") missing.delete(name);
+    }
+    for (const name of missing) reasons.push(`Тест не выполнен: ${name}`);
+  } else if (options.requiredFiles?.length) {
+    const resolve = (file) => path.resolve(options.cwd, file);
+    const completed = new Set(summary.completedFiles.map(resolve));
+    for (const file of options.requiredFiles) {
+      if (!completed.has(resolve(file))) reasons.push(`В файле нет тестов с результатом PASS или FAIL: ${file}`);
     }
   }
   if (summary.completedCases === 0) {
@@ -130,22 +139,7 @@ export function evaluateExecution(summary, options = {}) {
   };
 }
 
-export async function runNodeTestFiles(options) {
-  const {
-    files,
-    cwd = process.cwd(),
-    execArgv = [],
-    names = [],
-    stdout = process.stdout,
-    checkMissingNames = true,
-  } = options;
-  const summary = createExecutionSummary(files);
-  if (files.length === 0) {
-    return { code: 1, summary, evaluation: evaluateExecution(summary) };
-  }
-
-  const namePatterns = names.map((name) => `^${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`);
-  const missing = new Set(names);
+async function runGroup({ files, execArgv }, cwd, namePatterns, stdout, summary) {
   const stream = run({
     cwd,
     files,
@@ -153,42 +147,37 @@ export async function runNodeTestFiles(options) {
     execArgv,
     testNamePatterns: namePatterns.length ? namePatterns : undefined,
   });
-
   const filtered = stream.filter((event) => {
     observeTestEvent(summary, event);
-    if (
-      (event.type === "test:pass" || event.type === "test:fail") &&
-      !event.data?.skip &&
-      !event.data?.todo &&
-      event.data?.details?.type !== "suite" &&
-      !matchesPlannedFile(event.data?.name, files)
-    ) {
-      missing.delete(event.data.name);
-    }
-    if (
-      event.type === "test:pass" &&
-      event.data?.line === 1 &&
-      event.data?.column === 1 &&
-      matchesPlannedFile(event.data?.name, files)
-    ) {
-      return false;
-    }
-    return true;
+    return !(event.type === "test:pass" &&
+      event.data?.line === 1 && event.data?.column === 1 &&
+      matchesPlannedFile(event.data?.name, files));
   });
+  for await (const chunk of filtered.compose(spec)) stdout.write(chunk);
+}
 
-  for await (const chunk of filtered.compose(spec)) {
-    stdout.write(chunk);
+async function runGroups(groups, { cwd = process.cwd(), names = [], stdout = process.stdout, requiredFiles = [] }) {
+  const summary = createExecutionSummary(groups.flatMap(group => group.files));
+  const namePatterns = names.map((name) => `^${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`);
+  // Профили разделяют окружение, а все имена относятся к одной выборке.
+  for (const group of groups) {
+    if (group.files.length) await runGroup(group, cwd, namePatterns, stdout, summary);
   }
+  const evaluation = evaluateExecution(summary, { names, requiredFiles, cwd });
+  return { code: evaluation.ok ? 0 : 1, summary, evaluation };
+}
 
-  const evaluation = evaluateExecution(summary, {
-    requireRequestedNames: checkMissingNames && names.length > 0,
-    missingNames: [...missing],
-  });
-  return {
-    code: evaluation.ok ? 0 : 1,
-    summary,
-    evaluation,
-  };
+export function runNodeTestFiles(options) {
+  return runGroups([options], options);
+}
+
+export async function runSelection({ unit, browser, names, cwd, requiredFiles }) {
+  const result = await runGroups([
+    { files: unit, execArgv: [] },
+    { files: browser, execArgv: ["--import=./test/browser/playwright-test-setup.mjs"] },
+  ], { cwd, names, requiredFiles });
+  for (const reason of result.evaluation.reasons) console.error(reason);
+  return result.code;
 }
 
 export function writeSummaryFile(summary, filePath) {

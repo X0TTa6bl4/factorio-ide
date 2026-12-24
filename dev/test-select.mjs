@@ -1,7 +1,7 @@
 import { realpathSync, statSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { runNodeTestFiles } from "./test-execution.mjs";
+import { runSelection } from "./test-execution.mjs";
 
 function selectTests(args) {
   const { values, positionals } = parseArgs({
@@ -39,28 +39,7 @@ async function runSelectedTests({ unit, browser, names, list }) {
     console.log([...unit, ...browser].join("\n"));
     return 0;
   }
-  const missing = new Set(names);
-  let failed = false;
-  let completedCases = 0;
-  const groups = [
-    { files: unit, execArgv: [] },
-    { files: browser, execArgv: ["--import=./test/browser/playwright-test-setup.mjs"] },
-  ];
-  for (const { files, execArgv } of groups) {
-    if (!files.length) continue;
-    const result = await runNodeTestFiles({ files, execArgv, names, checkMissingNames: false });
-    completedCases += result.summary.completedCases;
-    if (result.summary.emptyFiles.length > 0 && names.length === 0) {
-      for (const file of result.summary.emptyFiles) console.error(`В файле нет тестов: ${file}`);
-    }
-    if (result.code !== 0) failed = true;
-    for (const testCase of result.summary.cases) {
-      if (testCase.outcome === "passed" || testCase.outcome === "failed") missing.delete(testCase.name);
-    }
-  }
-  if (completedCases === 0) failed = true;
-  for (const name of missing) console.error(`Тест не выполнен: ${name}`);
-  return failed || missing.size ? 1 : 0;
+  return runSelection({ unit, browser, names, requiredFiles: [...unit, ...browser] });
 }
 
 let selection;
