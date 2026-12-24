@@ -1,8 +1,7 @@
 import { realpathSync, statSync } from "node:fs";
 import path from "node:path";
-import { run } from "node:test";
-import { spec } from "node:test/reporters";
 import { parseArgs } from "node:util";
+import { runNodeTestFiles } from "./test-execution.mjs";
 
 function selectTests(args) {
   const { values, positionals } = parseArgs({
@@ -41,40 +40,25 @@ async function runSelectedTests({ unit, browser, names, list }) {
     return 0;
   }
   const missing = new Set(names);
-  const patterns = names.map(name => "^" + name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "$");
   let failed = false;
+  let completedCases = 0;
   const groups = [
     { files: unit, execArgv: [] },
     { files: browser, execArgv: ["--import=./test/browser/playwright-test-setup.mjs"] },
   ];
   for (const { files, execArgv } of groups) {
     if (!files.length) continue;
-    const tests = run({
-      files,
-      concurrency: 1,
-      execArgv,
-      testNamePatterns: patterns.length ? patterns : undefined,
-    });
-    // Node 22 засчитывает файл без совпадений как успешный тест и включает его в итоги.
-    let hasEmptyFile = false;
-    const results = tests.filter(({ type, data }) => {
-      if (type === "test:pass" && data.line === 1 && data.column === 1 && files.includes(data.name)) {
-        hasEmptyFile = true;
-        if (!names.length) {
-          console.error(`В файле нет тестов: ${data.name}`);
-          failed = true;
-        }
-        return false;
-      }
-      if (hasEmptyFile && type === "test:diagnostic" && !data.file) return false;
-      if (type === "test:fail") failed = true;
-      if ((type === "test:pass" || type === "test:fail") && !data.skip && !data.todo) {
-        missing.delete(data.name);
-      }
-      return true;
-    });
-    for await (const chunk of results.compose(spec)) process.stdout.write(chunk);
+    const result = await runNodeTestFiles({ files, execArgv, names, checkMissingNames: false });
+    completedCases += result.summary.completedCases;
+    if (result.summary.emptyFiles.length > 0 && names.length === 0) {
+      for (const file of result.summary.emptyFiles) console.error(`В файле нет тестов: ${file}`);
+    }
+    if (result.code !== 0) failed = true;
+    for (const testCase of result.summary.cases) {
+      if (testCase.outcome === "passed" || testCase.outcome === "failed") missing.delete(testCase.name);
+    }
   }
+  if (completedCases === 0) failed = true;
   for (const name of missing) console.error(`Тест не выполнен: ${name}`);
   return failed || missing.size ? 1 : 0;
 }

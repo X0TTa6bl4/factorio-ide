@@ -4,11 +4,10 @@
 
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { run } from "node:test";
-import { spec } from "node:test/reporters";
 import { parseArgs } from "node:util";
 import { createRunnerRegistry, selectRunnerTests, validateRunnerRegistry } from "./runner-selection.mjs";
 import { loadProjectTestRegistry } from "./runner-test-registry.mjs";
+import { runNodeTestFiles } from "./test-execution.mjs";
 
 const KNOWN_LEVELS = new Set([
   "unit",
@@ -147,9 +146,6 @@ function usesBrowserProfile(filePath, registry) {
 }
 
 async function runTestFiles(files, registry, cwd, names) {
-  const namePatterns = names.map(
-    (name) => "^" + name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "$",
-  );
   const groups = [
     { files: files.filter((f) => !usesBrowserProfile(f, registry)), execArgv: [] },
     {
@@ -160,38 +156,25 @@ async function runTestFiles(files, registry, cwd, names) {
 
   let failed = false;
   const missing = new Set(names);
+  let completedCases = 0;
 
   for (const { files: groupFiles, execArgv } of groups) {
     if (!groupFiles.length) continue;
-    const tests = run({
-      cwd,
+    const result = await runNodeTestFiles({
       files: groupFiles,
-      concurrency: 1,
+      cwd,
       execArgv,
-      testNamePatterns: namePatterns.length ? namePatterns : undefined,
+      names,
+      checkMissingNames: false,
     });
-
-    let hasEmptyFile = false;
-    const results = tests.filter(({ type, data }) => {
-      if (type === "test:pass" && data.line === 1 && data.column === 1 && groupFiles.includes(data.name)) {
-        hasEmptyFile = true;
-        if (!names.length) {
-          failed = true;
-        }
-        return false;
-      }
-      if (hasEmptyFile && type === "test:diagnostic" && !data.file) return false;
-      if (type === "test:fail") failed = true;
-      if ((type === "test:pass" || type === "test:fail") && !data.skip && !data.todo) {
-        missing.delete(data.name);
-      }
-      return true;
-    });
-    for await (const chunk of results.compose(spec)) {
-      process.stdout.write(chunk);
+    completedCases += result.summary.completedCases;
+    if (result.code !== 0) failed = true;
+    for (const testCase of result.summary.cases) {
+      if (testCase.outcome === "passed" || testCase.outcome === "failed") missing.delete(testCase.name);
     }
   }
 
+  if (completedCases === 0) failed = true;
   for (const name of missing) {
     process.stderr.write(`Тест не выполнен: ${name}\n`);
   }

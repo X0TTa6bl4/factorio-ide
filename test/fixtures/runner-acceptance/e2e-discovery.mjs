@@ -90,6 +90,8 @@ function materializeScaffold(root) {
     mkdirSync(path.join(root, directory), { recursive: true });
   }
   copyFileSync(path.join(REPO_ROOT, "dev/commands.mjs"), path.join(root, "dev/commands.mjs"));
+  copyFileSync(path.join(REPO_ROOT, "dev/test-execution.mjs"), path.join(root, "dev/test-execution.mjs"));
+  copyFileSync(path.join(REPO_ROOT, "dev/test-execution-reporter.mjs"), path.join(root, "dev/test-execution-reporter.mjs"));
   cpSync(path.join(REPO_ROOT, "dev/smoke"), path.join(root, "dev/smoke"), { recursive: true });
   cpSync(path.join(REPO_ROOT, "dev/sample"), path.join(root, "dev/sample"), { recursive: true });
   writeFileSync(path.join(root, "dev/check-coverage.mjs"), STUB_CHECK_COVERAGE);

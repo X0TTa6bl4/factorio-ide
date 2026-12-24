@@ -5,6 +5,7 @@ export const EXPECTED_UNIT_TESTS = [
   "test/unit/coverage-sample.test.mjs",
   "test/unit/editor/editor-line-viewport.test.mjs",
   "test/unit/editor/visible-viewport.test.mjs",
+  "test/unit/runner-execution.test.mjs",
   "test/unit/runner-selection.test.mjs",
   "test/unit/server.test.mjs",
   "test/unit/signal-catalog/chooser-review.test.mjs",

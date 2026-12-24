@@ -1,7 +1,9 @@
 import { spawn } from "node:child_process";
-import { existsSync, readdirSync, statSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { evaluateExecution, runNodeTestFiles } from "./test-execution.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const command = process.argv[2] ?? "test";
@@ -67,12 +69,12 @@ function testFiles(directory, options = {}) {
   return result;
 }
 
-function run(args) {
+function run(args, options = {}) {
   return new Promise((resolve) => {
     const child = spawn(args[0], args.slice(1), {
       cwd: root,
       stdio: "inherit",
-      env: process.env,
+      env: options.env ?? process.env,
     });
     child.on("error", () => resolve(127));
     child.on("exit", (code, signal) => resolve(signal ? 1 : (code ?? 1)));
@@ -90,21 +92,23 @@ async function runTests(directory, options = {}) {
     console.error(`FAIL: обязательный инфраструктурный уровень ${directory} пуст`);
     return { code: 1, executed: 0 };
   }
-  const prefix = options.playwrightSetup
-    ? ["node", "--import=./test/browser/playwright-test-setup.mjs", "--test", "--test-reporter=spec"]
-    : ["node", "--test", "--test-reporter=spec"];
-  const code = await run([...prefix, ...files]);
-  return { code, executed: files.length };
+  const execArgv = options.playwrightSetup ? ["--import=./test/browser/playwright-test-setup.mjs"] : [];
+  const result = await runNodeTestFiles({ files, cwd: root, execArgv });
+  if (!result.evaluation.ok) {
+    for (const reason of result.evaluation.reasons) console.error(reason);
+  }
+  return { code: result.code, executed: result.summary.completedCases, summary: result.summary };
 }
 
 function finishRun(results) {
   const executed = results.reduce((sum, item) => sum + item.executed, 0);
   const code = results.reduce((acc, item) => acc || item.code, 0);
+  if (code !== 0) process.exit(code);
   if (executed === 0) {
-    console.error("FAIL: за обязательный прогон не выполнено ни одного теста");
+    console.error("FAIL: за обязательный прогон не выполнено ни одного тест-кейса");
     process.exit(1);
   }
-  process.exit(code);
+  process.exit(0);
 }
 
 if (command === "test") {
@@ -176,7 +180,9 @@ if (command === "test:full") {
     console.error("FAIL: за обязательный прогон не выполнено ни одного теста");
     process.exit(1);
   }
-  const code = await run([
+  const summaryDir = mkdtempSync(path.join(tmpdir(), "f-logic-full-summary-"));
+  const summaryPath = path.join(summaryDir, "summary.json");
+  const coverageCode = await run([
     "c8",
     "--all",
     ...include,
@@ -191,9 +197,26 @@ if (command === "test:full") {
     "--test",
     "--test-concurrency=1",
     "--test-reporter=spec",
+    "--test-reporter-destination=stdout",
+    "--test-reporter=./dev/test-execution-reporter.mjs",
+    `--test-reporter-destination=${summaryPath}`,
     ...fullFiles,
-  ]);
-  if (code !== 0) process.exit(code);
+  ], { env: { ...process.env, F_LOGIC_TEST_FILES: JSON.stringify(fullFiles) } });
+  let summary;
+  try {
+    summary = JSON.parse(readFileSync(summaryPath, "utf8"));
+  } catch (error) {
+    rmSync(summaryDir, { recursive: true, force: true });
+    console.error(`FAIL: не удалось прочитать события выполнения: ${error.message}`);
+    process.exit(coverageCode !== 0 ? coverageCode : 1);
+  }
+  rmSync(summaryDir, { recursive: true, force: true });
+  const evaluation = evaluateExecution(summary);
+  if (coverageCode !== 0) process.exit(coverageCode);
+  if (!evaluation.ok) {
+    for (const reason of evaluation.reasons) console.error(reason);
+    process.exit(1);
+  }
   await import("./check-coverage.mjs");
   process.exit(0);
 }
