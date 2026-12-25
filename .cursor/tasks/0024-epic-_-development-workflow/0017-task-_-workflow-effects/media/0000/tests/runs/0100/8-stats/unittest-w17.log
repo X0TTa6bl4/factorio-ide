@@ -1,0 +1,51 @@
+test_W17_01 (test_w17.WorkflowW17Tests) ... SUBTEST W17-01-a
+SUBTEST W17-01-b-missing-impl-review-pass
+SUBTEST W17-01-b-missing-tests-review-pass
+SUBTEST W17-01-b-open-step
+SUBTEST W17-01-b-bad-revision
+SUBTEST W17-01-b-fake-evidence
+SUBTEST W17-01-c-interrupt-replay-resume
+SUBTEST W17-01-c-ambiguous-after-interrupt
+SUBTEST W17-01-d-w04-close-after-cli-chain
+ok
+test_W17_01_sensitivity (test_w17.WorkflowW17Tests) ... ok
+test_W17_02 (test_w17.WorkflowW17Tests) ... SUBTEST W17-02-a-command-before-close
+SUBTEST W17-02-a-arch-required
+SUBTEST W17-02-a-blocked
+SUBTEST W17-02-a-changes-required
+SUBTEST W17-02-a-reserve-isolation
+SUBTEST W17-02-b-senior-approved
+SUBTEST W17-02-b-deny-role
+SUBTEST W17-02-b-changed-decision
+SUBTEST W17-02-b-stale-revision
+SUBTEST W17-02-c-revoke-contract
+SUBTEST W17-02-c-revoke-input
+SUBTEST W17-02-c-revoke-impl
+SUBTEST W17-02-c-edit-b-keeps-admission
+SUBTEST W17-02-x-runtime-only
+ok
+test_W17_02_sensitivity (test_w17.WorkflowW17Tests) ... SUBTEST W17-02-sensitivity-no-package
+SUBTEST W17-02-sensitivity-wrong-version
+SUBTEST W17-02-sensitivity-no-action
+SUBTEST W17-02-sensitivity-assigned
+SUBTEST W17-02-sensitivity-fake-ok
+SUBTEST W17-02-sensitivity-runtime
+ok
+test_W17_03 (test_w17.WorkflowW17Tests) ... SUBTEST W17-03-a-json-markdown-seq
+SUBTEST W17-03-a-dedupe-requestId
+SUBTEST W17-03-b-external-eventsPath
+SUBTEST W17-03-b-bad-seq
+SUBTEST W17-03-b-wrong-epic
+SUBTEST W17-03-a-idempotent-read
+ok
+test_W17_03_sensitivity (test_w17.WorkflowW17Tests) ... SUBTEST W17-03-a-paired-duration
+ok
+test_W17_fake_ok_without_effect (test_w17.WorkflowW17Tests) ... SUBTEST W17-x-fake-close-ready
+SUBTEST W17-x-fake-architecture-runtime
+SUBTEST W17-x-fake-stats-external
+ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 160.264s
+
+OK

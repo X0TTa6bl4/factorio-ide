@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "runId": "1-w17",
+  "stage": "TESTS",
+  "attempt": 1,
+  "commands": [
+    {
+      "id": "P(17)",
+      "cmd": "python3 -B -m unittest discover -s .cursor/scripts/tests -p 'test_w17.py' -v",
+      "limitSec": 600,
+      "durationSec": 32.3,
+      "exitCode": 1,
+      "outcome": "RED",
+      "log": ".cursor/tasks/0024-epic-_-development-workflow/0017-task-_-workflow-effects/media/0000/tests/runs/0100/1-w17/unittest-w17.log"
+    },
+    {
+      "id": "P(04)",
+      "cmd": "python3 -B -m unittest discover -s .cursor/scripts/tests -p 'test_w04.py' -v",
+      "limitSec": 180,
+      "durationSec": 5.8,
+      "exitCode": 1,
+      "outcome": "RED",
+      "note": "W04-01-b без правок test_w04",
+      "log": ".cursor/tasks/0024-epic-_-development-workflow/0017-task-_-workflow-effects/media/0000/tests/runs/0100/1-w17/unittest-w04.log"
+    }
+  ]
+}

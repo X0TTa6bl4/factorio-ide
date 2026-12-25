@@ -1,0 +1,16 @@
+test_W17_01 (test_w17.WorkflowW17Tests) ... SUBTEST W17-01-a
+SUBTEST W17-01-b-missing-impl-review-pass
+SUBTEST W17-01-b-missing-tests-review-pass
+SUBTEST W17-01-b-open-step
+SUBTEST W17-01-b-bad-revision
+SUBTEST W17-01-b-fake-evidence
+SUBTEST W17-01-c-interrupt-replay-resume
+SUBTEST W17-01-c-ambiguous-after-interrupt
+SUBTEST W17-01-d-w04-close-after-cli-chain
+ok
+test_W17_01_sensitivity (test_w17.WorkflowW17Tests) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 47.446s
+
+OK

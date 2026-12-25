@@ -290,7 +290,7 @@ def _commit_paths_isolated(
         )
         commit = commit_proc.stdout.strip()
         subprocess.run(
-            ["git", "update-ref", "HEAD", commit],
+            ["git", "update-ref", "HEAD", commit, base_head],
             cwd=repo,
             check=True,
             capture_output=True,
@@ -301,6 +301,89 @@ def _commit_paths_isolated(
             index_path.unlink(missing_ok=True)
         except OSError:
             pass
+
+
+def _index_git(repo: Path, env: dict[str, str], *args: str, data: bytes | None = None) -> str:
+    return subprocess.run(
+        ["git", *args], cwd=repo, env=env, input=data, check=True, capture_output=True
+    ).stdout.decode().strip()
+
+
+def prepare_close_tree(
+    repo: Path, base: str, files: dict[str, bytes], task_path: str, key: str
+) -> dict[str, Any]:
+    """Build an immutable candidate, leaving HEAD, the index and worktree alone."""
+    paths = sorted(files)
+    if not paths or task_path not in files:
+        raise ValueError("empty_close")
+    if _git(repo, "diff", "--cached", "--quiet", base, "--", *paths, check=False).returncode:
+        raise ValueError("index_conflict")
+    with tempfile.TemporaryDirectory(prefix="wf-tree-") as tmp:
+        env = _git_env_index(Path(tmp) / "index")
+        _index_git(repo, env, "read-tree", base)
+        for rel in paths:
+            path = resolve_inside_root(repo, rel)
+            if not path or not path.is_file() or path.relative_to(repo.resolve()).as_posix() != rel:
+                raise ValueError("unsafe_close_path")
+            blob = _index_git(repo, env, "hash-object", "-w", "--stdin", data=files[rel])
+            mode = "100755" if path.stat().st_mode & 0o111 else "100644"
+            _index_git(repo, env, "update-index", "--add", "--cacheinfo", mode, blob, rel)
+        tree = _index_git(repo, env, "write-tree")
+        diff = _index_git(repo, env, "diff-tree", "-r", "--no-commit-id", "--name-only", "-z", base, tree)
+        changed = set(diff.rstrip("\0").split("\0"))
+        if task_path not in changed or not changed.issubset(paths):
+            raise ValueError("unexpected_tree")
+        message = f"workflow: закрыть {Path(task_path).parent.name}\n\n{CLOSE_TRAILER}: {key}\n"
+        message_file = Path(tmp) / "message"
+        message_file.write_text(message, encoding="utf-8")
+        for hook, args in (("pre-commit", []), ("commit-msg", [str(message_file)])):
+            hook_path = repo / _index_git(repo, env, "rev-parse", "--git-path", f"hooks/{hook}")
+            if hook_path.is_file() and os.access(hook_path, os.X_OK):
+                subprocess.run([str(hook_path), *args], cwd=repo, env=env, check=True, capture_output=True)
+        if tree != _index_git(repo, env, "write-tree") or message_file.read_text(encoding="utf-8") != message:
+            raise ValueError("hook_changed_tree")
+        commit = _index_git(repo, env, "commit-tree", tree, "-p", base, "-m", message)
+    return {"baseHead": base, "tree": tree, "commit": commit, "closeKey": key,
+            "taskPath": task_path, "paths": {p: digest_bytes(files[p]) for p in paths}}
+
+
+def apply_close_tree(repo: Path, intent: dict[str, Any]) -> None:
+    """A retry can only publish the exact commit prepared before the crash."""
+    base, commit = intent["baseHead"], intent["commit"]
+    current = head_sha(repo)
+    if current not in (base, commit):
+        raise ValueError("head_moved")
+    if (_git(repo, "show", "-s", "--format=%P %T", commit).stdout.strip() != f"{base} {intent['tree']}"
+            or not commit_has_trailer(repo, commit, intent["closeKey"])):
+        raise ValueError("close_ambiguous")
+    for rel, digest in intent["paths"].items():
+        expected = intent["original"] if rel == intent["taskPath"] else digest
+        if read_file_digest(repo, rel) != expected:
+            raise ValueError("version_mismatch")
+    if _git(repo, "diff", "--cached", "--quiet", base, "--", *intent["paths"], check=False).returncode:
+        raise ValueError("index_conflict")
+    if current == base:
+        _git(repo, "update-ref", "HEAD", commit, base)
+    if head_sha(repo) != commit:
+        raise ValueError("head_moved")
+
+
+def project_close_tree(repo: Path, intent: dict[str, Any]) -> None:
+    """Publish done only on receipt, preserving unrelated staged content."""
+    from .journal import write_files_atomic
+
+    commit, rel = intent["commit"], intent["taskPath"]
+    if head_sha(repo) != commit:
+        raise ValueError("head_moved")
+    if read_file_digest(repo, rel) not in (intent["original"], intent["paths"][rel]):
+        raise ValueError("version_mismatch")
+    paths = list(intent["paths"])
+    if not any(_git(repo, "diff", "--cached", "--quiet", ref, "--", *paths, check=False).returncode == 0
+               for ref in (intent["baseHead"], commit)):
+        raise ValueError("index_conflict")
+    text = _git(repo, "show", f"{commit}:{rel}").stdout
+    write_files_atomic({repo / rel: text})
+    _git(repo, "restore", "--staged", f"--source={commit}", "--", *paths)
 
 
 def _write_receipt(

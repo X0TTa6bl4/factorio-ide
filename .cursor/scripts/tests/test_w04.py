@@ -125,6 +125,8 @@ class WorkflowW04Tests(unittest.TestCase):
             stand.materialize_three_mode_tasks()
             stand.seed_journal_task_start("0001")
             stand.seed_tests_pass("0001", review=True)
+            # Переутверждение TESTS 0017: флаг как после реального lifecycle (lifecycle.py).
+            stand.seed_admissions("0001", {"requireManifestBeforeImpl": True})
             events_before = count_journal_events(stand)
             resp = stand.next(request_id="w04-01-b")
             assert_gate_blocked(

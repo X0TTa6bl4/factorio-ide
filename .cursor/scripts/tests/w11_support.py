@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import importlib
 import json
 import subprocess
@@ -284,32 +285,32 @@ def run_token_paired_control(variant_id: str) -> None:
     raise AssertionError(f"{variant_id}: null vs zero tokens not distinguished")
 
 
-def run_stats_cli(
-    stand_root: Path,
-    *,
-    events: list[dict[str, Any]],
-    scope: dict[str, Any],
-    fmt: str = "json",
-    seq: int | None = None,
-    actor: str = "orchestrator",
-) -> dict[str, Any]:
-    events_path = stand_root / "stats-events.json"
-    events_path.write_text(json.dumps({"events": events}, indent=2) + "\n", encoding="utf-8")
-    rel = events_path.relative_to(stand_root).as_posix()
+EPIC_QUEUE_EVENTS = Path(".cursor/tasks/9001-epic-_-workflow-stand/media/queue/events")
+
+
+def write_epic_journal_events(stand_root: Path, events: list[dict[str, Any]]) -> None:
+    events_dir = stand_root / EPIC_QUEUE_EVENTS
+    events_dir.mkdir(parents=True, exist_ok=True)
+    state = stand_root / EPIC_QUEUE_EVENTS.parent / "state.json"
+    if not state.is_file():
+        state.write_text(json.dumps({"schema": 1, "seq": len(events)}, indent=2) + "\n", encoding="utf-8")
+    for idx, ev in enumerate(events, start=1):
+        name = f"{idx:04d}-w11-cli.json"
+        record = dict(ev, schema=1, seq=idx, prevSeq=idx-1 or None, requestId=f"stats-event-{idx}")
+        canonical = json.dumps(record, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+        record["digest"] = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+        (events_dir / name).write_text(json.dumps(record, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def _run_stats_request(stand_root: Path, payload_inner: dict[str, Any], *, actor: str) -> dict[str, Any]:
     payload: dict[str, Any] = {
         "schema": 1,
         "epic": "9001",
         "actor": actor,
         "requestId": "stats-req-1",
-        "expectedSeq": 0,
-        "payload": {
-            "scope": scope,
-            "format": fmt,
-            "eventsPath": rel,
-        },
+        "expectedSeq": None,
+        "payload": payload_inner,
     }
-    if seq is not None:
-        payload["payload"]["seq"] = seq
     req = stand_root / "stats-request.json"
     req.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     req_rel = req.relative_to(stand_root).as_posix()
@@ -327,11 +328,49 @@ def run_stats_cli(
         text=True,
         timeout=60,
     )
-    if proc.returncode != 0:
+    try:
+        body = json.loads(proc.stdout or "{}")
+    except json.JSONDecodeError as exc:
+        raise AssertionError(
+            f"stats CLI exit {proc.returncode}: stdout={proc.stdout!r} stderr={proc.stderr!r}"
+        ) from exc
+    if proc.returncode != 0 and not body.get("schema"):
         raise AssertionError(
             f"stats CLI exit {proc.returncode}: stdout={proc.stdout!r} stderr={proc.stderr!r}"
         )
-    return json.loads(proc.stdout)
+    return body
+
+
+def run_stats_cli(
+    stand_root: Path,
+    *,
+    events: list[dict[str, Any]],
+    scope: dict[str, Any],
+    fmt: str = "json",
+    seq: int | None = None,
+    actor: str = "orchestrator",
+) -> dict[str, Any]:
+    events_path = stand_root / "stats-events.json"
+    events_path.write_text(json.dumps({"events": events}, indent=2) + "\n", encoding="utf-8")
+    rel = events_path.relative_to(stand_root).as_posix()
+    inner: dict[str, Any] = {"scope": scope, "format": fmt, "eventsPath": rel}
+    if seq is not None:
+        inner["seq"] = seq
+    return _run_stats_request(stand_root, inner, actor=actor)
+
+
+def run_stats_cli_journal(
+    stand_root: Path,
+    *,
+    scope: dict[str, Any],
+    fmt: str = "json",
+    seq: int | None = None,
+    actor: str = "orchestrator",
+) -> dict[str, Any]:
+    inner: dict[str, Any] = {"scope": scope, "format": fmt}
+    if seq is not None:
+        inner["seq"] = seq
+    return _run_stats_request(stand_root, inner, actor=actor)
 
 
 class StatsStand:

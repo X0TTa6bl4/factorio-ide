@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from .envelope import response_envelope
+from .journal import load_journal_events, queue_dir_for_epic, resolve_epic_dir
 from .paths import resolve_inside_root
 
 NO_DATA = "нет данных"
@@ -189,11 +190,11 @@ def _count_repeats(events: list[dict[str, Any]], scope: dict[str, Any]) -> int:
 def _counter_totals(events: list[dict[str, Any]], scope: dict[str, Any], *, raw: bool = False) -> dict[str, int]:
     totals = {name: 0 for name in COUNTER_NAMES}
     for ev in events:
-        if ev.get("kind") != "counter":
-            continue
         if not _event_in_scope(ev, scope):
             continue
-        name = ev.get("counter")
+        kind = ev.get("kind")
+        name = ev.get("counter") if kind == "counter" else {"review": "review", "return": "content_return",
+                                                            "new-launch": "launch"}.get(kind)
         if name not in COUNTER_NAMES:
             continue
         if name == "executor_switch" and not raw and not ev.get("confirmed", True):
@@ -512,6 +513,8 @@ def handle_stats(
     root: Path,
     *,
     actor: str,
+    epic_id: str,
+    expected_seq: int | None,
     payload: dict[str, Any],
 ) -> dict[str, Any]:
     if actor not in STATS_ACTORS:
@@ -525,23 +528,43 @@ def handle_stats(
     if fmt not in ("json", "markdown"):
         return response_envelope(status="INVALID", reason="stats_format", next_ops=["stats"])
 
-    events_path = payload.get("eventsPath")
-    if not isinstance(events_path, str) or not events_path:
-        return response_envelope(status="INVALID", reason="events_path", next_ops=["stats"])
-
-    events, err = load_events_file(root, events_path)
-    if err or events is None:
-        return response_envelope(status="INVALID", reason=err or "events_path", next_ops=["stats"])
-
-    seq = payload.get("seq")
-    if seq is not None and type(seq) is not int:
+    if ("eventsPath" in payload or scope.get("epic", epic_id) != epic_id
+            or scope.get("level") not in ("epic", "launch", "task", "workflow")):
+        return response_envelope(status="INVALID", reason="stats_scope", next_ops=["stats"])
+    epic_dir = resolve_epic_dir(root, epic_id)
+    if epic_dir is None:
+        return response_envelope(status="INVALID", reason="epic_not_found", next_ops=[])
+    queue = queue_dir_for_epic(epic_dir)
+    if resolve_inside_root(root, str((queue / "events").relative_to(root))) is None:
+        return response_envelope(status="INVALID", reason="stats_scope", next_ops=[])
+    history, err = load_journal_events(queue)
+    if err or any(not e.get("digest") or e["seq"] != i for i, e in enumerate(history, 1)):
+        return response_envelope(status="BLOCKED", reason=err or "journal_chain", next_ops=[])
+    seq = len(history)
+    claimed = payload.get("seq", seq)
+    if type(claimed) is not int or claimed != seq or expected_seq not in (None, seq):
         return response_envelope(status="INVALID", reason="stats_seq", next_ops=["stats"])
+    events = []
+    for event in history:
+        result = event.get("result", {})
+        assignment = result.get("response", {}).get("data", {})
+        row = dict(event)
+        row["eventId"] = event.get("eventId") or event.get("requestId") or f"seq:{event['seq']}"
+        for key in ("task", "launch", "workflow", "step"):
+            value = event.get("scope", {}).get(key) or result.get(key) or assignment.get(key)
+            if value is not None:
+                row.setdefault(key, value)
+        if _event_in_scope(row, scope):
+            events.append(row)
 
     window = payload.get("window")
     if window is not None and not isinstance(window, dict):
         return response_envelope(status="INVALID", reason="stats_window", next_ops=["stats"])
 
-    summary = summarize_events(events, scope=scope, seq=seq, window=window)
+    try:
+        summary = summarize_events(events, scope=scope, seq=seq, window=window)
+    except (ValueError, TypeError, AttributeError):
+        return response_envelope(status="INVALID", reason="stats_window", next_ops=[])
     data: dict[str, Any] = {"summary": summary, "queueModified": False}
     if fmt == "markdown":
         data["markdown"] = render_markdown(summary)
@@ -549,4 +572,4 @@ def handle_stats(
         json.dumps(summary, ensure_ascii=False, sort_keys=True).encode("utf-8")
     ).hexdigest()
     data["summaryDigest"] = digest
-    return response_envelope(status="OK", reason="stats_ready", action="NONE", data=data, next_ops=[])
+    return response_envelope(status="OK", reason="stats_ready", action="NONE", seq=seq, data=data, next_ops=[])

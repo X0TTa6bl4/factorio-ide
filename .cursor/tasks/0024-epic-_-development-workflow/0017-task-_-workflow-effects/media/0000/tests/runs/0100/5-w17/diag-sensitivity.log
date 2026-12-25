@@ -1,0 +1,38 @@
+test_W17_01_sensitivity (test_w17.WorkflowW17Tests) ... ok
+test_W17_02_sensitivity (test_w17.WorkflowW17Tests) ... FAIL
+test_W17_03_sensitivity (test_w17.WorkflowW17Tests) ... FAIL
+
+======================================================================
+FAIL: test_W17_02_sensitivity (test_w17.WorkflowW17Tests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 80, in test_W17_02_sensitivity
+    run_architecture_runtime_fake_ok_control("W17-02-sensitivity-runtime")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1668, in run_architecture_runtime_fake_ok_control
+    ids, closed = prepare_architecture_module_stand(stand, variant_id=f"{variant_id}-prep-m")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1792, in prepare_architecture_module_stand
+    closed = drive_strict_close_existing_task(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1090, in drive_strict_close_existing_task
+    return close_module_m_after_two_pass(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1056, in close_module_m_after_two_pass
+    assert_close_contract_effect(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 316, in assert_close_contract_effect
+    raise AssertionError(
+AssertionError: W17-02-sensitivity-runtime-prep-m-module-m: фиктивный close_ready без Git-коммита и status done: {'schema': 1, 'seq': 20, 'status': 'OK', 'action': 'NONE', 'reason': 'close_ready', 'data': {'replay': False}, 'next': []}
+
+======================================================================
+FAIL: test_W17_03_sensitivity (test_w17.WorkflowW17Tests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 83, in test_W17_03_sensitivity
+    run_stats_fake_ok_on_stand("W17-03-sensitivity-stats-observer")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1701, in run_stats_fake_ok_on_stand
+    raise AssertionError(
+AssertionError: W17-03-sensitivity-stats-observer: продукт принимает внешний eventsPath — контроль должен падать (RED)
+
+----------------------------------------------------------------------
+Ran 3 tests in 13.878s
+
+FAILED (failures=2)
+
+# exit=1 duration=13.942

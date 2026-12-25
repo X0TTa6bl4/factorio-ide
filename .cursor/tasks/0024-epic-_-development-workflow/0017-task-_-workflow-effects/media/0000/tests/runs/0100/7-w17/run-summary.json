@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "runId": "7-w17",
+  "stage": "TESTS",
+  "launch": 2,
+  "attempt": 1,
+  "review": 7,
+  "commands": [
+    {
+      "id": "P(17)",
+      "cmd": "python3 -B -m unittest discover -s .cursor/scripts/tests -p test_w17.py -v",
+      "limitSec": 600,
+      "durationSec": 144.005,
+      "exitCode": 1,
+      "outcome": "RED",
+      "log": "media/0000/tests/runs/0100/7-w17/unittest-w17.log",
+      "subtests": 38,
+      "failures": 32,
+      "errors": 0
+    },
+    {
+      "id": "P(04)",
+      "cmd": "python3 -B -m unittest discover -s .cursor/scripts/tests -p test_w04.py -v",
+      "limitSec": 180,
+      "durationSec": 5.281,
+      "exitCode": 0,
+      "outcome": "GREEN",
+      "log": "media/0000/tests/runs/0100/7-w17/unittest-w04.log",
+      "subtests": 16,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "id": "P(09)",
+      "cmd": "python3 -B -m unittest discover -s .cursor/scripts/tests -p test_w09.py -v",
+      "limitSec": 180,
+      "durationSec": 2.007,
+      "exitCode": 0,
+      "outcome": "GREEN",
+      "log": "media/0000/tests/runs/0100/7-w17/unittest-w09.log",
+      "subtests": 11,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "id": "P(10)",
+      "cmd": "python3 -B -m unittest discover -s .cursor/scripts/tests -p test_w10.py -v",
+      "limitSec": 180,
+      "durationSec": 0.184,
+      "exitCode": 0,
+      "outcome": "GREEN",
+      "log": "media/0000/tests/runs/0100/7-w17/unittest-w10.log",
+      "subtests": 12,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "id": "P(11)",
+      "cmd": "python3 -B -m unittest discover -s .cursor/scripts/tests -p test_w11.py -v",
+      "limitSec": 180,
+      "durationSec": 0.352,
+      "exitCode": 1,
+      "outcome": "RED",
+      "log": "media/0000/tests/runs/0100/7-w17/unittest-w11.log",
+      "subtests": 15,
+      "failures": 1,
+      "errors": 0
+    }
+  ]
+}

@@ -303,7 +303,8 @@ def validate_request_envelope(body: dict[str, Any], *, op: str | None = None) ->
     if not isinstance(actor, str) or actor not in KNOWN_ACTORS:
         return "request_actor"
     request_id = body.get("requestId")
-    if not isinstance(request_id, str) or not request_id.strip():
+    if (not isinstance(request_id, str) or not request_id.strip()
+            or any(c in request_id for c in ("/", "\\", "\x00"))):
         return "request_id"
     expected = body.get("expectedSeq")
     if expected is not None:
@@ -380,6 +381,18 @@ def validate_request_envelope(body: dict[str, Any], *, op: str | None = None) ->
         return validate_approve_payload(payload)
     if op == "close":
         return validate_close_payload(payload)
+    if op in ("architecture", "stats"):
+        if not body.get("epic") or "task" in body or "step" in body:
+            return "request_epic"
+        if op == "architecture":
+            if expected is None:
+                return "request_seq"
+            if (set(payload) != {"module", "revision", "verdict", "decisionPath"}
+                    or not all(isinstance(v, str) and v.strip() for v in payload.values())
+                    or payload["verdict"] not in ("APPROVED", "BLOCKED", "CHANGES_REQUIRED")):
+                return "architecture_payload"
+        elif set(payload) - {"scope", "format", "seq", "window"}:
+            return "stats_source" if "eventsPath" in payload else "payload_unknown"
     if op == "new-launch":
         return validate_new_launch_payload(payload)
     if op == "register":

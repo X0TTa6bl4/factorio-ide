@@ -1,0 +1,248 @@
+SUBTEST W17-02-a-arch-required
+SUBTEST W17-02-a-blocked
+SUBTEST W17-02-a-changes-required
+SUBTEST W17-02-a-reserve-isolation
+SUBTEST W17-02-b-senior-approved
+SUBTEST W17-02-b-deny-role
+SUBTEST W17-02-b-changed-decision
+SUBTEST W17-02-b-stale-revision
+SUBTEST W17-02-c-revoke-contract
+SUBTEST W17-02-c-revoke-input
+SUBTEST W17-02-c-revoke-impl
+SUBTEST W17-02-c-edit-b-keeps-admission
+SUBTEST W17-02-x-runtime-only
+test_W17_02 (test_w17.WorkflowW17Tests) ... test_W17_02_sensitivity (test_w17.WorkflowW17Tests) ... FAIL
+
+======================================================================
+FAIL: test_W17_02 (test_w17.WorkflowW17Tests) [W17-02-a-arch-required]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 345, in test_W17_02
+    ids, _closed = prepare_architecture_module_stand(stand, variant_id="W17-02-a-close-m")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1916, in prepare_architecture_module_stand
+    closed = drive_strict_close_existing_task(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1120, in drive_strict_close_existing_task
+    return close_module_m_after_two_pass(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1086, in close_module_m_after_two_pass
+    assert_close_contract_effect(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 316, in assert_close_contract_effect
+    raise AssertionError(
+AssertionError: W17-02-a-close-m-module-m: фиктивный close_ready без Git-коммита и status done: {'schema': 1, 'seq': 20, 'status': 'OK', 'action': 'NONE', 'reason': 'close_ready', 'data': {'replay': False}, 'next': []}
+
+======================================================================
+FAIL: test_W17_02 (test_w17.WorkflowW17Tests) [W17-02-a-blocked]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 363, in test_W17_02
+    ids, _closed, _pkg = prepare_closed_module_and_package(stand, variant_id="W17-02-a-blocked-m")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1951, in prepare_closed_module_and_package
+    closed = require_closed_module_m(stand, ids, evidence, variant_id=f"{variant_id}-close")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1902, in require_closed_module_m
+    closed = close_module_m_after_two_pass(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1086, in close_module_m_after_two_pass
+    assert_close_contract_effect(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 316, in assert_close_contract_effect
+    raise AssertionError(
+AssertionError: W17-02-a-blocked-m-close-module-m: фиктивный close_ready без Git-коммита и status done: {'schema': 1, 'seq': 20, 'status': 'OK', 'action': 'NONE', 'reason': 'close_ready', 'data': {'replay': False}, 'next': []}
+
+======================================================================
+FAIL: test_W17_02 (test_w17.WorkflowW17Tests) [W17-02-a-changes-required]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 378, in test_W17_02
+    ids, _closed, _pkg = prepare_closed_module_and_package(stand, variant_id="W17-02-a-cr-m")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1951, in prepare_closed_module_and_package
+    closed = require_closed_module_m(stand, ids, evidence, variant_id=f"{variant_id}-close")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1902, in require_closed_module_m
+    closed = close_module_m_after_two_pass(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1086, in close_module_m_after_two_pass
+    assert_close_contract_effect(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 316, in assert_close_contract_effect
+    raise AssertionError(
+AssertionError: W17-02-a-cr-m-close-module-m: фиктивный close_ready без Git-коммита и status done: {'schema': 1, 'seq': 20, 'status': 'OK', 'action': 'NONE', 'reason': 'close_ready', 'data': {'replay': False}, 'next': []}
+
+======================================================================
+FAIL: test_W17_02 (test_w17.WorkflowW17Tests) [W17-02-a-reserve-isolation]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 392, in test_W17_02
+    ids, _closed = prepare_architecture_module_stand(stand, variant_id="W17-02-a-res-m")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1916, in prepare_architecture_module_stand
+    closed = drive_strict_close_existing_task(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1120, in drive_strict_close_existing_task
+    return close_module_m_after_two_pass(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1086, in close_module_m_after_two_pass
+    assert_close_contract_effect(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 316, in assert_close_contract_effect
+    raise AssertionError(
+AssertionError: W17-02-a-res-m-module-m: фиктивный close_ready без Git-коммита и status done: {'schema': 1, 'seq': 20, 'status': 'OK', 'action': 'NONE', 'reason': 'close_ready', 'data': {'replay': False}, 'next': []}
+
+======================================================================
+FAIL: test_W17_02 (test_w17.WorkflowW17Tests) [W17-02-b-senior-approved]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 414, in test_W17_02
+    ids, _closed, _pkg = prepare_closed_module_and_package(stand, variant_id="W17-02-b-m")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1951, in prepare_closed_module_and_package
+    closed = require_closed_module_m(stand, ids, evidence, variant_id=f"{variant_id}-close")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1902, in require_closed_module_m
+    closed = close_module_m_after_two_pass(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1086, in close_module_m_after_two_pass
+    assert_close_contract_effect(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 316, in assert_close_contract_effect
+    raise AssertionError(
+AssertionError: W17-02-b-m-close-module-m: фиктивный close_ready без Git-коммита и status done: {'schema': 1, 'seq': 20, 'status': 'OK', 'action': 'NONE', 'reason': 'close_ready', 'data': {'replay': False}, 'next': []}
+
+======================================================================
+FAIL: test_W17_02 (test_w17.WorkflowW17Tests) [W17-02-b-deny-role]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 444, in test_W17_02
+    ids, _closed, _pkg = prepare_closed_module_and_package(stand, variant_id="W17-02-b-deny-m")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1951, in prepare_closed_module_and_package
+    closed = require_closed_module_m(stand, ids, evidence, variant_id=f"{variant_id}-close")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1902, in require_closed_module_m
+    closed = close_module_m_after_two_pass(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1086, in close_module_m_after_two_pass
+    assert_close_contract_effect(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 316, in assert_close_contract_effect
+    raise AssertionError(
+AssertionError: W17-02-b-deny-m-close-module-m: фиктивный close_ready без Git-коммита и status done: {'schema': 1, 'seq': 20, 'status': 'OK', 'action': 'NONE', 'reason': 'close_ready', 'data': {'replay': False}, 'next': []}
+
+======================================================================
+FAIL: test_W17_02 (test_w17.WorkflowW17Tests) [W17-02-b-changed-decision]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 468, in test_W17_02
+    ids, _closed, _pkg = prepare_closed_module_and_package(stand, variant_id="W17-02-b-chg-m")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1951, in prepare_closed_module_and_package
+    closed = require_closed_module_m(stand, ids, evidence, variant_id=f"{variant_id}-close")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1902, in require_closed_module_m
+    closed = close_module_m_after_two_pass(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1086, in close_module_m_after_two_pass
+    assert_close_contract_effect(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 316, in assert_close_contract_effect
+    raise AssertionError(
+AssertionError: W17-02-b-chg-m-close-module-m: фиктивный close_ready без Git-коммита и status done: {'schema': 1, 'seq': 20, 'status': 'OK', 'action': 'NONE', 'reason': 'close_ready', 'data': {'replay': False}, 'next': []}
+
+======================================================================
+FAIL: test_W17_02 (test_w17.WorkflowW17Tests) [W17-02-b-stale-revision]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 480, in test_W17_02
+    ids, _closed, _pkg = prepare_closed_module_and_package(stand, variant_id="W17-02-b-stale-m")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1951, in prepare_closed_module_and_package
+    closed = require_closed_module_m(stand, ids, evidence, variant_id=f"{variant_id}-close")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1902, in require_closed_module_m
+    closed = close_module_m_after_two_pass(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1086, in close_module_m_after_two_pass
+    assert_close_contract_effect(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 316, in assert_close_contract_effect
+    raise AssertionError(
+AssertionError: W17-02-b-stale-m-close-module-m: фиктивный close_ready без Git-коммита и status done: {'schema': 1, 'seq': 20, 'status': 'OK', 'action': 'NONE', 'reason': 'close_ready', 'data': {'replay': False}, 'next': []}
+
+======================================================================
+FAIL: test_W17_02 (test_w17.WorkflowW17Tests) [W17-02-c-revoke-contract]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 496, in test_W17_02
+    ids, _closed, _pkg = prepare_closed_module_and_package(stand, variant_id="W17-02-c-contract-m")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1951, in prepare_closed_module_and_package
+    closed = require_closed_module_m(stand, ids, evidence, variant_id=f"{variant_id}-close")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1902, in require_closed_module_m
+    closed = close_module_m_after_two_pass(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1086, in close_module_m_after_two_pass
+    assert_close_contract_effect(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 316, in assert_close_contract_effect
+    raise AssertionError(
+AssertionError: W17-02-c-contract-m-close-module-m: фиктивный close_ready без Git-коммита и status done: {'schema': 1, 'seq': 20, 'status': 'OK', 'action': 'NONE', 'reason': 'close_ready', 'data': {'replay': False}, 'next': []}
+
+======================================================================
+FAIL: test_W17_02 (test_w17.WorkflowW17Tests) [W17-02-c-revoke-input]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 513, in test_W17_02
+    ids, _closed, _pkg = prepare_closed_module_and_package(stand, variant_id="W17-02-c-input-m")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1951, in prepare_closed_module_and_package
+    closed = require_closed_module_m(stand, ids, evidence, variant_id=f"{variant_id}-close")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1902, in require_closed_module_m
+    closed = close_module_m_after_two_pass(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1086, in close_module_m_after_two_pass
+    assert_close_contract_effect(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 316, in assert_close_contract_effect
+    raise AssertionError(
+AssertionError: W17-02-c-input-m-close-module-m: фиктивный close_ready без Git-коммита и status done: {'schema': 1, 'seq': 20, 'status': 'OK', 'action': 'NONE', 'reason': 'close_ready', 'data': {'replay': False}, 'next': []}
+
+======================================================================
+FAIL: test_W17_02 (test_w17.WorkflowW17Tests) [W17-02-c-revoke-impl]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 530, in test_W17_02
+    ids, _closed, _pkg = prepare_closed_module_and_package(stand, variant_id="W17-02-c-impl-m")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1951, in prepare_closed_module_and_package
+    closed = require_closed_module_m(stand, ids, evidence, variant_id=f"{variant_id}-close")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1902, in require_closed_module_m
+    closed = close_module_m_after_two_pass(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1086, in close_module_m_after_two_pass
+    assert_close_contract_effect(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 316, in assert_close_contract_effect
+    raise AssertionError(
+AssertionError: W17-02-c-impl-m-close-module-m: фиктивный close_ready без Git-коммита и status done: {'schema': 1, 'seq': 20, 'status': 'OK', 'action': 'NONE', 'reason': 'close_ready', 'data': {'replay': False}, 'next': []}
+
+======================================================================
+FAIL: test_W17_02 (test_w17.WorkflowW17Tests) [W17-02-c-edit-b-keeps-admission]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 547, in test_W17_02
+    ids, _closed, _pkg = prepare_closed_module_and_package(stand, variant_id="W17-02-c-b-m")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1951, in prepare_closed_module_and_package
+    closed = require_closed_module_m(stand, ids, evidence, variant_id=f"{variant_id}-close")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1902, in require_closed_module_m
+    closed = close_module_m_after_two_pass(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1086, in close_module_m_after_two_pass
+    assert_close_contract_effect(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 316, in assert_close_contract_effect
+    raise AssertionError(
+AssertionError: W17-02-c-b-m-close-module-m: фиктивный close_ready без Git-коммита и status done: {'schema': 1, 'seq': 20, 'status': 'OK', 'action': 'NONE', 'reason': 'close_ready', 'data': {'replay': False}, 'next': []}
+
+======================================================================
+FAIL: test_W17_02 (test_w17.WorkflowW17Tests) [W17-02-x-runtime-only]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 563, in test_W17_02
+    ids, _closed = prepare_architecture_module_stand(stand, variant_id="W17-02-x-m")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1916, in prepare_architecture_module_stand
+    closed = drive_strict_close_existing_task(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1120, in drive_strict_close_existing_task
+    return close_module_m_after_two_pass(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1086, in close_module_m_after_two_pass
+    assert_close_contract_effect(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 316, in assert_close_contract_effect
+    raise AssertionError(
+AssertionError: W17-02-x-m-module-m: фиктивный close_ready без Git-коммита и status done: {'schema': 1, 'seq': 20, 'status': 'OK', 'action': 'NONE', 'reason': 'close_ready', 'data': {'replay': False}, 'next': []}
+
+======================================================================
+FAIL: test_W17_02_sensitivity (test_w17.WorkflowW17Tests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 83, in test_W17_02_sensitivity
+    run_architecture_runtime_fake_ok_control("W17-02-sensitivity-runtime")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1792, in run_architecture_runtime_fake_ok_control
+    ids, closed = prepare_architecture_module_stand(stand, variant_id=f"{variant_id}-prep-m")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1916, in prepare_architecture_module_stand
+    closed = drive_strict_close_existing_task(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1120, in drive_strict_close_existing_task
+    return close_module_m_after_two_pass(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1086, in close_module_m_after_two_pass
+    assert_close_contract_effect(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 316, in assert_close_contract_effect
+    raise AssertionError(
+AssertionError: W17-02-sensitivity-runtime-prep-m-module-m: фиктивный close_ready без Git-коммита и status done: {'schema': 1, 'seq': 20, 'status': 'OK', 'action': 'NONE', 'reason': 'close_ready', 'data': {'replay': False}, 'next': []}
+
+----------------------------------------------------------------------
+Ran 2 tests in 74.737s
+
+FAILED (failures=14)
+
+DURATION_SEC=74.824
+EXIT=1

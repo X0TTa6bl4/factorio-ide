@@ -47,8 +47,15 @@ def _atomic_write(path: Path, text: str) -> None:
     with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as stream:
         tmp = Path(stream.name)
         stream.write(text.encode("utf-8"))
+        stream.flush()
+        os.fsync(stream.fileno())
     try:
         tmp.replace(path)
+        fd = os.open(path.parent, os.O_RDONLY)
+        try:
+            os.fsync(fd)
+        finally:
+            os.close(fd)
     except OSError:
         if old is not None:
             path.write_bytes(old)
@@ -180,8 +187,10 @@ def load_journal_events(queue_dir: Path) -> tuple[list[dict[str, Any]], str | No
     files = list_event_files(events_dir)
     events: list[dict[str, Any]] = []
     for path in files:
+        if path.is_symlink():
+            return [], "journal_path"
         ev = load_event(path)
-        if ev is None:
+        if ev is None or type(ev.get("seq")) is not int:
             return [], "journal_parse"
         events.append(ev)
     events.sort(key=lambda e: int(e.get("seq") or 0))

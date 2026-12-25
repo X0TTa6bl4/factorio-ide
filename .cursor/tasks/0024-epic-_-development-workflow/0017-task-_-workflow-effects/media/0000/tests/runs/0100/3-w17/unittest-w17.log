@@ -1,0 +1,286 @@
+test_W17_01 (test_w17.WorkflowW17Tests) ... SUBTEST W17-01-a
+SUBTEST W17-01-b-missing-impl-review-pass
+SUBTEST W17-01-b-missing-tests-review-pass
+SUBTEST W17-01-b-open-step
+SUBTEST W17-01-b-bad-revision
+SUBTEST W17-01-b-fake-evidence
+SUBTEST W17-01-c-interrupt-replay-resume
+SUBTEST W17-01-c-ambiguous-after-interrupt
+SUBTEST W17-01-d-w04-close-after-cli-chain
+test_W17_01_sensitivity (test_w17.WorkflowW17Tests) ... ok
+test_W17_02 (test_w17.WorkflowW17Tests) ... SUBTEST W17-02-a-arch-required
+SUBTEST W17-02-b-senior-approved
+SUBTEST W17-02-b-deny-role
+SUBTEST W17-02-b-stale-revision
+SUBTEST W17-02-c-revoke-on-change
+SUBTEST W17-02-x-runtime-only
+test_W17_02_sensitivity (test_w17.WorkflowW17Tests) ... FAIL
+test_W17_03 (test_w17.WorkflowW17Tests) ... SUBTEST W17-03-a-json-markdown-seq
+SUBTEST W17-03-a-dedupe-requestId
+SUBTEST W17-03-b-external-eventsPath
+SUBTEST W17-03-b-bad-seq
+SUBTEST W17-03-b-wrong-epic
+SUBTEST W17-03-a-idempotent-read
+test_W17_03_sensitivity (test_w17.WorkflowW17Tests) ... FAIL
+test_W17_fake_ok_without_effect (test_w17.WorkflowW17Tests) ... SUBTEST W17-x-fake-close-ready
+SUBTEST W17-x-fake-architecture-runtime
+SUBTEST W17-x-fake-stats-external
+
+======================================================================
+FAIL: test_W17_01 (test_w17.WorkflowW17Tests) [W17-01-a]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 99, in test_W17_01
+    assert_close_contract_effect(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 266, in assert_close_contract_effect
+    raise AssertionError(
+AssertionError: W17-01-a: фиктивный close_ready без Git-коммита и status done: {'schema': 1, 'seq': 17, 'status': 'OK', 'action': 'NONE', 'reason': 'close_ready', 'data': {'replay': False}, 'next': []}
+
+======================================================================
+FAIL: test_W17_01 (test_w17.WorkflowW17Tests) [W17-01-b-missing-impl-review-pass]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 120, in test_W17_01
+    assert_close_refusal_preserves_head(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 303, in assert_close_refusal_preserves_head
+    raise AssertionError(
+AssertionError: W17-01-b-missing-impl-review-pass: отказ до эффекта ожидался, получен close_ready без блокировки: {'schema': 1, 'seq': 9, 'status': 'OK', 'action': 'NONE', 'reason': 'close_ready', 'data': {'replay': False}, 'next': []}
+
+======================================================================
+FAIL: test_W17_01 (test_w17.WorkflowW17Tests) [W17-01-b-missing-tests-review-pass]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 132, in test_W17_01
+    path, task, evidence, ret = drive_strict_two_pass_then_revoke_tests_review(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 628, in drive_strict_two_pass_then_revoke_tests_review
+    raise AssertionError(
+AssertionError: W17-01-b-tests: return не снял testsReviewPass: {'implementationAttempt': 1, 'implementationGreen': True, 'implementationReviewPass': True, 'implementationReviewRegistered': True, 'implementationStarted': True, 'lastReviewVerdict': 'PASS', 'manifestChecked': False, 'testsConfigDigest': 'b0ef1772eeec663c676196d1f36553d0e9b1fa6a71c3a00186431bbcf57e9ff0', 'testsPass': True, 'testsReviewPass': True, 'testsReviewRegistered': True, 'testsSnapshot': '.cursor/tasks/9001-epic-_-workflow-stand/0002-task-_-w17-W17_01_b_tests/0100-tests.md', 'testsTaskDigest': 'abc38e5deefda9eae80d25eb3473c9d831cf9be1bdcd9912157878dea3f98159', 'testsVerificationDigest': 'f1919b853aa5189140e7cfc2155587336fe8e9f6f32baf0c8362b6e0aabb372e'}
+
+======================================================================
+FAIL: test_W17_01 (test_w17.WorkflowW17Tests) [W17-01-b-open-step]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 166, in test_W17_01
+    assert_close_refusal_preserves_head(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 303, in assert_close_refusal_preserves_head
+    raise AssertionError(
+AssertionError: W17-01-b-open-step: отказ до эффекта ожидался, получен close_ready без блокировки: {'schema': 1, 'seq': 18, 'status': 'OK', 'action': 'NONE', 'reason': 'close_ready', 'data': {'replay': False}, 'next': []}
+
+======================================================================
+FAIL: test_W17_01 (test_w17.WorkflowW17Tests) [W17-01-b-bad-revision]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 188, in test_W17_01
+    assert_close_refusal_preserves_head(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 303, in assert_close_refusal_preserves_head
+    raise AssertionError(
+AssertionError: W17-01-b-bad-revision: отказ до эффекта ожидался, получен close_ready без блокировки: {'schema': 1, 'seq': 17, 'status': 'OK', 'action': 'NONE', 'reason': 'close_ready', 'data': {'replay': False}, 'next': []}
+
+======================================================================
+FAIL: test_W17_01 (test_w17.WorkflowW17Tests) [W17-01-b-fake-evidence]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 209, in test_W17_01
+    assert_close_refusal_preserves_head(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 303, in assert_close_refusal_preserves_head
+    raise AssertionError(
+AssertionError: W17-01-b-fake-evidence: отказ до эффекта ожидался, получен close_ready без блокировки: {'schema': 1, 'seq': 17, 'status': 'OK', 'action': 'NONE', 'reason': 'close_ready', 'data': {'replay': False}, 'next': []}
+
+======================================================================
+FAIL: test_W17_01 (test_w17.WorkflowW17Tests) [W17-01-c-interrupt-replay-resume]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 232, in test_W17_01
+    assert_close_refusal_preserves_head(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 303, in assert_close_refusal_preserves_head
+    raise AssertionError(
+AssertionError: W17-01-c-red-interrupt: отказ до эффекта ожидался, получен close_ready без блокировки: {'schema': 1, 'seq': 17, 'status': 'OK', 'action': 'NONE', 'reason': 'close_ready', 'data': {'replay': False}, 'next': []}
+
+======================================================================
+FAIL: test_W17_01 (test_w17.WorkflowW17Tests) [W17-01-c-ambiguous-after-interrupt]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 276, in test_W17_01
+    assert_close_refusal_preserves_head(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 303, in assert_close_refusal_preserves_head
+    raise AssertionError(
+AssertionError: W17-01-c-amb-red: отказ до эффекта ожидался, получен close_ready без блокировки: {'schema': 1, 'seq': 17, 'status': 'OK', 'action': 'NONE', 'reason': 'close_ready', 'data': {'replay': False}, 'next': []}
+
+======================================================================
+FAIL: test_W17_01 (test_w17.WorkflowW17Tests) [W17-01-d-w04-close-after-cli-chain]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 310, in test_W17_01
+    assert_close_contract_effect(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 266, in assert_close_contract_effect
+    raise AssertionError(
+AssertionError: W17-01-d-w04-close-after-cli-chain: фиктивный close_ready без Git-коммита и status done: {'schema': 1, 'seq': 17, 'status': 'OK', 'action': 'NONE', 'reason': 'close_ready', 'data': {'replay': False}, 'next': []}
+
+======================================================================
+FAIL: test_W17_02 (test_w17.WorkflowW17Tests) [W17-02-a-arch-required]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 329, in test_W17_02
+    assert_architecture_next_after_module_m(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 680, in assert_architecture_next_after_module_m
+    raise AssertionError(
+AssertionError: W17-02-a-arch-required: RED — модуль M ещё не закрыт публичным CLI close
+
+======================================================================
+FAIL: test_W17_02 (test_w17.WorkflowW17Tests) [W17-02-b-senior-approved]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 366, in test_W17_02
+    assert_architecture_op_contract(resp, variant_id="W17-02-b-senior-approved")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 636, in assert_architecture_op_contract
+    raise AssertionError(
+AssertionError: W17-02-b-senior-approved: RED — операция architecture отсутствует в CLI (целевой контракт 10.3)
+
+======================================================================
+FAIL: test_W17_02 (test_w17.WorkflowW17Tests) [W17-02-b-deny-role]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 388, in test_W17_02
+    assert_architecture_op_contract(resp, variant_id="W17-02-b-deny-role-cli")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 636, in assert_architecture_op_contract
+    raise AssertionError(
+AssertionError: W17-02-b-deny-role-cli: RED — операция architecture отсутствует в CLI (целевой контракт 10.3)
+
+======================================================================
+FAIL: test_W17_02 (test_w17.WorkflowW17Tests) [W17-02-b-stale-revision]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 409, in test_W17_02
+    assert_architecture_op_contract(resp, variant_id="W17-02-b-stale-revision")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 636, in assert_architecture_op_contract
+    raise AssertionError(
+AssertionError: W17-02-b-stale-revision: RED — операция architecture отсутствует в CLI (целевой контракт 10.3)
+
+======================================================================
+FAIL: test_W17_02 (test_w17.WorkflowW17Tests) [W17-02-c-revoke-on-change]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 429, in test_W17_02
+    assert_architecture_next_after_module_m(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 680, in assert_architecture_next_after_module_m
+    raise AssertionError(
+AssertionError: W17-02-c-revoke-on-change: RED — модуль M ещё не закрыт публичным CLI close
+
+======================================================================
+FAIL: test_W17_02 (test_w17.WorkflowW17Tests) [W17-02-x-runtime-only]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 451, in test_W17_02
+    assert_architecture_next_after_module_m(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 680, in assert_architecture_next_after_module_m
+    raise AssertionError(
+AssertionError: W17-02-x-runtime-only: RED — модуль M ещё не закрыт публичным CLI close
+
+======================================================================
+FAIL: test_W17_02_sensitivity (test_w17.WorkflowW17Tests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 70, in test_W17_02_sensitivity
+    run_architecture_runtime_fake_ok_control("W17-02-sensitivity-runtime")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 944, in run_architecture_runtime_fake_ok_control
+    assert_architecture_next_after_module_m(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 680, in assert_architecture_next_after_module_m
+    raise AssertionError(
+AssertionError: W17-02-sensitivity-runtime: RED — модуль M ещё не закрыт публичным CLI close
+
+======================================================================
+FAIL: test_W17_03 (test_w17.WorkflowW17Tests) [W17-03-a-json-markdown-seq]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 487, in test_W17_03
+    assert_stats_journal_read_required(resp_json, variant_id="W17-03-a-json")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 884, in assert_stats_journal_read_required
+    raise AssertionError(
+AssertionError: W17-03-a-json: RED — stats ещё требует eventsPath, журнал эпика не читается: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'events_path', 'data': {}, 'next': ['stats']}
+
+======================================================================
+FAIL: test_W17_03 (test_w17.WorkflowW17Tests) [W17-03-a-dedupe-requestId]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 513, in test_W17_03
+    assert_stats_journal_read_required(resp, variant_id="W17-03-a-dedupe")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 884, in assert_stats_journal_read_required
+    raise AssertionError(
+AssertionError: W17-03-a-dedupe: RED — stats ещё требует eventsPath, журнал эпика не читается: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'events_path', 'data': {}, 'next': ['stats']}
+
+======================================================================
+FAIL: test_W17_03 (test_w17.WorkflowW17Tests) [W17-03-b-external-eventsPath]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 540, in test_W17_03
+    assert_stats_rejects_untrusted_source(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 899, in assert_stats_rejects_untrusted_source
+    raise AssertionError(
+AssertionError: W17-03-b-external-eventsPath: фиктивный/внешний stats OK без доверенного журнала: {'schema': 1, 'seq': 0, 'status': 'OK', 'action': 'NONE', 'reason': 'stats_ready', 'data': {'summary': {'schema': 1, 'scope': {'level': 'epic'}, 'seq': None, 'workflow': 'STANDARD', 'launch': None, 'durationsMs': {'execution': 600000, 'idle': 300000, 'review': 240000, 'test_run': 300000, 'user_wait': 360000}, 'durationsMinutes': {'execution': 10, 'idle': 5, 'review': 4, 'test_run': 5, 'user_wait': 6}, 'totalMs': 1800000, 'totalMinutes': 30, 'unknownIntervals': [], 'testRunRepeats': 0, 'launches': 1, 'reviews': 1, 'factualReviews': 1, 'counters': {'content_return': 0, 'review': 1, 'missed': 0, 'executor_switch': 0, 'conflict': 0, 'technical_resync': 0, 'reserve_pass': 0, 'return_tests': 0, 'launch': 1, 'regression': 0}, 'metrics': {'assignmentWords': None, 'tokensIn': None, 'tokensOut': None}, 'coverage': {'methods': [], 'methodCount': 0, 'variants': [], 'variantCount': 0, 'executions': 0, 'attempts': [], 'seq': None}, 'eventCount': 7}, 'queueModified': False, 'summaryDigest': 'd6fa0f9a6b90d8c6200c7d083ec48ab4d5c1ba0df24b490bf24c888c7cf6085d'}, 'next': []}
+
+======================================================================
+FAIL: test_W17_03 (test_w17.WorkflowW17Tests) [W17-03-b-bad-seq]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 556, in test_W17_03
+    assert_stats_journal_read_required(resp, variant_id="W17-03-b-bad-seq")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 884, in assert_stats_journal_read_required
+    raise AssertionError(
+AssertionError: W17-03-b-bad-seq: RED — stats ещё требует eventsPath, журнал эпика не читается: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'events_path', 'data': {}, 'next': ['stats']}
+
+======================================================================
+FAIL: test_W17_03 (test_w17.WorkflowW17Tests) [W17-03-b-wrong-epic]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 569, in test_W17_03
+    assert_stats_journal_read_required(resp, variant_id="W17-03-b-wrong-epic")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 884, in assert_stats_journal_read_required
+    raise AssertionError(
+AssertionError: W17-03-b-wrong-epic: RED — stats ещё требует eventsPath, журнал эпика не читается: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'events_path', 'data': {}, 'next': ['stats']}
+
+======================================================================
+FAIL: test_W17_03 (test_w17.WorkflowW17Tests) [W17-03-a-idempotent-read]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 586, in test_W17_03
+    assert_stats_journal_read_required(first, variant_id="W17-03-a-idem-1")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 884, in assert_stats_journal_read_required
+    raise AssertionError(
+AssertionError: W17-03-a-idem-1: RED — stats ещё требует eventsPath, журнал эпика не читается: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'events_path', 'data': {}, 'next': ['stats']}
+
+======================================================================
+FAIL: test_W17_03_sensitivity (test_w17.WorkflowW17Tests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 73, in test_W17_03_sensitivity
+    run_stats_fake_ok_on_stand("W17-03-sensitivity-stats-observer")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 970, in run_stats_fake_ok_on_stand
+    raise AssertionError(
+AssertionError: W17-03-sensitivity-stats-observer: продукт принимает внешний eventsPath — контроль должен падать (RED)
+
+======================================================================
+FAIL: test_W17_fake_ok_without_effect (test_w17.WorkflowW17Tests) [W17-x-fake-architecture-runtime]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 80, in test_W17_fake_ok_without_effect
+    run_architecture_runtime_fake_ok_control("W17-x-fake-architecture-runtime")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 944, in run_architecture_runtime_fake_ok_control
+    assert_architecture_next_after_module_m(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 680, in assert_architecture_next_after_module_m
+    raise AssertionError(
+AssertionError: W17-x-fake-architecture-runtime: RED — модуль M ещё не закрыт публичным CLI close
+
+======================================================================
+FAIL: test_W17_fake_ok_without_effect (test_w17.WorkflowW17Tests) [W17-x-fake-stats-external]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 83, in test_W17_fake_ok_without_effect
+    run_stats_fake_ok_on_stand("W17-x-fake-stats-external")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 970, in run_stats_fake_ok_on_stand
+    raise AssertionError(
+AssertionError: W17-x-fake-stats-external: продукт принимает внешний eventsPath — контроль должен падать (RED)
+
+----------------------------------------------------------------------
+Ran 7 tests in 69.589s
+
+FAILED (failures=25)

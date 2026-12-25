@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -411,6 +412,109 @@ def next_assignment_response(
     )
 
 
+def reviewed_paths(root: Path, task_root: Path) -> dict[str, str]:
+    """Freeze the exact inputs of the review, never add a whole directory."""
+    folder = task_root.parent
+    plan_path = folder / "plan.json"
+    if not plan_path.is_file() or plan_path.is_symlink():
+        return {}
+    plan = json.loads(plan_path.read_bytes())
+    scopes = [resolve_inside_root(root, rel) for rel in plan.get("writeScope", []) if isinstance(rel, str)]
+    paths = {task_root, plan_path}
+    for item in plan.get("steps", []):
+        paths.add(folder / item["file"])
+    for case in plan.get("cases", []):
+        if case.get("spec"):
+            paths.add(folder / case["spec"])
+    for selection in plan.get("selections", []):
+        if selection.get("planPath"):
+            paths.add(root / selection["planPath"])
+    result = {}
+    for path in paths:
+        rel = path.relative_to(root).as_posix()
+        if (not path.is_relative_to(folder) or resolve_inside_root(root, rel) != path
+                or not any(area and (path == area or path.is_relative_to(area)) for area in scopes)
+                or path.suffix not in (".md", ".json") or not path.is_file()
+                or any(x.lower() in (".git", ".env", "secrets", "runs", "logs") for x in path.parts)):
+            return {}
+        result[rel] = hashlib.sha256(path.read_bytes()).hexdigest()
+    return result
+
+
+def close_inputs(root: Path, task_root: Path, workflow: str, task: str, adm: dict[str, Any],
+                 events: list[dict[str, Any]], payload: dict[str, Any]) -> tuple[str, dict[str, bytes]]:
+    from .evidence import validate_step_evidence
+
+    history = [e for e in events if e.get("scope", {}).get("task") == task]
+    if not history or history[-1]["kind"] != "review":
+        return "review_not_complete", {}
+    last = history[-1]["result"]
+    if last.get("verdict") != "PASS" or last.get("openFindings"):
+        return "review_not_complete", {}
+    reviews = {}
+    for event in history:
+        if event["kind"] == "review":
+            result = event["result"]
+            reviews[result.get("phase", "").removeprefix("REVIEW_")] = result
+    for phase in (("TESTS", "IMPLEMENTATION") if workflow == "STRICT" else ("COMBINED",)):
+        review = reviews.get(phase, {})
+        if review.get("verdict") != "PASS":
+            return "review_not_complete", {}
+        if _file_bytes_digest(root, review["reviewPath"]) != review["reviewDigest"]:
+            return "evidence_invalid", {}
+    if workflow == "STRICT" and not all(isinstance(payload["evidence"].get(k), dict)
+                                         for k in ("tests", "implementation")):
+        return "evidence_invalid", {}
+    if payload.get("task") != task or payload.get("launch") != last.get("launch"):
+        return "launch_mismatch", {}
+    if not payload.get("revision") or payload["revision"] != last.get("revision"):
+        return "revision_mismatch", {}
+    if workflow == "STRICT" and adm.get("requireManifestBeforeImpl") and not _manifest_valid_on_disk(root, task_root):
+        return "manifest_not_checked", {}
+    steps = {e["scope"]["step"]: e["result"]["proof"] for e in history
+             if e["kind"] == "step-complete" and "proof" in e["result"]}
+    plan = json.loads((task_root.parent / "plan.json").read_bytes())
+    if not steps or not plan["steps"] or (workflow == "STRICT" and "0100" not in steps):
+        return "step_not_complete", {}
+    for step in plan["steps"]:
+        filename = step["file"]
+        if not re.fullmatch(r"\d{4}-[\w-]+\.md", filename):
+            return "step_not_complete", {}
+        path = task_root.parent / filename
+        if (path.is_symlink() or not path.is_file() or filename[:4] not in steps
+                or _read_task_meta(path)[0].get("status") != "done"):
+            return "step_not_complete", {}
+    evidence = payload["evidence"]
+    if evidence.get("revision", payload["revision"]) != payload["revision"]:
+        return "revision_mismatch", {}
+    if workflow == "STRICT":
+        supplied = [evidence.get("tests"), evidence.get("implementation")]
+        expected = [steps.get("0100"), steps[sorted(steps)[-1]]]
+        if supplied != expected or evidence.get("resultsPaths") != [x.get("resultsPath") for x in expected]:
+            return "evidence_invalid", {}
+    elif evidence != steps[sorted(steps)[-1]] and evidence.get("implementation") != steps[sorted(steps)[-1]]:
+        return "evidence_invalid", {}
+    for proof in steps.values():
+        if validate_step_evidence(root, proof, workflow=workflow):
+            return "evidence_invalid", {}
+    submits = [e["result"].get("submittedDigest") for e in history if e["kind"] == "submit"]
+    final_proof = steps[sorted(steps)[-1]]
+    final_digest = final_proof.get("digest")
+    if workflow == "LIGHT" and not final_digest:
+        final_digest = _file_bytes_digest(root, final_proof["path"])
+    if not submits or submits[-1] != final_digest:
+        return "evidence_invalid", {}
+    if workflow == "STRICT" and steps["0100"].get("digest") not in submits:
+        return "evidence_invalid", {}
+    reviewed = last.get("reviewedPaths")
+    if not reviewed or reviewed != reviewed_paths(root, task_root):
+        return "revision_mismatch", {}
+    files = {p: (root / p).read_bytes() for p in reviewed}
+    if any(hashlib.sha256(data).hexdigest() != reviewed[p] for p, data in files.items()):
+        return "revision_mismatch", {}
+    return "", files
+
+
 def handle_close_intent(
     root: Path,
     epic_dir: Path,
@@ -420,7 +524,7 @@ def handle_close_intent(
     task_id: str | None,
     seq: int,
     payload: dict[str, Any],
-) -> dict[str, Any]:
+) -> dict[str, Any] | None:
     if actor != "orchestrator":
         return response_envelope(status="DENIED", reason="close_denied", seq=seq, next_ops=[])
     if not task_id:
@@ -442,7 +546,7 @@ def handle_close_intent(
     state = load_state(queue_dir)
     adm = _admissions(state, task_id)
     if workflow == "STRICT":
-        if not adm.get("implementationReviewPass") and not adm.get("testsReviewPass"):
+        if not adm.get("implementationReviewPass") or not adm.get("testsReviewPass"):
             return response_envelope(
                 status="BLOCKED",
                 reason="review_not_complete",
@@ -474,7 +578,13 @@ def handle_close_intent(
             seq=seq,
             next_ops=[],
         )
-    return response_envelope(status="OK", reason="close_ready", seq=seq, data={"replay": False}, next_ops=[])
+    if status != "in-progress" or state.get("assignment") or state.get("blocked") or state.get("stopped"):
+        return response_envelope(status="BLOCKED", reason="close_not_ready", seq=seq, next_ops=[])
+    if workflow != "STRICT" and not adm.get("combinedReviewPass"):
+        return response_envelope(status="BLOCKED", reason="review_not_complete", seq=seq, next_ops=[])
+    if workflow == "STANDARD" and not (adm.get("finalGreen") or adm.get("implementationGreen")):
+        return response_envelope(status="BLOCKED", reason="final_green_missing", seq=seq, next_ops=[])
+    return None
 
 
 def handle_new_launch_intent(

@@ -13,6 +13,7 @@ from .json_strict import JsonStrictError
 from .envelope import response_envelope
 from .paths import resolve_inside_root
 from .journal_ops import (
+    handle_architecture as handle_architecture_op,
     handle_approve,
     handle_block,
     handle_close,
@@ -429,6 +430,8 @@ def handle_stats_op(
     root: Path,
     *,
     actor: str,
+    epic_id: str,
+    expected_seq: int | None,
     payload: dict[str, Any],
 ) -> dict[str, Any]:
-    return handle_stats(root, actor=actor, payload=payload)
+    return handle_stats(root, actor=actor, epic_id=epic_id, expected_seq=expected_seq, payload=payload)

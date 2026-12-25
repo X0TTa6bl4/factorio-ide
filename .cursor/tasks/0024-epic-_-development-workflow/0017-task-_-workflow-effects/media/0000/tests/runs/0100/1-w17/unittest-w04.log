@@ -1,0 +1,39 @@
+test_W04_01 (test_w04.WorkflowW04Tests) ... SUBTEST W04-01-a
+SUBTEST W04-01-b
+SUBTEST W04-01-c
+SUBTEST W04-01-d
+SUBTEST W04-01-e
+SUBTEST W04-01-x-step-pass
+SUBTEST W04-01-x-verification-changed
+test_W04_01_sensitivity (test_w04.WorkflowW04Tests) ... ok
+test_W04_02 (test_w04.WorkflowW04Tests) ... SUBTEST W04-02-a
+SUBTEST W04-02-b
+SUBTEST W04-02-c
+SUBTEST W04-02-x
+ok
+test_W04_02_sensitivity (test_w04.WorkflowW04Tests) ... ok
+test_W04_03 (test_w04.WorkflowW04Tests) ... SUBTEST W04-03-a
+SUBTEST W04-03-b
+SUBTEST W04-03-c
+SUBTEST W04-03-x-manual-ok
+SUBTEST W04-03-x-programmatic
+ok
+test_W04_03_sensitivity (test_w04.WorkflowW04Tests) ... ok
+
+======================================================================
+FAIL: test_W04_01 (test_w04.WorkflowW04Tests) [W04-01-b]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w04.py", line 130, in test_W04_01
+    assert_gate_blocked(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w04_support.py", line 540, in assert_gate_blocked
+    raise AssertionError(f"{variant_id}: ожидался BLOCKED ({expect_reason}): {response!r}")
+AssertionError: W04-01-b: ожидался BLOCKED (manifest_not_checked): {'schema': 1, 'seq': 2, 'status': 'OK', 'action': 'EXECUTE', 'reason': 'reserved', 'data': {'assignment': 'A1', 'launch': 'L1', 'task': '0001', 'step': '0200', 'phase': 'IMPLEMENTATION', 'role': 'executor', 'modelId': 'composer-2.5', 'chatMode': 'agent', 'chatId': None, 'attempt': 1, 'reviewIndex': 1, 'revision': 'b0ef1772eeec663c676196d1f36553d0e9b1fa6a71c3a00186431bbcf57e9ff0', 'writeScope': '.cursor/tasks/9001-epic-_-workflow-stand/0001-task/', 'promptPath': '.cursor/tasks/9001-epic-_-workflow-stand/0001-task/media/queue/prompts/A1.json', 'resultPath': '.cursor/tasks/9001-epic-_-workflow-stand/0001-task/media/0200/implementation/results/A1.json', 'action': 'EXECUTE', 'workflow': 'STRICT', 'configDigest': 'b0ef1772eeec663c676196d1f36553d0e9b1fa6a71c3a00186431bbcf57e9ff0', 'replay': False}, 'next': []}
+
+----------------------------------------------------------------------
+Ran 6 tests in 5.591s
+
+FAILED (failures=1)
+real 5.83
+user 3.34
+sys 1.78

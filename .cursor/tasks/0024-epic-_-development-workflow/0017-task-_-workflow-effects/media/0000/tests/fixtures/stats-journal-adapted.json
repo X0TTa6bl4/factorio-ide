@@ -1,0 +1,95 @@
+{
+  "events": [
+    {
+      "category": "execution",
+      "end": "2026-12-24T09:10:00Z",
+      "eventId": "w11-01-ex",
+      "kind": "interval",
+      "launch": "L1",
+      "start": "2026-12-24T09:00:00Z",
+      "task": "T1",
+      "workflow": "STANDARD"
+    },
+    {
+      "category": "review",
+      "end": "2026-12-24T09:14:00Z",
+      "eventId": "w11-01-rv",
+      "kind": "interval",
+      "launch": "L1",
+      "start": "2026-12-24T09:10:00Z",
+      "task": "T1",
+      "workflow": "STANDARD"
+    },
+    {
+      "category": "user_wait",
+      "end": "2026-12-24T09:20:00Z",
+      "eventId": "w11-01-wt",
+      "kind": "interval",
+      "launch": "L1",
+      "start": "2026-12-24T09:14:00Z",
+      "task": "T1",
+      "workflow": "STANDARD"
+    },
+    {
+      "category": "test_run",
+      "end": "2026-12-24T09:25:00Z",
+      "eventId": "w11-01-tr",
+      "kind": "interval",
+      "launch": "L1",
+      "start": "2026-12-24T09:20:00Z",
+      "task": "T1",
+      "workflow": "STANDARD"
+    },
+    {
+      "category": "idle",
+      "end": "2026-12-24T09:30:00Z",
+      "eventId": "w11-01-id",
+      "kind": "interval",
+      "launch": "L1",
+      "start": "2026-12-24T09:25:00Z",
+      "task": "T1",
+      "workflow": "STANDARD"
+    },
+    {
+      "confirmed": true,
+      "counter": "launch",
+      "eventId": "w11-01-ln",
+      "kind": "counter",
+      "launch": "L1",
+      "task": "T1",
+      "workflow": "STANDARD"
+    },
+    {
+      "confirmed": true,
+      "counter": "review",
+      "eventId": "w11-01-rvc",
+      "kind": "counter",
+      "launch": "L1",
+      "task": "T1",
+      "workflow": "STANDARD"
+    },
+    {
+      "category": "test_run",
+      "end": "2026-12-24T09:04:00Z",
+      "eventId": "w11-01d-tr1",
+      "kind": "interval",
+      "launch": "L1",
+      "repeat": true,
+      "start": "2026-12-24T09:02:00Z",
+      "task": "T1",
+      "workflow": "STANDARD"
+    },
+    {
+      "category": "test_run",
+      "end": "2026-12-24T09:04:00Z",
+      "eventId": "w11-01d-tr2",
+      "kind": "interval",
+      "launch": "L1",
+      "repeat": true,
+      "start": "2026-12-24T09:02:00Z",
+      "task": "T1",
+      "workflow": "STANDARD"
+    }
+  ],
+  "schema": 1
+}

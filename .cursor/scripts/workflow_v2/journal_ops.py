@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import json
+import subprocess
 from datetime import date
 from pathlib import Path
 from typing import Any
 
 from .config import evaluate_config, load_config_file
+from . import architecture, close_git
 from .envelope import response_envelope, validate_capabilities_shape
 from .journal import (
     accept_pending_summary,
@@ -66,11 +68,14 @@ from .assignments import (
 )
 from .workflow import (
     _admissions,
+    _task_dirs,
     assignment_for_focus,
     clear_blocked_on_resume,
     evaluate_transition_gate,
     find_focus_task,
     handle_close_intent,
+    close_inputs,
+    reviewed_paths,
     handle_new_launch_intent,
     next_assignment_response,
 )
@@ -305,6 +310,153 @@ def _replay_or_mismatch(
     return None
 
 
+def _architecture_event(queue: Path, state: dict[str, Any], *, kind: str, module: str,
+                        request_id: str, digest: str, result: dict[str, Any],
+                        response: dict[str, Any]) -> dict[str, Any]:
+    seq = int(state["seq"])
+    event = {
+        "schema": 1, "kind": kind, "scope": {"module": module}, "timestamp": utc_now_iso(),
+        "actor": "senior" if kind == "architecture" else "orchestrator",
+        "seq": seq+1, "prevSeq": seq or None, "requestId": request_id, "requestDigest": digest,
+        "result": result,
+    }
+    publish_event(queue, event=event, response=response)
+    state["seq"] = seq+1
+    save_state(queue, state)
+    return response
+
+
+def _module_tasks(epic_dir: Path) -> dict[str, dict[str, tuple[Path, dict[str, str]]]]:
+    modules: dict[str, dict[str, tuple[Path, dict[str, str]]]] = {}
+    for number, path, _ in _task_dirs(epic_dir):
+        fm, _, ok = parse_frontmatter(path.read_text(encoding="utf-8"))
+        if ok and fm.get("module"):
+            modules.setdefault(fm["module"], {})[number] = (path, fm)
+    return modules
+
+
+def handle_architecture(root: Path, *, actor: str, epic_id: str, request_id: str,
+                        expected_seq: int, payload: dict[str, Any]) -> dict[str, Any]:
+    ctx = _epic_context(root, epic_id)
+    if not ctx:
+        return response_envelope(status="INVALID", reason="request_epic", next_ops=[])
+    _, epic_dir, queue = ctx
+    with queue_lock(queue):
+        state = load_state(queue)
+        seq = int(state.get("seq") or 0)
+        if actor != "senior":
+            return response_envelope(status="DENIED", reason="actor_not_senior", seq=seq, next_ops=[])
+        events, error = load_journal_events(queue)
+        if error or (events and _unfinished_close(events[-1], seq)):
+            return response_envelope(status="BLOCKED", reason=error or "close_pending", seq=seq, next_ops=["resume"])
+        module = payload["module"]
+        members = _module_tasks(epic_dir).get(module, {})
+        if not members or any(fm.get("status") != "done" for _, fm in members.values()):
+            return response_envelope(status="BLOCKED", reason="module_not_complete", seq=seq, next_ops=["next"])
+        try:
+            snap = architecture.module_snapshot(root, epic_dir, module, {n: v[0] for n, v in members.items()}, events)
+            package = architecture.current_package(snap, events)
+            if not package:
+                return response_envelope(status="BLOCKED", reason="package_required", seq=seq, next_ops=["next"])
+            doc_digest = architecture.check_document(root, payload, package)
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            reason = str(exc) if type(exc) is ValueError else "decision_invalid"
+            return response_envelope(status="DENIED", reason=reason, seq=seq, next_ops=[])
+        extra = {"epic": epic_id, "decisionDigest": doc_digest}
+        replay = _replay_or_mismatch(queue, request_id=request_id, op="architecture", payload=payload, extra=extra)
+        if replay:
+            return replay
+        if expected_seq != seq:
+            return response_envelope(status="DENIED", reason="seq_mismatch", seq=seq, next_ops=[])
+        result = dict(payload, decisionDigest=doc_digest, packageDigest=package["packageDigest"])
+        return _architecture_event(
+            queue, state, kind="architecture", module=module, request_id=request_id,
+            digest=request_digest("architecture", payload, extra), result=result,
+            response=response_envelope(status="OK", seq=seq+1, reason="decision_registered",
+                                       data={**result, "replay": False}, next_ops=["next"]),
+        )
+
+
+def _architecture_next(root: Path, epic_dir: Path, queue: Path, state: dict[str, Any],
+                       request_id: str, digest: str, planned: tuple[str, Path, Path] | None
+                       ) -> tuple[dict[str, Any] | None, tuple[str, Path, Path] | None]:
+    events, error = load_journal_events(queue)
+    seq = state.get("seq", 0)
+    if error:
+        return response_envelope(status="BLOCKED", reason=error, seq=seq, next_ops=["resume"]), None
+    receipts = {e["scope"]["task"] for e in events if e.get("kind") == "close_receipt"}
+    if not receipts:
+        return None, planned
+    modules = _module_tasks(epic_dir)
+    tasks = {n: item for group in modules.values() for n, item in group.items()}
+    blocked = set()
+    waiting = False
+    for module, group in modules.items():
+        if not receipts.issuperset(group) or any(fm.get("status") != "done" for _, fm in group.values()):
+            blocked.update(p for p, fm in group.values() if fm.get("status") != "done")
+            continue
+        members = {n: v[0] for n, v in group.items()}
+        try:
+            snap = architecture.module_snapshot(root, epic_dir, module, members, events)
+            package = architecture.current_package(snap, events)
+            if not package:
+                revision = snap["contractVersion"] + "+" + snap["implementationRevision"][:12]
+                dest = f"{architecture.PACKAGE_DIR}/{revision}"
+                for filename in ("package.json", architecture.PROMPT_NAME):
+                    if not resolve_inside_root(epic_dir, f"{dest}/{filename}"):
+                        raise ValueError("architecture_path")
+                package = architecture.build_acceptance_package(snap)
+                gaps = architecture.validate_acceptance_package(package)
+                if gaps:
+                    return response_envelope(status="BLOCKED", reason="package_incomplete", seq=seq,
+                                             data={"gaps": gaps}, next_ops=[]), None
+                result = {k: package[k] for k in ("packageDigest", "contractDigest", "inputDigest",
+                                                  "contractVersion", "implementationRevision")}
+                result.update(module=module, revision=revision)
+                for field in ("packagePath", "promptPath"):
+                    result[field] = (epic_dir / package[field]).relative_to(root).as_posix()
+                return _architecture_event(
+                    queue, state, kind="architecture_package", module=module,
+                    request_id=request_id, digest=digest, result=result,
+                    response=response_envelope(status="WAIT", action="ARCHITECTURE_REQUIRED",
+                                               reason="module_acceptance_pending", seq=seq+1,
+                                               data=dict(result), next_ops=["architecture", "next"]),
+                ), None
+            if not architecture.gate_approved(events, package, root):
+                waiting = True
+                blocked.update(members.values())
+        except (ValueError, OSError, KeyError, TypeError) as exc:
+            return response_envelope(status="BLOCKED", reason="package_incomplete", seq=seq,
+                                     data={"gaps": [str(exc)]}, next_ops=[]), None
+
+    # Never occupy the dependent slot to discover it is closed. Pick the first
+    # independent planned task only when the normal first choice is blocked.
+    if planned:
+        if planned[0] not in tasks:
+            return response_envelope(status="BLOCKED", reason="module_missing", seq=seq, next_ops=[]), None
+        candidates = [planned[0]] + [n for n in sorted(tasks) if n != planned[0]]
+        for n in candidates:
+            path, fm = tasks[n]
+            if fm.get("status") != "planned":
+                continue
+            predecessor = fm.get("predecessor")
+            if predecessor:
+                dependency = (path.parent / predecessor).resolve()
+                if dependency in blocked or dependency not in {p for n, (p, _) in tasks.items() if n in receipts}:
+                    continue
+            step = path.parent / "0100-tests.md"
+            if not step.is_file():
+                step = path.parent / "0200-core.md"
+            if step.is_file():
+                return None, (n, path, step)
+    if waiting or planned:
+        return response_envelope(status="BLOCKED", reason="architecture_not_approved",
+                                 action="ARCHITECTURE_REQUIRED", seq=seq, next_ops=["architecture"]), None
+    if tasks and receipts.issuperset(tasks) and all(fm.get("status") == "done" for _, fm in tasks.values()):
+        return response_envelope(status="OK", reason="completed", action="COMPLETED", seq=seq, next_ops=[]), None
+    return None, planned
+
+
 def handle_next(
     root: Path,
     *,
@@ -328,6 +480,8 @@ def handle_next(
         state = load_state(queue_dir)
         seq = int(state.get("seq") or 0)
 
+        if _pending_close(queue_dir, seq):
+            return response_envelope(status="BLOCKED", reason="close_pending", seq=seq, next_ops=["resume"])
         replay = _replay_or_mismatch(
             queue_dir, request_id=request_id, op="next", payload=payload, extra=extra
         )
@@ -506,6 +660,11 @@ def handle_next(
                 return response
 
         planned = find_planned_task_in_epic(epic_dir)
+        decision, planned = _architecture_next(
+            root, epic_dir, queue_dir, state, request_id, request_digest("next", payload, extra), planned
+        )
+        if decision is not None:
+            return decision
         if planned is None:
             if active:
                 return response_envelope(
@@ -739,7 +898,7 @@ def handle_step_complete(
             "handlerPath": STAND_HANDLER,
             "admissionPath": ADMISSION,
             "prevSeq": seq if seq > 0 else None,
-            "result": {"status": "accepted", "evidence": True},
+            "result": {"status": "accepted", "evidence": True, "proof": evidence},
         }
         response = response_envelope(
             status="OK",
@@ -869,6 +1028,15 @@ def handle_resume(
         if expected_seq is not None and expected_seq != seq:
             return response_envelope(status="DENIED", reason="seq_mismatch", seq=seq, next_ops=[])
 
+        if events and _unfinished_close(events[-1], seq):
+            return _finish_close(root, queue_dir, state, events[-1])
+        # Earlier task and step starts are superseded by their final projections.
+        done = {e["scope"]["task"] for e in events if e.get("kind") == "close_receipt"}
+        completed = {(e["scope"]["task"], e["scope"]["step"]) for e in events
+                     if e.get("kind") == "step-complete" and e["result"].get("status") == "accepted"}
+        events = [e for e in events if e.get("scope", {}).get("task") not in done
+                  and not (e.get("kind") == "step-start"
+                           and (e["scope"].get("task"), e["scope"].get("step")) in completed)]
         applied = 0
         for ev in events:
             if ev.get("kind") not in ("next", "task-start", "step-start", "step-complete"):
@@ -1029,6 +1197,43 @@ def handle_approve(
         return response
 
 
+def _unfinished_close(event: dict[str, Any], seq: int) -> bool:
+    return (event.get("kind") == "close_intent"
+            or (event.get("kind") == "close_receipt" and event["seq"] > seq))
+
+
+def _pending_close(queue_dir: Path, seq: int) -> bool:
+    events, error = load_journal_events(queue_dir)
+    return bool(not error and events and _unfinished_close(events[-1], seq))
+
+
+def _finish_close(root: Path, queue_dir: Path, state: dict[str, Any], event: dict[str, Any]) -> dict[str, Any]:
+    seq = event["seq"]
+    intent = event["result"]["intent"]
+    try:
+        if event["kind"] == "close_intent":
+            close_git.apply_close_tree(root, intent)
+            data = {k: intent[k] for k in ("closeKey", "commit", "baseHead", "tree")}
+            data.update(task=event["scope"]["task"], replay=False)
+            response = response_envelope(status="OK", reason="closed", seq=seq+1, data=data, next_ops=["next"])
+            receipt = {
+                "schema": 1, "kind": "close_receipt", "scope": event["scope"], "actor": "orchestrator",
+                "seq": seq+1, "prevSeq": seq, "timestamp": utc_now_iso(),
+                "requestId": intent["requestId"], "requestDigest": intent["requestDigest"],
+                "result": {"intent": intent, **data},
+            }
+            publish_event(queue_dir, event=receipt, response=response)
+        else:
+            response = event["result"]["response"]
+        close_git.project_close_tree(root, intent)
+        state["seq"] = response["seq"]
+        save_state(queue_dir, state)
+        return response
+    except (OSError, ValueError, subprocess.CalledProcessError) as exc:
+        return response_envelope(status="BLOCKED", reason=str(exc) if isinstance(exc, ValueError) else "close_ambiguous",
+                                 seq=seq, next_ops=["resume"])
+
+
 def handle_close(
     root: Path,
     *,
@@ -1043,9 +1248,16 @@ def handle_close(
     if ctx is None:
         return response_envelope(status="INVALID", reason="request_epic", next_ops=["close"])
     _root, epic_dir, queue_dir = ctx
+    if actor != "orchestrator":
+        return response_envelope(status="DENIED", reason="close_denied", next_ops=[])
     with queue_lock(queue_dir):
         state = load_state(queue_dir)
         seq = int(state.get("seq") or 0)
+        events, error = load_journal_events(queue_dir)
+        if error:
+            return response_envelope(status="BLOCKED", reason="ambiguous", seq=seq, next_ops=[])
+        if events and _unfinished_close(events[-1], seq):
+            return response_envelope(status="BLOCKED", reason="close_pending", seq=seq, next_ops=["resume"])
         replay = _replay_or_mismatch(
             queue_dir, request_id=request_id, op="close", payload=payload, extra={"epic": epic_id, "task": task_id}
         )
@@ -1053,9 +1265,46 @@ def handle_close(
             return replay
         if expected_seq is not None and expected_seq != seq:
             return response_envelope(status="DENIED", reason="seq_mismatch", seq=seq, next_ops=[])
-        return handle_close_intent(
+        refusal = handle_close_intent(
             root, epic_dir, queue_dir, actor=actor, task_id=task_id, seq=seq, payload=payload
         )
+        if refusal:
+            return refusal
+        task_root = task_root_for_number(epic_dir, task_id)
+        try:
+            fm = parse_frontmatter(task_root.read_text(encoding="utf-8"))[0]
+            issue, files = close_inputs(root, task_root, fm["workflow"], task_id,
+                                        _admissions(state, task_id), events, payload)
+            if issue:
+                return response_envelope(status="BLOCKED", reason=issue, seq=seq, next_ops=[])
+            path = task_root.relative_to(root).as_posix()
+            original = digest_bytes(files[path])
+            header, body, _ = parse_frontmatter(files[path].decode())
+            header["status"] = "done"
+            files[path] = (format_frontmatter(header, list(header)) + body).encode()
+            base = close_git.head_sha(root)
+            accepted = next(e["result"] for e in reversed(events)
+                            if e["kind"] == "review" and e["scope"]["task"] == task_id)
+            if base != accepted.get("baseHead"):
+                return response_envelope(status="BLOCKED", reason="head_moved", seq=seq, next_ops=[])
+            digest = request_digest("close", payload, {"epic": epic_id, "task": task_id})
+            key = digest_bytes(f"{base}:{digest}:{request_id}".encode())
+            intent = close_git.prepare_close_tree(root, base, files, path, key)
+            intent.update(original=original, requestId=request_id, requestDigest=digest,
+                          evidence=payload["evidence"], module=fm.get("module"))
+            event = {
+                "schema": 1, "seq": seq+1, "prevSeq": seq, "actor": actor, "timestamp": utc_now_iso(),
+                "requestId": f"intent-{key}", "kind": "close_intent", "scope": {"task": task_id},
+                "result": {"intent": intent, "closeKey": key},
+            }
+            publish_event(queue_dir, event=event, response=response_envelope(
+                status="WAIT", reason="close_pending", seq=seq+1, next_ops=["resume"]))
+            state["seq"] = seq+1
+            save_state(queue_dir, state)
+            return _finish_close(root, queue_dir, state, event)
+        except (KeyError, TypeError, ValueError, OSError, subprocess.CalledProcessError) as exc:
+            return response_envelope(status="BLOCKED", reason=str(exc) if isinstance(exc, ValueError) else "close_invalid",
+                                     seq=seq, next_ops=[])
 
 
 def handle_new_launch(
@@ -1297,6 +1546,7 @@ def handle_submit(
             "prevSeq": seq if seq > 0 else None,
             "result": {
                 "status": "accepted",
+                "submittedDigest": digest_bytes(raw),
                 "admissions": (state.get("admissions") or {}).get(task) or {},
             },
         }
@@ -1385,6 +1635,16 @@ def handle_review(
         prev_findings = list(state.get("openFindings") or state.get("findings") or [])
         open_findings = merge_open_findings(prev_findings, list(summary.get("findings") or []))
         state = apply_budget_event(state, budget_event, limits=DEFAULT_LIMITS)
+        reviewed = {}
+        base_head = None
+        if verdict == "PASS" and (task_root := task_root_for_number(epic_dir, task)):
+            try:
+                reviewed = reviewed_paths(root, task_root)
+                base_head = close_git.head_sha(root)
+            except subprocess.CalledProcessError:
+                return response_envelope(status="BLOCKED", reason="git_unavailable", seq=seq, next_ops=[])
+            except (ValueError, OSError, TypeError, KeyError):
+                return response_envelope(status="BLOCKED", reason="review_inputs", seq=seq, next_ops=[])
         new_seq = seq + 1
         event = {
             "schema": 1,
@@ -1401,6 +1661,13 @@ def handle_review(
             "result": {
                 "status": "accepted",
                 "verdict": verdict,
+                "reviewedPaths": reviewed,
+                "baseHead": base_head,
+                "phase": str(summary.get("phase") or active_pkg.get("phase") or ""),
+                "reviewPath": str(report_path),
+                "reviewDigest": digest_bytes(raw),
+                "launch": active_pkg.get("launch"),
+                "revision": active_pkg.get("revision"),
                 "budgetEvent": budget_event,
                 "admissions": adm,
                 "openFindings": open_findings,

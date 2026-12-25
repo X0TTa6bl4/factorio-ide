@@ -1,0 +1,23 @@
+test_W10_01 (test_w10.WorkflowW10Tests) ... SUBTEST W10-01-a
+SUBTEST W10-01-b
+SUBTEST W10-01-x
+ok
+test_W10_01_sensitivity (test_w10.WorkflowW10Tests) ... ok
+test_W10_02 (test_w10.WorkflowW10Tests) ... SUBTEST W10-02-a
+SUBTEST W10-02-b
+SUBTEST W10-02-c
+SUBTEST W10-02-d
+SUBTEST W10-02-x
+ok
+test_W10_02_sensitivity (test_w10.WorkflowW10Tests) ... ok
+test_W10_03 (test_w10.WorkflowW10Tests) ... SUBTEST W10-03-a
+SUBTEST W10-03-b
+SUBTEST W10-03-c
+SUBTEST W10-03-x
+ok
+test_W10_03_sensitivity (test_w10.WorkflowW10Tests) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.063s
+
+OK

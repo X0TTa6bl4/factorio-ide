@@ -1,0 +1,271 @@
+SUBTEST W17-02-a-arch-required
+SUBTEST W17-02-a-blocked
+SUBTEST W17-02-a-changes-required
+SUBTEST W17-02-a-reserve-isolation
+SUBTEST W17-02-b-senior-approved
+SUBTEST W17-02-b-deny-role
+SUBTEST W17-02-b-changed-decision
+SUBTEST W17-02-b-stale-revision
+SUBTEST W17-02-c-revoke-contract
+SUBTEST W17-02-c-revoke-input
+SUBTEST W17-02-c-revoke-impl
+SUBTEST W17-02-c-edit-b-keeps-admission
+SUBTEST W17-02-x-runtime-only
+test_W17_02 (test_w17.WorkflowW17Tests) ... test_W17_02_sensitivity (test_w17.WorkflowW17Tests) ... FAIL
+
+======================================================================
+FAIL: test_W17_02 (test_w17.WorkflowW17Tests) [W17-02-a-arch-required]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 336, in test_W17_02
+    ids, _closed = prepare_architecture_module_stand(stand, variant_id="W17-02-a-close-m")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1480, in prepare_architecture_module_stand
+    closed = drive_strict_close_existing_task(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 971, in drive_strict_close_existing_task
+    path, task, evidence = drive_strict_two_pass_on_existing(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 583, in drive_strict_two_pass_on_existing
+    ev_t, rel_t, _ = _tests_phase_chain(stand, path, task, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 450, in _tests_phase_chain
+    rel_t, digest_t, ev_t = run_assigned_selection_evidence(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 274, in run_assigned_selection_evidence
+    raise AssertionError(
+AssertionError: W17-02-a-close-m-tests: назначенный test неуспешен, отчёт не синтезируется: {'schema': 1, 'seq': 0, 'status': 'BLOCKED', 'action': 'NONE', 'reason': 'test_selection_unknown', 'data': {}, 'next': []}
+
+======================================================================
+FAIL: test_W17_02 (test_w17.WorkflowW17Tests) [W17-02-a-blocked]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 349, in test_W17_02
+    ids, _closed = prepare_architecture_module_stand(stand, variant_id="W17-02-a-blocked-m")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1480, in prepare_architecture_module_stand
+    closed = drive_strict_close_existing_task(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 971, in drive_strict_close_existing_task
+    path, task, evidence = drive_strict_two_pass_on_existing(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 583, in drive_strict_two_pass_on_existing
+    ev_t, rel_t, _ = _tests_phase_chain(stand, path, task, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 450, in _tests_phase_chain
+    rel_t, digest_t, ev_t = run_assigned_selection_evidence(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 274, in run_assigned_selection_evidence
+    raise AssertionError(
+AssertionError: W17-02-a-blocked-m-tests: назначенный test неуспешен, отчёт не синтезируется: {'schema': 1, 'seq': 0, 'status': 'BLOCKED', 'action': 'NONE', 'reason': 'test_selection_unknown', 'data': {}, 'next': []}
+
+======================================================================
+FAIL: test_W17_02 (test_w17.WorkflowW17Tests) [W17-02-a-changes-required]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 378, in test_W17_02
+    ids, _closed = prepare_architecture_module_stand(stand, variant_id="W17-02-a-cr-m")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1480, in prepare_architecture_module_stand
+    closed = drive_strict_close_existing_task(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 971, in drive_strict_close_existing_task
+    path, task, evidence = drive_strict_two_pass_on_existing(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 583, in drive_strict_two_pass_on_existing
+    ev_t, rel_t, _ = _tests_phase_chain(stand, path, task, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 450, in _tests_phase_chain
+    rel_t, digest_t, ev_t = run_assigned_selection_evidence(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 274, in run_assigned_selection_evidence
+    raise AssertionError(
+AssertionError: W17-02-a-cr-m-tests: назначенный test неуспешен, отчёт не синтезируется: {'schema': 1, 'seq': 0, 'status': 'BLOCKED', 'action': 'NONE', 'reason': 'test_selection_unknown', 'data': {}, 'next': []}
+
+======================================================================
+FAIL: test_W17_02 (test_w17.WorkflowW17Tests) [W17-02-a-reserve-isolation]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 406, in test_W17_02
+    ids, _closed = prepare_architecture_module_stand(stand, variant_id="W17-02-a-res-m")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1480, in prepare_architecture_module_stand
+    closed = drive_strict_close_existing_task(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 971, in drive_strict_close_existing_task
+    path, task, evidence = drive_strict_two_pass_on_existing(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 583, in drive_strict_two_pass_on_existing
+    ev_t, rel_t, _ = _tests_phase_chain(stand, path, task, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 450, in _tests_phase_chain
+    rel_t, digest_t, ev_t = run_assigned_selection_evidence(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 274, in run_assigned_selection_evidence
+    raise AssertionError(
+AssertionError: W17-02-a-res-m-tests: назначенный test неуспешен, отчёт не синтезируется: {'schema': 1, 'seq': 0, 'status': 'BLOCKED', 'action': 'NONE', 'reason': 'test_selection_unknown', 'data': {}, 'next': []}
+
+======================================================================
+FAIL: test_W17_02 (test_w17.WorkflowW17Tests) [W17-02-b-senior-approved]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 423, in test_W17_02
+    ids, _closed = prepare_architecture_module_stand(stand, variant_id="W17-02-b-m")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1480, in prepare_architecture_module_stand
+    closed = drive_strict_close_existing_task(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 971, in drive_strict_close_existing_task
+    path, task, evidence = drive_strict_two_pass_on_existing(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 583, in drive_strict_two_pass_on_existing
+    ev_t, rel_t, _ = _tests_phase_chain(stand, path, task, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 450, in _tests_phase_chain
+    rel_t, digest_t, ev_t = run_assigned_selection_evidence(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 274, in run_assigned_selection_evidence
+    raise AssertionError(
+AssertionError: W17-02-b-m-tests: назначенный test неуспешен, отчёт не синтезируется: {'schema': 1, 'seq': 0, 'status': 'BLOCKED', 'action': 'NONE', 'reason': 'test_selection_unknown', 'data': {}, 'next': []}
+
+======================================================================
+FAIL: test_W17_02 (test_w17.WorkflowW17Tests) [W17-02-b-deny-role]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 455, in test_W17_02
+    ids, _closed = prepare_architecture_module_stand(stand, variant_id="W17-02-b-deny-m")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1480, in prepare_architecture_module_stand
+    closed = drive_strict_close_existing_task(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 971, in drive_strict_close_existing_task
+    path, task, evidence = drive_strict_two_pass_on_existing(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 583, in drive_strict_two_pass_on_existing
+    ev_t, rel_t, _ = _tests_phase_chain(stand, path, task, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 450, in _tests_phase_chain
+    rel_t, digest_t, ev_t = run_assigned_selection_evidence(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 274, in run_assigned_selection_evidence
+    raise AssertionError(
+AssertionError: W17-02-b-deny-m-tests: назначенный test неуспешен, отчёт не синтезируется: {'schema': 1, 'seq': 0, 'status': 'BLOCKED', 'action': 'NONE', 'reason': 'test_selection_unknown', 'data': {}, 'next': []}
+
+======================================================================
+FAIL: test_W17_02 (test_w17.WorkflowW17Tests) [W17-02-b-changed-decision]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 479, in test_W17_02
+    ids, _closed = prepare_architecture_module_stand(stand, variant_id="W17-02-b-chg-m")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1480, in prepare_architecture_module_stand
+    closed = drive_strict_close_existing_task(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 971, in drive_strict_close_existing_task
+    path, task, evidence = drive_strict_two_pass_on_existing(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 583, in drive_strict_two_pass_on_existing
+    ev_t, rel_t, _ = _tests_phase_chain(stand, path, task, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 450, in _tests_phase_chain
+    rel_t, digest_t, ev_t = run_assigned_selection_evidence(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 274, in run_assigned_selection_evidence
+    raise AssertionError(
+AssertionError: W17-02-b-chg-m-tests: назначенный test неуспешен, отчёт не синтезируется: {'schema': 1, 'seq': 0, 'status': 'BLOCKED', 'action': 'NONE', 'reason': 'test_selection_unknown', 'data': {}, 'next': []}
+
+======================================================================
+FAIL: test_W17_02 (test_w17.WorkflowW17Tests) [W17-02-b-stale-revision]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 505, in test_W17_02
+    ids, _closed = prepare_architecture_module_stand(stand, variant_id="W17-02-b-stale-m")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1480, in prepare_architecture_module_stand
+    closed = drive_strict_close_existing_task(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 971, in drive_strict_close_existing_task
+    path, task, evidence = drive_strict_two_pass_on_existing(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 583, in drive_strict_two_pass_on_existing
+    ev_t, rel_t, _ = _tests_phase_chain(stand, path, task, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 450, in _tests_phase_chain
+    rel_t, digest_t, ev_t = run_assigned_selection_evidence(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 274, in run_assigned_selection_evidence
+    raise AssertionError(
+AssertionError: W17-02-b-stale-m-tests: назначенный test неуспешен, отчёт не синтезируется: {'schema': 1, 'seq': 0, 'status': 'BLOCKED', 'action': 'NONE', 'reason': 'test_selection_unknown', 'data': {}, 'next': []}
+
+======================================================================
+FAIL: test_W17_02 (test_w17.WorkflowW17Tests) [W17-02-c-revoke-contract]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 531, in test_W17_02
+    ids, _closed = prepare_architecture_module_stand(stand, variant_id="W17-02-c-contract-m")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1480, in prepare_architecture_module_stand
+    closed = drive_strict_close_existing_task(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 971, in drive_strict_close_existing_task
+    path, task, evidence = drive_strict_two_pass_on_existing(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 583, in drive_strict_two_pass_on_existing
+    ev_t, rel_t, _ = _tests_phase_chain(stand, path, task, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 450, in _tests_phase_chain
+    rel_t, digest_t, ev_t = run_assigned_selection_evidence(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 274, in run_assigned_selection_evidence
+    raise AssertionError(
+AssertionError: W17-02-c-contract-m-tests: назначенный test неуспешен, отчёт не синтезируется: {'schema': 1, 'seq': 0, 'status': 'BLOCKED', 'action': 'NONE', 'reason': 'test_selection_unknown', 'data': {}, 'next': []}
+
+======================================================================
+FAIL: test_W17_02 (test_w17.WorkflowW17Tests) [W17-02-c-revoke-input]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 557, in test_W17_02
+    ids, _closed = prepare_architecture_module_stand(stand, variant_id="W17-02-c-input-m")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1480, in prepare_architecture_module_stand
+    closed = drive_strict_close_existing_task(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 971, in drive_strict_close_existing_task
+    path, task, evidence = drive_strict_two_pass_on_existing(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 583, in drive_strict_two_pass_on_existing
+    ev_t, rel_t, _ = _tests_phase_chain(stand, path, task, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 450, in _tests_phase_chain
+    rel_t, digest_t, ev_t = run_assigned_selection_evidence(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 274, in run_assigned_selection_evidence
+    raise AssertionError(
+AssertionError: W17-02-c-input-m-tests: назначенный test неуспешен, отчёт не синтезируется: {'schema': 1, 'seq': 0, 'status': 'BLOCKED', 'action': 'NONE', 'reason': 'test_selection_unknown', 'data': {}, 'next': []}
+
+======================================================================
+FAIL: test_W17_02 (test_w17.WorkflowW17Tests) [W17-02-c-revoke-impl]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 583, in test_W17_02
+    ids, _closed = prepare_architecture_module_stand(stand, variant_id="W17-02-c-impl-m")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1480, in prepare_architecture_module_stand
+    closed = drive_strict_close_existing_task(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 971, in drive_strict_close_existing_task
+    path, task, evidence = drive_strict_two_pass_on_existing(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 583, in drive_strict_two_pass_on_existing
+    ev_t, rel_t, _ = _tests_phase_chain(stand, path, task, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 450, in _tests_phase_chain
+    rel_t, digest_t, ev_t = run_assigned_selection_evidence(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 274, in run_assigned_selection_evidence
+    raise AssertionError(
+AssertionError: W17-02-c-impl-m-tests: назначенный test неуспешен, отчёт не синтезируется: {'schema': 1, 'seq': 0, 'status': 'BLOCKED', 'action': 'NONE', 'reason': 'test_selection_unknown', 'data': {}, 'next': []}
+
+======================================================================
+FAIL: test_W17_02 (test_w17.WorkflowW17Tests) [W17-02-c-edit-b-keeps-admission]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 609, in test_W17_02
+    ids, _closed = prepare_architecture_module_stand(stand, variant_id="W17-02-c-b-m")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1480, in prepare_architecture_module_stand
+    closed = drive_strict_close_existing_task(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 971, in drive_strict_close_existing_task
+    path, task, evidence = drive_strict_two_pass_on_existing(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 583, in drive_strict_two_pass_on_existing
+    ev_t, rel_t, _ = _tests_phase_chain(stand, path, task, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 450, in _tests_phase_chain
+    rel_t, digest_t, ev_t = run_assigned_selection_evidence(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 274, in run_assigned_selection_evidence
+    raise AssertionError(
+AssertionError: W17-02-c-b-m-tests: назначенный test неуспешен, отчёт не синтезируется: {'schema': 1, 'seq': 0, 'status': 'BLOCKED', 'action': 'NONE', 'reason': 'test_selection_unknown', 'data': {}, 'next': []}
+
+======================================================================
+FAIL: test_W17_02 (test_w17.WorkflowW17Tests) [W17-02-x-runtime-only]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 634, in test_W17_02
+    ids, _closed = prepare_architecture_module_stand(stand, variant_id="W17-02-x-m")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1480, in prepare_architecture_module_stand
+    closed = drive_strict_close_existing_task(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 971, in drive_strict_close_existing_task
+    path, task, evidence = drive_strict_two_pass_on_existing(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 583, in drive_strict_two_pass_on_existing
+    ev_t, rel_t, _ = _tests_phase_chain(stand, path, task, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 450, in _tests_phase_chain
+    rel_t, digest_t, ev_t = run_assigned_selection_evidence(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 274, in run_assigned_selection_evidence
+    raise AssertionError(
+AssertionError: W17-02-x-m-tests: назначенный test неуспешен, отчёт не синтезируется: {'schema': 1, 'seq': 0, 'status': 'BLOCKED', 'action': 'NONE', 'reason': 'test_selection_unknown', 'data': {}, 'next': []}
+
+======================================================================
+FAIL: test_W17_02_sensitivity (test_w17.WorkflowW17Tests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 76, in test_W17_02_sensitivity
+    run_architecture_runtime_fake_ok_control("W17-02-sensitivity-runtime")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1393, in run_architecture_runtime_fake_ok_control
+    drive_strict_close_existing_task(stand, m_root, ids["m"], variant_id=f"{variant_id}-prep-m")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 971, in drive_strict_close_existing_task
+    path, task, evidence = drive_strict_two_pass_on_existing(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 583, in drive_strict_two_pass_on_existing
+    ev_t, rel_t, _ = _tests_phase_chain(stand, path, task, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 450, in _tests_phase_chain
+    rel_t, digest_t, ev_t = run_assigned_selection_evidence(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 274, in run_assigned_selection_evidence
+    raise AssertionError(
+AssertionError: W17-02-sensitivity-runtime-prep-m-tests: назначенный test неуспешен, отчёт не синтезируется: {'schema': 1, 'seq': 0, 'status': 'BLOCKED', 'action': 'NONE', 'reason': 'test_selection_unknown', 'data': {}, 'next': []}
+
+----------------------------------------------------------------------
+Ran 2 tests in 7.539s
+
+FAILED (failures=14)

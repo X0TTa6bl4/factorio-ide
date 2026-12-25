@@ -1,0 +1,316 @@
+{
+  "schema": 1,
+  "reviewer": "e238b93f-cef3-4993-8206-08965fc6b9c3",
+  "active": null,
+  "history": {
+    "0000-workflow-effects.md:TESTS": [
+      {
+        "stage": "TESTS",
+        "launch": 1,
+        "completed": 0,
+        "last_review": 0,
+        "previous": null,
+        "action": "assign",
+        "executor": "composer-2.5",
+        "limit": 6,
+        "attempt": 1,
+        "review": 1,
+        "report": "grok-0000-tests-01.md",
+        "task": "0000-workflow-effects.md",
+        "agent": "4cf7f95f-af05-4aba-b9b3-49cb4dea27a8",
+        "reviewer": "de692f2e-681e-4331-b7b4-369b1ba77d2d",
+        "sha256": "50b0a904071ce03c5a3760fd4949bcb7b2d919c687a0c1a93a4625c44257d0b7",
+        "verdict": "CHANGES_REQUIRED",
+        "issues": [
+          "T17-B1 Положительный путь W17-01 на целевом контракте недостижим и неполон",
+          "T17-B2 W17-01-b подменяет состояние и не даёт однофакторных отказов",
+          "T17-B3 W17-02 не обнаруживает отсутствие архитектурного допуска",
+          "T17-B4 W17-03 не читает журнал эпика и пропускает обязательные сверки",
+          "T17-B5 Контроли ложного OK не проверяют наблюдатель на целевом пути",
+          "T17-B6 Подстановка admissions и обход CLI в W17-01-d и W17-02",
+          "T17-B7 Переутверждение W04 и W09–11 не сделано, P(04) красный",
+          "T17-B8 Preview пропускает помощники и читаемые фикстуры"
+        ],
+        "call": {
+          "path": ".cursor/tasks/0024-epic-_-development-workflow/0017-task-_-workflow-effects/media/0000/tests/calls/grok-0000-tests-01.json",
+          "sha256": "83ba66e0d9fb8838dca6c6b0e7bbd8a61df37b9084e32a1fe74585ad51d9af98"
+        }
+      },
+      {
+        "stage": "TESTS",
+        "launch": 1,
+        "completed": 1,
+        "last_review": 1,
+        "previous": "CHANGES_REQUIRED",
+        "action": "assign",
+        "executor": "composer-2.5",
+        "limit": 6,
+        "attempt": 2,
+        "review": 2,
+        "report": "grok-0000-tests-02.md",
+        "task": "0000-workflow-effects.md",
+        "agent": "4cf7f95f-af05-4aba-b9b3-49cb4dea27a8",
+        "reviewer": "de692f2e-681e-4331-b7b4-369b1ba77d2d",
+        "sha256": "5ef4d1826014e0b0980ab27325e138b24c4079a2d73ff4efb73832b931200d8e",
+        "verdict": "CHANGES_REQUIRED",
+        "issues": [
+          "T17-B1 W17-01-c по-прежнему не проверяет обрыв и GREEN a зависит от чужого ключа/revision",
+          "T17-B2 Мутации W17-01-b не изолированы: return не подтверждён, 0300 дописывается файлом",
+          "T17-B3 W17-02-a/c/x остаются зелёными без архитектурного допуска",
+          "T17-B4 W17-03-a RED есть, целевой GREEN сверён не с журналом эпика",
+          "T17-B5 Stats-контроль ложного OK по-прежнему инвертирован",
+          "T17-B6 W17-02 всё ещё подставляет журнал и готовый done без CLI",
+          "T17-B7 W11-03-cli по-прежнему требует OK по eventsPath",
+          "T17-B8 Preview из 25 путей всё ещё без читаемых фикстур W15/W16 и W04"
+        ],
+        "call": {
+          "path": ".cursor/tasks/0024-epic-_-development-workflow/0017-task-_-workflow-effects/media/0000/tests/calls/grok-0000-tests-02.json",
+          "sha256": "4c73725fa5ae8df2d3f7d550dc8b5d29cca2df87c596af3701359d458e6b69b0"
+        }
+      },
+      {
+        "stage": "TESTS",
+        "launch": 1,
+        "completed": 2,
+        "last_review": 2,
+        "previous": "CHANGES_REQUIRED",
+        "action": "assign",
+        "executor": "composer-2.5",
+        "limit": 6,
+        "attempt": 3,
+        "review": 3,
+        "report": "grok-0000-tests-03.md",
+        "task": "0000-workflow-effects.md",
+        "agent": "4cf7f95f-af05-4aba-b9b3-49cb4dea27a8",
+        "reviewer": "de692f2e-681e-4331-b7b4-369b1ba77d2d",
+        "sha256": "d7f8f692deee84897f17d6c65edb3c75ebc9d678c1df26144a0e35e4430868e2",
+        "verdict": "CHANGES_REQUIRED",
+        "issues": [
+          "T17-B1 W17-01-c по-прежнему не обрывает CLI, GREEN c недостижим после полного close",
+          "T17-B2 W17-01-b-missing-tests падает из-за отклонённого return, 0300 всё ещё дописывается файлом",
+          "T17-B3 W17-02 RED сейчас означает «M не закрыт», обязательные варианты допуска не покрыты",
+          "T17-B4 Эталон W17-03-a считает тот же порт продукта и не сверяет длительности, перекрытия и null",
+          "T17-B5 Architecture-контроль ложного OK падает не из-за runtime, а из-за незакрытого M"
+        ],
+        "call": {
+          "path": ".cursor/tasks/0024-epic-_-development-workflow/0017-task-_-workflow-effects/media/0000/tests/calls/grok-0000-tests-03.json",
+          "sha256": "66684c6837dc06b2aab714a894e5db884a0b809f78d25b012f878f5f92e4fbd7"
+        }
+      },
+      {
+        "stage": "TESTS",
+        "launch": 1,
+        "completed": 3,
+        "last_review": 3,
+        "previous": "CHANGES_REQUIRED",
+        "action": "assign",
+        "executor": "grok",
+        "limit": 6,
+        "attempt": 4,
+        "review": 4,
+        "report": "grok-0000-tests-04.md",
+        "task": "0000-workflow-effects.md",
+        "agent": "4e027991-d8ad-4fa1-8ba6-073e945fb0bb",
+        "reviewer": "de692f2e-681e-4331-b7b4-369b1ba77d2d",
+        "sha256": "eec3825dd83d818b0c548794a1227a0f236c6c900c2b8cbee169e867b10021dc",
+        "verdict": "CHANGES_REQUIRED",
+        "issues": [
+          "T17-B1 GREEN close недостижим: наблюдатель журнала смотрит имена файлов, обрыв c ещё не на границе эффекта",
+          "T17-B3 W17-02 вызывает next, пока M не закрыт; GREEN b/c не отделён от close",
+          "T17-B4 Эталон stats независим, но GREEN на журнале CLI и приоритет перекрытий не доказаны",
+          "T17-B5 Architecture-контроль ложного OK проходит на RED, пока A не выдана по другой причине"
+        ],
+        "call": {
+          "path": ".cursor/tasks/0024-epic-_-development-workflow/0017-task-_-workflow-effects/media/0000/tests/calls/grok-0000-tests-04.json",
+          "sha256": "a0e6b55c8ce1499f5bbf1a3ccc4a5da8c2abed6fd044705d4365f9cc4b2aac12"
+        }
+      },
+      {
+        "stage": "TESTS",
+        "launch": 1,
+        "completed": 4,
+        "last_review": 4,
+        "previous": "CHANGES_REQUIRED",
+        "action": "assign",
+        "executor": "grok",
+        "limit": 6,
+        "attempt": 5,
+        "review": 5,
+        "report": "grok-0000-tests-05.md",
+        "task": "0000-workflow-effects.md",
+        "agent": "4e027991-d8ad-4fa1-8ba6-073e945fb0bb",
+        "reviewer": "de692f2e-681e-4331-b7b4-369b1ba77d2d",
+        "sha256": "c6ffb995b3b3bcc283c270ed1308b594cd2fc4ca83e5e7363ce9bd8d73a8f980",
+        "verdict": "CHANGES_REQUIRED",
+        "issues": [
+          "T17-B3 GREEN W17-02 недостижим: A создана как mod-M, digest не совпадает с architecture",
+          "T17-B4 Интервалы ломают цепочку журнала; GREEN stats и повтор requestId не показаны"
+        ],
+        "call": {
+          "path": ".cursor/tasks/0024-epic-_-development-workflow/0017-task-_-workflow-effects/media/0000/tests/calls/grok-0000-tests-05.json",
+          "sha256": "0ebfac8774a584978b59b205ae3f4acd43d099e58a17eff7e02e114330d5a3c1"
+        }
+      },
+      {
+        "stage": "TESTS",
+        "launch": 1,
+        "completed": 5,
+        "last_review": 5,
+        "previous": "CHANGES_REQUIRED",
+        "action": "assign",
+        "executor": "grok",
+        "limit": 6,
+        "attempt": 6,
+        "review": 6,
+        "report": "grok-0000-tests-06.md",
+        "task": "0000-workflow-effects.md",
+        "agent": "4e027991-d8ad-4fa1-8ba6-073e945fb0bb",
+        "reviewer": "de692f2e-681e-4331-b7b4-369b1ba77d2d",
+        "sha256": "b113f7411f94553fa7e9f11ba6ac563b6ce0706362e2b8eaa8a492e07cb55253",
+        "verdict": "CHANGES_REQUIRED",
+        "issues": [
+          "T17-B3 После close M отсутствие architecture не наблюдается: все варианты W17-02 останавливаются на close_ready"
+        ],
+        "call": {
+          "path": ".cursor/tasks/0024-epic-_-development-workflow/0017-task-_-workflow-effects/media/0000/tests/calls/grok-0000-tests-06.json",
+          "sha256": "a815c1dadf253e82a23da495c3541fc7dc2561470165f863d289799175e288f8"
+        }
+      },
+      {
+        "stage": "TESTS",
+        "launch": 2,
+        "completed": 0,
+        "last_review": 6,
+        "previous": null,
+        "action": "assign",
+        "executor": "composer-2.5",
+        "limit": 6,
+        "attempt": 1,
+        "review": 7,
+        "report": "grok-0000-tests-07.md",
+        "task": "0000-workflow-effects.md",
+        "agent": "2075b75a-bd1f-45b0-a57d-d383f2a0a430",
+        "reviewer": "e238b93f-cef3-4993-8206-08965fc6b9c3",
+        "sha256": "abddb81dfd66015b2569bf64ea8955a0c7c7665db7cc0fa30bdf856df376a730",
+        "verdict": "PASS",
+        "issues": [],
+        "call": {
+          "path": ".cursor/tasks/0024-epic-_-development-workflow/0017-task-_-workflow-effects/media/0000/tests/calls/grok-0000-tests-07.json",
+          "sha256": "ad34c0012261d9dee89d8aa62cd0119dd982b986b5d03c5d8a5526f66e65bb6e"
+        }
+      },
+      {
+        "stage": "TESTS",
+        "launch": 2,
+        "completed": 1,
+        "last_review": 7,
+        "previous": "PASS",
+        "action": "assign",
+        "executor": "composer-2.5",
+        "limit": 6,
+        "attempt": 2,
+        "review": 8,
+        "report": "grok-0000-tests-08.md",
+        "task": "0000-workflow-effects.md",
+        "agent": "2075b75a-bd1f-45b0-a57d-d383f2a0a430",
+        "reviewer": "e238b93f-cef3-4993-8206-08965fc6b9c3",
+        "sha256": "eda41ca3254389b61aa74689bacb8e1f0ee966daa5388e7c573c234f5d8373c3",
+        "verdict": "PASS",
+        "issues": [],
+        "call": {
+          "path": ".cursor/tasks/0024-epic-_-development-workflow/0017-task-_-workflow-effects/media/0000/tests/calls/grok-0000-tests-08.json",
+          "sha256": "a079731cf5950af0cf16baf7e5943baf23cbe88374786d3cdc51e2e9c3b7ef60"
+        }
+      }
+    ],
+    "0000-workflow-effects.md:IMPLEMENTATION": [
+      {
+        "stage": "IMPLEMENTATION",
+        "launch": 1,
+        "completed": 0,
+        "last_review": 0,
+        "previous": null,
+        "action": "assign",
+        "executor": "composer-2.5",
+        "limit": 6,
+        "attempt": 1,
+        "review": 1,
+        "report": "grok-0000-implementation-01.md",
+        "task": "0000-workflow-effects.md",
+        "manifest": "b0d5963e2fa8d447c662d0592339bb7893d6b686fba19161bcab0f55d393221e",
+        "agent": "702fff83-68f9-4a42-b015-0810085c1f0a",
+        "approvals": {},
+        "green": {
+          "path": ".cursor/tasks/0024-epic-_-development-workflow/0017-task-_-workflow-effects/media/0000/implementation/0300-green.json",
+          "sha256": "fe5eb50f5423f23cd51faeeabc95653a0fcd7c7052b05e10ce03f1e8aaa135a3",
+          "log_sha256": "43fa902de8391e92d484ee0e951f8ad579d5597b2d4821a16a9cea8d33e164ac"
+        },
+        "reviewer": "e238b93f-cef3-4993-8206-08965fc6b9c3",
+        "sha256": "e1538b987fd1d96889698d5b26509143fead534b522dfbe13444236a959d3355",
+        "verdict": "PASS",
+        "issues": [],
+        "call": {
+          "path": ".cursor/tasks/0024-epic-_-development-workflow/0017-task-_-workflow-effects/media/0000/implementation/calls/grok-0000-implementation-01.json",
+          "sha256": "c27a6a0618bbc1f63e5848f62f366945e318ae81e78322c5051e9eeb8de350e1"
+        }
+      }
+    ]
+  },
+  "closed": {
+    "0000-workflow-effects.md": "e1538b987fd1d96889698d5b26509143fead534b522dfbe13444236a959d3355"
+  },
+  "boundEvidence": true,
+  "agent_models": {
+    "4cf7f95f-af05-4aba-b9b3-49cb4dea27a8": "composer-2.5",
+    "4e027991-d8ad-4fa1-8ba6-073e945fb0bb": "grok",
+    "2075b75a-bd1f-45b0-a57d-d383f2a0a430": "composer-2.5",
+    "702fff83-68f9-4a42-b015-0810085c1f0a": "composer-2.5"
+  },
+  "agents": [
+    "4cf7f95f-af05-4aba-b9b3-49cb4dea27a8",
+    "4e027991-d8ad-4fa1-8ba6-073e945fb0bb",
+    "2075b75a-bd1f-45b0-a57d-d383f2a0a430",
+    "702fff83-68f9-4a42-b015-0810085c1f0a"
+  ],
+  "launches": {
+    "0000-workflow-effects.md:TESTS": [
+      {
+        "after_review": 6,
+        "reason": "да давай доработай 0017 а 0018 запускай по старой схеме",
+        "previous_report": ".cursor/tasks/0024-epic-_-development-workflow/0017-task-_-workflow-effects/media/0000/tests/reviews/grok-0000-tests-06.md",
+        "previous_open_issues": [
+          "T17-B3 После close M отсутствие architecture не наблюдается: все варианты W17-02 останавливаются на close_ready"
+        ],
+        "previous_route_issues": []
+      }
+    ]
+  },
+  "previous_reviewers": [
+    {
+      "reviewer": "de692f2e-681e-4331-b7b4-369b1ba77d2d",
+      "reason": "new-launch",
+      "task": "0000-workflow-effects.md",
+      "stage": "TESTS",
+      "after_review": 6
+    }
+  ],
+  "returns": [
+    {
+      "stage": "IMPLEMENTATION",
+      "launch": 1,
+      "completed": 0,
+      "last_review": 0,
+      "previous": null,
+      "action": "assign",
+      "executor": "composer-2.5",
+      "limit": 6,
+      "attempt": 1,
+      "review": 1,
+      "report": ".cursor/tasks/0024-epic-_-development-workflow/0017-task-_-workflow-effects/media/0000/implementation/reviews/grok-0000-implementation-01.md",
+      "task": "0000-workflow-effects.md",
+      "manifest": "c3f0e2e4d2d6abe9d1311541502818fb2e6daa7b9ef74c522d3af979feb2a830",
+      "reason": "W17-03-a-dedupe-requestId вызывает общий assert_stats_matches_independent: overlapPriority всегда непустой словарь даже при 0 интервалах; без сценария перекрытия неправомерно требуется >0 времени user_wait и test_run, что противоречит независимой истории дедупликации. Дефект принятого теста, лог media/0000/implementation/runs/0300/1-effects/unittest-w17.log"
+    }
+  ],
+  "invalidated": {}
+}

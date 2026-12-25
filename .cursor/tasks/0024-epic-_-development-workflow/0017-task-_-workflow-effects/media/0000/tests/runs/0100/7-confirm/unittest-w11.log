@@ -1,0 +1,34 @@
+test_W11_01 (test_w11.WorkflowW11Tests) ... SUBTEST W11-01-a
+SUBTEST W11-01-b
+SUBTEST W11-01-c
+SUBTEST W11-01-d
+SUBTEST W11-01-x
+ok
+test_W11_01_sensitivity (test_w11.WorkflowW11Tests) ... ok
+test_W11_02 (test_w11.WorkflowW11Tests) ... SUBTEST W11-02-a
+SUBTEST W11-02-b
+SUBTEST W11-02-c
+SUBTEST W11-02-x
+ok
+test_W11_02_sensitivity (test_w11.WorkflowW11Tests) ... ok
+test_W11_03 (test_w11.WorkflowW11Tests) ... SUBTEST W11-03-a
+SUBTEST W11-03-b
+SUBTEST W11-03-c
+SUBTEST W11-03-x
+SUBTEST W11-03-cli
+test_W11_03_sensitivity (test_w11.WorkflowW11Tests) ... ok
+test_W11_prove_red (test_w11.WorkflowW11Tests) ... SUBTEST W11-prove-red
+ok
+
+======================================================================
+FAIL: test_W11_03 (test_w11.WorkflowW11Tests) [W11-03-cli]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w11.py", line 237, in test_W11_03
+    raise AssertionError(
+AssertionError: W11-03-cli: RED — stats CLI должен читать журнал эпика, не требовать eventsPath: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'events_path', 'data': {}, 'next': ['stats']}
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.256s
+
+FAILED (failures=1)

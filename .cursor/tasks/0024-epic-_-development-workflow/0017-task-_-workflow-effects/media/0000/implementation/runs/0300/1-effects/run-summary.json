@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "runId": "1-effects",
+  "stage": "IMPLEMENTATION",
+  "attempt": 1,
+  "commands": [
+    {
+      "id": "P(17)",
+      "cmd": "python3 -B -m unittest discover -s .cursor/scripts/tests -p test_w17.py -v",
+      "limitSec": 600,
+      "durationSec": 160.54,
+      "exitCode": 1,
+      "outcome": "RED",
+      "log": "media/0000/implementation/runs/0300/1-effects/unittest-w17.log",
+      "subtests": 38,
+      "failures": 1,
+      "errors": 0
+    },
+    {
+      "id": "P(15)",
+      "cmd": "python3 -B -m unittest discover -s .cursor/scripts/tests -p test_w15.py -v",
+      "limitSec": 600,
+      "durationSec": 220.416,
+      "exitCode": 0,
+      "outcome": "GREEN",
+      "log": "media/0000/implementation/runs/0300/1-effects/unittest-w15.log",
+      "subtests": 74,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "id": "P(16)",
+      "cmd": "python3 -B -m unittest discover -s .cursor/scripts/tests -p test_w16.py -v",
+      "limitSec": 600,
+      "durationSec": 107.43,
+      "exitCode": 0,
+      "outcome": "GREEN",
+      "log": "media/0000/implementation/runs/0300/1-effects/unittest-w16.log",
+      "subtests": 58,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "id": "P(04)",
+      "cmd": "python3 -B -m unittest discover -s .cursor/scripts/tests -p test_w04.py -v",
+      "limitSec": 180,
+      "durationSec": 5.354,
+      "exitCode": 0,
+      "outcome": "GREEN",
+      "log": "media/0000/implementation/runs/0300/1-effects/unittest-w04.log",
+      "subtests": 16,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "id": "P(09)",
+      "cmd": "python3 -B -m unittest discover -s .cursor/scripts/tests -p test_w09.py -v",
+      "limitSec": 180,
+      "durationSec": 1.808,
+      "exitCode": 0,
+      "outcome": "GREEN",
+      "log": "media/0000/implementation/runs/0300/1-effects/unittest-w09.log",
+      "subtests": 11,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "id": "P(10)",
+      "cmd": "python3 -B -m unittest discover -s .cursor/scripts/tests -p test_w10.py -v",
+      "limitSec": 180,
+      "durationSec": 0.148,
+      "exitCode": 0,
+      "outcome": "GREEN",
+      "log": "media/0000/implementation/runs/0300/1-effects/unittest-w10.log",
+      "subtests": 12,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "id": "P(11)",
+      "cmd": "python3 -B -m unittest discover -s .cursor/scripts/tests -p test_w11.py -v",
+      "limitSec": 180,
+      "durationSec": 0.418,
+      "exitCode": 0,
+      "outcome": "GREEN",
+      "log": "media/0000/implementation/runs/0300/1-effects/unittest-w11.log",
+      "subtests": 15,
+      "failures": 0,
+      "errors": 0
+    }
+  ]
+}

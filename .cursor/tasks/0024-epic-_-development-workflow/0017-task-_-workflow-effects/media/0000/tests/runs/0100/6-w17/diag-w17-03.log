@@ -1,0 +1,85 @@
+SUBTEST W17-03-a-json-markdown-seq
+SUBTEST W17-03-a-dedupe-requestId
+SUBTEST W17-03-b-external-eventsPath
+SUBTEST W17-03-b-bad-seq
+SUBTEST W17-03-b-wrong-epic
+SUBTEST W17-03-a-idempotent-read
+test_W17_03 (test_w17.WorkflowW17Tests) ... test_W17_03_sensitivity (test_w17.WorkflowW17Tests) ... FAIL
+
+======================================================================
+FAIL: test_W17_03 (test_w17.WorkflowW17Tests) [W17-03-a-json-markdown-seq]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 623, in test_W17_03
+    assert_stats_journal_read_required(resp_json, variant_id="W17-03-a-json")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1725, in assert_stats_journal_read_required
+    raise AssertionError(
+AssertionError: W17-03-a-json: RED — stats ещё требует eventsPath, журнал эпика не читается: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'events_path', 'data': {}, 'next': ['stats']}
+
+======================================================================
+FAIL: test_W17_03 (test_w17.WorkflowW17Tests) [W17-03-a-dedupe-requestId]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 671, in test_W17_03
+    assert_stats_journal_read_required(resp, variant_id="W17-03-a-dedupe")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1725, in assert_stats_journal_read_required
+    raise AssertionError(
+AssertionError: W17-03-a-dedupe: RED — stats ещё требует eventsPath, журнал эпика не читается: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'events_path', 'data': {}, 'next': ['stats']}
+
+======================================================================
+FAIL: test_W17_03 (test_w17.WorkflowW17Tests) [W17-03-b-external-eventsPath]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 693, in test_W17_03
+    assert_stats_rejects_untrusted_source(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1740, in assert_stats_rejects_untrusted_source
+    raise AssertionError(
+AssertionError: W17-03-b-external-eventsPath: фиктивный/внешний stats OK без доверенного журнала: {'schema': 1, 'seq': 0, 'status': 'OK', 'action': 'NONE', 'reason': 'stats_ready', 'data': {'summary': {'schema': 1, 'scope': {'level': 'epic'}, 'seq': None, 'workflow': 'STANDARD', 'launch': None, 'durationsMs': {'execution': 600000, 'idle': 300000, 'review': 240000, 'test_run': 300000, 'user_wait': 360000}, 'durationsMinutes': {'execution': 10, 'idle': 5, 'review': 4, 'test_run': 5, 'user_wait': 6}, 'totalMs': 1800000, 'totalMinutes': 30, 'unknownIntervals': [], 'testRunRepeats': 0, 'launches': 1, 'reviews': 1, 'factualReviews': 1, 'counters': {'conflict': 0, 'technical_resync': 0, 'missed': 0, 'content_return': 0, 'executor_switch': 0, 'regression': 0, 'return_tests': 0, 'reserve_pass': 0, 'review': 1, 'launch': 1}, 'metrics': {'assignmentWords': None, 'tokensIn': None, 'tokensOut': None}, 'coverage': {'methods': [], 'methodCount': 0, 'variants': [], 'variantCount': 0, 'executions': 0, 'attempts': [], 'seq': None}, 'eventCount': 7}, 'queueModified': False, 'summaryDigest': 'd6fa0f9a6b90d8c6200c7d083ec48ab4d5c1ba0df24b490bf24c888c7cf6085d'}, 'next': []}
+
+======================================================================
+FAIL: test_W17_03 (test_w17.WorkflowW17Tests) [W17-03-b-bad-seq]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 709, in test_W17_03
+    assert_stats_journal_read_required(resp, variant_id="W17-03-b-bad-seq")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1725, in assert_stats_journal_read_required
+    raise AssertionError(
+AssertionError: W17-03-b-bad-seq: RED — stats ещё требует eventsPath, журнал эпика не читается: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'events_path', 'data': {}, 'next': ['stats']}
+
+======================================================================
+FAIL: test_W17_03 (test_w17.WorkflowW17Tests) [W17-03-b-wrong-epic]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 722, in test_W17_03
+    assert_stats_journal_read_required(resp, variant_id="W17-03-b-wrong-epic")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1725, in assert_stats_journal_read_required
+    raise AssertionError(
+AssertionError: W17-03-b-wrong-epic: RED — stats ещё требует eventsPath, журнал эпика не читается: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'events_path', 'data': {}, 'next': ['stats']}
+
+======================================================================
+FAIL: test_W17_03 (test_w17.WorkflowW17Tests) [W17-03-a-idempotent-read]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 740, in test_W17_03
+    assert_stats_journal_read_required(first, variant_id="W17-03-a-idem-1")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1725, in assert_stats_journal_read_required
+    raise AssertionError(
+AssertionError: W17-03-a-idem-1: RED — stats ещё требует eventsPath, журнал эпика не читается: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'events_path', 'data': {}, 'next': ['stats']}
+
+======================================================================
+FAIL: test_W17_03_sensitivity (test_w17.WorkflowW17Tests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 86, in test_W17_03_sensitivity
+    run_stats_fake_ok_on_stand("W17-03-sensitivity-stats-observer")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1832, in run_stats_fake_ok_on_stand
+    raise AssertionError(
+AssertionError: W17-03-sensitivity-stats-observer: продукт принимает внешний eventsPath — контроль должен падать (RED)
+
+----------------------------------------------------------------------
+Ran 2 tests in 22.241s
+
+FAILED (failures=7)
+
+DURATION_SEC=22.313
+EXIT=1

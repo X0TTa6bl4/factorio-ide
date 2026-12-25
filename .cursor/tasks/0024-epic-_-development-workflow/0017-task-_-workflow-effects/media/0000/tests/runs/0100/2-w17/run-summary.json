@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "runId": "2-w17",
+  "stage": "TESTS",
+  "attempt": 2,
+  "commands": [
+    {
+      "id": "P(17)",
+      "cmd": "python3 -B -m unittest discover -s .cursor/scripts/tests -p 'test_w17.py' -v",
+      "limitSec": 600,
+      "durationSec": 50.9,
+      "exitCode": 1,
+      "outcome": "RED",
+      "failures": 14,
+      "log": ".cursor/tasks/0024-epic-_-development-workflow/0017-task-_-workflow-effects/media/0000/tests/runs/0100/2-w17/unittest-w17.log"
+    },
+    {
+      "id": "P(04)",
+      "cmd": "python3 -B -m unittest discover -s .cursor/scripts/tests -p 'test_w04.py' -v",
+      "limitSec": 180,
+      "durationSec": 4.7,
+      "exitCode": 0,
+      "outcome": "GREEN",
+      "note": "W04-01-b: requireManifestBeforeImpl в стенде (переутверждение TESTS 0017)",
+      "log": ".cursor/tasks/0024-epic-_-development-workflow/0017-task-_-workflow-effects/media/0000/tests/runs/0100/2-w17/unittest-w04.log"
+    },
+    {
+      "id": "P(09)",
+      "cmd": "python3 -B -m unittest discover -s .cursor/scripts/tests -p 'test_w09.py' -v",
+      "limitSec": 180,
+      "durationSec": 1.7,
+      "exitCode": 0,
+      "outcome": "GREEN",
+      "log": ".cursor/tasks/0024-epic-_-development-workflow/0017-task-_-workflow-effects/media/0000/tests/runs/0100/2-w17/unittest-w09.log"
+    },
+    {
+      "id": "P(10)",
+      "cmd": "python3 -B -m unittest discover -s .cursor/scripts/tests -p 'test_w10.py' -v",
+      "limitSec": 180,
+      "durationSec": 0.06,
+      "exitCode": 0,
+      "outcome": "GREEN",
+      "log": ".cursor/tasks/0024-epic-_-development-workflow/0017-task-_-workflow-effects/media/0000/tests/runs/0100/2-w17/unittest-w10.log"
+    },
+    {
+      "id": "P(11)",
+      "cmd": "python3 -B -m unittest discover -s .cursor/scripts/tests -p 'test_w11.py' -v",
+      "limitSec": 180,
+      "durationSec": 0.24,
+      "exitCode": 0,
+      "outcome": "GREEN",
+      "note": "W11-03-cli eventsPath (интерим); W17-03-b — целевой отказ",
+      "log": ".cursor/tasks/0024-epic-_-development-workflow/0017-task-_-workflow-effects/media/0000/tests/runs/0100/2-w17/unittest-w11.log"
+    }
+  ]
+}

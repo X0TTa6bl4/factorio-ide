@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "runId": "1-close",
+  "stage": "IMPLEMENTATION",
+  "attempt": 1,
+  "commands": [
+    {
+      "id": "P(17,01)",
+      "cmd": "python3 -B -m unittest discover -s .cursor/scripts/tests -p test_w17.py -v -k test_W17_01",
+      "limitSec": 600,
+      "durationSec": 47.553,
+      "exitCode": 0,
+      "outcome": "GREEN",
+      "log": "media/0000/implementation/runs/0200/1-close/unittest-w17.log",
+      "subtests": 9,
+      "failures": 0,
+      "errors": 0
+    }
+  ]
+}

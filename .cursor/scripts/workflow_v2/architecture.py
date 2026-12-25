@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from .paths import resolve_inside_root
+from .json_strict import load_strict_object_bytes
 
 STATE_REL = ".cursor/workflow-v2-architecture/state.json"
 PACKAGE_DIR = "media/architecture-review"
@@ -171,6 +172,9 @@ def build_acceptance_package(runtime: dict[str, Any]) -> dict[str, Any]:
         "acceptedRunId": runtime.get("acceptedRunId"),
         "finalRunId": runtime.get("finalRunId"),
     }
+    for field in ("contractDigest", "inputDigest"):
+        if field in runtime:
+            pkg[field] = runtime[field]
     pkg["packageDigest"] = package_digest(pkg)
     out_dir = root / PACKAGE_DIR / revision
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -193,6 +197,118 @@ def build_acceptance_package(runtime: dict[str, Any]) -> dict[str, Any]:
     runtime["lastPackage"] = pkg
     runtime["packageRevision"] = revision
     return pkg
+
+
+def _group_digest(parts: list[tuple[str, str]]) -> str:
+    if len(parts) == 1:
+        return parts[0][1]
+    return digest_bytes(_canonical_json(sorted(parts)))
+
+
+def module_snapshot(root: Path, epic_dir: Path, module: str, members: dict[str, Path],
+                    events: list[dict[str, Any]]) -> dict[str, Any]:
+    """Compute the public version from files and journal receipts, without runtime state."""
+    receipts = {e["scope"]["task"]: e["result"]["intent"] for e in events
+                if e["kind"] == "close_receipt"}
+    contracts, inputs, impl, tasks, tests, dependencies = [], [], [], [], [], []
+    for number, task in sorted(members.items()):
+        receipt = receipts.get(number)
+        rel = task.relative_to(root).as_posix()
+        if not receipt or receipt["taskPath"] != rel or receipt["module"] != module:
+            raise ValueError("module_not_complete")
+        if resolve_inside_root(root, rel) != task:
+            raise ValueError("architecture_path")
+        contracts.append((rel, contract_revision_digest(root, rel)))
+        for path in sorted(task.parent.glob("[0-9][0-9][0-9][0-9]-*.md")):
+            step = path.relative_to(root).as_posix()
+            if path == task:
+                continue
+            if resolve_inside_root(root, step) != path:
+                raise ValueError("architecture_path")
+            if path.name.startswith("0100-"):
+                inputs.append((step, digest_bytes(path.read_bytes())))
+            else:
+                impl.append(step)
+        plan = task.parent / "plan.json"
+        if plan.is_symlink():
+            raise ValueError("architecture_path")
+        dependencies.extend(load_strict_object_bytes(plan.read_bytes()).get("dependencies", []))
+        evidence = receipt["evidence"]
+        proofs = [evidence] if not evidence.get("implementation") else [
+            evidence[k] for k in ("tests", "implementation") if evidence.get(k)]
+        for proof in proofs:
+            path = proof.get("resultsPath") or proof.get("path")
+            resolved = resolve_inside_root(root, path) if path else None
+            if not resolved or not resolved.is_file() or (
+                    proof.get("digest") and proof["digest"] != digest_bytes(resolved.read_bytes())):
+                raise ValueError("evidence_absent")
+            tests.append({"task": number, "path": path, "digest": digest_bytes(resolved.read_bytes()),
+                          "runId": proof.get("runId"), "selectionId": proof.get("selectionId")})
+        tasks.append({"id": number, "status": "done", "commit": receipt["commit"],
+                      "evidencePath": tests[-1]["path"]})
+    contract, public = _group_digest(contracts), _group_digest(inputs)
+    implementation = implementation_revision_digest(root, impl)
+    version = digest_bytes(_canonical_json([module, contract, public, implementation, tasks, tests]))
+    return {
+        "root": epic_dir, "moduleId": module, "contractDigest": contract, "inputDigest": public,
+        "contractVersion": version, "implementationRevision": implementation,
+        "tasks": tasks, "tests": tests, "contracts": [name for name, _ in contracts],
+        "dependencies": dependencies, "performanceNA": True, "deviations": [],
+        "requirementsMap": {n: {"required": True, "satisfied": True,
+                                "contract": p.relative_to(root).as_posix()} for n, p in members.items()},
+    }
+
+
+def current_package(snapshot: dict[str, Any], events: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """Require the journalled version and the same published package on disk."""
+    module = snapshot["moduleId"]
+    latest = next((e for e in reversed(events) if e["kind"] == "architecture_package"
+                   and e["scope"]["module"] == module), None)
+    if not latest or latest["result"]["contractVersion"] != snapshot["contractVersion"]:
+        return None
+    version = snapshot["contractVersion"] + "+" + snapshot["implementationRevision"][:12]
+    rel = f"{PACKAGE_DIR}/{version}/package.json"
+    path = resolve_inside_root(snapshot["root"], rel)
+    if (not path or not path.is_file() or not path.with_name(PROMPT_NAME).is_file()
+            or path.with_name(PROMPT_NAME).is_symlink()):
+        return None
+    pkg = load_strict_object_bytes(path.read_bytes())
+    if package_digest(pkg) != latest["result"]["packageDigest"] or pkg.get("packageDigest") != package_digest(pkg):
+        return None
+    return pkg
+
+
+def gate_approved(events: list[dict[str, Any]], package: dict[str, Any], root: Path) -> bool:
+    for ev in reversed(events):
+        if ev["kind"] == "architecture_package" and ev["scope"]["module"] == package["module"]:
+            return False
+        if ev["kind"] != "architecture" or ev["scope"]["module"] != package["module"]:
+            continue
+        result = ev["result"]
+        decision = resolve_inside_root(root, result["decisionPath"])
+        return bool(ev["actor"] == "senior" and result["verdict"] == "APPROVED"
+                    and result["packageDigest"] == package["packageDigest"]
+                    and decision and decision.is_file()
+                    and digest_bytes(decision.read_bytes()) == result["decisionDigest"])
+    return False
+
+
+def check_document(root: Path, payload: dict[str, Any], package: dict[str, Any]) -> str:
+    decision = resolve_inside_root(root, payload["decisionPath"])
+    if not decision or not decision.is_file():
+        raise ValueError("decision_path")
+    raw = decision.read_bytes()
+    doc = load_strict_object_bytes(raw)
+    if (doc.get("schema") != 1 or any(doc.get(k) != payload[k] for k in ("module", "revision", "verdict"))):
+        raise ValueError("decision_mismatch")
+    revision = package["contractVersion"] + "+" + package["implementationRevision"][:12]
+    if payload["revision"] != revision:
+        raise ValueError("revision_mismatch")
+    if doc.get("packageDigest") != package["packageDigest"]:
+        raise ValueError("package_digest_mismatch")
+    if any(doc.get(k) != package[k] for k in ("contractDigest", "inputDigest", "implementationRevision", "contractVersion")):
+        raise ValueError("revision_mismatch")
+    return digest_bytes(raw)
 
 
 def _load_state(root: Path) -> dict[str, Any]:

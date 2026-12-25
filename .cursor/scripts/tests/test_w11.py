@@ -225,17 +225,30 @@ class WorkflowW11Tests(unittest.TestCase):
                 metric("tok", launch="L-token", assignment_words=120, tokens_in=40, tokens_out=12),
                 metric("no-tok", launch="L-no-token", assignment_words=80),
             ]
-            resp = run_stats_cli(
+            from w11_support import run_stats_cli_journal, write_epic_journal_events
+
+            write_epic_journal_events(stand.root, events)
+            resp = run_stats_cli_journal(
                 stand.root,
-                events=events,
-                scope={"level": "epic"},
+                scope={"level": "epic", "epic": "9001"},
                 fmt="markdown",
             )
-            self.assertEqual(resp["status"], "OK")
+            if resp.get("reason") == "events_path":
+                raise AssertionError(
+                    f"W11-03-cli: RED — stats CLI должен читать журнал эпика, не требовать eventsPath: {resp!r}"
+                )
+            self.assertEqual(resp["status"], "OK", msg=resp)
             summary = resp["data"]["summary"]
             markdown = resp["data"]["markdown"]
             self.assertFalse(resp["data"]["queueModified"])
             self.assertTrue(port.summaries_match_json_markdown(summary, markdown))
+            external = run_stats_cli(
+                stand.root,
+                events=events,
+                scope={"level": "epic"},
+                fmt="json",
+            )
+            self.assertNotEqual(external.get("status"), "OK", msg=external)
 
     def test_W11_prove_red(self) -> None:
         port = import_stats_port()

@@ -1,0 +1,334 @@
+===== P(17) =====
+test_W17_01 (test_w17.WorkflowW17Tests) ... SUBTEST W17-01-a
+SUBTEST W17-01-b-missing-impl-review-pass
+SUBTEST W17-01-b-missing-tests-review-pass
+SUBTEST W17-01-b-open-step
+SUBTEST W17-01-b-bad-revision
+SUBTEST W17-01-b-fake-evidence
+SUBTEST W17-01-c-interrupt-replay-resume
+SUBTEST W17-01-c-ambiguous-after-interrupt
+SUBTEST W17-01-d-w04-close-after-cli-chain
+ok
+test_W17_01_sensitivity (test_w17.WorkflowW17Tests) ... ok
+test_W17_02 (test_w17.WorkflowW17Tests) ... SUBTEST W17-02-a-command-before-close
+SUBTEST W17-02-a-arch-required
+SUBTEST W17-02-a-blocked
+SUBTEST W17-02-a-changes-required
+SUBTEST W17-02-a-reserve-isolation
+SUBTEST W17-02-b-senior-approved
+SUBTEST W17-02-b-deny-role
+SUBTEST W17-02-b-changed-decision
+SUBTEST W17-02-b-stale-revision
+SUBTEST W17-02-c-revoke-contract
+SUBTEST W17-02-c-revoke-input
+SUBTEST W17-02-c-revoke-impl
+SUBTEST W17-02-c-edit-b-keeps-admission
+SUBTEST W17-02-x-runtime-only
+ok
+test_W17_02_sensitivity (test_w17.WorkflowW17Tests) ... SUBTEST W17-02-sensitivity-no-package
+SUBTEST W17-02-sensitivity-wrong-version
+SUBTEST W17-02-sensitivity-no-action
+SUBTEST W17-02-sensitivity-assigned
+SUBTEST W17-02-sensitivity-fake-ok
+SUBTEST W17-02-sensitivity-runtime
+ok
+test_W17_03 (test_w17.WorkflowW17Tests) ... SUBTEST W17-03-a-json-markdown-seq
+SUBTEST W17-03-a-dedupe-requestId
+SUBTEST W17-03-b-external-eventsPath
+SUBTEST W17-03-b-bad-seq
+SUBTEST W17-03-b-wrong-epic
+SUBTEST W17-03-a-idempotent-read
+ok
+test_W17_03_sensitivity (test_w17.WorkflowW17Tests) ... SUBTEST W17-03-a-paired-duration
+ok
+test_W17_fake_ok_without_effect (test_w17.WorkflowW17Tests) ... SUBTEST W17-x-fake-close-ready
+SUBTEST W17-x-fake-architecture-runtime
+SUBTEST W17-x-fake-stats-external
+ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 159.969s
+
+OK
+
+===== P(15) =====
+test_W15_01 (test_w15.WorkflowW15Tests) ... SUBTEST W15-01-a-9001-strict
+SUBTEST W15-01-a-9001-standard
+SUBTEST W15-01-a-9001-light
+SUBTEST W15-01-a-9002-strict
+SUBTEST W15-01-a-deny-role
+SUBTEST W15-01-a-deny-revision
+SUBTEST W15-01-a-deny-etalon
+SUBTEST W15-01-b
+SUBTEST W15-01-b-wait
+SUBTEST W15-01-b-model-unavailable
+SUBTEST W15-01-b-seq-stale
+SUBTEST W15-01-c
+SUBTEST W15-01-c-mut-assignment
+SUBTEST W15-01-c-mut-role
+SUBTEST W15-01-c-mut-modelId
+SUBTEST W15-01-c-mut-agentId
+SUBTEST W15-01-c-mut-reviewPass
+SUBTEST W15-01-c-mut-verdict
+SUBTEST W15-01-c-replay-id
+SUBTEST W15-01-c-mismatch-id
+SUBTEST W15-01-c-foreign-agent
+ok
+test_W15_01_sensitivity (test_w15.WorkflowW15Tests) ... ok
+test_W15_02 (test_w15.WorkflowW15Tests) ... SUBTEST W15-02-a-review-cli
+SUBTEST W15-02-a-strict-review
+SUBTEST W15-02-a-standard-review
+SUBTEST W15-02-a-light-review
+SUBTEST W15-02-a-review-implementation
+SUBTEST W15-02-a-close-before-pass
+SUBTEST W15-02-a-deny-self-id
+SUBTEST W15-02-a-deny-revision
+SUBTEST W15-02-a-deny-summary
+SUBTEST W15-02-b-cli-review-budget
+SUBTEST W15-02-b-3plus3
+SUBTEST W15-02-b-2plus3
+SUBTEST W15-02-b-eight-missed
+SUBTEST W15-02-b-infra-repeat
+SUBTEST W15-02-b-repair-no-spend
+SUBTEST W15-02-b-one-id-no-early
+SUBTEST W15-02-b-strict-independent
+SUBTEST W15-02-c-return
+SUBTEST W15-02-c-block
+SUBTEST W15-02-c-unauthorized
+SUBTEST W15-02-d-standard-lifecycle
+SUBTEST W15-02-d-standard-plain
+SUBTEST W15-02-d-standard-custom
+SUBTEST W15-02-d-standard-slug-observed
+SUBTEST W15-02-d-light-lifecycle
+SUBTEST W15-02-d-light-plain
+SUBTEST W15-02-d-light-custom
+SUBTEST W15-02-d-light-slug-observed
+SUBTEST W15-02-d-strict-lifecycle
+SUBTEST W15-02-d-strict-plain
+SUBTEST W15-02-d-lifecycle-no-evidence
+ok
+test_W15_02_sensitivity (test_w15.WorkflowW15Tests) ... SUBTEST W15-02-d-sensitivity-slug
+ok
+test_W15_03 (test_w15.WorkflowW15Tests) ... SUBTEST W15-03-a-crash-before-projection
+SUBTEST W15-03-a-crash-after-register
+SUBTEST W15-03-b-confirm
+SUBTEST W15-03-b-empty
+SUBTEST W15-03-b-foreign-id
+SUBTEST W15-03-b-bad-digest
+SUBTEST W15-03-b-unconfirmed
+SUBTEST W15-03-c-no-owner
+SUBTEST W15-03-c-wrong-previous
+SUBTEST W15-03-c-before-complete
+SUBTEST W15-03-c-new-launch
+SUBTEST W15-03-d-return-new-launch
+SUBTEST W15-03-e-no-owner
+SUBTEST W15-03-e-wrong-launch
+SUBTEST W15-03-e-bad-finding
+SUBTEST W15-03-e-bad-revision
+SUBTEST W15-03-e-active-assignment
+SUBTEST W15-03-e-mid-tests-return
+ok
+test_W15_03_sensitivity (test_w15.WorkflowW15Tests) ... ok
+test_W15_fake_ok_without_effect (test_w15.WorkflowW15Tests) ... SUBTEST W15-x-fake-approve-ok
+SUBTEST W15-x-fake-register-ok
+SUBTEST W15-x-fake-review-ok
+ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 221.790s
+
+OK
+
+===== P(16) =====
+test_W16_01 (test_w16.WorkflowW16Tests) ... SUBTEST W16-01-a
+SUBTEST W16-01-a-single-a
+SUBTEST W16-01-a-single-b
+SUBTEST W16-01-b-fail
+SUBTEST W16-01-b-empty
+SUBTEST W16-01-b-dup
+SUBTEST W16-01-b-variant
+SUBTEST W16-01-b-profile
+SUBTEST W16-01-b-repeat
+SUBTEST W16-01-b-level
+SUBTEST W16-01-b-timeout
+SUBTEST W16-01-b-path-x
+SUBTEST W16-01-b-fullName-x
+SUBTEST W16-01-b-id-x
+SUBTEST W16-01-b-skip
+SUBTEST W16-01-b-cancel
+SUBTEST W16-01-b-missing-body
+SUBTEST W16-01-b-exit-no-pass
+SUBTEST W16-01-b-field-fixture
+SUBTEST W16-01-c-wrong-plan
+SUBTEST W16-01-c-wrong-selection
+SUBTEST W16-01-c-missing-plan
+SUBTEST W16-01-c-fast-inherit
+SUBTEST W16-01-c-plan-env-substitute
+SUBTEST W16-01-c-slow-bypass
+ok
+test_W16_01_sensitivity (test_w16.WorkflowW16Tests) ... ok
+test_W16_02 (test_w16.WorkflowW16Tests) ... SUBTEST W16-02-a
+SUBTEST W16-02-b-foreign-owner
+SUBTEST W16-02-c-stale-lock
+SUBTEST W16-02-c-timeout-recovery
+SUBTEST W16-02-c-restart
+SUBTEST W16-02-c-id-mismatch
+SUBTEST W16-02-c-docker-unavailable
+/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/unittest/case.py:550: ResourceWarning: unclosed file <_io.TextIOWrapper name=3 encoding='UTF-8'>
+  method()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/unittest/case.py:550: ResourceWarning: unclosed file <_io.TextIOWrapper name=5 encoding='UTF-8'>
+  method()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_W16_02_repeat_clean_stand (test_w16.WorkflowW16Tests)
+Второй проход W16-02 на чистом стенде со свежими ID (отдельно от P(16)). ... SUBTEST W16-02-a
+SUBTEST W16-02-b-foreign-owner
+SUBTEST W16-02-c-stale-lock
+SUBTEST W16-02-c-timeout-recovery
+SUBTEST W16-02-c-restart
+SUBTEST W16-02-c-id-mismatch
+SUBTEST W16-02-c-docker-unavailable
+/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py:2450: ResourceWarning: unclosed file <_io.TextIOWrapper name=3 encoding='UTF-8'>
+  self.test_W16_02()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py:2450: ResourceWarning: unclosed file <_io.TextIOWrapper name=5 encoding='UTF-8'>
+  self.test_W16_02()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_W16_02_sensitivity (test_w16.WorkflowW16Tests) ... ok
+test_W16_03 (test_w16.WorkflowW16Tests) ... SUBTEST W16-03-a
+SUBTEST W16-03-b-digest
+SUBTEST W16-03-b-missing-events
+SUBTEST W16-03-b-fail
+SUBTEST W16-03-b-skip
+SUBTEST W16-03-b-runId
+SUBTEST W16-03-b-eventsPath
+SUBTEST W16-03-b-assignment
+SUBTEST W16-03-b-revision
+SUBTEST W16-03-b-log
+SUBTEST W16-03-b-variant
+SUBTEST W16-03-b-duplicate
+SUBTEST W16-03-b-arbitrary-evidence
+SUBTEST W16-03-b-mixed-runId
+SUBTEST W16-03-b-mixed-eventsPath
+SUBTEST W16-03-c-positive
+SUBTEST W16-03-c-light
+SUBTEST W16-03-c-light-no-confirm
+ok
+test_W16_03_sensitivity (test_w16.WorkflowW16Tests) ... ok
+test_W16_fake_ok_without_effect (test_w16.WorkflowW16Tests) ... SUBTEST W16-x-fake-test-ok
+ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 106.234s
+
+OK
+
+===== P(04) =====
+test_W04_01 (test_w04.WorkflowW04Tests) ... SUBTEST W04-01-a
+SUBTEST W04-01-b
+SUBTEST W04-01-c
+SUBTEST W04-01-d
+SUBTEST W04-01-e
+SUBTEST W04-01-x-step-pass
+SUBTEST W04-01-x-verification-changed
+ok
+test_W04_01_sensitivity (test_w04.WorkflowW04Tests) ... ok
+test_W04_02 (test_w04.WorkflowW04Tests) ... SUBTEST W04-02-a
+SUBTEST W04-02-b
+SUBTEST W04-02-c
+SUBTEST W04-02-x
+ok
+test_W04_02_sensitivity (test_w04.WorkflowW04Tests) ... ok
+test_W04_03 (test_w04.WorkflowW04Tests) ... SUBTEST W04-03-a
+SUBTEST W04-03-b
+SUBTEST W04-03-c
+SUBTEST W04-03-x-manual-ok
+SUBTEST W04-03-x-programmatic
+ok
+test_W04_03_sensitivity (test_w04.WorkflowW04Tests) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 5.273s
+
+OK
+
+===== P(09) =====
+test_W09_01 (test_w09.WorkflowW09Tests) ... SUBTEST W09-01-a
+SUBTEST W09-01-b
+SUBTEST W09-01-c
+SUBTEST W09-01-d
+SUBTEST W09-01-x
+ok
+test_W09_01_sensitivity (test_w09.WorkflowW09Tests) ... ok
+test_W09_02 (test_w09.WorkflowW09Tests) ... SUBTEST W09-02-a
+SUBTEST W09-02-b
+SUBTEST W09-02-x
+ok
+test_W09_02_sensitivity (test_w09.WorkflowW09Tests) ... ok
+test_W09_03 (test_w09.WorkflowW09Tests) ... SUBTEST W09-03-a
+SUBTEST W09-03-b
+SUBTEST W09-03-x
+ok
+test_W09_03_sensitivity (test_w09.WorkflowW09Tests) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 1.792s
+
+OK
+
+===== P(10) =====
+test_W10_01 (test_w10.WorkflowW10Tests) ... SUBTEST W10-01-a
+SUBTEST W10-01-b
+SUBTEST W10-01-x
+ok
+test_W10_01_sensitivity (test_w10.WorkflowW10Tests) ... ok
+test_W10_02 (test_w10.WorkflowW10Tests) ... SUBTEST W10-02-a
+SUBTEST W10-02-b
+SUBTEST W10-02-c
+SUBTEST W10-02-d
+SUBTEST W10-02-x
+ok
+test_W10_02_sensitivity (test_w10.WorkflowW10Tests) ... ok
+test_W10_03 (test_w10.WorkflowW10Tests) ... SUBTEST W10-03-a
+SUBTEST W10-03-b
+SUBTEST W10-03-c
+SUBTEST W10-03-x
+ok
+test_W10_03_sensitivity (test_w10.WorkflowW10Tests) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.063s
+
+OK
+
+===== P(11) =====
+test_W11_01 (test_w11.WorkflowW11Tests) ... SUBTEST W11-01-a
+SUBTEST W11-01-b
+SUBTEST W11-01-c
+SUBTEST W11-01-d
+SUBTEST W11-01-x
+ok
+test_W11_01_sensitivity (test_w11.WorkflowW11Tests) ... ok
+test_W11_02 (test_w11.WorkflowW11Tests) ... SUBTEST W11-02-a
+SUBTEST W11-02-b
+SUBTEST W11-02-c
+SUBTEST W11-02-x
+ok
+test_W11_02_sensitivity (test_w11.WorkflowW11Tests) ... ok
+test_W11_03 (test_w11.WorkflowW11Tests) ... SUBTEST W11-03-a
+SUBTEST W11-03-b
+SUBTEST W11-03-c
+SUBTEST W11-03-x
+SUBTEST W11-03-cli
+ok
+test_W11_03_sensitivity (test_w11.WorkflowW11Tests) ... ok
+test_W11_prove_red (test_w11.WorkflowW11Tests) ... SUBTEST W11-prove-red
+ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.340s
+
+OK
+

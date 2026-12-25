@@ -1,0 +1,36 @@
+SUBTEST W17-x-fake-close-ready
+SUBTEST W17-x-fake-architecture-runtime
+SUBTEST W17-x-fake-stats-external
+test_W17_fake_ok_without_effect (test_w17.WorkflowW17Tests) ... 
+======================================================================
+FAIL: test_W17_fake_ok_without_effect (test_w17.WorkflowW17Tests) [W17-x-fake-architecture-runtime]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 86, in test_W17_fake_ok_without_effect
+    run_architecture_runtime_fake_ok_control("W17-x-fake-architecture-runtime")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1416, in run_architecture_runtime_fake_ok_control
+    drive_strict_close_existing_task(stand, m_root, ids["m"], variant_id=f"{variant_id}-prep-m")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 995, in drive_strict_close_existing_task
+    path, task, evidence = drive_strict_two_pass_on_existing(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 607, in drive_strict_two_pass_on_existing
+    ev_t, rel_t, _ = _tests_phase_chain(stand, path, task, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 450, in _tests_phase_chain
+    rel_t, digest_t, ev_t = run_assigned_selection_evidence(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 274, in run_assigned_selection_evidence
+    raise AssertionError(
+AssertionError: W17-x-fake-architecture-runtime-prep-m-tests: назначенный test неуспешен, отчёт не синтезируется: {'schema': 1, 'seq': 0, 'status': 'BLOCKED', 'action': 'NONE', 'reason': 'test_selection_scope', 'data': {}, 'next': []}
+
+======================================================================
+FAIL: test_W17_fake_ok_without_effect (test_w17.WorkflowW17Tests) [W17-x-fake-stats-external]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 89, in test_W17_fake_ok_without_effect
+    run_stats_fake_ok_on_stand("W17-x-fake-stats-external")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 1441, in run_stats_fake_ok_on_stand
+    raise AssertionError(
+AssertionError: W17-x-fake-stats-external: продукт принимает внешний eventsPath — контроль должен падать (RED)
+
+----------------------------------------------------------------------
+Ran 1 test in 4.906s
+
+FAILED (failures=2)

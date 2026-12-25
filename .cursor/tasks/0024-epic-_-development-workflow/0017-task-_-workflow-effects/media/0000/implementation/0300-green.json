@@ -1,0 +1,14 @@
+{
+  "stage": "IMPLEMENTATION",
+  "attempt": 1,
+  "manifestSha256": "b0d5963e2fa8d447c662d0592339bb7893d6b686fba19161bcab0f55d393221e",
+  "status": "GREEN",
+  "selection": "P(17); P(15); P(16); P(04); P(09); P(10); P(11)",
+  "tests": 47,
+  "passed": 47,
+  "failed": 0,
+  "skipped": 0,
+  "cancelled": 0,
+  "log": ".cursor/tasks/0024-epic-_-development-workflow/0017-task-_-workflow-effects/media/0000/implementation/logs/0300-final-combined.log",
+  "runSummary": "media/0000/implementation/runs/0300/1-final/run-summary.json"
+}

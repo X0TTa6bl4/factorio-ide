@@ -1,0 +1,99 @@
+SUBTEST W17-01-a
+SUBTEST W17-01-b-missing-impl-review-pass
+SUBTEST W17-01-b-missing-tests-review-pass
+SUBTEST W17-01-b-open-step
+SUBTEST W17-01-b-bad-revision
+SUBTEST W17-01-b-fake-evidence
+SUBTEST W17-01-c-interrupt-replay-resume
+SUBTEST W17-01-c-ambiguous-after-interrupt
+SUBTEST W17-01-d-w04-close-after-cli-chain
+test_W17_01 (test_w17.WorkflowW17Tests) ... test_W17_01_sensitivity (test_w17.WorkflowW17Tests) ... ok
+
+======================================================================
+FAIL: test_W17_01 (test_w17.WorkflowW17Tests) [W17-01-a]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 105, in test_W17_01
+    assert_close_contract_effect(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 280, in assert_close_contract_effect
+    raise AssertionError(
+AssertionError: W17-01-a: фиктивный close_ready без Git-коммита и status done: {'schema': 1, 'seq': 17, 'status': 'OK', 'action': 'NONE', 'reason': 'close_ready', 'data': {'replay': False}, 'next': []}
+
+======================================================================
+FAIL: test_W17_01 (test_w17.WorkflowW17Tests) [W17-01-b-missing-impl-review-pass]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 126, in test_W17_01
+    assert_close_refusal_preserves_head(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 319, in assert_close_refusal_preserves_head
+    raise AssertionError(
+AssertionError: W17-01-b-missing-impl-review-pass: отказ до эффекта ожидался, получен close_ready без блокировки: {'schema': 1, 'seq': 9, 'status': 'OK', 'action': 'NONE', 'reason': 'close_ready', 'data': {'replay': False}, 'next': []}
+
+======================================================================
+FAIL: test_W17_01 (test_w17.WorkflowW17Tests) [W17-01-b-open-step]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 164, in test_W17_01
+    path, task, evidence = drive_strict_two_pass_with_open_step(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 644, in drive_strict_two_pass_with_open_step
+    ev_t, rel_t, _ = _tests_phase_chain(stand, path, task, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 450, in _tests_phase_chain
+    rel_t, digest_t, ev_t = run_assigned_selection_evidence(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 274, in run_assigned_selection_evidence
+    raise AssertionError(
+AssertionError: W17-01-b-open-tests: назначенный test неуспешен, отчёт не синтезируется: {'schema': 1, 'seq': 0, 'status': 'BLOCKED', 'action': 'NONE', 'reason': 'test_selection_unknown', 'data': {}, 'next': []}
+
+======================================================================
+FAIL: test_W17_01 (test_w17.WorkflowW17Tests) [W17-01-b-bad-revision]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 196, in test_W17_01
+    assert_close_refusal_preserves_head(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 319, in assert_close_refusal_preserves_head
+    raise AssertionError(
+AssertionError: W17-01-b-bad-revision: отказ до эффекта ожидался, получен close_ready без блокировки: {'schema': 1, 'seq': 17, 'status': 'OK', 'action': 'NONE', 'reason': 'close_ready', 'data': {'replay': False}, 'next': []}
+
+======================================================================
+FAIL: test_W17_01 (test_w17.WorkflowW17Tests) [W17-01-b-fake-evidence]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 217, in test_W17_01
+    assert_close_refusal_preserves_head(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 319, in assert_close_refusal_preserves_head
+    raise AssertionError(
+AssertionError: W17-01-b-fake-evidence: отказ до эффекта ожидался, получен close_ready без блокировки: {'schema': 1, 'seq': 17, 'status': 'OK', 'action': 'NONE', 'reason': 'close_ready', 'data': {'replay': False}, 'next': []}
+
+======================================================================
+FAIL: test_W17_01 (test_w17.WorkflowW17Tests) [W17-01-c-interrupt-replay-resume]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 239, in test_W17_01
+    assert_interrupt_before_receipt(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 841, in assert_interrupt_before_receipt
+    raise AssertionError(
+AssertionError: W17-01-c-interrupt: RED — close завершился без коммита, обрыв после Git не достигнут: {'killed': False, 'returncode': 0, 'stdout': '{"schema": 1, "seq": 17, "status": "OK", "action": "NONE", "reason": "close_ready", "data": {"replay": false}, "next": []}\n', 'stderr': '', 'response': {'schema': 1, 'seq': 17, 'status': 'OK', 'action': 'NONE', 'reason': 'close_ready', 'data': {'replay': False}, 'next': []}, 'commits': 0, 'marker': False, 'receipt': False, 'done': False}
+
+======================================================================
+FAIL: test_W17_01 (test_w17.WorkflowW17Tests) [W17-01-c-ambiguous-after-interrupt]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 284, in test_W17_01
+    assert_interrupt_before_receipt(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 841, in assert_interrupt_before_receipt
+    raise AssertionError(
+AssertionError: W17-01-c-amb-interrupt: RED — close завершился без коммита, обрыв после Git не достигнут: {'killed': False, 'returncode': 0, 'stdout': '{"schema": 1, "seq": 17, "status": "OK", "action": "NONE", "reason": "close_ready", "data": {"replay": false}, "next": []}\n', 'stderr': '', 'response': {'schema': 1, 'seq': 17, 'status': 'OK', 'action': 'NONE', 'reason': 'close_ready', 'data': {'replay': False}, 'next': []}, 'commits': 0, 'marker': False, 'receipt': False, 'done': False}
+
+======================================================================
+FAIL: test_W17_01 (test_w17.WorkflowW17Tests) [W17-01-d-w04-close-after-cli-chain]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w17.py", line 322, in test_W17_01
+    assert_close_contract_effect(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 280, in assert_close_contract_effect
+    raise AssertionError(
+AssertionError: W17-01-d-w04-close-after-cli-chain: фиктивный close_ready без Git-коммита и status done: {'schema': 1, 'seq': 17, 'status': 'OK', 'action': 'NONE', 'reason': 'close_ready', 'data': {'replay': False}, 'next': []}
+
+----------------------------------------------------------------------
+Ran 2 tests in 44.001s
+
+FAILED (failures=8)

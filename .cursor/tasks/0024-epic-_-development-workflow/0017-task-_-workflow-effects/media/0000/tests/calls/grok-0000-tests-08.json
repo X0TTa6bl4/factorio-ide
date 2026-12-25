@@ -1,0 +1,16 @@
+{
+  "agent": "2075b75a-bd1f-45b0-a57d-d383f2a0a430",
+  "attempt": 2,
+  "executor": "composer-2.5",
+  "launch": 2,
+  "manager": "7e8849f9-b69c-4030-8f95-3c847bec34ee",
+  "report": ".cursor/tasks/0024-epic-_-development-workflow/0017-task-_-workflow-effects/media/0000/tests/reviews/grok-0000-tests-08.md",
+  "reportSha256": "eda41ca3254389b61aa74689bacb8e1f0ee966daa5388e7c573c234f5d8373c3",
+  "review": 8,
+  "reviewer": "e238b93f-cef3-4993-8206-08965fc6b9c3",
+  "reviewerModel": "grok",
+  "schema": 1,
+  "stage": "TESTS",
+  "task": ".cursor/tasks/0024-epic-_-development-workflow/0017-task-_-workflow-effects/0000-workflow-effects.md",
+  "verdict": "PASS"
+}

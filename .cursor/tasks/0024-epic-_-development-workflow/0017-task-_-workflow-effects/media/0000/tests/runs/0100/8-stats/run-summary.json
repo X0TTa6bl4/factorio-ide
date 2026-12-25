@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "runId": "8-stats",
+  "stage": "TESTS",
+  "launch": 2,
+  "attempt": 2,
+  "review": 8,
+  "executor": "composer-2.5",
+  "context": "return-tests после исправления W17-03 overlap; продукт без изменений",
+  "commands": [
+    {
+      "id": "P(17)",
+      "cmd": "python3 -B -m unittest discover -s .cursor/scripts/tests -p test_w17.py -v",
+      "limitSec": 600,
+      "durationSec": 160.598,
+      "exitCode": 0,
+      "outcome": "GREEN",
+      "log": "media/0000/tests/runs/0100/8-stats/unittest-w17.log",
+      "testMethods": 7,
+      "failures": 0,
+      "errors": 0,
+      "w17_03": {
+        "W17-03-a-json-markdown-seq": "ok",
+        "W17-03-a-dedupe-requestId": "ok",
+        "W17-03-a-paired-duration": "ok",
+        "W17-03-b-external-eventsPath": "ok",
+        "W17-03-b-bad-seq": "ok",
+        "W17-03-b-wrong-epic": "ok",
+        "W17-03-a-idempotent-read": "ok"
+      }
+    }
+  ]
+}

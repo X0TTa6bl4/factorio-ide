@@ -21,6 +21,7 @@ from workflow_v2.envelope import (  # noqa: E402
 from workflow_v2.json_strict import JsonStrictError  # noqa: E402
 from workflow_v2.operations import (  # noqa: E402
     handle_approve_op,
+    handle_architecture_op,
     handle_close_op,
     handle_config,
     handle_create_op,
@@ -43,6 +44,7 @@ from workflow_v2.repo import WorkflowRootError, find_workflow_root  # noqa: E402
 KNOWN_OPS = frozenset(
     {
         "approve",
+        "architecture",
         "block",
         "close",
         "config",
@@ -301,11 +303,19 @@ def main(argv: list[str] | None = None) -> None:
             )
         )
 
+    if op == "architecture":
+        emit_response(handle_architecture_op(
+            root, actor=actor, epic_id=epic_id, request_id=request_id,
+            expected_seq=expected_seq, payload=payload,
+        ))
+
     if op == "stats":
         emit_response(
             handle_stats_op(
                 root,
                 actor=actor,
+                epic_id=epic_id,
+                expected_seq=expected_seq,
                 payload=payload,
             )
         )
