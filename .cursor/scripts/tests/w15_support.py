@@ -7,6 +7,7 @@ import hashlib
 import importlib.util
 import json
 import os
+import shutil
 import signal
 import subprocess
 import sys
@@ -16,9 +17,11 @@ from typing import Any
 
 from w01_support import (
     DEFAULT_CAPABILITIES,
+    REPO_ROOT,
     WORKFLOW_PY,
     assert_exit_matches_status,
     assert_response_envelope,
+    parse_cli_envelope,
 )
 from w02_support import (
     STAND_EPIC_DIR,
@@ -107,12 +110,190 @@ def load_fixture(name: str) -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def selection_id_for_tests_step(stand: W05Stand, task_root: str) -> str:
+    task_dir = str(Path(task_root).parent)
+    plan_path = f"{task_dir}/plan.json"
+    if not (stand.root / plan_path).is_file():
+        raise AssertionError(f"нет plan.json у задачи {task_root!r}")
+    plan = json.loads(stand.read_text(plan_path))
+    for step in plan.get("steps") or []:
+        if step.get("file") == "0100-tests.md":
+            picks = step.get("selections") or []
+            if picks:
+                return str(picks[0])
+    raise AssertionError(f"в plan.json нет selection для 0100-tests.md ({task_root})")
+
+
 def selection_case_keys(selection_id: str) -> list[str]:
     if selection_id == "SEL-W90-02":
         pairs = (("W90-02", "base"), ("W90-02", "contradict"))
     else:
         pairs = (("W90-01", "base"), ("W90-01", "push-true"))
     return sorted(f"{case_id}|{variant}|P(02)|1" for case_id, variant in pairs)
+
+
+W90_EXEC_ROOT = "test/fixtures/w15-w90-exec"
+
+
+def _w90_execution_case_defs(selection_id: str) -> list[dict[str, Any]]:
+    if selection_id == "SEL-W90-02":
+        rows = (
+            ("W90-02", "base", "[W90-02] base"),
+            ("W90-02", "contradict", "[W90-02] contradict"),
+        )
+    else:
+        rows = (
+            ("W90-01", "base", "[W90-01] base"),
+            ("W90-01", "push-true", "[W90-01] push-true"),
+        )
+    cases: list[dict[str, Any]] = []
+    for case_id, variant, full_name in rows:
+        slug = case_id.lower().replace("-", "")
+        rel = f"{W90_EXEC_ROOT}/{slug}-{variant}.test.mjs"
+        cases.append(
+            {
+                "path": rel,
+                "fullName": full_name,
+                "id": case_id,
+                "variant": variant,
+                "profile": "P(02)",
+                "repeat": 1,
+                "level": "module",
+                "timeout": 30,
+            }
+        )
+    return cases
+
+
+def materialize_w90_execution_tree(stand: W15Stand) -> None:
+    dev_dst = stand.root / "dev"
+    if not dev_dst.exists():
+        shutil.copytree(
+            REPO_ROOT / "dev",
+            dev_dst,
+            ignore=shutil.ignore_patterns("artifacts", "node_modules", "__pycache__"),
+        )
+    unit_dst = stand.root / "test" / "unit"
+    if not unit_dst.exists() and (REPO_ROOT / "test" / "unit").is_dir():
+        unit_dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copytree(REPO_ROOT / "test" / "unit", unit_dst)
+    for selection_id in ("SEL-W90-01", "SEL-W90-02"):
+        for case in _w90_execution_case_defs(selection_id):
+            path = stand.root / case["path"]
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(
+                f"// plan-timeout: {int(case['timeout'])}\n"
+                'import test from "node:test";\n'
+                'import { mkdirSync, writeFileSync } from "node:fs";\n'
+                'import path from "node:path";\n'
+                f"test({json.dumps(case['fullName'])}, () => {{\n"
+                "  const dir = process.env.F_LOGIC_PLAN_MARKER_DIR;\n"
+                "  if (dir) {\n"
+                "    mkdirSync(dir, { recursive: true });\n"
+                f'    writeFileSync(path.join(dir, {json.dumps(case["id"] + "-" + case["variant"] + ".marker")}), "ran\\n");\n'
+                "  }\n"
+                "});\n",
+                encoding="utf-8",
+            )
+
+
+def materialize_w90_assignment_plans(stand: W15Stand, task_root: str) -> None:
+    task_dir = str(Path(task_root).parent)
+    plan_path = f"{task_dir}/plan.json"
+    if not (stand.root / plan_path).is_file():
+        raise AssertionError(f"нет plan.json у задачи {task_root!r}")
+    task_plan = json.loads(stand.read_text(plan_path))
+    selections = []
+    for selection_id in ("SEL-W90-01", "SEL-W90-02"):
+        cases = _w90_execution_case_defs(selection_id)
+        rel = f"{task_dir}/media/0000/tests/fixtures/{selection_id.lower()}.json"
+        stand.write_text(
+            rel,
+            json.dumps(
+                {
+                    "schema": 1,
+                    "selectionId": selection_id,
+                    "profile": "P(02)",
+                    "timeout": 180,
+                    "cases": cases,
+                },
+                ensure_ascii=False,
+                indent=2,
+                sort_keys=True,
+            )
+            + "\n",
+        )
+        selections.append(
+            {
+                "id": selection_id,
+                "scope": "step",
+                "profile": "P(02)",
+                "timeout": 180,
+                "planPath": rel,
+                "cases": [{"id": item["id"], "variant": item["variant"]} for item in cases],
+            }
+        )
+    task_plan["selections"] = selections
+    stand.write_text(plan_path, json.dumps(task_plan, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
+
+
+def run_assigned_selection_evidence(
+    stand: W15Stand,
+    *,
+    task_root: str,
+    task_num: str,
+    selection_id: str,
+    phase: str,
+    variant_id: str,
+) -> tuple[str, str, dict[str, Any]]:
+    materialize_w90_execution_tree(stand)
+    materialize_w90_assignment_plans(stand, task_root)
+    run_id = f"w15-{variant_id}-{phase.lower()}"
+    events_rel = f".cursor/{variant_id}-assigned-events.jsonl"
+    results_rel = f".cursor/{variant_id}-assigned-results.json"
+    log_rel = f".cursor/{variant_id}-assigned.log"
+    for rel in (events_rel, results_rel):
+        (stand.root / rel).parent.mkdir(parents=True, exist_ok=True)
+    test_resp = stand.run_op(
+        "test",
+        {
+            "selectionId": selection_id,
+            "scope": "step",
+            "phase": phase,
+            "eventsPath": events_rel,
+            "resultsPath": results_rel,
+            "runId": run_id,
+        },
+        actor="executor",
+        task=task_num,
+        request_id=f"{variant_id}-assigned-test",
+        expected_seq=queue_seq(stand),
+    )
+    assert_cli(stand, test_resp, variant_id=f"{variant_id}-assigned-test", op="test")
+    if test_resp.get("status") != "OK":
+        raise AssertionError(
+            f"{variant_id}: назначенный test неуспешен, отчёт не синтезируется: {test_resp!r}"
+        )
+    proc = stand.last_proc
+    log_body = ""
+    if proc is not None:
+        log_body = (proc.stderr or "") + "\n" + (proc.stdout or "")
+    stand.write_text(log_rel, log_body or "assigned-test\n")
+    results_path = stand.root / results_rel
+    ev_path = stand.root / events_rel
+    if not results_path.is_file() or not ev_path.is_file():
+        raise AssertionError(f"{variant_id}: CLI не выдал results/events назначенного test")
+    report = json.loads(results_path.read_text(encoding="utf-8"))
+    digest = hashlib.sha256(results_path.read_bytes()).hexdigest()
+    evidence = {
+        "resultsPath": results_rel,
+        "digest": digest,
+        "eventsPath": events_rel,
+        "runId": (test_resp.get("data") or {}).get("runId") or run_id,
+        "finishedKeys": report.get("finishedKeys") or [],
+        "selectionId": selection_id,
+    }
+    return results_rel, digest, evidence
 
 
 def agreed_results_report(
@@ -552,12 +733,14 @@ def run_slug_naming_paired_control(variant_id: str) -> None:
                 evidence = light_manual_evidence(variant_id=vid, rel=rel)
                 digest = stand.write_submit_result(rel, evidence)
             else:
-                rel = f".cursor/{vid}-res.json"
-                digest = stand.write_submit_result(
-                    rel,
-                    agreed_results_report(selection_id="SEL-W90-01", phase="TESTS", results_rel=rel),
+                rel, digest, evidence = run_assigned_selection_evidence(
+                    stand,
+                    task_root=path,
+                    task_num=task,
+                    selection_id="SEL-W90-01",
+                    phase="TESTS",
+                    variant_id=vid,
                 )
-                evidence = {"status": "FROM_AGREED_RESULT", "resultsPath": rel, "digest": digest}
             stand.run_op(
                 "step-complete",
                 {"step": "0100", "path": step_path, "evidence": evidence},
@@ -659,6 +842,51 @@ def plan_for_task_dir(task_dir: str, *, task_id: str) -> dict[str, Any]:
 
 
 class W15Stand(W05Stand):
+    def run_op(self, op: str, payload: dict[str, Any], **kwargs: Any) -> dict[str, Any]:
+        if op != "test":
+            return super().run_op(op, payload, **kwargs)
+        if not WORKFLOW_PY.is_file():
+            return {
+                "schema": 1,
+                "status": "ERROR",
+                "reason": "workflow_entry_missing",
+                "data": {},
+                "next": [],
+            }
+        request: dict[str, Any] = {
+            "schema": 1,
+            "epic": kwargs.get("epic", "9001"),
+            "actor": kwargs.get("actor", "orchestrator"),
+            "requestId": kwargs.get("request_id") or f"w15-{op}-{self._req_counter}",
+            "expectedSeq": kwargs.get("expected_seq", 0),
+            "payload": payload,
+        }
+        self._req_counter += 1
+        if kwargs.get("task") is not None:
+            request["task"] = kwargs.get("task")
+        if kwargs.get("step") is not None:
+            request["step"] = kwargs.get("step")
+        req_path = self.root / ".cursor/w15-request.json"
+        req_path.write_text(json.dumps(request, ensure_ascii=False), encoding="utf-8")
+        proc = subprocess.run(
+            [sys.executable, "-B", str(WORKFLOW_PY), op, "--request", ".cursor/w15-request.json"],
+            cwd=self.root,
+            capture_output=True,
+            text=True,
+            timeout=240,
+        )
+        self.last_proc = proc
+        parsed = parse_cli_envelope(proc.stdout)
+        if parsed is not None:
+            return parsed
+        return {
+            "schema": 1,
+            "status": "ERROR",
+            "reason": "workflow_cli_failed",
+            "data": {"stderr": (proc.stderr or "")[-2000:]},
+            "next": [],
+        }
+
     def materialize_epic_queue_shell(self) -> None:
         super().materialize_epic_queue_shell()
         self.write_text(

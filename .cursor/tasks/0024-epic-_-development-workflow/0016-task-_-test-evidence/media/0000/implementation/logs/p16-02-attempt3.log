@@ -1,0 +1,54 @@
+SUBTEST W16-02-a
+SUBTEST W16-02-b-foreign-owner
+SUBTEST W16-02-c-stale-lock
+SUBTEST W16-02-c-timeout-recovery
+SUBTEST W16-02-c-restart
+SUBTEST W16-02-c-id-mismatch
+SUBTEST W16-02-c-docker-unavailable
+/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/unittest/case.py:621: ResourceWarning: unclosed file <_io.TextIOWrapper name=5 encoding='UTF-8'>
+  outcome.errors.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/unittest/case.py:621: ResourceWarning: unclosed file <_io.TextIOWrapper name=7 encoding='UTF-8'>
+  outcome.errors.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+SUBTEST W16-02-a
+SUBTEST W16-02-b-foreign-owner
+SUBTEST W16-02-c-stale-lock
+SUBTEST W16-02-c-timeout-recovery
+SUBTEST W16-02-c-restart
+SUBTEST W16-02-c-id-mismatch
+SUBTEST W16-02-c-docker-unavailable
+/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/unittest/case.py:621: ResourceWarning: unclosed file <_io.TextIOWrapper name=5 encoding='UTF-8'>
+  outcome.errors.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/unittest/case.py:621: ResourceWarning: unclosed file <_io.TextIOWrapper name=7 encoding='UTF-8'>
+  outcome.errors.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.
+======================================================================
+FAIL: test_W16_02 (test_w16.WorkflowW16Tests) [W16-02-c-timeout-recovery]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 1003, in test_W16_02
+    self.assertEqual(hung.get("reason"), "test_external_timeout")
+AssertionError: 'test_failed' != 'test_external_timeout'
+- test_failed
++ test_external_timeout
+
+
+======================================================================
+FAIL: test_W16_02_repeat_clean_stand (test_w16.WorkflowW16Tests) [W16-02-c-timeout-recovery]
+Второй проход W16-02 на чистом стенде со свежими ID (отдельно от P(16)).
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 1003, in test_W16_02
+    self.assertEqual(hung.get("reason"), "test_external_timeout")
+AssertionError: 'test_failed' != 'test_external_timeout'
+- test_failed
++ test_external_timeout
+
+
+----------------------------------------------------------------------
+Ran 3 tests in 84.571s
+
+FAILED (failures=2)

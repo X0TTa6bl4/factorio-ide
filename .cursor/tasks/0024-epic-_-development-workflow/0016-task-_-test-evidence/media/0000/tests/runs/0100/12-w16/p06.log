@@ -1,0 +1,31 @@
+COMMAND: python3 -B -m unittest discover -s .cursor/scripts/tests -p test_w06.py -v
+LIMIT_SEC: 600
+SUBTEST W06-01-a
+SUBTEST W06-01-b
+SUBTEST W06-01-c
+SUBTEST W06-01-x-path
+SUBTEST W06-01-x-fullName
+SUBTEST W06-01-x-timeout
+SUBTEST W06-02-a
+SUBTEST W06-02-b
+SUBTEST W06-02-c
+SUBTEST W06-02-d
+SUBTEST W06-02-e
+SUBTEST W06-02-f
+SUBTEST W06-03-a
+SUBTEST W06-03-b
+SUBTEST W06-03-c
+SUBTEST W06-03-x-runId
+SUBTEST W06-f-logic-plan
+test_W06_01 (test_w06.WorkflowW06Tests) ... ok
+test_W06_01_sensitivity (test_w06.WorkflowW06Tests) ... ok
+test_W06_02 (test_w06.WorkflowW06Tests) ... ok
+test_W06_02_sensitivity (test_w06.WorkflowW06Tests) ... ok
+test_W06_03 (test_w06.WorkflowW06Tests) ... ok
+test_W06_03_sensitivity (test_w06.WorkflowW06Tests) ... ok
+test_W06_flogic_smoke (test_w06.WorkflowW06Tests) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 102.353s
+
+OK

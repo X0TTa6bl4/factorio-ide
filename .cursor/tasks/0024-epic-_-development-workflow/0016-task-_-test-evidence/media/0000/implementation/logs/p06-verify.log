@@ -1,0 +1,30 @@
+test_W06_01 (test_w06.WorkflowW06Tests) ... SUBTEST W06-01-a
+SUBTEST W06-01-b
+SUBTEST W06-01-c
+SUBTEST W06-01-x-path
+SUBTEST W06-01-x-fullName
+SUBTEST W06-01-x-timeout
+ok
+test_W06_01_sensitivity (test_w06.WorkflowW06Tests) ... ok
+test_W06_02 (test_w06.WorkflowW06Tests) ... SUBTEST W06-02-a
+SUBTEST W06-02-b
+SUBTEST W06-02-c
+SUBTEST W06-02-d
+SUBTEST W06-02-e
+SUBTEST W06-02-f
+ok
+test_W06_02_sensitivity (test_w06.WorkflowW06Tests) ... ok
+test_W06_03 (test_w06.WorkflowW06Tests) ... SUBTEST W06-03-a
+SUBTEST W06-03-b
+SUBTEST W06-03-c
+SUBTEST W06-03-x-runId
+ok
+test_W06_03_sensitivity (test_w06.WorkflowW06Tests) ... ok
+test_W06_flogic_smoke (test_w06.WorkflowW06Tests) ... SUBTEST W06-f-logic-plan
+ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 102.715s
+
+OK
+EXIT:  DURATION_SEC: 103 LIMIT: 600

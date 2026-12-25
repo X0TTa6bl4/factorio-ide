@@ -1,0 +1,166 @@
+test_W16_01 (test_w16.WorkflowW16Tests) ... SUBTEST W16-01-a
+SUBTEST W16-01-a-single-a
+SUBTEST W16-01-a-single-b
+SUBTEST W16-01-b-fail
+SUBTEST W16-01-b-empty
+SUBTEST W16-01-b-dup
+SUBTEST W16-01-b-variant
+SUBTEST W16-01-b-profile
+SUBTEST W16-01-b-repeat
+SUBTEST W16-01-b-level
+SUBTEST W16-01-b-timeout
+SUBTEST W16-01-b-path-x
+SUBTEST W16-01-b-fullName-x
+SUBTEST W16-01-b-id-x
+SUBTEST W16-01-b-skip
+SUBTEST W16-01-b-missing-body
+SUBTEST W16-01-b-exit-no-pass
+SUBTEST W16-01-b-field-fixture
+SUBTEST W16-01-c-wrong-plan
+SUBTEST W16-01-c-missing-plan
+SUBTEST W16-01-c-fast-inherit
+SUBTEST W16-01-c-plan-env-substitute
+test_W16_01_sensitivity (test_w16.WorkflowW16Tests) ... ok
+test_W16_02 (test_w16.WorkflowW16Tests) ... SUBTEST W16-02-a
+SUBTEST W16-02-b-foreign-owner
+SUBTEST W16-02-c-stale-lock
+SUBTEST W16-02-c-timeout-recovery
+test_W16_02_sensitivity (test_w16.WorkflowW16Tests) ... ok
+test_W16_03 (test_w16.WorkflowW16Tests) ... SUBTEST W16-03-a
+SUBTEST W16-03-b-digest
+SUBTEST W16-03-b-missing-events
+SUBTEST W16-03-b-runid
+SUBTEST W16-03-b-arbitrary-evidence
+SUBTEST W16-03-c-positive
+SUBTEST W16-03-c-light
+test_W16_03_sensitivity (test_w16.WorkflowW16Tests) ... ok
+test_W16_fake_ok_without_effect (test_w16.WorkflowW16Tests) ... SUBTEST W16-x-fake-test-ok
+ok
+
+======================================================================
+FAIL: test_W16_01 (test_w16.WorkflowW16Tests) [W16-01-a]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 90, in test_W16_01
+    self.assertEqual([], compare_discovery_to_plan(plan, discovered))
+AssertionError: Lists differ: [] != ['key_sets_differ']
+
+Second list contains 1 additional elements.
+First extra element 0:
+'key_sets_differ'
+
+- []
++ ['key_sets_differ']
+
+======================================================================
+FAIL: test_W16_01 (test_w16.WorkflowW16Tests) [W16-01-a-single-a]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 141, in test_W16_01
+    assert_test_completed_with_markers(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w16_support.py", line 541, in assert_test_completed_with_markers
+    verify_report_matches_events(report, events)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w16_support.py", line 639, in verify_report_matches_events
+    raise AssertionError(f"results.json невалиден: {issues}")
+AssertionError: results.json невалиден: ['assigned_vs_discovery']
+
+======================================================================
+FAIL: test_W16_01 (test_w16.WorkflowW16Tests) [W16-01-a-single-b]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 174, in test_W16_01
+    assert_test_completed_with_markers(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w16_support.py", line 541, in assert_test_completed_with_markers
+    verify_report_matches_events(report, events)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w16_support.py", line 639, in verify_report_matches_events
+    raise AssertionError(f"results.json невалиден: {issues}")
+AssertionError: results.json невалиден: ['assigned_vs_discovery']
+
+======================================================================
+FAIL: test_W16_01 (test_w16.WorkflowW16Tests) [W16-01-b-dup]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 269, in test_W16_01
+    self.assertTrue(summary.get("duplicates"))
+AssertionError: None is not true
+
+======================================================================
+FAIL: test_W16_01 (test_w16.WorkflowW16Tests) [W16-01-b-skip]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 368, in test_W16_01
+    self.fail(f"RED: терминальный SKIP не зафиксирован: {skip_finishes!r}")
+AssertionError: RED: терминальный SKIP не зафиксирован: [{'kind': 'finish', 'runId': 'w16-skip', 'caseKey': 'test/fixtures/workflow-plan-stand/w16/skip-case.test.mjs\x00[W16-SKIP-1] skipped\x00W16-SKIP-1\x00default\x00unit\x001', 'caseId': 'W16-SKIP-1', 'level': 'unit', 'outcome': 'PASS', 'elapsedMs': 122, 'timestamp': '2026-12-25T09:38:32.765Z', 'total': 1, 'started': 1, 'finished': 1, 'remaining': 0}]
+
+======================================================================
+FAIL: test_W16_01 (test_w16.WorkflowW16Tests) [W16-01-b-exit-no-pass]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 449, in test_W16_01
+    self.fail("RED: exit 0 без терминального PASS кейса должен отклоняться")
+AssertionError: RED: exit 0 без терминального PASS кейса должен отклоняться
+
+======================================================================
+FAIL: test_W16_01 (test_w16.WorkflowW16Tests) [W16-01-c-wrong-plan]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 478, in test_W16_01
+    self.fail(f"RED: чужая selection маскируется test_failed: {resp!r}")
+AssertionError: RED: чужая selection маскируется test_failed: {'schema': 1, 'seq': 0, 'status': 'FAILED', 'action': 'NONE', 'reason': 'test_failed', 'data': {'runId': 'w16-c1', 'selectionId': 'SEL-FOREIGN-SEL', 'eventsPath': '.cursor/tmp/w16-c1.jsonl', 'resultsPath': '.cursor/tmp/w16-c1.json', 'exitCode': 1, 'containerBefore': None, 'containerAfter': None, 'summary': {'schema': 1, 'runId': 'w16-c1', 'selectionId': 'SEL-FOREIGN-SEL', 'revision': 'w16-evidence-v1', 'profile': 'P(16)', 'total': 2, 'finished': 2, 'pass': 0, 'fail': 2, 'timeout': 0, 'duplicates': [], 'outcomes': {'test/fixtures/workflow-plan-stand/w16/shared-two.test.mjs\x00[W16-M1-A] marker A\x00W16-M1-A\x00default\x00unit\x001': 'FAIL', 'test/fixtures/workflow-plan-stand/w16/shared-two.test.mjs\x00[W16-M1-B] marker B\x00W16-M1-B\x00default\x00unit\x001': 'FAIL'}, 'bodyCalls': {'test/fixtures/workflow-plan-stand/w16/shared-two.test.mjs\x00[W16-M1-A] marker A\x00W16-M1-A\x00default\x00unit\x001': 1, 'test/fixtures/workflow-plan-stand/w16/shared-two.test.mjs\x00[W16-M1-B] marker B\x00W16-M1-B\x00default\x00unit\x001': 1}, 'heartbeats': []}, 'assignedKeys': ['test/fixtures/workflow-plan-stand/w16/shared-two.test.mjs|[W16-M1-A] marker A|W16-M1-A|default|unit|1', 'test/fixtures/workflow-plan-stand/w16/shared-two.test.mjs|[W16-M1-B] marker B|W16-M1-B|default|unit|1'], 'stderr': 'f-logic: лимит запуска 180 с, затем до 10 с на остановку\n'}, 'next': ['test']}
+
+======================================================================
+FAIL: test_W16_02 (test_w16.WorkflowW16Tests) [W16-02-a]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 620, in test_W16_02
+    self.assertEqual(resp_b.get("status"), "BLOCKED")
+AssertionError: 'OK' != 'BLOCKED'
+- OK
++ BLOCKED
+
+
+======================================================================
+FAIL: test_W16_02 (test_w16.WorkflowW16Tests) [W16-02-c-timeout-recovery]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 729, in test_W16_02
+    self.assertEqual(hung.get("reason"), "test_external_timeout")
+AssertionError: 'test_failed' != 'test_external_timeout'
+- test_failed
++ test_external_timeout
+
+
+======================================================================
+FAIL: test_W16_03 (test_w16.WorkflowW16Tests) [W16-03-a]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 773, in test_W16_03
+    assert_test_completed_with_markers(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w16_support.py", line 522, in assert_test_completed_with_markers
+    raise AssertionError(f"{variant_id}: ожидался OK test_completed, получено {response!r}")
+AssertionError: W16-03-a-test: ожидался OK test_completed, получено {'schema': 1, 'seq': 0, 'status': 'FAILED', 'action': 'NONE', 'reason': 'test_failed', 'data': {'runId': 'w16-03a-run', 'selectionId': 'SEL-W16-03-A', 'eventsPath': '.cursor/tmp/w16-03a-events.jsonl', 'resultsPath': '.cursor/tmp/w16-03a-results.json', 'exitCode': 1, 'containerBefore': None, 'containerAfter': None, 'summary': {'schema': 1, 'runId': 'w16-03a-run', 'selectionId': 'SEL-W16-03-A', 'revision': 'w16-evidence-v1', 'profile': 'P(16)', 'total': 2, 'finished': 2, 'pass': 0, 'fail': 2, 'timeout': 0, 'duplicates': [], 'outcomes': {'test/fixtures/workflow-plan-stand/w16/shared-two.test.mjs\x00[W16-M1-A] marker A\x00W16-M1-A\x00default\x00unit\x001': 'FAIL', 'test/fixtures/workflow-plan-stand/w16/shared-two.test.mjs\x00[W16-M1-B] marker B\x00W16-M1-B\x00default\x00unit\x001': 'FAIL'}, 'bodyCalls': {'test/fixtures/workflow-plan-stand/w16/shared-two.test.mjs\x00[W16-M1-A] marker A\x00W16-M1-A\x00default\x00unit\x001': 1, 'test/fixtures/workflow-plan-stand/w16/shared-two.test.mjs\x00[W16-M1-B] marker B\x00W16-M1-B\x00default\x00unit\x001': 1}, 'heartbeats': []}, 'assignedKeys': ['test/fixtures/workflow-plan-stand/w16/shared-two.test.mjs|[W16-M1-A] marker A|W16-M1-A|default|unit|1', 'test/fixtures/workflow-plan-stand/w16/shared-two.test.mjs|[W16-M1-B] marker B|W16-M1-B|default|unit|1'], 'stderr': 'f-logic: лимит запуска 180 с, затем до 10 с на остановку\n'}, 'next': ['test']}
+
+======================================================================
+FAIL: test_W16_03 (test_w16.WorkflowW16Tests) [W16-03-b-arbitrary-evidence]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 1034, in test_W16_03
+    self.assertNotEqual(complete.get("status"), "OK")
+AssertionError: 'OK' == 'OK'
+
+======================================================================
+FAIL: test_W16_03 (test_w16.WorkflowW16Tests) [W16-03-c-positive]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 1057, in test_W16_03
+    self.assertEqual(resp.get("status"), "OK")
+AssertionError: 'FAILED' != 'OK'
+- FAILED
++ OK
+
+
+----------------------------------------------------------------------
+Ran 7 tests in 71.859s
+
+FAILED (failures=12)
+EXIT:1

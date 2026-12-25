@@ -1,0 +1,24 @@
+{
+  "stage": "IMPLEMENTATION",
+  "attempt": 1,
+  "manifestSha256": "b06d974cd753dc661052fa6397c5afa24e30fba94eddc1885d773d4f6a69fa3b",
+  "status": "GREEN",
+  "selection": "P(16); P(15); P(06); P(07); BASE; RUN; ARC",
+  "tests": 8,
+  "passed": 8,
+  "failed": 0,
+  "skipped": 0,
+  "cancelled": 0,
+  "exitCode": 0,
+  "outcome": "GREEN",
+  "log": ".cursor/tasks/0024-epic-_-development-workflow/0016-task-_-test-evidence/media/0000/implementation/logs/implementation-final-combined.log",
+  "steps": {
+    "0200": {
+      "green": ".cursor/tasks/0024-epic-_-development-workflow/0016-task-_-test-evidence/media/0000/implementation/0200-green.json",
+      "log": ".cursor/tasks/0024-epic-_-development-workflow/0016-task-_-test-evidence/media/0000/implementation/logs/p16-01-02-verify.log"
+    },
+    "0300": {
+      "green": ".cursor/tasks/0024-epic-_-development-workflow/0016-task-_-test-evidence/media/0000/implementation/0300-green.json"
+    }
+  }
+}

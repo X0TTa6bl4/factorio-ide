@@ -274,7 +274,8 @@ def analyze_architecture_sample(stand: W07Stand, sample_rel: str | Path) -> dict
 
 class W07Stand(W06Stand):
     def __init__(self) -> None:
-        super(W06Stand, self).__init__()
+        super().__init__()
+        self.proc_by_request = {}
         self._link_repo_tooling()
         self._link_architecture_tooling()
         self.materialize_ab_plan_tree()

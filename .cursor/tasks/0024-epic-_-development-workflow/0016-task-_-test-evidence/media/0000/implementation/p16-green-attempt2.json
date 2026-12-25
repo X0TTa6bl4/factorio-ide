@@ -1,0 +1,24 @@
+{
+  "stage": "IMPLEMENTATION",
+  "attempt": 2,
+  "manifestSha256": "fe376d64ae004459bda6ebb28cb9251bfaff1db5057100973f06ec95a76fa5d5",
+  "status": "GREEN",
+  "selection": "0200 + 0300 полный перечень P(16), P(15), P(06), P(07), BASE, RUN, ARC",
+  "tests": 130,
+  "passed": 130,
+  "failed": 0,
+  "skipped": 0,
+  "cancelled": 0,
+  "log": ".cursor/tasks/0024-epic-_-development-workflow/0016-task-_-test-evidence/media/0000/implementation/logs/0300-attempt2-combined.log",
+  "steps": {
+    "0200": {
+      "green": ".cursor/tasks/0024-epic-_-development-workflow/0016-task-_-test-evidence/media/0000/implementation/0200-green-attempt2.json",
+      "log": ".cursor/tasks/0024-epic-_-development-workflow/0016-task-_-test-evidence/media/0000/implementation/logs/0200-attempt2-combined.log"
+    },
+    "0300": {
+      "green": ".cursor/tasks/0024-epic-_-development-workflow/0016-task-_-test-evidence/media/0000/implementation/0300-green-attempt2.json",
+      "log": ".cursor/tasks/0024-epic-_-development-workflow/0016-task-_-test-evidence/media/0000/implementation/logs/0300-attempt2-combined.log"
+    }
+  },
+  "note": "Счётчик 130 не дублирует 0200: полный P(16) включает W16-01/02/03; assignment_probe учтён в GREEN 0200 отдельно."
+}

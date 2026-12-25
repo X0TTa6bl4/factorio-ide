@@ -1,0 +1,447 @@
+test_W15_01 (test_w15.WorkflowW15Tests) ... SUBTEST W15-01-a-9001-strict
+SUBTEST W15-01-a-9001-standard
+SUBTEST W15-01-a-9001-light
+SUBTEST W15-01-a-9002-strict
+SUBTEST W15-01-a-deny-role
+SUBTEST W15-01-a-deny-revision
+SUBTEST W15-01-a-deny-etalon
+SUBTEST W15-01-b
+SUBTEST W15-01-b-wait
+SUBTEST W15-01-b-model-unavailable
+SUBTEST W15-01-b-seq-stale
+SUBTEST W15-01-c
+SUBTEST W15-01-c-mut-assignment
+SUBTEST W15-01-c-mut-role
+SUBTEST W15-01-c-mut-modelId
+SUBTEST W15-01-c-mut-agentId
+SUBTEST W15-01-c-mut-reviewPass
+SUBTEST W15-01-c-mut-verdict
+SUBTEST W15-01-c-replay-id
+SUBTEST W15-01-c-mismatch-id
+SUBTEST W15-01-c-foreign-agent
+ok
+test_W15_01_sensitivity (test_w15.WorkflowW15Tests) ... ok
+test_W15_02 (test_w15.WorkflowW15Tests) ... SUBTEST W15-02-a-review-cli
+SUBTEST W15-02-a-strict-review
+SUBTEST W15-02-a-standard-review
+SUBTEST W15-02-a-light-review
+SUBTEST W15-02-a-review-implementation
+SUBTEST W15-02-a-close-before-pass
+SUBTEST W15-02-a-deny-self-id
+SUBTEST W15-02-a-deny-revision
+SUBTEST W15-02-a-deny-summary
+SUBTEST W15-02-b-cli-review-budget
+SUBTEST W15-02-b-3plus3
+SUBTEST W15-02-b-2plus3
+SUBTEST W15-02-b-eight-missed
+SUBTEST W15-02-b-infra-repeat
+SUBTEST W15-02-b-repair-no-spend
+SUBTEST W15-02-b-one-id-no-early
+SUBTEST W15-02-b-strict-independent
+SUBTEST W15-02-c-return
+SUBTEST W15-02-c-block
+SUBTEST W15-02-c-unauthorized
+SUBTEST W15-02-d-standard-lifecycle
+SUBTEST W15-02-d-standard-plain
+SUBTEST W15-02-d-standard-custom
+SUBTEST W15-02-d-standard-slug-observed
+SUBTEST W15-02-d-light-lifecycle
+SUBTEST W15-02-d-light-plain
+SUBTEST W15-02-d-light-custom
+SUBTEST W15-02-d-light-slug-observed
+SUBTEST W15-02-d-strict-lifecycle
+SUBTEST W15-02-d-strict-plain
+SUBTEST W15-02-d-lifecycle-no-evidence
+test_W15_02_sensitivity (test_w15.WorkflowW15Tests) ... SUBTEST W15-02-d-sensitivity-slug
+FAIL
+test_W15_03 (test_w15.WorkflowW15Tests) ... SUBTEST W15-03-a-crash-before-projection
+SUBTEST W15-03-a-crash-after-register
+SUBTEST W15-03-b-confirm
+SUBTEST W15-03-b-empty
+SUBTEST W15-03-b-foreign-id
+SUBTEST W15-03-b-bad-digest
+SUBTEST W15-03-b-unconfirmed
+SUBTEST W15-03-c-no-owner
+SUBTEST W15-03-c-wrong-previous
+SUBTEST W15-03-c-before-complete
+SUBTEST W15-03-c-new-launch
+SUBTEST W15-03-d-return-new-launch
+SUBTEST W15-03-e-no-owner
+SUBTEST W15-03-e-wrong-launch
+SUBTEST W15-03-e-bad-finding
+SUBTEST W15-03-e-bad-revision
+SUBTEST W15-03-e-active-assignment
+SUBTEST W15-03-e-mid-tests-return
+test_W15_03_sensitivity (test_w15.WorkflowW15Tests) ... ok
+test_W15_fake_ok_without_effect (test_w15.WorkflowW15Tests) ... SUBTEST W15-x-fake-approve-ok
+SUBTEST W15-x-fake-register-ok
+SUBTEST W15-x-fake-review-ok
+ok
+
+======================================================================
+ERROR: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-d-standard-slug-observed]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1285, in test_W15_02
+    life = slug_phases[f"{workflow}-lifecycle"][:2]
+KeyError: 'STANDARD-lifecycle'
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-a-review-cli]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 802, in test_W15_02
+    self.assertEqual(data.get("role"), "reviewer", msg=review_next)
+AssertionError: 'executor' != 'reviewer'
+- executor
++ reviewer
+ : {'schema': 1, 'seq': 5, 'status': 'WAIT', 'action': 'WAIT', 'reason': 'active', 'data': {'assignment': 'A1', 'launch': 'L1', 'replay': True, 'phase': 'TESTS', 'step': '0100', 'role': 'executor', 'action': 'EXECUTE', 'chatId': None}, 'next': ['register', 'resume']}
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-a-strict-review]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 832, in test_W15_02
+    self.assertEqual(sub.get("status"), "OK", msg=sub)
+AssertionError: 'BLOCKED' != 'OK'
+- BLOCKED
++ OK
+ : {'schema': 1, 'seq': 0, 'status': 'BLOCKED', 'action': 'NONE', 'reason': 'repair_evidence', 'data': {'issues': ['assigned_vs_finished'], 'resultPath': '.cursor/W15-02-a-strict-review-w90-results.json'}, 'next': ['submit']}
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-a-standard-review]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 832, in test_W15_02
+    self.assertEqual(sub.get("status"), "OK", msg=sub)
+AssertionError: 'BLOCKED' != 'OK'
+- BLOCKED
++ OK
+ : {'schema': 1, 'seq': 0, 'status': 'BLOCKED', 'action': 'NONE', 'reason': 'repair_evidence', 'data': {'issues': ['assigned_vs_finished'], 'resultPath': '.cursor/W15-02-a-standard-review-w90-results.json'}, 'next': ['submit']}
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-a-review-implementation]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 843, in test_W15_02
+    self.assertEqual(sub.get("status"), "OK", msg=sub)
+AssertionError: 'BLOCKED' != 'OK'
+- BLOCKED
++ OK
+ : {'schema': 1, 'seq': 0, 'status': 'BLOCKED', 'action': 'NONE', 'reason': 'repair_evidence', 'data': {'issues': ['assigned_vs_finished'], 'resultPath': '.cursor/W15-02-a-review-implementation-w90-results.json'}, 'next': ['submit']}
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-a-deny-self-id]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 944, in test_W15_02
+    self._register_reviewer(stand, task, review_next.get("data") or {}, request_id=f"{variant_id}-rreg")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 551, in _register_reviewer
+    raise AssertionError(f"{request_id}: register ревьюера при роли {data.get('role')!r}")
+AssertionError: W15-02-a-deny-self-id-rreg: register ревьюера при роли 'executor'
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-a-deny-revision]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 944, in test_W15_02
+    self._register_reviewer(stand, task, review_next.get("data") or {}, request_id=f"{variant_id}-rreg")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 551, in _register_reviewer
+    raise AssertionError(f"{request_id}: register ревьюера при роли {data.get('role')!r}")
+AssertionError: W15-02-a-deny-revision-rreg: register ревьюера при роли 'executor'
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-a-deny-summary]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 944, in test_W15_02
+    self._register_reviewer(stand, task, review_next.get("data") or {}, request_id=f"{variant_id}-rreg")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 551, in _register_reviewer
+    raise AssertionError(f"{request_id}: register ревьюера при роли {data.get('role')!r}")
+AssertionError: W15-02-a-deny-summary-rreg: register ревьюера при роли 'executor'
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-b-cli-review-budget]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1052, in test_W15_02
+    run_review_series(stand, path, task, "W15-02-b-cli-review-budget", sequences["last_pass"])
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 971, in run_review_series
+    self.assertEqual(data.get("role"), "reviewer", msg=nxt)
+AssertionError: 'executor' != 'reviewer'
+- executor
++ reviewer
+ : {'schema': 1, 'seq': 5, 'status': 'WAIT', 'action': 'WAIT', 'reason': 'active', 'data': {'assignment': 'A1', 'launch': 'L1', 'replay': True, 'phase': 'TESTS', 'step': '0100', 'role': 'executor', 'action': 'EXECUTE', 'chatId': None}, 'next': ['register', 'resume']}
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-b-3plus3]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1062, in test_W15_02
+    run_review_series(stand, path, task, "W15-02-b-3plus3", six)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 971, in run_review_series
+    self.assertEqual(data.get("role"), "reviewer", msg=nxt)
+AssertionError: 'executor' != 'reviewer'
+- executor
++ reviewer
+ : {'schema': 1, 'seq': 5, 'status': 'WAIT', 'action': 'WAIT', 'reason': 'active', 'data': {'assignment': 'A1', 'launch': 'L1', 'replay': True, 'phase': 'TESTS', 'step': '0100', 'role': 'executor', 'action': 'EXECUTE', 'chatId': None}, 'next': ['register', 'resume']}
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-b-2plus3]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1073, in test_W15_02
+    run_review_series(stand, path, task, "W15-02-b-2plus3", sequences["early_switch"][:2])
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 971, in run_review_series
+    self.assertEqual(data.get("role"), "reviewer", msg=nxt)
+AssertionError: 'executor' != 'reviewer'
+- executor
++ reviewer
+ : {'schema': 1, 'seq': 5, 'status': 'WAIT', 'action': 'WAIT', 'reason': 'active', 'data': {'assignment': 'A1', 'launch': 'L1', 'replay': True, 'phase': 'TESTS', 'step': '0100', 'role': 'executor', 'action': 'EXECUTE', 'chatId': None}, 'next': ['register', 'resume']}
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-b-eight-missed]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1085, in test_W15_02
+    run_review_series(stand, path, task, "W15-02-b-eight-missed", sequences["eighth_missed_stop"], miss=True)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 971, in run_review_series
+    self.assertEqual(data.get("role"), "reviewer", msg=nxt)
+AssertionError: 'executor' != 'reviewer'
+- executor
++ reviewer
+ : {'schema': 1, 'seq': 5, 'status': 'WAIT', 'action': 'WAIT', 'reason': 'active', 'data': {'assignment': 'A1', 'launch': 'L1', 'replay': True, 'phase': 'TESTS', 'step': '0100', 'role': 'executor', 'action': 'EXECUTE', 'chatId': None}, 'next': ['register', 'resume']}
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-b-one-id-no-early]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1171, in test_W15_02
+    run_review_series(stand, path, task, "W15-02-b-one-id-no-early", events)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 971, in run_review_series
+    self.assertEqual(data.get("role"), "reviewer", msg=nxt)
+AssertionError: 'executor' != 'reviewer'
+- executor
++ reviewer
+ : {'schema': 1, 'seq': 5, 'status': 'WAIT', 'action': 'WAIT', 'reason': 'active', 'data': {'assignment': 'A1', 'launch': 'L1', 'replay': True, 'phase': 'TESTS', 'step': '0100', 'role': 'executor', 'action': 'EXECUTE', 'chatId': None}, 'next': ['register', 'resume']}
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-b-strict-independent]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1180, in test_W15_02
+    self._confirm_review_pass(stand, path, task, variant_id="W15-02-b-strict-independent")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 617, in _confirm_review_pass
+    return self._review_pass_from_data(stand, path, task, data, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 629, in _review_pass_from_data
+    self._register_reviewer(stand, task, data, request_id=f"{variant_id}-rreg")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 551, in _register_reviewer
+    raise AssertionError(f"{request_id}: register ревьюера при роли {data.get('role')!r}")
+AssertionError: W15-02-b-strict-independent-rreg: register ревьюера при роли 'executor'
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-c-return]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1194, in test_W15_02
+    self._confirm_review_pass(stand, path, task, variant_id="W15-02-c-return")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 617, in _confirm_review_pass
+    return self._review_pass_from_data(stand, path, task, data, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 629, in _review_pass_from_data
+    self._register_reviewer(stand, task, data, request_id=f"{variant_id}-rreg")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 551, in _register_reviewer
+    raise AssertionError(f"{request_id}: register ревьюера при роли {data.get('role')!r}")
+AssertionError: W15-02-c-return-rreg: register ревьюера при роли 'executor'
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-d-standard-lifecycle]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1271, in test_W15_02
+    self.assertEqual(sub.get("status"), "OK", msg=sub)
+AssertionError: 'BLOCKED' != 'OK'
+- BLOCKED
++ OK
+ : {'schema': 1, 'seq': 0, 'status': 'BLOCKED', 'action': 'NONE', 'reason': 'repair_evidence', 'data': {'issues': ['assigned_vs_finished'], 'resultPath': '.cursor/W15-02-d-standard-lifecycle-w90-results.json'}, 'next': ['submit']}
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-d-standard-plain]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1271, in test_W15_02
+    self.assertEqual(sub.get("status"), "OK", msg=sub)
+AssertionError: 'BLOCKED' != 'OK'
+- BLOCKED
++ OK
+ : {'schema': 1, 'seq': 0, 'status': 'BLOCKED', 'action': 'NONE', 'reason': 'repair_evidence', 'data': {'issues': ['assigned_vs_finished'], 'resultPath': '.cursor/W15-02-d-standard-plain-w90-results.json'}, 'next': ['submit']}
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-d-standard-custom]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1271, in test_W15_02
+    self.assertEqual(sub.get("status"), "OK", msg=sub)
+AssertionError: 'BLOCKED' != 'OK'
+- BLOCKED
++ OK
+ : {'schema': 1, 'seq': 0, 'status': 'BLOCKED', 'action': 'NONE', 'reason': 'repair_evidence', 'data': {'issues': ['assigned_vs_finished'], 'resultPath': '.cursor/W15-02-d-standard-custom-w90-results.json'}, 'next': ['submit']}
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-d-strict-lifecycle]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1307, in test_W15_02
+    self.assertEqual(sub.get("status"), "OK", msg=sub)
+AssertionError: 'BLOCKED' != 'OK'
+- BLOCKED
++ OK
+ : {'schema': 1, 'seq': 0, 'status': 'BLOCKED', 'action': 'NONE', 'reason': 'repair_evidence', 'data': {'issues': ['assigned_vs_finished'], 'resultPath': '.cursor/W15-02-d-strict-lifecycle-w90-results.json'}, 'next': ['submit']}
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-d-strict-plain]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1307, in test_W15_02
+    self.assertEqual(sub.get("status"), "OK", msg=sub)
+AssertionError: 'BLOCKED' != 'OK'
+- BLOCKED
++ OK
+ : {'schema': 1, 'seq': 0, 'status': 'BLOCKED', 'action': 'NONE', 'reason': 'repair_evidence', 'data': {'issues': ['assigned_vs_finished'], 'resultPath': '.cursor/W15-02-d-strict-plain-w90-results.json'}, 'next': ['submit']}
+
+======================================================================
+FAIL: test_W15_02_sensitivity (test_w15.WorkflowW15Tests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 97, in test_W15_02_sensitivity
+    run_slug_naming_paired_control("W15-02-d-sensitivity-slug")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 762, in run_slug_naming_paired_control
+    raise AssertionError(
+AssertionError: W15-02-d-sensitivity-slug: submit и отсутствие submit дают одинаковую фазу/роль ('TESTS', 'executor')
+
+======================================================================
+FAIL: test_W15_03 (test_w15.WorkflowW15Tests) [W15-03-b-confirm]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1514, in test_W15_03
+    assert_review_pass_effect(stand, resp, variant_id="W15-03-b-confirm", task_root=path)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 486, in assert_review_pass_effect
+    raise AssertionError(f"{variant_id}: ожидался OK review: {response!r}")
+AssertionError: W15-03-b-confirm: ожидался OK review: {'schema': 1, 'seq': 5, 'status': 'DENIED', 'action': 'NONE', 'reason': 'revision_mismatch', 'data': {}, 'next': []}
+
+======================================================================
+FAIL: test_W15_03 (test_w15.WorkflowW15Tests) [W15-03-c-new-launch]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1626, in test_W15_03
+    self._register_reviewer(stand, task, data, request_id="W15-03-c-nl-rreg")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 551, in _register_reviewer
+    raise AssertionError(f"{request_id}: register ревьюера при роли {data.get('role')!r}")
+AssertionError: W15-03-c-nl-rreg: register ревьюера при роли 'executor'
+
+======================================================================
+FAIL: test_W15_03 (test_w15.WorkflowW15Tests) [W15-03-d-return-new-launch]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1711, in test_W15_03
+    ctx = self._w15_03_d_through_impl_changes(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 726, in _w15_03_d_through_impl_changes
+    path, task = self._strict_tests_budget_pass(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 653, in _strict_tests_budget_pass
+    self.assertEqual(sub.get("status"), "OK", msg=sub)
+AssertionError: 'BLOCKED' != 'OK'
+- BLOCKED
++ OK
+ : {'schema': 1, 'seq': 0, 'status': 'BLOCKED', 'action': 'NONE', 'reason': 'repair_evidence', 'data': {'issues': ['assigned_vs_finished'], 'resultPath': '.cursor/W15-03-d-return-new-launch-prep-w90-results.json'}, 'next': ['submit']}
+
+======================================================================
+FAIL: test_W15_03 (test_w15.WorkflowW15Tests) [W15-03-e-no-owner]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1896, in test_W15_03
+    ctx = self._w15_03_d_through_impl_changes(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 726, in _w15_03_d_through_impl_changes
+    path, task = self._strict_tests_budget_pass(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 653, in _strict_tests_budget_pass
+    self.assertEqual(sub.get("status"), "OK", msg=sub)
+AssertionError: 'BLOCKED' != 'OK'
+- BLOCKED
++ OK
+ : {'schema': 1, 'seq': 0, 'status': 'BLOCKED', 'action': 'NONE', 'reason': 'repair_evidence', 'data': {'issues': ['assigned_vs_finished'], 'resultPath': '.cursor/W15-03-e-no-owner-d-prep-w90-results.json'}, 'next': ['submit']}
+
+======================================================================
+FAIL: test_W15_03 (test_w15.WorkflowW15Tests) [W15-03-e-wrong-launch]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1927, in test_W15_03
+    ctx = self._w15_03_d_through_impl_changes(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 726, in _w15_03_d_through_impl_changes
+    path, task = self._strict_tests_budget_pass(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 653, in _strict_tests_budget_pass
+    self.assertEqual(sub.get("status"), "OK", msg=sub)
+AssertionError: 'BLOCKED' != 'OK'
+- BLOCKED
++ OK
+ : {'schema': 1, 'seq': 0, 'status': 'BLOCKED', 'action': 'NONE', 'reason': 'repair_evidence', 'data': {'issues': ['assigned_vs_finished'], 'resultPath': '.cursor/W15-03-e-wrong-d-prep-w90-results.json'}, 'next': ['submit']}
+
+======================================================================
+FAIL: test_W15_03 (test_w15.WorkflowW15Tests) [W15-03-e-bad-finding]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1956, in test_W15_03
+    _try_neg_from_d(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1844, in _try_neg_from_d
+    ctx = self._w15_03_d_through_impl_changes(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 726, in _w15_03_d_through_impl_changes
+    path, task = self._strict_tests_budget_pass(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 653, in _strict_tests_budget_pass
+    self.assertEqual(sub.get("status"), "OK", msg=sub)
+AssertionError: 'BLOCKED' != 'OK'
+- BLOCKED
++ OK
+ : {'schema': 1, 'seq': 0, 'status': 'BLOCKED', 'action': 'NONE', 'reason': 'repair_evidence', 'data': {'issues': ['assigned_vs_finished'], 'resultPath': '.cursor/W15-03-e-bad-finding-d-prep-w90-results.json'}, 'next': ['submit']}
+
+======================================================================
+FAIL: test_W15_03 (test_w15.WorkflowW15Tests) [W15-03-e-bad-revision]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1962, in test_W15_03
+    _try_neg_from_d(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1844, in _try_neg_from_d
+    ctx = self._w15_03_d_through_impl_changes(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 726, in _w15_03_d_through_impl_changes
+    path, task = self._strict_tests_budget_pass(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 653, in _strict_tests_budget_pass
+    self.assertEqual(sub.get("status"), "OK", msg=sub)
+AssertionError: 'BLOCKED' != 'OK'
+- BLOCKED
++ OK
+ : {'schema': 1, 'seq': 0, 'status': 'BLOCKED', 'action': 'NONE', 'reason': 'repair_evidence', 'data': {'issues': ['assigned_vs_finished'], 'resultPath': '.cursor/W15-03-e-bad-revision-d-prep-w90-results.json'}, 'next': ['submit']}
+
+======================================================================
+FAIL: test_W15_03 (test_w15.WorkflowW15Tests) [W15-03-e-active-assignment]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1970, in test_W15_03
+    path, task = self._strict_tests_budget_pass(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 653, in _strict_tests_budget_pass
+    self.assertEqual(sub.get("status"), "OK", msg=sub)
+AssertionError: 'BLOCKED' != 'OK'
+- BLOCKED
++ OK
+ : {'schema': 1, 'seq': 0, 'status': 'BLOCKED', 'action': 'NONE', 'reason': 'repair_evidence', 'data': {'issues': ['assigned_vs_finished'], 'resultPath': '.cursor/W15-03-e-active-d-prep-w90-results.json'}, 'next': ['submit']}
+
+======================================================================
+FAIL: test_W15_03 (test_w15.WorkflowW15Tests) [W15-03-e-mid-tests-return]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 2007, in test_W15_03
+    self.assertEqual(sub.get("status"), "OK", msg=sub)
+AssertionError: 'BLOCKED' != 'OK'
+- BLOCKED
++ OK
+ : {'schema': 1, 'seq': 0, 'status': 'BLOCKED', 'action': 'NONE', 'reason': 'repair_evidence', 'data': {'issues': ['assigned_vs_finished'], 'resultPath': '.cursor/W15-03-e-mid-tests-return-w90-results.json'}, 'next': ['submit']}
+
+----------------------------------------------------------------------
+Ran 7 tests in 102.748s
+
+FAILED (failures=29, errors=1)

@@ -1,0 +1,470 @@
+# 0300 IMPLEMENTATION attempt 2 manifest fe376d64…
+
+=== outcome ===
+test_reject_incomplete_outcomes (__main__.OutcomeProbe) ... {"request": {"schema": 1, "actor": "executor", "epic": "9001", "task": "0016", "requestId": "b2-original", "expectedSeq": 4, "payload": {"selectionId": "SEL-W16-01", "phase": "TESTS", "scope": "step", "eventsPath": ".cursor/tmp/b2-original.jsonl", "resultsPath": ".cursor/tmp/b2-original.json", "runId": "b2-original"}}, "status": "OK", "reason": "test_completed", "exit": 0, "activeStep": "0100", "seqBefore": 4, "seqAfter": 4, "journalUnchanged": true, "markers": ["W16-M1-A.marker", "W16-M1-B.marker"], "eventsWritten": true, "resultsWritten": true}
+no-result step-complete BLOCKED step_evidence_invalid ['outcome_keys_mismatch'] 4 seq 4
+no-result submit BLOCKED repair_evidence ['outcome_keys_mismatch'] 4 seq 4
+no-terminal step-complete BLOCKED step_evidence_invalid ['terminal_not_pass'] 4 seq 4
+no-terminal submit BLOCKED repair_evidence ['terminal_not_pass'] 4 seq 4
+no-finish-outcome step-complete BLOCKED step_evidence_invalid ['event_outcome:None'] 4 seq 4
+no-finish-outcome submit BLOCKED repair_evidence ['event_outcome:None'] 4 seq 4
+CANCELLED step-complete BLOCKED step_evidence_invalid ['event_outcome:CANCELLED'] 4 seq 4
+CANCELLED submit BLOCKED repair_evidence ['event_outcome:CANCELLED'] 4 seq 4
+MISSING step-complete BLOCKED step_evidence_invalid ['event_outcome:MISSING'] 4 seq 4
+MISSING submit BLOCKED repair_evidence ['event_outcome:MISSING'] 4 seq 4
+restored step-complete OK accepted None 0 seq 5
+restored submit OK submitted None 0 seq 6
+{"serverBefore": null, "serverAfter": null}
+ok
+
+----------------------------------------------------------------------
+Ran 1 test in 4.287s
+
+OK
+
+=== scope ===
+test_distinct_final (__main__.ScopeProbe) ... {"request": {"schema": 1, "actor": "executor", "epic": "9001", "task": "0016", "requestId": "b4-explicit", "expectedSeq": 12, "payload": {"selectionId": "SEL-W16-03", "phase": "IMPLEMENTATION", "scope": "step", "eventsPath": ".cursor/tmp/b4-explicit.jsonl", "resultsPath": ".cursor/tmp/b4-explicit.json", "runId": "b4-explicit"}, "step": "0300"}, "status": "BLOCKED", "reason": "test_selection_scope", "exit": 4, "activeStep": "0200", "seqBefore": 12, "seqAfter": 12, "journalUnchanged": true, "markers": [], "eventsWritten": false, "resultsWritten": false}
+{"request": {"schema": 1, "actor": "executor", "epic": "9001", "task": "0016", "requestId": "b4-implicit", "expectedSeq": 12, "payload": {"selectionId": "SEL-W16-03", "phase": "IMPLEMENTATION", "scope": "step", "eventsPath": ".cursor/tmp/b4-implicit.jsonl", "resultsPath": ".cursor/tmp/b4-implicit.json", "runId": "b4-implicit"}}, "status": "BLOCKED", "reason": "test_selection_scope", "exit": 4, "activeStep": "0200", "seqBefore": 12, "seqAfter": 12, "journalUnchanged": true, "markers": [], "eventsWritten": false, "resultsWritten": false}
+{"request": {"schema": 1, "actor": "executor", "epic": "9001", "task": "0016", "requestId": "b4-valid-0200", "expectedSeq": 12, "payload": {"selectionId": "SEL-W16-02", "phase": "IMPLEMENTATION", "scope": "step", "eventsPath": ".cursor/tmp/b4-valid-0200.jsonl", "resultsPath": ".cursor/tmp/b4-valid-0200.json", "runId": "b4-valid-0200"}}, "status": "OK", "reason": "test_completed", "exit": 0, "activeStep": "0200", "seqBefore": 12, "seqAfter": 12, "journalUnchanged": true, "markers": ["W16-S1-A.marker"], "eventsWritten": true, "resultsWritten": true}
+{"request": {"schema": 1, "actor": "executor", "epic": "9001", "task": "0016", "requestId": "b4-valid-0300", "expectedSeq": 14, "payload": {"selectionId": "SEL-W16-03", "phase": "IMPLEMENTATION", "scope": "step", "eventsPath": ".cursor/tmp/b4-valid-0300.jsonl", "resultsPath": ".cursor/tmp/b4-valid-0300.json", "runId": "b4-valid-0300"}}, "status": "OK", "reason": "test_completed", "exit": 0, "activeStep": "0300", "seqBefore": 14, "seqAfter": 14, "journalUnchanged": true, "markers": ["W16-S1-B.marker"], "eventsWritten": true, "resultsWritten": true}
+{"request": {"schema": 1, "actor": "executor", "epic": "9001", "task": "0016", "requestId": "b4-final", "expectedSeq": 15, "payload": {"selectionId": "SEL-W16-TASK", "phase": "IMPLEMENTATION", "scope": "task", "eventsPath": ".cursor/tmp/b4-final.jsonl", "resultsPath": ".cursor/tmp/b4-final.json", "runId": "b4-final"}}, "status": "OK", "reason": "test_completed", "exit": 0, "activeStep": "0300", "seqBefore": 15, "seqAfter": 15, "journalUnchanged": true, "markers": ["W16-M1-A.marker", "W16-M1-B.marker"], "eventsWritten": true, "resultsWritten": true}
+b4-valid-0200 BLOCKED repair_evidence 4 15
+b4-valid-0300 BLOCKED repair_evidence 4 15
+b4-final OK submitted 0 16
+{"serverBefore": null, "serverAfter": null}
+ok
+
+----------------------------------------------------------------------
+Ran 1 test in 6.346s
+
+OK
+
+=== w16 ===
+test_W16_01 (test_w16.WorkflowW16Tests) ... SUBTEST W16-01-a
+SUBTEST W16-01-a-single-a
+SUBTEST W16-01-a-single-b
+SUBTEST W16-01-b-fail
+SUBTEST W16-01-b-empty
+SUBTEST W16-01-b-dup
+SUBTEST W16-01-b-variant
+SUBTEST W16-01-b-profile
+SUBTEST W16-01-b-repeat
+SUBTEST W16-01-b-level
+SUBTEST W16-01-b-timeout
+SUBTEST W16-01-b-path-x
+SUBTEST W16-01-b-fullName-x
+SUBTEST W16-01-b-id-x
+SUBTEST W16-01-b-skip
+SUBTEST W16-01-b-cancel
+SUBTEST W16-01-b-missing-body
+SUBTEST W16-01-b-exit-no-pass
+SUBTEST W16-01-b-field-fixture
+SUBTEST W16-01-c-wrong-plan
+SUBTEST W16-01-c-wrong-selection
+SUBTEST W16-01-c-missing-plan
+SUBTEST W16-01-c-fast-inherit
+SUBTEST W16-01-c-plan-env-substitute
+SUBTEST W16-01-c-slow-bypass
+ok
+test_W16_01_sensitivity (test_w16.WorkflowW16Tests) ... ok
+test_W16_02 (test_w16.WorkflowW16Tests) ... SUBTEST W16-02-a
+SUBTEST W16-02-b-foreign-owner
+SUBTEST W16-02-c-stale-lock
+SUBTEST W16-02-c-timeout-recovery
+SUBTEST W16-02-c-restart
+SUBTEST W16-02-c-id-mismatch
+SUBTEST W16-02-c-docker-unavailable
+/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/unittest/case.py:550: ResourceWarning: unclosed file <_io.TextIOWrapper name=5 encoding='UTF-8'>
+  method()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/unittest/case.py:550: ResourceWarning: unclosed file <_io.TextIOWrapper name=7 encoding='UTF-8'>
+  method()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_W16_02_repeat_clean_stand (test_w16.WorkflowW16Tests)
+Второй проход W16-02 на чистом стенде со свежими ID (отдельно от P(16)). ... SUBTEST W16-02-a
+SUBTEST W16-02-b-foreign-owner
+SUBTEST W16-02-c-stale-lock
+SUBTEST W16-02-c-timeout-recovery
+SUBTEST W16-02-c-restart
+SUBTEST W16-02-c-id-mismatch
+SUBTEST W16-02-c-docker-unavailable
+/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py:2450: ResourceWarning: unclosed file <_io.TextIOWrapper name=5 encoding='UTF-8'>
+  self.test_W16_02()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py:2450: ResourceWarning: unclosed file <_io.TextIOWrapper name=7 encoding='UTF-8'>
+  self.test_W16_02()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_W16_02_sensitivity (test_w16.WorkflowW16Tests) ... ok
+test_W16_03 (test_w16.WorkflowW16Tests) ... SUBTEST W16-03-a
+SUBTEST W16-03-b-digest
+SUBTEST W16-03-b-missing-events
+SUBTEST W16-03-b-fail
+SUBTEST W16-03-b-skip
+SUBTEST W16-03-b-runId
+SUBTEST W16-03-b-eventsPath
+SUBTEST W16-03-b-assignment
+SUBTEST W16-03-b-revision
+SUBTEST W16-03-b-log
+SUBTEST W16-03-b-variant
+SUBTEST W16-03-b-duplicate
+SUBTEST W16-03-b-arbitrary-evidence
+SUBTEST W16-03-b-mixed-runId
+SUBTEST W16-03-b-mixed-eventsPath
+SUBTEST W16-03-c-positive
+SUBTEST W16-03-c-light
+SUBTEST W16-03-c-light-no-confirm
+ok
+test_W16_03_sensitivity (test_w16.WorkflowW16Tests) ... ok
+test_W16_fake_ok_without_effect (test_w16.WorkflowW16Tests) ... SUBTEST W16-x-fake-test-ok
+ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 106.382s
+
+OK
+
+=== w15 ===
+test_W15_01 (test_w15.WorkflowW15Tests) ... SUBTEST W15-01-a-9001-strict
+SUBTEST W15-01-a-9001-standard
+SUBTEST W15-01-a-9001-light
+SUBTEST W15-01-a-9002-strict
+SUBTEST W15-01-a-deny-role
+SUBTEST W15-01-a-deny-revision
+SUBTEST W15-01-a-deny-etalon
+SUBTEST W15-01-b
+SUBTEST W15-01-b-wait
+SUBTEST W15-01-b-model-unavailable
+SUBTEST W15-01-b-seq-stale
+SUBTEST W15-01-c
+SUBTEST W15-01-c-mut-assignment
+SUBTEST W15-01-c-mut-role
+SUBTEST W15-01-c-mut-modelId
+SUBTEST W15-01-c-mut-agentId
+SUBTEST W15-01-c-mut-reviewPass
+SUBTEST W15-01-c-mut-verdict
+SUBTEST W15-01-c-replay-id
+SUBTEST W15-01-c-mismatch-id
+SUBTEST W15-01-c-foreign-agent
+ok
+test_W15_01_sensitivity (test_w15.WorkflowW15Tests) ... ok
+test_W15_02 (test_w15.WorkflowW15Tests) ... SUBTEST W15-02-a-review-cli
+SUBTEST W15-02-a-strict-review
+SUBTEST W15-02-a-standard-review
+SUBTEST W15-02-a-light-review
+SUBTEST W15-02-a-review-implementation
+SUBTEST W15-02-a-close-before-pass
+SUBTEST W15-02-a-deny-self-id
+SUBTEST W15-02-a-deny-revision
+SUBTEST W15-02-a-deny-summary
+SUBTEST W15-02-b-cli-review-budget
+SUBTEST W15-02-b-3plus3
+SUBTEST W15-02-b-2plus3
+SUBTEST W15-02-b-eight-missed
+SUBTEST W15-02-b-infra-repeat
+SUBTEST W15-02-b-repair-no-spend
+SUBTEST W15-02-b-one-id-no-early
+SUBTEST W15-02-b-strict-independent
+SUBTEST W15-02-c-return
+SUBTEST W15-02-c-block
+SUBTEST W15-02-c-unauthorized
+SUBTEST W15-02-d-standard-lifecycle
+SUBTEST W15-02-d-standard-plain
+SUBTEST W15-02-d-standard-custom
+SUBTEST W15-02-d-standard-slug-observed
+SUBTEST W15-02-d-light-lifecycle
+SUBTEST W15-02-d-light-plain
+SUBTEST W15-02-d-light-custom
+SUBTEST W15-02-d-light-slug-observed
+SUBTEST W15-02-d-strict-lifecycle
+SUBTEST W15-02-d-strict-plain
+SUBTEST W15-02-d-lifecycle-no-evidence
+ok
+test_W15_02_sensitivity (test_w15.WorkflowW15Tests) ... SUBTEST W15-02-d-sensitivity-slug
+ok
+test_W15_03 (test_w15.WorkflowW15Tests) ... SUBTEST W15-03-a-crash-before-projection
+SUBTEST W15-03-a-crash-after-register
+SUBTEST W15-03-b-confirm
+SUBTEST W15-03-b-empty
+SUBTEST W15-03-b-foreign-id
+SUBTEST W15-03-b-bad-digest
+SUBTEST W15-03-b-unconfirmed
+SUBTEST W15-03-c-no-owner
+SUBTEST W15-03-c-wrong-previous
+SUBTEST W15-03-c-before-complete
+SUBTEST W15-03-c-new-launch
+SUBTEST W15-03-d-return-new-launch
+SUBTEST W15-03-e-no-owner
+SUBTEST W15-03-e-wrong-launch
+SUBTEST W15-03-e-bad-finding
+SUBTEST W15-03-e-bad-revision
+SUBTEST W15-03-e-active-assignment
+SUBTEST W15-03-e-mid-tests-return
+ok
+test_W15_03_sensitivity (test_w15.WorkflowW15Tests) ... ok
+test_W15_fake_ok_without_effect (test_w15.WorkflowW15Tests) ... SUBTEST W15-x-fake-approve-ok
+SUBTEST W15-x-fake-register-ok
+SUBTEST W15-x-fake-review-ok
+ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 203.147s
+
+OK
+
+=== w06 ===
+test_W06_01 (test_w06.WorkflowW06Tests) ... SUBTEST W06-01-a
+SUBTEST W06-01-b
+SUBTEST W06-01-c
+SUBTEST W06-01-x-path
+SUBTEST W06-01-x-fullName
+SUBTEST W06-01-x-timeout
+ok
+test_W06_01_sensitivity (test_w06.WorkflowW06Tests) ... ok
+test_W06_02 (test_w06.WorkflowW06Tests) ... SUBTEST W06-02-a
+SUBTEST W06-02-b
+SUBTEST W06-02-c
+SUBTEST W06-02-d
+SUBTEST W06-02-e
+SUBTEST W06-02-f
+ok
+test_W06_02_sensitivity (test_w06.WorkflowW06Tests) ... ok
+test_W06_03 (test_w06.WorkflowW06Tests) ... SUBTEST W06-03-a
+SUBTEST W06-03-b
+SUBTEST W06-03-c
+SUBTEST W06-03-x-runId
+ok
+test_W06_03_sensitivity (test_w06.WorkflowW06Tests) ... ok
+test_W06_flogic_smoke (test_w06.WorkflowW06Tests) ... SUBTEST W06-f-logic-plan
+ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 99.115s
+
+OK
+
+=== w07 ===
+test_W07_01 (test_w07.WorkflowW07Tests) ... SUBTEST W07-01-a
+SUBTEST W07-01-b
+SUBTEST W07-01-c
+SUBTEST W07-01-d
+SUBTEST W07-01-e
+SUBTEST W07-01-f
+SUBTEST W07-01-x
+ok
+test_W07_01_sensitivity (test_w07.WorkflowW07Tests) ... ok
+test_W07_02 (test_w07.WorkflowW07Tests) ... SUBTEST W07-02-a
+SUBTEST W07-02-b
+SUBTEST W07-02-c
+SUBTEST W07-02-x
+ok
+test_W07_02_sensitivity (test_w07.WorkflowW07Tests) ... ok
+test_W07_03 (test_w07.WorkflowW07Tests) ... SUBTEST W07-03-a
+SUBTEST W07-03-b
+SUBTEST W07-03-c
+SUBTEST W07-03-d
+SUBTEST W07-03-e
+SUBTEST W07-03-x
+ok
+test_W07_03_sensitivity (test_w07.WorkflowW07Tests) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 6.135s
+
+OK
+
+=== manifest ===
+test_changed_added_and_deleted_in_one_report (test_manifest.ManifestTest) ... ok
+test_check_legacy_then_save_new_without_changing_history (test_manifest.ManifestTest) ... ok
+test_contradictory_review_and_wrong_scope_cannot_replace_approved_version (test_manifest.ManifestTest) ... ok
+test_copy_is_checked_during_review_and_afterwards (test_manifest.ManifestTest) ... ok
+test_legacy_history_keeps_real_index (test_manifest.ManifestTest) ... ok
+test_missing_or_altered_manifest_blocks_check (test_manifest.ManifestTest) ... ok
+test_nested_inputs_separate_from_reports_and_manifest (test_manifest.ManifestTest) ... ok
+test_only_current_pass_can_save_the_reviewed_content (test_manifest.ManifestTest) ... ok
+test_only_tests_plan_frontmatter_is_normalized (test_manifest.ManifestTest) ... ok
+test_preview_rejects_reuse_and_skips_but_allows_technical_retry (test_manifest.ManifestTest) ... ok
+test_root_step_and_fix_up_are_independent (test_manifest.ManifestTest) ... ok
+test_unsafe_or_missing_inputs_are_rejected (test_manifest.ManifestTest) ... ok
+test_untracked_files_no_impact_from_outputs_and_read_only_check (test_manifest.ManifestTest) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 3.653s
+
+OK
+
+=== queue ===
+test_early_switch_survives_resume (test_queue.QueueTest) ... ok
+test_explicit_plan_cannot_be_bypassed_by_path (test_queue.QueueTest) ... ok
+test_incomplete_history_is_not_a_new_attempt (test_queue.QueueTest) ... ok
+test_last_pass_precedes_escalation_and_new_work_cannot_reset_it (test_queue.QueueTest) ... ok
+test_legacy_overrun_stops_and_history_is_unchanged (test_queue.QueueTest) ... ok
+test_mixed_layout_continues_without_overwriting_or_double_counting (test_queue.QueueTest) ... ok
+test_nested_symlink_rejected (test_queue.QueueTest) ... ok
+test_overrun_or_wrong_assignment_cannot_be_hidden_by_pass (test_queue.QueueTest) ... ok
+test_pass_then_reopen_keeps_count (test_queue.QueueTest) ... ok
+test_prompt_is_scoped_to_one_stage (test_queue.QueueTest) ... ok
+test_three_plus_three_and_independent_stages (test_queue.QueueTest) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 2.830s
+
+OK
+
+=== workflow ===
+test_change_reviewer_requires_reason_and_independence (test_workflow.WorkflowTest) ... ok
+test_common_step_and_architecture_gate (test_workflow.WorkflowTest) ... ok
+test_early_switch_and_terminal_refusal_survive_restart (test_workflow.WorkflowTest) ... ok
+test_early_switch_does_not_carry_into_second_launch (test_workflow.WorkflowTest) ... ok
+test_fresh_launch_after_six_keeps_audit_and_has_its_own_six (test_workflow.WorkflowTest) ... ok
+test_legacy_migration_requires_explicit_history (test_workflow.WorkflowTest) ... ok
+test_legacy_misassigned_failures_are_explicitly_archived_not_accepted (test_workflow.WorkflowTest) ... ok
+test_missing_green_and_untracked_review (test_workflow.WorkflowTest) ... ok
+test_new_launch_after_three_starts_composer_without_erasing_open_issues (test_workflow.WorkflowTest) ... ok
+test_new_launch_requires_fresh_reviewer_then_resumes_same_id (test_workflow.WorkflowTest) ... ok
+test_owner_return_from_implementation_after_exhausted_tests_pass (test_workflow.WorkflowTest) ... ok
+test_pending_pass_requires_matching_green_and_unchanged_report (test_workflow.WorkflowTest) ... ok
+test_previous_manifest_is_neither_fresh_acceptance_nor_overwritten (test_workflow.WorkflowTest) ... ok
+test_requires_pass_fresh_manifest_green_and_same_reviewer (test_workflow.WorkflowTest) ... ok
+test_restart_rejects_pending_and_unregistered_reports (test_workflow.WorkflowTest) ... ok
+test_restarted_implementation_preserves_and_enforces_frozen_tests (test_workflow.WorkflowTest) ... ok
+test_resume_after_report_before_record (test_workflow.WorkflowTest) ... ok
+test_resume_and_no_unregistered_review (test_workflow.WorkflowTest) ... ok
+test_return_to_tests_preserves_index (test_workflow.WorkflowTest) ... ok
+test_return_without_exhaustion_uses_reopen (test_workflow.WorkflowTest) ... ok
+test_separate_fixup_updates_parent_and_links (test_workflow.WorkflowTest) ... ok
+test_shared_plan_and_green_rejects_skipped (test_workflow.WorkflowTest) ... ok
+test_strict_epic_task_cli_protocol (test_workflow.WorkflowTest) ... ok
+test_upgrade_does_not_replace_registered_assignment_without_launch_fields (test_workflow.WorkflowTest) ... ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 21.199s
+
+OK
+
+=== run-select ===
+f-logic: лимит запуска 180 с, затем до 10 с на остановку
+RUN-F4 child journal
+test/unit/architecture.test.mjs	продуктовый архитектурный граф отсутствует — NOT_APPLICABLE	pass
+test/unit/architecture.test.mjs	ARC-01.02 — Widget→Workspace, транзитивный реэкспорт, запрещённый и разрешённый import()	pass
+test/unit/architecture.test.mjs	TC-07 — продуктовый граф без политики V2 даёт FAIL	pass
+test/unit/architecture.test.mjs	TC-08 — снятый режим pilot даёт отказ без чтения удалённых страниц	pass
+test/unit/architecture.test.mjs	TC-09 — overlayFiles обнаруживает запрещённую зависимость в корректном образце	pass
+test/unit/architecture.test.mjs	ARC-01.03 — цикл импортов на изолированном образце	pass
+test/unit/smoke.test.mjs	smoke-модуль возвращает маркер	pass
+test/unit/smoke.test.mjs	статические страницы не требуют Node, Playwright и прикладного сервера	pass
+ℹ tests 8
+ℹ pass 8
+ℹ fail 0
+RUN-F7 absent-e2e snapshot evidence ENOENT=false mentionsE2e=true status=0
+test/browser/run-f7-browser.test.mjs	RUN-F7 — инфраструктурный browser-якорь	pass
+test/integration/run-f7-integration.test.mjs	RUN-F7 — инфраструктурный integration-якорь	pass
+test/unit/run-f7-anchor.test.mjs	RUN-F7 — якорный unit-контроль	pass
+NOT_APPLICABLE: продуктовый уровень test/e2e ещё не реализован
+✔ RUN-F7 — инфраструктурный browser-якорь (0.483542ms)
+✔ RUN-F7 — инфраструктурный integration-якорь (0.45125ms)
+✔ RUN-F7 — якорный unit-контроль (0.454584ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 109.646083
+RUN-F7 empty-e2e events
+test/browser/run-f7-browser.test.mjs	RUN-F7 — инфраструктурный browser-якорь	pass
+test/integration/run-f7-integration.test.mjs	RUN-F7 — инфраструктурный integration-якорь	pass
+test/unit/run-f7-anchor.test.mjs	RUN-F7 — якорный unit-контроль	pass
+RUN-F8 pass events
+test/browser/run-f7-browser.test.mjs	RUN-F7 — инфраструктурный browser-якорь	pass
+test/e2e/first-e2e.test.mjs	RUN-F8 — первый e2e в полном наборе	pass
+test/integration/run-f7-integration.test.mjs	RUN-F7 — инфраструктурный integration-якорь	pass
+test/unit/run-f7-anchor.test.mjs	RUN-F7 — якорный unit-контроль	pass
+RUN-F8 nested-panel events
+test/browser/run-f7-browser.test.mjs	RUN-F7 — инфраструктурный browser-якорь	pass
+test/e2e/panel/first-e2e.test.mjs	RUN-F8 — первый e2e в полном наборе	pass
+test/integration/run-f7-integration.test.mjs	RUN-F7 — инфраструктурный integration-якорь	pass
+test/unit/run-f7-anchor.test.mjs	RUN-F7 — якорный unit-контроль	pass
+RUN-F8 loss events
+test/browser/run-f7-browser.test.mjs	RUN-F7 — инфраструктурный browser-якорь	pass
+test/integration/run-f7-integration.test.mjs	RUN-F7 — инфраструктурный integration-якорь	pass
+test/unit/run-f7-anchor.test.mjs	RUN-F7 — якорный unit-контроль	pass
+RUN-F9 empty-required status=1
+
+RUN-F9 empty-optional control status=0
+test/browser/run-f7-browser.test.mjs	RUN-F7 — инфраструктурный browser-якорь	pass
+test/integration/run-f7-integration.test.mjs	RUN-F7 — инфраструктурный integration-якорь	pass
+test/unit/run-f7-anchor.test.mjs	RUN-F7 — якорный unit-контроль	pass
+✔ RUN-05.01 — сверить реестр 0001 с --list и журналами наборов (2.095542ms)
+✔ RUN-05.02 — c8, структура UI и снимок media без вложенного test:full (0.656792ms)
+✔ RUN-F4 — полный набор без фикстур (173.076083ms)
+✔ RUN-F7 — отсутствующий и пустой E2E (558.835125ms)
+✔ RUN-F8 — первый E2E попадает в полный запуск (1195.470959ms)
+✔ RUN-F9 — ошибка обхода не скрывается (341.075625ms)
+✔ RUN-04.01 — fast и ключ storage, затем чистый контекст на динамическом порту (501.605875ms)
+✔ RUN-04.02 — прерывание после запуска браузера, следующий сценарий чист (155.64175ms)
+✔ RUN-02.03 — неизвестный уровень, опечатка флага, отсутствующий --file, пустое пересечение (86.970167ms)
+✔ RUN-03.01 — диспетчер: PASS+FAIL ненулевой, затем только PASS нулевой (136.613041ms)
+✔ RUN-03.02 — shell и JS: --list совпадает с предвыборкой и профилями (40.836625ms)
+✔ RUN-F1 — смешанная выборка не теряет файл (217.824ms)
+✔ RUN-F2 — файл и фактическое имя (228.113917ms)
+✔ TC-01 — несколько успешных тест-кейсов дают PASS и точное число (75.988667ms)
+✔ TC-02 — один пустой файл как весь набор даёт FAIL и 0 кейсов (39.840583ms)
+✔ TC-03 — несколько пустых файлов дают FAIL независимо от числа файлов (52.1ms)
+✔ TC-04 — все тесты skipped дают FAIL (51.414208ms)
+✔ TC-05 — все тесты todo дают FAIL (50.512875ms)
+✔ TC-06 — смесь skip и todo без выполненных тестов даёт FAIL (49.936041ms)
+✔ TC-07 — один успешный тест среди skip/todo проходит проверку нулевого прогона (50.419833ms)
+✔ TC-08 — один упавший тест даёт FAIL и сохраняет причину (50.540333ms)
+✔ TC-09 — ошибка загрузки файла сохраняет исходную причину (40.218833ms)
+✔ TC-10 — suite не удваивает вложенный тест-кейс (0.465208ms)
+✔ TC-11 — выбор несуществующего теста по имени даёт FAIL (50.833583ms)
+✔ TC-12 — выбор существующего теста по имени выполняет только его (51.5345ms)
+✔ TC-13 — явно запрошенный skipped тест не считается выполненным (52.426916ms)
+✔ TC-15 — отсутствующие продуктовые уровни дают NOT_APPLICABLE при выполненных unit-тестах (50.031958ms)
+✔ RUN-01.01 — Unit U, Module M, контракт C, smoke S и профиль P; уровни Unit, затем Unit+Module (0.981292ms)
+✔ RUN-01.02 — вторая область, пересечение уровня и области, --file без дублей, --list без запуска (0.209875ms)
+✔ RUN-01.03 — полный набор пяти записей; дубликат регистрации и незарегистрированный тест (0.321834ms)
+✔ RUN-02.01 — --changed производителя и пересекающейся зависимости (0.286375ms)
+✔ RUN-02.02 — --changed absent.js --list: причина полного выбора без запуска (0.152916ms)
+✔ RUN-F3 — карта известного изменения ui/scripts/catalog.js (8.551166ms)
+✔ test — успешный файл не скрывает empty без выполненных кейсов (63.999791ms)
+✔ test — успешный файл не скрывает skipped без выполненных кейсов (76.366833ms)
+✔ test — точное имя проверяется по всем профилям вместе (226.233666ms)
+✔ test:select — успешный файл не скрывает empty без выполненных кейсов (73.638041ms)
+✔ test:select — успешный файл не скрывает skipped без выполненных кейсов (87.077584ms)
+✔ test:select — точное имя проверяется по всем профилям вместе (257.022417ms)
+✔ test:select --list объединяет файлы без дублей и не исполняет их (22.028542ms)
+✔ test:select исполняет только точные имена и применяет preload только к browser (75.844708ms)
+✔ test с путём ограничивает запуск файлом и возвращает ошибку упавшего теста (102.13275ms)
+✔ повтор одного пути запускает файл один раз (49.781542ms)
+✔ пустая выборка, опечатка или отсутствующий файл отменяют весь запуск (157.444459ms)
+✔ отсутствующее имя даёт ошибку даже при наличии других совпадений (98.915083ms)
+✔ пустой тестовый файл не засчитывается как успешная проверка (38.562291ms)
+ℹ tests 46
+ℹ suites 0
+ℹ pass 46
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5882.819836
+
+=== arc ===
+f-logic: лимит запуска 120 с, затем до 10 с на остановку
+✔ продуктовый архитектурный граф отсутствует — NOT_APPLICABLE (1.022959ms)
+✔ ARC-01.02 — Widget→Workspace, транзитивный реэкспорт, запрещённый и разрешённый import() (8.381333ms)
+✔ TC-07 — продуктовый граф без политики V2 даёт FAIL (2.443125ms)
+✔ TC-08 — снятый режим pilot даёт отказ без чтения удалённых страниц (0.207542ms)
+✔ TC-09 — overlayFiles обнаруживает запрещённую зависимость в корректном образце (1.045333ms)
+✔ ARC-01.03 — цикл импортов на изолированном образце (1.217916ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 49.194708

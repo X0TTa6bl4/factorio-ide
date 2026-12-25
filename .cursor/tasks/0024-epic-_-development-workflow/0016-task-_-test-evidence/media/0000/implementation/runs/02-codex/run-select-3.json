@@ -1,0 +1,24 @@
+{
+  "command": [
+    "./dev/f-logic",
+    "--timeout",
+    "180",
+    "test:select",
+    "--file",
+    "test/unit/test-select.test.mjs",
+    "--file",
+    "test/unit/runner-execution.test.mjs",
+    "--file",
+    "test/integration/runner-cli.test.mjs",
+    "--file",
+    "test/integration/runner-acceptance.test.mjs",
+    "--file",
+    "test/integration/runner-browser.test.mjs",
+    "--file",
+    "test/unit/runner-selection.test.mjs"
+  ],
+  "limitSec": 240,
+  "elapsedSec": 6.582,
+  "timedOut": false,
+  "exitCode": 0
+}

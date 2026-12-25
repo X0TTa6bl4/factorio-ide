@@ -1,0 +1,16 @@
+{
+  "agent": "b051c01c-790a-4e76-b98d-b88df04736aa",
+  "attempt": 4,
+  "executor": "grok",
+  "launch": 2,
+  "manager": "d9892e28-5003-45d8-873d-2923de5db0bc",
+  "report": ".cursor/tasks/0024-epic-_-development-workflow/0016-task-_-test-evidence/media/0000/tests/reviews/grok-0000-tests-10.md",
+  "reportSha256": "bbc295220a642fdb530f9a62bb22110a33a521261090777f7c783c729dc5d5dd",
+  "review": 10,
+  "reviewer": "e7b23793-dbd9-4b93-822a-91bbce5eed59",
+  "reviewerModel": "grok",
+  "schema": 1,
+  "stage": "TESTS",
+  "task": ".cursor/tasks/0024-epic-_-development-workflow/0016-task-_-test-evidence/0000-test-evidence.md",
+  "verdict": "CHANGES_REQUIRED"
+}

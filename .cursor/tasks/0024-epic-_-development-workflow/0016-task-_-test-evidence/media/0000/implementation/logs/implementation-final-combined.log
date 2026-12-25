@@ -1,0 +1,504 @@
+# IMPLEMENTATION final GREEN · launch 1 · attempt 1
+
+========== P(16,01+02) ==========
+test_W16_01 (test_w16.WorkflowW16Tests) ... SUBTEST W16-01-a
+SUBTEST W16-01-a-single-a
+SUBTEST W16-01-a-single-b
+SUBTEST W16-01-b-fail
+SUBTEST W16-01-b-empty
+SUBTEST W16-01-b-dup
+SUBTEST W16-01-b-variant
+SUBTEST W16-01-b-profile
+SUBTEST W16-01-b-repeat
+SUBTEST W16-01-b-level
+SUBTEST W16-01-b-timeout
+SUBTEST W16-01-b-path-x
+SUBTEST W16-01-b-fullName-x
+SUBTEST W16-01-b-id-x
+SUBTEST W16-01-b-skip
+SUBTEST W16-01-b-cancel
+SUBTEST W16-01-b-missing-body
+SUBTEST W16-01-b-exit-no-pass
+SUBTEST W16-01-b-field-fixture
+SUBTEST W16-01-c-wrong-plan
+SUBTEST W16-01-c-wrong-selection
+SUBTEST W16-01-c-missing-plan
+SUBTEST W16-01-c-fast-inherit
+SUBTEST W16-01-c-plan-env-substitute
+SUBTEST W16-01-c-slow-bypass
+ok
+test_W16_01_sensitivity (test_w16.WorkflowW16Tests) ... ok
+test_W16_02 (test_w16.WorkflowW16Tests) ... SUBTEST W16-02-a
+SUBTEST W16-02-b-foreign-owner
+SUBTEST W16-02-c-stale-lock
+SUBTEST W16-02-c-timeout-recovery
+SUBTEST W16-02-c-restart
+SUBTEST W16-02-c-id-mismatch
+SUBTEST W16-02-c-docker-unavailable
+/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/unittest/case.py:550: ResourceWarning: unclosed file <_io.TextIOWrapper name=5 encoding='UTF-8'>
+  method()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/unittest/case.py:550: ResourceWarning: unclosed file <_io.TextIOWrapper name=7 encoding='UTF-8'>
+  method()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_W16_02_repeat_clean_stand (test_w16.WorkflowW16Tests)
+Второй проход W16-02 на чистом стенде со свежими ID (отдельно от P(16)). ... SUBTEST W16-02-a
+SUBTEST W16-02-b-foreign-owner
+SUBTEST W16-02-c-stale-lock
+SUBTEST W16-02-c-timeout-recovery
+SUBTEST W16-02-c-restart
+SUBTEST W16-02-c-id-mismatch
+SUBTEST W16-02-c-docker-unavailable
+/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py:2451: ResourceWarning: unclosed file <_io.TextIOWrapper name=5 encoding='UTF-8'>
+  self.test_W16_02()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py:2451: ResourceWarning: unclosed file <_io.TextIOWrapper name=7 encoding='UTF-8'>
+  self.test_W16_02()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_W16_02_sensitivity (test_w16.WorkflowW16Tests) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 120.589s
+
+OK
+EXIT: 0 DURATION done
+
+========== P(16) ==========
+test_W16_01 (test_w16.WorkflowW16Tests) ... SUBTEST W16-01-a
+SUBTEST W16-01-a-single-a
+SUBTEST W16-01-a-single-b
+SUBTEST W16-01-b-fail
+SUBTEST W16-01-b-empty
+SUBTEST W16-01-b-dup
+SUBTEST W16-01-b-variant
+SUBTEST W16-01-b-profile
+SUBTEST W16-01-b-repeat
+SUBTEST W16-01-b-level
+SUBTEST W16-01-b-timeout
+SUBTEST W16-01-b-path-x
+SUBTEST W16-01-b-fullName-x
+SUBTEST W16-01-b-id-x
+SUBTEST W16-01-b-skip
+SUBTEST W16-01-b-cancel
+SUBTEST W16-01-b-missing-body
+SUBTEST W16-01-b-exit-no-pass
+SUBTEST W16-01-b-field-fixture
+SUBTEST W16-01-c-wrong-plan
+SUBTEST W16-01-c-wrong-selection
+SUBTEST W16-01-c-missing-plan
+SUBTEST W16-01-c-fast-inherit
+SUBTEST W16-01-c-plan-env-substitute
+SUBTEST W16-01-c-slow-bypass
+ok
+test_W16_01_sensitivity (test_w16.WorkflowW16Tests) ... ok
+test_W16_02 (test_w16.WorkflowW16Tests) ... SUBTEST W16-02-a
+SUBTEST W16-02-b-foreign-owner
+SUBTEST W16-02-c-stale-lock
+SUBTEST W16-02-c-timeout-recovery
+SUBTEST W16-02-c-restart
+SUBTEST W16-02-c-id-mismatch
+SUBTEST W16-02-c-docker-unavailable
+/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/unittest/case.py:550: ResourceWarning: unclosed file <_io.TextIOWrapper name=5 encoding='UTF-8'>
+  method()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/unittest/case.py:550: ResourceWarning: unclosed file <_io.TextIOWrapper name=7 encoding='UTF-8'>
+  method()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_W16_02_repeat_clean_stand (test_w16.WorkflowW16Tests)
+Второй проход W16-02 на чистом стенде со свежими ID (отдельно от P(16)). ... SUBTEST W16-02-a
+SUBTEST W16-02-b-foreign-owner
+SUBTEST W16-02-c-stale-lock
+SUBTEST W16-02-c-timeout-recovery
+SUBTEST W16-02-c-restart
+SUBTEST W16-02-c-id-mismatch
+SUBTEST W16-02-c-docker-unavailable
+/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py:2451: ResourceWarning: unclosed file <_io.TextIOWrapper name=5 encoding='UTF-8'>
+  self.test_W16_02()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py:2451: ResourceWarning: unclosed file <_io.TextIOWrapper name=7 encoding='UTF-8'>
+  self.test_W16_02()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_W16_02_sensitivity (test_w16.WorkflowW16Tests) ... ok
+test_W16_03 (test_w16.WorkflowW16Tests) ... SUBTEST W16-03-a
+SUBTEST W16-03-b-digest
+SUBTEST W16-03-b-missing-events
+SUBTEST W16-03-b-fail
+SUBTEST W16-03-b-skip
+SUBTEST W16-03-b-runId
+SUBTEST W16-03-b-eventsPath
+SUBTEST W16-03-b-assignment
+SUBTEST W16-03-b-revision
+SUBTEST W16-03-b-log
+SUBTEST W16-03-b-variant
+SUBTEST W16-03-b-duplicate
+SUBTEST W16-03-b-arbitrary-evidence
+SUBTEST W16-03-b-mixed-runId
+SUBTEST W16-03-b-mixed-eventsPath
+SUBTEST W16-03-c-positive
+SUBTEST W16-03-c-light
+SUBTEST W16-03-c-light-no-confirm
+ok
+test_W16_03_sensitivity (test_w16.WorkflowW16Tests) ... ok
+test_W16_fake_ok_without_effect (test_w16.WorkflowW16Tests) ... SUBTEST W16-x-fake-test-ok
+ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 165.725s
+
+OK
+
+========== P(06) ==========
+test_W06_01 (test_w06.WorkflowW06Tests) ... SUBTEST W06-01-a
+SUBTEST W06-01-b
+SUBTEST W06-01-c
+SUBTEST W06-01-x-path
+SUBTEST W06-01-x-fullName
+SUBTEST W06-01-x-timeout
+ok
+test_W06_01_sensitivity (test_w06.WorkflowW06Tests) ... ok
+test_W06_02 (test_w06.WorkflowW06Tests) ... SUBTEST W06-02-a
+SUBTEST W06-02-b
+SUBTEST W06-02-c
+SUBTEST W06-02-d
+SUBTEST W06-02-e
+SUBTEST W06-02-f
+ok
+test_W06_02_sensitivity (test_w06.WorkflowW06Tests) ... ok
+test_W06_03 (test_w06.WorkflowW06Tests) ... SUBTEST W06-03-a
+SUBTEST W06-03-b
+SUBTEST W06-03-c
+SUBTEST W06-03-x-runId
+ok
+test_W06_03_sensitivity (test_w06.WorkflowW06Tests) ... ok
+test_W06_flogic_smoke (test_w06.WorkflowW06Tests) ... SUBTEST W06-f-logic-plan
+ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 102.715s
+
+OK
+EXIT:  DURATION_SEC: 103 LIMIT: 600
+
+========== P(07) ==========
+test_W07_01 (test_w07.WorkflowW07Tests) ... SUBTEST W07-01-a
+SUBTEST W07-01-b
+SUBTEST W07-01-c
+SUBTEST W07-01-d
+SUBTEST W07-01-e
+SUBTEST W07-01-f
+SUBTEST W07-01-x
+ok
+test_W07_01_sensitivity (test_w07.WorkflowW07Tests) ... ok
+test_W07_02 (test_w07.WorkflowW07Tests) ... SUBTEST W07-02-a
+SUBTEST W07-02-b
+SUBTEST W07-02-c
+SUBTEST W07-02-x
+ok
+test_W07_02_sensitivity (test_w07.WorkflowW07Tests) ... ok
+test_W07_03 (test_w07.WorkflowW07Tests) ... SUBTEST W07-03-a
+SUBTEST W07-03-b
+SUBTEST W07-03-c
+SUBTEST W07-03-d
+SUBTEST W07-03-e
+SUBTEST W07-03-x
+ok
+test_W07_03_sensitivity (test_w07.WorkflowW07Tests) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 6.353s
+
+OK
+EXIT:  DURATION_SEC: 7 LIMIT: 600
+
+========== P(15) ==========
+test_W15_01 (test_w15.WorkflowW15Tests) ... SUBTEST W15-01-a-9001-strict
+SUBTEST W15-01-a-9001-standard
+SUBTEST W15-01-a-9001-light
+SUBTEST W15-01-a-9002-strict
+SUBTEST W15-01-a-deny-role
+SUBTEST W15-01-a-deny-revision
+SUBTEST W15-01-a-deny-etalon
+SUBTEST W15-01-b
+SUBTEST W15-01-b-wait
+SUBTEST W15-01-b-model-unavailable
+SUBTEST W15-01-b-seq-stale
+SUBTEST W15-01-c
+SUBTEST W15-01-c-mut-assignment
+SUBTEST W15-01-c-mut-role
+SUBTEST W15-01-c-mut-modelId
+SUBTEST W15-01-c-mut-agentId
+SUBTEST W15-01-c-mut-reviewPass
+SUBTEST W15-01-c-mut-verdict
+SUBTEST W15-01-c-replay-id
+SUBTEST W15-01-c-mismatch-id
+SUBTEST W15-01-c-foreign-agent
+ok
+test_W15_01_sensitivity (test_w15.WorkflowW15Tests) ... ok
+test_W15_02 (test_w15.WorkflowW15Tests) ... SUBTEST W15-02-a-review-cli
+SUBTEST W15-02-a-strict-review
+SUBTEST W15-02-a-standard-review
+SUBTEST W15-02-a-light-review
+SUBTEST W15-02-a-review-implementation
+SUBTEST W15-02-a-close-before-pass
+SUBTEST W15-02-a-deny-self-id
+SUBTEST W15-02-a-deny-revision
+SUBTEST W15-02-a-deny-summary
+SUBTEST W15-02-b-cli-review-budget
+SUBTEST W15-02-b-3plus3
+SUBTEST W15-02-b-2plus3
+SUBTEST W15-02-b-eight-missed
+SUBTEST W15-02-b-infra-repeat
+SUBTEST W15-02-b-repair-no-spend
+SUBTEST W15-02-b-one-id-no-early
+SUBTEST W15-02-b-strict-independent
+SUBTEST W15-02-c-return
+SUBTEST W15-02-c-block
+SUBTEST W15-02-c-unauthorized
+SUBTEST W15-02-d-standard-lifecycle
+SUBTEST W15-02-d-standard-plain
+SUBTEST W15-02-d-standard-custom
+SUBTEST W15-02-d-standard-slug-observed
+SUBTEST W15-02-d-light-lifecycle
+SUBTEST W15-02-d-light-plain
+SUBTEST W15-02-d-light-custom
+SUBTEST W15-02-d-light-slug-observed
+SUBTEST W15-02-d-strict-lifecycle
+SUBTEST W15-02-d-strict-plain
+SUBTEST W15-02-d-lifecycle-no-evidence
+ok
+test_W15_02_sensitivity (test_w15.WorkflowW15Tests) ... SUBTEST W15-02-d-sensitivity-slug
+ok
+test_W15_03 (test_w15.WorkflowW15Tests) ... SUBTEST W15-03-a-crash-before-projection
+SUBTEST W15-03-a-crash-after-register
+SUBTEST W15-03-b-confirm
+SUBTEST W15-03-b-empty
+SUBTEST W15-03-b-foreign-id
+SUBTEST W15-03-b-bad-digest
+SUBTEST W15-03-b-unconfirmed
+SUBTEST W15-03-c-no-owner
+SUBTEST W15-03-c-wrong-previous
+SUBTEST W15-03-c-before-complete
+SUBTEST W15-03-c-new-launch
+SUBTEST W15-03-d-return-new-launch
+SUBTEST W15-03-e-no-owner
+SUBTEST W15-03-e-wrong-launch
+SUBTEST W15-03-e-bad-finding
+SUBTEST W15-03-e-bad-revision
+SUBTEST W15-03-e-active-assignment
+SUBTEST W15-03-e-mid-tests-return
+ok
+test_W15_03_sensitivity (test_w15.WorkflowW15Tests) ... ok
+test_W15_fake_ok_without_effect (test_w15.WorkflowW15Tests) ... SUBTEST W15-x-fake-approve-ok
+SUBTEST W15-x-fake-register-ok
+SUBTEST W15-x-fake-review-ok
+ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 217.064s
+
+OK
+EXIT: 0 DURATION_SEC: 217 LIMIT: 600
+
+========== BASE-manifest ==========
+test_changed_added_and_deleted_in_one_report (test_manifest.ManifestTest) ... ok
+test_check_legacy_then_save_new_without_changing_history (test_manifest.ManifestTest) ... ok
+test_contradictory_review_and_wrong_scope_cannot_replace_approved_version (test_manifest.ManifestTest) ... ok
+test_copy_is_checked_during_review_and_afterwards (test_manifest.ManifestTest) ... ok
+test_legacy_history_keeps_real_index (test_manifest.ManifestTest) ... ok
+test_missing_or_altered_manifest_blocks_check (test_manifest.ManifestTest) ... ok
+test_nested_inputs_separate_from_reports_and_manifest (test_manifest.ManifestTest) ... ok
+test_only_current_pass_can_save_the_reviewed_content (test_manifest.ManifestTest) ... ok
+test_only_tests_plan_frontmatter_is_normalized (test_manifest.ManifestTest) ... ok
+test_preview_rejects_reuse_and_skips_but_allows_technical_retry (test_manifest.ManifestTest) ... ok
+test_root_step_and_fix_up_are_independent (test_manifest.ManifestTest) ... ok
+test_unsafe_or_missing_inputs_are_rejected (test_manifest.ManifestTest) ... ok
+test_untracked_files_no_impact_from_outputs_and_read_only_check (test_manifest.ManifestTest) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 4.411s
+
+OK
+EXIT: 0 DURATION_SEC: 4 LIMIT: 180
+
+========== BASE-queue ==========
+test_early_switch_survives_resume (test_queue.QueueTest) ... ok
+test_explicit_plan_cannot_be_bypassed_by_path (test_queue.QueueTest) ... ok
+test_incomplete_history_is_not_a_new_attempt (test_queue.QueueTest) ... ok
+test_last_pass_precedes_escalation_and_new_work_cannot_reset_it (test_queue.QueueTest) ... ok
+test_legacy_overrun_stops_and_history_is_unchanged (test_queue.QueueTest) ... ok
+test_mixed_layout_continues_without_overwriting_or_double_counting (test_queue.QueueTest) ... ok
+test_nested_symlink_rejected (test_queue.QueueTest) ... ok
+test_overrun_or_wrong_assignment_cannot_be_hidden_by_pass (test_queue.QueueTest) ... ok
+test_pass_then_reopen_keeps_count (test_queue.QueueTest) ... ok
+test_prompt_is_scoped_to_one_stage (test_queue.QueueTest) ... ok
+test_three_plus_three_and_independent_stages (test_queue.QueueTest) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 3.216s
+
+OK
+EXIT: 0 DURATION_SEC: 4 LIMIT: 180
+
+========== BASE-workflow ==========
+test_change_reviewer_requires_reason_and_independence (test_workflow.WorkflowTest) ... ok
+test_common_step_and_architecture_gate (test_workflow.WorkflowTest) ... ok
+test_early_switch_and_terminal_refusal_survive_restart (test_workflow.WorkflowTest) ... ok
+test_early_switch_does_not_carry_into_second_launch (test_workflow.WorkflowTest) ... ok
+test_fresh_launch_after_six_keeps_audit_and_has_its_own_six (test_workflow.WorkflowTest) ... ok
+test_legacy_migration_requires_explicit_history (test_workflow.WorkflowTest) ... ok
+test_legacy_misassigned_failures_are_explicitly_archived_not_accepted (test_workflow.WorkflowTest) ... ok
+test_missing_green_and_untracked_review (test_workflow.WorkflowTest) ... ok
+test_new_launch_after_three_starts_composer_without_erasing_open_issues (test_workflow.WorkflowTest) ... ok
+test_new_launch_requires_fresh_reviewer_then_resumes_same_id (test_workflow.WorkflowTest) ... ok
+test_owner_return_from_implementation_after_exhausted_tests_pass (test_workflow.WorkflowTest) ... ok
+test_pending_pass_requires_matching_green_and_unchanged_report (test_workflow.WorkflowTest) ... ok
+test_previous_manifest_is_neither_fresh_acceptance_nor_overwritten (test_workflow.WorkflowTest) ... ok
+test_requires_pass_fresh_manifest_green_and_same_reviewer (test_workflow.WorkflowTest) ... ok
+test_restart_rejects_pending_and_unregistered_reports (test_workflow.WorkflowTest) ... ok
+test_restarted_implementation_preserves_and_enforces_frozen_tests (test_workflow.WorkflowTest) ... ok
+test_resume_after_report_before_record (test_workflow.WorkflowTest) ... ok
+test_resume_and_no_unregistered_review (test_workflow.WorkflowTest) ... ok
+test_return_to_tests_preserves_index (test_workflow.WorkflowTest) ... ok
+test_return_without_exhaustion_uses_reopen (test_workflow.WorkflowTest) ... ok
+test_separate_fixup_updates_parent_and_links (test_workflow.WorkflowTest) ... ok
+test_shared_plan_and_green_rejects_skipped (test_workflow.WorkflowTest) ... ok
+test_strict_epic_task_cli_protocol (test_workflow.WorkflowTest) ... ok
+test_upgrade_does_not_replace_registered_assignment_without_launch_fields (test_workflow.WorkflowTest) ... ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 24.350s
+
+OK
+EXIT: 0 DURATION_SEC: 24 LIMIT: 180
+
+========== RUN ==========
+f-logic: лимит запуска 180 с, затем до 10 с на остановку
+RUN-F4 child journal
+test/unit/architecture.test.mjs	продуктовый архитектурный граф отсутствует — NOT_APPLICABLE	pass
+test/unit/architecture.test.mjs	ARC-01.02 — Widget→Workspace, транзитивный реэкспорт, запрещённый и разрешённый import()	pass
+test/unit/architecture.test.mjs	TC-07 — продуктовый граф без политики V2 даёт FAIL	pass
+test/unit/architecture.test.mjs	TC-08 — снятый режим pilot даёт отказ без чтения удалённых страниц	pass
+test/unit/architecture.test.mjs	TC-09 — overlayFiles обнаруживает запрещённую зависимость в корректном образце	pass
+test/unit/architecture.test.mjs	ARC-01.03 — цикл импортов на изолированном образце	pass
+test/unit/smoke.test.mjs	smoke-модуль возвращает маркер	pass
+test/unit/smoke.test.mjs	статические страницы не требуют Node, Playwright и прикладного сервера	pass
+ℹ tests 8
+ℹ pass 8
+ℹ fail 0
+RUN-F7 absent-e2e snapshot evidence ENOENT=false mentionsE2e=true status=0
+test/browser/run-f7-browser.test.mjs	RUN-F7 — инфраструктурный browser-якорь	pass
+test/integration/run-f7-integration.test.mjs	RUN-F7 — инфраструктурный integration-якорь	pass
+test/unit/run-f7-anchor.test.mjs	RUN-F7 — якорный unit-контроль	pass
+NOT_APPLICABLE: продуктовый уровень test/e2e ещё не реализован
+✔ RUN-F7 — инфраструктурный browser-якорь (0.684209ms)
+✔ RUN-F7 — инфраструктурный integration-якорь (0.486292ms)
+✔ RUN-F7 — якорный unit-контроль (0.513334ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 128.119376
+RUN-F7 empty-e2e events
+test/browser/run-f7-browser.test.mjs	RUN-F7 — инфраструктурный browser-якорь	pass
+test/integration/run-f7-integration.test.mjs	RUN-F7 — инфраструктурный integration-якорь	pass
+test/unit/run-f7-anchor.test.mjs	RUN-F7 — якорный unit-контроль	pass
+RUN-F8 pass events
+test/browser/run-f7-browser.test.mjs	RUN-F7 — инфраструктурный browser-якорь	pass
+test/e2e/first-e2e.test.mjs	RUN-F8 — первый e2e в полном наборе	pass
+test/integration/run-f7-integration.test.mjs	RUN-F7 — инфраструктурный integration-якорь	pass
+test/unit/run-f7-anchor.test.mjs	RUN-F7 — якорный unit-контроль	pass
+RUN-F8 nested-panel events
+test/browser/run-f7-browser.test.mjs	RUN-F7 — инфраструктурный browser-якорь	pass
+test/e2e/panel/first-e2e.test.mjs	RUN-F8 — первый e2e в полном наборе	pass
+test/integration/run-f7-integration.test.mjs	RUN-F7 — инфраструктурный integration-якорь	pass
+test/unit/run-f7-anchor.test.mjs	RUN-F7 — якорный unit-контроль	pass
+RUN-F8 loss events
+test/browser/run-f7-browser.test.mjs	RUN-F7 — инфраструктурный browser-якорь	pass
+test/integration/run-f7-integration.test.mjs	RUN-F7 — инфраструктурный integration-якорь	pass
+test/unit/run-f7-anchor.test.mjs	RUN-F7 — якорный unit-контроль	pass
+RUN-F9 empty-required status=1
+
+RUN-F9 empty-optional control status=0
+test/browser/run-f7-browser.test.mjs	RUN-F7 — инфраструктурный browser-якорь	pass
+test/integration/run-f7-integration.test.mjs	RUN-F7 — инфраструктурный integration-якорь	pass
+test/unit/run-f7-anchor.test.mjs	RUN-F7 — якорный unit-контроль	pass
+✔ RUN-05.01 — сверить реестр 0001 с --list и журналами наборов (3.215ms)
+✔ RUN-05.02 — c8, структура UI и снимок media без вложенного test:full (0.866833ms)
+✔ RUN-F4 — полный набор без фикстур (311.07175ms)
+✔ RUN-F7 — отсутствующий и пустой E2E (628.961583ms)
+✔ RUN-F8 — первый E2E попадает в полный запуск (1327.998668ms)
+✔ RUN-F9 — ошибка обхода не скрывается (378.947209ms)
+✔ RUN-04.01 — fast и ключ storage, затем чистый контекст на динамическом порту (591.28575ms)
+✔ RUN-04.02 — прерывание после запуска браузера, следующий сценарий чист (178.710667ms)
+✔ RUN-02.03 — неизвестный уровень, опечатка флага, отсутствующий --file, пустое пересечение (98.786209ms)
+✔ RUN-03.01 — диспетчер: PASS+FAIL ненулевой, затем только PASS нулевой (159.534417ms)
+✔ RUN-03.02 — shell и JS: --list совпадает с предвыборкой и профилями (43.828042ms)
+✔ RUN-F1 — смешанная выборка не теряет файл (241.882542ms)
+✔ RUN-F2 — файл и фактическое имя (260.082875ms)
+✔ TC-01 — несколько успешных тест-кейсов дают PASS и точное число (85.91525ms)
+✔ TC-02 — один пустой файл как весь набор даёт FAIL и 0 кейсов (43.213833ms)
+✔ TC-03 — несколько пустых файлов дают FAIL независимо от числа файлов (56.88675ms)
+✔ TC-04 — все тесты skipped дают FAIL (58.570167ms)
+✔ TC-05 — все тесты todo дают FAIL (53.330042ms)
+✔ TC-06 — смесь skip и todo без выполненных тестов даёт FAIL (52.267416ms)
+✔ TC-07 — один успешный тест среди skip/todo проходит проверку нулевого прогона (54.637417ms)
+✔ TC-08 — один упавший тест даёт FAIL и сохраняет причину (57.170042ms)
+✔ TC-09 — ошибка загрузки файла сохраняет исходную причину (46.033792ms)
+✔ TC-10 — suite не удваивает вложенный тест-кейс (0.586417ms)
+✔ TC-11 — выбор несуществующего теста по имени даёт FAIL (58.698ms)
+✔ TC-12 — выбор существующего теста по имени выполняет только его (57.95725ms)
+✔ TC-13 — явно запрошенный skipped тест не считается выполненным (57.576666ms)
+✔ TC-15 — отсутствующие продуктовые уровни дают NOT_APPLICABLE при выполненных unit-тестах (54.160375ms)
+✔ RUN-01.01 — Unit U, Module M, контракт C, smoke S и профиль P; уровни Unit, затем Unit+Module (1.173458ms)
+✔ RUN-01.02 — вторая область, пересечение уровня и области, --file без дублей, --list без запуска (0.222459ms)
+✔ RUN-01.03 — полный набор пяти записей; дубликат регистрации и незарегистрированный тест (0.365ms)
+✔ RUN-02.01 — --changed производителя и пересекающейся зависимости (0.343792ms)
+✔ RUN-02.02 — --changed absent.js --list: причина полного выбора без запуска (0.173625ms)
+✔ RUN-F3 — карта известного изменения ui/scripts/catalog.js (9.87575ms)
+✔ test — успешный файл не скрывает empty без выполненных кейсов (73.424375ms)
+✔ test — успешный файл не скрывает skipped без выполненных кейсов (82.027708ms)
+✔ test — точное имя проверяется по всем профилям вместе (252.889334ms)
+✔ test:select — успешный файл не скрывает empty без выполненных кейсов (81.667542ms)
+✔ test:select — успешный файл не скрывает skipped без выполненных кейсов (93.294041ms)
+✔ test:select — точное имя проверяется по всем профилям вместе (293.645ms)
+✔ test:select --list объединяет файлы без дублей и не исполняет их (24.536416ms)
+✔ test:select исполняет только точные имена и применяет preload только к browser (87.613126ms)
+✔ test с путём ограничивает запуск файлом и возвращает ошибку упавшего теста (110.79725ms)
+✔ повтор одного пути запускает файл один раз (56.496209ms)
+✔ пустая выборка, опечатка или отсутствующий файл отменяют весь запуск (181.705083ms)
+✔ отсутствующее имя даёт ошибку даже при наличии других совпадений (114.503958ms)
+✔ пустой тестовый файл не засчитывается как успешная проверка (43.249833ms)
+ℹ tests 46
+ℹ suites 0
+ℹ pass 46
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6747.900295
+EXIT:  DURATION_SEC: 7 LIMIT: 180
+
+========== ARC ==========
+f-logic: лимит запуска 120 с, затем до 10 с на остановку
+✔ продуктовый архитектурный граф отсутствует — NOT_APPLICABLE (1.079375ms)
+✔ ARC-01.02 — Widget→Workspace, транзитивный реэкспорт, запрещённый и разрешённый import() (19.974459ms)
+✔ TC-07 — продуктовый граф без политики V2 даёт FAIL (2.031792ms)
+✔ TC-08 — снятый режим pilot даёт отказ без чтения удалённых страниц (0.239792ms)
+✔ TC-09 — overlayFiles обнаруживает запрещённую зависимость в корректном образце (1.911791ms)
+✔ ARC-01.03 — цикл импортов на изолированном образце (2.477417ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 80.168
+EXIT:  DURATION_SEC: 0 LIMIT: 120

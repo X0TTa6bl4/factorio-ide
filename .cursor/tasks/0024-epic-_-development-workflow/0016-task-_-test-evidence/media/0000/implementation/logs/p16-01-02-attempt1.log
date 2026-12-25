@@ -1,0 +1,145 @@
+test_W16_01 (test_w16.WorkflowW16Tests) ... SUBTEST W16-01-a
+SUBTEST W16-01-a-single-a
+SUBTEST W16-01-a-single-b
+SUBTEST W16-01-b-fail
+SUBTEST W16-01-b-empty
+SUBTEST W16-01-b-dup
+SUBTEST W16-01-b-variant
+SUBTEST W16-01-b-profile
+SUBTEST W16-01-b-repeat
+SUBTEST W16-01-b-level
+SUBTEST W16-01-b-timeout
+SUBTEST W16-01-b-path-x
+SUBTEST W16-01-b-fullName-x
+SUBTEST W16-01-b-id-x
+SUBTEST W16-01-b-skip
+SUBTEST W16-01-b-cancel
+SUBTEST W16-01-b-missing-body
+SUBTEST W16-01-b-exit-no-pass
+SUBTEST W16-01-b-field-fixture
+SUBTEST W16-01-c-wrong-plan
+SUBTEST W16-01-c-wrong-selection
+SUBTEST W16-01-c-missing-plan
+SUBTEST W16-01-c-fast-inherit
+SUBTEST W16-01-c-plan-env-substitute
+SUBTEST W16-01-c-slow-bypass
+test_W16_01_sensitivity (test_w16.WorkflowW16Tests) ... ok
+test_W16_02 (test_w16.WorkflowW16Tests) ... SUBTEST W16-02-a
+SUBTEST W16-02-b-foreign-owner
+SUBTEST W16-02-c-stale-lock
+SUBTEST W16-02-c-timeout-recovery
+SUBTEST W16-02-c-restart
+SUBTEST W16-02-c-id-mismatch
+SUBTEST W16-02-c-docker-unavailable
+/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/unittest/case.py:621: ResourceWarning: unclosed file <_io.TextIOWrapper name=5 encoding='UTF-8'>
+  outcome.errors.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/unittest/case.py:621: ResourceWarning: unclosed file <_io.TextIOWrapper name=7 encoding='UTF-8'>
+  outcome.errors.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_W16_02_repeat_clean_stand (test_w16.WorkflowW16Tests)
+Второй проход W16-02 на чистом стенде со свежими ID (отдельно от P(16)). ... SUBTEST W16-02-a
+SUBTEST W16-02-b-foreign-owner
+SUBTEST W16-02-c-stale-lock
+SUBTEST W16-02-c-timeout-recovery
+SUBTEST W16-02-c-restart
+SUBTEST W16-02-c-id-mismatch
+SUBTEST W16-02-c-docker-unavailable
+/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/unittest/case.py:621: ResourceWarning: unclosed file <_io.TextIOWrapper name=5 encoding='UTF-8'>
+  outcome.errors.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/unittest/case.py:621: ResourceWarning: unclosed file <_io.TextIOWrapper name=7 encoding='UTF-8'>
+  outcome.errors.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_W16_02_sensitivity (test_w16.WorkflowW16Tests) ... ok
+
+======================================================================
+FAIL: test_W16_01 (test_w16.WorkflowW16Tests) [W16-01-b-dup]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 375, in test_W16_01
+    self.assertTrue(
+AssertionError: None is not true : W16-01-b-dup: ожидался отказ дубля, duplicates=None
+
+======================================================================
+FAIL: test_W16_01 (test_w16.WorkflowW16Tests) [W16-01-b-skip]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 470, in test_W16_01
+    self.fail(f"RED: терминальный SKIP не зафиксирован: {skip_finishes!r}")
+AssertionError: RED: терминальный SKIP не зафиксирован: [{'kind': 'finish', 'runId': 'w16-skip', 'caseKey': 'test/fixtures/workflow-plan-stand/w16/skip-case.test.mjs\x00[W16-SKIP-1] skipped\x00W16-SKIP-1\x00default\x00unit\x001', 'caseId': 'W16-SKIP-1', 'level': 'unit', 'outcome': 'PASS', 'elapsedMs': 52, 'timestamp': '2026-12-25T16:57:12.720Z', 'total': 1, 'started': 1, 'finished': 1, 'remaining': 0}]
+
+======================================================================
+FAIL: test_W16_01 (test_w16.WorkflowW16Tests) [W16-01-b-cancel]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 500, in test_W16_01
+    self.fail(f"RED: терминальная отмена не зафиксирована: {finishes!r}")
+AssertionError: RED: терминальная отмена не зафиксирована: [{'kind': 'finish', 'runId': 'w16-cancel', 'caseKey': 'test/fixtures/workflow-plan-stand/w16/cancel-case.test.mjs\x00[W16-CANCEL-1] cancelled\x00W16-CANCEL-1\x00default\x00unit\x001', 'caseId': 'W16-CANCEL-1', 'level': 'unit', 'outcome': 'FAIL', 'elapsedMs': 5072, 'timestamp': '2026-12-25T16:57:18.997Z', 'total': 1, 'started': 1, 'finished': 1, 'remaining': 0}]
+
+======================================================================
+FAIL: test_W16_01 (test_w16.WorkflowW16Tests) [W16-01-b-exit-no-pass]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 572, in test_W16_01
+    self.fail(
+AssertionError: RED: exit 0 без терминального PASS кейса должен отклоняться; продукт записал PASS при exit CLI 0: [{'kind': 'finish', 'runId': 'w16-no-pass', 'caseKey': 'test/fixtures/workflow-plan-stand/w16/exit-zero-no-pass.test.mjs\x00[W16-NOPASS] declared no run\x00W16-NOPASS\x00default\x00unit\x001', 'caseId': 'W16-NOPASS', 'level': 'unit', 'outcome': 'PASS', 'elapsedMs': 47, 'timestamp': '2026-12-25T16:57:21.615Z', 'total': 1, 'started': 1, 'finished': 1, 'remaining': 0}]
+
+======================================================================
+FAIL: test_W16_01 (test_w16.WorkflowW16Tests) [W16-01-c-slow-bypass]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 808, in test_W16_01
+    self.fail("RED: slow/planEnv обошёл падающее тело")
+AssertionError: RED: slow/planEnv обошёл падающее тело
+
+======================================================================
+FAIL: test_W16_02 (test_w16.WorkflowW16Tests) [W16-02-a]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 888, in test_W16_02
+    self.assertEqual(resp_a.get("status"), "BLOCKED")
+AssertionError: 'FAILED' != 'BLOCKED'
+- FAILED
++ BLOCKED
+
+
+======================================================================
+FAIL: test_W16_02 (test_w16.WorkflowW16Tests) [W16-02-c-timeout-recovery]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 1003, in test_W16_02
+    self.assertEqual(hung.get("reason"), "test_external_timeout")
+AssertionError: 'test_failed' != 'test_external_timeout'
+- test_failed
++ test_external_timeout
+
+
+======================================================================
+FAIL: test_W16_02_repeat_clean_stand (test_w16.WorkflowW16Tests) [W16-02-a]
+Второй проход W16-02 на чистом стенде со свежими ID (отдельно от P(16)).
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 888, in test_W16_02
+    self.assertEqual(resp_a.get("status"), "BLOCKED")
+AssertionError: 'FAILED' != 'BLOCKED'
+- FAILED
++ BLOCKED
+
+
+======================================================================
+FAIL: test_W16_02_repeat_clean_stand (test_w16.WorkflowW16Tests) [W16-02-c-timeout-recovery]
+Второй проход W16-02 на чистом стенде со свежими ID (отдельно от P(16)).
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 1003, in test_W16_02
+    self.assertEqual(hung.get("reason"), "test_external_timeout")
+AssertionError: 'test_failed' != 'test_external_timeout'
+- test_failed
++ test_external_timeout
+
+
+----------------------------------------------------------------------
+Ran 5 tests in 158.753s
+
+FAILED (failures=9)

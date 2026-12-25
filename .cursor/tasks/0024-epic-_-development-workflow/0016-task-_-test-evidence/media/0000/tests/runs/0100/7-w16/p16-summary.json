@@ -1,0 +1,16 @@
+{
+  "profile": "P(16)",
+  "launch": 2,
+  "attempt": 1,
+  "review": 7,
+  "command": "python3 -B -m unittest discover -s .cursor/scripts/tests -p 'test_w16.py' -v",
+  "timeoutSec": 600,
+  "exitCode": 1,
+  "seconds": 110,
+  "timedOut": false,
+  "testsRun": 8,
+  "failures": 29,
+  "errors": 0,
+  "contractRed": true,
+  "log": "media/0000/tests/runs/0100/7-w16/p16.log"
+}

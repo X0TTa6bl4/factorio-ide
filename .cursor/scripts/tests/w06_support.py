@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from contextlib import contextmanager
 import json
 import os
 import re
@@ -15,6 +16,7 @@ from typing import Any
 from w01_support import (
     REPO_ROOT,
     WORKFLOW_PY,
+    assert_exit_matches_status,
     assert_response_envelope,
     parse_cli_envelope,
 )
@@ -26,6 +28,140 @@ W06_TASK = Path(__file__).resolve().parents[3] / ".cursor" / "tasks" / "0024-epi
 W06_FIXTURES = W06_TASK / "media" / "0000" / "tests" / "fixtures"
 PLAN_STAND_ROOT = "test/fixtures/workflow-plan-stand"
 W06_CLI_OPS = frozenset({"test"})
+TESTS_CONTAINER_NAME = "f-logic-tests"
+
+
+@contextmanager
+def stand_session(stand_cls: type):
+    """Освободить стенд и Docker-фикстуру после каждого варианта, в том числе при ошибке."""
+    stand = stand_cls()
+    try:
+        yield stand
+    finally:
+        stand.close()
+
+
+def inspect_tests_container_by_name() -> dict[str, Any] | None:
+    try:
+        proc = subprocess.run(
+            ["docker", "inspect", TESTS_CONTAINER_NAME],
+            capture_output=True,
+            text=True,
+            timeout=20,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    if proc.returncode != 0:
+        return None
+    try:
+        payload = json.loads(proc.stdout)
+    except json.JSONDecodeError:
+        return None
+    if not payload:
+        return None
+    info = payload[0]
+    labels = info.get("Config", {}).get("Labels") or {}
+    return {
+        "id": info.get("Id"),
+        "name": TESTS_CONTAINER_NAME,
+        "ownerRunId": labels.get("f-logic.runId"),
+        "ownerLabel": labels.get("f-logic.owner"),
+        "running": info.get("State", {}).get("Running"),
+    }
+
+
+def inspect_tests_container_by_id(container_id: str) -> dict[str, Any] | None:
+    try:
+        proc = subprocess.run(
+            ["docker", "inspect", container_id],
+            capture_output=True,
+            text=True,
+            timeout=20,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    if proc.returncode != 0:
+        return None
+    try:
+        payload = json.loads(proc.stdout)
+    except json.JSONDecodeError:
+        return None
+    if not payload:
+        return None
+    info = payload[0]
+    labels = info.get("Config", {}).get("Labels") or {}
+    return {
+        "id": info.get("Id"),
+        "name": (info.get("Name") or "").lstrip("/") or TESTS_CONTAINER_NAME,
+        "ownerRunId": labels.get("f-logic.runId"),
+        "ownerLabel": labels.get("f-logic.owner"),
+        "running": info.get("State", {}).get("Running"),
+    }
+
+
+def require_free_tests_container_slot(*, context: str) -> None:
+    existing = inspect_tests_container_by_name()
+    if existing:
+        raise AssertionError(
+            f"{context}: подготовка прервана — имя {TESTS_CONTAINER_NAME} занято "
+            f"(id={existing.get('id')!r}, ownerRunId={existing.get('ownerRunId')!r}, "
+            f"owner={existing.get('ownerLabel')!r})"
+        )
+
+
+def start_foreign_tests_container_fixture(
+    owner_run_id: str,
+    *,
+    owner_label: str,
+    context: str,
+) -> dict[str, Any]:
+    require_free_tests_container_slot(context=context)
+    run = subprocess.run(
+        [
+            "docker",
+            "run",
+            "-d",
+            "--name",
+            TESTS_CONTAINER_NAME,
+            "--label",
+            f"f-logic.runId={owner_run_id}",
+            "--label",
+            f"f-logic.owner={owner_label}",
+            "alpine:3.20",
+            "sleep",
+            "3600",
+        ],
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    if run.returncode != 0:
+        raise AssertionError(
+            f"{context}: не удалось поднять {TESTS_CONTAINER_NAME}: {run.stderr or run.stdout}"
+        )
+    after = inspect_tests_container_by_name()
+    if not after or after.get("ownerRunId") != owner_run_id:
+        raise AssertionError(f"{context}: контейнер без ожидаемой метки владельца: {after!r}")
+    return dict(after)
+
+
+def dispose_tests_container_fixture(record: dict[str, Any] | None, *, context: str) -> None:
+    if not record:
+        return
+    container_id = record.get("id")
+    if not isinstance(container_id, str) or not container_id:
+        return
+    expected_run = record.get("ownerRunId")
+    expected_owner = record.get("ownerLabel")
+    current = inspect_tests_container_by_id(container_id)
+    if not current:
+        return
+    if current.get("ownerRunId") != expected_run or current.get("ownerLabel") != expected_owner:
+        return
+    by_name = inspect_tests_container_by_name()
+    if by_name and by_name.get("id") != container_id:
+        return
+    subprocess.run(["docker", "rm", "-f", container_id], capture_output=True, text=True, timeout=30)
 
 _LEVEL_COUNTS = (
     ("unit", 80, "U"),
@@ -101,8 +237,17 @@ def _case_file_body(
 class W06Stand(W04Stand):
     def __init__(self) -> None:
         super().__init__()
+        self.proc_by_request: dict[str, subprocess.CompletedProcess[str]] = {}
+        self._tests_fixture_record: dict[str, Any] | None = None
         self._link_repo_tooling()
         self.materialize_plan_tree()
+
+    def __enter__(self) -> W06Stand:
+        return self
+
+    def __exit__(self, exc_type: object, exc: object, tb: object) -> bool:
+        self.close()
+        return False
 
     def _link_repo_tooling(self) -> None:
         dev_dst = self.root / "dev"
@@ -210,10 +355,13 @@ class W06Stand(W04Stand):
         env: dict[str, str] | None = None,
     ) -> subprocess.CompletedProcess[str]:
         run_env = os.environ.copy()
+        run_env.pop("F_LOGIC_PLAN_FAST", None)
         run_env["F_LOGIC_PLAN_FAST"] = "1"
         run_env["F_LOGIC_WORKSPACE_ROOT"] = str(self.root)
         if env:
             run_env.update(env)
+            if env.get("F_LOGIC_PLAN_FAST") == "":
+                run_env.pop("F_LOGIC_PLAN_FAST", None)
         for rel in (events_rel, results_rel):
             (self.root / rel).parent.mkdir(parents=True, exist_ok=True)
         return subprocess.run(
@@ -254,6 +402,7 @@ class W06Stand(W04Stand):
             timeout=240,
         )
         self.last_proc = proc
+        self.proc_by_request[request_id] = proc
         parsed = parse_cli_envelope(proc.stdout)
         return parsed if parsed else {"schema": 1, "status": "ERROR", "reason": "workflow_cli_failed", "data": {}, "next": []}
 
@@ -279,9 +428,53 @@ class W06Stand(W04Stand):
         calls = data.get("bodyCalls") or {}
         return {str(key): int(value) for key, value in calls.items()}
 
+    def docker_inspect_tests(self) -> dict[str, Any] | None:
+        return inspect_tests_container_by_name()
+
+    def proc_exit(self, request_id: str) -> int:
+        proc = self.proc_by_request.get(request_id)
+        if proc is None:
+            raise AssertionError(f"нет CLI-процесса для request_id={request_id!r}")
+        return proc.returncode
+
+    def close(self) -> None:
+        dispose_tests_container_fixture(self._tests_fixture_record, context="W06Stand.close")
+        self._tests_fixture_record = None
+        super().close()
+
+    def ensure_foreign_tests_container(self, owner_run_id: str) -> dict[str, Any]:
+        record = start_foreign_tests_container_fixture(
+            owner_run_id,
+            owner_label="foreign-stand",
+            context="W06Stand.ensure_foreign_tests_container",
+        )
+        self._tests_fixture_record = record
+        return record
+
 
 def guard_test_cli(response: dict[str, Any], *, variant_id: str) -> None:
     guard_transition_cli(response, variant_id=variant_id, op="test")
+
+
+def assert_test_cli(
+    stand: W06Stand,
+    response: dict[str, Any],
+    *,
+    variant_id: str,
+    request_id: str | None = None,
+    exit_code: int | None = None,
+) -> None:
+    guard_test_cli(response, variant_id=variant_id)
+    assert_response_envelope(response)
+    code = exit_code
+    if code is None:
+        if request_id:
+            code = stand.proc_exit(request_id)
+        elif stand.last_proc is not None:
+            code = stand.last_proc.returncode
+    if code is None:
+        raise AssertionError(f"{variant_id}: нет процесса CLI test")
+    assert_exit_matches_status(response, code)
 
 
 def mutate_plan_field(plan: dict[str, Any], field: str, value: Any) -> dict[str, Any]:

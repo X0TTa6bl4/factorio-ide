@@ -1,0 +1,20 @@
+test_reject_incomplete_outcomes (__main__.OutcomeProbe) ... {"request": {"schema": 1, "actor": "executor", "epic": "9001", "task": "0016", "requestId": "b2-original", "expectedSeq": 4, "payload": {"selectionId": "SEL-W16-01", "phase": "TESTS", "scope": "step", "eventsPath": ".cursor/tmp/b2-original.jsonl", "resultsPath": ".cursor/tmp/b2-original.json", "runId": "b2-original"}}, "status": "OK", "reason": "test_completed", "exit": 0, "activeStep": "0100", "seqBefore": 4, "seqAfter": 4, "journalUnchanged": true, "markers": ["W16-M1-A.marker", "W16-M1-B.marker"], "eventsWritten": true, "resultsWritten": true}
+no-result step-complete BLOCKED step_evidence_invalid ['outcome_keys_mismatch'] 4 seq 4
+no-result submit BLOCKED repair_evidence ['outcome_keys_mismatch'] 4 seq 4
+no-terminal step-complete BLOCKED step_evidence_invalid ['terminal_not_pass'] 4 seq 4
+no-terminal submit BLOCKED repair_evidence ['terminal_not_pass'] 4 seq 4
+no-finish-outcome step-complete BLOCKED step_evidence_invalid ['event_outcome:None'] 4 seq 4
+no-finish-outcome submit BLOCKED repair_evidence ['event_outcome:None'] 4 seq 4
+CANCELLED step-complete BLOCKED step_evidence_invalid ['event_outcome:CANCELLED'] 4 seq 4
+CANCELLED submit BLOCKED repair_evidence ['event_outcome:CANCELLED'] 4 seq 4
+MISSING step-complete BLOCKED step_evidence_invalid ['event_outcome:MISSING'] 4 seq 4
+MISSING submit BLOCKED repair_evidence ['event_outcome:MISSING'] 4 seq 4
+restored step-complete OK accepted None 0 seq 5
+restored submit OK submitted None 0 seq 6
+{"serverBefore": null, "serverAfter": null}
+ok
+
+----------------------------------------------------------------------
+Ran 1 test in 2.997s
+
+OK

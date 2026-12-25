@@ -1,0 +1,18 @@
+{
+  "profile": "P(07)",
+  "launch": 1,
+  "attempt": 4,
+  "command": "python3 -B -m unittest discover -s .cursor/scripts/tests -p 'test_w07.py' -v",
+  "timeoutSec": 600,
+  "exitCode": 1,
+  "seconds": 7.552,
+  "timedOut": false,
+  "testsRun": 6,
+  "failures": 1,
+  "errors": 0,
+  "failedSubtests": [
+    "W07-02-a"
+  ],
+  "log": "media/0000/tests/runs/0100/4-w16-r3/p07.log",
+  "contractRed": true
+}

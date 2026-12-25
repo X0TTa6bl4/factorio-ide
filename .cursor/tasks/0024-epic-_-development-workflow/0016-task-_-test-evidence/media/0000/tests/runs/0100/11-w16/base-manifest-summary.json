@@ -1,0 +1,19 @@
+{
+  "command": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    ".cursor/scripts/tests",
+    "-p",
+    "test_manifest.py",
+    "-v"
+  ],
+  "limitSec": 180,
+  "elapsedSec": 3.617,
+  "exitCode": 0,
+  "ranLine": "Ran 13 tests in 3.580s",
+  "timedOut": false
+}

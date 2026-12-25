@@ -99,6 +99,61 @@ class WorkflowTest(unittest.TestCase):
         return self.queue("new-launch", "--after-review", str(after),
                           "--reason", "Пользователь поручил новый запуск", *args, error=error)
 
+    def test_owner_return_from_implementation_after_exhausted_tests_pass(self):
+        for i in range(1, 6):
+            self.refuse(expected="composer-2.5" if i <= 3 else "grok",
+                        review=i, attempt=i, launch=1)
+        self.accept_tests()
+        old = self.cwd / self.media / "0000/tests/manifest.json"
+        saved = old.read_bytes()
+        flags = ["--return-from-implementation", "1", "--issue", "F1", "--owner-approved"]
+        self.stage = "TESTS"
+        self.restart(6, *flags, error=True)  # no implementation refusal
+        self.stage = "IMPLEMENTATION"
+        self.refuse(expected="composer-2.5", review=1, attempt=1, launch=1)
+        self.stage = "TESTS"
+        before = self.queue("state")
+        for opts in ([], flags[:-1], [*flags[:3], "unknown", flags[-1]],
+                     [flags[0], "2", *flags[2:]]):
+            self.restart(6, *opts, error=True)
+        self.write("test/input", "changed")
+        self.restart(6, *flags, error=True)
+        self.write("test/input", "a")
+        self.assertEqual(before, self.queue("state"))
+        result = self.restart(6, *flags)
+        self.assertEqual(result, self.restart(6, *flags))
+        self.assertEqual(result["previous_open_issues"], ["F1"])
+        self.assertEqual(self.queue("state")["history"], before["history"])
+        self.stage = "IMPLEMENTATION"
+        self.queue("reserve", error=True)
+        self.stage = "TESTS"
+        self.reserve()
+        self.assertEqual((self.plan["launch"], self.plan["attempt"], self.number), (2, 1, 7))
+        self.queue("register", "--model", "composer-2.5", "--agent", "fresh-worker")
+        self.write("test/input", "corrected")
+        self.report(version=self.manifest("preview"))
+        self.queue("record", "--reviewer", "independent", error=True)
+        self.queue("record", "--reviewer", "fresh-reviewer")
+        self.manifest("save")
+        self.assertEqual(old.read_bytes(), saved)
+        self.assertTrue(old.with_name("manifest-launch-02.json").exists())
+        self.stage = "IMPLEMENTATION"
+        self.reserve()
+        self.assertEqual((self.plan["launch"], self.plan["attempt"], self.number), (1, 2, 2))
+        self.queue("register", "--agent", "worker-1-composer-2.5", "--model", "composer-2.5",
+                   "--green", self.evidence())
+        self.report()
+        self.queue("record", "--reviewer", "fresh-reviewer")
+        self.queue("close")
+
+    def test_return_without_exhaustion_uses_reopen(self):
+        self.accept_tests()
+        self.refuse(expected="composer-2.5", review=1, attempt=1, launch=1)
+        self.stage = "TESTS"
+        self.restart(1, "--return-from-implementation", "1", "--issue", "F1",
+                     "--owner-approved", error=True)
+        self.assertEqual(self.queue("reserve", "--reopen")["attempt"], 2)
+
     def test_fresh_launch_after_six_keeps_audit_and_has_its_own_six(self):
         key = f"{self.task.name}:TESTS"
         for i in range(1, 7):
@@ -383,6 +438,27 @@ class WorkflowTest(unittest.TestCase):
         self.assertIn("status: done", text)
         self.assertIn("grok-0000-implementation-01.md", text)
 
+    def test_pending_pass_requires_matching_green_and_unchanged_report(self):
+        self.accept_tests()
+        self.reserve()
+        self.register()
+        proof = self.evidence()
+        self.report()
+        args = ("--agent", "dev", "--model", self.plan["executor"], "--green", proof)
+        info = json.loads((self.cwd / proof).read_text())
+        info.update(stage=self.stage, attempt=1, manifestSha256=self.plan["manifest"])
+        for bad in (dict(attempt=2), dict(manifestSha256="other"), dict(stage="TESTS")):
+            self.write(proof, json.dumps({**info, **bad}))
+            self.queue("register", *args, error=True)
+        self.write(proof, json.dumps(info))
+        self.queue("register", *args)
+        self.queue("register", *args, error=True)
+        self.report(False)
+        self.queue("record", "--reviewer", "independent", "--issue", "changed", error=True)
+        self.report()
+        self.queue("record", "--reviewer", "independent")
+        self.queue("close")
+
     def test_separate_fixup_updates_parent_and_links(self):
         root = self.task
         self.task = root.with_name("0101-fix.md")
@@ -432,3 +508,206 @@ class WorkflowTest(unittest.TestCase):
         self.stage = "TESTS"
         self.reserve("--reopen")
         self.assertEqual(self.number, 2)
+
+    def test_strict_epic_task_cli_protocol(self):
+        epic_dir = Path(".cursor/tasks/9999-epic-_-wf-strict-cli")
+        task_dir = epic_dir / "0001-task-_-strict-sample"
+        self.task = task_dir / "0000-strict.md"
+        self.media = task_dir / "media"
+        self.write(epic_dir / "0000-strict-epic.md", "---\ntype: epic\nstatus: in-progress\n---\n# Strict epic\n")
+        self.write(
+            self.task,
+            "---\n"
+            "type: task\n"
+            "status: planned\n"
+            "workflow: STRICT\n"
+            f"parent: ../0000-strict-epic.md\n"
+            "---\n"
+            "# Strict sample\n"
+            "- [ ] [0100](./0100-tests.md)\n",
+        )
+        self.write(task_dir / "0100-tests.md", "---\ntype: subtask\nstatus: planned\nparent: ./0000-strict.md\n---\n# Tests\n")
+        self.write(task_dir / "0200-core.md", "---\ntype: subtask\nstatus: planned\nparent: ./0000-strict.md\n---\n# Core\n")
+        self.write("test/input", "strict-base\n")
+        self.stage = "TESTS"
+        self.reserve()
+        plan = self.plan
+        self.assertTrue(plan.get("executor"), "reserve STRICT без executor")
+        self.cli(
+            "task_queue.py",
+            "register",
+            "--path",
+            str(self.task),
+            "--stage",
+            "TESTS",
+            "--review",
+            str(self.number),
+            "--agent",
+            "short-cut",
+            error=True,
+        )
+        self.register("--model", plan["executor"], "--agent", "executor-a")
+        self.assertEqual(self.queue("state")["active"]["agent"], "executor-a")
+        self.queue(
+            "register",
+            "--model",
+            plan["executor"],
+            "--agent",
+            "executor-b",
+            error=True,
+        )
+        manifest_sha = self.manifest("preview")
+        self.report(passed=False)
+        record_opts = ["--reviewer", "independent", "--manager", "owner", "--reviewer-model", "grok"]
+        refused = self.queue("record", *record_opts, "--issue", "strict-miss")
+        self.assertEqual(refused.get("verdict"), "CHANGES_REQUIRED")
+        receipt_rel = refused["call"]["path"]
+        self.assertTrue((self.cwd / receipt_rel).is_file(), "нет квитанции CHANGES_REQUIRED")
+        self.queue("record", *record_opts, "--issue", "strict-miss", error=True)
+        self.reserve()
+        plan = self.plan
+        self.register("--model", plan["executor"], "--agent", "executor-a")
+        manifest_sha = self.manifest("preview")
+        self.report(version=manifest_sha)
+        self.queue("record", "--manager", "owner", "--reviewer", "owner", "--reviewer-model", "grok", error=True)
+        self.queue("record", *record_opts, "--issue", "strict-miss", error=True)
+        for missing in ("--reviewer", "--manager", "--reviewer-model"):
+            partial = [x for x in record_opts if x != missing]
+            self.queue("record", *partial, error=True)
+        self.queue("register", "--model", plan["executor"], "--agent", "short-cut", error=True)
+        report_path = self.cwd / self.plan["report"]
+        original_report = report_path.read_text()
+        report_path.write_text(original_report.replace("Executor: " + plan["executor"], "Executor: grok"))
+        self.queue("record", *record_opts, error=True)
+        report_path.write_text(original_report)
+        recorded = self.queue("record", *record_opts)
+        pass_receipt = recorded["call"]["path"]
+        self.assertTrue((self.cwd / pass_receipt).is_file(), "нет квитанции PASS")
+        saved_manifest = self.manifest("save")
+        saved_receipt = (self.cwd / pass_receipt).read_bytes()
+        (self.cwd / pass_receipt).unlink()
+        self.cli("test_manifest.py", "check", "--task", str(self.task), error=True)
+        (self.cwd / pass_receipt).write_bytes(saved_receipt)
+        self.assertEqual(saved_manifest, manifest_sha)
+        step0100 = task_dir / "0100-tests.md"
+        self.cli(
+            "task_status.py",
+            "done",
+            "--path",
+            str(step0100),
+            "--stage",
+            "TESTS",
+        )
+        self.stage = "IMPLEMENTATION"
+        self.reserve()
+        green = self.evidence()
+        info = json.loads((self.cwd / green).read_text())
+        info.update(
+            stage="IMPLEMENTATION",
+            attempt=int(self.plan["attempt"]),
+            manifestSha256=self.plan.get("manifest") or saved_manifest,
+        )
+        self.write(green, json.dumps(info))
+        for drop in ("tests", "passed", "log"):
+            bad = dict(info)
+            bad.pop(drop, None)
+            bad_rel = f"{self.media}/0000/implementation/logs/green-bad-{drop}.json"
+            self.write(bad_rel, json.dumps(bad))
+            self.queue(
+                "register",
+                "--model",
+                self.plan["executor"],
+                "--agent",
+                f"impl-bad-{drop}",
+                "--green",
+                bad_rel,
+                error=True,
+            )
+        self.register(
+            "--model",
+            self.plan["executor"],
+            "--agent",
+            "impl-ex",
+            "--green",
+            green,
+        )
+        self.queue(
+            "register",
+            "--model",
+            self.plan["executor"],
+            "--agent",
+            "impl-ex-2",
+            "--green",
+            green,
+            error=True,
+        )
+        self.report()
+        self.queue("record", *record_opts)
+        subprocess.run(["git", "-C", str(self.cwd), "init"], check=True, capture_output=True)
+        subprocess.run(["git", "-C", str(self.cwd), "add", "-A"], check=True, capture_output=True)
+        subprocess.run(
+            ["git", "-C", str(self.cwd), "commit", "-m", "strict-pre-close", "--no-gpg-sign"],
+            check=True,
+            capture_output=True,
+        )
+        pre_close = subprocess.run(
+            ["git", "-C", str(self.cwd), "rev-parse", "HEAD"],
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
+        self.cli(
+            "test_manifest.py",
+            "check-commit",
+            "--task",
+            str(self.task),
+            "--commit",
+            pre_close,
+            error=True,
+        )
+        self.queue("close")
+        text = (self.cwd / self.task).read_text()
+        self.assertIn("status: done", text)
+        subprocess.run(["git", "-C", str(self.cwd), "add", "-A"], check=True, capture_output=True)
+        subprocess.run(
+            ["git", "-C", str(self.cwd), "commit", "-m", "strict-epic-close", "--no-gpg-sign"],
+            check=True,
+            capture_output=True,
+        )
+        commit = subprocess.run(
+            ["git", "-C", str(self.cwd), "rev-parse", "HEAD"],
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
+        check_out = self.cli(
+            "test_manifest.py",
+            "check-commit",
+            "--task",
+            str(self.task),
+            "--commit",
+            commit,
+        )
+        self.assertIn("historical_ok", check_out)
+        self.write("test/input", "strict-changed\n")
+        subprocess.run(["git", "-C", str(self.cwd), "add", "-A"], check=True, capture_output=True)
+        subprocess.run(
+            ["git", "-C", str(self.cwd), "commit", "-m", "strict-changed-inputs", "--no-gpg-sign"],
+            check=True,
+            capture_output=True,
+        )
+        changed = subprocess.run(
+            ["git", "-C", str(self.cwd), "rev-parse", "HEAD"],
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
+        self.cli(
+            "test_manifest.py",
+            "check-commit",
+            "--task",
+            str(self.task),
+            "--commit",
+            changed,
+            error=True,
+        )

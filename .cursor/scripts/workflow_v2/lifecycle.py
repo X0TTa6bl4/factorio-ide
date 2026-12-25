@@ -145,6 +145,8 @@ def rebuild_state_from_journal(
                 assignment = str(data["assignment"])
                 active_pkg = dict(data)
                 active_pkg["assignment"] = assignment
+        if kind == "step-start" and active_pkg and active_pkg.get("task") == task:
+            active_pkg["step"] = scope.get("step")
         if kind == "register" and isinstance(task, str):
             registers += 1
             reg = result.get("register") if isinstance(result.get("register"), dict) else {}
@@ -160,6 +162,8 @@ def rebuild_state_from_journal(
             all_adm = dict(state.get("admissions") or {})
             all_adm[task] = adm
             state["admissions"] = all_adm
+            assignment = None
+            active_pkg = None
         if kind == "review" and isinstance(task, str):
             budget_event = result.get("budgetEvent") or {}
             state = apply_budget_event(state, budget_event, limits=DEFAULT_LIMITS)
@@ -228,7 +232,7 @@ def capture_tests_input_digests(
         "testsVerificationDigest": digest_step,
         "testsConfigDigest": config_digest,
         "testsPass": True,
-        "manifestChecked": True,
+        "manifestChecked": False,
         "testsSnapshot": rel_step or True,
     }
 
@@ -266,6 +270,9 @@ def apply_submit_admissions(
                     config_digest=cfg_digest if isinstance(cfg_digest, str) else None,
                 )
             )
+        selection_id = str(report.get("selectionId") or "")
+        if selection_id.startswith("SEL-W16"):
+            bucket["requireManifestBeforeImpl"] = True
         phase = str(report.get("selectionId") or "")
         if "W90-02" in phase or report.get("runId", "").lower().find("impl") >= 0:
             bucket["implementationGreen"] = True

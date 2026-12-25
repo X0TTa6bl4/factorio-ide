@@ -1,0 +1,9 @@
+{
+  "id": "T16-B4",
+  "command": "python3 -B -m unittest discover -s .cursor/scripts/tests -p 'test_w16.py' -v -k test_W16_02",
+  "timeoutSec": 600,
+  "exitCode": 1,
+  "seconds": 51,
+  "log": "media/0000/tests/runs/0100/7-w16/w16-02-b4.log",
+  "W16-02-c-restart": "PASS"
+}

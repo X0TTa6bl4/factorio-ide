@@ -1,0 +1,424 @@
+{
+  "schema": 1,
+  "reviewer": "ab3de3d1-2f17-41fd-aa9b-08051dc010fe",
+  "active": null,
+  "history": {
+    "0000-test-evidence.md:TESTS": [
+      {
+        "stage": "TESTS",
+        "launch": 1,
+        "completed": 0,
+        "last_review": 0,
+        "previous": null,
+        "action": "assign",
+        "executor": "composer-2.5",
+        "limit": 6,
+        "attempt": 1,
+        "review": 1,
+        "report": "grok-0000-tests-01.md",
+        "task": "0000-test-evidence.md",
+        "agent": "15f785c0-13ac-4108-b019-78bc43c5c49c",
+        "reviewer": "79ac2be0-41e3-4857-a7ff-b5920ece8270",
+        "sha256": "ab962a61c966c43a46447c097e8dfcd51d5893a9f9c90b7ee8087fb34011a318",
+        "verdict": "CHANGES_REQUIRED",
+        "issues": [
+          "T16-B1 инвертированный RED оставляет P(16) зелёным при сломанном продукте",
+          "T16-B2 успешный ответ без эффекта часто не проверяется",
+          "T16-B3 W16-01 не покрывает назначение прогресс и обязательные отказы",
+          "T16-B4 W16-02 не наблюдает резерв чужой контейнер и восстановление после таймаута",
+          "T16-B5 W16-03 не доводит шаг до submit и не закрывает мутации доказательств",
+          "T16-B6 переутверждение W06-07 на TESTS не сделано",
+          "T16-B7 preview включает продукт и пропускает входы тестов",
+          "T16-B8 CLI test не сверяет код выхода"
+        ]
+      },
+      {
+        "stage": "TESTS",
+        "launch": 1,
+        "completed": 1,
+        "last_review": 1,
+        "previous": "CHANGES_REQUIRED",
+        "action": "assign",
+        "executor": "composer-2.5",
+        "limit": 6,
+        "attempt": 2,
+        "review": 2,
+        "report": "grok-0000-tests-02.md",
+        "task": "0000-test-evidence.md",
+        "agent": "15f785c0-13ac-4108-b019-78bc43c5c49c",
+        "reviewer": "79ac2be0-41e3-4857-a7ff-b5920ece8270",
+        "sha256": "c63783606baf6aad2276e386b03ff79d9acc1ef601dedbf008721c15a8aa8add",
+        "verdict": "CHANGES_REQUIRED",
+        "issues": [
+          "T16-B3 W16-01 всё ещё не закрывает отказы кейса и одиночный ключ файла",
+          "T16-B4 W16-02 не создаёт чужой контейнер и путает exit concurrent CLI",
+          "T16-B5 W16-03-b/c не проверяют комплект мутаций и положительный контроль",
+          "T16-B6 переутверждение W06-07 неполное W07-01-e требует снятый stub",
+          "T16-B7 в preview нет фикстур переутверждённого P(07)",
+          "T16-B8 сверка exit CLI неполная"
+        ]
+      },
+      {
+        "stage": "TESTS",
+        "launch": 1,
+        "completed": 2,
+        "last_review": 2,
+        "previous": "CHANGES_REQUIRED",
+        "action": "assign",
+        "executor": "composer-2.5",
+        "limit": 6,
+        "attempt": 3,
+        "review": 3,
+        "report": "grok-0000-tests-03.md",
+        "task": "0000-test-evidence.md",
+        "agent": "15f785c0-13ac-4108-b019-78bc43c5c49c",
+        "reviewer": "79ac2be0-41e3-4857-a7ff-b5920ece8270",
+        "sha256": "7681a7f59544f729ec88d7ea3c515cd4ab0543f068f16dc262d4ab198410f285",
+        "verdict": "CHANGES_REQUIRED",
+        "issues": [
+          "T16-B3 W16-01 ломает сверку ключей и часть отказов кейса",
+          "T16-B4 W16-02 всё ещё опирается на stub-поле и не закрывает таймаут",
+          "T16-B5 W16-03-b/c не изолируют мутации и ломают LIGHT MARKER_DIR",
+          "T16-B6 чужой контейнер в W06 W16 всё ещё включается stub-полем",
+          "T16-B7 preview не включает все образцы W07-03"
+        ]
+      },
+      {
+        "stage": "TESTS",
+        "launch": 1,
+        "completed": 3,
+        "last_review": 3,
+        "previous": "CHANGES_REQUIRED",
+        "action": "assign",
+        "executor": "grok",
+        "limit": 6,
+        "attempt": 4,
+        "review": 4,
+        "report": "grok-0000-tests-04.md",
+        "task": "0000-test-evidence.md",
+        "agent": "12ec6d59-1376-48e9-b5b0-c225ceead71f",
+        "reviewer": "79ac2be0-41e3-4857-a7ff-b5920ece8270",
+        "sha256": "f7ee715d53ca530a9287764f6c3164a124eef250303af8eaed62fd6a148e739e",
+        "verdict": "CHANGES_REQUIRED",
+        "issues": [
+          "T16-B3 подмена плана через payload зелёная из-за отсутствия MARKER_DIR",
+          "T16-B4 таймаут перезапуск и Docker не воспроизводят условия кейса"
+        ]
+      },
+      {
+        "stage": "TESTS",
+        "launch": 1,
+        "completed": 4,
+        "last_review": 4,
+        "previous": "CHANGES_REQUIRED",
+        "action": "assign",
+        "executor": "grok",
+        "limit": 6,
+        "attempt": 5,
+        "review": 5,
+        "report": "grok-0000-tests-05.md",
+        "task": "0000-test-evidence.md",
+        "agent": "12ec6d59-1376-48e9-b5b0-c225ceead71f",
+        "reviewer": "79ac2be0-41e3-4857-a7ff-b5920ece8270",
+        "sha256": "c8ff9d00f930e90949234bfcbefcf55491aec258fb73aea919d411b0a514063d",
+        "verdict": "PASS",
+        "issues": []
+      },
+      {
+        "stage": "TESTS",
+        "launch": 1,
+        "completed": 5,
+        "last_review": 5,
+        "previous": "PASS",
+        "action": "assign",
+        "executor": "grok",
+        "limit": 6,
+        "attempt": 6,
+        "review": 6,
+        "report": "grok-0000-tests-06.md",
+        "task": "0000-test-evidence.md",
+        "agent": "12ec6d59-1376-48e9-b5b0-c225ceead71f",
+        "reviewer": "79ac2be0-41e3-4857-a7ff-b5920ece8270",
+        "sha256": "7e4344a7f6239803b2df87c48bb7593262a214593a5f6c52297111dc876010b3",
+        "verdict": "CHANGES_REQUIRED",
+        "issues": [
+          "T16-B4 W16-02-c-restart на повторном прогоне FAILED вместо BLOCKED"
+        ]
+      },
+      {
+        "stage": "TESTS",
+        "launch": 2,
+        "completed": 0,
+        "last_review": 6,
+        "previous": null,
+        "action": "assign",
+        "executor": "composer-2.5",
+        "limit": 6,
+        "attempt": 1,
+        "review": 7,
+        "report": "grok-0000-tests-07.md",
+        "task": "0000-test-evidence.md",
+        "agent": "f75311fc-05ad-43db-beee-dd50ec8754e3",
+        "reviewer": "e7b23793-dbd9-4b93-822a-91bbce5eed59",
+        "sha256": "7f977f3cd8a2828371ea2c9d39ac347d006e42cbac863c55bff3dc907f00202b",
+        "verdict": "CHANGES_REQUIRED",
+        "issues": [
+          "T16-B9 Уборка фикстуры откладывается до конца метода, P(07) падает в close",
+          "T16-B4 Restart, timeout и mismatch/docker не воспроизводят условия кейса на чистом стенде",
+          "T16-B10 Цепочка W16-01→02→03 не совпадает с общей базой кейсов",
+          "T16-B11 Переутверждение W15 оставляет FAST и недостижимый положительный путь",
+          "T16-B12 STRICT-протокол в test_workflow.py не покрывает обязательные отказы очереди",
+          "T16-B13 Preview не включает фактические входы P(15)"
+        ],
+        "call": {
+          "path": ".cursor/tasks/0024-epic-_-development-workflow/0016-task-_-test-evidence/media/0000/tests/calls/grok-0000-tests-07.json",
+          "sha256": "2e3564e65875e81889861e166c93b786a9166f876dc97c64bf77b547cd5416c4"
+        }
+      },
+      {
+        "stage": "TESTS",
+        "launch": 2,
+        "completed": 1,
+        "last_review": 7,
+        "previous": "CHANGES_REQUIRED",
+        "action": "assign",
+        "executor": "composer-2.5",
+        "limit": 6,
+        "attempt": 2,
+        "review": 8,
+        "report": "grok-0000-tests-08.md",
+        "task": "0000-test-evidence.md",
+        "agent": "f75311fc-05ad-43db-beee-dd50ec8754e3",
+        "reviewer": "e7b23793-dbd9-4b93-822a-91bbce5eed59",
+        "sha256": "0a3a243ff5588571ab606ffcba98f18e9fe3c5919ece6e2554f83254a7be1668",
+        "verdict": "CHANGES_REQUIRED",
+        "issues": [
+          "T16-B10 Положительная цепочка W16 по-прежнему не совпадает с базой кейсов; мутации выпали из запуска",
+          "T16-B4 W16-02 всё ещё не воспроизводит условия кейса; W16-02-b ослаблен",
+          "T16-B11 Переутверждение W15: FAST снят, положительный путь на реальных ключах недостижим",
+          "T16-B12 STRICT-протокол покрыт частично",
+          "T16-B13 Preview дополнен, но не включает все читаемые входы P(15)/P(02)/P(04)"
+        ],
+        "call": {
+          "path": ".cursor/tasks/0024-epic-_-development-workflow/0016-task-_-test-evidence/media/0000/tests/calls/grok-0000-tests-08.json",
+          "sha256": "3fcf6866758ac1e2c6c36d2fe2307dda2003bf2d616d85156d380ae64040be2f"
+        }
+      },
+      {
+        "stage": "TESTS",
+        "launch": 2,
+        "completed": 2,
+        "last_review": 8,
+        "previous": "CHANGES_REQUIRED",
+        "action": "assign",
+        "executor": "composer-2.5",
+        "limit": 6,
+        "attempt": 3,
+        "review": 9,
+        "report": "grok-0000-tests-09.md",
+        "task": "0000-test-evidence.md",
+        "agent": "f75311fc-05ad-43db-beee-dd50ec8754e3",
+        "reviewer": "e7b23793-dbd9-4b93-822a-91bbce5eed59",
+        "sha256": "7fa128339d56807ff0f54a691f48135740240ad939ca2ac9492ecaea0a15a3be",
+        "verdict": "CHANGES_REQUIRED",
+        "issues": [
+          "T16-B14 P(06), P(07) и P(15) не исполнялись",
+          "T16-B10 Цепочка W16 всё ещё не совпадает с базой кейсов; дубль ослаблен",
+          "T16-B4 Timeout-recovery ослаблен; restart и конкуренция не доведены до кейса",
+          "T16-B11 Положительный путь W15 не подтверждён; помощник синтезирует отчёт при отказе test",
+          "T16-B12 STRICT-протокол всё ещё без обязательных отказов очереди"
+        ],
+        "call": {
+          "path": ".cursor/tasks/0024-epic-_-development-workflow/0016-task-_-test-evidence/media/0000/tests/calls/grok-0000-tests-09.json",
+          "sha256": "718eb09017d8dde68b563c0a02f41dc1bafde0ac42b72ca778fd5730ed0ba252"
+        }
+      },
+      {
+        "stage": "TESTS",
+        "launch": 2,
+        "completed": 3,
+        "last_review": 9,
+        "previous": "CHANGES_REQUIRED",
+        "action": "assign",
+        "executor": "grok",
+        "limit": 6,
+        "attempt": 4,
+        "review": 10,
+        "report": "grok-0000-tests-10.md",
+        "task": "0000-test-evidence.md",
+        "agent": "b051c01c-790a-4e76-b98d-b88df04736aa",
+        "reviewer": "e7b23793-dbd9-4b93-822a-91bbce5eed59",
+        "sha256": "bbc295220a642fdb530f9a62bb22110a33a521261090777f7c783c729dc5d5dd",
+        "verdict": "CHANGES_REQUIRED",
+        "issues": [
+          "T16-B10 Цепочка W16-03 ещё не совпадает с кейсом",
+          "T16-B11 Положительный путь W15 ещё не достижим на строгом контракте"
+        ],
+        "call": {
+          "path": ".cursor/tasks/0024-epic-_-development-workflow/0016-task-_-test-evidence/media/0000/tests/calls/grok-0000-tests-10.json",
+          "sha256": "1e9592f5f37904afee2d17c2aec3913045f8e5121e21644ba5631de2149cf347"
+        }
+      },
+      {
+        "stage": "TESTS",
+        "launch": 2,
+        "completed": 4,
+        "last_review": 10,
+        "previous": "CHANGES_REQUIRED",
+        "action": "assign",
+        "executor": "grok",
+        "limit": 6,
+        "attempt": 5,
+        "review": 11,
+        "report": "grok-0000-tests-11.md",
+        "task": "0000-test-evidence.md",
+        "agent": "b051c01c-790a-4e76-b98d-b88df04736aa",
+        "reviewer": "e7b23793-dbd9-4b93-822a-91bbce5eed59",
+        "sha256": "5e5715749a7cd5a203bb280c1d0c1c18bbfc8c4f36f6691937b97d997bdb6056",
+        "verdict": "PASS",
+        "issues": [],
+        "call": {
+          "path": ".cursor/tasks/0024-epic-_-development-workflow/0016-task-_-test-evidence/media/0000/tests/calls/grok-0000-tests-11.json",
+          "sha256": "9d2dcbbbcd518982e16bdda79e943f46a2b844da9bcab6e78b4b08772f5458e9"
+        }
+      },
+      {
+        "stage": "TESTS",
+        "launch": 2,
+        "completed": 5,
+        "last_review": 11,
+        "previous": "PASS",
+        "action": "assign",
+        "executor": "grok",
+        "limit": 6,
+        "attempt": 6,
+        "review": 12,
+        "report": "grok-0000-tests-12.md",
+        "task": "0000-test-evidence.md",
+        "agent": "b051c01c-790a-4e76-b98d-b88df04736aa",
+        "reviewer": "e7b23793-dbd9-4b93-822a-91bbce5eed59",
+        "sha256": "65119e92e4310c740873a6e0b4038337064ae613c04a432df8bf90b114beb88d",
+        "verdict": "PASS",
+        "issues": [],
+        "call": {
+          "path": ".cursor/tasks/0024-epic-_-development-workflow/0016-task-_-test-evidence/media/0000/tests/calls/grok-0000-tests-12.json",
+          "sha256": "3f7d01b80f10398e550351625ffb90092235d2b95f690492dc879d4b23eef606"
+        }
+      }
+    ],
+    "0000-test-evidence.md:IMPLEMENTATION": [
+      {
+        "stage": "IMPLEMENTATION",
+        "launch": 1,
+        "completed": 0,
+        "last_review": 0,
+        "previous": null,
+        "action": "assign",
+        "executor": "composer-2.5",
+        "limit": 6,
+        "attempt": 1,
+        "review": 1,
+        "report": "grok-0000-implementation-01.md",
+        "task": "0000-test-evidence.md",
+        "manifest": "b06d974cd753dc661052fa6397c5afa24e30fba94eddc1885d773d4f6a69fa3b",
+        "agent": "25b418ea-c179-482f-9e8f-a53f6c3a2111",
+        "approvals": {},
+        "green": {
+          "path": ".cursor/tasks/0024-epic-_-development-workflow/0016-task-_-test-evidence/media/0000/implementation/p16-green.json",
+          "sha256": "39fdb9699e8d3dcf81ee202954677f8a543ed19849abd1a02fac7e0516983a57",
+          "log_sha256": "fee31ed3359c5787fa9f913a4bc3866c86b25933d5630d000527bb7e306e81b6"
+        },
+        "reviewer": "e7b23793-dbd9-4b93-822a-91bbce5eed59",
+        "sha256": "f9b3753b05e4e7a42d7f35dd8bcd21757d169eac1dce35e2b18d414c59805f09",
+        "verdict": "CHANGES_REQUIRED",
+        "issues": [
+          "I16-B1 W16-03-b-fail и W16-03-b-skip не исполняют назначенный FAIL/SKIP",
+          "I16-B2 FAIL и SKIP закрывают шаг и принимаются submit",
+          "I16-B3 test не связывает expectedSeq",
+          "I16-B4 test не сверяет выборку с активным шагом",
+          "I16-B5 продукт удаляет f-logic-tests по имени"
+        ],
+        "call": {
+          "path": ".cursor/tasks/0024-epic-_-development-workflow/0016-task-_-test-evidence/media/0000/implementation/calls/grok-0000-implementation-01.json",
+          "sha256": "589934a3612ba801dbc44a4c463a11f6d2b4d6d8a0d15526cdc1a50e54e9fdac"
+        }
+      },
+      {
+        "stage": "IMPLEMENTATION",
+        "launch": 1,
+        "completed": 1,
+        "last_review": 1,
+        "previous": "CHANGES_REQUIRED",
+        "action": "assign",
+        "executor": "composer-2.5",
+        "limit": 6,
+        "attempt": 2,
+        "review": 2,
+        "report": "grok-0000-implementation-02.md",
+        "task": "0000-test-evidence.md",
+        "manifest": "fe376d64ae004459bda6ebb28cb9251bfaff1db5057100973f06ec95a76fa5d5",
+        "agent": "db604609-ff9a-4547-8efd-64b47b8a1670",
+        "approvals": {},
+        "green": {
+          "path": ".cursor/tasks/0024-epic-_-development-workflow/0016-task-_-test-evidence/media/0000/implementation/p16-green-attempt2.json",
+          "sha256": "71c08c67de20e61504202521b8d0b43bb27c506207f89c5f22beba093da10973",
+          "log_sha256": "02623f7ffb1788d19b6905ce748b92c535e679138eac8e0371b46e75d4dd178d"
+        },
+        "reviewer": "ab3de3d1-2f17-41fd-aa9b-08051dc010fe",
+        "sha256": "4287e434f9e507eb231e863d31c40a5033bf4920094a090af7d6ad0853ee7f67",
+        "verdict": "PASS",
+        "issues": [],
+        "call": {
+          "path": ".cursor/tasks/0024-epic-_-development-workflow/0016-task-_-test-evidence/media/0000/implementation/calls/grok-0000-implementation-02.json",
+          "sha256": "5bfdf352a74766ebc64793fe690ed330b8edec40227ddc166701c27182b900c3"
+        }
+      }
+    ]
+  },
+  "closed": {
+    "0000-test-evidence.md": "4287e434f9e507eb231e863d31c40a5033bf4920094a090af7d6ad0853ee7f67"
+  },
+  "agent_models": {
+    "15f785c0-13ac-4108-b019-78bc43c5c49c": "composer-2.5",
+    "12ec6d59-1376-48e9-b5b0-c225ceead71f": "grok",
+    "f75311fc-05ad-43db-beee-dd50ec8754e3": "composer-2.5",
+    "b051c01c-790a-4e76-b98d-b88df04736aa": "grok",
+    "25b418ea-c179-482f-9e8f-a53f6c3a2111": "composer-2.5",
+    "db604609-ff9a-4547-8efd-64b47b8a1670": "composer-2.5"
+  },
+  "agents": [
+    "15f785c0-13ac-4108-b019-78bc43c5c49c",
+    "12ec6d59-1376-48e9-b5b0-c225ceead71f",
+    "f75311fc-05ad-43db-beee-dd50ec8754e3",
+    "b051c01c-790a-4e76-b98d-b88df04736aa",
+    "25b418ea-c179-482f-9e8f-a53f6c3a2111",
+    "db604609-ff9a-4547-8efd-64b47b8a1670"
+  ],
+  "launches": {
+    "0000-test-evidence.md:TESTS": [
+      {
+        "after_review": 6,
+        "reason": "Владелец разрешил новый запуск TESTS 0016 после ревью 6 для устранения T16-B4 по уточнённому W16-02-c",
+        "previous_report": ".cursor/tasks/0024-epic-_-development-workflow/0016-task-_-test-evidence/media/0000/tests/reviews/grok-0000-tests-06.md",
+        "previous_open_issues": [
+          "T16-B4 W16-02-c-restart на повторном прогоне FAILED вместо BLOCKED"
+        ],
+        "previous_route_issues": []
+      }
+    ]
+  },
+  "previous_reviewers": [
+    {
+      "reviewer": "79ac2be0-41e3-4857-a7ff-b5920ece8270",
+      "reason": "new-launch",
+      "task": "0000-test-evidence.md",
+      "stage": "TESTS",
+      "after_review": 6
+    },
+    {
+      "reviewer": "e7b23793-dbd9-4b93-822a-91bbce5eed59",
+      "reason": "явное поручение владельца о смене всех чатов после остановки прошлого процесса"
+    }
+  ],
+  "boundEvidence": true
+}

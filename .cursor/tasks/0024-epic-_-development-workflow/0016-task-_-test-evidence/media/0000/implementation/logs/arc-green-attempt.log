@@ -1,0 +1,17 @@
+COMMAND: ./dev/f-logic --timeout 120 test test/unit/architecture.test.mjs
+f-logic: лимит запуска 120 с, затем до 10 с на остановку
+✔ продуктовый архитектурный граф отсутствует — NOT_APPLICABLE (1.112292ms)
+✔ ARC-01.02 — Widget→Workspace, транзитивный реэкспорт, запрещённый и разрешённый import() (8.744959ms)
+✔ TC-07 — продуктовый граф без политики V2 даёт FAIL (2.129084ms)
+✔ TC-08 — снятый режим pilot даёт отказ без чтения удалённых страниц (0.285709ms)
+✔ TC-09 — overlayFiles обнаруживает запрещённую зависимость в корректном образце (1.6745ms)
+✔ ARC-01.03 — цикл импортов на изолированном образце (1.944458ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 56.677084
+EXIT: 0 DURATION_SEC: 0 LIMIT: 120

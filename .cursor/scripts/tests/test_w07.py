@@ -14,6 +14,8 @@ import w06_support  # noqa: F401
 from w02_support import STAND_EPIC_DIR
 from w03_support import require_product_content_digest
 from w06_support import case_key, compare_discovery_to_plan
+from w01_support import assert_exit_matches_status
+from w06_support import assert_test_cli
 from w07_support import (
     W07Stand,
     analyze_architecture_sample,
@@ -58,11 +60,10 @@ class WorkflowW07Tests(unittest.TestCase):
             prove = getattr(port, "prove_tdd_red", None)
             if not callable(prove):
                 self.fail("RED: prove_tdd_red не опубликован")
-            stand = W07Stand()
-            self.addCleanup(stand.close)
-            outcome = prove(fixture_root=str(stand.root))
-            if outcome.get("status") != "RED":
-                self.fail(f"ожидался контрактный RED, получено {outcome!r}")
+            with W07Stand() as stand:
+                outcome = prove(fixture_root=str(stand.root))
+                if outcome.get("status") != "RED":
+                    self.fail(f"ожидался контрактный RED, получено {outcome!r}")
 
         with self.case("W07-01-b"):
             run_tdd_paired_control("W07-01-b")
@@ -82,11 +83,11 @@ class WorkflowW07Tests(unittest.TestCase):
             )
 
         with self.case("W07-01-e"):
-            stand = W07Stand()
-            self.addCleanup(stand.close)
-            resp = stand.run_submit_op({"resultPath": "missing.json"}, request_id="w07-01-e")
-            guard_submit_cli(resp, variant_id="W07-01-e")
-            if resp.get("reason") != "unknown_command":
+            with W07Stand() as stand:
+                resp = stand.run_submit_op({"resultPath": "missing.json"}, request_id="w07-01-e")
+                guard_submit_cli(resp, variant_id="W07-01-e")
+                assert_exit_matches_status(resp, stand.last_proc.returncode if stand.last_proc else 5)
+                self.assertEqual(resp.get("reason"), "missing_result")
                 self.assertIn(resp.get("status"), {"BLOCKED", "INVALID", "DENIED"})
 
         with self.case("W07-01-f"):
@@ -97,24 +98,23 @@ class WorkflowW07Tests(unittest.TestCase):
             self.assertNotEqual(mutant, sum(parts))
 
         with self.case("W07-01-x"):
-            stand = W07Stand()
-            self.addCleanup(stand.close)
-            rel = f"{STAND_EPIC_DIR}/media/0000/tests/evidence-task.md"
-            stand.write_text(
-                rel,
-                "---\nstatus: planned\nupdated: 2026-12-24\n---\n\n"
-                "- [ ] [0100](./0100-tests.md)\n",
-            )
-            before = require_product_content_digest(stand, rel, variant_id="W07-01-x-before")
-            text = stand.read_text(rel)
-            stand.write_text(
-                rel,
-                text.replace("status: planned", "status: in-progress").replace(
-                    "updated: 2026-12-24", "updated: 2026-12-25"
-                ),
-            )
-            after = require_product_content_digest(stand, rel, variant_id="W07-01-x-after")
-            self.assertEqual(before, after)
+            with W07Stand() as stand:
+                rel = f"{STAND_EPIC_DIR}/media/0000/tests/evidence-task.md"
+                stand.write_text(
+                    rel,
+                    "---\nstatus: planned\nupdated: 2026-12-24\n---\n\n"
+                    "- [ ] [0100](./0100-tests.md)\n",
+                )
+                before = require_product_content_digest(stand, rel, variant_id="W07-01-x-before")
+                text = stand.read_text(rel)
+                stand.write_text(
+                    rel,
+                    text.replace("status: planned", "status: in-progress").replace(
+                        "updated: 2026-12-24", "updated: 2026-12-25"
+                    ),
+                )
+                after = require_product_content_digest(stand, rel, variant_id="W07-01-x-after")
+                self.assertEqual(before, after)
 
     def test_W07_02(self) -> None:
         plan_rel = f"{STAND_EPIC_DIR}/media/0000/tests/fixtures/plan-ab.json"
@@ -122,96 +122,125 @@ class WorkflowW07Tests(unittest.TestCase):
         results_rel = f"{STAND_EPIC_DIR}/media/0000/tests/runs/w07-ab-results.json"
 
         with self.case("W07-02-a"):
-            stand = W07Stand()
-            self.addCleanup(stand.close)
-            plan = json.loads(stand.read_text(plan_rel))
-            discovered = stand.discover_ab()
-            self.assertEqual([], compare_discovery_to_plan(plan, discovered))
-            proc = stand.run_plan_node(plan_rel, events_rel=events_rel, results_rel=results_rel)
-            self.assertEqual(0, proc.returncode, msg=proc.stderr or proc.stdout)
-            events = stand.read_events(events_rel)
-            report = synthesize_results_report(
-                plan=plan,
-                discovered=discovered,
-                events=events,
-                command="test:plan",
-                run_id="w07-attempt-1",
-                attempt=1,
-                log_path=str(stand.root / results_rel),
-            )
-            self.assertEqual([], compare_multisets(report["assignedKeys"], report["discoveredKeys"], report["finishedKeys"]))
+            with W07Stand() as stand:
+                plan = json.loads(stand.read_text(plan_rel))
+                discovered = stand.discover_ab()
+                self.assertEqual([], compare_discovery_to_plan(plan, discovered))
+                resp = stand.run_test_op(
+                    {
+                        "selectionId": "SEL-AB",
+                        "planPath": plan_rel,
+                        "eventsPath": events_rel,
+                        "resultsPath": results_rel,
+                        "runId": "w07-ab-cli",
+                        "planEnv": {"F_LOGIC_PLAN_FAST": ""},
+                    },
+                    request_id="w07-02-a",
+                )
+                assert_test_cli(stand, resp, variant_id="W07-02-a")
+                self.assertEqual(resp.get("status"), "OK")
+                self.assertEqual(resp.get("reason"), "test_completed")
+                events = stand.read_events(events_rel)
+                report = synthesize_results_report(
+                    plan=plan,
+                    discovered=discovered,
+                    events=events,
+                    command="workflow.test",
+                    run_id="w07-ab-cli",
+                    attempt=1,
+                    log_path=str(stand.root / results_rel),
+                )
+                self.assertEqual([], compare_multisets(report["assignedKeys"], report["discoveredKeys"], report["finishedKeys"]))
 
         with self.case("W07-02-b"):
-            stand = W07Stand()
-            self.addCleanup(stand.close)
-            plan = json.loads(stand.read_text(plan_rel))
-            dup = plan["cases"][0]
-            plan["cases"] = [dup, dup]
-            assigned = sorted(case_key(item) for item in plan["cases"])
-            discovered = sorted(case_key(item) for item in stand.discover_ab())
-            if assigned == discovered:
-                assigned = assigned + ["extra|key"]
-            errors = compare_multisets(assigned, discovered, discovered)
-            self.assertIn("assigned_vs_discovery", errors)
+            with W07Stand() as stand:
+                plan = json.loads(stand.read_text(plan_rel))
+                dup = plan["cases"][0]
+                plan["cases"] = [dup, dup]
+                assigned = sorted(case_key(item) for item in plan["cases"])
+                discovered = sorted(case_key(item) for item in stand.discover_ab())
+                if assigned == discovered:
+                    assigned = assigned + ["extra|key"]
+                errors = compare_multisets(assigned, discovered, discovered)
+                self.assertIn("assigned_vs_discovery", errors)
 
         with self.case("W07-02-c"):
-            stand = W07Stand()
-            self.addCleanup(stand.close)
-            plan = json.loads(stand.read_text(plan_rel))
-            plan["cases"][1]["profile"] = "wrong-profile"
-            bad_rel = f"{STAND_EPIC_DIR}/media/0000/tests/fixtures/plan-ab-bad-profile.json"
-            stand.write_plan(bad_rel, plan)
-            discovered = stand.discover_ab()
-            mismatch = compare_discovery_to_plan(plan, discovered)
-            self.assertTrue(mismatch)
+            with W07Stand() as stand:
+                plan = json.loads(stand.read_text(plan_rel))
+                plan["cases"][1]["profile"] = "wrong-profile"
+                bad_rel = f"{STAND_EPIC_DIR}/media/0000/tests/fixtures/plan-ab-bad-profile.json"
+                stand.write_plan(bad_rel, plan)
+                discovered = stand.discover_ab()
+                mismatch = compare_discovery_to_plan(plan, discovered)
+                self.assertTrue(mismatch)
 
         with self.case("W07-02-x"):
-            stand = W07Stand()
-            self.addCleanup(stand.close)
-            plan = json.loads(stand.read_text(plan_rel))
-            discovered = stand.discover_ab()
-            events_rel_1 = f"{STAND_EPIC_DIR}/media/0000/tests/runs/w07-x-1-events.json"
-            events_rel_3 = f"{STAND_EPIC_DIR}/media/0000/tests/runs/w07-x-3-events.json"
-            stand.run_plan_node(plan_rel, events_rel=events_rel_1, results_rel=results_rel)
-            events_1 = stand.read_events(events_rel_1)
-            report_1 = synthesize_results_report(
-                plan=plan,
-                discovered=discovered,
-                events=events_1,
-                command="P(07)",
-                run_id="run-attempt-1",
-                attempt=1,
-                log_path="log-1.txt",
-            )
-            report_3 = copy.deepcopy(report_1)
-            report_3["runId"] = "run-attempt-3"
-            report_3["attempt"] = 3
-            report_3["command"] = "P(07) tampered"
-            stand.run_plan_node(plan_rel, events_rel=events_rel_3, results_rel=results_rel)
-            events_3 = stand.read_events(events_rel_3)
-            restored = restore_derivable_fields(report_3, events_3)
-            issues = detect_evidence_tamper(report_1, report_3)
-            self.assertTrue(issues)
-            self.assertEqual(
-                sorted(report_1["finishedKeys"]),
-                sorted(restored["finishedKeys"]),
-            )
-            self.assertNotEqual(report_1["runId"], report_3["runId"])
+            with W07Stand() as stand:
+                plan = json.loads(stand.read_text(plan_rel))
+                discovered = stand.discover_ab()
+                events_rel_1 = f"{STAND_EPIC_DIR}/media/0000/tests/runs/w07-x-1-events.json"
+                events_rel_3 = f"{STAND_EPIC_DIR}/media/0000/tests/runs/w07-x-3-events.json"
+                resp_1 = stand.run_test_op(
+                    {
+                        "selectionId": "SEL-AB",
+                        "planPath": plan_rel,
+                        "eventsPath": events_rel_1,
+                        "resultsPath": results_rel,
+                        "runId": "run-attempt-1",
+                        "planEnv": {"F_LOGIC_PLAN_FAST": ""},
+                    },
+                    request_id="w07-02-x-1",
+                )
+                assert_test_cli(stand, resp_1, variant_id="W07-02-x-1", request_id="w07-02-x-1")
+                events_1 = stand.read_events(events_rel_1)
+                report_1 = synthesize_results_report(
+                    plan=plan,
+                    discovered=discovered,
+                    events=events_1,
+                    command="workflow.test",
+                    run_id="run-attempt-1",
+                    attempt=1,
+                    log_path=str(stand.root / results_rel),
+                )
+                report_3 = copy.deepcopy(report_1)
+                report_3["runId"] = "run-attempt-3"
+                report_3["attempt"] = 3
+                report_3["command"] = "workflow.test tampered"
+                resp_3 = stand.run_test_op(
+                    {
+                        "selectionId": "SEL-AB",
+                        "planPath": plan_rel,
+                        "eventsPath": events_rel_3,
+                        "resultsPath": results_rel,
+                        "runId": "run-attempt-3",
+                        "planEnv": {"F_LOGIC_PLAN_FAST": ""},
+                    },
+                    request_id="w07-02-x-3",
+                )
+                assert_test_cli(stand, resp_3, variant_id="W07-02-x-3", request_id="w07-02-x-3")
+                events_3 = stand.read_events(events_rel_3)
+                restored = restore_derivable_fields(report_3, events_3)
+                issues = detect_evidence_tamper(report_1, report_3)
+                self.assertTrue(issues)
+                self.assertEqual(
+                    sorted(report_1["finishedKeys"]),
+                    sorted(restored["finishedKeys"]),
+                )
+                self.assertNotEqual(report_1["runId"], report_3["runId"])
 
     def test_W07_03(self) -> None:
         with self.case("W07-03-a"):
-            stand = W07Stand()
-            self.addCleanup(stand.close)
-            scoped = analyze_import_graph(stand)
-            self.assertEqual(scoped.get("status"), "NOT_APPLICABLE")
-            report = analyze_architecture_sample(
-                stand, "test/fixtures/architecture/samples/pilot-clean"
-            )
-            self.assertTrue(report.get("ok"))
-            matrix = load_fixture("applicability-matrix.json")
-            entry = next(item for item in matrix["modules"] if item["id"] == "M-missing")
-            verdict = evaluate_applicability(entry)
-            self.assertTrue(verdict.startswith("NOT_APPLICABLE"))
+            with W07Stand() as stand:
+                scoped = analyze_import_graph(stand)
+                self.assertEqual(scoped.get("status"), "NOT_APPLICABLE")
+                report = analyze_architecture_sample(
+                    stand, "test/fixtures/architecture/samples/pilot-clean"
+                )
+                self.assertTrue(report.get("ok"))
+                matrix = load_fixture("applicability-matrix.json")
+                entry = next(item for item in matrix["modules"] if item["id"] == "M-missing")
+                verdict = evaluate_applicability(entry)
+                self.assertTrue(verdict.startswith("NOT_APPLICABLE"))
 
         with self.case("W07-03-b"):
             matrix = load_fixture("applicability-matrix.json")
@@ -220,25 +249,23 @@ class WorkflowW07Tests(unittest.TestCase):
             self.assertTrue(verdict.startswith("FAIL"))
 
         with self.case("W07-03-c"):
-            stand = W07Stand()
-            self.addCleanup(stand.close)
-            report = analyze_architecture_sample(
-                stand, "test/fixtures/architecture/samples/widget-workspace"
-            )
-            self.assertFalse(report.get("ok"))
-            self.assertTrue(report.get("violations"))
+            with W07Stand() as stand:
+                report = analyze_architecture_sample(
+                    stand, "test/fixtures/architecture/samples/widget-workspace"
+                )
+                self.assertFalse(report.get("ok"))
+                self.assertTrue(report.get("violations"))
 
         with self.case("W07-03-d"):
-            stand = W07Stand()
-            self.addCleanup(stand.close)
-            for sample_name in ("transitive-reexport", "import-cycle", "allowed-dynamic"):
-                report = analyze_architecture_sample(
-                    stand, f"test/fixtures/architecture/samples/{sample_name}"
-                )
-                if sample_name == "allowed-dynamic":
-                    self.assertTrue(report.get("ok"), report.get("violations"))
-                else:
-                    self.assertFalse(report.get("ok"))
+            with W07Stand() as stand:
+                for sample_name in ("transitive-reexport", "import-cycle", "allowed-dynamic"):
+                    report = analyze_architecture_sample(
+                        stand, f"test/fixtures/architecture/samples/{sample_name}"
+                    )
+                    if sample_name == "allowed-dynamic":
+                        self.assertTrue(report.get("ok"), report.get("violations"))
+                    else:
+                        self.assertFalse(report.get("ok"))
 
         with self.case("W07-03-e"):
             matrix = load_fixture("applicability-matrix.json")
@@ -249,18 +276,17 @@ class WorkflowW07Tests(unittest.TestCase):
             self.assertTrue(evaluate_applicability(unknown, required_levels=["unit"]).startswith("FAIL"))
 
         with self.case("W07-03-x"):
-            stand = W07Stand()
-            self.addCleanup(stand.close)
-            for sample_name, expect_ok in (
-                ("transitive-reexport", False),
-                ("forbidden-dynamic", False),
-                ("allowed-dynamic", True),
-            ):
-                report = analyze_architecture_sample(
-                    stand, f"test/fixtures/architecture/samples/{sample_name}"
-                )
-                self.assertEqual(bool(report.get("ok")), expect_ok, sample_name)
+            with W07Stand() as stand:
+                for sample_name, expect_ok in (
+                    ("transitive-reexport", False),
+                    ("forbidden-dynamic", False),
+                    ("allowed-dynamic", True),
+                ):
+                    report = analyze_architecture_sample(
+                        stand, f"test/fixtures/architecture/samples/{sample_name}"
+                    )
+                    self.assertEqual(bool(report.get("ok")), expect_ok, sample_name)
 
 
-if __name__ == "__main__":
-    unittest.main()
+    if __name__ == "__main__":
+        unittest.main()

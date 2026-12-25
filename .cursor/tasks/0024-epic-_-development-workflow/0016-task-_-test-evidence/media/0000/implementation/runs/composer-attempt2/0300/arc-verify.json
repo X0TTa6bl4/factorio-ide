@@ -1,0 +1,13 @@
+{
+  "command": [
+    "./dev/f-logic",
+    "--timeout",
+    "120",
+    "test",
+    "test/unit/architecture.test.mjs"
+  ],
+  "limitSec": 180,
+  "elapsedSec": 1,
+  "timedOut": false,
+  "exitCode": 0
+}

@@ -58,6 +58,27 @@ class ManifestTest(unittest.TestCase):
         self.assertEqual(self.cli("check")["count"], 2)
         self.assertEqual(saved, self.manifest.read_bytes())
 
+    def test_only_tests_plan_frontmatter_is_normalized(self):
+        plan = str(Path(self.task).with_name("0100-tests.md"))
+        fixture = "test/unit/0100-tests.md"
+        base = "---\ntype: subtask\nstatus: in-progress\nupdated: 2026-12-20\n---\nstatus: done\n"
+        self.write(plan, base)
+        self.write(fixture, base)
+        self.inputs.extend(["--include", plan])
+        args = self.review()
+        done = base.replace("in-progress", "done").replace("12-20", "12-24")
+        self.write(plan, done)
+        self.cli("save", *args)
+        self.cli("check")
+        self.write(fixture, done)
+        self.assertEqual(self.cli("check", code=1)["changed"], [fixture])
+        self.write(fixture, base)
+        for changed in (done + "new", done.replace("subtask", "task"),
+                        done.replace("updated:", "status: blocked\nupdated:"),
+                        done.rstrip().removesuffix("done") + "blocked\n"):
+            self.write(plan, changed)
+            self.assertEqual(self.cli("check", code=1)["changed"], [plan])
+
     def test_changed_added_and_deleted_in_one_report(self):
         self.cli("save", *self.review())
         self.write("test/unit/case.test.mjs", "version 2")

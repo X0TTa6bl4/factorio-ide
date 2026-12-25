@@ -1,0 +1,18 @@
+{
+  "command": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    ".cursor/scripts/tests",
+    "-p",
+    "test_w07.py",
+    "-v"
+  ],
+  "limitSec": 600,
+  "elapsedSec": 6,
+  "timedOut": false,
+  "exitCode": 0
+}

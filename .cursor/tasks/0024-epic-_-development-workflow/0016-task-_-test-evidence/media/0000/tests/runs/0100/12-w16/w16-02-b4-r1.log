@@ -1,0 +1,37 @@
+COMMAND: python3 -B -m unittest discover -s .cursor/scripts/tests -p test_w16.py -v -k test_W16_02
+LIMIT_SEC: 600
+SUBTEST W16-02-a
+SUBTEST W16-02-b-foreign-owner
+SUBTEST W16-02-c-stale-lock
+SUBTEST W16-02-c-timeout-recovery
+SUBTEST W16-02-c-restart
+SUBTEST W16-02-c-id-mismatch
+SUBTEST W16-02-c-docker-unavailable
+SUBTEST W16-02-a
+SUBTEST W16-02-b-foreign-owner
+SUBTEST W16-02-c-stale-lock
+SUBTEST W16-02-c-timeout-recovery
+SUBTEST W16-02-c-restart
+SUBTEST W16-02-c-id-mismatch
+SUBTEST W16-02-c-docker-unavailable
+test_W16_02 (test_w16.WorkflowW16Tests) ... /Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/unittest/case.py:550: ResourceWarning: unclosed file <_io.TextIOWrapper name=3 encoding='UTF-8'>
+  method()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/unittest/case.py:550: ResourceWarning: unclosed file <_io.TextIOWrapper name=5 encoding='UTF-8'>
+  method()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_W16_02_repeat_clean_stand (test_w16.WorkflowW16Tests)
+Второй проход W16-02 на чистом стенде со свежими ID (отдельно от P(16)). ... /Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py:2450: ResourceWarning: unclosed file <_io.TextIOWrapper name=3 encoding='UTF-8'>
+  self.test_W16_02()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py:2450: ResourceWarning: unclosed file <_io.TextIOWrapper name=5 encoding='UTF-8'>
+  self.test_W16_02()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_W16_02_sensitivity (test_w16.WorkflowW16Tests) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 86.322s
+
+OK

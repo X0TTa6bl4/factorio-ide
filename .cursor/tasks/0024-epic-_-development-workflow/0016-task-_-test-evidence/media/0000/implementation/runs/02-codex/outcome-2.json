@@ -1,0 +1,11 @@
+{
+  "command": [
+    "python3",
+    "-B",
+    ".cursor/tasks/0024-epic-_-development-workflow/0016-task-_-test-evidence/media/0000/implementation/runs/02-codex/outcome_probe.py"
+  ],
+  "limitSec": 600,
+  "elapsedSec": 3.033,
+  "timedOut": false,
+  "exitCode": 0
+}

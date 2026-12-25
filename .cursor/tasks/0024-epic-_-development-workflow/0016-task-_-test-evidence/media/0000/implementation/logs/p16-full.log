@@ -1,0 +1,267 @@
+test_W16_01 (test_w16.WorkflowW16Tests) ... SUBTEST W16-01-a
+SUBTEST W16-01-a-single-a
+SUBTEST W16-01-a-single-b
+SUBTEST W16-01-b-fail
+SUBTEST W16-01-b-empty
+SUBTEST W16-01-b-dup
+SUBTEST W16-01-b-variant
+SUBTEST W16-01-b-profile
+SUBTEST W16-01-b-repeat
+SUBTEST W16-01-b-level
+SUBTEST W16-01-b-timeout
+SUBTEST W16-01-b-path-x
+SUBTEST W16-01-b-fullName-x
+SUBTEST W16-01-b-id-x
+SUBTEST W16-01-b-skip
+SUBTEST W16-01-b-cancel
+SUBTEST W16-01-b-missing-body
+SUBTEST W16-01-b-exit-no-pass
+SUBTEST W16-01-b-field-fixture
+SUBTEST W16-01-c-wrong-plan
+SUBTEST W16-01-c-wrong-selection
+SUBTEST W16-01-c-missing-plan
+SUBTEST W16-01-c-fast-inherit
+SUBTEST W16-01-c-plan-env-substitute
+SUBTEST W16-01-c-slow-bypass
+ok
+test_W16_01_sensitivity (test_w16.WorkflowW16Tests) ... ok
+test_W16_02 (test_w16.WorkflowW16Tests) ... SUBTEST W16-02-a
+SUBTEST W16-02-b-foreign-owner
+SUBTEST W16-02-c-stale-lock
+SUBTEST W16-02-c-timeout-recovery
+SUBTEST W16-02-c-restart
+SUBTEST W16-02-c-id-mismatch
+SUBTEST W16-02-c-docker-unavailable
+/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/unittest/case.py:550: ResourceWarning: unclosed file <_io.TextIOWrapper name=5 encoding='UTF-8'>
+  method()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/unittest/case.py:550: ResourceWarning: unclosed file <_io.TextIOWrapper name=7 encoding='UTF-8'>
+  method()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_W16_02_repeat_clean_stand (test_w16.WorkflowW16Tests)
+Второй проход W16-02 на чистом стенде со свежими ID (отдельно от P(16)). ... SUBTEST W16-02-a
+SUBTEST W16-02-b-foreign-owner
+SUBTEST W16-02-c-stale-lock
+SUBTEST W16-02-c-timeout-recovery
+SUBTEST W16-02-c-restart
+SUBTEST W16-02-c-id-mismatch
+SUBTEST W16-02-c-docker-unavailable
+/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py:2451: ResourceWarning: unclosed file <_io.TextIOWrapper name=5 encoding='UTF-8'>
+  self.test_W16_02()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py:2451: ResourceWarning: unclosed file <_io.TextIOWrapper name=7 encoding='UTF-8'>
+  self.test_W16_02()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_W16_02_sensitivity (test_w16.WorkflowW16Tests) ... ok
+test_W16_03 (test_w16.WorkflowW16Tests) ... SUBTEST W16-03-a
+SUBTEST W16-03-b-digest
+SUBTEST W16-03-b-missing-events
+SUBTEST W16-03-b-fail
+SUBTEST W16-03-b-skip
+SUBTEST W16-03-b-runId
+SUBTEST W16-03-b-eventsPath
+SUBTEST W16-03-b-assignment
+SUBTEST W16-03-b-revision
+SUBTEST W16-03-b-log
+SUBTEST W16-03-b-variant
+SUBTEST W16-03-b-duplicate
+SUBTEST W16-03-b-arbitrary-evidence
+SUBTEST W16-03-b-mixed-runId
+SUBTEST W16-03-b-mixed-eventsPath
+SUBTEST W16-03-c-positive
+SUBTEST W16-03-c-light
+SUBTEST W16-03-c-light-no-confirm
+test_W16_03_sensitivity (test_w16.WorkflowW16Tests) ... ok
+test_W16_fake_ok_without_effect (test_w16.WorkflowW16Tests) ... SUBTEST W16-x-fake-test-ok
+ok
+
+======================================================================
+FAIL: test_W16_03 (test_w16.WorkflowW16Tests) [W16-03-a]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 1505, in test_W16_03
+    self.assertEqual(review_data.get("phase"), "REVIEW_TESTS", msg=review_next)
+AssertionError: 'TESTS' != 'REVIEW_TESTS'
+- TESTS
++ REVIEW_TESTS
+ : {'schema': 1, 'seq': 5, 'status': 'WAIT', 'action': 'WAIT', 'reason': 'active', 'data': {'assignment': 'A1', 'launch': 'L1', 'replay': True, 'phase': 'TESTS', 'step': '0100', 'role': 'executor', 'action': 'EXECUTE', 'chatId': None}, 'next': ['register', 'resume']}
+
+======================================================================
+FAIL: test_W16_03 (test_w16.WorkflowW16Tests) [W16-03-b-digest]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 1815, in test_W16_03
+    self._refuse_progress(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 167, in _refuse_progress
+    self.assertNotEqual(response.get("status"), "OK", f"{variant_id}: ложный OK при {broken}")
+AssertionError: 'OK' == 'OK' : W16-03-b-digest: ложный OK при digest
+
+======================================================================
+FAIL: test_W16_03 (test_w16.WorkflowW16Tests) [W16-03-b-missing-events]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 1850, in test_W16_03
+    self._refuse_progress(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 167, in _refuse_progress
+    self.assertNotEqual(response.get("status"), "OK", f"{variant_id}: ложный OK при {broken}")
+AssertionError: 'OK' == 'OK' : W16-03-b-missing-events: ложный OK при events
+
+======================================================================
+FAIL: test_W16_03 (test_w16.WorkflowW16Tests) [W16-03-b-fail]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 1927, in test_W16_03
+    self._refuse_progress(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 167, in _refuse_progress
+    self.assertNotEqual(response.get("status"), "OK", f"{variant_id}: ложный OK при {broken}")
+AssertionError: 'OK' == 'OK' : W16-03-b-fail: ложный OK при FAIL
+
+======================================================================
+FAIL: test_W16_03 (test_w16.WorkflowW16Tests) [W16-03-b-skip]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 2004, in test_W16_03
+    self._refuse_progress(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 167, in _refuse_progress
+    self.assertNotEqual(response.get("status"), "OK", f"{variant_id}: ложный OK при {broken}")
+AssertionError: 'OK' == 'OK' : W16-03-b-skip: ложный OK при SKIP
+
+======================================================================
+FAIL: test_W16_03 (test_w16.WorkflowW16Tests) [W16-03-b-runId]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 2039, in test_W16_03
+    self._refuse_progress(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 167, in _refuse_progress
+    self.assertNotEqual(response.get("status"), "OK", f"{variant_id}: ложный OK при {broken}")
+AssertionError: 'OK' == 'OK' : W16-03-b-runId: ложный OK при runId
+
+======================================================================
+FAIL: test_W16_03 (test_w16.WorkflowW16Tests) [W16-03-b-eventsPath]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 2039, in test_W16_03
+    self._refuse_progress(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 167, in _refuse_progress
+    self.assertNotEqual(response.get("status"), "OK", f"{variant_id}: ложный OK при {broken}")
+AssertionError: 'OK' == 'OK' : W16-03-b-eventsPath: ложный OK при eventsPath
+
+======================================================================
+FAIL: test_W16_03 (test_w16.WorkflowW16Tests) [W16-03-b-assignment]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 2039, in test_W16_03
+    self._refuse_progress(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 167, in _refuse_progress
+    self.assertNotEqual(response.get("status"), "OK", f"{variant_id}: ложный OK при {broken}")
+AssertionError: 'OK' == 'OK' : W16-03-b-assignment: ложный OK при assignment
+
+======================================================================
+FAIL: test_W16_03 (test_w16.WorkflowW16Tests) [W16-03-b-revision]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 2039, in test_W16_03
+    self._refuse_progress(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 167, in _refuse_progress
+    self.assertNotEqual(response.get("status"), "OK", f"{variant_id}: ложный OK при {broken}")
+AssertionError: 'OK' == 'OK' : W16-03-b-revision: ложный OK при revision
+
+======================================================================
+FAIL: test_W16_03 (test_w16.WorkflowW16Tests) [W16-03-b-log]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 2039, in test_W16_03
+    self._refuse_progress(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 167, in _refuse_progress
+    self.assertNotEqual(response.get("status"), "OK", f"{variant_id}: ложный OK при {broken}")
+AssertionError: 'OK' == 'OK' : W16-03-b-log: ложный OK при log
+
+======================================================================
+FAIL: test_W16_03 (test_w16.WorkflowW16Tests) [W16-03-b-variant]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 2039, in test_W16_03
+    self._refuse_progress(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 167, in _refuse_progress
+    self.assertNotEqual(response.get("status"), "OK", f"{variant_id}: ложный OK при {broken}")
+AssertionError: 'OK' == 'OK' : W16-03-b-variant: ложный OK при variant
+
+======================================================================
+FAIL: test_W16_03 (test_w16.WorkflowW16Tests) [W16-03-b-duplicate]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 2076, in test_W16_03
+    self._refuse_progress(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 167, in _refuse_progress
+    self.assertNotEqual(response.get("status"), "OK", f"{variant_id}: ложный OK при {broken}")
+AssertionError: 'OK' == 'OK' : W16-03-b-duplicate: ложный OK при duplicate
+
+======================================================================
+FAIL: test_W16_03 (test_w16.WorkflowW16Tests) [W16-03-b-arbitrary-evidence]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 2109, in test_W16_03
+    self._refuse_progress(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 167, in _refuse_progress
+    self.assertNotEqual(response.get("status"), "OK", f"{variant_id}: ложный OK при {broken}")
+AssertionError: 'OK' == 'OK' : W16-03-b-arbitrary-evidence: ложный OK при arbitrary-evidence
+
+======================================================================
+FAIL: test_W16_03 (test_w16.WorkflowW16Tests) [W16-03-b-mixed-runId]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 2124, in test_W16_03
+    impl_data = self._accept_w16_03_tests(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 1383, in _accept_w16_03_tests
+    self.assertEqual(review_data.get("phase"), "REVIEW_TESTS", msg=review_next)
+AssertionError: 'TESTS' != 'REVIEW_TESTS'
+- TESTS
++ REVIEW_TESTS
+ : {'schema': 1, 'seq': 5, 'status': 'WAIT', 'action': 'WAIT', 'reason': 'active', 'data': {'assignment': 'A1', 'launch': 'L1', 'replay': True, 'phase': 'TESTS', 'step': '0100', 'role': 'executor', 'action': 'EXECUTE', 'chatId': None}, 'next': ['register', 'resume']}
+
+======================================================================
+FAIL: test_W16_03 (test_w16.WorkflowW16Tests) [W16-03-b-mixed-eventsPath]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 2124, in test_W16_03
+    impl_data = self._accept_w16_03_tests(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 1383, in _accept_w16_03_tests
+    self.assertEqual(review_data.get("phase"), "REVIEW_TESTS", msg=review_next)
+AssertionError: 'TESTS' != 'REVIEW_TESTS'
+- TESTS
++ REVIEW_TESTS
+ : {'schema': 1, 'seq': 5, 'status': 'WAIT', 'action': 'WAIT', 'reason': 'active', 'data': {'assignment': 'A1', 'launch': 'L1', 'replay': True, 'phase': 'TESTS', 'step': '0100', 'role': 'executor', 'action': 'EXECUTE', 'chatId': None}, 'next': ['register', 'resume']}
+
+======================================================================
+FAIL: test_W16_03 (test_w16.WorkflowW16Tests) [W16-03-c-positive]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 2315, in test_W16_03
+    self.assertEqual([], issues)
+AssertionError: Lists differ: [] != ['assignedKeys', 'discoveredKeys', 'finish[53 chars]tch']
+
+Second list contains 5 additional elements.
+First extra element 0:
+'assignedKeys'
+
+- []
++ ['assignedKeys',
++  'discoveredKeys',
++  'finishedKeys',
++  'empty_applicable_set',
++  'finished_keys_mismatch']
+
+======================================================================
+FAIL: test_W16_03 (test_w16.WorkflowW16Tests) [W16-03-c-light-no-confirm]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 2446, in test_W16_03
+    self.assertNotEqual(complete.get("status"), "OK")
+AssertionError: 'OK' == 'OK'
+
+----------------------------------------------------------------------
+Ran 8 tests in 150.277s
+
+FAILED (failures=17)

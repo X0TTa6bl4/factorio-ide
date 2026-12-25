@@ -1,0 +1,19 @@
+{
+  "command": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    ".cursor/scripts/tests",
+    "-p",
+    "test_workflow.py",
+    "-v"
+  ],
+  "limitSec": 180,
+  "elapsedSec": 20.854,
+  "exitCode": 0,
+  "ranLine": "Ran 24 tests in 20.813s",
+  "timedOut": false
+}

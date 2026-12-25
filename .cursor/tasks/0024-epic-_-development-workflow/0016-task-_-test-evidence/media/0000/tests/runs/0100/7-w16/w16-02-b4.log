@@ -1,0 +1,154 @@
+test_W16_02 (test_w16.WorkflowW16Tests) ... SUBTEST W16-02-a
+SUBTEST W16-02-b-foreign-owner
+SUBTEST W16-02-c-stale-lock
+SUBTEST W16-02-c-timeout-recovery
+SUBTEST W16-02-c-restart
+SUBTEST W16-02-c-id-mismatch
+SUBTEST W16-02-c-docker-unavailable
+/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/unittest/case.py:621: ResourceWarning: unclosed file <_io.TextIOWrapper name=5 encoding='UTF-8'>
+  outcome.errors.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/unittest/case.py:621: ResourceWarning: unclosed file <_io.TextIOWrapper name=7 encoding='UTF-8'>
+  outcome.errors.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_W16_02_repeat_clean_stand (test_w16.WorkflowW16Tests)
+Второй проход W16-02 на чистом стенде со свежими ID (отдельно от P(16)). ... SUBTEST W16-02-a
+SUBTEST W16-02-b-foreign-owner
+SUBTEST W16-02-c-stale-lock
+SUBTEST W16-02-c-timeout-recovery
+SUBTEST W16-02-c-restart
+SUBTEST W16-02-c-id-mismatch
+SUBTEST W16-02-c-docker-unavailable
+/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/unittest/case.py:621: ResourceWarning: unclosed file <_io.TextIOWrapper name=5 encoding='UTF-8'>
+  outcome.errors.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/unittest/case.py:621: ResourceWarning: unclosed file <_io.TextIOWrapper name=7 encoding='UTF-8'>
+  outcome.errors.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_W16_02_sensitivity (test_w16.WorkflowW16Tests) ... ok
+
+======================================================================
+FAIL: test_W16_02 (test_w16.WorkflowW16Tests) [W16-02-a]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 771, in test_W16_02
+    self.assertTrue(inspect_during, "RED: во время первого запуска нет контейнера f-logic-tests")
+AssertionError: None is not true : RED: во время первого запуска нет контейнера f-logic-tests
+
+======================================================================
+FAIL: test_W16_02 (test_w16.WorkflowW16Tests) [W16-02-b-foreign-owner]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 808, in test_W16_02
+    self.assertEqual(resp.get("status"), "BLOCKED")
+AssertionError: 'FAILED' != 'BLOCKED'
+- FAILED
++ BLOCKED
+
+
+======================================================================
+FAIL: test_W16_02 (test_w16.WorkflowW16Tests) [W16-02-c-timeout-recovery]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 878, in test_W16_02
+    self.assertEqual(hung.get("reason"), "test_external_timeout")
+AssertionError: 'test_failed' != 'test_external_timeout'
+- test_failed
++ test_external_timeout
+
+
+======================================================================
+FAIL: test_W16_02 (test_w16.WorkflowW16Tests) [W16-02-c-id-mismatch]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 1023, in test_W16_02
+    inspect_before = stand.ensure_named_tests_container(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w16_support.py", line 369, in ensure_named_tests_container
+    record = start_foreign_tests_container_fixture(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w06_support.py", line 107, in start_foreign_tests_container_fixture
+    require_free_tests_container_slot(context=context)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w06_support.py", line 94, in require_free_tests_container_slot
+    raise AssertionError(
+AssertionError: W16Stand.ensure_named_tests_container: подготовка прервана — имя f-logic-tests занято (id='31b34a15907b011bb0c3bd720c0c1209b826b9956b50212e5a4aa2202e07e268', ownerRunId='foreign-owner-real', owner='foreign-stand')
+
+======================================================================
+FAIL: test_W16_02 (test_w16.WorkflowW16Tests) [W16-02-c-docker-unavailable]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 1072, in test_W16_02
+    inspect_before = stand.ensure_named_tests_container(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w16_support.py", line 369, in ensure_named_tests_container
+    record = start_foreign_tests_container_fixture(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w06_support.py", line 107, in start_foreign_tests_container_fixture
+    require_free_tests_container_slot(context=context)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w06_support.py", line 94, in require_free_tests_container_slot
+    raise AssertionError(
+AssertionError: W16Stand.ensure_named_tests_container: подготовка прервана — имя f-logic-tests занято (id='31b34a15907b011bb0c3bd720c0c1209b826b9956b50212e5a4aa2202e07e268', ownerRunId='foreign-owner-real', owner='foreign-stand')
+
+======================================================================
+FAIL: test_W16_02_repeat_clean_stand (test_w16.WorkflowW16Tests) [W16-02-a]
+Второй проход W16-02 на чистом стенде со свежими ID (отдельно от P(16)).
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 771, in test_W16_02
+    self.assertTrue(inspect_during, "RED: во время первого запуска нет контейнера f-logic-tests")
+AssertionError: None is not true : RED: во время первого запуска нет контейнера f-logic-tests
+
+======================================================================
+FAIL: test_W16_02_repeat_clean_stand (test_w16.WorkflowW16Tests) [W16-02-b-foreign-owner]
+Второй проход W16-02 на чистом стенде со свежими ID (отдельно от P(16)).
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 808, in test_W16_02
+    self.assertEqual(resp.get("status"), "BLOCKED")
+AssertionError: 'FAILED' != 'BLOCKED'
+- FAILED
++ BLOCKED
+
+
+======================================================================
+FAIL: test_W16_02_repeat_clean_stand (test_w16.WorkflowW16Tests) [W16-02-c-timeout-recovery]
+Второй проход W16-02 на чистом стенде со свежими ID (отдельно от P(16)).
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 878, in test_W16_02
+    self.assertEqual(hung.get("reason"), "test_external_timeout")
+AssertionError: 'test_failed' != 'test_external_timeout'
+- test_failed
++ test_external_timeout
+
+
+======================================================================
+FAIL: test_W16_02_repeat_clean_stand (test_w16.WorkflowW16Tests) [W16-02-c-id-mismatch]
+Второй проход W16-02 на чистом стенде со свежими ID (отдельно от P(16)).
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 1023, in test_W16_02
+    inspect_before = stand.ensure_named_tests_container(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w16_support.py", line 369, in ensure_named_tests_container
+    record = start_foreign_tests_container_fixture(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w06_support.py", line 107, in start_foreign_tests_container_fixture
+    require_free_tests_container_slot(context=context)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w06_support.py", line 94, in require_free_tests_container_slot
+    raise AssertionError(
+AssertionError: W16Stand.ensure_named_tests_container: подготовка прервана — имя f-logic-tests занято (id='56a73dc790df5f07082ad8961e05ae6ac44b4a9b487004c84e0e862a2d4df706', ownerRunId='foreign-owner-real', owner='foreign-stand')
+
+======================================================================
+FAIL: test_W16_02_repeat_clean_stand (test_w16.WorkflowW16Tests) [W16-02-c-docker-unavailable]
+Второй проход W16-02 на чистом стенде со свежими ID (отдельно от P(16)).
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 1072, in test_W16_02
+    inspect_before = stand.ensure_named_tests_container(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w16_support.py", line 369, in ensure_named_tests_container
+    record = start_foreign_tests_container_fixture(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w06_support.py", line 107, in start_foreign_tests_container_fixture
+    require_free_tests_container_slot(context=context)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w06_support.py", line 94, in require_free_tests_container_slot
+    raise AssertionError(
+AssertionError: W16Stand.ensure_named_tests_container: подготовка прервана — имя f-logic-tests занято (id='56a73dc790df5f07082ad8961e05ae6ac44b4a9b487004c84e0e862a2d4df706', ownerRunId='foreign-owner-real', owner='foreign-stand')
+
+----------------------------------------------------------------------
+Ran 3 tests in 50.974s
+
+FAILED (failures=10)

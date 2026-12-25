@@ -1,0 +1,129 @@
+test_W16_02 (test_w16.WorkflowW16Tests) ... SUBTEST W16-02-a
+SUBTEST W16-02-b-foreign-owner
+SUBTEST W16-02-c-stale-lock
+SUBTEST W16-02-c-timeout-recovery
+SUBTEST W16-02-c-restart
+SUBTEST W16-02-c-id-mismatch
+SUBTEST W16-02-c-docker-unavailable
+/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/unittest/case.py:621: ResourceWarning: unclosed file <_io.TextIOWrapper name=5 encoding='UTF-8'>
+  outcome.errors.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/unittest/case.py:621: ResourceWarning: unclosed file <_io.TextIOWrapper name=7 encoding='UTF-8'>
+  outcome.errors.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_W16_02_repeat_clean_stand (test_w16.WorkflowW16Tests)
+Второй проход W16-02 на чистом стенде со свежими ID (отдельно от P(16)). ... SUBTEST W16-02-a
+SUBTEST W16-02-b-foreign-owner
+SUBTEST W16-02-c-stale-lock
+SUBTEST W16-02-c-timeout-recovery
+SUBTEST W16-02-c-restart
+SUBTEST W16-02-c-id-mismatch
+SUBTEST W16-02-c-docker-unavailable
+/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/unittest/case.py:621: ResourceWarning: unclosed file <_io.TextIOWrapper name=5 encoding='UTF-8'>
+  outcome.errors.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/unittest/case.py:621: ResourceWarning: unclosed file <_io.TextIOWrapper name=7 encoding='UTF-8'>
+  outcome.errors.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+
+======================================================================
+FAIL: test_W16_02 (test_w16.WorkflowW16Tests) [W16-02-a]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 762, in test_W16_02
+    self.assertTrue(inspect_during, "RED: во время первого запуска нет контейнера f-logic-tests")
+AssertionError: None is not true : RED: во время первого запуска нет контейнера f-logic-tests
+
+======================================================================
+FAIL: test_W16_02 (test_w16.WorkflowW16Tests) [W16-02-b-foreign-owner]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 825, in test_W16_02
+    self.assertEqual(exit_b, 4, "чужой владелец — BLOCKED exit 4 как W06-03-b")
+AssertionError: 1 != 4 : чужой владелец — BLOCKED exit 4 как W06-03-b
+
+======================================================================
+FAIL: test_W16_02 (test_w16.WorkflowW16Tests) [W16-02-c-restart]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 1012, in test_W16_02
+    self.assertTrue(
+AssertionError: None is not true : RED: обрыв не зафиксировал незавершённый свой запуск (lock/runId и контейнер)
+
+======================================================================
+FAIL: test_W16_02 (test_w16.WorkflowW16Tests) [W16-02-c-id-mismatch]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 1141, in test_W16_02
+    self.assertEqual(resp.get("status"), "BLOCKED")
+AssertionError: 'FAILED' != 'BLOCKED'
+- FAILED
++ BLOCKED
+
+
+======================================================================
+FAIL: test_W16_02 (test_w16.WorkflowW16Tests) [W16-02-c-docker-unavailable]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 1190, in test_W16_02
+    self.assertEqual(resp.get("status"), "BLOCKED")
+AssertionError: 'FAILED' != 'BLOCKED'
+- FAILED
++ BLOCKED
+
+
+======================================================================
+FAIL: test_W16_02_repeat_clean_stand (test_w16.WorkflowW16Tests) [W16-02-a]
+Второй проход W16-02 на чистом стенде со свежими ID (отдельно от P(16)).
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 762, in test_W16_02
+    self.assertTrue(inspect_during, "RED: во время первого запуска нет контейнера f-logic-tests")
+AssertionError: None is not true : RED: во время первого запуска нет контейнера f-logic-tests
+
+======================================================================
+FAIL: test_W16_02_repeat_clean_stand (test_w16.WorkflowW16Tests) [W16-02-b-foreign-owner]
+Второй проход W16-02 на чистом стенде со свежими ID (отдельно от P(16)).
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 825, in test_W16_02
+    self.assertEqual(exit_b, 4, "чужой владелец — BLOCKED exit 4 как W06-03-b")
+AssertionError: 1 != 4 : чужой владелец — BLOCKED exit 4 как W06-03-b
+
+======================================================================
+FAIL: test_W16_02_repeat_clean_stand (test_w16.WorkflowW16Tests) [W16-02-c-restart]
+Второй проход W16-02 на чистом стенде со свежими ID (отдельно от P(16)).
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 1012, in test_W16_02
+    self.assertTrue(
+AssertionError: None is not true : RED: обрыв не зафиксировал незавершённый свой запуск (lock/runId и контейнер)
+
+======================================================================
+FAIL: test_W16_02_repeat_clean_stand (test_w16.WorkflowW16Tests) [W16-02-c-id-mismatch]
+Второй проход W16-02 на чистом стенде со свежими ID (отдельно от P(16)).
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 1141, in test_W16_02
+    self.assertEqual(resp.get("status"), "BLOCKED")
+AssertionError: 'FAILED' != 'BLOCKED'
+- FAILED
++ BLOCKED
+
+
+======================================================================
+FAIL: test_W16_02_repeat_clean_stand (test_w16.WorkflowW16Tests) [W16-02-c-docker-unavailable]
+Второй проход W16-02 на чистом стенде со свежими ID (отдельно от P(16)).
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 1190, in test_W16_02
+    self.assertEqual(resp.get("status"), "BLOCKED")
+AssertionError: 'FAILED' != 'BLOCKED'
+- FAILED
++ BLOCKED
+
+
+----------------------------------------------------------------------
+Ran 2 tests in 85.413s
+
+FAILED (failures=10)

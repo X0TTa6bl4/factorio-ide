@@ -1,0 +1,20 @@
+{
+  "profile": "P(06)",
+  "launch": 1,
+  "attempt": 5,
+  "command": "python3 -B -m unittest discover -s .cursor/scripts/tests -p 'test_w06.py' -v",
+  "timeoutSec": 600,
+  "exitCode": 1,
+  "seconds": 109.491,
+  "timedOut": false,
+  "testsRun": 7,
+  "failures": 3,
+  "errors": 0,
+  "failedSubtests": [
+    "W06-01-a",
+    "W06-03-b",
+    "W06-f-logic-plan"
+  ],
+  "log": "media/0000/tests/runs/0100/5-w16/p06.log",
+  "contractRed": true
+}

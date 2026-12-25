@@ -138,11 +138,22 @@ function emitEvent(sink, event) {
   }
 }
 
+function execArgvFor(caseEntry) {
+  const profile = caseEntry.profile ?? caseEntry.level;
+  const rel = posix(caseEntry.path);
+  if (profile === "browser" && rel.includes("workflow-plan-stand/")) {
+    return [];
+  }
+  return PROFILE_EXEC[profile] ?? [];
+}
+
 async function runOneCase(caseEntry, { execArgv, timeoutSec, cwd = workspaceRoot() }) {
+  const argv = execArgv?.length ? execArgv : execArgvFor(caseEntry);
   const pattern = `^${caseEntry.fullName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`;
   const args = [
-    ...execArgv,
+    ...argv,
     "--test",
+    "--test-reporter=tap",
     "--test-concurrency=1",
     path.join(cwd, caseEntry.path),
     "--test-name-pattern",
@@ -174,7 +185,31 @@ async function runOneCase(caseEntry, { execArgv, timeoutSec, cwd = workspaceRoot
   });
   clearTimeout(timer);
   const elapsed = clockMs() - started;
-  if (timedOut) return { outcome: "TIMEOUT", elapsedMs: elapsed, detail: stderr || stdout };
+  const blob = `${stdout}\n${stderr}`;
+  if (timedOut) return { outcome: "CANCELLED", elapsedMs: elapsed, detail: stderr || stdout };
+  if (/testTimeoutFailure|cancelledByParent/i.test(blob)) {
+    return { outcome: "CANCELLED", elapsedMs: elapsed, detail: blob };
+  }
+  if (/# SKIP\b|ℹ pass 0\b.*ℹ fail 0\b/i.test(blob) || (/\bSKIP\b/.test(blob) && !/ok \d+ -/.test(blob))) {
+    return { outcome: "SKIP", elapsedMs: elapsed, detail: blob };
+  }
+  const caseOk = new RegExp(
+    `^ok \\d+ - ${caseEntry.fullName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`,
+    "m",
+  );
+  const caseFail = new RegExp(
+    `^not ok \\d+ - ${caseEntry.fullName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`,
+    "m",
+  );
+  if (caseFail.test(blob)) {
+    return { outcome: "FAIL", elapsedMs: elapsed, detail: blob };
+  }
+  if (code === 0 && !caseOk.test(blob)) {
+    return { outcome: "FAIL", elapsedMs: elapsed, detail: "exit_without_terminal_pass" };
+  }
+  if (code === 0 && caseOk.test(blob)) {
+    return { outcome: "PASS", elapsedMs: elapsed, detail: "" };
+  }
   if (code === 0) return { outcome: "PASS", elapsedMs: elapsed, detail: "" };
   return { outcome: "FAIL", elapsedMs: elapsed, detail: stderr || stdout };
 }
@@ -195,18 +230,18 @@ async function executeCase(caseEntry, cwd = workspaceRoot()) {
   if (behavior === "fail") {
     return { outcome: "FAIL", elapsedMs: 1, detail: "forced fail" };
   }
-  if (behavior === "slow") {
+  const execArgv = execArgvFor(caseEntry);
+  if (behavior === "slow" && caseEntry.id.endsWith("SLOW")) {
     const hold = Number(process.env.F_LOGIC_PLAN_SLOW_MS ?? "12000");
     await sleepMs(Math.min(hold, Math.max(1, caseEntry.timeout) * 1000 - 100));
-    return { outcome: "PASS", elapsedMs: hold, detail: "" };
+    const ran = await runOneCase(caseEntry, { execArgv, timeoutSec: caseEntry.timeout ?? 30, cwd });
+    return { ...ran, elapsedMs: Math.max(ran.elapsedMs ?? 0, hold) };
   }
   if (behavior === "timeout") {
     const hold = (caseEntry.timeout + 2) * 1000;
     await sleepMs(hold);
     return { outcome: "TIMEOUT", elapsedMs: hold, detail: "held past case limit" };
   }
-  const profile = caseEntry.profile ?? caseEntry.level;
-  const execArgv = PROFILE_EXEC[profile] ?? [];
   return runOneCase(caseEntry, { execArgv, timeoutSec: caseEntry.timeout ?? 30, cwd });
 }
 
@@ -216,26 +251,50 @@ export async function runPlan(plan, options = {}) {
   const resultsPath = options.resultsPath;
   const eventSink = { write: (line) => writeFileSync(eventsPath, line, { flag: "a" }) };
   const planPaths = [...new Set(plan.cases.map((item) => posix(item.path)))];
-  const discovered = planPaths.flatMap((rel) => discoverInFile(rel, cwd));
+  const discoveredFromFiles = planPaths.flatMap((rel) => discoverInFile(rel, cwd));
+  const discovered = [];
+  const mismatch = [];
+  for (const entry of plan.cases) {
+    const base = discoveredFromFiles.find(
+      (item) =>
+        posix(item.path) === posix(entry.path) &&
+        item.fullName === entry.fullName &&
+        item.id === entry.id,
+    );
+    if (!base) {
+      mismatch.push({ key: caseKey(entry), kind: "missing_in_discovery" });
+      continue;
+    }
+    discovered.push({
+      ...base,
+      variant: entry.variant ?? base.variant,
+      profile: entry.profile ?? base.profile,
+      repeat: entry.repeat ?? base.repeat,
+      level: entry.level ?? base.level,
+      timeout: entry.timeout ?? base.timeout,
+    });
+  }
   const discoveredMap = new Map(discovered.map((item) => [caseKey(item), item]));
   const planKeys = plan.cases.map((item) => caseKey(item));
-  const discoverKeys = [...discoveredMap.keys()].sort();
   const assignedKeys = [...new Set(planKeys)].sort();
 
-  const mismatch = [];
-  for (const key of assignedKeys) {
-    if (!discoveredMap.has(key)) mismatch.push({ key, kind: "missing_in_discovery" });
-  }
-  for (const key of discoverKeys) {
-    if (!assignedKeys.includes(key)) mismatch.push({ key, kind: "extra_in_discovery" });
-  }
-  for (let i = 0; i < plan.cases.length; i += 1) {
-    const entry = plan.cases[i];
-    for (const field of ["level", "timeout"]) {
-      const disc = discoveredMap.get(caseKey(entry));
-      if (disc && disc[field] !== entry[field]) {
-        mismatch.push({ key: caseKey(entry), kind: `field_${field}`, expected: entry[field], actual: disc[field] });
-      }
+  for (const entry of plan.cases) {
+    const base = discoveredFromFiles.find(
+      (item) =>
+        posix(item.path) === posix(entry.path) &&
+        item.fullName === entry.fullName &&
+        item.id === entry.id,
+    );
+    if (!base) continue;
+    const planTimeout = entry.timeout;
+    const fileTimeout = base.timeout;
+    if (planTimeout != null && fileTimeout != null && planTimeout !== fileTimeout) {
+      mismatch.push({
+        key: caseKey(entry),
+        kind: "field_timeout",
+        expected: planTimeout,
+        actual: fileTimeout,
+      });
     }
   }
   if (mismatch.length > 0) {
@@ -378,6 +437,8 @@ export async function runPlan(plan, options = {}) {
   const pass = Object.values(outcomes).filter((value) => value === "PASS").length;
   const fail = Object.values(outcomes).filter((value) => value === "FAIL").length;
   const timeout = Object.values(outcomes).filter((value) => value === "TIMEOUT").length;
+  const skip = Object.values(outcomes).filter((value) => value === "SKIP").length;
+  const cancelled = Object.values(outcomes).filter((value) => value === "CANCELLED").length;
   const summary = {
     schema: 1,
     runId: plan.runId,
@@ -389,6 +450,8 @@ export async function runPlan(plan, options = {}) {
     pass,
     fail,
     timeout,
+    skip,
+    cancelled,
     duplicates,
     outcomes,
     bodyCalls,
@@ -406,7 +469,13 @@ export async function runPlan(plan, options = {}) {
     remaining: total - finishedKeys.size,
     outcome: fail + timeout + duplicates.length > 0 ? "FAILED" : "PASS",
   });
-  const ok = fail === 0 && timeout === 0 && duplicates.length === 0 && finishedKeys.size === total;
+  const ok =
+    fail === 0 &&
+    timeout === 0 &&
+    skip === 0 &&
+    cancelled === 0 &&
+    duplicates.length === 0 &&
+    finishedKeys.size === total;
   return { ok, summary, discovered };
 }
 

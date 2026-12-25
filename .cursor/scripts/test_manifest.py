@@ -8,11 +8,12 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import subprocess
 import sys
 import tempfile
 
-from lib.tasks import find_repo_root
-from lib.workflow import launches, read_state, validate_manifest_action
+from lib.tasks import find_repo_root, read_task_doc
+from lib.workflow import history, launches, read_state, validate_manifest_action
 from lib.reviews import reports, stage_dir, verdict
 
 
@@ -156,9 +157,74 @@ def check_manifest(root, task, state):
     return digest
 
 
+def check_commit(root, task, revision):
+    """Отдельная историческая сверка. Никогда не выдаёт допуск рабочему дереву."""
+    if not re.fullmatch(r"[0-9a-fA-F]{7,64}", revision):
+        raise ValueError("Укажите SHA коммита закрытия")
+
+    def git(*args):
+        proc = subprocess.run(["git", "--literal-pathspecs", *args], cwd=root,
+                              capture_output=True, timeout=30)
+        if proc.returncode:
+            raise ValueError(proc.stderr.decode(errors="replace").strip() or "Ошибка чтения Git")
+        return proc.stdout
+
+    commit = git("rev-parse", "--verify", revision + "^{commit}").decode().strip()
+    with tempfile.TemporaryDirectory() as directory:
+        snapshot = Path(directory).resolve()
+
+        def extract(paths):
+            # Только обычные файлы из дерева коммита. Без checkout и выполнения кода из Git.
+            names = [relative(str(p)).as_posix() for p in paths]
+            if not names:
+                raise ValueError("Нет исторических входов")
+            for row in git("ls-tree", "-rz", commit, "--", *names).split(b"\0"):
+                if not row:
+                    continue
+                header, name = row.split(b"\t", 1)
+                mode, kind, oid = header.split()
+                dest = local(snapshot, relative(name.decode()))
+                if kind != b"blob" or mode not in (b"100644", b"100755"):
+                    raise ValueError(f"Недопустимый объект Git: {name!r}")
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                dest.write_bytes(git("cat-file", "blob", oid.decode()))
+
+        media = task.parent / "media"
+        base = media / task.name[:4]
+        extract([task, media / "queue/state.json", *(
+            base / stage / subdir for stage in ("tests", "implementation")
+            for subdir in ("reviews", "calls"))])
+        target = snapshot / task
+        state = read_state(target)
+        if read_task_doc(target).status != "done" or task.name not in state["closed"]:
+            raise ValueError("Задание не закрыто в указанном коммите")
+        validate_manifest_action(target, "check", None, state)
+        implementations, _ = history(target, "IMPLEMENTATION", state)
+        if (not implementations or implementations[-1]["verdict"] != "PASS"
+                or implementations[-1]["sha256"] != state["closed"][task.name]):
+            raise ValueError("Нет подтверждённого закрытия IMPLEMENTATION")
+        manifest, _ = manifest_paths(snapshot, target, state)
+        extract([manifest.relative_to(snapshot)])
+        data = json.loads(manifest.read_bytes())
+        if data["task"] != task.as_posix() or file_hash(manifest) != implementations[-1]["manifest"]:
+            raise ValueError("Приёмка IMPLEMENTATION относится к другому манифесту")
+        extract(data["inputs"])
+        if data.get("copy_root"):
+            extract([relative(data["copy_root"]) / relative(p) for p in data["inputs"]])
+        version = check_manifest(snapshot, target, state)
+        print(json.dumps(dict(action="check-commit", status="historical_ok", commit=commit,
+                              task=task.as_posix(), review=data["review"], sha256=version,
+                              count=len(data["files"]))))
+        return 0
+
+
 def execute(args):
     root = find_repo_root()
     task = relative(args.task)
+    if args.action == "check-commit":
+        if task.parts[:2] != (".cursor", "tasks") or "media" in task.parts or not re.fullmatch(r"0000-.+\.md", task.name):
+            raise ValueError("Укажите корень закрытой задачи")
+        return check_commit(root, task, args.commit)
     if (task.parts[:2] != (".cursor", "tasks") or "media" in task.parts
             or not re.fullmatch(r"[0-9]{4}-.+\.md", task.name)
             or not local(root, task).is_file()):
@@ -235,17 +301,19 @@ def execute(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     commands = parser.add_subparsers(dest="action", required=True)
-    for action in ("preview", "save", "check"):
+    for action in ("preview", "save", "check", "check-commit"):
         sub = commands.add_parser(action, allow_abbrev=False)
         sub.add_argument("--task", required=True, help="Путь к файлу задания от корня проекта")
-        if action != "check":
+        if action == "check-commit":
+            sub.add_argument("--commit", required=True)
+        elif action != "check":
             sub.add_argument("--review", required=True, type=int)
             sub.add_argument("--include", required=True, action="append", help="Файл или каталог, можно повторять")
             sub.add_argument("--copy-root", help="Корень изолированной копии внутри проекта")
     args = parser.parse_args()
     try:
         return execute(args)
-    except (OSError, ValueError, KeyError, TypeError, RuntimeError) as exc:
+    except (OSError, ValueError, KeyError, TypeError, RuntimeError, subprocess.TimeoutExpired) as exc:
         print(f"Ошибка манифеста: {exc}", file=sys.stderr)
         return 2
 

@@ -1,0 +1,15 @@
+test_distinct_final (__main__.ScopeProbe) ... {"request": {"schema": 1, "actor": "executor", "epic": "9001", "task": "0016", "requestId": "b4-explicit", "expectedSeq": 12, "payload": {"selectionId": "SEL-W16-03", "phase": "IMPLEMENTATION", "scope": "step", "eventsPath": ".cursor/tmp/b4-explicit.jsonl", "resultsPath": ".cursor/tmp/b4-explicit.json", "runId": "b4-explicit"}, "step": "0300"}, "status": "BLOCKED", "reason": "test_selection_scope", "exit": 4, "activeStep": "0200", "seqBefore": 12, "seqAfter": 12, "journalUnchanged": true, "markers": [], "eventsWritten": false, "resultsWritten": false}
+{"request": {"schema": 1, "actor": "executor", "epic": "9001", "task": "0016", "requestId": "b4-implicit", "expectedSeq": 12, "payload": {"selectionId": "SEL-W16-03", "phase": "IMPLEMENTATION", "scope": "step", "eventsPath": ".cursor/tmp/b4-implicit.jsonl", "resultsPath": ".cursor/tmp/b4-implicit.json", "runId": "b4-implicit"}}, "status": "BLOCKED", "reason": "test_selection_scope", "exit": 4, "activeStep": "0200", "seqBefore": 12, "seqAfter": 12, "journalUnchanged": true, "markers": [], "eventsWritten": false, "resultsWritten": false}
+{"request": {"schema": 1, "actor": "executor", "epic": "9001", "task": "0016", "requestId": "b4-valid-0200", "expectedSeq": 12, "payload": {"selectionId": "SEL-W16-02", "phase": "IMPLEMENTATION", "scope": "step", "eventsPath": ".cursor/tmp/b4-valid-0200.jsonl", "resultsPath": ".cursor/tmp/b4-valid-0200.json", "runId": "b4-valid-0200"}}, "status": "OK", "reason": "test_completed", "exit": 0, "activeStep": "0200", "seqBefore": 12, "seqAfter": 12, "journalUnchanged": true, "markers": ["W16-S1-A.marker"], "eventsWritten": true, "resultsWritten": true}
+{"request": {"schema": 1, "actor": "executor", "epic": "9001", "task": "0016", "requestId": "b4-valid-0300", "expectedSeq": 14, "payload": {"selectionId": "SEL-W16-03", "phase": "IMPLEMENTATION", "scope": "step", "eventsPath": ".cursor/tmp/b4-valid-0300.jsonl", "resultsPath": ".cursor/tmp/b4-valid-0300.json", "runId": "b4-valid-0300"}}, "status": "OK", "reason": "test_completed", "exit": 0, "activeStep": "0300", "seqBefore": 14, "seqAfter": 14, "journalUnchanged": true, "markers": ["W16-S1-B.marker"], "eventsWritten": true, "resultsWritten": true}
+{"request": {"schema": 1, "actor": "executor", "epic": "9001", "task": "0016", "requestId": "b4-final", "expectedSeq": 15, "payload": {"selectionId": "SEL-W16-TASK", "phase": "IMPLEMENTATION", "scope": "task", "eventsPath": ".cursor/tmp/b4-final.jsonl", "resultsPath": ".cursor/tmp/b4-final.json", "runId": "b4-final"}}, "status": "OK", "reason": "test_completed", "exit": 0, "activeStep": "0300", "seqBefore": 15, "seqAfter": 15, "journalUnchanged": true, "markers": ["W16-M1-A.marker", "W16-M1-B.marker"], "eventsWritten": true, "resultsWritten": true}
+b4-valid-0200 BLOCKED repair_evidence 4 15
+b4-valid-0300 BLOCKED repair_evidence 4 15
+b4-final OK submitted 0 16
+{"serverBefore": null, "serverAfter": null}
+ok
+
+----------------------------------------------------------------------
+Ran 1 test in 6.346s
+
+OK

@@ -67,7 +67,30 @@ run_test() {
   shift
   runner=$1
   suite=$2
-  set -- "${LOCAL_TAG}" timeout --verbose --kill-after=10s "${seconds}s" node "$@"
+  shift 2
+  if [ -n "${F_LOGIC_TESTS_OWNER_RUN_ID:-}" ]; then
+    name=f-logic-tests
+    owner="${F_LOGIC_TESTS_OWNER_RUN_ID}"
+    label_owner="${F_LOGIC_TESTS_OWNER_LABEL:-$owner}"
+    # Docker создаёт контейнер только при свободном имени. Никогда не
+    # подключаемся к уже существующему контейнеру через exec по имени.
+    # shellcheck disable=SC2046
+    cid=$(docker create --rm --name "$name" --init --user "${uid}:${gid}" \
+      --cidfile "${WORKFLOW_CID_FILE:?}" \
+      --label "f-logic.runId=${owner}" \
+      --label "f-logic.owner=${label_owner}" \
+      -e HOME=/tmp \
+      -e npm_config_cache=/tmp/npm-cache \
+      -e F_LOGIC_DEV_PACKAGE=/opt/f-logic-dev/package.json \
+      $(f_logic_forwarded_env) \
+      -v "${ROOT}:/workspace" -w /workspace --ipc=host \
+      "${LOCAL_TAG}" timeout --verbose --kill-after=10s "${seconds}s" node "$runner" "$suite" "$@")
+    identity=$(docker container inspect --format '{{.Id}} {{index .Config.Labels "f-logic.runId"}} {{index .Config.Labels "f-logic.owner"}}' "$name")
+    [ "$identity" = "$cid $owner $label_owner" ] || exit 4
+    echo "f-logic: лимит запуска ${seconds} с, затем до 10 с на остановку" >&2
+    exec docker start -a "$cid"
+  fi
+  set -- "${LOCAL_TAG}" timeout --verbose --kill-after=10s "${seconds}s" node "$runner" "$suite" "$@"
   if [ "$cmd" = verify ] && [ "$suite" = test:full ]; then
     set -- --name "$full_name" --ipc=host "$@"
   elif [ "$runner" = dev/test-select.mjs ] || [ "$suite" != test ]; then

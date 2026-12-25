@@ -1,0 +1,39 @@
+SUBTEST W07-01-a
+SUBTEST W07-01-b
+SUBTEST W07-01-c
+SUBTEST W07-01-d
+SUBTEST W07-01-e
+SUBTEST W07-01-f
+SUBTEST W07-01-x
+SUBTEST W07-02-a
+SUBTEST W07-02-b
+SUBTEST W07-02-c
+SUBTEST W07-02-x
+SUBTEST W07-03-a
+SUBTEST W07-03-b
+SUBTEST W07-03-c
+SUBTEST W07-03-d
+SUBTEST W07-03-e
+SUBTEST W07-03-x
+test_W07_01 (test_w07.WorkflowW07Tests) ... ok
+test_W07_01_sensitivity (test_w07.WorkflowW07Tests) ... ok
+test_W07_02 (test_w07.WorkflowW07Tests) ... test_W07_02_sensitivity (test_w07.WorkflowW07Tests) ... ok
+test_W07_03 (test_w07.WorkflowW07Tests) ... ok
+test_W07_03_sensitivity (test_w07.WorkflowW07Tests) ... ok
+
+======================================================================
+FAIL: test_W07_02 (test_w07.WorkflowW07Tests) [W07-02-a]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w07.py", line 145, in test_W07_02
+    self.assertEqual(resp.get("status"), "OK")
+AssertionError: 'FAILED' != 'OK'
+- FAILED
++ OK
+
+
+----------------------------------------------------------------------
+Ran 6 tests in 7.464s
+
+FAILED (failures=1)
+EXIT:1

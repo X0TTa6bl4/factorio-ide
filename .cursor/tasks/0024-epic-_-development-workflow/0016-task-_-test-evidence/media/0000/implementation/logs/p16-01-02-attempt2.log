@@ -1,0 +1,108 @@
+test_W16_01 (test_w16.WorkflowW16Tests) ... SUBTEST W16-01-a
+SUBTEST W16-01-a-single-a
+SUBTEST W16-01-a-single-b
+SUBTEST W16-01-b-fail
+SUBTEST W16-01-b-empty
+SUBTEST W16-01-b-dup
+SUBTEST W16-01-b-variant
+SUBTEST W16-01-b-profile
+SUBTEST W16-01-b-repeat
+SUBTEST W16-01-b-level
+SUBTEST W16-01-b-timeout
+SUBTEST W16-01-b-path-x
+SUBTEST W16-01-b-fullName-x
+SUBTEST W16-01-b-id-x
+SUBTEST W16-01-b-skip
+SUBTEST W16-01-b-cancel
+SUBTEST W16-01-b-missing-body
+SUBTEST W16-01-b-exit-no-pass
+SUBTEST W16-01-b-field-fixture
+SUBTEST W16-01-c-wrong-plan
+SUBTEST W16-01-c-wrong-selection
+SUBTEST W16-01-c-missing-plan
+SUBTEST W16-01-c-fast-inherit
+SUBTEST W16-01-c-plan-env-substitute
+SUBTEST W16-01-c-slow-bypass
+test_W16_01_sensitivity (test_w16.WorkflowW16Tests) ... ok
+test_W16_02 (test_w16.WorkflowW16Tests) ... SUBTEST W16-02-a
+SUBTEST W16-02-b-foreign-owner
+SUBTEST W16-02-c-stale-lock
+SUBTEST W16-02-c-timeout-recovery
+SUBTEST W16-02-c-restart
+SUBTEST W16-02-c-id-mismatch
+SUBTEST W16-02-c-docker-unavailable
+/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/unittest/case.py:550: ResourceWarning: unclosed file <_io.TextIOWrapper name=5 encoding='UTF-8'>
+  method()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/unittest/case.py:550: ResourceWarning: unclosed file <_io.TextIOWrapper name=7 encoding='UTF-8'>
+  method()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_W16_02_repeat_clean_stand (test_w16.WorkflowW16Tests)
+Второй проход W16-02 на чистом стенде со свежими ID (отдельно от P(16)). ... SUBTEST W16-02-a
+SUBTEST W16-02-b-foreign-owner
+SUBTEST W16-02-c-stale-lock
+SUBTEST W16-02-c-timeout-recovery
+SUBTEST W16-02-c-restart
+SUBTEST W16-02-c-id-mismatch
+SUBTEST W16-02-c-docker-unavailable
+/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py:2450: ResourceWarning: unclosed file <_io.TextIOWrapper name=5 encoding='UTF-8'>
+  self.test_W16_02()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py:2450: ResourceWarning: unclosed file <_io.TextIOWrapper name=7 encoding='UTF-8'>
+  self.test_W16_02()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_W16_02_sensitivity (test_w16.WorkflowW16Tests) ... ok
+
+======================================================================
+ERROR: test_W16_01 (test_w16.WorkflowW16Tests) [W16-01-b-fail]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 443, in test_W16_01
+    summary = json.loads(stand.read_text(results_rel))
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w04_support.py", line 264, in read_text
+    return (self.root / rel).read_text(encoding="utf-8")
+  File "/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/pathlib.py", line 1255, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+  File "/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/pathlib.py", line 1241, in open
+    return io.open(self, mode, buffering, encoding, errors, newline,
+  File "/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/pathlib.py", line 1109, in _opener
+    return self._accessor.open(self, flags, mode)
+FileNotFoundError: [Errno 2] No such file or directory: '/var/folders/v4/rp74fc2x2ts6lkpnr5b7nt640000gn/T/tmps8rhh79o/.cursor/tmp/w16-01-fail-results.json'
+
+======================================================================
+FAIL: test_W16_01 (test_w16.WorkflowW16Tests) [W16-01-a]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 346, in test_W16_01
+    assert_test_completed_with_markers(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w16_support.py", line 841, in assert_test_completed_with_markers
+    raise AssertionError(f"{variant_id}: ожидался OK test_completed, получено {response!r}")
+AssertionError: W16-01-a: ожидался OK test_completed, получено {'schema': 1, 'seq': 0, 'status': 'ERROR', 'action': 'NONE', 'reason': 'internal', 'data': {}, 'next': []}
+
+======================================================================
+FAIL: test_W16_01 (test_w16.WorkflowW16Tests) [W16-01-a-single-a]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 376, in test_W16_01
+    assert_test_completed_with_markers(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w16_support.py", line 841, in assert_test_completed_with_markers
+    raise AssertionError(f"{variant_id}: ожидался OK test_completed, получено {response!r}")
+AssertionError: W16-01-a-single-a: ожидался OK test_completed, получено {'schema': 1, 'seq': 0, 'status': 'ERROR', 'action': 'NONE', 'reason': 'internal', 'data': {}, 'next': []}
+
+======================================================================
+FAIL: test_W16_01 (test_w16.WorkflowW16Tests) [W16-01-a-single-b]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 406, in test_W16_01
+    assert_test_completed_with_markers(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w16_support.py", line 841, in assert_test_completed_with_markers
+    raise AssertionError(f"{variant_id}: ожидался OK test_completed, получено {response!r}")
+AssertionError: W16-01-a-single-b: ожидался OK test_completed, получено {'schema': 1, 'seq': 0, 'status': 'ERROR', 'action': 'NONE', 'reason': 'internal', 'data': {}, 'next': []}
+
+----------------------------------------------------------------------
+Ran 5 tests in 121.527s
+
+FAILED (failures=3, errors=1)
+EXIT: 0 DURATION_SEC: 122 LIMIT: 600

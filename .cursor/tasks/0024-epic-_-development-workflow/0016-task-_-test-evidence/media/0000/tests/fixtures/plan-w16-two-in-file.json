@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "runId": "w16-stand-v1",
+  "revision": "w16-evidence-v1",
+  "selectionId": "SEL-W16-01",
+  "profile": "P(16)",
+  "timeout": 180,
+  "cases": [
+    {
+      "path": "test/fixtures/workflow-plan-stand/w16/shared-two.test.mjs",
+      "fullName": "[W16-M1-A] marker A",
+      "id": "W16-M1-A",
+      "variant": "default",
+      "profile": "unit",
+      "repeat": 1,
+      "level": "unit",
+      "timeout": 30
+    },
+    {
+      "path": "test/fixtures/workflow-plan-stand/w16/shared-two.test.mjs",
+      "fullName": "[W16-M1-B] marker B",
+      "id": "W16-M1-B",
+      "variant": "default",
+      "profile": "unit",
+      "repeat": 1,
+      "level": "unit",
+      "timeout": 30
+    }
+  ]
+}

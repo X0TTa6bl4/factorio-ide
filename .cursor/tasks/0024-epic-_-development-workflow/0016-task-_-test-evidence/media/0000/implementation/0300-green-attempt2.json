@@ -1,0 +1,30 @@
+{
+  "stage": "IMPLEMENTATION",
+  "attempt": 2,
+  "manifestSha256": "fe376d64ae004459bda6ebb28cb9251bfaff1db5057100973f06ec95a76fa5d5",
+  "status": "GREEN",
+  "selection": "P(16); outcome_probe; scope_probe; P(15); P(06); P(07); BASE; RUN; ARC",
+  "tests": 130,
+  "passed": 130,
+  "failed": 0,
+  "skipped": 0,
+  "cancelled": 0,
+  "log": ".cursor/tasks/0024-epic-_-development-workflow/0016-task-_-test-evidence/media/0000/implementation/logs/0300-attempt2-combined.log",
+  "runs": [
+    {"name": "outcome_probe I16-B2", "tests": 1, "log": ".cursor/tasks/0024-epic-_-development-workflow/0016-task-_-test-evidence/media/0000/implementation/runs/composer-attempt2/0300/outcome-verify.log", "codex": "runs/02-codex/outcome-3.log"},
+    {"name": "scope_probe", "tests": 1, "log": ".cursor/tasks/0024-epic-_-development-workflow/0016-task-_-test-evidence/media/0000/implementation/runs/composer-attempt2/0300/scope-verify.log", "codex": "runs/02-codex/scope-3.log"},
+    {"name": "P(16)", "tests": 8, "limitSec": 600, "log": ".cursor/tasks/0024-epic-_-development-workflow/0016-task-_-test-evidence/media/0000/implementation/runs/composer-attempt2/0300/w16-verify.log", "codex": "runs/02-codex/w16-3.log"},
+    {"name": "P(15)", "tests": 7, "limitSec": 600, "log": ".cursor/tasks/0024-epic-_-development-workflow/0016-task-_-test-evidence/media/0000/implementation/runs/composer-attempt2/0300/w15-verify.log", "codex": "runs/02-codex/w15-3.log"},
+    {"name": "P(06)", "tests": 7, "limitSec": 600, "log": ".cursor/tasks/0024-epic-_-development-workflow/0016-task-_-test-evidence/media/0000/implementation/runs/composer-attempt2/0300/w06-verify.log", "codex": "runs/02-codex/w06-3.log"},
+    {"name": "P(07)", "tests": 6, "limitSec": 600, "log": ".cursor/tasks/0024-epic-_-development-workflow/0016-task-_-test-evidence/media/0000/implementation/runs/composer-attempt2/0300/w07-verify.log", "codex": "runs/02-codex/w07-3.log"},
+    {"name": "BASE manifest", "tests": 13, "limitSec": 180, "log": ".cursor/tasks/0024-epic-_-development-workflow/0016-task-_-test-evidence/media/0000/implementation/runs/composer-attempt2/0300/manifest-verify.log", "codex": "runs/02-codex/manifest-3.log"},
+    {"name": "BASE queue", "tests": 11, "limitSec": 180, "log": ".cursor/tasks/0024-epic-_-development-workflow/0016-task-_-test-evidence/media/0000/implementation/runs/composer-attempt2/0300/queue-verify.log", "codex": "runs/02-codex/queue-3.log"},
+    {"name": "BASE workflow", "tests": 24, "limitSec": 180, "log": ".cursor/tasks/0024-epic-_-development-workflow/0016-task-_-test-evidence/media/0000/implementation/runs/composer-attempt2/0300/workflow-verify.log", "codex": "runs/02-codex/workflow-3.log"},
+    {"name": "RUN test:select", "tests": 46, "limitSec": 240, "log": ".cursor/tasks/0024-epic-_-development-workflow/0016-task-_-test-evidence/media/0000/implementation/runs/composer-attempt2/0300/run-select-verify.log", "codex": "runs/02-codex/run-select-3.log"},
+    {"name": "ARC", "tests": 6, "limitSec": 180, "log": ".cursor/tasks/0024-epic-_-development-workflow/0016-task-_-test-evidence/media/0000/implementation/runs/composer-attempt2/0300/arc-verify.log", "codex": "runs/02-codex/arc-3.log"}
+  ],
+  "i16B2": {
+    "outcomeProbe": "CANCELLED/MISSING/no-terminal/no-finish: step-complete и submit BLOCKED; restored PASS OK",
+    "w16_03_b": "W16-03-b-fail и W16-03-b-skip в P(16): отказ step-complete и submit при назначенном FAIL/SKIP"
+  }
+}

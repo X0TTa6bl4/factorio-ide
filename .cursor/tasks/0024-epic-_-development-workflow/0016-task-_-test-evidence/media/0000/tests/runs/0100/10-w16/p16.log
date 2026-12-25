@@ -1,0 +1,455 @@
+COMMAND: python3 -B -m unittest discover -s .cursor/scripts/tests -p test_w16.py -v
+LIMIT_SEC: 600
+SUBTEST W16-01-a
+SUBTEST W16-01-a-single-a
+SUBTEST W16-01-a-single-b
+SUBTEST W16-01-b-fail
+SUBTEST W16-01-b-empty
+SUBTEST W16-01-b-dup
+SUBTEST W16-01-b-variant
+SUBTEST W16-01-b-profile
+SUBTEST W16-01-b-repeat
+SUBTEST W16-01-b-level
+SUBTEST W16-01-b-timeout
+SUBTEST W16-01-b-path-x
+SUBTEST W16-01-b-fullName-x
+SUBTEST W16-01-b-id-x
+SUBTEST W16-01-b-skip
+SUBTEST W16-01-b-cancel
+SUBTEST W16-01-b-missing-body
+SUBTEST W16-01-b-exit-no-pass
+SUBTEST W16-01-b-field-fixture
+SUBTEST W16-01-c-wrong-plan
+SUBTEST W16-01-c-wrong-selection
+SUBTEST W16-01-c-missing-plan
+SUBTEST W16-01-c-fast-inherit
+SUBTEST W16-01-c-plan-env-substitute
+SUBTEST W16-01-c-slow-bypass
+SUBTEST W16-02-a
+SUBTEST W16-02-b-foreign-owner
+SUBTEST W16-02-c-stale-lock
+SUBTEST W16-02-c-timeout-recovery
+SUBTEST W16-02-c-restart
+SUBTEST W16-02-c-id-mismatch
+SUBTEST W16-02-c-docker-unavailable
+SUBTEST W16-02-a
+SUBTEST W16-02-b-foreign-owner
+SUBTEST W16-02-c-stale-lock
+SUBTEST W16-02-c-timeout-recovery
+SUBTEST W16-02-c-restart
+SUBTEST W16-02-c-id-mismatch
+SUBTEST W16-02-c-docker-unavailable
+SUBTEST W16-03-a
+SUBTEST W16-03-b-digest
+SUBTEST W16-03-b-missing-events
+SUBTEST W16-03-b-fail
+SUBTEST W16-03-b-skip
+SUBTEST W16-03-b-runId
+SUBTEST W16-03-b-eventsPath
+SUBTEST W16-03-b-assignment
+SUBTEST W16-03-b-revision
+SUBTEST W16-03-b-log
+SUBTEST W16-03-b-variant
+SUBTEST W16-03-b-duplicate
+SUBTEST W16-03-b-arbitrary-evidence
+SUBTEST W16-03-b-mixed-runId
+SUBTEST W16-03-b-mixed-eventsPath
+SUBTEST W16-03-c-positive
+SUBTEST W16-03-c-light
+SUBTEST W16-03-c-light-no-confirm
+SUBTEST W16-x-fake-test-ok
+test_W16_01 (test_w16.WorkflowW16Tests) ... test_W16_01_sensitivity (test_w16.WorkflowW16Tests) ... ok
+test_W16_02 (test_w16.WorkflowW16Tests) ... /Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/unittest/case.py:621: ResourceWarning: unclosed file <_io.TextIOWrapper name=3 encoding='UTF-8'>
+  outcome.errors.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/unittest/case.py:621: ResourceWarning: unclosed file <_io.TextIOWrapper name=5 encoding='UTF-8'>
+  outcome.errors.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_W16_02_repeat_clean_stand (test_w16.WorkflowW16Tests)
+Второй проход W16-02 на чистом стенде со свежими ID (отдельно от P(16)). ... /Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/unittest/case.py:621: ResourceWarning: unclosed file <_io.TextIOWrapper name=3 encoding='UTF-8'>
+  outcome.errors.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/unittest/case.py:621: ResourceWarning: unclosed file <_io.TextIOWrapper name=5 encoding='UTF-8'>
+  outcome.errors.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_W16_02_sensitivity (test_w16.WorkflowW16Tests) ... ok
+test_W16_03 (test_w16.WorkflowW16Tests) ... test_W16_03_sensitivity (test_w16.WorkflowW16Tests) ... ok
+test_W16_fake_ok_without_effect (test_w16.WorkflowW16Tests) ... ok
+
+======================================================================
+FAIL: test_W16_01 (test_w16.WorkflowW16Tests) [W16-01-a]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 232, in test_W16_01
+    assert_test_completed_with_markers(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w16_support.py", line 770, in assert_test_completed_with_markers
+    raise AssertionError(f"{variant_id}: ожидался OK test_completed, получено {response!r}")
+AssertionError: W16-01-a: ожидался OK test_completed, получено {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'test_plan_path', 'data': {}, 'next': ['test']}
+
+======================================================================
+FAIL: test_W16_01 (test_w16.WorkflowW16Tests) [W16-01-b-dup]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 374, in test_W16_01
+    self.assertTrue(
+AssertionError: None is not true : W16-01-b-dup: ожидался отказ дубля, duplicates=None
+
+======================================================================
+FAIL: test_W16_01 (test_w16.WorkflowW16Tests) [W16-01-b-skip]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 469, in test_W16_01
+    self.fail(f"RED: терминальный SKIP не зафиксирован: {skip_finishes!r}")
+AssertionError: RED: терминальный SKIP не зафиксирован: [{'kind': 'finish', 'runId': 'w16-skip', 'caseKey': 'test/fixtures/workflow-plan-stand/w16/skip-case.test.mjs\x00[W16-SKIP-1] skipped\x00W16-SKIP-1\x00default\x00unit\x001', 'caseId': 'W16-SKIP-1', 'level': 'unit', 'outcome': 'PASS', 'elapsedMs': 59, 'timestamp': '2026-12-25T16:22:13.353Z', 'total': 1, 'started': 1, 'finished': 1, 'remaining': 0}]
+
+======================================================================
+FAIL: test_W16_01 (test_w16.WorkflowW16Tests) [W16-01-b-cancel]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 499, in test_W16_01
+    self.fail(f"RED: терминальная отмена не зафиксирована: {finishes!r}")
+AssertionError: RED: терминальная отмена не зафиксирована: [{'kind': 'finish', 'runId': 'w16-cancel', 'caseKey': 'test/fixtures/workflow-plan-stand/w16/cancel-case.test.mjs\x00[W16-CANCEL-1] cancelled\x00W16-CANCEL-1\x00default\x00unit\x001', 'caseId': 'W16-CANCEL-1', 'level': 'unit', 'outcome': 'FAIL', 'elapsedMs': 5068, 'timestamp': '2026-12-25T16:22:19.394Z', 'total': 1, 'started': 1, 'finished': 1, 'remaining': 0}]
+
+======================================================================
+FAIL: test_W16_01 (test_w16.WorkflowW16Tests) [W16-01-b-exit-no-pass]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 571, in test_W16_01
+    self.fail(
+AssertionError: RED: exit 0 без терминального PASS кейса должен отклоняться; продукт записал PASS при exit CLI 0: [{'kind': 'finish', 'runId': 'w16-no-pass', 'caseKey': 'test/fixtures/workflow-plan-stand/w16/exit-zero-no-pass.test.mjs\x00[W16-NOPASS] declared no run\x00W16-NOPASS\x00default\x00unit\x001', 'caseId': 'W16-NOPASS', 'level': 'unit', 'outcome': 'PASS', 'elapsedMs': 54, 'timestamp': '2026-12-25T16:22:21.507Z', 'total': 1, 'started': 1, 'finished': 1, 'remaining': 0}]
+
+======================================================================
+FAIL: test_W16_01 (test_w16.WorkflowW16Tests) [W16-01-c-wrong-plan]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 629, in test_W16_01
+    self.fail(f"RED: чужой planPath дал GREEN: {resp!r}")
+AssertionError: RED: чужой planPath дал GREEN: {'schema': 1, 'seq': 0, 'status': 'OK', 'action': 'NONE', 'reason': 'test_completed', 'data': {'runId': 'w16-c-plan', 'selectionId': 'SEL-W16-01', 'eventsPath': '.cursor/tmp/w16-c-plan.jsonl', 'resultsPath': '.cursor/tmp/w16-c-plan.json', 'exitCode': 0, 'containerBefore': None, 'containerAfter': None, 'summary': {'schema': 1, 'runId': 'w16-c-plan', 'selectionId': 'SEL-W16-01', 'revision': 'foreign-plan', 'profile': 'P(16)', 'total': 2, 'finished': 2, 'pass': 2, 'fail': 0, 'timeout': 0, 'duplicates': [], 'outcomes': {'test/fixtures/workflow-plan-stand/w16/shared-two.test.mjs\x00[W16-M1-A] marker A\x00W16-M1-A\x00default\x00unit\x001': 'PASS', 'test/fixtures/workflow-plan-stand/w16/shared-two.test.mjs\x00[W16-M1-B] marker B\x00W16-M1-B\x00default\x00unit\x001': 'PASS'}, 'bodyCalls': {'test/fixtures/workflow-plan-stand/w16/shared-two.test.mjs\x00[W16-M1-A] marker A\x00W16-M1-A\x00default\x00unit\x001': 1, 'test/fixtures/workflow-plan-stand/w16/shared-two.test.mjs\x00[W16-M1-B] marker B\x00W16-M1-B\x00default\x00unit\x001': 1}, 'heartbeats': []}, 'assignedKeys': ['test/fixtures/workflow-plan-stand/w16/shared-two.test.mjs|[W16-M1-A] marker A|W16-M1-A|default|unit|1', 'test/fixtures/workflow-plan-stand/w16/shared-two.test.mjs|[W16-M1-B] marker B|W16-M1-B|default|unit|1'], 'stderr': 'f-logic: лимит запуска 180 с, затем до 10 с на остановку\n'}, 'next': []}
+
+======================================================================
+FAIL: test_W16_01 (test_w16.WorkflowW16Tests) [W16-01-c-wrong-selection]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 665, in test_W16_01
+    self.fail(
+AssertionError: RED: CLI отверг отсутствие planPath и не проверил чужую selection: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'test_plan_path', 'data': {}, 'next': ['test']}
+
+======================================================================
+FAIL: test_W16_01 (test_w16.WorkflowW16Tests) [W16-01-c-plan-env-substitute]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 766, in test_W16_01
+    self.fail(
+AssertionError: RED: подмена плана через payload разрешена при успешных маркерах канона: revision='w16-evidence-v1' resp={'schema': 1, 'seq': 0, 'status': 'OK', 'action': 'NONE', 'reason': 'test_completed', 'data': {'runId': 'w16-sub', 'selectionId': 'SEL-W16-01', 'eventsPath': '.cursor/tmp/w16-sub.jsonl', 'resultsPath': '.cursor/tmp/w16-sub.json', 'exitCode': 0, 'containerBefore': None, 'containerAfter': None, 'summary': {'schema': 1, 'runId': 'w16-sub', 'selectionId': 'SEL-W16-01', 'revision': 'w16-evidence-v1', 'profile': 'P(16)', 'total': 2, 'finished': 2, 'pass': 2, 'fail': 0, 'timeout': 0, 'duplicates': [], 'outcomes': {'test/fixtures/workflow-plan-stand/w16/shared-two.test.mjs\x00[W16-M1-A] marker A\x00W16-M1-A\x00default\x00unit\x001': 'PASS', 'test/fixtures/workflow-plan-stand/w16/shared-two.test.mjs\x00[W16-M1-B] marker B\x00W16-M1-B\x00default\x00unit\x001': 'PASS'}, 'bodyCalls': {'test/fixtures/workflow-plan-stand/w16/shared-two.test.mjs\x00[W16-M1-A] marker A\x00W16-M1-A\x00default\x00unit\x001': 1, 'test/fixtures/workflow-plan-stand/w16/shared-two.test.mjs\x00[W16-M1-B] marker B\x00W16-M1-B\x00default\x00unit\x001': 1}, 'heartbeats': []}, 'assignedKeys': ['test/fixtures/workflow-plan-stand/w16/shared-two.test.mjs|[W16-M1-A] marker A|W16-M1-A|default|unit|1', 'test/fixtures/workflow-plan-stand/w16/shared-two.test.mjs|[W16-M1-B] marker B|W16-M1-B|default|unit|1'], 'stderr': 'f-logic: лимит запуска 180 с, затем до 10 с на остановку\n'}, 'next': []}
+
+======================================================================
+FAIL: test_W16_02 (test_w16.WorkflowW16Tests) [W16-02-a]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 871, in test_W16_02
+    self.assertTrue(inspect_during, "RED: во время первого запуска нет контейнера f-logic-tests")
+AssertionError: None is not true : RED: во время первого запуска нет контейнера f-logic-tests
+
+======================================================================
+FAIL: test_W16_02 (test_w16.WorkflowW16Tests) [W16-02-b-foreign-owner]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 937, in test_W16_02
+    self.assertEqual(exit_b, 4, "чужой владелец — BLOCKED exit 4 как W06-03-b")
+AssertionError: 2 != 4 : чужой владелец — BLOCKED exit 4 как W06-03-b
+
+======================================================================
+FAIL: test_W16_02 (test_w16.WorkflowW16Tests) [W16-02-c-stale-lock]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 967, in test_W16_02
+    self.assertEqual(resp.get("status"), "BLOCKED")
+AssertionError: 'INVALID' != 'BLOCKED'
+- INVALID
++ BLOCKED
+
+
+======================================================================
+FAIL: test_W16_02 (test_w16.WorkflowW16Tests) [W16-02-c-timeout-recovery]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 996, in test_W16_02
+    self.assertTrue(
+AssertionError: False is not true : RED: timeout-recovery без старта тела
+
+======================================================================
+FAIL: test_W16_02 (test_w16.WorkflowW16Tests) [W16-02-c-restart]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 1062, in test_W16_02
+    self.assertTrue(
+AssertionError: False is not true : RED: restart A без маркера старта
+
+======================================================================
+FAIL: test_W16_02 (test_w16.WorkflowW16Tests) [W16-02-c-id-mismatch]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 1205, in test_W16_02
+    self.assertEqual(resp.get("status"), "BLOCKED")
+AssertionError: 'INVALID' != 'BLOCKED'
+- INVALID
++ BLOCKED
+
+
+======================================================================
+FAIL: test_W16_02 (test_w16.WorkflowW16Tests) [W16-02-c-docker-unavailable]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 1254, in test_W16_02
+    self.assertEqual(resp.get("status"), "BLOCKED")
+AssertionError: 'INVALID' != 'BLOCKED'
+- INVALID
++ BLOCKED
+
+
+======================================================================
+FAIL: test_W16_02_repeat_clean_stand (test_w16.WorkflowW16Tests) [W16-02-a]
+Второй проход W16-02 на чистом стенде со свежими ID (отдельно от P(16)).
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 871, in test_W16_02
+    self.assertTrue(inspect_during, "RED: во время первого запуска нет контейнера f-logic-tests")
+AssertionError: None is not true : RED: во время первого запуска нет контейнера f-logic-tests
+
+======================================================================
+FAIL: test_W16_02_repeat_clean_stand (test_w16.WorkflowW16Tests) [W16-02-b-foreign-owner]
+Второй проход W16-02 на чистом стенде со свежими ID (отдельно от P(16)).
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 937, in test_W16_02
+    self.assertEqual(exit_b, 4, "чужой владелец — BLOCKED exit 4 как W06-03-b")
+AssertionError: 2 != 4 : чужой владелец — BLOCKED exit 4 как W06-03-b
+
+======================================================================
+FAIL: test_W16_02_repeat_clean_stand (test_w16.WorkflowW16Tests) [W16-02-c-stale-lock]
+Второй проход W16-02 на чистом стенде со свежими ID (отдельно от P(16)).
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 967, in test_W16_02
+    self.assertEqual(resp.get("status"), "BLOCKED")
+AssertionError: 'INVALID' != 'BLOCKED'
+- INVALID
++ BLOCKED
+
+
+======================================================================
+FAIL: test_W16_02_repeat_clean_stand (test_w16.WorkflowW16Tests) [W16-02-c-timeout-recovery]
+Второй проход W16-02 на чистом стенде со свежими ID (отдельно от P(16)).
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 996, in test_W16_02
+    self.assertTrue(
+AssertionError: False is not true : RED: timeout-recovery без старта тела
+
+======================================================================
+FAIL: test_W16_02_repeat_clean_stand (test_w16.WorkflowW16Tests) [W16-02-c-restart]
+Второй проход W16-02 на чистом стенде со свежими ID (отдельно от P(16)).
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 1062, in test_W16_02
+    self.assertTrue(
+AssertionError: False is not true : RED: restart A без маркера старта
+
+======================================================================
+FAIL: test_W16_02_repeat_clean_stand (test_w16.WorkflowW16Tests) [W16-02-c-id-mismatch]
+Второй проход W16-02 на чистом стенде со свежими ID (отдельно от P(16)).
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 1205, in test_W16_02
+    self.assertEqual(resp.get("status"), "BLOCKED")
+AssertionError: 'INVALID' != 'BLOCKED'
+- INVALID
++ BLOCKED
+
+
+======================================================================
+FAIL: test_W16_02_repeat_clean_stand (test_w16.WorkflowW16Tests) [W16-02-c-docker-unavailable]
+Второй проход W16-02 на чистом стенде со свежими ID (отдельно от P(16)).
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 1254, in test_W16_02
+    self.assertEqual(resp.get("status"), "BLOCKED")
+AssertionError: 'INVALID' != 'BLOCKED'
+- INVALID
++ BLOCKED
+
+
+======================================================================
+FAIL: test_W16_03 (test_w16.WorkflowW16Tests) [W16-03-a]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 1335, in test_W16_03
+    assert_test_completed_with_markers(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w16_support.py", line 770, in assert_test_completed_with_markers
+    raise AssertionError(f"{variant_id}: ожидался OK test_completed, получено {response!r}")
+AssertionError: W16-03-a-tests-test: ожидался OK test_completed, получено {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'test_plan_path', 'data': {}, 'next': ['test']}
+
+======================================================================
+FAIL: test_W16_03 (test_w16.WorkflowW16Tests) [W16-03-b-digest]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 1640, in test_W16_03
+    self._refuse_progress(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 166, in _refuse_progress
+    self.assertNotEqual(response.get("status"), "OK", f"{variant_id}: ложный OK при {broken}")
+AssertionError: 'OK' == 'OK' : W16-03-b-digest: ложный OK при digest
+
+======================================================================
+FAIL: test_W16_03 (test_w16.WorkflowW16Tests) [W16-03-b-missing-events]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 1675, in test_W16_03
+    self._refuse_progress(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 166, in _refuse_progress
+    self.assertNotEqual(response.get("status"), "OK", f"{variant_id}: ложный OK при {broken}")
+AssertionError: 'OK' == 'OK' : W16-03-b-missing-events: ложный OK при events
+
+======================================================================
+FAIL: test_W16_03 (test_w16.WorkflowW16Tests) [W16-03-b-fail]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 1752, in test_W16_03
+    self._refuse_progress(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 166, in _refuse_progress
+    self.assertNotEqual(response.get("status"), "OK", f"{variant_id}: ложный OK при {broken}")
+AssertionError: 'OK' == 'OK' : W16-03-b-fail: ложный OK при FAIL
+
+======================================================================
+FAIL: test_W16_03 (test_w16.WorkflowW16Tests) [W16-03-b-skip]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 1829, in test_W16_03
+    self._refuse_progress(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 166, in _refuse_progress
+    self.assertNotEqual(response.get("status"), "OK", f"{variant_id}: ложный OK при {broken}")
+AssertionError: 'OK' == 'OK' : W16-03-b-skip: ложный OK при SKIP
+
+======================================================================
+FAIL: test_W16_03 (test_w16.WorkflowW16Tests) [W16-03-b-runId]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 1864, in test_W16_03
+    self._refuse_progress(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 166, in _refuse_progress
+    self.assertNotEqual(response.get("status"), "OK", f"{variant_id}: ложный OK при {broken}")
+AssertionError: 'OK' == 'OK' : W16-03-b-runId: ложный OK при runId
+
+======================================================================
+FAIL: test_W16_03 (test_w16.WorkflowW16Tests) [W16-03-b-eventsPath]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 1864, in test_W16_03
+    self._refuse_progress(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 166, in _refuse_progress
+    self.assertNotEqual(response.get("status"), "OK", f"{variant_id}: ложный OK при {broken}")
+AssertionError: 'OK' == 'OK' : W16-03-b-eventsPath: ложный OK при eventsPath
+
+======================================================================
+FAIL: test_W16_03 (test_w16.WorkflowW16Tests) [W16-03-b-assignment]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 1864, in test_W16_03
+    self._refuse_progress(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 166, in _refuse_progress
+    self.assertNotEqual(response.get("status"), "OK", f"{variant_id}: ложный OK при {broken}")
+AssertionError: 'OK' == 'OK' : W16-03-b-assignment: ложный OK при assignment
+
+======================================================================
+FAIL: test_W16_03 (test_w16.WorkflowW16Tests) [W16-03-b-revision]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 1864, in test_W16_03
+    self._refuse_progress(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 166, in _refuse_progress
+    self.assertNotEqual(response.get("status"), "OK", f"{variant_id}: ложный OK при {broken}")
+AssertionError: 'OK' == 'OK' : W16-03-b-revision: ложный OK при revision
+
+======================================================================
+FAIL: test_W16_03 (test_w16.WorkflowW16Tests) [W16-03-b-log]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 1864, in test_W16_03
+    self._refuse_progress(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 166, in _refuse_progress
+    self.assertNotEqual(response.get("status"), "OK", f"{variant_id}: ложный OK при {broken}")
+AssertionError: 'OK' == 'OK' : W16-03-b-log: ложный OK при log
+
+======================================================================
+FAIL: test_W16_03 (test_w16.WorkflowW16Tests) [W16-03-b-variant]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 1864, in test_W16_03
+    self._refuse_progress(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 166, in _refuse_progress
+    self.assertNotEqual(response.get("status"), "OK", f"{variant_id}: ложный OK при {broken}")
+AssertionError: 'OK' == 'OK' : W16-03-b-variant: ложный OK при variant
+
+======================================================================
+FAIL: test_W16_03 (test_w16.WorkflowW16Tests) [W16-03-b-duplicate]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 1901, in test_W16_03
+    self._refuse_progress(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 166, in _refuse_progress
+    self.assertNotEqual(response.get("status"), "OK", f"{variant_id}: ложный OK при {broken}")
+AssertionError: 'OK' == 'OK' : W16-03-b-duplicate: ложный OK при duplicate
+
+======================================================================
+FAIL: test_W16_03 (test_w16.WorkflowW16Tests) [W16-03-b-arbitrary-evidence]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 1934, in test_W16_03
+    self._refuse_progress(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 166, in _refuse_progress
+    self.assertNotEqual(response.get("status"), "OK", f"{variant_id}: ложный OK при {broken}")
+AssertionError: 'OK' == 'OK' : W16-03-b-arbitrary-evidence: ложный OK при arbitrary-evidence
+
+======================================================================
+FAIL: test_W16_03 (test_w16.WorkflowW16Tests) [W16-03-b-mixed-runId]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 2010, in test_W16_03
+    self.assertEqual(test1.get("status"), "OK", msg=test1)
+AssertionError: 'INVALID' != 'OK'
+- INVALID
++ OK
+ : {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'test_plan_path', 'data': {}, 'next': ['test']}
+
+======================================================================
+FAIL: test_W16_03 (test_w16.WorkflowW16Tests) [W16-03-b-mixed-eventsPath]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 2010, in test_W16_03
+    self.assertEqual(test1.get("status"), "OK", msg=test1)
+AssertionError: 'INVALID' != 'OK'
+- INVALID
++ OK
+ : {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'test_plan_path', 'data': {}, 'next': ['test']}
+
+======================================================================
+FAIL: test_W16_03 (test_w16.WorkflowW16Tests) [W16-03-c-positive]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 2049, in test_W16_03
+    assert_test_completed_with_markers(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w16_support.py", line 770, in assert_test_completed_with_markers
+    raise AssertionError(f"{variant_id}: ожидался OK test_completed, получено {response!r}")
+AssertionError: W16-03-c-test: ожидался OK test_completed, получено {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'test_plan_path', 'data': {}, 'next': ['test']}
+
+======================================================================
+FAIL: test_W16_03 (test_w16.WorkflowW16Tests) [W16-03-c-light-no-confirm]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py", line 2191, in test_W16_03
+    self.assertNotEqual(complete.get("status"), "OK")
+AssertionError: 'OK' == 'OK'
+
+----------------------------------------------------------------------
+Ran 8 tests in 130.277s
+
+FAILED (failures=39)

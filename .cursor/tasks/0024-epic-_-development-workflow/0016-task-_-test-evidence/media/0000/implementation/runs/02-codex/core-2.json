@@ -1,0 +1,22 @@
+{
+  "command": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    ".cursor/scripts/tests",
+    "-p",
+    "test_w16.py",
+    "-v",
+    "-k",
+    "test_W16_01",
+    "-k",
+    "test_W16_02"
+  ],
+  "limitSec": 600,
+  "elapsedSec": 58.597,
+  "timedOut": false,
+  "exitCode": 0
+}

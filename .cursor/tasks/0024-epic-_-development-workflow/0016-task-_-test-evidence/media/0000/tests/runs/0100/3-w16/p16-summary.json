@@ -1,0 +1,26 @@
+{
+  "profile": "P(16)",
+  "launch": 1,
+  "attempt": 3,
+  "exitCode": 1,
+  "seconds": 71.859,
+  "testsRun": 7,
+  "failures": 12,
+  "errors": 0,
+  "failedSubtests": [
+    "W16-01-a",
+    "W16-01-a-single-a",
+    "W16-01-a-single-b",
+    "W16-01-b-dup",
+    "W16-01-b-skip",
+    "W16-01-b-exit-no-pass",
+    "W16-01-c-wrong-plan",
+    "W16-02-a",
+    "W16-02-c-timeout-recovery",
+    "W16-03-a",
+    "W16-03-b-arbitrary-evidence",
+    "W16-03-c-positive"
+  ],
+  "log": "media/0000/tests/runs/0100/3-w16/p16.log",
+  "contractRed": true
+}

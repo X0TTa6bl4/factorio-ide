@@ -1,0 +1,19 @@
+{
+  "command": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    ".cursor/scripts/tests",
+    "-p",
+    "test_w16.py",
+    "-v"
+  ],
+  "limitSec": 600,
+  "elapsedSec": 165.51,
+  "exitCode": 1,
+  "ranLine": "Ran 8 tests in 165.458s",
+  "timedOut": false
+}

@@ -1,0 +1,107 @@
+f-logic: лимит запуска 180 с, затем до 10 с на остановку
+RUN-F4 child journal
+test/unit/architecture.test.mjs	продуктовый архитектурный граф отсутствует — NOT_APPLICABLE	pass
+test/unit/architecture.test.mjs	ARC-01.02 — Widget→Workspace, транзитивный реэкспорт, запрещённый и разрешённый import()	pass
+test/unit/architecture.test.mjs	TC-07 — продуктовый граф без политики V2 даёт FAIL	pass
+test/unit/architecture.test.mjs	TC-08 — снятый режим pilot даёт отказ без чтения удалённых страниц	pass
+test/unit/architecture.test.mjs	TC-09 — overlayFiles обнаруживает запрещённую зависимость в корректном образце	pass
+test/unit/architecture.test.mjs	ARC-01.03 — цикл импортов на изолированном образце	pass
+test/unit/smoke.test.mjs	smoke-модуль возвращает маркер	pass
+test/unit/smoke.test.mjs	статические страницы не требуют Node, Playwright и прикладного сервера	pass
+ℹ tests 8
+ℹ pass 8
+ℹ fail 0
+RUN-F7 absent-e2e snapshot evidence ENOENT=false mentionsE2e=true status=0
+test/browser/run-f7-browser.test.mjs	RUN-F7 — инфраструктурный browser-якорь	pass
+test/integration/run-f7-integration.test.mjs	RUN-F7 — инфраструктурный integration-якорь	pass
+test/unit/run-f7-anchor.test.mjs	RUN-F7 — якорный unit-контроль	pass
+NOT_APPLICABLE: продуктовый уровень test/e2e ещё не реализован
+✔ RUN-F7 — инфраструктурный browser-якорь (0.510125ms)
+✔ RUN-F7 — инфраструктурный integration-якорь (0.511416ms)
+✔ RUN-F7 — якорный unit-контроль (0.464375ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 115.347625
+RUN-F7 empty-e2e events
+test/browser/run-f7-browser.test.mjs	RUN-F7 — инфраструктурный browser-якорь	pass
+test/integration/run-f7-integration.test.mjs	RUN-F7 — инфраструктурный integration-якорь	pass
+test/unit/run-f7-anchor.test.mjs	RUN-F7 — якорный unit-контроль	pass
+RUN-F8 pass events
+test/browser/run-f7-browser.test.mjs	RUN-F7 — инфраструктурный browser-якорь	pass
+test/e2e/first-e2e.test.mjs	RUN-F8 — первый e2e в полном наборе	pass
+test/integration/run-f7-integration.test.mjs	RUN-F7 — инфраструктурный integration-якорь	pass
+test/unit/run-f7-anchor.test.mjs	RUN-F7 — якорный unit-контроль	pass
+RUN-F8 nested-panel events
+test/browser/run-f7-browser.test.mjs	RUN-F7 — инфраструктурный browser-якорь	pass
+test/e2e/panel/first-e2e.test.mjs	RUN-F8 — первый e2e в полном наборе	pass
+test/integration/run-f7-integration.test.mjs	RUN-F7 — инфраструктурный integration-якорь	pass
+test/unit/run-f7-anchor.test.mjs	RUN-F7 — якорный unit-контроль	pass
+RUN-F8 loss events
+test/browser/run-f7-browser.test.mjs	RUN-F7 — инфраструктурный browser-якорь	pass
+test/integration/run-f7-integration.test.mjs	RUN-F7 — инфраструктурный integration-якорь	pass
+test/unit/run-f7-anchor.test.mjs	RUN-F7 — якорный unit-контроль	pass
+RUN-F9 empty-required status=1
+
+RUN-F9 empty-optional control status=0
+test/browser/run-f7-browser.test.mjs	RUN-F7 — инфраструктурный browser-якорь	pass
+test/integration/run-f7-integration.test.mjs	RUN-F7 — инфраструктурный integration-якорь	pass
+test/unit/run-f7-anchor.test.mjs	RUN-F7 — якорный unit-контроль	pass
+✔ RUN-05.01 — сверить реестр 0001 с --list и журналами наборов (2.376292ms)
+✔ RUN-05.02 — c8, структура UI и снимок media без вложенного test:full (0.547125ms)
+✔ RUN-F4 — полный набор без фикстур (172.838125ms)
+✔ RUN-F7 — отсутствующий и пустой E2E (571.9675ms)
+✔ RUN-F8 — первый E2E попадает в полный запуск (1236.86075ms)
+✔ RUN-F9 — ошибка обхода не скрывается (367.734834ms)
+✔ RUN-04.01 — fast и ключ storage, затем чистый контекст на динамическом порту (537.345417ms)
+✔ RUN-04.02 — прерывание после запуска браузера, следующий сценарий чист (163.545ms)
+✔ RUN-02.03 — неизвестный уровень, опечатка флага, отсутствующий --file, пустое пересечение (85.347334ms)
+✔ RUN-03.01 — диспетчер: PASS+FAIL ненулевой, затем только PASS нулевой (142.163375ms)
+✔ RUN-03.02 — shell и JS: --list совпадает с предвыборкой и профилями (42.614541ms)
+✔ RUN-F1 — смешанная выборка не теряет файл (230.277292ms)
+✔ RUN-F2 — файл и фактическое имя (234.744417ms)
+✔ TC-01 — несколько успешных тест-кейсов дают PASS и точное число (78.229ms)
+✔ TC-02 — один пустой файл как весь набор даёт FAIL и 0 кейсов (40.267667ms)
+✔ TC-03 — несколько пустых файлов дают FAIL независимо от числа файлов (54.107292ms)
+✔ TC-04 — все тесты skipped дают FAIL (52.388208ms)
+✔ TC-05 — все тесты todo дают FAIL (51.375708ms)
+✔ TC-06 — смесь skip и todo без выполненных тестов даёт FAIL (51.666166ms)
+✔ TC-07 — один успешный тест среди skip/todo проходит проверку нулевого прогона (52.767958ms)
+✔ TC-08 — один упавший тест даёт FAIL и сохраняет причину (54.185833ms)
+✔ TC-09 — ошибка загрузки файла сохраняет исходную причину (42.57675ms)
+✔ TC-10 — suite не удваивает вложенный тест-кейс (0.5305ms)
+✔ TC-11 — выбор несуществующего теста по имени даёт FAIL (51.596334ms)
+✔ TC-12 — выбор существующего теста по имени выполняет только его (49.582ms)
+✔ TC-13 — явно запрошенный skipped тест не считается выполненным (53.099792ms)
+✔ TC-15 — отсутствующие продуктовые уровни дают NOT_APPLICABLE при выполненных unit-тестах (51.997916ms)
+✔ RUN-01.01 — Unit U, Module M, контракт C, smoke S и профиль P; уровни Unit, затем Unit+Module (0.982458ms)
+✔ RUN-01.02 — вторая область, пересечение уровня и области, --file без дублей, --list без запуска (0.201083ms)
+✔ RUN-01.03 — полный набор пяти записей; дубликат регистрации и незарегистрированный тест (0.323625ms)
+✔ RUN-02.01 — --changed производителя и пересекающейся зависимости (0.298459ms)
+✔ RUN-02.02 — --changed absent.js --list: причина полного выбора без запуска (0.1565ms)
+✔ RUN-F3 — карта известного изменения ui/scripts/catalog.js (8.878167ms)
+✔ test — успешный файл не скрывает empty без выполненных кейсов (65.120958ms)
+✔ test — успешный файл не скрывает skipped без выполненных кейсов (77.266708ms)
+✔ test — точное имя проверяется по всем профилям вместе (240.840208ms)
+✔ test:select — успешный файл не скрывает empty без выполненных кейсов (75.566375ms)
+✔ test:select — успешный файл не скрывает skipped без выполненных кейсов (94.528458ms)
+✔ test:select — точное имя проверяется по всем профилям вместе (276.267125ms)
+✔ test:select --list объединяет файлы без дублей и не исполняет их (23.875917ms)
+✔ test:select исполняет только точные имена и применяет preload только к browser (80.117042ms)
+✔ test с путём ограничивает запуск файлом и возвращает ошибку упавшего теста (102.696125ms)
+✔ повтор одного пути запускает файл один раз (52.717667ms)
+✔ пустая выборка, опечатка или отсутствующий файл отменяют весь запуск (166.072583ms)
+✔ отсутствующее имя даёт ошибку даже при наличии других совпадений (107.675333ms)
+✔ пустой тестовый файл не засчитывается как успешная проверка (39.716709ms)
+ℹ tests 46
+ℹ suites 0
+ℹ pass 46
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6131.460086

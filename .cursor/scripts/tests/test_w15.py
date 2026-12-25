@@ -19,7 +19,8 @@ from w08_support import import_review_port, load_fixture as load_w08_fixture
 from w13_support import capabilities_without_model
 from w15_support import (
     W15Stand,
-    agreed_results_report,
+    run_assigned_selection_evidence,
+    selection_id_for_tests_step,
     assert_approve_observed_effect,
     assert_cli,
     assert_no_review_pass,
@@ -499,12 +500,14 @@ class WorkflowW15Tests(unittest.TestCase):
             evidence = light_manual_evidence(variant_id=variant_id, rel=rel)
             digest = stand.write_submit_result(rel, evidence)
         else:
-            rel = f".cursor/{variant_id}-results.json"
-            digest = stand.write_submit_result(
-                rel,
-                agreed_results_report(selection_id="SEL-W90-01", phase="TESTS", results_rel=rel),
+            rel, digest, evidence = run_assigned_selection_evidence(
+                stand,
+                task_root=path,
+                task_num=task,
+                selection_id=selection_id_for_tests_step(stand, path),
+                phase="TESTS",
+                variant_id=variant_id,
             )
-            evidence = {"status": "FROM_AGREED_RESULT", "resultsPath": rel, "digest": digest}
         complete = stand.run_op(
             "step-complete",
             {"step": "0100", "path": step_path, "evidence": evidence},
@@ -515,9 +518,12 @@ class WorkflowW15Tests(unittest.TestCase):
             expected_seq=queue_seq(stand),
         )
         self._cli(stand, complete, variant_id=f"{variant_id}-complete", op="step-complete")
+        submit_payload: dict = {"resultPath": rel, "digest": digest}
+        if isinstance(evidence, dict) and evidence.get("eventsPath"):
+            submit_payload["eventsPath"] = evidence["eventsPath"]
         sub = stand.run_op(
             "submit",
-            {"resultPath": rel, "digest": digest},
+            submit_payload,
             actor="orchestrator",
             request_id=f"{variant_id}-submit",
             expected_seq=queue_seq(stand),
@@ -580,12 +586,14 @@ class WorkflowW15Tests(unittest.TestCase):
             evidence = light_manual_evidence(variant_id=variant_id, rel=rel)
             digest = stand.write_submit_result(rel, evidence)
         else:
-            rel = f".cursor/{variant_id}-results.json"
-            digest = stand.write_submit_result(
-                rel,
-                agreed_results_report(selection_id=selection_id, phase=phase, results_rel=rel),
+            rel, digest, evidence = run_assigned_selection_evidence(
+                stand,
+                task_root=path,
+                task_num=task,
+                selection_id=selection_id,
+                phase=phase,
+                variant_id=variant_id,
             )
-            evidence = {"status": "FROM_AGREED_RESULT", "resultsPath": rel, "digest": digest}
         complete = stand.run_op(
             "step-complete",
             {"step": step, "path": step_path, "evidence": evidence},
@@ -596,9 +604,12 @@ class WorkflowW15Tests(unittest.TestCase):
             expected_seq=queue_seq(stand),
         )
         self._cli(stand, complete, variant_id=f"{variant_id}-complete", op="step-complete")
+        submit_payload: dict = {"resultPath": rel, "digest": digest}
+        if isinstance(evidence, dict) and evidence.get("eventsPath"):
+            submit_payload["eventsPath"] = evidence["eventsPath"]
         sub = stand.run_op(
             "submit",
-            {"resultPath": rel, "digest": digest},
+            submit_payload,
             actor="orchestrator",
             request_id=f"{variant_id}-submit",
             expected_seq=queue_seq(stand),
@@ -880,14 +891,17 @@ class WorkflowW15Tests(unittest.TestCase):
                 request_id="W15-02-a-ri-start",
                 expected_seq=queue_seq(stand),
             )
-            rel = ".cursor/W15-02-a-ri-results.json"
-            digest = stand.write_submit_result(
-                rel,
-                agreed_results_report(selection_id="SEL-W90-02", phase="IMPLEMENTATION", results_rel=rel),
+            rel, digest, evidence = run_assigned_selection_evidence(
+                stand,
+                task_root=path,
+                task_num=task,
+                selection_id="SEL-W90-02",
+                phase="IMPLEMENTATION",
+                variant_id="W15-02-a-ri",
             )
             stand.run_op(
                 "step-complete",
-                {"step": "0200", "path": core, "evidence": {"status": "GREEN", "resultsPath": rel, "digest": digest}},
+                {"step": "0200", "path": core, "evidence": evidence},
                 actor="executor",
                 task=task,
                 step="0200",
@@ -1275,7 +1289,13 @@ class WorkflowW15Tests(unittest.TestCase):
                     self.assertEqual(data.get("phase"), "REVIEW_COMBINED", msg=review_next)
                     self.assertEqual(data.get("role"), "reviewer", msg=review_next)
             with self.case(f"W15-02-d-{workflow.lower()}-slug-observed"):
-                life = slug_phases[f"{workflow}-lifecycle"][:2]
+                life_key = f"{workflow}-lifecycle"
+                if life_key not in slug_phases:
+                    self.fail(
+                        f"slug-observed: нет данных lifecycle ({life_key}); "
+                        f"имеются ключи {sorted(slug_phases)!r}"
+                    )
+                life = slug_phases[life_key][:2]
                 self.assertEqual(life, ("REVIEW_COMBINED", "reviewer"))
                 for kind in ("plain", "custom"):
                     got = slug_phases[f"{workflow}-{kind}"][:2]

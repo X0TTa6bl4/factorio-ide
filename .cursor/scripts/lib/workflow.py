@@ -101,6 +101,11 @@ def verify_entries(paths, entries):
     for path, item in zip(paths, entries):
         require(path.name == item["report"] and digest(path) == item["sha256"],
                 f"Изменилась принятая сводка {path.name}")
+        # Старые записи не дополняем задним числом.
+        if "call" in item:
+            receipt = call_path(path)
+            require(receipt.is_file() and digest(receipt) == item["call"]["sha256"],
+                    f"Утрачена или изменена квитанция {receipt.name}")
 
 
 def route(task, stage, data, **kwargs):
@@ -182,7 +187,7 @@ def validate_manifest_action(task, action, review, data):
             raise ValueError("Сначала завершите TESTS через record")
 
 
-def green(task, value):
+def green(task, value, assignment):
     require(value, "Укажите --green с подтверждением GREEN")
     root = T.find_repo_root()
     base = task.parent / "media" / task.name[:4] / "implementation"
@@ -195,6 +200,14 @@ def green(task, value):
 
     path = evidence(value)
     info = json.loads(path.read_text())
+    require(isinstance(info, dict), "Нужен объект GREEN")
+    fields = {"stage", "attempt", "manifestSha256"}
+    if (not assignment.get("legacyEvidence") or "pending_report_sha256" in assignment
+            or fields.intersection(info)):
+        require(info.get("stage") == assignment["stage"] == "IMPLEMENTATION"
+                and type(info.get("attempt")) is int and info["attempt"] == assignment["attempt"]
+                and info.get("manifestSha256") == assignment["manifest"],
+                "GREEN не соответствует stage, attempt или manifestSha256 назначения")
     require(info["status"] == "GREEN" and type(info["tests"]) is int and info["tests"] > 0
             and type(info["passed"]) is int and info["passed"] == info["tests"]
             and all(type(info[k]) is int and info[k] == 0 for k in
@@ -288,14 +301,36 @@ def reservation(root, task, args, data):
         require(all(active.get(k) == v for k, v in proposal.items()), "Другое активное назначение")
         return active
     require(T.read_task_doc(task).status in {"planned", "in-progress"}, "Задание не открыто")
+    # Старые одиночные задания без workflow использовали короткий формат.
+    # Эпики всегда используют полные реквизиты. Переход на них необратим.
+    parent_doc = T.read_task_doc(T.task_root_file(task.parent))
+    if task.parent.parent == root / ".cursor/tasks" and "workflow" not in parent_doc.frontmatter:
+        if not data.get("boundEvidence") and "workflow" not in T.read_task_doc(task).frontmatter:
+            proposal["legacyEvidence"] = True
+    if not proposal.get("legacyEvidence"):
+        data["boundEvidence"] = True
     data["closed"].pop(task.name, None)
     data["active"] = proposal
     return proposal
 
 
-def record(root, task, args, data, active):
+def call_path(report):
+    path = report.parent.parent / "calls" / report.with_suffix(".json").name
+    require(path.resolve() == path and not path.is_symlink(), "Ссылка в пути квитанции вызова")
+    return path
+
+
+def record(root, task, args, data, active, updates):
     require(active.get("agent") and args.reviewer and args.reviewer.strip(),
             "Нет регистрации исполнителя или ID ревьюера")
+    ids = (active["agent"], args.reviewer)
+    if not active.get("legacyEvidence") or args.manager is not None or args.reviewer_model is not None:
+        require(args.manager and args.reviewer_model == "grok",
+                "Для record нужны --manager и --reviewer-model по фактическому вызову")
+        ids += (args.manager,)
+        data["boundEvidence"] = True
+    require(all(value and value.strip() == value and not re.search(r"\s", value) for value in ids)
+            and len(set(ids)) == len(ids), "Управляющий, исполнитель и ревьюер должны иметь разные ID")
     require(args.reviewer not in data.get("agents", []), "Ревьюер был исполнителем")
     require(data["reviewer"] in (None, args.reviewer), "Изменился Agent ID ревьюера")
     require(all(args.reviewer != item["reviewer"] for item in data.get("previous_reviewers", [])),
@@ -318,7 +353,7 @@ def record(root, task, args, data, active):
     else:
         require(not args.issue, "PASS с открытыми замечаниями")
         if args.stage == "IMPLEMENTATION":
-            require(green(task, active.get("green", {}).get("path")) == active["green"],
+            require(green(task, active.get("green", {}).get("path"), active) == active["green"],
                     "Изменилось подтверждение GREEN")
             require(check_tests(task, data) == active["manifest"], "Сменилась версия TESTS")
             if task == T.task_root_file(task.parent):
@@ -328,10 +363,23 @@ def record(root, task, args, data, active):
                     "Нет подтверждения версии TESTS")
     if args.stage == "TESTS" and decision == "PASS":
         data.get("invalidated", {}).pop(task.name, None)
+    # Данные вызова сверяет управляющий. Сохраняем их вместе с record, без истории чата.
+    receipt = call_path(report)
+    body = {k: active[k] for k in ("stage", "launch", "attempt", "review", "agent", "executor", "report")}
+    body.update(schema=1, task=str(task.relative_to(root)), manager=args.manager,
+                reviewer=args.reviewer, reviewerModel=args.reviewer_model,
+                reportSha256=item["sha256"], verdict=decision)
+    raw = json.dumps(body, ensure_ascii=False, sort_keys=True, indent=2) + "\n"
+    if receipt.exists():
+        require(receipt.read_bytes() == raw.encode(), "Уже есть другая квитанция этого ревью")
+    else:
+        receipt.parent.mkdir(parents=True, exist_ok=True)
+        updates[receipt] = raw
+    item["call"] = {"path": str(receipt.relative_to(root)), "sha256": hashlib.sha256(raw.encode()).hexdigest()}
     entries.append(item)
     data["active"] = None
     data["reviewer"] = args.reviewer
-    return dict(result, verdict=decision, issues=args.issue)
+    return dict(result, verdict=decision, issues=args.issue, call=item["call"])
 
 
 def close(root, task, data, updates):
@@ -342,7 +390,7 @@ def close(root, task, data, updates):
     require(checked_route(task, "IMPLEMENTATION", data)["action"] == "verify_pass", "Нет IMPLEMENTATION PASS")
     last = entries[-1]
     require(last.get("manifest") == version, "Реализация не принята для текущего манифеста")
-    require(green(task, last["green"]["path"]) == last["green"], "Изменился GREEN")
+    require(green(task, last["green"]["path"], last) == last["green"], "Изменился GREEN")
     parent = T.task_root_file(task.parent)
     if task == parent:
         require(require_steps(task) == last["approvals"], "Изменились допуски")
@@ -355,6 +403,28 @@ def close(root, task, data, updates):
     return {"status": "done", "files": [str(p.relative_to(root)) for p in updates]}
 
 
+def tests_return(root, task, args, data, prior):
+    """Bind the owner's exception to one reviewed implementation of this TESTS version."""
+    require(prior["previous"] == "PASS" and prior["completed"] == prior["limit"]
+            and not prior.get("issues"), "Нужен TESTS PASS на последней доступной попытке")
+    version = check_tests(task, data)
+    entries, paths = history(task, "IMPLEMENTATION", data)
+    route_info = checked_route(task, "IMPLEMENTATION", data)
+    require(entries and route_info["previous"] == "CHANGES_REQUIRED"
+            and route_info["last_review"] == args.return_from_implementation,
+            "Нужен актуальный отказ IMPLEMENTATION")
+    last = entries[-1]
+    require(last.get("verdict") == "CHANGES_REQUIRED" and last.get("manifest") == version
+            and last.get("review") == args.return_from_implementation,
+            "Отказ относится к другой версии TESTS")
+    issue = args.issue[0].strip()
+    require(any(s.split()[0].rstrip(":") == issue for s in last.get("issues", []) if s.strip()),
+            "Укажите ID замечания из последнего отказа IMPLEMENTATION")
+    return dict(review=last["review"], issue=issue, manifest=version,
+                report=str(paths[-1].relative_to(root)), sha256=last["sha256"],
+                issues=last["issues"], owner_approved=True)
+
+
 def new_launch(root, task, args, data):
     stage = args.stage
     reason = (args.reason or "").strip()
@@ -365,13 +435,21 @@ def new_launch(root, task, args, data):
         # Повтор доставки того же поручения, даже после ещё шести отказов.
         boundary = starts[-1]
         require(reason == boundary["reason"], "Эта граница запуска уже зарегистрирована")
+        source = boundary.get("implementation_return", {})
+        require(source.get("review") == args.return_from_implementation
+                and (not source or source["issue"] == args.issue[0].strip()),
+                "Изменилось основание возврата")
     else:
         require(not data["active"], "Есть незавершённое назначение: продолжите его и зарегистрируйте результат")
         require(T.read_task_doc(task).status in {"planned", "in-progress"}, "Задание не открыто")
         entries, paths = history(task, stage, data, adopt=True, migrate=args.adopt_history)
         prior = route(task, stage, data)
         require(prior["last_review"] == args.after_review, "Устаревший --after-review: сверьте state")
-        require(prior["previous"] == "CHANGES_REQUIRED", "Новый запуск возможен после зарегистрированного отказа")
+        source = None
+        if args.return_from_implementation is not None:
+            source = tests_return(root, task, args, data, prior)
+        else:
+            require(prior["previous"] == "CHANGES_REQUIRED", "Новый запуск возможен после зарегистрированного отказа")
         issues = prior.get("issues", [])
         if issues:
             # Подтверждённые исторические ошибки сохраняются как факты отказа, не как допуск.
@@ -383,6 +461,10 @@ def new_launch(root, task, args, data):
                         previous_report=str(paths[-1].relative_to(root)),
                         previous_open_issues=entries[-1].get("issues"),
                         previous_route_issues=issues)
+        if source:
+            boundary["implementation_return"] = source
+            boundary["previous_open_issues"] = source["issues"]
+            data.setdefault("invalidated", {})[task.name] = reason
         data.setdefault("launches", {}).setdefault(key(task, stage), []).append(boundary)
         if data["reviewer"]:
             data.setdefault("previous_reviewers", []).append({
@@ -426,7 +508,7 @@ def run(root, task, args):
         require(active and active["task"] == task.name and active["stage"] == args.stage
                 and active["review"] == args.review, "Нет такого активного назначения")
         if args.command == "record":
-            result = record(root, task, args, data, active)
+            result = record(root, task, args, data, active, updates)
             if "report" in result:
                 result["report"] = str(Path(result["report"]).relative_to(root))
             return result
@@ -465,13 +547,7 @@ def run(root, task, args):
             if args.green:
                 parent = T.task_root_file(task.parent)
                 active["approvals"] = require_steps(task) if task == parent else gates(parent, task)
-                active["green"] = green(task, args.green)
-                if pending:
-                    info = json.loads((root / args.green).read_text())
-                    require(info.get("manifestSha256") == active["manifest"]
-                            and info.get("attempt") == active["attempt"]
-                            and info.get("stage") == args.stage,
-                            "GREEN другой попытки или версии TESTS")
+                active["green"] = green(task, args.green, active)
         return active
 
 
@@ -497,7 +573,7 @@ def step_status(root, step, args, dry_run):
                 active = data["active"]
                 require(active and active["task"] == parent.name
                         and active["stage"] == "IMPLEMENTATION", "Нет активной реализации")
-                green(parent, args.green)
+                green(parent, args.green, active)
         if args.status in {"done", "in-progress"}:
             gates(parent, step)
         if args.status == "in-progress":

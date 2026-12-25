@@ -1,0 +1,104 @@
+# 0200 GREEN · IMPLEMENTATION attempt 2 · manifest fe376d64…
+# Исполнитель: composer-2.5 · контрольная сверка без правок кода
+
+=== RUN 1: P(16,01+02) ===
+command: python3 -B -m unittest discover -s .cursor/scripts/tests -p 'test_w16.py' -v -k test_W16_01 -k test_W16_02
+limitSec: 600
+elapsedSec: 68
+exitCode: 0
+detail: .cursor/tasks/0024-epic-_-development-workflow/0016-task-_-test-evidence/media/0000/implementation/runs/composer-attempt2/core-verify.log
+codexCrossCheck: runs/02-codex/core-3.log (60.925s, 5 tests OK) — сверено на той же версии, exit 0
+
+=== RUN 2: I16-B3/B4 assignment probe ===
+command: python3 -B .cursor/tasks/.../media/0000/implementation/runs/02-codex/assignment_probe.py
+limitSec: 600
+elapsedSec: 11
+exitCode: 0
+detail: .cursor/tasks/0024-epic-_-development-workflow/0016-task-_-test-evidence/media/0000/implementation/runs/composer-attempt2/assignment-verify.log
+codexCrossCheck: runs/02-codex/assignment-3.log (9.075s, 2 tests OK) — сверено на той же версии, exit 0
+
+Итого unittest-методов: 7 (5 + 2), passed=7, failed=skipped=cancelled=0.
+I16-B5: покрыт subtest W16-02-b/c в RUN 1; продукт удаляет по docker rm -f <savedId> (test_run._cleanup_owned_container).
+
+--- RUN 1 full output ---test_W16_01 (test_w16.WorkflowW16Tests) ... SUBTEST W16-01-a
+SUBTEST W16-01-a-single-a
+SUBTEST W16-01-a-single-b
+SUBTEST W16-01-b-fail
+SUBTEST W16-01-b-empty
+SUBTEST W16-01-b-dup
+SUBTEST W16-01-b-variant
+SUBTEST W16-01-b-profile
+SUBTEST W16-01-b-repeat
+SUBTEST W16-01-b-level
+SUBTEST W16-01-b-timeout
+SUBTEST W16-01-b-path-x
+SUBTEST W16-01-b-fullName-x
+SUBTEST W16-01-b-id-x
+SUBTEST W16-01-b-skip
+SUBTEST W16-01-b-cancel
+SUBTEST W16-01-b-missing-body
+SUBTEST W16-01-b-exit-no-pass
+SUBTEST W16-01-b-field-fixture
+SUBTEST W16-01-c-wrong-plan
+SUBTEST W16-01-c-wrong-selection
+SUBTEST W16-01-c-missing-plan
+SUBTEST W16-01-c-fast-inherit
+SUBTEST W16-01-c-plan-env-substitute
+SUBTEST W16-01-c-slow-bypass
+ok
+test_W16_01_sensitivity (test_w16.WorkflowW16Tests) ... ok
+test_W16_02 (test_w16.WorkflowW16Tests) ... SUBTEST W16-02-a
+SUBTEST W16-02-b-foreign-owner
+SUBTEST W16-02-c-stale-lock
+SUBTEST W16-02-c-timeout-recovery
+SUBTEST W16-02-c-restart
+SUBTEST W16-02-c-id-mismatch
+SUBTEST W16-02-c-docker-unavailable
+/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/unittest/case.py:550: ResourceWarning: unclosed file <_io.TextIOWrapper name=5 encoding='UTF-8'>
+  method()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/unittest/case.py:550: ResourceWarning: unclosed file <_io.TextIOWrapper name=7 encoding='UTF-8'>
+  method()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_W16_02_repeat_clean_stand (test_w16.WorkflowW16Tests)
+Второй проход W16-02 на чистом стенде со свежими ID (отдельно от P(16)). ... SUBTEST W16-02-a
+SUBTEST W16-02-b-foreign-owner
+SUBTEST W16-02-c-stale-lock
+SUBTEST W16-02-c-timeout-recovery
+SUBTEST W16-02-c-restart
+SUBTEST W16-02-c-id-mismatch
+SUBTEST W16-02-c-docker-unavailable
+/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py:2450: ResourceWarning: unclosed file <_io.TextIOWrapper name=5 encoding='UTF-8'>
+  self.test_W16_02()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w16.py:2450: ResourceWarning: unclosed file <_io.TextIOWrapper name=7 encoding='UTF-8'>
+  self.test_W16_02()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_W16_02_sensitivity (test_w16.WorkflowW16Tests) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 67.562s
+
+OK
+
+--- RUN 2 full output ---
+
+test_I16_B3 (__main__.AssignmentProbe) ... {"request": {"schema": 1, "actor": "executor", "epic": "9001", "task": "0016", "requestId": "b3-stale", "expectedSeq": 0, "payload": {"selectionId": "SEL-W16-01", "phase": "TESTS", "scope": "step", "eventsPath": ".cursor/tmp/b3-stale.jsonl", "resultsPath": ".cursor/tmp/b3-stale.json", "runId": "b3-stale"}}, "status": "DENIED", "reason": "seq_mismatch", "exit": 3, "activeStep": "0100", "seqBefore": 4, "seqAfter": 4, "journalUnchanged": true, "markers": [], "eventsWritten": false, "resultsWritten": false}
+{"request": {"schema": 1, "actor": "executor", "epic": "9001", "task": "0016", "requestId": "b3-current", "expectedSeq": 4, "payload": {"selectionId": "SEL-W16-01", "phase": "TESTS", "scope": "step", "eventsPath": ".cursor/tmp/b3-current.jsonl", "resultsPath": ".cursor/tmp/b3-current.json", "runId": "b3-current"}}, "status": "OK", "reason": "test_completed", "exit": 0, "activeStep": "0100", "seqBefore": 4, "seqAfter": 4, "journalUnchanged": true, "markers": ["W16-M1-A.marker", "W16-M1-B.marker"], "eventsWritten": true, "resultsWritten": true}
+{"request": {"schema": 1, "actor": "executor", "epic": "9001", "task": "0016", "requestId": "b3-busy", "expectedSeq": 4, "payload": {"selectionId": "SEL-W16-01", "phase": "TESTS", "scope": "step", "eventsPath": ".cursor/tmp/b3-busy.jsonl", "resultsPath": ".cursor/tmp/b3-busy.json", "runId": "b3-busy"}}, "status": "BLOCKED", "reason": "container_owner_mismatch", "exit": 4, "activeStep": "0100", "seqBefore": 4, "seqAfter": 4, "journalUnchanged": true, "markers": [], "eventsWritten": false, "resultsWritten": false}
+{"serverBefore": null, "serverAfter": null}
+ok
+test_I16_B4 (__main__.AssignmentProbe) ... {"request": {"schema": 1, "actor": "executor", "epic": "9001", "task": "0016", "requestId": "b4-explicit", "expectedSeq": 12, "payload": {"selectionId": "SEL-W16-03", "phase": "IMPLEMENTATION", "scope": "step", "eventsPath": ".cursor/tmp/b4-explicit.jsonl", "resultsPath": ".cursor/tmp/b4-explicit.json", "runId": "b4-explicit"}, "step": "0300"}, "status": "BLOCKED", "reason": "test_selection_scope", "exit": 4, "activeStep": "0200", "seqBefore": 12, "seqAfter": 12, "journalUnchanged": true, "markers": [], "eventsWritten": false, "resultsWritten": false}
+{"request": {"schema": 1, "actor": "executor", "epic": "9001", "task": "0016", "requestId": "b4-implicit", "expectedSeq": 12, "payload": {"selectionId": "SEL-W16-03", "phase": "IMPLEMENTATION", "scope": "step", "eventsPath": ".cursor/tmp/b4-implicit.jsonl", "resultsPath": ".cursor/tmp/b4-implicit.json", "runId": "b4-implicit"}}, "status": "BLOCKED", "reason": "test_selection_scope", "exit": 4, "activeStep": "0200", "seqBefore": 12, "seqAfter": 12, "journalUnchanged": true, "markers": [], "eventsWritten": false, "resultsWritten": false}
+{"request": {"schema": 1, "actor": "executor", "epic": "9001", "task": "0016", "requestId": "b4-valid-0200", "expectedSeq": 12, "payload": {"selectionId": "SEL-W16-02", "phase": "IMPLEMENTATION", "scope": "step", "eventsPath": ".cursor/tmp/b4-valid-0200.jsonl", "resultsPath": ".cursor/tmp/b4-valid-0200.json", "runId": "b4-valid-0200"}}, "status": "OK", "reason": "test_completed", "exit": 0, "activeStep": "0200", "seqBefore": 12, "seqAfter": 12, "journalUnchanged": true, "markers": ["W16-S1-A.marker"], "eventsWritten": true, "resultsWritten": true}
+{"request": {"schema": 1, "actor": "executor", "epic": "9001", "task": "0016", "requestId": "b4-valid-0300", "expectedSeq": 14, "payload": {"selectionId": "SEL-W16-03", "phase": "IMPLEMENTATION", "scope": "step", "eventsPath": ".cursor/tmp/b4-valid-0300.jsonl", "resultsPath": ".cursor/tmp/b4-valid-0300.json", "runId": "b4-valid-0300"}}, "status": "OK", "reason": "test_completed", "exit": 0, "activeStep": "0300", "seqBefore": 14, "seqAfter": 14, "journalUnchanged": true, "markers": ["W16-S1-B.marker"], "eventsWritten": true, "resultsWritten": true}
+{"request": {"schema": 1, "actor": "executor", "epic": "9001", "task": "0016", "requestId": "b4-final", "expectedSeq": 15, "payload": {"selectionId": "SEL-W16-TASK", "phase": "IMPLEMENTATION", "scope": "task", "eventsPath": ".cursor/tmp/b4-final.jsonl", "resultsPath": ".cursor/tmp/b4-final.json", "runId": "b4-final"}}, "status": "OK", "reason": "test_completed", "exit": 0, "activeStep": "0300", "seqBefore": 15, "seqAfter": 15, "journalUnchanged": true, "markers": ["W16-M1-A.marker", "W16-M1-B.marker"], "eventsWritten": true, "resultsWritten": true}
+{"serverBefore": null, "serverAfter": null}
+ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 10.101s
+
+OK

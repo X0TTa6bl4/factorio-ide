@@ -100,7 +100,7 @@ def strict_phase_after_gate(
 ) -> tuple[str, str, str, str] | None:
     """phase, step, role, action after transition gate passed."""
     adm = _admissions(state, task)
-    if not adm.get("testsPass") or not adm.get("manifestChecked"):
+    if not adm.get("testsPass"):
         if adm.get("returnedStep") and adm.get("returnReason"):
             step = str(adm.get("returnedStep") or "0100")
             return "TESTS", step, "executor", "EXECUTE_TESTS"

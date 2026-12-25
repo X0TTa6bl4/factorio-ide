@@ -1,0 +1,19 @@
+{
+  "command": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    ".cursor/scripts/tests",
+    "-p",
+    "test_queue.py",
+    "-v"
+  ],
+  "limitSec": 180,
+  "elapsedSec": 3.11,
+  "exitCode": 0,
+  "ranLine": "Ran 11 tests in 3.066s",
+  "timedOut": false
+}

@@ -176,8 +176,14 @@ def main() -> None:
     parser.add_argument("--agent", help="Фактический Agent ID исполнителя")
     parser.add_argument("--model", choices=["composer-2.5", "grok"])
     parser.add_argument("--reviewer", help="Agent ID независимого Grok")
+    parser.add_argument("--manager", help="Фактический ID управляющего для record")
+    parser.add_argument("--reviewer-model", choices=["grok"], help="Подтверждённая модель ревьюера")
     parser.add_argument("--review", type=int)
     parser.add_argument("--after-review", type=int, help="Глобальный индекс отказа перед явно порученным новым запуском")
+    parser.add_argument("--return-from-implementation", type=int, metavar="N",
+                        help="Индекс отказа IMPLEMENTATION для возврата к исчерпанному TESTS PASS")
+    parser.add_argument("--owner-approved", action="store_true",
+                        help="Владелец явно разрешил новый запуск TESTS после PASS")
     parser.add_argument("--green", help="JSON результата в media задания")
     parser.add_argument("--issue", action="append", default=[])
     parser.add_argument("--reason")
@@ -193,10 +199,21 @@ def main() -> None:
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
 
+    if args.command != "record" and (args.manager is not None or args.reviewer_model is not None):
+        parser.error("--manager и --reviewer-model применимы только к record")
+    if args.green and (args.command != "register" or args.stage != "IMPLEMENTATION"):
+        parser.error("--green допустим только для register на IMPLEMENTATION")
+
     if args.adopt_history and args.command not in ("reserve", "new-launch"):
         parser.error("--adopt-history применим только к reserve и new-launch")
     if args.after_review is not None and args.command != "new-launch":
         parser.error("--after-review применим только к new-launch")
+    if args.return_from_implementation is not None or args.owner_approved:
+        if not (args.command == "new-launch" and args.stage == "TESTS"
+                and args.owner_approved and (args.return_from_implementation or 0) > 0
+                and len(args.issue) == 1 and args.issue[0].strip() and not args.adopt_history):
+            parser.error("Возврат требует new-launch TESTS, --return-from-implementation N, "
+                         "--issue ID и --owner-approved без --adopt-history")
     if args.command == "help":
         parser.print_help()
         return

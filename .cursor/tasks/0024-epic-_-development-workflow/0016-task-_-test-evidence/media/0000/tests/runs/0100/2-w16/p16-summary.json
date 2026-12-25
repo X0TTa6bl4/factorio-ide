@@ -1,0 +1,24 @@
+{
+  "profile": "P(16)",
+  "launch": 1,
+  "attempt": 2,
+  "exitCode": 1,
+  "seconds": 64.411,
+  "testsRun": 7,
+  "failures": 9,
+  "errors": 0,
+  "failedSubtests": [
+    "W16-01-a",
+    "W16-01-a-single-a",
+    "W16-01-a-single-b",
+    "W16-01-b-dup",
+    "W16-02-a",
+    "W16-02-b-foreign-owner",
+    "W16-02-c-timeout-recovery",
+    "W16-03-a",
+    "W16-03-b-runid"
+  ],
+  "log": "media/0000/tests/runs/0100/2-w16/p16.log",
+  "contractRed": true,
+  "unittestGreen": false
+}

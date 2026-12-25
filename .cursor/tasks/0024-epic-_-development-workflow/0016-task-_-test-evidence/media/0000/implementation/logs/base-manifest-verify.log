@@ -1,0 +1,19 @@
+test_changed_added_and_deleted_in_one_report (test_manifest.ManifestTest) ... ok
+test_check_legacy_then_save_new_without_changing_history (test_manifest.ManifestTest) ... ok
+test_contradictory_review_and_wrong_scope_cannot_replace_approved_version (test_manifest.ManifestTest) ... ok
+test_copy_is_checked_during_review_and_afterwards (test_manifest.ManifestTest) ... ok
+test_legacy_history_keeps_real_index (test_manifest.ManifestTest) ... ok
+test_missing_or_altered_manifest_blocks_check (test_manifest.ManifestTest) ... ok
+test_nested_inputs_separate_from_reports_and_manifest (test_manifest.ManifestTest) ... ok
+test_only_current_pass_can_save_the_reviewed_content (test_manifest.ManifestTest) ... ok
+test_only_tests_plan_frontmatter_is_normalized (test_manifest.ManifestTest) ... ok
+test_preview_rejects_reuse_and_skips_but_allows_technical_retry (test_manifest.ManifestTest) ... ok
+test_root_step_and_fix_up_are_independent (test_manifest.ManifestTest) ... ok
+test_unsafe_or_missing_inputs_are_rejected (test_manifest.ManifestTest) ... ok
+test_untracked_files_no_impact_from_outputs_and_read_only_check (test_manifest.ManifestTest) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 4.411s
+
+OK
+EXIT: 0 DURATION_SEC: 4 LIMIT: 180

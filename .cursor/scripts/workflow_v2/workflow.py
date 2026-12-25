@@ -34,6 +34,38 @@ from .paths import resolve_inside_root
 from .revision import content_revision_digest_for_path
 
 
+def _manifest_valid_on_disk(root: Path, task_root: Path) -> bool:
+    try:
+        scripts = Path(__file__).resolve().parents[1]
+        import sys
+
+        if str(scripts) not in sys.path:
+            sys.path.insert(0, str(scripts))
+        from test_manifest import check_manifest
+
+        check_manifest(root, task_root, {})
+        return True
+    except (ValueError, OSError, ImportError, json.JSONDecodeError, KeyError):
+        return False
+
+
+def _manifest_file_exists(root: Path, task_root: Path) -> bool:
+    try:
+        scripts = Path(__file__).resolve().parents[1]
+        import sys
+
+        if str(scripts) not in sys.path:
+            sys.path.insert(0, str(scripts))
+        from lib.workflow import read_state
+        from test_manifest import manifest_paths
+
+        state = read_state(task_root)
+        path, _legacy = manifest_paths(root, task_root, state, existing=True)
+        return path.is_file()
+    except (ValueError, OSError, ImportError, KeyError):
+        return False
+
+
 def _task_dirs(epic_dir: Path) -> list[tuple[str, Path, Path]]:
     out: list[tuple[str, Path, Path]] = []
     for child in sorted(epic_dir.iterdir()):
@@ -206,8 +238,10 @@ def evaluate_strict_next(
         if adm.get("returnedStep") and adm.get("returnReason"):
             return None
         return _gate_blocked(seq=seq, reason="tests_not_ready", action="EXECUTE_TESTS", phase="TESTS")
-    if not adm.get("manifestChecked"):
-        return _gate_blocked(seq=seq, reason="manifest_not_checked", action="SAVE_MANIFEST", phase="TESTS")
+    if not adm.get("manifestChecked") and adm.get("testsReviewPass"):
+        if adm.get("requireManifestBeforeImpl"):
+            if not _manifest_file_exists(root, task_root) or not _manifest_valid_on_disk(root, task_root):
+                return _gate_blocked(seq=seq, reason="manifest_not_checked", action="SAVE_MANIFEST", phase="TESTS")
     if not adm.get("testsReviewPass"):
         return None
     return None

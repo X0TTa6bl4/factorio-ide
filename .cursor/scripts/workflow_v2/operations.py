@@ -292,9 +292,22 @@ def handle_test_op(
     *,
     actor: str,
     request_id: str,
+    epic_id: str | None = None,
+    task_id: str | None = None,
+    step_id: str | None = None,
+    expected_seq: int | None = None,
     payload: dict[str, Any],
 ) -> dict[str, Any]:
-    return handle_test(root, actor=actor, request_id=request_id, payload=payload)
+    return handle_test(
+        root,
+        actor=actor,
+        request_id=request_id,
+        epic_id=epic_id,
+        task_id=task_id,
+        step_id=step_id,
+        expected_seq=expected_seq,
+        payload=payload,
+    )
 
 
 def handle_submit_op(

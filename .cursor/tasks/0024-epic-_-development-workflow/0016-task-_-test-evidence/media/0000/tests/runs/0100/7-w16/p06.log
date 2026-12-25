@@ -1,0 +1,54 @@
+test_W06_01 (test_w06.WorkflowW06Tests) ... SUBTEST W06-01-a
+SUBTEST W06-01-b
+SUBTEST W06-01-c
+SUBTEST W06-01-x-path
+SUBTEST W06-01-x-fullName
+SUBTEST W06-01-x-timeout
+test_W06_01_sensitivity (test_w06.WorkflowW06Tests) ... ok
+test_W06_02 (test_w06.WorkflowW06Tests) ... SUBTEST W06-02-a
+SUBTEST W06-02-b
+SUBTEST W06-02-c
+SUBTEST W06-02-d
+SUBTEST W06-02-e
+SUBTEST W06-02-f
+ok
+test_W06_02_sensitivity (test_w06.WorkflowW06Tests) ... ok
+test_W06_03 (test_w06.WorkflowW06Tests) ... SUBTEST W06-03-a
+SUBTEST W06-03-b
+SUBTEST W06-03-c
+SUBTEST W06-03-x-runId
+test_W06_03_sensitivity (test_w06.WorkflowW06Tests) ... ok
+test_W06_flogic_smoke (test_w06.WorkflowW06Tests) ... SUBTEST W06-f-logic-plan
+
+======================================================================
+FAIL: test_W06_01 (test_w06.WorkflowW06Tests) [W06-01-a]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w06.py", line 61, in test_W06_01
+    self.assertEqual(0, proc.returncode, msg=proc.stderr or proc.stdout)
+AssertionError: 0 != 1 : 
+
+======================================================================
+FAIL: test_W06_03 (test_w06.WorkflowW06Tests) [W06-03-b]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w06.py", line 317, in test_W06_03
+    self.assertEqual("BLOCKED", resp.get("status"))
+AssertionError: 'BLOCKED' != 'FAILED'
+- BLOCKED
++ FAILED
+
+
+======================================================================
+FAIL: test_W06_flogic_smoke (test_w06.WorkflowW06Tests) [W06-f-logic-plan]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w06.py", line 369, in test_W06_flogic_smoke
+    self.assertEqual(0, proc.returncode, msg=proc.stderr or proc.stdout)
+AssertionError: 0 != 1 : f-logic: лимит запуска 180 с, затем до 10 с на остановку
+
+
+----------------------------------------------------------------------
+Ran 7 tests in 105.218s
+
+FAILED (failures=3)

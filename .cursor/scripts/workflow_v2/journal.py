@@ -318,13 +318,21 @@ def task_root_for_number(epic_dir: Path, task_num: str) -> Path | None:
 
 def step_path_for_task(epic_dir: Path, task_num: str, step: str) -> Path | None:
     for child in epic_dir.iterdir():
-        if child.is_dir() and child.name.startswith(f"{task_num}-"):
-            candidate = child / f"{step}-tests.md" if step == "0100" else child / f"{step}.md"
+        if not child.is_dir() or not child.name.startswith(f"{task_num}-"):
+            continue
+        if step == "0100":
+            for name in ("0100-tests.md", f"{step}-tests.md"):
+                candidate = child / name
+                if candidate.is_file():
+                    return candidate
+            continue
+        exact = child / f"{step}.md"
+        if exact.is_file():
+            return exact
+        prefixed = sorted(child.glob(f"{step}-*.md"))
+        for candidate in prefixed:
             if candidate.is_file():
                 return candidate
-            alt = child / "0100-tests.md"
-            if step == "0100" and alt.is_file():
-                return alt
     return None
 
 
@@ -451,10 +459,12 @@ def apply_event_projection(
                 fm, body, _ = parse_frontmatter(text)
                 key_order = list(fm.keys())
                 fm["status"] = "in-progress"
-                body = _STEP_MAP_LINE.sub(
-                    lambda m: f"{m.group(1)}[x]{m.group(2)}",
-                    body,
+                step_key = str(step_id or "0100")
+                step_line = re.compile(
+                    rf"^(\s*-\s*)\[[ xX]\](\s+\[{re.escape(step_key)}\..*?\)\s*)$",
+                    re.MULTILINE,
                 )
+                body = step_line.sub(lambda m: f"{m.group(1)}[x]{m.group(2)}", body)
                 task_root.write_text(format_frontmatter(fm, key_order) + body, encoding="utf-8")
                 changed.append(task_root)
             step_path = step_path_for_task(epic_dir, task_num, str(step_id or "0100"))

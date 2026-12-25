@@ -1,0 +1,13 @@
+{
+  "profile": "P(06)",
+  "launch": 1,
+  "attempt": 2,
+  "exitCode": 1,
+  "seconds": 87.61,
+  "testsRun": 7,
+  "failures": 3,
+  "errors": 0,
+  "failedSubtests": ["W06-01-a", "W06-03-b", "W06-f-logic-plan"],
+  "log": "media/0000/tests/runs/0100/2-w16/p06.log",
+  "reasserted": true
+}

@@ -1,0 +1,13 @@
+{
+  "profile": "P(07)",
+  "launch": 1,
+  "attempt": 3,
+  "exitCode": 1,
+  "seconds": 7.959,
+  "testsRun": 6,
+  "failures": 1,
+  "errors": 0,
+  "failedSubtests": ["W07-02-a"],
+  "log": "media/0000/tests/runs/0100/3-w16/p07.log",
+  "reasserted": true
+}

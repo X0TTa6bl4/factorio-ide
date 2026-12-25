@@ -645,6 +645,9 @@ def handle_step_start(
             return response_envelope(status="ERROR", reason="event_publish_failed", seq=seq, next_ops=[])
         write_files_atomic(prepared)
         state["seq"] = new_seq
+        package = state.get("activePackage")
+        if isinstance(package, dict) and package.get("task") == task_id:
+            package["step"] = step
         save_state(queue_dir, state)
         return response
 
@@ -695,6 +698,33 @@ def handle_step_complete(
 
         if queue_blocked_ambiguous(root, epic_dir, queue_dir):
             return response_envelope(status="BLOCKED", reason="ambiguous", seq=seq, next_ops=["resume"])
+
+        task_root = task_root_for_number(epic_dir, task_id) if task_id else None
+        workflow = "STRICT"
+        if task_root and task_root.is_file():
+            fm, _, closed = parse_frontmatter(task_root.read_text(encoding="utf-8"))
+            if closed:
+                workflow = str(fm.get("workflow") or workflow)
+        from .evidence import validate_step_evidence
+
+        evidence_issues = validate_step_evidence(
+            root,
+            evidence if isinstance(evidence, dict) else {},
+            state=state,
+            workflow=workflow,
+        )
+        active = state.get("activePackage")
+        if active and (active.get("task") != task_id or active.get("step") != step):
+            evidence_issues.append("active_step")
+        if evidence_issues:
+            reason = "repair_evidence" if "digest" in evidence_issues else "step_evidence_invalid"
+            return response_envelope(
+                status="BLOCKED",
+                reason=reason,
+                seq=seq,
+                data={"issues": evidence_issues},
+                next_ops=["step-complete"],
+            )
 
         new_seq = seq + 1
         event = {
@@ -1218,7 +1248,13 @@ def handle_submit(
             report = json.loads(raw.decode("utf-8"))
         except (UnicodeDecodeError, json.JSONDecodeError):
             return response_envelope(status="INVALID", reason="result_parse", seq=seq, next_ops=["submit"])
+        if not isinstance(report, dict):
+            return response_envelope(status="INVALID", reason="result_shape", seq=seq, next_ops=[])
         if report.get("kind") == "manual":
+            package = state.get("activePackage") or {}
+            if (package.get("workflow") != "LIGHT" or not digest or not report.get("role")
+                    or not report.get("observation") or (task_id and task_id != package.get("task"))):
+                return response_envelope(status="BLOCKED", reason="repair_evidence", seq=seq, next_ops=[])
             base = response_envelope(
                 status="OK",
                 reason="submitted",
@@ -1230,8 +1266,19 @@ def handle_submit(
             base = _evidence_submit(root, actor=actor, payload=payload)
             if base.get("status") != "OK":
                 return base
+            package = state.get("activePackage") or {}
+            if package.get("assignment") and (
+                (task_id and package.get("task") != task_id)
+                or any(report.get(field) != package.get(field) for field in ("assignment", "launch", "revision"))
+            ):
+                return response_envelope(status="BLOCKED", reason="repair_evidence", seq=seq, next_ops=[])
         task = task_id or str((state.get("activePackage") or {}).get("task") or "")
         task_root = task_root_for_number(epic_dir, task) if task else None
+        if report.get("kind") != "manual" and package.get("assignment"):
+            from .test_context import submission_matches_selection
+
+            if not task_root or not submission_matches_selection(task_root.parent, report, payload):
+                return response_envelope(status="BLOCKED", reason="repair_evidence", seq=seq, next_ops=[])
         state = apply_submit_admissions(
             root, epic_dir, state, task=task, report=report, task_root=task_root
         )

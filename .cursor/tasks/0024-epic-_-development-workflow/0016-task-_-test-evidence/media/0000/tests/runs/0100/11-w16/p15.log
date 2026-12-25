@@ -1,0 +1,542 @@
+COMMAND: python3 -B -m unittest discover -s .cursor/scripts/tests -p test_w15.py -v
+LIMIT_SEC: 600
+SUBTEST W15-01-a-9001-strict
+SUBTEST W15-01-a-9001-standard
+SUBTEST W15-01-a-9001-light
+SUBTEST W15-01-a-9002-strict
+SUBTEST W15-01-a-deny-role
+SUBTEST W15-01-a-deny-revision
+SUBTEST W15-01-a-deny-etalon
+SUBTEST W15-01-b
+SUBTEST W15-01-b-wait
+SUBTEST W15-01-b-model-unavailable
+SUBTEST W15-01-b-seq-stale
+SUBTEST W15-01-c
+SUBTEST W15-01-c-mut-assignment
+SUBTEST W15-01-c-mut-role
+SUBTEST W15-01-c-mut-modelId
+SUBTEST W15-01-c-mut-agentId
+SUBTEST W15-01-c-mut-reviewPass
+SUBTEST W15-01-c-mut-verdict
+SUBTEST W15-01-c-replay-id
+SUBTEST W15-01-c-mismatch-id
+SUBTEST W15-01-c-foreign-agent
+SUBTEST W15-02-a-review-cli
+SUBTEST W15-02-a-strict-review
+SUBTEST W15-02-a-standard-review
+SUBTEST W15-02-a-light-review
+SUBTEST W15-02-a-review-implementation
+SUBTEST W15-02-a-close-before-pass
+SUBTEST W15-02-a-deny-self-id
+SUBTEST W15-02-a-deny-revision
+SUBTEST W15-02-a-deny-summary
+SUBTEST W15-02-b-cli-review-budget
+SUBTEST W15-02-b-3plus3
+SUBTEST W15-02-b-2plus3
+SUBTEST W15-02-b-eight-missed
+SUBTEST W15-02-b-infra-repeat
+SUBTEST W15-02-b-repair-no-spend
+SUBTEST W15-02-b-one-id-no-early
+SUBTEST W15-02-b-strict-independent
+SUBTEST W15-02-c-return
+SUBTEST W15-02-c-block
+SUBTEST W15-02-c-unauthorized
+SUBTEST W15-02-d-standard-lifecycle
+SUBTEST W15-02-d-standard-plain
+SUBTEST W15-02-d-standard-custom
+SUBTEST W15-02-d-standard-slug-observed
+SUBTEST W15-02-d-light-lifecycle
+SUBTEST W15-02-d-light-plain
+SUBTEST W15-02-d-light-custom
+SUBTEST W15-02-d-light-slug-observed
+SUBTEST W15-02-d-strict-lifecycle
+SUBTEST W15-02-d-strict-plain
+SUBTEST W15-02-d-lifecycle-no-evidence
+SUBTEST W15-02-d-sensitivity-slug
+SUBTEST W15-03-a-crash-before-projection
+SUBTEST W15-03-a-crash-after-register
+SUBTEST W15-03-b-confirm
+SUBTEST W15-03-b-empty
+SUBTEST W15-03-b-foreign-id
+SUBTEST W15-03-b-bad-digest
+SUBTEST W15-03-b-unconfirmed
+SUBTEST W15-03-c-no-owner
+SUBTEST W15-03-c-wrong-previous
+SUBTEST W15-03-c-before-complete
+SUBTEST W15-03-c-new-launch
+SUBTEST W15-03-d-return-new-launch
+SUBTEST W15-03-e-no-owner
+SUBTEST W15-03-e-wrong-launch
+SUBTEST W15-03-e-bad-finding
+SUBTEST W15-03-e-bad-revision
+SUBTEST W15-03-e-active-assignment
+SUBTEST W15-03-e-mid-tests-return
+SUBTEST W15-x-fake-approve-ok
+SUBTEST W15-x-fake-register-ok
+SUBTEST W15-x-fake-review-ok
+test_W15_01 (test_w15.WorkflowW15Tests) ... ok
+test_W15_01_sensitivity (test_w15.WorkflowW15Tests) ... ok
+test_W15_02 (test_w15.WorkflowW15Tests) ... test_W15_02_sensitivity (test_w15.WorkflowW15Tests) ... FAIL
+test_W15_03 (test_w15.WorkflowW15Tests) ... test_W15_03_sensitivity (test_w15.WorkflowW15Tests) ... ok
+test_W15_fake_ok_without_effect (test_w15.WorkflowW15Tests) ... ok
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-a-review-cli]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 805, in test_W15_02
+    path, task, _ = self._drive_to_review(stand, "STRICT", variant_id="W15-02-a-review-cli")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 503, in _drive_to_review
+    rel, digest, evidence = run_assigned_selection_evidence(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 274, in run_assigned_selection_evidence
+    raise AssertionError(
+AssertionError: W15-02-a-review-cli: назначенный test неуспешен, отчёт не синтезируется: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'test_plan_path', 'data': {}, 'next': ['test']}
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-a-strict-review]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 838, in test_W15_02
+    path, task, sub = self._drive_to_review(stand, workflow, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 503, in _drive_to_review
+    rel, digest, evidence = run_assigned_selection_evidence(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 274, in run_assigned_selection_evidence
+    raise AssertionError(
+AssertionError: W15-02-a-strict-review: назначенный test неуспешен, отчёт не синтезируется: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'test_plan_path', 'data': {}, 'next': ['test']}
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-a-standard-review]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 838, in test_W15_02
+    path, task, sub = self._drive_to_review(stand, workflow, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 503, in _drive_to_review
+    rel, digest, evidence = run_assigned_selection_evidence(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 274, in run_assigned_selection_evidence
+    raise AssertionError(
+AssertionError: W15-02-a-standard-review: назначенный test неуспешен, отчёт не синтезируется: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'test_plan_path', 'data': {}, 'next': ['test']}
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-a-review-implementation]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 849, in test_W15_02
+    path, task, sub = self._drive_to_review(stand, "STRICT", variant_id="W15-02-a-review-implementation")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 503, in _drive_to_review
+    rel, digest, evidence = run_assigned_selection_evidence(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 274, in run_assigned_selection_evidence
+    raise AssertionError(
+AssertionError: W15-02-a-review-implementation: назначенный test неуспешен, отчёт не синтезируется: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'test_plan_path', 'data': {}, 'next': ['test']}
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-a-deny-self-id]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 948, in test_W15_02
+    path, task, _ = self._drive_to_review(stand, "STRICT", variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 503, in _drive_to_review
+    rel, digest, evidence = run_assigned_selection_evidence(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 274, in run_assigned_selection_evidence
+    raise AssertionError(
+AssertionError: W15-02-a-deny-self-id: назначенный test неуспешен, отчёт не синтезируется: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'test_plan_path', 'data': {}, 'next': ['test']}
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-a-deny-revision]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 948, in test_W15_02
+    path, task, _ = self._drive_to_review(stand, "STRICT", variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 503, in _drive_to_review
+    rel, digest, evidence = run_assigned_selection_evidence(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 274, in run_assigned_selection_evidence
+    raise AssertionError(
+AssertionError: W15-02-a-deny-revision: назначенный test неуспешен, отчёт не синтезируется: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'test_plan_path', 'data': {}, 'next': ['test']}
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-a-deny-summary]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 948, in test_W15_02
+    path, task, _ = self._drive_to_review(stand, "STRICT", variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 503, in _drive_to_review
+    rel, digest, evidence = run_assigned_selection_evidence(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 274, in run_assigned_selection_evidence
+    raise AssertionError(
+AssertionError: W15-02-a-deny-summary: назначенный test неуспешен, отчёт не синтезируется: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'test_plan_path', 'data': {}, 'next': ['test']}
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-b-cli-review-budget]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1057, in test_W15_02
+    path, task, _ = self._drive_to_review(stand, "STRICT", variant_id="W15-02-b-cli-review-budget")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 503, in _drive_to_review
+    rel, digest, evidence = run_assigned_selection_evidence(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 274, in run_assigned_selection_evidence
+    raise AssertionError(
+AssertionError: W15-02-b-cli-review-budget: назначенный test неуспешен, отчёт не синтезируется: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'test_plan_path', 'data': {}, 'next': ['test']}
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-b-3plus3]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1067, in test_W15_02
+    path, task, _ = self._drive_to_review(stand, "STRICT", variant_id="W15-02-b-3plus3")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 503, in _drive_to_review
+    rel, digest, evidence = run_assigned_selection_evidence(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 274, in run_assigned_selection_evidence
+    raise AssertionError(
+AssertionError: W15-02-b-3plus3: назначенный test неуспешен, отчёт не синтезируется: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'test_plan_path', 'data': {}, 'next': ['test']}
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-b-2plus3]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1079, in test_W15_02
+    path, task, _ = self._drive_to_review(stand, "STRICT", variant_id="W15-02-b-2plus3")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 503, in _drive_to_review
+    rel, digest, evidence = run_assigned_selection_evidence(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 274, in run_assigned_selection_evidence
+    raise AssertionError(
+AssertionError: W15-02-b-2plus3: назначенный test неуспешен, отчёт не синтезируется: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'test_plan_path', 'data': {}, 'next': ['test']}
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-b-eight-missed]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1090, in test_W15_02
+    path, task, _ = self._drive_to_review(stand, "STRICT", variant_id="W15-02-b-eight-missed")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 503, in _drive_to_review
+    rel, digest, evidence = run_assigned_selection_evidence(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 274, in run_assigned_selection_evidence
+    raise AssertionError(
+AssertionError: W15-02-b-eight-missed: назначенный test неуспешен, отчёт не синтезируется: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'test_plan_path', 'data': {}, 'next': ['test']}
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-b-infra-repeat]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1103, in test_W15_02
+    path, task, _ = self._drive_to_review(stand, "STRICT", variant_id="W15-02-b-infra-repeat")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 503, in _drive_to_review
+    rel, digest, evidence = run_assigned_selection_evidence(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 274, in run_assigned_selection_evidence
+    raise AssertionError(
+AssertionError: W15-02-b-infra-repeat: назначенный test неуспешен, отчёт не синтезируется: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'test_plan_path', 'data': {}, 'next': ['test']}
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-b-one-id-no-early]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1173, in test_W15_02
+    path, task, _ = self._drive_to_review(stand, "STRICT", variant_id="W15-02-b-one-id-no-early")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 503, in _drive_to_review
+    rel, digest, evidence = run_assigned_selection_evidence(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 274, in run_assigned_selection_evidence
+    raise AssertionError(
+AssertionError: W15-02-b-one-id-no-early: назначенный test неуспешен, отчёт не синтезируется: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'test_plan_path', 'data': {}, 'next': ['test']}
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-b-strict-independent]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1186, in test_W15_02
+    path, task, _ = self._drive_to_review(stand, "STRICT", variant_id="W15-02-b-strict-independent")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 503, in _drive_to_review
+    rel, digest, evidence = run_assigned_selection_evidence(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 274, in run_assigned_selection_evidence
+    raise AssertionError(
+AssertionError: W15-02-b-strict-independent: назначенный test неуспешен, отчёт не синтезируется: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'test_plan_path', 'data': {}, 'next': ['test']}
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-c-return]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1200, in test_W15_02
+    path, task, _ = self._drive_to_review(stand, "STRICT", variant_id="W15-02-c-return")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 503, in _drive_to_review
+    rel, digest, evidence = run_assigned_selection_evidence(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 274, in run_assigned_selection_evidence
+    raise AssertionError(
+AssertionError: W15-02-c-return: назначенный test неуспешен, отчёт не синтезируется: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'test_plan_path', 'data': {}, 'next': ['test']}
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-c-block]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1233, in test_W15_02
+    path, task, _ = self._drive_to_review(stand, "STRICT", variant_id="W15-02-c-block")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 503, in _drive_to_review
+    rel, digest, evidence = run_assigned_selection_evidence(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 274, in run_assigned_selection_evidence
+    raise AssertionError(
+AssertionError: W15-02-c-block: назначенный test неуспешен, отчёт не синтезируется: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'test_plan_path', 'data': {}, 'next': ['test']}
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-d-standard-lifecycle]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1274, in test_W15_02
+    path, task, sub = self._drive_to_review(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 503, in _drive_to_review
+    rel, digest, evidence = run_assigned_selection_evidence(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 274, in run_assigned_selection_evidence
+    raise AssertionError(
+AssertionError: W15-02-d-standard-lifecycle: назначенный test неуспешен, отчёт не синтезируется: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'test_plan_path', 'data': {}, 'next': ['test']}
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-d-standard-plain]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1274, in test_W15_02
+    path, task, sub = self._drive_to_review(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 503, in _drive_to_review
+    rel, digest, evidence = run_assigned_selection_evidence(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 274, in run_assigned_selection_evidence
+    raise AssertionError(
+AssertionError: W15-02-d-standard-plain: назначенный test неуспешен, отчёт не синтезируется: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'test_plan_path', 'data': {}, 'next': ['test']}
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-d-standard-custom]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1274, in test_W15_02
+    path, task, sub = self._drive_to_review(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 503, in _drive_to_review
+    rel, digest, evidence = run_assigned_selection_evidence(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 274, in run_assigned_selection_evidence
+    raise AssertionError(
+AssertionError: W15-02-d-standard-custom: назначенный test неуспешен, отчёт не синтезируется: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'test_plan_path', 'data': {}, 'next': ['test']}
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-d-standard-slug-observed]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1294, in test_W15_02
+    self.fail(
+AssertionError: slug-observed: нет данных lifecycle (STANDARD-lifecycle); имеются ключи []
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-d-strict-lifecycle]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1316, in test_W15_02
+    path, task, sub = self._drive_to_review(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 503, in _drive_to_review
+    rel, digest, evidence = run_assigned_selection_evidence(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 274, in run_assigned_selection_evidence
+    raise AssertionError(
+AssertionError: W15-02-d-strict-lifecycle: назначенный test неуспешен, отчёт не синтезируется: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'test_plan_path', 'data': {}, 'next': ['test']}
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-d-strict-plain]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1316, in test_W15_02
+    path, task, sub = self._drive_to_review(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 503, in _drive_to_review
+    rel, digest, evidence = run_assigned_selection_evidence(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 274, in run_assigned_selection_evidence
+    raise AssertionError(
+AssertionError: W15-02-d-strict-plain: назначенный test неуспешен, отчёт не синтезируется: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'test_plan_path', 'data': {}, 'next': ['test']}
+
+======================================================================
+FAIL: test_W15_02_sensitivity (test_w15.WorkflowW15Tests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 98, in test_W15_02_sensitivity
+    run_slug_naming_paired_control("W15-02-d-sensitivity-slug")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 769, in run_slug_naming_paired_control
+    with_evidence = after_submit_phase("STANDARD", slug=slug_l, vid=f"{variant_id}-full")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 736, in after_submit_phase
+    rel, digest, evidence = run_assigned_selection_evidence(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 274, in run_assigned_selection_evidence
+    raise AssertionError(
+AssertionError: W15-02-d-sensitivity-slug-full: назначенный test неуспешен, отчёт не синтезируется: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'test_plan_path', 'data': {}, 'next': ['test']}
+
+======================================================================
+FAIL: test_W15_03 (test_w15.WorkflowW15Tests) [W15-03-b-confirm]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1509, in test_W15_03
+    path, task, _ = self._drive_to_review(stand, "STRICT", variant_id="W15-03-b-confirm")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 503, in _drive_to_review
+    rel, digest, evidence = run_assigned_selection_evidence(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 274, in run_assigned_selection_evidence
+    raise AssertionError(
+AssertionError: W15-03-b-confirm: назначенный test неуспешен, отчёт не синтезируется: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'test_plan_path', 'data': {}, 'next': ['test']}
+
+======================================================================
+FAIL: test_W15_03 (test_w15.WorkflowW15Tests) [W15-03-b-empty]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1546, in test_W15_03
+    path, task, _ = self._drive_to_review(stand, "STRICT", variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 503, in _drive_to_review
+    rel, digest, evidence = run_assigned_selection_evidence(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 274, in run_assigned_selection_evidence
+    raise AssertionError(
+AssertionError: W15-03-b-empty: назначенный test неуспешен, отчёт не синтезируется: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'test_plan_path', 'data': {}, 'next': ['test']}
+
+======================================================================
+FAIL: test_W15_03 (test_w15.WorkflowW15Tests) [W15-03-b-foreign-id]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1546, in test_W15_03
+    path, task, _ = self._drive_to_review(stand, "STRICT", variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 503, in _drive_to_review
+    rel, digest, evidence = run_assigned_selection_evidence(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 274, in run_assigned_selection_evidence
+    raise AssertionError(
+AssertionError: W15-03-b-foreign-id: назначенный test неуспешен, отчёт не синтезируется: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'test_plan_path', 'data': {}, 'next': ['test']}
+
+======================================================================
+FAIL: test_W15_03 (test_w15.WorkflowW15Tests) [W15-03-b-bad-digest]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1546, in test_W15_03
+    path, task, _ = self._drive_to_review(stand, "STRICT", variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 503, in _drive_to_review
+    rel, digest, evidence = run_assigned_selection_evidence(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 274, in run_assigned_selection_evidence
+    raise AssertionError(
+AssertionError: W15-03-b-bad-digest: назначенный test неуспешен, отчёт не синтезируется: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'test_plan_path', 'data': {}, 'next': ['test']}
+
+======================================================================
+FAIL: test_W15_03 (test_w15.WorkflowW15Tests) [W15-03-b-unconfirmed]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1546, in test_W15_03
+    path, task, _ = self._drive_to_review(stand, "STRICT", variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 503, in _drive_to_review
+    rel, digest, evidence = run_assigned_selection_evidence(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 274, in run_assigned_selection_evidence
+    raise AssertionError(
+AssertionError: W15-03-b-unconfirmed: назначенный test неуспешен, отчёт не синтезируется: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'test_plan_path', 'data': {}, 'next': ['test']}
+
+======================================================================
+FAIL: test_W15_03 (test_w15.WorkflowW15Tests) [W15-03-c-new-launch]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1636, in test_W15_03
+    path, task, _ = self._drive_to_review(stand, "STRICT", variant_id="W15-03-c-new-launch")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 503, in _drive_to_review
+    rel, digest, evidence = run_assigned_selection_evidence(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 274, in run_assigned_selection_evidence
+    raise AssertionError(
+AssertionError: W15-03-c-new-launch: назначенный test неуспешен, отчёт не синтезируется: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'test_plan_path', 'data': {}, 'next': ['test']}
+
+======================================================================
+FAIL: test_W15_03 (test_w15.WorkflowW15Tests) [W15-03-d-return-new-launch]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1724, in test_W15_03
+    ctx = self._w15_03_d_through_impl_changes(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 733, in _w15_03_d_through_impl_changes
+    path, task = self._strict_tests_budget_pass(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 659, in _strict_tests_budget_pass
+    path, task, sub = self._drive_to_review(stand, "STRICT", variant_id=f"{variant_id}-prep")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 503, in _drive_to_review
+    rel, digest, evidence = run_assigned_selection_evidence(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 274, in run_assigned_selection_evidence
+    raise AssertionError(
+AssertionError: W15-03-d-return-new-launch-prep: назначенный test неуспешен, отчёт не синтезируется: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'test_plan_path', 'data': {}, 'next': ['test']}
+
+======================================================================
+FAIL: test_W15_03 (test_w15.WorkflowW15Tests) [W15-03-e-no-owner]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1909, in test_W15_03
+    ctx = self._w15_03_d_through_impl_changes(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 733, in _w15_03_d_through_impl_changes
+    path, task = self._strict_tests_budget_pass(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 659, in _strict_tests_budget_pass
+    path, task, sub = self._drive_to_review(stand, "STRICT", variant_id=f"{variant_id}-prep")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 503, in _drive_to_review
+    rel, digest, evidence = run_assigned_selection_evidence(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 274, in run_assigned_selection_evidence
+    raise AssertionError(
+AssertionError: W15-03-e-no-owner-d-prep: назначенный test неуспешен, отчёт не синтезируется: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'test_plan_path', 'data': {}, 'next': ['test']}
+
+======================================================================
+FAIL: test_W15_03 (test_w15.WorkflowW15Tests) [W15-03-e-wrong-launch]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1940, in test_W15_03
+    ctx = self._w15_03_d_through_impl_changes(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 733, in _w15_03_d_through_impl_changes
+    path, task = self._strict_tests_budget_pass(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 659, in _strict_tests_budget_pass
+    path, task, sub = self._drive_to_review(stand, "STRICT", variant_id=f"{variant_id}-prep")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 503, in _drive_to_review
+    rel, digest, evidence = run_assigned_selection_evidence(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 274, in run_assigned_selection_evidence
+    raise AssertionError(
+AssertionError: W15-03-e-wrong-d-prep: назначенный test неуспешен, отчёт не синтезируется: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'test_plan_path', 'data': {}, 'next': ['test']}
+
+======================================================================
+FAIL: test_W15_03 (test_w15.WorkflowW15Tests) [W15-03-e-bad-finding]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1969, in test_W15_03
+    _try_neg_from_d(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1857, in _try_neg_from_d
+    ctx = self._w15_03_d_through_impl_changes(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 733, in _w15_03_d_through_impl_changes
+    path, task = self._strict_tests_budget_pass(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 659, in _strict_tests_budget_pass
+    path, task, sub = self._drive_to_review(stand, "STRICT", variant_id=f"{variant_id}-prep")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 503, in _drive_to_review
+    rel, digest, evidence = run_assigned_selection_evidence(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 274, in run_assigned_selection_evidence
+    raise AssertionError(
+AssertionError: W15-03-e-bad-finding-d-prep: назначенный test неуспешен, отчёт не синтезируется: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'test_plan_path', 'data': {}, 'next': ['test']}
+
+======================================================================
+FAIL: test_W15_03 (test_w15.WorkflowW15Tests) [W15-03-e-bad-revision]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1975, in test_W15_03
+    _try_neg_from_d(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1857, in _try_neg_from_d
+    ctx = self._w15_03_d_through_impl_changes(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 733, in _w15_03_d_through_impl_changes
+    path, task = self._strict_tests_budget_pass(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 659, in _strict_tests_budget_pass
+    path, task, sub = self._drive_to_review(stand, "STRICT", variant_id=f"{variant_id}-prep")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 503, in _drive_to_review
+    rel, digest, evidence = run_assigned_selection_evidence(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 274, in run_assigned_selection_evidence
+    raise AssertionError(
+AssertionError: W15-03-e-bad-revision-d-prep: назначенный test неуспешен, отчёт не синтезируется: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'test_plan_path', 'data': {}, 'next': ['test']}
+
+======================================================================
+FAIL: test_W15_03 (test_w15.WorkflowW15Tests) [W15-03-e-active-assignment]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1983, in test_W15_03
+    path, task = self._strict_tests_budget_pass(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 659, in _strict_tests_budget_pass
+    path, task, sub = self._drive_to_review(stand, "STRICT", variant_id=f"{variant_id}-prep")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 503, in _drive_to_review
+    rel, digest, evidence = run_assigned_selection_evidence(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 274, in run_assigned_selection_evidence
+    raise AssertionError(
+AssertionError: W15-03-e-active-d-prep: назначенный test неуспешен, отчёт не синтезируется: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'test_plan_path', 'data': {}, 'next': ['test']}
+
+======================================================================
+FAIL: test_W15_03 (test_w15.WorkflowW15Tests) [W15-03-e-mid-tests-return]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 2017, in test_W15_03
+    path, task, sub = self._drive_to_review(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 503, in _drive_to_review
+    rel, digest, evidence = run_assigned_selection_evidence(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 274, in run_assigned_selection_evidence
+    raise AssertionError(
+AssertionError: W15-03-e-mid-tests-return: назначенный test неуспешен, отчёт не синтезируется: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'test_plan_path', 'data': {}, 'next': ['test']}
+
+----------------------------------------------------------------------
+Ran 7 tests in 55.194s
+
+FAILED (failures=36)

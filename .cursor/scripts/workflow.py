@@ -137,6 +137,10 @@ def main(argv: list[str] | None = None) -> None:
                 root,
                 actor=actor,
                 request_id=request_id,
+                epic_id=epic_id if isinstance(epic_id, str) else None,
+                task_id=task_id if isinstance(task_id, str) else None,
+                step_id=step_id if isinstance(step_id, str) else None,
+                expected_seq=expected_seq if isinstance(expected_seq, int) else None,
                 payload=payload,
             )
         )
