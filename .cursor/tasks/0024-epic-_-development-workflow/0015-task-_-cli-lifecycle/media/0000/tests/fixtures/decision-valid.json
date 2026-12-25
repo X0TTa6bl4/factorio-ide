@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "decision": "approve",
+  "actor": "senior",
+  "requirementsDigest": "stand-requirements-v1",
+  "note": "W02 stand admission decision without approve journal write"
+}

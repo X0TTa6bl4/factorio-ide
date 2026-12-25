@@ -1,0 +1,75 @@
+test_W04_01 (test_w04.WorkflowW04Tests) ... SUBTEST W04-01-a
+SUBTEST W04-01-b
+SUBTEST W04-01-c
+SUBTEST W04-01-d
+SUBTEST W04-01-e
+SUBTEST W04-01-x-step-pass
+SUBTEST W04-01-x-verification-changed
+test_W04_01_sensitivity (test_w04.WorkflowW04Tests) ... ok
+test_W04_02 (test_w04.WorkflowW04Tests) ... SUBTEST W04-02-a
+SUBTEST W04-02-b
+SUBTEST W04-02-c
+SUBTEST W04-02-x
+test_W04_02_sensitivity (test_w04.WorkflowW04Tests) ... ok
+test_W04_03 (test_w04.WorkflowW04Tests) ... SUBTEST W04-03-a
+SUBTEST W04-03-b
+SUBTEST W04-03-c
+SUBTEST W04-03-x-manual-ok
+SUBTEST W04-03-x-programmatic
+ok
+test_W04_03_sensitivity (test_w04.WorkflowW04Tests) ... ok
+
+======================================================================
+FAIL: test_W04_01 (test_w04.WorkflowW04Tests) [W04-01-c]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w04.py", line 151, in test_W04_01
+    cli_review_pass(stand, task="0001", phase="TESTS", variant_id="W04-01-c")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w04.py", line 64, in cli_review_pass
+    raise AssertionError(f"{variant_id}: register ревьюера не подтвердил вызов: {registered!r}")
+AssertionError: W04-01-c: register ревьюера не подтвердил вызов: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'payload_unknown', 'data': {}, 'next': []}
+
+======================================================================
+FAIL: test_W04_01 (test_w04.WorkflowW04Tests) [W04-01-e]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w04.py", line 229, in test_W04_01
+    cli_review_pass(stand, task="0001", phase="TESTS", variant_id="W04-01-e")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w04.py", line 64, in cli_review_pass
+    raise AssertionError(f"{variant_id}: register ревьюера не подтвердил вызов: {registered!r}")
+AssertionError: W04-01-e: register ревьюера не подтвердил вызов: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'payload_unknown', 'data': {}, 'next': []}
+
+======================================================================
+FAIL: test_W04_01 (test_w04.WorkflowW04Tests) [W04-01-x-step-pass]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w04.py", line 274, in test_W04_01
+    cli_review_pass(stand, task="0001", phase="TESTS", variant_id="W04-01-x-step")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w04.py", line 64, in cli_review_pass
+    raise AssertionError(f"{variant_id}: register ревьюера не подтвердил вызов: {registered!r}")
+AssertionError: W04-01-x-step: register ревьюера не подтвердил вызов: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'payload_unknown', 'data': {}, 'next': []}
+
+======================================================================
+FAIL: test_W04_01 (test_w04.WorkflowW04Tests) [W04-01-x-verification-changed]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w04.py", line 298, in test_W04_01
+    cli_review_pass(stand, task="0001", phase="TESTS", variant_id="W04-01-x-ver")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w04.py", line 64, in cli_review_pass
+    raise AssertionError(f"{variant_id}: register ревьюера не подтвердил вызов: {registered!r}")
+AssertionError: W04-01-x-ver: register ревьюера не подтвердил вызов: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'payload_unknown', 'data': {}, 'next': []}
+
+======================================================================
+FAIL: test_W04_02 (test_w04.WorkflowW04Tests) [W04-02-x]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w04.py", line 395, in test_W04_02
+    cli_review_pass(stand, task="0003", phase="COMBINED", variant_id="W04-02-x")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w04.py", line 49, in cli_review_pass
+    raise AssertionError(f"{variant_id}: нет назначения reviewer для CLI PASS: {pkg!r}")
+AssertionError: W04-02-x: нет назначения reviewer для CLI PASS: {'action': 'REVIEW_COMBINED', 'phase': 'COMBINED'}
+
+----------------------------------------------------------------------
+Ran 6 tests in 3.405s
+
+FAILED (failures=5)

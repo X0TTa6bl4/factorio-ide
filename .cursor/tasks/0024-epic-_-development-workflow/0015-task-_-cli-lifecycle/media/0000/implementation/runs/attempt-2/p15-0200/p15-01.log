@@ -1,0 +1,26 @@
+SUBTEST W15-01-a-9001-strict
+SUBTEST W15-01-a-9001-standard
+SUBTEST W15-01-a-9001-light
+SUBTEST W15-01-a-9002-strict
+SUBTEST W15-01-a-deny-role
+SUBTEST W15-01-a-deny-revision
+SUBTEST W15-01-a-deny-etalon
+SUBTEST W15-01-b
+SUBTEST W15-01-b-wait
+SUBTEST W15-01-b-model-unavailable
+SUBTEST W15-01-b-seq-stale
+SUBTEST W15-01-c
+SUBTEST W15-01-c-mut-assignment
+SUBTEST W15-01-c-mut-role
+SUBTEST W15-01-c-mut-modelId
+SUBTEST W15-01-c-mut-agentId
+SUBTEST W15-01-c-mut-reviewPass
+SUBTEST W15-01-c-mut-verdict
+SUBTEST W15-01-c-replay-id
+SUBTEST W15-01-c-mismatch-id
+SUBTEST W15-01-c-foreign-agent
+..
+----------------------------------------------------------------------
+Ran 2 tests in 15.570s
+
+OK

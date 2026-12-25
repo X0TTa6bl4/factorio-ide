@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import unittest
 
@@ -262,6 +263,42 @@ class WorkflowW08Tests(unittest.TestCase):
             self.addCleanup(stand.close)
             events_before = count_journal_events(stand)
             self.assertEqual(events_before, 0)
+            from w01_support import WORKFLOW_PY
+            import subprocess
+            import sys
+
+            incomplete_rel = ".cursor/review-fixture/package-incomplete.json"
+            digest = hashlib.sha256((stand.root / incomplete_rel).read_bytes()).hexdigest()
+            req = {
+                "schema": 1,
+                "epic": "9001",
+                "actor": "orchestrator",
+                "requestId": "w08-03-x-cli-review",
+                "expectedSeq": 0,
+                "payload": {"reportPath": incomplete_rel, "digest": digest},
+            }
+            req_path = stand.root / ".cursor" / "w08-review-req.json"
+            req_path.write_text(json.dumps(req), encoding="utf-8")
+            proc = subprocess.run(
+                [sys.executable, "-B", str(WORKFLOW_PY), "review", "--request", ".cursor/w08-review-req.json"],
+                cwd=stand.root,
+                capture_output=True,
+                text=True,
+                timeout=30,
+            )
+            cli = json.loads(proc.stdout) if proc.stdout.strip() else {"reason": "empty", "status": "ERROR"}
+            if cli.get("reason") == "unknown_command":
+                raise AssertionError(f"W08-03-x: CLI review недоступен, бюджет порта не подтверждён CLI: {cli!r}")
+            self.assertNotEqual(cli.get("status"), "OK", msg=cli)
+            self.assertIn(
+                cli.get("reason"),
+                {"repair_evidence", "REPAIR_EVIDENCE", "incomplete_package", "review_incomplete"},
+            )
+            state_path = stand.root / ".cursor" / "tasks" / "9001-epic-_-workflow-stand" / "media" / "queue" / "state.json"
+            if state_path.is_file():
+                state = json.loads(state_path.read_text(encoding="utf-8"))
+                conducted = int((state.get("budgets") or {}).get("reviewsConducted") or state.get("reviewsConducted") or 0)
+                self.assertEqual(conducted, 0)
 
 
 if __name__ == "__main__":

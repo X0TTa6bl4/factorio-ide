@@ -101,7 +101,12 @@ def strict_phase_after_gate(
     """phase, step, role, action after transition gate passed."""
     adm = _admissions(state, task)
     if not adm.get("testsPass") or not adm.get("manifestChecked"):
+        if adm.get("returnedStep") and adm.get("returnReason"):
+            step = str(adm.get("returnedStep") or "0100")
+            return "TESTS", step, "executor", "EXECUTE_TESTS"
         return None
+    if adm.get("fixPending") and adm.get("lastReviewVerdict") == "CHANGES_REQUIRED":
+        return "FIX", "0100", "executor", "EXECUTE_FIX"
     if not adm.get("testsReviewPass"):
         return "REVIEW_TESTS", "0100", "reviewer", "REVIEW_TESTS"
     if not adm.get("implementationStarted"):
@@ -116,16 +121,39 @@ def standard_assignment_intent(
     *,
     task: str,
     task_status: str,
+    task_root: Path | None = None,
 ) -> tuple[str, str, str, str] | None:
     adm = _admissions(state, task)
     if task_status == "planned":
+        if not adm.get("combinedReviewPass") and adm.get("finalGreen") and not adm.get("combinedReviewPort"):
+            return "REVIEW_COMBINED", "0300", "reviewer", "REVIEW_COMBINED"
         return None
     if adm.get("returnedStep") and adm.get("returnReason"):
         step = str(adm.get("returnedStep") or "0300")
         return "FIX", step, "executor", "EXECUTE_FIX"
     if adm.get("finalGreen") is False:
         return "TESTS", str(adm.get("returnedStep") or "0100"), "executor", "EXECUTE_TESTS"
+    if not adm.get("combinedReviewPass") and (
+        adm.get("testsPass") or adm.get("lightEvidence")
+    ):
+        step = str(adm.get("returnedStep") or "0100")
+        return "REVIEW_COMBINED", step, "reviewer", "REVIEW_COMBINED"
     return "IMPLEMENTATION", "0200", "executor", "EXECUTE"
+
+
+def _chat_used_in_prior_launches(state: dict[str, Any], launch: str, chat_id: str | None) -> bool:
+    if not chat_id:
+        return False
+    participants = state.get("participants")
+    if not isinstance(participants, dict):
+        return False
+    for launch_key, bucket in participants.items():
+        if launch_key == launch or not isinstance(bucket, dict):
+            continue
+        for info in bucket.values():
+            if isinstance(info, dict) and info.get("chatId") == chat_id:
+                return True
+    return False
 
 
 def pick_chat_id(
@@ -198,7 +226,18 @@ def build_assignment_package(
 ) -> dict[str, Any]:
     model_id = model_for_role(snapshot, role) or ""
     chat_id = pick_chat_id(state, launch=launch, task=task, role=role, adm=adm, profile=profile)
-    attempt = int(adm.get("attempt") or state.get("attempt") or 1)
+    base_chat = "G-rev" if role == "reviewer" else "C-ex"
+    if launch != "L1" and (not chat_id or chat_id == base_chat or _chat_used_in_prior_launches(state, launch, chat_id)):
+        chat_id = f"{base_chat}-{launch}"
+    phase_upper = str(phase or "").upper()
+    launch_budgets = state.get("launchBudgets") if isinstance(state.get("launchBudgets"), dict) else {}
+    launch_bucket = launch_budgets.get(launch) if isinstance(launch_budgets, dict) else None
+    if phase_upper in ("IMPLEMENTATION", "REVIEW_IMPLEMENTATION"):
+        attempt = int(adm.get("implementationAttempt") or adm.get("attempt") or state.get("attempt") or 1)
+    elif isinstance(launch_bucket, dict):
+        attempt = int(launch_bucket.get("attemptsConsumed") or 0) + 1
+    else:
+        attempt = int(adm.get("attempt") or state.get("attempt") or 1)
     review_index = int(adm.get("reviewIndex") or state.get("reviewIndex") or 1)
     task_dir = profile.get("taskDir") if isinstance(profile, dict) else None
     if not isinstance(task_dir, str):
@@ -294,10 +333,21 @@ def validate_register_against_package(
     *,
     state: dict[str, Any],
 ) -> str | None:
+    assignment_id = str(active.get("assignment") or "")
+    registered = (state.get("registeredAgents") or {}).get(assignment_id)
+    if not registered:
+        for field in ("modelId", "role"):
+            if field not in payload or payload.get(field) != active.get(field):
+                return "register_identity_mismatch"
+        if "chatId" in payload and active.get("chatId") and payload.get("chatId") != active.get("chatId"):
+            return "register_identity_mismatch"
     for field in _REGISTER_IDENTITY:
         if field not in payload:
             continue
-        if payload[field] != active.get(field):
+        active_val = active.get(field)
+        if field == "chatId" and not active_val:
+            continue
+        if payload[field] != active_val:
             return "register_identity_mismatch"
     new_chat = payload.get("chatId")
     active_chat = active.get("chatId")
@@ -334,19 +384,31 @@ def apply_register(
     participants[launch] = launch_bucket
     state["participants"] = participants
     state["registers"] = int(state.get("registers") or 0) + 1
-    state.pop("assignment", None)
-    state.pop("activePackage", None)
+    agent_id = payload.get("agentId")
+    if isinstance(agent_id, str) and agent_id:
+        reg_agents = dict(state.get("registeredAgents") or {})
+        assignment_id = str(package.get("assignment") or state.get("assignment") or "")
+        if assignment_id:
+            reg_agents[assignment_id] = agent_id
+        state["registeredAgents"] = reg_agents
     phase = package.get("phase")
     task = package.get("task")
     if isinstance(task, str) and isinstance(phase, str):
         adm_all = dict(state.get("admissions") or {})
         bucket = dict(_admissions(state, task))
-        if phase == "REVIEW_TESTS":
-            bucket["testsReviewRegistered"] = True
+        if phase in ("REVIEW_TESTS", "REVIEW_COMBINED"):
+            if phase == "REVIEW_TESTS":
+                bucket["testsReviewRegistered"] = True
+            else:
+                bucket["combinedReviewRegistered"] = True
             if payload.get("reviewPass") is True or payload.get("verdict") == "PASS":
-                bucket["testsReviewPass"] = True
+                if phase == "REVIEW_TESTS":
+                    bucket["testsReviewPass"] = True
+                else:
+                    bucket["combinedReviewPass"] = True
         elif phase == "IMPLEMENTATION":
             bucket["implementationStarted"] = True
+            bucket.setdefault("implementationAttempt", int(package.get("attempt") or 1))
         elif phase == "REVIEW_IMPLEMENTATION":
             bucket["implementationReviewRegistered"] = True
             if payload.get("reviewPass") is True or payload.get("verdict") == "PASS":

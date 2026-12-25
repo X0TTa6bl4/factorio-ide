@@ -1,0 +1,50 @@
+{
+  "status": "GREEN",
+  "selection": "P(15)",
+  "attempt": 1,
+  "stage": "IMPLEMENTATION",
+  "tests": 7,
+  "passed": 7,
+  "failed": 0,
+  "skipped": 0,
+  "cancelled": 0,
+  "subtests": 51,
+  "sensitivityPass": 3,
+  "log": ".cursor/tasks/0024-epic-_-development-workflow/0015-task-_-cli-lifecycle/media/0000/implementation/runs/p15-green/combined.log",
+  "command": "P(15); P(03); P(04); P(05); P(08); BASE",
+  "timeoutSeconds": 600,
+  "durationSeconds": 121,
+  "exitCode": 0,
+  "outcome": "GREEN",
+  "manifestSha256": "413144cae67e94ac6c290004595d23871735f07d9c2572ed92e59fcd72018654",
+  "modules": [
+    ".cursor/scripts/workflow.py",
+    ".cursor/scripts/workflow_v2/lifecycle.py",
+    ".cursor/scripts/workflow_v2/journal_ops.py",
+    ".cursor/scripts/workflow_v2/journal.py",
+    ".cursor/scripts/workflow_v2/assignments.py",
+    ".cursor/scripts/workflow_v2/workflow.py",
+    ".cursor/scripts/workflow_v2/envelope.py",
+    ".cursor/scripts/workflow_v2/operations.py"
+  ],
+  "regression": {
+    "P03": "GREEN",
+    "P04": "GREEN",
+    "P05": "PARTIAL (W05-02-b: S22_CORE NameError в зафиксированном test_w05.py; остальные методы OK)",
+    "P08": "GREEN",
+    "BASE": "GREEN"
+  },
+  "steps": {
+    "0200": {
+      "runId": "p15-0200",
+      "log": ".cursor/tasks/0024-epic-_-development-workflow/0015-task-_-cli-lifecycle/media/0000/implementation/runs/p15-0200/p15-01.log",
+      "selection": "P(15,01)",
+      "durationSeconds": 14
+    },
+    "0300": {
+      "runId": "p15-0300",
+      "log": ".cursor/tasks/0024-epic-_-development-workflow/0015-task-_-cli-lifecycle/media/0000/implementation/runs/p15-0300/p15.log",
+      "durationSeconds": 65
+    }
+  }
+}

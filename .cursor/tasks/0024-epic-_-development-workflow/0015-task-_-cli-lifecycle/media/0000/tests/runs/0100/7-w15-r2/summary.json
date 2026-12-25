@@ -1,0 +1,25 @@
+{
+  "stage": "TESTS",
+  "launch": 2,
+  "reviewIndex": 7,
+  "attempt": 1,
+  "selections": {
+    "P(15)": {
+      "command": "python3 -B -m unittest discover -s .cursor/scripts/tests -p 'test_w15.py' -v",
+      "deadlineSec": 600,
+      "durationSec": 89.75,
+      "exitCode": 1,
+      "failures": 12,
+      "log": "runs/0100/7-w15-r2/unittest.log"
+    },
+    "P(05)": {
+      "command": "python3 -B -m unittest discover -s .cursor/scripts/tests -p 'test_w05.py' -v",
+      "deadlineSec": 180,
+      "durationSec": 4.95,
+      "exitCode": 0,
+      "failures": 0,
+      "log": "runs/0100/7-w15-r2/p05.log",
+      "note": "I15-B1: импорт S22_CORE из w05_support; W05-02-b step-start/complete/submit/REVIEW_IMPLEMENTATION в логе"
+    }
+  }
+}

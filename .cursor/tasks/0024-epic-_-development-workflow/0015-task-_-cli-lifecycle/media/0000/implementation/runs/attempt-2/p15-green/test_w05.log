@@ -1,0 +1,20 @@
+SUBTEST W05-01-a
+SUBTEST W05-01-b
+SUBTEST W05-01-c
+SUBTEST W05-01-x-config-blocked
+SUBTEST W05-01-x-digest-stable
+SUBTEST W05-01-m21-fix
+..SUBTEST W05-02-a
+SUBTEST W05-02-b
+SUBTEST W05-02-c
+SUBTEST W05-02-x-register
+..SUBTEST W05-03-a
+SUBTEST W05-03-b
+SUBTEST W05-03-c
+SUBTEST W05-03-d-recover
+..
+----------------------------------------------------------------------
+Ran 6 tests in 5.935s
+
+OK
+exit=0

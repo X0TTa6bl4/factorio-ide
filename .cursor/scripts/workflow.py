@@ -27,6 +27,9 @@ from workflow_v2.operations import (  # noqa: E402
     handle_new_launch_op,
     handle_next_op,
     handle_register_op,
+    handle_return_op,
+    handle_review_op,
+    handle_block_op,
     handle_resume_op,
     handle_step_complete_op,
     handle_step_start_op,
@@ -40,6 +43,7 @@ from workflow_v2.repo import WorkflowRootError, find_workflow_root  # noqa: E402
 KNOWN_OPS = frozenset(
     {
         "approve",
+        "block",
         "close",
         "config",
         "create",
@@ -47,6 +51,8 @@ KNOWN_OPS = frozenset(
         "next",
         "register",
         "resume",
+        "return",
+        "review",
         "step-complete",
         "step-start",
         "submit",
@@ -140,7 +146,47 @@ def main(argv: list[str] | None = None) -> None:
             handle_submit_op(
                 root,
                 actor=actor,
+                epic_id=epic_id if isinstance(epic_id, str) else None,
+                task_id=task_id if isinstance(task_id, str) else None,
                 request_id=request_id,
+                expected_seq=expected_seq if isinstance(expected_seq, int) else None,
+                payload=payload,
+            )
+        )
+
+    if op == "review":
+        emit_response(
+            handle_review_op(
+                root,
+                actor=actor,
+                epic_id=epic_id if isinstance(epic_id, str) else None,
+                task_id=task_id if isinstance(task_id, str) else None,
+                request_id=request_id,
+                expected_seq=expected_seq if isinstance(expected_seq, int) else None,
+                payload=payload,
+            )
+        )
+
+    if op == "return":
+        emit_response(
+            handle_return_op(
+                root,
+                actor=actor,
+                epic_id=epic_id if isinstance(epic_id, str) else None,
+                request_id=request_id,
+                expected_seq=expected_seq if isinstance(expected_seq, int) else None,
+                payload=payload,
+            )
+        )
+
+    if op == "block":
+        emit_response(
+            handle_block_op(
+                root,
+                actor=actor,
+                epic_id=epic_id if isinstance(epic_id, str) else None,
+                request_id=request_id,
+                expected_seq=expected_seq if isinstance(expected_seq, int) else None,
                 payload=payload,
             )
         )

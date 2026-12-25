@@ -14,15 +14,18 @@ from .envelope import response_envelope
 from .paths import resolve_inside_root
 from .journal_ops import (
     handle_approve,
+    handle_block,
     handle_close,
     handle_new_launch,
     handle_next,
     handle_register,
     handle_resume,
+    handle_return,
+    handle_review,
     handle_step_complete,
     handle_step_start,
+    handle_submit,
 )
-from .evidence import handle_submit
 from .statistics import handle_stats
 from .test_run import handle_test
 from .validate_task import validate_task_at
@@ -298,10 +301,80 @@ def handle_submit_op(
     root: Path,
     *,
     actor: str,
+    epic_id: str | None,
+    task_id: str | None,
     request_id: str,
+    expected_seq: int | None,
     payload: dict[str, Any],
 ) -> dict[str, Any]:
-    return handle_submit(root, actor=actor, payload=payload)
+    return handle_submit(
+        root,
+        actor=actor,
+        epic_id=epic_id,
+        task_id=task_id,
+        request_id=request_id,
+        expected_seq=expected_seq,
+        payload=payload,
+    )
+
+
+def handle_review_op(
+    root: Path,
+    *,
+    actor: str,
+    epic_id: str | None,
+    task_id: str | None,
+    request_id: str,
+    expected_seq: int | None,
+    payload: dict[str, Any],
+) -> dict[str, Any]:
+    return handle_review(
+        root,
+        actor=actor,
+        epic_id=epic_id,
+        task_id=task_id,
+        request_id=request_id,
+        expected_seq=expected_seq,
+        payload=payload,
+    )
+
+
+def handle_return_op(
+    root: Path,
+    *,
+    actor: str,
+    epic_id: str | None,
+    request_id: str,
+    expected_seq: int | None,
+    payload: dict[str, Any],
+) -> dict[str, Any]:
+    return handle_return(
+        root,
+        actor=actor,
+        epic_id=epic_id,
+        request_id=request_id,
+        expected_seq=expected_seq,
+        payload=payload,
+    )
+
+
+def handle_block_op(
+    root: Path,
+    *,
+    actor: str,
+    epic_id: str | None,
+    request_id: str,
+    expected_seq: int | None,
+    payload: dict[str, Any],
+) -> dict[str, Any]:
+    return handle_block(
+        root,
+        actor=actor,
+        epic_id=epic_id,
+        request_id=request_id,
+        expected_seq=expected_seq,
+        payload=payload,
+    )
 
 
 def handle_validate(

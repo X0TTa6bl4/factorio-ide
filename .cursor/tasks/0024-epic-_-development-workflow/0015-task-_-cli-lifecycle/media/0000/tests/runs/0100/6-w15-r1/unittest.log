@@ -1,0 +1,712 @@
+test_W15_01 (test_w15.WorkflowW15Tests) ... SUBTEST W15-01-a-9001-strict
+SUBTEST W15-01-a-9001-standard
+SUBTEST W15-01-a-9001-light
+SUBTEST W15-01-a-9002-strict
+SUBTEST W15-01-a-deny-role
+SUBTEST W15-01-a-deny-revision
+SUBTEST W15-01-a-deny-etalon
+SUBTEST W15-01-b
+SUBTEST W15-01-b-wait
+SUBTEST W15-01-b-model-unavailable
+SUBTEST W15-01-b-seq-stale
+SUBTEST W15-01-c
+SUBTEST W15-01-c-mut-assignment
+SUBTEST W15-01-c-mut-role
+SUBTEST W15-01-c-mut-modelId
+SUBTEST W15-01-c-mut-agentId
+SUBTEST W15-01-c-mut-reviewPass
+SUBTEST W15-01-c-mut-verdict
+SUBTEST W15-01-c-replay-id
+SUBTEST W15-01-c-mismatch-id
+SUBTEST W15-01-c-foreign-agent
+test_W15_01_sensitivity (test_w15.WorkflowW15Tests) ... ok
+test_W15_02 (test_w15.WorkflowW15Tests) ... SUBTEST W15-02-a-review-cli
+SUBTEST W15-02-a-strict-review
+SUBTEST W15-02-a-standard-review
+SUBTEST W15-02-a-light-review
+SUBTEST W15-02-a-review-implementation
+SUBTEST W15-02-a-close-before-pass
+SUBTEST W15-02-a-deny-self-id
+SUBTEST W15-02-a-deny-revision
+SUBTEST W15-02-a-deny-summary
+SUBTEST W15-02-b-cli-review-budget
+SUBTEST W15-02-b-3plus3
+SUBTEST W15-02-b-2plus3
+SUBTEST W15-02-b-eight-missed
+SUBTEST W15-02-b-infra-repeat
+SUBTEST W15-02-b-repair-no-spend
+SUBTEST W15-02-b-one-id-no-early
+SUBTEST W15-02-b-strict-independent
+SUBTEST W15-02-c-return
+SUBTEST W15-02-c-block
+SUBTEST W15-02-c-unauthorized
+test_W15_02_sensitivity (test_w15.WorkflowW15Tests) ... ok
+test_W15_03 (test_w15.WorkflowW15Tests) ... SUBTEST W15-03-a-crash-before-projection
+SUBTEST W15-03-a-crash-after-register
+SUBTEST W15-03-b-confirm
+SUBTEST W15-03-b-empty
+SUBTEST W15-03-b-foreign-id
+SUBTEST W15-03-b-bad-digest
+SUBTEST W15-03-b-unconfirmed
+SUBTEST W15-03-c-no-owner
+SUBTEST W15-03-c-wrong-previous
+SUBTEST W15-03-c-before-complete
+SUBTEST W15-03-c-new-launch
+test_W15_03_sensitivity (test_w15.WorkflowW15Tests) ... ok
+test_W15_fake_ok_without_effect (test_w15.WorkflowW15Tests) ... SUBTEST W15-x-fake-approve-ok
+SUBTEST W15-x-fake-register-ok
+SUBTEST W15-x-fake-review-ok
+ok
+
+======================================================================
+FAIL: test_W15_01 (test_w15.WorkflowW15Tests) [W15-01-a-9001-strict]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 168, in test_W15_01
+    self._approve_planned(stand, path, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 82, in _approve_planned
+    assert_approve_observed_effect(stand, path, appr, variant_id=variant_id, epic_id=epic)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 370, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-01-a-9001-strict: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_01 (test_w15.WorkflowW15Tests) [W15-01-a-9001-standard]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 168, in test_W15_01
+    self._approve_planned(stand, path, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 82, in _approve_planned
+    assert_approve_observed_effect(stand, path, appr, variant_id=variant_id, epic_id=epic)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 370, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-01-a-9001-standard: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_01 (test_w15.WorkflowW15Tests) [W15-01-a-9001-light]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 168, in test_W15_01
+    self._approve_planned(stand, path, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 82, in _approve_planned
+    assert_approve_observed_effect(stand, path, appr, variant_id=variant_id, epic_id=epic)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 370, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-01-a-9001-light: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_01 (test_w15.WorkflowW15Tests) [W15-01-a-9002-strict]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 184, in test_W15_01
+    self._approve_planned(stand, path, variant_id="W15-01-a-9002-strict", epic="9002")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 82, in _approve_planned
+    assert_approve_observed_effect(stand, path, appr, variant_id=variant_id, epic_id=epic)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 370, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-01-a-9002-strict: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_01 (test_w15.WorkflowW15Tests) [W15-01-a-deny-revision]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 207, in test_W15_01
+    self.assertNotEqual(resp.get("status"), "OK", msg=resp)
+AssertionError: 'OK' == 'OK' : {'schema': 1, 'seq': 0, 'status': 'OK', 'action': 'NONE', 'reason': 'accepted', 'data': {'replay': False}, 'next': []}
+
+======================================================================
+FAIL: test_W15_01 (test_w15.WorkflowW15Tests) [W15-01-a-deny-etalon]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 223, in test_W15_01
+    self.assertNotEqual(resp.get("status"), "OK", msg=resp)
+AssertionError: 'OK' == 'OK' : {'schema': 1, 'seq': 0, 'status': 'OK', 'action': 'NONE', 'reason': 'accepted', 'data': {'replay': False}, 'next': []}
+
+======================================================================
+FAIL: test_W15_01 (test_w15.WorkflowW15Tests) [W15-01-b]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 244, in test_W15_01
+    self._approve_planned(stand, p2, variant_id="W15-01-b-0002")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 82, in _approve_planned
+    assert_approve_observed_effect(stand, path, appr, variant_id=variant_id, epic_id=epic)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 370, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-01-b-0002: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_01 (test_w15.WorkflowW15Tests) [W15-01-b-wait]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 258, in test_W15_01
+    self._approve_planned(stand, path, variant_id="W15-01-b-wait")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 82, in _approve_planned
+    assert_approve_observed_effect(stand, path, appr, variant_id=variant_id, epic_id=epic)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 370, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-01-b-wait: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_01 (test_w15.WorkflowW15Tests) [W15-01-b-model-unavailable]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 273, in test_W15_01
+    self._approve_planned(stand, path, variant_id="W15-01-b-model-unavailable")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 82, in _approve_planned
+    assert_approve_observed_effect(stand, path, appr, variant_id=variant_id, epic_id=epic)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 370, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-01-b-model-unavailable: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_01 (test_w15.WorkflowW15Tests) [W15-01-b-seq-stale]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 288, in test_W15_01
+    self._approve_planned(stand, path, variant_id="W15-01-b-seq-stale")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 82, in _approve_planned
+    assert_approve_observed_effect(stand, path, appr, variant_id=variant_id, epic_id=epic)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 370, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-01-b-seq-stale: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_01 (test_w15.WorkflowW15Tests) [W15-01-c]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 304, in test_W15_01
+    self._approve_planned(stand, path, variant_id="W15-01-c")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 82, in _approve_planned
+    assert_approve_observed_effect(stand, path, appr, variant_id=variant_id, epic_id=epic)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 370, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-01-c: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_01 (test_w15.WorkflowW15Tests) [W15-01-c-mut-assignment]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 336, in test_W15_01
+    self._approve_planned(stand, path, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 82, in _approve_planned
+    assert_approve_observed_effect(stand, path, appr, variant_id=variant_id, epic_id=epic)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 370, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-01-c-mut-assignment: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_01 (test_w15.WorkflowW15Tests) [W15-01-c-mut-role]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 336, in test_W15_01
+    self._approve_planned(stand, path, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 82, in _approve_planned
+    assert_approve_observed_effect(stand, path, appr, variant_id=variant_id, epic_id=epic)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 370, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-01-c-mut-role: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_01 (test_w15.WorkflowW15Tests) [W15-01-c-mut-modelId]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 336, in test_W15_01
+    self._approve_planned(stand, path, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 82, in _approve_planned
+    assert_approve_observed_effect(stand, path, appr, variant_id=variant_id, epic_id=epic)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 370, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-01-c-mut-modelId: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_01 (test_w15.WorkflowW15Tests) [W15-01-c-mut-agentId]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 336, in test_W15_01
+    self._approve_planned(stand, path, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 82, in _approve_planned
+    assert_approve_observed_effect(stand, path, appr, variant_id=variant_id, epic_id=epic)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 370, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-01-c-mut-agentId: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_01 (test_w15.WorkflowW15Tests) [W15-01-c-mut-reviewPass]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 336, in test_W15_01
+    self._approve_planned(stand, path, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 82, in _approve_planned
+    assert_approve_observed_effect(stand, path, appr, variant_id=variant_id, epic_id=epic)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 370, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-01-c-mut-reviewPass: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_01 (test_w15.WorkflowW15Tests) [W15-01-c-mut-verdict]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 336, in test_W15_01
+    self._approve_planned(stand, path, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 82, in _approve_planned
+    assert_approve_observed_effect(stand, path, appr, variant_id=variant_id, epic_id=epic)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 370, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-01-c-mut-verdict: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_01 (test_w15.WorkflowW15Tests) [W15-01-c-replay-id]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 366, in test_W15_01
+    self._approve_planned(stand, path, variant_id="W15-01-c-replay-id")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 82, in _approve_planned
+    assert_approve_observed_effect(stand, path, appr, variant_id=variant_id, epic_id=epic)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 370, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-01-c-replay-id: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_01 (test_w15.WorkflowW15Tests) [W15-01-c-mismatch-id]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 393, in test_W15_01
+    self._approve_planned(stand, path, variant_id="W15-01-c-mismatch-id")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 82, in _approve_planned
+    assert_approve_observed_effect(stand, path, appr, variant_id=variant_id, epic_id=epic)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 370, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-01-c-mismatch-id: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_01 (test_w15.WorkflowW15Tests) [W15-01-c-foreign-agent]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 425, in test_W15_01
+    self._approve_planned(stand, path, variant_id="W15-01-c-foreign-agent")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 82, in _approve_planned
+    assert_approve_observed_effect(stand, path, appr, variant_id=variant_id, epic_id=epic)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 370, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-01-c-foreign-agent: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-a-review-cli]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 618, in test_W15_02
+    path, task, _ = self._drive_to_review(stand, "STRICT", variant_id="W15-02-a-review-cli")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 458, in _drive_to_review
+    self._approve_planned(stand, path, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 82, in _approve_planned
+    assert_approve_observed_effect(stand, path, appr, variant_id=variant_id, epic_id=epic)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 370, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-02-a-review-cli: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-a-strict-review]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 651, in test_W15_02
+    path, task, sub = self._drive_to_review(stand, workflow, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 458, in _drive_to_review
+    self._approve_planned(stand, path, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 82, in _approve_planned
+    assert_approve_observed_effect(stand, path, appr, variant_id=variant_id, epic_id=epic)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 370, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-02-a-strict-review: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-a-standard-review]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 651, in test_W15_02
+    path, task, sub = self._drive_to_review(stand, workflow, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 458, in _drive_to_review
+    self._approve_planned(stand, path, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 82, in _approve_planned
+    assert_approve_observed_effect(stand, path, appr, variant_id=variant_id, epic_id=epic)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 370, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-02-a-standard-review: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-a-light-review]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 651, in test_W15_02
+    path, task, sub = self._drive_to_review(stand, workflow, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 458, in _drive_to_review
+    self._approve_planned(stand, path, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 82, in _approve_planned
+    assert_approve_observed_effect(stand, path, appr, variant_id=variant_id, epic_id=epic)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 370, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-02-a-light-review: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-a-review-implementation]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 662, in test_W15_02
+    path, task, sub = self._drive_to_review(stand, "STRICT", variant_id="W15-02-a-review-implementation")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 458, in _drive_to_review
+    self._approve_planned(stand, path, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 82, in _approve_planned
+    assert_approve_observed_effect(stand, path, appr, variant_id=variant_id, epic_id=epic)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 370, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-02-a-review-implementation: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-a-close-before-pass]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 746, in test_W15_02
+    self.assertNotEqual(close.get("status"), "OK", msg=close)
+AssertionError: 'OK' == 'OK' : {'schema': 1, 'seq': 0, 'status': 'OK', 'action': 'NONE', 'reason': 'close_ready', 'data': {'replay': False}, 'next': []}
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-a-deny-self-id]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 758, in test_W15_02
+    path, task, _ = self._drive_to_review(stand, "STRICT", variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 458, in _drive_to_review
+    self._approve_planned(stand, path, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 82, in _approve_planned
+    assert_approve_observed_effect(stand, path, appr, variant_id=variant_id, epic_id=epic)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 370, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-02-a-deny-self-id: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-a-deny-revision]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 758, in test_W15_02
+    path, task, _ = self._drive_to_review(stand, "STRICT", variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 458, in _drive_to_review
+    self._approve_planned(stand, path, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 82, in _approve_planned
+    assert_approve_observed_effect(stand, path, appr, variant_id=variant_id, epic_id=epic)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 370, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-02-a-deny-revision: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-a-deny-summary]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 758, in test_W15_02
+    path, task, _ = self._drive_to_review(stand, "STRICT", variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 458, in _drive_to_review
+    self._approve_planned(stand, path, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 82, in _approve_planned
+    assert_approve_observed_effect(stand, path, appr, variant_id=variant_id, epic_id=epic)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 370, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-02-a-deny-summary: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-b-cli-review-budget]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 867, in test_W15_02
+    path, task, _ = self._drive_to_review(stand, "STRICT", variant_id="W15-02-b-cli-review-budget")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 458, in _drive_to_review
+    self._approve_planned(stand, path, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 82, in _approve_planned
+    assert_approve_observed_effect(stand, path, appr, variant_id=variant_id, epic_id=epic)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 370, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-02-b-cli-review-budget: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-b-3plus3]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 877, in test_W15_02
+    path, task, _ = self._drive_to_review(stand, "STRICT", variant_id="W15-02-b-3plus3")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 458, in _drive_to_review
+    self._approve_planned(stand, path, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 82, in _approve_planned
+    assert_approve_observed_effect(stand, path, appr, variant_id=variant_id, epic_id=epic)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 370, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-02-b-3plus3: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-b-2plus3]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 889, in test_W15_02
+    path, task, _ = self._drive_to_review(stand, "STRICT", variant_id="W15-02-b-2plus3")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 458, in _drive_to_review
+    self._approve_planned(stand, path, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 82, in _approve_planned
+    assert_approve_observed_effect(stand, path, appr, variant_id=variant_id, epic_id=epic)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 370, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-02-b-2plus3: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-b-eight-missed]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 900, in test_W15_02
+    path, task, _ = self._drive_to_review(stand, "STRICT", variant_id="W15-02-b-eight-missed")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 458, in _drive_to_review
+    self._approve_planned(stand, path, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 82, in _approve_planned
+    assert_approve_observed_effect(stand, path, appr, variant_id=variant_id, epic_id=epic)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 370, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-02-b-eight-missed: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-b-infra-repeat]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 913, in test_W15_02
+    path, task, _ = self._drive_to_review(stand, "STRICT", variant_id="W15-02-b-infra-repeat")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 458, in _drive_to_review
+    self._approve_planned(stand, path, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 82, in _approve_planned
+    assert_approve_observed_effect(stand, path, appr, variant_id=variant_id, epic_id=epic)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 370, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-02-b-infra-repeat: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-b-repair-no-spend]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 937, in test_W15_02
+    self._approve_planned(stand, path, variant_id="W15-02-b-repair-no-spend")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 82, in _approve_planned
+    assert_approve_observed_effect(stand, path, appr, variant_id=variant_id, epic_id=epic)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 370, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-02-b-repair-no-spend: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-b-one-id-no-early]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 983, in test_W15_02
+    path, task, _ = self._drive_to_review(stand, "STRICT", variant_id="W15-02-b-one-id-no-early")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 458, in _drive_to_review
+    self._approve_planned(stand, path, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 82, in _approve_planned
+    assert_approve_observed_effect(stand, path, appr, variant_id=variant_id, epic_id=epic)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 370, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-02-b-one-id-no-early: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-b-strict-independent]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 996, in test_W15_02
+    path, task, _ = self._drive_to_review(stand, "STRICT", variant_id="W15-02-b-strict-independent")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 458, in _drive_to_review
+    self._approve_planned(stand, path, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 82, in _approve_planned
+    assert_approve_observed_effect(stand, path, appr, variant_id=variant_id, epic_id=epic)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 370, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-02-b-strict-independent: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-c-return]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1010, in test_W15_02
+    path, task, _ = self._drive_to_review(stand, "STRICT", variant_id="W15-02-c-return")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 458, in _drive_to_review
+    self._approve_planned(stand, path, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 82, in _approve_planned
+    assert_approve_observed_effect(stand, path, appr, variant_id=variant_id, epic_id=epic)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 370, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-02-c-return: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-c-block]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1043, in test_W15_02
+    path, task, _ = self._drive_to_review(stand, "STRICT", variant_id="W15-02-c-block")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 458, in _drive_to_review
+    self._approve_planned(stand, path, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 82, in _approve_planned
+    assert_approve_observed_effect(stand, path, appr, variant_id=variant_id, epic_id=epic)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 370, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-02-c-block: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-c-unauthorized]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1071, in test_W15_02
+    self._cli(stand, resp, variant_id="W15-02-c-unauthorized", op="block")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 54, in _cli
+    return assert_cli(stand, resp, variant_id=variant_id, op=op)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 286, in assert_cli
+    guard_transition_cli(response, variant_id=variant_id, op=op)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w04_support.py", line 520, in guard_transition_cli
+    raise AssertionError(f"{variant_id}: операция {op!r} ещё не реализована: {response!r}")
+AssertionError: W15-02-c-unauthorized: операция 'block' ещё не реализована: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'block'}, 'next': []}
+
+======================================================================
+FAIL: test_W15_03 (test_w15.WorkflowW15Tests) [W15-03-a-crash-before-projection]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1081, in test_W15_03
+    self._approve_planned(stand, path, variant_id="W15-03-a-crash-before-projection")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 82, in _approve_planned
+    assert_approve_observed_effect(stand, path, appr, variant_id=variant_id, epic_id=epic)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 370, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-03-a-crash-before-projection: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_03 (test_w15.WorkflowW15Tests) [W15-03-a-crash-after-register]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1113, in test_W15_03
+    self._approve_planned(stand, path, variant_id="W15-03-a-crash-after-register")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 82, in _approve_planned
+    assert_approve_observed_effect(stand, path, appr, variant_id=variant_id, epic_id=epic)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 370, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-03-a-crash-after-register: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_03 (test_w15.WorkflowW15Tests) [W15-03-b-confirm]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1142, in test_W15_03
+    path, task, _ = self._drive_to_review(stand, "STRICT", variant_id="W15-03-b-confirm")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 458, in _drive_to_review
+    self._approve_planned(stand, path, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 82, in _approve_planned
+    assert_approve_observed_effect(stand, path, appr, variant_id=variant_id, epic_id=epic)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 370, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-03-b-confirm: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_03 (test_w15.WorkflowW15Tests) [W15-03-b-empty]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1179, in test_W15_03
+    path, task, _ = self._drive_to_review(stand, "STRICT", variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 458, in _drive_to_review
+    self._approve_planned(stand, path, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 82, in _approve_planned
+    assert_approve_observed_effect(stand, path, appr, variant_id=variant_id, epic_id=epic)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 370, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-03-b-empty: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_03 (test_w15.WorkflowW15Tests) [W15-03-b-foreign-id]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1179, in test_W15_03
+    path, task, _ = self._drive_to_review(stand, "STRICT", variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 458, in _drive_to_review
+    self._approve_planned(stand, path, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 82, in _approve_planned
+    assert_approve_observed_effect(stand, path, appr, variant_id=variant_id, epic_id=epic)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 370, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-03-b-foreign-id: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_03 (test_w15.WorkflowW15Tests) [W15-03-b-bad-digest]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1179, in test_W15_03
+    path, task, _ = self._drive_to_review(stand, "STRICT", variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 458, in _drive_to_review
+    self._approve_planned(stand, path, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 82, in _approve_planned
+    assert_approve_observed_effect(stand, path, appr, variant_id=variant_id, epic_id=epic)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 370, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-03-b-bad-digest: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_03 (test_w15.WorkflowW15Tests) [W15-03-b-unconfirmed]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1179, in test_W15_03
+    path, task, _ = self._drive_to_review(stand, "STRICT", variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 458, in _drive_to_review
+    self._approve_planned(stand, path, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 82, in _approve_planned
+    assert_approve_observed_effect(stand, path, appr, variant_id=variant_id, epic_id=epic)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 370, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-03-b-unconfirmed: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_03 (test_w15.WorkflowW15Tests) [W15-03-c-no-owner]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1220, in test_W15_03
+    self._approve_planned(stand, path, variant_id="W15-03-c-no-owner")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 82, in _approve_planned
+    assert_approve_observed_effect(stand, path, appr, variant_id=variant_id, epic_id=epic)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 370, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-03-c-no-owner: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_03 (test_w15.WorkflowW15Tests) [W15-03-c-wrong-previous]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1239, in test_W15_03
+    self._approve_planned(stand, path, variant_id="W15-03-c-wrong-previous")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 82, in _approve_planned
+    assert_approve_observed_effect(stand, path, appr, variant_id=variant_id, epic_id=epic)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 370, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-03-c-wrong-previous: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_03 (test_w15.WorkflowW15Tests) [W15-03-c-before-complete]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1254, in test_W15_03
+    self._approve_planned(stand, path, variant_id="W15-03-c-before-complete")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 82, in _approve_planned
+    assert_approve_observed_effect(stand, path, appr, variant_id=variant_id, epic_id=epic)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 370, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-03-c-before-complete: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_03 (test_w15.WorkflowW15Tests) [W15-03-c-new-launch]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1269, in test_W15_03
+    path, task, _ = self._drive_to_review(stand, "STRICT", variant_id="W15-03-c-new-launch")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 458, in _drive_to_review
+    self._approve_planned(stand, path, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 82, in _approve_planned
+    assert_approve_observed_effect(stand, path, appr, variant_id=variant_id, epic_id=epic)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 370, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-03-c-new-launch: после approve задача остаётся 'draft', нужен planned
+
+----------------------------------------------------------------------
+Ran 7 tests in 24.054s
+
+FAILED (failures=51)

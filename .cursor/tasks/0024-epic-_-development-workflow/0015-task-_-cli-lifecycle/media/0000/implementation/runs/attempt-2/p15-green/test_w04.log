@@ -1,0 +1,22 @@
+SUBTEST W04-01-a
+SUBTEST W04-01-b
+SUBTEST W04-01-c
+SUBTEST W04-01-d
+SUBTEST W04-01-e
+SUBTEST W04-01-x-step-pass
+SUBTEST W04-01-x-verification-changed
+..SUBTEST W04-02-a
+SUBTEST W04-02-b
+SUBTEST W04-02-c
+SUBTEST W04-02-x
+..SUBTEST W04-03-a
+SUBTEST W04-03-b
+SUBTEST W04-03-c
+SUBTEST W04-03-x-manual-ok
+SUBTEST W04-03-x-programmatic
+..
+----------------------------------------------------------------------
+Ran 6 tests in 6.856s
+
+OK
+exit=0

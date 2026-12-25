@@ -1,0 +1,121 @@
+SUBTEST W02-01-base-epic
+SUBTEST W02-01-base-task-strict
+SUBTEST W02-01-base-task-standard
+SUBTEST W02-01-base-task-light
+SUBTEST W02-01-base-step
+SUBTEST W02-01-base-fixup
+SUBTEST W02-01-base-tests-step
+SUBTEST W02-01-a
+SUBTEST W02-01-b-validate
+SUBTEST W02-01-b-admission
+SUBTEST W02-01-x-epic
+SUBTEST W02-01-x-task
+SUBTEST W02-01-x-bug
+SUBTEST W02-01-x-step
+SUBTEST W02-01-x-tests-step
+SUBTEST W02-01-x-fix-up
+SUBTEST W02-01-x-test-case
+SUBTEST W02-01-x-test-matrix
+SUBTEST W02-01-x-parent-symlink
+SUBTEST W02-01-x-slug-traversal
+SUBTEST W02-02-base
+SUBTEST W02-02-a
+SUBTEST W02-02-b
+SUBTEST W02-02-c
+SUBTEST W02-02-x-validate
+SUBTEST W02-02-x-admission-deny
+SUBTEST W02-02-x-repair-validate
+SUBTEST W02-02-x-admission-allow
+SUBTEST W02-03-base
+SUBTEST W02-03-a
+SUBTEST W02-03-b
+SUBTEST W02-03-c
+SUBTEST W02-03-d
+SUBTEST W02-03-x-drop-R2-with-test
+SUBTEST W02-03-x-drop-negative
+SUBTEST W02-03-x-drop-positive
+SUBTEST W02-03-x-drop-selection
+SUBTEST W02-03-x-opposite
+SUBTEST W02-03-x-scenarioKey-actors
+SUBTEST W02-03-x-actor-orchestrator
+SUBTEST W02-03-x-actor-executor
+test_W02_01 (test_w02.WorkflowW02Tests) ... test_W02_01_sensitivity (test_w02.WorkflowW02Tests) ... ok
+test_W02_02 (test_w02.WorkflowW02Tests) ... test_W02_02_sensitivity (test_w02.WorkflowW02Tests) ... ok
+test_W02_03 (test_w02.WorkflowW02Tests) ... ok
+test_W02_03_sensitivity (test_w02.WorkflowW02Tests) ... ok
+
+======================================================================
+FAIL: test_W02_01 (test_w02.WorkflowW02Tests) [W02-01-base-task-strict]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w02.py", line 158, in test_W02_01
+    assert_create_ok(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 817, in assert_create_ok
+    verify_created_structure(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 791, in verify_created_structure
+    raise AssertionError(
+AssertionError: W02-01-base-task-strict: ни один из data.paths ['.cursor/tasks/9001-epic-_-workflow-stand/0002-task-_-sample/0000-sample.md', '.cursor/tasks/9001-epic-_-workflow-stand/0002-task-_-sample/plan.json'] не отражает slug '0001-task-_-sample'
+
+======================================================================
+FAIL: test_W02_01 (test_w02.WorkflowW02Tests) [W02-01-base-task-standard]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w02.py", line 178, in test_W02_01
+    assert_create_ok(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 817, in assert_create_ok
+    verify_created_structure(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 791, in verify_created_structure
+    raise AssertionError(
+AssertionError: W02-01-base-task-standard: ни один из data.paths ['.cursor/tasks/9001-epic-_-workflow-stand/0002-task-_-sample/0000-sample.md', '.cursor/tasks/9001-epic-_-workflow-stand/0002-task-_-sample/plan.json'] не отражает slug '0001-task-_-sample'
+
+======================================================================
+FAIL: test_W02_01 (test_w02.WorkflowW02Tests) [W02-01-base-task-light]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w02.py", line 198, in test_W02_01
+    assert_create_ok(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 817, in assert_create_ok
+    verify_created_structure(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 791, in verify_created_structure
+    raise AssertionError(
+AssertionError: W02-01-base-task-light: ни один из data.paths ['.cursor/tasks/9001-epic-_-workflow-stand/0002-task-_-sample/0000-sample.md', '.cursor/tasks/9001-epic-_-workflow-stand/0002-task-_-sample/plan.json'] не отражает slug '0001-task-_-sample'
+
+======================================================================
+FAIL: test_W02_01 (test_w02.WorkflowW02Tests) [W02-01-a]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w02.py", line 273, in test_W02_01
+    first_data = assert_create_ok(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 817, in assert_create_ok
+    verify_created_structure(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 791, in verify_created_structure
+    raise AssertionError(
+AssertionError: W02-01-a-first: ни один из data.paths ['.cursor/tasks/9001-epic-_-workflow-stand/0002-task-_-sample/0000-sample.md', '.cursor/tasks/9001-epic-_-workflow-stand/0002-task-_-sample/plan.json'] не отражает slug '0001-task-_-sample'
+
+======================================================================
+FAIL: test_W02_01 (test_w02.WorkflowW02Tests) [W02-01-b-validate]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w02.py", line 321, in test_W02_01
+    assert_create_ok(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 817, in assert_create_ok
+    verify_created_structure(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w02_support.py", line 791, in verify_created_structure
+    raise AssertionError(
+AssertionError: W02-01-b-bug: ни один из data.paths ['.cursor/tasks/9001-epic-_-workflow-stand/0001-task-_-sample/0002-bug-_-sample/0000-sample.md', '.cursor/tasks/9001-epic-_-workflow-stand/0001-task-_-sample/0002-bug-_-sample/plan.json'] не отражает slug '0009-bug-_-sample'
+
+======================================================================
+FAIL: test_W02_02 (test_w02.WorkflowW02Tests) [W02-02-x-admission-allow]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w02.py", line 590, in test_W02_02
+    raise AssertionError(
+AssertionError: W02-02-x-admission-allow: CLI approve OK без planned, status='draft': {'schema': 1, 'seq': 0, 'status': 'OK', 'action': 'NONE', 'reason': 'accepted', 'data': {'replay': False}, 'next': []}
+
+----------------------------------------------------------------------
+Ran 6 tests in 6.557s
+
+FAILED (failures=6)
+
+ELAPSED_SEC 6.613
+EXIT 1

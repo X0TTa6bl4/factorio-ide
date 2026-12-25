@@ -1,0 +1,37 @@
+SUBTEST W04-01-a
+SUBTEST W04-01-b
+SUBTEST W04-01-c
+SUBTEST W04-01-d
+SUBTEST W04-01-e
+SUBTEST W04-01-x-step-pass
+SUBTEST W04-01-x-verification-changed
+SUBTEST W04-02-a
+SUBTEST W04-02-b
+SUBTEST W04-02-c
+SUBTEST W04-02-x
+SUBTEST W04-03-a
+SUBTEST W04-03-b
+SUBTEST W04-03-c
+SUBTEST W04-03-x-manual-ok
+SUBTEST W04-03-x-programmatic
+test_W04_01 (test_w04.WorkflowW04Tests) ... test_W04_01_sensitivity (test_w04.WorkflowW04Tests) ... ok
+test_W04_02 (test_w04.WorkflowW04Tests) ... ok
+test_W04_02_sensitivity (test_w04.WorkflowW04Tests) ... ok
+test_W04_03 (test_w04.WorkflowW04Tests) ... ok
+test_W04_03_sensitivity (test_w04.WorkflowW04Tests) ... ok
+
+======================================================================
+FAIL: test_W04_01 (test_w04.WorkflowW04Tests) [W04-01-c]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w04.py", line 102, in test_W04_01
+    raise AssertionError(
+AssertionError: W04-01-c: IMPLEMENTATION выдан без публичного review PASS
+
+----------------------------------------------------------------------
+Ran 6 tests in 3.436s
+
+FAILED (failures=1)
+
+ELAPSED_SEC 3.497
+EXIT 1

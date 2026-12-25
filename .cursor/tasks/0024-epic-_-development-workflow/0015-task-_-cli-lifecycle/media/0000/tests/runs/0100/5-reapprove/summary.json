@@ -1,0 +1,20 @@
+{
+  "p04.log": {
+    "exitCode": 1,
+    "elapsedSec": 3.596,
+    "timedOut": false,
+    "failed": 5,
+    "errors": 0,
+    "command": "python3 -B -m unittest discover -s .cursor/scripts/tests -p 'test_w04.py' -v",
+    "timeoutSec": 180
+  },
+  "p05.log": {
+    "exitCode": 1,
+    "elapsedSec": 3.083,
+    "timedOut": false,
+    "failed": 3,
+    "errors": 0,
+    "command": "python3 -B -m unittest discover -s .cursor/scripts/tests -p 'test_w05.py' -v",
+    "timeoutSec": 180
+  }
+}

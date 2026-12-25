@@ -1,0 +1,240 @@
+test_W15_01 (test_w15.WorkflowW15Tests) ... SUBTEST W15-01-a-9001-strict
+SUBTEST W15-01-a-9001-standard
+SUBTEST W15-01-a-9001-light
+SUBTEST W15-01-a-9002-strict
+SUBTEST W15-01-a-deny-role
+SUBTEST W15-01-a-deny-revision
+SUBTEST W15-01-a-deny-etalon
+SUBTEST W15-01-b
+SUBTEST W15-01-b-wait
+SUBTEST W15-01-b-model-unavailable
+SUBTEST W15-01-b-seq-stale
+SUBTEST W15-01-c
+SUBTEST W15-01-c-mut-assignment
+SUBTEST W15-01-c-mut-role
+SUBTEST W15-01-c-mut-modelId
+SUBTEST W15-01-c-mut-agentId
+SUBTEST W15-01-c-mut-reviewPass
+SUBTEST W15-01-c-mut-verdict
+SUBTEST W15-01-c-replay-id
+SUBTEST W15-01-c-mismatch-id
+SUBTEST W15-01-c-foreign-agent
+ok
+test_W15_01_sensitivity (test_w15.WorkflowW15Tests) ... ok
+test_W15_02 (test_w15.WorkflowW15Tests) ... SUBTEST W15-02-a-review-cli
+SUBTEST W15-02-a-strict-review
+SUBTEST W15-02-a-standard-review
+SUBTEST W15-02-a-light-review
+SUBTEST W15-02-a-review-implementation
+SUBTEST W15-02-a-close-before-pass
+SUBTEST W15-02-a-deny-self-id
+SUBTEST W15-02-a-deny-revision
+SUBTEST W15-02-a-deny-summary
+SUBTEST W15-02-b-cli-review-budget
+SUBTEST W15-02-b-3plus3
+SUBTEST W15-02-b-2plus3
+SUBTEST W15-02-b-eight-missed
+SUBTEST W15-02-b-infra-repeat
+SUBTEST W15-02-b-repair-no-spend
+SUBTEST W15-02-b-one-id-no-early
+SUBTEST W15-02-b-strict-independent
+SUBTEST W15-02-c-return
+SUBTEST W15-02-c-block
+SUBTEST W15-02-c-unauthorized
+ok
+test_W15_02_sensitivity (test_w15.WorkflowW15Tests) ... ok
+test_W15_03 (test_w15.WorkflowW15Tests) ... SUBTEST W15-03-a-crash-before-projection
+SUBTEST W15-03-a-crash-after-register
+SUBTEST W15-03-b-confirm
+SUBTEST W15-03-b-empty
+SUBTEST W15-03-b-foreign-id
+SUBTEST W15-03-b-bad-digest
+SUBTEST W15-03-b-unconfirmed
+SUBTEST W15-03-c-no-owner
+SUBTEST W15-03-c-wrong-previous
+SUBTEST W15-03-c-before-complete
+SUBTEST W15-03-c-new-launch
+ok
+test_W15_03_sensitivity (test_w15.WorkflowW15Tests) ... ok
+test_W15_fake_ok_without_effect (test_w15.WorkflowW15Tests) ... SUBTEST W15-x-fake-approve-ok
+SUBTEST W15-x-fake-register-ok
+SUBTEST W15-x-fake-review-ok
+ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 65.021s
+
+OK
+test_W03_01 (test_w03.WorkflowW03Tests) ... SUBTEST W03-01-base
+SUBTEST W03-01-a
+SUBTEST W03-01-b
+SUBTEST W03-01-c
+SUBTEST W03-01-d
+SUBTEST W03-01-x-confirmed-status
+SUBTEST W03-01-x-criterion-checkbox
+SUBTEST W03-01-x-map-path
+SUBTEST W03-01-x-example-text
+SUBTEST W03-01-x-norm-version
+SUBTEST W03-01-x-double-status
+SUBTEST W03-01-x-projection-without-journal
+ok
+test_W03_01_sensitivity (test_w03.WorkflowW03Tests) ... ok
+test_W03_02 (test_w03.WorkflowW03Tests) ... SUBTEST W03-02-a
+SUBTEST W03-02-b
+SUBTEST W03-02-x
+ok
+test_W03_02_sensitivity (test_w03.WorkflowW03Tests) ... ok
+test_W03_03 (test_w03.WorkflowW03Tests) ... SUBTEST W03-03-a
+SUBTEST W03-03-b
+SUBTEST W03-03-c
+SUBTEST W03-03-d
+SUBTEST W03-03-x-restore-snapshot
+SUBTEST W03-03-x-corrupt-digest
+SUBTEST W03-03-x-delete-mid-event
+SUBTEST W03-03-x-substitute-prev
+ok
+test_W03_03_sensitivity (test_w03.WorkflowW03Tests) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 5.115s
+
+OK
+test_W04_01 (test_w04.WorkflowW04Tests) ... SUBTEST W04-01-a
+SUBTEST W04-01-b
+SUBTEST W04-01-c
+SUBTEST W04-01-d
+SUBTEST W04-01-e
+SUBTEST W04-01-x-step-pass
+SUBTEST W04-01-x-verification-changed
+ok
+test_W04_01_sensitivity (test_w04.WorkflowW04Tests) ... ok
+test_W04_02 (test_w04.WorkflowW04Tests) ... SUBTEST W04-02-a
+SUBTEST W04-02-b
+SUBTEST W04-02-c
+SUBTEST W04-02-x
+ok
+test_W04_02_sensitivity (test_w04.WorkflowW04Tests) ... ok
+test_W04_03 (test_w04.WorkflowW04Tests) ... SUBTEST W04-03-a
+SUBTEST W04-03-b
+SUBTEST W04-03-c
+SUBTEST W04-03-x-manual-ok
+SUBTEST W04-03-x-programmatic
+ok
+test_W04_03_sensitivity (test_w04.WorkflowW04Tests) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 5.064s
+
+OK
+test_W05_01 (test_w05.WorkflowW05Tests) ... SUBTEST W05-01-a
+SUBTEST W05-01-b
+SUBTEST W05-01-c
+SUBTEST W05-01-x-config-blocked
+SUBTEST W05-01-x-digest-stable
+SUBTEST W05-01-m21-fix
+ok
+test_W05_01_sensitivity (test_w05.WorkflowW05Tests) ... ok
+test_W05_02 (test_w05.WorkflowW05Tests) ... SUBTEST W05-02-a
+SUBTEST W05-02-b
+SUBTEST W05-02-c
+SUBTEST W05-02-x-register
+ok
+test_W05_02_sensitivity (test_w05.WorkflowW05Tests) ... ok
+test_W05_03 (test_w05.WorkflowW05Tests) ... SUBTEST W05-03-a
+SUBTEST W05-03-b
+SUBTEST W05-03-c
+SUBTEST W05-03-d-recover
+ok
+test_W05_03_sensitivity (test_w05.WorkflowW05Tests) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 4.431s
+
+OK
+test_W08_01 (test_w08.WorkflowW08Tests) ... SUBTEST W08-01-a
+SUBTEST W08-01-b
+SUBTEST W08-01-c
+SUBTEST W08-01-x
+ok
+test_W08_01_sensitivity (test_w08.WorkflowW08Tests) ... ok
+test_W08_02 (test_w08.WorkflowW08Tests) ... SUBTEST W08-02-a
+SUBTEST W08-02-b
+SUBTEST W08-02-c
+SUBTEST W08-02-d
+SUBTEST W08-02-e
+SUBTEST W08-02-x
+ok
+test_W08_02_sensitivity (test_w08.WorkflowW08Tests) ... ok
+test_W08_03 (test_w08.WorkflowW08Tests) ... SUBTEST W08-03-a
+SUBTEST W08-03-b
+SUBTEST W08-03-c
+SUBTEST W08-03-d
+SUBTEST W08-03-e
+SUBTEST W08-03-x
+ok
+test_W08_03_sensitivity (test_w08.WorkflowW08Tests) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.364s
+
+OK
+test_changed_added_and_deleted_in_one_report (test_manifest.ManifestTest) ... ok
+test_check_legacy_then_save_new_without_changing_history (test_manifest.ManifestTest) ... ok
+test_contradictory_review_and_wrong_scope_cannot_replace_approved_version (test_manifest.ManifestTest) ... ok
+test_copy_is_checked_during_review_and_afterwards (test_manifest.ManifestTest) ... ok
+test_legacy_history_keeps_real_index (test_manifest.ManifestTest) ... ok
+test_missing_or_altered_manifest_blocks_check (test_manifest.ManifestTest) ... ok
+test_nested_inputs_separate_from_reports_and_manifest (test_manifest.ManifestTest) ... ok
+test_only_current_pass_can_save_the_reviewed_content (test_manifest.ManifestTest) ... ok
+test_only_tests_plan_frontmatter_is_normalized (test_manifest.ManifestTest) ... ok
+test_preview_rejects_reuse_and_skips_but_allows_technical_retry (test_manifest.ManifestTest) ... ok
+test_root_step_and_fix_up_are_independent (test_manifest.ManifestTest) ... ok
+test_unsafe_or_missing_inputs_are_rejected (test_manifest.ManifestTest) ... ok
+test_untracked_files_no_impact_from_outputs_and_read_only_check (test_manifest.ManifestTest) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 3.494s
+
+OK
+test_early_switch_survives_resume (test_queue.QueueTest) ... ok
+test_explicit_plan_cannot_be_bypassed_by_path (test_queue.QueueTest) ... ok
+test_incomplete_history_is_not_a_new_attempt (test_queue.QueueTest) ... ok
+test_last_pass_precedes_escalation_and_new_work_cannot_reset_it (test_queue.QueueTest) ... ok
+test_legacy_overrun_stops_and_history_is_unchanged (test_queue.QueueTest) ... ok
+test_mixed_layout_continues_without_overwriting_or_double_counting (test_queue.QueueTest) ... ok
+test_nested_symlink_rejected (test_queue.QueueTest) ... ok
+test_overrun_or_wrong_assignment_cannot_be_hidden_by_pass (test_queue.QueueTest) ... ok
+test_pass_then_reopen_keeps_count (test_queue.QueueTest) ... ok
+test_prompt_is_scoped_to_one_stage (test_queue.QueueTest) ... ok
+test_three_plus_three_and_independent_stages (test_queue.QueueTest) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 2.849s
+
+OK
+test_change_reviewer_requires_reason_and_independence (test_workflow.WorkflowTest) ... ok
+test_common_step_and_architecture_gate (test_workflow.WorkflowTest) ... ok
+test_early_switch_and_terminal_refusal_survive_restart (test_workflow.WorkflowTest) ... ok
+test_early_switch_does_not_carry_into_second_launch (test_workflow.WorkflowTest) ... ok
+test_fresh_launch_after_six_keeps_audit_and_has_its_own_six (test_workflow.WorkflowTest) ... ok
+test_legacy_migration_requires_explicit_history (test_workflow.WorkflowTest) ... ok
+test_legacy_misassigned_failures_are_explicitly_archived_not_accepted (test_workflow.WorkflowTest) ... ok
+test_missing_green_and_untracked_review (test_workflow.WorkflowTest) ... ok
+test_new_launch_after_three_starts_composer_without_erasing_open_issues (test_workflow.WorkflowTest) ... ok
+test_new_launch_requires_fresh_reviewer_then_resumes_same_id (test_workflow.WorkflowTest) ... ok
+test_pending_pass_requires_matching_green_and_unchanged_report (test_workflow.WorkflowTest) ... ok
+test_previous_manifest_is_neither_fresh_acceptance_nor_overwritten (test_workflow.WorkflowTest) ... ok
+test_requires_pass_fresh_manifest_green_and_same_reviewer (test_workflow.WorkflowTest) ... ok
+test_restart_rejects_pending_and_unregistered_reports (test_workflow.WorkflowTest) ... ok
+test_restarted_implementation_preserves_and_enforces_frozen_tests (test_workflow.WorkflowTest) ... ok
+test_resume_after_report_before_record (test_workflow.WorkflowTest) ... ok
+test_resume_and_no_unregistered_review (test_workflow.WorkflowTest) ... ok
+test_return_to_tests_preserves_index (test_workflow.WorkflowTest) ... ok
+test_separate_fixup_updates_parent_and_links (test_workflow.WorkflowTest) ... ok
+test_shared_plan_and_green_rejects_skipped (test_workflow.WorkflowTest) ... ok
+test_upgrade_does_not_replace_registered_assignment_without_launch_fields (test_workflow.WorkflowTest) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 19.086s
+
+OK

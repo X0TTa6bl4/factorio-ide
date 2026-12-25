@@ -1,0 +1,46 @@
+test_W05_01 (test_w05.WorkflowW05Tests) ... SUBTEST W05-01-a
+SUBTEST W05-01-b
+SUBTEST W05-01-c
+SUBTEST W05-01-x-config-blocked
+SUBTEST W05-01-x-digest-stable
+SUBTEST W05-01-m21-fix
+test_W05_01_sensitivity (test_w05.WorkflowW05Tests) ... ok
+test_W05_02 (test_w05.WorkflowW05Tests) ... SUBTEST W05-02-a
+SUBTEST W05-02-b
+SUBTEST W05-02-c
+SUBTEST W05-02-x-register
+test_W05_02_sensitivity (test_w05.WorkflowW05Tests) ... ok
+test_W05_03 (test_w05.WorkflowW05Tests) ... SUBTEST W05-03-a
+SUBTEST W05-03-b
+SUBTEST W05-03-c
+SUBTEST W05-03-d-recover
+test_W05_03_sensitivity (test_w05.WorkflowW05Tests) ... ok
+
+======================================================================
+FAIL: test_W05_01 (test_w05.WorkflowW05Tests) [W05-01-x-digest-stable]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w05.py", line 150, in test_W05_01
+    raise AssertionError("W05-01-x: reviewPass в register не должен давать PASS")
+AssertionError: W05-01-x: reviewPass в register не должен давать PASS
+
+======================================================================
+FAIL: test_W05_02 (test_w05.WorkflowW05Tests) [W05-02-b]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w05.py", line 260, in test_W05_02
+    self.assertTrue(reserved, msg="W05-02-b: register снял резерв")
+AssertionError: None is not true : W05-02-b: register снял резерв
+
+======================================================================
+FAIL: test_W05_03 (test_w05.WorkflowW05Tests) [W05-03-a]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w05.py", line 406, in test_W05_03
+    raise AssertionError(f"W05-03-a: review CLI недоступен: {reviewed!r}")
+AssertionError: W05-03-a: review CLI недоступен: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'unknown_command', 'data': {'op': 'review'}, 'next': []}
+
+----------------------------------------------------------------------
+Ran 6 tests in 3.022s
+
+FAILED (failures=3)

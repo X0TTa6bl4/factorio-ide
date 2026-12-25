@@ -1,0 +1,50 @@
+{
+  "status": "GREEN",
+  "selection": "P(15)",
+  "attempt": 2,
+  "stage": "IMPLEMENTATION",
+  "tests": 7,
+  "passed": 7,
+  "failed": 0,
+  "skipped": 0,
+  "cancelled": 0,
+  "subtests": 51,
+  "sensitivityPass": 3,
+  "log": ".cursor/tasks/0024-epic-_-development-workflow/0015-task-_-cli-lifecycle/media/0000/implementation/runs/attempt-2/p15-green/combined.log",
+  "command": "P(15); P(03); P(04); P(05); P(08); BASE",
+  "timeoutSeconds": 600,
+  "durationSeconds": 220,
+  "exitCode": 0,
+  "outcome": "GREEN",
+  "manifestSha256": "697c66b29213348f8a1a35f72a1fb8b4643822a46b194fe6c168d7bd53018c05",
+  "modules": [
+    ".cursor/scripts/workflow.py",
+    ".cursor/scripts/workflow_v2/lifecycle.py",
+    ".cursor/scripts/workflow_v2/journal_ops.py",
+    ".cursor/scripts/workflow_v2/journal.py",
+    ".cursor/scripts/workflow_v2/assignments.py",
+    ".cursor/scripts/workflow_v2/workflow.py",
+    ".cursor/scripts/workflow_v2/envelope.py",
+    ".cursor/scripts/workflow_v2/operations.py"
+  ],
+  "regression": {
+    "P03": "GREEN",
+    "P04": "GREEN",
+    "P05": "GREEN",
+    "P08": "GREEN",
+    "BASE": "GREEN"
+  },
+  "steps": {
+    "0200": {
+      "runId": "p15-0200-launch-02",
+      "log": ".cursor/tasks/0024-epic-_-development-workflow/0015-task-_-cli-lifecycle/media/0000/implementation/runs/attempt-2/p15-0200/p15-01.log",
+      "selection": "P(15,01)",
+      "durationSeconds": 16
+    },
+    "0300": {
+      "runId": "p15-0300-launch-02",
+      "log": ".cursor/tasks/0024-epic-_-development-workflow/0015-task-_-cli-lifecycle/media/0000/implementation/runs/attempt-2/p15-0300/p15.log",
+      "durationSeconds": 108
+    }
+  }
+}

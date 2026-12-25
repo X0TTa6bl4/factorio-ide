@@ -1,0 +1,37 @@
+SUBTEST W03-01-base
+SUBTEST W03-01-a
+SUBTEST W03-01-b
+SUBTEST W03-01-c
+SUBTEST W03-01-d
+SUBTEST W03-01-x-confirmed-status
+SUBTEST W03-01-x-criterion-checkbox
+SUBTEST W03-01-x-map-path
+SUBTEST W03-01-x-example-text
+SUBTEST W03-01-x-norm-version
+SUBTEST W03-01-x-double-status
+SUBTEST W03-01-x-projection-without-journal
+SUBTEST W03-02-a
+SUBTEST W03-02-b
+SUBTEST W03-02-x
+SUBTEST W03-03-a
+SUBTEST W03-03-b
+SUBTEST W03-03-c
+SUBTEST W03-03-d
+SUBTEST W03-03-x-restore-snapshot
+SUBTEST W03-03-x-corrupt-digest
+SUBTEST W03-03-x-delete-mid-event
+SUBTEST W03-03-x-substitute-prev
+test_W03_01 (test_w03.WorkflowW03Tests) ... ok
+test_W03_01_sensitivity (test_w03.WorkflowW03Tests) ... ok
+test_W03_02 (test_w03.WorkflowW03Tests) ... ok
+test_W03_02_sensitivity (test_w03.WorkflowW03Tests) ... ok
+test_W03_03 (test_w03.WorkflowW03Tests) ... ok
+test_W03_03_sensitivity (test_w03.WorkflowW03Tests) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 4.691s
+
+OK
+
+ELAPSED_SEC 4.753
+EXIT 0

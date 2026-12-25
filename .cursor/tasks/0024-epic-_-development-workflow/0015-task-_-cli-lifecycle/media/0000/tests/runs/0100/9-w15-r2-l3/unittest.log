@@ -1,0 +1,197 @@
+test_W15_01 (test_w15.WorkflowW15Tests) ... SUBTEST W15-01-a-9001-strict
+SUBTEST W15-01-a-9001-standard
+SUBTEST W15-01-a-9001-light
+SUBTEST W15-01-a-9002-strict
+SUBTEST W15-01-a-deny-role
+SUBTEST W15-01-a-deny-revision
+SUBTEST W15-01-a-deny-etalon
+SUBTEST W15-01-b
+SUBTEST W15-01-b-wait
+SUBTEST W15-01-b-model-unavailable
+SUBTEST W15-01-b-seq-stale
+SUBTEST W15-01-c
+SUBTEST W15-01-c-mut-assignment
+SUBTEST W15-01-c-mut-role
+SUBTEST W15-01-c-mut-modelId
+SUBTEST W15-01-c-mut-agentId
+SUBTEST W15-01-c-mut-reviewPass
+SUBTEST W15-01-c-mut-verdict
+SUBTEST W15-01-c-replay-id
+SUBTEST W15-01-c-mismatch-id
+SUBTEST W15-01-c-foreign-agent
+ok
+test_W15_01_sensitivity (test_w15.WorkflowW15Tests) ... ok
+test_W15_02 (test_w15.WorkflowW15Tests) ... SUBTEST W15-02-a-review-cli
+SUBTEST W15-02-a-strict-review
+SUBTEST W15-02-a-standard-review
+SUBTEST W15-02-a-light-review
+SUBTEST W15-02-a-review-implementation
+SUBTEST W15-02-a-close-before-pass
+SUBTEST W15-02-a-deny-self-id
+SUBTEST W15-02-a-deny-revision
+SUBTEST W15-02-a-deny-summary
+SUBTEST W15-02-b-cli-review-budget
+SUBTEST W15-02-b-3plus3
+SUBTEST W15-02-b-2plus3
+SUBTEST W15-02-b-eight-missed
+SUBTEST W15-02-b-infra-repeat
+SUBTEST W15-02-b-repair-no-spend
+SUBTEST W15-02-b-one-id-no-early
+SUBTEST W15-02-b-strict-independent
+SUBTEST W15-02-c-return
+SUBTEST W15-02-c-block
+SUBTEST W15-02-c-unauthorized
+SUBTEST W15-02-d-standard-lifecycle
+SUBTEST W15-02-d-standard-plain
+SUBTEST W15-02-d-standard-custom
+SUBTEST W15-02-d-standard-slug-observed
+SUBTEST W15-02-d-light-lifecycle
+SUBTEST W15-02-d-light-plain
+SUBTEST W15-02-d-light-custom
+SUBTEST W15-02-d-light-slug-observed
+SUBTEST W15-02-d-strict-lifecycle
+SUBTEST W15-02-d-strict-plain
+SUBTEST W15-02-d-lifecycle-no-evidence
+test_W15_02_sensitivity (test_w15.WorkflowW15Tests) ... SUBTEST W15-02-d-sensitivity-slug
+ok
+test_W15_03 (test_w15.WorkflowW15Tests) ... SUBTEST W15-03-a-crash-before-projection
+SUBTEST W15-03-a-crash-after-register
+SUBTEST W15-03-b-confirm
+SUBTEST W15-03-b-empty
+SUBTEST W15-03-b-foreign-id
+SUBTEST W15-03-b-bad-digest
+SUBTEST W15-03-b-unconfirmed
+SUBTEST W15-03-c-no-owner
+SUBTEST W15-03-c-wrong-previous
+SUBTEST W15-03-c-before-complete
+SUBTEST W15-03-c-new-launch
+SUBTEST W15-03-d-return-new-launch
+SUBTEST W15-03-e-no-owner
+SUBTEST W15-03-e-wrong-launch
+SUBTEST W15-03-e-bad-finding
+SUBTEST W15-03-e-bad-revision
+SUBTEST W15-03-e-active-assignment
+SUBTEST W15-03-e-mid-tests-return
+test_W15_03_sensitivity (test_w15.WorkflowW15Tests) ... ok
+test_W15_fake_ok_without_effect (test_w15.WorkflowW15Tests) ... SUBTEST W15-x-fake-approve-ok
+SUBTEST W15-x-fake-register-ok
+SUBTEST W15-x-fake-review-ok
+ok
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-d-standard-plain]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1275, in test_W15_02
+    self.assertEqual(data.get("phase"), "REVIEW_COMBINED", msg=review_next)
+AssertionError: None != 'REVIEW_COMBINED' : {'schema': 1, 'seq': 6, 'status': 'BLOCKED', 'action': 'NONE', 'reason': 'ambiguous', 'data': {}, 'next': ['resume']}
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-d-standard-custom]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1275, in test_W15_02
+    self.assertEqual(data.get("phase"), "REVIEW_COMBINED", msg=review_next)
+AssertionError: None != 'REVIEW_COMBINED' : {'schema': 1, 'seq': 6, 'status': 'BLOCKED', 'action': 'NONE', 'reason': 'ambiguous', 'data': {}, 'next': ['resume']}
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-d-standard-slug-observed]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1282, in test_W15_02
+    self.assertEqual(
+AssertionError: Tuples differ: (None, None) != ('REVIEW_COMBINED', 'reviewer')
+
+First differing element 0:
+None
+'REVIEW_COMBINED'
+
+- (None, None)
++ ('REVIEW_COMBINED', 'reviewer') : STANDARD/plain: после submit фаза/роль должны совпадать с lifecycle (lifecycle=('REVIEW_COMBINED', 'reviewer'), plain=(None, None), status='BLOCKED')
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-d-light-plain]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1275, in test_W15_02
+    self.assertEqual(data.get("phase"), "REVIEW_COMBINED", msg=review_next)
+AssertionError: None != 'REVIEW_COMBINED' : {'schema': 1, 'seq': 6, 'status': 'BLOCKED', 'action': 'NONE', 'reason': 'ambiguous', 'data': {}, 'next': ['resume']}
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-d-light-custom]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1275, in test_W15_02
+    self.assertEqual(data.get("phase"), "REVIEW_COMBINED", msg=review_next)
+AssertionError: None != 'REVIEW_COMBINED' : {'schema': 1, 'seq': 6, 'status': 'BLOCKED', 'action': 'NONE', 'reason': 'ambiguous', 'data': {}, 'next': ['resume']}
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-d-light-slug-observed]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1282, in test_W15_02
+    self.assertEqual(
+AssertionError: Tuples differ: (None, None) != ('REVIEW_COMBINED', 'reviewer')
+
+First differing element 0:
+None
+'REVIEW_COMBINED'
+
+- (None, None)
++ ('REVIEW_COMBINED', 'reviewer') : LIGHT/plain: после submit фаза/роль должны совпадать с lifecycle (lifecycle=('REVIEW_COMBINED', 'reviewer'), plain=(None, None), status='BLOCKED')
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-d-lifecycle-no-evidence]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1399, in test_W15_02
+    self.assertFalse(reserved, msg=f"после неполного submit резерв должен быть снят: {state!r}")
+AssertionError: {'action': 'EXECUTE', 'assignment': 'A1', 'attempt': 1, 'chatId': None, 'chatMode': 'agent', 'configDigest': 'b0ef1772eeec663c676196d1f36553d0e9b1fa6a71c3a00186431bbcf57e9ff0', 'launch': 'L1', 'modelId': 'composer-2.5', 'phase': 'TESTS', 'promptPath': '.cursor/tasks/9001-epic-_-workflow-stand/0002-task/media/queue/prompts/A1.json', 'replay': False, 'resultPath': '.cursor/tasks/9001-epic-_-workflow-stand/0002-task/media/0100/implementation/results/A1.json', 'reviewIndex': 1, 'revision': 'b0ef1772eeec663c676196d1f36553d0e9b1fa6a71c3a00186431bbcf57e9ff0', 'role': 'executor', 'step': '0100', 'task': '0002', 'workflow': 'STANDARD', 'writeScope': '.cursor/tasks/9001-epic-_-workflow-stand/0002-task/'} is not false : после неполного submit резерв должен быть снят: {'activePackage': {'action': 'EXECUTE', 'assignment': 'A1', 'attempt': 1, 'chatId': None, 'chatMode': 'agent', 'configDigest': 'b0ef1772eeec663c676196d1f36553d0e9b1fa6a71c3a00186431bbcf57e9ff0', 'launch': 'L1', 'modelId': 'composer-2.5', 'phase': 'TESTS', 'promptPath': '.cursor/tasks/9001-epic-_-workflow-stand/0002-task/media/queue/prompts/A1.json', 'replay': False, 'resultPath': '.cursor/tasks/9001-epic-_-workflow-stand/0002-task/media/0100/implementation/results/A1.json', 'reviewIndex': 1, 'revision': 'b0ef1772eeec663c676196d1f36553d0e9b1fa6a71c3a00186431bbcf57e9ff0', 'role': 'executor', 'step': '0100', 'task': '0002', 'workflow': 'STANDARD', 'writeScope': '.cursor/tasks/9001-epic-_-workflow-stand/0002-task/'}, 'admissions': {'0002': {}}, 'assignment': 'A1', 'configBinding': {'digest': 'b0ef1772eeec663c676196d1f36553d0e9b1fa6a71c3a00186431bbcf57e9ff0', 'launch': 'L1', 'snapshot': {'containers': {'server': 'f-logic-server', 'tests': 'f-logic-tests'}, 'limits': {'earlySwitch': 2, 'fallback': 3, 'primary': 3, 'reviews': 8, 'sameInfra': 2}, 'models': {'C1': 'composer-2.5', 'G1': 'grok'}, 'policy': {'architectureRequired': True, 'localCommit': True, 'parallelTasks': 1, 'push': False}, 'roles': {'executor': 'C1', 'fallbackExecutor': 'G1', 'orchestrator': 'C1', 'reviewer': 'G1'}, 'schema': 1, 'timeouts': {'full': 1800, 'integration': 600, 'list': 60, 'targeted': 180}}}, 'launch': 'L1', 'participants': {'L1': {'executor': {'assignment': 'A1', 'chatId': 'C-ex', 'modelId': 'composer-2.5'}}}, 'registeredAgents': {'A1': 'executor-W15-02-d-noev-reg'}, 'registers': 1, 'revision': None, 'schema': 1, 'seq': 5}
+
+======================================================================
+FAIL: test_W15_03 (test_w15.WorkflowW15Tests) [W15-03-d-return-new-launch]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1757, in test_W15_03
+    self.assertEqual(tests_only.get("status"), "OK", msg=tests_only)
+AssertionError: 'BLOCKED' != 'OK'
+- BLOCKED
++ OK
+ : {'schema': 1, 'seq': 59, 'status': 'BLOCKED', 'action': 'NONE', 'reason': 'tests_not_ready', 'data': {'action': 'EXECUTE_TESTS', 'phase': 'TESTS'}, 'next': []}
+
+======================================================================
+FAIL: test_W15_03 (test_w15.WorkflowW15Tests) [W15-03-e-bad-finding]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1937, in test_W15_03
+    _try_neg_from_d(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1853, in _try_neg_from_d
+    self.assertNotEqual(resp.get("status"), "OK", msg=resp)
+AssertionError: 'OK' == 'OK' : {'schema': 1, 'seq': 58, 'status': 'OK', 'action': 'NONE', 'reason': 'returned', 'data': {'replay': False}, 'next': ['next']}
+
+======================================================================
+FAIL: test_W15_03 (test_w15.WorkflowW15Tests) [W15-03-e-bad-revision]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1943, in test_W15_03
+    _try_neg_from_d(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1853, in _try_neg_from_d
+    self.assertNotEqual(resp.get("status"), "OK", msg=resp)
+AssertionError: 'OK' == 'OK' : {'schema': 1, 'seq': 58, 'status': 'OK', 'action': 'NONE', 'reason': 'returned', 'data': {'replay': False}, 'next': ['next']}
+
+======================================================================
+FAIL: test_W15_03 (test_w15.WorkflowW15Tests) [W15-03-e-active-assignment]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1975, in test_W15_03
+    self.assertNotEqual(ret.get("status"), "OK", msg=ret)
+AssertionError: 'OK' == 'OK' : {'schema': 1, 'seq': 52, 'status': 'OK', 'action': 'NONE', 'reason': 'returned', 'data': {'replay': False}, 'next': ['next']}
+
+----------------------------------------------------------------------
+Ran 7 tests in 114.752s
+
+FAILED (failures=11)
+real 115.00
+user 72.59
+sys 23.20
+EXIT=1

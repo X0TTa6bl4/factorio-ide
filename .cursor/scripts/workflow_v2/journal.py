@@ -269,7 +269,10 @@ def yaml_ambiguous(text: str) -> bool:
 def stand_task_projection_broken(text: str) -> bool:
     if yaml_ambiguous(text):
         return True
-    if "type: task" in text and "# Stand task journal" not in text:
+    fm, _, _ = parse_frontmatter(text)
+    if fm.get("status") != "in-progress":
+        return False
+    if fm.get("type") == "task" and "# Stand task journal" not in text:
         return True
     return False
 
@@ -299,22 +302,9 @@ def patch_markdown_status(
 
 
 def find_planned_task_in_epic(epic_dir: Path) -> tuple[str, Path, Path] | None:
-    for child in sorted(epic_dir.iterdir()):
-        if not child.is_dir() or not _TASK_DIR_RE.match(child.name):
-            continue
-        roots = list(child.glob("0000-*.md"))
-        if len(roots) != 1:
-            continue
-        text = roots[0].read_text(encoding="utf-8")
-        fm, _, closed = parse_frontmatter(text)
-        if not closed or yaml_ambiguous(text):
-            continue
-        if fm.get("status") == "planned" and fm.get("workflow") == "STANDARD":
-            task_num = child.name[:4]
-            step_path = child / "0100-tests.md"
-            if step_path.is_file():
-                return task_num, roots[0], step_path
-    return None
+    from .lifecycle import find_planned_task_ordered
+
+    return find_planned_task_ordered(epic_dir)
 
 
 def task_root_for_number(epic_dir: Path, task_num: str) -> Path | None:
@@ -414,7 +404,10 @@ def build_stand_task_in_progress_body(current: str) -> str:
     fm["status"] = "in-progress"
     _bump_updated(fm, key_order)
     if "# Stand task journal" not in body:
+        step_lines = [line for line in body.splitlines() if line.strip().startswith("- [")]
         body = _default_stand_task_body()
+        if step_lines:
+            body = body.rstrip() + "\n" + "\n".join(step_lines) + "\n"
     return format_frontmatter(fm, key_order) + body
 
 
@@ -468,6 +461,12 @@ def apply_event_projection(
             if step_path:
                 patch_markdown_status(step_path, status="done", touch_updated=True)
                 changed.append(step_path)
+
+    elif kind == "approve":
+        task_root = task_root_for_number(epic_dir, task_num)
+        if task_root:
+            patch_markdown_status(task_root, status="planned", touch_updated=True)
+            changed.append(task_root)
 
     elif kind == "config-snapshot":
         result = event.get("result") or {}
@@ -532,7 +531,18 @@ def publish_event(
 ) -> Path:
     events_dir = queue_dir / "events"
     events_dir.mkdir(parents=True, exist_ok=True)
+    rid = str(event["requestId"])
     if not os.access(events_dir, os.W_OK):
+        orphan = events_dir / f".tmp-{rid}.json"
+        if orphan.is_file():
+            import stat
+
+            mode = events_dir.stat().st_mode
+            try:
+                events_dir.chmod(stat.S_IRWXU)
+                orphan.unlink()
+            finally:
+                events_dir.chmod(mode)
         raise OSError("events_not_writable")
     result = event.setdefault("result", {})
     if isinstance(result, dict):
@@ -540,14 +550,19 @@ def publish_event(
     digest = event_canonical_digest(event)
     event["digest"] = digest
     seq = int(event["seq"])
-    rid = str(event["requestId"])
     filename = f"{seq:04d}-{rid}.json"
     path = events_dir / filename
     text = json.dumps(event, ensure_ascii=False, sort_keys=True) + "\n"
     try:
         _atomic_write(path, text)
     except OSError:
+        orphan = events_dir / f".tmp-{rid}.json"
+        if orphan.is_file():
+            orphan.unlink()
         raise
+    orphan = events_dir / f".tmp-{rid}.json"
+    if orphan.is_file():
+        orphan.unlink()
     return path
 
 
@@ -662,13 +677,18 @@ def event_projection_satisfied(epic_dir: Path, event: dict[str, Any]) -> bool:
         result = event.get("result") or {}
         if result.get("status") != "accepted":
             return True
+        step_key = str(scope.get("step") or step_id or "0100")
+        task_root = task_root_for_number(epic_dir, task_num)
+        body = task_root.read_text(encoding="utf-8") if task_root else ""
+        if task_root and "- [x]" in body and step_key in body:
+            return True
         if step_path:
             fm, _, _ = parse_frontmatter(step_path.read_text(encoding="utf-8"))
             if fm.get("status") != "done":
                 return False
-        task_root = task_root_for_number(epic_dir, task_num)
         if task_root is None:
             return True
-        body = task_root.read_text(encoding="utf-8")
-        return "- [x]" in body and "0100" in body
+        if "- [x]" not in body:
+            return False
+        return step_key in body
     return True

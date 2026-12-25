@@ -1,0 +1,190 @@
+SUBTEST W15-01-a-9001-strict
+SUBTEST W15-01-a-9001-standard
+SUBTEST W15-01-a-9001-light
+SUBTEST W15-01-a-9002-strict
+SUBTEST W15-01-a-deny-role
+SUBTEST W15-01-a-deny-revision
+SUBTEST W15-01-a-deny-etalon
+SUBTEST W15-01-b
+SUBTEST W15-01-b-wait
+SUBTEST W15-01-b-model-unavailable
+SUBTEST W15-01-b-seq-stale
+SUBTEST W15-01-c
+SUBTEST W15-01-c-mut-assignment
+SUBTEST W15-01-c-mut-role
+SUBTEST W15-01-c-mut-modelId
+SUBTEST W15-01-c-mut-agentId
+SUBTEST W15-01-c-mut-reviewPass
+SUBTEST W15-01-c-mut-verdict
+SUBTEST W15-01-c-replay-id
+SUBTEST W15-01-c-mismatch-id
+SUBTEST W15-01-c-foreign-agent
+..SUBTEST W15-02-a-review-cli
+SUBTEST W15-02-a-strict-review
+SUBTEST W15-02-a-standard-review
+SUBTEST W15-02-a-light-review
+SUBTEST W15-02-a-review-implementation
+SUBTEST W15-02-a-close-before-pass
+SUBTEST W15-02-a-deny-self-id
+SUBTEST W15-02-a-deny-revision
+SUBTEST W15-02-a-deny-summary
+SUBTEST W15-02-b-cli-review-budget
+SUBTEST W15-02-b-3plus3
+SUBTEST W15-02-b-2plus3
+SUBTEST W15-02-b-eight-missed
+SUBTEST W15-02-b-infra-repeat
+SUBTEST W15-02-b-repair-no-spend
+SUBTEST W15-02-b-one-id-no-early
+SUBTEST W15-02-b-strict-independent
+SUBTEST W15-02-c-return
+SUBTEST W15-02-c-block
+SUBTEST W15-02-c-unauthorized
+SUBTEST W15-02-d-standard-lifecycle
+SUBTEST W15-02-d-standard-plain
+SUBTEST W15-02-d-standard-custom
+SUBTEST W15-02-d-standard-slug-observed
+SUBTEST W15-02-d-light-lifecycle
+SUBTEST W15-02-d-light-plain
+SUBTEST W15-02-d-light-custom
+SUBTEST W15-02-d-light-slug-observed
+SUBTEST W15-02-d-strict-lifecycle
+SUBTEST W15-02-d-strict-plain
+SUBTEST W15-02-d-lifecycle-no-evidence
+.SUBTEST W15-02-d-sensitivity-slug
+.SUBTEST W15-03-a-crash-before-projection
+SUBTEST W15-03-a-crash-after-register
+SUBTEST W15-03-b-confirm
+SUBTEST W15-03-b-empty
+SUBTEST W15-03-b-foreign-id
+SUBTEST W15-03-b-bad-digest
+SUBTEST W15-03-b-unconfirmed
+SUBTEST W15-03-c-no-owner
+SUBTEST W15-03-c-wrong-previous
+SUBTEST W15-03-c-before-complete
+SUBTEST W15-03-c-new-launch
+SUBTEST W15-03-d-return-new-launch
+SUBTEST W15-03-e-no-owner
+SUBTEST W15-03-e-wrong-launch
+SUBTEST W15-03-e-bad-finding
+SUBTEST W15-03-e-bad-revision
+SUBTEST W15-03-e-active-assignment
+SUBTEST W15-03-e-mid-tests-return
+..SUBTEST W15-x-fake-approve-ok
+SUBTEST W15-x-fake-register-ok
+SUBTEST W15-x-fake-review-ok
+.
+----------------------------------------------------------------------
+Ran 7 tests in 128.036s
+
+OK
+SUBTEST W03-01-base
+SUBTEST W03-01-a
+SUBTEST W03-01-b
+SUBTEST W03-01-c
+SUBTEST W03-01-d
+SUBTEST W03-01-x-confirmed-status
+SUBTEST W03-01-x-criterion-checkbox
+SUBTEST W03-01-x-map-path
+SUBTEST W03-01-x-example-text
+SUBTEST W03-01-x-norm-version
+SUBTEST W03-01-x-double-status
+SUBTEST W03-01-x-projection-without-journal
+..SUBTEST W03-02-a
+SUBTEST W03-02-b
+SUBTEST W03-02-x
+..SUBTEST W03-03-a
+SUBTEST W03-03-b
+SUBTEST W03-03-c
+SUBTEST W03-03-d
+SUBTEST W03-03-x-restore-snapshot
+SUBTEST W03-03-x-corrupt-digest
+SUBTEST W03-03-x-delete-mid-event
+SUBTEST W03-03-x-substitute-prev
+..
+----------------------------------------------------------------------
+Ran 6 tests in 6.073s
+
+OK
+exit=0
+SUBTEST W04-01-a
+SUBTEST W04-01-b
+SUBTEST W04-01-c
+SUBTEST W04-01-d
+SUBTEST W04-01-e
+SUBTEST W04-01-x-step-pass
+SUBTEST W04-01-x-verification-changed
+..SUBTEST W04-02-a
+SUBTEST W04-02-b
+SUBTEST W04-02-c
+SUBTEST W04-02-x
+..SUBTEST W04-03-a
+SUBTEST W04-03-b
+SUBTEST W04-03-c
+SUBTEST W04-03-x-manual-ok
+SUBTEST W04-03-x-programmatic
+..
+----------------------------------------------------------------------
+Ran 6 tests in 6.856s
+
+OK
+exit=0
+SUBTEST W05-01-a
+SUBTEST W05-01-b
+SUBTEST W05-01-c
+SUBTEST W05-01-x-config-blocked
+SUBTEST W05-01-x-digest-stable
+SUBTEST W05-01-m21-fix
+..SUBTEST W05-02-a
+SUBTEST W05-02-b
+SUBTEST W05-02-c
+SUBTEST W05-02-x-register
+..SUBTEST W05-03-a
+SUBTEST W05-03-b
+SUBTEST W05-03-c
+SUBTEST W05-03-d-recover
+..
+----------------------------------------------------------------------
+Ran 6 tests in 5.935s
+
+OK
+exit=0
+SUBTEST W08-01-a
+SUBTEST W08-01-b
+SUBTEST W08-01-c
+SUBTEST W08-01-x
+..SUBTEST W08-02-a
+SUBTEST W08-02-b
+SUBTEST W08-02-c
+SUBTEST W08-02-d
+SUBTEST W08-02-e
+SUBTEST W08-02-x
+..SUBTEST W08-03-a
+SUBTEST W08-03-b
+SUBTEST W08-03-c
+SUBTEST W08-03-d
+SUBTEST W08-03-e
+SUBTEST W08-03-x
+..
+----------------------------------------------------------------------
+Ran 6 tests in 0.420s
+
+OK
+exit=0
+.......................
+----------------------------------------------------------------------
+Ran 23 tests in 24.288s
+
+OK
+exit=0
+.............
+----------------------------------------------------------------------
+Ran 13 tests in 4.271s
+
+OK
+exit=0
+...........
+----------------------------------------------------------------------
+Ran 11 tests in 3.372s
+
+OK
+exit=0

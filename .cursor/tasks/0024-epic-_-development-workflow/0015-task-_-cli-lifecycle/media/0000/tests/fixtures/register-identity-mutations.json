@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "fields": ["modelId", "role", "assignment", "launch", "revision", "chatId"],
+  "samples": {
+    "modelId": "grok",
+    "role": "executor",
+    "assignment": "A999",
+    "launch": "L9",
+    "revision": "deadbeef",
+    "chatId": "C-taken"
+  }
+}

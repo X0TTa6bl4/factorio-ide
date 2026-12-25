@@ -1,0 +1,25 @@
+{
+  "stage": "TESTS",
+  "launch": 2,
+  "reviewIndex": 9,
+  "attempt": 3,
+  "selections": {
+    "P(05)": {
+      "command": "python3 -B -m unittest discover -s .cursor/scripts/tests -p 'test_w05.py' -v",
+      "deadlineSec": 180,
+      "durationSec": 4.84,
+      "exitCode": 0,
+      "failures": 0,
+      "log": "runs/0100/9-w15-r2-l3/p05.log"
+    },
+    "P(15)": {
+      "command": "python3 -B -m unittest discover -s .cursor/scripts/tests -p 'test_w15.py' -v",
+      "deadlineSec": 600,
+      "durationSec": 115.0,
+      "exitCode": 1,
+      "failures": 11,
+      "log": "runs/0100/9-w15-r2-l3/unittest.log",
+      "closedFindings": ["T15-B12-observer", "T15-B15-observer", "T15-B16"]
+    }
+  }
+}

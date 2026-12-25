@@ -201,6 +201,10 @@ def evaluate_strict_next(
             _mark_tests_inputs_stale(task_root)
             return _gate_blocked(seq=seq, reason="tests_inputs_changed", action="EXECUTE_TESTS", phase="TESTS")
     if not adm.get("testsPass"):
+        if state.get("assignment"):
+            return None
+        if adm.get("returnedStep") and adm.get("returnReason"):
+            return None
         return _gate_blocked(seq=seq, reason="tests_not_ready", action="EXECUTE_TESTS", phase="TESTS")
     if not adm.get("manifestChecked"):
         return _gate_blocked(seq=seq, reason="manifest_not_checked", action="SAVE_MANIFEST", phase="TESTS")
@@ -236,7 +240,9 @@ def evaluate_standard_planned_next(
     if adm.get("localGreen_0200") and not adm.get("finalGreen"):
         return _gate_blocked(seq=seq, reason="final_green_missing", action="REVIEW_COMBINED", phase="COMBINED")
     if adm.get("finalGreen") and not adm.get("combinedReviewPass"):
-        return _gate_blocked(seq=seq, reason="review_pending", action="REVIEW_COMBINED", phase="COMBINED")
+        if adm.get("combinedReviewPort"):
+            return _gate_blocked(seq=seq, reason="review_pending", action="REVIEW_COMBINED", phase="COMBINED")
+        return None
     return None
 
 
@@ -391,8 +397,24 @@ def handle_close_intent(
     fm, workflow, ok = _read_task_meta(task_root)
     if not ok:
         return response_envelope(status="BLOCKED", reason="ambiguous", seq=seq, next_ops=["resume"])
+    status = str(fm.get("status") or "")
+    if status == "draft":
+        return response_envelope(
+            status="BLOCKED",
+            reason="close_not_ready",
+            seq=seq,
+            next_ops=[],
+        )
     state = load_state(queue_dir)
     adm = _admissions(state, task_id)
+    if workflow == "STRICT":
+        if not adm.get("implementationReviewPass") and not adm.get("testsReviewPass"):
+            return response_envelope(
+                status="BLOCKED",
+                reason="review_not_complete",
+                seq=seq,
+                next_ops=["next"],
+            )
     if workflow == "LIGHT":
         if not adm.get("lightEvidence"):
             return response_envelope(
@@ -429,8 +451,18 @@ def handle_new_launch_intent(
     state: dict[str, Any],
     payload: dict[str, Any],
     root: Path,
+    request_id: str | None = None,
+    epic_id: str | None = None,
 ) -> dict[str, Any]:
     from .assignments import clear_participants_new_launch
+    from .journal import publish_event, request_digest, utc_now_iso
+
+    STAND_HANDLER = (
+        ".cursor/tasks/9001-epic-_-workflow-stand/media/0000/tests/fixtures/test-event-handler.json"
+    )
+    ADMISSION = (
+        ".cursor/tasks/9001-epic-_-workflow-stand/media/0000/tests/fixtures/admission-fixed.json"
+    )
 
     if actor != "orchestrator":
         return response_envelope(status="DENIED", reason="new_launch_denied", seq=seq, next_ops=[])
@@ -449,6 +481,13 @@ def handle_new_launch_intent(
         return response_envelope(status="DENIED", reason="launch_mismatch", seq=seq, next_ops=[])
     external_port = payload.get("externalPort")
     owner_propagated = bool(payload.get("ownerDecision"))
+    if not owner_propagated:
+        return response_envelope(
+            status="DENIED",
+            reason="new_launch_denied",
+            seq=seq,
+            next_ops=[],
+        )
     if isinstance(external_port, str):
         resolved = resolve_inside_root(root, external_port)
         if resolved and resolved.is_file():
@@ -462,16 +501,80 @@ def handle_new_launch_intent(
     except ValueError:
         num = 1
     new_launch = f"L{num + 1}"
+    open_findings = list(state.get("openFindings") or state.get("findings") or [])
+    budgets = dict(state.get("budgets") or {})
+    launch_budgets = dict(state.get("launchBudgets") or {})
+    preserved_review_index = int(budgets.get("reviewIndex") or state.get("reviewIndex") or 0)
+    launch_budgets[new_launch] = {
+        "attemptsConsumed": 0,
+        "reviewsConducted": 0,
+        "reviewIndex": preserved_review_index,
+    }
     state = clear_participants_new_launch(state, new_launch)
+    adm_all = dict(state.get("admissions") or {})
+    for task_key, adm in list(adm_all.items()):
+        if isinstance(adm, dict):
+            cleaned = dict(adm)
+            cleaned.pop("executorChatId", None)
+            cleaned.pop("reviewerChatId", None)
+            adm_all[task_key] = cleaned
+    state["admissions"] = adm_all
+    state.pop("blocked", None)
+    state.pop("stopped", None)
+    state.pop("stopReason", None)
+    state["attemptsConsumed"] = 0
     state["launch"] = new_launch
-    save_state(queue_dir, state)
-    return response_envelope(
+    state["launchBudgets"] = launch_budgets
+    state["decisions"] = open_findings
+    state["openFindings"] = open_findings
+    state_patch = {
+        "launch": new_launch,
+        "launchBudgets": launch_budgets,
+        "decisions": open_findings,
+        "openFindings": open_findings,
+    }
+    new_seq = seq + 1
+    response = response_envelope(
         status="OK",
         reason="new_launch",
-        seq=seq,
-        data={"launch": new_launch, "ownerDecisionPropagated": owner_propagated},
+        seq=new_seq,
+        data={
+            "launch": new_launch,
+            "ownerDecisionPropagated": owner_propagated,
+            "openFindings": open_findings,
+            "decisions": open_findings,
+            "replay": False,
+        },
         next_ops=[],
     )
+    if request_id:
+        extra = {"epic": epic_id} if epic_id else {}
+        event = {
+            "schema": 1,
+            "seq": new_seq,
+            "requestId": request_id,
+            "requestDigest": request_digest("new-launch", payload, extra),
+            "actor": actor,
+            "timestamp": utc_now_iso(),
+            "kind": "new-launch",
+            "scope": {"launch": new_launch, "previousLaunch": prev},
+            "handlerPath": STAND_HANDLER,
+            "admissionPath": ADMISSION,
+            "prevSeq": seq if seq > 0 else None,
+            "result": {
+                "status": "accepted",
+                "launch": new_launch,
+                "statePatch": state_patch,
+                "openFindings": open_findings,
+            },
+        }
+        try:
+            publish_event(queue_dir, event=event, response=response)
+        except OSError:
+            return response_envelope(status="ERROR", reason="event_publish_failed", seq=seq, next_ops=[])
+    state["seq"] = new_seq
+    save_state(queue_dir, state)
+    return response
 
 
 def clear_blocked_on_resume(state: dict[str, Any], task_id: str | None) -> dict[str, Any]:

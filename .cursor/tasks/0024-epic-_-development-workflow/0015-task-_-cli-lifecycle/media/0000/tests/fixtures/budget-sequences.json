@@ -1,0 +1,64 @@
+{
+  "last_pass": [
+    {"kind": "review_call", "verdict": "CHANGES_REQUIRED", "executorFault": true},
+    {"kind": "review_call", "verdict": "CHANGES_REQUIRED", "executorFault": true},
+    {"kind": "review_call", "verdict": "CHANGES_REQUIRED", "executorFault": true},
+    {"kind": "review_call", "verdict": "CHANGES_REQUIRED", "executorFault": true},
+    {"kind": "review_call", "verdict": "CHANGES_REQUIRED", "executorFault": true},
+    {"kind": "review_call", "verdict": "PASS"}
+  ],
+  "eighth_no_pass": [
+    {"kind": "review_call", "verdict": "CHANGES_REQUIRED", "executorFault": true},
+    {"kind": "review_call", "verdict": "CHANGES_REQUIRED", "executorFault": true},
+    {"kind": "review_call", "verdict": "CHANGES_REQUIRED", "executorFault": true},
+    {"kind": "review_call", "verdict": "CHANGES_REQUIRED", "executorFault": true},
+    {"kind": "review_call", "verdict": "CHANGES_REQUIRED", "executorFault": true},
+    {"kind": "review_call", "verdict": "CHANGES_REQUIRED", "executorFault": true},
+    {"kind": "review_call", "verdict": "CHANGES_REQUIRED", "executorFault": true},
+    {"kind": "review_call", "verdict": "CHANGES_REQUIRED", "executorFault": true}
+  ],
+  "infra_stop": [
+    {"kind": "infra_failure", "component": "docker", "code": "daemon_down", "path": "/tmp/a"},
+    {"kind": "infra_failure", "component": "docker", "code": "daemon_down", "path": "/tmp/b"}
+  ],
+  "early_switch": [
+    {"kind": "review_call", "verdict": "CHANGES_REQUIRED", "executorFault": true, "sameCause": "cause-1"},
+    {"kind": "review_call", "verdict": "CHANGES_REQUIRED", "executorFault": true, "sameCause": "cause-1", "earlySwitchEligible": true},
+    {"kind": "review_call", "verdict": "PASS"}
+  ],
+  "mixed_route": [
+    {"kind": "review_call", "verdict": "CHANGES_REQUIRED", "executorFault": true},
+    {"kind": "review_call", "verdict": "CHANGES_REQUIRED", "executorFault": true},
+    {"kind": "review_call", "verdict": "CHANGES_REQUIRED", "executorFault": true},
+    {"kind": "review_call", "verdict": "CHANGES_REQUIRED", "executorFault": true},
+    {"kind": "review_call", "verdict": "CHANGES_REQUIRED", "executorFault": true},
+    {"kind": "review_call", "verdict": "PASS"}
+  ],
+  "seven_missed_pass": [
+    {"kind": "review_missed"},
+    {"kind": "review_missed"},
+    {"kind": "review_missed"},
+    {"kind": "review_missed"},
+    {"kind": "review_missed"},
+    {"kind": "review_missed"},
+    {"kind": "review_missed"},
+    {"kind": "review_call", "verdict": "PASS"}
+  ],
+  "eighth_missed_stop": [
+    {"kind": "review_missed"},
+    {"kind": "review_missed"},
+    {"kind": "review_missed"},
+    {"kind": "review_missed"},
+    {"kind": "review_missed"},
+    {"kind": "review_missed"},
+    {"kind": "review_missed"},
+    {"kind": "review_missed"}
+  ],
+  "x_missed_pairs": [
+    {"kind": "review_missed"},
+    {"kind": "review_missed", "executorBlocking": true}
+  ],
+  "repair_no_spend": [
+    {"kind": "repair_package"}
+  ]
+}

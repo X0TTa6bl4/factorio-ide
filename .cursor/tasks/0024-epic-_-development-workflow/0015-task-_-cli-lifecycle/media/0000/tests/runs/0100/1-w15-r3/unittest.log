@@ -1,0 +1,487 @@
+SUBTEST W15-01-a-9001-strict
+SUBTEST W15-01-a-9001-standard
+SUBTEST W15-01-a-9001-light
+SUBTEST W15-01-a-9002-strict
+SUBTEST W15-01-a-deny-role
+SUBTEST W15-01-a-deny-revision
+SUBTEST W15-01-a-deny-etalon
+SUBTEST W15-01-b
+SUBTEST W15-01-b-wait
+SUBTEST W15-01-b-model-unavailable
+SUBTEST W15-01-b-seq-stale
+SUBTEST W15-01-c
+SUBTEST W15-01-c-mut-assignment
+SUBTEST W15-01-c-mut-role
+SUBTEST W15-01-c-mut-modelId
+SUBTEST W15-01-c-mut-agentId
+SUBTEST W15-01-c-mut-reviewPass
+SUBTEST W15-01-c-mut-verdict
+SUBTEST W15-01-c-replay-id
+SUBTEST W15-01-c-mismatch-id
+SUBTEST W15-01-c-foreign-agent
+SUBTEST W15-02-a-review-cli
+SUBTEST W15-02-a-strict-review-tests
+SUBTEST W15-02-a-close-before-pass
+SUBTEST W15-02-a-deny-self-id
+SUBTEST W15-02-a-deny-revision
+SUBTEST W15-02-a-deny-summary
+SUBTEST W15-02-b-cli-review-budget
+SUBTEST W15-02-b-3plus3
+SUBTEST W15-02-b-2plus3
+SUBTEST W15-02-b-eight-missed
+SUBTEST W15-02-b-infra-repeat
+SUBTEST W15-02-b-repair-no-spend
+SUBTEST W15-02-c-return
+SUBTEST W15-02-c-block
+SUBTEST W15-02-c-unauthorized
+SUBTEST W15-03-a-crash-before-projection
+SUBTEST W15-03-a-crash-after-register
+SUBTEST W15-03-b-confirm
+SUBTEST W15-03-b-empty
+SUBTEST W15-03-b-foreign-id
+SUBTEST W15-03-b-bad-digest
+SUBTEST W15-03-b-unconfirmed
+SUBTEST W15-03-c-no-owner
+SUBTEST W15-03-c-wrong-previous
+SUBTEST W15-03-c-before-complete
+SUBTEST W15-03-c-new-launch
+SUBTEST W15-x-fake-approve-ok
+SUBTEST W15-x-fake-register-ok
+test_W15_01 (test_w15.WorkflowW15Tests) ... test_W15_01_sensitivity (test_w15.WorkflowW15Tests) ... ok
+test_W15_02 (test_w15.WorkflowW15Tests) ... test_W15_02_sensitivity (test_w15.WorkflowW15Tests) ... ok
+test_W15_03 (test_w15.WorkflowW15Tests) ... test_W15_03_sensitivity (test_w15.WorkflowW15Tests) ... ok
+test_W15_fake_ok_without_effect (test_w15.WorkflowW15Tests) ... ok
+
+======================================================================
+FAIL: test_W15_01 (test_w15.WorkflowW15Tests) [W15-01-a-9001-strict]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 108, in test_W15_01
+    assert_approve_observed_effect(stand, path, appr, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 181, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-01-a-9001-strict: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_01 (test_w15.WorkflowW15Tests) [W15-01-a-9001-standard]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 108, in test_W15_01
+    assert_approve_observed_effect(stand, path, appr, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 181, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-01-a-9001-standard: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_01 (test_w15.WorkflowW15Tests) [W15-01-a-9001-light]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 108, in test_W15_01
+    assert_approve_observed_effect(stand, path, appr, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 181, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-01-a-9001-light: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_01 (test_w15.WorkflowW15Tests) [W15-01-a-9002-strict]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 121, in test_W15_01
+    assert_approve_observed_effect(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 181, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-01-a-9002-strict: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_01 (test_w15.WorkflowW15Tests) [W15-01-a-deny-revision]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 144, in test_W15_01
+    self.assertNotEqual(resp.get("status"), "OK", msg=f"{variant_id}: {resp!r}")
+AssertionError: 'OK' == 'OK' : W15-01-a-deny-revision: {'schema': 1, 'seq': 0, 'status': 'OK', 'action': 'NONE', 'reason': 'accepted', 'data': {'replay': False}, 'next': []}
+
+======================================================================
+FAIL: test_W15_01 (test_w15.WorkflowW15Tests) [W15-01-b]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 156, in test_W15_01
+    assert_approve_observed_effect(stand, path, appr, variant_id=f"W15-01-b-{suffix}")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 181, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-01-b-0002: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_01 (test_w15.WorkflowW15Tests) [W15-01-b-wait]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 174, in test_W15_01
+    assert_approve_observed_effect(stand, path, appr, variant_id="W15-01-b-wait")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 181, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-01-b-wait: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_01 (test_w15.WorkflowW15Tests) [W15-01-b-model-unavailable]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 194, in test_W15_01
+    assert_approve_observed_effect(stand, path, appr, variant_id="W15-01-b-model-unavailable")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 181, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-01-b-model-unavailable: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_01 (test_w15.WorkflowW15Tests) [W15-01-b-seq-stale]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 209, in test_W15_01
+    assert_approve_observed_effect(stand, path, appr, variant_id="W15-01-b-seq-stale")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 181, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-01-b-seq-stale: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_01 (test_w15.WorkflowW15Tests) [W15-01-c]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 225, in test_W15_01
+    assert_approve_observed_effect(stand, path, appr, variant_id="W15-01-c")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 181, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-01-c: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_01 (test_w15.WorkflowW15Tests) [W15-01-c-mut-assignment]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 268, in test_W15_01
+    assert_approve_observed_effect(stand, path, appr, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 181, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-01-c-mut-assignment: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_01 (test_w15.WorkflowW15Tests) [W15-01-c-mut-role]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 268, in test_W15_01
+    assert_approve_observed_effect(stand, path, appr, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 181, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-01-c-mut-role: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_01 (test_w15.WorkflowW15Tests) [W15-01-c-mut-modelId]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 268, in test_W15_01
+    assert_approve_observed_effect(stand, path, appr, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 181, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-01-c-mut-modelId: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_01 (test_w15.WorkflowW15Tests) [W15-01-c-mut-agentId]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 268, in test_W15_01
+    assert_approve_observed_effect(stand, path, appr, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 181, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-01-c-mut-agentId: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_01 (test_w15.WorkflowW15Tests) [W15-01-c-mut-reviewPass]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 268, in test_W15_01
+    assert_approve_observed_effect(stand, path, appr, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 181, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-01-c-mut-reviewPass: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_01 (test_w15.WorkflowW15Tests) [W15-01-c-mut-verdict]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 268, in test_W15_01
+    assert_approve_observed_effect(stand, path, appr, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 181, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-01-c-mut-verdict: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_01 (test_w15.WorkflowW15Tests) [W15-01-c-replay-id]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 308, in test_W15_01
+    assert_approve_observed_effect(stand, path, appr, variant_id="W15-01-c-replay-id")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 181, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-01-c-replay-id: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_01 (test_w15.WorkflowW15Tests) [W15-01-c-mismatch-id]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 338, in test_W15_01
+    assert_approve_observed_effect(stand, path, appr, variant_id="W15-01-c-mismatch-id")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 181, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-01-c-mismatch-id: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_01 (test_w15.WorkflowW15Tests) [W15-01-c-foreign-agent]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 379, in test_W15_01
+    assert_approve_observed_effect(stand, path, appr, variant_id="W15-01-c-foreign-agent")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 181, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-01-c-foreign-agent: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-a-review-cli]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 424, in test_W15_02
+    assert_cli_op_implemented("review", variant_id="W15-02-a-review-cli")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 153, in assert_cli_op_implemented
+    raise AssertionError(f"{variant_id}: операция {op!r} не подключена в workflow.py (аудит B1)")
+AssertionError: W15-02-a-review-cli: операция 'review' не подключена в workflow.py (аудит B1)
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-a-strict-review-tests]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 432, in test_W15_02
+    assert_approve_observed_effect(stand, path, appr, variant_id="W15-02-a-strict-review-tests")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 181, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-02-a-strict-review-tests: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-a-close-before-pass]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 499, in test_W15_02
+    self.assertNotEqual(close.get("status"), "OK", msg=close)
+AssertionError: 'OK' == 'OK' : {'schema': 1, 'seq': 0, 'status': 'OK', 'action': 'NONE', 'reason': 'close_ready', 'data': {'replay': False}, 'next': []}
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-a-deny-self-id]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 517, in test_W15_02
+    assert_cli_op_implemented("review", variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 153, in assert_cli_op_implemented
+    raise AssertionError(f"{variant_id}: операция {op!r} не подключена в workflow.py (аудит B1)")
+AssertionError: W15-02-a-deny-self-id: операция 'review' не подключена в workflow.py (аудит B1)
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-a-deny-revision]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 517, in test_W15_02
+    assert_cli_op_implemented("review", variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 153, in assert_cli_op_implemented
+    raise AssertionError(f"{variant_id}: операция {op!r} не подключена в workflow.py (аудит B1)")
+AssertionError: W15-02-a-deny-revision: операция 'review' не подключена в workflow.py (аудит B1)
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-a-deny-summary]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 517, in test_W15_02
+    assert_cli_op_implemented("review", variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 153, in assert_cli_op_implemented
+    raise AssertionError(f"{variant_id}: операция {op!r} не подключена в workflow.py (аудит B1)")
+AssertionError: W15-02-a-deny-summary: операция 'review' не подключена в workflow.py (аудит B1)
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-b-cli-review-budget]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 530, in test_W15_02
+    assert_cli_op_implemented("review", variant_id="W15-02-b-cli-review-budget")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 153, in assert_cli_op_implemented
+    raise AssertionError(f"{variant_id}: операция {op!r} не подключена в workflow.py (аудит B1)")
+AssertionError: W15-02-b-cli-review-budget: операция 'review' не подключена в workflow.py (аудит B1)
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-b-3plus3]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 534, in test_W15_02
+    assert_cli_op_implemented("review", variant_id="W15-02-b-3plus3")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 153, in assert_cli_op_implemented
+    raise AssertionError(f"{variant_id}: операция {op!r} не подключена в workflow.py (аудит B1)")
+AssertionError: W15-02-b-3plus3: операция 'review' не подключена в workflow.py (аудит B1)
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-b-2plus3]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 537, in test_W15_02
+    assert_cli_op_implemented("review", variant_id="W15-02-b-2plus3")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 153, in assert_cli_op_implemented
+    raise AssertionError(f"{variant_id}: операция {op!r} не подключена в workflow.py (аудит B1)")
+AssertionError: W15-02-b-2plus3: операция 'review' не подключена в workflow.py (аудит B1)
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-b-eight-missed]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 540, in test_W15_02
+    assert_cli_op_implemented("review", variant_id="W15-02-b-eight-missed")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 153, in assert_cli_op_implemented
+    raise AssertionError(f"{variant_id}: операция {op!r} не подключена в workflow.py (аудит B1)")
+AssertionError: W15-02-b-eight-missed: операция 'review' не подключена в workflow.py (аудит B1)
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-b-infra-repeat]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 543, in test_W15_02
+    assert_cli_op_implemented("review", variant_id="W15-02-b-infra-repeat")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 153, in assert_cli_op_implemented
+    raise AssertionError(f"{variant_id}: операция {op!r} не подключена в workflow.py (аудит B1)")
+AssertionError: W15-02-b-infra-repeat: операция 'review' не подключена в workflow.py (аудит B1)
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-b-repair-no-spend]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 546, in test_W15_02
+    assert_cli_op_implemented("review", variant_id="W15-02-b-repair-no-spend")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 153, in assert_cli_op_implemented
+    raise AssertionError(f"{variant_id}: операция {op!r} не подключена в workflow.py (аудит B1)")
+AssertionError: W15-02-b-repair-no-spend: операция 'review' не подключена в workflow.py (аудит B1)
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-c-return]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 560, in test_W15_02
+    assert_cli_op_implemented("return", variant_id="W15-02-c-return")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 153, in assert_cli_op_implemented
+    raise AssertionError(f"{variant_id}: операция {op!r} не подключена в workflow.py (аудит B1)")
+AssertionError: W15-02-c-return: операция 'return' не подключена в workflow.py (аудит B1)
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-c-block]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 576, in test_W15_02
+    assert_cli_op_implemented("block", variant_id="W15-02-c-block")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 153, in assert_cli_op_implemented
+    raise AssertionError(f"{variant_id}: операция {op!r} не подключена в workflow.py (аудит B1)")
+AssertionError: W15-02-c-block: операция 'block' не подключена в workflow.py (аудит B1)
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-c-unauthorized]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 593, in test_W15_02
+    assert_cli_op_implemented("block", variant_id="W15-02-c-unauthorized")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 153, in assert_cli_op_implemented
+    raise AssertionError(f"{variant_id}: операция {op!r} не подключена в workflow.py (аудит B1)")
+AssertionError: W15-02-c-unauthorized: операция 'block' не подключена в workflow.py (аудит B1)
+
+======================================================================
+FAIL: test_W15_03 (test_w15.WorkflowW15Tests) [W15-03-a-crash-before-projection]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 603, in test_W15_03
+    assert_approve_observed_effect(stand, path, appr, variant_id="W15-03-a-crash-before-projection")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 181, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-03-a-crash-before-projection: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_03 (test_w15.WorkflowW15Tests) [W15-03-a-crash-after-register]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 627, in test_W15_03
+    assert_approve_observed_effect(stand, path, appr, variant_id="W15-03-a-crash-after-register")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 181, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-03-a-crash-after-register: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_03 (test_w15.WorkflowW15Tests) [W15-03-b-confirm]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 671, in test_W15_03
+    assert_cli_op_implemented("review", variant_id="W15-03-b-confirm")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 153, in assert_cli_op_implemented
+    raise AssertionError(f"{variant_id}: операция {op!r} не подключена в workflow.py (аудит B1)")
+AssertionError: W15-03-b-confirm: операция 'review' не подключена в workflow.py (аудит B1)
+
+======================================================================
+FAIL: test_W15_03 (test_w15.WorkflowW15Tests) [W15-03-b-empty]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 687, in test_W15_03
+    assert_cli_op_implemented("review", variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 153, in assert_cli_op_implemented
+    raise AssertionError(f"{variant_id}: операция {op!r} не подключена в workflow.py (аудит B1)")
+AssertionError: W15-03-b-empty: операция 'review' не подключена в workflow.py (аудит B1)
+
+======================================================================
+FAIL: test_W15_03 (test_w15.WorkflowW15Tests) [W15-03-b-foreign-id]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 687, in test_W15_03
+    assert_cli_op_implemented("review", variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 153, in assert_cli_op_implemented
+    raise AssertionError(f"{variant_id}: операция {op!r} не подключена в workflow.py (аудит B1)")
+AssertionError: W15-03-b-foreign-id: операция 'review' не подключена в workflow.py (аудит B1)
+
+======================================================================
+FAIL: test_W15_03 (test_w15.WorkflowW15Tests) [W15-03-b-bad-digest]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 687, in test_W15_03
+    assert_cli_op_implemented("review", variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 153, in assert_cli_op_implemented
+    raise AssertionError(f"{variant_id}: операция {op!r} не подключена в workflow.py (аудит B1)")
+AssertionError: W15-03-b-bad-digest: операция 'review' не подключена в workflow.py (аудит B1)
+
+======================================================================
+FAIL: test_W15_03 (test_w15.WorkflowW15Tests) [W15-03-b-unconfirmed]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 687, in test_W15_03
+    assert_cli_op_implemented("review", variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 153, in assert_cli_op_implemented
+    raise AssertionError(f"{variant_id}: операция {op!r} не подключена в workflow.py (аудит B1)")
+AssertionError: W15-03-b-unconfirmed: операция 'review' не подключена в workflow.py (аудит B1)
+
+======================================================================
+FAIL: test_W15_03 (test_w15.WorkflowW15Tests) [W15-03-c-before-complete]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 718, in test_W15_03
+    assert_approve_observed_effect(stand, path, appr, variant_id="W15-03-c-before-complete")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 181, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-03-c-before-complete: после approve задача остаётся 'draft', нужен planned
+
+======================================================================
+FAIL: test_W15_03 (test_w15.WorkflowW15Tests) [W15-03-c-new-launch]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 740, in test_W15_03
+    assert_approve_observed_effect(stand, path, appr, variant_id="W15-03-c-new-launch")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 181, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: после approve задача остаётся {status!r}, нужен planned")
+AssertionError: W15-03-c-new-launch: после approve задача остаётся 'draft', нужен planned
+
+----------------------------------------------------------------------
+Ran 7 tests in 10.293s
+
+FAILED (failures=43)
+
+ELAPSED_SEC 10.366
+EXIT 1

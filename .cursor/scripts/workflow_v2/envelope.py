@@ -51,6 +51,7 @@ NEXT_PAYLOAD_KEYS = frozenset(
 
 REGISTER_PAYLOAD_KEYS = frozenset(
     {
+        "agentId",
         "assignment",
         "launch",
         "task",
@@ -63,6 +64,10 @@ REGISTER_PAYLOAD_KEYS = frozenset(
         "verdict",
     }
 )
+
+REVIEW_PAYLOAD_KEYS = frozenset({"reportPath", "digest"})
+RETURN_PAYLOAD_KEYS = frozenset({"reason", "affected", "evidence"})
+BLOCK_PAYLOAD_KEYS = frozenset({"reason", "affected", "evidence"})
 
 RESUME_PAYLOAD_KEYS = frozenset({"launch", "queuePath", "action", "summaryPath"})
 
@@ -381,6 +386,39 @@ def validate_request_envelope(body: dict[str, Any], *, op: str | None = None) ->
         return validate_register_payload(payload)
     if op == "submit":
         return validate_submit_payload(payload)
+    if op == "review":
+        return validate_review_payload(payload)
+    if op == "return":
+        return validate_return_payload(payload)
+    if op == "block":
+        return validate_block_payload(payload)
+    return None
+
+
+def validate_review_payload(payload: dict[str, Any]) -> str | None:
+    extra = set(payload) - REVIEW_PAYLOAD_KEYS
+    if extra:
+        return "payload_unknown"
+    if not isinstance(payload.get("reportPath"), str):
+        return "report_path"
+    return None
+
+
+def validate_return_payload(payload: dict[str, Any]) -> str | None:
+    extra = set(payload) - RETURN_PAYLOAD_KEYS
+    if extra:
+        return "payload_unknown"
+    if not isinstance(payload.get("reason"), str):
+        return "return_reason"
+    return None
+
+
+def validate_block_payload(payload: dict[str, Any]) -> str | None:
+    extra = set(payload) - BLOCK_PAYLOAD_KEYS
+    if extra:
+        return "payload_unknown"
+    if not isinstance(payload.get("reason"), str):
+        return "block_reason"
     return None
 
 

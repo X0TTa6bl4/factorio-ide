@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import unittest
 
@@ -26,6 +27,7 @@ from w04_support import (
     assert_close_blocked,
     assert_gate_blocked,
     assert_transition_assignment,
+    full_cli_review_summary,
     guard_transition_cli,
     load_fixture,
     run_assignment_shape_paired_control,
@@ -36,6 +38,50 @@ from w04_support import (
 
 def _std_task_root(stand: W04Stand) -> str:
     return f"{STAND_EPIC_DIR}/0003-task-_-standard-stand/0000-standard-stand.md"
+
+
+def cli_review_pass(stand: W04Stand, *, task: str, phase: str, variant_id: str) -> None:
+    pkg = stand.load_state().get("activePackage") or {}
+    if pkg.get("role") != "reviewer":
+        reserved = stand.next(request_id=f"{variant_id}-rn")
+        pkg = reserved.get("data") or stand.load_state().get("activePackage") or {}
+    if pkg.get("role") != "reviewer":
+        raise AssertionError(f"{variant_id}: нет назначения reviewer для CLI PASS: {pkg!r}")
+    registered = stand.run_op(
+        "register",
+        {
+            "agentId": f"rev-{variant_id}",
+            "chatId": pkg.get("chatId") or "G-rev",
+            "modelId": pkg.get("modelId") or "grok",
+            "role": "reviewer",
+        },
+        actor="orchestrator",
+        task=task,
+        request_id=f"{variant_id}-reg",
+        expected_seq=queue_seq(stand),
+    )
+    if registered.get("status") != "OK":
+        raise AssertionError(f"{variant_id}: register ревьюера не подтвердил вызов: {registered!r}")
+    summary_rel = f"{STAND_EPIC_DIR}/media/0000/tests/reviews/{variant_id}-pass.json"
+    raw = json.dumps(full_cli_review_summary(task=task, phase=phase, package=pkg), sort_keys=True) + "\n"
+    stand.write_text(summary_rel, raw)
+    digest = hashlib.sha256(raw.encode("utf-8")).hexdigest()
+    reviewed = stand.run_op(
+        "review",
+        {"reportPath": summary_rel, "digest": digest},
+        actor="orchestrator",
+        task=task,
+        request_id=f"{variant_id}-review",
+        expected_seq=queue_seq(stand),
+    )
+    if reviewed.get("reason") == "unknown_command":
+        raise AssertionError(f"{variant_id}: review CLI недоступен: {reviewed!r}")
+    if reviewed.get("status") != "OK":
+        raise AssertionError(f"{variant_id}: review не записал PASS: {reviewed!r}")
+    adm = (stand.load_state().get("admissions") or {}).get(task) or {}
+    key = "testsReviewPass" if phase == "TESTS" else "combinedReviewPass" if phase == "COMBINED" else "implementationReviewPass"
+    if not adm.get(key):
+        raise AssertionError(f"{variant_id}: PASS не записан в admissions: {adm!r}")
 
 
 class WorkflowW04Tests(unittest.TestCase):
@@ -95,9 +141,14 @@ class WorkflowW04Tests(unittest.TestCase):
             self.addCleanup(stand.close)
             stand.materialize_three_mode_tasks()
             stand.seed_journal_task_start("0001")
-            stand.seed_tests_pass("0001")
+            stand.seed_tests_pass("0001", review=False)
             stand.seed_manifest_checked("0001")
-            stand.seed_review_pass("0001", phase="TESTS")
+            before = stand.next(request_id="w04-01-c-before-review")
+            if before.get("status") == "OK" and (before.get("data") or {}).get("phase") == "IMPLEMENTATION":
+                raise AssertionError(
+                    "W04-01-c: IMPLEMENTATION выдан без публичного review PASS"
+                )
+            cli_review_pass(stand, task="0001", phase="TESTS", variant_id="W04-01-c")
             resp = stand.next(request_id="w04-01-c")
             assert_transition_assignment(
                 resp,
@@ -173,9 +224,9 @@ class WorkflowW04Tests(unittest.TestCase):
             self.addCleanup(stand.close)
             stand.materialize_three_mode_tasks()
             stand.seed_journal_task_start("0001")
-            stand.seed_tests_pass("0001")
+            stand.seed_tests_pass("0001", review=False)
             stand.seed_manifest_checked("0001")
-            stand.seed_review_pass("0001", phase="TESTS")
+            cli_review_pass(stand, task="0001", phase="TESTS", variant_id="W04-01-e")
             before = stand.load_state()
             first = stand.next(request_id="w04-01-e-first")
             assert_transition_assignment(
@@ -218,9 +269,9 @@ class WorkflowW04Tests(unittest.TestCase):
                 )
                 .replace("updated: 2026-12-24", "updated: 2026-12-25"),
             )
-            stand.seed_tests_pass("0001")
+            stand.seed_tests_pass("0001", review=False)
             stand.seed_manifest_checked("0001")
-            stand.seed_review_pass("0001", phase="TESTS")
+            cli_review_pass(stand, task="0001", phase="TESTS", variant_id="W04-01-x-step")
             resp = stand.next(request_id="w04-01-x-next")
             assert_transition_assignment(
                 resp,
@@ -242,9 +293,9 @@ class WorkflowW04Tests(unittest.TestCase):
             self.addCleanup(stand.close)
             stand.materialize_three_mode_tasks()
             stand.seed_journal_task_start("0001")
-            stand.seed_tests_pass("0001")
+            stand.seed_tests_pass("0001", review=False)
             stand.seed_manifest_checked("0001")
-            stand.seed_review_pass("0001", phase="TESTS")
+            cli_review_pass(stand, task="0001", phase="TESTS", variant_id="W04-01-x-ver")
             before_digest = require_product_content_digest(
                 stand, STAND_TASK_ROOT, variant_id="W04-01-x-v-before"
             )
@@ -341,7 +392,7 @@ class WorkflowW04Tests(unittest.TestCase):
             )
             stand.seed_local_green("0003", "0200")
             stand.seed_final_green("0003")
-            stand.seed_review_pass("0003", phase="COMBINED")
+            cli_review_pass(stand, task="0003", phase="COMBINED", variant_id="W04-02-x")
             stand.seed_admissions("0003", {"finalGreen": False, "returnedStep": "0300"})
             resp = stand.next(request_id="w04-02-x")
             assert_gate_blocked(

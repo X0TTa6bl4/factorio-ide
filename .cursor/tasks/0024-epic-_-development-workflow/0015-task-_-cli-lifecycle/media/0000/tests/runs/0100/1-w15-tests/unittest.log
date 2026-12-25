@@ -1,0 +1,201 @@
+test_W15_01 (test_w15.WorkflowW15Tests) ... SUBTEST W15-01-a-9001-strict
+SUBTEST W15-01-a-9001-standard
+SUBTEST W15-01-a-9001-light
+SUBTEST W15-01-a-9002-strict
+SUBTEST W15-01-a-deny-role
+SUBTEST W15-01-a-deny-revision
+SUBTEST W15-01-a-deny-etalon
+SUBTEST W15-01-b
+SUBTEST W15-01-b-wait
+SUBTEST W15-01-b-model-unavailable
+SUBTEST W15-01-b-seq-stale
+SUBTEST W15-01-c
+SUBTEST W15-01-c-mutations
+SUBTEST W15-01-c-replay-id
+SUBTEST W15-01-c-mismatch-id
+test_W15_01_sensitivity (test_w15.WorkflowW15Tests) ... ok
+test_W15_02 (test_w15.WorkflowW15Tests) ... SUBTEST W15-02-a-review-cli
+SUBTEST W15-02-a-submit-chain
+SUBTEST W15-02-b-budget-strict
+SUBTEST W15-02-b-3plus3
+SUBTEST W15-02-b-infra-repeat
+SUBTEST W15-02-b-repair-no-spend
+SUBTEST W15-02-c-return
+SUBTEST W15-02-c-block
+SUBTEST W15-02-c-unauthorized
+test_W15_02_sensitivity (test_w15.WorkflowW15Tests) ... ok
+test_W15_03 (test_w15.WorkflowW15Tests) ... SUBTEST W15-03-a-crash-resume
+SUBTEST W15-03-b-summary-confirm
+SUBTEST W15-03-b-bad-digest
+SUBTEST W15-03-c-new-launch
+test_W15_03_sensitivity (test_w15.WorkflowW15Tests) ... ok
+test_W15_fake_ok_without_effect (test_w15.WorkflowW15Tests) ... SUBTEST W15-x-fake-approve-ok
+ok
+
+======================================================================
+ERROR: test_W15_01 (test_w15.WorkflowW15Tests) [W15-01-c-replay-id]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 266, in test_W15_01
+    assert_request_replay(
+TypeError: assert_request_replay() missing 2 required keyword-only arguments: 'events_before' and 'snapshots_before'
+
+======================================================================
+ERROR: test_W15_03 (test_w15.WorkflowW15Tests) [W15-03-a-crash-resume]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 412, in test_W15_03
+    assert_resume_ok(proc, variant_id="W15-03-a-crash-resume", stand=stand, seq_before=before_seq)
+TypeError: assert_resume_ok() got an unexpected keyword argument 'seq_before'
+
+======================================================================
+FAIL: test_W15_01 (test_w15.WorkflowW15Tests) [W15-01-a-9001-strict]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 85, in test_W15_01
+    self.assertEqual(val.get("status"), "OK")
+AssertionError: 'INVALID' != 'OK'
+- INVALID
++ OK
+
+
+======================================================================
+FAIL: test_W15_01 (test_w15.WorkflowW15Tests) [W15-01-a-9001-standard]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 85, in test_W15_01
+    self.assertEqual(val.get("status"), "OK")
+AssertionError: 'INVALID' != 'OK'
+- INVALID
++ OK
+
+
+======================================================================
+FAIL: test_W15_01 (test_w15.WorkflowW15Tests) [W15-01-a-9001-light]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 85, in test_W15_01
+    self.assertEqual(val.get("status"), "OK")
+AssertionError: 'INVALID' != 'OK'
+- INVALID
++ OK
+
+
+======================================================================
+FAIL: test_W15_01 (test_w15.WorkflowW15Tests) [W15-01-a-9002-strict]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 104, in test_W15_01
+    assert_approve_observed_effect(stand, path, appr, variant_id="W15-01-a-9002-strict")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 91, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: ожидался OK approve: {response!r}")
+AssertionError: W15-01-a-9002-strict: ожидался OK approve: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'request_task', 'data': {}, 'next': []}
+
+======================================================================
+FAIL: test_W15_01 (test_w15.WorkflowW15Tests) [W15-01-b]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 135, in test_W15_01
+    assert_approve_observed_effect(stand, p, appr, variant_id="W15-01-b")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 91, in assert_approve_observed_effect
+    raise AssertionError(f"{variant_id}: ожидался OK approve: {response!r}")
+AssertionError: W15-01-b: ожидался OK approve: {'schema': 1, 'seq': 0, 'status': 'INVALID', 'action': 'NONE', 'reason': 'request_task', 'data': {}, 'next': []}
+
+======================================================================
+FAIL: test_W15_01 (test_w15.WorkflowW15Tests) [W15-01-b-wait]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 160, in test_W15_01
+    self.assertEqual(second.get("status"), "WAIT", msg=second)
+AssertionError: 'BLOCKED' != 'WAIT'
+- BLOCKED
++ WAIT
+ : {'schema': 1, 'seq': 0, 'status': 'BLOCKED', 'action': 'NONE', 'reason': 'ambiguous', 'data': {}, 'next': ['resume']}
+
+======================================================================
+FAIL: test_W15_01 (test_w15.WorkflowW15Tests) [W15-01-b-seq-stale]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 189, in test_W15_01
+    self.assertEqual(resp.get("status"), "DENIED")
+AssertionError: 'BLOCKED' != 'DENIED'
+- BLOCKED
++ DENIED
+
+
+======================================================================
+FAIL: test_W15_01 (test_w15.WorkflowW15Tests) [W15-01-c]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 201, in test_W15_01
+    pkg = assert_assignment_package(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w05_support.py", line 280, in assert_assignment_package
+    raise AssertionError(f"{variant_id}: ожидался OK: {response!r}")
+AssertionError: W15-01-c: ожидался OK: {'schema': 1, 'seq': 0, 'status': 'BLOCKED', 'action': 'NONE', 'reason': 'ambiguous', 'data': {}, 'next': ['resume']}
+
+======================================================================
+FAIL: test_W15_01 (test_w15.WorkflowW15Tests) [W15-01-c-mismatch-id]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 294, in test_W15_01
+    self.assertEqual(first.get("status"), "OK")
+AssertionError: 'INVALID' != 'OK'
+- INVALID
++ OK
+
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-a-review-cli]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 305, in test_W15_02
+    assert_cli_op_implemented("review", variant_id="W15-02-a-review-cli")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 78, in assert_cli_op_implemented
+    raise AssertionError(f"{variant_id}: операция {op!r} не подключена в workflow.py (аудит B1)")
+AssertionError: W15-02-a-review-cli: операция 'review' не подключена в workflow.py (аудит B1)
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-c-return]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 372, in test_W15_02
+    assert_cli_op_implemented("return", variant_id="W15-02-c-return")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 78, in assert_cli_op_implemented
+    raise AssertionError(f"{variant_id}: операция {op!r} не подключена в workflow.py (аудит B1)")
+AssertionError: W15-02-c-return: операция 'return' не подключена в workflow.py (аудит B1)
+
+======================================================================
+FAIL: test_W15_02 (test_w15.WorkflowW15Tests) [W15-02-c-block]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 383, in test_W15_02
+    assert_cli_op_implemented("block", variant_id="W15-02-c-block")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 78, in assert_cli_op_implemented
+    raise AssertionError(f"{variant_id}: операция {op!r} не подключена в workflow.py (аудит B1)")
+AssertionError: W15-02-c-block: операция 'block' не подключена в workflow.py (аудит B1)
+
+======================================================================
+FAIL: test_W15_03 (test_w15.WorkflowW15Tests) [W15-03-b-summary-confirm]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 434, in test_W15_03
+    assert_cli_op_implemented("review", variant_id="W15-03-b-summary-confirm")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w15_support.py", line 78, in assert_cli_op_implemented
+    raise AssertionError(f"{variant_id}: операция {op!r} не подключена в workflow.py (аудит B1)")
+AssertionError: W15-03-b-summary-confirm: операция 'review' не подключена в workflow.py (аудит B1)
+
+======================================================================
+FAIL: test_W15_03 (test_w15.WorkflowW15Tests) [W15-03-c-new-launch]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 465, in test_W15_03
+    self.assertEqual(blocked.get("status"), "BLOCKED")
+AssertionError: 'DENIED' != 'BLOCKED'
+- DENIED
++ BLOCKED
+
+
+----------------------------------------------------------------------
+Ran 7 tests in 6.388s
+
+FAILED (failures=14, errors=2)

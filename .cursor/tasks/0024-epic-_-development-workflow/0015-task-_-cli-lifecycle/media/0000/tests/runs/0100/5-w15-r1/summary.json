@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "stage": "TESTS",
+  "attempt": 5,
+  "launch": 1,
+  "review": 5,
+  "command": "python3 -B -m unittest discover -s .cursor/scripts/tests -p 'test_w15.py' -v",
+  "timeoutSec": 600,
+  "elapsedSec": 23.712,
+  "exitCode": 1,
+  "failedVariants": 51,
+  "errors": 0,
+  "timedOut": false,
+  "log": ".cursor/tasks/0024-epic-_-development-workflow/0015-task-_-cli-lifecycle/media/0000/tests/runs/0100/5-w15-r1/unittest.log"
+}

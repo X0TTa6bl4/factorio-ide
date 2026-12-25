@@ -75,8 +75,78 @@ W04_CLI_OPS = frozenset(
         "return",
         "close",
         "new-launch",
+        "review",
     }
 )
+
+
+def full_cli_review_summary(
+    *,
+    task: str,
+    phase: str,
+    package: dict[str, Any] | None = None,
+    verdict: str = "PASS",
+    findings: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    package = package or {}
+    findings = list(findings or [])
+    phase_name = "TESTS" if phase == "TESTS" else "COMBINED" if phase == "COMBINED" else "IMPLEMENTATION"
+    counts = {
+        "BLOCKER": sum(1 for item in findings if item.get("severity") == "BLOCKER"),
+        "MAJOR": sum(1 for item in findings if item.get("severity") == "MAJOR"),
+        "MINOR": 0,
+        "SUGGESTION": 0,
+    }
+    return {
+        "schema": 1,
+        "task": task,
+        "phase": phase_name,
+        "launch": package.get("launch") or "L1",
+        "assignment": package.get("assignment") or "A-1",
+        "executorId": "composer-2.5",
+        "reviewerId": package.get("modelId") or "grok",
+        "attempt": int(package.get("attempt") or 1),
+        "reviewIndex": int(package.get("reviewIndex") or 1),
+        "revision": package.get("revision") or "stand-admission-v1",
+        "base": "rev-pass-0",
+        "previous": None,
+        "verdict": verdict,
+        "relatedChecksComplete": True,
+        "filesChecked": [
+            ".cursor/scripts/workflow_v2/envelope.py",
+            ".cursor/scripts/workflow_v2/operations.py",
+            ".cursor/scripts/workflow.py",
+        ],
+        "omitted": [],
+        "criteria": ["AC-01", "AC-02"],
+        "cases": ["W04-01-c", "W05-01-x"],
+        "counts": counts,
+        "findings": findings,
+    }
+
+
+def agreed_green_results(*, task: str, results_rel: str) -> dict[str, Any]:
+    keys = ["W90-02|base|P(02)|1", "W90-02|contradict|P(02)|1"]
+    return {
+        "schema": 1,
+        "revision": "stand-admission-v1",
+        "runId": f"w05-{task}-green",
+        "selectionId": "SEL-W90-02",
+        "profile": "P(02)",
+        "command": "stand-agreed-result",
+        "deadlines": {"plan": 180, "outer": 600},
+        "attempt": 1,
+        "assignedKeys": keys,
+        "discoveredKeys": list(keys),
+        "finishedKeys": list(keys),
+        "terminal": {"outcome": "PASS", "exitCode": 0},
+        "counters": {"assigned": 2, "discovered": 2, "finished": 2},
+        "outcomes": {key: "PASS" for key in keys},
+        "digest": None,
+        "proofPaths": {"events": None, "results": results_rel, "log": None},
+        "task": task,
+        "status": "GREEN",
+    }
 
 _STEP_MAP_LINE = re.compile(
     r"^(\s*-\s*)\[[ xX]\](\s+\[.+?\]\(.+?\)\s*)$",

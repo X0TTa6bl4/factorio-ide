@@ -1,0 +1,28 @@
+{
+  "status": "GREEN",
+  "selection": "P(15,01)",
+  "attempt": 1,
+  "stage": "IMPLEMENTATION",
+  "tests": 1,
+  "passed": 1,
+  "failed": 0,
+  "skipped": 0,
+  "cancelled": 0,
+  "log": ".cursor/tasks/0024-epic-_-development-workflow/0015-task-_-cli-lifecycle/media/0000/implementation/runs/p15-0200/p15-01.log",
+  "command": "PYTHONPATH=.cursor/scripts/tests python3 -B -m unittest test_w15.WorkflowW15Tests.test_W15_01 -v",
+  "timeoutSeconds": 600,
+  "durationSeconds": 14,
+  "exitCode": 0,
+  "outcome": "GREEN",
+  "manifestSha256": "413144cae67e94ac6c290004595d23871735f07d9c2572ed92e59fcd72018654",
+  "modules": [
+    ".cursor/scripts/workflow.py",
+    ".cursor/scripts/workflow_v2/lifecycle.py",
+    ".cursor/scripts/workflow_v2/journal_ops.py",
+    ".cursor/scripts/workflow_v2/journal.py",
+    ".cursor/scripts/workflow_v2/assignments.py",
+    ".cursor/scripts/workflow_v2/workflow.py",
+    ".cursor/scripts/workflow_v2/envelope.py",
+    ".cursor/scripts/workflow_v2/operations.py"
+  ]
+}

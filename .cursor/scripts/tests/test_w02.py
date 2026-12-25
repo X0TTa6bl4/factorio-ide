@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import unittest
 from typing import Callable
 
@@ -554,6 +555,44 @@ class WorkflowW02Tests(unittest.TestCase):
                     variant_id="W02-02-x-admission-allow",
                     allowed=True,
                     status_after="planned",
+                )
+            from w02_support import parse_yaml_front_matter
+
+            decision_rel = f"{task_dir}/.cursor/admission-decision.json"
+            stand.write_text(
+                decision_rel,
+                json.dumps(
+                    {
+                        **load_fixture("requirements-stand.json"),
+                        "decision": "approve",
+                        "actor": "senior",
+                    },
+                    indent=2,
+                    sort_keys=True,
+                )
+                + "\n",
+            )
+            appr = stand.run_op(
+                "approve",
+                {"path": task_root, "revision": "stand-admission-v1", "decisionPath": decision_rel},
+                actor="senior",
+                epic="9001",
+                task="0001",
+                request_id="w02-02-x-admission-allow-cli",
+            )
+            if stand.last_proc is not None:
+                from w01_support import assert_exit_matches_status, assert_response_envelope
+
+                assert_response_envelope(appr)
+                assert_exit_matches_status(appr, stand.last_proc.returncode)
+            status_after = parse_yaml_front_matter(stand.read_text(task_root)).get("status")
+            if appr.get("status") == "OK" and status_after != "planned":
+                raise AssertionError(
+                    f"W02-02-x-admission-allow: CLI approve OK без planned, status={status_after!r}: {appr!r}"
+                )
+            if status_after != "planned":
+                raise AssertionError(
+                    f"W02-02-x-admission-allow: после допуска CLI задача {status_after!r}, нужен planned: {appr!r}"
                 )
 
     # --- W02-03 ---

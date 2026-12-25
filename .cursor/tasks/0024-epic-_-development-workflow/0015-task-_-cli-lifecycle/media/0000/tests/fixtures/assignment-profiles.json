@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "profiles": {
+    "0017": {
+      "label": "S-17",
+      "taskDir": ".cursor/tasks/9001-epic-_-workflow-stand/0017-task-_-assignments-s17",
+      "chats": {
+        "executor": "C-17",
+        "fallbackExecutor": "G-17",
+        "reviewer": "G-R-17"
+      }
+    },
+    "0021": {
+      "label": "M-21",
+      "taskDir": ".cursor/tasks/9001-epic-_-workflow-stand/0021-task-_-standard-m21",
+      "chats": {
+        "executor": "C-21"
+      }
+    },
+    "0022": {
+      "label": "S-22",
+      "taskDir": ".cursor/tasks/9001-epic-_-workflow-stand/0022-task-_-assignments-s22",
+      "chats": {
+        "executor": "C-new-22",
+        "reviewer": "R-22"
+      }
+    },
+    "0031": {
+      "label": "Q-31",
+      "taskDir": ".cursor/tasks/9001-epic-_-workflow-stand/0031-task-_-launch-q31",
+      "chats": {
+        "executor": "C1-L2",
+        "reviewer": "G1-L2"
+      }
+    }
+  }
+}

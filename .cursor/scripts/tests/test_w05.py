@@ -12,13 +12,19 @@ import w13_support  # noqa: F401
 
 from w01_support import DEFAULT_CAPABILITIES, assert_response_envelope, digest_for_config
 from w03_support import count_journal_events, queue_seq
-from w04_support import assert_transition_assignment, guard_transition_cli
+from w04_support import (
+    agreed_green_results,
+    assert_transition_assignment,
+    full_cli_review_summary,
+    guard_transition_cli,
+)
 from w13_support import capabilities_without_model
 from w05_support import (
     M21_ROOT,
     Q31_DIR,
     Q31_ROOT,
     S17_ROOT,
+    S22_CORE,
     S22_ROOT,
     W05Stand,
     assert_assignment_package,
@@ -135,12 +141,48 @@ class WorkflowW05Tests(unittest.TestCase):
             self.assertEqual(pkg_a.get("configDigest"), digest_a)
             cfg_b = load_fixture("workflow-config-b.json")
             stand.write_config_file(".cursor/workflow.json", cfg_b)
-            stand.register(
+            registered = stand.register(
                 task="0017",
                 actor="reviewer",
                 payload={"reviewPass": True},
                 request_id="w05-01-x-reg",
             )
+            if stand.load_state().get("admissions", {}).get("0017", {}).get("testsReviewPass"):
+                raise AssertionError("W05-01-x: reviewPass в register не должен давать PASS")
+            reserved = stand.load_state().get("activePackage") or stand.load_state().get("assignment")
+            self.assertTrue(reserved, msg="W05-01-x: register снял резерв")
+            pkg = stand.load_state().get("activePackage") or pkg_a
+            registered_ok = stand.register(
+                task="0017",
+                actor="orchestrator",
+                payload={
+                    "agentId": "rev-w05-01-x",
+                    "chatId": pkg.get("chatId") or "G-R-17",
+                    "modelId": pkg.get("modelId") or "grok",
+                    "role": "reviewer",
+                },
+                request_id="w05-01-x-reg-ok",
+            )
+            self.assertEqual(registered_ok.get("status"), "OK", msg=registered_ok)
+            summary_rel = ".cursor/w05-review-pass.json"
+            raw = json.dumps(
+                full_cli_review_summary(task="0017", phase="TESTS", package=pkg),
+                sort_keys=True,
+            ) + "\n"
+            stand.write_text(summary_rel, raw)
+            digest = __import__("hashlib").sha256(raw.encode("utf-8")).hexdigest()
+            reviewed = stand.run_op(
+                "review",
+                {"reportPath": summary_rel, "digest": digest},
+                actor="orchestrator",
+                task="0017",
+                request_id="w05-01-x-review",
+                expected_seq=queue_seq(stand),
+            )
+            if reviewed.get("reason") == "unknown_command":
+                raise AssertionError(f"W05-01-x: review CLI недоступен: {reviewed!r}")
+            self.assertEqual(reviewed.get("status"), "OK", msg=reviewed)
+            self.assertTrue(stand.load_state().get("admissions", {}).get("0017", {}).get("testsReviewPass"))
             repeat = stand.next(
                 request_id="w05-01-x-resume",
                 extra_payload={**default_next_payload(), "resumeConfig": True},
@@ -208,17 +250,50 @@ class WorkflowW05Tests(unittest.TestCase):
                 expect_role="executor",
                 expect_chat="C-new-22",
             )
-            stand.register(
+            registered = stand.register(
                 task="0022",
                 actor="executor",
                 payload={},
                 request_id="w05-02-b-reg",
             )
-            stand.seed_admissions("0022", {"implementationStarted": True, "implementationReviewPass": False})
-            state = stand.load_state()
-            state.pop("assignment", None)
-            state.pop("activePackage", None)
-            stand.save_state(state)
+            self.assertEqual(registered.get("status"), "OK", msg=registered)
+            reserved = stand.load_state().get("activePackage") or stand.load_state().get("assignment")
+            self.assertTrue(reserved, msg="W05-02-b: register снял резерв")
+            wait = stand.next(request_id="w05-02-b-wait", extra_payload=default_next_payload())
+            self.assertEqual(wait.get("status"), "WAIT", msg=wait)
+            stand.run_op(
+                "step-start",
+                {"step": "0200", "path": S22_CORE},
+                actor="executor",
+                task="0022",
+                step="0200",
+                request_id="w05-02-b-start",
+                expected_seq=queue_seq(stand),
+            )
+            evidence_rel = ".cursor/w05-02-b-green.json"
+            raw = json.dumps(agreed_green_results(task="0022", results_rel=evidence_rel), sort_keys=True) + "\n"
+            stand.write_text(evidence_rel, raw)
+            digest = __import__("hashlib").sha256(raw.encode("utf-8")).hexdigest()
+            stand.run_op(
+                "step-complete",
+                {"step": "0200", "path": S22_CORE, "evidence": {"status": "GREEN", "digest": digest}},
+                actor="executor",
+                task="0022",
+                step="0200",
+                request_id="w05-02-b-complete",
+                expected_seq=queue_seq(stand),
+            )
+            submitted = stand.run_op(
+                "submit",
+                {"resultPath": evidence_rel, "digest": digest},
+                actor="orchestrator",
+                task="0022",
+                request_id="w05-02-b-submit",
+                expected_seq=queue_seq(stand),
+            )
+            self.assertEqual(submitted.get("status"), "OK", msg=submitted)
+            reserved_after = stand.load_state().get("activePackage") or stand.load_state().get("assignment")
+            self.assertFalse(reserved_after, msg="W05-02-b: после submit резерв должен быть снят штатно")
             review = stand.next(request_id="w05-02-b-review", extra_payload=default_next_payload())
             review_pkg = assert_assignment_package(
                 review,
@@ -286,6 +361,60 @@ class WorkflowW05Tests(unittest.TestCase):
             stand.seed_profiles()
             stand.seed_journal_task_start("0031", request_id="w05-q31-start")
             stand.seed_q31_completed_launch()
+            review_next = stand.next(request_id="w05-03-a-rn", extra_payload=default_next_payload())
+            pkg_review = review_next.get("data") or stand.load_state().get("activePackage") or {}
+            registered = stand.register(
+                task="0031",
+                actor="orchestrator",
+                payload={
+                    "agentId": "rev-w05-03-a",
+                    "chatId": pkg_review.get("chatId") or "G1",
+                    "modelId": pkg_review.get("modelId") or "grok",
+                    "role": "reviewer",
+                },
+                request_id="w05-03-a-reg",
+            )
+            finding = {
+                "id": "F-L1",
+                "severity": "BLOCKER",
+                "origin": "INITIAL",
+                "requirement": "new-launch-transfer",
+                "location": "w05-03-a:finding",
+                "state": "OPEN",
+            }
+            summary_rel = ".cursor/w05-03-a-cr.json"
+            raw = json.dumps(
+                full_cli_review_summary(
+                    task="0031",
+                    phase="TESTS",
+                    package=pkg_review,
+                    verdict="CHANGES_REQUIRED",
+                    findings=[finding],
+                ),
+                sort_keys=True,
+            ) + "\n"
+            stand.write_text(summary_rel, raw)
+            digest = __import__("hashlib").sha256(raw.encode("utf-8")).hexdigest()
+            reviewed = stand.run_op(
+                "review",
+                {"reportPath": summary_rel, "digest": digest},
+                actor="orchestrator",
+                task="0031",
+                request_id="w05-03-a-review",
+                expected_seq=queue_seq(stand),
+            )
+            if reviewed.get("reason") == "unknown_command":
+                raise AssertionError(f"W05-03-a: review CLI недоступен: {reviewed!r}")
+            recorded = stand.load_state().get("openFindings") or stand.load_state().get("findings") or []
+            self.assertIn("F-L1", json.dumps(recorded), msg=stand.load_state())
+            stand.run_op(
+                "block",
+                {"reason": "owner-stop", "affected": ["0031"], "evidence": {"code": "manual"}},
+                actor="orchestrator",
+                task="0031",
+                request_id="w05-03-a-block",
+                expected_seq=queue_seq(stand),
+            )
             launch = stand.run_op(
                 "new-launch",
                 {
@@ -299,13 +428,21 @@ class WorkflowW05Tests(unittest.TestCase):
             guard_transition_cli(launch, variant_id="W05-03-a", op="new-launch")
             self.assertEqual(launch.get("status"), "OK")
             self.assertEqual(launch.get("data", {}).get("launch"), "L2")
+            findings = (
+                (launch.get("data") or {}).get("openFindings")
+                or (launch.get("data") or {}).get("findings")
+                or stand.load_state().get("openFindings")
+                or stand.load_state().get("findings")
+            )
+            self.assertTrue(findings, msg=launch)
+            self.assertIn("F-L1", json.dumps(findings))
             nxt = stand.next(request_id="w05-03-a-next", extra_payload={**default_next_payload(), "launch": "L2"})
             pkg = assert_assignment_package(
                 nxt,
                 variant_id="W05-03-a",
                 stand=stand,
-                expect_phase="REVIEW_TESTS",
-                expect_role="reviewer",
+                expect_phase="FIX",
+                expect_role="executor",
             )
             participants = stand.load_state().get("participants", {}).get("L2", {})
             self.assertNotIn("C1", json.dumps(participants))
