@@ -13,8 +13,8 @@ const META_VIRTUAL_NAMES = new Set(["signal-each", "signal-anything", "signal-ev
 const ASTEROID_CHUNK_SUFFIX = "-asteroid-chunk";
 const catalogPrivateByInstance = new WeakMap();
 
-function fail(code) {
-  return { ok: false, error: { code } };
+function fail(code, retryable = false) {
+  return { ok: false, error: { code, retryable } };
 }
 
 function ok(value) {
@@ -71,7 +71,7 @@ function buildProperties(row) {
     const value = row.weight.value;
     if (typeof value === "number" && value > 0) properties.weight = value;
   }
-  return Object.keys(properties).length > 0 ? properties : undefined;
+  return properties;
 }
 
 function freezeGrade(grade) {
@@ -102,7 +102,7 @@ function buildGrades(qualitiesDoc) {
 
 function freezeEntry(entry) {
   const labels = entry.labels ? Object.freeze({ ...entry.labels }) : Object.freeze({});
-  const properties = entry.properties ? Object.freeze({ ...entry.properties }) : undefined;
+  const properties = Object.freeze({ ...(entry.properties ?? {}) });
   return Object.freeze({
     id: entry.id,
     type: entry.type,
@@ -113,7 +113,7 @@ function freezeEntry(entry) {
     ...(entry.group !== undefined ? { group: entry.group } : {}),
     ...(entry.subgroup !== undefined ? { subgroup: entry.subgroup } : {}),
     order: entry.order,
-    ...(properties ? { properties } : {}),
+    properties,
   });
 }
 
@@ -267,7 +267,7 @@ function buildCatalog(profile, mainDoc, qualitiesDoc) {
       subgroupOrder,
       ...(group ? { group } : {}),
       ...(subgroup ? { subgroup } : {}),
-      ...(properties ? { properties } : {}),
+      properties,
     };
 
     byId.set(id, internal);

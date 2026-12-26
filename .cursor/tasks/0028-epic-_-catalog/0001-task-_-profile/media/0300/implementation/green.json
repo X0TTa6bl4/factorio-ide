@@ -1,39 +1,39 @@
 {
   "id": "0028/0001/0300",
-  "revision": "ddef6be6a97e34967647e3157b997778cbe5abfe50097a7fc006d19a234e9c85",
+  "revision": "96d80e890c580c12e54cce98d324f6808ca6f95eab8584c6a5da0522d830711e",
   "results": [
     {
       "id": "cases",
-      "log": "cases.log",
+      "log": "cases-r3.log",
       "exit": 0,
       "tests": 11,
       "passed": 11,
       "failed": 0,
       "skipped": 0,
       "cancelled": 0,
-      "sha256": "c56eb9986d2ebf4c48aa571c4d96a51999419346213882a87d83c1a816cd0818"
+      "sha256": "bda693de7d3aea6ab0ed5c730b24efe7153f7abe51a1b074aac2b5fb591eefc0"
     },
     {
       "id": "architecture",
-      "log": "architecture.log",
+      "log": "architecture-r3.log",
       "exit": 0,
       "tests": 10,
       "passed": 10,
       "failed": 0,
       "skipped": 0,
       "cancelled": 0,
-      "sha256": "8c5a48acdcf45e6111d1d012929e5f5f134a3b7f0d8bce3dc85431d851597a45"
+      "sha256": "de84e82b94f9aaa9f844478d932ce386dc6dd9b4deba4390f0cd09b49340f579"
     },
     {
       "id": "registry",
-      "log": "registry.log",
+      "log": "registry-r3.log",
       "exit": 0,
       "tests": 1,
       "passed": 1,
       "failed": 0,
       "skipped": 0,
       "cancelled": 0,
-      "sha256": "84a12813a728657206c35b2d8d4de7558dc22c5d52f9f20dcb6f3aeeb5b5738b"
+      "sha256": "822fa7dcb13684ec4bf8bc5fca3b8abd3b3a21f4e888b10cdc5d46c7980b4132"
     }
   ]
 }

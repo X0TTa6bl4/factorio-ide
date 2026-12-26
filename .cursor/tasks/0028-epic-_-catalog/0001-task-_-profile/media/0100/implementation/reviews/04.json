@@ -1,0 +1,13 @@
+{
+  "id": "0028/0001/0100",
+  "stage": "implementation",
+  "revision": "f122a43f8b51692ba744cf23a46daac2873c680a4128d288e03f246c754af860",
+  "greenSha256": "2e2afaa50f3bc10d9ef992b0ac86485155d3e76fdfc83dd7990a6c5e6241aa40",
+  "executor": "e7fbdae7-3ce6-4efc-8e0e-6fda6b3128e5",
+  "reviewer": "independent-reviewer-04",
+  "attempt": 4,
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Совмещённое ревью №04 шага 0028/0001/0100 при повторном допуске TESTS перед 0004, не первичная приёмка до продукта. Свежий context 0100 до и после независимых прогонов: revision f122a43f8b51692ba744cf23a46daac2873c680a4128d288e03f246c754af860, greenSha256 2e2afaa50f3bc10d9ef992b0ac86485155d3e76fdfc83dd7990a6c5e6241aa40. Независимый sha256 green.json совпал с greenSha256; green.json.revision совпала с context; журнал test-controls-r4.log: CP-00 pass, tests 1, pass 1, fail 0, sha256 e9da3325b9b8c11588d7cc4d928f6933281519ee3099d3ecaa916cb779ae1d38 совпал с green.json. Независимый повтор CP-00 дал тот же GREEN. Совмещённое ревью проверило весь набор 0100, а не только test-controls. testsRevision корня 0028/0001 ffbd195e77e8a836d8958184dd22d47dc06aeb1e9f96ea466373df7bdc55a6e7 сменилась из-за расширения expected-cleaned-suite.mjs путями channels.test.mjs и search.test.mjs; profile.test.mjs сохранён, прежние пути и сортировка на месте. git diff HEAD по тестам и продукту пуст. Текущий GREEN CP-01–CP-10 и CA-01–CA-04 не считался дефектом TESTS; исторический RED отсутствия модуля сохранён в прошлых журналах media/0100. Q07/Q08 не добавлялись. Независимо, по одному контейнеру, перед каждым запуском docker ps --no-trunc был пуст: CP-00 exit 0, 1/1; полный profile.test.mjs exit 0, 11/11; architecture.test.mjs exit 0, 10/10; RUN-F4 exit 0. CP-00 подтвердил версию 2.1.24, профили base/space-age, 1218 и 2249 строк. Закрытые T-CP02, T-CP03, T-CP06, T-CP08, T-CP09, T-REFUSAL, T-CA, T-SENS остаются закрытыми в текущем коде тестов; набор ловит нарушения плана 0100 и не ослаблен относительно PASS №03. Прошлый PASS №03 шага оставил open [], поэтому resolved пуст. Новых обязательных дефектов нет. Подробности — в сводке TESTS 0028/0001 media/0000/tests/reviews/04.json. Шаг можно принимать по GREEN test-controls и повторно принятому набору TESTS."
+}

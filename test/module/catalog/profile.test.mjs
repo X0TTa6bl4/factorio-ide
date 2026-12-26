@@ -324,6 +324,7 @@ test("CP-06", async () => {
 
   const mutate = (entry) => {
     if (Object.isExtensible(entry.labels)) entry.labels.ru = "изменено";
+    assert.ok(entry.properties, "ожидался объект properties у iron-plate");
     if (Object.isExtensible(entry.properties)) entry.properties.stackSize = 1;
   };
   mutate(viaGet);
@@ -336,7 +337,9 @@ test("CP-06", async () => {
 
   const again = instance.getByKey("item", "ironPlate");
   assert.equal(again.labels.ru, "Железная плита");
-  assert.equal(again.properties?.stackSize, 100);
+  assert.ok(again.properties, "ожидался объект properties после повторного чтения");
+  assert.equal(again.properties.stackSize, 100);
+  assert.equal(again.properties.weight, undefined);
 });
 
 test("CP-07", async () => {
@@ -344,21 +347,28 @@ test("CP-07", async () => {
   const instance = assertSuccess(result);
   const plate = instance.get("item", "iron-plate");
   const belt = instance.get("item", "express-transport-belt");
-  const letter = instance.get("virtual", "signal-A");
   assert.ok(plate);
   assert.ok(belt);
-  assert.ok(letter);
-  assert.equal(plate.properties?.stackSize, 100);
-  assert.equal(plate.properties?.weight, undefined);
-  assert.equal(belt.properties?.weight, 10000);
-  assert.equal(letter.properties?.stackSize, undefined);
-  assert.equal(letter.properties?.weight, undefined);
+  assert.ok(plate.properties, "у плиты обязателен объект properties");
+  assert.equal(plate.properties.stackSize, 100);
+  assert.equal(plate.properties.weight, undefined);
+  assert.ok(belt.properties, "у конвейера обязателен объект properties");
+  assert.equal(belt.properties.weight, 10000);
   const ru = instance.getLabel("item/iron-plate", "ru");
   const en = instance.getLabel("item/iron-plate", "en");
   assert.equal(ru.text, "Железная плита");
   assert.equal(ru.source, "ru");
   assert.equal(en.text, "Iron plate");
   assert.equal(en.source, "en");
+
+  for (const profile of ["base", "space-age"]) {
+    const opened = assertSuccess((await openClean(profile)).result);
+    const letter = opened.get("virtual", "signal-A");
+    assert.ok(letter);
+    assert.ok(letter.properties, `${profile}: у signal-A обязателен объект properties`);
+    assert.equal(letter.properties.stackSize, undefined);
+    assert.equal(letter.properties.weight, undefined);
+  }
 });
 
 test("CP-08", async () => {
@@ -421,8 +431,8 @@ test("CP-09", async () => {
       name: "коллизия ironPlate",
       apply: (main) => {
         const donor = main.rows.find((row) => row.prototypeId === "item/copper-plate");
-        donor.gameName = "iron-plate";
-        donor.prototypeId = "item/iron-plate";
+        donor.gameName = "ironPlate";
+        donor.prototypeId = "item/ironPlate";
       },
     },
     {

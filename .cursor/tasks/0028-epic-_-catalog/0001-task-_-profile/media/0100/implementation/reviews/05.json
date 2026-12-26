@@ -1,0 +1,13 @@
+{
+  "id": "0028/0001/0100",
+  "stage": "implementation",
+  "revision": "d79640da6a91a6b08ed530de81b7d791cf2f9a9213a73af80d21bfac56bc13ba",
+  "greenSha256": "ce792f6232e67d1f94415fb4058fb5efe98c1ee71f93309bf33a382f8c4ccc56",
+  "executor": "e7fbdae7-3ce6-4efc-8e0e-6fda6b3128e5",
+  "reviewer": "independent-reviewer-05",
+  "attempt": 5,
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Совмещённое ревью №05 шага 0028/0001/0100 после точечных правок пакета 43257e0 часть A. PASS №04 относился к прежней revision f122a43f8b51692ba744cf23a46daac2873c680a4128d288e03f246c754af860 и текущий приём не закрывает. Свежий context 0100: revision d79640da6a91a6b08ed530de81b7d791cf2f9a9213a73af80d21bfac56bc13ba, greenSha256 ce792f6232e67d1f94415fb4058fb5efe98c1ee71f93309bf33a382f8c4ccc56. Независимый sha256 green.json совпал с greenSha256; green.json.revision совпала с context; журнал test-controls-r5.log: CP-00 pass, tests 1, pass 1, fail 0, sha256 c61b945860a1d173832c71877ed7f9e85e741d794ef2e55770b0fff1bf53c080 совпал с green.json. Независимый повтор CP-00 дал тот же GREEN. Совмещённое ревью проверило весь набор 0100, а не только test-controls. testsRevision корня 0028/0001 657ed6294648ae7c5e722960dec2f9c5c2b81a044f4b24033f9718edec01a0d0. git diff HEAD -- src пуст, продукт не исправлялся. GREEN cases не требовался. Ожидаемый RED подтверждён независимо: полный profile.test.mjs exit 1, 11/10/1, падает только CP-07, потому что у signal-A нет объекта properties; architecture и RUN-F4 остались GREEN. Перед каждым запуском docker ps --no-trunc был пуст. CP-07 проверяет наличие properties и отсутствие stackSize/weight напрямую, без ?.; чтение через ?. на текущем продукте скрыло бы дефект, текущий тест его ловит. CP-09 больше не моделирует дубликат item/iron-plate: copper-plate переименовывается в gameName ironPlate и prototypeId item/ironPlate, повтор целой строки сохранён. Историческое T-CP09 из ревью №01 не применялось как актуальная модель. Внутренний openProfile сохраняет прямые чтения Entry. Закрытые T-CP02, T-CP03, T-CP06, T-CP08, T-REFUSAL, T-CA, T-SENS остаются закрытыми; прежние ожидания CP-00–CP-10 и CA-01–CA-04 не ослаблены. Q07/Q08/Q16 не добавлялись. Прошлый PASS №04 шага оставил open [], поэтому resolved пуст. Новых обязательных дефектов нет. Подробности — в сводке TESTS 0028/0001 media/0000/tests/reviews/05.json. Шаг можно принимать по GREEN test-controls и принятому набору TESTS; исправление продукта к CP-07 относится к последующей реализации, не к закрытию 0100 этим ревью."
+}

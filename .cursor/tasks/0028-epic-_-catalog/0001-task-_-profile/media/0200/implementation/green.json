@@ -1,6 +1,6 @@
 {
   "id": "0028/0001/0200",
-  "revision": "505d480862a2d530002ba7923d3abf6481d140afa12d9fdf2b5d5ed8b1b4cc82",
+  "revision": "9ae24d5caa3cb0e3757bb5b999cf9dc062a6cea8bc7b69c7aef3925b909476e4",
   "results": [
     {
       "id": "cases",
@@ -10,8 +10,8 @@
       "failed": 0,
       "skipped": 0,
       "cancelled": 0,
-      "log": "cases.log",
-      "sha256": "2e0b7d0ee4e1f3af315fcf15197381684dc9b567908f0f844aefb18ac31032f0"
+      "log": "cases-r4.log",
+      "sha256": "978b80c1afbc257cbc5cc3dd091bc44e657ee890a7e86e208c5c9dd9db27dbee"
     }
   ]
 }

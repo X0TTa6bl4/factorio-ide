@@ -1,0 +1,37 @@
+f-logic: лимит запуска 180 с, затем до 10 с на остановку
+✔ CP-00 (138.881667ms)
+✔ CP-01 (261.8325ms)
+✔ CP-02 (233.746875ms)
+✔ CP-03 (836.491792ms)
+✔ CP-04 (43.662208ms)
+✔ CP-05 (236.895209ms)
+✔ CP-06 (51.954834ms)
+✖ CP-07 (102.475875ms)
+✔ CP-08 (123.605667ms)
+✔ CP-09 (812.567459ms)
+✔ CP-10 (485.648875ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 10
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3363.972335
+
+✖ failing tests:
+
+test at test/module/catalog/profile.test.mjs:345:1
+✖ CP-07 (102.475875ms)
+  AssertionError [ERR_ASSERTION]: base: у signal-A обязателен объект properties
+      at TestContext.<anonymous> (file:///workspace/test/module/catalog/profile.test.mjs:368:12)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+упало тест-кейсов: 1

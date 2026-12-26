@@ -4,12 +4,13 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
-const logPath = path.join(dir, "test-controls.log");
+const logFileName = "test-controls-r5.log";
+const logPath = path.join(dir, logFileName);
 const bytes = readFileSync(logPath);
 const sha256 = createHash("sha256").update(bytes).digest("hex");
 const green = {
   id: "0028/0001/0100",
-  revision: "98650dad7804e3f9ce3d6804b11b1b83fba94ebb52a340e5c3a1ef43a6ef5ba5",
+  revision: "d79640da6a91a6b08ed530de81b7d791cf2f9a9213a73af80d21bfac56bc13ba",
   results: [
     {
       id: "test-controls",
@@ -19,7 +20,7 @@ const green = {
       failed: 0,
       skipped: 0,
       cancelled: 0,
-      log: "test-controls.log",
+      log: logFileName,
       sha256,
     },
   ],
