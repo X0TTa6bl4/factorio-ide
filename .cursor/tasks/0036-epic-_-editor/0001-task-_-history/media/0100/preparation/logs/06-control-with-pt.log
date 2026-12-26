@@ -1,0 +1,39 @@
+$ docker run --rm --init --network none --shm-size=768m --label f-logic.run=0036-0001-0100-prep-06-control-with-pt -i --user "$(id -u):$(id -g)" -e HOME=/tmp -e npm_config_cache=/tmp/npm-cache -e F_LOGIC_DEV_PACKAGE=/opt/f-logic-dev/package.json --tmpfs /workspace:rw,exec,nosuid,mode=1777,size=512m -v "$PWD/.cursor/tasks/0036-epic-_-editor/0001-task-_-history/media/0100/preparation/test:/preparation/test:ro" -v "$PWD/.cursor/tasks/0034-epic-_-project/0001-task-_-document/media/0200/preparation/src:/projectDoc:ro" -v "$PWD/.cursor/tasks/0034-epic-_-project/0002-task-_-text/media/0200/preparation/src:/projectText:ro" -w /workspace f-logic-dev:1.56.1 timeout --verbose --kill-after=10s 7500s sh -ec 'tar -xf -
+cp test/fixtures/runner-acceptance/expected-cleaned-suite.mjs /tmp/base-list.mjs
+cp -R /preparation/test/. /workspace/test/
+cp -R /projectDoc/. /workspace/src/
+cp -R /projectText/. /workspace/src/
+sha256sum src/project/*.js
+echo "8e6bc5e39936fc4b20150951fee6134fba38067e, node $(node --version), host $(hostname)"
+date -u
+sha256sum test/fixtures/editor/eh00-observer.mjs test/fixtures/editor/history-expectations.mjs test/fixtures/editor/history-helpers.mjs test/fixtures/runner-acceptance/expected-cleaned-suite.mjs test/module/editor/history.test.mjs test/unit/architecture.test.mjs
+set +e
+echo "----- test-controls -----"
+date -u
+timeout --verbose --kill-after=10s 180s node dev/commands.mjs test:select --file test/module/editor/history.test.mjs --name EH-00 2>&1
+echo "test-controls exit=$?"
+date -u' < <(git archive 8e6bc5e39936fc4b20150951fee6134fba38067e src dev test index.html ui data/signal-catalog/2.1.24)
+6cdf69ce198ba90f65c8ca32c7425602bbc01f6cdefddce25a35e034e09cb836  src/project/document.js
+42773e831640eca5fcfdfc5977402ce8d2f1ffdf7365570b704154ee874f9dea  src/project/index.js
+8e6bc5e39936fc4b20150951fee6134fba38067e, node v22.20.0, host 93c740d067d5
+Sat Dec 26 22:40:09 UTC 2026
+9a9d150dd3cf14ca8483e6016d8ab19d5e8e4a59ee4e472fde55e5414f7fdb9b  test/fixtures/editor/eh00-observer.mjs
+f00c5b7248693978aa6129dcfc2eaeb215b9f7728606382c3698440c9b254139  test/fixtures/editor/history-expectations.mjs
+3c155b441714ea2e24ebb11425a6da0283c052db75296c158860c477cfc23f23  test/fixtures/editor/history-helpers.mjs
+253437e26fb5bdc2db385e1422903de6314501752cee9e4e280536457d8326bc  test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+9a4a217445782b118c70ba28372f09bc69d82e2617a5b0e05d17a17768893fcb  test/module/editor/history.test.mjs
+7f1b7d2eea6ca01cad2fb95f048e643e7b9621309f4c1afc313a7b0bb6b5ce51  test/unit/architecture.test.mjs
+----- test-controls -----
+Sat Dec 26 22:40:09 UTC 2026
+✔ EH-00 (75.534375ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 115.747708
+test-controls exit=0
+Sat Dec 26 22:40:09 UTC 2026
+exit 0

@@ -1,0 +1,466 @@
+$ docker run --rm --init --network none --shm-size=768m --label f-logic.run=0036-0001-0100-prep-01-tests -i --user "$(id -u):$(id -g)" -e HOME=/tmp -e npm_config_cache=/tmp/npm-cache -e F_LOGIC_DEV_PACKAGE=/opt/f-logic-dev/package.json --tmpfs /workspace:rw,exec,nosuid,mode=1777,size=512m -v "$PWD/.cursor/tasks/0036-epic-_-editor/0001-task-_-history/media/0100/preparation/test:/preparation/test:ro" -w /workspace f-logic-dev:1.56.1 timeout --verbose --kill-after=10s 7500s sh -ec 'tar -xf -
+cp test/fixtures/runner-acceptance/expected-cleaned-suite.mjs /tmp/base-list.mjs
+cp -R /preparation/test/. /workspace/test/
+echo "8e6bc5e39936fc4b20150951fee6134fba38067e, node $(node --version), host $(hostname)"
+date -u
+sha256sum test/fixtures/editor/eh00-observer.mjs test/fixtures/editor/history-expectations.mjs test/fixtures/editor/history-helpers.mjs test/fixtures/runner-acceptance/expected-cleaned-suite.mjs test/module/editor/history.test.mjs test/unit/architecture.test.mjs
+echo "Unavailable regression paths on 8e6bc5e3: test/module/project/document.test.mjs test/module/project/text.test.mjs test/contract/project/tree.test.mjs"
+cp /tmp/base-list.mjs test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+echo "----- omission -----"
+set +e
+timeout --verbose --kill-after=10s 600s node dev/commands.mjs test:select --file test/integration/runner-acceptance.test.mjs --name "RUN-F4 — полный набор без фикстур" 2>&1
+echo "omission exit=$?"
+set -e
+cp /preparation/test/fixtures/runner-acceptance/expected-cleaned-suite.mjs test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+sha256sum test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+set +e
+echo "----- test-controls -----"
+date -u
+timeout --verbose --kill-after=10s 180s node dev/commands.mjs test:select --file test/module/editor/history.test.mjs --name EH-00 2>&1
+echo "test-controls exit=$?"
+date -u
+echo "----- cases -----"
+date -u
+timeout --verbose --kill-after=10s 180s node dev/commands.mjs test:select --file test/module/editor/history.test.mjs 2>&1
+echo "cases exit=$?"
+date -u
+echo "----- architecture -----"
+date -u
+timeout --verbose --kill-after=10s 180s node dev/commands.mjs test:select --file test/unit/architecture.test.mjs 2>&1
+echo "architecture exit=$?"
+date -u
+echo "----- registry -----"
+date -u
+timeout --verbose --kill-after=10s 600s node dev/commands.mjs test:select --file test/integration/runner-acceptance.test.mjs --name "RUN-F4 — полный набор без фикстур" 2>&1
+echo "registry exit=$?"
+date -u' < <(git archive 8e6bc5e39936fc4b20150951fee6134fba38067e src dev test index.html ui data/signal-catalog/2.1.24)
+8e6bc5e39936fc4b20150951fee6134fba38067e, node v22.20.0, host 2bdd004ca982
+Sat Dec 26 21:31:59 UTC 2026
+da0f3d286c3829470084dbc1c02782283a5e4a86e24493c46bfef08ab71c8768  test/fixtures/editor/eh00-observer.mjs
+df16ab57c91ab0f7c8756722f3d44976642f22906d3f2f2020e50e3479025810  test/fixtures/editor/history-expectations.mjs
+a34b3d6858ac349fbb0acfd14655de545ada47df402ee4353f3b8d035b050ca1  test/fixtures/editor/history-helpers.mjs
+253437e26fb5bdc2db385e1422903de6314501752cee9e4e280536457d8326bc  test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+e5223bb6f8d2c5b9fe58d196916c841a996fa0c7ca1eefba906d72e063395a8c  test/module/editor/history.test.mjs
+4dbb53956f8951cb094c06ba0fef6ee84b8fa9f6934a4d2bd93ad8f18a6259d1  test/unit/architecture.test.mjs
+Unavailable regression paths on 8e6bc5e3: test/module/project/document.test.mjs test/module/project/text.test.mjs test/contract/project/tree.test.mjs
+----- omission -----
+✖ RUN-F4 — полный набор без фикстур (6.723666ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 54.037917
+
+✖ failing tests:
+
+test at test/integration/runner-acceptance.test.mjs:185:1
+✖ RUN-F4 — полный набор без фикстур (6.723666ms)
+  AssertionError [ERR_ASSERTION]: обнаруженный состав совпадает с независимым перечнем
+  + actual - expected
+  ... Skipped lines
+  
+    [
+      'test/browser/smoke.test.mjs',
+      'test/contract/catalog/search.test.mjs',
+      'test/contract/engine/arithmetic.test.mjs',
+      'test/contract/engine/constant.test.mjs',
+  ...
+      'test/module/catalog/profile.test.mjs',
+  +   'test/module/editor/history.test.mjs',
+      'test/module/engine/circuit.test.mjs',
+      'test/module/engine/networks.test.mjs',
+      'test/unit/architecture.test.mjs',
+      'test/unit/coverage-sample.test.mjs',
+      'test/unit/editor/editor-line-viewport.test.mjs',
+  
+      at TestContext.<anonymous> (file:///workspace/test/integration/runner-acceptance.test.mjs:207:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.start (node:internal/test_runner/test:944:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'test/browser/smoke.test.mjs', 'test/contract/catalog/search.test.mjs', 'test/contract/engine/arithmetic.test.mjs', 'test/contract/engine/constant.test.mjs', 'test/contract/engine/decider.test.mjs', 'test/contract/engine/random-time.test.mjs', 'test/contract/engine/selector.test.mjs', 'test/contract/engine/simulation.test.mjs', 'test/integration/runner-acceptance.test.mjs', 'test/integration/runner-browser.test.mjs', 'test/integration/runner-cli.test.mjs', 'test/module/catalog/channels.test.mjs', 'test/module/catalog/profile.test.mjs', 'test/module/editor/history.test.mjs', 'test/module/engine/circuit.test.mjs', 'test/module/engine/networks.test.mjs', 'test/unit/architecture.test.mjs', 'test/unit/coverage-sample.test.mjs', 'test/unit/editor/editor-line-viewport.test.mjs', 'test/unit/editor/visible-viewport.test.mjs', 'test/unit/runner-execution.test.mjs', 'test/unit/runner-selection.test.mjs', 'test/unit/server.test.mjs', 'test/unit/signal-catalog/chooser-review.test.mjs', 'test/unit/signal-catalog/contract.test.mjs', 'test/unit/signal-catalog/errors.test.mjs', 'test/unit/signal-catalog/format.test.mjs', 'test/unit/signal-catalog/runtime-evidence.test.mjs', 'test/unit/signal-catalog/snapshot.test.mjs', 'test/unit/smoke.test.mjs', 'test/unit/test-plan.test.mjs', 'test/unit/test-select.test.mjs' ],
+    expected: [ 'test/browser/smoke.test.mjs', 'test/contract/catalog/search.test.mjs', 'test/contract/engine/arithmetic.test.mjs', 'test/contract/engine/constant.test.mjs', 'test/contract/engine/decider.test.mjs', 'test/contract/engine/random-time.test.mjs', 'test/contract/engine/selector.test.mjs', 'test/contract/engine/simulation.test.mjs', 'test/integration/runner-acceptance.test.mjs', 'test/integration/runner-browser.test.mjs', 'test/integration/runner-cli.test.mjs', 'test/module/catalog/channels.test.mjs', 'test/module/catalog/profile.test.mjs', 'test/module/engine/circuit.test.mjs', 'test/module/engine/networks.test.mjs', 'test/unit/architecture.test.mjs', 'test/unit/coverage-sample.test.mjs', 'test/unit/editor/editor-line-viewport.test.mjs', 'test/unit/editor/visible-viewport.test.mjs', 'test/unit/runner-execution.test.mjs', 'test/unit/runner-selection.test.mjs', 'test/unit/server.test.mjs', 'test/unit/signal-catalog/chooser-review.test.mjs', 'test/unit/signal-catalog/contract.test.mjs', 'test/unit/signal-catalog/errors.test.mjs', 'test/unit/signal-catalog/format.test.mjs', 'test/unit/signal-catalog/runtime-evidence.test.mjs', 'test/unit/signal-catalog/snapshot.test.mjs', 'test/unit/smoke.test.mjs', 'test/unit/test-plan.test.mjs', 'test/unit/test-select.test.mjs' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+упало тест-кейсов: 1
+omission exit=1
+253437e26fb5bdc2db385e1422903de6314501752cee9e4e280536457d8326bc  test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+----- test-controls -----
+Sat Dec 26 21:31:59 UTC 2026
+✖ EH-00 (2.129375ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 36.365959
+
+✖ failing tests:
+
+test at test/module/editor/history.test.mjs:102:1
+✖ EH-00 (2.129375ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at assertEh00SelectionDirectionSensitive (file:///workspace/test/fixtures/editor/eh00-observer.mjs:61:10)
+      at assertEh00CorruptedExampleStillDetectable (file:///workspace/test/fixtures/editor/eh00-observer.mjs:95:3)
+      at TestContext.<anonymous> (file:///workspace/test/module/editor/history.test.mjs:104:3)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.start (node:internal/test_runner/test:944:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { code: 'ERR_ASSERTION' },
+    operator: 'throws',
+    diff: 'simple'
+  }
+упало тест-кейсов: 1
+test-controls exit=1
+Sat Dec 26 21:31:59 UTC 2026
+----- cases -----
+Sat Dec 26 21:31:59 UTC 2026
+✖ EH-00 (2.527917ms)
+✖ EH-01 (0.374125ms)
+✖ EH-02 (0.8505ms)
+✖ EH-03 (0.162792ms)
+✖ EH-04 (0.25375ms)
+✖ EH-05 (0.156708ms)
+✖ EH-06 (0.23025ms)
+✖ EH-07 (0.255875ms)
+✖ EH-08 (0.482792ms)
+✖ EH-09 (0.725875ms)
+✖ EH-10 (0.254208ms)
+✖ EH-11 (0.141084ms)
+✖ EH-12 (0.1355ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 0
+ℹ fail 13
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 49.203209
+
+✖ failing tests:
+
+test at test/module/editor/history.test.mjs:102:1
+✖ EH-00 (2.527917ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at assertEh00SelectionDirectionSensitive (file:///workspace/test/fixtures/editor/eh00-observer.mjs:61:10)
+      at assertEh00CorruptedExampleStillDetectable (file:///workspace/test/fixtures/editor/eh00-observer.mjs:95:3)
+      at TestContext.<anonymous> (file:///workspace/test/module/editor/history.test.mjs:104:3)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.start (node:internal/test_runner/test:944:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { code: 'ERR_ASSERTION' },
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at test/module/editor/history.test.mjs:149:1
+✖ EH-01 (0.374125ms)
+  AssertionError [ERR_ASSERTION]: публичный вход src/project/index.js отсутствует — нужен Project из 0034
+      at loadProjectModule (file:///workspace/test/fixtures/editor/history-helpers.mjs:61:10)
+      at openEditorWithBaseF (file:///workspace/test/module/editor/history.test.mjs:43:28)
+      at TestContext.<anonymous> (file:///workspace/test/module/editor/history.test.mjs:150:38)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/module/editor/history.test.mjs:180:1
+✖ EH-02 (0.8505ms)
+  AssertionError [ERR_ASSERTION]: публичный вход src/project/index.js отсутствует — нужен Project из 0034
+      at loadProjectModule (file:///workspace/test/fixtures/editor/history-helpers.mjs:61:10)
+      at openEditorWithBaseF (file:///workspace/test/module/editor/history.test.mjs:43:28)
+      at TestContext.<anonymous> (file:///workspace/test/module/editor/history.test.mjs:181:38)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/module/editor/history.test.mjs:203:1
+✖ EH-03 (0.162792ms)
+  AssertionError [ERR_ASSERTION]: публичный вход src/project/index.js отсутствует — нужен Project из 0034
+      at loadProjectModule (file:///workspace/test/fixtures/editor/history-helpers.mjs:61:10)
+      at openEditorWithBaseF (file:///workspace/test/module/editor/history.test.mjs:43:28)
+      at TestContext.<anonymous> (file:///workspace/test/module/editor/history.test.mjs:204:38)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/module/editor/history.test.mjs:224:1
+✖ EH-04 (0.25375ms)
+  AssertionError [ERR_ASSERTION]: публичный вход src/project/index.js отсутствует — нужен Project из 0034
+      at loadProjectModule (file:///workspace/test/fixtures/editor/history-helpers.mjs:61:10)
+      at openEditorWithBaseF (file:///workspace/test/module/editor/history.test.mjs:43:28)
+      at TestContext.<anonymous> (file:///workspace/test/module/editor/history.test.mjs:225:38)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/module/editor/history.test.mjs:253:1
+✖ EH-05 (0.156708ms)
+  AssertionError [ERR_ASSERTION]: публичный вход src/project/index.js отсутствует — нужен Project из 0034
+      at loadProjectModule (file:///workspace/test/fixtures/editor/history-helpers.mjs:61:10)
+      at openEditorWithBaseF (file:///workspace/test/module/editor/history.test.mjs:43:28)
+      at TestContext.<anonymous> (file:///workspace/test/module/editor/history.test.mjs:254:38)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/module/editor/history.test.mjs:287:1
+✖ EH-06 (0.23025ms)
+  AssertionError [ERR_ASSERTION]: публичный вход src/project/index.js отсутствует — нужен Project из 0034
+      at loadProjectModule (file:///workspace/test/fixtures/editor/history-helpers.mjs:61:10)
+      at openEditorWithBaseF (file:///workspace/test/module/editor/history.test.mjs:43:28)
+      at TestContext.<anonymous> (file:///workspace/test/module/editor/history.test.mjs:288:38)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/module/editor/history.test.mjs:318:1
+✖ EH-07 (0.255875ms)
+  AssertionError [ERR_ASSERTION]: публичный вход src/project/index.js отсутствует — нужен Project из 0034
+      at loadProjectModule (file:///workspace/test/fixtures/editor/history-helpers.mjs:61:10)
+      at openEditorWithBaseF (file:///workspace/test/module/editor/history.test.mjs:43:28)
+      at TestContext.<anonymous> (file:///workspace/test/module/editor/history.test.mjs:319:38)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/module/editor/history.test.mjs:356:1
+✖ EH-08 (0.482792ms)
+  AssertionError [ERR_ASSERTION]: публичный вход src/project/index.js отсутствует — нужен Project из 0034
+      at loadProjectModule (file:///workspace/test/fixtures/editor/history-helpers.mjs:61:10)
+      at openEditorWithBaseF (file:///workspace/test/module/editor/history.test.mjs:43:28)
+      at TestContext.<anonymous> (file:///workspace/test/module/editor/history.test.mjs:357:38)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/module/editor/history.test.mjs:376:1
+✖ EH-09 (0.725875ms)
+  AssertionError [ERR_ASSERTION]: публичный вход src/project/index.js отсутствует — нужен Project из 0034
+      at loadProjectModule (file:///workspace/test/fixtures/editor/history-helpers.mjs:61:10)
+      at openEditorWithBaseF (file:///workspace/test/module/editor/history.test.mjs:43:28)
+      at runLimitCase (file:///workspace/test/module/editor/history.test.mjs:378:40)
+      at TestContext.<anonymous> (file:///workspace/test/module/editor/history.test.mjs:402:9)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/module/editor/history.test.mjs:413:1
+✖ EH-10 (0.254208ms)
+  AssertionError [ERR_ASSERTION]: публичный вход src/project/index.js отсутствует — нужен Project из 0034
+      at loadProjectModule (file:///workspace/test/fixtures/editor/history-helpers.mjs:61:10)
+      at openEditorWithBaseF (file:///workspace/test/module/editor/history.test.mjs:43:28)
+      at TestContext.<anonymous> (file:///workspace/test/module/editor/history.test.mjs:414:38)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/module/editor/history.test.mjs:458:1
+✖ EH-11 (0.141084ms)
+  AssertionError [ERR_ASSERTION]: публичный вход src/project/index.js отсутствует — нужен Project из 0034
+      at loadProjectModule (file:///workspace/test/fixtures/editor/history-helpers.mjs:61:10)
+      at openEditorWithBaseF (file:///workspace/test/module/editor/history.test.mjs:43:28)
+      at TestContext.<anonymous> (file:///workspace/test/module/editor/history.test.mjs:459:23)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/module/editor/history.test.mjs:482:1
+✖ EH-12 (0.1355ms)
+  AssertionError [ERR_ASSERTION]: публичный вход src/project/index.js отсутствует — нужен Project из 0034
+      at loadProjectModule (file:///workspace/test/fixtures/editor/history-helpers.mjs:61:10)
+      at openEditorWithBaseF (file:///workspace/test/module/editor/history.test.mjs:43:28)
+      at TestContext.<anonymous> (file:///workspace/test/module/editor/history.test.mjs:483:38)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+упало тест-кейсов: 13
+cases exit=1
+Sat Dec 26 21:31:59 UTC 2026
+----- architecture -----
+Sat Dec 26 21:31:59 UTC 2026
+✔ продуктовый архитектурный граф отсутствует — NOT_APPLICABLE (1.720083ms)
+✔ ARC-01.02 — Widget→Workspace, транзитивный реэкспорт, запрещённый и разрешённый import() (3.703375ms)
+✔ TC-07 — продуктовый граф без политики V2 даёт FAIL (0.959625ms)
+✔ TC-08 — снятый режим pilot даёт отказ без чтения удалённых страниц (0.163292ms)
+✔ TC-09 — overlayFiles обнаруживает запрещённую зависимость в корректном образце (2.2215ms)
+✔ ARC-01.03 — цикл импортов на изолированном образце (0.525625ms)
+✔ CA-01 (11.088584ms)
+✔ CA-02 (3.918583ms)
+✔ CA-03 (2.936541ms)
+✔ CA-04 (3.413333ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 70.639083
+architecture exit=0
+Sat Dec 26 21:32:00 UTC 2026
+----- registry -----
+Sat Dec 26 21:32:00 UTC 2026
+RUN-F4 child journal
+test/unit/architecture.test.mjs	продуктовый архитектурный граф отсутствует — NOT_APPLICABLE	pass
+test/unit/architecture.test.mjs	ARC-01.02 — Widget→Workspace, транзитивный реэкспорт, запрещённый и разрешённый import()	pass
+test/unit/architecture.test.mjs	TC-07 — продуктовый граф без политики V2 даёт FAIL	pass
+test/unit/architecture.test.mjs	TC-08 — снятый режим pilot даёт отказ без чтения удалённых страниц	pass
+test/unit/architecture.test.mjs	TC-09 — overlayFiles обнаруживает запрещённую зависимость в корректном образце	pass
+test/unit/architecture.test.mjs	ARC-01.03 — цикл импортов на изолированном образце	pass
+test/unit/architecture.test.mjs	CA-01	pass
+test/unit/architecture.test.mjs	CA-02	pass
+test/unit/architecture.test.mjs	CA-03	pass
+test/unit/architecture.test.mjs	CA-04	pass
+test/unit/smoke.test.mjs	smoke-модуль возвращает маркер	pass
+test/unit/smoke.test.mjs	статические страницы не требуют Node, Playwright и прикладного сервера	pass
+ℹ tests 12
+ℹ pass 12
+ℹ fail 0
+✔ RUN-F4 — полный набор без фикстур (244.098666ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 299.208292
+registry exit=0
+Sat Dec 26 21:32:00 UTC 2026
+exit 0

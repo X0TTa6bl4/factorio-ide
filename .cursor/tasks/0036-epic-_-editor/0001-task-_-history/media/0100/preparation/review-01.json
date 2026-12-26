@@ -1,0 +1,34 @@
+{
+  "id": "0036/0001/0100",
+  "stage": "tests",
+  "verdict": "FAIL",
+  "open": [
+    "R01",
+    "R02",
+    "R03",
+    "R04",
+    "R05",
+    "R06",
+    "R07",
+    "R08",
+    "R09"
+  ],
+  "resolved": [],
+  "summary": "Сверяю журнал `02-tests.log`, хеши входов и правила независимого ревью, затем запущу нового ревьюера Grok 4.7 High только по доступной части TESTS.FAIL\n\nОфициальный TESTS PASS не ставится: обязательные входы Project/Editor на базе `8e6bc5e3` отсутствуют, `test-controls` EH-00 не прошёл. BLOCKED по этим входам отказом качества не считается.\n\n**0036/0001/0100** · изолированная подготовка STRICT TESTS · ревью 01  \nИсполнитель: Composer 2.5 Standard, `b248ae6c-d6ef-4856-b75a-265167ab11a2`  \nРевьюер: Grok 4.7 High, `138d688c-5442-415e-9129-012a15ffff1d`  \nМодели: исполнитель Composer 2.5 Standard; ревьюер Grok 4.7 High  \n\n**open:** R01, R02, R03, R04, R05, R06, R07, R08, R09  \n**resolved:** []\n\nАктуальный журнал: `.cursor/tasks/0036-epic-_-editor/0001-task-_-history/media/0100/preparation/logs/02-tests.log`. Хеши файлов накладки в журнале совпали со списком владельца. `logs/01-tests.log` исторический, хеши файлов другие. Пересчёт SHA-256 самих журналов в этой среде не выполнялся: команды хеширования были отклонены.\n\n## Открытые проверки и зависимости (не отказ)\n\n- На базе нет `src/project/index.js` и `src/editor/index.js`.\n- Полный EH-00 требует настоящий `apply` из 0034/0002; локальная подмена `apply` в накладке не используется.\n- Регрессия `document.test.mjs`, `text.test.mjs`, `tree.test.mjs` на базе отсутствует и в `02-tests.log` не исполнялась.\n- EH-00 и cases EH-00…EH-12 красные из‑за отсутствия Project.\n- EG-01 на политике базы даёт ожидаемый RED: политика знает только `src/catalog` и `src/engine`.\n- registry/RUN-F4 красный из‑за EG-01.\n- Для будущего GREEN EG-01 нужны политики Editor и модулей песочницы.\n- Новая D после решения Project в этом шаге недоступна; EH-12 проверяет иную D.\n\nПо журналу `02-tests.log`: omission RUN-F4 поймал отсутствие нового пути; EH-00 упал на отсутствии Project после локального контроля; cases 13/13 RED на отсутствии Project; architecture 10 PASS + EG-01 FAIL; registry FAIL из‑за EG-01.\n\n## Сводка независимого ревью\n\nПроверена только накладка `.cursor/tasks/0036-epic-_-editor/0001-task-_-history/media/0100/preparation/` против базы `8e6bc5e3`. В доступной части есть 13 имён EH-00…EH-12, независимые обратные правки EH-03, обмен через Result, разворот дескриптора из Result, явная загрузка настоящего Project, `not-ready` после detach в EH-10, различение `stale` в EH-12, добавление только пути history в RUN-F4, целевой PASS EG-01 с честным падением на старой политике.\n\nОбязательные дефекты качества:\n\n**R01.** `history.test.mjs:125`. После появления Project EH-00 дойдёт до сверки групп undo. Ожидание: контроль выполняется. Факт: `EH03_UNDO_GROUP_ORDER` используется без импорта, будет `ReferenceError`. Сейчас скрыто отказом Project.\n\n**R02.** `history.test.mjs:105-109`, `history-helpers.mjs:84-89`. EH-00 вызывает `project.apply({ ...scope, operationId, change })`, где `scope` содержит `projectRevision`. Ожидание: `apply(Scope & {operationId, change})`, Scope = `{projectId, sessionId}`; лишнее поле — `invalid-input`. Факт: в запрос передаётся R. Будущий GREEN с закрытым `apply` недостижим.\n\n**R03.** `history.test.mjs:112-121`. После успешного `apply` повторный `read` идёт со старой R открытия. Ожидание: читать текущую R; иная ревизия — `stale`. Факт: `projectRevision` после `apply` не обновляется. Даже при живом `apply` EH-00 упрётся в `stale`.\n\n**R04.** `history-helpers.mjs:175-182`, `history.test.mjs:498-501`. `createEditor({ scope })` получает R с `projectRevision`. Ожидание: закрытый Scope `{projectId, sessionId}`. Факт: лишнее поле во всех EH-01…EH-12 и в проверке плохого `historyLimit`. Корректный Editor ответит `invalid-input`; проверка `historyLimit` может ложно пройти из‑за лишнего поля.\n\n**R05.** `history-helpers.mjs:186-190`, `history.test.mjs:155`. EH-01 должен вызвать `attach` без View. Факт: помощник всегда передаёт `ZERO_VIEW`. Кейс не воспроизводит пропуск View.\n\n**R06.** `history.test.mjs:610-626`. EH-12 после подделки применяет настоящий undo один раз и проверяет только текст `A😀BC`. Ожидание: настоящий ответ применим один раз; сверяются ответ, текст, D, localSeq и View. Факт: повторное применение той же подготовки не проверяется, localSeq/D/View после успеха не сверяются.\n\n**R07.** `history.test.mjs:187-198`. EH-02 передаёт неполные View `{anchor:2}`, `{head:-1}`, `{anchor:6}`, `{head:1.5}`, `{head:\"x\"}`. Ожидание: по одному передать `2, −1, 6`, дробь, строку и получить `invalid-input` именно из‑за этого значения. Факт: отказ может быть из‑за отсутствующих ключей.\n\n**R08.** `history.test.mjs:309-338`. EH-06 вставляет `b` вместе с `scrollTop:7`. Ожидание: перед `b` меняется только `scrollTop`, без смены позиции. Факт: отдельного `setView` только прокрутки нет.\n\n**R09.** `history.test.mjs:505-527`. EH-10 сразу держит три attach и делает undo на `s2.configuration`. Ожидание: переключить документы, вернуть только второй и снять там одно действие. Факт: переключения и возврата «только второго» нет.\n\nEG-01 RED на базе сам по себе дефектом не считался. Контроль reverse/selection/order в EH-00 в журнале 02 успел выполниться локально до отказа Project и не заменяет настоящий `apply`.\n\nФайлы, git и общее дерево не менялись. Docker, Node и исправления не запускались. Останавливаюсь до вашего сигнала.",
+  "executor": "b248ae6c-d6ef-4856-b75a-265167ab11a2",
+  "reviewer": "138d688c-5442-415e-9129-012a15ffff1d",
+  "model": "grok-4.7-high",
+  "orchestrator": "a51e2a8a-0eb3-40c8-8c0a-fc0af2ac46b8",
+  "scope": "Изолированная подготовка 0100 и тестов 0001 до общей интеграции. Результат относится только к доступной части. Полная приёмка после подключения реальных зависимостей и повторного прогона, в том числе test-controls",
+  "base": "8e6bc5e39936fc4b20150951fee6134fba38067e",
+  "inputs": [
+    "53b8757044186eb0e7fe92fc30411928dcee88924d86bc2d7f09918caba60929  logs/01-tests.log",
+    "87d15ec82250a63a37e57e2d2823b18f002b6ebd419d7cade3ed9e3ad67c4310  logs/02-tests.log",
+    "9a9d150dd3cf14ca8483e6016d8ab19d5e8e4a59ee4e472fde55e5414f7fdb9b  test/fixtures/editor/eh00-observer.mjs",
+    "d34904009d9e6e1324f243e67eb36bd3e24dfddab8718b175f7b9c23c708ee59  test/fixtures/editor/history-expectations.mjs",
+    "c52ddf4c6de89242d13db01fcd4752452470469130f3181eb3ccbcc47935769e  test/fixtures/editor/history-helpers.mjs",
+    "253437e26fb5bdc2db385e1422903de6314501752cee9e4e280536457d8326bc  test/fixtures/runner-acceptance/expected-cleaned-suite.mjs",
+    "1650610bff45b9878ed7150890523b2a86892a1917247d93a60210b9a598089b  test/module/editor/history.test.mjs",
+    "7f1b7d2eea6ca01cad2fb95f048e643e7b9621309f4c1afc313a7b0bb6b5ce51  test/unit/architecture.test.mjs"
+  ]
+}
