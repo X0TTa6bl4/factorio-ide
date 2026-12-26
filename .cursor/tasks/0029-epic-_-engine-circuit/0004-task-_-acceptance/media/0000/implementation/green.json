@@ -1,0 +1,61 @@
+{
+  "id": "0029/0004",
+  "revision": "5d391c04f04743fa6e4b224b7e8e5be677e7459e17c5e7c134353fa1d81dcc2c",
+  "results": [
+    {
+      "id": "suite",
+      "exit": 0,
+      "tests": 115,
+      "passed": 115,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "log": "acceptance-suite.log",
+      "sha256": "40b90197a2c279b639e01f0a421866094f3a438232200ee96dcad9668642c2d8"
+    },
+    {
+      "id": "architecture",
+      "exit": 0,
+      "tests": 10,
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "log": "acceptance-architecture.log",
+      "sha256": "f79a69e44ea9e587d8317b55b5c7bcd1529c4c574bfd21f2d01dc51e8c3ecbc4"
+    },
+    {
+      "id": "registry",
+      "exit": 0,
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "log": "acceptance-registry.log",
+      "sha256": "357d28150e48e4ebcd6ac769a3a20f69a9f6986ffb48d823dc13d7d6742764ca"
+    },
+    {
+      "id": "full",
+      "exit": 0,
+      "tests": 204,
+      "passed": 204,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "log": "acceptance-full.log",
+      "sha256": "8e03279769ed17da44e380104771e91da4b947518734b446044baade0184471a"
+    },
+    {
+      "id": "audit",
+      "exit": 0,
+      "tests": 4,
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "log": "acceptance-audit.log",
+      "sha256": "fcfe5273eb1c576b76d2a5ea5693e722beaa2cb7dc9dd08451a8acc3d85d2922"
+    }
+  ]
+}

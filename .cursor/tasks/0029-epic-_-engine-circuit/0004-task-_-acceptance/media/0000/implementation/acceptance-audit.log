@@ -1,0 +1,473 @@
+$ Ручная проверка A1–A4. Входы, команды и наблюдения
+Задача 0029/0004, версия 5d391c04f04743fa6e4b224b7e8e5be677e7459e17c5e7c134353fa1d81dcc2c
+Проверено через workflow.py context и check на одном дереве
+[
+  {
+    "id": "0029/0001",
+    "revision": "4eb98db9849814768de0b42ef907b4e71b8482195779347cada22747b2a32022",
+    "testsRevision": "ee8fc99a9799f544e0605cea0ac1bd64ed623e7a51cd25dea6c629ed5f29916f",
+    "greenSha256": "dce7632091b88bca11de1def109a756ffa4b8f65b9e67035f3c4a17cecff6891",
+    "verdict": "PASS",
+    "check": "ok"
+  },
+  {
+    "id": "0029/0002",
+    "revision": "960ebac5507436956b7774a7b7ae7a272d5fb8a4b1455376bc78207e306ff57c",
+    "testsRevision": "afab9b4c8e664d7b747cbb8e3e3e6cda901beed4c520b2d32ffb443ceeb23f45",
+    "greenSha256": "3e7ae3f123534c122de8173339f36d2c1e31119f00a02e99f11711ff1c870aed",
+    "verdict": "PASS",
+    "check": "ok"
+  },
+  {
+    "id": "0029/0003",
+    "revision": "5be91aecaec851229e39aa6dd6564113f2dbd8f37759fcbde55a277225d3a036",
+    "testsRevision": "c5507490fab916153080268cb4d75d2b993debc1daaeda96f681d0e9cfb67634",
+    "greenSha256": "0488cfa5a25304a3f654b798eb379c6e215651e9fce09f7867d98a8a4a5c2157",
+    "verdict": "PASS",
+    "check": "ok"
+  }
+]
+Коммит, дерево src, импорты и независимая выборка полного прогона (RUN-F4)
+fe3f3939975fb97ef1880ae8feba70ba76f0b3a6
+src/catalog/channels.js
+src/catalog/index.js
+src/catalog/profile.js
+src/engine/circuit.js
+src/engine/index.js
+src/engine/networks.js
+src/engine/simulation.js
+src/engine/networks.js:import { getCircuitData } from "./circuit.js";
+src/engine/index.js:import { prepareCircuit } from "./circuit.js";
+src/engine/index.js:import { createSimulation } from "./simulation.js";
+src/engine/simulation.js:import { getNetworkRun, initialize } from "./networks.js";
+src/catalog/channels.js:import { catalogPrivateData } from "./profile.js";
+src/catalog/index.js:import { catalogPrivateData, openProfile } from "./profile.js";
+src/catalog/index.js:import { channels } from "./channels.js";
+/** Независимый перечень обычных тестов после очистки этапа 9. Не читает реестр раннера. */
+
+export const EXPECTED_UNIT_TESTS = [
+  "test/unit/architecture.test.mjs",
+  "test/unit/coverage-sample.test.mjs",
+  "test/unit/editor/editor-line-viewport.test.mjs",
+  "test/unit/editor/visible-viewport.test.mjs",
+  "test/unit/runner-execution.test.mjs",
+  "test/unit/runner-selection.test.mjs",
+  "test/unit/server.test.mjs",
+  "test/unit/signal-catalog/chooser-review.test.mjs",
+  "test/unit/signal-catalog/contract.test.mjs",
+  "test/unit/signal-catalog/errors.test.mjs",
+  "test/unit/signal-catalog/format.test.mjs",
+  "test/unit/signal-catalog/runtime-evidence.test.mjs",
+  "test/unit/signal-catalog/snapshot.test.mjs",
+  "test/unit/smoke.test.mjs",
+  "test/unit/test-plan.test.mjs",
+  "test/unit/test-select.test.mjs",
+];
+
+export const EXPECTED_MODULE_TESTS = [
+  "test/module/catalog/channels.test.mjs",
+  "test/module/catalog/profile.test.mjs",
+  "test/module/engine/circuit.test.mjs",
+  "test/module/engine/networks.test.mjs",
+];
+
+export const EXPECTED_CONTRACT_TESTS = [
+  "test/contract/catalog/search.test.mjs",
+  "test/contract/engine/simulation.test.mjs",
+];
+
+export const EXPECTED_INTEGRATION_TESTS = [
+  "test/integration/runner-acceptance.test.mjs",
+  "test/integration/runner-browser.test.mjs",
+  "test/integration/runner-cli.test.mjs",
+];
+
+export const EXPECTED_BROWSER_TESTS = [
+  "test/browser/smoke.test.mjs",
+];
+
+export const EXPECTED_CLEANED_SUITE = [
+  ...EXPECTED_UNIT_TESTS,
+  ...EXPECTED_MODULE_TESTS,
+  ...EXPECTED_CONTRACT_TESTS,
+  ...EXPECTED_INTEGRATION_TESTS,
+  ...EXPECTED_BROWSER_TESTS,
+].sort((a, b) => a.localeCompare(b, "en"));
+
+Фактические входы (путь, Git blob)
+data/evidence/constant-combinator-review-2026-11-18/README.md 495d92da80d11e40e842dca3b3c5e169838e1ccc
+data/evidence/constant-combinator-review-2026-11-18/diff.json e0b6d01c1491c9cc3fb04f01cc71fb3292b03986
+data/evidence/constant-combinator-review-2026-11-18/returned.blueprint.json 1e76e914cf5ff52e9fce9c1e2c2a6d3cb9a190d7
+data/evidence/constant-combinator-review-2026-11-18/returned.blueprint.txt ef9e673b0bc6b50b7a23904a08ddbd10402bea39
+data/evidence/constant-combinator-review-2026-11-18/review.json fcabad41332aa3ab233861f7896078cea4ba9793
+data/evidence/runtime-2.1.24-2026-11-18/README.md b1e32b9f96f58147cdc71e6d1db664c9b4a65841
+data/evidence/runtime-2.1.24-2026-11-18/base.json 401ad29fe6d6fcaef0b7e6cf5daac7040e4aa990
+data/evidence/runtime-2.1.24-2026-11-18/manifest.json f9eb747d94b8785b023fd1e0e7f332047ac93e9d
+data/evidence/runtime-2.1.24-2026-11-18/space-age.json b446a37b24e67c525efc8765eeab8f8d02a7c0bb
+data/factorio/2.1.24/README.md b80255d80290372534ab8e6fa978fb2a790f6b61
+data/factorio/2.1.24/base/asteroid-chunks.json 339d29840bccf70150ac182081bb2a598ce0b5cf
+data/factorio/2.1.24/base/entities.json 138b0b999b1c873666712e0a7140759f4b27f681
+data/factorio/2.1.24/base/fluids.json 18ebac69d5c2fdd8e8985849230dcca70b3edbf9
+data/factorio/2.1.24/base/groups.json 650fbb2bdad5530274716f4460ffbcf15b3952af
+data/factorio/2.1.24/base/items.json 87f970ef3ab98a77a7196f65491ed175fd34cd2c
+data/factorio/2.1.24/base/qualities.json 2eae62c9d476e4ef34e5c71b77817dfb3d3c5865
+data/factorio/2.1.24/base/recipes.json 51e4215f0b9522114180251d606a763f8e133512
+data/factorio/2.1.24/base/space-locations.json da0f710411a26cae886cc3cf602813246bf9e2a1
+data/factorio/2.1.24/base/virtual-signals.json 1530e4cac3debd3239a7c8bf86bf44846cf96058
+data/factorio/2.1.24/manifest.json a0d64db83841ed2f03717de8f319ec5d7f463378
+data/factorio/2.1.24/space-age/asteroid-chunks.json c4eaf4d75f764b1158dd42708ed8a2860cf04730
+data/factorio/2.1.24/space-age/entities.json 1c5bde4f5c40397b879d79229aa842a1340f52cc
+data/factorio/2.1.24/space-age/fluids.json aeda121ff30cf2c8751af13885e4e836a9631664
+data/factorio/2.1.24/space-age/groups.json 4c4ba57f6313eb566ef67acb2062d41d11cedf8c
+data/factorio/2.1.24/space-age/items.json f1f453f684238f9f6a919be1d1b6f16d4a73aac9
+data/factorio/2.1.24/space-age/qualities.json e6409a8493bbc4e8b9e70dd4052af4abd8ef43f3
+data/factorio/2.1.24/space-age/recipes.json 5ff28895074a3c7488b2436b30c96ce513023e3e
+data/factorio/2.1.24/space-age/space-locations.json 1caa25bb0d2dfd9afc6fac9553757bf3f5707cd0
+data/factorio/2.1.24/space-age/virtual-signals.json 8479a589b6ec84698a0f7aae7741be59cf6df9a7
+data/factorio/2.1.24/special-signals.json c3fd95e9d1158898dd4d0527923a3d922c66690b
+data/signal-catalog/2.1.24/base-paths.json e3cf1ef88eda3c55fc9abf1f4906e04d2491b747
+data/signal-catalog/2.1.24/base-qualities.json 3df0e33a80ee85e24086ad2df963982ab92a4578
+data/signal-catalog/2.1.24/base.json c7a6b4e0d214d3184246cd079480bdb6d3614929
+data/signal-catalog/2.1.24/collisions.json 28c01881c1933f6b78e29c797250f547a8335324
+data/signal-catalog/2.1.24/coverage.json 871beecba54438ebfc676adb4c40061dbd9067bb
+data/signal-catalog/2.1.24/manifest.json f85c55d80715ee905a5470b41c83ca1538fd7ac4
+data/signal-catalog/2.1.24/profile-diff.json 6482ba948a3b0063809f3d435c8b9c71b30a4b6f
+data/signal-catalog/2.1.24/review.md d68966b2d5e1111b46d252da59e8e87d7bd60fae
+data/signal-catalog/2.1.24/space-age-paths.json 5609aa8f95a7297fb700dd1a4cb27106b1c65e6d
+data/signal-catalog/2.1.24/space-age-qualities.json 2e2465dd3f67eddf2cef0d946b3ce72eb0674c52
+data/signal-catalog/2.1.24/space-age.json 0f53a946b9dec83c095da935faea25d06d55840b
+data/signal-catalog/2.1.24/version-diff.json 18f6fdf71d30a53c17e00152b9dfd8bc22ee969b
+dev/Dockerfile 359ca0f4141daf1b4be54e365ddb597fef83beb4
+dev/architecture-import-boundaries.mjs d1fd59bdffdc69b7281e9c6f7dd1be3bcc3c8714
+dev/check-coverage.mjs 3a84562f1cf57f134d45aba5b532623ca79c16aa
+dev/commands.mjs 8d8b5168416cc884a05c49b7ff8cac7c7082734e
+dev/f-logic 45c053fd76bdd5b61b42dfd446d1957665a4f13a
+dev/package-lock.json 53bdd167e73843efd45207230904b4fe9b517649
+dev/package.json 8d839559bd7d108da6063a4d2e7b7e1053c20fee
+dev/runner-acceptance.mjs f52c08ec644bdb0c278e371a40632ba7e64c92db
+dev/runner-cli.mjs 03c48ef33558a8d87ea2db07bf9229cffcb24531
+dev/runner-selection.mjs 81eeeeffd41a343bcd178672a7eb7e1a5d9a5727
+dev/runner-test-registry.mjs 54c6bf85920af2592894481f31d260ecab4879fe
+dev/test-execution-reporter.mjs f7dc02f991a5fb16196c1f3429de160c84fc1dff
+dev/test-execution.mjs 0bedc4bfaa4fa07c652fefa401d69037cf4fb7fb
+src/catalog/channels.js 22a23c9e46ce72f067981434663a6c1a37b465d2
+src/catalog/index.js 2ec510044a14daa2730e70d0343bf3b1822dfd5e
+src/catalog/profile.js 357f4049e2b50ec7866764b0d67cf76999a7856e
+src/engine/circuit.js 2bdba625bc0f78c0f6841dc9f5d6328f83238022
+src/engine/index.js decbe9cf018918c6daf595218b6d726412b28834
+src/engine/networks.js d1c03c479321d1073f2f73d221091f208e8809fd
+src/engine/simulation.js 7b802fe0da3e33d7d56d3c6336b51e32307d3f46
+test/browser/playwright-test-setup.mjs 6ae31382ddfd2494581eefa49bc6a5edcf9da319
+test/contract/catalog/search.test.mjs 2f8d9d80bf5f9147f990f462327ba53a2c249342
+test/contract/engine/simulation.test.mjs 4fc592e400d75c69e18492c16338848c72566714
+test/fixtures/architecture/expected.mjs 52e3b070f6635afa7d5512028fddb53b64541fec
+test/fixtures/architecture/samples/allowed-dynamic/locales/ru.mjs 441312ffdf8066ed977d950822ef66a61c1bca88
+test/fixtures/architecture/samples/allowed-dynamic/widget/public.mjs 96aa68441f1332af23f36737bfef50601f207cbd
+test/fixtures/architecture/samples/forbidden-dynamic/widget/public.mjs 565360607c826bf05f4643ea6b2104b511c5ad02
+test/fixtures/architecture/samples/forbidden-dynamic/workspace/app.mjs b15ec439f9f1080343cb83f05f78be02e841d840
+test/fixtures/architecture/samples/import-cycle/module-a.mjs 12915ea09bc57050ebcef915cb253649c57ec594
+test/fixtures/architecture/samples/import-cycle/module-b.mjs c0478e454451e7b28fb89db6d087ed014ff392bf
+test/fixtures/architecture/samples/pilot-clean/widget/stub.mjs aae44bb44511e9d04173e165019d0f0a9be90868
+test/fixtures/architecture/samples/transitive-reexport/shim/facade.mjs 2192172efcb1e41cc5c102212e8deb938491779d
+test/fixtures/architecture/samples/transitive-reexport/widget/public.mjs f50dfe844c1d10f719fe17014a91496f6fae24c9
+test/fixtures/architecture/samples/transitive-reexport/workspace/app.mjs b41190c2608e64410f5d589eceb6a7c1d0a67fce
+test/fixtures/architecture/samples/widget-workspace/widget/public.mjs 616be4a94b084307c2ea58cf0d433755ae93710c
+test/fixtures/architecture/samples/widget-workspace/workspace/app.mjs 3b8282e4ee4420885a8873ea215518a97e8c3399
+test/fixtures/runner-acceptance/baseline/discovery-alignment.mjs 05c6ade6794ad6c698b3dff33ed9b643c960db50
+test/fixtures/runner-acceptance/baseline/discovery-executable.json 680d70890edb54fc48ce1abe66b619c3c6108649
+test/fixtures/runner-acceptance/baseline/discovery-registry-isolated-snapshot.json 8aa20cc8c54068bffd09a0904bc304b1645f5bd3
+test/fixtures/runner-acceptance/constants.mjs 4683e756513ef70734b7e0bca34554b6372aef81
+test/fixtures/runner-acceptance/discovery-control.mjs 3b70f64e2a9088ce294d101bbe353099a8714019
+test/fixtures/runner-acceptance/discovery-input.mjs 3bcb9f40d6434ae3930c92226f8c0f944a1007aa
+test/fixtures/runner-acceptance/e2e-discovery.mjs 2d89c490c33dc6193b26c6edc33364d623d0afd7
+test/fixtures/runner-acceptance/expected-cleaned-suite.mjs 0b6bfba1a596c02ce47976687c24d6771fb640c8
+test/fixtures/runner-acceptance/guard-control.mjs 75edd0c046135fd93fc7712961299a8a4078a0ed
+test/fixtures/runner-acceptance/guard-input.mjs 5badafd8c9d5afc1ae7961e5b6ccfcf5aa4acaed
+test/fixtures/runner-acceptance/planning-tree/test/contract/planning-contract.test.mjs ba51a8852d924b32e45c598c7922259cf31e1e38
+test/fixtures/runner-acceptance/planning-tree/test/module/planning-module.test.mjs d6213f4ddc9453ab1068c1630d1ac8f6d85d8864
+test/fixtures/runner-acceptance/planning-tree/test/unit/planning-unit.test.mjs 152bfca1b32380b82b10cde465451034ad217dd7
+test/fixtures/runner-acceptance/planning-tree/test/viewmodel/planning-viewmodel.test.mjs f5742b60842f31e562cd91bd466d14a184994d5e
+test/fixtures/runner-acceptance/suite-planning-control.mjs 1f9eb40eda00a47233fa4eac01d15c7694cd98d1
+test/fixtures/runner-acceptance/suite-planning-plan-fixtures.mjs 156c5d7acb2bb8a3d86d7a34f27ba4b3e35dc73b
+test/fixtures/runner-acceptance/suite-planning.mjs 903324e7540ca8c37096633b3e3adcaa706a2c58
+test/fixtures/runner-acceptance/tiny-suite-journal.mjs f0338428e57ea77c7475ad3b005211ff34491d8f
+test/fixtures/runner-selection/producer.mjs a7e9901cc8f53324eca3eaa927a3674c93635362
+test/fixtures/runner-selection/project-dependency-fixtures.mjs 4e41337c0816e8c30edc24c359e46b181e96b326
+test/fixtures/runner-selection/registry-fixtures.mjs 19d4cebff9807091fe9d4569315ff192910188e9
+test/fixtures/runner-selection/shared.mjs c3a59f35db5eb13fe788c21542c4d4f0e09f5ebf
+test/fixtures/runner-selection/unit-u.test.mjs 62432e42a15e32f5a3a2675d85544665253c3729
+test/fixtures/runner-selection/unregistered.test.mjs 675ee222fbf59cd81655e67c167d31adf80525fa
+test/integration/runner-acceptance.test.mjs 72cba54a519f1705187d41d5960885f36ff6f6da
+test/module/catalog/channels.test.mjs fe931178a6fccce1128edfb27d22b7e1e8c25753
+test/module/catalog/profile.test.mjs 5e7fcdd1e8039fbe768d1348984d4a012dfe9865
+test/module/engine/circuit.test.mjs bb26b5d92b51346ed4791ae6df4a9341048467aa
+test/module/engine/networks.test.mjs caa86f83c8805e4fb0eae14e1dce8e35934d26df
+test/unit/architecture.test.mjs 97370bcbbe6751472d35ceb76a4c9c6f170903b3
+test/unit/signal-catalog/chooser-review.test.mjs 865bd60ad6a462dcb0b118eb6461e6eb88f7ff6c
+test/unit/signal-catalog/contract.test.mjs 769099ce37bc5be880829b3342860b2e2fff24ad
+test/unit/signal-catalog/errors.test.mjs ecd2722776807cb8987e6b1ab82d92f8e1903372
+test/unit/signal-catalog/format.test.mjs e1ea3de419b3eb59d99a9ce9fe93e6c928a96882
+test/unit/signal-catalog/runtime-evidence.test.mjs c93853e4cef14c1f1c3f3fc9086309aadb586f28
+test/unit/signal-catalog/snapshot.test.mjs 39653da3a30a7b54bd6a7b4aabc51e13deaafb60
+test/unit/signal-catalog/support.mjs 4e8a38200acc49703612a12348dbbb616348412d
+test/unit/smoke.test.mjs 7fe42831702b9e647cec0c75fc1ad35168436a72
+tools/factorio-catalog/runtime-probe/README.md eb1f0b5e4743caee22852bf2509a5ca2f3cdf033
+tools/factorio-catalog/runtime-probe/mod/control.lua 4cb36c0e5c53e1a7c3ae919e8435a592b7745c4c
+tools/factorio-catalog/runtime-probe/mod/info.json 2dab8e67c7122fe6881b7848dd3103f2c2a522fc
+tools/factorio-catalog/runtime-probe/run.sh d617d555ce40783edb9f30626fcb41466bb42848
+tools/signal-catalog/build.mjs cee39577a88bfad67beebba77955441cf6d836b3
+tools/signal-catalog/chooser-review.mjs a71cef2af79d252f86bf89a9efcd8873c6666036
+tools/signal-catalog/cli.mjs f6ed81a0fe2adf0a0cae176a08cf3de55423d297
+tools/signal-catalog/decisions.mjs 77ec37ec1ee9da50d9b7d86365b631265662e315
+tools/signal-catalog/errors.mjs 1415fefeb4e22478f6a6554da26ea0db19d79b84
+tools/signal-catalog/expected.mjs f1f67ee7608706b546901883296892fab3cd3c2f
+tools/signal-catalog/format.mjs 601f870ca8ff9633db19ad9e129a071ecde27b11
+tools/signal-catalog/hash.mjs 828564d6e22d0180cd21d50c7f920ac8a13fa281
+tools/signal-catalog/load.mjs b1568cb69358a91c68ceeeb47c8682a08272c4cd
+tools/signal-catalog/names.mjs a214583d792043a1eeb059f600ea8f9d496283ec
+tools/signal-catalog/outputs.mjs a6709854897565e10a94079e918e8c18b55f1e9b
+tools/signal-catalog/publish.mjs b3ee70fc2ddcaacca48971f77f902c34b1a38afe
+tools/signal-catalog/review.mjs 54ac35fc74032114bd25bb5e7a7238d5f857a91c
+tools/signal-catalog/survey-blueprint.mjs e9b31b30799dbe20c592174af7af435c85771719
+tools/signal-catalog/tree.mjs b58796ecda3424e9624a85ffc642a020e0e45534
+
+
+A1–A3. Публичный маршрут Catalog.open → getEngineData → Engine.createCircuit → createSimulation → step → read. На каждом профиле 2.1.24 переданы факты 0028. Сопоставлены реальный граф, поздняя ошибка output, прежний экземпляр, изменение встречных вкладов, исчезновение вклада Y, разные типы бочки, порядок устройств, изоляция после 100 тиков и отказ step(0). Ниже выполненный сценарий и журнал фактических значений.
+
+docker run --rm --init --user "$(id -u):$(id -g)" --read-only --network none --tmpfs /tmp:rw,mode=1777 -v "$PWD/src/catalog:/workspace/src/catalog:ro" -v "$PWD/data/signal-catalog/2.1.24:/workspace/data/signal-catalog/2.1.24:ro" -v "$PWD/src/engine:/workspace/src/engine:ro" -w /workspace f-logic-dev:1.56.1 timeout 20s node --experimental-default-type=module --input-type=module -e 'import {Catalog} from "./src/catalog/index.js";
+import {readFileSync} from "node:fs";
+import assert from "node:assert/strict";
+import {Engine} from "./src/engine/index.js";
+function pass(r){assert.equal(r.ok,true,JSON.stringify(r.error));return r.value}
+function rejected(r,code){assert.equal(r.ok,false);assert.equal(r.error.code,code);assert.ok(!("value" in r))}
+const signal=(name,type="virtual")=>({name:type==="virtual"?"signal-"+name:name,type,quality:"normal"});
+const [A,B,C,X,Y,Z]=["A","B","C","X","Y","Z"].map(n=>signal(n));
+const node=(id,input,output,s,operation,constant,out,color="red")=>({id,type:"arithmetic",input:[input],output:[output],leftOperand:{signal:s,source:[color]},operation,rightOperand:{constant},outputSignal:out});
+const net=(id,color)=>({id,color});
+const src=signals=>({id:"src",type:"constant",input:[],output:["n1"],enabled:true,signals});
+const readChain=sim=>[pass(sim.read("n1",A)),pass(sim.read("n2",B)),pass(sim.read("n3",C))];
+for(const profile of ["base","space-age"]){
+ const cat=pass(await Catalog.open(profile,async path=>JSON.parse(readFileSync(path,"utf8"))));
+ const facts=pass(cat.getEngineData());
+ assert.equal(facts.signals.length,profile==="base"?567:693);
+ const base={schemeId:"bb34e36a-19bc-49c9-b57f-22f873fe804c",profile,version:facts.version};
+ const chain={...base,networks:[net("n1","red"),net("n2","green"),net("n3","red")],devices:[src([{signal:A,constant:10}]),node("mul","n1","n2",A,"MUL",2,B),node("add","n2","n3",B,"SUM",5,C,"green")]};
+ const c=pass(Engine.createCircuit(chain,facts));
+ const validConnections=pass(c.getConnections("n2"));
+ assert.deepEqual(validConnections,[{networkId:"n2",deviceId:"mul",directions:["out"]},{networkId:"n2",deviceId:"add",directions:["in"]}]);
+ const invalid=structuredClone(chain);invalid.devices[2].output[0]="missing";
+ const bad=Engine.createCircuit(invalid,facts);rejected(bad,"unknown-id");assert.equal(bad.error.path,"/devices/2/output/0");
+ const saved=pass(await c.createSimulation());pass(await saved.step());
+ assert.deepEqual(readChain(saved),[10,20,5]);assert.deepEqual(pass(c.getConnections("n2")),validConnections);
+ console.log("A1",profile,facts.version,facts.signals.length,JSON.stringify(bad.error),readChain(saved));
+ const loop={...base,networks:[net("R","red"),net("G","green"),net("H","green")],devices:[node("X","R","R",X,"SUM",1,X),node("P","R","G",X,"MUL",1,Z),node("N","R","G",X,"MUL",-1,Z),node("Y","R","H",X,"SUM",-1,Y)]};
+ const s=pass(await pass(Engine.createCircuit(loop,facts)).createSimulation());
+ const v1=pass(await s.step()).version;
+ for(const [amount,y,prior] of [[1,0,v1],[2,1,null]]){
+ const v=pass(await s.step()).version;
+ const parts=pass(s.getContributions("G",Z));
+ assert.deepEqual(parts,[{deviceId:"P",value:amount},{deviceId:"N",value:-amount}]);
+ assert.equal(pass(s.read("G",Z)),0);assert.deepEqual(pass(s.getSignals("G")),[]);
+ assert.equal(pass(s.read("H",Y)),y);
+ if(prior!==null){
+ const d=pass(s.getChanges(prior));assert.deepEqual(d.channels.find(x=>x.networkId==="H"),{networkId:"H",signal:Y,total:0,parts:[]});
+ assert.deepEqual(pass(s.getContributions("H",Y)),[]);
+ }
+ console.log("A2",profile,"v",v,"Z sum",pass(s.read("G",Z)),parts,"Y",y,pass(s.getContributions("H",Y)));
+ }
+ const item=signal("water-barrel","item"),recipe=signal("water-barrel","recipe");
+ const both=pass(await pass(Engine.createCircuit({...base,networks:[net("n1","red")],devices:[src([{signal:item,constant:2},{signal:recipe,constant:5}])]},facts)).createSimulation());
+ const barrels=[pass(both.read("n1",item)),pass(both.read("n1",recipe))];assert.deepEqual(barrels,[2,5]);console.log("A2 barrels item, recipe",barrels);
+ for(const input of [chain,{...chain,devices:chain.devices.toReversed()}]){
+ const circuit=pass(Engine.createCircuit(input,facts));
+ const one=pass(await circuit.createSimulation()),other=pass(await circuit.createSimulation());
+ const t0=readChain(one);assert.deepEqual(t0,[10,0,0]);
+ const first=pass(await one.step()),t1=readChain(one);assert.deepEqual(t1,[10,20,5]);
+ const failure=await one.step(0);rejected(failure,"invalid-input");assert.deepEqual(readChain(one),t1);
+ const state=pass(one.getChanges(first.version));assert.equal(state.tick,1);assert.deepEqual(state.channels,[]);
+ pass(await one.step());const t2=readChain(one);assert.deepEqual(t2,[10,20,25]);
+ const reply=pass(await one.step(98));assert.equal(reply.tick,100);assert.deepEqual(readChain(one),t2);
+ assert.equal(pass(other.getDeviceState("mul")).tick,0);assert.deepEqual(readChain(other),t0);
+ console.log("A3",profile,input.devices.map(x=>x.id),t0,t1,failure.error.code,t2,reply.tick,"other",readChain(other));
+ }
+}
+'
+A1 base 2.1.24 567 {"code":"unknown-id","path":"/devices/2/output/0","retryable":false} [ 10, 20, 5 ]
+A2 base v 2 Z sum 0 [ { deviceId: 'P', value: 1 }, { deviceId: 'N', value: -1 } ] Y 0 []
+A2 base v 3 Z sum 0 [ { deviceId: 'P', value: 2 }, { deviceId: 'N', value: -2 } ] Y 1 [ { deviceId: 'Y', value: 1 } ]
+A2 barrels item, recipe [ 2, 5 ]
+A3 base [ 'src', 'mul', 'add' ] [ 10, 0, 0 ] [ 10, 20, 5 ] invalid-input [ 10, 20, 25 ] 100 other [ 10, 0, 0 ]
+A3 base [ 'add', 'mul', 'src' ] [ 10, 0, 0 ] [ 10, 20, 5 ] invalid-input [ 10, 20, 25 ] 100 other [ 10, 0, 0 ]
+A1 space-age 2.1.24 693 {"code":"unknown-id","path":"/devices/2/output/0","retryable":false} [ 10, 20, 5 ]
+A2 space-age v 2 Z sum 0 [ { deviceId: 'P', value: 1 }, { deviceId: 'N', value: -1 } ] Y 0 []
+A2 space-age v 3 Z sum 0 [ { deviceId: 'P', value: 2 }, { deviceId: 'N', value: -2 } ] Y 1 [ { deviceId: 'Y', value: 1 } ]
+A2 barrels item, recipe [ 2, 5 ]
+A3 space-age [ 'src', 'mul', 'add' ] [ 10, 0, 0 ] [ 10, 20, 5 ] invalid-input [ 10, 20, 25 ] 100 other [ 10, 0, 0 ]
+A3 space-age [ 'add', 'mul', 'src' ] [ 10, 0, 0 ] [ 10, 20, 5 ] invalid-input [ 10, 20, 25 ] 100 other [ 10, 0, 0 ]
+
+exit 0
+
+A4. Обратных импортов нет. src/engine/index.js передаёт фабрику запуска в prepareCircuit через внутренний аргумент. Engine не импортирует Catalog. Circuit хранит топологию, состояние прогона создано отдельно на каждую initialize. Публикация начальных выходов и последующих изменений проходит через publish в networks.js. В simulation.js:35–53 advance сначала вычисляет все активные операции по прежнему срезу, затем разом публикует выходы. Если несколько входов изменили сумму, один и тот же объект операции добавляется в Set, так что остаётся одна активация. Для изменений только частей при прежней сумме сохраняется дельта. Подтверждение двух причин в одном шаге через наблюдаемое значение и состав изменений на R и G приведено ниже. Счётчик E08 не заявляем до 0033. Сценарии выполнялись напрямую на API движка, без Worker.
+
+docker run --rm --init --user "$(id -u):$(id -g)" --read-only --network none --tmpfs /tmp:rw,mode=1777 -v "$PWD/src/catalog:/workspace/src/catalog:ro" -v "$PWD/data/signal-catalog/2.1.24:/workspace/data/signal-catalog/2.1.24:ro" -v "$PWD/src/engine:/workspace/src/engine:ro" -w /workspace f-logic-dev:1.56.1 timeout 20s node --experimental-default-type=module --input-type=module -e 'import {Engine} from "./src/engine/index.js";
+import {Catalog} from "./src/catalog/index.js";
+import {readFile} from "node:fs/promises";
+import assert from "node:assert/strict";
+const pass=r=>{assert.equal(r.ok,true,JSON.stringify(r.error));return r.value};
+const signal=l=>({type:"virtual",name:"signal-"+l,quality:"normal"});
+const X=signal("X"),Y=signal("Y");
+for(const name of ["base","space-age"]){
+ const opened=pass(await Catalog.open(name,async p=>JSON.parse(await readFile(p,"utf8"))));
+ const facts=pass(opened.getEngineData());
+ const def={schemeId:"bb34e36a-19bc-49c9-b57f-22f873fe804c",profile:facts.profile,version:facts.version,
+  networks:[{id:"R",color:"red"},{id:"G",color:"green"}],
+  devices:[
+  {id:"X",type:"arithmetic",input:["R"],output:["R","G"],leftOperand:{signal:X,source:["red"]},operation:"SUM",rightOperand:{constant:1},outputSignal:X},
+  {id:"Y",type:"arithmetic",input:["R","G"],output:["R"],leftOperand:{signal:X,source:["red","green"]},operation:"MUL",rightOperand:{constant:1},outputSignal:Y}
+ ]};
+ const circuit=pass(Engine.createCircuit(def,facts));const sim=pass(await circuit.createSimulation());
+ const view=s=>[pass(s.getDeviceState("X")).tick,pass(s.read("R",X)),pass(s.read("G",X)),pass(s.read("R",Y))];
+ const pending=sim.step(2); assert.deepEqual(view(sim),[0,0,0,0]);
+ const busy=sim.step();assert.equal((await busy).error.code,"busy");
+ assert.equal(pass(await pending).completed,2);assert.deepEqual(view(sim),[2,2,2,2]);
+ const next=pass(await circuit.createSimulation());
+ const first=pass(await next.step());assert.deepEqual(view(next),[1,1,1,0]);
+ pass(await next.step());assert.deepEqual(view(next),[2,2,2,2]);
+ const delta=pass(next.getChanges(first.version));assert.equal(delta.channels.length,3);
+ for (const [networkId,channel,deviceId] of [["R",X,"X"],["G",X,"X"],["R",Y,"Y"]]){
+   const row=delta.channels.find(v=>v.networkId===networkId&&v.signal.name===channel.name);
+   assert.deepEqual(row,{networkId,signal:channel,total:2,parts:[{deviceId,value:2}]});
+ }
+ pass(await next.step());assert.deepEqual(view(next),[3,3,3,4]);
+ console.log(name,"PASS busy and boundary 0 until awaited, step(2) vs step+step, R.X G.X R.Y channels+parts, t3",view(next));
+}'
+base PASS busy and boundary 0 until awaited, step(2) vs step+step, R.X G.X R.Y channels+parts, t3 [ 3, 3, 3, 4 ]
+space-age PASS busy and boundary 0 until awaited, step(2) vs step+step, R.X G.X R.Y channels+parts, t3 [ 3, 3, 3, 4 ]
+
+exit 0
+
+Выборки сериализованы в журналах acceptance-*.log вместе со штатными командами. Назначены 6 файлов из 0028–0029 с CP-00…10, CC-00…08, CS-00…10, EC-00…12, EN-00…09, ET-00…12 и 6 файлов прежней регрессии. Сверены все 67 имён и присутствие 115 из 115 имён suite в полном прогоне (204 внешних теста). Все CA-01…04 вошли в архитектурную проверку. Дочерние строки RUN-F7 не прибавлялись к внешним итогам. После исправления изоляции 0028 файлы контрактов и модули реально присутствуют в данных V8. Покрытие c8 по строкам движка 95,34%, по ветвям 85,76%, по функциям 100%. Приведены пропуски по строкам и ветвям. Отдельные проверки за пределами test:full не прибавлялись к покрытию.
+
+python3 -B - <<'PY'
+import json,pathlib,collections
+p=pathlib.Path("dev/artifacts/coverage")
+urls=collections.Counter(s["url"] for f in (p/"tmp").glob("coverage-*.json") for s in json.loads(f.read_bytes()).get("result",[]))
+for item in ["test/contract/catalog/search.test.mjs","src/catalog/index.js","test/module/catalog/profile.test.mjs","test/module/catalog/channels.test.mjs","test/contract/engine/simulation.test.mjs","test/module/engine/circuit.test.mjs","test/module/engine/networks.test.mjs","src/engine/circuit.js","src/engine/networks.js","src/engine/index.js","src/engine/simulation.js"]:
+    n=urls["file:///workspace/"+item]
+    assert n, item
+    print(item,n,"V8")
+for block in (p/'lcov.info').read_text().split('end_of_record'):
+    file=next((x[3:] for x in block.splitlines() if x.startswith('SF:')),'')
+    rows={int(x.split(',')[0][3:]):int(x.split(',')[1]) for x in block.splitlines() if x.startswith('DA:')}
+    if file.endswith("unexecuted.js"):
+        assert rows and not any(rows.values());print(file,"zero hits",len(rows))
+    if file.startswith("src/"):
+        print(file, "hits",sum(bool(v) for v in rows.values()),"of",len(rows),"no hits",[line for line,v in rows.items() if v==0][:42])
+        print("untaken branches (line:block:branch)",[x[5:].rsplit(",",1)[0].replace(",",":") for x in block.splitlines() if x.startswith("BRDA:") and x.split(",")[-1] in ("-","0")])
+        if file=='src/catalog/index.js':
+            for name,ln in [('search',146),('groups',206),('open',217)]:
+                assert rows[ln]>0
+                print(name,ln,rows[ln])
+PY
+
+test/contract/catalog/search.test.mjs 1 V8
+src/catalog/index.js 4 V8
+test/module/catalog/profile.test.mjs 1 V8
+test/module/catalog/channels.test.mjs 1 V8
+test/contract/engine/simulation.test.mjs 1 V8
+test/module/engine/circuit.test.mjs 1 V8
+test/module/engine/networks.test.mjs 1 V8
+src/engine/circuit.js 3 V8
+src/engine/networks.js 2 V8
+src/engine/index.js 1 V8
+src/engine/simulation.js 1 V8
+dev/sample/unexecuted.js zero hits 3
+src/catalog/channels.js hits 111 of 115 no hits [26, 27, 79, 80]
+untaken branches (line:block:branch) ['18:5:0', '25:12:0', '47:26:0', '66:33:0', '78:39:0', '86:41:0']
+src/catalog/index.js hits 222 of 226 no hits [194, 197, 207, 208]
+untaken branches (line:block:branch) ['49:32:0', '52:36:0', '52:37:0', '77:55:0', '78:56:0', '79:58:0', '80:60:0', '123:84:0', '206:118:0', '221:122:0']
+search 146 119
+groups 206 13
+open 217 58
+src/catalog/profile.js hits 343 of 347 no hits [180, 181, 206, 207]
+untaken branches (line:block:branch) ['39:16:0', '42:18:0', '52:26:0', '78:34:0', '90:40:0', '104:44:0', '105:45:0', '123:51:0', '126:56:0', '128:62:0', '133:65:0', '134:66:0', '154:83:0', '155:84:0', '156:85:0', '157:86:0', '162:88:0', '170:90:0', '173:93:0', '179:100:0', '185:103:0', '190:107:0', '205:112:0', '241:129:0', '305:167:0', '316:169:0']
+src/engine/circuit.js hits 367 of 397 no hits [139, 140, 233, 234, 235, 236, 274, 275, 276, 277, 278, 280, 281, 282, 341, 342, 353, 354, 356, 357, 358, 359, 360, 361, 362, 363, 364, 365, 366, 367]
+untaken branches (line:block:branch) ['56:16:0', '56:17:0', '58:20:0', '60:21:0', '79:33:0', '80:34:0', '83:36:0', '101:46:0', '102:47:0', '106:50:0', '107:51:0', '122:57:0', '123:58:0', '124:60:0', '127:62:0', '131:64:0', '138:68:0', '157:79:0', '168:88:0', '182:94:0', '193:100:0', '195:102:0', '202:105:0', '216:113:0', '229:121:0', '233:125:0', '273:146:0', '279:148:0', '294:151:0', '325:168:0', '341:178:0', '352:181:0', '352:182:0', '355:183:0', '368:184:0', '385:195:0']
+src/engine/index.js hits 8 of 8 no hits []
+untaken branches (line:block:branch) []
+src/engine/networks.js hits 152 of 152 no hits []
+untaken branches (line:block:branch) ['29:11:0', '90:17:0', '55:35:0', '116:55:0', '130:63:0']
+src/engine/simulation.js hits 88 of 88 no hits []
+untaken branches (line:block:branch) ['25:6:0', '73:24:0', '80:30:0']
+
+
+exit 0
+
+Границы допуска. Проверено поведение настроек запуска, версии дельты и недоступных баз по Q14–15. До 0032–0033 явные настройки будущих подсистем не поддерживаются.
+
+docker run --rm --init --user "$(id -u):$(id -g)" --read-only --network none --tmpfs /tmp:rw,mode=1777 -v "$PWD/src/catalog:/workspace/src/catalog:ro" -v "$PWD/data/signal-catalog/2.1.24:/workspace/data/signal-catalog/2.1.24:ro" -v "$PWD/src/engine:/workspace/src/engine:ro" -w /workspace f-logic-dev:1.56.1 timeout 20s node --experimental-default-type=module --input-type=module -e 'import {Engine} from "./src/engine/index.js";
+import {Catalog} from "./src/catalog/index.js";
+import {readFile} from "node:fs/promises";
+import assert from "node:assert/strict";
+const loopbody = (f) => ({schemeId:"bb34e36a-19bc-49c9-b57f-22f873fe804c",profile:f.profile,version:f.version,devices:[{id:"input",input:[],output:["R"],type:"constant",enabled:true,signals:[]}],networks:[{id:"R",color:"red"}]});
+let called=false;
+const executor={prepare(){called=true}, evaluate(){called=true},commit(){called=true},discard(){called=true},restore(){called=true},close(){called=true}};
+for(const name of ["base","space-age"]){
+const opened=await Catalog.open(name,async p=>JSON.parse(await readFile(p,"utf8")));assert.equal(opened.ok,true);
+const facts=opened.value.getEngineData().value;const result=Engine.createCircuit(loopbody(facts),facts);
+assert.equal(result.ok,true,JSON.stringify(result));const c=result.value;
+const sim=(await c.createSimulation({})).value;assert.equal(sim.getChanges(0).value.version,0);
+for (const [options,code] of [[{historyLimit:1},"unsupported-case"],[{executor},"unsupported-case"],[{historyLimit:0},"invalid-input"],[{executor:{}},"invalid-input"],[{stray:true},"invalid-input"],[null,"invalid-input"]]){
+ const r=await c.createSimulation(options);assert.equal(r.ok,false);assert.equal(r.error.code,code);assert.equal(called,false);
+}
+const reply=await sim.step(3);assert.equal(reply.value.completed,3);
+const now=reply.value.version;
+assert.deepEqual(sim.getChanges(now).value.channels,[]);
+assert.deepEqual(sim.getChanges(now-1).value.channels,[]);
+assert.equal(sim.getChanges(now-2).error.code,"gap");assert.equal(sim.getChanges(0).error.code,"gap");
+assert.equal(sim.getChanges(now+1).error.code,"gap");
+console.log(name, "PASS Q14 open {}, explicit limits and port, invalid options, executor never called. PASS Q15 version",now,"after three ticks, previous available, old and future gap.");
+}'
+base PASS Q14 open {}, explicit limits and port, invalid options, executor never called. PASS Q15 version 3 after three ticks, previous available, old and future gap.
+space-age PASS Q14 open {}, explicit limits and port, invalid options, executor never called. PASS Q15 version 3 after three ticks, previous available, old and future gap.
+
+exit 0
+
+Q19. В объём 0029 входит MUL с малыми множителями. Ниже диагностический запуск для передачи в 0030/0002 KA-07. Здесь Math.imul возвращает число даже при выходе произведения за i32. Это ограничение версии, результат игры не подтверждён. Повторить контроль отказа без частичной публикации при реализации полной арифметики 0030.
+
+docker run --rm --init --user "$(id -u):$(id -g)" --read-only --network none --tmpfs /tmp:rw,mode=1777 -v "$PWD/src/catalog:/workspace/src/catalog:ro" -v "$PWD/data/signal-catalog/2.1.24:/workspace/data/signal-catalog/2.1.24:ro" -v "$PWD/src/engine:/workspace/src/engine:ro" -w /workspace f-logic-dev:1.56.1 timeout 20s node --experimental-default-type=module --input-type=module -e 'import {Engine} from "./src/engine/index.js";
+import {Catalog} from "./src/catalog/index.js";
+import {readFile} from "node:fs/promises";
+import assert from "node:assert/strict";
+const pass=r=>{assert.equal(r.ok,true,JSON.stringify(r.error));return r.value};
+const signal=l=>({type:"virtual",name:"signal-"+l,quality:"normal"});
+const A=signal("A"),B=signal("B");
+for(const name of ["base","space-age"]){
+ const opened=pass(await Catalog.open(name,async p=>JSON.parse(await readFile(p,"utf8"))));
+ const facts=pass(opened.getEngineData());
+ for(const [x,y] of [[65537,65537],[2147483647,2147483647],[-2147483648,-1],[-2147483648,2],[-2147483648,1]]){
+ const def={schemeId:"bb34e36a-19bc-49c9-b57f-22f873fe804c",profile:facts.profile,version:facts.version,
+  networks:[{id:"R",color:"red"},{id:"G",color:"green"}],
+  devices:[
+  {id:"src",type:"constant",input:[],output:["R"],enabled:true,signals:[{signal:A,constant:x}]},
+  {id:"mul",type:"arithmetic",input:["R"],output:["G"],leftOperand:{signal:A,source:["red"]},operation:"MUL",rightOperand:{constant:y},outputSignal:B}
+ ]};
+ const circuit=pass(Engine.createCircuit(def,facts));const sim=pass(await circuit.createSimulation());
+ const answer=pass(await sim.step());console.log(name,x,y,answer.stop,pass(sim.read("G",B)));
+ }
+}'
+base 65537 65537 done 131073
+base 2147483647 2147483647 done 1
+base -2147483648 -1 done -2147483648
+base -2147483648 2 done 0
+base -2147483648 1 done -2147483648
+space-age 65537 65537 done 131073
+space-age 2147483647 2147483647 done 1
+space-age -2147483648 -1 done -2147483648
+space-age -2147483648 2 done 0
+space-age -2147483648 1 done -2147483648
+
+exit 0
+
+Итог по назначенным наблюдениям A1, A2, A3, A4 — 4/4, пропусков нет.
+exit 0
