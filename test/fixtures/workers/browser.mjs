@@ -16,6 +16,7 @@ const files = [
   "/src/workers/index.js",
   "/src/workers/protocol.js",
   "/src/workers/lifecycle.js",
+  "/src/workers/cancellation.js",
   "/src/workers/recovery.js",
 ];
 

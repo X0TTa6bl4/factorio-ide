@@ -1,0 +1,13 @@
+{
+  "id": "0031/0003/0200",
+  "stage": "implementation",
+  "revision": "02aff878fff46a31576ed97f6ee2eae8b6742af51d51d7602f4fe5ab94309bf5",
+  "greenSha256": "caab7b77437a1272e91a42816dcc77b08f6c2d0b51631d8b9e05936857e21f81",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Сверен context 0031/0003/0200: workflow STANDARD, status in-progress, predecessor 0031/0003/0100 done, revision 02aff878fff46a31576ed97f6ee2eae8b6742af51d51d7602f4fe5ab94309bf5 и greenSha256 caab7b77437a1272e91a42816dcc77b08f6c2d0b51631d8b9e05936857e21f81 совпадают с поручением, checks cases/regression/architecture/registry, testsRevision null, reviews.implementation пуст, previous пуст. Эпик 0030, задача 0031/0002 и шаг 0100 имеют status done; проверка на основном дереве HEAD adaed28d8da271ad05c9c1f01b3c1f2347757dca после 0030. CLI check 0031/0003/0200 прошёл отметки C1–C2 и green() в .cursor/scripts/lib/check.py: состав GREEN совпал с checks, у всех четырёх записей exit=failed=skipped=cancelled=0 и passed=tests, журналы непустые и SHA-256 совпали с green.json; остановка «Нет допуска implementation» относится к ещё не записанному ревью. CLI check 0031/0003/0100 вернул ok на revision 894eddddf6b97d0ec23fd3b4fd3de9c90dc6e128032d9668597c060edfa77903, принятые тесты не ослаблены. Команды журналов совпадают с 0100: cases — весь cancellation.test.mjs, 10/10 WC-00–09; regression — protocol.test.mjs и lifecycle.test.mjs, WP-00–12 и WL-00–11, 25/25; architecture — 11/11 включая CA-01–04 и WA-01; registry — RUN-F4 1/1 и вложенный прогон 13/13. Все выходы 0, профиль createRunnerBrowserContext, 33 варианта Chromium. WC-00 подтверждает N/N+1/N+2, пропуск чтения 65535 и остановку на 256. WC-01/05: sent/entries 2, cancelled 1 и 99, итог 65538, очередь 1+1. WC-02: atomic reads 256 afterCancel 0; cooperative beforeCancel 256 afterCancel 0; порции [255],[256],[256,1] и [2,1] при 4/5 мс; очередь задач 256. WC-03 кеш 7, writesA 0, successesA 0. WC-04 применяет только 65537 либо 65538. WC-06 вторая полоса 65536, первая 65537. WC-07 текст ABCD. WC-08 successesA 0 при кеше 65536, закрытие appliedS 0, S2 даёт 65537. WC-09 отвергает полный проход 65536 при cancelled и итоге B 65537. Исходный RED 0100 cases.log фиксировал WC-01–09. Код src/workers/cancellation.js, protocol.js и lifecycle.js держит полосы, 1+1, Atomics и cooperative yield, проверку отмены до кеша, передачи и apply; кеш в Workers отсутствует. Стенд вызывает публичный client/request/cancel и независимо читает postMessage, входы, чтения и apply. media/0200/preparation учтена только как история. Обязательные критерии 0200 на этой revision и GREEN подтверждены.",
+  "executor": "/root/workers_executor",
+  "reviewer": "845c1ca4-3009-4a67-a52e-abf927815cd7",
+  "model": "grok-4.7-high"
+}

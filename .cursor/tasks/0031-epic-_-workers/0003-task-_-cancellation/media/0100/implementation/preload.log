@@ -1,0 +1,15 @@
+$ docker run --rm --init --user "$(id -u):$(id -g)" --ipc=host --read-only --network none --tmpfs /tmp:rw,exec,mode=1777 -e HOME=/tmp -e F_LOGIC_DEV_PACKAGE=/opt/f-logic-dev/package.json -v "$PWD:/workspace:ro" -w /workspace f-logic-dev:1.56.1 timeout --verbose --kill-after=10s 300s node --import=./test/browser/playwright-test-setup.mjs --test --test-reporter=spec --test-name-pattern="^WC-00$" test/integration/workers/cancellation.test.mjs
+✔ WC-00 (473.404626ms)
+ℹ WM-01 различены неверный B, потеря старта, преждевременный и поздний сигналы, полный A
+ℹ Профиль Chromium через preload
+ℹ WC-00 atomic счётчик и сигнал production PASS, Worker созданы и завершены 1, crossOriginIsolated=true, {"starts":1,"outcomes":[{"reads":65536,"sum":65536,"isolated":true,"shared":true,"nativeMax":0.06499999994412065},{"reads":65536,"sum":65537,"isolated":true,"shared":true,"nativeMax":0.06499999994412065},{"reads":65536,"sum":65538,"isolated":true,"shared":true,"nativeMax":0.06499999994412065},{"reads":65535,"sum":65536,"isolated":true,"shared":true,"nativeMax":0.06499999994412065}],"first":256,"observed":256,"stopped":256}
+ℹ WC-00 cooperative счётчик и сигнал production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"starts":1,"outcomes":[{"reads":65536,"sum":65536,"isolated":false,"shared":false,"nativeMax":0.10000000009313226},{"reads":65536,"sum":65537,"isolated":false,"shared":false,"nativeMax":0.10000000009313226},{"reads":65536,"sum":65538,"isolated":false,"shared":false,"nativeMax":0.10000000009313226},{"reads":65535,"sum":65536,"isolated":false,"shared":false,"nativeMax":0.10000000009313226}],"first":256,"observed":256,"stopped":256}
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 709.67275
+exit 0

@@ -1,6 +1,6 @@
 ---
 type: subtask
-status: planned
+status: done
 priority: medium
 workflow: STANDARD
 checks: cases, regression, architecture, registry
@@ -8,7 +8,7 @@ files: src, dev/architecture-import-boundaries.mjs, test/contract/workers/protoc
 parent: ./0000-cancellation.md
 predecessor: ./0100-tests.md
 created: 2026-12-26
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 
 # 0200. Остановить вычисление и ограничить очередь
@@ -21,8 +21,8 @@ updated: 2026-12-26
 
 ## Критерии приёмки
 
-- [ ] C1. WC-01, 05–07 подтверждают ограничение 1+1 и сохранение записей.
-- [ ] C2. WC-02–04, 08–09 обнаруживают полное выполнение, порчу кеша и позднее применение.
+- [x] C1. WC-01, 05–07 подтверждают ограничение 1+1 и сохранение записей.
+- [x] C2. WC-02–04, 08–09 обнаруживают полное выполнение, порчу кеша и позднее применение.
 
 ## Проверка
 

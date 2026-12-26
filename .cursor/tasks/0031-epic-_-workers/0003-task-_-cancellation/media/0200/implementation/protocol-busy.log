@@ -1,0 +1,134 @@
+$ docker run --rm --init --user "$(id -u):$(id -g)" --read-only --network none --tmpfs /tmp:rw,mode=1777 --tmpfs /workspace:rw,mode=1777 -e HOME=/tmp -v "$PWD/test/contract/workers:/tests:ro" -v "$PWD/src/workers:/current:ro" -w /workspace f-logic-dev:1.56.1 timeout --verbose --kill-after=10s 180s sh -ec 'mkdir -p test/contract/workers src/workers
+cp /tests/protocol.test.mjs test/contract/workers/
+cp /current/*.js src/workers/
+node --version
+sha256sum src/workers/*.js test/contract/workers/protocol.test.mjs
+exec node --input-type=module -e '\''import { MessageChannel } from "node:worker_threads";
+import { randomUUID } from "node:crypto";
+import { once } from "node:events";
+import assert from "node:assert/strict";
+import { createChannel } from "./src/workers/index.js";
+const {port1,port2}=new MessageChannel();
+const scope = {projectId:randomUUID(),sessionId:randomUUID()}, epoch=randomUUID();
+const op=randomUUID();
+const request=(seq)=>({...scope,epoch,op,requestId:randomUUID(),seq,lane:"doc",generation:0,
+  kind:"request",protocol:1,payload:{},operationId:randomUUID()});
+const header=({kind,operationId,payload,...rest})=>rest;
+const ack=r=>({...header(r),kind:"ack"});
+const first=request(1), next=request(2), forged=request(3), last=request(4);
+const blocked=[next,request(2),request(2)];
+const transport={ok:false,error:{code:"busy",retryable:false,detail:"unconfirmed-change"}};
+const seen=[], applied=[], sent=[], delivered=[], replies=[];
+const post=port1.postMessage.bind(port1);
+port1.postMessage=(packet,...args)=>{
+  if(packet.kind==="ack"){
+    sent.push(packet);
+    if(sent.length===1) return;
+  }
+  post(packet,...args);
+};
+port2.on("message",packet=>{if(packet.kind==="ack")delivered.push(packet);});
+port1.on("message",packet=>{if(packet.kind==="reply")replies.push(packet);});
+const spec={type:"change",validate:()=>true};
+const domain={ok:false,error:{code:"busy",retryable:false}};
+const success={ok:true,value:42};
+const channel=createChannel({port:port1,scope,epoch,operations:{[op]:spec},
+  apply:(result,header)=>applied.push({result,header})});
+createChannel({port:port2,scope,epoch,operations:{[op]:{...spec,handle(payload,{operationId}){
+  seen.push(operationId);
+  if(operationId===forged.operationId)return transport;
+  return operationId===first.operationId ? domain : success;
+}}}});
+async function barrier(){
+  const marker=randomUUID();
+  await new Promise(resolve=>{
+    function receive(packet) {
+      if(packet!==marker)return;
+      port2.off("message",receive);
+      resolve();
+    }
+    port2.on("message",receive);
+    post(marker);
+  });
+}
+try {
+  assert.deepEqual(await channel.request(first),domain);
+  await barrier();
+  assert.deepEqual(sent,[ack(first)]);
+  assert.deepEqual(delivered,[]);
+  console.log("PASS applied domain busy, first Ack lost",first.requestId);
+  for(const packet of blocked) {
+    const busy=await channel.request(packet);
+    assert.deepEqual(busy,transport);
+    await barrier();
+    assert.deepEqual(seen,[first.operationId]);
+    console.log("PASS change blocked",packet.requestId,busy);
+  }
+  assert.deepEqual(delivered,blocked.map(ack));
+  const original=replies[0];
+  assert.deepEqual(original,{...header(first),kind:"reply",result:domain});
+  for(const corrupt of [
+    {...original,requestId:randomUUID()},
+    {...original,generation:1},
+    {...original,result:{ok:false,error:{code:"busy",retryable:true}}}
+  ]){
+    const response=once(port1,"message");
+    port2.postMessage(corrupt);
+    assert.deepEqual(await response,[corrupt]);
+    await barrier();
+    assert.deepEqual(sent,[ack(first),...blocked.map(ack)]);
+  }
+  console.log("PASS no Ack for foreign q, other generation or changed result");
+  const recovered=once(port1,"message");
+  post(first);
+  assert.deepEqual(await recovered,[original]);
+  await barrier();
+  assert.deepEqual(sent,[ack(first),...blocked.map(ack),ack(first)]);
+  assert.deepEqual(delivered,[...blocked.map(ack),ack(first)]);
+  assert.deepEqual(applied,[{result:domain,header:header(first)},...blocked.map(r=>({result:transport,header:header(r)}))]);
+  assert.deepEqual(seen,[first.operationId]);
+  console.log("PASS domain busy replay yielded a second Ack with one apply, one handler call");
+  assert.deepEqual(await channel.request(next),success);
+  await barrier();
+  assert.deepEqual(delivered,[...blocked.map(ack),ack(first),ack(next)]);
+  assert.deepEqual(seen,[first.operationId,next.operationId]);
+  assert.deepEqual(applied[4],{result:success,header:header(next)});
+  console.log("PASS original second request succeeded",next.requestId,success);
+  const rejected={ok:false,error:{code:"invalid-input",retryable:false}};
+  assert.deepEqual(await channel.request(forged),rejected);
+  await barrier();
+  assert.deepEqual(applied[5],{result:rejected,header:header(forged)});
+  assert.deepEqual(delivered.at(-1),ack(forged));
+  assert.deepEqual(await channel.request(last),success);
+  await barrier();
+  assert.deepEqual(delivered.at(-1),ack(last));
+  assert.deepEqual(seen,[first.operationId,next.operationId,forged.operationId,last.operationId]);
+  console.log("PASS reserved pair rejected from owner, next request succeeded",last.requestId);
+} finally {
+  port1.close();
+  port2.close();
+}'\'''
+v22.20.0
+61beb58c90ae3739dc5bdce670d9f9784cad908c15c176a7f980686be30a243b  src/workers/cancellation.js
+7488ee1622c7bfe6df7533fa5408c12e3b31f293ce527156d40de9113fdaaf84  src/workers/index.js
+84c6c9f4084a0f93ae5e710fc6a798c0dd67237c05474682198ab3b3795dea8b  src/workers/lifecycle.js
+6369ac476649ee29d492fd03a4766ec23d1b818436df18bf79bb81d004fab624  src/workers/protocol.js
+a881c089f984d724766db753455c3677901bdc025c57fe8f873e276564738d81  test/contract/workers/protocol.test.mjs
+PASS applied domain busy, first Ack lost c6992cbc-6dda-4946-88c1-07a8539236aa
+PASS change blocked 12f5c83c-8fd9-4026-a244-8217ecd54bbe {
+  ok: false,
+  error: { code: 'busy', retryable: false, detail: 'unconfirmed-change' }
+}
+PASS change blocked 7cbee7c2-41d6-4644-94f1-ce17bd77516c {
+  ok: false,
+  error: { code: 'busy', retryable: false, detail: 'unconfirmed-change' }
+}
+PASS change blocked 803e767c-0ca9-459e-857e-73bff16e7a2b {
+  ok: false,
+  error: { code: 'busy', retryable: false, detail: 'unconfirmed-change' }
+}
+PASS no Ack for foreign q, other generation or changed result
+PASS domain busy replay yielded a second Ack with one apply, one handler call
+PASS original second request succeeded 12f5c83c-8fd9-4026-a244-8217ecd54bbe { ok: true, value: 42 }
+PASS reserved pair rejected from owner, next request succeeded 5f3c19d1-ace9-494e-b27e-d750bf9634f8
+exit 0

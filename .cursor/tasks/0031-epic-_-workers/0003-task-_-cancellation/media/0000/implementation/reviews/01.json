@@ -1,0 +1,13 @@
+{
+  "id": "0031/0003",
+  "stage": "implementation",
+  "revision": "c1840f9c42ddb92256a1244c8387c16c7407574197739c691ce92e0b8cb78586",
+  "greenSha256": "776117f5101c336a8e02368d4626c3cd308a1ec6364f9d7cdac82a6e0408f105",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Сверен context 0031/0003: workflow STRICT, status in-progress, predecessor 0031/0002 done, revision c1840f9c42ddb92256a1244c8387c16c7407574197739c691ce92e0b8cb78586, testsRevision 8ba51a1014a74d7d73b2c3c17d8b8e47d4c997c9018801a44b7e2a4bb3ac1115 и greenSha256 776117f5101c336a8e02368d4626c3cd308a1ec6364f9d7cdac82a6e0408f105 совпадают с поручением; TESTS PASS в media/0000/tests/reviews/01.json на той же testsRevision; дети 0100 done, 0200 и 0300 in-progress; reviews.implementation пуст, previous пуст. Эпик 0030 status done; повтор на основном дереве после 0030. CLI check 0031/0003 остановился на «Не завершено 0031/0003/0200», потому что шаги ещё не закрыты; целостность журналов шагов уже пересчитана check 0200 и 0300. green.json корня указывает текущую revision и пять checks cases/regression/timing/architecture/registry с теми же sha256, что GREEN шагов: 2328dec81df3605b30621c655bf72a0e6ab507a000e64eb04809fa32912911f0, 594cc325050dd39313bf94916b45c19e9ed7f957d2dcae4b782cc92cd162bac8, 64495ec3bff4cafa734a5f205bccc8f5ff27a0b55042a75d3d0ad2a4ed920916, 98101765d801f8418f9270cf4d158f4b3279b3c66725a3a60af3d9b40d9d79b5, 8979ad4cc24363346ae09c5deb4cf5e4e61e22df312bf553acddfb2f172cdcdf. git diff --no-index подтвердил побайтное совпадение media/0000/implementation/{cases,regression,architecture,registry}.log с журналами 0200 и timing.log с журналом 0300. Критерии корня отмечены [x]. C1: WC-01 и WC-05–07, очередь 1+1, независимость полос, записи ABCD. C2: WC-02–04 и WC-08–09, прерывание внутри прохода, кеш 7, позднее применение отвергнуто, контроль полного прохода. C3: отдельный WM-01 на той же серии, 60 пригодных измерений на режим. Регрессия WP-00–12 и WL-00–11 25/25, architecture 11/11, RUN-F4 1/1. Принятые тесты 0100 сохранены. media/0100|0200|0300/preparation учтены только как история изолированной подготовки. Обязательные критерии реализации 0031/0003 на этой revision, testsRevision и GREEN подтверждены.",
+  "executor": "/root/workers_executor",
+  "reviewer": "845c1ca4-3009-4a67-a52e-abf927815cd7",
+  "model": "grok-4.7-high"
+}

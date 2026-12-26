@@ -1,0 +1,81 @@
+$ docker run --rm --init --user "$(id -u):$(id -g)" --read-only --network none --tmpfs /tmp:rw,exec,mode=1777 -e HOME=/tmp -e F_LOGIC_DEV_PACKAGE=/opt/f-logic-dev/package.json -v "$PWD:/workspace:ro" -w /workspace f-logic-dev:1.56.1 timeout --verbose --kill-after=10s 120s node --input-type=module -e 'import assert from "node:assert/strict";
+import { createChannel } from "./src/workers/index.js";
+const id=()=>crypto.randomUUID();
+const ok=value=>({ok:true,value});
+const all=[];
+for(const mode of ["atomic","cooperative"])for(const invalid of [false,true]){
+  const scope={projectId:id(),sessionId:id()},epoch=id();
+  const lanes=["bytes:X"];
+  const cells=mode==="atomic"?new Int32Array(new SharedArrayBuffer(4)):null;
+  const options={scope,epoch,cancellation:{lanes,cells}};
+  const {port1,port2}=new MessageChannel();
+  const entered=Promise.withResolvers(),resume=Promise.withResolvers();
+  const received=[],applications=[],sent=[];
+  const post=port1.postMessage.bind(port1);
+  port1.postMessage=(p,t)=>{
+    if(p.kind==="request")sent.push({requestId:p.requestId,seq:p.seq,generation:p.generation,transfer:t.length});
+    return post(p,t);
+  };
+  const operations={bytes:{type:"read",binary:true,replaceable:true,
+    validate:({buffer})=>buffer instanceof ArrayBuffer,
+    async handle({buffer},{header}){
+      const {requestId,seq,generation}=header;
+      const bytes=[...new Uint8Array(buffer,0,3)];
+      received.push({requestId,seq,generation,bytes});
+      if(seq===1){entered.resolve();await resume.promise;}
+      return ok(bytes);
+    }
+  }};
+  const sender=createChannel({...options,port:port1,operations,apply:r=>applications.push(r.value)});
+  const owner=createChannel({...options,port:port2,operations});
+  function send(seq,first,buffer=Uint8Array.of(first,127,255).buffer,lane=lanes[0]){
+    const packet={...scope,epoch,protocol:1,requestId:id(),seq,lane,generation:seq-1,
+      kind:"request",op:"bytes",payload:{buffer}};
+    const outcome=sender.request(packet);
+    return {id:packet.requestId,after:buffer.byteLength,outcome,packet};
+  }
+  try{
+    const denied=send(1,4,undefined,"other");
+    assert.equal((await denied.outcome).error.code,"invalid-input");
+    assert.equal(denied.after,3);
+    const a=send(1,1);await entered.promise;
+    const b=send(2,2);
+    const unmovable=new WebAssembly.Memory({initial:1}).buffer;
+    assert.throws(()=>structuredClone(unmovable,{transfer:[unmovable]}),e=>e.name==="DataCloneError");
+    const c=invalid?send(3,0,unmovable):send(3,3);
+    const before=sent.length;
+    resume.resolve();
+    const outcomes=await Promise.all([a.outcome,b.outcome,c.outcome]);
+    const d=send(invalid?3:4,4);
+    outcomes.push(await d.outcome);
+    const expected=[a,invalid?b:c,d];
+    const observation={mode,invalid,after:[a.after,b.after,c.after,d.after],before,
+      outcomes:outcomes.map(r=>r.ok?"ok":r.error.code),
+      addresses:received.map(r=>[r.seq,r.generation]),applications,
+      exact:received.length===3&&sent.length===3&&expected.every((q,i)=>
+        q.id===received[i].requestId&&q.id===sent[i].requestId&&sent[i].transfer===1),
+      bReached:received.some(r=>r.requestId===b.id)};
+    console.log(JSON.stringify(observation));
+    all.push(observation);
+  } finally {
+    resume.resolve();
+    sender.close();
+    owner.close();
+  }
+}
+for(const r of all){
+  assert.deepEqual(r.after,r.invalid?[0,0,65536,0]:[0,0,0,0]);
+  assert.equal(r.before,1);
+  assert.deepEqual(r.outcomes,r.invalid?["cancelled","ok","invalid-input","ok"]:["cancelled","cancelled","ok","ok"]);
+  assert.deepEqual(r.addresses,r.invalid?[[1,0],[2,1],[3,2]]:[[1,0],[3,2],[4,3]]);
+  assert.deepEqual(r.applications,[[r.invalid?2:3,127,255],[4,127,255]]);
+  assert.equal(r.exact,true);
+  assert.equal(r.bReached,r.invalid);
+}
+console.log("PASS binary, invalid replacement, seq, generation, all settled");'
+{"mode":"atomic","invalid":false,"after":[0,0,0,0],"before":1,"outcomes":["cancelled","cancelled","ok","ok"],"addresses":[[1,0],[3,2],[4,3]],"applications":[[3,127,255],[4,127,255]],"exact":true,"bReached":false}
+{"mode":"atomic","invalid":true,"after":[0,0,65536,0],"before":1,"outcomes":["cancelled","ok","invalid-input","ok"],"addresses":[[1,0],[2,1],[3,2]],"applications":[[2,127,255],[4,127,255]],"exact":true,"bReached":true}
+{"mode":"cooperative","invalid":false,"after":[0,0,0,0],"before":1,"outcomes":["cancelled","cancelled","ok","ok"],"addresses":[[1,0],[3,2],[4,3]],"applications":[[3,127,255],[4,127,255]],"exact":true,"bReached":false}
+{"mode":"cooperative","invalid":true,"after":[0,0,65536,0],"before":1,"outcomes":["cancelled","ok","invalid-input","ok"],"addresses":[[1,0],[2,1],[3,2]],"applications":[[2,127,255],[4,127,255]],"exact":true,"bReached":true}
+PASS binary, invalid replacement, seq, generation, all settled
+exit 0

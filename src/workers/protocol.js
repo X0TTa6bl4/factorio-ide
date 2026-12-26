@@ -1,3 +1,5 @@
+import { advance, createLanes, interrupt, workControl } from "./cancellation.js";
+
 // WRK-005. У запроса и его решения один Header назначения.
 const headerKeys = [
   "projectId", "sessionId", "protocol", "epoch", "requestId", "seq", "lane", "generation", "op",
@@ -156,6 +158,7 @@ function inspectRequest(packet, header, operations) {
   const operation = operations[header.op];
   if (!["change", "read"].includes(operation?.type)) return null;
   const change = operation.type === "change";
+  if (change && operation.replaceable) return null;
   if ((change || Object.hasOwn(packet, "operationId")) && !uuid(packet.operationId)) return null;
   const buffers = operation.binary === true ? new Set() : null;
   try {
@@ -166,7 +169,7 @@ function inspectRequest(packet, header, operations) {
   return { operation, change, transfer: buffers ? [...buffers] : [] };
 }
 
-function sender(post, operations, matches, apply) {
+function sender(post, operations, matches, apply, lanes) {
   const pending = new Map();
   let writing;
   let confirmed;
@@ -174,11 +177,21 @@ function sender(post, operations, matches, apply) {
 
   function disconnect(reason = "worker-lost") {
     lost = reason;
+    for (const lane of lanes.values()) {
+      if (lane.active && !lane.active.cancelled) lane.set?.(1);
+      lane.active = lane.waiting = null;
+    }
+    lanes.clear();
     for (const item of pending.values()) {
       item.resolve(fault(item === writing ? "outcome-unknown" : reason));
     }
     pending.clear();
     writing = confirmed = undefined;
+  }
+
+  function drop(item) {
+    pending.delete(item.header.requestId);
+    item.resolve(fault("cancelled"));
   }
 
   async function request(packet) {
@@ -194,26 +207,47 @@ function sender(post, operations, matches, apply) {
 
     const active = pending.get(header.requestId);
     if (active) return sameData(packet, active.input) ? active.promise : fault("invalid-input");
+    const lane = spec.operation.replaceable ? lanes.get(header.lane) : null;
+    if (spec.operation.replaceable && !lane) return fault("invalid-input");
+    if (lane && header.generation <= lane.generation) return fault("stale");
     if (spec.change && writing) {
       return fault(writing.input.operationId === packet.operationId ? "invalid-input" : "busy");
     }
 
-    const { promise, resolve } = Promise.withResolvers();
     let input;
+    let delivery;
     try {
       input = structuredClone(packet);
+      // До изменения очереди канал принимает владение буферами. Если transfer
+      // невозможен, прежнее ожидание и счётчик поколения останутся прежними.
+      delivery = spec.transfer.length ?
+        structuredClone({ packet, transfer: spec.transfer }, { transfer: spec.transfer }) :
+        { packet: input, transfer: [] };
     } catch {
       return fault("invalid-input");
     }
-    const item = { header, promise, resolve, input, applying: false };
+    const { promise, resolve } = Promise.withResolvers();
+    const item = { header, promise, resolve, input, lane, applying: false };
     pending.set(header.requestId, item);
     if (spec.change) writing = item;
-    post(packet, spec.transfer);
+    if (lane) {
+      lane.generation = header.generation;
+      if (lane.active) {
+        if (lane.waiting) drop(lane.waiting);
+        item.deliver = () => post(delivery.packet, delivery.transfer);
+        lane.waiting = item;
+        interrupt(lane.active, post, drop);
+        return promise;
+      }
+      lane.active = item;
+    }
+    post(delivery.packet, delivery.transfer);
     return promise;
   }
 
   async function accept(header, result) {
     const item = pending.get(header.requestId);
+    if (item?.lane && item.lane.active !== item) return;
     const match = item ?? confirmed;
     if (!match || match.applying || !sameHeader(match.header, header)) return;
     const buffers = operations[header.op].binary === true ? new Set() : null;
@@ -222,6 +256,11 @@ function sender(post, operations, matches, apply) {
       if (sameData(match.result, result)) {
         post({ ...header, kind: "ack" });
       }
+      return;
+    }
+    if (item.lane && item.cancelled) {
+      drop(item);
+      advance(item);
       return;
     }
     item.applying = true;
@@ -234,8 +273,10 @@ function sender(post, operations, matches, apply) {
         writing = undefined;
       }
       post({ ...header, kind: "ack" });
+      if (lost) return;
       pending.delete(header.requestId);
       item.resolve(result);
+      advance(item);
     } catch {
       disconnect();
     }
@@ -244,17 +285,15 @@ function sender(post, operations, matches, apply) {
   function cancel(lane, generation) {
     for (const item of pending.values()) {
       const { header } = item;
-      if (header.lane === lane && header.generation === generation && item !== writing &&
-          !item.applying && !item.cancelled) {
-        item.cancelled = true;
-        post({ ...header, kind: "cancel" });
+      if (header.lane === lane && header.generation === generation && item !== writing) {
+        interrupt(item, post, drop);
       }
     }
   }
   return { request, accept, cancel, disconnect };
 }
 
-function receiver(post, operations, matches) {
+function receiver(post, operations, matches, replaceable) {
   const lanes = new Map();
   const running = new Map();
   let change;
@@ -278,6 +317,8 @@ function receiver(post, operations, matches) {
     if (!matches(header)) return reject("stale");
     const spec = !hasPorts && inspectRequest(packet, header, operations);
     if (!spec || typeof spec.operation.handle !== "function") return reject("invalid-input");
+    const lane = spec.operation.replaceable ? replaceable.get(header.lane) : null;
+    if (spec.operation.replaceable && !lane) return reject("invalid-input");
 
     const active = running.get(header.requestId);
     if (active) {
@@ -295,7 +336,9 @@ function receiver(post, operations, matches) {
 
     const previous = lanes.get(header.lane);
     const last = previous?.seq ?? 0;
-    if (header.seq <= last) return reject("stale");
+    if (header.seq <= last || (lane && previous && header.generation <= previous.generation)) {
+      return reject("stale");
+    }
     const distance = header.seq - last;
     if (distance > 1 && (spec.change || !previous || header.generation - previous.generation < distance)) {
       if (spec.change) gap = true;
@@ -303,6 +346,7 @@ function receiver(post, operations, matches) {
     }
 
     const controller = new AbortController();
+    const control = lane && workControl(lane, controller.signal);
     const item = { header, controller, input: structuredClone(packet) };
     if (spec.change) change = item;
     lanes.set(header.lane, header);
@@ -311,8 +355,9 @@ function receiver(post, operations, matches) {
     const buffers = spec.operation.binary === true ? new Set() : null;
     let result;
     try {
-      result = await spec.operation.handle(packet.payload, {
+      result = control?.cancelled() ? fault("cancelled") : await spec.operation.handle(packet.payload, {
         signal: controller.signal, header: { ...header }, operationId: packet.operationId,
+        ...control,
       });
       if (!validResult(result, header, buffers) || waitingForAck(result)) {
         result = fault("invalid-input");
@@ -324,6 +369,7 @@ function receiver(post, operations, matches) {
     if (lost) return;
     if (spec.change) item.result = structuredClone(result);
     else running.delete(header.requestId);
+    if (control?.cancelled()) return reject("cancelled");
     reply(header, result, buffers ? [...buffers] : []);
   }
 
@@ -350,12 +396,13 @@ function receiver(post, operations, matches) {
   return { receive, control, disconnect };
 }
 
-export function createChannel({ port, scope, epoch, operations, apply, onTransportError }) {
+export function createChannel({ port, scope, epoch, operations, apply, onTransportError, cancellation }) {
   const { projectId, sessionId } = scope;
   const matches = (header) => header.epoch === epoch && header.projectId === projectId &&
     header.sessionId === sessionId;
-  const outgoing = sender(post, operations, matches, apply);
-  const incoming = receiver(post, operations, matches);
+  const lanes = createLanes(cancellation);
+  const outgoing = sender(post, operations, matches, apply, lanes);
+  const incoming = receiver(post, operations, matches, lanes);
   let closed = false;
 
   function post(packet, transfer = []) {

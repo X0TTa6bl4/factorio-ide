@@ -1,0 +1,345 @@
+$ ./dev/f-logic --timeout 600 test:select --file test/integration/workers/cancellation.test.mjs
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✔ WC-00 (539.303916ms)
+ℹ WM-01 различены неверный B, потеря старта, преждевременный и поздний сигналы, полный A
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WC-00 atomic счётчик и сигнал production PASS, Worker созданы и завершены 1, crossOriginIsolated=true, {"starts":1,"outcomes":[{"reads":65536,"sum":65536,"isolated":true,"shared":true,"nativeMax":0.03000000026077032},{"reads":65536,"sum":65537,"isolated":true,"shared":true,"nativeMax":0.03000000026077032},{"reads":65536,"sum":65538,"isolated":true,"shared":true,"nativeMax":0.03000000026077032},{"reads":65535,"sum":65536,"isolated":true,"shared":true,"nativeMax":0.03000000026077032}],"first":256,"observed":256,"stopped":256}
+ℹ WC-00 cooperative счётчик и сигнал production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"starts":1,"outcomes":[{"reads":65536,"sum":65536,"isolated":false,"shared":false,"nativeMax":0},{"reads":65536,"sum":65537,"isolated":false,"shared":false,"nativeMax":0},{"reads":65536,"sum":65538,"isolated":false,"shared":false,"nativeMax":0},{"reads":65535,"sum":65536,"isolated":false,"shared":false,"nativeMax":0}],"first":256,"observed":256,"stopped":256}
+✖ WC-01 (384.084042ms)
+ℹ Отвергнут контрпример [3,3,0,[65537,65538]], ожидается [2,2,1,[65538]]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WC-01 atomic вытеснение B production FAIL — page.evaluate: Error: состав серии — {"issued":3,"completed":3,"before":3,"sent":3,"entries":3,"cancelled":0}
+    at check (http://127.0.0.1:42127/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at same (http://127.0.0.1:42127/factorio-ide/test/fixtures/workers/cancellation-page.mjs:14:3)
+    at queue (http://127.0.0.1:42127/factorio-ide/test/fixtures/workers/cancellation-page.mjs:288:3)
+    at async exercise (http://127.0.0.1:42127/factorio-ide/test/fixtures/workers/cancellation-page.mjs:527:25)
+    at async <anonymous>:316:30
+ℹ WC-01 cooperative вытеснение B production FAIL — page.evaluate: Error: состав серии — {"issued":3,"completed":3,"before":3,"sent":3,"entries":3,"cancelled":0}
+    at check (http://127.0.0.1:38751/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at same (http://127.0.0.1:38751/factorio-ide/test/fixtures/workers/cancellation-page.mjs:14:3)
+    at queue (http://127.0.0.1:38751/factorio-ide/test/fixtures/workers/cancellation-page.mjs:288:3)
+    at async exercise (http://127.0.0.1:38751/factorio-ide/test/fixtures/workers/cancellation-page.mjs:527:25)
+    at async <anonymous>:316:30
+✖ WC-02 (1060.398417ms)
+ℹ Отвергнут контрпример false, ожидается true
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WC-02 atomic прерывание production FAIL — page.evaluate: Error: полный проход A
+    at check (http://127.0.0.1:41803/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at cut (http://127.0.0.1:41803/factorio-ide/test/fixtures/workers/cancellation-page.mjs:304:3)
+    at interrupt (http://127.0.0.1:41803/factorio-ide/test/fixtures/workers/cancellation-page.mjs:326:10)
+    at async exercise (http://127.0.0.1:41803/factorio-ide/test/fixtures/workers/cancellation-page.mjs:527:25)
+    at async <anonymous>:316:30
+ℹ WC-02 atomic контролируемые часы production FAIL — page.evaluate: Error: штатная калибровка не наблюдает сигнал и выход внутри A
+    at check (http://127.0.0.1:44963/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at exercise (http://127.0.0.1:44963/factorio-ide/test/fixtures/workers/cancellation-page.mjs:530:5)
+    at async <anonymous>:316:30
+ℹ WC-02 atomic реальные часы production FAIL — page.evaluate: Error: штатная калибровка не наблюдает сигнал и выход внутри A
+    at check (http://127.0.0.1:39297/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at exercise (http://127.0.0.1:39297/factorio-ide/test/fixtures/workers/cancellation-page.mjs:530:5)
+    at async <anonymous>:316:30
+ℹ WC-02 cooperative прерывание production FAIL — page.evaluate: Error: полный проход A
+    at check (http://127.0.0.1:39559/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at cut (http://127.0.0.1:39559/factorio-ide/test/fixtures/workers/cancellation-page.mjs:304:3)
+    at interrupt (http://127.0.0.1:39559/factorio-ide/test/fixtures/workers/cancellation-page.mjs:326:10)
+    at async exercise (http://127.0.0.1:39559/factorio-ide/test/fixtures/workers/cancellation-page.mjs:527:25)
+    at async <anonymous>:316:30
+ℹ WC-02 cooperative контролируемые часы production FAIL — page.evaluate: Error: штатная калибровка не наблюдает сигнал и выход внутри A
+    at check (http://127.0.0.1:33733/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at exercise (http://127.0.0.1:33733/factorio-ide/test/fixtures/workers/cancellation-page.mjs:530:5)
+    at async <anonymous>:316:30
+ℹ WC-02 cooperative реальные часы production FAIL — page.evaluate: Error: штатная калибровка не наблюдает сигнал и выход внутри A
+    at check (http://127.0.0.1:39585/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at exercise (http://127.0.0.1:39585/factorio-ide/test/fixtures/workers/cancellation-page.mjs:530:5)
+    at async <anonymous>:316:30
+ℹ WC-02 cooperative очередь задач production FAIL — page.evaluate: Error: нет задачи внутри прохода
+    at check (http://127.0.0.1:39737/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at run (http://127.0.0.1:39737/factorio-ide/test/fixtures/workers/cancellation-page.mjs:481:7)
+    at async exercise (http://127.0.0.1:39737/factorio-ide/test/fixtures/workers/cancellation-page.mjs:527:25)
+    at async <anonymous>:316:30
+✖ WC-03 (372.157084ms)
+ℹ Отвергнут контрпример [65536,1,[65537]], ожидается [7,0,[65537]]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WC-03 atomic перед кешем production FAIL — page.evaluate: Error: кеш до B — [65536,1,1]
+    at check (http://127.0.0.1:39369/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at same (http://127.0.0.1:39369/factorio-ide/test/fixtures/workers/cancellation-page.mjs:14:3)
+    at halt (http://127.0.0.1:39369/factorio-ide/test/fixtures/workers/cancellation-page.mjs:369:3)
+    at async exercise (http://127.0.0.1:39369/factorio-ide/test/fixtures/workers/cancellation-page.mjs:527:25)
+    at async <anonymous>:316:30
+ℹ WC-03 cooperative перед кешем production FAIL — page.evaluate: Error: кеш до B — [65536,1,1]
+    at check (http://127.0.0.1:34375/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at same (http://127.0.0.1:34375/factorio-ide/test/fixtures/workers/cancellation-page.mjs:14:3)
+    at halt (http://127.0.0.1:34375/factorio-ide/test/fixtures/workers/cancellation-page.mjs:369:3)
+    at async exercise (http://127.0.0.1:34375/factorio-ide/test/fixtures/workers/cancellation-page.mjs:527:25)
+    at async <anonymous>:316:30
+✖ WC-04 (686.470459ms)
+ℹ Отвергнут контрпример false, ожидается true
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WC-04 atomic поздний A production FAIL — page.evaluate: Error: назначение после A, до B и после дубля — [[65536],[65536],[65536,65537]]
+    at check (http://127.0.0.1:37869/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at same (http://127.0.0.1:37869/factorio-ide/test/fixtures/workers/cancellation-page.mjs:14:3)
+    at late (http://127.0.0.1:37869/factorio-ide/test/fixtures/workers/cancellation-page.mjs:405:3)
+    at async exercise (http://127.0.0.1:37869/factorio-ide/test/fixtures/workers/cancellation-page.mjs:527:25)
+    at async <anonymous>:316:30
+ℹ WC-04 atomic введён C production FAIL — page.evaluate: Error: назначение после A, до B и после дубля — [[65536],[65536],[65536,65537,65538]]
+    at check (http://127.0.0.1:38575/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at same (http://127.0.0.1:38575/factorio-ide/test/fixtures/workers/cancellation-page.mjs:14:3)
+    at late (http://127.0.0.1:38575/factorio-ide/test/fixtures/workers/cancellation-page.mjs:405:3)
+    at async exercise (http://127.0.0.1:38575/factorio-ide/test/fixtures/workers/cancellation-page.mjs:527:25)
+    at async <anonymous>:316:30
+ℹ WC-04 cooperative поздний A production FAIL — page.evaluate: Error: назначение после A, до B и после дубля — [[65536],[65536],[65536,65537]]
+    at check (http://127.0.0.1:33051/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at same (http://127.0.0.1:33051/factorio-ide/test/fixtures/workers/cancellation-page.mjs:14:3)
+    at late (http://127.0.0.1:33051/factorio-ide/test/fixtures/workers/cancellation-page.mjs:405:3)
+    at async exercise (http://127.0.0.1:33051/factorio-ide/test/fixtures/workers/cancellation-page.mjs:527:25)
+    at async <anonymous>:316:30
+ℹ WC-04 cooperative введён C production FAIL — page.evaluate: Error: назначение после A, до B и после дубля — [[65536],[65536],[65536,65537,65538]]
+    at check (http://127.0.0.1:44519/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at same (http://127.0.0.1:44519/factorio-ide/test/fixtures/workers/cancellation-page.mjs:14:3)
+    at late (http://127.0.0.1:44519/factorio-ide/test/fixtures/workers/cancellation-page.mjs:405:3)
+    at async exercise (http://127.0.0.1:44519/factorio-ide/test/fixtures/workers/cancellation-page.mjs:527:25)
+    at async <anonymous>:316:30
+✖ WC-05 (2119.215168ms)
+ℹ Отвергнут контрпример [101,101,101,0], ожидается [2,2,2,99]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WC-05 atomic сто замен production FAIL — page.evaluate: Error: состав серии — {"issued":101,"completed":101,"before":101,"sent":101,"entries":101,"cancelled":0}
+    at check (http://127.0.0.1:42495/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at same (http://127.0.0.1:42495/factorio-ide/test/fixtures/workers/cancellation-page.mjs:14:3)
+    at queue (http://127.0.0.1:42495/factorio-ide/test/fixtures/workers/cancellation-page.mjs:288:3)
+    at async exercise (http://127.0.0.1:42495/factorio-ide/test/fixtures/workers/cancellation-page.mjs:527:25)
+    at async <anonymous>:316:30
+ℹ WC-05 cooperative сто замен production FAIL — page.evaluate: Error: состав серии — {"issued":101,"completed":101,"before":101,"sent":101,"entries":101,"cancelled":0}
+    at check (http://127.0.0.1:42757/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at same (http://127.0.0.1:42757/factorio-ide/test/fixtures/workers/cancellation-page.mjs:14:3)
+    at queue (http://127.0.0.1:42757/factorio-ide/test/fixtures/workers/cancellation-page.mjs:288:3)
+    at async exercise (http://127.0.0.1:42757/factorio-ide/test/fixtures/workers/cancellation-page.mjs:527:25)
+    at async <anonymous>:316:30
+✖ WC-06 (895.349958ms)
+ℹ Отвергнут контрпример false, ожидается true
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WC-06 atomic два документа production FAIL — page.evaluate: Error: два независимых флага — []
+    at check (http://127.0.0.1:42147/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at same (http://127.0.0.1:42147/factorio-ide/test/fixtures/workers/cancellation-page.mjs:14:3)
+    at independent (http://127.0.0.1:42147/factorio-ide/test/fixtures/workers/cancellation-page.mjs:417:17)
+    at async exercise (http://127.0.0.1:42147/factorio-ide/test/fixtures/workers/cancellation-page.mjs:527:25)
+    at async <anonymous>:316:30
+ℹ WC-06 atomic посторонняя полоса production FAIL — page.evaluate: Error: посторонняя полоса — [true,null]
+    at check (http://127.0.0.1:39775/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at same (http://127.0.0.1:39775/factorio-ide/test/fixtures/workers/cancellation-page.mjs:14:3)
+    at run (http://127.0.0.1:39775/factorio-ide/test/fixtures/workers/cancellation-page.mjs:493:5)
+    at async exercise (http://127.0.0.1:39775/factorio-ide/test/fixtures/workers/cancellation-page.mjs:527:25)
+    at async <anonymous>:316:30
+ℹ WC-06 atomic двойное имя production FAIL — page.evaluate: Error: двойное имя — [true,null]
+    at check (http://127.0.0.1:34699/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at same (http://127.0.0.1:34699/factorio-ide/test/fixtures/workers/cancellation-page.mjs:14:3)
+    at run (http://127.0.0.1:34699/factorio-ide/test/fixtures/workers/cancellation-page.mjs:493:5)
+    at async exercise (http://127.0.0.1:34699/factorio-ide/test/fixtures/workers/cancellation-page.mjs:527:25)
+    at async <anonymous>:316:30
+ℹ WC-06 cooperative два документа production FAIL — page.evaluate: Error: первая полоса — [true,null]
+    at check (http://127.0.0.1:33315/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at same (http://127.0.0.1:33315/factorio-ide/test/fixtures/workers/cancellation-page.mjs:14:3)
+    at independent (http://127.0.0.1:33315/factorio-ide/test/fixtures/workers/cancellation-page.mjs:440:3)
+    at async exercise (http://127.0.0.1:33315/factorio-ide/test/fixtures/workers/cancellation-page.mjs:527:25)
+    at async <anonymous>:316:30
+ℹ WC-06 cooperative посторонняя полоса production FAIL — page.evaluate: Error: посторонняя полоса — [true,null]
+    at check (http://127.0.0.1:35885/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at same (http://127.0.0.1:35885/factorio-ide/test/fixtures/workers/cancellation-page.mjs:14:3)
+    at run (http://127.0.0.1:35885/factorio-ide/test/fixtures/workers/cancellation-page.mjs:493:5)
+    at async exercise (http://127.0.0.1:35885/factorio-ide/test/fixtures/workers/cancellation-page.mjs:527:25)
+    at async <anonymous>:316:30
+ℹ WC-06 cooperative двойное имя production FAIL — page.evaluate: Error: двойное имя — [true,null]
+    at check (http://127.0.0.1:37979/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at same (http://127.0.0.1:37979/factorio-ide/test/fixtures/workers/cancellation-page.mjs:14:3)
+    at run (http://127.0.0.1:37979/factorio-ide/test/fixtures/workers/cancellation-page.mjs:493:5)
+    at async exercise (http://127.0.0.1:37979/factorio-ide/test/fixtures/workers/cancellation-page.mjs:527:25)
+    at async <anonymous>:316:30
+✖ WC-07 (398.80875ms)
+ℹ Отвергнут контрпример ["ABD",[65537]], ожидается ["ABCD",[65537]]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WC-07 atomic три изменения production FAIL — page.evaluate: Error: текст и результаты после трёх решений — ["ABCD",[65537,65536]]
+    at check (http://127.0.0.1:42041/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at same (http://127.0.0.1:42041/factorio-ide/test/fixtures/workers/cancellation-page.mjs:14:3)
+    at edits (http://127.0.0.1:42041/factorio-ide/test/fixtures/workers/cancellation-page.mjs:467:3)
+    at async exercise (http://127.0.0.1:42041/factorio-ide/test/fixtures/workers/cancellation-page.mjs:527:25)
+    at async <anonymous>:316:30
+ℹ WC-07 cooperative три изменения production FAIL — page.evaluate: Error: текст и результаты после трёх решений — ["ABCD",[65537,65536]]
+    at check (http://127.0.0.1:35659/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at same (http://127.0.0.1:35659/factorio-ide/test/fixtures/workers/cancellation-page.mjs:14:3)
+    at edits (http://127.0.0.1:35659/factorio-ide/test/fixtures/workers/cancellation-page.mjs:467:3)
+    at async exercise (http://127.0.0.1:35659/factorio-ide/test/fixtures/workers/cancellation-page.mjs:527:25)
+    at async <anonymous>:316:30
+✖ WC-08 (705.994333ms)
+ℹ Отвергнут контрпример [1,65537], ожидается [0,65537]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WC-08 atomic перед передачей production FAIL — page.evaluate: Error: кеш до B — [65536,1,1]
+    at check (http://127.0.0.1:45555/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at same (http://127.0.0.1:45555/factorio-ide/test/fixtures/workers/cancellation-page.mjs:14:3)
+    at halt (http://127.0.0.1:45555/factorio-ide/test/fixtures/workers/cancellation-page.mjs:369:3)
+    at async exercise (http://127.0.0.1:45555/factorio-ide/test/fixtures/workers/cancellation-page.mjs:527:25)
+    at async <anonymous>:316:30
+ℹ WC-08 atomic закрытие production FAIL — page.evaluate: Error: не подтверждена отмена при калибровке
+    at check (http://127.0.0.1:41825/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at exercise (http://127.0.0.1:41825/factorio-ide/test/fixtures/workers/cancellation-page.mjs:524:7)
+    at async <anonymous>:316:30
+ℹ WC-08 cooperative перед передачей production FAIL — page.evaluate: Error: кеш до B — [65536,1,1]
+    at check (http://127.0.0.1:35143/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at same (http://127.0.0.1:35143/factorio-ide/test/fixtures/workers/cancellation-page.mjs:14:3)
+    at halt (http://127.0.0.1:35143/factorio-ide/test/fixtures/workers/cancellation-page.mjs:369:3)
+    at async exercise (http://127.0.0.1:35143/factorio-ide/test/fixtures/workers/cancellation-page.mjs:527:25)
+    at async <anonymous>:316:30
+ℹ WC-08 cooperative закрытие production FAIL — page.evaluate: Error: не подтверждена отмена при калибровке
+    at check (http://127.0.0.1:45797/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at exercise (http://127.0.0.1:45797/factorio-ide/test/fixtures/workers/cancellation-page.mjs:524:7)
+    at async <anonymous>:316:30
+✖ WC-09 (376.246584ms)
+ℹ Отвергнут контрпример [false,[65536,65536],[65537]], ожидается [true,[65536,65536],[65537]]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WC-09 atomic намеренное дочитывание production FAIL — page.evaluate: Error: исход A после 65536 чтений — [true,null]
+    at check (http://127.0.0.1:38831/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at same (http://127.0.0.1:38831/factorio-ide/test/fixtures/workers/cancellation-page.mjs:14:3)
+    at interrupt (http://127.0.0.1:38831/factorio-ide/test/fixtures/workers/cancellation-page.mjs:327:3)
+    at async exercise (http://127.0.0.1:38831/factorio-ide/test/fixtures/workers/cancellation-page.mjs:527:25)
+    at async <anonymous>:316:30
+ℹ WC-09 cooperative намеренное дочитывание production FAIL — page.evaluate: Error: исход A после 65536 чтений — [true,null]
+    at check (http://127.0.0.1:35093/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at same (http://127.0.0.1:35093/factorio-ide/test/fixtures/workers/cancellation-page.mjs:14:3)
+    at interrupt (http://127.0.0.1:35093/factorio-ide/test/fixtures/workers/cancellation-page.mjs:327:3)
+    at async exercise (http://127.0.0.1:35093/factorio-ide/test/fixtures/workers/cancellation-page.mjs:527:25)
+    at async <anonymous>:316:30
+ℹ tests 10
+ℹ suites 0
+ℹ pass 1
+ℹ fail 9
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7593.724962
+
+✖ failing tests:
+
+test at test/integration/workers/cancellation.test.mjs:94:1
+✖ WC-01 (384.084042ms)
+  page.evaluate: Error: состав серии — {"issued":3,"completed":3,"before":3,"sent":3,"entries":3,"cancelled":0}
+      at check (http://127.0.0.1:42127/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+      at same (http://127.0.0.1:42127/factorio-ide/test/fixtures/workers/cancellation-page.mjs:14:3)
+      at queue (http://127.0.0.1:42127/factorio-ide/test/fixtures/workers/cancellation-page.mjs:288:3)
+      at async exercise (http://127.0.0.1:42127/factorio-ide/test/fixtures/workers/cancellation-page.mjs:527:25)
+      at async <anonymous>:316:30
+      at /workspace/test/integration/workers/cancellation.test.mjs:85:31
+      at contextRun (/workspace/test/fixtures/workers/browser.mjs:126:32)
+      at async runBrowser (/workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async cases (/workspace/test/integration/workers/cancellation.test.mjs:84:3)
+      at async TestContext.<anonymous> (/workspace/test/integration/workers/cancellation.test.mjs:95:3)
+
+test at test/integration/workers/cancellation.test.mjs:99:1
+✖ WC-02 (1060.398417ms)
+  page.evaluate: Error: полный проход A
+      at check (http://127.0.0.1:41803/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+      at cut (http://127.0.0.1:41803/factorio-ide/test/fixtures/workers/cancellation-page.mjs:304:3)
+      at interrupt (http://127.0.0.1:41803/factorio-ide/test/fixtures/workers/cancellation-page.mjs:326:10)
+      at async exercise (http://127.0.0.1:41803/factorio-ide/test/fixtures/workers/cancellation-page.mjs:527:25)
+      at async <anonymous>:316:30
+      at /workspace/test/integration/workers/cancellation.test.mjs:85:31
+      at contextRun (/workspace/test/fixtures/workers/browser.mjs:126:32)
+      at async runBrowser (/workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async cases (/workspace/test/integration/workers/cancellation.test.mjs:84:3)
+      at async TestContext.<anonymous> (/workspace/test/integration/workers/cancellation.test.mjs:100:3)
+
+test at test/integration/workers/cancellation.test.mjs:107:1
+✖ WC-03 (372.157084ms)
+  page.evaluate: Error: кеш до B — [65536,1,1]
+      at check (http://127.0.0.1:39369/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+      at same (http://127.0.0.1:39369/factorio-ide/test/fixtures/workers/cancellation-page.mjs:14:3)
+      at halt (http://127.0.0.1:39369/factorio-ide/test/fixtures/workers/cancellation-page.mjs:369:3)
+      at async exercise (http://127.0.0.1:39369/factorio-ide/test/fixtures/workers/cancellation-page.mjs:527:25)
+      at async <anonymous>:316:30
+      at /workspace/test/integration/workers/cancellation.test.mjs:85:31
+      at contextRun (/workspace/test/fixtures/workers/browser.mjs:126:32)
+      at async runBrowser (/workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async cases (/workspace/test/integration/workers/cancellation.test.mjs:84:3)
+      at async TestContext.<anonymous> (/workspace/test/integration/workers/cancellation.test.mjs:108:3)
+
+test at test/integration/workers/cancellation.test.mjs:112:1
+✖ WC-04 (686.470459ms)
+  page.evaluate: Error: назначение после A, до B и после дубля — [[65536],[65536],[65536,65537]]
+      at check (http://127.0.0.1:37869/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+      at same (http://127.0.0.1:37869/factorio-ide/test/fixtures/workers/cancellation-page.mjs:14:3)
+      at late (http://127.0.0.1:37869/factorio-ide/test/fixtures/workers/cancellation-page.mjs:405:3)
+      at async exercise (http://127.0.0.1:37869/factorio-ide/test/fixtures/workers/cancellation-page.mjs:527:25)
+      at async <anonymous>:316:30
+      at /workspace/test/integration/workers/cancellation.test.mjs:85:31
+      at contextRun (/workspace/test/fixtures/workers/browser.mjs:126:32)
+      at async runBrowser (/workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async cases (/workspace/test/integration/workers/cancellation.test.mjs:84:3)
+      at async TestContext.<anonymous> (/workspace/test/integration/workers/cancellation.test.mjs:113:3)
+
+test at test/integration/workers/cancellation.test.mjs:117:1
+✖ WC-05 (2119.215168ms)
+  page.evaluate: Error: состав серии — {"issued":101,"completed":101,"before":101,"sent":101,"entries":101,"cancelled":0}
+      at check (http://127.0.0.1:42495/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+      at same (http://127.0.0.1:42495/factorio-ide/test/fixtures/workers/cancellation-page.mjs:14:3)
+      at queue (http://127.0.0.1:42495/factorio-ide/test/fixtures/workers/cancellation-page.mjs:288:3)
+      at async exercise (http://127.0.0.1:42495/factorio-ide/test/fixtures/workers/cancellation-page.mjs:527:25)
+      at async <anonymous>:316:30
+      at /workspace/test/integration/workers/cancellation.test.mjs:85:31
+      at contextRun (/workspace/test/fixtures/workers/browser.mjs:126:32)
+      at async runBrowser (/workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async cases (/workspace/test/integration/workers/cancellation.test.mjs:84:3)
+      at async TestContext.<anonymous> (/workspace/test/integration/workers/cancellation.test.mjs:118:3)
+
+test at test/integration/workers/cancellation.test.mjs:122:1
+✖ WC-06 (895.349958ms)
+  page.evaluate: Error: два независимых флага — []
+      at check (http://127.0.0.1:42147/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+      at same (http://127.0.0.1:42147/factorio-ide/test/fixtures/workers/cancellation-page.mjs:14:3)
+      at independent (http://127.0.0.1:42147/factorio-ide/test/fixtures/workers/cancellation-page.mjs:417:17)
+      at async exercise (http://127.0.0.1:42147/factorio-ide/test/fixtures/workers/cancellation-page.mjs:527:25)
+      at async <anonymous>:316:30
+      at /workspace/test/integration/workers/cancellation.test.mjs:85:31
+      at contextRun (/workspace/test/fixtures/workers/browser.mjs:126:32)
+      at async runBrowser (/workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async cases (/workspace/test/integration/workers/cancellation.test.mjs:84:3)
+      at async TestContext.<anonymous> (/workspace/test/integration/workers/cancellation.test.mjs:123:3)
+
+test at test/integration/workers/cancellation.test.mjs:128:1
+✖ WC-07 (398.80875ms)
+  page.evaluate: Error: текст и результаты после трёх решений — ["ABCD",[65537,65536]]
+      at check (http://127.0.0.1:42041/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+      at same (http://127.0.0.1:42041/factorio-ide/test/fixtures/workers/cancellation-page.mjs:14:3)
+      at edits (http://127.0.0.1:42041/factorio-ide/test/fixtures/workers/cancellation-page.mjs:467:3)
+      at async exercise (http://127.0.0.1:42041/factorio-ide/test/fixtures/workers/cancellation-page.mjs:527:25)
+      at async <anonymous>:316:30
+      at /workspace/test/integration/workers/cancellation.test.mjs:85:31
+      at contextRun (/workspace/test/fixtures/workers/browser.mjs:126:32)
+      at async runBrowser (/workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async cases (/workspace/test/integration/workers/cancellation.test.mjs:84:3)
+      at async TestContext.<anonymous> (/workspace/test/integration/workers/cancellation.test.mjs:129:3)
+
+test at test/integration/workers/cancellation.test.mjs:132:1
+✖ WC-08 (705.994333ms)
+  page.evaluate: Error: кеш до B — [65536,1,1]
+      at check (http://127.0.0.1:45555/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+      at same (http://127.0.0.1:45555/factorio-ide/test/fixtures/workers/cancellation-page.mjs:14:3)
+      at halt (http://127.0.0.1:45555/factorio-ide/test/fixtures/workers/cancellation-page.mjs:369:3)
+      at async exercise (http://127.0.0.1:45555/factorio-ide/test/fixtures/workers/cancellation-page.mjs:527:25)
+      at async <anonymous>:316:30
+      at /workspace/test/integration/workers/cancellation.test.mjs:85:31
+      at contextRun (/workspace/test/fixtures/workers/browser.mjs:126:32)
+      at async runBrowser (/workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async cases (/workspace/test/integration/workers/cancellation.test.mjs:84:3)
+      at async TestContext.<anonymous> (/workspace/test/integration/workers/cancellation.test.mjs:133:3)
+
+test at test/integration/workers/cancellation.test.mjs:137:1
+✖ WC-09 (376.246584ms)
+  page.evaluate: Error: исход A после 65536 чтений — [true,null]
+      at check (http://127.0.0.1:38831/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+      at same (http://127.0.0.1:38831/factorio-ide/test/fixtures/workers/cancellation-page.mjs:14:3)
+      at interrupt (http://127.0.0.1:38831/factorio-ide/test/fixtures/workers/cancellation-page.mjs:327:3)
+      at async exercise (http://127.0.0.1:38831/factorio-ide/test/fixtures/workers/cancellation-page.mjs:527:25)
+      at async <anonymous>:316:30
+      at /workspace/test/integration/workers/cancellation.test.mjs:85:31
+      at contextRun (/workspace/test/fixtures/workers/browser.mjs:126:32)
+      at async runBrowser (/workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async cases (/workspace/test/integration/workers/cancellation.test.mjs:84:3)
+      at async TestContext.<anonymous> (/workspace/test/integration/workers/cancellation.test.mjs:138:3)
+упало тест-кейсов: 9
+exit 1

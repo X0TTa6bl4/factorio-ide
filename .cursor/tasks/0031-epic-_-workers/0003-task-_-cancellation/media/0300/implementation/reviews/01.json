@@ -1,0 +1,13 @@
+{
+  "id": "0031/0003/0300",
+  "stage": "implementation",
+  "revision": "cf0206c3a0b8d805af9c82f5bec0149e39ae0d27f3ab5eb6b215000d08eaa754",
+  "greenSha256": "8dc4ec2606b439786fa05cd551cd5179a34a8018ab38f69156cbf80a33e83d4a",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Сверен context 0031/0003/0300: workflow STANDARD, status in-progress, predecessor 0031/0003/0200, revision cf0206c3a0b8d805af9c82f5bec0149e39ae0d27f3ab5eb6b215000d08eaa754 и greenSha256 8dc4ec2606b439786fa05cd551cd5179a34a8018ab38f69156cbf80a33e83d4a совпадают с поручением, checks только timing, testsRevision null, reviews.implementation пуст, previous пуст. CLI check 0031/0003/0300 прошёл отметки критериев и green(): timing exit=failed=skipped=cancelled=0, tests=passed=1, журнал timing.log непустой и SHA-256 совпал с green.json 64495ec3bff4cafa734a5f205bccc8f5ff27a0b55042a75d3d0ad2a4ed920916; остановка «Нет допуска implementation» относится к ещё не записанному ревью. Команда timing совпадает с 0100: docker run образа f-logic-dev:1.56.1, timeout 1800s, node --test test/fixtures/workers/p05.mjs. WM-01 1/1, выход 0. Журнал содержит контроль, 5 прогревов и 3 серии по 20; 132 наблюдения, 120 измерительных, по 60 на режим; прогрев и контроль вне summary(). Все attempt=1, rejected=[], visible=true, signals=1, sent=2, applied=1, before=256, firstB=2, result=65537, status=cancelled, processed=observed в диапазоне 512–2304 atomic и 512–3328 cooperative, порядок firstA≤cancel≤free≤startedB≤finishedB. По сырым free−cancel пересчитаны atomic median 0.075 p95 0.120 max 0.245 и cooperative median 0.100 p95 0.300 max 0.700; p95 — 57-е значение, медиана — среднее 30-го и 31-го; итог совпал со строкой журнала. Пять нулевых интервалов cooperative сохранены. Режимы честные: atomic isolated=true, cooperative isolated=false, 1440×900, production, без покрытия. environment.log: HEAD adaed28, версии 0200/0300/корня совпали до и после серии, docker ps пуст до и после, блокировка Docker получена и снята, питание AC. WC-02 и WC-09 взяты из cases.log шага 0200 на той же функциональной версии: afterCancel 0 и отвергнутый полный проход. Код и тесты после 0200 не менялись: context revision 0200 осталась 02aff878…. media/0300/preparation учтена только как история, её изолированные времена не используются. Обязательные критерии 0300 на этой revision и GREEN подтверждены.",
+  "executor": "/root/workers_executor",
+  "reviewer": "845c1ca4-3009-4a67-a52e-abf927815cd7",
+  "model": "grok-4.7-high"
+}

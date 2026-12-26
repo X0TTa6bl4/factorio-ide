@@ -1,0 +1,197 @@
+WM-01. Версии, входные файлы, устройство и допуск по WC-02 и WC-09.
+
+$ date -u
+Sat Dec 26 22:08:00 UTC 2026
+exit=0
+
+$ git rev-parse HEAD
+adaed28d8da271ad05c9c1f01b3c1f2347757dca
+exit=0
+
+$ git diff --name-only HEAD -- src/workers dev/architecture-import-boundaries.mjs test/contract/workers test/integration/workers test/fixtures/workers test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+src/workers/lifecycle.js
+src/workers/protocol.js
+test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+test/fixtures/workers/browser.mjs
+exit=0
+
+$ git ls-files --others --exclude-standard -- src/workers test/integration/workers test/fixtures/workers
+src/workers/cancellation.js
+test/fixtures/workers/cancellation-page.mjs
+test/fixtures/workers/cancellation-probe.mjs
+test/fixtures/workers/cancellation-worker.mjs
+test/fixtures/workers/p05.mjs
+test/fixtures/workers/summation.mjs
+test/integration/workers/cancellation.test.mjs
+exit=0
+
+$ cat dev/versions.env
+NODE=v22.20.0
+NPM=10.9.3
+PLAYWRIGHT=1.56.1
+C8=12.0.0
+TEST_RUNNER=node:test
+IMAGE_REF=mcr.microsoft.com/playwright:v1.56.1-noble@sha256:f1e7e01021efd65dd1a2c56064be399f3e4de00fd021ac561325f2bfbb2b837a
+LOCAL_TAG=f-logic-dev:1.56.1
+exit=0
+
+$ for item in 0031/0003/0200 0031/0003/0300 0031/0003; do python3 -B .cursor/scripts/workflow.py context "$item" | rg '^  "(id|revision|testsRevision)"'; done
+shasum -a 256 src/workers/*.js test/fixtures/runner-acceptance/expected-cleaned-suite.mjs test/integration/workers/*.mjs test/fixtures/workers/{browser,cancellation-page,cancellation-probe,cancellation-worker,p05,summation}.mjs
+  "id": "0031/0003/0200",
+  "revision": "02aff878fff46a31576ed97f6ee2eae8b6742af51d51d7602f4fe5ab94309bf5",
+  "testsRevision": null,
+  "id": "0031/0003/0300",
+  "revision": "cf0206c3a0b8d805af9c82f5bec0149e39ae0d27f3ab5eb6b215000d08eaa754",
+  "testsRevision": null,
+  "id": "0031/0003",
+  "revision": "c1840f9c42ddb92256a1244c8387c16c7407574197739c691ce92e0b8cb78586",
+  "testsRevision": "8ba51a1014a74d7d73b2c3c17d8b8e47d4c997c9018801a44b7e2a4bb3ac1115",
+61beb58c90ae3739dc5bdce670d9f9784cad908c15c176a7f980686be30a243b  src/workers/cancellation.js
+7488ee1622c7bfe6df7533fa5408c12e3b31f293ce527156d40de9113fdaaf84  src/workers/index.js
+84c6c9f4084a0f93ae5e710fc6a798c0dd67237c05474682198ab3b3795dea8b  src/workers/lifecycle.js
+6369ac476649ee29d492fd03a4766ec23d1b818436df18bf79bb81d004fab624  src/workers/protocol.js
+fe3541691405a82d2783be36a8075f399185816600616147ef8f9ff70c803ad9  test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+2c0a0a70fa079c3ca7087af3fd2406aead8713cc289102bd251ced012918479b  test/integration/workers/cancellation.test.mjs
+c6e5bbc8b2cf332eae50ad70f3e3a6082e51d1d06d44b5e600651ca21adb26c0  test/integration/workers/lifecycle.test.mjs
+7e21ef5dbe843d08be0214b8796b687c1e090f0a1348d2403eaa3cf59791911a  test/fixtures/workers/browser.mjs
+697cabc5bbe931deb018b3777f9799d65b7d94596b852d226a4f0b3606f2f178  test/fixtures/workers/cancellation-page.mjs
+8ed2bea040fee48d59955857e2f4e5ed3a96f82558854b89d008ce9717f4e7e8  test/fixtures/workers/cancellation-probe.mjs
+50db2ebde9f83b9fe41744da6288cfefa2959422c9c2a71485e2ef95ea8d4a57  test/fixtures/workers/cancellation-worker.mjs
+69dc97c64046b9420a71aab4732fb3e539bb3ca1526b90f9e0ec010fe0351895  test/fixtures/workers/p05.mjs
+956ae373571498a6930e3039680bc9e528c41a659aa2882a07a54094804a3cf4  test/fixtures/workers/summation.mjs
+exit=0
+
+$ shasum -a 256 test/fixtures/workers/{observe.mjs,stand.html} dev/{browser-test-profile.mjs,server.mjs} test/browser/playwright-test-setup.mjs .cursor/tasks/0031-epic-_-workers/0003-task-_-cancellation/media/0200/implementation/cases.log
+4d4ef15773531c2ee8a2623b731138883222fc0b6d0adfd7dd5ec21ffa0be6b7  test/fixtures/workers/observe.mjs
+730afbf838cb32521a6db8bbc78c46d6a05eba4a3568a416c4cb670ccb2a28d4  test/fixtures/workers/stand.html
+aac3eeeae1e19e2b4b43e4f13c7e739cb1064ef52d2454902430fedf5933fa60  dev/browser-test-profile.mjs
+3a53a5a2a4f38610a8720ac1f2dbdb8b18af69d433a114f997d567c0353048c9  dev/server.mjs
+ba0b3509921f12a8c46c5907fdb9a124e920e611aabce97368185162e934f700  test/browser/playwright-test-setup.mjs
+2328dec81df3605b30621c655bf72a0e6ab507a000e64eb04809fa32912911f0  .cursor/tasks/0031-epic-_-workers/0003-task-_-cancellation/media/0200/implementation/cases.log
+exit=0
+
+$ sw_vers -productVersion
+26.6
+exit=0
+
+$ uname -sm
+Darwin arm64
+exit=0
+
+$ system_profiler SPHardwareDataType | rg 'Model Name:|Model Identifier:|Chip:|Total Number of Cores:|Memory:'
+2026-12-27 01:08:02.597 system_profiler[21188:8727848] Error fetching hw.cpufamily: -1
+      Model Name: MacBook Pro
+      Model Identifier: MacBookPro18,3
+      Chip: Apple M1 Pro
+      Total Number of Cores: 8 (6 Performance and 2 Efficiency)
+      Memory: 16 GB
+exit=0
+
+$ system_profiler SPDisplaysDataType | rg 'Resolution:|Refresh Rate:|UI Looks like:|Chipset Model:'
+      Chipset Model: Apple M1 Pro
+exit=0
+
+$ pmset -g batt | head -1
+Now drawing from 'AC Power'
+exit=0
+
+$ uptime
+ 1:08  3 users, load averages: 4.34 3.97 3.83
+exit=0
+
+$ rg 'WC-02 (atomic|cooperative) прерывание production|WC-09 (atomic|cooperative) намеренное|ℹ (tests|pass|fail)' .cursor/tasks/0031-epic-_-workers/0003-task-_-cancellation/media/0200/implementation/cases.log
+ℹ WC-02 atomic прерывание production PASS, Worker созданы и завершены 1, crossOriginIsolated=true, {"starts":1,"observation":{"reads":256,"barrier":256,"beforeCancel":null,"afterCancel":0,"rejectedFull":false},"calibrated":true,"sent":2,"entries":2,"reads":[256,65536],"nativeMax":0.029999999795109034,"results":[65537]}
+ℹ WC-02 cooperative прерывание production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"starts":1,"observation":{"reads":256,"barrier":256,"beforeCancel":256,"afterCancel":0,"rejectedFull":false},"calibrated":true,"sent":2,"entries":2,"reads":[256,65536],"nativeMax":0,"results":[65537]}
+ℹ WC-09 atomic намеренное дочитывание production PASS, Worker созданы и завершены 1, crossOriginIsolated=true, {"starts":1,"observation":{"reads":65536,"barrier":256,"beforeCancel":null,"afterCancel":65280,"rejectedFull":true},"calibrated":true,"sent":2,"entries":2,"reads":[65536,65536],"nativeMax":0.029999999795109034,"results":[65537]}
+ℹ WC-09 cooperative намеренное дочитывание production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"starts":1,"observation":{"reads":65536,"barrier":256,"beforeCancel":256,"afterCancel":65280,"rejectedFull":true},"calibrated":true,"sent":2,"entries":2,"reads":[65536,65536],"nativeMax":0,"results":[65537]}
+ℹ tests 10
+ℹ pass 10
+ℹ fail 0
+exit=0
+
+Состояние общей блокировки Docker
+WAITING
+ACQUIRED
+
+$ docker image inspect f-logic-dev:1.56.1 --format '{{.Id}} {{.Os}} {{.Architecture}} {{.Created}}'
+sha256:ea6ec29e1d36bc172ab5a8a8943a27bad3ccd93a1ea6e1cf1d5ae24eab34bd0c linux arm64 2026-12-26T05:45:10.862271756Z
+exit=0
+
+$ date -u
+Sat Dec 26 22:08:24 UTC 2026
+exit=0
+
+$ pmset -g batt | head -1
+Now drawing from 'AC Power'
+exit=0
+
+$ uptime
+ 1:08  3 users, load averages: 4.13 3.94 3.82
+exit=0
+
+$ docker ps --no-trunc
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+exit=0
+
+Запуск WM-01 записан в timing.log.
+
+$ docker ps --no-trunc
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+exit=0
+
+$ date -u
+Sat Dec 26 22:08:28 UTC 2026
+exit=0
+
+$ pmset -g batt | head -1
+Now drawing from 'AC Power'
+exit=0
+
+$ uptime
+ 1:08  3 users, load averages: 3.96 3.91 3.81
+exit=0
+
+Состояние общей блокировки после завершения серии
+release
+RELEASED
+
+Повторное чтение версий и входов после серии.
+
+$ git rev-parse HEAD
+adaed28d8da271ad05c9c1f01b3c1f2347757dca
+exit=0
+
+$ for item in 0031/0003/0200 0031/0003/0300 0031/0003; do python3 -B .cursor/scripts/workflow.py context "$item" | rg '^  "(id|revision|testsRevision)"'; done
+shasum -a 256 src/workers/*.js test/fixtures/runner-acceptance/expected-cleaned-suite.mjs test/integration/workers/*.mjs test/fixtures/workers/{browser,cancellation-page,cancellation-probe,cancellation-worker,p05,summation}.mjs
+  "id": "0031/0003/0200",
+  "revision": "02aff878fff46a31576ed97f6ee2eae8b6742af51d51d7602f4fe5ab94309bf5",
+  "testsRevision": null,
+  "id": "0031/0003/0300",
+  "revision": "cf0206c3a0b8d805af9c82f5bec0149e39ae0d27f3ab5eb6b215000d08eaa754",
+  "testsRevision": null,
+  "id": "0031/0003",
+  "revision": "c1840f9c42ddb92256a1244c8387c16c7407574197739c691ce92e0b8cb78586",
+  "testsRevision": "8ba51a1014a74d7d73b2c3c17d8b8e47d4c997c9018801a44b7e2a4bb3ac1115",
+61beb58c90ae3739dc5bdce670d9f9784cad908c15c176a7f980686be30a243b  src/workers/cancellation.js
+7488ee1622c7bfe6df7533fa5408c12e3b31f293ce527156d40de9113fdaaf84  src/workers/index.js
+84c6c9f4084a0f93ae5e710fc6a798c0dd67237c05474682198ab3b3795dea8b  src/workers/lifecycle.js
+6369ac476649ee29d492fd03a4766ec23d1b818436df18bf79bb81d004fab624  src/workers/protocol.js
+fe3541691405a82d2783be36a8075f399185816600616147ef8f9ff70c803ad9  test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+2c0a0a70fa079c3ca7087af3fd2406aead8713cc289102bd251ced012918479b  test/integration/workers/cancellation.test.mjs
+c6e5bbc8b2cf332eae50ad70f3e3a6082e51d1d06d44b5e600651ca21adb26c0  test/integration/workers/lifecycle.test.mjs
+7e21ef5dbe843d08be0214b8796b687c1e090f0a1348d2403eaa3cf59791911a  test/fixtures/workers/browser.mjs
+697cabc5bbe931deb018b3777f9799d65b7d94596b852d226a4f0b3606f2f178  test/fixtures/workers/cancellation-page.mjs
+8ed2bea040fee48d59955857e2f4e5ed3a96f82558854b89d008ce9717f4e7e8  test/fixtures/workers/cancellation-probe.mjs
+50db2ebde9f83b9fe41744da6288cfefa2959422c9c2a71485e2ef95ea8d4a57  test/fixtures/workers/cancellation-worker.mjs
+69dc97c64046b9420a71aab4732fb3e539bb3ca1526b90f9e0ec010fe0351895  test/fixtures/workers/p05.mjs
+956ae373571498a6930e3039680bc9e528c41a659aa2882a07a54094804a3cf4  test/fixtures/workers/summation.mjs
+exit=0
+
+$ shasum -a 256 test/fixtures/workers/{observe.mjs,stand.html} dev/{browser-test-profile.mjs,server.mjs} test/browser/playwright-test-setup.mjs .cursor/tasks/0031-epic-_-workers/0003-task-_-cancellation/media/0200/implementation/cases.log
+4d4ef15773531c2ee8a2623b731138883222fc0b6d0adfd7dd5ec21ffa0be6b7  test/fixtures/workers/observe.mjs
+730afbf838cb32521a6db8bbc78c46d6a05eba4a3568a416c4cb670ccb2a28d4  test/fixtures/workers/stand.html
+aac3eeeae1e19e2b4b43e4f13c7e739cb1064ef52d2454902430fedf5933fa60  dev/browser-test-profile.mjs
+3a53a5a2a4f38610a8720ac1f2dbdb8b18af69d433a114f997d567c0353048c9  dev/server.mjs
+ba0b3509921f12a8c46c5907fdb9a124e920e611aabce97368185162e934f700  test/browser/playwright-test-setup.mjs
+2328dec81df3605b30621c655bf72a0e6ab507a000e64eb04809fa32912911f0  .cursor/tasks/0031-epic-_-workers/0003-task-_-cancellation/media/0200/implementation/cases.log
+exit=0

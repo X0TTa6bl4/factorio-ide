@@ -1,4 +1,5 @@
 import { bootstrap, createChannel } from "./protocol.js";
+import { validCancellation, validLanes } from "./cancellation.js";
 
 const roles = ["Project", "Editor", "Analysis", "Simulation"];
 const routes = {
@@ -227,7 +228,7 @@ export function createWorkers({ start, recover, onFault }) {
     return ok({ role, epoch: slot.epoch, mode: slot.mode });
   }
 
-  async function connect(role, peer, port) {
+  async function connect(role, peer, port, cancellation) {
     const { from, to, scope } = peer ?? {};
     const keys = to === "Drive" ? ["from", "to", "scope", "epoch"] : ["from", "to", "scope"];
     if (!fields(peer, keys) || !allowed(role, from, to) || !validScope(scope) ||
@@ -238,8 +239,13 @@ export function createWorkers({ start, recover, onFault }) {
     const recipient = to === "Drive" ? peer.epoch : slots.get(to)?.epoch;
     if (to === "Drive" && !uuid(recipient)) return fault("invalid-input");
     if (!slot || !recipient || (from !== "Application" && !slots.has(from))) return fault("not-ready");
+    const args = { from, to, recipient };
+    if (cancellation !== undefined) {
+      if (from !== "Application" || !validCancellation(cancellation, slot.mode)) return fault("invalid-input");
+      args.cancellation = cancellation;
+    }
     transferred.add(port);
-    const result = await slot.command("connect", { from, to, recipient }, port);
+    const result = await slot.command("connect", args, port);
     if (!result.ok) return result;
     if (slots.get(role) !== slot || !sameScope(scope, active)) return fault("stale");
     if (roles.includes(from) && roles.includes(to)) {
@@ -251,21 +257,27 @@ export function createWorkers({ start, recover, onFault }) {
     return result;
   }
 
-  async function client(role, { scope, operations, apply }) {
+  async function client(role, { scope, operations, apply, lanes = [] }) {
     if (!roles.includes(role) || !validScope(scope) || typeof apply !== "function" || !operations) {
       return fault("invalid-input");
     }
+    if (!validLanes(lanes) || Object.values(operations).some((op) =>
+      op?.replaceable && (op.type !== "read" || !lanes.length))) return fault("invalid-input");
     if (!sameScope(scope, active)) return fault("stale");
     const slot = slots.get(role);
     if (!slot) return fault("not-ready");
+    const cancellation = lanes.length ? {
+      lanes: [...lanes],
+      cells: slot.mode === "atomic" ? new Int32Array(new SharedArrayBuffer(4 * lanes.length)) : null,
+    } : undefined;
     const { port1, port2 } = new MessageChannel();
-    const connected = await connect(role, { from: "Application", to: role, scope }, port2);
+    const connected = await connect(role, { from: "Application", to: role, scope }, port2, cancellation);
     if (!connected.ok || slots.get(role) !== slot || !sameScope(scope, active)) {
       port1.close();
       return connected.ok ? fault("stale") : connected;
     }
     const channel = createChannel({
-      port: port1, scope, epoch: slot.epoch, operations, apply, onTransportError: slot.lost,
+      port: port1, scope, epoch: slot.epoch, operations, apply, cancellation, onTransportError: slot.lost,
     });
     slot.clients.add(channel);
     return ok(channel);
@@ -442,12 +454,15 @@ export function bindWorker(handlers) {
       channels.delete(key);
       return ok();
     }
-    if (kind === "connect" && exact("from", "to", "recipient")) {
-      const { from, to, recipient } = packet;
+    if (kind === "connect") {
+      const { from, to, recipient, cancellation } = packet;
+      if (!exact("from", "to", "recipient") &&
+          !(exact("from", "to", "recipient", "cancellation") && from === "Application" &&
+            validCancellation(cancellation, identity.mode))) return fault("invalid-input");
       if (!scope || !allowed(role, from, to) || !uuid(recipient) ||
           (role === to && recipient !== epoch)) return fault("invalid-input");
       const channel = await handlers.connect({
-        role, scope, epoch: recipient, from, to, port: ports[0], mode: identity.mode,
+        role, scope, epoch: recipient, from, to, port: ports[0], mode: identity.mode, cancellation,
       });
       if (typeof channel?.close !== "function") return fault("invalid-input");
       const key = from === "Application" ? packet.requestId : from + "/" + to;

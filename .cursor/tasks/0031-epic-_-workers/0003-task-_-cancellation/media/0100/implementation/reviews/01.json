@@ -1,0 +1,13 @@
+{
+  "id": "0031/0003/0100",
+  "stage": "implementation",
+  "revision": "894eddddf6b97d0ec23fd3b4fd3de9c90dc6e128032d9668597c060edfa77903",
+  "greenSha256": "a7e5a695214ad2b2b818d8cd8c7ba9d62dbb6733e983042bdaed5cb627001afa",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Сверен context 0031/0003/0100: workflow STANDARD, status in-progress, revision 894eddddf6b97d0ec23fd3b4fd3de9c90dc6e128032d9668597c060edfa77903 и greenSha256 a7e5a695214ad2b2b818d8cd8c7ba9d62dbb6733e983042bdaed5cb627001afa совпадают с поручением, checks только test-controls, testsRevision null, reviews.implementation пуст, previous пуст. CLI check 0031/0003/0100 прошёл отметки критериев и green() в .cursor/scripts/lib/check.py: состав GREEN совпал с checks, у test-controls exit=failed=skipped=cancelled=0, passed=tests=1, журнал test-controls.log непустой и SHA-256 фактических байт совпал с green.json 6930a91fbc499f02c463f62d7d98208a914ab09dc931a63e72a1ba5da9eab1e6; остановка «Нет допуска implementation» относится к ещё не записанному ревью. green.json указывает ту же revision. Критерии 0100 отмечены [x]. test-controls.log: ./dev/f-logic --timeout 300 test:select --file test/integration/workers/cancellation.test.mjs --name WC-00, профиль createRunnerBrowserContext, WC-00 PASS 1/1, exit 0. В atomic и cooperative production Chromium создан и завершён один Worker, isolated/shared соответствуют режиму, чтения 65536/65536/65536 дают суммы 65536/65537/65538, omit даёт 65535 при сумме 65536 и ломает сверку счётчика, сигнал останавливает проход на 256. preload.log повторил WC-00 с --import=./test/browser/playwright-test-setup.mjs, диагностика preload, те же исходы, exit 0. На шаге 0100 обязан пройти WC-00; cases.log фиксирует исходный RED WC-01–09 без ложного GREEN: 31 вариант, WC-05 101/101 без вытеснения, WC-02 полный A. regression.log сохраняет WP-00–12 и WL-00–11, 25/25. architecture 11/11, registry RUN-F4 1/1, registry-omission подтверждает 34 пути и отсутствие p05.mjs в обычном наборе. Рабочий код не изменён. Замер WM-01 относится к 0300 и от 0100 не требуется. media/0100/preparation учтена только как история. Обязательные критерии реализации 0100 на этой revision и GREEN подтверждены.",
+  "executor": "/root/workers_executor",
+  "reviewer": "ff10e514-2a18-4040-be45-0c03a7176a9c",
+  "model": "grok-4.7-high"
+}
