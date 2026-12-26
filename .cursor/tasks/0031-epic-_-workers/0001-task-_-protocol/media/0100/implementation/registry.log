@@ -1,0 +1,99 @@
+$ ./dev/f-logic --timeout 600 test:select --file test/integration/runner-acceptance.test.mjs --name "RUN-F4 — полный набор без фикстур"
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+RUN-F4 child journal
+test/unit/architecture.test.mjs	продуктовый архитектурный граф отсутствует — NOT_APPLICABLE	pass
+test/unit/architecture.test.mjs	ARC-01.02 — Widget→Workspace, транзитивный реэкспорт, запрещённый и разрешённый import()	pass
+test/unit/architecture.test.mjs	TC-07 — продуктовый граф без политики V2 даёт FAIL	pass
+test/unit/architecture.test.mjs	TC-08 — снятый режим pilot даёт отказ без чтения удалённых страниц	pass
+test/unit/architecture.test.mjs	TC-09 — overlayFiles обнаруживает запрещённую зависимость в корректном образце	pass
+test/unit/architecture.test.mjs	ARC-01.03 — цикл импортов на изолированном образце	pass
+test/unit/architecture.test.mjs	CA-01	pass
+test/unit/architecture.test.mjs	CA-02	pass
+test/unit/architecture.test.mjs	CA-03	pass
+test/unit/architecture.test.mjs	CA-04	pass
+test/unit/architecture.test.mjs	WA-01	fail
+test/unit/smoke.test.mjs	smoke-модуль возвращает маркер	pass
+test/unit/smoke.test.mjs	статические страницы не требуют Node, Playwright и прикладного сервера	pass
+test/unit/architecture.test.mjs	WA-01	fail
+ℹ tests 13
+ℹ pass 12
+ℹ fail 1
+✖ RUN-F4 — полный набор без фикстур (230.81875ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 284.457
+
+✖ failing tests:
+
+test at test/integration/runner-acceptance.test.mjs:185:1
+✖ RUN-F4 — полный набор без фикстур (230.81875ms)
+  AssertionError [ERR_ASSERTION]: ✔ продуктовый архитектурный граф отсутствует — NOT_APPLICABLE (3.20125ms)
+  ✔ ARC-01.02 — Widget→Workspace, транзитивный реэкспорт, запрещённый и разрешённый import() (6.083084ms)
+  ✔ TC-07 — продуктовый граф без политики V2 даёт FAIL (0.790334ms)
+  ✔ TC-08 — снятый режим pilot даёт отказ без чтения удалённых страниц (0.141083ms)
+  ✔ TC-09 — overlayFiles обнаруживает запрещённую зависимость в корректном образце (1.49225ms)
+  ✔ ARC-01.03 — цикл импортов на изолированном образце (0.828667ms)
+  ✔ CA-01 (15.790458ms)
+  ✔ CA-02 (6.415083ms)
+  ✔ CA-03 (1.994625ms)
+  ✔ CA-04 (1.411209ms)
+  ✖ WA-01 (1.330083ms)
+  ✔ smoke-модуль возвращает маркер (0.490834ms)
+  ✔ статические страницы не требуют Node, Playwright и прикладного сервера (6.774625ms)
+  ℹ tests 13
+  ℹ suites 0
+  ℹ pass 12
+  ℹ fail 1
+  ℹ cancelled 0
+  ℹ skipped 0
+  ℹ todo 0
+  ℹ duration_ms 113.641417
+
+  ✖ failing tests:
+
+  test at test/unit/architecture.test.mjs:369:1
+  ✖ WA-01 (1.330083ms)
+    AssertionError [ERR_ASSERTION]: продуктовый граф: политика V2 не определена для модулей вне src/catalog и src/engine (src/workers/index.js, src/workers/protocol.js)
+
+    'FAIL' !== 'PASS'
+
+        at clean (file:///workspace/test/unit/architecture.test.mjs:381:12)
+        at TestContext.<anonymous> (file:///workspace/test/unit/architecture.test.mjs:388:3)
+        at Test.runInAsyncScope (node:async_hooks:214:14)
+        at Test.run (node:internal/test_runner/test:1047:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+        at Test.postRun (node:internal/test_runner/test:1173:19)
+        at Test.run (node:internal/test_runner/test:1101:12)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+      generatedMessage: false,
+      code: 'ERR_ASSERTION',
+      actual: 'FAIL',
+      expected: 'PASS',
+      operator: 'strictEqual',
+      diff: 'simple'
+    }
+
+  упало тест-кейсов: 1
+
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///workspace/test/integration/runner-acceptance.test.mjs:333:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.start (node:internal/test_runner/test:944:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+упало тест-кейсов: 1
+exit 1

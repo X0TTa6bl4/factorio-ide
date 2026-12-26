@@ -1,0 +1,270 @@
+$ ./dev/f-logic --timeout 180 test:select --file test/contract/workers/protocol.test.mjs
+f-logic: лимит запуска 180 с, затем до 10 с на остановку
+✔ WP-00 (18.657875ms)
+ℹ WP-00 PASS исходный пакет
+ℹ WP-00 PASS без epoch
+ℹ WP-00 PASS без последнего байта
+✖ WP-01 (0.601333ms)
+ℹ Контрпример выявлен — ровно один вызов на порту
+✖ WP-02 (0.401958ms)
+ℹ Контрпример выявлен — несовместимая версия не выдаёт Scope
+✖ WP-03 (0.568625ms)
+ℹ Контрпример выявлен — ранний Ack при незавершённом apply
+✖ WP-04 (0.420875ms)
+ℹ Контрпример выявлен — неверная структура запроса
+✖ WP-05 (0.458375ms)
+ℹ Контрпример выявлен — чужой контекст не меняет владельца
+✖ WP-06 (0.672416ms)
+ℹ Контрпример выявлен — пропущен seq=3 перед записью
+✖ WP-07 (1.205334ms)
+ℹ Контрпример выявлен — дубль не применяет вторую длину
+✖ WP-08 (0.548959ms)
+ℹ Контрпример выявлен — старый номер после Ack
+✖ WP-09 (0.65ms)
+ℹ Контрпример выявлен — потеря Ack не повторяет commit
+✖ WP-10 (0.361ms)
+ℹ Контрпример выявлен — ложный ответ не завершает ожидание
+✖ WP-11 (0.356791ms)
+ℹ Контрпример выявлен — буфер отсоединён у отправителя
+✖ WP-12 (0.280083ms)
+ℹ Контрпример выявлен — полный Fault с path и retryable
+ℹ tests 13
+ℹ suites 0
+ℹ pass 1
+ℹ fail 12
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 77.499334
+
+✖ failing tests:
+
+test at test/contract/workers/protocol.test.mjs:303:1
+✖ WP-01 (0.601333ms)
+  AssertionError [ERR_ASSERTION]: bootstrap отсутствует, рабочий путь не выполнен — ровно один вызов на порту
+      at api (file:///workspace/test/contract/workers/protocol.test.mjs:51:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/workers/protocol.test.mjs:304:27)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/contract/workers/protocol.test.mjs:318:1
+✖ WP-02 (0.401958ms)
+  AssertionError [ERR_ASSERTION]: bootstrap отсутствует, рабочий путь не выполнен — несовместимая версия не выдаёт Scope
+      at api (file:///workspace/test/contract/workers/protocol.test.mjs:51:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/workers/protocol.test.mjs:319:27)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/contract/workers/protocol.test.mjs:344:1
+✖ WP-03 (0.568625ms)
+  AssertionError [ERR_ASSERTION]: createChannel отсутствует, рабочий путь не выполнен — ранний Ack при незавершённом apply
+      at api (file:///workspace/test/contract/workers/protocol.test.mjs:51:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/workers/protocol.test.mjs:347:31)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/contract/workers/protocol.test.mjs:402:1
+✖ WP-04 (0.420875ms)
+  AssertionError [ERR_ASSERTION]: createChannel отсутствует, рабочий путь не выполнен — неверная структура запроса
+      at api (file:///workspace/test/contract/workers/protocol.test.mjs:51:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/workers/protocol.test.mjs:403:31)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/contract/workers/protocol.test.mjs:425:1
+✖ WP-05 (0.458375ms)
+  AssertionError [ERR_ASSERTION]: createChannel отсутствует, рабочий путь не выполнен — чужой контекст не меняет владельца
+      at api (file:///workspace/test/contract/workers/protocol.test.mjs:51:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/workers/protocol.test.mjs:426:31)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/contract/workers/protocol.test.mjs:450:1
+✖ WP-06 (0.672416ms)
+  AssertionError [ERR_ASSERTION]: createChannel отсутствует, рабочий путь не выполнен — пропущен seq=3 перед записью
+      at api (file:///workspace/test/contract/workers/protocol.test.mjs:51:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/workers/protocol.test.mjs:451:31)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/contract/workers/protocol.test.mjs:557:1
+✖ WP-07 (1.205334ms)
+  AssertionError [ERR_ASSERTION]: createChannel отсутствует, рабочий путь не выполнен — дубль не применяет вторую длину
+      at api (file:///workspace/test/contract/workers/protocol.test.mjs:51:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/workers/protocol.test.mjs:561:31)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/contract/workers/protocol.test.mjs:605:1
+✖ WP-08 (0.548959ms)
+  AssertionError [ERR_ASSERTION]: createChannel отсутствует, рабочий путь не выполнен — старый номер после Ack
+      at api (file:///workspace/test/contract/workers/protocol.test.mjs:51:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/workers/protocol.test.mjs:606:31)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/contract/workers/protocol.test.mjs:637:1
+✖ WP-09 (0.65ms)
+  AssertionError [ERR_ASSERTION]: createChannel отсутствует, рабочий путь не выполнен — потеря Ack не повторяет commit
+      at api (file:///workspace/test/contract/workers/protocol.test.mjs:51:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/workers/protocol.test.mjs:638:31)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/contract/workers/protocol.test.mjs:789:1
+✖ WP-10 (0.361ms)
+  AssertionError [ERR_ASSERTION]: createChannel отсутствует, рабочий путь не выполнен — ложный ответ не завершает ожидание
+      at api (file:///workspace/test/contract/workers/protocol.test.mjs:51:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/workers/protocol.test.mjs:790:31)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/contract/workers/protocol.test.mjs:806:1
+✖ WP-11 (0.356791ms)
+  AssertionError [ERR_ASSERTION]: createChannel отсутствует, рабочий путь не выполнен — буфер отсоединён у отправителя
+      at api (file:///workspace/test/contract/workers/protocol.test.mjs:51:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/workers/protocol.test.mjs:807:31)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/contract/workers/protocol.test.mjs:845:1
+✖ WP-12 (0.280083ms)
+  AssertionError [ERR_ASSERTION]: createChannel отсутствует, рабочий путь не выполнен — полный Fault с path и retryable
+      at api (file:///workspace/test/contract/workers/protocol.test.mjs:51:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/workers/protocol.test.mjs:847:31)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+упало тест-кейсов: 12
+exit 1

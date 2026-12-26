@@ -105,11 +105,13 @@ function shortestPath(adjacency, start, goal) {
 const V2_LIBRARY_PREFIXES = {
   catalog: "src/catalog/",
   engine: "src/engine/",
+  workers: "src/workers/",
 };
 
 function libraryForRepoPath(repoPath) {
-  if (repoPath.startsWith(V2_LIBRARY_PREFIXES.catalog)) return "catalog";
-  if (repoPath.startsWith(V2_LIBRARY_PREFIXES.engine)) return "engine";
+  for (const [name, prefix] of Object.entries(V2_LIBRARY_PREFIXES)) {
+    if (repoPath.startsWith(prefix)) return name;
+  }
   return null;
 }
 
@@ -157,6 +159,13 @@ function auditLibraryEdge(from, fromLib, specifier, root, files, violations) {
     return;
   }
 
+  if (fromLib === "workers" && !specifier.startsWith("./") && !specifier.startsWith("../")) {
+    violations.push({
+      rule: "workers-forbidden-bare",
+      edge: { from, to: specifier },
+    });
+    return;
+  }
   const target = resolveSpecifier(from, specifier, root);
   if (target === null) {
     if (specifier.includes("..")) {
@@ -169,7 +178,7 @@ function auditLibraryEdge(from, fromLib, specifier, root, files, violations) {
   }
 
   const toLib = libraryForRepoPath(target);
-  if (target.startsWith("src/") && toLib === null) {
+  if (toLib === null && (fromLib === "workers" || target.startsWith("src/"))) {
     violations.push({
       rule: `${fromLib}-forbidden-unknown-root`,
       edge: { from, to: target },
@@ -201,7 +210,7 @@ function analyzeProductGraph(root, overlayFiles) {
     return {
       ok: false,
       status: "FAIL",
-      reason: `продуктовый граф: политика V2 не определена для модулей вне src/catalog и src/engine (${unknownPolicy.join(", ")})`,
+      reason: `продуктовый граф: политика V2 не определена для модулей вне src/catalog, src/engine и src/workers (${unknownPolicy.join(", ")})`,
       files,
       violations,
       cycles: [],

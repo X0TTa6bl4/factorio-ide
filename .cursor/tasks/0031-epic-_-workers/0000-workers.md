@@ -1,9 +1,9 @@
 ---
 type: epic
-status: planned
+status: in-progress
 priority: medium
 created: 2026-12-26
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 
 # 0031. Workers — фоновые исполнители
@@ -43,7 +43,7 @@ updated: 2026-12-26
 
 ## Карта задач
 
-- [ ] [0001. Провести запрос, решение и подтверждение через порт](./0001-task-_-protocol/0000-protocol.md)
+- [x] [0001. Провести запрос, решение и подтверждение через порт](./0001-task-_-protocol/0000-protocol.md)
 - [ ] [0002. Подключать, восстанавливать и освобождать роли сессии](./0002-task-_-lifecycle/0000-lifecycle.md)
 - [ ] [0003. Прервать заменённый расчёт внутри Worker](./0003-task-_-cancellation/0000-cancellation.md)
 - [ ] [0004. Выполнить схему через SimulationWorker](./0004-task-_-simulation/0000-simulation.md)

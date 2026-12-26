@@ -1,6 +1,6 @@
 ---
 type: subtask
-status: planned
+status: done
 priority: medium
 workflow: STANDARD
 checks: cases
@@ -8,7 +8,7 @@ files: src/workers, dev/architecture-import-boundaries.mjs, test/contract/worker
 parent: ./0000-protocol.md
 predecessor: ./0100-tests.md
 created: 2026-12-26
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 
 # 0200. Проверить порядок запросов и решений
@@ -21,8 +21,8 @@ updated: 2026-12-26
 
 ## Критерии приёмки
 
-- [ ] C1. WP-01–05, 11–12 подтверждают форму, корреляцию, Fault и transfer.
-- [ ] C2. WP-06–10 обнаруживают gap, повторный эффект и ранний Ack.
+- [x] C1. WP-01–05, 11–12 подтверждают форму, корреляцию, Fault и transfer.
+- [x] C2. WP-06–10 обнаруживают gap, повторный эффект и ранний Ack.
 
 ## Проверка
 

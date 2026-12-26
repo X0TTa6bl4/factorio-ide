@@ -1,0 +1,102 @@
+$ docker run --rm --init --user "$(id -u):$(id -g)" --read-only --network none --tmpfs /tmp:rw,mode=1777 -e HOME=/tmp -e F_LOGIC_DEV_PACKAGE=/opt/f-logic-dev/package.json -v "$PWD:/workspace:ro" -w /workspace f-logic-dev:1.56.1 timeout --verbose --kill-after=10s 120s node --input-type=module -e 'import assert from "node:assert/strict";
+import { EXPECTED_CLEANED_SUITE, EXPECTED_CONTRACT_TESTS } from "./test/fixtures/runner-acceptance/expected-cleaned-suite.mjs";
+import { independentDiscoveredPaths } from "./test/fixtures/runner-acceptance/suite-planning.mjs";
+import { loadProjectTestRegistry } from "./dev/runner-test-registry.mjs";
+const target = "test/contract/workers/protocol.test.mjs";
+const discovered = independentDiscoveredPaths();
+assert.deepEqual(discovered, EXPECTED_CLEANED_SUITE);
+assert.equal(discovered.length, 32);
+assert.equal(EXPECTED_CONTRACT_TESTS.filter(path => path === target).length, 1);
+assert.deepEqual(EXPECTED_CONTRACT_TESTS, [...EXPECTED_CONTRACT_TESTS].sort((a,b)=>a.localeCompare(b,"en")));
+const engine = ["arithmetic","constant","decider","random-time","selector","simulation"].map(name=>"test/contract/engine/"+name+".test.mjs");
+assert.deepEqual(EXPECTED_CONTRACT_TESTS.filter(path=>path.startsWith("test/contract/engine/")),engine);
+const copy = EXPECTED_CLEANED_SUITE.filter(path => path !== target);
+assert.equal(copy.length, discovered.length - 1);
+assert.throws(() => assert.deepEqual(discovered, copy), { code: "ERR_ASSERTION" });
+assert.deepEqual(discovered.filter(path => !copy.includes(path)), [target]);
+const found = loadProjectTestRegistry().entries.filter(e => e.path === target);
+assert.equal(found.length, 1);
+assert.equal(found[0].level,"contract");
+console.log("PASS", JSON.stringify({discovered:discovered.length,expected:EXPECTED_CLEANED_SUITE.length,omitted:copy.length,found,engine}));
+import { analyzeImportGraph } from "./dev/architecture-import-boundaries.mjs";
+import { readdirSync } from "node:fs";
+const report=analyzeImportGraph();
+const files=readdirSync("src",{recursive:true}).filter(p=>/\.(?:mjs|js)$/.test(p)).map(p=>"src/"+p).sort((a,b)=>a.localeCompare(b,"en"));
+assert.equal(report.status,"PASS");
+assert.deepEqual(report.files,files);
+assert.deepEqual(files.filter(p=>p.startsWith("src/workers/")),["src/workers/index.js","src/workers/protocol.js"]);
+assert.deepEqual(report.violations,[]);
+assert.deepEqual(report.cycles,[]);
+console.log("PASS actual graph",files.length,files);
+for (const [specifier, target] of [["protocol.js","protocol.js"], ["../../dev/commands.mjs","dev/commands.mjs"]]) {
+  const from = "src/workers/index.js";
+  const probe = analyzeImportGraph({overlayFiles:{[from]:"import "+JSON.stringify(specifier)+";"}});
+  assert.equal(probe.status, "FAIL");
+  assert.ok(probe.violations.some(item=>item.edge.from===from && item.edge.to===target));
+  console.log("PASS rejected", probe.violations);
+}
+console.log("PASS registry paths",discovered);'
+PASS {"discovered":32,"expected":32,"omitted":31,"found":[{"path":"test/contract/workers/protocol.test.mjs","level":"contract","areas":[],"executionProfile":"default"}],"engine":["test/contract/engine/arithmetic.test.mjs","test/contract/engine/constant.test.mjs","test/contract/engine/decider.test.mjs","test/contract/engine/random-time.test.mjs","test/contract/engine/selector.test.mjs","test/contract/engine/simulation.test.mjs"]}
+PASS actual graph 14 [
+  'src/catalog/channels.js',
+  'src/catalog/index.js',
+  'src/catalog/profile.js',
+  'src/engine/arithmetic.js',
+  'src/engine/circuit.js',
+  'src/engine/decider.js',
+  'src/engine/index.js',
+  'src/engine/networks.js',
+  'src/engine/random.js',
+  'src/engine/selector.js',
+  'src/engine/simulation.js',
+  'src/engine/validation.js',
+  'src/workers/index.js',
+  'src/workers/protocol.js'
+]
+PASS rejected [
+  {
+    rule: 'workers-forbidden-bare',
+    edge: { from: 'src/workers/index.js', to: 'protocol.js' }
+  }
+]
+PASS rejected [
+  {
+    rule: 'workers-forbidden-unknown-root',
+    edge: { from: 'src/workers/index.js', to: 'dev/commands.mjs' }
+  }
+]
+PASS registry paths [
+  'test/browser/smoke.test.mjs',
+  'test/contract/catalog/search.test.mjs',
+  'test/contract/engine/arithmetic.test.mjs',
+  'test/contract/engine/constant.test.mjs',
+  'test/contract/engine/decider.test.mjs',
+  'test/contract/engine/random-time.test.mjs',
+  'test/contract/engine/selector.test.mjs',
+  'test/contract/engine/simulation.test.mjs',
+  'test/contract/workers/protocol.test.mjs',
+  'test/integration/runner-acceptance.test.mjs',
+  'test/integration/runner-browser.test.mjs',
+  'test/integration/runner-cli.test.mjs',
+  'test/module/catalog/channels.test.mjs',
+  'test/module/catalog/profile.test.mjs',
+  'test/module/engine/circuit.test.mjs',
+  'test/module/engine/networks.test.mjs',
+  'test/unit/architecture.test.mjs',
+  'test/unit/coverage-sample.test.mjs',
+  'test/unit/editor/editor-line-viewport.test.mjs',
+  'test/unit/editor/visible-viewport.test.mjs',
+  'test/unit/runner-execution.test.mjs',
+  'test/unit/runner-selection.test.mjs',
+  'test/unit/server.test.mjs',
+  'test/unit/signal-catalog/chooser-review.test.mjs',
+  'test/unit/signal-catalog/contract.test.mjs',
+  'test/unit/signal-catalog/errors.test.mjs',
+  'test/unit/signal-catalog/format.test.mjs',
+  'test/unit/signal-catalog/runtime-evidence.test.mjs',
+  'test/unit/signal-catalog/snapshot.test.mjs',
+  'test/unit/smoke.test.mjs',
+  'test/unit/test-plan.test.mjs',
+  'test/unit/test-select.test.mjs'
+]
+exit 0

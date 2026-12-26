@@ -1,0 +1,542 @@
+$ docker run --rm --init --user "$(id -u):$(id -g)" --read-only --network none --tmpfs /tmp:rw,mode=1777 --tmpfs /workspace:rw,mode=1777 -e HOME=/tmp -v "$PWD/test/contract/workers:/tests:ro" -v "$PWD/.cursor/tasks/0031-epic-_-workers/0001-task-_-protocol/media/0200/preparation/src/workers:/baseline:ro" -w /workspace f-logic-dev:1.56.1 timeout --verbose --kill-after=10s 180s sh -ec 'mkdir -p test/contract/workers src/workers
+cp /tests/protocol.test.mjs test/contract/workers/
+cp /baseline/index.js /baseline/protocol.js src/workers/
+node --version
+sha256sum src/workers/*.js test/contract/workers/protocol.test.mjs
+exec node --test --test-reporter=spec test/contract/workers/protocol.test.mjs'
+v22.20.0
+daeb1492e1d00fbf968d78647089927a98df9cf5c97683e21672e7fe5f3919c0  src/workers/index.js
+06016780b1aa4c92f87aef8cf97ce91cfaa2d7d235dca59371b3dfa4be351342  src/workers/protocol.js
+a881c089f984d724766db753455c3677901bdc025c57fe8f873e276564738d81  test/contract/workers/protocol.test.mjs
+✔ WP-00 (18.692875ms)
+ℹ WP-00 PASS исходный пакет
+ℹ WP-00 PASS без epoch
+ℹ WP-00 PASS без последнего байта
+✔ WP-01 (6.628125ms)
+ℹ Контрпример выявлен — ровно один вызов на порту
+ℹ WP-01 PASS open
+ℹ WP-01 PASS create
+ℹ WP-01 PASS decode
+✔ WP-02 (3.855ms)
+ℹ Контрпример выявлен — несовместимая версия не выдаёт Scope
+ℹ WP-02 PASS protocol=2
+ℹ WP-02 PASS op=step
+ℹ WP-02 PASS лишний Scope
+ℹ WP-02 PASS без requestId
+ℹ WP-02 PASS версия ответа
+✔ WP-03 (6.072708ms)
+ℹ Контрпример выявлен — ранний Ack при незавершённом apply
+ℹ WP-03 PASS удержание apply
+ℹ WP-03 PASS ложный успех без записи
+✔ WP-04 (40.018917ms)
+ℹ Контрпример выявлен — неверная структура запроса
+ℹ WP-04 PASS без projectId
+ℹ WP-04 PASS без sessionId
+ℹ WP-04 PASS без protocol
+ℹ WP-04 PASS без epoch
+ℹ WP-04 PASS без requestId
+ℹ WP-04 PASS без seq
+ℹ WP-04 PASS без lane
+ℹ WP-04 PASS без generation
+ℹ WP-04 PASS без op
+ℹ WP-04 PASS UUID projectId
+ℹ WP-04 PASS UUID sessionId
+ℹ WP-04 PASS UUID epoch
+ℹ WP-04 PASS UUID requestId
+ℹ WP-04 PASS пустой lane
+ℹ WP-04 PASS пустой op
+ℹ WP-04 PASS protocol=0
+ℹ WP-04 PASS protocol=2
+ℹ WP-04 PASS без payload
+ℹ WP-04 PASS без payload.text
+ℹ WP-04 PASS лишнее поле
+ℹ WP-04 PASS лишнее поле payload
+ℹ WP-04 PASS неверный kind
+ℹ WP-04 PASS без operationId
+ℹ WP-04 PASS UUID operationId
+✔ WP-05 (14.462875ms)
+ℹ Контрпример выявлен — чужой контекст не меняет владельца
+ℹ WP-05 PASS seq=0
+ℹ WP-05 PASS seq=1.5
+ℹ WP-05 PASS seq="1"
+ℹ WP-05 PASS seq=9007199254740992
+ℹ WP-05 PASS generation=-1
+ℹ WP-05 PASS generation=1.5
+ℹ WP-05 PASS generation="1"
+ℹ WP-05 PASS generation=9007199254740992
+ℹ WP-05 PASS чужой projectId
+ℹ WP-05 PASS чужой sessionId
+ℹ WP-05 PASS чужой epoch
+ℹ WP-05 PASS seq=MAX_SAFE_INTEGER
+ℹ WP-05 PASS generation=MAX_SAFE_INTEGER
+✔ WP-06 (3.07325ms)
+ℹ Контрпример выявлен — пропущен seq=3 перед записью
+ℹ WP-06 PASS полосы, разрыв и новый канал
+✖ WP-07 (5.403417ms)
+ℹ Контрпример выявлен — дубль не применяет вторую длину
+ℹ WP-07 PASS дубль во время работы и до Ack
+ℹ WP-07 FAIL подмена B на C во время работы, потеря Reply — конфликт решил удержанное изменение
++ actual - expected
+
+  {
++   acks: [
++     {
++       epoch: '35835eb2-3ffd-4512-a0ea-f59bd9025199',
++       generation: 0,
++       kind: 'ack',
++       lane: 'doc',
++       op: 'append',
++       projectId: '6da5ed43-faa0-45de-adf9-e749a859266c',
++       protocol: 1,
++       requestId: '24e9d25b-677c-43bb-ad8d-7d727d73050d',
++       seq: 1,
++       sessionId: '8ae43595-ca95-401c-85a0-60cc651d9e3f'
++     }
++   ],
++   applied: [
++     {
++       header: {
++         epoch: '35835eb2-3ffd-4512-a0ea-f59bd9025199',
++         generation: 0,
++         lane: 'doc',
++         op: 'append',
++         projectId: '6da5ed43-faa0-45de-adf9-e749a859266c',
++         protocol: 1,
++         requestId: '24e9d25b-677c-43bb-ad8d-7d727d73050d',
++         seq: 1,
++         sessionId: '8ae43595-ca95-401c-85a0-60cc651d9e3f'
++       },
++       result: {
++         error: {
++           code: 'invalid-input',
++           retryable: false
++         },
++         ok: false
++       }
++     }
++   ],
++   replies: [
++     {
++       epoch: '35835eb2-3ffd-4512-a0ea-f59bd9025199',
++       generation: 0,
++       kind: 'reply',
++       lane: 'doc',
++       op: 'append',
++       projectId: '6da5ed43-faa0-45de-adf9-e749a859266c',
++       protocol: 1,
++       requestId: '24e9d25b-677c-43bb-ad8d-7d727d73050d',
++       result: {
++         error: {
++           code: 'invalid-input',
++           retryable: false
++         },
++         ok: false
++       },
++       seq: 1,
++       sessionId: '8ae43595-ca95-401c-85a0-60cc651d9e3f'
++     }
++   ],
++   settled: [
++     {
++       error: {
++         code: 'invalid-input',
++         retryable: false
++       },
++       ok: false
++     }
++   ]
+-   acks: [],
+-   applied: [],
+-   replies: [],
+-   settled: []
+  }
+
+ℹ WP-07 FAIL неверная форма во время работы, потеря Reply — конфликт решил удержанное изменение
++ actual - expected
+
+  {
++   acks: [
++     {
++       epoch: '35835eb2-3ffd-4512-a0ea-f59bd9025199',
++       generation: 0,
++       kind: 'ack',
++       lane: 'doc',
++       op: 'append',
++       projectId: '6da5ed43-faa0-45de-adf9-e749a859266c',
++       protocol: 1,
++       requestId: 'c5a0e679-cd79-4106-9cfb-f6565942f108',
++       seq: 1,
++       sessionId: '8ae43595-ca95-401c-85a0-60cc651d9e3f'
++     }
++   ],
++   applied: [
++     {
++       header: {
++         epoch: '35835eb2-3ffd-4512-a0ea-f59bd9025199',
++         generation: 0,
++         lane: 'doc',
++         op: 'append',
++         projectId: '6da5ed43-faa0-45de-adf9-e749a859266c',
++         protocol: 1,
++         requestId: 'c5a0e679-cd79-4106-9cfb-f6565942f108',
++         seq: 1,
++         sessionId: '8ae43595-ca95-401c-85a0-60cc651d9e3f'
++       },
++       result: {
++         error: {
++           code: 'invalid-input',
++           retryable: false
++         },
++         ok: false
++       }
++     }
++   ],
++   replies: [
++     {
++       epoch: '35835eb2-3ffd-4512-a0ea-f59bd9025199',
++       generation: 0,
++       kind: 'reply',
++       lane: 'doc',
++       op: 'append',
++       projectId: '6da5ed43-faa0-45de-adf9-e749a859266c',
++       protocol: 1,
++       requestId: 'c5a0e679-cd79-4106-9cfb-f6565942f108',
++       result: {
++         error: {
++           code: 'invalid-input',
++           retryable: false
++         },
++         ok: false
++       },
++       seq: 1,
++       sessionId: '8ae43595-ca95-401c-85a0-60cc651d9e3f'
++     }
++   ],
++   settled: [
++     {
++       error: {
++         code: 'invalid-input',
++         retryable: false
++       },
++       ok: false
++     }
++   ]
+-   acks: [],
+-   applied: [],
+-   replies: [],
+-   settled: []
+  }
+
+✖ WP-08 (4.398917ms)
+ℹ Контрпример выявлен — старый номер после Ack
+ℹ WP-08 PASS подмена входа с другим q и повтор Ack
+ℹ WP-08 FAIL подмена входа с тем же q после успеха — конкурирующий отказ до Ack
++ actual - expected
+
++ [
++   {
++     epoch: '35835eb2-3ffd-4512-a0ea-f59bd9025199',
++     generation: 0,
++     kind: 'reply',
++     lane: 'doc',
++     op: 'append',
++     projectId: '6da5ed43-faa0-45de-adf9-e749a859266c',
++     protocol: 1,
++     requestId: 'd7663466-2733-4378-9a21-4065bc3e8875',
++     result: {
++       error: {
++         code: 'invalid-input',
++         retryable: false
++       },
++       ok: false
++     },
++     seq: 1,
++     sessionId: '8ae43595-ca95-401c-85a0-60cc651d9e3f'
++   }
++ ]
+- []
+
+ℹ WP-08 FAIL неверная форма с тем же q после успеха — конкурирующий отказ до Ack
++ actual - expected
+
++ [
++   {
++     epoch: '35835eb2-3ffd-4512-a0ea-f59bd9025199',
++     generation: 0,
++     kind: 'reply',
++     lane: 'doc',
++     op: 'append',
++     projectId: '6da5ed43-faa0-45de-adf9-e749a859266c',
++     protocol: 1,
++     requestId: '37dcd7b6-419b-47ae-9478-49edd0548370',
++     result: {
++       error: {
++         code: 'invalid-input',
++         retryable: false
++       },
++       ok: false
++     },
++     seq: 1,
++     sessionId: '8ae43595-ca95-401c-85a0-60cc651d9e3f'
++   }
++ ]
+- []
+
+✖ WP-09 (3.628542ms)
+ℹ Контрпример выявлен — потеря Ack не повторяет commit
+ℹ WP-09 PASS потеря Ack и повтор Reply
+ℹ WP-09 после busy — Ack первого решения 1, повтор второго {"ok":false,"error":{"code":"busy","retryable":false}}, текст AB
+ℹ WP-09 FAIL второе изменение получает busy до повтора первого Reply — Expected values to be strictly deep-equal:
++ actual - expected
+... Skipped lines
+
+  [
+    {
+      epoch: '35835eb2-3ffd-4512-a0ea-f59bd9025199',
+      generation: 0,
+      kind: 'ack',
+...
+    },
+-   {
+-     epoch: '35835eb2-3ffd-4512-a0ea-f59bd9025199',
+-     generation: 0,
+-     kind: 'ack',
+-     lane: 'doc',
+-     op: 'append',
+-     projectId: '6da5ed43-faa0-45de-adf9-e749a859266c',
+-     protocol: 1,
+-     requestId: 'da8dd005-2043-467e-aa7e-f1993f1d4080',
+-     seq: 1,
+-     sessionId: '8ae43595-ca95-401c-85a0-60cc651d9e3f'
+-   }
+  ]
+
+✔ WP-10 (28.837833ms)
+ℹ Контрпример выявлен — ложный ответ не завершает ожидание
+ℹ WP-10 PASS reply.projectId
+ℹ WP-10 PASS ack.projectId
+ℹ WP-10 PASS cancel.projectId
+ℹ WP-10 PASS reply.sessionId
+ℹ WP-10 PASS ack.sessionId
+ℹ WP-10 PASS cancel.sessionId
+ℹ WP-10 PASS reply.epoch
+ℹ WP-10 PASS ack.epoch
+ℹ WP-10 PASS cancel.epoch
+ℹ WP-10 PASS reply.requestId
+ℹ WP-10 PASS ack.requestId
+ℹ WP-10 PASS cancel.requestId
+ℹ WP-10 PASS reply.protocol
+ℹ WP-10 PASS ack.protocol
+ℹ WP-10 PASS cancel.protocol
+ℹ WP-10 PASS reply.seq
+ℹ WP-10 PASS ack.seq
+ℹ WP-10 PASS cancel.seq
+ℹ WP-10 PASS reply.lane
+ℹ WP-10 PASS ack.lane
+ℹ WP-10 PASS cancel.lane
+ℹ WP-10 PASS reply.generation
+ℹ WP-10 PASS ack.generation
+ℹ WP-10 PASS cancel.generation
+ℹ WP-10 PASS reply.op
+ℹ WP-10 PASS ack.op
+ℹ WP-10 PASS cancel.op
+ℹ WP-10 PASS reply.operationId
+ℹ WP-10 PASS ack.operationId
+ℹ WP-10 PASS cancel.operationId
+✔ WP-11 (3.623375ms)
+ℹ Контрпример выявлен — буфер отсоединён у отправителя
+ℹ WP-11 PASS transfer
+ℹ WP-11 PASS MessagePort
+ℹ WP-11 PASS управляющий SharedArrayBuffer
+ℹ WP-11 PASS функция
+✔ WP-12 (3.706ms)
+ℹ Контрпример выявлен — полный Fault с path и retryable
+ℹ WP-12 PASS лишнее value
+ℹ WP-12 PASS retryable строкой
+ℹ WP-12 PASS чужой вложенный Scope
+ℹ WP-12 PASS stack
+ℹ WP-12 PASS вложенный projectId
+ℹ WP-12 PASS вложенный sessionId
+ℹ tests 13
+ℹ suites 0
+ℹ pass 10
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 184.379042
+
+✖ failing tests:
+
+test at test/contract/workers/protocol.test.mjs:557:1
+✖ WP-07 (5.403417ms)
+  AssertionError [ERR_ASSERTION]: конфликт решил удержанное изменение
+  + actual - expected
+
+    {
+  +   acks: [
+  +     {
+  +       epoch: '35835eb2-3ffd-4512-a0ea-f59bd9025199',
+  +       generation: 0,
+  +       kind: 'ack',
+  +       lane: 'doc',
+  +       op: 'append',
+  +       projectId: '6da5ed43-faa0-45de-adf9-e749a859266c',
+  +       protocol: 1,
+  +       requestId: '24e9d25b-677c-43bb-ad8d-7d727d73050d',
+  +       seq: 1,
+  +       sessionId: '8ae43595-ca95-401c-85a0-60cc651d9e3f'
+  +     }
+  +   ],
+  +   applied: [
+  +     {
+  +       header: {
+  +         epoch: '35835eb2-3ffd-4512-a0ea-f59bd9025199',
+  +         generation: 0,
+  +         lane: 'doc',
+  +         op: 'append',
+  +         projectId: '6da5ed43-faa0-45de-adf9-e749a859266c',
+  +         protocol: 1,
+  +         requestId: '24e9d25b-677c-43bb-ad8d-7d727d73050d',
+  +         seq: 1,
+  +         sessionId: '8ae43595-ca95-401c-85a0-60cc651d9e3f'
+  +       },
+  +       result: {
+  +         error: {
+  +           code: 'invalid-input',
+  +           retryable: false
+  +         },
+  +         ok: false
+  +       }
+  +     }
+  +   ],
+  +   replies: [
+  +     {
+  +       epoch: '35835eb2-3ffd-4512-a0ea-f59bd9025199',
+  +       generation: 0,
+  +       kind: 'reply',
+  +       lane: 'doc',
+  +       op: 'append',
+  +       projectId: '6da5ed43-faa0-45de-adf9-e749a859266c',
+  +       protocol: 1,
+  +       requestId: '24e9d25b-677c-43bb-ad8d-7d727d73050d',
+  +       result: {
+  +         error: {
+  +           code: 'invalid-input',
+  +           retryable: false
+  +         },
+  +         ok: false
+  +       },
+  +       seq: 1,
+  +       sessionId: '8ae43595-ca95-401c-85a0-60cc651d9e3f'
+  +     }
+  +   ],
+  +   settled: [
+  +     {
+  +       error: {
+  +         code: 'invalid-input',
+  +         retryable: false
+  +       },
+  +       ok: false
+  +     }
+  +   ]
+  -   acks: [],
+  -   applied: [],
+  -   replies: [],
+  -   settled: []
+    }
+
+      at conflictingWrite (file:///workspace/test/contract/workers/protocol.test.mjs:492:12)
+      at async variants (file:///workspace/test/contract/workers/protocol.test.mjs:74:7)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/workers/protocol.test.mjs:563:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { replies: [ [Object] ], applied: [ [Object] ], acks: [ [Object] ], settled: [ [Object] ] },
+    expected: { replies: [], applied: [], acks: [], settled: [] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/workers/protocol.test.mjs:605:1
+✖ WP-08 (4.398917ms)
+  AssertionError [ERR_ASSERTION]: конкурирующий отказ до Ack
+  + actual - expected
+
+  + [
+  +   {
+  +     epoch: '35835eb2-3ffd-4512-a0ea-f59bd9025199',
+  +     generation: 0,
+  +     kind: 'reply',
+  +     lane: 'doc',
+  +     op: 'append',
+  +     projectId: '6da5ed43-faa0-45de-adf9-e749a859266c',
+  +     protocol: 1,
+  +     requestId: 'd7663466-2733-4378-9a21-4065bc3e8875',
+  +     result: {
+  +       error: {
+  +         code: 'invalid-input',
+  +         retryable: false
+  +       },
+  +       ok: false
+  +     },
+  +     seq: 1,
+  +     sessionId: '8ae43595-ca95-401c-85a0-60cc651d9e3f'
+  +   }
+  + ]
+  - []
+
+      at conflictingWrite (file:///workspace/test/contract/workers/protocol.test.mjs:517:10)
+      at async variants (file:///workspace/test/contract/workers/protocol.test.mjs:74:7)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/workers/protocol.test.mjs:608:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ { projectId: '6da5ed43-faa0-45de-adf9-e749a859266c', sessionId: '8ae43595-ca95-401c-85a0-60cc651d9e3f', protocol: 1, epoch: '35835eb2-3ffd-4512-a0ea-f59bd9025199', requestId: 'd7663466-2733-4378-9a21-4065bc3e8875', seq: 1, lane: 'doc', generation: 0, op: 'append', kind: 'reply', result: [Object] } ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/workers/protocol.test.mjs:637:1
+✖ WP-09 (3.628542ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+
+    [
+      {
+        epoch: '35835eb2-3ffd-4512-a0ea-f59bd9025199',
+        generation: 0,
+        kind: 'ack',
+  ...
+      },
+  -   {
+  -     epoch: '35835eb2-3ffd-4512-a0ea-f59bd9025199',
+  -     generation: 0,
+  -     kind: 'ack',
+  -     lane: 'doc',
+  -     op: 'append',
+  -     projectId: '6da5ed43-faa0-45de-adf9-e749a859266c',
+  -     protocol: 1,
+  -     requestId: 'da8dd005-2043-467e-aa7e-f1993f1d4080',
+  -     seq: 1,
+  -     sessionId: '8ae43595-ca95-401c-85a0-60cc651d9e3f'
+  -   }
+    ]
+
+      at file:///workspace/test/contract/workers/protocol.test.mjs:674:12
+      at async variants (file:///workspace/test/contract/workers/protocol.test.mjs:74:7)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/workers/protocol.test.mjs:640:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { projectId: '6da5ed43-faa0-45de-adf9-e749a859266c', sessionId: '8ae43595-ca95-401c-85a0-60cc651d9e3f', protocol: 1, epoch: '35835eb2-3ffd-4512-a0ea-f59bd9025199', requestId: 'da8dd005-2043-467e-aa7e-f1993f1d4080', seq: 1, lane: 'doc', generation: 0, op: 'append', kind: 'ack' }, { projectId: '6da5ed43-faa0-45de-adf9-e749a859266c', sessionId: '8ae43595-ca95-401c-85a0-60cc651d9e3f', protocol: 1, epoch: '35835eb2-3ffd-4512-a0ea-f59bd9025199', requestId: 'af4a7c0e-5482-4705-ada9-4d91f0aebdc8', seq: 2, lane: 'doc', generation: 0, op: 'append', kind: 'ack' } ],
+    expected: [ { projectId: '6da5ed43-faa0-45de-adf9-e749a859266c', sessionId: '8ae43595-ca95-401c-85a0-60cc651d9e3f', protocol: 1, epoch: '35835eb2-3ffd-4512-a0ea-f59bd9025199', requestId: 'da8dd005-2043-467e-aa7e-f1993f1d4080', seq: 1, lane: 'doc', generation: 0, op: 'append', kind: 'ack' }, { projectId: '6da5ed43-faa0-45de-adf9-e749a859266c', sessionId: '8ae43595-ca95-401c-85a0-60cc651d9e3f', protocol: 1, epoch: '35835eb2-3ffd-4512-a0ea-f59bd9025199', requestId: 'af4a7c0e-5482-4705-ada9-4d91f0aebdc8', seq: 2, lane: 'doc', generation: 0, op: 'append', kind: 'ack' }, { projectId: '6da5ed43-faa0-45de-adf9-e749a859266c', sessionId: '8ae43595-ca95-401c-85a0-60cc651d9e3f', protocol: 1, epoch: '35835eb2-3ffd-4512-a0ea-f59bd9025199', requestId: 'da8dd005-2043-467e-aa7e-f1993f1d4080', seq: 1, lane: 'doc', generation: 0, op: 'append', kind: 'ack' } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit 1

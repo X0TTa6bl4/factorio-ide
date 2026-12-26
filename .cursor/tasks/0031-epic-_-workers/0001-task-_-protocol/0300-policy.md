@@ -1,6 +1,6 @@
 ---
 type: subtask
-status: planned
+status: done
 priority: medium
 workflow: STANDARD
 checks: cases, architecture, registry
@@ -8,7 +8,7 @@ files: src, dev/architecture-import-boundaries.mjs, test/contract/workers/protoc
 parent: ./0000-protocol.md
 predecessor: ./0200-protocol.md
 created: 2026-12-26
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 
 # 0300. Закрепить изоляцию транспорта
@@ -21,8 +21,8 @@ updated: 2026-12-26
 
 ## Критерии приёмки
 
-- [ ] C3. WA-01 различает разрешённое ребро, чужой модуль и цикл. Граф полный.
-- [ ] C1–C2. WP-00–12 и CA сохранены, RUN-F4 видит новый файл.
+- [x] C3. WA-01 различает разрешённое ребро, чужой модуль и цикл. Граф полный.
+- [x] C1–C2. WP-00–12 и CA сохранены, RUN-F4 видит новый файл.
 
 ## Проверка
 

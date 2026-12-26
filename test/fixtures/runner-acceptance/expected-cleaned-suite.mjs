@@ -34,6 +34,7 @@ export const EXPECTED_CONTRACT_TESTS = [
   "test/contract/engine/random-time.test.mjs",
   "test/contract/engine/selector.test.mjs",
   "test/contract/engine/simulation.test.mjs",
+  "test/contract/workers/protocol.test.mjs",
 ];
 
 export const EXPECTED_INTEGRATION_TESTS = [

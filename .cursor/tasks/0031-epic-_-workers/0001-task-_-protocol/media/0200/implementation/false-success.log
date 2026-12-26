@@ -1,0 +1,64 @@
+$ docker run --rm --init --user "$(id -u):$(id -g)" --read-only --network none --tmpfs /tmp:rw,mode=1777 --tmpfs /workspace:rw,mode=1777 -e HOME=/tmp -v "$PWD/test/contract/workers:/tests:ro" -v "$PWD/src/workers:/current:ro" -w /workspace f-logic-dev:1.56.1 timeout --verbose --kill-after=10s 180s sh -ec 'mkdir -p test/contract/workers src/workers
+cp /tests/protocol.test.mjs test/contract/workers/
+cp /current/index.js /current/protocol.js src/workers/
+node --version
+sha256sum src/workers/*.js test/contract/workers/protocol.test.mjs
+sed -i "s/if (!options.dropEffect) state.text = text;/if (false) state.text = text;/" test/contract/workers/protocol.test.mjs
+grep -n -A1 "if (false) state.text = text;" test/contract/workers/protocol.test.mjs
+sha256sum test/contract/workers/protocol.test.mjs
+exec node --test --test-reporter=spec --test-name-pattern="^WP-03$" test/contract/workers/protocol.test.mjs'
+v22.20.0
+daeb1492e1d00fbf968d78647089927a98df9cf5c97683e21672e7fe5f3919c0  src/workers/index.js
+4587500fbb01455fdad3cae4faa04f0c504b23e23229d6e856df7312ccab1e1d  src/workers/protocol.js
+a881c089f984d724766db753455c3677901bdc025c57fe8f873e276564738d81  test/contract/workers/protocol.test.mjs
+184:        if (false) state.text = text;
+185-        return ok(text.length);
+0fbf09defc9f46d644f467a79ab6051bddab945fcf1f26ec04aabc180b0e31d2  test/contract/workers/protocol.test.mjs
+✖ WP-03 (20.90225ms)
+ℹ Контрпример выявлен — ранний Ack при незавершённом apply
+ℹ WP-03 FAIL удержание apply — значение по независимому read
++ actual - expected
+
+  {
+    ok: true,
++   value: 'A'
+-   value: 'AB'
+  }
+
+ℹ WP-03 PASS ложный успех без записи
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 58.666667
+
+✖ failing tests:
+
+test at test/contract/workers/protocol.test.mjs:344:1
+✖ WP-03 (20.90225ms)
+  AssertionError [ERR_ASSERTION]: значение по независимому read
+  + actual - expected
+
+    {
+      ok: true,
+  +   value: 'A'
+  -   value: 'AB'
+    }
+
+      at readText (file:///workspace/test/contract/workers/protocol.test.mjs:243:10)
+      at async file:///workspace/test/contract/workers/protocol.test.mjs:374:9
+      at async variants (file:///workspace/test/contract/workers/protocol.test.mjs:74:7)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/workers/protocol.test.mjs:349:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { ok: true, value: 'A' },
+    expected: { ok: true, value: 'AB' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+exit 1

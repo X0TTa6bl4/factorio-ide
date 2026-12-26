@@ -1,0 +1,13 @@
+{
+  "id": "0031/0001",
+  "stage": "implementation",
+  "revision": "6cd9bf4c7cef1145465f27a28377c919a1c1c9aef320ed50b349579a82594245",
+  "greenSha256": "d4ae020fd1bb5ec4aeb7e82f3625d237f9512f64196e143c5c19b63f23e2ea62",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Сверен context 0031/0001: workflow STRICT, status in-progress, revision 6cd9bf4c7cef1145465f27a28377c919a1c1c9aef320ed50b349579a82594245, testsRevision fea866b29424f7b377085780b7cfed24ceb926ea62cc172d7a2d2ace28f2c195 и greenSha256 d4ae020fd1bb5ec4aeb7e82f3625d237f9512f64196e143c5c19b63f23e2ea62 совпадают с поручением; последний TESTS PASS в media/0000/tests/reviews/02.json относится к той же testsRevision; дети 0100 done, 0200 и 0300 in-progress; reviews.implementation пуст, previous пуст. Эпики 0028, 0029 и 0030 имеют status done; проверка выполнена на основном дереве после допуска 0030, HEAD 9044ce4d254fe20430864a565f19c0c9c690ac82. CLI check 0031/0001 сейчас останавливается на «Не завершено 0031/0001/0200», потому что шаги ещё не закрыты; целостность журналов шагов уже пересчитана check 0200 и 0300. green.json корня указывает текущую revision и те же три sha256, что GREEN 0300. Журналы media/0000/implementation/final-cases.log, final-architecture.log и final-registry.log побайтно совпали с одноимёнными final-*.log шага 0300: cases 13/13, architecture 11/11, registry RUN-F4 1/1, все exit 0. Отдельный повтор 0200 на итоговой политике лежит в media/0200/implementation/final-cases.log, 13/13. Критерии корня отмечены [x]. C1: WP-01–05, WP-11–12 прошли на MessageChannel; WP-03 удерживает Ack до apply, независимое read отличает «AB» от ложного успеха. C2: WP-06–10 прошли, включая потерю Reply/Ack, busy и повтор; WP-07–08 закрывают конфликт одного Header; WP-09 после busy завершает вторую запись «ABC»; busy.log сохраняет доменный busy. C3: WA-01, полный граф из 14 модулей и RUN-F4 с новым файлом протокола. Принятые тесты не ослаблены: WP-00–12 и WA-01 на месте, v2-cases.log на принятой testsRevision фиксировал исходный RED без src/workers, текущие GREEN сняты уже на рабочем входе. Тесты готовят данные, выполняют реальный сценарий и проверяют исход без правки результата продукта. media/0100|0200|0300/preparation учтены только как история. Обязательные критерии реализации 0031/0001 на этой revision, testsRevision и GREEN подтверждены.",
+  "executor": "/root/workers_executor",
+  "reviewer": "0357bb6c-7b35-472a-8544-4f95af3a22e5",
+  "model": "grok-4.7-high"
+}

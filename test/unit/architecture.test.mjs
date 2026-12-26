@@ -365,3 +365,49 @@ test("CA-04", (t) => {
     assert.ok(hit, `${probe.name}: ${JSON.stringify(report.violations)}`);
   }
 });
+
+test("WA-01", (t) => {
+  const root = mkdtempSync(path.join(tmpdir(), "f-logic-workers-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  writeTwinModuleSandbox(root);
+  const index = "src/workers/index.js";
+  const protocol = "src/workers/protocol.js";
+  mkdirSync(path.join(root, "src/workers"));
+  writeFileSync(path.join(root, index), 'import "./protocol.js";\n');
+  writeFileSync(path.join(root, protocol), "export const version = 1;\n");
+
+  function clean(directory) {
+    const report = analyzeImportGraph({ root: directory });
+    assert.equal(report.status, "PASS", report.reason);
+    assert.equal(report.ok, true, JSON.stringify(report.violations));
+    assert.deepEqual(report.files, walkProductSources(directory));
+    assert.ok(report.files.includes(index));
+    assert.ok(report.files.includes(protocol));
+  }
+
+  clean(root);
+  for (const [from, source, to] of [
+    [protocol, 'import "../engine/index.js";', "src/engine/index.js"],
+    ["src/catalog/local.js", 'import "../workers/index.js";', index],
+    ["src/engine/local.js", 'import "../workers/index.js";', index],
+    [protocol, 'export { ok } from "../catalog/index.js";', "src/catalog/index.js"],
+    [protocol, 'import("../engine/local.js");', "src/engine/local.js"],
+    [protocol, 'import "./index.js";', index],
+  ]) {
+    const original = readFileSync(path.join(root, from), "utf8");
+    const report = analyzeImportGraph({ root, overlayFiles: { [from]: original + source } });
+    assert.equal(report.status, "FAIL", source);
+    assert.equal(report.ok, false, source);
+    assert.deepEqual(report.files, walkProductSources(root));
+    if (from === protocol && to === index) {
+      assert.ok(report.cycles.some((route) => route.length === 3 && route[0] === route[2] &&
+        route.includes(index) && route.includes(protocol)), JSON.stringify(report.cycles));
+    } else {
+      assert.ok(report.violations.some(({ edge }) => edge?.from === from && edge.to === to),
+        JSON.stringify(report.violations));
+    }
+    clean(root);
+    t.diagnostic(`${from} — ${source} — отказ и восстановление подтверждены`);
+  }
+  clean(repoRoot);
+});

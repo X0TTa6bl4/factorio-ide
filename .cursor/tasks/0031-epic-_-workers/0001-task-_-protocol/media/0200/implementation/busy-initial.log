@@ -1,0 +1,156 @@
+$ docker run --rm --init --user "$(id -u):$(id -g)" --read-only --network none --tmpfs /tmp:rw,mode=1777 --tmpfs /workspace:rw,mode=1777 -e HOME=/tmp -v "$PWD/test/contract/workers:/tests:ro" -v "$PWD/src/workers:/current:ro" -w /workspace f-logic-dev:1.56.1 timeout --verbose --kill-after=10s 180s sh -ec 'mkdir -p test/contract/workers src/workers
+cp /tests/protocol.test.mjs test/contract/workers/
+cp /current/index.js /current/protocol.js src/workers/
+node --version
+sha256sum src/workers/*.js test/contract/workers/protocol.test.mjs
+exec node --input-type=module -e '\''import { MessageChannel } from "node:worker_threads";
+import { randomUUID } from "node:crypto";
+import { once } from "node:events";
+import assert from "node:assert/strict";
+import { createChannel } from "./src/workers/index.js";
+const {port1,port2}=new MessageChannel();
+const scope = {projectId:randomUUID(),sessionId:randomUUID()}, epoch=randomUUID();
+const op=randomUUID();
+const request=(seq)=>({...scope,epoch,op,requestId:randomUUID(),seq,lane:"doc",generation:0,
+  kind:"request",protocol:1,payload:{},operationId:randomUUID()});
+const header=({kind,operationId,payload,...rest})=>rest;
+const ack=r=>({...header(r),kind:"ack"});
+const first=request(1), next=request(2), forged=request(3), last=request(4);
+const blocked=[next,request(2),request(2)];
+const transport={ok:false,error:{code:"busy",retryable:false,detail:"unconfirmed-change"}};
+const seen=[], applied=[], sent=[], delivered=[], replies=[];
+const post=port1.postMessage.bind(port1);
+port1.postMessage=(packet,...args)=>{
+  if(packet.kind==="ack"){
+    sent.push(packet);
+    if(sent.length===1) return;
+  }
+  post(packet,...args);
+};
+port2.on("message",packet=>{if(packet.kind==="ack")delivered.push(packet);});
+port1.on("message",packet=>{if(packet.kind==="reply")replies.push(packet);});
+const spec={type:"change",validate:()=>true};
+const domain={ok:false,error:{code:"busy",retryable:false}};
+const success={ok:true,value:42};
+const channel=createChannel({port:port1,scope,epoch,operations:{[op]:spec},
+  apply:(result,header)=>applied.push({result,header})});
+createChannel({port:port2,scope,epoch,operations:{[op]:{...spec,handle(payload,{operationId}){
+  seen.push(operationId);
+  if(operationId===forged.operationId)return transport;
+  return operationId===first.operationId ? domain : success;
+}}}});
+async function barrier(){
+  const packet=once(port2,"message");
+  post("barrier");
+  assert.deepEqual(await packet,["barrier"]);
+}
+try {
+  assert.deepEqual(await channel.request(first),domain);
+  await barrier();
+  assert.deepEqual(sent,[ack(first)]);
+  assert.deepEqual(delivered,[]);
+  console.log("PASS applied domain busy, first Ack lost",first.requestId);
+  for(const packet of blocked) {
+    const busy=await channel.request(packet);
+    assert.deepEqual(busy,transport);
+    await barrier();
+    assert.deepEqual(seen,[first.operationId]);
+    console.log("PASS change blocked",packet.requestId,busy);
+  }
+  assert.deepEqual(delivered,blocked.map(ack));
+  const original=replies[0];
+  assert.deepEqual(original,{...header(first),kind:"reply",result:domain});
+  for(const corrupt of [
+    {...original,requestId:randomUUID()},
+    {...original,generation:1},
+    {...original,result:{ok:false,error:{code:"busy",retryable:true}}}
+  ]){
+    const response=once(port1,"message");
+    port2.postMessage(corrupt);
+    assert.deepEqual(await response,[corrupt]);
+    await barrier();
+    assert.deepEqual(sent,[ack(first),...blocked.map(ack)]);
+  }
+  console.log("PASS no Ack for foreign q, other generation or changed result");
+  const recovered=once(port1,"message");
+  post(first);
+  assert.deepEqual(await recovered,[original]);
+  await barrier();
+  assert.deepEqual(sent,[ack(first),...blocked.map(ack),ack(first)]);
+  assert.deepEqual(delivered,[...blocked.map(ack),ack(first)]);
+  assert.deepEqual(applied,[{result:domain,header:header(first)},...blocked.map(r=>({result:transport,header:header(r)}))]);
+  assert.deepEqual(seen,[first.operationId]);
+  console.log("PASS domain busy replay yielded a second Ack with one apply, one handler call");
+  assert.deepEqual(await channel.request(next),success);
+  await barrier();
+  assert.deepEqual(delivered,[...blocked.map(ack),ack(first),ack(next)]);
+  assert.deepEqual(seen,[first.operationId,next.operationId]);
+  assert.deepEqual(applied[4],{result:success,header:header(next)});
+  console.log("PASS original second request succeeded",next.requestId,success);
+  const rejected={ok:false,error:{code:"invalid-input",retryable:false}};
+  assert.deepEqual(await channel.request(forged),rejected);
+  await barrier();
+  assert.deepEqual(applied[5],{result:rejected,header:header(forged)});
+  assert.deepEqual(delivered.at(-1),ack(forged));
+  assert.deepEqual(await channel.request(last),success);
+  await barrier();
+  assert.deepEqual(delivered.at(-1),ack(last));
+  assert.deepEqual(seen,[first.operationId,next.operationId,forged.operationId,last.operationId]);
+  console.log("PASS reserved pair rejected from owner, next request succeeded",last.requestId);
+} finally {
+  port1.close();
+  port2.close();
+}'\'''
+v22.20.0
+daeb1492e1d00fbf968d78647089927a98df9cf5c97683e21672e7fe5f3919c0  src/workers/index.js
+4587500fbb01455fdad3cae4faa04f0c504b23e23229d6e856df7312ccab1e1d  src/workers/protocol.js
+a881c089f984d724766db753455c3677901bdc025c57fe8f873e276564738d81  test/contract/workers/protocol.test.mjs
+PASS applied domain busy, first Ack lost 363fc05a-9b6a-4eda-abac-488b03127622
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  [
++   {
++     epoch: '2f317bcb-6637-4178-ae7b-c01fc295a5d8',
++     generation: 0,
++     kind: 'ack',
++     lane: 'doc',
++     op: '368828fa-5c15-4738-843e-6c177620e450',
++     projectId: '5c2e9e56-2e65-4b0b-a930-72408c4f8fb3',
++     protocol: 1,
++     requestId: '942710da-7b1b-4175-9f99-28422a456c80',
++     seq: 2,
++     sessionId: 'ff02f5ac-2a08-49bc-ad97-624b3160657d'
++   }
+-   'barrier'
+  ]
+
+    at barrier (file:///workspace/[eval1]:40:10)
+    at async file:///workspace/[eval1]:51:5 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: [
+    {
+      projectId: '5c2e9e56-2e65-4b0b-a930-72408c4f8fb3',
+      sessionId: 'ff02f5ac-2a08-49bc-ad97-624b3160657d',
+      protocol: 1,
+      epoch: '2f317bcb-6637-4178-ae7b-c01fc295a5d8',
+      requestId: '942710da-7b1b-4175-9f99-28422a456c80',
+      seq: 2,
+      lane: 'doc',
+      generation: 0,
+      op: '368828fa-5c15-4738-843e-6c177620e450',
+      kind: 'ack'
+    }
+  ],
+  expected: [ 'barrier' ],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.20.0
+exit 1

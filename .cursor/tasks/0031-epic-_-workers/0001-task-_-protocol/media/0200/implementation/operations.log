@@ -1,0 +1,119 @@
+$ docker run --rm --init --user "$(id -u):$(id -g)" --read-only --network none --tmpfs /tmp:rw,mode=1777 --tmpfs /workspace:rw,mode=1777 -e HOME=/tmp -v "$PWD/test/contract/workers:/tests:ro" -v "$PWD/src/workers:/current:ro" -w /workspace f-logic-dev:1.56.1 timeout --verbose --kill-after=10s 180s sh -ec 'mkdir -p test/contract/workers src/workers
+cp /tests/protocol.test.mjs test/contract/workers/
+cp /current/index.js /current/protocol.js src/workers/
+node --version
+sha256sum src/workers/*.js test/contract/workers/protocol.test.mjs
+exec node --input-type=module -e '\''import { MessageChannel } from "node:worker_threads";
+import { randomUUID } from "node:crypto";
+import { once } from "node:events";
+import assert from "node:assert/strict";
+import { createChannel } from "./src/workers/index.js";
+
+const scope = {projectId:randomUUID(),sessionId:randomUUID()}, epoch=randomUUID();
+const {port1,port2}=new MessageChannel();
+const spare=new MessageChannel(), transferred=new MessageChannel();
+const op=randomUUID();
+const packets=[], calls=[], applied=[], ports=[];
+const original=port1.postMessage.bind(port1);
+port1.postMessage=(...args)=>{packets.push(args[0].kind);return original(...args);};
+port2.addEventListener("message",e=>ports.push(...e.ports));
+const env=(extra={})=>({...scope,epoch,op,requestId:randomUUID(),seq:1,lane:"arbitrary",generation:0,
+  kind:"request",protocol:1,payload:{},...extra});
+const shape={type:"read",validate:()=>true};
+const client=createChannel({port:port1,scope,epoch,operations:{[op]:shape},apply:r=>applied.push(r)});
+createChannel({port:port2,scope,epoch,operations:{[op]:{...shape,handle(value){calls.push(value);return {ok:true,value:37};}}}});
+const invalid=r=>{assert.equal(r.ok,false);assert.equal(r.error.code,"invalid-input");};
+try{
+  for(const forbidden of ["append","read","bytes","connect","toString","__proto__",randomUUID()]){
+    invalid(await client.request(env({op:forbidden})));
+  }
+  const cases=[["port",spare.port1],["shared",new SharedArrayBuffer(8)],["function",()=>0],["buffer",new ArrayBuffer(3)]];
+  for(const [kind,resource] of cases){
+    invalid(await client.request(env({payload:{inner:[{resource}]}})));
+    console.log("PASS local",kind,"permissive validate, send count",packets.length);
+  }
+  const a=[];
+  Object.defineProperty(a,0,{enumerable:true,get(){throw new Error("unexpected getter");}});
+  invalid(await client.request(env({payload:{a}})));
+  console.log("PASS array getter rejected");
+  assert.deepEqual(packets,[]);
+  const retained=once(spare.port2,"message");
+  spare.port1.postMessage("alive");
+  assert.deepEqual(await retained,["alive"]);
+  for(const [name,packet,list=[]] of [
+    ["unknown",env({op:"append"})],["prototype",env({op:"constructor"})],
+    ["shared",env({payload:{inner:[new SharedArrayBuffer(4)]}})],
+    ["buffer",env({payload:{inner:[new ArrayBuffer(4)]}})],
+    ["port",env({payload:{nested:{port:transferred.port1}}}),[transferred.port1]],
+    ["context",env({payload:{inside:{sessionId:randomUUID()}}})]
+  ]){
+    const response=once(port1,"message");
+    original(packet,list);
+    const [reply]=await response;
+    assert.equal(reply.kind,"reply");
+    assert.equal(reply.requestId,packet.requestId);
+    invalid(reply.result);
+    console.log("PASS raw",name,reply.result.error.code);
+  }
+  assert.deepEqual(calls,[]);
+  assert.deepEqual(applied,[]);
+  const result=await client.request(env({payload:{nested:[null,{n:8}]}}));
+  assert.deepEqual(result,{ok:true,value:37});
+  assert.deepEqual(applied,[result]);
+  assert.deepEqual(calls,[{nested:[null,{n:8}]}]);
+  assert.deepEqual(packets,["request","ack"]);
+  console.log("PASS arbitrary op",op,"one call, one apply, one Ack");
+}finally{
+  for(const port of [port1,port2,spare.port1,spare.port2,transferred.port1,transferred.port2,...ports])port.close();
+}
+const wire=new MessageChannel(), acked=[], results=[];
+try{
+  const {port1:c,port2:o}=wire;
+  const change={type:"change",validate:()=>true};
+  const sender=createChannel({port:c,scope,epoch,operations:{[op]:change},apply:r=>results.push(r)});
+  o.on("message",packet=>{if(packet.kind==="ack")acked.push(packet);});
+  const request=env({operationId:randomUUID()});
+  const outgoing=once(o,"message");
+  const done=sender.request(request);
+  assert.deepEqual((await outgoing)[0],request);
+  const {kind,operationId,payload,...header}=request;
+  const answer={...header,kind:"reply",result:{ok:true,value:{}}};
+  const ackedOnce=once(o,"message");
+  o.postMessage(answer);
+  assert.deepEqual(await done,answer.result);
+  assert.deepEqual((await ackedOnce)[0],{...header,kind:"ack"});
+  const delivered=once(c,"message");
+  o.postMessage({...answer,result:{ok:true,value:new Map()}});
+  await delivered;
+  const after=once(o,"message");
+  c.postMessage("barrier");
+  assert.deepEqual((await after)[0],"barrier");
+  assert.equal(acked.length,1);
+  const ackedTwice=once(o,"message");
+  o.postMessage(answer);
+  assert.deepEqual((await ackedTwice)[0],{...header,kind:"ack"});
+  assert.equal(acked.length,2);
+  assert.deepEqual(results,[answer.result]);
+  console.log("PASS malformed replay ignored, valid replay acknowledged twice, one apply");
+} finally {
+  wire.port1.close();
+  wire.port2.close();
+}'\'''
+v22.20.0
+daeb1492e1d00fbf968d78647089927a98df9cf5c97683e21672e7fe5f3919c0  src/workers/index.js
+4587500fbb01455fdad3cae4faa04f0c504b23e23229d6e856df7312ccab1e1d  src/workers/protocol.js
+a881c089f984d724766db753455c3677901bdc025c57fe8f873e276564738d81  test/contract/workers/protocol.test.mjs
+PASS local port permissive validate, send count 0
+PASS local shared permissive validate, send count 0
+PASS local function permissive validate, send count 0
+PASS local buffer permissive validate, send count 0
+PASS array getter rejected
+PASS raw unknown invalid-input
+PASS raw prototype invalid-input
+PASS raw shared invalid-input
+PASS raw buffer invalid-input
+PASS raw port invalid-input
+PASS raw context invalid-input
+PASS arbitrary op be3f2c9a-d9cc-4092-b3d6-6fd0e0a10541 one call, one apply, one Ack
+PASS malformed replay ignored, valid replay acknowledged twice, one apply
+exit 0
