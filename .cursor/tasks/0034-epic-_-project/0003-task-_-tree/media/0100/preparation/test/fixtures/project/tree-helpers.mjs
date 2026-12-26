@@ -27,6 +27,10 @@ import {
   DEMO_NAME_A,
   DOCUMENT_PAIRS_BASE_A_R0,
   F2_CHILDREN_A,
+  OBSERVE_A_R0,
+  OBSERVE_B_R1,
+  OBSERVE_B_R2,
+  observePr03Placement,
   ROOT_CHILDREN_A,
   S9_TEXT_CONFIGURATION_B,
   S9_TEXT_EVENTS_B,
@@ -65,6 +69,7 @@ export function openBaseA(project, { id = randomUUID(), name = DEMO_NAME_A, vers
   const content = buildContentBaseA({ id, name, profile, factorioVersion: version });
   const opened = openContent(project, content);
   assertContentBaseAIndependent(opened.snapshot.content, { profile, factorioVersion: version, name });
+  assertObservedState(project, opened.scope, { ...OBSERVE_A_R0, projectName: name });
   return { ...opened, content };
 }
 
@@ -72,9 +77,11 @@ export function buildBaseBFromA(project, scopeR) {
   const op1 = newOperationId();
   const change1 = textPatch("s9", "configuration", 0, [replaceEdit(0, 0, S9_TEXT_CONFIGURATION_B)]);
   const r1 = readRFromApplyResult(applyOk(project, scopeR, op1, change1));
+  assertObservedState(project, r1, OBSERVE_B_R1);
   const op2 = newOperationId();
   const change2 = textPatch("s9", "events", 0, [replaceEdit(0, 0, S9_TEXT_EVENTS_B)]);
   const r2 = readRFromApplyResult(applyOk(project, r1, op2, change2));
+  assertObservedState(project, r2, OBSERVE_B_R2);
   return { r: r2, r0: scopeR, r1 };
 }
 
@@ -182,6 +189,25 @@ export function captureAllowedState(project, r) {
   return structuredClone(snap);
 }
 
+function walkRememberedPages(nodes, parentId, visit) {
+  visit(parentId, nodes);
+  for (const node of nodes) {
+    if (node.type === "folder") {
+      walkRememberedPages(node.children, node.id, visit);
+    }
+  }
+}
+
+function walkRememberedSections(nodes, visit) {
+  for (const node of nodes) {
+    if (node.type === "section") {
+      visit(node);
+    } else if (node.type === "folder") {
+      walkRememberedSections(node.children, visit);
+    }
+  }
+}
+
 export function assertAllowedStateUnchanged(project, r, remembered) {
   const snap = unwrapOk(project.snapshot(r));
   assert.deepEqual(
@@ -197,8 +223,161 @@ export function assertAllowedStateUnchanged(project, r, remembered) {
     })),
   );
   assert.equal(snap.projectRevision, remembered.projectRevision);
+  assert.equal(snap.content.name, remembered.content.name);
   assert.deepEqual(snap.content.tree, remembered.content.tree);
-  assertRootChildren(project, r, childrenIdsFromTree(remembered.content.tree, null));
+  walkRememberedPages(remembered.content.tree, null, (parentId, nodes) => {
+    const page = unwrapOk(project.children({ ...r, parentId, offset: 0, limit: 256 }));
+    assert.equal(page.total, nodes.length);
+    assert.deepEqual(page.items.map((item) => item.id), nodes.map((node) => node.id));
+    for (let i = 0; i < nodes.length; i += 1) {
+      const expected = nodes[i];
+      const item = page.items[i];
+      if (expected.type === "folder") {
+        assertFolderNodeInfo(item, {
+          id: expected.id,
+          name: expected.name,
+          parentId,
+          childCount: expected.children.length,
+        });
+      } else {
+        assertSectionNodeInfo(item, {
+          id: expected.id,
+          name: expected.name,
+          parentId,
+          scope: expected.scope,
+        });
+      }
+    }
+  });
+  const revisionByDoc = new Map(
+    remembered.documents.map((doc) => [`${doc.sectionId}:${doc.kind}`, doc.documentRevision]),
+  );
+  walkRememberedSections(remembered.content.tree, (section) => {
+    assertReadPair(
+      project,
+      r,
+      section.id,
+      "configuration",
+      section.configuration,
+      revisionByDoc.get(`${section.id}:configuration`) ?? 0,
+    );
+    assertReadPair(
+      project,
+      r,
+      section.id,
+      "events",
+      section.events,
+      revisionByDoc.get(`${section.id}:events`) ?? 0,
+    );
+    const found = unwrapOk(project.findSection({ ...r, name: section.name }));
+    assert.ok(found);
+    assert.equal(found.id, section.id);
+  });
+}
+
+export function assertObservedState(project, r, expected) {
+  assert.equal(r.projectRevision, expected.projectRevision);
+  const snap = unwrapOk(project.snapshot(r));
+  assert.equal(snap.projectRevision, expected.projectRevision);
+  assert.equal(snap.projectId, r.projectId);
+  assert.equal(snap.sessionId, r.sessionId);
+  assert.equal(snap.content.name, expected.projectName);
+  assert.deepEqual(snap.content.tree, expected.tree);
+  assertSnapshotDocuments(snap, expected.documents);
+  for (const page of expected.pages) {
+    const got = unwrapOk(project.children({
+      ...r,
+      parentId: page.parentId,
+      offset: 0,
+      limit: 256,
+    }));
+    assert.equal(got.total, page.items.length);
+    assert.equal(got.items.length, page.items.length);
+    for (let i = 0; i < page.items.length; i += 1) {
+      const item = got.items[i];
+      const want = page.items[i];
+      if (want.type === "folder") {
+        assertFolderNodeInfo(item, want);
+      } else {
+        assertSectionNodeInfo(item, want);
+      }
+    }
+  }
+  for (const parentId of expected.missingParents ?? []) {
+    assertFault(project.children({ ...r, parentId, offset: 0, limit: 8 }), "invalid-parent");
+  }
+  for (const check of expected.finds) {
+    assertFindSection(project, r, check.name, check.expected);
+  }
+  for (const section of expected.reads) {
+    assertReadPair(
+      project,
+      r,
+      section.sectionId,
+      "configuration",
+      section.configuration.text,
+      section.configuration.revision,
+    );
+    assertReadPair(
+      project,
+      r,
+      section.sectionId,
+      "events",
+      section.events.text,
+      section.events.revision,
+    );
+  }
+  for (const sectionId of expected.missingSections ?? []) {
+    assertFault(project.read({ ...r, sectionId, kind: "configuration", from: 0, to: 0 }), "unknown-id");
+    assertFault(project.read({ ...r, sectionId, kind: "events", from: 0, to: 0 }), "unknown-id");
+  }
+}
+
+export function assertDocumentsLiteral(project, r, expectedDocuments) {
+  assertSnapshotR(project, r, {
+    projectRevision: r.projectRevision,
+    documents: expectedDocuments,
+  });
+}
+
+export function assertEmptySectionTexts(project, r, sectionId) {
+  assertReadPair(project, r, sectionId, "configuration", "", 0);
+  assertReadPair(project, r, sectionId, "events", "", 0);
+}
+
+export function observeBaseA(project, r, { projectRevision, documents, rootIds, f2Ids } = {}) {
+  assertDocumentsLiteral(project, r, documents ?? documentRevisionsA(0));
+  assert.equal(unwrapOk(project.snapshot(r)).projectRevision, projectRevision ?? r.projectRevision);
+  assertRootChildren(project, r, rootIds ?? ROOT_CHILDREN_A);
+  assertF2Children(project, r, f2Ids ?? F2_CHILDREN_A);
+  assertAllReadsBaseA(project, r);
+}
+
+export function observeBaseB(project, r, { projectRevision, documents, rootIds, f2Ids } = {}) {
+  assertDocumentsLiteral(project, r, documents ?? documentRevisionsB(2));
+  assert.equal(unwrapOk(project.snapshot(r)).projectRevision, projectRevision ?? r.projectRevision);
+  assertRootChildren(project, r, rootIds ?? ROOT_CHILDREN_A);
+  assertF2Children(project, r, f2Ids ?? F2_CHILDREN_A);
+  assertAllReadsBaseB(project, r);
+}
+
+export function assertPr03PlacementOk(project, r, { type, index, expectedFreeId, documents, f2Ids }) {
+  assertObservedState(project, r, observePr03Placement(type, index, expectedFreeId));
+  assertF2Children(project, r, f2Ids);
+  assertRootChildren(project, r, ROOT_CHILDREN_A);
+  assertDocumentsLiteral(project, r, documents);
+  if (type === "createFolder") {
+    assertFolderAt(project, r, { id: expectedFreeId, name: "X", parentId: "f2", childCount: 0 });
+    assertAllReadsBaseA(project, r);
+  } else if (type === "createSection") {
+    assertSectionAt(project, r, "f2", { id: expectedFreeId, name: "East", scope: "local" });
+    assertAllReadsBaseA(project, r);
+    assertEmptySectionTexts(project, r, expectedFreeId);
+  } else {
+    assertSectionAt(project, r, "f2", { id: expectedFreeId, name: "CopyWest", scope: "local" });
+    assertAllReadsBaseA(project, r);
+    assertEmptySectionTexts(project, r, expectedFreeId);
+  }
 }
 
 function childrenIdsFromTree(tree, parentId) {

@@ -1,0 +1,775 @@
+$ docker run --rm --init --network none --shm-size=768m --label f-logic.run=0034-0003-0100-prep-01-tests -i --user "$(id -u):$(id -g)" -e HOME=/tmp -e npm_config_cache=/tmp/npm-cache -e F_LOGIC_DEV_PACKAGE=/opt/f-logic-dev/package.json --tmpfs /workspace:rw,exec,nosuid,mode=1777,size=512m -v "$PWD/.cursor/tasks/0034-epic-_-project/0002-task-_-text/media/0100/preparation/test:/preparation/test:ro" -v "$PWD/.cursor/tasks/0034-epic-_-project/0002-task-_-text/media/0200/preparation/src:/implementation/src:ro" -v "$PWD/.cursor/tasks/0034-epic-_-project/0003-task-_-tree/media/0100/preparation/test:/tree/test:ro" -v "$PWD/.cursor/tasks/0034-epic-_-project/0001-task-_-document/media/0100/preparation/test:/prior/test:ro" -v "$PWD/.cursor/tasks/0034-epic-_-project/0001-task-_-document/media/0100/preparation/revisions/03/test:/prior/v3:ro" -v "$PWD/.cursor/tasks/0034-epic-_-project/0001-task-_-document/media/0200/preparation/src:/prior/src:ro" -v "$PWD/.cursor/tasks/0034-epic-_-project/0001-task-_-document/media/0300/preparation/dev:/prior/dev:ro" -w /workspace f-logic-dev:1.56.1 timeout --verbose --kill-after=10s 7500s sh -ec 'tar -xf -
+cp -R /prior/src/. /workspace/src/
+cp -R /prior/dev/. /workspace/dev/
+cp -R /prior/test/. /workspace/test/
+cp -R /prior/v3/. /workspace/test/
+sha256sum src/project/*.js dev/architecture-import-boundaries.mjs test/unit/architecture.test.mjs test/module/project/document.test.mjs test/fixtures/project/document-*.mjs test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+cp test/fixtures/runner-acceptance/expected-cleaned-suite.mjs /tmp/base-list.mjs
+cp -R /preparation/test/. /workspace/test/
+cp -R /implementation/src/. /workspace/src/
+sha256sum src/project/*.js test/module/project/*.mjs test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+cp test/fixtures/runner-acceptance/expected-cleaned-suite.mjs /tmp/base-list.mjs
+cp -R /tree/test/. /workspace/test/
+echo "611bd5e0165f639770345229ec57f942cdde9fee, node $(node --version), host $(hostname)"
+date -u
+sha256sum test/contract/project/tree.test.mjs test/fixtures/project/tree-expectations.mjs test/fixtures/project/tree-helpers.mjs test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+echo "Unavailable regression paths on 611bd5e0: "
+cp /tmp/base-list.mjs test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+echo "----- omission -----"
+set +e
+timeout --verbose --kill-after=10s 600s node dev/commands.mjs test:select --file test/integration/runner-acceptance.test.mjs --name "RUN-F4 — полный набор без фикстур" 2>&1
+echo "omission exit=$?"
+set -e
+cp /tree/test/fixtures/runner-acceptance/expected-cleaned-suite.mjs test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+sha256sum test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+set +e
+echo "----- test-controls -----"
+date -u
+timeout --verbose --kill-after=10s 180s node dev/commands.mjs test:select --file test/contract/project/tree.test.mjs --name PR-00 2>&1
+echo "test-controls exit=$?"
+date -u
+echo "----- cases -----"
+date -u
+timeout --verbose --kill-after=10s 180s node dev/commands.mjs test:select --file test/contract/project/tree.test.mjs 2>&1
+echo "cases exit=$?"
+date -u
+echo "----- regression -----"
+date -u
+timeout --verbose --kill-after=10s 600s node dev/commands.mjs test:select --file test/module/project/document.test.mjs --file test/module/project/text.test.mjs --file test/module/catalog/profile.test.mjs --file test/module/catalog/channels.test.mjs --file test/contract/catalog/search.test.mjs 2>&1
+echo "regression exit=$?"
+date -u
+echo "----- architecture -----"
+date -u
+timeout --verbose --kill-after=10s 180s node dev/commands.mjs test:select --file test/unit/architecture.test.mjs 2>&1
+echo "architecture exit=$?"
+date -u
+echo "----- registry -----"
+date -u
+timeout --verbose --kill-after=10s 600s node dev/commands.mjs test:select --file test/integration/runner-acceptance.test.mjs --name "RUN-F4 — полный набор без фикстур" 2>&1
+echo "registry exit=$?"
+date -u' < <(git archive 611bd5e0165f639770345229ec57f942cdde9fee src dev test index.html ui data/signal-catalog/2.1.24)
+f72afb1f8c16a889d6eb9127db1022a1fee1798161c7604c81a9edaf34914690  src/project/document.js
+42773e831640eca5fcfdfc5977402ce8d2f1ffdf7365570b704154ee874f9dea  src/project/index.js
+f74e85858d1f811a8697d7038f91ae20192048c30c99ee3e40acb57a97070396  dev/architecture-import-boundaries.mjs
+af5c2c3fe14bfaf757260dbf531e6a9b5172912c1dbae39e5ea752ab1874165c  test/unit/architecture.test.mjs
+79eabb366939eb79f584b202337ca69b1d257210b480bb95e86172c5286ef203  test/module/project/document.test.mjs
+be81640029a4eea34143aa4cdb49455127490af23d23716d56d6048e629849bc  test/fixtures/project/document-expectations.mjs
+fa55840766a5d39853492de1a0776c4b63929a2cab6c8c8b5c2b04c35c88f8ce  test/fixtures/project/document-helpers.mjs
+bfa33aa543b99aa5556e3a066fc73f3fa1039af1b730c4e2107ae365f7d86511  test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+6cdf69ce198ba90f65c8ca32c7425602bbc01f6cdefddce25a35e034e09cb836  src/project/document.js
+42773e831640eca5fcfdfc5977402ce8d2f1ffdf7365570b704154ee874f9dea  src/project/index.js
+79eabb366939eb79f584b202337ca69b1d257210b480bb95e86172c5286ef203  test/module/project/document.test.mjs
+9c2dc2a6d30e2b13bc1cfc42da1634451623f25904e6320b0d5b42c6c5d7bd74  test/module/project/text.test.mjs
+3498c93b137b23fd7ae307e145b756d7d17b9df120ffdbf09443f1b526527c91  test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+611bd5e0165f639770345229ec57f942cdde9fee, node v22.20.0, host 51f4d5dfeebc
+Sat Dec 26 22:56:32 UTC 2026
+60a66b1a158f862896620bbc03add2143a9b1d09b413234f872e98748cf9498b  test/contract/project/tree.test.mjs
+6ec4835c6f3ad711cd48173a8ab30e948ce4aa322501dad8c10e6ceeb170ce35  test/fixtures/project/tree-expectations.mjs
+e08790bda41a1bc0e8724db3ee435b4a15d1579c3a8fb95b4e47318a309a6fcb  test/fixtures/project/tree-helpers.mjs
+278e3bc4a1aa7532f6e337d47803498dde457e824a770e629455d8a6e1284a4c  test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+Unavailable regression paths on 611bd5e0: 
+----- omission -----
+✖ RUN-F4 — полный набор без фикстур (8.084209ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 65.161167
+
+✖ failing tests:
+
+test at test/integration/runner-acceptance.test.mjs:185:1
+✖ RUN-F4 — полный набор без фикстур (8.084209ms)
+  AssertionError [ERR_ASSERTION]: обнаруженный состав совпадает с независимым перечнем
+  + actual - expected
+  ... Skipped lines
+  
+    [
+      'test/browser/smoke.test.mjs',
+      'test/contract/catalog/search.test.mjs',
+      'test/contract/engine/arithmetic.test.mjs',
+      'test/contract/engine/constant.test.mjs',
+  ...
+      'test/contract/engine/simulation.test.mjs',
+  +   'test/contract/project/tree.test.mjs',
+      'test/integration/runner-acceptance.test.mjs',
+      'test/integration/runner-browser.test.mjs',
+      'test/integration/runner-cli.test.mjs',
+      'test/module/catalog/channels.test.mjs',
+      'test/module/catalog/profile.test.mjs',
+  
+      at TestContext.<anonymous> (file:///workspace/test/integration/runner-acceptance.test.mjs:207:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.start (node:internal/test_runner/test:944:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'test/browser/smoke.test.mjs', 'test/contract/catalog/search.test.mjs', 'test/contract/engine/arithmetic.test.mjs', 'test/contract/engine/constant.test.mjs', 'test/contract/engine/decider.test.mjs', 'test/contract/engine/random-time.test.mjs', 'test/contract/engine/selector.test.mjs', 'test/contract/engine/simulation.test.mjs', 'test/contract/project/tree.test.mjs', 'test/integration/runner-acceptance.test.mjs', 'test/integration/runner-browser.test.mjs', 'test/integration/runner-cli.test.mjs', 'test/module/catalog/channels.test.mjs', 'test/module/catalog/profile.test.mjs', 'test/module/engine/circuit.test.mjs', 'test/module/engine/networks.test.mjs', 'test/module/project/document.test.mjs', 'test/module/project/text.test.mjs', 'test/unit/architecture.test.mjs', 'test/unit/coverage-sample.test.mjs', 'test/unit/editor/editor-line-viewport.test.mjs', 'test/unit/editor/visible-viewport.test.mjs', 'test/unit/runner-execution.test.mjs', 'test/unit/runner-selection.test.mjs', 'test/unit/server.test.mjs', 'test/unit/signal-catalog/chooser-review.test.mjs', 'test/unit/signal-catalog/contract.test.mjs', 'test/unit/signal-catalog/errors.test.mjs', 'test/unit/signal-catalog/format.test.mjs', 'test/unit/signal-catalog/runtime-evidence.test.mjs', 'test/unit/signal-catalog/snapshot.test.mjs', 'test/unit/smoke.test.mjs', 'test/unit/test-plan.test.mjs', 'test/unit/test-select.test.mjs' ],
+    expected: [ 'test/browser/smoke.test.mjs', 'test/contract/catalog/search.test.mjs', 'test/contract/engine/arithmetic.test.mjs', 'test/contract/engine/constant.test.mjs', 'test/contract/engine/decider.test.mjs', 'test/contract/engine/random-time.test.mjs', 'test/contract/engine/selector.test.mjs', 'test/contract/engine/simulation.test.mjs', 'test/integration/runner-acceptance.test.mjs', 'test/integration/runner-browser.test.mjs', 'test/integration/runner-cli.test.mjs', 'test/module/catalog/channels.test.mjs', 'test/module/catalog/profile.test.mjs', 'test/module/engine/circuit.test.mjs', 'test/module/engine/networks.test.mjs', 'test/module/project/document.test.mjs', 'test/module/project/text.test.mjs', 'test/unit/architecture.test.mjs', 'test/unit/coverage-sample.test.mjs', 'test/unit/editor/editor-line-viewport.test.mjs', 'test/unit/editor/visible-viewport.test.mjs', 'test/unit/runner-execution.test.mjs', 'test/unit/runner-selection.test.mjs', 'test/unit/server.test.mjs', 'test/unit/signal-catalog/chooser-review.test.mjs', 'test/unit/signal-catalog/contract.test.mjs', 'test/unit/signal-catalog/errors.test.mjs', 'test/unit/signal-catalog/format.test.mjs', 'test/unit/signal-catalog/runtime-evidence.test.mjs', 'test/unit/signal-catalog/snapshot.test.mjs', 'test/unit/smoke.test.mjs', 'test/unit/test-plan.test.mjs', 'test/unit/test-select.test.mjs' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+упало тест-кейсов: 1
+omission exit=1
+278e3bc4a1aa7532f6e337d47803498dde457e824a770e629455d8a6e1284a4c  test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+----- test-controls -----
+Sat Dec 26 22:56:32 UTC 2026
+✖ PR-00 (64.694583ms)
+ℹ Контрпример выявлен — PR-00
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 106.479459
+
+✖ failing tests:
+
+test at test/contract/project/tree.test.mjs:54:1
+✖ PR-00 (64.694583ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+      documentRevision: 0,
+      kind: 'configuration',
+  +   sectionId: 's1'
+  -   sectionId: 's9'
+    }
+  
+      at assertSnapshotDocuments (file:///workspace/test/fixtures/project/text-helpers.mjs:162:12)
+      at assertSnapshotR (file:///workspace/test/fixtures/project/tree-helpers.mjs:160:3)
+      at assertPostStepObservation (file:///workspace/test/fixtures/project/tree-helpers.mjs:231:3)
+      at TestContext.<anonymous> (file:///workspace/test/contract/project/tree.test.mjs:57:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { sectionId: 's1', kind: 'configuration', documentRevision: 0 },
+    expected: { sectionId: 's9', kind: 'configuration', documentRevision: 0 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+упало тест-кейсов: 1
+test-controls exit=1
+Sat Dec 26 22:56:32 UTC 2026
+----- cases -----
+Sat Dec 26 22:56:32 UTC 2026
+✖ PR-00 (64.161334ms)
+ℹ Контрпример выявлен — PR-00
+✖ PR-01 (60.454417ms)
+ℹ Контрпример выявлен — PR-01
+✖ PR-02 (54.0815ms)
+ℹ Контрпример выявлен — PR-02
+✖ PR-03 (51.837792ms)
+ℹ Контрпример выявлен — PR-03
+✖ PR-04 (43.778458ms)
+ℹ Контрпример выявлен — PR-04
+✖ PR-05 (44.035ms)
+ℹ Контрпример выявлен — PR-05
+✖ PR-06 (43.755041ms)
+ℹ Контрпример выявлен — PR-06
+✖ PR-07 (43.148625ms)
+ℹ Контрпример выявлен — PR-07
+✖ PR-08 (45.041833ms)
+ℹ Контрпример выявлен — PR-08
+✖ PR-09 (48.823416ms)
+ℹ Контрпример выявлен — PR-09
+✖ PR-10 (43.443167ms)
+ℹ Контрпример выявлен — PR-10
+✖ PR-11 (42.638458ms)
+ℹ Контрпример выявлен — PR-11
+✖ PR-12 (42.076125ms)
+ℹ Контрпример выявлен — PR-12
+✖ PR-13 (43.247417ms)
+ℹ Контрпример выявлен — PR-13
+ℹ PR-13 FAIL createFolder — Expected values to be strictly equal:
++ actual - expected
+
++ 'invalid-input'
+- 'base-mismatch'
+
+ℹ PR-13 FAIL createSection — Expected values to be strictly equal:
++ actual - expected
+
++ 'invalid-input'
+- 'base-mismatch'
+
+ℹ PR-13 FAIL copySection — Expected values to be strictly equal:
++ actual - expected
+
++ 'invalid-input'
+- 'unknown-id'
+
+ℹ PR-13 FAIL move — Expected values to be strictly equal:
++ actual - expected
+
++ 'invalid-input'
+- 'unknown-id'
+
+ℹ PR-13 FAIL rename — Expected values to be strictly equal:
++ actual - expected
+
++ 'invalid-input'
+- 'unknown-id'
+
+ℹ PR-13 FAIL remove — Expected values to be strictly equal:
++ actual - expected
+
++ 'invalid-input'
+- 'unknown-id'
+
+ℹ PR-13 FAIL setScope — Expected values to be strictly equal:
++ actual - expected
+
++ 'invalid-input'
+- 'unknown-id'
+
+ℹ PR-13 FAIL renameProject — Expected values to be strictly equal:
++ actual - expected
+
++ 'invalid-input'
+- 'base-mismatch'
+
+✖ PR-14 (41.517625ms)
+ℹ Контрпример выявлен — PR-14
+ℹ tests 15
+ℹ suites 0
+ℹ pass 0
+ℹ fail 15
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 765.899417
+
+✖ failing tests:
+
+test at test/contract/project/tree.test.mjs:54:1
+✖ PR-00 (64.161334ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+      documentRevision: 0,
+      kind: 'configuration',
+  +   sectionId: 's1'
+  -   sectionId: 's9'
+    }
+  
+      at assertSnapshotDocuments (file:///workspace/test/fixtures/project/text-helpers.mjs:162:12)
+      at assertSnapshotR (file:///workspace/test/fixtures/project/tree-helpers.mjs:160:3)
+      at assertPostStepObservation (file:///workspace/test/fixtures/project/tree-helpers.mjs:231:3)
+      at TestContext.<anonymous> (file:///workspace/test/contract/project/tree.test.mjs:57:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { sectionId: 's1', kind: 'configuration', documentRevision: 0 },
+    expected: { sectionId: 's9', kind: 'configuration', documentRevision: 0 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/project/tree.test.mjs:124:1
+✖ PR-01 (60.454417ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at unwrapOk (file:///workspace/test/fixtures/project/document-helpers.mjs:60:10)
+      at applyStructuralOk (file:///workspace/test/fixtures/project/tree-helpers.mjs:86:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/project/tree.test.mjs:132:16)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/project/tree.test.mjs:219:1
+✖ PR-02 (54.0815ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at unwrapOk (file:///workspace/test/fixtures/project/document-helpers.mjs:60:10)
+      at applyStructuralOk (file:///workspace/test/fixtures/project/tree-helpers.mjs:86:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/project/tree.test.mjs:231:16)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/project/tree.test.mjs:272:1
+✖ PR-03 (51.837792ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at unwrapOk (file:///workspace/test/fixtures/project/document-helpers.mjs:60:10)
+      at applyStructuralOk (file:///workspace/test/fixtures/project/tree-helpers.mjs:86:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/project/tree.test.mjs:282:21)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/project/tree.test.mjs:330:1
+✖ PR-04 (43.778458ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at unwrapOk (file:///workspace/test/fixtures/project/document-helpers.mjs:60:10)
+      at applyStructuralOk (file:///workspace/test/fixtures/project/tree-helpers.mjs:86:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/project/tree.test.mjs:336:16)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/project/tree.test.mjs:405:1
+✖ PR-05 (44.035ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at unwrapOk (file:///workspace/test/fixtures/project/document-helpers.mjs:60:10)
+      at applyStructuralOk (file:///workspace/test/fixtures/project/tree-helpers.mjs:86:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/project/tree.test.mjs:414:28)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/project/tree.test.mjs:447:1
+✖ PR-06 (43.755041ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   documentRevision: 0,
+  -   documentRevision: 1,
+      kind: 'configuration',
+  +   sectionId: 's1'
+  -   sectionId: 's9'
+    }
+  
+      at assertSnapshotDocumentsLocal (file:///workspace/test/contract/project/tree.test.mjs:948:12)
+      at assertPr06Snapshot (file:///workspace/test/contract/project/tree.test.mjs:975:3)
+      at TestContext.<anonymous> (file:///workspace/test/contract/project/tree.test.mjs:454:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { sectionId: 's1', kind: 'configuration', documentRevision: 0 },
+    expected: { sectionId: 's9', kind: 'configuration', documentRevision: 1 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/project/tree.test.mjs:491:1
+✖ PR-07 (43.148625ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'invalid-input'
+  - 'duplicate-name'
+  
+      at assertFault (file:///workspace/test/fixtures/project/document-helpers.mjs:55:10)
+      at applyExpectFault (file:///workspace/test/fixtures/project/text-helpers.mjs:133:3)
+      at applyStructuralFault (file:///workspace/test/fixtures/project/tree-helpers.mjs:92:3)
+      at TestContext.<anonymous> (file:///workspace/test/contract/project/tree.test.mjs:509:7)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'invalid-input',
+    expected: 'duplicate-name',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/project/tree.test.mjs:537:1
+✖ PR-08 (45.041833ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'invalid-input'
+  - 'invalid-parent'
+             ^
+  
+      at assertFault (file:///workspace/test/fixtures/project/document-helpers.mjs:55:10)
+      at applyExpectFault (file:///workspace/test/fixtures/project/text-helpers.mjs:133:3)
+      at applyStructuralFault (file:///workspace/test/fixtures/project/tree-helpers.mjs:92:3)
+      at TestContext.<anonymous> (file:///workspace/test/contract/project/tree.test.mjs:542:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'invalid-input',
+    expected: 'invalid-parent',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/project/tree.test.mjs:591:1
+✖ PR-09 (48.823416ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'invalid-input'
+  - 'nonempty-folder'
+  
+      at assertFault (file:///workspace/test/fixtures/project/document-helpers.mjs:55:10)
+      at applyExpectFault (file:///workspace/test/fixtures/project/text-helpers.mjs:133:3)
+      at applyStructuralFault (file:///workspace/test/fixtures/project/tree-helpers.mjs:92:3)
+      at TestContext.<anonymous> (file:///workspace/test/contract/project/tree.test.mjs:597:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'invalid-input',
+    expected: 'nonempty-folder',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/project/tree.test.mjs:655:1
+✖ PR-10 (43.443167ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at unwrapOk (file:///workspace/test/fixtures/project/document-helpers.mjs:60:10)
+      at applyStructuralOk (file:///workspace/test/fixtures/project/tree-helpers.mjs:86:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/project/tree.test.mjs:669:17)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/project/tree.test.mjs:684:1
+✖ PR-11 (42.638458ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'invalid-input'
+  - 'base-mismatch'
+  
+      at assertFault (file:///workspace/test/fixtures/project/document-helpers.mjs:55:10)
+      at applyExpectFault (file:///workspace/test/fixtures/project/text-helpers.mjs:133:3)
+      at applyStructuralFault (file:///workspace/test/fixtures/project/tree-helpers.mjs:92:3)
+      at TestContext.<anonymous> (file:///workspace/test/contract/project/tree.test.mjs:692:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'invalid-input',
+    expected: 'base-mismatch',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/project/tree.test.mjs:713:1
+✖ PR-12 (42.076125ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at unwrapOk (file:///workspace/test/fixtures/project/document-helpers.mjs:60:10)
+      at applyStructuralOk (file:///workspace/test/fixtures/project/tree-helpers.mjs:86:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/project/tree.test.mjs:727:16)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/project/tree.test.mjs:767:1
+✖ PR-13 (43.247417ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'invalid-input'
+  - 'base-mismatch'
+  
+      at assertFault (file:///workspace/test/fixtures/project/document-helpers.mjs:55:10)
+      at applyExpectFault (file:///workspace/test/fixtures/project/text-helpers.mjs:133:3)
+      at applyStructuralFault (file:///workspace/test/fixtures/project/tree-helpers.mjs:92:3)
+      at file:///workspace/test/contract/project/tree.test.mjs:805:7
+      at runVariants (file:///workspace/test/fixtures/project/document-helpers.mjs:199:13)
+      at TestContext.<anonymous> (file:///workspace/test/contract/project/tree.test.mjs:780:9)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'invalid-input',
+    expected: 'base-mismatch',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/project/tree.test.mjs:832:1
+✖ PR-14 (41.517625ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at unwrapOk (file:///workspace/test/fixtures/project/document-helpers.mjs:60:10)
+      at applyStructuralOk (file:///workspace/test/fixtures/project/tree-helpers.mjs:86:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/project/tree.test.mjs:838:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+упало тест-кейсов: 15
+cases exit=1
+Sat Dec 26 22:56:33 UTC 2026
+----- regression -----
+Sat Dec 26 22:56:33 UTC 2026
+✔ CS-00 (28.026125ms)
+✔ CS-01 (165.600459ms)
+✔ CS-02 (46.302459ms)
+✔ CS-03 (253.392459ms)
+✔ CS-04 (60.888125ms)
+✔ CS-05 (94.695125ms)
+✔ CS-06 (49.330709ms)
+✔ CS-07 (241.436084ms)
+✔ CS-08 (150.059834ms)
+✔ CS-09 (44.06125ms)
+✔ CS-10 (45.501667ms)
+✔ CC-00 (5.075292ms)
+✔ CC-01 (88.269084ms)
+✔ CC-02 (83.958459ms)
+✔ CC-03 (25.843042ms)
+✔ CC-04 (70.670583ms)
+✔ CC-05 (49.924416ms)
+✔ CC-06 (247.32425ms)
+✔ CC-07 (137.420875ms)
+✔ CC-08 (51.973375ms)
+✔ CP-00 (103.569709ms)
+✔ CP-01 (223.938333ms)
+✔ CP-02 (197.078ms)
+✔ CP-03 (766.977001ms)
+✔ CP-04 (47.141292ms)
+✔ CP-05 (229.554167ms)
+✔ CP-06 (48.099542ms)
+✔ CP-07 (183.665333ms)
+✔ CP-08 (113.206417ms)
+✔ CP-09 (797.763709ms)
+✔ CP-10 (435.932333ms)
+✔ PD-00 (191.646292ms)
+ℹ PD-00: Catalog и контроль Snapshot A подготовлены
+✔ PD-01 (44.336375ms)
+ℹ Контрпример выявлен — PD-01
+ℹ PD-01: подмена factorioVersion информационна; R0 устарела после нового open
+✔ PD-02 (42.358584ms)
+ℹ Контрпример выявлен — PD-02
+✔ PD-03 (120.963042ms)
+ℹ Контрпример выявлен — PD-03
+ℹ Контрпример выявлен — PD-03-space-age
+✔ PD-04 (47.40775ms)
+ℹ Контрпример выявлен — PD-04
+✔ PD-05 (45.041042ms)
+ℹ Контрпример выявлен — PD-05
+✔ PD-06 (256.194709ms)
+ℹ Контрпример выявлен — PD-06
+ℹ Контрпример выявлен — PD-06-valid-A
+ℹ Контрпример выявлен — PD-06-valid-A9b
+ℹ Контрпример выявлен — PD-06-valid-A11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+ℹ Контрпример выявлен — PD-06-ws-project
+ℹ Контрпример выявлен — PD-06-ws-folder
+✔ PD-07 (51.62275ms)
+ℹ Контрпример выявлен — PD-07
+✔ PD-08 (42.672708ms)
+ℹ Контрпример выявлен — PD-08
+✔ PD-09 (41.695375ms)
+ℹ Контрпример выявлен — PD-09
+✔ PD-10 (41.080334ms)
+ℹ Контрпример выявлен — PD-10
+✔ PD-11 (42.182958ms)
+ℹ Контрпример выявлен — PD-11
+✔ PD-12 (41.433417ms)
+ℹ Контрпример выявлен — PD-12
+✔ PD-13 (88.429542ms)
+ℹ Контрпример выявлен — PD-13-A
+ℹ Контрпример выявлен — PD-13-B
+✔ PT-00 (69.010375ms)
+ℹ Контрпример выявлен — PT-00
+ℹ PT-00: read AB и UTF-16 контроль без apply
+✔ PT-01 (69.630208ms)
+ℹ Контрпример выявлен — PT-01
+✔ PT-02 (58.188916ms)
+ℹ Контрпример выявлен — PT-02
+✔ PT-03 (62.398459ms)
+ℹ Контрпример выявлен — PT-03
+✔ PT-04 (56.981083ms)
+ℹ Контрпример выявлен — PT-04
+✔ PT-05 (55.477209ms)
+ℹ Контрпример выявлен — PT-05
+✔ PT-06 (55.211417ms)
+ℹ Контрпример выявлен — PT-06
+ℹ PT-06 PASS overlap-a
+ℹ PT-06 PASS overlap-b
+ℹ PT-06 PASS touching
+✔ PT-07 (55.388666ms)
+ℹ Контрпример выявлен — PT-07
+ℹ PT-07 PASS surrogate-cut
+ℹ PT-07 PASS surrogate-from
+ℹ PT-07 PASS empty-surrogate
+ℹ PT-07 PASS reversed
+ℹ PT-07 PASS whole-over
+ℹ PT-07 PASS negative
+ℹ PT-07 PASS fraction
+ℹ PT-07 PASS string-index
+ℹ PT-07 PASS max-safe-plus
+✔ PT-08 (56.530542ms)
+ℹ Контрпример выявлен — PT-08
+✔ PT-09 (61.239667ms)
+ℹ Контрпример выявлен — PT-09
+ℹ PT-09 PASS unknown-id-s99
+ℹ PT-09 PASS base-max-safe
+ℹ PT-09 PASS missing-operationId
+ℹ PT-09 PASS extra-root
+ℹ PT-09 PASS revision-in-apply
+ℹ PT-09 PASS missing-change-type
+ℹ PT-09 PASS extra-change-field
+ℹ PT-09 PASS null-change-type
+ℹ PT-09 PASS missing-patch-sectionId
+ℹ PT-09 PASS extra-patch-field
+ℹ PT-09 PASS bad-patch-kind
+ℹ PT-09 PASS missing-edit-from
+ℹ PT-09 PASS extra-edit-field
+ℹ PT-09 PASS bad-operationId
+ℹ PT-09 PASS null-insert
+ℹ PT-09 PASS empty-edits
+ℹ PT-09 PASS negative-base
+ℹ PT-09 PASS fraction-base
+ℹ PT-09 PASS string-base
+ℹ PT-09 PASS max-base-plus
+✔ PT-10 (56.196959ms)
+ℹ Контрпример выявлен — PT-10
+✔ PT-11 (55.418375ms)
+ℹ Контрпример выявлен — PT-11
+✔ PT-12 (159.784666ms)
+ℹ Контрпример выявлен — PT-12
+ℹ PT-12 PASS без наблюдателя
+ℹ PT-12 PASS с наблюдателем
+ℹ tests 58
+ℹ suites 0
+ℹ pass 58
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7253.65867
+regression exit=0
+Sat Dec 26 22:56:40 UTC 2026
+----- architecture -----
+Sat Dec 26 22:56:40 UTC 2026
+✔ продуктовый архитектурный граф отсутствует — NOT_APPLICABLE (1.741958ms)
+✔ ARC-01.02 — Widget→Workspace, транзитивный реэкспорт, запрещённый и разрешённый import() (3.264667ms)
+✔ TC-07 — продуктовый граф без политики V2 даёт FAIL (0.841875ms)
+✔ TC-08 — снятый режим pilot даёт отказ без чтения удалённых страниц (0.149625ms)
+✔ TC-09 — overlayFiles обнаруживает запрещённую зависимость в корректном образце (1.51775ms)
+✔ ARC-01.03 — цикл импортов на изолированном образце (0.470958ms)
+✔ CA-01 (11.247083ms)
+✔ CA-02 (3.623541ms)
+✔ CA-03 (1.827292ms)
+✔ CA-04 (1.326541ms)
+✔ PA-01 (10.694ms)
+ℹ src/project/document.js — отказ и восстановление PASS подтверждены
+ℹ src/project/document.js — отказ и восстановление PASS подтверждены
+ℹ src/catalog/local.js — отказ и восстановление PASS подтверждены
+ℹ src/project/index.js — отказ и восстановление PASS подтверждены
+ℹ src/engine/local.js — отказ и восстановление PASS подтверждены
+ℹ src/project/document.js — отказ и восстановление PASS подтверждены
+ℹ src/project/document.js — отказ и восстановление PASS подтверждены
+ℹ src/project/document.js — отказ и восстановление PASS подтверждены
+ℹ src/project/document.js — отказ и восстановление PASS подтверждены
+ℹ src/project/document.js — отказ и восстановление PASS подтверждены
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 71.291417
+architecture exit=0
+Sat Dec 26 22:56:40 UTC 2026
+----- registry -----
+Sat Dec 26 22:56:40 UTC 2026
+RUN-F4 child journal
+test/unit/architecture.test.mjs	продуктовый архитектурный граф отсутствует — NOT_APPLICABLE	pass
+test/unit/architecture.test.mjs	ARC-01.02 — Widget→Workspace, транзитивный реэкспорт, запрещённый и разрешённый import()	pass
+test/unit/architecture.test.mjs	TC-07 — продуктовый граф без политики V2 даёт FAIL	pass
+test/unit/architecture.test.mjs	TC-08 — снятый режим pilot даёт отказ без чтения удалённых страниц	pass
+test/unit/architecture.test.mjs	TC-09 — overlayFiles обнаруживает запрещённую зависимость в корректном образце	pass
+test/unit/architecture.test.mjs	ARC-01.03 — цикл импортов на изолированном образце	pass
+test/unit/architecture.test.mjs	CA-01	pass
+test/unit/architecture.test.mjs	CA-02	pass
+test/unit/architecture.test.mjs	CA-03	pass
+test/unit/architecture.test.mjs	CA-04	pass
+test/unit/architecture.test.mjs	PA-01	pass
+test/unit/smoke.test.mjs	smoke-модуль возвращает маркер	pass
+test/unit/smoke.test.mjs	статические страницы не требуют Node, Playwright и прикладного сервера	pass
+ℹ tests 13
+ℹ pass 13
+ℹ fail 0
+✔ RUN-F4 — полный набор без фикстур (148.047458ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 194.4095
+registry exit=0
+Sat Dec 26 22:56:40 UTC 2026
+exit 0

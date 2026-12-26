@@ -12,7 +12,78 @@ import {
   WAREHOUSE_NAME,
   literalCorruptionControls,
   buildContentBaseA,
-  documentRevisionsA,
+  DOCUMENT_PAIRS_PR01_R2,
+  DOCUMENT_PAIRS_PR01_R3,
+  DOCUMENT_PAIRS_PR02_R3,
+  DOCUMENT_PAIRS_PR02_R4,
+  DOCUMENT_PAIRS_PR02_R5,
+  DOCUMENT_PAIRS_PR03_F2_INDEX_0,
+  DOCUMENT_PAIRS_PR03_F2_INDEX_2,
+  DOCUMENT_PAIRS_PR03_MIRROR_R1,
+  DOCUMENT_PAIRS_PR04_AFTER_F6_REMOVE,
+  DOCUMENT_PAIRS_PR04_AFTER_SUB,
+  DOCUMENT_PAIRS_PR04_BIG_EAST,
+  DOCUMENT_PAIRS_PR04_BIG_OPEN,
+  DOCUMENT_PAIRS_PR09_AFTER_S9,
+  DOCUMENT_PAIRS_PR09_AFTER_F6,
+  DOCUMENT_PAIRS_PR09_AFTER_F2,
+  DOCUMENT_PAIRS_PR09_AFTER_S4,
+  DOCUMENT_PAIRS_PR14_OPEN_R0,
+  DOCUMENT_PAIRS_PR14_ORDER_BROKEN,
+  F2_CHILDREN_PR04_BIG,
+  ROOT_CHILDREN_PR04_BIG_EAST,
+  ROOT_CHILDREN_PR14_R3,
+  DOCUMENT_PAIRS_PR05_MOVE1,
+  DOCUMENT_PAIRS_PR05_MOVE2,
+  DOCUMENT_PAIRS_PR05_MOVE3,
+  DOCUMENT_PAIRS_PR05_MOVE4,
+  DOCUMENT_PAIRS_PR07_ROOT_S10,
+  DOCUMENT_PAIRS_PR12_R3,
+  DOCUMENT_PAIRS_PR12_R4,
+  DOCUMENT_PAIRS_PR14_R3_B,
+  F2_CHILDREN_PR12_R4,
+  F2_CHILDREN_A,
+  F2_CHILDREN_AFTER_PLACE_INDEX_0,
+  F2_CHILDREN_AFTER_PLACE_INDEX_2,
+  ROOT_CHILDREN_A,
+  OBSERVE_A_R0,
+  OBSERVE_B_R2,
+  OBSERVE_PR01_R1,
+  OBSERVE_PR01_R2,
+  OBSERVE_PR01_R3,
+  OBSERVE_PR02_R3,
+  OBSERVE_PR02_R4,
+  OBSERVE_PR02_R5,
+  OBSERVE_PR03_MIRROR,
+  OBSERVE_PR04_AFTER_S9,
+  OBSERVE_PR04_AFTER_NORTH,
+  OBSERVE_PR04_AFTER_F6,
+  OBSERVE_PR04_AFTER_SUB,
+  OBSERVE_PR04_BIG_OPEN,
+  OBSERVE_PR04_BIG_EAST,
+  OBSERVE_SOLO_MAIN,
+  OBSERVE_SOLO_F1,
+  OBSERVE_PR05_MOVE1,
+  OBSERVE_PR05_MOVE2,
+  OBSERVE_PR05_MOVE3,
+  OBSERVE_PR05_MOVE4,
+  observePr06,
+  observePr07RenameS4,
+  observePr07NewSection,
+  OBSERVE_PR08_NESTED,
+  OBSERVE_PR09_AFTER_S9,
+  OBSERVE_PR09_AFTER_F6,
+  OBSERVE_PR09_AFTER_F2,
+  OBSERVE_PR09_AFTER_S4,
+  OBSERVE_PR11_R1,
+  OBSERVE_PR11_R2,
+  OBSERVE_PR11_R3,
+  OBSERVE_PR12_R3,
+  OBSERVE_PR12_R4,
+  OBSERVE_PR14_R3,
+  OBSERVE_PR14_OPEN_R0,
+  OBSERVE_PR14_EMPTY_EVENTS,
+  OBSERVE_PR14_ORDER_BROKEN,
 } from "../../fixtures/project/tree-expectations.mjs";
 import {
   acquireTreeProject,
@@ -29,10 +100,16 @@ import {
   assertRootChildren,
   assertSectionAt,
   assertStructuralApplySuccess,
+  assertDocumentsLiteral,
+  assertEmptySectionTexts,
   buildBaseBFromA,
   captureAllowedState,
   documentsAtB,
   documentsAtR0,
+  observeBaseA,
+  observeBaseB,
+  assertObservedState,
+  assertPr03PlacementOk,
   newOperationId,
   openBaseA,
   readRFromApplyResult,
@@ -54,6 +131,7 @@ import {
 test("PR-00", async (t) => {
   const { project, version } = await acquireTreeProject(t, "PR-00");
   const { scope } = openBaseA(project, { version });
+  assertObservedState(project, scope, OBSERVE_A_R0);
   assertPostStepObservation(project, scope, {
     projectRevision: 0,
     documents: documentsAtR0(),
@@ -68,6 +146,7 @@ test("PR-00", async (t) => {
 
   const { r: rB } = buildBaseBFromA(project, scope);
   const remembered = captureAllowedState(project, rB);
+  assertObservedState(project, rB, OBSERVE_B_R2);
   assertPostStepObservation(project, rB, {
     projectRevision: 2,
     documents: documentsAtB(),
@@ -140,12 +219,8 @@ test("PR-01", async (t) => {
     nodeId: "f7",
   });
   r = readRFromApplyResult(res1);
-  assertPostStepObservation(project, r, {
-    projectRevision: 1,
-    documents: documentsAtR0(),
-    rootIds: ["s1", "f2", "s4", "f7"],
-    reads: "A",
-  });
+  assertObservedState(project, r, OBSERVE_PR01_R1);
+  observeBaseA(project, r, { projectRevision: 1, rootIds: ["s1", "f2", "s4", "f7"] });
   assertFolderAt(project, r, { id: "f7", name: " Полка ", parentId: null, childCount: 0 });
   remembered = captureAllowedState(project, r);
 
@@ -165,18 +240,17 @@ test("PR-01", async (t) => {
     nodeId: "s10",
   });
   r = readRFromApplyResult(res2);
+  assertObservedState(project, r, OBSERVE_PR01_R2);
   assertPostStepObservation(project, r, {
     projectRevision: 2,
-    documents: [
-      ...documentsAtR0(),
-      { sectionId: "s10", kind: "configuration", documentRevision: 0 },
-      { sectionId: "s10", kind: "events", documentRevision: 0 },
-    ],
+    documents: DOCUMENT_PAIRS_PR01_R2,
     rootIds: ["s1", "f2", "s4", "f7"],
     reads: "A",
   });
+  assertChildrenOrder(project, r, "f7", ["s10"]);
+  assertFolderAt(project, r, { id: "f7", name: " Полка ", parentId: null, childCount: 1 });
   assertSectionAt(project, r, "f7", { id: "s10", name: "East", scope: "local" });
-  assertReadWholeEmptySection(project, r, "s10");
+  assertEmptySectionTexts(project, r, "s10");
   remembered = captureAllowedState(project, r);
 
   const op3 = newOperationId();
@@ -200,20 +274,18 @@ test("PR-01", async (t) => {
     nodeId: "s11",
   });
   r = readRFromApplyResult(res3);
+  assertObservedState(project, r, OBSERVE_PR01_R3);
   assertChildrenOrder(project, r, "f7", ["s11", "s10"]);
   assertSectionAt(project, r, "f7", { id: "s11", name: "South", scope: "global" });
-  assertReadWholeEmptySection(project, r, "s11");
+  assertEmptySectionTexts(project, r, "s11");
   assertPostStepObservation(project, r, {
     projectRevision: 3,
-    documents: [
-      ...documentsAtR0(),
-      { sectionId: "s11", kind: "configuration", documentRevision: 0 },
-      { sectionId: "s11", kind: "events", documentRevision: 0 },
-      { sectionId: "s10", kind: "configuration", documentRevision: 0 },
-      { sectionId: "s10", kind: "events", documentRevision: 0 },
-    ],
+    documents: DOCUMENT_PAIRS_PR01_R3,
+    rootIds: ["s1", "f2", "s4", "f7"],
+    f2Ids: ["s9", "f6"],
     reads: "A",
   });
+  assertEmptySectionTexts(project, r, "s10");
 });
 
 test("PR-02", async (t) => {
@@ -235,30 +307,47 @@ test("PR-02", async (t) => {
     operationId: op1,
     previous: 2,
     projectRevision: 3,
-    applied: { ...c1, index: 1, scope: "global" },
+    applied: { ...c1, index: 1 },
     documents: [
       { sectionId: "s10", kind: "configuration", documentRevision: 0 },
       { sectionId: "s10", kind: "events", documentRevision: 0 },
     ],
     nodeId: "s10",
   });
+  assertObservedState(project, r, OBSERVE_PR02_R3);
   assertRootChildren(project, r, ["s1", "s10", "f2", "s4"]);
-  assertAllReadsBaseB(project, r);
+  assertF2Children(project, r, ["s9", "f6"]);
+  assertFindSection(project, r, "NorthCopy", { id: "s10", name: "NorthCopy", parentId: null, scope: "global" });
   assertReadsSection(project, r, "s10", S9_TEXT_CONFIGURATION_B, S9_TEXT_EVENTS_B, 0, 0);
+  assertDocumentsLiteral(project, r, DOCUMENT_PAIRS_PR02_R3);
+  assertAllReadsBaseB(project, r);
 
   const op2 = newOperationId();
   const c2 = textPatch("s9", "configuration", 1, [replaceEdit(0, S9_TEXT_CONFIGURATION_B.length, "X")]);
   const res2 = applyOk(project, r, op2, c2);
   const r4 = readRFromTextApply(res2);
   assert.equal(r4.projectRevision, 4);
+  assertObservedState(project, r4, OBSERVE_PR02_R4);
   assertReadsSection(project, r4, "s9", "X", S9_TEXT_EVENTS_B, 2, 1);
+  assertDocumentsLiteral(project, r4, DOCUMENT_PAIRS_PR02_R4);
+  assertReadsSection(project, r4, "s10", S9_TEXT_CONFIGURATION_B, S9_TEXT_EVENTS_B, 0, 0);
+  assert.equal(
+    unwrapOk(project.read({ ...r4, sectionId: "s1", kind: "configuration", from: 0, to: MAIN_CONFIGURATION.length })).text,
+    MAIN_CONFIGURATION,
+  );
+  assert.equal(
+    unwrapOk(project.read({ ...r4, sectionId: "s1", kind: "events", from: 0, to: MAIN_EVENTS.length })).text,
+    MAIN_EVENTS,
+  );
 
   const op3 = newOperationId();
   const c3 = textPatch("s10", "events", 0, [replaceEdit(0, 0, "Y")]);
   const res3 = applyOk(project, r4, op3, c3);
   const r5 = readRFromTextApply(res3);
   assert.equal(r5.projectRevision, 5);
+  assertObservedState(project, r5, OBSERVE_PR02_R5);
   assertReadsSection(project, r5, "s10", S9_TEXT_CONFIGURATION_B, "Y", 0, 1);
+  assertDocumentsLiteral(project, r5, DOCUMENT_PAIRS_PR02_R5);
   assert.equal(
     unwrapOk(project.read({ ...r5, sectionId: "s1", kind: "configuration", from: 0, to: MAIN_CONFIGURATION.length })).text,
     MAIN_CONFIGURATION,
@@ -286,16 +375,22 @@ test("PR-03", async (t) => {
     operationId: opMirror,
     previous: 0,
     projectRevision: 1,
-    applied: { ...mirrorCmd, index: 2, scope: "local" },
+    applied: { ...mirrorCmd, index: 2 },
     nodeId: "s10",
     documents: [
       { sectionId: "s10", kind: "configuration", documentRevision: 0 },
       { sectionId: "s10", kind: "events", documentRevision: 0 },
     ],
   });
+  assertObservedState(project, r, OBSERVE_PR03_MIRROR);
+  assertRootChildren(project, r, ROOT_CHILDREN_A);
   assertF2Children(project, r, ["s9", "f6", "s10"]);
+  assertSectionAt(project, r, "f2", { id: "s10", name: "Mirror", scope: "local" });
   assertReadsSection(project, r, "s10", MAIN_CONFIGURATION, MAIN_EVENTS, 0, 0);
   assertFindSection(project, r, "North", { id: "s9", name: "North", parentId: "f2", scope: "global" });
+  assertDocumentsLiteral(project, r, DOCUMENT_PAIRS_PR03_MIRROR_R1);
+  assertAllReadsBaseA(project, r);
+  assertReadsSection(project, r, "s10", MAIN_CONFIGURATION, MAIN_EVENTS, 0, 0);
 
   const indexValues = [0, 2, 3, -1, 1.5, Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER + 1, "0"];
   const validIndexes = new Set([0, 2]);
@@ -310,6 +405,14 @@ test("PR-03", async (t) => {
       if (validIndexes.has(index)) {
         const okRes = applyStructuralOk(project, fresh.scope, newOperationId(), cmd);
         assert.equal(okRes.nodeId, expectedFreeId);
+        const rOk = readRFromApplyResult(okRes);
+        assertPr03PlacementOk(project, rOk, {
+          type,
+          index,
+          expectedFreeId,
+          documents: pr03DocumentsFor(type, index),
+          f2Ids: index === 0 ? F2_CHILDREN_AFTER_PLACE_INDEX_0[type] : F2_CHILDREN_AFTER_PLACE_INDEX_2[type],
+        });
         t.diagnostic(`PR-03 ${type} index=${String(index)} OK ${expectedFreeId}`);
       } else {
         applyStructuralFault(project, fresh.scope, newOperationId(), cmd, "invalid-input");
@@ -321,6 +424,14 @@ test("PR-03", async (t) => {
           buildPr03PlacementCmd(type, 0),
         );
         assert.equal(recovered.nodeId, expectedFreeId);
+        const rRec = readRFromApplyResult(recovered);
+        assertPr03PlacementOk(project, rRec, {
+          type,
+          index: 0,
+          expectedFreeId,
+          documents: pr03DocumentsFor(type, 0),
+          f2Ids: F2_CHILDREN_AFTER_PLACE_INDEX_0[type],
+        });
         t.diagnostic(`PR-03 ${type} index=${String(index)} reject+recover ${expectedFreeId}`);
       }
     }
@@ -335,6 +446,21 @@ test("PR-04", async (t) => {
   const op1 = newOperationId();
   const res1 = applyStructuralOk(project, r, op1, structuralCmd("remove", r.projectRevision, { id: "s9" }));
   r = readRFromApplyResult(res1);
+  assertObservedState(project, r, OBSERVE_PR04_AFTER_S9);
+  assertDocumentsLiteral(project, r, [
+    { sectionId: "s1", kind: "configuration", documentRevision: 0 },
+    { sectionId: "s1", kind: "events", documentRevision: 0 },
+    { sectionId: "s4", kind: "configuration", documentRevision: 0 },
+    { sectionId: "s4", kind: "events", documentRevision: 0 },
+  ]);
+  assertRootChildren(project, r, ROOT_CHILDREN_A);
+  assertF2Children(project, r, ["f6"]);
+  assertFolderAt(project, r, { id: "f6", name: ARCHIVE_NAME, parentId: "f2", childCount: 0 });
+  assert.equal(unwrapOk(project.findSection({ ...r, name: "North" })), null);
+  assertEqualMainConfiguration(project, r);
+  assertEqualMainEvents(project, r);
+  assertEmptySectionTexts(project, r, "s4");
+  const rememberedAfterRemoveS9 = captureAllowedState(project, r);
   applyStructuralFault(
     project,
     r,
@@ -342,6 +468,7 @@ test("PR-04", async (t) => {
     structuralCmd("remove", r.projectRevision, { id: "s9" }),
     "unknown-id",
   );
+  assertAllowedStateUnchanged(project, r, rememberedAfterRemoveS9);
 
   const op2 = newOperationId();
   const res2 = applyStructuralOk(project, r, op2, structuralCmd("createSection", r.projectRevision, {
@@ -349,22 +476,54 @@ test("PR-04", async (t) => {
     parentId: null,
   }));
   r = readRFromApplyResult(res2);
+  assertObservedState(project, r, OBSERVE_PR04_AFTER_NORTH);
   assertFindSection(project, r, "North", { id: "s10", name: "North", parentId: null, scope: "local" });
+  assertDocumentsLiteral(project, r, [
+    { sectionId: "s1", kind: "configuration", documentRevision: 0 },
+    { sectionId: "s1", kind: "events", documentRevision: 0 },
+    { sectionId: "s4", kind: "configuration", documentRevision: 0 },
+    { sectionId: "s4", kind: "events", documentRevision: 0 },
+    { sectionId: "s10", kind: "configuration", documentRevision: 0 },
+    { sectionId: "s10", kind: "events", documentRevision: 0 },
+  ]);
+  assertRootChildren(project, r, ["s1", "f2", "s4", "s10"]);
+  assertF2Children(project, r, ["f6"]);
+  assertEmptySectionTexts(project, r, "s10");
+  const rememberedAfterNorth = captureAllowedState(project, r);
   assertFault(project.findSection({ ...r0, name: "North" }), "stale");
+  assertAllowedStateUnchanged(project, r, rememberedAfterNorth);
 
   const op3 = newOperationId();
-  applyStructuralFault(project, r0, op3, structuralCmd("remove", r0.projectRevision, { id: "s9" }), "stale");
+  applyStructuralFault(project, r0, op3, structuralCmd("remove", r0.projectRevision, { id: "s9" }), "base-mismatch");
+  assertAllowedStateUnchanged(project, r, rememberedAfterNorth);
 
   const op4 = newOperationId();
   r = readRFromApplyResult(
     applyStructuralOk(project, r, op4, structuralCmd("remove", r.projectRevision, { id: "f6" })),
   );
+  assertObservedState(project, r, OBSERVE_PR04_AFTER_F6);
+  assertDocumentsLiteral(project, r, DOCUMENT_PAIRS_PR04_AFTER_F6_REMOVE);
+  assertRootChildren(project, r, ["s1", "f2", "s4", "s10"]);
+  assertF2Children(project, r, []);
+  assert.equal(unwrapOk(project.children({ ...r, parentId: "f2", offset: 0, limit: 8 })).items.length, 0);
+  assertEqualMainConfiguration(project, r);
+  assertEqualMainEvents(project, r);
+  assertEmptySectionTexts(project, r, "s4");
+  assertEmptySectionTexts(project, r, "s10");
   const op5 = newOperationId();
   r = readRFromApplyResult(
     applyStructuralOk(project, r, op5, structuralCmd("createFolder", r.projectRevision, { name: "Sub", parentId: "f2" })),
   );
+  assertObservedState(project, r, OBSERVE_PR04_AFTER_SUB);
   assertFindSection(project, r, ARCHIVE_NAME, null);
+  assertF2Children(project, r, ["f7"]);
   assertFolderAt(project, r, { id: "f7", name: "Sub", parentId: "f2", childCount: 0 });
+  assertDocumentsLiteral(project, r, DOCUMENT_PAIRS_PR04_AFTER_SUB);
+  assertRootChildren(project, r, ["s1", "f2", "s4", "s10"]);
+  assertEqualMainConfiguration(project, r);
+  assertEqualMainEvents(project, r);
+  assertEmptySectionTexts(project, r, "s4");
+  assertEmptySectionTexts(project, r, "s10");
 
   const bigId = openBaseA(project, {
     version,
@@ -373,6 +532,11 @@ test("PR-04", async (t) => {
   bigId.content.tree[1].children[0].id = "s9007199254740992";
   const bigOpen = unwrapOk(project.open(bigId.content));
   const rBig = scopeFromSnapshot(bigOpen);
+  assertObservedState(project, rBig, OBSERVE_PR04_BIG_OPEN);
+  assertDocumentsLiteral(project, rBig, DOCUMENT_PAIRS_PR04_BIG_OPEN);
+  assertRootChildren(project, rBig, ROOT_CHILDREN_A);
+  assertF2Children(project, rBig, F2_CHILDREN_PR04_BIG);
+  assert.equal(unwrapOk(project.children({ ...rBig, parentId: "f2", offset: 0, limit: 8 })).items.length, 2);
   const opEast = newOperationId();
   const eastRes = applyStructuralOk(
     project,
@@ -380,7 +544,18 @@ test("PR-04", async (t) => {
     opEast,
     structuralCmd("createSection", rBig.projectRevision, { name: "East", parentId: null }),
   );
+  const rBigEast = readRFromApplyResult(eastRes);
+  assertObservedState(project, rBigEast, OBSERVE_PR04_BIG_EAST);
   assert.equal(eastRes.nodeId, "s9007199254740993");
+  assertFindSection(project, rBigEast, "East", { id: "s9007199254740993", name: "East", parentId: null, scope: "local" });
+  assertDocumentsLiteral(project, rBigEast, DOCUMENT_PAIRS_PR04_BIG_EAST);
+  assertRootChildren(project, rBigEast, ROOT_CHILDREN_PR04_BIG_EAST);
+  assertF2Children(project, rBigEast, F2_CHILDREN_PR04_BIG);
+  assertEmptySectionTexts(project, rBigEast, "s9007199254740993");
+  assertEqualMainConfiguration(project, rBigEast);
+  assertEqualMainEvents(project, rBigEast);
+  assertReadsSection(project, rBigEast, "s9007199254740992", "", "", 0, 0);
+  assertEmptySectionTexts(project, rBigEast, "s4");
 
   const { createProject, catalog } = await acquireTreeProject(t, "PR-04-solo");
   const solo = unwrapOk(createProject({ version: catalog.version }));
@@ -392,6 +567,7 @@ test("PR-04", async (t) => {
   });
   soloContent.tree = [soloContent.tree[0]];
   const soloScope = scopeFromSnapshot(unwrapOk(solo.open(soloContent)));
+  assertObservedState(solo, soloScope, OBSERVE_SOLO_MAIN);
   const opFolder = newOperationId();
   const fRes = applyStructuralOk(
     solo,
@@ -399,7 +575,18 @@ test("PR-04", async (t) => {
     opFolder,
     structuralCmd("createFolder", 0, { name: "First", parentId: null }),
   );
+  const rSolo = readRFromApplyResult(fRes);
+  assertObservedState(solo, rSolo, OBSERVE_SOLO_F1);
   assert.equal(fRes.nodeId, "f1");
+  assertRootChildren(solo, rSolo, ["s1", "f1"]);
+  assertFolderAt(solo, rSolo, { id: "f1", name: "First", parentId: null, childCount: 0 });
+  assertDocumentsLiteral(solo, rSolo, [
+    { sectionId: "s1", kind: "configuration", documentRevision: 0 },
+    { sectionId: "s1", kind: "events", documentRevision: 0 },
+  ]);
+  assertEqualMainConfiguration(solo, rSolo);
+  assertEqualMainEvents(solo, rSolo);
+
 });
 
 test("PR-05", async (t) => {
@@ -412,24 +599,42 @@ test("PR-05", async (t) => {
     { cmd: structuralCmd("move", r.projectRevision, { id: "s1", parentId: null, index: 2 }), root: ["f2", "s4", "s1"] },
   ];
   r = readRFromApplyResult(applyStructuralOk(project, r, newOperationId(), sequences[0].cmd));
-  assertRootChildren(project, r, sequences[0].root);
+  assertObservedState(project, r, OBSERVE_PR05_MOVE1);
+  observePr05Move(project, r, {
+    rootIds: ["f2", "s4", "s1"],
+    f2Ids: ["s9", "f6"],
+    documents: DOCUMENT_PAIRS_PR05_MOVE1,
+  });
 
   r = readRFromApplyResult(
     applyStructuralOk(project, r, newOperationId(), structuralCmd("move", r.projectRevision, { id: "s1", parentId: null, index: 0 })),
   );
-  assertRootChildren(project, r, ["s1", "f2", "s4"]);
+  assertObservedState(project, r, OBSERVE_PR05_MOVE2);
+  observePr05Move(project, r, {
+    rootIds: ["s1", "f2", "s4"],
+    f2Ids: ["s9", "f6"],
+    documents: DOCUMENT_PAIRS_PR05_MOVE2,
+  });
 
   r = readRFromApplyResult(
     applyStructuralOk(project, r, newOperationId(), structuralCmd("move", r.projectRevision, { id: "f2", parentId: null })),
   );
-  assertRootChildren(project, r, ["s1", "s4", "f2"]);
+  assertObservedState(project, r, OBSERVE_PR05_MOVE3);
+  observePr05Move(project, r, {
+    rootIds: ["s1", "s4", "f2"],
+    f2Ids: ["s9", "f6"],
+    documents: DOCUMENT_PAIRS_PR05_MOVE3,
+  });
 
   r = readRFromApplyResult(
     applyStructuralOk(project, r, newOperationId(), structuralCmd("move", r.projectRevision, { id: "s9", parentId: null, index: 1 })),
   );
-  assertRootChildren(project, r, ["s1", "s9", "s4", "f2"]);
-  assertAllReadsBaseB(project, r);
-  assertFindSection(project, r, "North", { id: "s9", name: "North", parentId: null, scope: "global" });
+  assertObservedState(project, r, OBSERVE_PR05_MOVE4);
+  observePr05Move(project, r, {
+    rootIds: ["s1", "s9", "s4", "f2"],
+    f2Ids: ["f6"],
+    documents: DOCUMENT_PAIRS_PR05_MOVE4,
+  });
 
   const freshB = openBaseA(project, { version: randomUUID() });
   const { r: r2b } = buildBaseBFromA(project, freshB.scope);
@@ -451,31 +656,73 @@ test("PR-06", async (t) => {
   const projectId = r2.projectId;
   const sessionId = r2.sessionId;
   let r = r2;
+  assertObservedState(project, r2, observePr06({
+    projectRevision: 2,
+    projectName: DEMO_NAME_A,
+    folderName: WAREHOUSE_NAME,
+    northName: "North",
+    northScope: "global",
+  }));
   assertPr06Snapshot(project, r2, { projectRevision: 2, projectName: DEMO_NAME_A, folderName: WAREHOUSE_NAME, findNorth: true, northScope: "global" });
 
   r = readRFromApplyResult(
     applyStructuralOk(project, r, newOperationId(), structuralCmd("rename", r.projectRevision, { id: "f2", name: " Запас " })),
   );
+  assertObservedState(project, r, observePr06({
+    projectRevision: 3,
+    projectName: DEMO_NAME_A,
+    folderName: " Запас ",
+    northName: "North",
+    northScope: "global",
+  }));
   assertPr06Snapshot(project, r, { projectRevision: 3, projectName: DEMO_NAME_A, folderName: " Запас ", findNorth: true, northScope: "global" });
 
   r = readRFromApplyResult(
     applyStructuralOk(project, r, newOperationId(), structuralCmd("rename", r.projectRevision, { id: "s9", name: "NORTH" })),
   );
+  assertObservedState(project, r, observePr06({
+    projectRevision: 4,
+    projectName: DEMO_NAME_A,
+    folderName: " Запас ",
+    northName: "NORTH",
+    northScope: "global",
+  }));
   assertPr06Snapshot(project, r, { projectRevision: 4, projectName: DEMO_NAME_A, folderName: " Запас ", findNorth: false, findNorthName: "NORTH", northScope: "global" });
 
   r = readRFromApplyResult(
     applyStructuralOk(project, r, newOperationId(), structuralCmd("setScope", r.projectRevision, { id: "s9", scope: "local" })),
   );
+  assertObservedState(project, r, observePr06({
+    projectRevision: 5,
+    projectName: DEMO_NAME_A,
+    folderName: " Запас ",
+    northName: "NORTH",
+    northScope: "local",
+  }));
   assertPr06Snapshot(project, r, { projectRevision: 5, projectName: DEMO_NAME_A, folderName: " Запас ", findNorth: false, findNorthName: "NORTH", northScope: "local" });
 
   r = readRFromApplyResult(
     applyStructuralOk(project, r, newOperationId(), structuralCmd("setScope", r.projectRevision, { id: "s9", scope: "global" })),
   );
+  assertObservedState(project, r, observePr06({
+    projectRevision: 6,
+    projectName: DEMO_NAME_A,
+    folderName: " Запас ",
+    northName: "NORTH",
+    northScope: "global",
+  }));
   assertPr06Snapshot(project, r, { projectRevision: 6, projectName: DEMO_NAME_A, folderName: " Запас ", findNorth: false, findNorthName: "NORTH", northScope: "global" });
 
   r = readRFromApplyResult(
     applyStructuralOk(project, r, newOperationId(), structuralCmd("renameProject", r.projectRevision, { name: DEMO_NAME_PROJECT_RENAME })),
   );
+  assertObservedState(project, r, observePr06({
+    projectRevision: 7,
+    projectName: DEMO_NAME_PROJECT_RENAME,
+    folderName: " Запас ",
+    northName: "NORTH",
+    northScope: "global",
+  }));
   assertPr06Snapshot(project, r, {
     projectRevision: 7,
     projectName: DEMO_NAME_PROJECT_RENAME,
@@ -514,7 +761,25 @@ test("PR-07", async (t) => {
     for (const name of ["A", `A${"1".repeat(119)}`]) {
       const fresh = openBaseA(project, { version: randomUUID() });
       const res = applyStructuralOk(project, fresh.scope, newOperationId(), buildCmd(name));
+      const rOk = readRFromApplyResult(res);
       assert.equal(res.applied.name, name);
+      if (opLabel === "rename s4") {
+        assertObservedState(project, rOk, observePr07RenameS4(name));
+        assertFindSection(project, rOk, name, { id: "s4", name, parentId: null, scope: "local" });
+        assertDocumentsLiteral(project, rOk, documentsAtR0());
+        assertAllReadsBaseA(project, rOk);
+        assertRootChildren(project, rOk, ROOT_CHILDREN_A);
+        assertF2Children(project, rOk, F2_CHILDREN_A);
+      } else {
+        assert.equal(res.nodeId, "s10");
+        assertObservedState(project, rOk, observePr07NewSection(name, opLabel === "copySection"));
+        assertFindSection(project, rOk, name, { id: "s10", name, parentId: null, scope: "local" });
+        assertDocumentsLiteral(project, rOk, DOCUMENT_PAIRS_PR07_ROOT_S10);
+        assertAllReadsBaseA(project, rOk);
+        assertRootChildren(project, rOk, [...ROOT_CHILDREN_A, "s10"]);
+        assertF2Children(project, rOk, F2_CHILDREN_A);
+        assertEmptySectionTexts(project, rOk, "s10");
+      }
       t.diagnostic(`PR-07 ${opLabel} valid len=${name.length}`);
     }
   }
@@ -546,6 +811,7 @@ test("PR-08", async (t) => {
     structuralCmd("move", 0, { id: "f2", parentId: "f2" }),
     "invalid-parent",
   );
+  assertAllowedStateUnchanged(project, r0, remembered);
   applyStructuralFault(
     project,
     r0,
@@ -584,8 +850,11 @@ test("PR-08", async (t) => {
     nodeId: "f7",
   });
   const rNested = readRFromApplyResult(nestedRes);
+  assertObservedState(project, rNested, OBSERVE_PR08_NESTED);
   assertFolderAt(project, rNested, { id: "f7", name: "Nested", parentId: "f6", childCount: 0 });
   assertFolderAt(project, rNested, { id: "f6", name: ARCHIVE_NAME, parentId: "f2", childCount: 1 });
+  observeBaseA(project, rNested, { projectRevision: 1 });
+  assertChildrenOrder(project, rNested, "f6", ["f7"]);
 });
 
 test("PR-09", async (t) => {
@@ -606,6 +875,7 @@ test("PR-09", async (t) => {
   let r = readRFromApplyResult(
     applyStructuralOk(project, r2, newOperationId(), structuralCmd("remove", r2.projectRevision, { id: "s9" })),
   );
+  assertObservedState(project, r, OBSERVE_PR09_AFTER_S9);
   assert.equal(r.projectRevision, 3);
   assert.equal(unwrapOk(project.findSection({ ...r, name: "North" })), null);
   assertFault(
@@ -617,7 +887,17 @@ test("PR-09", async (t) => {
     unwrapOk(project.read({ ...r, sectionId: "s1", kind: "configuration", from: 0, to: MAIN_CONFIGURATION.length })).text,
     MAIN_CONFIGURATION,
   );
+  assert.equal(
+    unwrapOk(project.read({ ...r, sectionId: "s1", kind: "events", from: 0, to: MAIN_EVENTS.length })).text,
+    MAIN_EVENTS,
+  );
+  assertDocumentsLiteral(project, r, DOCUMENT_PAIRS_PR09_AFTER_S9);
+  assertRootChildren(project, r, ROOT_CHILDREN_A);
+  assertF2Children(project, r, ["f6"]);
+  assert.equal(unwrapOk(project.children({ ...r, parentId: "f2", offset: 0, limit: 8 })).items.length, 1);
+  assertFolderAt(project, r, { id: "f6", name: ARCHIVE_NAME, parentId: "f2", childCount: 0 });
 
+  const rememberedAfterS9 = captureAllowedState(project, r);
   applyStructuralFault(
     project,
     r,
@@ -625,21 +905,54 @@ test("PR-09", async (t) => {
     structuralCmd("remove", r.projectRevision, { id: "f2" }),
     "nonempty-folder",
   );
+  assertAllowedStateUnchanged(project, r, rememberedAfterS9);
 
   r = readRFromApplyResult(
     applyStructuralOk(project, r, newOperationId(), structuralCmd("remove", r.projectRevision, { id: "f6" })),
   );
+  assertObservedState(project, r, OBSERVE_PR09_AFTER_F6);
+  assert.equal(r.projectRevision, 4);
+  assertDocumentsLiteral(project, r, DOCUMENT_PAIRS_PR09_AFTER_F6);
+  assertRootChildren(project, r, ROOT_CHILDREN_A);
+  assertF2Children(project, r, []);
+  assertFolderAt(project, r, { id: "f2", name: WAREHOUSE_NAME, parentId: null, childCount: 0 });
+  assert.equal(unwrapOk(project.findSection({ ...r, name: "North" })), null);
+  assertFindSection(project, r, "Main", { id: "s1", name: "Main", parentId: null, scope: "local" });
+  assertFindSection(project, r, "West", { id: "s4", name: "West", parentId: null, scope: "local" });
+  assertEqualMainConfiguration(project, r);
+  assertEqualMainEvents(project, r);
+  assertEmptySectionTexts(project, r, "s4");
+  assertFault(project.children({ ...r, parentId: "f6", offset: 0, limit: 8 }), "invalid-parent");
+
   r = readRFromApplyResult(
     applyStructuralOk(project, r, newOperationId(), structuralCmd("remove", r.projectRevision, { id: "f2" })),
   );
+  assertObservedState(project, r, OBSERVE_PR09_AFTER_F2);
+  assert.equal(r.projectRevision, 5);
+  assertDocumentsLiteral(project, r, DOCUMENT_PAIRS_PR09_AFTER_F2);
+  assertRootChildren(project, r, ["s1", "s4"]);
+  assert.equal(unwrapOk(project.findSection({ ...r, name: "North" })), null);
+  assertFindSection(project, r, "Main", { id: "s1", name: "Main", parentId: null, scope: "local" });
+  assertFindSection(project, r, "West", { id: "s4", name: "West", parentId: null, scope: "local" });
+  assertEqualMainConfiguration(project, r);
+  assertEqualMainEvents(project, r);
+  assertEmptySectionTexts(project, r, "s4");
+  assertFault(project.children({ ...r, parentId: "f2", offset: 0, limit: 8 }), "invalid-parent");
+
   r = readRFromApplyResult(
     applyStructuralOk(project, r, newOperationId(), structuralCmd("remove", r.projectRevision, { id: "s4" })),
   );
+  assertObservedState(project, r, OBSERVE_PR09_AFTER_S4);
   assert.equal(r.projectRevision, 6);
-  assertSnapshotDocumentsLocal(project, r, [
-    { sectionId: "s1", kind: "configuration", documentRevision: 0 },
-    { sectionId: "s1", kind: "events", documentRevision: 0 },
-  ]);
+  assertDocumentsLiteral(project, r, DOCUMENT_PAIRS_PR09_AFTER_S4);
+  assertRootChildren(project, r, ["s1"]);
+  assert.equal(unwrapOk(project.findSection({ ...r, name: "North" })), null);
+  assert.equal(unwrapOk(project.findSection({ ...r, name: "West" })), null);
+  assertFindSection(project, r, "Main", { id: "s1", name: "Main", parentId: null, scope: "local" });
+  assertEqualMainConfiguration(project, r);
+  assertEqualMainEvents(project, r);
+  assertFault(project.read({ ...r, sectionId: "s4", kind: "configuration", from: 0, to: 0 }), "unknown-id");
+  assertFault(project.read({ ...r, sectionId: "s4", kind: "events", from: 0, to: 0 }), "unknown-id");
 
   remembered = captureAllowedState(project, r);
   applyStructuralFault(
@@ -676,8 +989,10 @@ test("PR-10", async (t) => {
       applied: cmd.type === "move" && cmd.id === "s4" ? { ...cmd, index: 2 } : cmd,
       documents: [],
     });
+    assertObservedState(project, r2, OBSERVE_B_R2);
     assertAllowedStateUnchanged(project, r2, remembered);
     assertAllReadsBaseB(project, r2);
+    assertF2Children(project, r2, F2_CHILDREN_A);
   }
 });
 
@@ -688,26 +1003,62 @@ test("PR-11", async (t) => {
   const preparedRename = structuralCmd("rename", 0, { id: "s9", name: "East" });
   const textFirst = textPatch("s1", "configuration", 0, [replaceEdit(0, 0, "Z")]);
   const r1 = readRFromTextApply(applyOk(project, r0, newOperationId(), textFirst));
+  assertObservedState(project, r1, OBSERVE_PR11_R1);
+  const rememberedR1 = captureAllowedState(project, r1);
 
   applyStructuralFault(project, r1, newOperationId(), preparedRename, "base-mismatch");
+  assertObservedState(project, r1, OBSERVE_PR11_R1);
+  assertAllowedStateUnchanged(project, r1, rememberedR1);
   assert.equal(
     unwrapOk(project.read({ ...r1, sectionId: "s1", kind: "configuration", from: 0, to: 1 })).documentRevision,
     1,
   );
   assertFindSection(project, r1, "North", { id: "s9", name: "North", parentId: "f2", scope: "global" });
+  assertDocumentsLiteral(project, r1, [
+    { sectionId: "s1", kind: "configuration", documentRevision: 1 },
+    { sectionId: "s1", kind: "events", documentRevision: 0 },
+    { sectionId: "s9", kind: "configuration", documentRevision: 0 },
+    { sectionId: "s9", kind: "events", documentRevision: 0 },
+    { sectionId: "s4", kind: "configuration", documentRevision: 0 },
+    { sectionId: "s4", kind: "events", documentRevision: 0 },
+  ]);
 
   const r2 = readRFromApplyResult(
     applyStructuralOk(project, r1, newOperationId(), structuralCmd("rename", 1, { id: "s9", name: "East" })),
   );
+  assertObservedState(project, r2, OBSERVE_PR11_R2);
   assertFindSection(project, r2, "East", { id: "s9", name: "East", parentId: "f2", scope: "global" });
+  assertDocumentsLiteral(project, r2, [
+    { sectionId: "s1", kind: "configuration", documentRevision: 1 },
+    { sectionId: "s1", kind: "events", documentRevision: 0 },
+    { sectionId: "s9", kind: "configuration", documentRevision: 0 },
+    { sectionId: "s9", kind: "events", documentRevision: 0 },
+    { sectionId: "s4", kind: "configuration", documentRevision: 0 },
+    { sectionId: "s4", kind: "events", documentRevision: 0 },
+  ]);
+  assert.equal(unwrapOk(project.read({ ...r2, sectionId: "s1", kind: "configuration", from: 0, to: 1 })).text, "Z");
+  assertEqualMainEvents(project, r2);
 
   const eventsPatch = textPatch("s9", "events", 0, [replaceEdit(0, 0, "!")]);
   const r3 = readRFromTextApply(applyOk(project, r2, newOperationId(), eventsPatch));
+  assertObservedState(project, r3, OBSERVE_PR11_R3);
   assert.equal(r3.projectRevision, 3);
+  assert.equal(
+    unwrapOk(project.read({ ...r3, sectionId: "s9", kind: "events", from: 0, to: 1 })).text,
+    "!",
+  );
   assert.equal(
     unwrapOk(project.read({ ...r3, sectionId: "s9", kind: "events", from: 0, to: 1 })).documentRevision,
     1,
   );
+  assertDocumentsLiteral(project, r3, [
+    { sectionId: "s1", kind: "configuration", documentRevision: 1 },
+    { sectionId: "s1", kind: "events", documentRevision: 0 },
+    { sectionId: "s9", kind: "configuration", documentRevision: 0 },
+    { sectionId: "s9", kind: "events", documentRevision: 1 },
+    { sectionId: "s4", kind: "configuration", documentRevision: 0 },
+    { sectionId: "s4", kind: "events", documentRevision: 0 },
+  ]);
 });
 
 test("PR-12", async (t) => {
@@ -731,37 +1082,62 @@ test("PR-12", async (t) => {
     previous: 2,
     projectRevision: 3,
     nodeId: "s10",
-    applied: { ...baseCmd, scope: "global" },
+    applied: { ...baseCmd },
     documents: [
       { sectionId: "s10", kind: "configuration", documentRevision: 0 },
       { sectionId: "s10", kind: "events", documentRevision: 0 },
     ],
   });
-  assertF2Children(project, readRFromApplyResult(resA), ["s9", "f6", "s10"]);
+  const r3 = readRFromApplyResult(resA);
+  assertObservedState(project, r3, OBSERVE_PR12_R3);
+  assertRootChildren(project, r3, ROOT_CHILDREN_A);
+  assertF2Children(project, r3, ["s9", "f6", "s10"]);
+  assertSectionAt(project, r3, "f2", { id: "s10", name: "East", scope: "global" });
+  assertDocumentsLiteral(project, r3, DOCUMENT_PAIRS_PR12_R3);
+  assertReadsSection(project, r3, "s10", S9_TEXT_CONFIGURATION_B, S9_TEXT_EVENTS_B, 0, 0);
+  assertReadsSection(project, r3, "s9", S9_TEXT_CONFIGURATION_B, S9_TEXT_EVENTS_B, 1, 1);
+  assertEqualMainConfiguration(project, r3);
+  assertEqualMainEvents(project, r3);
 
   const reordered = { index: 2, id: "s9", parentId: "f2", name: "East", baseRevision: 2, type: "copySection" };
   const resRepeat = applyStructuralOk(project, r2, opA, reordered);
   assert.equal(resRepeat.previous, 2);
   assert.equal(resRepeat.projectRevision, 3);
-
-  const r3 = readRFromApplyResult(resA);
+  assertObservedState(project, r3, OBSERVE_PR12_R3);
+  assertDocumentsLiteral(project, r3, DOCUMENT_PAIRS_PR12_R3);
+  const rememberedR3 = captureAllowedState(project, r3);
   const tamper = structuralCmd("copySection", 2, { id: "s9", name: "South", parentId: "f2", index: 2 });
   applyStructuralFault(project, r3, opA, tamper, "invalid-input");
+  assertAllowedStateUnchanged(project, r3, rememberedR3);
 
   applyStructuralFault(project, r3, newOperationId(), baseCmd, "base-mismatch");
+  assertAllowedStateUnchanged(project, r3, rememberedR3);
 
   const southNew = structuralCmd("copySection", 3, { id: "s9", name: "South", parentId: "f2", index: 2 });
   const resSouth = applyStructuralOk(project, r3, newOperationId(), southNew);
   assert.equal(resSouth.nodeId, "s11");
-  assert.equal(readRFromApplyResult(resSouth).projectRevision, 4);
+  const r4 = readRFromApplyResult(resSouth);
+  assert.equal(r4.projectRevision, 4);
+  assertObservedState(project, r4, OBSERVE_PR12_R4);
+  assertRootChildren(project, r4, ROOT_CHILDREN_A);
+  assertF2Children(project, r4, F2_CHILDREN_PR12_R4);
+  assertSectionAt(project, r4, "f2", { id: "s11", name: "South", scope: "global" });
+  assertDocumentsLiteral(project, r4, DOCUMENT_PAIRS_PR12_R4);
+  assertReadsSection(project, r4, "s11", S9_TEXT_CONFIGURATION_B, S9_TEXT_EVENTS_B, 0, 0);
+  assertReadsSection(project, r4, "s10", S9_TEXT_CONFIGURATION_B, S9_TEXT_EVENTS_B, 0, 0);
+  assertReadsSection(project, r4, "s9", S9_TEXT_CONFIGURATION_B, S9_TEXT_EVENTS_B, 1, 1);
+  assertEqualMainConfiguration(project, r4);
+  assertEqualMainEvents(project, r4);
 
+  const rememberedR4 = captureAllowedState(project, r4);
   applyStructuralFault(
     project,
-    readRFromApplyResult(resSouth),
+    r4,
     newOperationId(),
     structuralCmd("copySection", 3, { id: "s9", name: "South2", parentId: "f2" }),
     "base-mismatch",
   );
+  assertAllowedStateUnchanged(project, r4, rememberedR4);
 });
 
 test("PR-13", async (t) => {
@@ -785,45 +1161,53 @@ test("PR-13", async (t) => {
     if (goodCmd.type === "createFolder") delete missingField.name;
     else if (goodCmd.type === "renameProject") delete missingField.name;
     else if (goodCmd.type === "setScope") delete missingField.scope;
+    else if (goodCmd.type === "createSection") delete missingField.name;
     else delete missingField.id;
     applyStructuralFault(project, fresh.scope, newOperationId(), missingField, "invalid-input");
+    assertAllowedStateUnchanged(project, fresh.scope, remembered);
 
     const unknown = structuredClone(goodCmd);
     if ("id" in unknown) unknown.id = "s99";
     if (unknown.id) {
       applyStructuralFault(project, fresh.scope, newOperationId(), unknown, "unknown-id");
+      assertAllowedStateUnchanged(project, fresh.scope, remembered);
     }
 
     for (const badBase of [-1, 1.5, "0", Number.MAX_SAFE_INTEGER + 1]) {
       const corrupt = structuredClone(goodCmd);
       corrupt.baseRevision = badBase;
       applyStructuralFault(project, fresh.scope, newOperationId(), corrupt, "invalid-input");
+      assertAllowedStateUnchanged(project, fresh.scope, remembered);
     }
     for (const futureBase of [1, Number.MAX_SAFE_INTEGER]) {
       const mismatch = structuredClone(goodCmd);
       mismatch.baseRevision = futureBase;
       applyStructuralFault(project, fresh.scope, newOperationId(), mismatch, "base-mismatch");
+      assertAllowedStateUnchanged(project, fresh.scope, remembered);
     }
 
     if (goodCmd.type === "setScope") {
       const folderTarget = structuralCmd("setScope", 0, { id: "f2", scope: "global" });
       applyStructuralFault(project, fresh.scope, newOperationId(), folderTarget, "invalid-input");
+      assertAllowedStateUnchanged(project, fresh.scope, remembered);
       const privateScope = structuralCmd("setScope", 0, { id: "s1", scope: "private" });
       applyStructuralFault(project, fresh.scope, newOperationId(), privateScope, "invalid-input");
+      assertAllowedStateUnchanged(project, fresh.scope, remembered);
     }
     if (goodCmd.type === "createSection") {
       const folderParent = structuralCmd("createSection", 0, { name: "East", parentId: "f2", scope: "private" });
       applyStructuralFault(project, fresh.scope, newOperationId(), folderParent, "invalid-input");
+      assertAllowedStateUnchanged(project, fresh.scope, remembered);
     }
     if (goodCmd.type === "copySection") {
       const folderCopy = structuralCmd("copySection", 0, { id: "f2", name: "East", parentId: null });
       applyStructuralFault(project, fresh.scope, newOperationId(), folderCopy, "invalid-input");
+      assertAllowedStateUnchanged(project, fresh.scope, remembered);
     }
 
     const extra = structuredClone(goodCmd);
     extra.unknownField = true;
     applyStructuralFault(project, fresh.scope, newOperationId(), extra, "invalid-input");
-
     assertAllowedStateUnchanged(project, fresh.scope, remembered);
     t.diagnostic(`PR-13 variant ${name}`);
   });
@@ -838,15 +1222,11 @@ test("PR-14", async (t) => {
     applyStructuralOk(project, r2, newOperationId(), structuralCmd("move", 2, { id: "f2", parentId: null, index: 0 })),
   );
   assert.equal(r.projectRevision, 3);
+  assertObservedState(project, r, OBSERVE_PR14_R3);
   const snapR3 = unwrapOk(project.snapshot(r));
-  assertSnapshotDocumentsLocal(project, r, [
-    { sectionId: "s9", kind: "configuration", documentRevision: 1 },
-    { sectionId: "s9", kind: "events", documentRevision: 1 },
-    { sectionId: "s1", kind: "configuration", documentRevision: 0 },
-    { sectionId: "s1", kind: "events", documentRevision: 0 },
-    { sectionId: "s4", kind: "configuration", documentRevision: 0 },
-    { sectionId: "s4", kind: "events", documentRevision: 0 },
-  ]);
+  assertRootChildren(project, r, ["f2", "s1", "s4"]);
+  assertF2Children(project, r, ["s9", "f6"]);
+  assertDocumentsLiteral(project, r, DOCUMENT_PAIRS_PR14_R3_B);
 
   const second = unwrapOk(createProject({ version }));
   const reopened = unwrapOk(second.open(snapR3.content));
@@ -854,12 +1234,10 @@ test("PR-14", async (t) => {
   assert.equal(reopened.projectId, r.projectId);
   assert.equal(reopened.projectRevision, 0);
   const rNew = scopeFromSnapshot(reopened);
-  for (const pair of documentRevisionsA(0)) {
-    assert.equal(
-      reopened.documents.find((d) => d.sectionId === pair.sectionId && d.kind === pair.kind)?.documentRevision ?? -1,
-      0,
-    );
-  }
+  assertObservedState(second, rNew, OBSERVE_PR14_OPEN_R0);
+  assertDocumentsLiteral(second, rNew, DOCUMENT_PAIRS_PR14_OPEN_R0);
+  assertRootChildren(second, rNew, ROOT_CHILDREN_PR14_R3);
+  assertF2Children(second, rNew, F2_CHILDREN_A);
   assert.equal(
     unwrapOk(second.read({ ...rNew, sectionId: "s9", kind: "configuration", from: 0, to: S9_TEXT_CONFIGURATION_B.length })).text,
     S9_TEXT_CONFIGURATION_B,
@@ -868,21 +1246,27 @@ test("PR-14", async (t) => {
     unwrapOk(second.read({ ...rNew, sectionId: "s9", kind: "events", from: 0, to: S9_TEXT_EVENTS_B.length })).text,
     S9_TEXT_EVENTS_B,
   );
-  assert.equal(
-    unwrapOk(second.read({ ...rNew, sectionId: "s1", kind: "configuration", from: 0, to: MAIN_CONFIGURATION.length })).text,
-    MAIN_CONFIGURATION,
-  );
+  assertEqualMainConfiguration(second, rNew);
+  assertEqualMainEvents(second, rNew);
   assert.equal(unwrapOk(second.read({ ...rNew, sectionId: "s4", kind: "configuration", from: 0, to: 0 })).text, "");
   assert.equal(unwrapOk(second.read({ ...rNew, sectionId: "s4", kind: "events", from: 0, to: 0 })).text, "");
 
   const missingField = structuredClone(snapR3.content);
-  delete missingField.tree[0].events;
+  const s9BeforeDelete = findTreeSection(missingField, "s9");
+  assert.ok(s9BeforeDelete);
+  assert.ok(Object.hasOwn(s9BeforeDelete, "events"));
+  deleteTreeSectionField(missingField, "s9", "events");
+  const s9AfterDelete = findTreeSection(missingField, "s9");
+  assert.ok(s9AfterDelete);
+  assert.equal(Object.hasOwn(s9AfterDelete, "events"), false);
   assertFault(second.open(missingField), "invalid-input");
+  assertObservedState(second, rNew, OBSERVE_PR14_OPEN_R0);
 
   const emptyEventsContent = structuredClone(snapR3.content);
   setTreeSectionField(emptyEventsContent, "s9", "events", "");
   const openedEmptyEvents = unwrapOk(second.open(emptyEventsContent));
   const rEmpty = scopeFromSnapshot(openedEmptyEvents);
+  assertObservedState(second, rEmpty, OBSERVE_PR14_EMPTY_EVENTS);
   const readEmptyEvents = unwrapOk(
     second.read({
       ...rEmpty,
@@ -905,15 +1289,23 @@ test("PR-14", async (t) => {
   const orderBroken = structuredClone(snapR3.content);
   orderBroken.tree = [orderBroken.tree[2], orderBroken.tree[0], orderBroken.tree[1]];
   const openedBad = unwrapOk(second.open(orderBroken));
-  assert.notDeepEqual(
-    openedBad.documents.map((d) => `${d.sectionId}:${d.kind}`),
-    ["s9:configuration", "s9:events", "s1:configuration", "s1:events", "s4:configuration", "s4:events"],
-  );
+  const rOrderBroken = scopeFromSnapshot(openedBad);
+  assertObservedState(second, rOrderBroken, OBSERVE_PR14_ORDER_BROKEN);
+  assertDocumentsLiteral(second, rOrderBroken, DOCUMENT_PAIRS_PR14_ORDER_BROKEN);
 });
 
-function assertReadWholeEmptySection(project, r, sectionId) {
-  assert.equal(unwrapOk(project.read({ ...r, sectionId, kind: "configuration", from: 0, to: 0 })).documentRevision, 0);
-  assert.equal(unwrapOk(project.read({ ...r, sectionId, kind: "events", from: 0, to: 0 })).documentRevision, 0);
+function assertEqualMainConfiguration(project, r) {
+  assert.equal(
+    unwrapOk(project.read({ ...r, sectionId: "s1", kind: "configuration", from: 0, to: MAIN_CONFIGURATION.length })).text,
+    MAIN_CONFIGURATION,
+  );
+}
+
+function assertEqualMainEvents(project, r) {
+  assert.equal(
+    unwrapOk(project.read({ ...r, sectionId: "s1", kind: "events", from: 0, to: MAIN_EVENTS.length })).text,
+    MAIN_EVENTS,
+  );
 }
 
 function assertReadsSection(project, r, sectionId, cfg, evt, cfgRev, evtRev) {
@@ -941,6 +1333,26 @@ function assertSnapshotDocumentsLocal(project, r, expected) {
   for (let i = 0; i < expected.length; i += 1) {
     assert.deepEqual(snap.documents[i], expected[i]);
   }
+}
+
+function pr03DocumentsFor(type, index) {
+  if (type === "createFolder") {
+    return documentsAtR0();
+  }
+  return index === 0 ? DOCUMENT_PAIRS_PR03_F2_INDEX_0 : DOCUMENT_PAIRS_PR03_F2_INDEX_2;
+}
+
+function observePr05Move(project, r, { rootIds, f2Ids, documents }) {
+  assertDocumentsLiteral(project, r, documents);
+  assertRootChildren(project, r, rootIds);
+  assertF2Children(project, r, f2Ids);
+  assertFindSection(project, r, "North", {
+    id: "s9",
+    name: "North",
+    parentId: f2Ids.includes("s9") ? "f2" : null,
+    scope: "global",
+  });
+  assertAllReadsBaseB(project, r);
 }
 
 function buildPr03PlacementCmd(type, index) {
@@ -987,19 +1399,33 @@ function assertPr06Snapshot(project, r, {
   );
 }
 
-function setTreeSectionField(content, sectionId, field, value) {
+function findTreeSection(content, sectionId) {
   for (const node of content.tree) {
     if (node.type === "folder" && Array.isArray(node.children)) {
       const section = node.children.find((child) => child.type === "section" && child.id === sectionId);
       if (section) {
-        section[field] = value;
-        return;
+        return section;
       }
     }
     if (node.type === "section" && node.id === sectionId) {
-      node[field] = value;
-      return;
+      return node;
     }
   }
-  throw new Error(`раздел ${sectionId} не найден в контрольной копии`);
+  return null;
+}
+
+function setTreeSectionField(content, sectionId, field, value) {
+  const section = findTreeSection(content, sectionId);
+  if (!section) {
+    throw new Error(`раздел ${sectionId} не найден в контрольной копии`);
+  }
+  section[field] = value;
+}
+
+function deleteTreeSectionField(content, sectionId, field) {
+  const section = findTreeSection(content, sectionId);
+  if (!section) {
+    throw new Error(`раздел ${sectionId} не найден в контрольной копии`);
+  }
+  delete section[field];
 }
