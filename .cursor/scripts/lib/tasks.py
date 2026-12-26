@@ -1,223 +1,123 @@
-"""Общая работа с задачами в .cursor/tasks (frontmatter, пути)."""
-
+"""Чтение плоских полей Markdown и карт. Все пути относительно текущего проекта."""
 from __future__ import annotations
 
-import re
 from dataclasses import dataclass
-from datetime import date
 from pathlib import Path
-from typing import Any
+import re
+
+ROOT = Path(".cursor/tasks")
+STATES = ("draft", "planned", "in-progress", "blocked", "done", "cancelled")
+ROW = re.compile(r"^(?:- \[(?P<flag>[ xX])\] |\| )\[([0-9]{4})\b[^]]*\]\(([^)]+\.md)\)", re.M)
 
 
-@dataclass(frozen=True)
-class TaskDoc:
-    path: Path
-    frontmatter: dict[str, str]
-    body: str
-
-    @property
-    def status(self) -> str:
-        return self.frontmatter.get("status", "unknown")
+def require(ok, reason):
+    if not ok:
+        raise ValueError(str(reason))
 
 
-def find_repo_root(start: Path | None = None) -> Path:
-    cur = (start or Path.cwd()).resolve()
-    for candidate in [cur, *cur.parents]:
-        if (candidate / ".cursor" / "tasks").is_dir():
-            return candidate
-        if (candidate / "AGENTS.md").is_file():
-            return candidate
-    raise SystemExit("Не найден корень репозитория (.cursor/tasks или AGENTS.md)")
+def safe(path):
+    path = Path(path)
+    require(path.parts and not path.is_absolute() and ".." not in path.parts and ".git" not in path.parts
+            and all(not p.is_symlink() for p in (path, *path.parents)), f"Небезопасный путь {path}")
+    return path
 
 
-def tasks_dir(root: Path | None = None) -> Path:
-    root = root or find_repo_root()
-    return root / ".cursor" / "tasks"
+def one(paths, label):
+    matches = list(paths)
+    require(len(matches) == 1, f"Ожидался один путь для {label}, найдено {len(matches)}")
+    return safe(matches[0])
 
 
-FRONTMATTER_RE = re.compile(r"\A---\r?\n([\s\S]*?)\r?\n---\r?\n?", re.MULTILINE)
-
-
-def parse_frontmatter(text: str) -> tuple[dict[str, str], str]:
-    m = FRONTMATTER_RE.match(text)
-    if not m:
-        return {}, text
-    fm: dict[str, str] = {}
-    for line in m.group(1).splitlines():
-        if not line.strip() or line.strip().startswith("#"):
-            continue
-        kv = re.match(r"^([\w-]+):\s*(.*)$", line)
-        if kv:
-            fm[kv.group(1)] = kv.group(2).strip()
-    body = text[m.end() :]
-    return fm, body
-
-
-def format_frontmatter(fm: dict[str, str], key_order: list[str] | None = None) -> str:
-    lines = ["---"]
-    keys: list[str] = []
-    if key_order:
-        keys.extend(k for k in key_order if k in fm)
-        keys.extend(k for k in fm if k not in keys)
-    else:
-        keys = list(fm.keys())
-    for key in keys:
-        lines.append(f"{key}: {fm[key]}")
-    lines.append("---")
-    return "\n".join(lines) + "\n"
-
-
-def read_task_doc(path: Path) -> TaskDoc:
-    text = path.read_text(encoding="utf-8")
-    fm, body = parse_frontmatter(text)
-    return TaskDoc(path=path, frontmatter=fm, body=body)
-
-
-def write_task_doc(
-    path: Path,
-    fm: dict[str, str],
-    body: str,
-    key_order: list[str] | None = None,
-) -> None:
-    path.write_text(format_frontmatter(fm, key_order) + body, encoding="utf-8")
-
-
-def patch_frontmatter(
-    path: Path,
-    updates: dict[str, str],
-    *,
-    touch_updated: bool = True,
-) -> dict[str, str]:
-    doc = read_task_doc(path)
-    key_order = list(doc.frontmatter.keys())
-    fm = dict(doc.frontmatter)
-    fm.update(updates)
-    if touch_updated:
-        fm["updated"] = date.today().isoformat()
-        if "updated" not in key_order:
-            key_order.append("updated")
-    write_task_doc(path, fm, doc.body, key_order)
-    return fm
-
-
-def list_epic_dirs(root: Path | None = None) -> list[Path]:
-    td = tasks_dir(root)
-    return sorted(
-        p for p in td.iterdir() if p.is_dir() and re.match(r"^\d{4}-epic-", p.name)
-    )
-
-
-def resolve_epic_dir(epic_id: str | int, root: Path | None = None) -> Path:
-    eid = str(epic_id).zfill(4)
-    for p in list_epic_dirs(root):
-        if p.name.startswith(f"{eid}-epic"):
-            return p
-    raise SystemExit(f"Эпик не найден: {epic_id}")
-
-
-def resolve_top_task_dir(top_id: str | int, root: Path | None = None) -> Path:
-    tid = str(top_id).zfill(4)
-    td = tasks_dir(root)
-    matches = [
-        p
-        for p in td.iterdir()
-        if p.is_dir()
-        and p.name.startswith(f"{tid}-")
-        and "-epic-" not in p.name
-    ]
-    if len(matches) != 1:
-        raise SystemExit(f"Верхнеуровневая задача неоднозначна или не найдена: {top_id}")
-    return matches[0]
-
-
-def task_root_file(task_dir: Path) -> Path | None:
-    roots = list(task_dir.glob("0000-*.md"))
-    return roots[0] if len(roots) == 1 else None
-
-
-def child_task_dirs(epic_dir: Path) -> list[Path]:
-    return sorted(
-        p
-        for p in epic_dir.iterdir()
-        if p.is_dir() and re.match(r"^\d{4}-(task|bug)-", p.name)
-    )
+def section(body, name):
+    matches = list(re.finditer(r"^## " + re.escape(name) + r"[ \t]*\r?\n(.*?)(?=^## |\Z)", body, re.M | re.S))
+    require(len(matches) <= 1, f"Повтор раздела {name}")
+    return matches[0] if matches else None
 
 
 @dataclass
-class TaskMeta:
-    number: str
-    slug: str
-    dir: Path
-    root_file: Path
-    status: str
-    rel_root: str
-    epic: str | None
-    epic_id: str | None = None
-    scope: str = "epic"
+class Item:
+    key: str
+    path: Path
+    parent: Item | None
+    text: str
+    fields: dict
+    body: str
 
+    @property
+    def media(self):
+        return safe(self.path.parent / "media" / self.path.name[:4])
 
-def meta_from_dir(task_dir: Path, epic_label: str | None, root: Path) -> TaskMeta | None:
-    root_file = task_root_file(task_dir)
-    if not root_file:
+    def values(self, field):
+        raw = self.fields.get(field)
+        values = [v.strip() for v in raw.split(",")] if raw else []
+        require(all(values) and len(values) == len(set(values)), f"Некорректный список {field}")
+        return values
+
+    def rows(self):
+        title = "Карта задач" if self.fields["type"] == "epic" else "План"
+        group = section(self.body, title) or section(self.body, "Карта и зависимости")
+        if not group:
+            return {}
+        result = {}
+        for row in ROW.finditer(group[1]):
+            flag, num, target = row.groups()
+            require(num not in result and num != "0000", f"Повтор номера или 0000 в карте {self.path}")
+            path = safe(self.path.parent / target)
+            require(path.parent == self.path.parent or path.parent.parent == self.path.parent, path)
+            offset = len(self.text) - len(self.body) + group.start(1) + row.start("flag")
+            result[num] = (path, flag, offset)
+        return result
+
+    def children(self):
+        if self.fields["type"] in ("subtask", "fix-up"):
+            return []
+        if self.fields["type"] == "epic":
+            actual = self.path.parent.glob("[0-9][0-9][0-9][0-9]-*")
+        else:
+            actual = self.path.parent.glob("[0-9][0-9][0-9][0-9]-*.md")
+        nums = [p.name[:4] for p in actual if p != self.path]
+        rows = self.rows()
+        require(sorted(nums) == sorted(rows), f"Состав карты расходится с каталогом {self.path}")
+        return [load(self.key + "/" + n) for n in rows]
+
+    def sibling(self, delta):
+        if self.parent:
+            nums = list(self.parent.rows())
+            index = nums.index(self.key[-4:]) + delta
+            if 0 <= index < len(nums):
+                return self.parent.key + "/" + nums[index]
         return None
-    doc = read_task_doc(root_file)
-    number = task_dir.name[:4]
-    return TaskMeta(
-        number=number,
-        slug=task_dir.name,
-        dir=task_dir,
-        root_file=root_file,
-        status=doc.status,
-        rel_root=str(root_file.relative_to(root)),
-        epic=epic_label,
-    )
 
 
-def resolve_task_roots(
-    *,
-    root: Path | None = None,
-    epic: str | int | None = None,
-    task: str | int | None = None,
-    path: str | Path | None = None,
-    all_in_epic: bool = False,
-) -> list[Path]:
-    """Найти 0000-*.md задач по параметрам."""
-    root = root or find_repo_root()
-    if path:
-        p = Path(path)
-        if not p.is_absolute():
-            p = root / p
-        if p.is_dir():
-            rf = task_root_file(p)
-            return [rf] if rf else []
-        if p.name.startswith("0000-") and p.suffix == ".md":
-            return [p]
-        raise SystemExit(f"Не файл задачи: {p}")
-
-    if epic is None and task is None:
-        raise SystemExit("Укажите --epic/--task, --path или --all-in-epic")
-
-    if epic is not None and all_in_epic:
-        epic_dir = resolve_epic_dir(epic, root)
-        out: list[Path] = []
-        for d in child_task_dirs(epic_dir):
-            rf = task_root_file(d)
-            if rf:
-                out.append(rf)
-        return out
-
-    if epic is not None and task is not None:
-        epic_dir = resolve_epic_dir(epic, root)
-        tid = str(task).zfill(4)
-        for d in child_task_dirs(epic_dir):
-            if d.name.startswith(f"{tid}-"):
-                rf = task_root_file(d)
-                return [rf] if rf else []
-        raise SystemExit(f"Задача {task} не найдена в эпике {epic}")
-
-    if task is not None and epic is None:
-        td = resolve_top_task_dir(task, root)
-        rf = task_root_file(td)
-        return [rf] if rf else []
-
-    raise SystemExit("Недостаточно параметров для поиска задачи")
+def load(key):
+    require(re.fullmatch(r"[0-9]{4}(?:/[0-9]{4}){0,2}", key) and "0000" not in key.split("/"),
+            f"Некорректный ID {key}")
+    previous, _, num = key.rpartition("/")
+    parent = load(previous) if previous else None
+    base = parent.path.parent if parent else safe(ROOT)
+    if parent and parent.fields["type"] != "epic":
+        path = one(base.glob(num + "-*.md"), key)
+        kinds = ("subtask", "fix-up")
+    else:
+        folder = one(base.glob(num + "-*"), key)
+        path = one(folder.glob("0000-*.md"), key)
+        kinds = ("task", "bug") if parent else ("epic", "task", "bug")
+    text = path.read_bytes().decode("utf-8")
+    match = re.match(r"---\r?\n(.*?)\r?\n---\r?\n", text, re.S)
+    require(match, f"Нет заголовка {path}")
+    fields = {}
+    for line in match[1].splitlines():
+        if not line.strip() or line.startswith("#"):
+            continue
+        name, sep, value = line.partition(":")
+        require(sep and re.fullmatch(r"[\w-]+", name) and name not in fields, f"Поле {line} в {path}")
+        fields[name] = re.split(r"[ \t]+#", value, maxsplit=1)[0].strip()
+    require(fields.get("type") in kinds and fields.get("status") in STATES, f"Тип или статус {path}")
+    if parent:
+        row = parent.rows().get(num)
+        link = ("../" if parent.path.parent != path.parent else "") + parent.path.name
+        require(row and row[0] == path and fields.get("parent") in (link, "./" + link),
+                f"Карта или parent не совпадает для {path}")
+    else:
+        require("parent" not in fields, path)
+    return Item(key, path, parent, text, fields, text[match.end():])

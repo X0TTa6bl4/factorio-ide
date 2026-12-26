@@ -1,0 +1,11 @@
+{
+  "id": "0025/0002",
+  "stage": "tests",
+  "revision": "6603fdd4381c77d8d8fead594642de7614276055e70b12107306d67cbe5a8232",
+  "executor": "Codex",
+  "reviewer": "/root/review",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Повторная сверка с общим стендом support.py. Проверены порядок карты, отдельные номера, неоднозначность, границы проекта и чтение без изменений."
+}

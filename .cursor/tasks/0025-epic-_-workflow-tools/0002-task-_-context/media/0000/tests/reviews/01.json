@@ -1,0 +1,11 @@
+{
+  "id": "0025/0002",
+  "stage": "tests",
+  "revision": "6d4846ba1553a862210894c0fd9a0bd29dcfdd1c5680f521844977a123aa8147",
+  "executor": "Codex",
+  "reviewer": "/root/review",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Проверены порядок карты, отдельные номера, неоднозначность, границы проекта и чтение без изменений."
+}

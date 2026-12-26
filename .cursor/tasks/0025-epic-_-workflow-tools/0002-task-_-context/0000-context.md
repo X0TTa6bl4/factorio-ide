@@ -1,6 +1,6 @@
 ---
 type: task
-status: in-progress
+status: done
 priority: high
 created: 2026-12-26
 updated: 2026-12-26
@@ -9,7 +9,7 @@ predecessor: ../0001-task-_-inventory/0000-inventory.md
 workflow: STRICT
 checks: python
 files: .cursor/scripts/lib/tasks.py, .cursor/scripts/lib/context.py
-tests: .cursor/scripts/tests/test_context.py
+tests: .cursor/scripts/tests/test_context.py, .cursor/scripts/tests/support.py
 ---
 
 # 0002. Контекст задания
@@ -18,7 +18,7 @@ tests: .cursor/scripts/tests/test_context.py
 
 ## Критерии приёмки
 
-- [ ] Сохраняются порядок карты, предшественник, статусы, файлы проверок, история ревью и номера попыток. Команда не меняет данные и не выбирает исполнителя.
+- [x] Сохраняются порядок карты, предшественник, статусы, файлы проверок, история ревью и номера попыток. Команда не меняет данные и не выбирает исполнителя.
 
 ## Проверка
 
