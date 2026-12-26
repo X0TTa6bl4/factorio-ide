@@ -1,7 +1,7 @@
 import { catalogPrivateData } from "./profile.js";
 
-function fail(code) {
-  return { ok: false, error: { code } };
+function fail(code, retryable = false) {
+  return { ok: false, error: { code, retryable } };
 }
 
 function ok(value) {

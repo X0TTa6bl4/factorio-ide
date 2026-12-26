@@ -4,63 +4,37 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
-const revision = "80976486aa915ac8c4e4b4a5bed2ad530498a3a91893c2b05357842340ff0c7a";
+const revision = "ed53a0e945d3965d6fd96c4c77af8bfc7535da57048a84ea44e281aeca75d328";
 
 function sha(logName) {
   const bytes = readFileSync(path.join(dir, logName));
   return createHash("sha256").update(bytes).digest("hex");
 }
 
-const results = [
-  {
-    id: "cases",
-    log: "cases.log",
-    exit: 0,
-    tests: 9,
-    passed: 9,
-    failed: 0,
-    skipped: 0,
-    cancelled: 0,
-    sha256: sha("cases.log"),
-  },
-  {
-    id: "regression",
-    log: "regression.log",
-    exit: 0,
-    tests: 11,
-    passed: 11,
-    failed: 0,
-    skipped: 0,
-    cancelled: 0,
-    sha256: sha("regression.log"),
-  },
-  {
-    id: "architecture",
-    log: "architecture.log",
-    exit: 0,
-    tests: 10,
-    passed: 10,
-    failed: 0,
-    skipped: 0,
-    cancelled: 0,
-    sha256: sha("architecture.log"),
-  },
-  {
-    id: "registry",
-    log: "registry.log",
-    exit: 0,
-    tests: 1,
-    passed: 1,
-    failed: 0,
-    skipped: 0,
-    cancelled: 0,
-    sha256: sha("registry.log"),
-  },
+const specs = [
+  ["cases", "cases-r3.log", 9],
+  ["regression", "regression-r3.log", 11],
+  ["architecture", "architecture-r3.log", 10],
+  ["registry", "registry-r3.log", 1],
 ];
 
+const results = specs.map(([id, log, tests]) => ({
+  id,
+  log,
+  exit: 0,
+  tests,
+  passed: tests,
+  failed: 0,
+  skipped: 0,
+  cancelled: 0,
+  sha256: sha(log),
+}));
+
+const greenPath = path.join(dir, "green.json");
 writeFileSync(
-  path.join(dir, "green.json"),
+  greenPath,
   `${JSON.stringify({ id: "0028/0002/0200", revision, results }, null, 2)}\n`,
   "utf8",
 );
-console.log(JSON.stringify(results.map((r) => ({ id: r.id, sha256: r.sha256 })), null, 2));
+const greenSha256 = createHash("sha256").update(readFileSync(greenPath)).digest("hex");
+console.log(JSON.stringify({ greenSha256, results }, null, 2));

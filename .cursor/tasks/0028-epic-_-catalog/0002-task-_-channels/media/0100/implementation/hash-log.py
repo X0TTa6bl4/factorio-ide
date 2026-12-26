@@ -3,11 +3,12 @@ import json
 from pathlib import Path
 
 dir = Path(__file__).resolve().parent
-log_path = dir / "test-controls.log"
+log_name = "test-controls-r4.log"
+log_path = dir / log_name
 sha256 = hashlib.sha256(log_path.read_bytes()).hexdigest()
 green = {
     "id": "0028/0002/0100",
-    "revision": "b0f08f2025986619948d1dd7c465f25f0be6bb84ed88b9477f17b2539945cbf4",
+    "revision": "db0383e1f754e69dfb150d887215a4b8b9e3267483f33ff3a1cb91b0071b9adf",
     "results": [
         {
             "id": "test-controls",
@@ -17,7 +18,7 @@ green = {
             "failed": 0,
             "skipped": 0,
             "cancelled": 0,
-            "log": "test-controls.log",
+            "log": log_name,
             "sha256": sha256,
         }
     ],

@@ -1,0 +1,20 @@
+$ ./dev/f-logic --timeout 180 test:select --file test/module/catalog/channels.test.mjs
+f-logic: лимит запуска 180 с, затем до 10 с на остановку
+✔ CC-00 (7.383375ms)
+✔ CC-01 (137.551708ms)
+✔ CC-02 (101.999542ms)
+✔ CC-03 (34.444667ms)
+✔ CC-04 (87.942667ms)
+✔ CC-05 (57.248292ms)
+✔ CC-06 (285.174292ms)
+✔ CC-07 (166.681375ms)
+✔ CC-08 (57.817667ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 998.590792
+exit 0

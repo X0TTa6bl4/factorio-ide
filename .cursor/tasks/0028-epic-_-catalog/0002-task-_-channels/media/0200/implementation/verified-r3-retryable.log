@@ -1,0 +1,17 @@
+docker run --rm --init --user "$(id -u):$(id -g)" --read-only --network none --tmpfs /tmp:rw,mode=1777 -v "$PWD/src/catalog:/workspace/src/catalog:ro" -v "$PWD/data/signal-catalog/2.1.24:/workspace/data/signal-catalog/2.1.24:ro" -w /workspace f-logic-dev:1.56.1 timeout 20s node --experimental-default-type=module --input-type=module -e 'import {Catalog} from "./src/catalog/index.js";
+import {readFileSync} from "node:fs";
+for (const profile of ["base","space-age"]){
+ const load=async p=>JSON.parse(readFileSync(p,"utf8")); const catalog=(await Catalog.open(profile,load)).value;
+ const signal={type:"item",name:"iron-plate",quality:"normal"};
+ for(const extra of [{extra:true},{expect:"ok"}]){
+ const r=catalog.validateSignal({...signal,...extra})
+ if(r.ok!==false||"value" in r||r.error.code!=="invalid-input"||r.error.retryable!==false)throw new Error(JSON.stringify(r));
+ console.log(profile,JSON.stringify(extra),JSON.stringify(r))
+ }
+ if(catalog.validateSignal(signal).ok!==true)throw new Error("valid rejected");
+}'
+base {"extra":true} {"ok":false,"error":{"code":"invalid-input","retryable":false}}
+base {"expect":"ok"} {"ok":false,"error":{"code":"invalid-input","retryable":false}}
+space-age {"extra":true} {"ok":false,"error":{"code":"invalid-input","retryable":false}}
+space-age {"expect":"ok"} {"ok":false,"error":{"code":"invalid-input","retryable":false}}
+exit 0
