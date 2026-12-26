@@ -7,7 +7,7 @@ checks: test-controls
 files: test/integration/engine/event-faults.test.mjs, test/module/catalog/profile.test.mjs, test/module/catalog/channels.test.mjs, test/contract/catalog/search.test.mjs, test/module/engine/circuit.test.mjs, test/module/engine/networks.test.mjs, test/contract/engine/simulation.test.mjs, test/contract/engine/constant.test.mjs, test/contract/engine/arithmetic.test.mjs, test/contract/engine/decider.test.mjs, test/contract/engine/selector.test.mjs, test/contract/engine/random-time.test.mjs, test/contract/workers/protocol.test.mjs, test/integration/workers/lifecycle.test.mjs, test/integration/workers/cancellation.test.mjs, test/integration/workers/simulation.test.mjs, test/integration/workers/event-port.test.mjs, test/module/engine/event-program.test.mjs, test/integration/engine/event-runtime.test.mjs, test/integration/engine/event-turns.test.mjs, test/fixtures/workers, test/fixtures/engine-events, data/signal-catalog/2.1.24, dev/f-logic, dev/commands.mjs, dev/runner-cli.mjs, dev/runner-test-registry.mjs, dev/runner-selection.mjs, dev/test-execution.mjs, dev/package.json, dev/package-lock.json, dev/Dockerfile, test/unit/architecture.test.mjs, test/fixtures/architecture, test/integration/runner-acceptance.test.mjs, test/fixtures/runner-acceptance, test/fixtures/runner-selection, test/unit/smoke.test.mjs, dev/runner-acceptance.mjs, dev/test-execution-reporter.mjs, dev/browser-test-profile.mjs, dev/server.mjs, dev/versions.env, test/browser/playwright-test-setup.mjs, src/catalog, src/engine, src/application, src/workers, dev/architecture-import-boundaries.mjs
 parent: ./0000-event-faults.md
 created: 2026-12-26
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 
 # 0100. TESTS — Доказать атомарность при отмене, ошибке и потере исполнителя
@@ -19,6 +19,12 @@ updated: 2026-12-26
 Написать `test/integration/engine/event-faults.test.mjs` (интеграция в production Chromium). Каждое имя в таблице регистрировать отдельным статическим test. Все перечисленные варианты обязательны. Профиль данных по умолчанию base из реального Catalog. При повреждении менять одно условие в исходно успешной копии.
 
 <a id="guard-scenario"></a>
+### Подключение к общему стенду
+
+В [стенде событий](../0003-task-_-event-turns/0100-tests.md#общий-стенд-событий) добавить `scenario="guard"` и параметр `fault` для `guardScenario({fault})`. Сохранить регистр ID `Sender`, `Receiver`, `Guard`. У Sender через getDeviceState доступны `fields.box.count` и `fields.randomPair=[r0,r1]` — два последовательных значения random в порядке вызовов. У остальных устройств проверять `fields.seen` и `fields.calls`. В принятой очереди проверять конкретное сообщение и его адрес, включая `data.n`.
+
+Для управляемых задержек `await client.hold(op)` устанавливает одноразовый перехват ближайшего доменного Reply для evaluate, commit либо discard на приёмной стороне EventPort. Возвращает `{captured,release}`. Дождаться Promise captured после реального исполнения и до применения ответа. Вызвать release в finally. Не задерживать вместо него транспортный Ack или внешний ответ step. При потере дождаться собственного срока запроса, сохранить подтверждение отсутствия повтора. В EF-00 подтвердить достижимость перехвата на уже принятом маршруте. Варианты EF и HB используют один механизм.
+
 ### Границы 73–75
 
 Подготовить общий модуль test/fixtures/engine-events/guard.mjs. Именованный guardScenario({fault:true}) возвращает готовый вход и **независимые константы** ожиданий ниже. Для успешного соседа guardScenario({fault:false}) изменить только условие отказа Guard, использовать отдельную согласованную публикацию. Остальные действия и данные неизменны. [0033](../../0033-epic-_-engine-history/0000-engine-history.md) использует оба входа повторно без переписывания исходного сценария.

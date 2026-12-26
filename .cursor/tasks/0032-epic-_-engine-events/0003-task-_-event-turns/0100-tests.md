@@ -7,7 +7,7 @@ checks: test-controls
 files: test/integration/engine/event-turns.test.mjs, test/module/catalog/profile.test.mjs, test/module/catalog/channels.test.mjs, test/contract/catalog/search.test.mjs, test/module/engine/circuit.test.mjs, test/module/engine/networks.test.mjs, test/contract/engine/simulation.test.mjs, test/contract/engine/constant.test.mjs, test/contract/engine/arithmetic.test.mjs, test/contract/engine/decider.test.mjs, test/contract/engine/selector.test.mjs, test/contract/engine/random-time.test.mjs, test/contract/workers/protocol.test.mjs, test/integration/workers/lifecycle.test.mjs, test/integration/workers/cancellation.test.mjs, test/integration/workers/simulation.test.mjs, test/integration/workers/event-port.test.mjs, test/module/engine/event-program.test.mjs, test/integration/engine/event-runtime.test.mjs, test/fixtures/workers, test/fixtures/engine-events, data/signal-catalog/2.1.24, dev/f-logic, dev/commands.mjs, dev/runner-cli.mjs, dev/runner-test-registry.mjs, dev/runner-selection.mjs, dev/test-execution.mjs, dev/package.json, dev/package-lock.json, dev/Dockerfile, test/unit/architecture.test.mjs, test/fixtures/architecture, test/integration/runner-acceptance.test.mjs, test/fixtures/runner-acceptance, test/fixtures/runner-selection, test/unit/smoke.test.mjs, dev/runner-acceptance.mjs, dev/test-execution-reporter.mjs, dev/browser-test-profile.mjs, dev/server.mjs, dev/versions.env, test/browser/playwright-test-setup.mjs, src/catalog, src/engine, src/application, src/workers, dev/architecture-import-boundaries.mjs
 parent: ./0000-event-turns.md
 created: 2026-12-26
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 
 # 0100. TESTS — Связать состояние, сигналы и почту с общим тиком
@@ -17,6 +17,14 @@ updated: 2026-12-26
 ## Тест-кейсы
 
 Написать `test/integration/engine/event-turns.test.mjs` (интеграция в production Chromium). Каждое имя в таблице регистрировать отдельным статическим test. Все перечисленные варианты обязательны. Профиль данных по умолчанию base из реального Catalog. При повреждении менять одно условие в исходно успешной копии.
+
+### Общий стенд событий
+
+В `test/fixtures/engine-events/scenarios.mjs` добавить тестовую функцию `runEventCase(t, {route, mode, profile, scenario}, exercise)`. Node запускает `runBrowser`, а `exercise` получает асинхронный клиент одного нового прогона. Для `route="direct"` команды выполняются внутри доверенного Worker через JS API. Для `route="worker"` они идут через настоящий SimulationWorker. `mode` выбирает atomic или cooperative, `profile` задаёт профиль Catalog. В обоих маршрутах Chromium работает в production. Подтверждать connect внутри Worker по [0031/0005](../../0031-epic-_-workers/0005-task-_-event-port/0000-event-port.md). Каналы, Scope для открытия порта и полное состояние остаются в процессах владельцев.
+
+Для `scenario="station"` использовать станцию EV-07. Объявить у `receiver` поле `readings=[{all,new,last},{all,new,last}]`, в которое его main записывает две отдельные тройки `{all,new,last}` из реальных вызовов в том же тике. Обе тройки проверять отдельно. Сохранить ID `sender` и `receiver`.
+
+Клиент передаёт исходные Result через `step(count)`, `read(networkId,channel)`, `getDeviceState(id)`, `getContributions(networkId,channel)`, `getChanges(base)`. Тестовый `observe()` пассивно снимает у владельца `{tick,version,runId,queue,error,lost}`. Здесь queue — принятые Message[], error — текущий Fault или null, lost — логическое значение. Фиксировать реальную границу, включая сохранение прежнего состояния при отказе. `await client.traffic()` возвращает массив `{op,args}` в порядке вызовов EventPort. В args сохранять позиции аргументов из [контракта](../../0031-epic-_-workers/0005-task-_-event-port/0000-event-port.md). У evaluate сверять `args[1].networks` и `args[1].inbox`, у restore — `args[3]`. Не переносить из Worker полное состояние `args[2]` вызова restore. Оставлять null на месте исключённых из наблюдения аргументов. Привязку к запросу проверять внутри стенда. Снимать только проверяемые данные. Ожидания, счётчики и результаты вычислений не подставлять вместо наблюдений. Исключить новые команды протокола и публичные средства отладки. Ресурсы освобождает стенд в finally.
 
 ### Два маршрута
 
