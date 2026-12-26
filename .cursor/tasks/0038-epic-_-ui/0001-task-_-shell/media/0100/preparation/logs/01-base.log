@@ -1,0 +1,50 @@
+$ docker run --rm -i --network none --ipc=host --label f-logic.run=0038-0001-catalog-01-base --tmpfs /workspace:rw,exec,nosuid,mode=1777,size=512m -v "$PWD/.cursor/tasks/0038-epic-_-ui/0001-task-_-shell/media/0100/preparation/catalog/01-base:/artifacts" -w /workspace f-logic-ui-check:1.56.1 timeout --verbose --kill-after=10s 950s sh -ec "tar -xf -
+sha256sum ui/tests/*.mjs
+timeout --verbose --kill-after=10s 900s node ui/tests/check.mjs" < <(git archive 8e6bc5e39936fc4b20150951fee6134fba38067e src ui index.html)
+5e3223d9944a45c768d31addc2d689210f20458d5c9c8016edfb4e7f82b1e173  ui/tests/check.mjs
+1c71a3532b2c0d51034ba8453dc8a3b2281976d31b27399857f21ffaa39537d9  ui/tests/compact.mjs
+587f9931142c8168fa6404b58f04c175962d52526d5803f3c62773cd4ebab565  ui/tests/server.mjs
+67e9fc32775035b408dfff0b7d2f6a1702d4002329a4fc95ed2025892168c154  ui/tests/simulation-toolbar.mjs
+/ui/index.html @ 320: layout OK
+/ui/index.html @ 390: layout OK
+/ui/index.html @ 768: layout OK
+/ui/index.html @ 1024: layout OK
+/ui/index.html @ 1440: layout OK
+/ui/index.html @ 1920: layout OK
+/ui/workspace.html @ 320: layout OK
+/ui/workspace.html @ 390: layout OK
+/ui/workspace.html @ 768: layout OK
+/ui/workspace.html @ 1024: layout OK
+/ui/workspace.html @ 1440: layout OK
+/ui/workspace.html @ 1920: layout OK
+/factorio-ide/ui/index.html @ 320: layout OK
+/factorio-ide/ui/index.html @ 390: layout OK
+/factorio-ide/ui/index.html @ 768: layout OK
+/factorio-ide/ui/index.html @ 1024: layout OK
+/factorio-ide/ui/index.html @ 1440: layout OK
+/factorio-ide/ui/index.html @ 1920: layout OK
+/factorio-ide/ui/workspace.html @ 320: layout OK
+/factorio-ide/ui/workspace.html @ 390: layout OK
+/factorio-ide/ui/workspace.html @ 768: layout OK
+/factorio-ide/ui/workspace.html @ 1024: layout OK
+/factorio-ide/ui/workspace.html @ 1440: layout OK
+/factorio-ide/ui/workspace.html @ 1920: layout OK
+/ui/index.html#network-connections-preview @ 390: layout OK
+/ui/index.html#network-connections-preview @ 1440: layout OK
+/ui/index.html#network-connections-preview: keyboard OK
+/factorio-ide/ui/index.html#network-connections-preview @ 390: layout OK
+/factorio-ide/ui/index.html#network-connections-preview @ 1440: layout OK
+/factorio-ide/ui/index.html#network-connections-preview: keyboard OK
+Chromium: component interactions, keyboard, modal focus, source, 200% text OK
+workspace fit 320x600 OK
+workspace fit 390x600 OK
+workspace fit 768x600 OK
+workspace fit 1024x600 OK
+workspace fit 1440x600 OK
+workspace fit 1440x900 OK
+Firefox: index.html, 390/1440 layout OK
+Firefox: workspace.html, 390/1440 layout OK
+WebKit: index.html, 390/1440 layout OK
+WebKit: workspace.html, 390/1440 layout OK
+UI checks passed; screenshots and axe reports in /artifacts
+exit 0

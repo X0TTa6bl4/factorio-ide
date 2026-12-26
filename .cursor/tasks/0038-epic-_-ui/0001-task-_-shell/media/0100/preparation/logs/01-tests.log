@@ -1,0 +1,399 @@
+$ docker run --rm --init --network none --shm-size=768m --label f-logic.run=0038-0001-0100-prep-01-tests -i --user "$(id -u):$(id -g)" -e HOME=/tmp -e npm_config_cache=/tmp/npm-cache -e F_LOGIC_DEV_PACKAGE=/opt/f-logic-dev/package.json --tmpfs /workspace:rw,exec,nosuid,mode=1777,size=512m -v "$PWD/.cursor/tasks/0038-epic-_-ui/0001-task-_-shell/media/0100/preparation/test:/preparation/test:ro" -w /workspace f-logic-dev:1.56.1 timeout --verbose --kill-after=10s 7500s sh -ec 'tar -xf -
+cp test/fixtures/runner-acceptance/expected-cleaned-suite.mjs /tmp/base-list.mjs
+cp -R /preparation/test/. /workspace/test/
+echo "8e6bc5e39936fc4b20150951fee6134fba38067e, node $(node --version), host $(hostname)"
+date -u
+sha256sum test/fixtures/architecture/ui-boundaries.mjs test/fixtures/runner-acceptance/expected-cleaned-suite.mjs test/fixtures/ui/browser.mjs test/fixtures/ui/choice-journal.mjs test/fixtures/ui/fixtures.mjs test/fixtures/ui/handler-isolation-browser.mjs test/fixtures/ui/handler-routing.mjs test/fixtures/ui/playwright-session.mjs test/fixtures/ui/repo-root.mjs test/fixtures/ui/server-allowlist.mjs test/fixtures/ui/shell-page.mjs test/fixtures/ui/shell-stand.mjs test/fixtures/ui/stand.html test/ui-component/ui/shell.test.mjs test/unit/architecture.test.mjs
+echo "Unavailable regression paths on 8e6bc5e3: "
+cp /tmp/base-list.mjs test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+echo "----- omission -----"
+set +e
+timeout --verbose --kill-after=10s 600s node dev/commands.mjs test:select --file test/integration/runner-acceptance.test.mjs --name "RUN-F4 — полный набор без фикстур" 2>&1
+echo "omission exit=$?"
+set -e
+cp /preparation/test/fixtures/runner-acceptance/expected-cleaned-suite.mjs test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+sha256sum test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+set +e
+echo "----- test-controls -----"
+date -u
+timeout --verbose --kill-after=10s 300s node dev/commands.mjs test:select --file test/ui-component/ui/shell.test.mjs --name UH-00 2>&1
+echo "test-controls exit=$?"
+date -u
+echo "----- cases -----"
+date -u
+timeout --verbose --kill-after=10s 1800s node dev/commands.mjs test:select --file test/ui-component/ui/shell.test.mjs 2>&1
+echo "cases exit=$?"
+date -u
+echo "----- regression -----"
+date -u
+timeout --verbose --kill-after=10s 3600s node dev/commands.mjs test:select --file test/browser/smoke.test.mjs --file test/unit/smoke.test.mjs 2>&1
+echo "regression exit=$?"
+date -u
+echo "----- architecture -----"
+date -u
+timeout --verbose --kill-after=10s 180s node dev/commands.mjs test:select --file test/unit/architecture.test.mjs 2>&1
+echo "architecture exit=$?"
+date -u
+echo "----- registry -----"
+date -u
+timeout --verbose --kill-after=10s 600s node dev/commands.mjs test:select --file test/integration/runner-acceptance.test.mjs --name "RUN-F4 — полный набор без фикстур" 2>&1
+echo "registry exit=$?"
+date -u' < <(git archive 8e6bc5e39936fc4b20150951fee6134fba38067e src dev test index.html ui data/signal-catalog/2.1.24)
+8e6bc5e39936fc4b20150951fee6134fba38067e, node v22.20.0, host 30017108848e
+Sat Dec 26 21:33:17 UTC 2026
+6266c74e8e24bc56b00cb5d1befc2390aa18543ebd6b7eceeea7474e2a7d21ab  test/fixtures/architecture/ui-boundaries.mjs
+dd26be294336dd86a9c1473dfc762527535c0ba278b65c66498e00eb928c771e  test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+c9a691a8efb1a98fa70872b9303dfccfe7ba0228e65f079ef8f9a867f5a6e397  test/fixtures/ui/browser.mjs
+854910f6ac0f82dd7e4a10b3c87a675a56e7018451d96b8c01fbc999d7d3253d  test/fixtures/ui/choice-journal.mjs
+e6d9389d9749cae67658bc8fdbb5d469f8beb8558032c558fe6d133aad985c0f  test/fixtures/ui/fixtures.mjs
+8c71653be739f3e2c7134c7f0f5abc5f59c2044af2beaf2157bd9a11c3804a57  test/fixtures/ui/handler-isolation-browser.mjs
+3bbd23f2ba3835d8cc60b0239b236733607de831d59c76e1297d62ffcabbf739  test/fixtures/ui/handler-routing.mjs
+5c4cef3af0f0f2efdc12143fcfe573321044ed381546754504d826556011e928  test/fixtures/ui/playwright-session.mjs
+545d6e3532fc98dba94978a41b9e4d2537558c960f348265547422c601f2f4e7  test/fixtures/ui/repo-root.mjs
+f8ba2e3011b42d8cf56d0e2307dc46963e9a5356b815548706b207d02760a1d9  test/fixtures/ui/server-allowlist.mjs
+e8361af44b6ba1f359496fd64167cb2fb3418c485217f7134d63462eab874afe  test/fixtures/ui/shell-page.mjs
+9cc6ffaaaf1dcbbefa4ba98de0239bfe72d316660b73d3dda76648855082b4be  test/fixtures/ui/shell-stand.mjs
+d9e517ce26755c397159ab3fcf2dc4435019a26dadc555a03539a2611cf013e8  test/fixtures/ui/stand.html
+fb03ffc0d6b6e8c5c51b16164d537b873de0d4113d9d4ba8f7f79ea361a0a9b8  test/ui-component/ui/shell.test.mjs
+bc97784408e9a1b78dff1bc0372fd4c3281576b8a37ec71d3e5bad65a89b48f1  test/unit/architecture.test.mjs
+Unavailable regression paths on 8e6bc5e3: 
+----- omission -----
+✖ RUN-F4 — полный набор без фикстур (7.819167ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 62.412625
+
+✖ failing tests:
+
+test at test/integration/runner-acceptance.test.mjs:185:1
+✖ RUN-F4 — полный набор без фикстур (7.819167ms)
+  AssertionError [ERR_ASSERTION]: обнаруженный состав совпадает с независимым перечнем
+  + actual - expected
+  ... Skipped lines
+  
+    [
+      'test/browser/smoke.test.mjs',
+      'test/contract/catalog/search.test.mjs',
+      'test/contract/engine/arithmetic.test.mjs',
+      'test/contract/engine/constant.test.mjs',
+  ...
+      'test/module/engine/networks.test.mjs',
+  +   'test/ui-component/ui/shell.test.mjs',
+      'test/unit/architecture.test.mjs',
+      'test/unit/coverage-sample.test.mjs',
+      'test/unit/editor/editor-line-viewport.test.mjs',
+      'test/unit/editor/visible-viewport.test.mjs',
+      'test/unit/runner-execution.test.mjs',
+  
+      at TestContext.<anonymous> (file:///workspace/test/integration/runner-acceptance.test.mjs:207:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.start (node:internal/test_runner/test:944:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'test/browser/smoke.test.mjs', 'test/contract/catalog/search.test.mjs', 'test/contract/engine/arithmetic.test.mjs', 'test/contract/engine/constant.test.mjs', 'test/contract/engine/decider.test.mjs', 'test/contract/engine/random-time.test.mjs', 'test/contract/engine/selector.test.mjs', 'test/contract/engine/simulation.test.mjs', 'test/integration/runner-acceptance.test.mjs', 'test/integration/runner-browser.test.mjs', 'test/integration/runner-cli.test.mjs', 'test/module/catalog/channels.test.mjs', 'test/module/catalog/profile.test.mjs', 'test/module/engine/circuit.test.mjs', 'test/module/engine/networks.test.mjs', 'test/ui-component/ui/shell.test.mjs', 'test/unit/architecture.test.mjs', 'test/unit/coverage-sample.test.mjs', 'test/unit/editor/editor-line-viewport.test.mjs', 'test/unit/editor/visible-viewport.test.mjs', 'test/unit/runner-execution.test.mjs', 'test/unit/runner-selection.test.mjs', 'test/unit/server.test.mjs', 'test/unit/signal-catalog/chooser-review.test.mjs', 'test/unit/signal-catalog/contract.test.mjs', 'test/unit/signal-catalog/errors.test.mjs', 'test/unit/signal-catalog/format.test.mjs', 'test/unit/signal-catalog/runtime-evidence.test.mjs', 'test/unit/signal-catalog/snapshot.test.mjs', 'test/unit/smoke.test.mjs', 'test/unit/test-plan.test.mjs', 'test/unit/test-select.test.mjs' ],
+    expected: [ 'test/browser/smoke.test.mjs', 'test/contract/catalog/search.test.mjs', 'test/contract/engine/arithmetic.test.mjs', 'test/contract/engine/constant.test.mjs', 'test/contract/engine/decider.test.mjs', 'test/contract/engine/random-time.test.mjs', 'test/contract/engine/selector.test.mjs', 'test/contract/engine/simulation.test.mjs', 'test/integration/runner-acceptance.test.mjs', 'test/integration/runner-browser.test.mjs', 'test/integration/runner-cli.test.mjs', 'test/module/catalog/channels.test.mjs', 'test/module/catalog/profile.test.mjs', 'test/module/engine/circuit.test.mjs', 'test/module/engine/networks.test.mjs', 'test/unit/architecture.test.mjs', 'test/unit/coverage-sample.test.mjs', 'test/unit/editor/editor-line-viewport.test.mjs', 'test/unit/editor/visible-viewport.test.mjs', 'test/unit/runner-execution.test.mjs', 'test/unit/runner-selection.test.mjs', 'test/unit/server.test.mjs', 'test/unit/signal-catalog/chooser-review.test.mjs', 'test/unit/signal-catalog/contract.test.mjs', 'test/unit/signal-catalog/errors.test.mjs', 'test/unit/signal-catalog/format.test.mjs', 'test/unit/signal-catalog/runtime-evidence.test.mjs', 'test/unit/signal-catalog/snapshot.test.mjs', 'test/unit/smoke.test.mjs', 'test/unit/test-plan.test.mjs', 'test/unit/test-select.test.mjs' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+упало тест-кейсов: 1
+omission exit=1
+dd26be294336dd86a9c1473dfc762527535c0ba278b65c66498e00eb928c771e  test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+----- test-controls -----
+Sat Dec 26 21:33:17 UTC 2026
+✔ UH-00 (2.310333ms)
+ℹ UH-00 контроль: повтор решения — расхождение обнаружено
+ℹ UH-00 контроль: изменённый ID — расхождение обнаружено
+ℹ UH-00 контроль: подтверждена отмена — расхождение обнаружено
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 52.926458
+test-controls exit=0
+Sat Dec 26 21:33:17 UTC 2026
+----- cases -----
+Sat Dec 26 21:33:17 UTC 2026
+✔ UH-00 (2.524417ms)
+ℹ UH-00 контроль: повтор решения — расхождение обнаружено
+ℹ UH-00 контроль: изменённый ID — расхождение обнаружено
+ℹ UH-00 контроль: подтверждена отмена — расхождение обнаружено
+✖ UH-01 (864.200584ms)
+✖ UH-02 (93.302083ms)
+✖ UH-03 (92.69725ms)
+✖ UH-04 (104.881625ms)
+✖ UH-05 (81.383333ms)
+✖ UH-06 (85.280958ms)
+✖ UH-07 (91.663709ms)
+✖ UH-08 (415.688541ms)
+✖ UH-09 (84.178792ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 1
+ℹ fail 9
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1963.646292
+
+✖ failing tests:
+
+test at test/ui-component/ui/shell.test.mjs:37:1
+✖ UH-01 (864.200584ms)
+  page.evaluate: TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:39013/src/ui/index.js
+      at bootShell (/workspace/test/fixtures/ui/playwright-session.mjs:46:15)
+      at /workspace/test/ui-component/ui/shell.test.mjs:40:11
+      at async withAppBrowser (/workspace/test/fixtures/ui/playwright-session.mjs:32:5)
+      at async TestContext.<anonymous> (/workspace/test/ui-component/ui/shell.test.mjs:38:3)
+
+test at test/ui-component/ui/shell.test.mjs:74:1
+✖ UH-02 (93.302083ms)
+  page.evaluate: TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:44165/src/ui/index.js
+      at bootShell (/workspace/test/fixtures/ui/playwright-session.mjs:46:15)
+      at /workspace/test/ui-component/ui/shell.test.mjs:77:11
+      at async withAppBrowser (/workspace/test/fixtures/ui/playwright-session.mjs:32:5)
+      at async TestContext.<anonymous> (/workspace/test/ui-component/ui/shell.test.mjs:75:3)
+
+test at test/ui-component/ui/shell.test.mjs:101:1
+✖ UH-03 (92.69725ms)
+  page.evaluate: TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:38383/src/ui/index.js
+      at bootShell (/workspace/test/fixtures/ui/playwright-session.mjs:46:15)
+      at /workspace/test/ui-component/ui/shell.test.mjs:104:11
+      at async withAppBrowser (/workspace/test/fixtures/ui/playwright-session.mjs:32:5)
+      at async TestContext.<anonymous> (/workspace/test/ui-component/ui/shell.test.mjs:102:3)
+
+test at test/ui-component/ui/shell.test.mjs:135:1
+✖ UH-04 (104.881625ms)
+  page.evaluate: TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:40769/src/ui/index.js
+      at bootShell (/workspace/test/fixtures/ui/playwright-session.mjs:46:15)
+      at /workspace/test/ui-component/ui/shell.test.mjs:138:11
+      at async withAppBrowser (/workspace/test/fixtures/ui/playwright-session.mjs:32:5)
+      at async TestContext.<anonymous> (/workspace/test/ui-component/ui/shell.test.mjs:136:3)
+
+test at test/ui-component/ui/shell.test.mjs:176:1
+✖ UH-05 (81.383333ms)
+  page.evaluate: TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:43597/src/ui/index.js
+      at bootShell (/workspace/test/fixtures/ui/playwright-session.mjs:46:15)
+      at /workspace/test/ui-component/ui/shell.test.mjs:179:11
+      at async withAppBrowser (/workspace/test/fixtures/ui/playwright-session.mjs:32:5)
+      at async TestContext.<anonymous> (/workspace/test/ui-component/ui/shell.test.mjs:177:3)
+
+test at test/ui-component/ui/shell.test.mjs:212:1
+✖ UH-06 (85.280958ms)
+  page.evaluate: TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:40207/src/ui/index.js
+      at bootShell (/workspace/test/fixtures/ui/playwright-session.mjs:46:15)
+      at /workspace/test/ui-component/ui/shell.test.mjs:215:11
+      at async withAppBrowser (/workspace/test/fixtures/ui/playwright-session.mjs:32:5)
+      at async TestContext.<anonymous> (/workspace/test/ui-component/ui/shell.test.mjs:213:3)
+
+test at test/ui-component/ui/shell.test.mjs:242:1
+✖ UH-07 (91.663709ms)
+  page.evaluate: TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:45135/src/ui/index.js
+      at bootShell (/workspace/test/fixtures/ui/playwright-session.mjs:46:15)
+      at /workspace/test/ui-component/ui/shell.test.mjs:245:11
+      at async withAppBrowser (/workspace/test/fixtures/ui/playwright-session.mjs:32:5)
+      at async TestContext.<anonymous> (/workspace/test/ui-component/ui/shell.test.mjs:243:3)
+
+test at test/ui-component/ui/shell.test.mjs:281:1
+✖ UH-08 (415.688541ms)
+  AssertionError [ERR_ASSERTION]: посторонний ресурс недоступен http://127.0.0.1:35009/src/engine/index.js: HTTP 200
+      at file:///workspace/test/ui-component/ui/shell.test.mjs:299:16
+      at async withAppBrowser (file:///workspace/test/fixtures/ui/playwright-session.mjs:32:5)
+      at async TestContext.<anonymous> (file:///workspace/test/ui-component/ui/shell.test.mjs:282:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/ui-component/ui/shell.test.mjs:315:1
+✖ UH-09 (84.178792ms)
+  page.evaluate: TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:41969/src/ui/index.js
+      at bootShell (/workspace/test/fixtures/ui/playwright-session.mjs:46:15)
+      at /workspace/test/ui-component/ui/shell.test.mjs:318:11
+      at async withAppBrowser (/workspace/test/fixtures/ui/playwright-session.mjs:32:5)
+      at async TestContext.<anonymous> (/workspace/test/ui-component/ui/shell.test.mjs:316:3)
+упало тест-кейсов: 9
+cases exit=1
+Sat Dec 26 21:33:19 UTC 2026
+----- regression -----
+Sat Dec 26 21:33:19 UTC 2026
+✔ smoke-модуль возвращает маркер (0.501708ms)
+✔ статические страницы не требуют Node, Playwright и прикладного сервера (5.462708ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 32.532625
+✔ headless Chromium исполняет ES-модуль и открывает статическую библиотеку (334.450791ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 502.860501
+regression exit=0
+Sat Dec 26 21:33:20 UTC 2026
+----- architecture -----
+Sat Dec 26 21:33:20 UTC 2026
+✔ продуктовый архитектурный граф отсутствует — NOT_APPLICABLE (1.306458ms)
+✔ ARC-01.02 — Widget→Workspace, транзитивный реэкспорт, запрещённый и разрешённый import() (3.017792ms)
+✔ TC-07 — продуктовый граф без политики V2 даёт FAIL (0.864209ms)
+✔ TC-08 — снятый режим pilot даёт отказ без чтения удалённых страниц (0.140167ms)
+✔ TC-09 — overlayFiles обнаруживает запрещённую зависимость в корректном образце (0.932625ms)
+✔ ARC-01.03 — цикл импортов на изолированном образце (0.382458ms)
+✔ CA-01 (10.837291ms)
+✔ CA-02 (3.679875ms)
+✔ CA-03 (1.926666ms)
+✔ CA-04 (1.421958ms)
+✖ UG-01 (3.91725ms)
+ℹ UG-01 контроль маршрутизации: глобальный обработчик
+ℹ UG-01 контроль маршрутизации: переставленные получатели
+ℹ tests 11
+ℹ suites 0
+ℹ pass 10
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 77.625917
+
+✖ failing tests:
+
+test at test/unit/architecture.test.mjs:372:1
+✖ UG-01 (3.91725ms)
+  AssertionError [ERR_ASSERTION]: UG-01: отсутствует src/ui/index.js — обход реальных модулей и проверка обработчиков невозможны
+      at TestContext.<anonymous> (file:///workspace/test/unit/architecture.test.mjs:415:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+упало тест-кейсов: 1
+architecture exit=1
+Sat Dec 26 21:33:20 UTC 2026
+----- registry -----
+Sat Dec 26 21:33:20 UTC 2026
+RUN-F4 child journal
+test/unit/architecture.test.mjs	продуктовый архитектурный граф отсутствует — NOT_APPLICABLE	pass
+test/unit/architecture.test.mjs	ARC-01.02 — Widget→Workspace, транзитивный реэкспорт, запрещённый и разрешённый import()	pass
+test/unit/architecture.test.mjs	TC-07 — продуктовый граф без политики V2 даёт FAIL	pass
+test/unit/architecture.test.mjs	TC-08 — снятый режим pilot даёт отказ без чтения удалённых страниц	pass
+test/unit/architecture.test.mjs	TC-09 — overlayFiles обнаруживает запрещённую зависимость в корректном образце	pass
+test/unit/architecture.test.mjs	ARC-01.03 — цикл импортов на изолированном образце	pass
+test/unit/architecture.test.mjs	CA-01	pass
+test/unit/architecture.test.mjs	CA-02	pass
+test/unit/architecture.test.mjs	CA-03	pass
+test/unit/architecture.test.mjs	CA-04	pass
+test/unit/architecture.test.mjs	UG-01	fail
+test/unit/smoke.test.mjs	smoke-модуль возвращает маркер	pass
+test/unit/smoke.test.mjs	статические страницы не требуют Node, Playwright и прикладного сервера	pass
+test/unit/architecture.test.mjs	UG-01	fail
+ℹ tests 13
+ℹ pass 12
+ℹ fail 1
+✖ RUN-F4 — полный набор без фикстур (156.765083ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 204.248459
+
+✖ failing tests:
+
+test at test/integration/runner-acceptance.test.mjs:185:1
+✖ RUN-F4 — полный набор без фикстур (156.765083ms)
+  AssertionError [ERR_ASSERTION]: ✔ продуктовый архитектурный граф отсутствует — NOT_APPLICABLE (1.258792ms)
+  ✔ ARC-01.02 — Widget→Workspace, транзитивный реэкспорт, запрещённый и разрешённый import() (2.636916ms)
+  ✔ TC-07 — продуктовый граф без политики V2 даёт FAIL (0.735916ms)
+  ✔ TC-08 — снятый режим pilot даёт отказ без чтения удалённых страниц (0.113458ms)
+  ✔ TC-09 — overlayFiles обнаруживает запрещённую зависимость в корректном образце (0.879083ms)
+  ✔ ARC-01.03 — цикл импортов на изолированном образце (0.704167ms)
+  ✔ CA-01 (11.537875ms)
+  ✔ CA-02 (3.533667ms)
+  ✔ CA-03 (1.931708ms)
+  ✔ CA-04 (1.4915ms)
+  ✖ UG-01 (4.062292ms)
+  ℹ UG-01 контроль маршрутизации: глобальный обработчик
+  ℹ UG-01 контроль маршрутизации: переставленные получатели
+  ✔ smoke-модуль возвращает маркер (0.491333ms)
+  ✔ статические страницы не требуют Node, Playwright и прикладного сервера (4.437875ms)
+  ℹ tests 13
+  ℹ suites 0
+  ℹ pass 12
+  ℹ fail 1
+  ℹ cancelled 0
+  ℹ skipped 0
+  ℹ todo 0
+  ℹ duration_ms 110.728001
+  
+  ✖ failing tests:
+  
+  test at test/unit/architecture.test.mjs:372:1
+  ✖ UG-01 (4.062292ms)
+    AssertionError [ERR_ASSERTION]: UG-01: отсутствует src/ui/index.js — обход реальных модулей и проверка обработчиков невозможны
+        at TestContext.<anonymous> (file:///workspace/test/unit/architecture.test.mjs:415:10)
+        at Test.runInAsyncScope (node:async_hooks:214:14)
+        at Test.run (node:internal/test_runner/test:1047:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+        at Test.postRun (node:internal/test_runner/test:1173:19)
+        at Test.run (node:internal/test_runner/test:1101:12)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+      generatedMessage: false,
+      code: 'ERR_ASSERTION',
+      actual: false,
+      expected: true,
+      operator: '==',
+      diff: 'simple'
+    }
+  
+  упало тест-кейсов: 1
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///workspace/test/integration/runner-acceptance.test.mjs:333:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.start (node:internal/test_runner/test:944:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+упало тест-кейсов: 1
+registry exit=1
+Sat Dec 26 21:33:20 UTC 2026
+exit 0

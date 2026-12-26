@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Стенд оболочки</title>
+  <link rel="stylesheet" href="/ui/styles/tokens.css">
+  <link rel="stylesheet" href="/ui/styles/components.css">
+</head>
+<body>
+  <div id="host-a"></div>
+  <div id="host-b"></div>
+  <pre id="journal" aria-live="off"></pre>
+  <script type="module">
+    import * as stand from "/test/fixtures/ui/shell-stand.mjs";
+    window.__flShellStand = stand;
+  </script>
+</body>
+</html>
