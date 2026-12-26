@@ -1,0 +1,39 @@
+$ docker run --rm --init --network none --shm-size=768m --label f-logic.run=0035-0001-0100-prep-08-project-input -i --user "$(id -u):$(id -g)" -e HOME=/tmp -e npm_config_cache=/tmp/npm-cache -e F_LOGIC_DEV_PACKAGE=/opt/f-logic-dev/package.json --tmpfs /workspace:rw,exec,nosuid,mode=1777,size=512m -v "$PWD/.cursor/tasks/0035-epic-_-analyzer/0001-task-_-configuration/media/0100/preparation/test:/preparation/test:ro" -v "$PWD/.cursor/tasks/0034-epic-_-project/0001-task-_-document/media/0200/preparation/src:/project-input/src:ro" -w /workspace f-logic-dev:1.56.1 timeout --verbose --kill-after=10s 7500s sh -ec 'tar -xf -
+cp test/fixtures/runner-acceptance/expected-cleaned-suite.mjs /tmp/base-list.mjs
+cp -R /preparation/test/. /workspace/test/
+cp -R /project-input/src/. /workspace/src/
+sha256sum src/project/*.js
+echo "8e6bc5e39936fc4b20150951fee6134fba38067e, node $(node --version), host $(hostname)"
+date -u
+sha256sum test/contract/analyzer/configuration.test.mjs test/fixtures/analyzer/baseline.mjs test/fixtures/analyzer/expectations.mjs test/fixtures/analyzer/helpers.mjs test/fixtures/runner-acceptance/expected-cleaned-suite.mjs test/unit/architecture.test.mjs
+set +e
+echo "----- test-controls-Project -----"
+date -u
+timeout --verbose --kill-after=10s 180s node dev/commands.mjs test:select --file test/contract/analyzer/configuration.test.mjs --name AC-00 2>&1
+echo "test-controls-Project exit=$?"
+date -u' < <(git archive 8e6bc5e39936fc4b20150951fee6134fba38067e src dev test index.html ui data/signal-catalog/2.1.24)
+f72afb1f8c16a889d6eb9127db1022a1fee1798161c7604c81a9edaf34914690  src/project/document.js
+42773e831640eca5fcfdfc5977402ce8d2f1ffdf7365570b704154ee874f9dea  src/project/index.js
+8e6bc5e39936fc4b20150951fee6134fba38067e, node v22.20.0, host dcd2aae8d80f
+Sat Dec 26 22:11:37 UTC 2026
+cab68aec4216bcbf7d6e272296aaf2d77458fc75a047848ecf416d8d67414785  test/contract/analyzer/configuration.test.mjs
+7a7fb58592aacfebd9917ae1b162b4d610c43ea3ebc38498c11f0756c2c98fdf  test/fixtures/analyzer/baseline.mjs
+e100b258e50e60843ce935573ba355728e588de81e4db8cd0f991147fa8bd678  test/fixtures/analyzer/expectations.mjs
+61776365664d3cdad44b9f779da6c4e948ce6bc984482cbb723fd7a633a702d7  test/fixtures/analyzer/helpers.mjs
+fe351407c5603b3a3e5fc4a46732667eab8d545245c1ec96d931aca53c69e4d4  test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+5838f6df953d9bb5131894ec64404dd5ef3608913e7d9495fc5595ae5bb49702  test/unit/architecture.test.mjs
+----- test-controls-Project -----
+Sat Dec 26 22:11:37 UTC 2026
+✔ AC-00 (155.676917ms)
+ℹ Контрпример выявлен — AC-00
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 227.572792
+test-controls-Project exit=0
+Sat Dec 26 22:11:37 UTC 2026
+exit 0

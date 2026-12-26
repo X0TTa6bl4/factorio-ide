@@ -1,0 +1,40 @@
+{
+  "id": "0035/0001/0100",
+  "stage": "tests",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [
+    "T-01",
+    "T-02",
+    "T-03",
+    "T-04",
+    "T-05",
+    "T-06",
+    "T-07",
+    "T-08",
+    "T-09"
+  ],
+  "summary": "Проверяю журналы 07 и 08 и передаю доступную часть TESTS новому независимому Grok 4.7 High. Правок, прогонов и официального PASS не будет.**PASS** по качеству доступной части STRICT TESTS `0035/0001/0100`. Официальный TESTS PASS не присвоен.\n\nИсполнитель: Grok 4.7 High, `59bae3d8-8307-4233-9bde-6cb4123e8d76`.  \nНезависимый ревьюер: Grok 4.7 High, новый чат `326c3c33-6470-4b1d-9cbb-b969145a716d`.  \nРевью 4 из 6, попытка исполнителя 4/6. Исправления не поручались.\n\n`officialTestsPass`: false. Обязательные входы на основной версии ещё не приняты. Полный официальный GREEN до подготовки следующей реализации не требуется.\n\n## open\n\nBLOCKED реальных входов. Это не отказ качества доступной подготовки:\n\n- На базе `8e6bc5e3` нет принятого `src/project`. Журнал 07: AC-00…AC-12 дают явный RED `createProject отсутствует`, skip 0, todo 0.\n- Нет `src/analyzer`. После Project кейсы AC-01…AC-12 всё ещё ждут настоящий Analyzer. AC-00 Analyzer не требует.\n- `apply` появляется в 0034/0002. Допуск 0035/0001 — принятый 0034/0003. У изолированного 0034/0001 метода `apply` нет.\n- На базе нет `test/module/project/document.test.mjs`, `test/module/project/text.test.mjs`, `test/contract/project/tree.test.mjs`.\n- До 0300 отсутствие политики Analyzer даёт ожидаемый RED `AA-01`.\n- Полный `regression` из задания на этой базе не исполнен.\n- Журнал 08 прогнал только AC-00 с изолированным Project 0034/0001/0200. Модули на основной версии не приняты.\n\nОткрытых обязательных дефектов имеющихся тестов нет.\n\n## resolved\n\n- T-01\n- T-02\n- T-03\n- T-04\n- T-05\n- T-06\n- T-07\n- T-08\n- T-09\n\n## defects\n\nНет.\n\n## Сводка\n\nСамостоятельно sha256 ревьюер вычислить не смог. Напечатанные в журналах 07 и 08 хеши шести тестовых входов совпадают с переданным списком: `cab68aec…` configuration, `7a7fb585…` baseline, `e100b258…` expectations, `61776365…` helpers, `fe351407…` RUN-F4, `5838f6df…` architecture. Относительно review-03 изменились `configuration.test.mjs` и `helpers.mjs`. Хеши самих журналов 01…08 в логах не печатаются и независимо не подтверждены. Журнал 08 печатает тот же изолированный Project, что 04 и 06.\n\nЖурнал 07, база без Project: host `4ab8b0acb67e`, Node v22.20.0, 26 декабря 2026, 22:10 UTC. Внешний docker `exit 0` не означает GREEN. Omission RUN-F4 — fail 1, exit 1. AC-00 — fail после «Контрпример выявлен — AC-00»; стек доходит до `openBaselineProject` / `createProject отсутствует` уже после `runCatalogWaterBarrelControl`. Cases — 13 имён, pass 0, fail 13, skip 0, todo 0, exit 1. Partial-regression — 115 pass, exit 0. Architecture — AA-01 fail, exit 1. Registry — fail из-за AA-01, exit 1. Журналы 01…06 исторические.\n\nЖурнал 08, те же хеши тестов плюс настоящий изолированный Project 0034/0001/0200: host `dcd2aae8d80f`, 22:11 UTC. По журналу: `✔ AC-00`, tests 1, pass 1, fail 0, skip 0, todo 0, `test-controls-Project exit=0`. Контроль AC-00 выполнен повторно и прошёл без Analyzer. Cases в этом журнале не запускались.\n\nT-09 закрыт: AC-00 вызывает настоящий `getByKey` для обеих форм `waterBarrel` и независимо сверяет ключ, type, name, различие каналов, ID и подписи 0028. T-01…T-08 сохранены. По Q63 диапазоны Source на месте. Bank — `Constant Bank(...,sections:[...])` с `0.5`. В файле 13 имён, skip/todo нет.\n\nОстанавливаюсь до вашего сигнала.",
+  "executor": "59bae3d8-8307-4233-9bde-6cb4123e8d76",
+  "reviewer": "326c3c33-6470-4b1d-9cbb-b969145a716d",
+  "model": "grok-4.7-high",
+  "orchestrator": "e2b72039-7bd8-4737-86b8-1782a49d3d3d",
+  "scope": "Изолированная подготовка 0100 и тестов 0001 до общей интеграции. Результат относится только к доступной части. Полная приёмка после подключения реальных зависимостей и повторного прогона, в том числе test-controls",
+  "base": "8e6bc5e39936fc4b20150951fee6134fba38067e",
+  "inputs": [
+    "c1cb55b1222169642c761d2bfad0192fb42d8e4175aa6511b67af96408f0b86c  logs/01-tests.log",
+    "c92ce14b1ae906e7b8cfedcfccfcd3ab2e7725a6b84b7e265febe2473ef9d8ee  logs/02-tests.log",
+    "da0eddcc68162fed2d87bc0389d1fc7eae996f42e15c6b615b366925f195b017  logs/03-tests.log",
+    "7c21a457351a3371a584e5250711f5860e98a57af4454842da1d0903c90fe4d2  logs/04-project-input.log",
+    "535786f942903ef5d5c37a722dd13bfa2f28d229fc2480e29c0cb2d30036c35f  logs/05-tests.log",
+    "c11aeec4816f6b372659799b47bcb592d1731e724ae61e75cbfa157786bd634f  logs/06-project-input.log",
+    "1d2b67002c0a9e95252e9e98ca483e21b4d49ffd164497cc0e786010223a113d  logs/07-tests.log",
+    "0ba5dcbf26f058ba02c37db66f8ba635837304cdcf007d975293cb6e38129e73  logs/08-project-input.log",
+    "cab68aec4216bcbf7d6e272296aaf2d77458fc75a047848ecf416d8d67414785  test/contract/analyzer/configuration.test.mjs",
+    "7a7fb58592aacfebd9917ae1b162b4d610c43ea3ebc38498c11f0756c2c98fdf  test/fixtures/analyzer/baseline.mjs",
+    "e100b258e50e60843ce935573ba355728e588de81e4db8cd0f991147fa8bd678  test/fixtures/analyzer/expectations.mjs",
+    "61776365664d3cdad44b9f779da6c4e948ce6bc984482cbb723fd7a633a702d7  test/fixtures/analyzer/helpers.mjs",
+    "fe351407c5603b3a3e5fc4a46732667eab8d545245c1ec96d931aca53c69e4d4  test/fixtures/runner-acceptance/expected-cleaned-suite.mjs",
+    "5838f6df953d9bb5131894ec64404dd5ef3608913e7d9495fc5595ae5bb49702  test/unit/architecture.test.mjs"
+  ]
+}

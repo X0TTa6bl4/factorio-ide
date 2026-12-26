@@ -1,0 +1,663 @@
+$ docker run --rm --init --network none --shm-size=768m --label f-logic.run=0035-0001-0100-prep-05-tests -i --user "$(id -u):$(id -g)" -e HOME=/tmp -e npm_config_cache=/tmp/npm-cache -e F_LOGIC_DEV_PACKAGE=/opt/f-logic-dev/package.json --tmpfs /workspace:rw,exec,nosuid,mode=1777,size=512m -v "$PWD/.cursor/tasks/0035-epic-_-analyzer/0001-task-_-configuration/media/0100/preparation/test:/preparation/test:ro" -w /workspace f-logic-dev:1.56.1 timeout --verbose --kill-after=10s 7500s sh -ec 'tar -xf -
+cp test/fixtures/runner-acceptance/expected-cleaned-suite.mjs /tmp/base-list.mjs
+cp -R /preparation/test/. /workspace/test/
+echo "8e6bc5e39936fc4b20150951fee6134fba38067e, node $(node --version), host $(hostname)"
+date -u
+sha256sum test/contract/analyzer/configuration.test.mjs test/fixtures/analyzer/baseline.mjs test/fixtures/analyzer/expectations.mjs test/fixtures/analyzer/helpers.mjs test/fixtures/runner-acceptance/expected-cleaned-suite.mjs test/unit/architecture.test.mjs
+echo "Unavailable regression paths on 8e6bc5e3: test/module/project/document.test.mjs test/module/project/text.test.mjs test/contract/project/tree.test.mjs"
+cp /tmp/base-list.mjs test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+echo "----- omission -----"
+set +e
+timeout --verbose --kill-after=10s 600s node dev/commands.mjs test:select --file test/integration/runner-acceptance.test.mjs --name "RUN-F4 — полный набор без фикстур" 2>&1
+echo "omission exit=$?"
+set -e
+cp /preparation/test/fixtures/runner-acceptance/expected-cleaned-suite.mjs test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+sha256sum test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+set +e
+echo "----- test-controls -----"
+date -u
+timeout --verbose --kill-after=10s 180s node dev/commands.mjs test:select --file test/contract/analyzer/configuration.test.mjs --name AC-00 2>&1
+echo "test-controls exit=$?"
+date -u
+echo "----- cases -----"
+date -u
+timeout --verbose --kill-after=10s 180s node dev/commands.mjs test:select --file test/contract/analyzer/configuration.test.mjs 2>&1
+echo "cases exit=$?"
+date -u
+echo "----- partial-regression -----"
+date -u
+timeout --verbose --kill-after=10s 600s node dev/commands.mjs test:select --file test/module/catalog/profile.test.mjs --file test/module/catalog/channels.test.mjs --file test/contract/catalog/search.test.mjs --file test/module/engine/circuit.test.mjs --file test/module/engine/networks.test.mjs --file test/contract/engine/simulation.test.mjs --file test/contract/engine/constant.test.mjs --file test/contract/engine/arithmetic.test.mjs --file test/contract/engine/decider.test.mjs --file test/contract/engine/selector.test.mjs --file test/contract/engine/random-time.test.mjs 2>&1
+echo "partial-regression exit=$?"
+date -u
+echo "----- architecture -----"
+date -u
+timeout --verbose --kill-after=10s 180s node dev/commands.mjs test:select --file test/unit/architecture.test.mjs 2>&1
+echo "architecture exit=$?"
+date -u
+echo "----- registry -----"
+date -u
+timeout --verbose --kill-after=10s 600s node dev/commands.mjs test:select --file test/integration/runner-acceptance.test.mjs --name "RUN-F4 — полный набор без фикстур" 2>&1
+echo "registry exit=$?"
+date -u' < <(git archive 8e6bc5e39936fc4b20150951fee6134fba38067e src dev test index.html ui data/signal-catalog/2.1.24)
+8e6bc5e39936fc4b20150951fee6134fba38067e, node v22.20.0, host 19d6b00fc4b2
+Sat Dec 26 22:02:20 UTC 2026
+e7e8f712ad9c3ed64824cf8f6059a1eaab4f607ca7e46a3dd23956c529568256  test/contract/analyzer/configuration.test.mjs
+7a7fb58592aacfebd9917ae1b162b4d610c43ea3ebc38498c11f0756c2c98fdf  test/fixtures/analyzer/baseline.mjs
+e100b258e50e60843ce935573ba355728e588de81e4db8cd0f991147fa8bd678  test/fixtures/analyzer/expectations.mjs
+8d8a137786465a815a58264f200a0c2e046c0bfdae0445de6041cd5b4ed49f62  test/fixtures/analyzer/helpers.mjs
+fe351407c5603b3a3e5fc4a46732667eab8d545245c1ec96d931aca53c69e4d4  test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+5838f6df953d9bb5131894ec64404dd5ef3608913e7d9495fc5595ae5bb49702  test/unit/architecture.test.mjs
+Unavailable regression paths on 8e6bc5e3: test/module/project/document.test.mjs test/module/project/text.test.mjs test/contract/project/tree.test.mjs
+----- omission -----
+✖ RUN-F4 — полный набор без фикстур (11.601708ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 86.212458
+
+✖ failing tests:
+
+test at test/integration/runner-acceptance.test.mjs:185:1
+✖ RUN-F4 — полный набор без фикстур (11.601708ms)
+  AssertionError [ERR_ASSERTION]: обнаруженный состав совпадает с независимым перечнем
+  + actual - expected
+  
+    [
+      'test/browser/smoke.test.mjs',
+  +   'test/contract/analyzer/configuration.test.mjs',
+      'test/contract/catalog/search.test.mjs',
+      'test/contract/engine/arithmetic.test.mjs',
+      'test/contract/engine/constant.test.mjs',
+      'test/contract/engine/decider.test.mjs',
+      'test/contract/engine/random-time.test.mjs',
+  
+      at TestContext.<anonymous> (file:///workspace/test/integration/runner-acceptance.test.mjs:207:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.start (node:internal/test_runner/test:944:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'test/browser/smoke.test.mjs', 'test/contract/analyzer/configuration.test.mjs', 'test/contract/catalog/search.test.mjs', 'test/contract/engine/arithmetic.test.mjs', 'test/contract/engine/constant.test.mjs', 'test/contract/engine/decider.test.mjs', 'test/contract/engine/random-time.test.mjs', 'test/contract/engine/selector.test.mjs', 'test/contract/engine/simulation.test.mjs', 'test/integration/runner-acceptance.test.mjs', 'test/integration/runner-browser.test.mjs', 'test/integration/runner-cli.test.mjs', 'test/module/catalog/channels.test.mjs', 'test/module/catalog/profile.test.mjs', 'test/module/engine/circuit.test.mjs', 'test/module/engine/networks.test.mjs', 'test/unit/architecture.test.mjs', 'test/unit/coverage-sample.test.mjs', 'test/unit/editor/editor-line-viewport.test.mjs', 'test/unit/editor/visible-viewport.test.mjs', 'test/unit/runner-execution.test.mjs', 'test/unit/runner-selection.test.mjs', 'test/unit/server.test.mjs', 'test/unit/signal-catalog/chooser-review.test.mjs', 'test/unit/signal-catalog/contract.test.mjs', 'test/unit/signal-catalog/errors.test.mjs', 'test/unit/signal-catalog/format.test.mjs', 'test/unit/signal-catalog/runtime-evidence.test.mjs', 'test/unit/signal-catalog/snapshot.test.mjs', 'test/unit/smoke.test.mjs', 'test/unit/test-plan.test.mjs', 'test/unit/test-select.test.mjs' ],
+    expected: [ 'test/browser/smoke.test.mjs', 'test/contract/catalog/search.test.mjs', 'test/contract/engine/arithmetic.test.mjs', 'test/contract/engine/constant.test.mjs', 'test/contract/engine/decider.test.mjs', 'test/contract/engine/random-time.test.mjs', 'test/contract/engine/selector.test.mjs', 'test/contract/engine/simulation.test.mjs', 'test/integration/runner-acceptance.test.mjs', 'test/integration/runner-browser.test.mjs', 'test/integration/runner-cli.test.mjs', 'test/module/catalog/channels.test.mjs', 'test/module/catalog/profile.test.mjs', 'test/module/engine/circuit.test.mjs', 'test/module/engine/networks.test.mjs', 'test/unit/architecture.test.mjs', 'test/unit/coverage-sample.test.mjs', 'test/unit/editor/editor-line-viewport.test.mjs', 'test/unit/editor/visible-viewport.test.mjs', 'test/unit/runner-execution.test.mjs', 'test/unit/runner-selection.test.mjs', 'test/unit/server.test.mjs', 'test/unit/signal-catalog/chooser-review.test.mjs', 'test/unit/signal-catalog/contract.test.mjs', 'test/unit/signal-catalog/errors.test.mjs', 'test/unit/signal-catalog/format.test.mjs', 'test/unit/signal-catalog/runtime-evidence.test.mjs', 'test/unit/signal-catalog/snapshot.test.mjs', 'test/unit/smoke.test.mjs', 'test/unit/test-plan.test.mjs', 'test/unit/test-select.test.mjs' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+упало тест-кейсов: 1
+omission exit=1
+fe351407c5603b3a3e5fc4a46732667eab8d545245c1ec96d931aca53c69e4d4  test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+----- test-controls -----
+Sat Dec 26 22:02:20 UTC 2026
+✖ AC-00 (209.653792ms)
+ℹ Контрпример выявлен — AC-00
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 273.995167
+
+✖ failing tests:
+
+test at test/contract/analyzer/configuration.test.mjs:57:1
+✖ AC-00 (209.653792ms)
+  AssertionError [ERR_ASSERTION]: createProject отсутствует — AC-00
+      at loadCreateProject (file:///workspace/test/fixtures/analyzer/helpers.mjs:89:10)
+      at openBaselineProject (file:///workspace/test/fixtures/analyzer/helpers.mjs:189:31)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/analyzer/configuration.test.mjs:66:17)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+упало тест-кейсов: 1
+test-controls exit=1
+Sat Dec 26 22:02:21 UTC 2026
+----- cases -----
+Sat Dec 26 22:02:21 UTC 2026
+✖ AC-00 (147.303083ms)
+ℹ Контрпример выявлен — AC-00
+✖ AC-01 (60.127334ms)
+ℹ Контрпример выявлен — AC-01
+✖ AC-02 (59.468083ms)
+ℹ Контрпример выявлен — AC-02 anl007
+✖ AC-03 (47.112041ms)
+ℹ Контрпример выявлен — AC-03 missing comma
+✖ AC-04 (47.139292ms)
+ℹ Контрпример выявлен — AC-04 const k
+✖ AC-05 (45.885417ms)
+ℹ Контрпример выявлен — AC-05 skip source
+✖ AC-06 (43.545333ms)
+ℹ Контрпример выявлен — AC-06 item bare
+✖ AC-07 (43.850042ms)
+ℹ Контрпример выявлен — AC-07 base
+✖ AC-08 (52.110375ms)
+ℹ Контрпример выявлен — AC-08 base normal
+✖ AC-09 (44.606708ms)
+ℹ Контрпример выявлен — AC-09 -2147483648
+✖ AC-10 (45.428542ms)
+ℹ Контрпример выявлен — AC-10
+✖ AC-11 (44.263167ms)
+ℹ Контрпример выявлен — AC-11
+✖ AC-12 (45.062ms)
+ℹ Контрпример выявлен — AC-12 ADD
+ℹ tests 13
+ℹ suites 0
+ℹ pass 0
+ℹ fail 13
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 792.764167
+
+✖ failing tests:
+
+test at test/contract/analyzer/configuration.test.mjs:57:1
+✖ AC-00 (147.303083ms)
+  AssertionError [ERR_ASSERTION]: createProject отсутствует — AC-00
+      at loadCreateProject (file:///workspace/test/fixtures/analyzer/helpers.mjs:89:10)
+      at openBaselineProject (file:///workspace/test/fixtures/analyzer/helpers.mjs:189:31)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/analyzer/configuration.test.mjs:66:17)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/contract/analyzer/configuration.test.mjs:91:1
+✖ AC-01 (60.127334ms)
+  AssertionError [ERR_ASSERTION]: createProject отсутствует — AC-01
+      at loadCreateProject (file:///workspace/test/fixtures/analyzer/helpers.mjs:89:10)
+      at openBaselineProject (file:///workspace/test/fixtures/analyzer/helpers.mjs:189:31)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/analyzer/configuration.test.mjs:92:17)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/contract/analyzer/configuration.test.mjs:120:1
+✖ AC-02 (59.468083ms)
+  AssertionError [ERR_ASSERTION]: createProject отсутствует — AC-02 anl007
+      at loadCreateProject (file:///workspace/test/fixtures/analyzer/helpers.mjs:89:10)
+      at openBaselineProject (file:///workspace/test/fixtures/analyzer/helpers.mjs:189:31)
+      at async analyzeVariantFromBaseline (file:///workspace/test/fixtures/analyzer/helpers.mjs:277:17)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/analyzer/configuration.test.mjs:121:15)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/contract/analyzer/configuration.test.mjs:151:1
+✖ AC-03 (47.112041ms)
+  AssertionError [ERR_ASSERTION]: createProject отсутствует — AC-03 missing comma
+      at loadCreateProject (file:///workspace/test/fixtures/analyzer/helpers.mjs:89:10)
+      at openBaselineProject (file:///workspace/test/fixtures/analyzer/helpers.mjs:189:31)
+      at async analyzeVariantFromBaseline (file:///workspace/test/fixtures/analyzer/helpers.mjs:277:17)
+      at async assertInvalidVariantThenRestore (file:///workspace/test/fixtures/analyzer/helpers.mjs:388:17)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/analyzer/configuration.test.mjs:193:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/contract/analyzer/configuration.test.mjs:205:1
+✖ AC-04 (47.139292ms)
+  AssertionError [ERR_ASSERTION]: createProject отсутствует — AC-04 const k
+      at loadCreateProject (file:///workspace/test/fixtures/analyzer/helpers.mjs:89:10)
+      at openBaselineProject (file:///workspace/test/fixtures/analyzer/helpers.mjs:189:31)
+      at async analyzeVariantFromBaseline (file:///workspace/test/fixtures/analyzer/helpers.mjs:277:17)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/analyzer/configuration.test.mjs:213:16)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/contract/analyzer/configuration.test.mjs:269:1
+✖ AC-05 (45.885417ms)
+  AssertionError [ERR_ASSERTION]: createProject отсутствует — AC-05 skip source
+      at loadCreateProject (file:///workspace/test/fixtures/analyzer/helpers.mjs:89:10)
+      at openBaselineProject (file:///workspace/test/fixtures/analyzer/helpers.mjs:189:31)
+      at async analyzeVariantFromBaseline (file:///workspace/test/fixtures/analyzer/helpers.mjs:277:17)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/analyzer/configuration.test.mjs:276:19)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/contract/analyzer/configuration.test.mjs:335:1
+✖ AC-06 (43.545333ms)
+  AssertionError [ERR_ASSERTION]: createProject отсутствует — AC-06 item bare
+      at loadCreateProject (file:///workspace/test/fixtures/analyzer/helpers.mjs:89:10)
+      at openBaselineProject (file:///workspace/test/fixtures/analyzer/helpers.mjs:189:31)
+      at async analyzeVariantFromBaseline (file:///workspace/test/fixtures/analyzer/helpers.mjs:277:17)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/analyzer/configuration.test.mjs:346:19)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/contract/analyzer/configuration.test.mjs:390:1
+✖ AC-07 (43.850042ms)
+  AssertionError [ERR_ASSERTION]: createProject отсутствует — AC-07 base
+      at loadCreateProject (file:///workspace/test/fixtures/analyzer/helpers.mjs:89:10)
+      at openBaselineProject (file:///workspace/test/fixtures/analyzer/helpers.mjs:189:31)
+      at async analyzeVariantFromBaseline (file:///workspace/test/fixtures/analyzer/helpers.mjs:277:17)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/analyzer/configuration.test.mjs:398:21)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/contract/analyzer/configuration.test.mjs:460:1
+✖ AC-08 (52.110375ms)
+  AssertionError [ERR_ASSERTION]: createProject отсутствует — AC-08 base normal
+      at loadCreateProject (file:///workspace/test/fixtures/analyzer/helpers.mjs:89:10)
+      at openBaselineProject (file:///workspace/test/fixtures/analyzer/helpers.mjs:189:31)
+      at async analyzeVariantFromBaseline (file:///workspace/test/fixtures/analyzer/helpers.mjs:277:17)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/analyzer/configuration.test.mjs:465:21)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/contract/analyzer/configuration.test.mjs:528:1
+✖ AC-09 (44.606708ms)
+  AssertionError [ERR_ASSERTION]: createProject отсутствует — AC-09 -2147483648
+      at loadCreateProject (file:///workspace/test/fixtures/analyzer/helpers.mjs:89:10)
+      at openBaselineProject (file:///workspace/test/fixtures/analyzer/helpers.mjs:189:31)
+      at async analyzeVariantFromBaseline (file:///workspace/test/fixtures/analyzer/helpers.mjs:277:17)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/analyzer/configuration.test.mjs:534:24)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/contract/analyzer/configuration.test.mjs:583:1
+✖ AC-10 (45.428542ms)
+  AssertionError [ERR_ASSERTION]: createProject отсутствует — AC-10
+      at loadCreateProject (file:///workspace/test/fixtures/analyzer/helpers.mjs:89:10)
+      at openBaselineProject (file:///workspace/test/fixtures/analyzer/helpers.mjs:189:31)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/analyzer/configuration.test.mjs:584:17)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/contract/analyzer/configuration.test.mjs:621:1
+✖ AC-11 (44.263167ms)
+  AssertionError [ERR_ASSERTION]: createProject отсутствует — AC-11
+      at loadCreateProject (file:///workspace/test/fixtures/analyzer/helpers.mjs:89:10)
+      at openBaselineProject (file:///workspace/test/fixtures/analyzer/helpers.mjs:189:31)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/analyzer/configuration.test.mjs:622:17)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/contract/analyzer/configuration.test.mjs:695:1
+✖ AC-12 (45.062ms)
+  AssertionError [ERR_ASSERTION]: createProject отсутствует — AC-12 ADD
+      at loadCreateProject (file:///workspace/test/fixtures/analyzer/helpers.mjs:89:10)
+      at openBaselineProject (file:///workspace/test/fixtures/analyzer/helpers.mjs:189:31)
+      at async analyzeVariantFromBaseline (file:///workspace/test/fixtures/analyzer/helpers.mjs:277:17)
+      at async assertInvalidVariantThenRestore (file:///workspace/test/fixtures/analyzer/helpers.mjs:388:17)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/analyzer/configuration.test.mjs:696:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+упало тест-кейсов: 13
+cases exit=1
+Sat Dec 26 22:02:21 UTC 2026
+----- partial-regression -----
+Sat Dec 26 22:02:21 UTC 2026
+✔ CS-00 (39.313875ms)
+✔ CS-01 (185.672875ms)
+✔ CS-02 (48.482917ms)
+✔ CS-03 (272.056958ms)
+✔ CS-04 (64.703416ms)
+✔ CS-05 (91.3995ms)
+✔ CS-06 (45.890667ms)
+✔ CS-07 (247.609459ms)
+✔ CS-08 (277.626084ms)
+✔ CS-09 (50.313334ms)
+✔ CS-10 (47.931167ms)
+✔ KA-00 (45.39325ms)
+✔ KA-01 (38.622125ms)
+✔ KA-02 (45.688959ms)
+✔ KA-03 (35.337209ms)
+✔ KA-04 (35.483959ms)
+✔ KA-05 (30.890501ms)
+✔ KA-06 (35.07775ms)
+✔ KA-07 (43.39625ms)
+✔ KA-08 (65.388541ms)
+✔ KA-09 (37.942959ms)
+✔ KC-00 (44.645ms)
+✔ KC-01 (37.678916ms)
+✔ KC-02 (32.209125ms)
+✔ KC-03 (44.808125ms)
+✔ KC-04 (32.4925ms)
+✔ KC-05 (36.189917ms)
+✔ KC-06 (30.584459ms)
+✔ KC-07 (31.338916ms)
+✔ KC-08 (33.714458ms)
+✔ DC-00 (59.556625ms)
+✔ DC-01 (63.791626ms)
+✔ DC-02 (33.961833ms)
+✔ DC-03 (36.133667ms)
+✔ DC-04 (55.474ms)
+✔ DC-05 (36.631708ms)
+✔ DC-06 (42.912833ms)
+✔ DC-07 (32.408166ms)
+✔ DC-08 (52.196459ms)
+✔ KT-00 (48.634292ms)
+✔ KT-01 (41.075334ms)
+✔ KT-02 (38.094125ms)
+✔ KT-03 (33.730792ms)
+✔ KT-04 (36.24425ms)
+✔ KT-05 (40.605917ms)
+✔ KT-06 (31.51ms)
+✔ KT-07 (31.546ms)
+✔ KT-08 (32.628167ms)
+✔ KS-00 (46.612375ms)
+✔ KS-01 (45.508958ms)
+✔ KS-02 (36.919667ms)
+✔ KS-03 (32.845667ms)
+✔ KS-04 (92.130667ms)
+✔ KS-05 (41.590708ms)
+✔ KS-06 (69.289625ms)
+✔ KS-07 (70.917792ms)
+✔ KS-08 (51.3585ms)
+✔ KS-09 (87.793334ms)
+✔ KS-10 (76.229916ms)
+✔ ET-00 (43.975958ms)
+✔ ET-01 (92.702ms)
+✔ ET-02 (40.840834ms)
+✔ ET-03 (49.069291ms)
+✔ ET-04 (36.490375ms)
+✔ ET-05 (30.266375ms)
+✔ ET-06 (33.641875ms)
+✔ ET-07 (29.603125ms)
+✔ ET-08 (32.056875ms)
+✔ ET-09 (30.139333ms)
+✔ ET-10 (28.8995ms)
+✔ ET-11 (35.012584ms)
+✔ ET-12 (34.13975ms)
+✔ CC-00 (7.465667ms)
+✔ CC-01 (96.454333ms)
+✔ CC-02 (92.445833ms)
+✔ CC-03 (29.472041ms)
+✔ CC-04 (77.566833ms)
+✔ CC-05 (54.900916ms)
+✔ CC-06 (302.576167ms)
+✔ CC-07 (194.608959ms)
+✔ CC-08 (63.655833ms)
+✔ CP-00 (126.347541ms)
+✔ CP-01 (298.584292ms)
+✔ CP-02 (214.122417ms)
+✔ CP-03 (835.330876ms)
+✔ CP-04 (71.930041ms)
+✔ CP-05 (273.499958ms)
+✔ CP-06 (49.453542ms)
+✔ CP-07 (192.660917ms)
+✔ CP-08 (123.165583ms)
+✔ CP-09 (869.592751ms)
+✔ CP-10 (546.447167ms)
+✔ EC-00 (110.824833ms)
+✔ EC-01 (90.229541ms)
+✔ EC-02 (39.225542ms)
+✔ EC-03 (40.210583ms)
+✔ EC-04 (32.839916ms)
+✔ EC-05 (33.339833ms)
+✔ EC-06 (38.522083ms)
+✔ EC-07 (37.422917ms)
+✔ EC-08 (54.839917ms)
+✔ EC-09 (90.627625ms)
+✔ EC-10 (31.665125ms)
+✔ EC-11 (32.449208ms)
+✔ EC-12 (28.842041ms)
+✔ EN-00 (48.772375ms)
+✔ EN-01 (38.004667ms)
+✔ EN-02 (34.234459ms)
+✔ EN-03 (31.966083ms)
+✔ EN-04 (38.202584ms)
+✔ EN-05 (28.871167ms)
+✔ EN-06 (30.079042ms)
+✔ EN-07 (27.632833ms)
+✔ EN-08 (56.727333ms)
+✔ EN-09 (37.304042ms)
+ℹ tests 115
+ℹ suites 0
+ℹ pass 115
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10071.151213
+partial-regression exit=0
+Sat Dec 26 22:02:31 UTC 2026
+----- architecture -----
+Sat Dec 26 22:02:31 UTC 2026
+✔ продуктовый архитектурный граф отсутствует — NOT_APPLICABLE (1.977125ms)
+✔ ARC-01.02 — Widget→Workspace, транзитивный реэкспорт, запрещённый и разрешённый import() (3.174625ms)
+✔ TC-07 — продуктовый граф без политики V2 даёт FAIL (0.976916ms)
+✔ TC-08 — снятый режим pilot даёт отказ без чтения удалённых страниц (0.157084ms)
+✔ TC-09 — overlayFiles обнаруживает запрещённую зависимость в корректном образце (1.913708ms)
+✔ ARC-01.03 — цикл импортов на изолированном образце (0.509708ms)
+✔ CA-01 (11.765541ms)
+✔ CA-02 (3.63725ms)
+✔ CA-03 (2.122917ms)
+✔ CA-04 (1.859167ms)
+✖ AA-01 (2.64125ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 10
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 96.849542
+
+✖ failing tests:
+
+test at test/unit/architecture.test.mjs:389:1
+✖ AA-01 (2.64125ms)
+  AssertionError [ERR_ASSERTION]: продуктовый граф: политика V2 не определена для модулей вне src/catalog и src/engine (src/analyzer/configuration.js, src/analyzer/index.js)
+  
+  'FAIL' !== 'PASS'
+  
+      at assertAnalyzerSandboxPass (file:///workspace/test/unit/architecture.test.mjs:93:10)
+      at clean (file:///workspace/test/unit/architecture.test.mjs:396:5)
+      at TestContext.<anonymous> (file:///workspace/test/unit/architecture.test.mjs:399:3)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'FAIL',
+    expected: 'PASS',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+упало тест-кейсов: 1
+architecture exit=1
+Sat Dec 26 22:02:32 UTC 2026
+----- registry -----
+Sat Dec 26 22:02:32 UTC 2026
+RUN-F4 child journal
+test/unit/architecture.test.mjs	продуктовый архитектурный граф отсутствует — NOT_APPLICABLE	pass
+test/unit/architecture.test.mjs	ARC-01.02 — Widget→Workspace, транзитивный реэкспорт, запрещённый и разрешённый import()	pass
+test/unit/architecture.test.mjs	TC-07 — продуктовый граф без политики V2 даёт FAIL	pass
+test/unit/architecture.test.mjs	TC-08 — снятый режим pilot даёт отказ без чтения удалённых страниц	pass
+test/unit/architecture.test.mjs	TC-09 — overlayFiles обнаруживает запрещённую зависимость в корректном образце	pass
+test/unit/architecture.test.mjs	ARC-01.03 — цикл импортов на изолированном образце	pass
+test/unit/architecture.test.mjs	CA-01	pass
+test/unit/architecture.test.mjs	CA-02	pass
+test/unit/architecture.test.mjs	CA-03	pass
+test/unit/architecture.test.mjs	CA-04	pass
+test/unit/architecture.test.mjs	AA-01	fail
+test/unit/smoke.test.mjs	smoke-модуль возвращает маркер	pass
+test/unit/smoke.test.mjs	статические страницы не требуют Node, Playwright и прикладного сервера	pass
+test/unit/architecture.test.mjs	AA-01	fail
+ℹ tests 13
+ℹ pass 12
+ℹ fail 1
+✖ RUN-F4 — полный набор без фикстур (144.729542ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 193.652917
+
+✖ failing tests:
+
+test at test/integration/runner-acceptance.test.mjs:185:1
+✖ RUN-F4 — полный набор без фикстур (144.729542ms)
+  AssertionError [ERR_ASSERTION]: ✔ продуктовый архитектурный граф отсутствует — NOT_APPLICABLE (1.946875ms)
+  ✔ ARC-01.02 — Widget→Workspace, транзитивный реэкспорт, запрещённый и разрешённый import() (2.956917ms)
+  ✔ TC-07 — продуктовый граф без политики V2 даёт FAIL (0.80125ms)
+  ✔ TC-08 — снятый режим pilot даёт отказ без чтения удалённых страниц (0.137917ms)
+  ✔ TC-09 — overlayFiles обнаруживает запрещённую зависимость в корректном образце (2.234042ms)
+  ✔ ARC-01.03 — цикл импортов на изолированном образце (0.504792ms)
+  ✔ CA-01 (11.036916ms)
+  ✔ CA-02 (3.629292ms)
+  ✔ CA-03 (2.397458ms)
+  ✔ CA-04 (1.741709ms)
+  ✖ AA-01 (1.913542ms)
+  ✔ smoke-модуль возвращает маркер (0.496666ms)
+  ✔ статические страницы не требуют Node, Playwright и прикладного сервера (5.064709ms)
+  ℹ tests 13
+  ℹ suites 0
+  ℹ pass 12
+  ℹ fail 1
+  ℹ cancelled 0
+  ℹ skipped 0
+  ℹ todo 0
+  ℹ duration_ms 96.476209
+  
+  ✖ failing tests:
+  
+  test at test/unit/architecture.test.mjs:389:1
+  ✖ AA-01 (1.913542ms)
+    AssertionError [ERR_ASSERTION]: продуктовый граф: политика V2 не определена для модулей вне src/catalog и src/engine (src/analyzer/configuration.js, src/analyzer/index.js)
+    
+    'FAIL' !== 'PASS'
+    
+        at assertAnalyzerSandboxPass (file:///workspace/test/unit/architecture.test.mjs:93:10)
+        at clean (file:///workspace/test/unit/architecture.test.mjs:396:5)
+        at TestContext.<anonymous> (file:///workspace/test/unit/architecture.test.mjs:399:3)
+        at Test.runInAsyncScope (node:async_hooks:214:14)
+        at Test.run (node:internal/test_runner/test:1047:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+        at Test.postRun (node:internal/test_runner/test:1173:19)
+        at Test.run (node:internal/test_runner/test:1101:12)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+      generatedMessage: false,
+      code: 'ERR_ASSERTION',
+      actual: 'FAIL',
+      expected: 'PASS',
+      operator: 'strictEqual',
+      diff: 'simple'
+    }
+  
+  упало тест-кейсов: 1
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///workspace/test/integration/runner-acceptance.test.mjs:333:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.start (node:internal/test_runner/test:944:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+упало тест-кейсов: 1
+registry exit=1
+Sat Dec 26 22:02:32 UTC 2026
+exit 0
