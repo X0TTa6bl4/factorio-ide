@@ -7,7 +7,7 @@ checks: test-controls
 files: test/contract/workers/protocol.test.mjs, test/integration/workers/lifecycle.test.mjs, test/integration/workers/cancellation.test.mjs, test/integration/workers/simulation.test.mjs, test/module/catalog/profile.test.mjs, test/module/catalog/channels.test.mjs, test/contract/catalog/search.test.mjs, test/module/engine/circuit.test.mjs, test/module/engine/networks.test.mjs, test/contract/engine/simulation.test.mjs, test/contract/engine/constant.test.mjs, test/contract/engine/arithmetic.test.mjs, test/contract/engine/decider.test.mjs, test/contract/engine/selector.test.mjs, test/contract/engine/random-time.test.mjs, data/signal-catalog/2.1.24, test/fixtures/workers, dev/browser-test-profile.mjs, test/browser/playwright-test-setup.mjs, dev/server.mjs, dev/f-logic, dev/commands.mjs, dev/runner-cli.mjs, dev/runner-test-registry.mjs, dev/runner-selection.mjs, dev/test-execution.mjs, dev/package.json, dev/package-lock.json, dev/Dockerfile, dev/versions.env, test/unit/architecture.test.mjs, test/fixtures/architecture, test/integration/runner-acceptance.test.mjs, test/fixtures/runner-acceptance, test/fixtures/runner-selection, test/unit/smoke.test.mjs, dev/runner-acceptance.mjs, dev/test-execution-reporter.mjs, src/engine, src/catalog
 parent: ./0000-simulation.md
 created: 2026-12-26
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 
 # 0100. TESTS — Выполнить схему через SimulationWorker
@@ -32,7 +32,7 @@ updated: 2026-12-26
 | C3 | `WS-08` | Прогон a7 на t1 | Принять ту же схему с r=8,a8 и прежним schemeId, затем SUB из WS-03 с r=9,a9 и иным schemeId | Для a8 следующий шаг даёт прежний runId и t2, a7 даёт stale. Для a9 до старта not-ready, после нового запуска t1 с B=8 и другим runId. |
 | C3 | `WS-09` | E02 на t0, параллельно WC-02, у стенда Project последовательная правка и принятая запись | Удержать ответ уже совершённого шага, заменить A на B, завершить подтверждения, доставить ответ шага и дубль | Шаг и commit ровно один, t1 с C=5. Правка «AB» → «AC» применена один раз, независимый получатель записи видит «AC» и один Ack. У отменённого A нет выдачи, B даёт N+1. Здесь проверяются только порты будущего Storage. |
 | C3 | `WS-10` | Решение t1 уже применено, вторая копия удержана | Вызвать reset, проверить отсутствие показаний, создать новый прогон. Доставить запоздалый ответ t1 прежнего поколения | Обычный reset проводить после решения изменения. До нового запуска read даёт not-ready. На свежем t0 C=0, старый дубль не меняет чтение. Свежий t1 имеет другой runId. |
-| C3 | `WS-11` | E02 на t1, удержан ответ следующего шага | Подтвердить начало шага и потерю SimulationWorker. Попробовать повтор, затем явный reset, acquire, connect, load и запуск. Доставить старый ответ | Один worker-lost, затем not-ready без автоматического шага. Новая epoch, t0 с C=0 и первый шаг даёт C=5 под новым runId. Старое C=25 не применено. |
+| C3 | `WS-11` | E02 на t1, удержан ответ следующего шага | Подтвердить начало шага и потерю SimulationWorker. Без смены менеджера, проекта или сессии попробовать шаг и acquire до reset. Выполнить явный reset, acquire, connect, load и запуск. Доставить старый ответ и повтор старого reset | Один worker-lost, затем not-ready без автоматического шага. Новая epoch, t0 с C=0 и первый шаг даёт C=5 под новым runId. Старое C=25 не применено. Прежний reset не снимает новую роль. У соседней живой роли сохранились epoch и работающий порт. |
 
 ## Контроль маршрута
 

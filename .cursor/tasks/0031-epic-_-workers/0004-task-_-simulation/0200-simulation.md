@@ -8,7 +8,7 @@ files: src, dev/architecture-import-boundaries.mjs, test/contract/workers/protoc
 parent: ./0000-simulation.md
 predecessor: ./0100-tests.md
 created: 2026-12-26
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 
 # 0200. Загрузить Circuit и подтвердить шаг через рабочий Worker
@@ -17,7 +17,7 @@ updated: 2026-12-26
 
 ## Результат и границы
 
-После приёмки TESTS и [0003](../0003-task-_-cancellation/0000-cancellation.md). До реализации сверить WS-00 на принятой версии 0028–0030. Подключить `src/application/simulation-worker.js` и разрешить только указанные в [контракте](./0000-simulation.md#операции-simulationworker) импорты в `dev/architecture-import-boundaries.mjs`. Удерживать потерянный прогон недоступным до reset. Шаги выполняет один Engine. Не добавлять подмену исполнителя или вычисление на странице.
+После приёмки TESTS и [0003](../0003-task-_-cancellation/0000-cancellation.md). До реализации сверить WS-00 на принятой версии 0028–0030. Подключить `src/application/simulation-worker.js` и разрешить только указанные в [контракте](./0000-simulation.md#операции-simulationworker) импорты в `dev/architecture-import-boundaries.mjs`. Удерживать потерянный прогон недоступным до reset. Шаги выполняет один Engine. Не добавлять подмену исполнителя или вычисление на странице. Для WS-11 разрешено точечно доработать менеджер в `src/workers/lifecycle.js` и его публичный вход. После сброса открывать только потерянную роль. Сохранить защиту от старых epoch и закрытых сессий.
 
 ## Критерии приёмки
 
