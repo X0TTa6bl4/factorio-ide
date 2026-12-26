@@ -1,0 +1,13 @@
+{
+  "id": "0030/0001",
+  "stage": "implementation",
+  "revision": "c9000702ab8f3abc8223c37dd2e1e5eeedaff65eb6176e5587ece501dcf0a61e",
+  "greenSha256": "cac924167592aa1f209c00df11e3eab3909a6adb89e36216e5b69a9830ef888a",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Сверен context корня 0030/0001: status in-progress, workflow STRICT, children 0100 done и 0200 in-progress, revision и greenSha256 совпадают с поручением, testsRevision 299a83c3e608240aad4ff9485ee6aa0c8cc020c8b1e8ec533ab9be68c29909da совпадает с принятым TESTS PASS в media/0000/tests/reviews/01.json, reviews.implementation пуст. Шаг 0100 закрыт: context 0030/0001/0100 status done, revision bd0bc888839614b39f67f45e4143a5944b28e11256cb5d844d79e46b62806f54, контроль KC-00 принят. CLI check корня остановился на неотмеченных критериях C1–C3. GREEN media/0000/implementation/green.json относится к ID 0030/0001 и этой revision; состав cases/regression/architecture/registry совпадает с checks. Журналы корня побайтно совпадают с media/0200/implementation и фиксируют ту же итоговую выборку 0100: 9/9 KC, 67/67 регрессии, 10/10 architecture, 1/1 RUN-F4, без пропусков и ложного пустого прогона. testsRevision не сдвинулся, значит постановка и tests после приёмки TESTS не менялись; продуктовый diff только src/engine/circuit.js, index.js и networks.js, Catalog не тронут. На реализации повторно сверены KC-00…KC-08: KC-00 сохраняет signals A=10 на t0 и после шага; KC-01 max не входит в выход; KC-02 множители 0.5/0/−1; KC-03 границы i32 и отказы с путём поля; KC-04 суммы 6/10/0/0, одна связь out и отсутствие накопления за step(100); KC-05 группа даёт 15 из вкладов 10 и 5, три различия списка дают invalid-input; KC-06 две альтернативы Count[]/Bank[], пустые операции, защита выданной схемы, смешение и пропуск формы; KC-07 пять invalid-input и сохранение исходных 10; KC-08 точные 5 и unsupported-case на createSimulation для 1.5 и выхода за i32. Тесты готовят Facts, выполняют публичный сценарий Catalog.open → getEngineData → Engine.createCircuit → createSimulation → read/getSignals/getContributions/getDeviceState и сравнивают исход. Объём Constant этой задачи соблюдён, до 0002 доступны только SUM/MUL, Q21 отражён в схеме и путях. Критерии C1–C3 корня на актуальной реализации и той же выборке, что у 0200, подтверждены.",
+  "executor": "/root/circuit_executor",
+  "reviewer": "0d3be164-d432-4d90-a229-d4bd4162216b",
+  "model": "grok-4.7-high"
+}

@@ -1,0 +1,13 @@
+{
+  "id": "0030/0001/0200",
+  "stage": "implementation",
+  "revision": "94f845db357f3c3ff98a32cbb6fb0a743ad9bb756043691ca7a3a829c4720ee3",
+  "greenSha256": "90b020370108d74183e5524acc00bff304b3d04e13780e268fbaa2e74f38e51c",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Сверен context шага 0030/0001/0200: status in-progress, workflow STANDARD, predecessor 0030/0001/0100, checks cases/regression/architecture/registry, revision и greenSha256 совпадают с поручением, reviews.implementation пуст. CLI check остановился только на неотмеченных критериях C1–C3, это ожидаемо до решения оркестратора. GREEN media/0200/implementation/green.json относится к этому ID и revision, четыре записи с exit 0, passed=tests, без fail/skip/cancel. Журналы cases.log, regression.log, architecture.log и registry.log прочитаны целиком: команды совпадают с итоговой выборкой 0100, в cases ровно KC-00…KC-08 (9/9), в regression 67 имён CP-00…10, CC-00…08, CS-00…10, EC-00…12, EN-00…09, ET-00…12, в architecture 10 включая CA-01…04, в registry один RUN-F4 с дочерними 12 pass. Те же байты журналов лежат в media/0000/implementation, git diff --no-index пуст. Принятые TESTS не менялись: git diff регрессионных тестов пуст, test/contract/engine/constant.test.mjs по-прежнему содержит только статические KC-00…KC-08, EXPECTED_CLEANED_SUITE сохраняет этот путь. Тесты сами открывают Catalog.open/base, берут getEngineData, вызывают Engine.createCircuit/createSimulation/read и не правят ответ продукта. По исходникам src/engine/circuit.js, index.js и networks.js: DEVICE_FORMS задаёт две формы Constant с Count[] и Bank[] и enabled, getSchema/getOperations читают то же описание, валидация Bank проверяет min/max i32, конечный multiplier, группу и совпадение списка filters с учётом порядка и повторов; пути Q21 — устройство при отсутствии обеих форм, /sections при смешении, /devices/1/sections/0/filters при конфликте группы. initialize считает включённые секции один раз до t0: в выход идёт min, max не участвует, multiplier 0.5/0/−1 даёт 5/пусто/−10, не-i32 произведение даёт unsupported-case на createSimulation, Constant не пересчитывается в advance. Рабочий вход 0029 с signals сохранён, Arithmetic пока только SUM/MUL, Engine не импортирует Catalog, src/catalog без diff. C1–C3 шага 0200 на этой версии подтверждены наблюдаемым эффектом KC и регрессией без подмены выборки.",
+  "executor": "/root/circuit_executor",
+  "reviewer": "0d3be164-d432-4d90-a229-d4bd4162216b",
+  "model": "grok-4.7-high"
+}

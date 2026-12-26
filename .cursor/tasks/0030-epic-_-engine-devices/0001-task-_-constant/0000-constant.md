@@ -1,6 +1,6 @@
 ---
 type: task
-status: planned
+status: done
 priority: medium
 workflow: STRICT
 checks: cases, regression, architecture, registry
@@ -23,14 +23,14 @@ updated: 2026-12-26
 
 ## Критерии приёмки
 
-- [ ] C1. Секция и границы количеств. KC-01, KC-02, KC-03.
-- [ ] C2. Регистрация, группы и отсутствие накопления. KC-04, KC-05.
-- [ ] C3. Единая схема и отклонение повреждений. KC-06, KC-07, KC-08.
+- [x] C1. Секция и границы количеств. KC-01, KC-02, KC-03.
+- [x] C2. Регистрация, группы и отсутствие накопления. KC-04, KC-05.
+- [x] C3. Единая схема и отклонение повреждений. KC-06, KC-07, KC-08.
 
 ## План
 
-- [ ] [0100. TESTS — Constant](./0100-tests.md)
-- [ ] [0200. Секции Constant и общий справочник форм](./0200-constant.md)
+- [x] [0100. TESTS — Constant](./0100-tests.md)
+- [x] [0200. Секции Constant и общий справочник форм](./0200-constant.md)
 
 ## Проверка
 

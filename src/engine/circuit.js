@@ -4,15 +4,25 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SIGNAL_TYPES = ["item", "fluid", "recipe", "entity", "virtual", "space-location", "asteroid-chunk", "quality"];
 const QUALITIES = ["normal", "uncommon", "rare", "epic", "legendary"];
 const COLORS = ["red", "green"];
-const PORT_FIELDS = ["type", "id", "input", "output"];
+
+function required(name, kind) {
+  return { name, kind, required: true };
+}
+
+const PORT_FIELDS = [required("id", "id"), required("input", "id[]"), required("output", "id[]")];
+const ARITHMETIC_FIELDS = [
+  ...PORT_FIELDS, required("leftOperand", "Operand"), required("rightOperand", "Operand"),
+  required("outputSignal", "Channel"),
+];
 const DEVICE_FORMS = new Map([
   ["constant", {
-    fields: [...PORT_FIELDS, "enabled", "signals"],
+    variants: [required("signals", "Count[]"), required("sections", "Bank[]")].map((field) => ({
+      key: field.name, fields: [...PORT_FIELDS, required("enabled", "bool"), field],
+    })),
     validate: validateConstant,
   }],
   ["arithmetic", {
-    fields: [...PORT_FIELDS, "leftOperand", "rightOperand", "operation", "outputSignal"],
-    operations: ["SUM", "MUL"],
+    variants: ["SUM", "MUL"].map((operation) => ({ operation, fields: ARITHMETIC_FIELDS })),
     leftOperand: "signal", rightOperand: "constant",
     validate: validateArithmetic,
   }],
@@ -45,8 +55,12 @@ function isNat(value) {
   return Number.isSafeInteger(value) && value >= 0;
 }
 
+export function isI32(value) {
+  return Number.isInteger(value) && value >= -2147483648 && value <= 2147483647;
+}
+
 function checkI32(value, path) {
-  if (!Number.isInteger(value) || value < -2147483648 || value > 2147483647) reject(path);
+  if (!isI32(value)) reject(path);
 }
 
 // Закрытые DTO. Чтение описания схемы не должно вызывать пользовательские геттеры.
@@ -163,9 +177,45 @@ function checkChannel(channel, path, facts) {
   return signal.index * facts.qualities.size + quality.index;
 }
 
-function validateConstant(device, path, facts) {
+function sameFilters(first, next) {
+  return first.length === next.length && first.every((filter, i) => {
+    const other = next[i];
+    return filter.min === other.min && filter.max === other.max
+      && filter.signal.type === other.signal.type && filter.signal.name === other.signal.name
+      && filter.signal.quality === other.signal.quality;
+  });
+}
+
+function validateBank(bank, path, facts, groups) {
+  fields(bank, path, ["active", "multiplier", "filters"], ["group"]);
+  if (typeof bank.active !== "boolean") reject(path + "/active");
+  if (!Number.isFinite(bank.multiplier)) reject(path + "/multiplier");
+  array(bank.filters, path + "/filters");
+  for (const [i, filter] of bank.filters.entries()) {
+    const item = `${path}/filters/${i}`;
+    fields(filter, item, ["signal", "min", "max"]);
+    checkChannel(filter.signal, item + "/signal", facts);
+    checkI32(filter.min, item + "/min");
+    if (filter.max !== null) checkI32(filter.max, item + "/max");
+  }
+  if (Object.hasOwn(bank, "group")) {
+    if (!isId(bank.group)) reject(path + "/group");
+    const first = groups.get(bank.group);
+    if (first && !sameFilters(first, bank.filters)) reject(path + "/filters");
+    if (!first) groups.set(bank.group, bank.filters);
+  }
+}
+
+function validateConstant(device, path, facts, { variant, groups }) {
   if (device.input.length !== 0) reject(path + "/input");
   if (typeof device.enabled !== "boolean") reject(path + "/enabled");
+  if (variant.key === "sections") {
+    array(device.sections, path + "/sections");
+    for (const [i, bank] of device.sections.entries()) {
+      validateBank(bank, `${path}/sections/${i}`, facts, groups);
+    }
+    return;
+  }
   array(device.signals, path + "/signals");
   for (const [i, count] of device.signals.entries()) {
     const item = `${path}/signals/${i}`;
@@ -196,15 +246,11 @@ function validateOperand(operand, path, facts, expected) {
   return key;
 }
 
-function validateArithmetic(device, path, facts, form) {
+function validateArithmetic(device, path, facts, { form }) {
   const inputKey = validateOperand(device.leftOperand, path + "/leftOperand", facts, form.leftOperand);
   validateOperand(device.rightOperand, path + "/rightOperand", facts, form.rightOperand);
   if (device.outputSignal === "each") reject(path + "/outputSignal", "unsupported-case");
   const outputKey = checkChannel(device.outputSignal, path + "/outputSignal", facts);
-  if (!form.operations.includes(device.operation)) {
-    const future = ["SUB", "DIV", "MOD", "POW", "SHL", "SHR", "AND", "OR", "XOR"];
-    reject(path + "/operation", future.includes(device.operation) ? "unsupported-case" : "invalid-input");
-  }
   return { inputKey, outputKey };
 }
 
@@ -221,24 +267,45 @@ function checkPort(port, path, networks) {
   }
 }
 
-function checkDevice(device, path, facts, networks) {
-  record(device, path);
-  const form = DEVICE_FORMS.get(device.type);
+function deviceForm(type, path) {
+  const form = DEVICE_FORMS.get(type);
   if (!form) {
     const future = ["decider", "selector", "event"];
-    reject(path + "/type", future.includes(device.type) ? "unsupported-case" : "invalid-input");
+    reject(path + "/type", future.includes(type) ? "unsupported-case" : "invalid-input");
   }
-  if (device.type === "constant" && Object.hasOwn(device, "sections")) {
-    if (Object.hasOwn(device, "signals")) reject(path + "/sections");
-    fields(device, path, [...PORT_FIELDS, "enabled", "sections"]);
-    array(device.sections, path + "/sections");
-    reject(path + "/sections", "unsupported-case");
+  return form;
+}
+
+function selectVariant(device, path, variants) {
+  if (device.type === "constant") {
+    const variant = variants.find(({ key }) => Object.hasOwn(device, key));
+    if (!variant) reject(path);
+    return variant;
   }
-  fields(device, path, form.fields);
+  const variant = variants.find(({ operation }) => operation === device.operation);
+  if (!variant) {
+    const future = ["SUB", "DIV", "MOD", "POW", "SHL", "SHR", "AND", "OR", "XOR"];
+    reject(path + "/operation", future.includes(device.operation) ? "unsupported-case" : "invalid-input");
+  }
+  return variant;
+}
+
+function checkDevice(device, path, facts, networks, groups) {
+  record(device, path);
+  const form = deviceForm(device.type, path);
+  const variant = selectVariant(device, path, form.variants);
+  const names = ["type"];
+  const optional = [];
+  if (variant.operation) names.push("operation");
+  for (const { name, required } of variant.fields) {
+    if (required) names.push(name);
+    else optional.push(name);
+  }
+  fields(device, path, names, optional);
   if (!isId(device.id)) reject(path + "/id");
   checkPort(device.input, path + "/input", networks);
   checkPort(device.output, path + "/output", networks);
-  return form.validate(device, path, facts, form);
+  return form.validate(device, path, facts, { form, variant, groups });
 }
 
 // Физические связи и подписки на каналы различаются. Устройство с пустой
@@ -285,6 +352,7 @@ function buildPlan(definition, facts) {
 
   const networks = new Map();
   const devices = new Map();
+  const groups = new Map();
   const connections = new Map();
   const dependencies = new Map();
   const operations = [];
@@ -300,7 +368,7 @@ function buildPlan(definition, facts) {
   }
   for (const [i, device] of definition.devices.entries()) {
     const path = `/devices/${i}`;
-    const keys = checkDevice(device, path, facts, networks);
+    const keys = checkDevice(device, path, facts, networks, groups);
     if (devices.has(device.id)) reject(path + "/id", "duplicate-id");
     const copy = frozenCopy(device);
     devices.set(copy.id, copy);
@@ -340,6 +408,24 @@ function resultOf(action) {
     if (error instanceof InvalidCircuit) return fault(error.path, error.message);
     throw error;
   }
+}
+
+export function getCombinatorTypes() {
+  return ok(Object.freeze([...DEVICE_FORMS.keys()]));
+}
+
+export function getSchema(type) {
+  return resultOf(() => {
+    const variants = deviceForm(type, "").variants.map(({ operation, fields }) =>
+      operation ? { operation, fields } : { fields });
+    return frozenCopy({ type, variants });
+  });
+}
+
+export function getOperations(type) {
+  return resultOf(() => Object.freeze(deviceForm(type, "").variants
+    .filter(({ operation }) => operation)
+    .map(({ operation }) => operation)));
 }
 
 /** @internal Доступ к проверенным устройствам и каналам без выдачи изменяемых индексов. */

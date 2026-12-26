@@ -1,0 +1,156 @@
+$ ./dev/f-logic --timeout 600 test:select --file test/contract/engine/constant.test.mjs
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✔ KC-00 (66.792291ms)
+✖ KC-01 (39.424291ms)
+✖ KC-02 (39.308083ms)
+✖ KC-03 (40.701ms)
+✖ KC-04 (37.413875ms)
+✖ KC-05 (40.409209ms)
+✖ KC-06 (27.419125ms)
+✖ KC-07 (41.646ms)
+✖ KC-08 (33.903542ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 1
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 420.951792
+
+✖ failing tests:
+
+test at test/contract/engine/constant.test.mjs:87:1
+✖ KC-01 (39.424291ms)
+  AssertionError [ERR_ASSERTION]: max=null — unsupported-case /devices/0/sections
+  
+  false !== true
+  
+      at success (file:///workspace/test/contract/engine/constant.test.mjs:13:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/engine/constant.test.mjs:95:21)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/engine/constant.test.mjs:102:1
+✖ KC-02 (39.308083ms)
+  AssertionError [ERR_ASSERTION]: multiplier=0.5 — unsupported-case /devices/0/sections
+  
+  false !== true
+  
+      at success (file:///workspace/test/contract/engine/constant.test.mjs:13:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/engine/constant.test.mjs:108:21)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/engine/constant.test.mjs:115:1
+✖ KC-03 (40.701ms)
+  AssertionError [ERR_ASSERTION]: min=-2147483648, max=null — unsupported-case /devices/0/sections
+  
+  false !== true
+  
+      at success (file:///workspace/test/contract/engine/constant.test.mjs:13:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/engine/constant.test.mjs:125:21)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/engine/constant.test.mjs:153:1
+✖ KC-04 (37.413875ms)
+  AssertionError [ERR_ASSERTION]: обе секции — unsupported-case /devices/0/sections
+  
+  false !== true
+  
+      at success (file:///workspace/test/contract/engine/constant.test.mjs:13:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/engine/constant.test.mjs:165:21)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/engine/constant.test.mjs:189:1
+✖ KC-05 (40.409209ms)
+  AssertionError [ERR_ASSERTION]: group=g — unsupported-case /devices/0/sections
+  
+  false !== true
+  
+      at success (file:///workspace/test/contract/engine/constant.test.mjs:13:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/engine/constant.test.mjs:191:19)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/engine/constant.test.mjs:246:1
+✖ KC-06 (27.419125ms)
+  TypeError [Error]: Engine.getSchema is not a function
+      at TestContext.<anonymous> (file:///workspace/test/contract/engine/constant.test.mjs:248:33)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/contract/engine/constant.test.mjs:271:1
+✖ KC-07 (41.646ms)
+  AssertionError [ERR_ASSERTION]: исходная схема — unsupported-case /devices/0/sections
+  
+  false !== true
+  
+      at success (file:///workspace/test/contract/engine/constant.test.mjs:13:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/engine/constant.test.mjs:274:19)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/engine/constant.test.mjs:296:1
+✖ KC-08 (33.903542ms)
+  AssertionError [ERR_ASSERTION]: 10 × 0.5 — unsupported-case /devices/0/sections
+  
+  false !== true
+  
+      at success (file:///workspace/test/contract/engine/constant.test.mjs:13:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/engine/constant.test.mjs:299:19)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+упало тест-кейсов: 8
+exit 1

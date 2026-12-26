@@ -1,4 +1,4 @@
-import { getCircuitData } from "./circuit.js";
+import { getCircuitData, isI32 } from "./circuit.js";
 
 const runs = new WeakMap();
 
@@ -17,6 +17,19 @@ function put(table, key, signal, constant) {
 
 function counts(table) {
   return Object.freeze(table ? [...table.values()] : []);
+}
+
+function* constantCounts(device) {
+  if (Object.hasOwn(device, "signals")) {
+    yield* device.signals;
+    return;
+  }
+  for (const [section, bank] of device.sections.entries()) {
+    if (!bank.active) continue;
+    for (const [filter, { signal, min }] of bank.filters.entries()) {
+      yield { signal, constant: min * bank.multiplier, section, filter };
+    }
+  }
 }
 
 /** @internal Доступ к исполнению по результату initialize, без выдачи таблиц. */
@@ -82,10 +95,15 @@ export function initialize(circuit) {
   }
 
   const initial = new Map();
-  for (const device of data.devices) {
+  for (const [i, device] of data.devices.entries()) {
     if (device.type !== "constant" || !device.enabled) continue;
     const table = new Map();
-    for (const { signal, constant } of device.signals) {
+    for (const { signal, constant, section, filter } of constantCounts(device)) {
+      // Произведение проверяем до сложения по int32. Правило округления не подтверждено.
+      if (!isI32(constant)) {
+        const path = `/devices/${i}/sections/${section}/filters/${filter}/min`;
+        return { ok: false, error: { code: "unsupported-case", path, retryable: false } };
+      }
       const key = data.resolveChannel(signal);
       if (!key.ok) return key;
       const previous = table.get(key.value)?.constant ?? 0;

@@ -1,0 +1,12 @@
+{
+  "id": "0030/0001",
+  "stage": "tests",
+  "revision": "299a83c3e608240aad4ff9485ee6aa0c8cc020c8b1e8ec533ab9be68c29909da",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Сверен context: workflow STRICT, testsRevision совпадает с поручением, статус in-progress, ревью tests пусто. На HEAD b017ead46614b399554c6a76bccea8b74f4ec20e изменены только тест test/contract/engine/constant.test.mjs и одна строка EXPECTED_CLEANED_SUITE; git diff src/catalog и src/engine пуст. В файле ровно девять статических имён KC-00…KC-08. Каждый сценарий сам собирает Facts через Catalog.open/getEngineData, вызывает публичный Engine.createCircuit и читает наблюдаемый исход; помощники success/invalid/assertSource только сравнивают Result и не правят ответ продукта. KC-00 на принятой форме signals даёт A=10 на t0 и после шага. KC-01…KC-08 покрывают таблицу 0100: max не входит в выход, множители 0.5/0/−1, границы i32 и отказы с путём поля, сумма секций 6/10/0/0 без накопления за step(100) и одна связь out, группа с суммой 15 и тремя конфликтами списка, схема Count[]/Bank[] по Q21, пять invalid-input с сохранением исходных 10, unsupported-case на createSimulation для 1.5 и выхода за i32. before-code.log выполнил 9 имён: KC-00 PASS, KC-01…KC-05 и KC-07…KC-08 RED на unsupported-case /devices/0/sections, KC-06 RED из‑за отсутствия Engine.getSchema; это совпадает с текущим circuit.js и Engine без getSchema/getOperations. sensitivity.log ловит подмену ожидания KC-00 10→11 и исключение пути из EXPECTED_CLEANED_SUITE; в рабочем тесте снова assertSource(sim, 1, 10). Продуктовый GREEN KC-01…KC-08 на этом этапе не требуется.",
+  "executor": "/root/circuit_executor",
+  "reviewer": "27d57f77-5119-4943-bf0d-a060ba6f4241",
+  "model": "grok-4.7-high"
+}
