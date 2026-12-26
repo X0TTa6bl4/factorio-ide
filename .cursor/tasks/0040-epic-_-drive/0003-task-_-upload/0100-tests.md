@@ -1,0 +1,68 @@
+---
+type: subtask
+status: planned
+priority: medium
+workflow: STANDARD
+checks: test-controls
+files: test/integration/drive/access.test.mjs, test/integration/drive/open.test.mjs, test/contract/storage/codec.test.mjs, test/integration/storage/transactions.test.mjs, test/integration/storage/local.test.mjs, test/integration/storage/conflict.test.mjs, test/e2e/storage/files.test.mjs, test/e2e/storage/tabs.test.mjs, test/ui-component/ui/shell.test.mjs, test/viewmodel/ui/window.test.mjs, test/ui-component/ui/networks.test.mjs, test/ui-component/ui/workbench.test.mjs, test/e2e/ui/pages.test.mjs, test/e2e/ui/routes.test.mjs, test/e2e/ui/layout.test.mjs, test/performance/ui/performance.test.mjs, test/e2e/ui/local.test.mjs, test/integration/application/workspace.test.mjs, test/integration/application/documents.test.mjs, test/integration/application/analysis.test.mjs, test/integration/application/simulation.test.mjs, test/integration/application/playback.test.mjs, test/integration/application/networks.test.mjs, test/module/editor/history.test.mjs, test/ui-component/editor/window.test.mjs, test/integration/editor/sync.test.mjs, test/ui-component/editor/assistance.test.mjs, test/integration/editor/browser.test.mjs, test/performance/editor/series.test.mjs, test/contract/analyzer/configuration.test.mjs, test/contract/analyzer/topology.test.mjs, test/contract/analyzer/program.test.mjs, test/module/analyzer/assistance.test.mjs, test/integration/analyzer/workers.test.mjs, test/integration/analyzer/execution.test.mjs, test/integration/analyzer/stations.test.mjs, test/module/project/document.test.mjs, test/module/project/text.test.mjs, test/contract/project/tree.test.mjs, test/contract/workers/protocol.test.mjs, test/integration/workers/lifecycle.test.mjs, test/integration/workers/cancellation.test.mjs, test/integration/project/worker.test.mjs, test/integration/workers/simulation.test.mjs, test/module/catalog/profile.test.mjs, test/module/catalog/channels.test.mjs, test/contract/catalog/search.test.mjs, test/module/engine/circuit.test.mjs, test/module/engine/networks.test.mjs, test/contract/engine/simulation.test.mjs, test/contract/engine/constant.test.mjs, test/contract/engine/arithmetic.test.mjs, test/contract/engine/decider.test.mjs, test/contract/engine/selector.test.mjs, test/contract/engine/random-time.test.mjs, test/module/engine/event-program.test.mjs, test/integration/workers/event-port.test.mjs, test/integration/engine/event-runtime.test.mjs, test/integration/engine/event-turns.test.mjs, test/integration/engine/event-faults.test.mjs, test/contract/engine/history.test.mjs, test/contract/engine/checkpoint.test.mjs, test/contract/engine/baseline.test.mjs, test/contract/engine/scheduler.test.mjs, test/browser/smoke.test.mjs, test/unit/smoke.test.mjs, test/integration/application/local.test.mjs, test/contract/drive/upload.test.mjs, test/fixtures/storage, test/fixtures/drive, test/fixtures/application, test/fixtures/ui, ui/fixtures, ui/tests, test/fixtures/project, test/fixtures/workers, dev/browser-test-profile.mjs, test/browser/playwright-test-setup.mjs, dev/server.mjs, dev/runner-browser-env.mjs, test/fixtures/analyzer, test/fixtures/analyzer-stations, test/fixtures/engine-events, test/fixtures/engine-history, data/v1-control, test/fixtures/editor, dev/f-logic, dev/commands.mjs, dev/runner-cli.mjs, dev/runner-test-registry.mjs, dev/runner-selection.mjs, dev/test-execution.mjs, dev/test-execution-reporter.mjs, dev/package.json, dev/package-lock.json, dev/Dockerfile, dev/versions.env, test/unit/architecture.test.mjs, test/fixtures/architecture, test/integration/runner-acceptance.test.mjs, test/fixtures/runner-acceptance, test/fixtures/runner-selection, dev/smoke, dev/runner-acceptance.mjs, data/signal-catalog/2.1.24
+parent: ./0000-upload.md
+created: 2026-12-26
+updated: 2026-12-26
+---
+
+# 0100. TESTS — Создать и обновить файл с проверяемым результатом
+
+[Контракт и критерии](./0000-upload.md) · [Входы и регрессия](../0000-drive.md#версии-и-проверки) · [TST-002](../../../docs/v2/testing/strategy.md#tst-002)
+
+## Тест-кейсы
+
+Написать `test/contract/drive/upload.test.mjs` (contract, default, Chromium). Все строки таблицы нужны в 0200.
+
+Два логических клиента одной исходной базы, собственный журнал управляемого сервера и реальная передача данных в адаптер. Для каждого опыта записать вид эффекта, operationId, привязку, выделенный fileId, порядок проверок, согласованную R и независимое чтение конечного тела. В копиях менять только одно условие. Сопоставить результат с [ограничениями сервиса](../0000-drive.md#разрешения-и-границы).
+
+| Критерий | Имя | Подготовка и действие | Независимое ожидание |
+|---|---|---|---|
+| C1 | `DU-01` | На последней странице есть «Имя (2).json», исходный «Имя.json» занят. Создать новый файл и перечитать | Выбрано «Имя (3).json» по завершённому видимому списку. Название проекта не переписано. Файл с выделенным ID в нужной папке, MIME application/json, точные байты и confirmed. |
+| C1 | `DU-02` | Скрыть от приложения одно одноимённое имя и добавить ещё одно между списком и созданием. Затем проверить отказ при incompleteSearch | Выбор ограничен доступным снимком, ID различны, не затронуты посторонние файлы. Неполное чтение не считается доказательством свободного имени. |
+| C1 | `DU-03` | Потерять ответ после фактического создания. Запросить повтор и сверить ID и тело | Тот же operationId, одно выделение ID и один созданный файл. При совпадении чтение даёт подтверждение, второго POST нет. |
+| C1 | `DU-04` | Потерять ответ, получить 404, подтвердить аккаунт и права назначения. Отдельно воспроизвести успех повтора и 409 с уже созданным файлом | Допустим ровно один повтор прежнего ID с тем же содержимым. После 409 новая проверка того же ID обязательна. Не подтверждать эффект только по коду ответа. |
+| C1 | `DU-05` | При 404 отозвать права. После 409 вернуть чужое тело и в отдельном случае недоступность чтения | При утрате полномочий нет повторного POST. Чужое тело не считается успехом, при отсутствии доказательств unknown. Нового ID и автоматической записи нет. |
+| C2 | `DU-06` | С действующей базой выполнить update. Потом отдельно обнаружить до изменения уже готовые целевые байты и имя | В первой пробе один PATCH нужного ID и проверка, во второй подтверждение по фактическому чтению без PATCH. Публичный ответ соответствует именно переданной R. |
+| C2 | `DU-07` | Заменить только version, сохранить тело, имя и права. По одному сменить имя, родителя, право изменения и признак корзины | Новая база допустима после доказательства тождественного содержимого и полномочий. Изменившиеся условия не дают автоматического права перезаписать тот же ID. |
+| C2 | `DU-08` | Второй клиент меняет тело до чтения первым. Варьировать наличие контрольной суммы. Не менять длину тела и modifiedTime | Содержимое отличается от подтверждённой базы. При отсутствии суммы проверены сами байты. Первый клиент не отправил PATCH, доступен conflict. |
+| C2 | `DU-09` | Второй клиент меняет тело между чтением первого и его PATCH. Отдельно изменить тело между PATCH и проверкой | В первой пробе зафиксированы оба эффекта и фактический последний файл, возможна потеря изменения второго. Во второй обнаруженное расхождение останавливает перезапись. Нет обещания атомарности. |
+| C2 | `DU-10` | Потерять решение PATCH, затем по очереди прочитать цель, прежнюю базу, третью версию и отказ чтения | Подтверждение без записи, допустимый повтор после сверки, conflict или unknown соответственно. Повтор использует неизменные ID и байты. |
+| C3 | `DU-11` | До отправки подменить по одному Scope, projectId, bindingId, accountId, folderId, fileId, generation и доступ. Повторить смену после отправки до ответа | В первом случае ноль внешних эффектов. Во втором прежний результат не меняет новую привязку. Реальный старый эффект виден независимому читателю. |
+| C3 | `DU-12` | С тем же operationId изменить имя, байты или назначение. Передать прежнее подтверждение к другому запросу | Подмена не порождает отправки или нового подтверждения. Сопоставлены идентичность операции и полный вход, проверены настоящие журнал и файл. |
+| C3 | `DU-13` | После неопределённого создания перезагрузить страницу. Отдельно отказать записи несекретных меток и прервать соединение | Нет доступа до нового действия, сверка только подтверждённых меток и байтов. Нет второй копии по одному названию или признания чужого успеха. Ошибка локальной записи сама по себе не запрещает облачное сохранение. |
+
+## До реализации
+
+Внести путь тестового файла в `EXPECTED_CONTRACT_TESTS` по [правилу RUN-F4](../0000-drive.md#версии-и-проверки). `test-controls` — только DU-00. На изолированном сервере обнаружить два создания, неверно подтверждённый 409, незамеченную замену одного байта и заявленный успех без фактического эффекта. Доказать порядок двух клиентов между чтением и PATCH.
+
+```sh
+./dev/f-logic --timeout 300 test:select --file test/contract/drive/upload.test.mjs --name DU-00
+```
+
+На исходном продукте выполнить также полные cases, regression, architecture и registry из перечня ниже. Для каждого нового требования записать RED с расхождением либо явное отсутствие входа и рабочую проверку на испорченном примере. Сохранить исходные результаты регрессии отдельно. Загрузку будущего API ограничить его кейсами. Контроль повторить на подключённом маршруте, не меняя рабочие файлы ради сбоя. Материалы в `media/0100/`.
+
+## Итоговый GREEN
+
+На 0200 и корне выполнить все команды. Сопоставить все варианты с независимым наблюдением по действующей ревизии.
+
+- `cases` — весь новый файл, 14 имён. DU-00, DU-01, DU-02, DU-03, DU-04, DU-05, DU-06, DU-07, DU-08, DU-09, DU-10, DU-11, DU-12, DU-13.
+- `regression` — предыдущие файлы целиком из команды ниже со всеми контролями.
+- `architecture` — весь файл с CA-01–04 и всеми действующими границами.
+- `registry` — ровно RUN-F4 с независимым составом и журналом дочернего запуска.
+
+```sh
+./dev/f-logic --timeout 1800 test:select --file test/contract/drive/upload.test.mjs
+./dev/f-logic --timeout 3600 test:select --file test/integration/drive/access.test.mjs --file test/integration/drive/open.test.mjs --file test/contract/storage/codec.test.mjs --file test/integration/storage/transactions.test.mjs --file test/integration/storage/local.test.mjs --file test/integration/storage/conflict.test.mjs --file test/e2e/storage/files.test.mjs --file test/e2e/storage/tabs.test.mjs --file test/ui-component/ui/shell.test.mjs --file test/viewmodel/ui/window.test.mjs --file test/ui-component/ui/networks.test.mjs --file test/ui-component/ui/workbench.test.mjs --file test/e2e/ui/pages.test.mjs --file test/e2e/ui/routes.test.mjs --file test/e2e/ui/layout.test.mjs --file test/performance/ui/performance.test.mjs --file test/e2e/ui/local.test.mjs --file test/integration/application/workspace.test.mjs --file test/integration/application/documents.test.mjs --file test/integration/application/analysis.test.mjs --file test/integration/application/simulation.test.mjs --file test/integration/application/playback.test.mjs --file test/integration/application/networks.test.mjs --file test/module/editor/history.test.mjs --file test/ui-component/editor/window.test.mjs --file test/integration/editor/sync.test.mjs --file test/ui-component/editor/assistance.test.mjs --file test/integration/editor/browser.test.mjs --file test/performance/editor/series.test.mjs --file test/contract/analyzer/configuration.test.mjs --file test/contract/analyzer/topology.test.mjs --file test/contract/analyzer/program.test.mjs --file test/module/analyzer/assistance.test.mjs --file test/integration/analyzer/workers.test.mjs --file test/integration/analyzer/execution.test.mjs --file test/integration/analyzer/stations.test.mjs --file test/module/project/document.test.mjs --file test/module/project/text.test.mjs --file test/contract/project/tree.test.mjs --file test/contract/workers/protocol.test.mjs --file test/integration/workers/lifecycle.test.mjs --file test/integration/workers/cancellation.test.mjs --file test/integration/project/worker.test.mjs --file test/integration/workers/simulation.test.mjs --file test/module/catalog/profile.test.mjs --file test/module/catalog/channels.test.mjs --file test/contract/catalog/search.test.mjs --file test/module/engine/circuit.test.mjs --file test/module/engine/networks.test.mjs --file test/contract/engine/simulation.test.mjs --file test/contract/engine/constant.test.mjs --file test/contract/engine/arithmetic.test.mjs --file test/contract/engine/decider.test.mjs --file test/contract/engine/selector.test.mjs --file test/contract/engine/random-time.test.mjs --file test/module/engine/event-program.test.mjs --file test/integration/workers/event-port.test.mjs --file test/integration/engine/event-runtime.test.mjs --file test/integration/engine/event-turns.test.mjs --file test/integration/engine/event-faults.test.mjs --file test/contract/engine/history.test.mjs --file test/contract/engine/checkpoint.test.mjs --file test/contract/engine/baseline.test.mjs --file test/contract/engine/scheduler.test.mjs --file test/browser/smoke.test.mjs --file test/unit/smoke.test.mjs --file test/integration/application/local.test.mjs
+./dev/f-logic --timeout 180 test:select --file test/unit/architecture.test.mjs
+./dev/f-logic --timeout 600 test:select --file test/integration/runner-acceptance.test.mjs --name "RUN-F4 — полный набор без фикстур"
+```
+
+## Критерии приёмки
+
+- [ ] `test-controls` выполняет только DU-00. Контрпример обнаружен, причина проверена.
+- [ ] Каждому критерию соответствуют воспроизводимый вход, независимое ожидание, исходная проверка и команда. Продуктовые файлы не изменены.
