@@ -1,6 +1,6 @@
 ---
 type: subtask
-status: planned
+status: in-progress
 priority: medium
 workflow: STANDARD
 checks: test-controls

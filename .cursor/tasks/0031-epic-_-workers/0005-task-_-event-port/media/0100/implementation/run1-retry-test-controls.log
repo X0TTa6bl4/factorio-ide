@@ -1,0 +1,24 @@
+$ ./dev/f-logic --timeout 300 test:select --file test/integration/workers/event-port.test.mjs --name WE-00
+f-logic: лимит запуска 300 с, затем до 10 с на остановку
+✖ WE-00 (458.745167ms)
+ℹ WE-00 atomic atomic production FAIL — page.evaluate: SyntaxError: Invalid left-hand side in assignment
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 532.800251
+
+✖ failing tests:
+
+test at test/integration/workers/event-port.test.mjs:56:1
+✖ WE-00 (458.745167ms)
+  page.evaluate: SyntaxError: Invalid left-hand side in assignment
+      at exercise (/workspace/test/integration/workers/event-port.test.mjs:41:15)
+      at contextRun (/workspace/test/fixtures/workers/event-port-browser.mjs:122:7)
+      at async runEventBrowser (/workspace/test/fixtures/workers/event-port-browser.mjs:155:25)
+      at async TestContext.<anonymous> (/workspace/test/integration/workers/event-port.test.mjs:58:22)
+упало тест-кейсов: 1
+exit 1

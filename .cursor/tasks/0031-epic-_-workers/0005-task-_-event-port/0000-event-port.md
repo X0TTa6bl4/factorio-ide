@@ -1,6 +1,6 @@
 ---
 type: task
-status: planned
+status: in-progress
 priority: medium
 workflow: STRICT
 checks: cases, regression, architecture, registry
@@ -9,7 +9,7 @@ tests: test/contract/workers/protocol.test.mjs, test/integration/workers/lifecyc
 parent: ../0000-workers.md
 predecessor: ../0004-task-_-simulation/0000-simulation.md
 created: 2026-12-26
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 
 # 0031/0005. Ограничить доступ к EventWorker

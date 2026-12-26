@@ -1,0 +1,154 @@
+$ docker run --rm --init --user "$(id -u):$(id -g)" --ipc=host --read-only --network none --tmpfs /tmp:rw,exec,mode=1777 -e HOME=/tmp -e F_LOGIC_DEV_PACKAGE=/opt/f-logic-dev/package.json -v "$PWD:/workspace:ro" -w /workspace f-logic-dev:1.56.1 timeout --verbose --kill-after=10s 600s node --import=./test/browser/playwright-test-setup.mjs --test --test-reporter=spec test/integration/workers/event-port.test.mjs
+✖ WE-00 (239.182792ms)
+ℹ WE-00 atomic atomic production FAIL — page.evaluate: SyntaxError: Invalid left-hand side in assignment
+✖ WE-01 (222.6655ms)
+ℹ WE-01 atomic atomic production FAIL — page.evaluate: SyntaxError: Invalid left-hand side in assignment
+ℹ WE-01 cooperative cooperative production FAIL — page.evaluate: SyntaxError: Invalid left-hand side in assignment
+✖ WE-02 (223.854583ms)
+ℹ WE-02 atomic atomic production FAIL — page.evaluate: SyntaxError: Invalid left-hand side in assignment
+ℹ WE-02 cooperative cooperative production FAIL — page.evaluate: SyntaxError: Invalid left-hand side in assignment
+✖ WE-03 (222.484333ms)
+ℹ WE-03 atomic atomic production FAIL — page.evaluate: SyntaxError: Invalid left-hand side in assignment
+ℹ WE-03 cooperative cooperative production FAIL — page.evaluate: SyntaxError: Invalid left-hand side in assignment
+✖ WE-04 (210.005958ms)
+ℹ WE-04 atomic atomic production FAIL — page.evaluate: SyntaxError: Invalid left-hand side in assignment
+ℹ WE-04 cooperative cooperative production FAIL — page.evaluate: SyntaxError: Invalid left-hand side in assignment
+✖ WE-05 (206.095333ms)
+ℹ WE-05 atomic atomic production FAIL — page.evaluate: SyntaxError: Invalid left-hand side in assignment
+ℹ WE-05 cooperative cooperative production FAIL — page.evaluate: SyntaxError: Invalid left-hand side in assignment
+✖ WE-06 (199.901875ms)
+ℹ WE-06 atomic atomic production FAIL — page.evaluate: SyntaxError: Invalid left-hand side in assignment
+ℹ WE-06 cooperative cooperative production FAIL — page.evaluate: SyntaxError: Invalid left-hand side in assignment
+✖ WE-07 (200.804416ms)
+ℹ WE-07 atomic atomic production FAIL — page.evaluate: SyntaxError: Invalid left-hand side in assignment
+ℹ WE-07 cooperative cooperative production FAIL — page.evaluate: SyntaxError: Invalid left-hand side in assignment
+✖ WE-08 (196.093417ms)
+ℹ WE-08 atomic atomic production FAIL — page.evaluate: SyntaxError: Invalid left-hand side in assignment
+ℹ WE-08 cooperative cooperative production FAIL — page.evaluate: SyntaxError: Invalid left-hand side in assignment
+✖ WE-09 (216.916875ms)
+ℹ WE-09 atomic atomic production FAIL — page.evaluate: SyntaxError: Invalid left-hand side in assignment
+ℹ WE-09 cooperative cooperative production FAIL — page.evaluate: SyntaxError: Invalid left-hand side in assignment
+✖ WE-10 (197.260708ms)
+ℹ WE-10 atomic atomic production FAIL — page.evaluate: SyntaxError: Invalid left-hand side in assignment
+ℹ WE-10 cooperative cooperative production FAIL — page.evaluate: SyntaxError: Invalid left-hand side in assignment
+✔ RED при отсутствии входа — контрпример (1.260083ms)
+ℹ entry exists=false
+ℹ tests 12
+ℹ suites 0
+ℹ pass 1
+ℹ fail 11
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2767.104335
+
+✖ failing tests:
+
+test at test/integration/workers/event-port.test.mjs:56:1
+✖ WE-00 (239.182792ms)
+  page.evaluate: SyntaxError: Invalid left-hand side in assignment
+      at exercise (/workspace/test/integration/workers/event-port.test.mjs:41:15)
+      at contextRun (/workspace/test/fixtures/workers/event-port-browser.mjs:122:7)
+      at async runEventBrowser (/workspace/test/fixtures/workers/event-port-browser.mjs:155:25)
+      at async TestContext.<anonymous> (/workspace/test/integration/workers/event-port.test.mjs:58:22)
+
+test at test/integration/workers/event-port.test.mjs:70:1
+✖ WE-01 (222.6655ms)
+  page.evaluate: SyntaxError: Invalid left-hand side in assignment
+      at exercise (/workspace/test/integration/workers/event-port.test.mjs:41:15)
+      at /workspace/test/integration/workers/event-port.test.mjs:49:26
+      at contextRun (/workspace/test/fixtures/workers/event-port-browser.mjs:122:7)
+      at async runEventBrowser (/workspace/test/fixtures/workers/event-port-browser.mjs:155:25)
+      at async runCases (/workspace/test/integration/workers/event-port.test.mjs:48:3)
+      at async TestContext.<anonymous> (/workspace/test/integration/workers/event-port.test.mjs:72:3)
+
+test at test/integration/workers/event-port.test.mjs:89:1
+✖ WE-02 (223.854583ms)
+  page.evaluate: SyntaxError: Invalid left-hand side in assignment
+      at exercise (/workspace/test/integration/workers/event-port.test.mjs:41:15)
+      at /workspace/test/integration/workers/event-port.test.mjs:49:26
+      at contextRun (/workspace/test/fixtures/workers/event-port-browser.mjs:122:7)
+      at async runEventBrowser (/workspace/test/fixtures/workers/event-port-browser.mjs:155:25)
+      at async runCases (/workspace/test/integration/workers/event-port.test.mjs:48:3)
+      at async TestContext.<anonymous> (/workspace/test/integration/workers/event-port.test.mjs:91:3)
+
+test at test/integration/workers/event-port.test.mjs:101:1
+✖ WE-03 (222.484333ms)
+  page.evaluate: SyntaxError: Invalid left-hand side in assignment
+      at exercise (/workspace/test/integration/workers/event-port.test.mjs:41:15)
+      at /workspace/test/integration/workers/event-port.test.mjs:49:26
+      at contextRun (/workspace/test/fixtures/workers/event-port-browser.mjs:122:7)
+      at async runEventBrowser (/workspace/test/fixtures/workers/event-port-browser.mjs:155:25)
+      at async runCases (/workspace/test/integration/workers/event-port.test.mjs:48:3)
+      at async TestContext.<anonymous> (/workspace/test/integration/workers/event-port.test.mjs:103:3)
+
+test at test/integration/workers/event-port.test.mjs:112:1
+✖ WE-04 (210.005958ms)
+  page.evaluate: SyntaxError: Invalid left-hand side in assignment
+      at exercise (/workspace/test/integration/workers/event-port.test.mjs:41:15)
+      at /workspace/test/integration/workers/event-port.test.mjs:49:26
+      at contextRun (/workspace/test/fixtures/workers/event-port-browser.mjs:122:7)
+      at async runEventBrowser (/workspace/test/fixtures/workers/event-port-browser.mjs:155:25)
+      at async runCases (/workspace/test/integration/workers/event-port.test.mjs:48:3)
+      at async TestContext.<anonymous> (/workspace/test/integration/workers/event-port.test.mjs:114:3)
+
+test at test/integration/workers/event-port.test.mjs:123:1
+✖ WE-05 (206.095333ms)
+  page.evaluate: SyntaxError: Invalid left-hand side in assignment
+      at exercise (/workspace/test/integration/workers/event-port.test.mjs:41:15)
+      at /workspace/test/integration/workers/event-port.test.mjs:49:26
+      at contextRun (/workspace/test/fixtures/workers/event-port-browser.mjs:122:7)
+      at async runEventBrowser (/workspace/test/fixtures/workers/event-port-browser.mjs:155:25)
+      at async runCases (/workspace/test/integration/workers/event-port.test.mjs:48:3)
+      at async TestContext.<anonymous> (/workspace/test/integration/workers/event-port.test.mjs:125:3)
+
+test at test/integration/workers/event-port.test.mjs:135:1
+✖ WE-06 (199.901875ms)
+  page.evaluate: SyntaxError: Invalid left-hand side in assignment
+      at exercise (/workspace/test/integration/workers/event-port.test.mjs:41:15)
+      at /workspace/test/integration/workers/event-port.test.mjs:49:26
+      at contextRun (/workspace/test/fixtures/workers/event-port-browser.mjs:122:7)
+      at async runEventBrowser (/workspace/test/fixtures/workers/event-port-browser.mjs:155:25)
+      at async runCases (/workspace/test/integration/workers/event-port.test.mjs:48:3)
+      at async TestContext.<anonymous> (/workspace/test/integration/workers/event-port.test.mjs:137:3)
+
+test at test/integration/workers/event-port.test.mjs:144:1
+✖ WE-07 (200.804416ms)
+  page.evaluate: SyntaxError: Invalid left-hand side in assignment
+      at exercise (/workspace/test/integration/workers/event-port.test.mjs:41:15)
+      at /workspace/test/integration/workers/event-port.test.mjs:49:26
+      at contextRun (/workspace/test/fixtures/workers/event-port-browser.mjs:122:7)
+      at async runEventBrowser (/workspace/test/fixtures/workers/event-port-browser.mjs:155:25)
+      at async runCases (/workspace/test/integration/workers/event-port.test.mjs:48:3)
+      at async TestContext.<anonymous> (/workspace/test/integration/workers/event-port.test.mjs:146:3)
+
+test at test/integration/workers/event-port.test.mjs:154:1
+✖ WE-08 (196.093417ms)
+  page.evaluate: SyntaxError: Invalid left-hand side in assignment
+      at exercise (/workspace/test/integration/workers/event-port.test.mjs:41:15)
+      at /workspace/test/integration/workers/event-port.test.mjs:49:26
+      at contextRun (/workspace/test/fixtures/workers/event-port-browser.mjs:122:7)
+      at async runEventBrowser (/workspace/test/fixtures/workers/event-port-browser.mjs:155:25)
+      at async runCases (/workspace/test/integration/workers/event-port.test.mjs:48:3)
+      at async TestContext.<anonymous> (/workspace/test/integration/workers/event-port.test.mjs:156:3)
+
+test at test/integration/workers/event-port.test.mjs:167:1
+✖ WE-09 (216.916875ms)
+  page.evaluate: SyntaxError: Invalid left-hand side in assignment
+      at exercise (/workspace/test/integration/workers/event-port.test.mjs:41:15)
+      at /workspace/test/integration/workers/event-port.test.mjs:49:26
+      at contextRun (/workspace/test/fixtures/workers/event-port-browser.mjs:122:7)
+      at async runEventBrowser (/workspace/test/fixtures/workers/event-port-browser.mjs:155:25)
+      at async runCases (/workspace/test/integration/workers/event-port.test.mjs:48:3)
+      at async TestContext.<anonymous> (/workspace/test/integration/workers/event-port.test.mjs:169:3)
+
+test at test/integration/workers/event-port.test.mjs:179:1
+✖ WE-10 (197.260708ms)
+  page.evaluate: SyntaxError: Invalid left-hand side in assignment
+      at exercise (/workspace/test/integration/workers/event-port.test.mjs:41:15)
+      at /workspace/test/integration/workers/event-port.test.mjs:49:26
+      at contextRun (/workspace/test/fixtures/workers/event-port-browser.mjs:122:7)
+      at async runEventBrowser (/workspace/test/fixtures/workers/event-port-browser.mjs:155:25)
+      at async runCases (/workspace/test/integration/workers/event-port.test.mjs:48:3)
+      at async TestContext.<anonymous> (/workspace/test/integration/workers/event-port.test.mjs:181:3)
+exit 1

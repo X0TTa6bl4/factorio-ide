@@ -466,3 +466,75 @@ test("WA-02", (t) => {
   clean(root);
   clean(repoRoot);
 });
+
+test("WA-03", (t) => {
+  const root = mkdtempSync(path.join(tmpdir(), "f-logic-event-port-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  writeTwinModuleSandbox(root);
+  mkdirSync(path.join(root, "src/workers"));
+  writeFileSync(path.join(root, "src/workers/index.js"), 'import "./local.js";\n');
+  writeFileSync(path.join(root, "src/workers/local.js"), 'export const side = "workers";\n');
+  writeFileSync(path.join(root, "src/workers/protocol.js"), "export const version = 1;\n");
+  mkdirSync(path.join(root, "src/application"));
+  const entry = "src/application/event-port.js";
+  const libraries = ["workers"];
+  const allowed = libraries.map((name) => 'import "../' + name + '/index.js";\n').join("");
+  writeFileSync(path.join(root, entry), allowed);
+
+  function policyBlockForEventPort(report) {
+    return report.status === "FAIL" && typeof report.reason === "string" &&
+      report.reason.includes("event-port.js") && report.reason.includes("политика V2");
+  }
+
+  function cleanSandbox(directory) {
+    const report = analyzeImportGraph({ root: directory });
+    assert.deepEqual(report.files, walkProductSources(directory));
+    assert.ok(report.files.includes(entry), "нет event-port в графе");
+    if (policyBlockForEventPort(report)) {
+      t.diagnostic("0200: изолированный PASS недоступен без dev/architecture-import-boundaries.mjs");
+      assert.match(report.reason, /политика V2/);
+      return;
+    }
+    assert.equal(report.status, "PASS", report.reason);
+    assert.equal(report.ok, true, JSON.stringify(report.violations));
+    for (const name of libraries) assert.ok(report.files.includes("src/" + name + "/index.js"));
+  }
+
+  for (const [from, source, to] of [
+    [entry, allowed.replace("index.js", "protocol.js"), "src/workers/protocol.js"],
+    [entry, allowed + 'import "../engine/index.js";\n', "src/engine/index.js"],
+    ["src/workers/local.js", 'import "../application/event-port.js";\nexport const side = "workers";\n', entry],
+    ["src/workers/protocol.js", 'import "./index.js";\nexport const version = 1;\n', "src/workers/index.js"],
+  ]) {
+    const report = analyzeImportGraph({ root, overlayFiles: { [from]: source } });
+    assert.equal(report.status, "FAIL", source);
+    assert.equal(report.ok, false);
+    assert.deepEqual(report.files, walkProductSources(root));
+    if (policyBlockForEventPort(report)) {
+      t.diagnostic(["0200-policy-overlay", from, to].join(" "));
+      assert.match(report.reason, /политика V2/);
+      continue;
+    }
+    const problem = report.violations.find(({ rule, edge }) =>
+      rule && rule !== "no-import-cycle" && edge?.from === from && edge?.to === to) ||
+      (from === "src/workers/protocol.js" && report.cycles.length > 0);
+    assert.ok(problem, JSON.stringify(report));
+    t.diagnostic([problem?.rule ?? "cycle", from, to].join(" "));
+  }
+
+  const other = "src/application/other.js";
+  writeFileSync(path.join(root, other), allowed);
+  const foreign = analyzeImportGraph({ root });
+  assert.equal(foreign.status, "FAIL");
+  assert.equal(foreign.ok, false);
+  assert.deepEqual(foreign.files, walkProductSources(root));
+  assert.ok(foreign.reason?.includes(other) ||
+    foreign.violations.some(({ edge }) => edge?.from === other));
+  rmSync(path.join(root, other));
+
+  cleanSandbox(root);
+  const report = analyzeImportGraph({ root: repoRoot });
+  assert.deepEqual(report.files, walkProductSources(repoRoot));
+  assert.equal(report.status, "PASS", report.reason);
+  assert.equal(report.ok, true, JSON.stringify(report.violations));
+});

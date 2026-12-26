@@ -1,0 +1,256 @@
+$ ./dev/f-logic --timeout 600 test:select --file test/integration/workers/event-port.test.mjs
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✖ WE-00 (10729.937755ms)
+ℹ WE-00 atomic atomic production FAIL — page.evaluate: Error: Нет перехода — diag
+    at http://127.0.0.1:35277/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+✖ WE-01 (337.762125ms)
+ℹ WE-01 atomic atomic production FAIL — Analysis готова, отсутствует рабочая точка /src/application/event-port.js для проверки WE-01
+ℹ WE-01 cooperative cooperative production FAIL — Analysis готова, отсутствует рабочая точка /src/application/event-port.js для проверки WE-01
+✖ WE-02 (209.179875ms)
+ℹ WE-02 atomic atomic production FAIL — Analysis готова, отсутствует рабочая точка /src/application/event-port.js для проверки WE-02
+ℹ WE-02 cooperative cooperative production FAIL — Analysis готова, отсутствует рабочая точка /src/application/event-port.js для проверки WE-02
+✖ WE-03 (198.378291ms)
+ℹ WE-03 atomic atomic production FAIL — Analysis готова, отсутствует рабочая точка /src/application/event-port.js для проверки WE-03
+ℹ WE-03 cooperative cooperative production FAIL — Analysis готова, отсутствует рабочая точка /src/application/event-port.js для проверки WE-03
+✖ WE-04 (311.770667ms)
+ℹ WE-04 atomic atomic production FAIL — Analysis готова, отсутствует рабочая точка /src/application/event-port.js для проверки WE-04
+ℹ WE-04 cooperative cooperative production FAIL — Analysis готова, отсутствует рабочая точка /src/application/event-port.js для проверки WE-04
+✖ WE-05 (193.120125ms)
+ℹ WE-05 atomic atomic production FAIL — Analysis готова, отсутствует рабочая точка /src/application/event-port.js для проверки WE-05
+ℹ WE-05 cooperative cooperative production FAIL — Analysis готова, отсутствует рабочая точка /src/application/event-port.js для проверки WE-05
+✖ WE-06 (217.049791ms)
+ℹ WE-06 atomic atomic production FAIL — Analysis готова, отсутствует рабочая точка /src/application/event-port.js для проверки WE-06
+ℹ WE-06 cooperative cooperative production FAIL — Analysis готова, отсутствует рабочая точка /src/application/event-port.js для проверки WE-06
+✖ WE-07 (199.260667ms)
+ℹ WE-07 atomic atomic production FAIL — Analysis готова, отсутствует рабочая точка /src/application/event-port.js для проверки WE-07
+ℹ WE-07 cooperative cooperative production FAIL — Analysis готова, отсутствует рабочая точка /src/application/event-port.js для проверки WE-07
+✖ WE-08 (195.518917ms)
+ℹ WE-08 atomic atomic production FAIL — Analysis готова, отсутствует рабочая точка /src/application/event-port.js для проверки WE-08
+ℹ WE-08 cooperative cooperative production FAIL — Analysis готова, отсутствует рабочая точка /src/application/event-port.js для проверки WE-08
+✖ WE-09 (195.267458ms)
+ℹ WE-09 atomic atomic production FAIL — Analysis готова, отсутствует рабочая точка /src/application/event-port.js для проверки WE-09
+ℹ WE-09 cooperative cooperative production FAIL — Analysis готова, отсутствует рабочая точка /src/application/event-port.js для проверки WE-09
+✖ WE-10 (204.0265ms)
+ℹ WE-10 atomic atomic production FAIL — Analysis готова, отсутствует рабочая точка /src/application/event-port.js для проверки WE-10
+ℹ WE-10 cooperative cooperative production FAIL — Analysis готова, отсутствует рабочая точка /src/application/event-port.js для проверки WE-10
+ℹ tests 11
+ℹ suites 0
+ℹ pass 0
+ℹ fail 11
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13046.080839
+
+✖ failing tests:
+
+test at test/integration/workers/event-port.test.mjs:60:1
+✖ WE-00 (10729.937755ms)
+  page.evaluate: Error: Нет перехода — diag
+      at http://127.0.0.1:35277/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+      at exercise (/workspace/test/integration/workers/event-port.test.mjs:45:15)
+      at contextRun (/workspace/test/fixtures/workers/event-port-browser.mjs:154:7)
+      at async runEventBrowser (/workspace/test/fixtures/workers/event-port-browser.mjs:182:25)
+      at async TestContext.<anonymous> (/workspace/test/integration/workers/event-port.test.mjs:62:22)
+
+test at test/integration/workers/event-port.test.mjs:77:1
+✖ WE-01 (337.762125ms)
+  AssertionError [ERR_ASSERTION]: Analysis готова, отсутствует рабочая точка /src/application/event-port.js для проверки WE-01
+      at requireEntry (file:///workspace/test/integration/workers/event-port.test.mjs:38:10)
+      at file:///workspace/test/integration/workers/event-port.test.mjs:54:5
+      at async limit (file:///workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (file:///workspace/test/fixtures/workers/event-port-browser.mjs:153:20)
+      at async runEventBrowser (file:///workspace/test/fixtures/workers/event-port-browser.mjs:182:25)
+      at async runCases (file:///workspace/test/integration/workers/event-port.test.mjs:52:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/workers/event-port.test.mjs:79:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/integration/workers/event-port.test.mjs:100:1
+✖ WE-02 (209.179875ms)
+  AssertionError [ERR_ASSERTION]: Analysis готова, отсутствует рабочая точка /src/application/event-port.js для проверки WE-02
+      at requireEntry (file:///workspace/test/integration/workers/event-port.test.mjs:38:10)
+      at file:///workspace/test/integration/workers/event-port.test.mjs:54:5
+      at async limit (file:///workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (file:///workspace/test/fixtures/workers/event-port-browser.mjs:153:20)
+      at async runEventBrowser (file:///workspace/test/fixtures/workers/event-port-browser.mjs:182:25)
+      at async runCases (file:///workspace/test/integration/workers/event-port.test.mjs:52:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/workers/event-port.test.mjs:102:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/integration/workers/event-port.test.mjs:117:1
+✖ WE-03 (198.378291ms)
+  AssertionError [ERR_ASSERTION]: Analysis готова, отсутствует рабочая точка /src/application/event-port.js для проверки WE-03
+      at requireEntry (file:///workspace/test/integration/workers/event-port.test.mjs:38:10)
+      at file:///workspace/test/integration/workers/event-port.test.mjs:54:5
+      at async limit (file:///workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (file:///workspace/test/fixtures/workers/event-port-browser.mjs:153:20)
+      at async runEventBrowser (file:///workspace/test/fixtures/workers/event-port-browser.mjs:182:25)
+      at async runCases (file:///workspace/test/integration/workers/event-port.test.mjs:52:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/workers/event-port.test.mjs:119:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/integration/workers/event-port.test.mjs:135:1
+✖ WE-04 (311.770667ms)
+  AssertionError [ERR_ASSERTION]: Analysis готова, отсутствует рабочая точка /src/application/event-port.js для проверки WE-04
+      at requireEntry (file:///workspace/test/integration/workers/event-port.test.mjs:38:10)
+      at file:///workspace/test/integration/workers/event-port.test.mjs:54:5
+      at async limit (file:///workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (file:///workspace/test/fixtures/workers/event-port-browser.mjs:153:20)
+      at async runEventBrowser (file:///workspace/test/fixtures/workers/event-port-browser.mjs:182:25)
+      at async runCases (file:///workspace/test/integration/workers/event-port.test.mjs:52:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/workers/event-port.test.mjs:137:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/integration/workers/event-port.test.mjs:149:1
+✖ WE-05 (193.120125ms)
+  AssertionError [ERR_ASSERTION]: Analysis готова, отсутствует рабочая точка /src/application/event-port.js для проверки WE-05
+      at requireEntry (file:///workspace/test/integration/workers/event-port.test.mjs:38:10)
+      at file:///workspace/test/integration/workers/event-port.test.mjs:54:5
+      at async limit (file:///workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (file:///workspace/test/fixtures/workers/event-port-browser.mjs:153:20)
+      at async runEventBrowser (file:///workspace/test/fixtures/workers/event-port-browser.mjs:182:25)
+      at async runCases (file:///workspace/test/integration/workers/event-port.test.mjs:52:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/workers/event-port.test.mjs:151:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/integration/workers/event-port.test.mjs:162:1
+✖ WE-06 (217.049791ms)
+  AssertionError [ERR_ASSERTION]: Analysis готова, отсутствует рабочая точка /src/application/event-port.js для проверки WE-06
+      at requireEntry (file:///workspace/test/integration/workers/event-port.test.mjs:38:10)
+      at file:///workspace/test/integration/workers/event-port.test.mjs:54:5
+      at async limit (file:///workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (file:///workspace/test/fixtures/workers/event-port-browser.mjs:153:20)
+      at async runEventBrowser (file:///workspace/test/fixtures/workers/event-port-browser.mjs:182:25)
+      at async runCases (file:///workspace/test/integration/workers/event-port.test.mjs:52:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/workers/event-port.test.mjs:164:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/integration/workers/event-port.test.mjs:176:1
+✖ WE-07 (199.260667ms)
+  AssertionError [ERR_ASSERTION]: Analysis готова, отсутствует рабочая точка /src/application/event-port.js для проверки WE-07
+      at requireEntry (file:///workspace/test/integration/workers/event-port.test.mjs:38:10)
+      at file:///workspace/test/integration/workers/event-port.test.mjs:54:5
+      at async limit (file:///workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (file:///workspace/test/fixtures/workers/event-port-browser.mjs:153:20)
+      at async runEventBrowser (file:///workspace/test/fixtures/workers/event-port-browser.mjs:182:25)
+      at async runCases (file:///workspace/test/integration/workers/event-port.test.mjs:52:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/workers/event-port.test.mjs:178:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/integration/workers/event-port.test.mjs:188:1
+✖ WE-08 (195.518917ms)
+  AssertionError [ERR_ASSERTION]: Analysis готова, отсутствует рабочая точка /src/application/event-port.js для проверки WE-08
+      at requireEntry (file:///workspace/test/integration/workers/event-port.test.mjs:38:10)
+      at file:///workspace/test/integration/workers/event-port.test.mjs:54:5
+      at async limit (file:///workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (file:///workspace/test/fixtures/workers/event-port-browser.mjs:153:20)
+      at async runEventBrowser (file:///workspace/test/fixtures/workers/event-port-browser.mjs:182:25)
+      at async runCases (file:///workspace/test/integration/workers/event-port.test.mjs:52:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/workers/event-port.test.mjs:190:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/integration/workers/event-port.test.mjs:203:1
+✖ WE-09 (195.267458ms)
+  AssertionError [ERR_ASSERTION]: Analysis готова, отсутствует рабочая точка /src/application/event-port.js для проверки WE-09
+      at requireEntry (file:///workspace/test/integration/workers/event-port.test.mjs:38:10)
+      at file:///workspace/test/integration/workers/event-port.test.mjs:54:5
+      at async limit (file:///workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (file:///workspace/test/fixtures/workers/event-port-browser.mjs:153:20)
+      at async runEventBrowser (file:///workspace/test/fixtures/workers/event-port-browser.mjs:182:25)
+      at async runCases (file:///workspace/test/integration/workers/event-port.test.mjs:52:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/workers/event-port.test.mjs:205:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/integration/workers/event-port.test.mjs:225:1
+✖ WE-10 (204.0265ms)
+  AssertionError [ERR_ASSERTION]: Analysis готова, отсутствует рабочая точка /src/application/event-port.js для проверки WE-10
+      at requireEntry (file:///workspace/test/integration/workers/event-port.test.mjs:38:10)
+      at file:///workspace/test/integration/workers/event-port.test.mjs:54:5
+      at async limit (file:///workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (file:///workspace/test/fixtures/workers/event-port-browser.mjs:153:20)
+      at async runEventBrowser (file:///workspace/test/fixtures/workers/event-port-browser.mjs:182:25)
+      at async runCases (file:///workspace/test/integration/workers/event-port.test.mjs:52:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/workers/event-port.test.mjs:227:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+упало тест-кейсов: 11
+exit 1

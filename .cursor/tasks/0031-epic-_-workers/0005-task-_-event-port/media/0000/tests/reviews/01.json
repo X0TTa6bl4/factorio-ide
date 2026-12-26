@@ -1,0 +1,20 @@
+{
+  "id": "0031/0005",
+  "stage": "tests",
+  "revision": "30a16a1d7c1246b021e4527b5c9bdee831e92a828c8cb857b7feb5904db04df1",
+  "verdict": "FAIL",
+  "open": [
+    "WE-00-STAND",
+    "WE-RED-STAND",
+    "CASES-11",
+    "WE-00-OBSERVERS",
+    "STAND-ALLOW",
+    "MEDIATE-HEADER",
+    "WE-GREEN-PATH"
+  ],
+  "resolved": [],
+  "summary": "Назначена TESTS 0031/0005, revision из поручения 30a16a1d7c1246b021e4527b5c9bdee831e92a828c8cb857b7feb5904db04df1, previous пуст, шаг 0100 на закрытие не предъявлялся. Задача STRICT in-progress, predecessor 0031/0004 done, src/application/event-port.js отсутствует, политика dev/architecture-import-boundaries.mjs знает только simulation-worker.js. green.json нет. Журналы: media/0100/implementation/run1-test-controls.log — Docker buildx до старта, не RED; run1-retry-test-controls.log — WE-00 0/1, page.evaluate SyntaxError Invalid left-hand side in assignment, cooperative не выполнен; run1-cases.log и run1-preload-cases.log — 12 тестов, pass 1 fail 11, WE-00 и WE-01…10 в обоих режимах тот же SyntaxError до requireEntry, зелёный только «RED при отсутствии входа — контрпример»; run1-regression.log 162/162; run1-architecture.log WA-03 FAIL «политика V2 не определена для src/application/event-port.js» на clean(root) до отрицательных подстановок; run1-registry.log RUN-F4 FAIL из-за WA-03; run1-registry-omission.log 36 путей, копия без event-port.test.mjs отвергнута. WE-00-STAND: контроль стенда не пройден, ошибка стенда не является RED продукта. Воспроизведение: ./dev/f-logic --timeout 300 test:select --file test/integration/workers/event-port.test.mjs --name WE-00. Исправление: устранить SyntaxError загрузки модулей в exercise/стенде, повторить WE-00 в atomic и cooperative до любых выводов о RED. WE-RED-STAND: WE-01…10 не дошли до проверяемого утверждения отсутствия входа; отдельный Node-тест вызывает requireEntry({missing:true}) без сценария. После исправления стенда RED обязан быть отказом WE-кейса на тех же данных, не SyntaxError и не синтетический assert. CASES-11: 0100 требует ровно 11 имён WE-00…WE-10, файл содержит 12-й test. WE-00-OBSERVERS: контрпример чужого origin шлёт connect в about:blank, не на посредник 127.0.0.2; fakeGuest лишь повторяет длину журнала; остановка Worker после close не наблюдается. STAND-ALLOW: mediatorCore не содержит event-port-contract.mjs, который импортирует event-port-inert-worker.mjs; catalogPair кладёт в extras пути с /factorio-ide, а normalize снимает префикс до /data/…; WE-04 extras не включают /src/workers/*.js при импорте simulation-page.mjs. После появления продукта WE-01/WE-04 недостижимы. Исправление: разрешить contract на втором origin, класть в allow пути после снятия префикса как в simulation.test.mjs, добавить workers и оба префикса Catalog/страницы. MEDIATE-HEADER: event-port-mediator.mjs только relay без Header и прав; WE-06 шлёт сырые пакеты на bundle.port мимо createEventPort, запрещённые op дойдут до гостя. Нужен проверяющий посредник и отказ до журнала гостя, плюс поле порта и положительный обмен после отказа. WE-GREEN-PATH: WE-03 пишет commits=setup.log.acks().length и ждёт 0 после пяти Ack; WE-08/09 читают outcome.lost, тогда как Result={ok,value}|{ok,error} и Fault без lost; WE-02 не сверяет аргументы таблицы и отзыв канала; WE-07 не проверяет чужой epoch/S и badEpoch; WE-09 не фиксирует таймер/уничтожение гостя и не подаёт старый успех; WE-10 не разделяет потерю, close и S→S2. WE-01 не сверяет URL DedicatedWorker и CSP Worker. WA-03 и RUN-F4 на этой версии красные из-за ещё не расширенной политики 0200, перечень RUN-F4 обновлён. Регрессия исходная зелёная. Обязательные критерии TESTS не выполнены.",
+  "executor": "c21a42df-fc0f-4b66-ba9c-0ecfa4e59847",
+  "reviewer": "991b535a-8502-4903-83bc-80bbb2bb46d4",
+  "model": "grok-4.7-high"
+}
