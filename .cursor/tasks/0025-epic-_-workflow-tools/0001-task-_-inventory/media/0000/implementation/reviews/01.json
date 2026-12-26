@@ -1,0 +1,12 @@
+{
+  "id": "0025/0001",
+  "stage": "implementation",
+  "revision": "08434698fe6fea0d2e2066dc3032d741918a336ca19bb24e63680107857509e7",
+  "greenSha256": "f6fea5cdb8ef0294ea970f3a091d525ad252f34dbf5af8ff8ae5c73929a62b87",
+  "executor": "Codex",
+  "reviewer": "/root/acceptance",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Сверены Git b54fd85, отмена в 63e3d74 и матрица scope.md. 41 путь вне tests и 43 файла тестов подтверждены. Границы трёх команд, внешних запусков, истории и ответственных определены."
+}

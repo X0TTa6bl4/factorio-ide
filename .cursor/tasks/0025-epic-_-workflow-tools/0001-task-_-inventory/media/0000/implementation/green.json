@@ -1,0 +1,17 @@
+{
+  "id": "0025/0001",
+  "revision": "08434698fe6fea0d2e2066dc3032d741918a336ca19bb24e63680107857509e7",
+  "results": [
+    {
+      "id": "inventory",
+      "exit": 0,
+      "tests": 3,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "log": "inventory.log",
+      "sha256": "2b790843b692b0bea472067a984b8bf470f31d54bdb4cbf14a3d168e09f0eaf5"
+    }
+  ]
+}
