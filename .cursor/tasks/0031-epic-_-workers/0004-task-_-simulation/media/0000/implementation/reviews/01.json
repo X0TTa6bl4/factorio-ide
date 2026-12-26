@@ -1,0 +1,13 @@
+{
+  "id": "0031/0004",
+  "stage": "implementation",
+  "revision": "803b758a34c3a23c22a6d7c4974d7ed239d1613def4a106fbeee7f86e7c41723",
+  "greenSha256": "98d6994838ec0a60179e7650e1a10e9f5f7ab262b1216870c90533211a9f3b47",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Сверен context 0031/0004: STRICT, in-progress, predecessor 0031/0003 done, children 0100 done и 0200 in-progress, revision 803b758a34c3a23c22a6d7c4974d7ed239d1613def4a106fbeee7f86e7c41723 и greenSha256 98d6994838ec0a60179e7650e1a10e9f5f7ab262b1216870c90533211a9f3b47 совпадают с поручением, testsRevision 149e4f5324cd6b066142c90c4e232bdb66f2cb814007138a89fd28858759a917, previous пуст, reviews.implementation пуст. Последний TESTS PASS в media/0000/tests/reviews/02.json относится к этой testsRevision; прежний PASS на 1f984bf4 к текущей приёмке не применяется. CLI check 0031/0004 остановился на «Не завершено 0031/0004/0200» — граница незакрытого шага, не дефект корня. CLI check 0100 ok. GREEN корня: cases 12/12, regression 150/150, architecture 12/12, registry 1/1, журналы run1-* в media/0000/implementation побайтно совпадают с media/0200/implementation, где SHA-256 уже подтверждён green() на шаге 0200. Каталога media/0000/preparation нет; материалы 0034/preparation к этой задаче не относятся. Проверено рабочее дерево после 0030: код 0031/0004 от 97d52b13 плюс незакоммиченный lifecycle.js. simulation-worker.js — единственная точка композиции, импорты только публичные index.js, Catalog и Engine на страницу не попадают. WS-00 подтвердил эталон E02/SUB/reverse/loop на base и space-age. WS-01 загрузил пару файлов профиля с префиксом / и /factorio-ide/, до барьера качеств готовых решений 0. WS-03–04 совпали с прямым API. WS-05 сохранил прежнюю схему после invalid-input /devices/2/output и unsupported-version. WS-06 отверг чужой schemeId/Scope/клиентский load и чужой analysisId. WS-07: invalid-input, gap, unknown-id, busy и один переход к t2. WS-08 сохранил прогон при эквивалентной загрузке и открыл новый после смены schemeId. WS-09 совместил шаг, отмену чтения и порты записи. WS-10 отсёк дубль после reset. WS-11 закрыл Q58/Q65: сброс роли в той же сессии, analysisId последнего принятого подтверждения либо null, соседнее подключение Analysis сохранено, поздний reset старой epoch не снимает новую роль. 66 вариантов прошли в atomic и cooperative, отдельно без preload и с preload. Регрессия WP/WL/WC и Catalog/Engine без пропусков. Обязательные критерии C1–C3 корня 0031/0004 на этой revision и GREEN подтверждены.",
+  "executor": "de490029-b31f-485c-b52d-4739e6adccba",
+  "reviewer": "6ccf5921-0e7a-4b64-830c-9bb9c18a534d",
+  "model": "grok-4.7-high"
+}

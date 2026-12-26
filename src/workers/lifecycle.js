@@ -32,6 +32,12 @@ function scopeFrom(revision) {
   return validScope(scope) ? scope : null;
 }
 
+function validAnalysisReceipt(receipt, scope) {
+  return fields(receipt, ["projectId", "sessionId", "projectRevision", "analysisId", "schemeId"]) &&
+    sameScope(receipt, scope) && uuid(receipt.analysisId) && uuid(receipt.schemeId) &&
+    Number.isSafeInteger(receipt.projectRevision) && receipt.projectRevision >= 0;
+}
+
 function allowed(role, from, to) {
   return roles.includes(role) && (role === from || role === to) &&
     Object.hasOwn(routes, from) && routes[from].includes(to);
@@ -130,6 +136,7 @@ export function createWorkers({ start, recover, onFault }) {
   let active = null;
   let candidate = null;
   let selecting = false;
+  let simulationLoss = null;
 
   function launch(role, scope, recovering = false) {
     const epoch = crypto.randomUUID();
@@ -137,6 +144,7 @@ export function createWorkers({ start, recover, onFault }) {
     const worker = start({ role, scope: scope && { ...scope }, epoch, mode: selectedMode });
     const slot = attach(worker, role, scope, epoch, selectedMode, lost);
     slot.recovering = recovering;
+    if (role === "Simulation") slot.simulationAccept = { accepted: false, analysisId: null };
     slots.set(role, slot);
     return slot;
   }
@@ -158,6 +166,13 @@ export function createWorkers({ start, recover, onFault }) {
 
   function terminal(slot) {
     if (slots.get(slot.role) !== slot) return;
+    if (slot.role === "Simulation") {
+      const binding = slot.simulationAccept ?? { accepted: false, analysisId: null };
+      simulationLoss = {
+        scope: { ...slot.scope }, epoch: slot.epoch, accepted: binding.accepted,
+        analysisId: binding.accepted ? binding.analysisId : null,
+      };
+    }
     slots.delete(slot.role);
     slot.dispose("worker-lost");
     detach(slot);
@@ -280,8 +295,42 @@ export function createWorkers({ start, recover, onFault }) {
     const channel = createChannel({
       port: port1, scope, epoch: slot.epoch, operations, apply, cancellation, onTransportError: slot.lost,
     });
+    if (role === "Simulation") {
+      const binding = slot.simulationAccept;
+      let dead = false;
+      const facade = {
+        request: channel.request.bind(channel),
+        cancel: channel.cancel.bind(channel),
+        close(reason) {
+          dead = true;
+          channel.close(reason);
+        },
+        acceptAnalysis(receipt) {
+          if (dead || slots.get("Simulation") !== slot || !sameScope(scope, active)) return fault("stale");
+          if (!validAnalysisReceipt(receipt, scope)) return fault("stale");
+          binding.accepted = true;
+          binding.analysisId = receipt.analysisId;
+          return ok();
+        },
+      };
+      slot.clients.add(facade);
+      return ok(facade);
+    }
     slot.clients.add(channel);
     return ok(channel);
+  }
+
+  function resetSimulation({ scope, epoch, analysisId }) {
+    if (!fields({ scope, epoch, analysisId }, ["scope", "epoch", "analysisId"]) ||
+        !validScope(scope) || !uuid(epoch) ||
+        (analysisId !== null && !uuid(analysisId))) return fault("invalid-input");
+    if (!sameScope(scope, active) || !simulationLoss || simulationLoss.epoch !== epoch ||
+        !sameScope(scope, simulationLoss.scope)) return fault("stale");
+    const expected = simulationLoss.accepted ? simulationLoss.analysisId : null;
+    if (analysisId !== expected) return fault("stale");
+    blocked.delete("Simulation");
+    simulationLoss = null;
+    return ok();
   }
 
   function stop(slot) {
@@ -375,10 +424,11 @@ export function createWorkers({ start, recover, onFault }) {
     if (!sameScope(active, scope)) return ok();
     active = null;
     candidate = null;
+    simulationLoss = null;
     return retire(scope);
   }
 
-  return { acquire, connect, client, bootstrap: prepare, decide, release };
+  return { acquire, connect, client, bootstrap: prepare, decide, release, resetSimulation };
 }
 
 export function bindWorker(handlers) {
