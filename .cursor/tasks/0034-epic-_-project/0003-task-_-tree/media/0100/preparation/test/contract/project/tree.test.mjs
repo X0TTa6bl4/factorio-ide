@@ -341,7 +341,7 @@ test("PR-02", async (t) => {
   );
 
   const op3 = newOperationId();
-  const c3 = textPatch("s10", "events", 0, [replaceEdit(0, 0, "Y")]);
+  const c3 = textPatch("s10", "events", 0, [replaceEdit(0, S9_TEXT_EVENTS_B.length, "Y")]);
   const res3 = applyOk(project, r4, op3, c3);
   const r5 = readRFromTextApply(res3);
   assert.equal(r5.projectRevision, 5);
