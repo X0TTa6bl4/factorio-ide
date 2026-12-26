@@ -1,0 +1,22 @@
+$ ./dev/f-logic --timeout 600 test:select --file test/module/catalog/profile.test.mjs
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✔ CP-00 (126.6245ms)
+✔ CP-01 (241.618084ms)
+✔ CP-02 (225.271584ms)
+✔ CP-03 (812.269459ms)
+✔ CP-04 (54.866708ms)
+✔ CP-05 (239.3055ms)
+✔ CP-06 (48.273833ms)
+✔ CP-07 (198.015584ms)
+✔ CP-08 (115.684625ms)
+✔ CP-09 (819.356042ms)
+✔ CP-10 (466.235417ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3383.506377
+exit 0

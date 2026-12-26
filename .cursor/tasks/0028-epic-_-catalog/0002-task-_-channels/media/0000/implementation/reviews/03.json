@@ -1,0 +1,19 @@
+{
+  "id": "0028/0002",
+  "stage": "implementation",
+  "revision": "0701a9fcfe6f3c775d82537dd4b270a0318542d99d0cf4ec63dbb5ccc2b6bc50",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Повторная независимая приёмка IMPLEMENTATION корня 0028/0002 на revision 0701a9fcfe6f3c775d82537dd4b270a0318542d99d0cf4ec63dbb5ccc2b6bc50 и greenSha256 819af0543572fbb7eba1f5828c82dbc13cbd472d6a276dd24ec0a24d80786f8a из свежего context. Прежний IMPLEMENTATION PASS №02 на revision 728247e3bc14b1cc266371c1f76ab0a3f848ac13478b7a6b7eb8d6201093a82d относился к версии до правки фикстуры. HEAD b443607. git diff b443607 по продукту и тестам CC/CP пуст; изменена только общая фикстура RUN-F7–F9. testsRevision 55ddbb97ec89400216acea7f94a12f5ff722e354b5335d6cb7420dc98e20d7d0 совпадает с TESTS PASS №05. TESTS оценены вместе с 0100: CC-00 читает оба *-paths.json и не импортирует channels.js; CC-01–CC-08 открывают профиль 0001 и передают экземпляр в channels; эталон CC-06 строится из channel=true; CC-03 держит extra:true и expect:\"ok\"; CC-08 вызывает Reflect.set. Первичный RED — media/0100/cases-red.log, CC-00 PASS, CC-01–CC-08 ERR_MODULE_NOT_FOUND; чувствительность — sensitivity-red-04.log, ожидание iron-plates. Тесты не реализуют validateSignal и не подменяют тип. На работающей версии media/0100/implementation/recheck-c8-cases.log дал CC-00–CC-08 9/9, контроль CC-00 1/1. GREEN корня: media/0000/implementation/green.json; recheck-c8-cases.log 9/9 CC-00–CC-08, recheck-c8-regression.log 11/11 CP-00–CP-10, recheck-c8-architecture.log 10/10, recheck-c8-registry.log RUN-F4 exit 0; команды совпадают с планом 0100. Те же журналы сохранены в media/0200. context greenSha256 совпал с порученным хешем; sha256 журналов в green.json: 12e3a44195726571daa6be5741f770931e18ab871447cd0b80a49ca00e55a0b1, b145d06ea832c5c4b7d0cab3d65d0c104975149d0257d58b63c9382216699f6c, 94d44fc0c455558b676eaab8ab875cb09b8729302510286983912fb236e0beb3, 5a2601fc9aa31c78cc7d12d1518b326f536fc2a7afe1884f9eb13e06f508213f. workflow.py check 0028/0002 остановился на «Не завершено 0028/0002/0200». C1: CC-01–CC-03 GREEN; закрытая форма Channel, качества профиля. C2: CC-04–CC-06 GREEN; допуск ordinary && channel из channelById, src не читает *-paths.json; 567 и 693. C3: CC-07–CC-08 GREEN; Facts без утечек, отсутствующие свойства не подменяются нулём. I-EXPECT не регрессировал: validateChannelShape принимает только type, name, quality; fail пишет retryable. CA-01 GREEN на неизменном графе catalog. Прошлый PASS оставил open [], resolved пуст. Обязательные C1–C3 и GREEN cases/regression/architecture/registry выполнены. Конфликта требований нет. Вердикт PASS.",
+  "optional": [
+    "CC-06 сравнивает размер множества ключей; длину массива Facts.signals закрывает CC-07.",
+    "CC-07 проверяет свойства бочек только в space-age.",
+    "CC-01 для base не проверяет typeof supportsQuality.",
+    "CC-03 не фиксирует порядок invalid-input раньше unknown-entry."
+  ],
+  "executor": "/root: Codex (исправление изоляции c8 и повторные проверки)",
+  "greenSha256": "819af0543572fbb7eba1f5828c82dbc13cbd472d6a276dd24ec0a24d80786f8a",
+  "reviewer": "be260306-acf6-44f2-8dc3-2fb54239910e",
+  "model": "grok-4.7-high"
+}

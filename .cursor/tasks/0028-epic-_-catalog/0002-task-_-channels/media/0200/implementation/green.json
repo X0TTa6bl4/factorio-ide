@@ -1,6 +1,6 @@
 {
   "id": "0028/0002/0200",
-  "revision": "ed53a0e945d3965d6fd96c4c77af8bfc7535da57048a84ea44e281aeca75d328",
+  "revision": "51b965247f1f58762962545056ece71d030b3a74a1e00c1530d355dbfebc75a7",
   "results": [
     {
       "id": "cases",
@@ -10,8 +10,8 @@
       "failed": 0,
       "skipped": 0,
       "cancelled": 0,
-      "log": "verified-r3-cases.log",
-      "sha256": "8198c61f2826b0c3b86401ad418942d2808d20daf60e46f199b99be633a6023d"
+      "log": "recheck-c8-cases.log",
+      "sha256": "12e3a44195726571daa6be5741f770931e18ab871447cd0b80a49ca00e55a0b1"
     },
     {
       "id": "regression",
@@ -21,8 +21,8 @@
       "failed": 0,
       "skipped": 0,
       "cancelled": 0,
-      "log": "verified-r3-regression.log",
-      "sha256": "adea6ee35a949483d502718bd93855b33cd5458c9b9511cb0c21426351769ea7"
+      "log": "recheck-c8-regression.log",
+      "sha256": "b145d06ea832c5c4b7d0cab3d65d0c104975149d0257d58b63c9382216699f6c"
     },
     {
       "id": "architecture",
@@ -32,8 +32,8 @@
       "failed": 0,
       "skipped": 0,
       "cancelled": 0,
-      "log": "verified-r3-architecture.log",
-      "sha256": "df9de0bd8ddb16e9c60643c011885e17835abbeea113d5561c82f1967149dfe8"
+      "log": "recheck-c8-architecture.log",
+      "sha256": "94d44fc0c455558b676eaab8ab875cb09b8729302510286983912fb236e0beb3"
     },
     {
       "id": "registry",
@@ -43,8 +43,8 @@
       "failed": 0,
       "skipped": 0,
       "cancelled": 0,
-      "log": "verified-r3-registry.log",
-      "sha256": "267cdf26873795fa03ce9a4cd36f651650bc3e71ab9f95797ff116aaddd0467c"
+      "log": "recheck-c8-registry.log",
+      "sha256": "5a2601fc9aa31c78cc7d12d1518b326f536fc2a7afe1884f9eb13e06f508213f"
     }
   ]
 }

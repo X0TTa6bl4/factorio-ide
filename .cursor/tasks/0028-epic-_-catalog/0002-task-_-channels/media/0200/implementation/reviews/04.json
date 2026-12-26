@@ -1,0 +1,19 @@
+{
+  "id": "0028/0002/0200",
+  "stage": "implementation",
+  "revision": "51b965247f1f58762962545056ece71d030b3a74a1e00c1530d355dbfebc75a7",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Повторная независимая приёмка IMPLEMENTATION шага 0028/0002/0200 на revision 51b965247f1f58762962545056ece71d030b3a74a1e00c1530d355dbfebc75a7 и greenSha256 47f8b313077b69625be9f6b7a0abf8d932adf6bd6857a48086e279f16774d138 из свежего context. Прежний PASS №03 на revision ed53a0e945d3965d6fd96c4c77af8bfc7535da57048a84ea44e281aeca75d328 относился к версии до правки фикстуры. HEAD b443607. Входы шага включают test/fixtures/runner-acceptance; src/catalog/channels.js, channels.test.mjs и profile.test.mjs совпадают с b443607. testsRevision корня 55ddbb97ec89400216acea7f94a12f5ff722e354b5335d6cb7420dc98e20d7d0 совпадает с TESTS PASS №05; 0100 done. GREEN: media/0200/implementation/green.json; журналы recheck-c8-cases.log 9/9, recheck-c8-regression.log 11/11, recheck-c8-architecture.log 10/10, recheck-c8-registry.log RUN-F4 exit 0; содержимое совпадает с журналами корня 0002. workflow.py check 0028/0002/0200 дошёл до «Нет актуального PASS implementation, открыто []» после green(), значит revision, состав checks и sha256 журналов подтверждены. C1–C3 закрыты CC-01–CC-08 на неизменном channels.js: закрытая форма Channel, ordinary && channel, Facts profile/version/qualities/signals, retryable=false на отказах. I-EXPECT остаётся закрытым. Служебного node:fs, hash-log и probe в src/catalog/channels.js нет. Прошлый PASS №03 оставил open [], resolved пуст. Обязательные критерии шага и GREEN cases/regression/architecture/registry выполнены. Конфликта требований нет. Вердикт PASS.",
+  "optional": [
+    "CC-06 сравнивает размер множества ключей; длину массива Facts.signals закрывает CC-07.",
+    "CC-07 проверяет свойства бочек только в space-age.",
+    "CC-01 для base не проверяет typeof supportsQuality.",
+    "CC-03 не фиксирует порядок invalid-input раньше unknown-entry."
+  ],
+  "executor": "/root: Codex (исправление изоляции c8 и повторные проверки)",
+  "greenSha256": "47f8b313077b69625be9f6b7a0abf8d932adf6bd6857a48086e279f16774d138",
+  "reviewer": "be260306-acf6-44f2-8dc3-2fb54239910e",
+  "model": "grok-4.7-high"
+}

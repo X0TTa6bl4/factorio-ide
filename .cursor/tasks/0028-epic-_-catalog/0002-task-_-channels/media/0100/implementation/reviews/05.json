@@ -1,0 +1,19 @@
+{
+  "id": "0028/0002/0100",
+  "stage": "implementation",
+  "revision": "025c176509f2c50d36bcce3ccb5155d1bb718bfc86f583985119478016f274b2",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Совмещённое ревью шага 0028/0002/0100 на revision 025c176509f2c50d36bcce3ccb5155d1bb718bfc86f583985119478016f274b2 и greenSha256 e5f6dd8fcd5dc407e33d97bf6f883f3389d118dc83119e60f7c48c3a0b03aa85 из свежего context. Прежний implementation PASS №04 на revision db0383e1f754e69dfb150d887215a4b8b9e3267483f33ff3a1cb91b0071b9adf и greenSha256 af4ac837e6d426832568c6eefbd3189e86788a679ae1f51de01e0308351e55cc текущий приём не закрывает из-за смены общего входа e2e-discovery.mjs. Шаг STANDARD, checks только test-controls. green.json ссылается на эту revision и журнал implementation/recheck-c8-test-controls.log: CC-00 pass, tests 1, pass 1, fail 0, skipped 0, cancelled 0, exit 0; sha256 журнала d79d220a0ef5718116081f6e591340b2599b788a5c5fa218aecce3151f25ec8c. context greenSha256 совпал с порученным хешем. check 0028/0002/0100 остановился на «Нет актуального PASS implementation, открыто []» после green(), значит sha256 журнала совпал с green.json. Журнал содержит ./dev/f-logic --timeout 180 test:select --file test/module/catalog/channels.test.mjs --name CC-00. Совмещённое ревью проверило весь набор 0100. CC-00–CC-08 соответствуют плану: оба *-paths.json, extra:true и expect:\"ok\", чистый Channel, Reflect.set, плоские Facts. T-CC00 и T-CC08 не регрессировали. git diff b443607 по channels.test.mjs и profile.test.mjs пуст. Первичный RED и чувствительность — cases-red.log, cases-red-03.log, sensitivity-red-04.log. recheck-c8-cases.log: CC-00–CC-08 GREEN 9/9 на уже реализованном продукте. Правка фикстуры не меняет ожидания CC. GREEN cases/regression/architecture/registry на этом шаге не требовался. Прошлый PASS №04 оставил open [], resolved пуст. Шаг можно принимать по GREEN test-controls и повторно принятому набору TESTS.",
+  "optional": [
+    "CC-06 сравнивает размер множества ключей; длину массива Facts.signals закрывает CC-07.",
+    "CC-07 проверяет свойства бочек только в space-age.",
+    "CC-01 для base не проверяет typeof supportsQuality.",
+    "CC-03 не фиксирует порядок invalid-input раньше unknown-entry."
+  ],
+  "executor": "/root: Codex (исправление изоляции c8 и повторные проверки)",
+  "greenSha256": "e5f6dd8fcd5dc407e33d97bf6f883f3389d118dc83119e60f7c48c3a0b03aa85",
+  "reviewer": "fcc546f0-4fbf-49b7-addb-45c5773b0b68",
+  "model": "grok-4.7-high"
+}

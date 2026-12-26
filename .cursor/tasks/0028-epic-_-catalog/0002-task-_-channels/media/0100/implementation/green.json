@@ -1,6 +1,6 @@
 {
   "id": "0028/0002/0100",
-  "revision": "db0383e1f754e69dfb150d887215a4b8b9e3267483f33ff3a1cb91b0071b9adf",
+  "revision": "025c176509f2c50d36bcce3ccb5155d1bb718bfc86f583985119478016f274b2",
   "results": [
     {
       "id": "test-controls",
@@ -10,8 +10,8 @@
       "failed": 0,
       "skipped": 0,
       "cancelled": 0,
-      "log": "test-controls-r4.log",
-      "sha256": "7f2a54445d65fe96a2cca22f99af366ddad2d6c8dee9051f48cfd8998c0c60ad"
+      "log": "recheck-c8-test-controls.log",
+      "sha256": "d79d220a0ef5718116081f6e591340b2599b788a5c5fa218aecce3151f25ec8c"
     }
   ]
 }
