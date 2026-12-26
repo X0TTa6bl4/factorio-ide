@@ -1,0 +1,351 @@
+$ docker run --rm --init --network none --label f-logic.run=0034-0001-0100-prep-02-tests -i --user "$(id -u):$(id -g)" -e HOME=/tmp -e npm_config_cache=/tmp/npm-cache -e F_LOGIC_DEV_PACKAGE=/opt/f-logic-dev/package.json --tmpfs /workspace:rw,exec,nosuid,mode=1777,size=512m -v "$PWD/.cursor/tasks/0034-epic-_-project/0001-task-_-document/media/0100/preparation/test:/preparation/test:ro" -w /workspace f-logic-dev:1.56.1 timeout --verbose --kill-after=10s 1500s sh -ec 'tar -xf -
+cp test/fixtures/runner-acceptance/expected-cleaned-suite.mjs /tmp/base-list.mjs
+cp -R /preparation/test/. /workspace/test/
+echo "611bd5e0165f639770345229ec57f942cdde9fee, node $(node --version), host $(hostname)"
+date -u
+sha256sum test/fixtures/project/document-expectations.mjs test/fixtures/project/document-helpers.mjs test/fixtures/runner-acceptance/expected-cleaned-suite.mjs test/module/project/document.test.mjs test/unit/architecture.test.mjs
+cp /tmp/base-list.mjs test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+echo "----- omission -----"
+set +e
+timeout --verbose --kill-after=10s 600s node dev/commands.mjs test:select --file test/integration/runner-acceptance.test.mjs --name "RUN-F4 — полный набор без фикстур" 2>&1
+echo "omission exit=$?"
+set -e
+cp /preparation/test/fixtures/runner-acceptance/expected-cleaned-suite.mjs test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+sha256sum test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+set +e
+echo "----- test-controls -----"
+date -u
+timeout --verbose --kill-after=10s 180s node dev/commands.mjs test:select --file test/module/project/document.test.mjs --name PD-00 2>&1
+echo "test-controls exit=$?"
+date -u
+echo "----- cases -----"
+date -u
+timeout --verbose --kill-after=10s 180s node dev/commands.mjs test:select --file test/module/project/document.test.mjs 2>&1
+echo "cases exit=$?"
+date -u
+echo "----- regression -----"
+date -u
+timeout --verbose --kill-after=10s 600s node dev/commands.mjs test:select --file test/module/catalog/profile.test.mjs --file test/module/catalog/channels.test.mjs --file test/contract/catalog/search.test.mjs 2>&1
+echo "regression exit=$?"
+date -u
+echo "----- architecture -----"
+date -u
+timeout --verbose --kill-after=10s 180s node dev/commands.mjs test:select --file test/unit/architecture.test.mjs 2>&1
+echo "architecture exit=$?"
+date -u
+echo "----- registry -----"
+date -u
+timeout --verbose --kill-after=10s 600s node dev/commands.mjs test:select --file test/integration/runner-acceptance.test.mjs --name "RUN-F4 — полный набор без фикстур" 2>&1
+echo "registry exit=$?"
+date -u' < <(git archive 611bd5e0165f639770345229ec57f942cdde9fee src dev test index.html ui/index.html ui/tests/check.mjs data/signal-catalog/2.1.24)
+611bd5e0165f639770345229ec57f942cdde9fee, node v22.20.0, host adc8ccdc82ea
+Sat Dec 26 21:10:08 UTC 2026
+be81640029a4eea34143aa4cdb49455127490af23d23716d56d6048e629849bc  test/fixtures/project/document-expectations.mjs
+fa55840766a5d39853492de1a0776c4b63929a2cab6c8c8b5c2b04c35c88f8ce  test/fixtures/project/document-helpers.mjs
+bfa33aa543b99aa5556e3a066fc73f3fa1039af1b730c4e2107ae365f7d86511  test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+4a0da38e5e5ce07d6e8b4523905e589cbeefc3626f757d61968664f2abbe6e3b  test/module/project/document.test.mjs
+51630156d47748d9569f6d746b30cbb13f8788c02111e4253b4306877a01eae2  test/unit/architecture.test.mjs
+----- omission -----
+✖ RUN-F4 — полный набор без фикстур (6.988458ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 57.3015
+
+✖ failing tests:
+
+test at test/integration/runner-acceptance.test.mjs:185:1
+✖ RUN-F4 — полный набор без фикстур (6.988458ms)
+  AssertionError [ERR_ASSERTION]: обнаруженный состав совпадает с независимым перечнем
+  + actual - expected
+  ... Skipped lines
+  
+    [
+      'test/browser/smoke.test.mjs',
+      'test/contract/catalog/search.test.mjs',
+      'test/contract/engine/arithmetic.test.mjs',
+      'test/contract/engine/constant.test.mjs',
+  ...
+      'test/module/engine/networks.test.mjs',
+  +   'test/module/project/document.test.mjs',
+      'test/unit/architecture.test.mjs',
+      'test/unit/coverage-sample.test.mjs',
+      'test/unit/editor/editor-line-viewport.test.mjs',
+      'test/unit/editor/visible-viewport.test.mjs',
+      'test/unit/runner-execution.test.mjs',
+  
+      at TestContext.<anonymous> (file:///workspace/test/integration/runner-acceptance.test.mjs:207:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.start (node:internal/test_runner/test:944:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'test/browser/smoke.test.mjs', 'test/contract/catalog/search.test.mjs', 'test/contract/engine/arithmetic.test.mjs', 'test/contract/engine/constant.test.mjs', 'test/contract/engine/decider.test.mjs', 'test/contract/engine/random-time.test.mjs', 'test/contract/engine/selector.test.mjs', 'test/contract/engine/simulation.test.mjs', 'test/integration/runner-acceptance.test.mjs', 'test/integration/runner-browser.test.mjs', 'test/integration/runner-cli.test.mjs', 'test/module/catalog/channels.test.mjs', 'test/module/catalog/profile.test.mjs', 'test/module/engine/circuit.test.mjs', 'test/module/engine/networks.test.mjs', 'test/module/project/document.test.mjs', 'test/unit/architecture.test.mjs', 'test/unit/coverage-sample.test.mjs', 'test/unit/editor/editor-line-viewport.test.mjs', 'test/unit/editor/visible-viewport.test.mjs', 'test/unit/runner-execution.test.mjs', 'test/unit/runner-selection.test.mjs', 'test/unit/server.test.mjs', 'test/unit/signal-catalog/chooser-review.test.mjs', 'test/unit/signal-catalog/contract.test.mjs', 'test/unit/signal-catalog/errors.test.mjs', 'test/unit/signal-catalog/format.test.mjs', 'test/unit/signal-catalog/runtime-evidence.test.mjs', 'test/unit/signal-catalog/snapshot.test.mjs', 'test/unit/smoke.test.mjs', 'test/unit/test-plan.test.mjs', 'test/unit/test-select.test.mjs' ],
+    expected: [ 'test/browser/smoke.test.mjs', 'test/contract/catalog/search.test.mjs', 'test/contract/engine/arithmetic.test.mjs', 'test/contract/engine/constant.test.mjs', 'test/contract/engine/decider.test.mjs', 'test/contract/engine/random-time.test.mjs', 'test/contract/engine/selector.test.mjs', 'test/contract/engine/simulation.test.mjs', 'test/integration/runner-acceptance.test.mjs', 'test/integration/runner-browser.test.mjs', 'test/integration/runner-cli.test.mjs', 'test/module/catalog/channels.test.mjs', 'test/module/catalog/profile.test.mjs', 'test/module/engine/circuit.test.mjs', 'test/module/engine/networks.test.mjs', 'test/unit/architecture.test.mjs', 'test/unit/coverage-sample.test.mjs', 'test/unit/editor/editor-line-viewport.test.mjs', 'test/unit/editor/visible-viewport.test.mjs', 'test/unit/runner-execution.test.mjs', 'test/unit/runner-selection.test.mjs', 'test/unit/server.test.mjs', 'test/unit/signal-catalog/chooser-review.test.mjs', 'test/unit/signal-catalog/contract.test.mjs', 'test/unit/signal-catalog/errors.test.mjs', 'test/unit/signal-catalog/format.test.mjs', 'test/unit/signal-catalog/runtime-evidence.test.mjs', 'test/unit/signal-catalog/snapshot.test.mjs', 'test/unit/smoke.test.mjs', 'test/unit/test-plan.test.mjs', 'test/unit/test-select.test.mjs' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+упало тест-кейсов: 1
+omission exit=1
+bfa33aa543b99aa5556e3a066fc73f3fa1039af1b730c4e2107ae365f7d86511  test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+----- test-controls -----
+Sat Dec 26 21:10:08 UTC 2026
+file:///workspace/test/module/project/document.test.mjs:24
+  assertSnapshotABaseline,
+  ^^^^^^^^^^^^^^^^^^^^^^^
+SyntaxError: The requested module '../../fixtures/project/document-helpers.mjs' does not provide an export named 'assertSnapshotABaseline'
+    at ModuleJob._instantiate (node:internal/modules/esm/module_job:228:21)
+    at async ModuleJob.run (node:internal/modules/esm/module_job:337:5)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:665:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+
+Node.js v22.20.0
+✖ test/module/project/document.test.mjs (27.282709ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 28.051166
+
+✖ failing tests:
+
+test at test/module/project/document.test.mjs:1:1
+✖ test/module/project/document.test.mjs (27.282709ms)
+  'test failed'
+ошибка инфраструктуры test/module/project/document.test.mjs: test failed
+Тест не выполнен: PD-00
+FAIL: за обязательный прогон не выполнено ни одного тест-кейса
+test-controls exit=1
+Sat Dec 26 21:10:08 UTC 2026
+----- cases -----
+Sat Dec 26 21:10:08 UTC 2026
+file:///workspace/test/module/project/document.test.mjs:24
+  assertSnapshotABaseline,
+  ^^^^^^^^^^^^^^^^^^^^^^^
+SyntaxError: The requested module '../../fixtures/project/document-helpers.mjs' does not provide an export named 'assertSnapshotABaseline'
+    at ModuleJob._instantiate (node:internal/modules/esm/module_job:228:21)
+    at async ModuleJob.run (node:internal/modules/esm/module_job:337:5)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:665:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+
+Node.js v22.20.0
+✖ test/module/project/document.test.mjs (26.761ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 27.513083
+
+✖ failing tests:
+
+test at test/module/project/document.test.mjs:1:1
+✖ test/module/project/document.test.mjs (26.761ms)
+  'test failed'
+ошибка инфраструктуры test/module/project/document.test.mjs: test failed
+В файле нет тестов с результатом PASS или FAIL: test/module/project/document.test.mjs
+FAIL: за обязательный прогон не выполнено ни одного тест-кейса
+cases exit=1
+Sat Dec 26 21:10:08 UTC 2026
+----- regression -----
+Sat Dec 26 21:10:08 UTC 2026
+✔ CS-00 (29.528084ms)
+✔ CS-01 (177.965458ms)
+✔ CS-02 (50.295917ms)
+✔ CS-03 (246.740417ms)
+✔ CS-04 (58.183042ms)
+✔ CS-05 (86.996876ms)
+✔ CS-06 (45.234042ms)
+✔ CS-07 (243.3765ms)
+✔ CS-08 (145.1685ms)
+✔ CS-09 (44.097459ms)
+✔ CS-10 (48.138333ms)
+✔ CC-00 (4.945834ms)
+✔ CC-01 (86.306626ms)
+✔ CC-02 (85.307833ms)
+✔ CC-03 (26.268542ms)
+✔ CC-04 (71.848ms)
+✔ CC-05 (51.442167ms)
+✔ CC-06 (253.353209ms)
+✔ CC-07 (147.368917ms)
+✔ CC-08 (56.449125ms)
+✔ CP-00 (100.805208ms)
+✔ CP-01 (231.158125ms)
+✔ CP-02 (234.710417ms)
+✔ CP-03 (801.189501ms)
+✔ CP-04 (52.08375ms)
+✔ CP-05 (228.74875ms)
+✔ CP-06 (47.2935ms)
+✔ CP-07 (189.663334ms)
+✔ CP-08 (118.319292ms)
+✔ CP-09 (813.359584ms)
+✔ CP-10 (477.651042ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5364.279586
+regression exit=0
+Sat Dec 26 21:10:13 UTC 2026
+----- architecture -----
+Sat Dec 26 21:10:13 UTC 2026
+✔ продуктовый архитектурный граф отсутствует — NOT_APPLICABLE (1.485917ms)
+✔ ARC-01.02 — Widget→Workspace, транзитивный реэкспорт, запрещённый и разрешённый import() (2.816375ms)
+✔ TC-07 — продуктовый граф без политики V2 даёт FAIL (0.710875ms)
+✔ TC-08 — снятый режим pilot даёт отказ без чтения удалённых страниц (0.149917ms)
+✔ TC-09 — overlayFiles обнаруживает запрещённую зависимость в корректном образце (1.535917ms)
+✔ ARC-01.03 — цикл импортов на изолированном образце (0.422417ms)
+✔ CA-01 (11.004333ms)
+✔ CA-02 (3.501417ms)
+✔ CA-03 (1.889666ms)
+✔ CA-04 (1.420959ms)
+✖ PA-01 (1.577166ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 10
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 61.696792
+
+✖ failing tests:
+
+test at test/unit/architecture.test.mjs:389:1
+✖ PA-01 (1.577166ms)
+  AssertionError [ERR_ASSERTION]: продуктовый граф: политика V2 не определена для модулей вне src/catalog и src/engine (src/project/document.js, src/project/index.js)
+  
+  'FAIL' !== 'PASS'
+  
+      at assertProjectSandboxPass (file:///workspace/test/unit/architecture.test.mjs:93:10)
+      at TestContext.<anonymous> (file:///workspace/test/unit/architecture.test.mjs:396:3)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'FAIL',
+    expected: 'PASS',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+упало тест-кейсов: 1
+architecture exit=1
+Sat Dec 26 21:10:13 UTC 2026
+----- registry -----
+Sat Dec 26 21:10:13 UTC 2026
+RUN-F4 child journal
+test/unit/architecture.test.mjs	продуктовый архитектурный граф отсутствует — NOT_APPLICABLE	pass
+test/unit/architecture.test.mjs	ARC-01.02 — Widget→Workspace, транзитивный реэкспорт, запрещённый и разрешённый import()	pass
+test/unit/architecture.test.mjs	TC-07 — продуктовый граф без политики V2 даёт FAIL	pass
+test/unit/architecture.test.mjs	TC-08 — снятый режим pilot даёт отказ без чтения удалённых страниц	pass
+test/unit/architecture.test.mjs	TC-09 — overlayFiles обнаруживает запрещённую зависимость в корректном образце	pass
+test/unit/architecture.test.mjs	ARC-01.03 — цикл импортов на изолированном образце	pass
+test/unit/architecture.test.mjs	CA-01	pass
+test/unit/architecture.test.mjs	CA-02	pass
+test/unit/architecture.test.mjs	CA-03	pass
+test/unit/architecture.test.mjs	CA-04	pass
+test/unit/architecture.test.mjs	PA-01	fail
+test/unit/smoke.test.mjs	smoke-модуль возвращает маркер	pass
+test/unit/smoke.test.mjs	статические страницы не требуют Node, Playwright и прикладного сервера	pass
+test/unit/architecture.test.mjs	PA-01	fail
+ℹ tests 13
+ℹ pass 12
+ℹ fail 1
+✖ RUN-F4 — полный набор без фикстур (135.564292ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 181.088125
+
+✖ failing tests:
+
+test at test/integration/runner-acceptance.test.mjs:185:1
+✖ RUN-F4 — полный набор без фикстур (135.564292ms)
+  AssertionError [ERR_ASSERTION]: ✔ продуктовый архитектурный граф отсутствует — NOT_APPLICABLE (1.381458ms)
+  ✔ ARC-01.02 — Widget→Workspace, транзитивный реэкспорт, запрещённый и разрешённый import() (2.883917ms)
+  ✔ TC-07 — продуктовый граф без политики V2 даёт FAIL (0.865792ms)
+  ✔ TC-08 — снятый режим pilot даёт отказ без чтения удалённых страниц (0.130583ms)
+  ✔ TC-09 — overlayFiles обнаруживает запрещённую зависимость в корректном образце (1.723042ms)
+  ✔ ARC-01.03 — цикл импортов на изолированном образце (0.504375ms)
+  ✔ CA-01 (10.892125ms)
+  ✔ CA-02 (3.070709ms)
+  ✔ CA-03 (1.955583ms)
+  ✔ CA-04 (1.403667ms)
+  ✖ PA-01 (1.458917ms)
+  ✔ smoke-модуль возвращает маркер (0.454625ms)
+  ✔ статические страницы не требуют Node, Playwright и прикладного сервера (4.421667ms)
+  ℹ tests 13
+  ℹ suites 0
+  ℹ pass 12
+  ℹ fail 1
+  ℹ cancelled 0
+  ℹ skipped 0
+  ℹ todo 0
+  ℹ duration_ms 90.272583
+  
+  ✖ failing tests:
+  
+  test at test/unit/architecture.test.mjs:389:1
+  ✖ PA-01 (1.458917ms)
+    AssertionError [ERR_ASSERTION]: продуктовый граф: политика V2 не определена для модулей вне src/catalog и src/engine (src/project/document.js, src/project/index.js)
+    
+    'FAIL' !== 'PASS'
+    
+        at assertProjectSandboxPass (file:///workspace/test/unit/architecture.test.mjs:93:10)
+        at TestContext.<anonymous> (file:///workspace/test/unit/architecture.test.mjs:396:3)
+        at Test.runInAsyncScope (node:async_hooks:214:14)
+        at Test.run (node:internal/test_runner/test:1047:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+        at Test.postRun (node:internal/test_runner/test:1173:19)
+        at Test.run (node:internal/test_runner/test:1101:12)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+      generatedMessage: false,
+      code: 'ERR_ASSERTION',
+      actual: 'FAIL',
+      expected: 'PASS',
+      operator: 'strictEqual',
+      diff: 'simple'
+    }
+  
+  упало тест-кейсов: 1
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///workspace/test/integration/runner-acceptance.test.mjs:333:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.start (node:internal/test_runner/test:944:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+упало тест-кейсов: 1
+registry exit=1
+Sat Dec 26 21:10:13 UTC 2026
+exit 0

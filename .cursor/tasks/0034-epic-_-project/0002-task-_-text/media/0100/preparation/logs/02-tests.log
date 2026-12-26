@@ -1,0 +1,490 @@
+$ docker run --rm --init --network none --shm-size=768m --label f-logic.run=0034-0002-0100-prep-02-tests -i --user "$(id -u):$(id -g)" -e HOME=/tmp -e npm_config_cache=/tmp/npm-cache -e F_LOGIC_DEV_PACKAGE=/opt/f-logic-dev/package.json --tmpfs /workspace:rw,exec,nosuid,mode=1777,size=512m -v "$PWD/.cursor/tasks/0034-epic-_-project/0002-task-_-text/media/0100/preparation/test:/preparation/test:ro" -v "$PWD/.cursor/tasks/0034-epic-_-project/0001-task-_-document/media/0100/preparation/test:/prior/test:ro" -v "$PWD/.cursor/tasks/0034-epic-_-project/0001-task-_-document/media/0100/preparation/revisions/03/test:/prior/v3:ro" -v "$PWD/.cursor/tasks/0034-epic-_-project/0001-task-_-document/media/0200/preparation/src:/prior/src:ro" -v "$PWD/.cursor/tasks/0034-epic-_-project/0001-task-_-document/media/0300/preparation/dev:/prior/dev:ro" -w /workspace f-logic-dev:1.56.1 timeout --verbose --kill-after=10s 7500s sh -ec 'tar -xf -
+cp -R /prior/src/. /workspace/src/
+cp -R /prior/dev/. /workspace/dev/
+cp -R /prior/test/. /workspace/test/
+cp -R /prior/v3/. /workspace/test/
+sha256sum src/project/*.js dev/architecture-import-boundaries.mjs test/unit/architecture.test.mjs test/module/project/document.test.mjs test/fixtures/project/document-*.mjs test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+cp test/fixtures/runner-acceptance/expected-cleaned-suite.mjs /tmp/base-list.mjs
+cp -R /preparation/test/. /workspace/test/
+echo "611bd5e0165f639770345229ec57f942cdde9fee, node $(node --version), host $(hostname)"
+date -u
+sha256sum test/fixtures/project/text-helpers.mjs test/fixtures/project/text-pt12-observer.mjs test/fixtures/runner-acceptance/expected-cleaned-suite.mjs test/module/project/text.test.mjs
+echo "Unavailable regression paths on 611bd5e0: "
+cp /tmp/base-list.mjs test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+echo "----- omission -----"
+set +e
+timeout --verbose --kill-after=10s 600s node dev/commands.mjs test:select --file test/integration/runner-acceptance.test.mjs --name "RUN-F4 — полный набор без фикстур" 2>&1
+echo "omission exit=$?"
+set -e
+cp /preparation/test/fixtures/runner-acceptance/expected-cleaned-suite.mjs test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+sha256sum test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+set +e
+echo "----- test-controls -----"
+date -u
+timeout --verbose --kill-after=10s 180s node dev/commands.mjs test:select --file test/module/project/text.test.mjs --name PT-00 2>&1
+echo "test-controls exit=$?"
+date -u
+echo "----- cases -----"
+date -u
+timeout --verbose --kill-after=10s 180s node dev/commands.mjs test:select --file test/module/project/text.test.mjs 2>&1
+echo "cases exit=$?"
+date -u
+echo "----- regression -----"
+date -u
+timeout --verbose --kill-after=10s 600s node dev/commands.mjs test:select --file test/module/project/document.test.mjs --file test/module/catalog/profile.test.mjs --file test/module/catalog/channels.test.mjs --file test/contract/catalog/search.test.mjs 2>&1
+echo "regression exit=$?"
+date -u
+echo "----- architecture -----"
+date -u
+timeout --verbose --kill-after=10s 180s node dev/commands.mjs test:select --file test/unit/architecture.test.mjs 2>&1
+echo "architecture exit=$?"
+date -u
+echo "----- registry -----"
+date -u
+timeout --verbose --kill-after=10s 600s node dev/commands.mjs test:select --file test/integration/runner-acceptance.test.mjs --name "RUN-F4 — полный набор без фикстур" 2>&1
+echo "registry exit=$?"
+date -u' < <(git archive 611bd5e0165f639770345229ec57f942cdde9fee src dev test index.html ui data/signal-catalog/2.1.24)
+f72afb1f8c16a889d6eb9127db1022a1fee1798161c7604c81a9edaf34914690  src/project/document.js
+42773e831640eca5fcfdfc5977402ce8d2f1ffdf7365570b704154ee874f9dea  src/project/index.js
+f74e85858d1f811a8697d7038f91ae20192048c30c99ee3e40acb57a97070396  dev/architecture-import-boundaries.mjs
+af5c2c3fe14bfaf757260dbf531e6a9b5172912c1dbae39e5ea752ab1874165c  test/unit/architecture.test.mjs
+79eabb366939eb79f584b202337ca69b1d257210b480bb95e86172c5286ef203  test/module/project/document.test.mjs
+be81640029a4eea34143aa4cdb49455127490af23d23716d56d6048e629849bc  test/fixtures/project/document-expectations.mjs
+fa55840766a5d39853492de1a0776c4b63929a2cab6c8c8b5c2b04c35c88f8ce  test/fixtures/project/document-helpers.mjs
+bfa33aa543b99aa5556e3a066fc73f3fa1039af1b730c4e2107ae365f7d86511  test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+611bd5e0165f639770345229ec57f942cdde9fee, node v22.20.0, host c2c0f3b48b2a
+Sat Dec 26 22:15:41 UTC 2026
+c6f538f4b90e6fbf09e4d0ca5c2c61ee5edd354825a3f6e38ad1f207c0f173d4  test/fixtures/project/text-helpers.mjs
+6b2c4f0de687b73c520b8eb7832ef8efe744fd85a3aabb7052969a21c6a3c103  test/fixtures/project/text-pt12-observer.mjs
+3498c93b137b23fd7ae307e145b756d7d17b9df120ffdbf09443f1b526527c91  test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+f7046f513f9657bfa66f60fe575cd5a83979d8ba97740923a92f51107b55da7a  test/module/project/text.test.mjs
+Unavailable regression paths on 611bd5e0: 
+----- omission -----
+✖ RUN-F4 — полный набор без фикстур (7.145375ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 69.672792
+
+✖ failing tests:
+
+test at test/integration/runner-acceptance.test.mjs:185:1
+✖ RUN-F4 — полный набор без фикстур (7.145375ms)
+  AssertionError [ERR_ASSERTION]: обнаруженный состав совпадает с независимым перечнем
+  + actual - expected
+  ... Skipped lines
+  
+    [
+      'test/browser/smoke.test.mjs',
+      'test/contract/catalog/search.test.mjs',
+      'test/contract/engine/arithmetic.test.mjs',
+      'test/contract/engine/constant.test.mjs',
+  ...
+      'test/module/project/document.test.mjs',
+  +   'test/module/project/text.test.mjs',
+      'test/unit/architecture.test.mjs',
+      'test/unit/coverage-sample.test.mjs',
+      'test/unit/editor/editor-line-viewport.test.mjs',
+      'test/unit/editor/visible-viewport.test.mjs',
+      'test/unit/runner-execution.test.mjs',
+  
+      at TestContext.<anonymous> (file:///workspace/test/integration/runner-acceptance.test.mjs:207:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.start (node:internal/test_runner/test:944:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'test/browser/smoke.test.mjs', 'test/contract/catalog/search.test.mjs', 'test/contract/engine/arithmetic.test.mjs', 'test/contract/engine/constant.test.mjs', 'test/contract/engine/decider.test.mjs', 'test/contract/engine/random-time.test.mjs', 'test/contract/engine/selector.test.mjs', 'test/contract/engine/simulation.test.mjs', 'test/integration/runner-acceptance.test.mjs', 'test/integration/runner-browser.test.mjs', 'test/integration/runner-cli.test.mjs', 'test/module/catalog/channels.test.mjs', 'test/module/catalog/profile.test.mjs', 'test/module/engine/circuit.test.mjs', 'test/module/engine/networks.test.mjs', 'test/module/project/document.test.mjs', 'test/module/project/text.test.mjs', 'test/unit/architecture.test.mjs', 'test/unit/coverage-sample.test.mjs', 'test/unit/editor/editor-line-viewport.test.mjs', 'test/unit/editor/visible-viewport.test.mjs', 'test/unit/runner-execution.test.mjs', 'test/unit/runner-selection.test.mjs', 'test/unit/server.test.mjs', 'test/unit/signal-catalog/chooser-review.test.mjs', 'test/unit/signal-catalog/contract.test.mjs', 'test/unit/signal-catalog/errors.test.mjs', 'test/unit/signal-catalog/format.test.mjs', 'test/unit/signal-catalog/runtime-evidence.test.mjs', 'test/unit/signal-catalog/snapshot.test.mjs', 'test/unit/smoke.test.mjs', 'test/unit/test-plan.test.mjs', 'test/unit/test-select.test.mjs' ],
+    expected: [ 'test/browser/smoke.test.mjs', 'test/contract/catalog/search.test.mjs', 'test/contract/engine/arithmetic.test.mjs', 'test/contract/engine/constant.test.mjs', 'test/contract/engine/decider.test.mjs', 'test/contract/engine/random-time.test.mjs', 'test/contract/engine/selector.test.mjs', 'test/contract/engine/simulation.test.mjs', 'test/integration/runner-acceptance.test.mjs', 'test/integration/runner-browser.test.mjs', 'test/integration/runner-cli.test.mjs', 'test/module/catalog/channels.test.mjs', 'test/module/catalog/profile.test.mjs', 'test/module/engine/circuit.test.mjs', 'test/module/engine/networks.test.mjs', 'test/module/project/document.test.mjs', 'test/unit/architecture.test.mjs', 'test/unit/coverage-sample.test.mjs', 'test/unit/editor/editor-line-viewport.test.mjs', 'test/unit/editor/visible-viewport.test.mjs', 'test/unit/runner-execution.test.mjs', 'test/unit/runner-selection.test.mjs', 'test/unit/server.test.mjs', 'test/unit/signal-catalog/chooser-review.test.mjs', 'test/unit/signal-catalog/contract.test.mjs', 'test/unit/signal-catalog/errors.test.mjs', 'test/unit/signal-catalog/format.test.mjs', 'test/unit/signal-catalog/runtime-evidence.test.mjs', 'test/unit/signal-catalog/snapshot.test.mjs', 'test/unit/smoke.test.mjs', 'test/unit/test-plan.test.mjs', 'test/unit/test-select.test.mjs' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+упало тест-кейсов: 1
+omission exit=1
+3498c93b137b23fd7ae307e145b756d7d17b9df120ffdbf09443f1b526527c91  test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+----- test-controls -----
+Sat Dec 26 22:15:41 UTC 2026
+✔ PT-00 (70.627334ms)
+ℹ Контрпример выявлен — PT-00
+ℹ PT-00: read AB и UTF-16 контроль без apply
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 107.071666
+test-controls exit=0
+Sat Dec 26 22:15:41 UTC 2026
+----- cases -----
+Sat Dec 26 22:15:41 UTC 2026
+✔ PT-00 (60.868458ms)
+ℹ Контрпример выявлен — PT-00
+ℹ PT-00: read AB и UTF-16 контроль без apply
+✖ PT-01 (56.866291ms)
+ℹ Контрпример выявлен — PT-01
+✖ PT-02 (58.669416ms)
+ℹ Контрпример выявлен — PT-02
+✖ PT-03 (52.164417ms)
+ℹ Контрпример выявлен — PT-03
+✖ PT-04 (44.650333ms)
+ℹ Контрпример выявлен — PT-04
+✖ PT-05 (45.968208ms)
+ℹ Контрпример выявлен — PT-05
+✖ PT-06 (41.780208ms)
+ℹ Контрпример выявлен — PT-06
+✖ PT-07 (41.78ms)
+ℹ Контрпример выявлен — PT-07
+✖ PT-08 (45.216458ms)
+ℹ Контрпример выявлен — PT-08
+✖ PT-09 (51.261083ms)
+ℹ Контрпример выявлен — PT-09
+✖ PT-10 (42.8275ms)
+ℹ Контрпример выявлен — PT-10
+✖ PT-11 (43.085125ms)
+ℹ Контрпример выявлен — PT-11
+✖ PT-12 (44.054333ms)
+ℹ Контрпример выявлен — PT-12
+ℹ tests 13
+ℹ suites 0
+ℹ pass 1
+ℹ fail 12
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 676.085167
+
+✖ failing tests:
+
+test at test/module/project/text.test.mjs:138:1
+✖ PT-01 (56.866291ms)
+  AssertionError [ERR_ASSERTION]: отсутствует публичный apply — buildPt01ThroughR7 (требуется реализация 0002/0200)
+      at bindApply (file:///workspace/test/fixtures/project/text-helpers.mjs:13:12)
+      at buildPt01ThroughR7 (file:///workspace/test/module/project/text.test.mjs:56:3)
+      at TestContext.<anonymous> (file:///workspace/test/module/project/text.test.mjs:140:52)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test/module/project/text.test.mjs:163:1
+✖ PT-02 (58.669416ms)
+  AssertionError [ERR_ASSERTION]: отсутствует публичный apply — PT-02 (требуется реализация 0002/0200)
+      at bindApply (file:///workspace/test/fixtures/project/text-helpers.mjs:13:12)
+      at TestContext.<anonymous> (file:///workspace/test/module/project/text.test.mjs:165:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test/module/project/text.test.mjs:194:1
+✖ PT-03 (52.164417ms)
+  AssertionError [ERR_ASSERTION]: отсутствует публичный apply — PT-03 (требуется реализация 0002/0200)
+      at bindApply (file:///workspace/test/fixtures/project/text-helpers.mjs:13:12)
+      at TestContext.<anonymous> (file:///workspace/test/module/project/text.test.mjs:196:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test/module/project/text.test.mjs:244:1
+✖ PT-04 (44.650333ms)
+  AssertionError [ERR_ASSERTION]: отсутствует публичный apply — PT-04 (требуется реализация 0002/0200)
+      at bindApply (file:///workspace/test/fixtures/project/text-helpers.mjs:13:12)
+      at TestContext.<anonymous> (file:///workspace/test/module/project/text.test.mjs:246:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test/module/project/text.test.mjs:384:1
+✖ PT-05 (45.968208ms)
+  AssertionError [ERR_ASSERTION]: отсутствует публичный apply — PT-05 (требуется реализация 0002/0200)
+      at bindApply (file:///workspace/test/fixtures/project/text-helpers.mjs:13:12)
+      at TestContext.<anonymous> (file:///workspace/test/module/project/text.test.mjs:386:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test/module/project/text.test.mjs:417:1
+✖ PT-06 (41.780208ms)
+  AssertionError [ERR_ASSERTION]: отсутствует публичный apply — PT-06 (требуется реализация 0002/0200)
+      at bindApply (file:///workspace/test/fixtures/project/text-helpers.mjs:13:12)
+      at TestContext.<anonymous> (file:///workspace/test/module/project/text.test.mjs:419:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test/module/project/text.test.mjs:472:1
+✖ PT-07 (41.78ms)
+  AssertionError [ERR_ASSERTION]: отсутствует публичный apply — PT-07 (требуется реализация 0002/0200)
+      at bindApply (file:///workspace/test/fixtures/project/text-helpers.mjs:13:12)
+      at TestContext.<anonymous> (file:///workspace/test/module/project/text.test.mjs:474:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test/module/project/text.test.mjs:535:1
+✖ PT-08 (45.216458ms)
+  AssertionError [ERR_ASSERTION]: отсутствует публичный apply — PT-08 (требуется реализация 0002/0200)
+      at bindApply (file:///workspace/test/fixtures/project/text-helpers.mjs:13:12)
+      at TestContext.<anonymous> (file:///workspace/test/module/project/text.test.mjs:537:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test/module/project/text.test.mjs:603:1
+✖ PT-09 (51.261083ms)
+  AssertionError [ERR_ASSERTION]: отсутствует публичный apply — PT-09 (требуется реализация 0002/0200)
+      at bindApply (file:///workspace/test/fixtures/project/text-helpers.mjs:13:12)
+      at TestContext.<anonymous> (file:///workspace/test/module/project/text.test.mjs:605:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test/module/project/text.test.mjs:721:1
+✖ PT-10 (42.8275ms)
+  AssertionError [ERR_ASSERTION]: отсутствует публичный apply — PT-10 (требуется реализация 0002/0200)
+      at bindApply (file:///workspace/test/fixtures/project/text-helpers.mjs:13:12)
+      at TestContext.<anonymous> (file:///workspace/test/module/project/text.test.mjs:723:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test/module/project/text.test.mjs:752:1
+✖ PT-11 (43.085125ms)
+  AssertionError [ERR_ASSERTION]: отсутствует публичный apply — PT-11 (требуется реализация 0002/0200)
+      at bindApply (file:///workspace/test/fixtures/project/text-helpers.mjs:13:12)
+      at TestContext.<anonymous> (file:///workspace/test/module/project/text.test.mjs:754:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test/module/project/text.test.mjs:823:1
+✖ PT-12 (44.054333ms)
+  AssertionError [ERR_ASSERTION]: отсутствует публичный apply — PT-12 (требуется реализация 0002/0200)
+      at bindApply (file:///workspace/test/fixtures/project/text-helpers.mjs:13:12)
+      at TestContext.<anonymous> (file:///workspace/test/module/project/text.test.mjs:828:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+упало тест-кейсов: 12
+cases exit=1
+Sat Dec 26 22:15:42 UTC 2026
+----- regression -----
+Sat Dec 26 22:15:42 UTC 2026
+✔ CS-00 (30.487083ms)
+✔ CS-01 (160.595958ms)
+✔ CS-02 (46.4765ms)
+✔ CS-03 (256.003458ms)
+✔ CS-04 (61.500208ms)
+✔ CS-05 (89.675791ms)
+✔ CS-06 (44.924958ms)
+✔ CS-07 (254.073042ms)
+✔ CS-08 (147.610125ms)
+✔ CS-09 (47.122791ms)
+✔ CS-10 (52.234167ms)
+✔ CC-00 (5.742916ms)
+✔ CC-01 (92.074417ms)
+✔ CC-02 (91.671084ms)
+✔ CC-03 (29.856792ms)
+✔ CC-04 (75.84725ms)
+✔ CC-05 (53.4075ms)
+✔ CC-06 (258.619291ms)
+✔ CC-07 (144.780958ms)
+✔ CC-08 (55.482042ms)
+✔ CP-00 (105.778208ms)
+✔ CP-01 (244.202792ms)
+✔ CP-02 (204.728542ms)
+✔ CP-03 (815.21325ms)
+✔ CP-04 (52.408ms)
+✔ CP-05 (225.517083ms)
+✔ CP-06 (45.970459ms)
+✔ CP-07 (189.52875ms)
+✔ CP-08 (112.493916ms)
+✔ CP-09 (797.591875ms)
+✔ CP-10 (458.204833ms)
+✔ PD-00 (187.464791ms)
+ℹ PD-00: Catalog и контроль Snapshot A подготовлены
+✔ PD-01 (44.532625ms)
+ℹ Контрпример выявлен — PD-01
+ℹ PD-01: подмена factorioVersion информационна; R0 устарела после нового open
+✔ PD-02 (43.094042ms)
+ℹ Контрпример выявлен — PD-02
+✔ PD-03 (124.9555ms)
+ℹ Контрпример выявлен — PD-03
+ℹ Контрпример выявлен — PD-03-space-age
+✔ PD-04 (48.914083ms)
+ℹ Контрпример выявлен — PD-04
+✔ PD-05 (43.982708ms)
+ℹ Контрпример выявлен — PD-05
+✔ PD-06 (258.897584ms)
+ℹ Контрпример выявлен — PD-06
+ℹ Контрпример выявлен — PD-06-valid-A
+ℹ Контрпример выявлен — PD-06-valid-A9b
+ℹ Контрпример выявлен — PD-06-valid-A11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+ℹ Контрпример выявлен — PD-06-ws-project
+ℹ Контрпример выявлен — PD-06-ws-folder
+✔ PD-07 (53.582375ms)
+ℹ Контрпример выявлен — PD-07
+✔ PD-08 (42.592458ms)
+ℹ Контрпример выявлен — PD-08
+✔ PD-09 (42.322959ms)
+ℹ Контрпример выявлен — PD-09
+✔ PD-10 (41.500917ms)
+ℹ Контрпример выявлен — PD-10
+✔ PD-11 (41.777708ms)
+ℹ Контрпример выявлен — PD-11
+✔ PD-12 (41.305958ms)
+ℹ Контрпример выявлен — PD-12
+✔ PD-13 (94.163958ms)
+ℹ Контрпример выявлен — PD-13-A
+ℹ Контрпример выявлен — PD-13-B
+ℹ tests 45
+ℹ suites 0
+ℹ pass 45
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6511.640087
+regression exit=0
+Sat Dec 26 22:15:49 UTC 2026
+----- architecture -----
+Sat Dec 26 22:15:49 UTC 2026
+✔ продуктовый архитектурный граф отсутствует — NOT_APPLICABLE (1.643125ms)
+✔ ARC-01.02 — Widget→Workspace, транзитивный реэкспорт, запрещённый и разрешённый import() (3.420209ms)
+✔ TC-07 — продуктовый граф без политики V2 даёт FAIL (0.998542ms)
+✔ TC-08 — снятый режим pilot даёт отказ без чтения удалённых страниц (0.146167ms)
+✔ TC-09 — overlayFiles обнаруживает запрещённую зависимость в корректном образце (1.841458ms)
+✔ ARC-01.03 — цикл импортов на изолированном образце (0.530417ms)
+✔ CA-01 (11.220209ms)
+✔ CA-02 (3.378916ms)
+✔ CA-03 (1.8585ms)
+✔ CA-04 (1.455709ms)
+✔ PA-01 (11.371291ms)
+ℹ src/project/document.js — отказ и восстановление PASS подтверждены
+ℹ src/project/document.js — отказ и восстановление PASS подтверждены
+ℹ src/catalog/local.js — отказ и восстановление PASS подтверждены
+ℹ src/project/index.js — отказ и восстановление PASS подтверждены
+ℹ src/engine/local.js — отказ и восстановление PASS подтверждены
+ℹ src/project/document.js — отказ и восстановление PASS подтверждены
+ℹ src/project/document.js — отказ и восстановление PASS подтверждены
+ℹ src/project/document.js — отказ и восстановление PASS подтверждены
+ℹ src/project/document.js — отказ и восстановление PASS подтверждены
+ℹ src/project/document.js — отказ и восстановление PASS подтверждены
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 73.975834
+architecture exit=0
+Sat Dec 26 22:15:49 UTC 2026
+----- registry -----
+Sat Dec 26 22:15:49 UTC 2026
+RUN-F4 child journal
+test/unit/architecture.test.mjs	продуктовый архитектурный граф отсутствует — NOT_APPLICABLE	pass
+test/unit/architecture.test.mjs	ARC-01.02 — Widget→Workspace, транзитивный реэкспорт, запрещённый и разрешённый import()	pass
+test/unit/architecture.test.mjs	TC-07 — продуктовый граф без политики V2 даёт FAIL	pass
+test/unit/architecture.test.mjs	TC-08 — снятый режим pilot даёт отказ без чтения удалённых страниц	pass
+test/unit/architecture.test.mjs	TC-09 — overlayFiles обнаруживает запрещённую зависимость в корректном образце	pass
+test/unit/architecture.test.mjs	ARC-01.03 — цикл импортов на изолированном образце	pass
+test/unit/architecture.test.mjs	CA-01	pass
+test/unit/architecture.test.mjs	CA-02	pass
+test/unit/architecture.test.mjs	CA-03	pass
+test/unit/architecture.test.mjs	CA-04	pass
+test/unit/architecture.test.mjs	PA-01	pass
+test/unit/smoke.test.mjs	smoke-модуль возвращает маркер	pass
+test/unit/smoke.test.mjs	статические страницы не требуют Node, Playwright и прикладного сервера	pass
+ℹ tests 13
+ℹ pass 13
+ℹ fail 0
+✔ RUN-F4 — полный набор без фикстур (148.252584ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 191.492834
+registry exit=0
+Sat Dec 26 22:15:49 UTC 2026
+exit 0

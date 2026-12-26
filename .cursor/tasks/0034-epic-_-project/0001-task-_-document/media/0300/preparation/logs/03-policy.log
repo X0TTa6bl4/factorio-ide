@@ -1,0 +1,194 @@
+$ docker run --rm --init --network none --label f-logic.run=0034-0001-0300-prep-03-policy -i --user "$(id -u):$(id -g)" -e HOME=/tmp -e npm_config_cache=/tmp/npm-cache -e F_LOGIC_DEV_PACKAGE=/opt/f-logic-dev/package.json --tmpfs /workspace:rw,exec,nosuid,mode=1777,size=512m -v "$PWD/.cursor/tasks/0034-epic-_-project/0001-task-_-document/media/0100/preparation/test:/preparation/test:ro" -v "$PWD/.cursor/tasks/0034-epic-_-project/0001-task-_-document/media/0100/preparation/revisions/03/test:/revised/test:ro" -v "$PWD/.cursor/tasks/0034-epic-_-project/0001-task-_-document/media/0200/preparation/src:/preparation/src:ro" -v "$PWD/.cursor/tasks/0034-epic-_-project/0001-task-_-document/media/0300/preparation/dev:/preparation/dev:ro" -w /workspace f-logic-dev:1.56.1 timeout --verbose --kill-after=10s 1500s sh -ec 'tar -xf -
+cp -R /preparation/src/. /workspace/src/
+cp -R /preparation/dev/. /workspace/dev/
+cp -R /preparation/test/. /workspace/test/
+cp -R /revised/test/. /workspace/test/
+echo "611bd5e0165f639770345229ec57f942cdde9fee, node $(node --version), host $(hostname)"
+date -u
+sha256sum dev/architecture-import-boundaries.mjs src/project/document.js src/project/index.js test/fixtures/project/document-expectations.mjs test/fixtures/project/document-helpers.mjs test/fixtures/runner-acceptance/expected-cleaned-suite.mjs test/module/project/document.test.mjs test/unit/architecture.test.mjs
+set +e
+echo "----- cases -----"
+date -u
+timeout --verbose --kill-after=10s 180s node dev/commands.mjs test:select --file test/module/project/document.test.mjs 2>&1
+echo "cases exit=$?"
+date -u
+echo "----- regression -----"
+date -u
+timeout --verbose --kill-after=10s 600s node dev/commands.mjs test:select --file test/module/catalog/profile.test.mjs --file test/module/catalog/channels.test.mjs --file test/contract/catalog/search.test.mjs 2>&1
+echo "regression exit=$?"
+date -u
+echo "----- architecture -----"
+date -u
+timeout --verbose --kill-after=10s 180s node dev/commands.mjs test:select --file test/unit/architecture.test.mjs 2>&1
+echo "architecture exit=$?"
+date -u
+echo "----- registry -----"
+date -u
+timeout --verbose --kill-after=10s 600s node dev/commands.mjs test:select --file test/integration/runner-acceptance.test.mjs --name "RUN-F4 — полный набор без фикстур" 2>&1
+echo "registry exit=$?"
+date -u' < <(git archive 611bd5e0165f639770345229ec57f942cdde9fee src dev test index.html ui/index.html ui/tests/check.mjs data/signal-catalog/2.1.24)
+611bd5e0165f639770345229ec57f942cdde9fee, node v22.20.0, host 089b408381bc
+Sat Dec 26 21:46:13 UTC 2026
+f74e85858d1f811a8697d7038f91ae20192048c30c99ee3e40acb57a97070396  dev/architecture-import-boundaries.mjs
+f72afb1f8c16a889d6eb9127db1022a1fee1798161c7604c81a9edaf34914690  src/project/document.js
+42773e831640eca5fcfdfc5977402ce8d2f1ffdf7365570b704154ee874f9dea  src/project/index.js
+be81640029a4eea34143aa4cdb49455127490af23d23716d56d6048e629849bc  test/fixtures/project/document-expectations.mjs
+fa55840766a5d39853492de1a0776c4b63929a2cab6c8c8b5c2b04c35c88f8ce  test/fixtures/project/document-helpers.mjs
+bfa33aa543b99aa5556e3a066fc73f3fa1039af1b730c4e2107ae365f7d86511  test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+79eabb366939eb79f584b202337ca69b1d257210b480bb95e86172c5286ef203  test/module/project/document.test.mjs
+af5c2c3fe14bfaf757260dbf531e6a9b5172912c1dbae39e5ea752ab1874165c  test/unit/architecture.test.mjs
+----- cases -----
+Sat Dec 26 21:46:13 UTC 2026
+✔ PD-00 (197.023166ms)
+ℹ PD-00: Catalog и контроль Snapshot A подготовлены
+✔ PD-01 (60.360791ms)
+ℹ Контрпример выявлен — PD-01
+ℹ PD-01: подмена factorioVersion информационна; R0 устарела после нового open
+✔ PD-02 (44.426042ms)
+ℹ Контрпример выявлен — PD-02
+✔ PD-03 (132.56425ms)
+ℹ Контрпример выявлен — PD-03
+ℹ Контрпример выявлен — PD-03-space-age
+✔ PD-04 (51.743958ms)
+ℹ Контрпример выявлен — PD-04
+✔ PD-05 (48.054084ms)
+ℹ Контрпример выявлен — PD-05
+✔ PD-06 (285.393417ms)
+ℹ Контрпример выявлен — PD-06
+ℹ Контрпример выявлен — PD-06-valid-A
+ℹ Контрпример выявлен — PD-06-valid-A9b
+ℹ Контрпример выявлен — PD-06-valid-A11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+ℹ Контрпример выявлен — PD-06-ws-project
+ℹ Контрпример выявлен — PD-06-ws-folder
+✔ PD-07 (59.931292ms)
+ℹ Контрпример выявлен — PD-07
+✔ PD-08 (62.873625ms)
+ℹ Контрпример выявлен — PD-08
+✔ PD-09 (46.61825ms)
+ℹ Контрпример выявлен — PD-09
+✔ PD-10 (45.186083ms)
+ℹ Контрпример выявлен — PD-10
+✔ PD-11 (50.734958ms)
+ℹ Контрпример выявлен — PD-11
+✔ PD-12 (45.971709ms)
+ℹ Контрпример выявлен — PD-12
+✔ PD-13 (105.797666ms)
+ℹ Контрпример выявлен — PD-13-A
+ℹ Контрпример выявлен — PD-13-B
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1295.537292
+cases exit=0
+Sat Dec 26 21:46:14 UTC 2026
+----- regression -----
+Sat Dec 26 21:46:14 UTC 2026
+✔ CS-00 (41.751875ms)
+✔ CS-01 (176.141542ms)
+✔ CS-02 (50.647041ms)
+✔ CS-03 (345.711541ms)
+✔ CS-04 (77.775333ms)
+✔ CS-05 (104.9905ms)
+✔ CS-06 (50.535542ms)
+✔ CS-07 (264.00075ms)
+✔ CS-08 (161.006042ms)
+✔ CS-09 (60.549958ms)
+✔ CS-10 (50.802875ms)
+✔ CC-00 (5.570292ms)
+✔ CC-01 (93.800458ms)
+✔ CC-02 (94.956875ms)
+✔ CC-03 (31.386083ms)
+✔ CC-04 (79.485083ms)
+✔ CC-05 (53.920916ms)
+✔ CC-06 (285.603125ms)
+✔ CC-07 (298.787042ms)
+✔ CC-08 (61.604625ms)
+✔ CP-00 (113.297417ms)
+✔ CP-01 (242.572667ms)
+✔ CP-02 (212.285125ms)
+✔ CP-03 (816.356208ms)
+✔ CP-04 (61.085167ms)
+✔ CP-05 (246.246375ms)
+✔ CP-06 (49.586917ms)
+✔ CP-07 (193.242791ms)
+✔ CP-08 (110.780708ms)
+✔ CP-09 (799.456126ms)
+✔ CP-10 (477.698125ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5839.50121
+regression exit=0
+Sat Dec 26 21:46:20 UTC 2026
+----- architecture -----
+Sat Dec 26 21:46:20 UTC 2026
+✔ продуктовый архитектурный граф отсутствует — NOT_APPLICABLE (3.547041ms)
+✔ ARC-01.02 — Widget→Workspace, транзитивный реэкспорт, запрещённый и разрешённый import() (4.512417ms)
+✔ TC-07 — продуктовый граф без политики V2 даёт FAIL (0.836542ms)
+✔ TC-08 — снятый режим pilot даёт отказ без чтения удалённых страниц (0.147167ms)
+✔ TC-09 — overlayFiles обнаруживает запрещённую зависимость в корректном образце (1.688458ms)
+✔ ARC-01.03 — цикл импортов на изолированном образце (0.89125ms)
+✔ CA-01 (11.757792ms)
+✔ CA-02 (3.844833ms)
+✔ CA-03 (2.062042ms)
+✔ CA-04 (1.510208ms)
+✔ PA-01 (12.216625ms)
+ℹ src/project/document.js — отказ и восстановление PASS подтверждены
+ℹ src/project/document.js — отказ и восстановление PASS подтверждены
+ℹ src/catalog/local.js — отказ и восстановление PASS подтверждены
+ℹ src/project/index.js — отказ и восстановление PASS подтверждены
+ℹ src/engine/local.js — отказ и восстановление PASS подтверждены
+ℹ src/project/document.js — отказ и восстановление PASS подтверждены
+ℹ src/project/document.js — отказ и восстановление PASS подтверждены
+ℹ src/project/document.js — отказ и восстановление PASS подтверждены
+ℹ src/project/document.js — отказ и восстановление PASS подтверждены
+ℹ src/project/document.js — отказ и восстановление PASS подтверждены
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 81.532542
+architecture exit=0
+Sat Dec 26 21:46:20 UTC 2026
+----- registry -----
+Sat Dec 26 21:46:20 UTC 2026
+RUN-F4 child journal
+test/unit/architecture.test.mjs	продуктовый архитектурный граф отсутствует — NOT_APPLICABLE	pass
+test/unit/architecture.test.mjs	ARC-01.02 — Widget→Workspace, транзитивный реэкспорт, запрещённый и разрешённый import()	pass
+test/unit/architecture.test.mjs	TC-07 — продуктовый граф без политики V2 даёт FAIL	pass
+test/unit/architecture.test.mjs	TC-08 — снятый режим pilot даёт отказ без чтения удалённых страниц	pass
+test/unit/architecture.test.mjs	TC-09 — overlayFiles обнаруживает запрещённую зависимость в корректном образце	pass
+test/unit/architecture.test.mjs	ARC-01.03 — цикл импортов на изолированном образце	pass
+test/unit/architecture.test.mjs	CA-01	pass
+test/unit/architecture.test.mjs	CA-02	pass
+test/unit/architecture.test.mjs	CA-03	pass
+test/unit/architecture.test.mjs	CA-04	pass
+test/unit/architecture.test.mjs	PA-01	pass
+test/unit/smoke.test.mjs	smoke-модуль возвращает маркер	pass
+test/unit/smoke.test.mjs	статические страницы не требуют Node, Playwright и прикладного сервера	pass
+ℹ tests 13
+ℹ pass 13
+ℹ fail 0
+✔ RUN-F4 — полный набор без фикстур (155.681333ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 204.635375
+registry exit=0
+Sat Dec 26 21:46:21 UTC 2026
+exit 0

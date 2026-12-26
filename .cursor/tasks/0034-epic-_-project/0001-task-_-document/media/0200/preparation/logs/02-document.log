@@ -1,0 +1,141 @@
+$ docker run --rm --init --network none --label f-logic.run=0034-0001-0200-prep-02-document -i --user "$(id -u):$(id -g)" -e HOME=/tmp -e npm_config_cache=/tmp/npm-cache -e F_LOGIC_DEV_PACKAGE=/opt/f-logic-dev/package.json --tmpfs /workspace:rw,exec,nosuid,mode=1777,size=512m -v "$PWD/.cursor/tasks/0034-epic-_-project/0001-task-_-document/media/0100/preparation/test:/preparation/test:ro" -v "$PWD/.cursor/tasks/0034-epic-_-project/0001-task-_-document/media/0200/preparation/src:/preparation/src:ro" -w /workspace f-logic-dev:1.56.1 timeout --verbose --kill-after=10s 1500s sh -ec 'tar -xf -
+cp -R /preparation/src/. /workspace/src/
+cp -R /preparation/test/. /workspace/test/
+echo "611bd5e0165f639770345229ec57f942cdde9fee, node $(node --version), host $(hostname)"
+date -u
+sha256sum src/project/document.js src/project/index.js test/fixtures/project/document-expectations.mjs test/fixtures/project/document-helpers.mjs test/fixtures/runner-acceptance/expected-cleaned-suite.mjs test/module/project/document.test.mjs test/unit/architecture.test.mjs
+set +e
+echo "----- cases -----"
+date -u
+timeout --verbose --kill-after=10s 180s node dev/commands.mjs test:select --file test/module/project/document.test.mjs 2>&1
+echo "cases exit=$?"
+date -u
+echo "----- regression -----"
+date -u
+timeout --verbose --kill-after=10s 600s node dev/commands.mjs test:select --file test/module/catalog/profile.test.mjs --file test/module/catalog/channels.test.mjs --file test/contract/catalog/search.test.mjs 2>&1
+echo "regression exit=$?"
+date -u' < <(git archive 611bd5e0165f639770345229ec57f942cdde9fee src dev test index.html ui/index.html ui/tests/check.mjs data/signal-catalog/2.1.24)
+611bd5e0165f639770345229ec57f942cdde9fee, node v22.20.0, host 5b113b3b1f9b
+Sat Dec 26 21:22:26 UTC 2026
+51b4f14858bdc170659937eb1082b58a213ac83a15e4c69c146a55b3aab2df7c  src/project/document.js
+42773e831640eca5fcfdfc5977402ce8d2f1ffdf7365570b704154ee874f9dea  src/project/index.js
+be81640029a4eea34143aa4cdb49455127490af23d23716d56d6048e629849bc  test/fixtures/project/document-expectations.mjs
+fa55840766a5d39853492de1a0776c4b63929a2cab6c8c8b5c2b04c35c88f8ce  test/fixtures/project/document-helpers.mjs
+bfa33aa543b99aa5556e3a066fc73f3fa1039af1b730c4e2107ae365f7d86511  test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+79eabb366939eb79f584b202337ca69b1d257210b480bb95e86172c5286ef203  test/module/project/document.test.mjs
+51630156d47748d9569f6d746b30cbb13f8788c02111e4253b4306877a01eae2  test/unit/architecture.test.mjs
+----- cases -----
+Sat Dec 26 21:22:26 UTC 2026
+✔ PD-00 (247.222417ms)
+ℹ PD-00: Catalog и контроль Snapshot A подготовлены
+✔ PD-01 (49.961208ms)
+ℹ Контрпример выявлен — PD-01
+ℹ PD-01: подмена factorioVersion информационна; R0 устарела после нового open
+✔ PD-02 (43.797542ms)
+ℹ Контрпример выявлен — PD-02
+✔ PD-03 (134.161208ms)
+ℹ Контрпример выявлен — PD-03
+ℹ Контрпример выявлен — PD-03-space-age
+✔ PD-04 (50.488917ms)
+ℹ Контрпример выявлен — PD-04
+✖ PD-05 (60.901458ms)
+ℹ Контрпример выявлен — PD-05
+✔ PD-06 (278.616459ms)
+ℹ Контрпример выявлен — PD-06
+ℹ Контрпример выявлен — PD-06-valid-A
+ℹ Контрпример выявлен — PD-06-valid-A9b
+ℹ Контрпример выявлен — PD-06-valid-A11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+ℹ Контрпример выявлен — PD-06-ws-project
+ℹ Контрпример выявлен — PD-06-ws-folder
+✔ PD-07 (61.409625ms)
+ℹ Контрпример выявлен — PD-07
+✔ PD-08 (44.039417ms)
+ℹ Контрпример выявлен — PD-08
+✔ PD-09 (42.565459ms)
+ℹ Контрпример выявлен — PD-09
+✔ PD-10 (41.829458ms)
+ℹ Контрпример выявлен — PD-10
+✔ PD-11 (41.370792ms)
+ℹ Контрпример выявлен — PD-11
+✔ PD-12 (41.92025ms)
+ℹ Контрпример выявлен — PD-12
+✔ PD-13 (91.480875ms)
+ℹ Контрпример выявлен — PD-13-A
+ℹ Контрпример выявлен — PD-13-B
+ℹ tests 14
+ℹ suites 0
+ℹ pass 13
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1285.915542
+
+✖ failing tests:
+
+test at test/module/project/document.test.mjs:325:1
+✖ PD-05 (60.901458ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'invalid-input'
+  - 'duplicate-id'
+  
+      at assertFault (file:///workspace/test/fixtures/project/document-helpers.mjs:55:10)
+      at TestContext.<anonymous> (file:///workspace/test/module/project/document.test.mjs:358:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'invalid-input',
+    expected: 'duplicate-id',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+упало тест-кейсов: 1
+cases exit=1
+Sat Dec 26 21:22:28 UTC 2026
+----- regression -----
+Sat Dec 26 21:22:28 UTC 2026
+✔ CS-00 (27.794334ms)
+✔ CS-01 (159.610292ms)
+✔ CS-02 (47.659ms)
+✔ CS-03 (255.0305ms)
+✔ CS-04 (56.193208ms)
+✔ CS-05 (89.492209ms)
+✔ CS-06 (45.373041ms)
+✔ CS-07 (239.209791ms)
+✔ CS-08 (145.245042ms)
+✔ CS-09 (50.62725ms)
+✔ CS-10 (49.565291ms)
+✔ CC-00 (4.618542ms)
+✔ CC-01 (88.612292ms)
+✔ CC-02 (91.393875ms)
+✔ CC-03 (27.378959ms)
+✔ CC-04 (72.296209ms)
+✔ CC-05 (51.012875ms)
+✔ CC-06 (257.971208ms)
+✔ CC-07 (143.414459ms)
+✔ CC-08 (54.316334ms)
+✔ CP-00 (101.971708ms)
+✔ CP-01 (233.183959ms)
+✔ CP-02 (227.634125ms)
+✔ CP-03 (860.182875ms)
+✔ CP-04 (45.119625ms)
+✔ CP-05 (232.902667ms)
+✔ CP-06 (67.687833ms)
+✔ CP-07 (189.743083ms)
+✔ CP-08 (115.441458ms)
+✔ CP-09 (835.218667ms)
+✔ CP-10 (499.007251ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5477.781711
+regression exit=0
+Sat Dec 26 21:22:33 UTC 2026
+exit 0

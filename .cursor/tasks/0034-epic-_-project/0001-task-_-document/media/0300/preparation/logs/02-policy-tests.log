@@ -1,0 +1,281 @@
+$ docker run --rm --init --network none --label f-logic.run=0034-0001-0300-prep-02-policy-tests -i --user "$(id -u):$(id -g)" -e HOME=/tmp -e npm_config_cache=/tmp/npm-cache -e F_LOGIC_DEV_PACKAGE=/opt/f-logic-dev/package.json --tmpfs /workspace:rw,exec,nosuid,mode=1777,size=512m -v "$PWD/.cursor/tasks/0034-epic-_-project/0001-task-_-document/media/0100/preparation/test:/preparation/test:ro" -v "$PWD/.cursor/tasks/0034-epic-_-project/0001-task-_-document/media/0100/preparation/revisions/03/test:/revised/test:ro" -v "$PWD/.cursor/tasks/0034-epic-_-project/0001-task-_-document/media/0200/preparation/src:/preparation/src:ro" -v "$PWD/.cursor/tasks/0034-epic-_-project/0001-task-_-document/media/0300/preparation/dev:/preparation/dev:ro" -w /workspace f-logic-dev:1.56.1 timeout --verbose --kill-after=10s 1500s sh -ec 'tar -xf -
+cp -R /preparation/src/. /workspace/src/
+cp -R /preparation/dev/. /workspace/dev/
+cp -R /preparation/test/. /workspace/test/
+cp -R /revised/test/. /workspace/test/
+echo "611bd5e0165f639770345229ec57f942cdde9fee, node $(node --version), host $(hostname)"
+date -u
+sha256sum dev/architecture-import-boundaries.mjs src/project/document.js src/project/index.js test/fixtures/project/document-expectations.mjs test/fixtures/project/document-helpers.mjs test/fixtures/runner-acceptance/expected-cleaned-suite.mjs test/module/project/document.test.mjs test/unit/architecture.test.mjs
+set +e
+echo "----- cases -----"
+date -u
+timeout --verbose --kill-after=10s 180s node dev/commands.mjs test:select --file test/module/project/document.test.mjs 2>&1
+echo "cases exit=$?"
+date -u
+echo "----- regression -----"
+date -u
+timeout --verbose --kill-after=10s 600s node dev/commands.mjs test:select --file test/module/catalog/profile.test.mjs --file test/module/catalog/channels.test.mjs --file test/contract/catalog/search.test.mjs 2>&1
+echo "regression exit=$?"
+date -u
+echo "----- architecture -----"
+date -u
+timeout --verbose --kill-after=10s 180s node dev/commands.mjs test:select --file test/unit/architecture.test.mjs 2>&1
+echo "architecture exit=$?"
+date -u
+echo "----- registry -----"
+date -u
+timeout --verbose --kill-after=10s 600s node dev/commands.mjs test:select --file test/integration/runner-acceptance.test.mjs --name "RUN-F4 — полный набор без фикстур" 2>&1
+echo "registry exit=$?"
+date -u' < <(git archive 611bd5e0165f639770345229ec57f942cdde9fee src dev test index.html ui/index.html ui/tests/check.mjs data/signal-catalog/2.1.24)
+611bd5e0165f639770345229ec57f942cdde9fee, node v22.20.0, host 85b6631dfad0
+Sat Dec 26 21:37:22 UTC 2026
+1c582d0469704b63ec4c8886d688d8ae5533075dfba317e5dd81bb3ea2773c35  dev/architecture-import-boundaries.mjs
+f72afb1f8c16a889d6eb9127db1022a1fee1798161c7604c81a9edaf34914690  src/project/document.js
+42773e831640eca5fcfdfc5977402ce8d2f1ffdf7365570b704154ee874f9dea  src/project/index.js
+be81640029a4eea34143aa4cdb49455127490af23d23716d56d6048e629849bc  test/fixtures/project/document-expectations.mjs
+fa55840766a5d39853492de1a0776c4b63929a2cab6c8c8b5c2b04c35c88f8ce  test/fixtures/project/document-helpers.mjs
+bfa33aa543b99aa5556e3a066fc73f3fa1039af1b730c4e2107ae365f7d86511  test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+79eabb366939eb79f584b202337ca69b1d257210b480bb95e86172c5286ef203  test/module/project/document.test.mjs
+af5c2c3fe14bfaf757260dbf531e6a9b5172912c1dbae39e5ea752ab1874165c  test/unit/architecture.test.mjs
+----- cases -----
+Sat Dec 26 21:37:22 UTC 2026
+✔ PD-00 (295.511209ms)
+ℹ PD-00: Catalog и контроль Snapshot A подготовлены
+✔ PD-01 (48.903083ms)
+ℹ Контрпример выявлен — PD-01
+ℹ PD-01: подмена factorioVersion информационна; R0 устарела после нового open
+✔ PD-02 (44.907875ms)
+ℹ Контрпример выявлен — PD-02
+✔ PD-03 (131.279875ms)
+ℹ Контрпример выявлен — PD-03
+ℹ Контрпример выявлен — PD-03-space-age
+✔ PD-04 (53.23075ms)
+ℹ Контрпример выявлен — PD-04
+✔ PD-05 (45.81575ms)
+ℹ Контрпример выявлен — PD-05
+✔ PD-06 (279.48725ms)
+ℹ Контрпример выявлен — PD-06
+ℹ Контрпример выявлен — PD-06-valid-A
+ℹ Контрпример выявлен — PD-06-valid-A9b
+ℹ Контрпример выявлен — PD-06-valid-A11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+ℹ Контрпример выявлен — PD-06-ws-project
+ℹ Контрпример выявлен — PD-06-ws-folder
+✔ PD-07 (55.048709ms)
+ℹ Контрпример выявлен — PD-07
+✔ PD-08 (43.515167ms)
+ℹ Контрпример выявлен — PD-08
+✔ PD-09 (42.865625ms)
+ℹ Контрпример выявлен — PD-09
+✔ PD-10 (41.814958ms)
+ℹ Контрпример выявлен — PD-10
+✔ PD-11 (41.377542ms)
+ℹ Контрпример выявлен — PD-11
+✔ PD-12 (42.911417ms)
+ℹ Контрпример выявлен — PD-12
+✔ PD-13 (90.999167ms)
+ℹ Контрпример выявлен — PD-13-A
+ℹ Контрпример выявлен — PD-13-B
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1308.403918
+cases exit=0
+Sat Dec 26 21:37:24 UTC 2026
+----- regression -----
+Sat Dec 26 21:37:24 UTC 2026
+✔ CS-00 (28.965875ms)
+✔ CS-01 (156.987625ms)
+✔ CS-02 (45.500709ms)
+✔ CS-03 (227.824042ms)
+✔ CS-04 (56.567083ms)
+✔ CS-05 (88.435916ms)
+✔ CS-06 (44.614041ms)
+✔ CS-07 (239.60825ms)
+✔ CS-08 (146.113417ms)
+✔ CS-09 (45.404584ms)
+✔ CS-10 (49.81825ms)
+✔ CC-00 (4.637416ms)
+✔ CC-01 (88.888167ms)
+✔ CC-02 (87.597209ms)
+✔ CC-03 (28.50975ms)
+✔ CC-04 (73.310208ms)
+✔ CC-05 (52.536416ms)
+✔ CC-06 (269.474792ms)
+✔ CC-07 (160.935417ms)
+✔ CC-08 (63.150334ms)
+✔ CP-00 (134.839583ms)
+✔ CP-01 (246.821167ms)
+✔ CP-02 (215.925875ms)
+✔ CP-03 (837.303292ms)
+✔ CP-04 (54.054458ms)
+✔ CP-05 (310.971084ms)
+✔ CP-06 (52.650583ms)
+✔ CP-07 (309.303542ms)
+✔ CP-08 (111.788708ms)
+✔ CP-09 (813.579084ms)
+✔ CP-10 (485.401083ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5767.463502
+regression exit=0
+Sat Dec 26 21:37:29 UTC 2026
+----- architecture -----
+Sat Dec 26 21:37:29 UTC 2026
+✔ продуктовый архитектурный граф отсутствует — NOT_APPLICABLE (3.518667ms)
+✔ ARC-01.02 — Widget→Workspace, транзитивный реэкспорт, запрещённый и разрешённый import() (3.814542ms)
+✔ TC-07 — продуктовый граф без политики V2 даёт FAIL (0.839042ms)
+✔ TC-08 — снятый режим pilot даёт отказ без чтения удалённых страниц (0.133167ms)
+✔ TC-09 — overlayFiles обнаруживает запрещённую зависимость в корректном образце (1.858417ms)
+✔ ARC-01.03 — цикл импортов на изолированном образце (0.475458ms)
+✔ CA-01 (11.252875ms)
+✔ CA-02 (3.639375ms)
+✔ CA-03 (1.928458ms)
+✔ CA-04 (1.450792ms)
+✖ PA-01 (2.836041ms)
+ℹ src/project/document.js — отказ и восстановление PASS подтверждены
+ℹ tests 11
+ℹ suites 0
+ℹ pass 10
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 69.727958
+
+✖ failing tests:
+
+test at test/unit/architecture.test.mjs:389:1
+✖ PA-01 (2.836041ms)
+  AssertionError [ERR_ASSERTION]: src/project/document.js import "../../catalog/index.js";
+  
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/test/unit/architecture.test.mjs:414:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+упало тест-кейсов: 1
+architecture exit=1
+Sat Dec 26 21:37:29 UTC 2026
+----- registry -----
+Sat Dec 26 21:37:29 UTC 2026
+RUN-F4 child journal
+test/unit/architecture.test.mjs	продуктовый архитектурный граф отсутствует — NOT_APPLICABLE	pass
+test/unit/architecture.test.mjs	ARC-01.02 — Widget→Workspace, транзитивный реэкспорт, запрещённый и разрешённый import()	pass
+test/unit/architecture.test.mjs	TC-07 — продуктовый граф без политики V2 даёт FAIL	pass
+test/unit/architecture.test.mjs	TC-08 — снятый режим pilot даёт отказ без чтения удалённых страниц	pass
+test/unit/architecture.test.mjs	TC-09 — overlayFiles обнаруживает запрещённую зависимость в корректном образце	pass
+test/unit/architecture.test.mjs	ARC-01.03 — цикл импортов на изолированном образце	pass
+test/unit/architecture.test.mjs	CA-01	pass
+test/unit/architecture.test.mjs	CA-02	pass
+test/unit/architecture.test.mjs	CA-03	pass
+test/unit/architecture.test.mjs	CA-04	pass
+test/unit/architecture.test.mjs	PA-01	fail
+test/unit/smoke.test.mjs	smoke-модуль возвращает маркер	pass
+test/unit/smoke.test.mjs	статические страницы не требуют Node, Playwright и прикладного сервера	pass
+test/unit/architecture.test.mjs	PA-01	fail
+ℹ tests 13
+ℹ pass 12
+ℹ fail 1
+✖ RUN-F4 — полный набор без фикстур (151.166042ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 199.699042
+
+✖ failing tests:
+
+test at test/integration/runner-acceptance.test.mjs:185:1
+✖ RUN-F4 — полный набор без фикстур (151.166042ms)
+  AssertionError [ERR_ASSERTION]: ✔ продуктовый архитектурный граф отсутствует — NOT_APPLICABLE (1.419584ms)
+  ✔ ARC-01.02 — Widget→Workspace, транзитивный реэкспорт, запрещённый и разрешённый import() (3.066959ms)
+  ✔ TC-07 — продуктовый граф без политики V2 даёт FAIL (0.832792ms)
+  ✔ TC-08 — снятый режим pilot даёт отказ без чтения удалённых страниц (0.183958ms)
+  ✔ TC-09 — overlayFiles обнаруживает запрещённую зависимость в корректном образце (1.886042ms)
+  ✔ ARC-01.03 — цикл импортов на изолированном образце (0.445583ms)
+  ✔ CA-01 (11.531958ms)
+  ✔ CA-02 (3.551792ms)
+  ✔ CA-03 (1.995584ms)
+  ✔ CA-04 (1.66675ms)
+  ✖ PA-01 (2.9265ms)
+  ℹ src/project/document.js — отказ и восстановление PASS подтверждены
+  ✔ smoke-модуль возвращает маркер (0.468625ms)
+  ✔ статические страницы не требуют Node, Playwright и прикладного сервера (6.397375ms)
+  ℹ tests 13
+  ℹ suites 0
+  ℹ pass 12
+  ℹ fail 1
+  ℹ cancelled 0
+  ℹ skipped 0
+  ℹ todo 0
+  ℹ duration_ms 103.084541
+  
+  ✖ failing tests:
+  
+  test at test/unit/architecture.test.mjs:389:1
+  ✖ PA-01 (2.9265ms)
+    AssertionError [ERR_ASSERTION]: src/project/document.js import "../../catalog/index.js";
+    
+    
+    true !== false
+    
+        at TestContext.<anonymous> (file:///workspace/test/unit/architecture.test.mjs:414:12)
+        at Test.runInAsyncScope (node:async_hooks:214:14)
+        at Test.run (node:internal/test_runner/test:1047:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+        at Test.postRun (node:internal/test_runner/test:1173:19)
+        at Test.run (node:internal/test_runner/test:1101:12)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+      generatedMessage: false,
+      code: 'ERR_ASSERTION',
+      actual: true,
+      expected: false,
+      operator: 'strictEqual',
+      diff: 'simple'
+    }
+  
+  упало тест-кейсов: 1
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///workspace/test/integration/runner-acceptance.test.mjs:333:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.start (node:internal/test_runner/test:944:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+упало тест-кейсов: 1
+registry exit=1
+Sat Dec 26 21:37:30 UTC 2026
+exit 0
