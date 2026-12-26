@@ -1,0 +1,112 @@
+PASS TB-01
+PASS TB-02
+PASS TB-03
+PASS TB-04
+PASS TB-05
+PASS TB-06
+PASS TB-07
+PASS TB-08
+FAIL TB-09: AssertionError [ERR_ASSERTION]: нет дублей id: compact-speed-name, compact-speed, compact-speed-value, compact-speed-menu
+    at runTB09 (file:///workspace/ui/tests/simulation-toolbar.mjs:593:10)
+    at async file:///workspace/ui/tests/simulation-toolbar.mjs:1034:13
+PASS TB-10
+PASS TB-11
+FAIL TB-12: AssertionError [ERR_ASSERTION]: TB-12: видимое 10 до ответа
+
+'2' !== '10'
+
+    at file:///workspace/ui/tests/simulation-toolbar.mjs:823:12
+    at async runTB12 (file:///workspace/ui/tests/simulation-toolbar.mjs:817:3)
+    at async file:///workspace/ui/tests/simulation-toolbar.mjs:1034:13
+PASS TB-13
+FAIL TB-14: AssertionError [ERR_ASSERTION]: TB-14: лишние записи при 10→11: [{"kind":"attribute","node":"SPAN","attr":"hidden"},{"kind":"attribute","node":"SPAN","attr":"hidden"},{"kind":"attribute","node":"INPUT","attr":"value"},{"kind":"attribute","node":"DIV","attr":"data-value"},{"kind":"attribute","node":"DIV","attr":"aria-selected"},{"kind":"attribute","node":"DIV","attr":"aria-selected"},{"kind":"attribute","node":"DIV","attr":"aria-selected"},{"kind":"attribute","node":"DIV","attr":"aria-selected"},{"kind":"childList","node":"SPAN","attr":null},{"kind":"attribute","node":"SPAN","attr":"class"},{"kind":"attribute","node":"BUTTON","attr":"aria-pressed"},{"kind":"attribute","node":"BUTTON","attr":"aria-label"},{"kind":"attribute","node":"BUTTON","attr":"title"},{"kind":"attribute","node":"path","attr":"d"},{"kind":"attribute","node":"BUTTON","attr":"id"},{"kind":"childList","node":"SPAN","attr":null}]
++ actual - expected
+
++ [
++   {
++     attr: 'hidden',
++     kind: 'attribute',
++     node: 'SPAN'
++   },
++   {
++     attr: 'hidden',
++     kind: 'attribute',
++     node: 'SPAN'
++   },
++   {
++     attr: 'value',
++     kind: 'attribute',
++     node: 'INPUT'
++   },
++   {
++     attr: 'data-value',
++     kind: 'attribute',
++     node: 'DIV'
++   },
++   {
++     attr: 'aria-selected',
++     kind: 'attribute',
++     node: 'DIV'
++   },
++   {
++     attr: 'aria-selected',
++     kind: 'attribute',
++     node: 'DIV'
++   },
++   {
++     attr: 'aria-selected',
++     kind: 'attribute',
++     node: 'DIV'
++   },
++   {
++     attr: 'aria-selected',
++     kind: 'attribute',
++     node: 'DIV'
++   },
++   {
++     attr: null,
++     kind: 'childList',
++     node: 'SPAN'
++   },
++   {
++     attr: 'class',
++     kind: 'attribute',
++     node: 'SPAN'
++   },
++   {
++     attr: 'aria-pressed',
++     kind: 'attribute',
++     node: 'BUTTON'
++   },
++   {
++     attr: 'aria-label',
++     kind: 'attribute',
++     node: 'BUTTON'
++   },
++   {
++     attr: 'title',
++     kind: 'attribute',
++     node: 'BUTTON'
++   },
++   {
++     attr: 'd',
++     kind: 'attribute',
++     node: 'path'
++   },
++   {
++     attr: 'id',
++     kind: 'attribute',
++     node: 'BUTTON'
++   },
++   {
++     attr: null,
++     kind: 'childList',
++     node: 'SPAN'
++   }
++ ]
+- []
+
+    at file:///workspace/ui/tests/simulation-toolbar.mjs:968:14
+    at async runTB14 (file:///workspace/ui/tests/simulation-toolbar.mjs:913:3)
+    at async file:///workspace/ui/tests/simulation-toolbar.mjs:1034:13
+FAIL toolbar: 3 case(s)

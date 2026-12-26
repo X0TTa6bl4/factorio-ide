@@ -76,30 +76,40 @@ if (mounted) {
     selectSpeed: () => root.querySelector('[data-value-only] button'),
     reasonText: () => root.querySelector('[data-toolbar-reason]')?.textContent?.trim() ?? '',
     tickDataText: () => root.querySelector('[data-toolbar-tick-data]')?.textContent?.trim() ?? '',
-    activeId: () => document.activeElement?.id ?? document.activeElement?.getAttribute('aria-label') ?? '',
-    activeIsToolbar: () => !!document.activeElement?.closest('[data-compact-toolbar]'),
     actionLabels: () => [...root.querySelectorAll('.fl-toolbar__actions > button, .fl-compact-toolbar__tail > button, .fl-compact-toolbar__tail > .fl-selectbox button')].map((node) => {
       const explicit = node.getAttribute('aria-label');
       if (explicit) return explicit;
       return (node.getAttribute('aria-labelledby') || '').split(/\\s+/).filter(Boolean).map((id) => document.getElementById(id)?.textContent.trim() || '').join(' ');
     }),
     speedDisabled: () => root.querySelector('[data-value-only] button')?.disabled ?? true,
-    toolbarFocused: () => {
-      const active = document.activeElement;
-      return active === root || root.contains(active);
-    },
-    toolbarRegionFocused: () => document.activeElement === root,
     reasonSurface: () => {
       const tick = root.querySelector('[data-demo-tick]')?.textContent ?? '';
       const speed = root.querySelector('.fl-selectbox__value')?.textContent ?? '';
       return root.textContent.replaceAll(tick, '').replaceAll(speed, '').replace(/\s+/g, ' ').trim();
     },
     widgetMounted: () => root.dataset.simulationToolbarReady === 'true',
+    focusedMatches: (label) => {
+      const node = window.__api.button(label);
+      return node != null && document.activeElement === node;
+    },
+    toolbarRootFocused: () => document.activeElement === root,
+    focusOutsideToolbar: () => {
+      const active = document.activeElement;
+      return active === document.body || (active != null && active !== root && !root.contains(active));
+    },
+    speedSelectionState: () => {
+      const select = root.querySelector('[data-value-only]');
+      const selected = [...(select?.querySelectorAll('[role="option"]') ?? [])]
+        .filter((node) => node.getAttribute('aria-selected') === 'true');
+      return {
+        count: selected.length,
+        value: selected.length === 1 ? (selected[0].dataset?.value ?? null) : null,
+      };
+    },
     clickLabel: async (label) => { const node = window.__api.button(label); if (!node) throw new Error('button'); node.click(); },
     update: (model) => mounted.update(model),
     dispose: () => mounted.dispose(),
   };
-  root.dataset.simulationToolbarReady = 'true';
   window.__toolbarReady = 'ok';
 }
 `;
@@ -502,72 +512,120 @@ async function assertPausedTick9Actions(page, label) {
 
 async function runTB09(page, base) {
   const fragment = await loadFragment();
-  const bump = JSON.stringify({ ...P, version: 9 });
+  const initialFirst = P;
+  const initialSecond = { ...P, speed: 4 };
+  const bump = { ...P, version: 9 };
   const html = `<!doctype html><html lang="ru"><head><meta charset="utf-8">
 <link rel="stylesheet" href="/ui/styles/tokens.css"><link rel="stylesheet" href="/ui/styles/components.css"><link rel="stylesheet" href="/ui/styles/compact.css">
 </head><body><div id="a"></div><div id="b"></div><script type="module">
 import { mountWidgets } from '/ui/scripts/widgets.js';
 import { mountSimulationToolbar } from '/ui/scripts/simulation-toolbar.js';
-const initial = ${JSON.stringify(P)};
+const initialFirst = ${JSON.stringify(initialFirst)};
+const initialSecond = ${JSON.stringify(initialSecond)};
 const fragment = ${JSON.stringify(fragment)};
-function ariaBroken(root) {
+function auditToolbar(root) {
   const broken = [];
-  for (const attribute of ['for','aria-labelledby','aria-describedby','aria-controls']) {
+  const speedButton = root.querySelector('[data-value-only] button');
+  const speedList = root.querySelector('[data-value-only] [role="listbox"], [data-value-only] .fl-selectbox__menu');
+  if (!speedList) broken.push('missing-speed-list');
+  const hidden = root.querySelector('[data-select-value]');
+  const labelText = root.querySelector('.fl-selectbox__value')?.textContent?.trim() ?? '';
+  const speedNum = hidden?.value ?? '';
+  const expectedName = speedNum ? \`Скорость \${speedNum}\` : null;
+  const buttonName = speedButton?.getAttribute('aria-label') ?? '';
+  if (expectedName && buttonName !== expectedName) broken.push(\`speed-name:\${buttonName}!=\${expectedName}\`);
+  for (const attribute of ['for','aria-labelledby','aria-describedby','aria-controls','aria-activedescendant']) {
     for (const el of root.querySelectorAll(\`[\${attribute}]\`)) {
       for (const id of el.getAttribute(attribute).split(/\\s+/).filter(Boolean)) {
         const target = document.getElementById(id);
-        if (!target || !root.contains(target)) broken.push(id);
+        if (!target || !root.contains(target)) broken.push(\`\${attribute}:\${id}\`);
       }
     }
   }
-  return broken;
+  speedButton?.click();
+  for (const attribute of ['aria-controls','aria-activedescendant']) {
+    for (const el of root.querySelectorAll(\`[\${attribute}]\`)) {
+      for (const id of el.getAttribute(attribute).split(/\\s+/).filter(Boolean)) {
+        const target = document.getElementById(id);
+        if (!target || !root.contains(target)) broken.push(\`open-\${attribute}:\${id}\`);
+      }
+    }
+  }
+  speedButton?.click();
+  return { broken, tick: root.querySelector('[data-demo-tick], output')?.textContent?.trim() ?? '', speedValue: hidden?.value ?? '', speedLabel: labelText };
 }
-function mountInto(hostId) {
+function readToolbarDisplay(root) {
+  const hidden = root.querySelector('[data-select-value]');
+  const labelText = root.querySelector('.fl-selectbox__value')?.textContent?.trim() ?? '';
+  return {
+    tick: root.querySelector('[data-demo-tick], output')?.textContent?.trim() ?? '',
+    speedValue: hidden?.value ?? '',
+    speedLabel: labelText,
+  };
+}
+function mountInto(hostId, initial) {
   const shell = document.getElementById(hostId);
-  shell.innerHTML = fragment.replaceAll('compact-speed', hostId + '-speed').replaceAll('compact-speed-name', hostId + '-speed-name');
+  shell.innerHTML = fragment;
   mountWidgets(shell);
   const root = shell.querySelector('[data-compact-toolbar]');
   const commands = [];
   const toolbar = mountSimulationToolbar(root, initial, (cmd) => { commands.push(structuredClone(cmd)); return { ok: true }; });
-  root.dataset.simulationToolbarReady = 'true';
-  return { commands, toolbar, shell, root, ariaBroken: ariaBroken(root) };
+  return { commands, toolbar, shell, root, audit: auditToolbar(root) };
 }
-const first = mountInto('a');
-const second = mountInto('b');
-window.__remount = () => mountInto('a');
-window.__dual = { first, second };
+const firstJournal = mountInto('a', initialFirst);
+const secondJournal = mountInto('b', initialSecond);
+window.__dual = { first: firstJournal, second: secondJournal };
+window.readToolbarDisplay = readToolbarDisplay;
+window.__remountFirst = () => {
+  const root = document.getElementById('a').querySelector('[data-compact-toolbar]');
+  const commands = [];
+  const toolbar = mountSimulationToolbar(root, initialFirst, (cmd) => { commands.push(structuredClone(cmd)); return { ok: true }; });
+  return { commands, toolbar, root };
+};
 window.__toolbarReady = 'ok';
 </script></body></html>`;
   await routeHarness(page, html);
   await page.goto(`${base}${HARNESS}`);
   await page.waitForFunction(() => window.__toolbarReady === 'ok');
-  const ids = await page.evaluate(() => [...document.querySelectorAll('[id]')].map((node) => node.id));
-  assert.equal(ids.length, new Set(ids).size, 'нет дублей id');
-  assert.deepEqual(await page.evaluate(() => window.__dual.first.ariaBroken), []);
-  assert.deepEqual(await page.evaluate(() => window.__dual.second.ariaBroken), []);
-  assert.deepEqual(await page.evaluate(() => window.__dual.second.commands), []);
+  const idAudit = await page.evaluate(() => {
+    const ids = [...document.querySelectorAll('[id]')].map((node) => node.id).filter(Boolean);
+    return { ids, unique: ids.length === new Set(ids).size, duplicates: ids.filter((id, index) => ids.indexOf(id) !== index) };
+  });
+  assert.ok(idAudit.unique, `нет дублей id: ${idAudit.duplicates.join(', ')}`);
+  const preStep = await page.evaluate(() => ({
+    first: window.__dual.first.audit,
+    second: window.__dual.second.audit,
+    secondCommands: window.__dual.second.commands.length,
+  }));
+  assert.deepEqual(preStep.first.broken, [], `TB-09 первый ARIA: ${preStep.first.broken.join('; ')}`);
+  assert.deepEqual(preStep.second.broken, [], `TB-09 второй ARIA: ${preStep.second.broken.join('; ')}`);
+  assert.equal(preStep.first.tick, '10', 'TB-09 первый тик');
+  assert.equal(preStep.first.speedValue, '10', 'TB-09 первый speed');
+  assert.equal(preStep.second.tick, '10', 'TB-09 второй тик');
+  assert.equal(preStep.second.speedValue, '4', 'TB-09 второй speed');
+  assert.equal(preStep.secondCommands, 0, 'TB-09 второй без команд до Step');
   await page.evaluate(() => window.__dual.first.root.querySelector('[aria-label="Шаг вперёд"]').click());
   assert.deepEqual(await page.evaluate(() => window.__dual.first.commands), [{ type: 'step' }]);
   assert.deepEqual(await page.evaluate(() => window.__dual.second.commands), []);
+  const secondAfter = await page.evaluate(() => window.readToolbarDisplay(window.__dual.second.root));
+  assert.equal(secondAfter.tick, '10', 'TB-09 второй тик после Step первого');
+  assert.equal(secondAfter.speedValue, '4', 'TB-09 второй speed после Step первого');
   const disposed = await page.evaluate((model) => {
     window.__dual.first.toolbar.dispose();
     window.__dual.first.toolbar.dispose();
     return window.__dual.first.toolbar.update(model);
-  }, JSON.parse(bump));
+  }, bump);
   assert.equal(disposed, 'ignored');
   await page.evaluate(() => window.__dual.first.root.querySelector('[aria-label="Шаг вперёд"]')?.click());
   assert.deepEqual(await page.evaluate(() => window.__dual.first.commands), [{ type: 'step' }], 'после dispose без новых команд');
-  await page.evaluate((model) => {
-    window.__dual.first.toolbar.update(model);
-  }, { ...P, version: 99 });
-  await page.evaluate(() => window.__dual.first.root.querySelector('[aria-label="Шаг вперёд"]')?.click());
-  assert.deepEqual(await page.evaluate(() => window.__dual.first.commands), [{ type: 'step' }], 'update снятого экземпляра');
-  await page.evaluate(() => {
-    document.getElementById('a').replaceChildren();
-    window.__dual.first = window.__remount();
-    window.__dual.first.root.querySelector('[aria-label="Шаг вперёд"]').click();
+  const remounted = await page.evaluate(() => {
+    const oldLen = window.__dual.first.commands.length;
+    window.__dual.remounted = window.__remountFirst();
+    window.__dual.remounted.root.querySelector('[aria-label="Шаг вперёд"]').click();
+    return { oldLen, newCommands: window.__dual.remounted.commands };
   });
-  assert.deepEqual(await page.evaluate(() => window.__dual.first.commands), [{ type: 'step' }], 'повторный монтаж');
+  assert.equal(remounted.oldLen, 1, 'старый журнал неизменен');
+  assert.deepEqual(remounted.newCommands, [{ type: 'step' }], 'повторный монтаж на том же узле');
   assert.deepEqual(await page.evaluate(() => window.__dual.second.commands), []);
   console.log('PASS TB-09');
 }
@@ -596,14 +654,17 @@ async function runTB10(page, base) {
   await withToolbar(page, base, { handlerBody: 'return { ok: true };' }, async () => {
     await page.evaluate(() => window.__api.button('Шаг вперёд').focus());
     await page.keyboard.press('Enter');
-    assert.equal(await page.evaluate(() => window.__api.activeId()), 'Шаг вперёд');
+    assert.deepEqual(await page.evaluate(() => window.__api.commands), [{ type: 'step' }], 'TB-10: Enter — одна step');
+    assert.ok(await page.evaluate(() => window.__api.focusedMatches('Шаг вперёд')), 'TB-10: фокус на Step после Enter');
+    assert.equal(await page.evaluate(() => window.__api.button('Шаг вперёд')?.getAttribute('aria-label')), 'Шаг вперёд', 'TB-10: имя Step');
     assert.equal(await page.evaluate((m) => window.__api.update(m), { ...P, version: 2, tick: 11 }), 'applied');
-    assert.equal(await page.evaluate(() => window.__api.activeId()), 'Шаг вперёд');
+    assert.ok(await page.evaluate(() => window.__api.focusedMatches('Шаг вперёд')), 'TB-10: фокус на Step при тике 11');
     assert.equal(await page.evaluate((m) => window.__api.update(m), { ...P, version: 3, playback: 'playing', tick: 11 }), 'applied');
-    assert.equal(await page.evaluate(() => window.__api.activeId()), 'Приостановить');
+    assert.ok(await page.evaluate(() => window.__api.focusedMatches('Приостановить')), 'TB-10: фокус на Pause');
+    assert.equal(await page.evaluate(() => window.__api.button('Приостановить')?.getAttribute('aria-label')), 'Приостановить', 'TB-10: имя Pause');
     assert.deepEqual(await page.evaluate(() => window.__api.actionLabels()), ['Шаг назад', 'Приостановить', 'Шаг вперёд', 'Скорость 10', 'Сбросить симуляцию']);
     assert.equal(await page.evaluate((m) => window.__api.update(m), { ...P, version: 4, analysis: 'pending' }), 'applied');
-    assert.ok(await page.evaluate(() => window.__api.toolbarRegionFocused()), 'фокус на области пульта при pending');
+    assert.ok(await page.evaluate(() => window.__api.toolbarRootFocused()), 'фокус на корне пульта при pending');
     await page.evaluate(() => { document.body.insertAdjacentHTML('beforeend', '<button id="external-focus">вне</button>'); document.getElementById('external-focus').focus(); });
     assert.equal(await page.evaluate((m) => window.__api.update(m), { ...P, version: 5, analysis: 'ready', playback: 'paused', tick: 11 }), 'applied');
     assert.equal(await page.evaluate(() => document.activeElement.id), 'external-focus');
@@ -722,6 +783,257 @@ async function runTB11(page, base) {
   console.log('PASS TB-11');
 }
 
+function speedGateHandler() {
+  return `
+    if (command.type === 'speed') {
+      if (!window.__speedGate) {
+        window.__speedGate = {};
+        window.__speedGate.promise = new Promise((resolve, reject) => {
+          window.__speedGate.resolve = resolve;
+          window.__speedGate.reject = reject;
+        });
+      }
+      return window.__speedGate.promise;
+    }
+    return { ok: true };
+  `;
+}
+
+async function readSpeedIndicators(page) {
+  return page.evaluate(() => {
+    const selection = window.__api.speedSelectionState();
+    return {
+      label: window.__api.speedLabel(),
+      value: window.__api.speedValue(),
+      selected: selection.value,
+      selectedCount: selection.count,
+    };
+  });
+}
+
+async function assertSpeedIndicatorsAll(page, expected, label) {
+  const indicators = await readSpeedIndicators(page);
+  assert.equal(indicators.selectedCount, 1, `${label}: ровно один aria-selected`);
+  assert.equal(indicators.label, expected, `${label}: видимое ${expected}`);
+  assert.equal(indicators.value, expected, `${label}: поле ${expected}`);
+  assert.equal(indicators.selected, expected, `${label}: выбранный пункт ${expected}`);
+}
+
+function assertSpeedSelectionCount(indicators, label) {
+  assert.equal(indicators.selectedCount, 1, `${label}: ровно один aria-selected`);
+}
+
+async function runTB12(page, base) {
+  await withToolbar(page, base, { handlerBody: speedGateHandler() }, async () => {
+    await page.evaluate(() => { window.__speedGate = undefined; });
+    await selectSpeedValue(page, 2);
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(resolve)));
+    assert.deepEqual(await page.evaluate(() => window.__api.commands), [{ type: 'speed', value: 2 }], 'TB-12: одна команда speed');
+    const pending = await readSpeedIndicators(page);
+    assertSpeedSelectionCount(pending, 'TB-12: до ответа');
+    assert.equal(pending.label, '10', 'TB-12: видимое 10 до ответа');
+    assert.equal(pending.value, '10', 'TB-12: поле 10 до ответа');
+    assert.equal(pending.selected, '10', 'TB-12: выбранный пункт 10 до ответа');
+    await page.evaluate(() => window.__speedGate.resolve({ ok: true }));
+    await page.evaluate(() => window.__speedGate.promise);
+    await assertSpeedIndicatorsAll(page, '10', 'TB-12: после ok без снимка');
+    assert.equal((await page.evaluate(() => window.__api.commands)).length, 1, 'TB-12: без лишних команд после ok');
+  });
+  await withToolbar(page, base, { handlerBody: speedGateHandler() }, async () => {
+    await page.evaluate(() => { window.__speedGate = undefined; });
+    await selectSpeedValue(page, 2);
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(resolve)));
+    await page.evaluate(async () => {
+      window.__speedGate.reject(new Error('speed-denied'));
+      await window.__speedGate.promise.catch(() => {});
+    });
+    await assertSpeedIndicatorsAll(page, '10', 'TB-12: после reject');
+    assert.equal((await page.evaluate(() => window.__api.commands)).length, 1);
+  });
+  await withToolbar(page, base, { handlerBody: speedGateHandler() }, async () => {
+    await page.evaluate(() => { window.__speedGate = undefined; });
+    await selectSpeedValue(page, 2);
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(resolve)));
+    const accepted = { ...P, version: 2, speed: 2 };
+    assert.equal(await page.evaluate((m) => window.__api.update(m), accepted), 'applied');
+    const during = await readSpeedIndicators(page);
+    assertSpeedSelectionCount(during, 'TB-12: после applied до завершения handler');
+    assert.equal(during.label, '2', 'TB-12: после applied до завершения handler');
+    assert.equal(during.value, '2');
+    assert.equal(during.selected, '2');
+    await page.evaluate(() => window.__speedGate.resolve({ ok: true }));
+    await page.evaluate(() => window.__speedGate.promise);
+    await assertSpeedIndicatorsAll(page, '2', 'TB-12: после завершения handler');
+  });
+  console.log('PASS TB-12');
+}
+
+async function runTB13(page, base) {
+  const externalHarness = `
+    document.body.insertAdjacentHTML('beforeend', '<button type="button" id="external-btn">вне</button><p id="external-text">текст</p>');
+    window.__external = { clicks: 0, btn: document.getElementById('external-btn'), text: document.getElementById('external-text') };
+    window.__external.btn.addEventListener('click', () => { window.__external.clicks += 1; });
+  `;
+  await withToolbar(page, base, {
+    handlerBody: 'return { ok: true };',
+    initial: P,
+  }, async () => {
+    await page.evaluate(externalHarness);
+    await page.evaluate(() => window.__api.button('Шаг вперёд').focus());
+    await page.evaluate(() => window.__external.btn.focus());
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Space');
+    assert.equal(await page.evaluate(() => window.__external.clicks), 2, 'TB-13: Enter и Space на внешней кнопке');
+    assert.deepEqual(await page.evaluate(() => window.__api.commands), [], 'TB-13: журнал пульта пуст');
+    assert.equal(await page.evaluate(() => document.activeElement?.id), 'external-btn');
+    assert.equal(await page.evaluate((m) => window.__api.update(m), { ...P, version: 2, analysis: 'pending' }), 'applied');
+    assert.equal(await page.evaluate(() => document.activeElement?.id), 'external-btn', 'TB-13: внешний фокус при pending');
+    assert.deepEqual(await page.evaluate(() => window.__api.commands), []);
+  });
+  await withToolbar(page, base, { handlerBody: 'return { ok: true };' }, async () => {
+    await page.evaluate(externalHarness);
+    await page.evaluate(() => window.__api.button('Шаг вперёд').focus());
+    await page.locator('#external-text').click();
+    assert.ok(await page.evaluate(() => window.__api.focusOutsideToolbar()), 'TB-13: после клика по тексту фокус вне пульта');
+    assert.equal(await page.evaluate((m) => window.__api.update(m), { ...P, version: 2, analysis: 'pending' }), 'applied');
+    assert.ok(await page.evaluate(() => window.__api.focusOutsideToolbar()), 'TB-13: после pending фокус остаётся вне пульта');
+    assert.deepEqual(await page.evaluate(() => window.__api.commands), []);
+  });
+  for (const focusLabel of ['Сбросить симуляцию', 'Скорость 10']) {
+    await withToolbar(page, base, { handlerBody: 'return { ok: true };' }, async () => {
+      const btn = focusLabel.startsWith('Скорость')
+        ? page.locator('#host [data-value-only] button')
+        : page.locator(`#host [aria-label="${focusLabel}"]`);
+      await btn.focus();
+      assert.equal(await page.evaluate((label) => (label.startsWith('Скорость')
+        ? window.__api.selectSpeed() === document.activeElement
+        : window.__api.focusedMatches(label)), focusLabel), true, `TB-13: фокус ${focusLabel}`);
+      assert.equal(await page.evaluate((m) => window.__api.update(m), { ...P, version: 2, playback: 'playing' }), 'applied');
+      assert.equal(await page.evaluate((label) => (label.startsWith('Скорость')
+        ? window.__api.selectSpeed() === document.activeElement
+        : window.__api.focusedMatches(label)), focusLabel), true, `TB-13: фокус сохранён при playing ${focusLabel}`);
+      assert.deepEqual(await page.evaluate(() => window.__api.commands), []);
+    });
+  }
+  console.log('PASS TB-13');
+}
+
+async function runTB14VersionOnly(page, base, { label, first, second }) {
+  await withToolbar(page, base, { handlerBody: 'return { ok: true };' }, async () => {
+    await page.evaluate(() => {
+      const root = window.__api.root;
+      const batches = [];
+      const observer = new MutationObserver((records) => { batches.push([...records]); });
+      observer.observe(root, { childList: true, attributes: true, characterData: true, subtree: true });
+      window.__mut = { observer, batches, stop() { observer.disconnect(); } };
+    });
+    try {
+      assert.equal(await page.evaluate((m) => window.__api.update(m), first), 'applied');
+      await page.evaluate(() => { window.__mut.batches.length = 0; });
+      assert.equal(await page.evaluate((m) => window.__api.update(m), second), 'applied');
+      const records = await page.evaluate(() => window.__mut.batches.flat());
+      assert.equal(records.length, 0, `${label}: ноль DOM-записей при повторе с увеличением только version, было: ${JSON.stringify(records)}`);
+    } finally {
+      await page.evaluate(() => window.__mut?.stop());
+    }
+  });
+}
+
+async function runTB14(page, base) {
+  await withToolbar(page, base, { handlerBody: 'return { ok: true };' }, async () => {
+    const observe = await page.evaluate(() => {
+      window.__api.button('Сбросить симуляцию').focus();
+      window.__tb14Refs = {
+        step: window.__api.button('Шаг вперёд'),
+        play: window.__api.button('Запустить'),
+        reset: window.__api.button('Сбросить симуляцию'),
+        speedBtn: window.__api.selectSpeed(),
+        tick: window.__api.root.querySelector('[data-demo-tick], output'),
+      };
+      const root = window.__api.root;
+      const tickNode = root.querySelector('[data-demo-tick], output.fl-compact-tick, output');
+      const batches = [];
+      const observer = new MutationObserver((records) => {
+        batches.push([...records]);
+      });
+      observer.observe(root, { childList: true, attributes: true, characterData: true, subtree: true });
+      function classify(batchList) {
+        const forbidden = [];
+        let tickTextTouched = false;
+        for (const record of batchList.flat()) {
+          let target = record.target;
+          if (target.nodeType === Node.TEXT_NODE) target = target.parentElement;
+          const onTickSubtree = tickNode && (target === tickNode || tickNode.contains(target));
+          if (record.type === 'attributes') {
+            if (!onTickSubtree) {
+              forbidden.push({ kind: 'attribute', node: target?.nodeName, attr: record.attributeName });
+            }
+            continue;
+          }
+          if (record.type === 'characterData' && onTickSubtree) {
+            tickTextTouched = true;
+            continue;
+          }
+          if (record.type === 'childList' && onTickSubtree) {
+            tickTextTouched = true;
+            continue;
+          }
+          if (!onTickSubtree) {
+            forbidden.push({ kind: record.type, node: target?.nodeName, attr: record.attributeName ?? null });
+          }
+        }
+        return { forbidden, tickTextTouched };
+      }
+      window.__mut = { observer, batches, tickNode, classify, stop() { observer.disconnect(); } };
+      return true;
+    });
+    assert.equal(observe, true);
+    try {
+      assert.equal(await page.evaluate(() => window.__api.tickText()), '10');
+      assert.equal(await page.evaluate((m) => window.__api.update(m), { ...P, version: 2, tick: 11 }), 'applied');
+      const firstAudit = await page.evaluate(() => window.__mut.classify(window.__mut.batches));
+      assert.ok(firstAudit.tickTextTouched, 'TB-14: первое обновление затронуло текст тика');
+      assert.deepEqual(firstAudit.forbidden, [], `TB-14: лишние записи при 10→11: ${JSON.stringify(firstAudit.forbidden)}`);
+      assert.equal(await page.evaluate(() => window.__api.tickText()), '11');
+      await page.evaluate(() => { window.__mut.batches.length = 0; });
+      assert.equal(await page.evaluate((m) => window.__api.update(m), { ...P, version: 3, tick: 11 }), 'applied');
+      const secondAudit = await page.evaluate(() => window.__mut.classify(window.__mut.batches));
+      assert.deepEqual(secondAudit.forbidden, [], `TB-14: записи вне тика при том же тике: ${JSON.stringify(secondAudit.forbidden)}`);
+      assert.equal(secondAudit.tickTextTouched, false, 'TB-14: при том же тике текст не переписывается');
+      const after = await page.evaluate(() => {
+        const saved = window.__tb14Refs;
+        return {
+          step: window.__api.button('Шаг вперёд') === saved.step,
+          play: window.__api.button('Запустить') === saved.play,
+          reset: window.__api.button('Сбросить симуляцию') === saved.reset,
+          speedBtn: window.__api.selectSpeed() === saved.speedBtn,
+          tick: window.__api.root.querySelector('[data-demo-tick], output') === saved.tick,
+          activeReset: document.activeElement === saved.reset,
+          speed: window.__api.speedValue(),
+          commands: window.__api.commands.length,
+        };
+      });
+      assert.ok(after.step && after.play && after.reset && after.speedBtn && after.tick, 'TB-14: ссылки на узлы сохранены');
+      assert.ok(after.activeReset, 'TB-14: фокус на Reset');
+      assert.equal(after.speed, '10');
+      assert.equal(after.commands, 0);
+    } finally {
+      await page.evaluate(() => window.__mut?.stop());
+    }
+  });
+  await runTB14VersionOnly(page, base, {
+    label: 'TB-14 pending',
+    first: { ...P, version: 2, analysis: 'pending' },
+    second: { ...P, version: 3, analysis: 'pending' },
+  });
+  await runTB14VersionOnly(page, base, {
+    label: 'TB-14 error',
+    first: { ...P, version: 2, playback: 'error', tick: 14, failedTick: 15, canBack: false },
+    second: { ...P, version: 3, playback: 'error', tick: 14, failedTick: 15, canBack: false },
+  });
+  console.log('PASS TB-14');
+}
+
 const server = await startServer();
 const base = `http://127.0.0.1:${server.address().port}`;
 let outcome = 0;
@@ -746,6 +1058,9 @@ try {
         ['TB-09', runTB09],
         ['TB-10', runTB10],
         ['TB-11', runTB11],
+        ['TB-12', runTB12],
+        ['TB-13', runTB13],
+        ['TB-14', runTB14],
       ];
       let failed = 0;
       if (!moduleStatus.ok) {
@@ -768,7 +1083,7 @@ try {
         console.error(`FAIL toolbar: ${failed} case(s)`);
         outcome = 1;
       } else {
-        console.log('PASS toolbar TB-01–11');
+        console.log('PASS toolbar TB-01–14');
       }
     } finally {
       await browser.close();

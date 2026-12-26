@@ -1,0 +1,25 @@
+PASS TB-01
+PASS TB-02
+PASS TB-03
+PASS TB-04
+PASS TB-05
+PASS TB-06
+PASS TB-07
+PASS TB-08
+PASS TB-09
+PASS TB-10
+PASS TB-11
+PASS TB-12
+FAIL TB-13: AssertionError [ERR_ASSERTION]: TB-13: после pending фокус остаётся вне пульта
+    at file:///workspace/ui/tests/simulation-toolbar.mjs:899:12
+    at async runTB13 (file:///workspace/ui/tests/simulation-toolbar.mjs:893:3)
+    at async file:///workspace/ui/tests/simulation-toolbar.mjs:1075:13
+FAIL TB-14: AssertionError [ERR_ASSERTION]: TB-14 pending: ноль DOM-записей при повторе с увеличением только version, было: [{}]
+
+1 !== 0
+
+    at file:///workspace/ui/tests/simulation-toolbar.mjs:935:14
+    at async runTB14VersionOnly (file:///workspace/ui/tests/simulation-toolbar.mjs:922:3)
+    at async runTB14 (file:///workspace/ui/tests/simulation-toolbar.mjs:1024:3)
+    at async file:///workspace/ui/tests/simulation-toolbar.mjs:1075:13
+FAIL toolbar: 2 case(s)

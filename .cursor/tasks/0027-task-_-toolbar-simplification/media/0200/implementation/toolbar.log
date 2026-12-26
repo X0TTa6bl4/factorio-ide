@@ -1,0 +1,18 @@
+PASS TB-01
+PASS TB-02
+PASS TB-03
+PASS TB-04
+PASS TB-05
+PASS TB-06
+PASS TB-07
+PASS TB-08
+PASS TB-09
+PASS TB-10
+PASS TB-11
+PASS TB-12
+PASS TB-13
+FAIL TB-14: AssertionError [ERR_ASSERTION]: TB-14: ссылки на узлы сохранены
+    at file:///workspace/ui/tests/simulation-toolbar.mjs:985:14
+    at async runTB14 (file:///workspace/ui/tests/simulation-toolbar.mjs:913:3)
+    at async file:///workspace/ui/tests/simulation-toolbar.mjs:1034:13
+FAIL toolbar: 1 case(s)

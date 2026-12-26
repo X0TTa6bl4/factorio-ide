@@ -4,8 +4,27 @@
 import { placeFixedLayer, readVisibleFrame } from "./visible-viewport.js";
 
 let optionSerial = 0;
+let toolbarSpeedSelectSerial = 0;
 let globalsReady = false;
 let pointerNavigating = false;
+
+const TOOLBAR_ROOT_SELECTOR = "[data-compact-toolbar], [data-toolbar-state=pending], [data-toolbar-state=error], [data-toolbar-state=lost]";
+
+function ensureToolbarSpeedSelectIds(widget) {
+  if (widget.dataset.toolbarSpeedIds === "true") return;
+  if (!widget.hasAttribute("data-value-only") || !widget.closest(TOOLBAR_ROOT_SELECTOR)) return;
+  const tail = widget.closest(".fl-compact-toolbar__tail");
+  const label = tail?.querySelector(":scope > .fl-sr");
+  const serial = ++toolbarSpeedSelectSerial;
+  const labelId = `fl-toolbar-speed-label-${serial}`;
+  const widgetId = `fl-toolbar-speed-${serial}`;
+  if (label) {
+    label.id = labelId;
+    widget.dataset.labelId = labelId;
+  }
+  widget.id = widgetId;
+  widget.dataset.toolbarSpeedIds = "true";
+}
 
 const SELECT_CHEVRON = `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>`;
 
@@ -266,6 +285,7 @@ function focusFrom(origin, backward) {
 
 function mountSelect(widget) {
   if (widget.dataset.selectReady === "true") return;
+  ensureToolbarSpeedSelectIds(widget);
   buildSelect(widget);
   const button = widget.querySelector(".fl-selectbox__control");
   const popover = widget.querySelector(".fl-selectbox__popover:not(.fl-selectbox__popover--sample)");

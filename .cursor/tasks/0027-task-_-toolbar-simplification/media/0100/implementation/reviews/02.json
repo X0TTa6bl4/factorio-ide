@@ -1,0 +1,17 @@
+{
+  "id": "0027/0100",
+  "stage": "implementation",
+  "revision": "2fdf9a0658856fc01c872dc3efde66d7fe9fdb7515f5c80d17175ebf1b6903df",
+  "greenSha256": "28a0bcbbd57a669c24f5a7388b085eb9a045c246d73c68e85c4488bd2a1751a4",
+  "executor": "656b44d5-cca5-4536-b28b-5c9c462b99fa",
+  "reviewer": "independent-reviewer-0027-tests-02",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [
+    "TB09-STALE",
+    "TB12-REJECT",
+    "TB12-AFTER",
+    "TB14-FIRST"
+  ],
+  "summary": "STANDARD ревью №02 шага 0027/0100 на revision 2fdf9a0658856fc01c872dc3efde66d7fe9fdb7515f5c80d17175ebf1b6903df и greenSha256 28a0bcbbd57a669c24f5a7388b085eb9a045c246d73c68e85c4488bd2a1751a4. green.json совпал с хешем файла и с revision шага; журнал test-controls.log sha256 845eb87dae596ca0a42afbcdd8028fee895f9376e8b6a9cb865120e0515180b7 совпал с green.json; red-toolbar-02.log sha256 fca45e387153e8a6c63be1a5b08c7db0c4c4b994e6bbc21b9a6e67a5856ea14f. Шаг менял только ui/tests/simulation-toolbar.mjs. Независимый Docker, по одному контейнеру, docker ps --no-trunc перед каждым запуском пуст: --controls exit 0 PASS TB-00; toolbar exit 1, PASS TB-01–08, TB-10, TB-11, TB-13; FAIL TB-09 дубли compact-speed; FAIL TB-12 видимое 2 вместо 10; FAIL TB-14 лишние записи на первом update 10→11. Контроль GREEN и отдельный RED продукта подтверждены, сбой стенда не выдавался за дефект. Закрыты TB09-STALE (живой DOM второго пульта после Step, simulation-toolbar.mjs:609-611), TB12-REJECT (reject вместо resolve({ok:false}), строки 836-837), TB12-AFTER (label, value и selected после ok и reject, assertSpeedIndicatorsAll), TB14-FIRST (классификация первого update, лишние записи вне тика валят тест). Выборка C1–C4 прозрачна и не создаёт ожидаемый результат. Обязательные критерии шага 0100 подтверждены: TB-00 GREEN, чувствительность TB-09/12/14 на исходной реализации, сохранённые причины RED."
+}

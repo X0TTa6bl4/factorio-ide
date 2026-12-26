@@ -1,0 +1,17 @@
+{
+  "id": "0027/0100",
+  "stage": "implementation",
+  "revision": "05d9581c2ca6acfa8a5e15874b394ba20027e48768c9120ffca47cc53b11f2c9",
+  "greenSha256": "bfe46df21ee58881ce327f4c778ced3f72eeed4c167afc11cb3276ee626234e7",
+  "executor": "656b44d5-cca5-4536-b28b-5c9c462b99fa",
+  "reviewer": "independent-reviewer-0027-tests-01",
+  "verdict": "FAIL",
+  "open": [
+    "TB09-STALE",
+    "TB12-REJECT",
+    "TB12-AFTER",
+    "TB14-FIRST"
+  ],
+  "resolved": [],
+  "summary": "STANDARD ревью №01 шага 0027/0100 на revision 05d9581c2ca6acfa8a5e15874b394ba20027e48768c9120ffca47cc53b11f2c9 и greenSha256 bfe46df21ee58881ce327f4c778ced3f72eeed4c167afc11cb3276ee626234e7. green.json совпал с хешем файла; журнал test-controls.log sha256 845eb87dae596ca0a42afbcdd8028fee895f9376e8b6a9cb865120e0515180b7 совпал с green.json; red-toolbar.log sha256 f5a5d900ed661eaffe6f7348f13cbfb9beedff4933e45cdf6c79ef40973240d2. Независимый Docker: --controls exit 0 PASS TB-00; toolbar exit 1 с FAIL TB-09 (дубли compact-speed), TB-12 (видимое 2 вместо 10) и TB-14 (17 записей вне тика). Контроль GREEN и отдельный RED продукта подтверждены, сбой стенда не выдавался за дефект. Шаг менял только ui/tests/simulation-toolbar.mjs: сняты replaceAll id в TB-09 и ручное simulationToolbarReady, добавлены TB-12–14, TB-10 сравнивает узлы фокуса. Этого недостаточно для закрытия: критерии 0100 требуют прозрачную выборку C1–C4 без создания ожидаемого результата. Открыты те же замечания, что в TESTS 0027: TB09-STALE — после Step второго пульта читается кэш audit монтажа (simulation-toolbar.mjs:599-604), живые тик и скорость не наблюдаются; TB12-REJECT — второй опыт вызывает resolve({ ok: false }) вместо отклонения Promise (строка 822), хотя 0100 требует «отклони его»; TB12-AFTER — после успеха и отказа проверяется только поле, не видимое число и выбранный пункт (строки 814-816, 824-825); TB14-FIRST — первый update не проверяет, что меняется только текст тика (строки 927-930), лишние записи кнопок и списка при 10→11 пройдут. Воспроизведение, ожидание, факт и способ проверки исправления совпадают со сводкой tests/reviews/01.json. GREEN test-controls сам по себе шаг не закрывает, пока выборка скрывает указанные дефекты."
+}

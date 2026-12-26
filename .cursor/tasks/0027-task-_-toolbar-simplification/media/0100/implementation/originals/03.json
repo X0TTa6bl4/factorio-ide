@@ -1,0 +1,14 @@
+{
+  "id": "0027/0100",
+  "stage": "implementation",
+  "revision": "b3dd07cb32afc8b53c51985d904caf13cd6ef6296a1054b94e298d43545ab72d",
+  "greenSha256": "ce7227860ef62ec85f5a829138e11ad26ceb38ac64bb64a28ff6fbf12b473609",
+  "executor": "656b44d5-cca5-4536-b28b-5c9c462b99fa",
+  "reviewer": "independent-reviewer-0027-tests-03",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [
+    "TB14-REFS"
+  ],
+  "summary": "STANDARD ревью №03 шага 0027/0100 на revision b3dd07cb32afc8b53c51985d904caf13cd6ef6296a1054b94e298d43545ab72d и greenSha256 ce7227860ef62ec85f5a829138e11ad26ceb38ac64bb64a28ff6fbf12b473609. green.json совпал с хешем файла и с revision шага; журнал test-controls.log sha256 845eb87dae596ca0a42afbcdd8028fee895f9376e8b6a9cb865120e0515180b7 совпал с green.json. Исторический RED сохранён: red-toolbar.log sha256 f5a5d900ed661eaffe6f7348f13cbfb9beedff4933e45cdf6c79ef40973240d2 и red-toolbar-02.log sha256 fca45e387153e8a6c63be1a5b08c7db0c4c4b994e6bbc21b9a6e67a5856ea14f. Текущий toolbar-after-tb14-fix.log sha256 1515d3f4e0fad4cad420748b7ed0bfd821a84f6bce0403b201255b703f72218f — GREEN на продукте 0200, не замена исходного RED. Шаг менял только ui/tests/simulation-toolbar.mjs: ссылки TB-14 хранятся в window.__tb14Refs, сравнение === идёт по живым узлам страницы; узлы, фокус Reset, скорость 10 и ноль команд по-прежнему обязательны. compact.mjs, check.mjs, server.mjs и Dockerfile не менялись. Продукт в этой попытке TESTS исполнителем тестов не правился. Независимый Docker, по одному контейнеру, docker ps --no-trunc перед каждым запуском пуст: --controls exit 0 PASS TB-00; полный toolbar exit 0 PASS TB-01–14. Контроль GREEN подтверждён, сбой стенда не выдавался за успех. Ранее закрытые TB09-STALE, TB12-REJECT, TB12-AFTER и TB14-FIRST сохранены. Выборка C1–C4 прозрачна и не создаёт ожидаемый результат. Обязательные критерии шага 0100 подтверждены: TB-00 GREEN, чувствительность TB-09/12/14 на исходной реализации сохранена в журналах RED, повторная приёмка после исправления TB-14 пройдена."
+}
