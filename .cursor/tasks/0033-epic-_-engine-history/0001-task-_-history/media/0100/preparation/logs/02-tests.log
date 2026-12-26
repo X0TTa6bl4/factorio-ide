@@ -1,0 +1,485 @@
+$ docker run --rm --init --network none --shm-size=768m --label f-logic.run=0033-0001-0100-prep-02-tests -i --user "$(id -u):$(id -g)" -e HOME=/tmp -e npm_config_cache=/tmp/npm-cache -e F_LOGIC_DEV_PACKAGE=/opt/f-logic-dev/package.json --tmpfs /workspace:rw,exec,nosuid,mode=1777,size=512m -v "$PWD/.cursor/tasks/0033-epic-_-engine-history/0001-task-_-history/media/0100/preparation/test:/preparation/test:ro" -w /workspace f-logic-dev:1.56.1 timeout --verbose --kill-after=10s 7500s sh -ec 'tar -xf -
+cp test/fixtures/runner-acceptance/expected-cleaned-suite.mjs /tmp/base-list.mjs
+cp -R /preparation/test/. /workspace/test/
+echo "8e6bc5e39936fc4b20150951fee6134fba38067e, node $(node --version), host $(hostname)"
+date -u
+sha256sum test/contract/engine/history.test.mjs test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+echo "Unavailable regression paths on 8e6bc5e3: test/contract/workers/protocol.test.mjs test/integration/workers/lifecycle.test.mjs test/integration/workers/cancellation.test.mjs test/integration/workers/simulation.test.mjs test/integration/workers/event-port.test.mjs test/module/engine/event-program.test.mjs test/integration/engine/event-runtime.test.mjs test/integration/engine/event-turns.test.mjs test/integration/engine/event-faults.test.mjs"
+cp /tmp/base-list.mjs test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+echo "----- omission -----"
+set +e
+timeout --verbose --kill-after=10s 600s node dev/commands.mjs test:select --file test/integration/runner-acceptance.test.mjs --name "RUN-F4 — полный набор без фикстур" 2>&1
+echo "omission exit=$?"
+set -e
+cp /preparation/test/fixtures/runner-acceptance/expected-cleaned-suite.mjs test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+sha256sum test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+set +e
+echo "----- test-controls -----"
+date -u
+timeout --verbose --kill-after=10s 600s node dev/commands.mjs test:select --file test/contract/engine/history.test.mjs --name HB-00 2>&1
+echo "test-controls exit=$?"
+date -u
+echo "----- cases -----"
+date -u
+timeout --verbose --kill-after=10s 1800s node dev/commands.mjs test:select --file test/contract/engine/history.test.mjs 2>&1
+echo "cases exit=$?"
+date -u
+echo "----- partial-regression -----"
+date -u
+timeout --verbose --kill-after=10s 1800s node dev/commands.mjs test:select --file test/module/catalog/profile.test.mjs --file test/module/catalog/channels.test.mjs --file test/contract/catalog/search.test.mjs --file test/module/engine/circuit.test.mjs --file test/module/engine/networks.test.mjs --file test/contract/engine/simulation.test.mjs --file test/contract/engine/constant.test.mjs --file test/contract/engine/arithmetic.test.mjs --file test/contract/engine/decider.test.mjs --file test/contract/engine/selector.test.mjs --file test/contract/engine/random-time.test.mjs 2>&1
+echo "partial-regression exit=$?"
+date -u
+echo "----- architecture -----"
+date -u
+timeout --verbose --kill-after=10s 180s node dev/commands.mjs test:select --file test/unit/architecture.test.mjs 2>&1
+echo "architecture exit=$?"
+date -u
+echo "----- registry -----"
+date -u
+timeout --verbose --kill-after=10s 600s node dev/commands.mjs test:select --file test/integration/runner-acceptance.test.mjs --name "RUN-F4 — полный набор без фикстур" 2>&1
+echo "registry exit=$?"
+date -u' < <(git archive 8e6bc5e39936fc4b20150951fee6134fba38067e src dev test index.html ui data/signal-catalog/2.1.24)
+8e6bc5e39936fc4b20150951fee6134fba38067e, node v22.20.0, host 3d4dcc46ddb0
+Sat Dec 26 21:38:57 UTC 2026
+6874b4145452c91420edb46e66fa60b4b77d3a91cc6c17343e080dd4b78030bf  test/contract/engine/history.test.mjs
+60f158935ad492217bdeee8eb17e2628ba1d4068b2fe3d4ba46239ffe0e7aa57  test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+Unavailable regression paths on 8e6bc5e3: test/contract/workers/protocol.test.mjs test/integration/workers/lifecycle.test.mjs test/integration/workers/cancellation.test.mjs test/integration/workers/simulation.test.mjs test/integration/workers/event-port.test.mjs test/module/engine/event-program.test.mjs test/integration/engine/event-runtime.test.mjs test/integration/engine/event-turns.test.mjs test/integration/engine/event-faults.test.mjs
+----- omission -----
+✖ RUN-F4 — полный набор без фикстур (7.013584ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 61.548833
+
+✖ failing tests:
+
+test at test/integration/runner-acceptance.test.mjs:185:1
+✖ RUN-F4 — полный набор без фикстур (7.013584ms)
+  AssertionError [ERR_ASSERTION]: обнаруженный состав совпадает с независимым перечнем
+  + actual - expected
+  
+    [
+      'test/browser/smoke.test.mjs',
+      'test/contract/catalog/search.test.mjs',
+      'test/contract/engine/arithmetic.test.mjs',
+      'test/contract/engine/constant.test.mjs',
+      'test/contract/engine/decider.test.mjs',
+  +   'test/contract/engine/history.test.mjs',
+      'test/contract/engine/random-time.test.mjs',
+      'test/contract/engine/selector.test.mjs',
+      'test/contract/engine/simulation.test.mjs',
+      'test/integration/runner-acceptance.test.mjs',
+      'test/integration/runner-browser.test.mjs',
+  
+      at TestContext.<anonymous> (file:///workspace/test/integration/runner-acceptance.test.mjs:207:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.start (node:internal/test_runner/test:944:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'test/browser/smoke.test.mjs', 'test/contract/catalog/search.test.mjs', 'test/contract/engine/arithmetic.test.mjs', 'test/contract/engine/constant.test.mjs', 'test/contract/engine/decider.test.mjs', 'test/contract/engine/history.test.mjs', 'test/contract/engine/random-time.test.mjs', 'test/contract/engine/selector.test.mjs', 'test/contract/engine/simulation.test.mjs', 'test/integration/runner-acceptance.test.mjs', 'test/integration/runner-browser.test.mjs', 'test/integration/runner-cli.test.mjs', 'test/module/catalog/channels.test.mjs', 'test/module/catalog/profile.test.mjs', 'test/module/engine/circuit.test.mjs', 'test/module/engine/networks.test.mjs', 'test/unit/architecture.test.mjs', 'test/unit/coverage-sample.test.mjs', 'test/unit/editor/editor-line-viewport.test.mjs', 'test/unit/editor/visible-viewport.test.mjs', 'test/unit/runner-execution.test.mjs', 'test/unit/runner-selection.test.mjs', 'test/unit/server.test.mjs', 'test/unit/signal-catalog/chooser-review.test.mjs', 'test/unit/signal-catalog/contract.test.mjs', 'test/unit/signal-catalog/errors.test.mjs', 'test/unit/signal-catalog/format.test.mjs', 'test/unit/signal-catalog/runtime-evidence.test.mjs', 'test/unit/signal-catalog/snapshot.test.mjs', 'test/unit/smoke.test.mjs', 'test/unit/test-plan.test.mjs', 'test/unit/test-select.test.mjs' ],
+    expected: [ 'test/browser/smoke.test.mjs', 'test/contract/catalog/search.test.mjs', 'test/contract/engine/arithmetic.test.mjs', 'test/contract/engine/constant.test.mjs', 'test/contract/engine/decider.test.mjs', 'test/contract/engine/random-time.test.mjs', 'test/contract/engine/selector.test.mjs', 'test/contract/engine/simulation.test.mjs', 'test/integration/runner-acceptance.test.mjs', 'test/integration/runner-browser.test.mjs', 'test/integration/runner-cli.test.mjs', 'test/module/catalog/channels.test.mjs', 'test/module/catalog/profile.test.mjs', 'test/module/engine/circuit.test.mjs', 'test/module/engine/networks.test.mjs', 'test/unit/architecture.test.mjs', 'test/unit/coverage-sample.test.mjs', 'test/unit/editor/editor-line-viewport.test.mjs', 'test/unit/editor/visible-viewport.test.mjs', 'test/unit/runner-execution.test.mjs', 'test/unit/runner-selection.test.mjs', 'test/unit/server.test.mjs', 'test/unit/signal-catalog/chooser-review.test.mjs', 'test/unit/signal-catalog/contract.test.mjs', 'test/unit/signal-catalog/errors.test.mjs', 'test/unit/signal-catalog/format.test.mjs', 'test/unit/signal-catalog/runtime-evidence.test.mjs', 'test/unit/signal-catalog/snapshot.test.mjs', 'test/unit/smoke.test.mjs', 'test/unit/test-plan.test.mjs', 'test/unit/test-select.test.mjs' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+упало тест-кейсов: 1
+omission exit=1
+60f158935ad492217bdeee8eb17e2628ba1d4068b2fe3d4ba46239ffe0e7aa57  test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+----- test-controls -----
+Sat Dec 26 21:38:57 UTC 2026
+✖ HB-00 (51.632125ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 87.708042
+
+✖ failing tests:
+
+test at test/contract/engine/history.test.mjs:402:1
+✖ HB-00 (51.632125ms)
+  AssertionError [ERR_ASSERTION]: Не удалось загрузить /workspace/test/fixtures/engine-events/guard.mjs: Cannot find module '/workspace/test/fixtures/engine-events/guard.mjs' imported from /workspace/test/contract/engine/history.test.mjs
+      at loadGuardModule (file:///workspace/test/contract/engine/history.test.mjs:226:12)
+      at async simulationFromGuardScenario (file:///workspace/test/contract/engine/history.test.mjs:268:20)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/engine/history.test.mjs:410:39)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+упало тест-кейсов: 1
+test-controls exit=1
+Sat Dec 26 21:38:57 UTC 2026
+----- cases -----
+Sat Dec 26 21:38:57 UTC 2026
+✖ HB-00 (53.661333ms)
+✖ HB-01 (38.399458ms)
+✖ HB-02 (29.897625ms)
+✖ HB-03 (62.940292ms)
+✖ HB-04 (29.65ms)
+✖ HB-05 (31.250626ms)
+✖ HB-06 (0.664292ms)
+✖ HB-07 (0.295375ms)
+✖ HB-08 (0.68425ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 0
+ℹ fail 9
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 281.569876
+
+✖ failing tests:
+
+test at test/contract/engine/history.test.mjs:402:1
+✖ HB-00 (53.661333ms)
+  AssertionError [ERR_ASSERTION]: Не удалось загрузить /workspace/test/fixtures/engine-events/guard.mjs: Cannot find module '/workspace/test/fixtures/engine-events/guard.mjs' imported from /workspace/test/contract/engine/history.test.mjs
+      at loadGuardModule (file:///workspace/test/contract/engine/history.test.mjs:226:12)
+      at async simulationFromGuardScenario (file:///workspace/test/contract/engine/history.test.mjs:268:20)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/engine/history.test.mjs:410:39)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test/contract/engine/history.test.mjs:419:1
+✖ HB-01 (38.399458ms)
+  AssertionError [ERR_ASSERTION]: успех — unsupported-case /historyLimit
+  
+  false !== true
+  
+      at success (file:///workspace/test/contract/engine/history.test.mjs:95:10)
+      at startLoopSimulation (file:///workspace/test/contract/engine/history.test.mjs:187:17)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/engine/history.test.mjs:420:19)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/engine/history.test.mjs:439:1
+✖ HB-02 (29.897625ms)
+  AssertionError [ERR_ASSERTION]: успех — unsupported-case /historyLimit
+  
+  false !== true
+  
+      at success (file:///workspace/test/contract/engine/history.test.mjs:95:10)
+      at startLoopSimulation (file:///workspace/test/contract/engine/history.test.mjs:187:17)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/engine/history.test.mjs:442:21)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/engine/history.test.mjs:470:1
+✖ HB-03 (62.940292ms)
+  AssertionError [ERR_ASSERTION]: успех — unsupported-case /historyLimit
+  
+  false !== true
+  
+      at success (file:///workspace/test/contract/engine/history.test.mjs:95:10)
+      at startLoopSimulation (file:///workspace/test/contract/engine/history.test.mjs:187:17)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/engine/history.test.mjs:483:19)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/engine/history.test.mjs:503:1
+✖ HB-04 (29.65ms)
+  AssertionError [ERR_ASSERTION]: успех — unsupported-case /historyLimit
+  
+  false !== true
+  
+      at success (file:///workspace/test/contract/engine/history.test.mjs:95:10)
+      at startLoopSimulation (file:///workspace/test/contract/engine/history.test.mjs:187:17)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/engine/history.test.mjs:504:19)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/engine/history.test.mjs:532:1
+✖ HB-05 (31.250626ms)
+  AssertionError [ERR_ASSERTION]: успех — unsupported-case /historyLimit
+  
+  false !== true
+  
+      at success (file:///workspace/test/contract/engine/history.test.mjs:95:10)
+      at startLoopSimulation (file:///workspace/test/contract/engine/history.test.mjs:187:17)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/engine/history.test.mjs:533:19)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/engine/history.test.mjs:559:1
+✖ HB-06 (0.664292ms)
+  AssertionError [ERR_ASSERTION]: Не удалось загрузить /workspace/test/fixtures/engine-events/guard.mjs: Cannot find module '/workspace/test/fixtures/engine-events/guard.mjs' imported from /workspace/test/contract/engine/history.test.mjs
+      at loadGuardModule (file:///workspace/test/contract/engine/history.test.mjs:226:12)
+      at async simulationFromGuardScenario (file:///workspace/test/contract/engine/history.test.mjs:268:20)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/engine/history.test.mjs:560:29)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test/contract/engine/history.test.mjs:589:1
+✖ HB-07 (0.295375ms)
+  AssertionError [ERR_ASSERTION]: Не удалось загрузить /workspace/test/fixtures/engine-events/guard.mjs: Cannot find module '/workspace/test/fixtures/engine-events/guard.mjs' imported from /workspace/test/contract/engine/history.test.mjs
+      at loadGuardModule (file:///workspace/test/contract/engine/history.test.mjs:226:12)
+      at async simulationFromGuardScenario (file:///workspace/test/contract/engine/history.test.mjs:268:20)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/engine/history.test.mjs:590:29)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test/contract/engine/history.test.mjs:649:1
+✖ HB-08 (0.68425ms)
+  AssertionError [ERR_ASSERTION]: Не удалось загрузить /workspace/test/fixtures/engine-events/guard.mjs: Cannot find module '/workspace/test/fixtures/engine-events/guard.mjs' imported from /workspace/test/contract/engine/history.test.mjs
+      at loadGuardModule (file:///workspace/test/contract/engine/history.test.mjs:226:12)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/engine/history.test.mjs:650:15)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+упало тест-кейсов: 9
+cases exit=1
+Sat Dec 26 21:38:57 UTC 2026
+----- partial-regression -----
+Sat Dec 26 21:38:57 UTC 2026
+✔ CS-00 (29.29725ms)
+✔ CS-01 (158.913584ms)
+✔ CS-02 (48.56175ms)
+✔ CS-03 (270.329833ms)
+✔ CS-04 (72.169541ms)
+✔ CS-05 (106.807833ms)
+✔ CS-06 (49.615708ms)
+✔ CS-07 (246.350458ms)
+✔ CS-08 (150.003375ms)
+✔ CS-09 (47.118291ms)
+✔ CS-10 (50.560833ms)
+✔ KA-00 (45.315917ms)
+✔ KA-01 (37.532375ms)
+✔ KA-02 (43.26375ms)
+✔ KA-03 (33.180875ms)
+✔ KA-04 (35.155125ms)
+✔ KA-05 (29.001042ms)
+✔ KA-06 (34.740208ms)
+✔ KA-07 (41.212625ms)
+✔ KA-08 (34.379667ms)
+✔ KA-09 (31.336125ms)
+✔ KC-00 (41.140208ms)
+✔ KC-01 (36.270708ms)
+✔ KC-02 (31.8335ms)
+✔ KC-03 (41.348541ms)
+✔ KC-04 (30.79425ms)
+✔ KC-05 (34.197ms)
+✔ KC-06 (29.061ms)
+✔ KC-07 (29.654542ms)
+✔ KC-08 (32.308667ms)
+✔ DC-00 (43.462042ms)
+✔ DC-01 (60.034125ms)
+✔ DC-02 (29.26375ms)
+✔ DC-03 (29.445875ms)
+✔ DC-04 (32.657917ms)
+✔ DC-05 (35.400333ms)
+✔ DC-06 (34.85575ms)
+✔ DC-07 (28.13775ms)
+✔ DC-08 (43.939042ms)
+✔ KT-00 (40.764959ms)
+✔ KT-01 (36.603625ms)
+✔ KT-02 (34.577833ms)
+✔ KT-03 (31.316083ms)
+✔ KT-04 (32.942875ms)
+✔ KT-05 (36.505666ms)
+✔ KT-06 (32.613625ms)
+✔ KT-07 (38.121ms)
+✔ KT-08 (27.154875ms)
+✔ KS-00 (43.895375ms)
+✔ KS-01 (45.985417ms)
+✔ KS-02 (35.654375ms)
+✔ KS-03 (32.455708ms)
+✔ KS-04 (91.270292ms)
+✔ KS-05 (39.554667ms)
+✔ KS-06 (64.310208ms)
+✔ KS-07 (68.531583ms)
+✔ KS-08 (49.2065ms)
+✔ KS-09 (89.404291ms)
+✔ KS-10 (81.889667ms)
+✔ ET-00 (43.510792ms)
+✔ ET-01 (91.195417ms)
+✔ ET-02 (34.4175ms)
+✔ ET-03 (38.200459ms)
+✔ ET-04 (28.155208ms)
+✔ ET-05 (29.814584ms)
+✔ ET-06 (40.793958ms)
+✔ ET-07 (27.149916ms)
+✔ ET-08 (28.358667ms)
+✔ ET-09 (28.055958ms)
+✔ ET-10 (26.245917ms)
+✔ ET-11 (26.892667ms)
+✔ ET-12 (27.494084ms)
+✔ CC-00 (5.141458ms)
+✔ CC-01 (88.887333ms)
+✔ CC-02 (86.729167ms)
+✔ CC-03 (27.398251ms)
+✔ CC-04 (73.617666ms)
+✔ CC-05 (50.998875ms)
+✔ CC-06 (251.848834ms)
+✔ CC-07 (138.793042ms)
+✔ CC-08 (52.62025ms)
+✔ CP-00 (98.297ms)
+✔ CP-01 (231.051791ms)
+✔ CP-02 (205.532375ms)
+✔ CP-03 (792.828459ms)
+✔ CP-04 (50.885292ms)
+✔ CP-05 (231.980875ms)
+✔ CP-06 (46.421292ms)
+✔ CP-07 (185.883041ms)
+✔ CP-08 (112.434292ms)
+✔ CP-09 (803.955667ms)
+✔ CP-10 (438.938167ms)
+✔ EC-00 (94.147625ms)
+✔ EC-01 (85.807ms)
+✔ EC-02 (40.575792ms)
+✔ EC-03 (38.30175ms)
+✔ EC-04 (33.585917ms)
+✔ EC-05 (30.690625ms)
+✔ EC-06 (38.929542ms)
+✔ EC-07 (37.933833ms)
+✔ EC-08 (35.689917ms)
+✔ EC-09 (82.014792ms)
+✔ EC-10 (27.746083ms)
+✔ EC-11 (27.318417ms)
+✔ EC-12 (27.186292ms)
+✔ EN-00 (41.683375ms)
+✔ EN-01 (36.029083ms)
+✔ EN-02 (30.656125ms)
+✔ EN-03 (30.831167ms)
+✔ EN-04 (28.186541ms)
+✔ EN-05 (32.76025ms)
+✔ EN-06 (29.625125ms)
+✔ EN-07 (28.634792ms)
+✔ EN-08 (55.965208ms)
+✔ EN-09 (32.243167ms)
+ℹ tests 115
+ℹ suites 0
+ℹ pass 115
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9001.989504
+partial-regression exit=0
+Sat Dec 26 21:39:06 UTC 2026
+----- architecture -----
+Sat Dec 26 21:39:06 UTC 2026
+✔ продуктовый архитектурный граф отсутствует — NOT_APPLICABLE (1.400125ms)
+✔ ARC-01.02 — Widget→Workspace, транзитивный реэкспорт, запрещённый и разрешённый import() (2.764833ms)
+✔ TC-07 — продуктовый граф без политики V2 даёт FAIL (1.073042ms)
+✔ TC-08 — снятый режим pilot даёт отказ без чтения удалённых страниц (0.18275ms)
+✔ TC-09 — overlayFiles обнаруживает запрещённую зависимость в корректном образце (1.604042ms)
+✔ ARC-01.03 — цикл импортов на изолированном образце (0.432917ms)
+✔ CA-01 (11.118042ms)
+✔ CA-02 (3.090916ms)
+✔ CA-03 (1.784834ms)
+✔ CA-04 (1.390959ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 58.127583
+architecture exit=0
+Sat Dec 26 21:39:07 UTC 2026
+----- registry -----
+Sat Dec 26 21:39:07 UTC 2026
+RUN-F4 child journal
+test/unit/architecture.test.mjs	продуктовый архитектурный граф отсутствует — NOT_APPLICABLE	pass
+test/unit/architecture.test.mjs	ARC-01.02 — Widget→Workspace, транзитивный реэкспорт, запрещённый и разрешённый import()	pass
+test/unit/architecture.test.mjs	TC-07 — продуктовый граф без политики V2 даёт FAIL	pass
+test/unit/architecture.test.mjs	TC-08 — снятый режим pilot даёт отказ без чтения удалённых страниц	pass
+test/unit/architecture.test.mjs	TC-09 — overlayFiles обнаруживает запрещённую зависимость в корректном образце	pass
+test/unit/architecture.test.mjs	ARC-01.03 — цикл импортов на изолированном образце	pass
+test/unit/architecture.test.mjs	CA-01	pass
+test/unit/architecture.test.mjs	CA-02	pass
+test/unit/architecture.test.mjs	CA-03	pass
+test/unit/architecture.test.mjs	CA-04	pass
+test/unit/smoke.test.mjs	smoke-модуль возвращает маркер	pass
+test/unit/smoke.test.mjs	статические страницы не требуют Node, Playwright и прикладного сервера	pass
+ℹ tests 12
+ℹ pass 12
+ℹ fail 0
+✔ RUN-F4 — полный набор без фикстур (134.70375ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 180.862042
+registry exit=0
+Sat Dec 26 21:39:07 UTC 2026
+exit 0

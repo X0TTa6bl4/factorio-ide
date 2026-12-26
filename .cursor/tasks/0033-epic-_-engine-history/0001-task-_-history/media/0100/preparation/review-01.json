@@ -1,0 +1,28 @@
+{
+  "id": "0033/0001/0100",
+  "stage": "tests",
+  "verdict": "FAIL",
+  "open": [
+    "D1",
+    "D2",
+    "D3",
+    "D4",
+    "D5",
+    "D6",
+    "D7"
+  ],
+  "resolved": [],
+  "summary": "Сверяю журнал `02-tests.log`, хеши входов и накладку, затем передам доступную часть TESTS новому независимому ревьюеру Grok 4.7 High.Независимое ревью доступной части TESTS завершено. Официальный TESTS PASS не выставляется: входы 0032 отсутствуют, `test-controls` не прошёл. Исправления не поручаю и останавливаюсь до вашего сигнала.\n\n**Вердикт качества доступной части: FAIL**  \n**Официальный TESTS PASS: нет**  \nПопытка 1/6, отказ ревью 1 из 6.\n\n## Участники\n\n| Роль | ID | Модель |\n|---|---|---|\n| Исполнитель | `02bd955f-f45d-46d3-bfa3-0633716a504c` | Composer 2.5 Standard |\n| Независимый ревьюер №1 | `345fbe6f-f18a-4e68-bcbc-3d00cdc71ee4` | Grok 4.7 High |\n\nРевьюер работал в новом чате, файлы не менял, Docker и Node не запускал, сводку на диск не писал.\n\n## Журнал `02-tests.log`\n\nБаза `8e6bc5e39936fc4b20150951fee6134fba38067e`. В журнале напечатаны хеши накладки, совпадающие с вашим списком:\n\n- `6874b4145452c91420edb46e66fa60b4b77d3a91cc6c17343e080dd4b78030bf` — `history.test.mjs`\n- `60f158935ad492217bdeee8eb17e2628ba1d4068b2fe3d4ba46239ffe0e7aa57` — `expected-cleaned-suite.mjs`\n\n`01-tests.log` исторический: там другая редакция теста (`ec15ed4b…`). Текущую накладку он не доказывает.\n\nФактический исход журнала 02:\n\n- omission RUN-F4 без нового пути в списке: fail, обнаружен `history.test.mjs`\n- `test-controls` HB-00: fail, `Cannot find module '.../guard.mjs'` после петли; строки отказа совпадают с текущим файлом (`HB-00` на 402, `loadGuardModule` на 226)\n- cases: 9 fail, 0 pass, 0 skip\n- HB-01…HB-05: `unsupported-case /historyLimit`\n- HB-06…HB-08: нет `guard.mjs`\n- partial-regression доступных файлов 0028–0030: 115/115\n- architecture: 10/10\n- registry с новым путём: pass\n\nНеполный HB-00 успехом `test-controls` не считается. Пересчитать sha256 файлов на диске в этом ходе не удалось: команды хеширования были отклонены. Совпадение диска с журналом опирается на хеши внутри `02-tests.log` и номера строк отказа.\n\n## open\n\n- **D1.** HB-06 строки 583–585 и HB-07 строки 602–603 требуют `completed=74` после одиночного `step()`. На базе 0030 `completed` считает успешные шаги текущей команды: успех даёт `1`, отказ — `0`. `completed=74` относится к исходной команде `step(100)`.\n- **D2.** Сборка EventPort ищет несуществующие `createEventPort({facts, circuit})` / `eventPortOptions`. Контракт 0031/0005: синхронный `createEventPort({scope, channel, executionProfile})`.\n- **D3.** HB-06…HB-08 требуют выдуманные экспорты `readEf01QueueN`, `readSenderRandomPair`, `stationEv07Scenario`, `ef11LostCommitAck`, `ef11LostRestoreAckOnBack`, `ef11HeldStepForBusy`. 0032 обещает `guardScenario` и `stationScenario`.\n- **D4.** Наблюдение EV-07 ищет в `fields` receiver объект `{getAll, readableTick|t}`. После `recall(5)` тест ещё читает будущий слот 7.\n- **D5.** HB-08 допускает успешный `back()` в состоянии lost, если показания не сдвинулись. Успешный Result сам является ложным подтверждением возврата.\n- **D6.** HB-04 не сравнивает версию после `historySnapshot(2)` с версией до снимка.\n- **D7.** HB-04 проверяет у снимка в основном `tick===2` и равенство двух выдач; мутация опирается на неоговорённую раскладку `state[*].total`.\n\n## resolved\n\nДля первого ревью закрытых прошлых замечаний нет.\n\nПодтверждено без статуса PASS:\n\n- петля X совпадает с принятым `simulation.test.mjs` базы;\n- HB-05 записывает `recall(2)` → `[0,1,2]`, X=2, затем `recall(4)` → `history-exhausted`, X=2;\n- skip нет, при отсутствии `guard.mjs` нет ложного GREEN;\n- константы границ 73/74 совпадают с таблицей EF-01;\n- в RUN-F4 добавлен только путь `test/contract/engine/history.test.mjs`.\n\n## BLOCKED, не отказ\n\n- нет принятых входов 0032: `guard.mjs`, станция EV-07, EventPort, EventWorker, стенд 0031;\n- полный EF-01 и полный HB-00;\n- regression путей workers/events, которых нет на `8e6bc5e3`;\n- исполнение HB-06…HB-08 на реальном EF-11, restore EventWorker, lost/busy;\n- итоговый GREEN cases/regression/architecture/registry и официальный TESTS PASS.\n\n## Сводка ревьюера\n\nРевьюер проверил постановку 0100/0000, `simulation.md`, EF-01/EF-11, EV-07, форму `createEventPort`, базу `8e6bc5e3` через `git show`, накладку и журнал 02. Петлевые действия реалистичны и совместимы с базой. Событийные кейсы сейчас либо останавливаются на отсутствии входа, либо требуют API, которых будущие модули не обязаны давать. Поэтому качество уже написанной доступной части — FAIL. Отсутствие 0032 само по себе отказом не является.\n\nОстановка до вашего сигнала.",
+  "executor": "02bd955f-f45d-46d3-bfa3-0633716a504c",
+  "reviewer": "345fbe6f-f18a-4e68-bcbc-3d00cdc71ee4",
+  "model": "grok-4.7-high",
+  "orchestrator": "a4ed88c1-6312-47bc-93db-58e0afdb86bf",
+  "scope": "Изолированная подготовка 0100 и тестов 0001 до общей интеграции. Результат относится только к доступной части. Полная приёмка после подключения реальных зависимостей и повторного прогона, в том числе test-controls",
+  "base": "8e6bc5e39936fc4b20150951fee6134fba38067e",
+  "inputs": [
+    "56f7f64f273d7abe506d9ca8c16e301ffe197f3dc20f264c9822894c57568f15  logs/01-tests.log",
+    "52eef78457d0d6592890a6862289d9c620e7bce63f25b5a75db7c3fabf12e4a2  logs/02-tests.log",
+    "6874b4145452c91420edb46e66fa60b4b77d3a91cc6c17343e080dd4b78030bf  test/contract/engine/history.test.mjs",
+    "60f158935ad492217bdeee8eb17e2628ba1d4068b2fe3d4ba46239ffe0e7aa57  test/fixtures/runner-acceptance/expected-cleaned-suite.mjs"
+  ]
+}
