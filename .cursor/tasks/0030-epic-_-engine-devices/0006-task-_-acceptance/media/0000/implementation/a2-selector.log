@@ -1,0 +1,288 @@
+$ docker run --rm --init --user "$(id -u):$(id -g)" --read-only --network none --tmpfs /tmp:rw,mode=1777 --tmpfs /workspace:rw,mode=1777 -e HOME=/tmp -e F_LOGIC_DEV_PACKAGE=/opt/f-logic-dev/package.json -v "$PWD/src:/workspace/src:ro" -v "$PWD/data/signal-catalog/2.1.24:/workspace/data/signal-catalog/2.1.24:ro" -v "$PWD/dev:/workspace/dev:ro" -w /workspace f-logic-dev:1.56.1 timeout --verbose --kill-after=10s 600s node --input-type=module -e 'import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { Catalog } from "./src/catalog/index.js";
+import { Engine } from "./src/engine/index.js";
+function ok(response) {
+  assert.equal(response.ok, true, JSON.stringify(response.error));
+  assert.ok(!("error" in response));
+  return response.value;
+}
+function log(label, value) { console.log(label, JSON.stringify(value)); }
+const catalog = {};
+const data = {};
+for (const profile of ["base","space-age"]) {
+  catalog[profile] = ok(await Catalog.open(profile, async path=>JSON.parse(await readFile(path,"utf8"))));
+  const facts = ok(catalog[profile].getEngineData());
+  assert.equal(facts.profile,profile);
+  assert.equal(facts.version,"2.1.24");
+  data[profile] = facts;
+  log("Catalog.open", [facts.profile,facts.version,facts.signals.length]);
+}
+const base=data.base, space=data["space-age"];
+const channel=(type,name,quality="normal")=>({type,name,quality});
+const [A,B,C,D,X,Y,Z]=[..."ABCDXYZ"].map(s=>channel("virtual","signal-"+s));
+const min=-2147483648, max=2147483647;
+const count=(signal,constant)=>({signal,constant});
+const read=(signal,source=["red"])=>({signal,source});
+const num=constant=>({constant});
+const src=(signals,id="src",network="R")=>({id,type:"constant",input:[],output:[network],enabled:true,signals});
+const calc=(operation,leftOperand=read(A),rightOperand=num(2),outputSignal=B,id="d",input=["R"],output=["O"])=>({
+  id,type:"arithmetic",input,output,operation,leftOperand,rightOperand,outputSignal
+});
+const sel=(operation,fields={},input=["R"],output=["O"],id="d")=>({id,type:"selector",input,output,operation,...fields});
+function def(facts,devices,world) {
+  const ids = new Set(devices.flatMap(d=>[...d.input,...d.output]));
+  const networks = Array.from(ids,id=>({id,color:["G","H","n2"].includes(id)?"green":"red"}));
+  const result={schemeId:"bb34e36a-19bc-49c9-b57f-22f873fe804c",profile:facts.profile,version:facts.version,networks,devices};
+  if(world) result.world=world;
+  return result;
+}
+function build(devices,facts=base,world) {return Engine.createCircuit(def(facts,devices,world),facts)}
+function invalid(label,devices,path,code="invalid-input",facts=base,world) {
+  const result=build(devices,facts,world);
+  assert.equal(result.ok,false,label);
+  assert.ok(!("value" in result));
+  assert.equal(result.error.code,code,label);
+  assert.equal(result.error.path,path,label);
+  log(label,result.error);
+}
+async function start(devices,facts=base,world) {
+  const circuit=ok(build(devices,facts,world));
+  const sim=ok(await circuit.createSimulation());
+  return {sim,devices,circuit,tick:0,version:0};
+}
+async function move(ctx,n=1) {
+  const reply=ok(await ctx.sim.step(n));
+  assert.equal(reply.stop,"done",JSON.stringify(reply.fault));
+  assert.equal(reply.completed,n);
+  assert.equal(reply.tick,ctx.tick+n);
+  assert.ok(reply.version>ctx.version);
+  if(ctx.runId)assert.equal(reply.runId,ctx.runId);
+  ctx.runId=reply.runId; ctx.version=reply.version; ctx.tick=reply.tick;
+}
+function rows(actual,expected) {
+  assert.equal(actual.length,expected.length,JSON.stringify({actual,expected}));
+  for(const item of expected)assert.deepEqual(actual.find(r=>r.signal.type===item.signal.type&&r.signal.name===item.signal.name&&r.signal.quality===item.signal.quality),item);
+}
+function observe(ctx,label,network,id,expected,absent=[]) {
+  const {sim,tick}=ctx;
+  const signals=ok(sim.getSignals(network));
+  const state=ok(sim.getDeviceState(id));
+  assert.equal(state.tick,tick);
+  assert.equal(state.deviceId,id);
+  rows(signals,expected); rows(state.outputs,expected);
+  const samples=[];
+  for(const {signal,constant} of [...expected,...absent.map(s=>count(s,0))]){
+    const value=ok(sim.read(network,signal));
+    const parts=ok(sim.getContributions(network,signal));
+    assert.equal(value,constant,label);
+    assert.deepEqual(parts,constant===0?[]:[{deviceId:id,value:constant}],label);
+    samples.push([signal.name,signal.quality,value,parts]);
+  }
+  log(label,{tick,network,signals,samples});
+}
+function snapshot(ctx,probes) {
+  const {sim,devices,version}=ctx;
+  const networks=[...new Set(devices.flatMap(d=>[...d.input,...d.output]))];
+  return {
+    states:devices.map(d=>ok(sim.getDeviceState(d.id))),
+    outputs:networks.map(n=>[n,ok(sim.getSignals(n)),probes.map(s=>[ok(sim.read(n,s)),ok(sim.getContributions(n,s))])]),
+    changes:ok(sim.getChanges(version)),
+    previous:version?ok(sim.getChanges(version-1)):null,
+  };
+}
+async function stopped(ctx,label,id="d",probes=[A,B,C,D,X,Y,Z]) {
+  const before=structuredClone(snapshot(ctx,probes));
+  const reply=ok(await ctx.sim.step());
+  assert.equal(reply.stop,"error",label); assert.equal(reply.completed,0);
+  assert.equal(reply.tick,ctx.tick); assert.equal(reply.version,ctx.version);
+  assert.equal(reply.fault.code,"unsupported-case"); assert.equal(reply.fault.tick,ctx.tick+1);
+  assert.equal(reply.fault.deviceId,id);
+  const after=snapshot(ctx,probes);
+  assert.deepEqual(after,before,label);
+  log(label,{fault:reply.fault,tick:reply.tick,version:reply.version,states:after.states,delta:after.changes.channels});
+}
+const quality=(s,q)=>({...s,quality:q});
+const item=(name,q)=>channel("item",name,q);
+const pick=(sort,index,compare="EQ")=>sel("SELECT",{sort,index,compare});
+const ctr=sel("COUNT",{signal:Z});
+const qfilter=(quality,compare)=>sel("QUALITY_FILTER",{quality,compare});
+const transfer=source=>sel("QUALITY_TRANSFER",{source,destination:A});
+const highest=value=>sel("QUALITY_SELECT",{highest:value});
+async function check(label,signals,mode,expected,facts=base,green) {
+ const list=[src(signals)];
+ if(green) {list.push(src(green,"g","G"));mode={...mode,input:["R","G"]}}
+ const ctx=await start([...list,mode],facts);
+ const inputs=signals.map(v=>v.signal);
+ observe(ctx,label,"O","d",[],[Z,A]);
+ if(expected===null){await stopped(ctx,label,"d",[A,B,C,Z,...inputs]);return}
+ await move(ctx);
+ const absent=[Z,A,B,C,...inputs].filter(s=>!expected.some(e=>e.signal.type===s.type&&e.signal.name===s.name&&e.signal.quality===s.quality));
+ observe(ctx,label,"O","d",expected,absent);
+}
+const a=count(A,10), b=count(B,3), c=count(C,-2), abc=[a,b,c];
+for(const [op,want] of [["EQ",[b]],["GT",[c]],["LT",[a]],["GTE",[b,c]],["LTE",[a,b]],["NEQ",[a,c]]]){
+ await check("KS-01 "+op,abc,pick("DESC",num(1),op),want);
+}
+for(const [signals,index,want] of [[abc,0,[c]],[abc,3,[]],[[a],7,[a]],[[],0,[]],[[a,count(B,10)],0,null]]) {
+ await check("KS-02 index "+index,signals,pick("ASC",num(index)),want);
+}
+await check("KS-02 index B",[a,count(B,1),c],pick("DESC",{signal:B}),[count(B,1)]);
+await check("KS-03 empty",[],ctr,[]);
+const two=[count(A,100),count(B,-2)];
+await check("KS-03 red",two,ctr,[count(Z,2)]);
+await check("KS-03 cancellation",two,ctr,[count(Z,1)],base,[count(A,-100)]);
+for(const [facts,q] of [[base,"normal"],[space,"rare"]]){
+ const barrel=item("water-barrel",q);
+ const signals=[count(barrel,3),count(channel("fluid","water",q),3),count(quality(A,q),3)];
+ for(const [op,value] of [["STACK_SIZE",10],["ROCKET_CAPACITY",100]])await check("KS-04 "+q+" "+op,signals,sel(op),[count(barrel,value)],facts);
+}
+for(const [name,expected] of [["iron-plate",null],["raw-fish",null],["spidertron",[count(item("spidertron"),1)]],["rocket-silo",[]]]) {
+ await check("KS-05 "+name,[count(item(name),1)],sel("ROCKET_CAPACITY"),expected);
+}
+const damaged=structuredClone(base);
+const barrel=facts=>facts.signals.find(s=>s.type==="item"&&s.name==="water-barrel");
+delete barrel(damaged).stackSize;
+await check("KS-05 missing stackSize",[count(item("water-barrel"),3)],sel("STACK_SIZE"),null,damaged);
+assert.equal(barrel(base).stackSize,10);
+const n=count(item("water-barrel"),1), r=count(item("water-barrel","rare"),2), l=count(item("water-barrel","legendary"),4);
+for(const [op,want] of [["EQ",[r]],["GT",[l]],["LT",[n]],["GTE",[r,l]],["LTE",[n,r]],["NEQ",[n,l]]]){
+ await check("KS-06 "+op,[n,r,l],qfilter("rare",op),want,space);
+}
+await check("KS-06 any",[n,r,l],qfilter("any","EQ"),[n,r,l],space);
+const dest=[count(A,2),count(quality(A,"rare"),5)], bl=count(quality(B,"legendary"),1), bu=count(quality(B,"uncommon"),4);
+await check("KS-07 epic",dest,transfer({quality:"epic"}),[count(quality(A,"epic"),7)],space);
+for(const [name,signals,expected] of [
+ ["legendary",[...dest,bl],[count(quality(A,"legendary"),7)]],["ambiguous",[...dest,bl,bu],null],
+ ["no source",dest,[]],["no destination",[bl],[]],["no destination ambiguous",[bl,bu],[]],
+ ["cancelled",[count(A,2),count(quality(A,"rare"),-2),bl],[]]
+])await check("KS-07 "+name,signals,transfer({signal:B}),expected,space);
+const an=count(A,1), al=count(quality(A,"legendary"),3), be=count(quality(B,"epic"),2);
+for(const [on,want] of [[true,[al,be]],[false,[an,bu]]])await check("KS-08 highest "+on,[an,al,bu,be],highest(on),want,space);
+for(const mode of [qfilter("normal","EQ"),transfer({quality:"normal"}),highest(true)])invalid("KS-09 base "+mode.operation,[src([a]),mode],"/devices/1/operation","unsupported-case");
+for(const [mode,path] of [
+ [qfilter("any","GT"),"compare"],[highest(1),"highest"],[transfer({quality:"rare",signal:B}),"source/signal"],
+ [{...pick("DESC",num(1)),signal:A},"signal"],[{...ctr,sort:"DESC"},"sort"]
+])invalid("KS-09 "+mode.operation,[src([a]),mode],"/devices/1/"+path,"invalid-input",space);
+for(const [mode,field] of [
+ [pick("DESC",num(1)),"index"],[ctr,"signal"],[sel("STACK_SIZE"),"input"],[sel("ROCKET_CAPACITY"),"output"],
+ [qfilter("rare","EQ"),"quality"],[transfer({quality:"epic"}),"destination"],[highest(true),"highest"]
+]){
+ const input=def(space,[src([a]),mode]);
+ const corr=ok(Engine.createCircuit(input,space));
+ assert.deepEqual(ok(corr.getCombinator("d")),mode);
+ const copy=structuredClone(input);
+ delete copy.devices[1][field];
+ const response=Engine.createCircuit(copy,space);
+ assert.equal(response.ok,false);assert.equal(response.error.code,"invalid-input");
+ assert.equal(response.error.path,"/devices/1/"+field);
+ log("KS-10 "+mode.operation,response.error);
+ invalid("KS-10 foreign "+mode.operation,[src([a]),{...mode,interval:1}],"/devices/1/interval","invalid-input",space);
+}
+console.log("PASS A2 KS-01..10");'
+Catalog.open ["base","2.1.24",567]
+Catalog.open ["space-age","2.1.24",693]
+KS-01 EQ {"tick":0,"network":"O","signals":[],"samples":[["signal-Z","normal",0,[]],["signal-A","normal",0,[]]]}
+KS-01 EQ {"tick":1,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":3}],"samples":[["signal-B","normal",3,[{"deviceId":"d","value":3}]],["signal-Z","normal",0,[]],["signal-A","normal",0,[]],["signal-C","normal",0,[]],["signal-A","normal",0,[]],["signal-C","normal",0,[]]]}
+KS-01 GT {"tick":0,"network":"O","signals":[],"samples":[["signal-Z","normal",0,[]],["signal-A","normal",0,[]]]}
+KS-01 GT {"tick":1,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-C","quality":"normal"},"constant":-2}],"samples":[["signal-C","normal",-2,[{"deviceId":"d","value":-2}]],["signal-Z","normal",0,[]],["signal-A","normal",0,[]],["signal-B","normal",0,[]],["signal-A","normal",0,[]],["signal-B","normal",0,[]]]}
+KS-01 LT {"tick":0,"network":"O","signals":[],"samples":[["signal-Z","normal",0,[]],["signal-A","normal",0,[]]]}
+KS-01 LT {"tick":1,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":10}],"samples":[["signal-A","normal",10,[{"deviceId":"d","value":10}]],["signal-Z","normal",0,[]],["signal-B","normal",0,[]],["signal-C","normal",0,[]],["signal-B","normal",0,[]],["signal-C","normal",0,[]]]}
+KS-01 GTE {"tick":0,"network":"O","signals":[],"samples":[["signal-Z","normal",0,[]],["signal-A","normal",0,[]]]}
+KS-01 GTE {"tick":1,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":3},{"signal":{"type":"virtual","name":"signal-C","quality":"normal"},"constant":-2}],"samples":[["signal-B","normal",3,[{"deviceId":"d","value":3}]],["signal-C","normal",-2,[{"deviceId":"d","value":-2}]],["signal-Z","normal",0,[]],["signal-A","normal",0,[]],["signal-A","normal",0,[]]]}
+KS-01 LTE {"tick":0,"network":"O","signals":[],"samples":[["signal-Z","normal",0,[]],["signal-A","normal",0,[]]]}
+KS-01 LTE {"tick":1,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":10},{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":3}],"samples":[["signal-A","normal",10,[{"deviceId":"d","value":10}]],["signal-B","normal",3,[{"deviceId":"d","value":3}]],["signal-Z","normal",0,[]],["signal-C","normal",0,[]],["signal-C","normal",0,[]]]}
+KS-01 NEQ {"tick":0,"network":"O","signals":[],"samples":[["signal-Z","normal",0,[]],["signal-A","normal",0,[]]]}
+KS-01 NEQ {"tick":1,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":10},{"signal":{"type":"virtual","name":"signal-C","quality":"normal"},"constant":-2}],"samples":[["signal-A","normal",10,[{"deviceId":"d","value":10}]],["signal-C","normal",-2,[{"deviceId":"d","value":-2}]],["signal-Z","normal",0,[]],["signal-B","normal",0,[]],["signal-B","normal",0,[]]]}
+KS-02 index 0 {"tick":0,"network":"O","signals":[],"samples":[["signal-Z","normal",0,[]],["signal-A","normal",0,[]]]}
+KS-02 index 0 {"tick":1,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-C","quality":"normal"},"constant":-2}],"samples":[["signal-C","normal",-2,[{"deviceId":"d","value":-2}]],["signal-Z","normal",0,[]],["signal-A","normal",0,[]],["signal-B","normal",0,[]],["signal-A","normal",0,[]],["signal-B","normal",0,[]]]}
+KS-02 index 3 {"tick":0,"network":"O","signals":[],"samples":[["signal-Z","normal",0,[]],["signal-A","normal",0,[]]]}
+KS-02 index 3 {"tick":1,"network":"O","signals":[],"samples":[["signal-Z","normal",0,[]],["signal-A","normal",0,[]],["signal-B","normal",0,[]],["signal-C","normal",0,[]],["signal-A","normal",0,[]],["signal-B","normal",0,[]],["signal-C","normal",0,[]]]}
+KS-02 index 7 {"tick":0,"network":"O","signals":[],"samples":[["signal-Z","normal",0,[]],["signal-A","normal",0,[]]]}
+KS-02 index 7 {"tick":1,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":10}],"samples":[["signal-A","normal",10,[{"deviceId":"d","value":10}]],["signal-Z","normal",0,[]],["signal-B","normal",0,[]],["signal-C","normal",0,[]]]}
+KS-02 index 0 {"tick":0,"network":"O","signals":[],"samples":[["signal-Z","normal",0,[]],["signal-A","normal",0,[]]]}
+KS-02 index 0 {"tick":1,"network":"O","signals":[],"samples":[["signal-Z","normal",0,[]],["signal-A","normal",0,[]],["signal-B","normal",0,[]],["signal-C","normal",0,[]]]}
+KS-02 index 0 {"tick":0,"network":"O","signals":[],"samples":[["signal-Z","normal",0,[]],["signal-A","normal",0,[]]]}
+KS-02 index 0 {"fault":{"code":"unsupported-case","deviceId":"d","tick":1,"retryable":false},"tick":0,"version":0,"states":[{"deviceId":"src","tick":0,"fields":{},"outputs":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":10},{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":10}]},{"deviceId":"d","tick":0,"fields":{},"outputs":[]}],"delta":[]}
+KS-02 index B {"tick":0,"network":"O","signals":[],"samples":[["signal-Z","normal",0,[]],["signal-A","normal",0,[]]]}
+KS-02 index B {"tick":1,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":1}],"samples":[["signal-B","normal",1,[{"deviceId":"d","value":1}]],["signal-Z","normal",0,[]],["signal-A","normal",0,[]],["signal-C","normal",0,[]],["signal-A","normal",0,[]],["signal-C","normal",0,[]]]}
+KS-03 empty {"tick":0,"network":"O","signals":[],"samples":[["signal-Z","normal",0,[]],["signal-A","normal",0,[]]]}
+KS-03 empty {"tick":1,"network":"O","signals":[],"samples":[["signal-Z","normal",0,[]],["signal-A","normal",0,[]],["signal-B","normal",0,[]],["signal-C","normal",0,[]]]}
+KS-03 red {"tick":0,"network":"O","signals":[],"samples":[["signal-Z","normal",0,[]],["signal-A","normal",0,[]]]}
+KS-03 red {"tick":1,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-Z","quality":"normal"},"constant":2}],"samples":[["signal-Z","normal",2,[{"deviceId":"d","value":2}]],["signal-A","normal",0,[]],["signal-B","normal",0,[]],["signal-C","normal",0,[]],["signal-A","normal",0,[]],["signal-B","normal",0,[]]]}
+KS-03 cancellation {"tick":0,"network":"O","signals":[],"samples":[["signal-Z","normal",0,[]],["signal-A","normal",0,[]]]}
+KS-03 cancellation {"tick":1,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-Z","quality":"normal"},"constant":1}],"samples":[["signal-Z","normal",1,[{"deviceId":"d","value":1}]],["signal-A","normal",0,[]],["signal-B","normal",0,[]],["signal-C","normal",0,[]],["signal-A","normal",0,[]],["signal-B","normal",0,[]]]}
+KS-04 normal STACK_SIZE {"tick":0,"network":"O","signals":[],"samples":[["signal-Z","normal",0,[]],["signal-A","normal",0,[]]]}
+KS-04 normal STACK_SIZE {"tick":1,"network":"O","signals":[{"signal":{"type":"item","name":"water-barrel","quality":"normal"},"constant":10}],"samples":[["water-barrel","normal",10,[{"deviceId":"d","value":10}]],["signal-Z","normal",0,[]],["signal-A","normal",0,[]],["signal-B","normal",0,[]],["signal-C","normal",0,[]],["water","normal",0,[]],["signal-A","normal",0,[]]]}
+KS-04 normal ROCKET_CAPACITY {"tick":0,"network":"O","signals":[],"samples":[["signal-Z","normal",0,[]],["signal-A","normal",0,[]]]}
+KS-04 normal ROCKET_CAPACITY {"tick":1,"network":"O","signals":[{"signal":{"type":"item","name":"water-barrel","quality":"normal"},"constant":100}],"samples":[["water-barrel","normal",100,[{"deviceId":"d","value":100}]],["signal-Z","normal",0,[]],["signal-A","normal",0,[]],["signal-B","normal",0,[]],["signal-C","normal",0,[]],["water","normal",0,[]],["signal-A","normal",0,[]]]}
+KS-04 rare STACK_SIZE {"tick":0,"network":"O","signals":[],"samples":[["signal-Z","normal",0,[]],["signal-A","normal",0,[]]]}
+KS-04 rare STACK_SIZE {"tick":1,"network":"O","signals":[{"signal":{"type":"item","name":"water-barrel","quality":"rare"},"constant":10}],"samples":[["water-barrel","rare",10,[{"deviceId":"d","value":10}]],["signal-Z","normal",0,[]],["signal-A","normal",0,[]],["signal-B","normal",0,[]],["signal-C","normal",0,[]],["water","rare",0,[]],["signal-A","rare",0,[]]]}
+KS-04 rare ROCKET_CAPACITY {"tick":0,"network":"O","signals":[],"samples":[["signal-Z","normal",0,[]],["signal-A","normal",0,[]]]}
+KS-04 rare ROCKET_CAPACITY {"tick":1,"network":"O","signals":[{"signal":{"type":"item","name":"water-barrel","quality":"rare"},"constant":100}],"samples":[["water-barrel","rare",100,[{"deviceId":"d","value":100}]],["signal-Z","normal",0,[]],["signal-A","normal",0,[]],["signal-B","normal",0,[]],["signal-C","normal",0,[]],["water","rare",0,[]],["signal-A","rare",0,[]]]}
+KS-05 iron-plate {"tick":0,"network":"O","signals":[],"samples":[["signal-Z","normal",0,[]],["signal-A","normal",0,[]]]}
+KS-05 iron-plate {"fault":{"code":"unsupported-case","deviceId":"d","tick":1,"retryable":false},"tick":0,"version":0,"states":[{"deviceId":"src","tick":0,"fields":{},"outputs":[{"signal":{"type":"item","name":"iron-plate","quality":"normal"},"constant":1}]},{"deviceId":"d","tick":0,"fields":{},"outputs":[]}],"delta":[]}
+KS-05 raw-fish {"tick":0,"network":"O","signals":[],"samples":[["signal-Z","normal",0,[]],["signal-A","normal",0,[]]]}
+KS-05 raw-fish {"fault":{"code":"unsupported-case","deviceId":"d","tick":1,"retryable":false},"tick":0,"version":0,"states":[{"deviceId":"src","tick":0,"fields":{},"outputs":[{"signal":{"type":"item","name":"raw-fish","quality":"normal"},"constant":1}]},{"deviceId":"d","tick":0,"fields":{},"outputs":[]}],"delta":[]}
+KS-05 spidertron {"tick":0,"network":"O","signals":[],"samples":[["signal-Z","normal",0,[]],["signal-A","normal",0,[]]]}
+KS-05 spidertron {"tick":1,"network":"O","signals":[{"signal":{"type":"item","name":"spidertron","quality":"normal"},"constant":1}],"samples":[["spidertron","normal",1,[{"deviceId":"d","value":1}]],["signal-Z","normal",0,[]],["signal-A","normal",0,[]],["signal-B","normal",0,[]],["signal-C","normal",0,[]]]}
+KS-05 rocket-silo {"tick":0,"network":"O","signals":[],"samples":[["signal-Z","normal",0,[]],["signal-A","normal",0,[]]]}
+KS-05 rocket-silo {"tick":1,"network":"O","signals":[],"samples":[["signal-Z","normal",0,[]],["signal-A","normal",0,[]],["signal-B","normal",0,[]],["signal-C","normal",0,[]],["rocket-silo","normal",0,[]]]}
+KS-05 missing stackSize {"tick":0,"network":"O","signals":[],"samples":[["signal-Z","normal",0,[]],["signal-A","normal",0,[]]]}
+KS-05 missing stackSize {"fault":{"code":"unsupported-case","deviceId":"d","tick":1,"retryable":false},"tick":0,"version":0,"states":[{"deviceId":"src","tick":0,"fields":{},"outputs":[{"signal":{"type":"item","name":"water-barrel","quality":"normal"},"constant":3}]},{"deviceId":"d","tick":0,"fields":{},"outputs":[]}],"delta":[]}
+KS-06 EQ {"tick":0,"network":"O","signals":[],"samples":[["signal-Z","normal",0,[]],["signal-A","normal",0,[]]]}
+KS-06 EQ {"tick":1,"network":"O","signals":[{"signal":{"type":"item","name":"water-barrel","quality":"rare"},"constant":2}],"samples":[["water-barrel","rare",2,[{"deviceId":"d","value":2}]],["signal-Z","normal",0,[]],["signal-A","normal",0,[]],["signal-B","normal",0,[]],["signal-C","normal",0,[]],["water-barrel","normal",0,[]],["water-barrel","legendary",0,[]]]}
+KS-06 GT {"tick":0,"network":"O","signals":[],"samples":[["signal-Z","normal",0,[]],["signal-A","normal",0,[]]]}
+KS-06 GT {"tick":1,"network":"O","signals":[{"signal":{"type":"item","name":"water-barrel","quality":"legendary"},"constant":4}],"samples":[["water-barrel","legendary",4,[{"deviceId":"d","value":4}]],["signal-Z","normal",0,[]],["signal-A","normal",0,[]],["signal-B","normal",0,[]],["signal-C","normal",0,[]],["water-barrel","normal",0,[]],["water-barrel","rare",0,[]]]}
+KS-06 LT {"tick":0,"network":"O","signals":[],"samples":[["signal-Z","normal",0,[]],["signal-A","normal",0,[]]]}
+KS-06 LT {"tick":1,"network":"O","signals":[{"signal":{"type":"item","name":"water-barrel","quality":"normal"},"constant":1}],"samples":[["water-barrel","normal",1,[{"deviceId":"d","value":1}]],["signal-Z","normal",0,[]],["signal-A","normal",0,[]],["signal-B","normal",0,[]],["signal-C","normal",0,[]],["water-barrel","rare",0,[]],["water-barrel","legendary",0,[]]]}
+KS-06 GTE {"tick":0,"network":"O","signals":[],"samples":[["signal-Z","normal",0,[]],["signal-A","normal",0,[]]]}
+KS-06 GTE {"tick":1,"network":"O","signals":[{"signal":{"type":"item","name":"water-barrel","quality":"rare"},"constant":2},{"signal":{"type":"item","name":"water-barrel","quality":"legendary"},"constant":4}],"samples":[["water-barrel","rare",2,[{"deviceId":"d","value":2}]],["water-barrel","legendary",4,[{"deviceId":"d","value":4}]],["signal-Z","normal",0,[]],["signal-A","normal",0,[]],["signal-B","normal",0,[]],["signal-C","normal",0,[]],["water-barrel","normal",0,[]]]}
+KS-06 LTE {"tick":0,"network":"O","signals":[],"samples":[["signal-Z","normal",0,[]],["signal-A","normal",0,[]]]}
+KS-06 LTE {"tick":1,"network":"O","signals":[{"signal":{"type":"item","name":"water-barrel","quality":"normal"},"constant":1},{"signal":{"type":"item","name":"water-barrel","quality":"rare"},"constant":2}],"samples":[["water-barrel","normal",1,[{"deviceId":"d","value":1}]],["water-barrel","rare",2,[{"deviceId":"d","value":2}]],["signal-Z","normal",0,[]],["signal-A","normal",0,[]],["signal-B","normal",0,[]],["signal-C","normal",0,[]],["water-barrel","legendary",0,[]]]}
+KS-06 NEQ {"tick":0,"network":"O","signals":[],"samples":[["signal-Z","normal",0,[]],["signal-A","normal",0,[]]]}
+KS-06 NEQ {"tick":1,"network":"O","signals":[{"signal":{"type":"item","name":"water-barrel","quality":"normal"},"constant":1},{"signal":{"type":"item","name":"water-barrel","quality":"legendary"},"constant":4}],"samples":[["water-barrel","normal",1,[{"deviceId":"d","value":1}]],["water-barrel","legendary",4,[{"deviceId":"d","value":4}]],["signal-Z","normal",0,[]],["signal-A","normal",0,[]],["signal-B","normal",0,[]],["signal-C","normal",0,[]],["water-barrel","rare",0,[]]]}
+KS-06 any {"tick":0,"network":"O","signals":[],"samples":[["signal-Z","normal",0,[]],["signal-A","normal",0,[]]]}
+KS-06 any {"tick":1,"network":"O","signals":[{"signal":{"type":"item","name":"water-barrel","quality":"normal"},"constant":1},{"signal":{"type":"item","name":"water-barrel","quality":"rare"},"constant":2},{"signal":{"type":"item","name":"water-barrel","quality":"legendary"},"constant":4}],"samples":[["water-barrel","normal",1,[{"deviceId":"d","value":1}]],["water-barrel","rare",2,[{"deviceId":"d","value":2}]],["water-barrel","legendary",4,[{"deviceId":"d","value":4}]],["signal-Z","normal",0,[]],["signal-A","normal",0,[]],["signal-B","normal",0,[]],["signal-C","normal",0,[]]]}
+KS-07 epic {"tick":0,"network":"O","signals":[],"samples":[["signal-Z","normal",0,[]],["signal-A","normal",0,[]]]}
+KS-07 epic {"tick":1,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"epic"},"constant":7}],"samples":[["signal-A","epic",7,[{"deviceId":"d","value":7}]],["signal-Z","normal",0,[]],["signal-A","normal",0,[]],["signal-B","normal",0,[]],["signal-C","normal",0,[]],["signal-A","normal",0,[]],["signal-A","rare",0,[]]]}
+KS-07 legendary {"tick":0,"network":"O","signals":[],"samples":[["signal-Z","normal",0,[]],["signal-A","normal",0,[]]]}
+KS-07 legendary {"tick":1,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"legendary"},"constant":7}],"samples":[["signal-A","legendary",7,[{"deviceId":"d","value":7}]],["signal-Z","normal",0,[]],["signal-A","normal",0,[]],["signal-B","normal",0,[]],["signal-C","normal",0,[]],["signal-A","normal",0,[]],["signal-A","rare",0,[]],["signal-B","legendary",0,[]]]}
+KS-07 ambiguous {"tick":0,"network":"O","signals":[],"samples":[["signal-Z","normal",0,[]],["signal-A","normal",0,[]]]}
+KS-07 ambiguous {"fault":{"code":"unsupported-case","deviceId":"d","tick":1,"retryable":false},"tick":0,"version":0,"states":[{"deviceId":"src","tick":0,"fields":{},"outputs":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":2},{"signal":{"type":"virtual","name":"signal-A","quality":"rare"},"constant":5},{"signal":{"type":"virtual","name":"signal-B","quality":"legendary"},"constant":1},{"signal":{"type":"virtual","name":"signal-B","quality":"uncommon"},"constant":4}]},{"deviceId":"d","tick":0,"fields":{},"outputs":[]}],"delta":[]}
+KS-07 no source {"tick":0,"network":"O","signals":[],"samples":[["signal-Z","normal",0,[]],["signal-A","normal",0,[]]]}
+KS-07 no source {"tick":1,"network":"O","signals":[],"samples":[["signal-Z","normal",0,[]],["signal-A","normal",0,[]],["signal-B","normal",0,[]],["signal-C","normal",0,[]],["signal-A","normal",0,[]],["signal-A","rare",0,[]]]}
+KS-07 no destination {"tick":0,"network":"O","signals":[],"samples":[["signal-Z","normal",0,[]],["signal-A","normal",0,[]]]}
+KS-07 no destination {"tick":1,"network":"O","signals":[],"samples":[["signal-Z","normal",0,[]],["signal-A","normal",0,[]],["signal-B","normal",0,[]],["signal-C","normal",0,[]],["signal-B","legendary",0,[]]]}
+KS-07 no destination ambiguous {"tick":0,"network":"O","signals":[],"samples":[["signal-Z","normal",0,[]],["signal-A","normal",0,[]]]}
+KS-07 no destination ambiguous {"tick":1,"network":"O","signals":[],"samples":[["signal-Z","normal",0,[]],["signal-A","normal",0,[]],["signal-B","normal",0,[]],["signal-C","normal",0,[]],["signal-B","legendary",0,[]],["signal-B","uncommon",0,[]]]}
+KS-07 cancelled {"tick":0,"network":"O","signals":[],"samples":[["signal-Z","normal",0,[]],["signal-A","normal",0,[]]]}
+KS-07 cancelled {"tick":1,"network":"O","signals":[],"samples":[["signal-Z","normal",0,[]],["signal-A","normal",0,[]],["signal-B","normal",0,[]],["signal-C","normal",0,[]],["signal-A","normal",0,[]],["signal-A","rare",0,[]],["signal-B","legendary",0,[]]]}
+KS-08 highest true {"tick":0,"network":"O","signals":[],"samples":[["signal-Z","normal",0,[]],["signal-A","normal",0,[]]]}
+KS-08 highest true {"tick":1,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"legendary"},"constant":3},{"signal":{"type":"virtual","name":"signal-B","quality":"epic"},"constant":2}],"samples":[["signal-A","legendary",3,[{"deviceId":"d","value":3}]],["signal-B","epic",2,[{"deviceId":"d","value":2}]],["signal-Z","normal",0,[]],["signal-A","normal",0,[]],["signal-B","normal",0,[]],["signal-C","normal",0,[]],["signal-A","normal",0,[]],["signal-B","uncommon",0,[]]]}
+KS-08 highest false {"tick":0,"network":"O","signals":[],"samples":[["signal-Z","normal",0,[]],["signal-A","normal",0,[]]]}
+KS-08 highest false {"tick":1,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":1},{"signal":{"type":"virtual","name":"signal-B","quality":"uncommon"},"constant":4}],"samples":[["signal-A","normal",1,[{"deviceId":"d","value":1}]],["signal-B","uncommon",4,[{"deviceId":"d","value":4}]],["signal-Z","normal",0,[]],["signal-B","normal",0,[]],["signal-C","normal",0,[]],["signal-A","legendary",0,[]],["signal-B","epic",0,[]]]}
+KS-09 base QUALITY_FILTER {"code":"unsupported-case","path":"/devices/1/operation","retryable":false}
+KS-09 base QUALITY_TRANSFER {"code":"unsupported-case","path":"/devices/1/operation","retryable":false}
+KS-09 base QUALITY_SELECT {"code":"unsupported-case","path":"/devices/1/operation","retryable":false}
+KS-09 QUALITY_FILTER {"code":"invalid-input","path":"/devices/1/compare","retryable":false}
+KS-09 QUALITY_SELECT {"code":"invalid-input","path":"/devices/1/highest","retryable":false}
+KS-09 QUALITY_TRANSFER {"code":"invalid-input","path":"/devices/1/source/signal","retryable":false}
+KS-09 SELECT {"code":"invalid-input","path":"/devices/1/signal","retryable":false}
+KS-09 COUNT {"code":"invalid-input","path":"/devices/1/sort","retryable":false}
+KS-10 SELECT {"code":"invalid-input","path":"/devices/1/index","retryable":false}
+KS-10 foreign SELECT {"code":"invalid-input","path":"/devices/1/interval","retryable":false}
+KS-10 COUNT {"code":"invalid-input","path":"/devices/1/signal","retryable":false}
+KS-10 foreign COUNT {"code":"invalid-input","path":"/devices/1/interval","retryable":false}
+KS-10 STACK_SIZE {"code":"invalid-input","path":"/devices/1/input","retryable":false}
+KS-10 foreign STACK_SIZE {"code":"invalid-input","path":"/devices/1/interval","retryable":false}
+KS-10 ROCKET_CAPACITY {"code":"invalid-input","path":"/devices/1/output","retryable":false}
+KS-10 foreign ROCKET_CAPACITY {"code":"invalid-input","path":"/devices/1/interval","retryable":false}
+KS-10 QUALITY_FILTER {"code":"invalid-input","path":"/devices/1/quality","retryable":false}
+KS-10 foreign QUALITY_FILTER {"code":"invalid-input","path":"/devices/1/interval","retryable":false}
+KS-10 QUALITY_TRANSFER {"code":"invalid-input","path":"/devices/1/destination","retryable":false}
+KS-10 foreign QUALITY_TRANSFER {"code":"invalid-input","path":"/devices/1/interval","retryable":false}
+KS-10 QUALITY_SELECT {"code":"invalid-input","path":"/devices/1/highest","retryable":false}
+KS-10 foreign QUALITY_SELECT {"code":"invalid-input","path":"/devices/1/interval","retryable":false}
+PASS A2 KS-01..10
+exit 0

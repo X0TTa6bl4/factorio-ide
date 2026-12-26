@@ -1,6 +1,6 @@
 ---
 type: task
-status: planned
+status: done
 priority: medium
 workflow: STANDARD
 checks: suite, architecture, registry, full, audit
@@ -8,7 +8,7 @@ files: src/catalog, src/engine, test/module/catalog/profile.test.mjs, test/modul
 parent: ../0000-engine-devices.md
 predecessor: ../0005-task-_-random-time/0000-random-time.md
 created: 2026-12-26
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 
 # 0030/0006. Приёмка стандартных комбинаторов
@@ -21,9 +21,9 @@ updated: 2026-12-26
 
 ## Критерии приёмки
 
-- [ ] A1. Секции и операции подтверждены на реальной схеме.
-- [ ] A2. Decider и Selector покрыты по формам, профилям, ошибкам и времени.
-- [ ] A3. Проверена целостность API, регрессия и границы совместимости.
+- [x] A1. Секции и операции подтверждены на реальной схеме.
+- [x] A2. Decider и Selector покрыты по формам, профилям, ошибкам и времени.
+- [x] A3. Проверена целостность API, регрессия и границы совместимости.
 
 ## Проверка
 

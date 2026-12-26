@@ -1,0 +1,62 @@
+$ python3 -B -c '
+from hashlib import sha256
+import json
+from pathlib import Path
+import subprocess
+
+task = "0030/0006"
+ctx = json.loads(subprocess.check_output(["python3", "-B", ".cursor/scripts/workflow.py", "context", task]))
+directory = Path(ctx["media"]) / "implementation"
+green_bytes = (directory / "green.json").read_bytes()
+green = json.loads(green_bytes)
+checks = ["suite", "architecture", "registry", "full", "audit"]
+if ctx["id"] != task or green["id"] != task or green["revision"] != ctx["revision"]:
+    raise SystemExit("FAIL id/revision")
+if ctx["checks"] != checks or [r["id"] for r in green["results"]] != checks:
+    raise SystemExit("FAIL checks")
+print("id", task, "revision", ctx["revision"])
+print("directory", directory)
+def compare(name, raw, expected, source):
+    actual = sha256(raw).hexdigest()
+    print(name, "bytes", len(raw))
+    print("  expected", expected, source)
+    print("  actual  ", actual)
+    if actual != expected:
+        raise SystemExit("FAIL " + name)
+    print("  PASS")
+for entry in green["results"]:
+    name = entry["id"] + ".log"
+    if entry["log"] != name:
+        raise SystemExit("FAIL path " + name)
+    compare(name, (directory / name).read_bytes(), entry["sha256"], "green.json results.sha256")
+compare("green.json", green_bytes, ctx["greenSha256"], "workflow.py context greenSha256")
+print("PASS 5/5 logs and 1/1 green.json")
+'
+id 0030/0006 revision 7b4c7e503bda9581e55aa092e387c2a82bdebf52ff6d2612ff0b281ad6de1768
+directory .cursor/tasks/0030-epic-_-engine-devices/0006-task-_-acceptance/media/0000/implementation
+suite.log bytes 9693
+  expected e35033d7b8d47613466dd574683844090fdaa57698054541ee6199b1d2fa12ab green.json results.sha256
+  actual   e35033d7b8d47613466dd574683844090fdaa57698054541ee6199b1d2fa12ab
+  PASS
+architecture.log bytes 1141
+  expected 167b3d2207db551aef945539dd4490a794606cad2141a5e16d95f22c309875b1 green.json results.sha256
+  actual   167b3d2207db551aef945539dd4490a794606cad2141a5e16d95f22c309875b1
+  PASS
+registry.log bytes 1781
+  expected 24655c299859d2d4ec00d81056f6c90fd76ba3525a137c89424a4b30bf414497 green.json results.sha256
+  actual   24655c299859d2d4ec00d81056f6c90fd76ba3525a137c89424a4b30bf414497
+  PASS
+full.log bytes 25484
+  expected 97f2701389a133637fb2e04e9518590c8ec140d6e8aafdafe3e765982b66ee55 green.json results.sha256
+  actual   97f2701389a133637fb2e04e9518590c8ec140d6e8aafdafe3e765982b66ee55
+  PASS
+audit.log bytes 15256
+  expected 4386c8b8605709395680aaf23b4dc643492f1c79f3ec14d4ab38a2b517bee6e7 green.json results.sha256
+  actual   4386c8b8605709395680aaf23b4dc643492f1c79f3ec14d4ab38a2b517bee6e7
+  PASS
+green.json bytes 1443
+  expected cab787563597986f62072a088751ea4ca1948563d3b0692c5f6535bd696cc029 workflow.py context greenSha256
+  actual   cab787563597986f62072a088751ea4ca1948563d3b0692c5f6535bd696cc029
+  PASS
+PASS 5/5 logs and 1/1 green.json
+exit 0

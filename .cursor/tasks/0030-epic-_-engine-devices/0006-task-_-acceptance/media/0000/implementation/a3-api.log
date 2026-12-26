@@ -1,0 +1,286 @@
+$ docker run --rm --init --user "$(id -u):$(id -g)" --read-only --network none --tmpfs /tmp:rw,mode=1777 --tmpfs /workspace:rw,mode=1777 -e HOME=/tmp -e F_LOGIC_DEV_PACKAGE=/opt/f-logic-dev/package.json -v "$PWD/src:/workspace/src:ro" -v "$PWD/data/signal-catalog/2.1.24:/workspace/data/signal-catalog/2.1.24:ro" -v "$PWD/dev:/workspace/dev:ro" -w /workspace f-logic-dev:1.56.1 timeout --verbose --kill-after=10s 600s node --input-type=module -e 'import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { Catalog } from "./src/catalog/index.js";
+import { Engine } from "./src/engine/index.js";
+function ok(response) {
+  assert.equal(response.ok, true, JSON.stringify(response.error));
+  assert.ok(!("error" in response));
+  return response.value;
+}
+function log(label, value) { console.log(label, JSON.stringify(value)); }
+const catalog = {};
+const data = {};
+for (const profile of ["base","space-age"]) {
+  catalog[profile] = ok(await Catalog.open(profile, async path=>JSON.parse(await readFile(path,"utf8"))));
+  const facts = ok(catalog[profile].getEngineData());
+  assert.equal(facts.profile,profile);
+  assert.equal(facts.version,"2.1.24");
+  data[profile] = facts;
+  log("Catalog.open", [facts.profile,facts.version,facts.signals.length]);
+}
+const base=data.base, space=data["space-age"];
+const channel=(type,name,quality="normal")=>({type,name,quality});
+const [A,B,C,D,X,Y,Z]=[..."ABCDXYZ"].map(s=>channel("virtual","signal-"+s));
+const min=-2147483648, max=2147483647;
+const count=(signal,constant)=>({signal,constant});
+const read=(signal,source=["red"])=>({signal,source});
+const num=constant=>({constant});
+const src=(signals,id="src",network="R")=>({id,type:"constant",input:[],output:[network],enabled:true,signals});
+const calc=(operation,leftOperand=read(A),rightOperand=num(2),outputSignal=B,id="d",input=["R"],output=["O"])=>({
+  id,type:"arithmetic",input,output,operation,leftOperand,rightOperand,outputSignal
+});
+const sel=(operation,fields={},input=["R"],output=["O"],id="d")=>({id,type:"selector",input,output,operation,...fields});
+function def(facts,devices,world) {
+  const ids = new Set(devices.flatMap(d=>[...d.input,...d.output]));
+  const networks = Array.from(ids,id=>({id,color:["G","H","n2"].includes(id)?"green":"red"}));
+  const result={schemeId:"bb34e36a-19bc-49c9-b57f-22f873fe804c",profile:facts.profile,version:facts.version,networks,devices};
+  if(world) result.world=world;
+  return result;
+}
+function build(devices,facts=base,world) {return Engine.createCircuit(def(facts,devices,world),facts)}
+function invalid(label,devices,path,code="invalid-input",facts=base,world) {
+  const result=build(devices,facts,world);
+  assert.equal(result.ok,false,label);
+  assert.ok(!("value" in result));
+  assert.equal(result.error.code,code,label);
+  assert.equal(result.error.path,path,label);
+  log(label,result.error);
+}
+async function start(devices,facts=base,world) {
+  const circuit=ok(build(devices,facts,world));
+  const sim=ok(await circuit.createSimulation());
+  return {sim,devices,circuit,tick:0,version:0};
+}
+async function move(ctx,n=1) {
+  const reply=ok(await ctx.sim.step(n));
+  assert.equal(reply.stop,"done",JSON.stringify(reply.fault));
+  assert.equal(reply.completed,n);
+  assert.equal(reply.tick,ctx.tick+n);
+  assert.ok(reply.version>ctx.version);
+  if(ctx.runId)assert.equal(reply.runId,ctx.runId);
+  ctx.runId=reply.runId; ctx.version=reply.version; ctx.tick=reply.tick;
+}
+function rows(actual,expected) {
+  assert.equal(actual.length,expected.length,JSON.stringify({actual,expected}));
+  for(const item of expected)assert.deepEqual(actual.find(r=>r.signal.type===item.signal.type&&r.signal.name===item.signal.name&&r.signal.quality===item.signal.quality),item);
+}
+function observe(ctx,label,network,id,expected,absent=[]) {
+  const {sim,tick}=ctx;
+  const signals=ok(sim.getSignals(network));
+  const state=ok(sim.getDeviceState(id));
+  assert.equal(state.tick,tick);
+  assert.equal(state.deviceId,id);
+  rows(signals,expected); rows(state.outputs,expected);
+  const samples=[];
+  for(const {signal,constant} of [...expected,...absent.map(s=>count(s,0))]){
+    const value=ok(sim.read(network,signal));
+    const parts=ok(sim.getContributions(network,signal));
+    assert.equal(value,constant,label);
+    assert.deepEqual(parts,constant===0?[]:[{deviceId:id,value:constant}],label);
+    samples.push([signal.name,signal.quality,value,parts]);
+  }
+  log(label,{tick,network,signals,samples});
+}
+function snapshot(ctx,probes) {
+  const {sim,devices,version}=ctx;
+  const networks=[...new Set(devices.flatMap(d=>[...d.input,...d.output]))];
+  return {
+    states:devices.map(d=>ok(sim.getDeviceState(d.id))),
+    outputs:networks.map(n=>[n,ok(sim.getSignals(n)),probes.map(s=>[ok(sim.read(n,s)),ok(sim.getContributions(n,s))])]),
+    changes:ok(sim.getChanges(version)),
+    previous:version?ok(sim.getChanges(version-1)):null,
+  };
+}
+async function stopped(ctx,label,id="d",probes=[A,B,C,D,X,Y,Z]) {
+  const before=structuredClone(snapshot(ctx,probes));
+  const reply=ok(await ctx.sim.step());
+  assert.equal(reply.stop,"error",label); assert.equal(reply.completed,0);
+  assert.equal(reply.tick,ctx.tick); assert.equal(reply.version,ctx.version);
+  assert.equal(reply.fault.code,"unsupported-case"); assert.equal(reply.fault.tick,ctx.tick+1);
+  assert.equal(reply.fault.deviceId,id);
+  const after=snapshot(ctx,probes);
+  assert.deepEqual(after,before,label);
+  log(label,{fault:reply.fault,tick:reply.tick,version:reply.version,states:after.states,delta:after.changes.channels});
+}
+const arithmetic=["SUM","SUB","MUL","DIV","MOD","POW","SHL","SHR","AND","OR","XOR"];
+const comparisons=["GT","LT","EQ","GTE","LTE","NEQ"];
+const modes={
+ SELECT:[["sort","ASC|DESC"],["compare","Cmp"],["index","{constant:i32}|{signal:Channel}"]],
+ COUNT:[["signal","Channel"]],RANDOM:[["interval","pos"]],STACK_SIZE:[],ROCKET_CAPACITY:[],
+ QUALITY_FILTER:[["quality","Quality|any"],["compare","Cmp"]],
+ QUALITY_TRANSFER:[["source","{quality:Quality}|{signal:Channel}"],["destination","Channel"]],
+ QUALITY_SELECT:[["highest","bool"]],TIME:[["gameTick","Channel",false],["dayTick","Channel",false],["dayLength","Channel",false]]
+};
+const byType={constant:[],arithmetic,decider:comparisons,selector:Object.keys(modes)};
+function sameList(actual,expected){
+ assert.equal(actual.length,expected.length);
+ for(const item of expected)assert.equal(actual.filter(e=>e===item).length,1,item);
+}
+const types=ok(Engine.getCombinatorTypes());
+sameList(types,Object.keys(byType));
+log("A3 types",types);
+const ports=[["id","id"],["input","id[]"],["output","id[]"]];
+function checkFields(variant,fields){
+ const all=[...ports,...fields];
+ assert.equal(variant.fields.length,all.length);
+ for(const [name,kind,required=true] of all){
+   const actual=variant.fields.find(f=>f.name===name);
+   assert.deepEqual(actual,{name,kind,required});
+ }
+}
+for(const [type,expected] of Object.entries(byType)){
+ const ops=ok(Engine.getOperations(type));
+ sameList(ops,expected);
+ const schema=ok(Engine.getSchema(type));
+ const {variants}=schema;
+ assert.equal(schema.type,type);
+ assert.ok(!("operation" in schema));
+ assert.equal(variants.length,{constant:2,arithmetic:11,decider:1,selector:9}[type]);
+ if(type==="constant"){
+   for(const [name,kind] of [["signals","Count[]"],["sections","Bank[]"]]){
+     const v=variants.find(v=>v.fields.some(f=>f.name===name));
+     assert.ok(!("operation" in v));checkFields(v,[["enabled","bool"],[name,kind]]);
+   }
+ }else if(type==="decider"){
+   assert.ok(!("operation" in variants[0]));
+   checkFields(variants[0],[["conditions","Condition+"],["whenTrue","Output[]"],["whenFalse","Output[]"]]);
+ }else{
+   for(const op of expected)checkFields(variants.find(v=>v.operation===op),type==="selector"?modes[op]:
+    [["leftOperand","Operand"],["rightOperand","Operand"],["outputSignal","Channel|each"]]);
+ }
+ const saved=structuredClone(schema);
+ assert.equal(Reflect.set(variants[0].fields[0],"required",false),false);
+ assert.equal(Reflect.set(variants,"length",0),false);
+ assert.deepEqual(ok(Engine.getSchema(type)),saved);
+ log("A3 API "+type,{ops,schema});
+}
+for(const op of arithmetic){
+ const d=calc(op);
+ const input=[src([count(A,7)]),d];
+ const circuit=ok(build(input));
+ assert.deepEqual(ok(circuit.getCombinator("d")),d);
+ delete d.rightOperand;
+ invalid("A3 missing operand "+op,input,"/devices/1/rightOperand");
+}
+for(const query of ["ЖЕЛЕЗНАЯ ПЛИТА","ironPlate","IRON-PLATE","Iron plate"]){
+ const page=ok(catalog.base.search({query,type:"item",group:"raw-material",offset:0,limit:10}));
+ assert.equal(page.total,1);assert.equal(page.items[0].id,"item/iron-plate");
+ log("K03 "+query,[page.total,page.items[0].id]);
+}
+const rare=channel("item","iron-plate","rare");
+assert.equal(catalog.base.validateSignal(rare).error.code,"unsupported-quality");
+invalid("E03 rare base",[src([count(rare,4)])],"/devices/0/signals/0/signal/quality","unsupported-quality");
+const rock=channel("asteroid-chunk","metallic-asteroid-chunk");
+assert.equal(catalog["space-age"].validateSignal(rock).error.code,"unsupported-signal");
+invalid("E03 asteroid absent in Facts",[src([count(rock,7)])],"/devices/0/signals/0/signal","unknown-id",space);
+for(const facts of [base,space]){
+ const api=catalog[facts.profile];
+ const data=[
+   count(channel("item","water-barrel"),2),count(channel("recipe","water-barrel"),5),
+   count(channel("fluid","water"),-1),count(channel("entity",facts===base?"defender":"entity-ghost"),8),
+   count(A,10),count(channel("item","iron-plate"),3)
+ ];
+ if(facts===space)data.push(count(channel("quality","normal"),11),count(channel("space-location","nauvis"),12),
+   count(rare,4),count(channel("item","metallic-asteroid-chunk"),7));
+ const types=[...new Set(facts.signals.map(s=>s.type))];
+ sameList(types,[...new Set(data.map(row=>row.signal.type))]);
+ for(const row of data)assert.deepEqual(ok(api.validateSignal(row.signal)),row.signal);
+ const mirror=await start([src(structuredClone(data)),calc("SUM",read("each"),num(0),"each")],facts);
+ observe(mirror,"E03 "+facts.profile+" t0","R","src",data,[B]);
+ observe(mirror,"E03 "+facts.profile+" t0","O","d",[],[A]);
+ await move(mirror);
+ observe(mirror,"E03 "+facts.profile+" t1","O","d",data,[B]);
+ for(const reverse of [false,true]){
+   const devices=[src([count(A,10)],"src","n1"),calc("MUL",read(A),num(2),B,"mul",["n1"],["n2"]),
+     calc("SUM",read(B,["green"]),num(5),C,"add",["n2"],["n3"])];
+   if(reverse)devices.reverse();
+   const ctx=await start(devices,facts);
+   const label="E02 "+facts.profile+" "+(reverse?"reverse":"direct");
+   for(const [a,b,c] of [[10,0,0],[10,20,5],[10,20,25]]){
+     if(b)await move(ctx);
+     observe(ctx,label,"n1","src",[count(A,a)]);
+     observe(ctx,label,"n2","mul",b?[count(B,b)]:[],b?[]:[B]);
+     observe(ctx,label,"n3","add",c?[count(C,c)]:[],c?[]:[C]);
+   }
+ }
+}
+for(const [x,y,result] of [[max,1,min],[min,-1,max],[1,-1,0]]){
+ const ctx=await start([src([count(A,x)]),src([count(A,y)],"second")]);
+ assert.equal(ok(ctx.sim.read("R",A)),result);
+ assert.deepEqual(ok(ctx.sim.getSignals("R")),result?[count(A,result)]:[]);
+ const parts=ok(ctx.sim.getContributions("R",A));
+ assert.deepEqual(parts,[{deviceId:"src",value:x},{deviceId:"second",value:y}]);
+ log("E03 i32 and zero",[result,parts]);
+}
+console.log("PASS A3 API K03 E02 E03");'
+Catalog.open ["base","2.1.24",567]
+Catalog.open ["space-age","2.1.24",693]
+A3 types ["constant","arithmetic","decider","selector"]
+A3 API constant {"ops":[],"schema":{"type":"constant","variants":[{"fields":[{"name":"id","kind":"id","required":true},{"name":"input","kind":"id[]","required":true},{"name":"output","kind":"id[]","required":true},{"name":"enabled","kind":"bool","required":true},{"name":"signals","kind":"Count[]","required":true}]},{"fields":[{"name":"id","kind":"id","required":true},{"name":"input","kind":"id[]","required":true},{"name":"output","kind":"id[]","required":true},{"name":"enabled","kind":"bool","required":true},{"name":"sections","kind":"Bank[]","required":true}]}]}}
+A3 API arithmetic {"ops":["SUM","SUB","MUL","DIV","MOD","POW","SHL","SHR","AND","OR","XOR"],"schema":{"type":"arithmetic","variants":[{"operation":"SUM","fields":[{"name":"id","kind":"id","required":true},{"name":"input","kind":"id[]","required":true},{"name":"output","kind":"id[]","required":true},{"name":"leftOperand","kind":"Operand","required":true},{"name":"rightOperand","kind":"Operand","required":true},{"name":"outputSignal","kind":"Channel|each","required":true}]},{"operation":"SUB","fields":[{"name":"id","kind":"id","required":true},{"name":"input","kind":"id[]","required":true},{"name":"output","kind":"id[]","required":true},{"name":"leftOperand","kind":"Operand","required":true},{"name":"rightOperand","kind":"Operand","required":true},{"name":"outputSignal","kind":"Channel|each","required":true}]},{"operation":"MUL","fields":[{"name":"id","kind":"id","required":true},{"name":"input","kind":"id[]","required":true},{"name":"output","kind":"id[]","required":true},{"name":"leftOperand","kind":"Operand","required":true},{"name":"rightOperand","kind":"Operand","required":true},{"name":"outputSignal","kind":"Channel|each","required":true}]},{"operation":"DIV","fields":[{"name":"id","kind":"id","required":true},{"name":"input","kind":"id[]","required":true},{"name":"output","kind":"id[]","required":true},{"name":"leftOperand","kind":"Operand","required":true},{"name":"rightOperand","kind":"Operand","required":true},{"name":"outputSignal","kind":"Channel|each","required":true}]},{"operation":"MOD","fields":[{"name":"id","kind":"id","required":true},{"name":"input","kind":"id[]","required":true},{"name":"output","kind":"id[]","required":true},{"name":"leftOperand","kind":"Operand","required":true},{"name":"rightOperand","kind":"Operand","required":true},{"name":"outputSignal","kind":"Channel|each","required":true}]},{"operation":"POW","fields":[{"name":"id","kind":"id","required":true},{"name":"input","kind":"id[]","required":true},{"name":"output","kind":"id[]","required":true},{"name":"leftOperand","kind":"Operand","required":true},{"name":"rightOperand","kind":"Operand","required":true},{"name":"outputSignal","kind":"Channel|each","required":true}]},{"operation":"SHL","fields":[{"name":"id","kind":"id","required":true},{"name":"input","kind":"id[]","required":true},{"name":"output","kind":"id[]","required":true},{"name":"leftOperand","kind":"Operand","required":true},{"name":"rightOperand","kind":"Operand","required":true},{"name":"outputSignal","kind":"Channel|each","required":true}]},{"operation":"SHR","fields":[{"name":"id","kind":"id","required":true},{"name":"input","kind":"id[]","required":true},{"name":"output","kind":"id[]","required":true},{"name":"leftOperand","kind":"Operand","required":true},{"name":"rightOperand","kind":"Operand","required":true},{"name":"outputSignal","kind":"Channel|each","required":true}]},{"operation":"AND","fields":[{"name":"id","kind":"id","required":true},{"name":"input","kind":"id[]","required":true},{"name":"output","kind":"id[]","required":true},{"name":"leftOperand","kind":"Operand","required":true},{"name":"rightOperand","kind":"Operand","required":true},{"name":"outputSignal","kind":"Channel|each","required":true}]},{"operation":"OR","fields":[{"name":"id","kind":"id","required":true},{"name":"input","kind":"id[]","required":true},{"name":"output","kind":"id[]","required":true},{"name":"leftOperand","kind":"Operand","required":true},{"name":"rightOperand","kind":"Operand","required":true},{"name":"outputSignal","kind":"Channel|each","required":true}]},{"operation":"XOR","fields":[{"name":"id","kind":"id","required":true},{"name":"input","kind":"id[]","required":true},{"name":"output","kind":"id[]","required":true},{"name":"leftOperand","kind":"Operand","required":true},{"name":"rightOperand","kind":"Operand","required":true},{"name":"outputSignal","kind":"Channel|each","required":true}]}]}}
+A3 API decider {"ops":["GT","LT","EQ","GTE","LTE","NEQ"],"schema":{"type":"decider","variants":[{"fields":[{"name":"id","kind":"id","required":true},{"name":"input","kind":"id[]","required":true},{"name":"output","kind":"id[]","required":true},{"name":"conditions","kind":"Condition+","required":true},{"name":"whenTrue","kind":"Output[]","required":true},{"name":"whenFalse","kind":"Output[]","required":true}]}]}}
+A3 API selector {"ops":["SELECT","COUNT","RANDOM","STACK_SIZE","ROCKET_CAPACITY","QUALITY_FILTER","QUALITY_TRANSFER","QUALITY_SELECT","TIME"],"schema":{"type":"selector","variants":[{"operation":"SELECT","fields":[{"name":"id","kind":"id","required":true},{"name":"input","kind":"id[]","required":true},{"name":"output","kind":"id[]","required":true},{"name":"sort","kind":"ASC|DESC","required":true},{"name":"compare","kind":"Cmp","required":true},{"name":"index","kind":"{constant:i32}|{signal:Channel}","required":true}]},{"operation":"COUNT","fields":[{"name":"id","kind":"id","required":true},{"name":"input","kind":"id[]","required":true},{"name":"output","kind":"id[]","required":true},{"name":"signal","kind":"Channel","required":true}]},{"operation":"RANDOM","fields":[{"name":"id","kind":"id","required":true},{"name":"input","kind":"id[]","required":true},{"name":"output","kind":"id[]","required":true},{"name":"interval","kind":"pos","required":true}]},{"operation":"STACK_SIZE","fields":[{"name":"id","kind":"id","required":true},{"name":"input","kind":"id[]","required":true},{"name":"output","kind":"id[]","required":true}]},{"operation":"ROCKET_CAPACITY","fields":[{"name":"id","kind":"id","required":true},{"name":"input","kind":"id[]","required":true},{"name":"output","kind":"id[]","required":true}]},{"operation":"QUALITY_FILTER","fields":[{"name":"id","kind":"id","required":true},{"name":"input","kind":"id[]","required":true},{"name":"output","kind":"id[]","required":true},{"name":"quality","kind":"Quality|any","required":true},{"name":"compare","kind":"Cmp","required":true}]},{"operation":"QUALITY_TRANSFER","fields":[{"name":"id","kind":"id","required":true},{"name":"input","kind":"id[]","required":true},{"name":"output","kind":"id[]","required":true},{"name":"source","kind":"{quality:Quality}|{signal:Channel}","required":true},{"name":"destination","kind":"Channel","required":true}]},{"operation":"QUALITY_SELECT","fields":[{"name":"id","kind":"id","required":true},{"name":"input","kind":"id[]","required":true},{"name":"output","kind":"id[]","required":true},{"name":"highest","kind":"bool","required":true}]},{"operation":"TIME","fields":[{"name":"id","kind":"id","required":true},{"name":"input","kind":"id[]","required":true},{"name":"output","kind":"id[]","required":true},{"name":"gameTick","kind":"Channel","required":false},{"name":"dayTick","kind":"Channel","required":false},{"name":"dayLength","kind":"Channel","required":false}]}]}}
+A3 missing operand SUM {"code":"invalid-input","path":"/devices/1/rightOperand","retryable":false}
+A3 missing operand SUB {"code":"invalid-input","path":"/devices/1/rightOperand","retryable":false}
+A3 missing operand MUL {"code":"invalid-input","path":"/devices/1/rightOperand","retryable":false}
+A3 missing operand DIV {"code":"invalid-input","path":"/devices/1/rightOperand","retryable":false}
+A3 missing operand MOD {"code":"invalid-input","path":"/devices/1/rightOperand","retryable":false}
+A3 missing operand POW {"code":"invalid-input","path":"/devices/1/rightOperand","retryable":false}
+A3 missing operand SHL {"code":"invalid-input","path":"/devices/1/rightOperand","retryable":false}
+A3 missing operand SHR {"code":"invalid-input","path":"/devices/1/rightOperand","retryable":false}
+A3 missing operand AND {"code":"invalid-input","path":"/devices/1/rightOperand","retryable":false}
+A3 missing operand OR {"code":"invalid-input","path":"/devices/1/rightOperand","retryable":false}
+A3 missing operand XOR {"code":"invalid-input","path":"/devices/1/rightOperand","retryable":false}
+K03 ЖЕЛЕЗНАЯ ПЛИТА [1,"item/iron-plate"]
+K03 ironPlate [1,"item/iron-plate"]
+K03 IRON-PLATE [1,"item/iron-plate"]
+K03 Iron plate [1,"item/iron-plate"]
+E03 rare base {"code":"unsupported-quality","path":"/devices/0/signals/0/signal/quality","retryable":false}
+E03 asteroid absent in Facts {"code":"unknown-id","path":"/devices/0/signals/0/signal","retryable":false}
+E03 base t0 {"tick":0,"network":"R","signals":[{"signal":{"type":"item","name":"water-barrel","quality":"normal"},"constant":2},{"signal":{"type":"recipe","name":"water-barrel","quality":"normal"},"constant":5},{"signal":{"type":"fluid","name":"water","quality":"normal"},"constant":-1},{"signal":{"type":"entity","name":"defender","quality":"normal"},"constant":8},{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":10},{"signal":{"type":"item","name":"iron-plate","quality":"normal"},"constant":3}],"samples":[["water-barrel","normal",2,[{"deviceId":"src","value":2}]],["water-barrel","normal",5,[{"deviceId":"src","value":5}]],["water","normal",-1,[{"deviceId":"src","value":-1}]],["defender","normal",8,[{"deviceId":"src","value":8}]],["signal-A","normal",10,[{"deviceId":"src","value":10}]],["iron-plate","normal",3,[{"deviceId":"src","value":3}]],["signal-B","normal",0,[]]]}
+E03 base t0 {"tick":0,"network":"O","signals":[],"samples":[["signal-A","normal",0,[]]]}
+E03 base t1 {"tick":1,"network":"O","signals":[{"signal":{"type":"item","name":"water-barrel","quality":"normal"},"constant":2},{"signal":{"type":"recipe","name":"water-barrel","quality":"normal"},"constant":5},{"signal":{"type":"fluid","name":"water","quality":"normal"},"constant":-1},{"signal":{"type":"entity","name":"defender","quality":"normal"},"constant":8},{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":10},{"signal":{"type":"item","name":"iron-plate","quality":"normal"},"constant":3}],"samples":[["water-barrel","normal",2,[{"deviceId":"d","value":2}]],["water-barrel","normal",5,[{"deviceId":"d","value":5}]],["water","normal",-1,[{"deviceId":"d","value":-1}]],["defender","normal",8,[{"deviceId":"d","value":8}]],["signal-A","normal",10,[{"deviceId":"d","value":10}]],["iron-plate","normal",3,[{"deviceId":"d","value":3}]],["signal-B","normal",0,[]]]}
+E02 base direct {"tick":0,"network":"n1","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":10}],"samples":[["signal-A","normal",10,[{"deviceId":"src","value":10}]]]}
+E02 base direct {"tick":0,"network":"n2","signals":[],"samples":[["signal-B","normal",0,[]]]}
+E02 base direct {"tick":0,"network":"n3","signals":[],"samples":[["signal-C","normal",0,[]]]}
+E02 base direct {"tick":1,"network":"n1","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":10}],"samples":[["signal-A","normal",10,[{"deviceId":"src","value":10}]]]}
+E02 base direct {"tick":1,"network":"n2","signals":[{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":20}],"samples":[["signal-B","normal",20,[{"deviceId":"mul","value":20}]]]}
+E02 base direct {"tick":1,"network":"n3","signals":[{"signal":{"type":"virtual","name":"signal-C","quality":"normal"},"constant":5}],"samples":[["signal-C","normal",5,[{"deviceId":"add","value":5}]]]}
+E02 base direct {"tick":2,"network":"n1","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":10}],"samples":[["signal-A","normal",10,[{"deviceId":"src","value":10}]]]}
+E02 base direct {"tick":2,"network":"n2","signals":[{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":20}],"samples":[["signal-B","normal",20,[{"deviceId":"mul","value":20}]]]}
+E02 base direct {"tick":2,"network":"n3","signals":[{"signal":{"type":"virtual","name":"signal-C","quality":"normal"},"constant":25}],"samples":[["signal-C","normal",25,[{"deviceId":"add","value":25}]]]}
+E02 base reverse {"tick":0,"network":"n1","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":10}],"samples":[["signal-A","normal",10,[{"deviceId":"src","value":10}]]]}
+E02 base reverse {"tick":0,"network":"n2","signals":[],"samples":[["signal-B","normal",0,[]]]}
+E02 base reverse {"tick":0,"network":"n3","signals":[],"samples":[["signal-C","normal",0,[]]]}
+E02 base reverse {"tick":1,"network":"n1","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":10}],"samples":[["signal-A","normal",10,[{"deviceId":"src","value":10}]]]}
+E02 base reverse {"tick":1,"network":"n2","signals":[{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":20}],"samples":[["signal-B","normal",20,[{"deviceId":"mul","value":20}]]]}
+E02 base reverse {"tick":1,"network":"n3","signals":[{"signal":{"type":"virtual","name":"signal-C","quality":"normal"},"constant":5}],"samples":[["signal-C","normal",5,[{"deviceId":"add","value":5}]]]}
+E02 base reverse {"tick":2,"network":"n1","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":10}],"samples":[["signal-A","normal",10,[{"deviceId":"src","value":10}]]]}
+E02 base reverse {"tick":2,"network":"n2","signals":[{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":20}],"samples":[["signal-B","normal",20,[{"deviceId":"mul","value":20}]]]}
+E02 base reverse {"tick":2,"network":"n3","signals":[{"signal":{"type":"virtual","name":"signal-C","quality":"normal"},"constant":25}],"samples":[["signal-C","normal",25,[{"deviceId":"add","value":25}]]]}
+E03 space-age t0 {"tick":0,"network":"R","signals":[{"signal":{"type":"item","name":"water-barrel","quality":"normal"},"constant":2},{"signal":{"type":"recipe","name":"water-barrel","quality":"normal"},"constant":5},{"signal":{"type":"fluid","name":"water","quality":"normal"},"constant":-1},{"signal":{"type":"entity","name":"entity-ghost","quality":"normal"},"constant":8},{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":10},{"signal":{"type":"item","name":"iron-plate","quality":"normal"},"constant":3},{"signal":{"type":"quality","name":"normal","quality":"normal"},"constant":11},{"signal":{"type":"space-location","name":"nauvis","quality":"normal"},"constant":12},{"signal":{"type":"item","name":"iron-plate","quality":"rare"},"constant":4},{"signal":{"type":"item","name":"metallic-asteroid-chunk","quality":"normal"},"constant":7}],"samples":[["water-barrel","normal",2,[{"deviceId":"src","value":2}]],["water-barrel","normal",5,[{"deviceId":"src","value":5}]],["water","normal",-1,[{"deviceId":"src","value":-1}]],["entity-ghost","normal",8,[{"deviceId":"src","value":8}]],["signal-A","normal",10,[{"deviceId":"src","value":10}]],["iron-plate","normal",3,[{"deviceId":"src","value":3}]],["normal","normal",11,[{"deviceId":"src","value":11}]],["nauvis","normal",12,[{"deviceId":"src","value":12}]],["iron-plate","rare",4,[{"deviceId":"src","value":4}]],["metallic-asteroid-chunk","normal",7,[{"deviceId":"src","value":7}]],["signal-B","normal",0,[]]]}
+E03 space-age t0 {"tick":0,"network":"O","signals":[],"samples":[["signal-A","normal",0,[]]]}
+E03 space-age t1 {"tick":1,"network":"O","signals":[{"signal":{"type":"item","name":"water-barrel","quality":"normal"},"constant":2},{"signal":{"type":"recipe","name":"water-barrel","quality":"normal"},"constant":5},{"signal":{"type":"fluid","name":"water","quality":"normal"},"constant":-1},{"signal":{"type":"entity","name":"entity-ghost","quality":"normal"},"constant":8},{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":10},{"signal":{"type":"item","name":"iron-plate","quality":"normal"},"constant":3},{"signal":{"type":"quality","name":"normal","quality":"normal"},"constant":11},{"signal":{"type":"space-location","name":"nauvis","quality":"normal"},"constant":12},{"signal":{"type":"item","name":"iron-plate","quality":"rare"},"constant":4},{"signal":{"type":"item","name":"metallic-asteroid-chunk","quality":"normal"},"constant":7}],"samples":[["water-barrel","normal",2,[{"deviceId":"d","value":2}]],["water-barrel","normal",5,[{"deviceId":"d","value":5}]],["water","normal",-1,[{"deviceId":"d","value":-1}]],["entity-ghost","normal",8,[{"deviceId":"d","value":8}]],["signal-A","normal",10,[{"deviceId":"d","value":10}]],["iron-plate","normal",3,[{"deviceId":"d","value":3}]],["normal","normal",11,[{"deviceId":"d","value":11}]],["nauvis","normal",12,[{"deviceId":"d","value":12}]],["iron-plate","rare",4,[{"deviceId":"d","value":4}]],["metallic-asteroid-chunk","normal",7,[{"deviceId":"d","value":7}]],["signal-B","normal",0,[]]]}
+E02 space-age direct {"tick":0,"network":"n1","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":10}],"samples":[["signal-A","normal",10,[{"deviceId":"src","value":10}]]]}
+E02 space-age direct {"tick":0,"network":"n2","signals":[],"samples":[["signal-B","normal",0,[]]]}
+E02 space-age direct {"tick":0,"network":"n3","signals":[],"samples":[["signal-C","normal",0,[]]]}
+E02 space-age direct {"tick":1,"network":"n1","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":10}],"samples":[["signal-A","normal",10,[{"deviceId":"src","value":10}]]]}
+E02 space-age direct {"tick":1,"network":"n2","signals":[{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":20}],"samples":[["signal-B","normal",20,[{"deviceId":"mul","value":20}]]]}
+E02 space-age direct {"tick":1,"network":"n3","signals":[{"signal":{"type":"virtual","name":"signal-C","quality":"normal"},"constant":5}],"samples":[["signal-C","normal",5,[{"deviceId":"add","value":5}]]]}
+E02 space-age direct {"tick":2,"network":"n1","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":10}],"samples":[["signal-A","normal",10,[{"deviceId":"src","value":10}]]]}
+E02 space-age direct {"tick":2,"network":"n2","signals":[{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":20}],"samples":[["signal-B","normal",20,[{"deviceId":"mul","value":20}]]]}
+E02 space-age direct {"tick":2,"network":"n3","signals":[{"signal":{"type":"virtual","name":"signal-C","quality":"normal"},"constant":25}],"samples":[["signal-C","normal",25,[{"deviceId":"add","value":25}]]]}
+E02 space-age reverse {"tick":0,"network":"n1","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":10}],"samples":[["signal-A","normal",10,[{"deviceId":"src","value":10}]]]}
+E02 space-age reverse {"tick":0,"network":"n2","signals":[],"samples":[["signal-B","normal",0,[]]]}
+E02 space-age reverse {"tick":0,"network":"n3","signals":[],"samples":[["signal-C","normal",0,[]]]}
+E02 space-age reverse {"tick":1,"network":"n1","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":10}],"samples":[["signal-A","normal",10,[{"deviceId":"src","value":10}]]]}
+E02 space-age reverse {"tick":1,"network":"n2","signals":[{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":20}],"samples":[["signal-B","normal",20,[{"deviceId":"mul","value":20}]]]}
+E02 space-age reverse {"tick":1,"network":"n3","signals":[{"signal":{"type":"virtual","name":"signal-C","quality":"normal"},"constant":5}],"samples":[["signal-C","normal",5,[{"deviceId":"add","value":5}]]]}
+E02 space-age reverse {"tick":2,"network":"n1","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":10}],"samples":[["signal-A","normal",10,[{"deviceId":"src","value":10}]]]}
+E02 space-age reverse {"tick":2,"network":"n2","signals":[{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":20}],"samples":[["signal-B","normal",20,[{"deviceId":"mul","value":20}]]]}
+E02 space-age reverse {"tick":2,"network":"n3","signals":[{"signal":{"type":"virtual","name":"signal-C","quality":"normal"},"constant":25}],"samples":[["signal-C","normal",25,[{"deviceId":"add","value":25}]]]}
+E03 i32 and zero [-2147483648,[{"deviceId":"src","value":2147483647},{"deviceId":"second","value":1}]]
+E03 i32 and zero [2147483647,[{"deviceId":"src","value":-2147483648},{"deviceId":"second","value":-1}]]
+E03 i32 and zero [0,[{"deviceId":"src","value":1},{"deviceId":"second","value":-1}]]
+PASS A3 API K03 E02 E03
+exit 0

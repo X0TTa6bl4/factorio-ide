@@ -1,0 +1,15 @@
+{
+  "id": "0030/0006",
+  "stage": "implementation",
+  "revision": "7b4c7e503bda9581e55aa092e387c2a82bdebf52ff6d2612ff0b281ad6de1768",
+  "greenSha256": "cab787563597986f62072a088751ea4ca1948563d3b0692c5f6535bd696cc029",
+  "verdict": "FAIL",
+  "open": [
+    "GREEN-HASH"
+  ],
+  "resolved": [],
+  "summary": "Сверен context 0030/0006: workflow STANDARD, testsRevision null, status in-progress, revision и greenSha256 совпадают с поручением, reviews.implementation пуст, previous пуст. CLI check 0030/0006 остановился на неотмеченных A1–A3 и до сверки журналов не дошёл. CLI context посчитал SHA-256 green.json; состав checks suite/architecture/registry/full/audit совпадает. green.json указывает revision 7b4c7e50… и счётчики 163/10/1/252/3 с exit 0. Журналы media/0000/implementation прочитаны: suite.log содержит назначенную команду и 163 имени включая KC/KA/DC/KS/KT и EC-08; architecture.log 10 имён включая CA-01; registry.log RUN-F4 с дочерними 12; full.log test:full, 252/252, покрытие Catalog/Engine и random.js 19–21; audit.log и a1/a2/a3 фиксируют наблюдения 0.5×10→5, SUB 8 на t1, маски DC, KS, KT 0,0,3,4,5,6, TIME (5,1,4)/(8,0,4), четыре типа и 11/6/9, E02 оба порядка, E08 и контроли 0 !== 2 и 4 !== 2. Пятнадцать предшественников 0001–0005 и шагов 0100/0200 имеют check ok true; testsRevision корней совпадает с последним TESTS PASS. HEAD 5a59c6af, git diff 611bd5e..HEAD меняет только stage-13 и постановку 0033, git diff 611bd5e -- src dev test data tools пуст. Тесты готовят Catalog.open/getEngineData, вызывают публичный Engine и сравнивают исход; Engine не импортирует Catalog. Данные 2.1.24 при stable 2.1.28 и отказ заявлять игровую эквивалентность соответствуют оговоркам задачи. Обязательное подтверждение GREEN не закрыто: SHA-256 suite.log, architecture.log, registry.log, full.log и audit.log независимо не пересчитан и не сверен с полями sha256 в green.json (e35033d7…, 167b3d22…, 24655c29…, 97f27013…, 4386c8b8…). Совпадение строк в audit.log само по себе не подтверждает байты журналов. Воспроизведение: сравнить SHA-256 этих пяти файлов с green.json. Ожидалось побайтное совпадение; фактически независимый пересчёт отсутствует, поэтому GREEN не подтверждён. Исправление: повторно посчитать SHA-256 журналов и сверить с green.json; при совпадении продукт менять не требуется, при расхождении восстановить журналы либо повторить прогоны на той же revision.",
+  "executor": "/root/circuit_executor",
+  "reviewer": "ee153393-8b16-44ac-b4b1-2e8e821ffde3",
+  "model": "grok-4.7-high"
+}

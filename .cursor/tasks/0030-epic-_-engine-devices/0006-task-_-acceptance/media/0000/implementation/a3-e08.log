@@ -1,0 +1,325 @@
+$ docker run --rm --init --user "$(id -u):$(id -g)" --read-only --network none --tmpfs /tmp:rw,mode=1777 --tmpfs /workspace:rw,mode=1777 -e HOME=/tmp -e F_LOGIC_DEV_PACKAGE=/opt/f-logic-dev/package.json -v "$PWD/src:/workspace/src:ro" -v "$PWD/data/signal-catalog/2.1.24:/workspace/data/signal-catalog/2.1.24:ro" -v "$PWD/dev:/workspace/dev:ro" -w /workspace f-logic-dev:1.56.1 timeout --verbose --kill-after=10s 600s node --input-type=module -e 'import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { Catalog } from "./src/catalog/index.js";
+import { registerHooks } from "node:module";
+const mode=process.argv[1];
+assert.ok(["normal","disabled","double"].includes(mode));
+const calls=globalThis.auditCalls=[];
+const draws=globalThis.auditDraws=[];
+const needles=new Map([
+ ["arithmetic.js","export function evaluateArithmetic({ device, left, right, outputKey, calculate }, run) {"],
+ ["decider.js","export function evaluateDecider({ groups, each, whenTrue, whenFalse }, run) {"],
+ ["selector.js","evaluate(plan, run, random) {"],
+ ["random.js","const u = randomUnit(tuple);"]
+]);
+const seen=new Set();
+const hook=registerHooks({
+ load(url,context,nextLoad){
+   const module=nextLoad(url,context);
+   const name=url.split("/").at(-1);
+   if(!needles.has(name)||!url.endsWith("/src/engine/"+name))return module;
+   const code=Buffer.from(module.source).toString("utf8");
+   const signature=needles.get(name);
+   assert.equal(code.split(signature).length,2,name);
+   assert.ok(!seen.has(name));seen.add(name);
+   const mark="globalThis.auditCalls.push([run.tick,arguments[0].device.id]);";
+   const note=name==="random.js"?"globalThis.auditDraws.push(structuredClone({tuple,u,candidates}));":mark.repeat({normal:1,disabled:0,double:2}[mode]);
+   return {...module,source:code.replace(signature,signature+note)};
+ }
+});
+const {Engine}=await import("./src/engine/index.js");
+hook.deregister();
+assert.equal(seen.size,4);
+logHooks();
+function logHooks(){console.log("E08 mode="+mode+" observed modules="+[...seen].join(","))}
+
+function ok(response) {
+  assert.equal(response.ok, true, JSON.stringify(response.error));
+  assert.ok(!("error" in response));
+  return response.value;
+}
+function log(label, value) { console.log(label, JSON.stringify(value)); }
+const catalog = {};
+const data = {};
+for (const profile of ["base","space-age"]) {
+  catalog[profile] = ok(await Catalog.open(profile, async path=>JSON.parse(await readFile(path,"utf8"))));
+  const facts = ok(catalog[profile].getEngineData());
+  assert.equal(facts.profile,profile);
+  assert.equal(facts.version,"2.1.24");
+  data[profile] = facts;
+  log("Catalog.open", [facts.profile,facts.version,facts.signals.length]);
+}
+const base=data.base, space=data["space-age"];
+const channel=(type,name,quality="normal")=>({type,name,quality});
+const [A,B,C,D,X,Y,Z]=[..."ABCDXYZ"].map(s=>channel("virtual","signal-"+s));
+const min=-2147483648, max=2147483647;
+const count=(signal,constant)=>({signal,constant});
+const read=(signal,source=["red"])=>({signal,source});
+const num=constant=>({constant});
+const src=(signals,id="src",network="R")=>({id,type:"constant",input:[],output:[network],enabled:true,signals});
+const calc=(operation,leftOperand=read(A),rightOperand=num(2),outputSignal=B,id="d",input=["R"],output=["O"])=>({
+  id,type:"arithmetic",input,output,operation,leftOperand,rightOperand,outputSignal
+});
+const sel=(operation,fields={},input=["R"],output=["O"],id="d")=>({id,type:"selector",input,output,operation,...fields});
+function def(facts,devices,world) {
+  const ids = new Set(devices.flatMap(d=>[...d.input,...d.output]));
+  const networks = Array.from(ids,id=>({id,color:["G","H","n2"].includes(id)?"green":"red"}));
+  const result={schemeId:"bb34e36a-19bc-49c9-b57f-22f873fe804c",profile:facts.profile,version:facts.version,networks,devices};
+  if(world) result.world=world;
+  return result;
+}
+function build(devices,facts=base,world) {return Engine.createCircuit(def(facts,devices,world),facts)}
+function invalid(label,devices,path,code="invalid-input",facts=base,world) {
+  const result=build(devices,facts,world);
+  assert.equal(result.ok,false,label);
+  assert.ok(!("value" in result));
+  assert.equal(result.error.code,code,label);
+  assert.equal(result.error.path,path,label);
+  log(label,result.error);
+}
+async function start(devices,facts=base,world) {
+  const circuit=ok(build(devices,facts,world));
+  const sim=ok(await circuit.createSimulation());
+  return {sim,devices,circuit,tick:0,version:0};
+}
+async function move(ctx,n=1) {
+  const reply=ok(await ctx.sim.step(n));
+  assert.equal(reply.stop,"done",JSON.stringify(reply.fault));
+  assert.equal(reply.completed,n);
+  assert.equal(reply.tick,ctx.tick+n);
+  assert.ok(reply.version>ctx.version);
+  if(ctx.runId)assert.equal(reply.runId,ctx.runId);
+  ctx.runId=reply.runId; ctx.version=reply.version; ctx.tick=reply.tick;
+}
+function rows(actual,expected) {
+  assert.equal(actual.length,expected.length,JSON.stringify({actual,expected}));
+  for(const item of expected)assert.deepEqual(actual.find(r=>r.signal.type===item.signal.type&&r.signal.name===item.signal.name&&r.signal.quality===item.signal.quality),item);
+}
+function observe(ctx,label,network,id,expected,absent=[]) {
+  const {sim,tick}=ctx;
+  const signals=ok(sim.getSignals(network));
+  const state=ok(sim.getDeviceState(id));
+  assert.equal(state.tick,tick);
+  assert.equal(state.deviceId,id);
+  rows(signals,expected); rows(state.outputs,expected);
+  const samples=[];
+  for(const {signal,constant} of [...expected,...absent.map(s=>count(s,0))]){
+    const value=ok(sim.read(network,signal));
+    const parts=ok(sim.getContributions(network,signal));
+    assert.equal(value,constant,label);
+    assert.deepEqual(parts,constant===0?[]:[{deviceId:id,value:constant}],label);
+    samples.push([signal.name,signal.quality,value,parts]);
+  }
+  log(label,{tick,network,signals,samples});
+}
+function snapshot(ctx,probes) {
+  const {sim,devices,version}=ctx;
+  const networks=[...new Set(devices.flatMap(d=>[...d.input,...d.output]))];
+  return {
+    states:devices.map(d=>ok(sim.getDeviceState(d.id))),
+    outputs:networks.map(n=>[n,ok(sim.getSignals(n)),probes.map(s=>[ok(sim.read(n,s)),ok(sim.getContributions(n,s))])]),
+    changes:ok(sim.getChanges(version)),
+    previous:version?ok(sim.getChanges(version-1)):null,
+  };
+}
+async function stopped(ctx,label,id="d",probes=[A,B,C,D,X,Y,Z]) {
+  const before=structuredClone(snapshot(ctx,probes));
+  const reply=ok(await ctx.sim.step());
+  assert.equal(reply.stop,"error",label); assert.equal(reply.completed,0);
+  assert.equal(reply.tick,ctx.tick); assert.equal(reply.version,ctx.version);
+  assert.equal(reply.fault.code,"unsupported-case"); assert.equal(reply.fault.tick,ctx.tick+1);
+  assert.equal(reply.fault.deviceId,id);
+  const after=snapshot(ctx,probes);
+  assert.deepEqual(after,before,label);
+  log(label,{fault:reply.fault,tick:reply.tick,version:reply.version,states:after.states,delta:after.changes.channels});
+}
+async function runStep(ctx,label,expected){
+  const before=calls.length;
+  const t=ctx.tick;
+  await move(ctx);
+  const actual=calls.slice(before);
+  log("E08 "+label,{reading:t,published:ctx.tick,calls:actual});
+  assert.equal(actual.length,expected.length,label+" real activation count");
+  for(const id of expected)assert.equal(actual.filter(pair=>pair[0]===t&&pair[1]===id).length,1,label+" "+id);
+}
+const dual=await start([
+ calc("SUM",read(X),num(1),X,"x",["R"],["R","G"]),
+ calc("MUL",read(X,["red","green"]),num(2),B,"mul",["R","G"],["H"])
+]);
+assert.equal(calls.length,0);
+await runStep(dual,"dual initial",["x","mul"]);
+observe(dual,"dual","H","mul",[],[B]);
+await runStep(dual,"dual both colors",["x","mul"]);
+observe(dual,"dual","H","mul",[count(B,4)]);
+for(const emit of [false,true]){
+ const list=[
+   src([count(A,5)]),calc("MUL",read(A),num(2),A,"ra",["R"],["oa"]),
+   calc("MUL",read(B),num(3),B,"rb",["R"],["ob"]),sel("COUNT",{signal:Z},["R"],["oc"],"broad"),
+   {id:"copy",type:"decider",input:["R"],output:["od"],conditions:[
+     {leftOperand:read(A),operation:"GT",rightOperand:num(0)}
+   ],whenTrue:[read(B)],whenFalse:[]}
+ ];
+ if(emit)list.push(calc("SUM",num(2),num(2),B,"emit",[],["R"]));
+ const ctx=await start(list);
+ const label=emit?"B changed":"static";
+ await runStep(ctx,label,emit?["ra","rb","broad","copy","emit"]:["ra","rb","broad","copy"]);
+ observe(ctx,label,"oa","ra",[count(A,10)]);
+ observe(ctx,label,"ob","rb",[],[B]);
+ observe(ctx,label,"oc","broad",[count(Z,1)]);
+ observe(ctx,label,"od","copy",[],[B]);
+ await runStep(ctx,label,emit?["rb","broad","copy"]:[]);
+ observe(ctx,label,"oa","ra",[count(A,10)]);
+ observe(ctx,label,"ob","rb",emit?[count(B,12)]:[],emit?[]:[B]);
+ observe(ctx,label,"oc","broad",[count(Z,emit?2:1)]);
+ observe(ctx,label,"od","copy",emit?[count(B,4)]:[],emit?[]:[B]);
+ await runStep(ctx,label+" settled",[]);
+}
+const loop=await start([
+ calc("SUM",read(X),num(1),X,"X",["R"],["R"]),
+ calc("MUL",read(X),num(1),Z,"P",["R"],["G"]),
+ calc("MUL",read(X),num(-1),Z,"N",["R"],["G"]),
+ calc("SUM",read(X),num(-1),Y,"Y",["R"],["H"]),
+ calc("MUL",read(Z,["green"]),num(2),C,"zReader",["G"],["oc"]),
+ sel("COUNT",{signal:A},["G"],["oa"],"broad")
+]);
+for(const [tick,magnitude] of [[1,0],[2,1],[3,2],[4,3]]){
+ const previous=loop.version;
+ await runStep(loop,"ET-09 cancellation",tick===1?["X","P","N","Y","zReader","broad"]:["X","P","N","Y"]);
+ const parts=magnitude?[{deviceId:"P",value:magnitude},{deviceId:"N",value:-magnitude}]:[];
+ assert.equal(ok(loop.sim.read("G",Z)),0);assert.deepEqual(ok(loop.sim.getSignals("G")),[]);
+ assert.deepEqual(ok(loop.sim.getContributions("G",Z)),parts);
+ const delta=ok(loop.sim.getChanges(previous));
+ const row=delta.channels.find(r=>r.networkId==="G");
+ assert.deepEqual(row,magnitude?{networkId:"G",signal:Z,total:0,parts}:undefined);
+ log("ET-09 changes",delta);
+ observe(loop,"cancelled signal","oc","zReader",[],[C]);
+ observe(loop,"cancelled broad","oa","broad",[],[A]);
+}
+const timed=await start([
+ src([count(A,7)]),sel("RANDOM",{interval:3},["R"],["O"],"rand"),
+ sel("TIME",{gameTick:B,dayTick:C,dayLength:D},[],["T"],"clock")
+],base,{origin:5,dayLength:4});
+assert.equal(draws.length,0);
+for(const [t,game,day,value,total] of [[0,5,1,0,0],[1,6,2,0,0],[2,7,3,7,1],[3,8,0,7,1],[4,9,1,7,1],[5,10,2,7,2]]){
+ assert.equal(timed.tick,t);
+ await runStep(timed,"RANDOM hold TIME",["rand","clock"]);
+ observe(timed,"RANDOM","O","rand",value?[count(A,7)]:[],value?[]:[A]);
+ observe(timed,"TIME","T","clock",day?[count(B,game),count(C,day),count(D,4)]:[count(B,game),count(D,4)],day?[]:[C]);
+ assert.equal(draws.length,total);
+}
+for(const [i,t] of [2,5].entries()){
+ const {tuple,u,candidates}=draws[i];
+ assert.deepEqual(tuple,{phase:"step",tick:t,seed:draws[0].tuple.seed,deviceId:"rand",index:0});
+ assert.ok(u>=0&&u<1);assert.equal(candidates.length,1);
+}
+log("E08 timed draws",draws);
+const dualRand=await start([src([count(B,4),count(A,7)]),sel("RANDOM",{interval:1})]);
+for(let t=0;t<4;t++){
+ await runStep(dualRand,"KT-04 ordered choice",["d"]);
+ assert.equal(draws.length,3+t);
+ const {tuple,u,candidates}=draws[2+t];
+ assert.deepEqual(tuple,{phase:"step",tick:t,seed:draws[2].tuple.seed,deviceId:"d",index:0});
+ assert.deepEqual(candidates.map(r=>r.signal),[A,B]);assert.deepEqual(candidates.map(r=>r.constant),[7,4]);
+ assert.ok(u>=0&&u<1);
+ observe(dualRand,"KT-04 u="+u,"O","d",u<0.5?[count(A,7)]:[count(B,4)],u<0.5?[B]:[A]);
+}
+log("E08 ordered draws",draws.slice(2));
+const fail=await start([
+ src([count(B,4),count(A,7)]),sel("RANDOM",{interval:2}),
+ sel("TIME",{dayLength:C},[],["T"],"clock")
+],base,{origin:max,dayLength:1});
+await runStep(fail,"before late fault",["d","clock"]);
+assert.equal(draws.length,6);
+for(let i=0;i<2;i++){
+ const before=calls.length;
+ await stopped(fail,"late TIME fault","clock");
+ assert.deepEqual(calls.slice(before),[[1,"d"],[1,"clock"]]);
+ assert.equal(draws.length,7+i);
+ observe(fail,"late TIME rejection","O","d",[],[A,B]);
+ observe(fail,"committed t1","T","clock",[count(C,1)]);
+}
+assert.deepEqual(draws[6],draws[7]);log("E08 retry",draws.slice(6));
+console.log("PASS A3 E08");' normal
+E08 mode=normal observed modules=arithmetic.js,decider.js,selector.js,random.js
+Catalog.open ["base","2.1.24",567]
+Catalog.open ["space-age","2.1.24",693]
+E08 dual initial {"reading":0,"published":1,"calls":[[0,"x"],[0,"mul"]]}
+dual {"tick":1,"network":"H","signals":[],"samples":[["signal-B","normal",0,[]]]}
+E08 dual both colors {"reading":1,"published":2,"calls":[[1,"x"],[1,"mul"]]}
+dual {"tick":2,"network":"H","signals":[{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":4}],"samples":[["signal-B","normal",4,[{"deviceId":"mul","value":4}]]]}
+E08 static {"reading":0,"published":1,"calls":[[0,"ra"],[0,"rb"],[0,"broad"],[0,"copy"]]}
+static {"tick":1,"network":"oa","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":10}],"samples":[["signal-A","normal",10,[{"deviceId":"ra","value":10}]]]}
+static {"tick":1,"network":"ob","signals":[],"samples":[["signal-B","normal",0,[]]]}
+static {"tick":1,"network":"oc","signals":[{"signal":{"type":"virtual","name":"signal-Z","quality":"normal"},"constant":1}],"samples":[["signal-Z","normal",1,[{"deviceId":"broad","value":1}]]]}
+static {"tick":1,"network":"od","signals":[],"samples":[["signal-B","normal",0,[]]]}
+E08 static {"reading":1,"published":2,"calls":[]}
+static {"tick":2,"network":"oa","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":10}],"samples":[["signal-A","normal",10,[{"deviceId":"ra","value":10}]]]}
+static {"tick":2,"network":"ob","signals":[],"samples":[["signal-B","normal",0,[]]]}
+static {"tick":2,"network":"oc","signals":[{"signal":{"type":"virtual","name":"signal-Z","quality":"normal"},"constant":1}],"samples":[["signal-Z","normal",1,[{"deviceId":"broad","value":1}]]]}
+static {"tick":2,"network":"od","signals":[],"samples":[["signal-B","normal",0,[]]]}
+E08 static settled {"reading":2,"published":3,"calls":[]}
+E08 B changed {"reading":0,"published":1,"calls":[[0,"ra"],[0,"rb"],[0,"broad"],[0,"copy"],[0,"emit"]]}
+B changed {"tick":1,"network":"oa","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":10}],"samples":[["signal-A","normal",10,[{"deviceId":"ra","value":10}]]]}
+B changed {"tick":1,"network":"ob","signals":[],"samples":[["signal-B","normal",0,[]]]}
+B changed {"tick":1,"network":"oc","signals":[{"signal":{"type":"virtual","name":"signal-Z","quality":"normal"},"constant":1}],"samples":[["signal-Z","normal",1,[{"deviceId":"broad","value":1}]]]}
+B changed {"tick":1,"network":"od","signals":[],"samples":[["signal-B","normal",0,[]]]}
+E08 B changed {"reading":1,"published":2,"calls":[[1,"rb"],[1,"copy"],[1,"broad"]]}
+B changed {"tick":2,"network":"oa","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":10}],"samples":[["signal-A","normal",10,[{"deviceId":"ra","value":10}]]]}
+B changed {"tick":2,"network":"ob","signals":[{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":12}],"samples":[["signal-B","normal",12,[{"deviceId":"rb","value":12}]]]}
+B changed {"tick":2,"network":"oc","signals":[{"signal":{"type":"virtual","name":"signal-Z","quality":"normal"},"constant":2}],"samples":[["signal-Z","normal",2,[{"deviceId":"broad","value":2}]]]}
+B changed {"tick":2,"network":"od","signals":[{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":4}],"samples":[["signal-B","normal",4,[{"deviceId":"copy","value":4}]]]}
+E08 B changed settled {"reading":2,"published":3,"calls":[]}
+E08 ET-09 cancellation {"reading":0,"published":1,"calls":[[0,"X"],[0,"P"],[0,"N"],[0,"Y"],[0,"zReader"],[0,"broad"]]}
+ET-09 changes {"runId":"6f100372-7cf1-4eb7-a44e-27b90a69d917","base":0,"version":1,"tick":1,"channels":[{"networkId":"R","signal":{"type":"virtual","name":"signal-X","quality":"normal"},"total":1,"parts":[{"deviceId":"X","value":1}]},{"networkId":"H","signal":{"type":"virtual","name":"signal-Y","quality":"normal"},"total":-1,"parts":[{"deviceId":"Y","value":-1}]}]}
+cancelled signal {"tick":1,"network":"oc","signals":[],"samples":[["signal-C","normal",0,[]]]}
+cancelled broad {"tick":1,"network":"oa","signals":[],"samples":[["signal-A","normal",0,[]]]}
+E08 ET-09 cancellation {"reading":1,"published":2,"calls":[[1,"X"],[1,"P"],[1,"N"],[1,"Y"]]}
+ET-09 changes {"runId":"6f100372-7cf1-4eb7-a44e-27b90a69d917","base":1,"version":2,"tick":2,"channels":[{"networkId":"R","signal":{"type":"virtual","name":"signal-X","quality":"normal"},"total":2,"parts":[{"deviceId":"X","value":2}]},{"networkId":"G","signal":{"type":"virtual","name":"signal-Z","quality":"normal"},"total":0,"parts":[{"deviceId":"P","value":1},{"deviceId":"N","value":-1}]},{"networkId":"H","signal":{"type":"virtual","name":"signal-Y","quality":"normal"},"total":0,"parts":[]}]}
+cancelled signal {"tick":2,"network":"oc","signals":[],"samples":[["signal-C","normal",0,[]]]}
+cancelled broad {"tick":2,"network":"oa","signals":[],"samples":[["signal-A","normal",0,[]]]}
+E08 ET-09 cancellation {"reading":2,"published":3,"calls":[[2,"X"],[2,"P"],[2,"N"],[2,"Y"]]}
+ET-09 changes {"runId":"6f100372-7cf1-4eb7-a44e-27b90a69d917","base":2,"version":3,"tick":3,"channels":[{"networkId":"R","signal":{"type":"virtual","name":"signal-X","quality":"normal"},"total":3,"parts":[{"deviceId":"X","value":3}]},{"networkId":"G","signal":{"type":"virtual","name":"signal-Z","quality":"normal"},"total":0,"parts":[{"deviceId":"P","value":2},{"deviceId":"N","value":-2}]},{"networkId":"H","signal":{"type":"virtual","name":"signal-Y","quality":"normal"},"total":1,"parts":[{"deviceId":"Y","value":1}]}]}
+cancelled signal {"tick":3,"network":"oc","signals":[],"samples":[["signal-C","normal",0,[]]]}
+cancelled broad {"tick":3,"network":"oa","signals":[],"samples":[["signal-A","normal",0,[]]]}
+E08 ET-09 cancellation {"reading":3,"published":4,"calls":[[3,"X"],[3,"P"],[3,"N"],[3,"Y"]]}
+ET-09 changes {"runId":"6f100372-7cf1-4eb7-a44e-27b90a69d917","base":3,"version":4,"tick":4,"channels":[{"networkId":"R","signal":{"type":"virtual","name":"signal-X","quality":"normal"},"total":4,"parts":[{"deviceId":"X","value":4}]},{"networkId":"G","signal":{"type":"virtual","name":"signal-Z","quality":"normal"},"total":0,"parts":[{"deviceId":"P","value":3},{"deviceId":"N","value":-3}]},{"networkId":"H","signal":{"type":"virtual","name":"signal-Y","quality":"normal"},"total":2,"parts":[{"deviceId":"Y","value":2}]}]}
+cancelled signal {"tick":4,"network":"oc","signals":[],"samples":[["signal-C","normal",0,[]]]}
+cancelled broad {"tick":4,"network":"oa","signals":[],"samples":[["signal-A","normal",0,[]]]}
+E08 RANDOM hold TIME {"reading":0,"published":1,"calls":[[0,"rand"],[0,"clock"]]}
+RANDOM {"tick":1,"network":"O","signals":[],"samples":[["signal-A","normal",0,[]]]}
+TIME {"tick":1,"network":"T","signals":[{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":5},{"signal":{"type":"virtual","name":"signal-C","quality":"normal"},"constant":1},{"signal":{"type":"virtual","name":"signal-D","quality":"normal"},"constant":4}],"samples":[["signal-B","normal",5,[{"deviceId":"clock","value":5}]],["signal-C","normal",1,[{"deviceId":"clock","value":1}]],["signal-D","normal",4,[{"deviceId":"clock","value":4}]]]}
+E08 RANDOM hold TIME {"reading":1,"published":2,"calls":[[1,"rand"],[1,"clock"]]}
+RANDOM {"tick":2,"network":"O","signals":[],"samples":[["signal-A","normal",0,[]]]}
+TIME {"tick":2,"network":"T","signals":[{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":6},{"signal":{"type":"virtual","name":"signal-C","quality":"normal"},"constant":2},{"signal":{"type":"virtual","name":"signal-D","quality":"normal"},"constant":4}],"samples":[["signal-B","normal",6,[{"deviceId":"clock","value":6}]],["signal-C","normal",2,[{"deviceId":"clock","value":2}]],["signal-D","normal",4,[{"deviceId":"clock","value":4}]]]}
+E08 RANDOM hold TIME {"reading":2,"published":3,"calls":[[2,"rand"],[2,"clock"]]}
+RANDOM {"tick":3,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":7}],"samples":[["signal-A","normal",7,[{"deviceId":"rand","value":7}]]]}
+TIME {"tick":3,"network":"T","signals":[{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":7},{"signal":{"type":"virtual","name":"signal-C","quality":"normal"},"constant":3},{"signal":{"type":"virtual","name":"signal-D","quality":"normal"},"constant":4}],"samples":[["signal-B","normal",7,[{"deviceId":"clock","value":7}]],["signal-C","normal",3,[{"deviceId":"clock","value":3}]],["signal-D","normal",4,[{"deviceId":"clock","value":4}]]]}
+E08 RANDOM hold TIME {"reading":3,"published":4,"calls":[[3,"rand"],[3,"clock"]]}
+RANDOM {"tick":4,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":7}],"samples":[["signal-A","normal",7,[{"deviceId":"rand","value":7}]]]}
+TIME {"tick":4,"network":"T","signals":[{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":8},{"signal":{"type":"virtual","name":"signal-D","quality":"normal"},"constant":4}],"samples":[["signal-B","normal",8,[{"deviceId":"clock","value":8}]],["signal-D","normal",4,[{"deviceId":"clock","value":4}]],["signal-C","normal",0,[]]]}
+E08 RANDOM hold TIME {"reading":4,"published":5,"calls":[[4,"rand"],[4,"clock"]]}
+RANDOM {"tick":5,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":7}],"samples":[["signal-A","normal",7,[{"deviceId":"rand","value":7}]]]}
+TIME {"tick":5,"network":"T","signals":[{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":9},{"signal":{"type":"virtual","name":"signal-D","quality":"normal"},"constant":4},{"signal":{"type":"virtual","name":"signal-C","quality":"normal"},"constant":1}],"samples":[["signal-B","normal",9,[{"deviceId":"clock","value":9}]],["signal-C","normal",1,[{"deviceId":"clock","value":1}]],["signal-D","normal",4,[{"deviceId":"clock","value":4}]]]}
+E08 RANDOM hold TIME {"reading":5,"published":6,"calls":[[5,"rand"],[5,"clock"]]}
+RANDOM {"tick":6,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":7}],"samples":[["signal-A","normal",7,[{"deviceId":"rand","value":7}]]]}
+TIME {"tick":6,"network":"T","signals":[{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":10},{"signal":{"type":"virtual","name":"signal-D","quality":"normal"},"constant":4},{"signal":{"type":"virtual","name":"signal-C","quality":"normal"},"constant":2}],"samples":[["signal-B","normal",10,[{"deviceId":"clock","value":10}]],["signal-C","normal",2,[{"deviceId":"clock","value":2}]],["signal-D","normal",4,[{"deviceId":"clock","value":4}]]]}
+E08 timed draws [{"tuple":{"seed":"ee0f452b-185d-4101-9a8c-cef1a237df4a","phase":"step","tick":2,"deviceId":"rand","index":0},"u":0.39043447305448353,"candidates":[{"key":245,"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":7}]},{"tuple":{"seed":"ee0f452b-185d-4101-9a8c-cef1a237df4a","phase":"step","tick":5,"deviceId":"rand","index":0},"u":0.6153248862829059,"candidates":[{"key":245,"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":7}]}]
+E08 KT-04 ordered choice {"reading":0,"published":1,"calls":[[0,"d"]]}
+KT-04 u=0.3121785041876137 {"tick":1,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":7}],"samples":[["signal-A","normal",7,[{"deviceId":"d","value":7}]],["signal-B","normal",0,[]]]}
+E08 KT-04 ordered choice {"reading":1,"published":2,"calls":[[1,"d"]]}
+KT-04 u=0.4595189110841602 {"tick":2,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":7}],"samples":[["signal-A","normal",7,[{"deviceId":"d","value":7}]],["signal-B","normal",0,[]]]}
+E08 KT-04 ordered choice {"reading":2,"published":3,"calls":[[2,"d"]]}
+KT-04 u=0.7779618562199175 {"tick":3,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":4}],"samples":[["signal-B","normal",4,[{"deviceId":"d","value":4}]],["signal-A","normal",0,[]]]}
+E08 KT-04 ordered choice {"reading":3,"published":4,"calls":[[3,"d"]]}
+KT-04 u=0.019485573284327984 {"tick":4,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":7}],"samples":[["signal-A","normal",7,[{"deviceId":"d","value":7}]],["signal-B","normal",0,[]]]}
+E08 ordered draws [{"tuple":{"seed":"697e5314-b22c-41f7-85ea-3a826ded63aa","phase":"step","tick":0,"deviceId":"d","index":0},"u":0.3121785041876137,"candidates":[{"key":245,"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":7},{"key":246,"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":4}]},{"tuple":{"seed":"697e5314-b22c-41f7-85ea-3a826ded63aa","phase":"step","tick":1,"deviceId":"d","index":0},"u":0.4595189110841602,"candidates":[{"key":245,"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":7},{"key":246,"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":4}]},{"tuple":{"seed":"697e5314-b22c-41f7-85ea-3a826ded63aa","phase":"step","tick":2,"deviceId":"d","index":0},"u":0.7779618562199175,"candidates":[{"key":245,"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":7},{"key":246,"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":4}]},{"tuple":{"seed":"697e5314-b22c-41f7-85ea-3a826ded63aa","phase":"step","tick":3,"deviceId":"d","index":0},"u":0.019485573284327984,"candidates":[{"key":245,"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":7},{"key":246,"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":4}]}]
+E08 before late fault {"reading":0,"published":1,"calls":[[0,"d"],[0,"clock"]]}
+late TIME fault {"fault":{"code":"unsupported-case","deviceId":"clock","tick":2,"retryable":false},"tick":1,"version":1,"states":[{"deviceId":"src","tick":1,"fields":{},"outputs":[{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":4},{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":7}]},{"deviceId":"d","tick":1,"fields":{},"outputs":[]},{"deviceId":"clock","tick":1,"fields":{},"outputs":[{"signal":{"type":"virtual","name":"signal-C","quality":"normal"},"constant":1}]}],"delta":[]}
+late TIME rejection {"tick":1,"network":"O","signals":[],"samples":[["signal-A","normal",0,[]],["signal-B","normal",0,[]]]}
+committed t1 {"tick":1,"network":"T","signals":[{"signal":{"type":"virtual","name":"signal-C","quality":"normal"},"constant":1}],"samples":[["signal-C","normal",1,[{"deviceId":"clock","value":1}]]]}
+late TIME fault {"fault":{"code":"unsupported-case","deviceId":"clock","tick":2,"retryable":false},"tick":1,"version":1,"states":[{"deviceId":"src","tick":1,"fields":{},"outputs":[{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":4},{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":7}]},{"deviceId":"d","tick":1,"fields":{},"outputs":[]},{"deviceId":"clock","tick":1,"fields":{},"outputs":[{"signal":{"type":"virtual","name":"signal-C","quality":"normal"},"constant":1}]}],"delta":[]}
+late TIME rejection {"tick":1,"network":"O","signals":[],"samples":[["signal-A","normal",0,[]],["signal-B","normal",0,[]]]}
+committed t1 {"tick":1,"network":"T","signals":[{"signal":{"type":"virtual","name":"signal-C","quality":"normal"},"constant":1}],"samples":[["signal-C","normal",1,[{"deviceId":"clock","value":1}]]]}
+E08 retry [{"tuple":{"seed":"f7b30e1e-91f8-462c-b4b6-0cb712e58173","phase":"step","tick":1,"deviceId":"d","index":0},"u":0.2839301589410752,"candidates":[{"key":245,"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":7},{"key":246,"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":4}]},{"tuple":{"seed":"f7b30e1e-91f8-462c-b4b6-0cb712e58173","phase":"step","tick":1,"deviceId":"d","index":0},"u":0.2839301589410752,"candidates":[{"key":245,"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":7},{"key":246,"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":4}]}]
+PASS A3 E08
+exit 0

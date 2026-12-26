@@ -1,0 +1,267 @@
+Ручная проверка 0030/0006, исполнитель Codex /root/circuit_executor.
+Версия 7b4c7e503bda9581e55aa092e387c2a82bdebf52ff6d2612ff0b281ad6de1768
+Принятый вход 611bd5e0165f639770345229ec57f942cdde9fee. Во время приёмки HEAD обновился.
+Изменены постановка 0033 и документация. Входы 0030/0006 совпали на границах всех запусков.
+
+$ git rev-parse HEAD
+5a59c6af1001aa4431a0ea9cd6d43348d429e1e7
+exit 0
+
+$ git diff --name-only 611bd5e..5a59c6af
+.cursor/docs/v2/stage-13.md
+.cursor/tasks/0033-epic-_-engine-history/0002-task-_-checkpoint/0100-tests.md
+exit 0
+
+$ git diff --exit-code --stat 611bd5e -- src dev test data tools
+exit 0
+
+$ git status --short -- src dev test data tools
+exit 0
+
+$ python3 -B .cursor/scripts/workflow.py context 0030/0006
+{
+  "id": "0030/0006",
+  "path": ".cursor/tasks/0030-epic-_-engine-devices/0006-task-_-acceptance/0000-acceptance.md",
+  "status": "in-progress",
+  "parent": "0030",
+  "predecessor": "0030/0005",
+  "next": null,
+  "children": [],
+  "revision": "7b4c7e503bda9581e55aa092e387c2a82bdebf52ff6d2612ff0b281ad6de1768",
+  "workflow": "STANDARD",
+  "media": ".cursor/tasks/0030-epic-_-engine-devices/0006-task-_-acceptance/media/0000",
+  "files": [
+    "src/catalog",
+    "src/engine",
+    "test/module/catalog/profile.test.mjs",
+    "test/module/catalog/channels.test.mjs",
+    "test/contract/catalog/search.test.mjs",
+    "test/module/engine/circuit.test.mjs",
+    "test/module/engine/networks.test.mjs",
+    "test/contract/engine/simulation.test.mjs",
+    "test/contract/engine/constant.test.mjs",
+    "test/contract/engine/arithmetic.test.mjs",
+    "test/contract/engine/decider.test.mjs",
+    "test/contract/engine/selector.test.mjs",
+    "test/contract/engine/random-time.test.mjs",
+    "dev/f-logic",
+    "dev/commands.mjs",
+    "dev/runner-cli.mjs",
+    "dev/runner-test-registry.mjs",
+    "dev/runner-selection.mjs",
+    "dev/test-execution.mjs",
+    "dev/package.json",
+    "dev/package-lock.json",
+    "dev/Dockerfile",
+    "dev/architecture-import-boundaries.mjs",
+    "test/unit/architecture.test.mjs",
+    "test/fixtures/architecture",
+    "test/integration/runner-acceptance.test.mjs",
+    "test/fixtures/runner-acceptance",
+    "test/fixtures/runner-selection",
+    "test/unit/smoke.test.mjs",
+    "dev/runner-acceptance.mjs",
+    "dev/test-execution-reporter.mjs",
+    "data/signal-catalog/2.1.24",
+    "test/unit/signal-catalog",
+    "tools/signal-catalog",
+    "tools/factorio-catalog/runtime-probe",
+    "data/factorio/2.1.24",
+    "data/evidence/constant-combinator-review-2026-11-18",
+    "data/evidence/runtime-2.1.24-2026-11-18",
+    "test/browser/playwright-test-setup.mjs",
+    "dev/check-coverage.mjs"
+  ],
+  "tests": [],
+  "checks": [
+    "suite",
+    "architecture",
+    "registry",
+    "full",
+    "audit"
+  ],
+  "testsRevision": null,
+  "greenSha256": null,
+  "reviews": {
+    "tests": [],
+    "implementation": []
+  }
+}
+exit 0
+
+До выполнения штатных команд сверены context, актуальный PASS и check 15 предшествующих ID.
+$ python3 -B .cursor/scripts/workflow.py check 0030/0001
+{
+  "id": "0030/0001",
+  "revision": "b0c8fb3bd42ca4d3c4136362482e44ad5a4616da06f1d81d5538bce07027b364",
+  "ok": true
+}
+exit 0
+
+$ python3 -B .cursor/scripts/workflow.py check 0030/0001/0100
+{
+  "id": "0030/0001/0100",
+  "revision": "d1acc27f7dbd1973cbc9587c5bcfd83e206eff2a4888aa435d2b09a8788d6a4a",
+  "ok": true
+}
+exit 0
+
+$ python3 -B .cursor/scripts/workflow.py check 0030/0001/0200
+{
+  "id": "0030/0001/0200",
+  "revision": "16e476fc5178184aaa6d7056c4e9b548a97917e65d87570be462aedc640f70ea",
+  "ok": true
+}
+exit 0
+
+$ python3 -B .cursor/scripts/workflow.py check 0030/0002
+{
+  "id": "0030/0002",
+  "revision": "1266e4de81846953acea5d2f43d63fcc6ec6cc2aeaa0743bf16b0ccd8e8568a2",
+  "ok": true
+}
+exit 0
+
+$ python3 -B .cursor/scripts/workflow.py check 0030/0002/0100
+{
+  "id": "0030/0002/0100",
+  "revision": "f4714d01a58372ae6d9f842e0bcdc13ab902b7e31cb638cb7d38b966c285135f",
+  "ok": true
+}
+exit 0
+
+$ python3 -B .cursor/scripts/workflow.py check 0030/0002/0200
+{
+  "id": "0030/0002/0200",
+  "revision": "248fee916f1f36b67dd73b624148a10b7e195463a2a4af04584823e9be44530d",
+  "ok": true
+}
+exit 0
+
+$ python3 -B .cursor/scripts/workflow.py check 0030/0003
+{
+  "id": "0030/0003",
+  "revision": "351461dc03a90324d16384abbcb9249c932a348074f64f809801bd0e5e15f160",
+  "ok": true
+}
+exit 0
+
+$ python3 -B .cursor/scripts/workflow.py check 0030/0003/0100
+{
+  "id": "0030/0003/0100",
+  "revision": "69ec28367d4025b8b0208b3dafbea86473520829c5a10b1168ce9d2038331653",
+  "ok": true
+}
+exit 0
+
+$ python3 -B .cursor/scripts/workflow.py check 0030/0003/0200
+{
+  "id": "0030/0003/0200",
+  "revision": "658edd5cb7716bedbd00eafae1912169d2a4659c76179d030eed67a08d20863c",
+  "ok": true
+}
+exit 0
+
+$ python3 -B .cursor/scripts/workflow.py check 0030/0004
+{
+  "id": "0030/0004",
+  "revision": "81695e04abdbc756776f5e32ea6ecaf01fda23b4cebd47153ef9cdfdc0ffc21d",
+  "ok": true
+}
+exit 0
+
+$ python3 -B .cursor/scripts/workflow.py check 0030/0004/0100
+{
+  "id": "0030/0004/0100",
+  "revision": "eacccc9bebc84be561d124ee45ed15fa2484cc376b8cce2d4062a1f9da9dd9f4",
+  "ok": true
+}
+exit 0
+
+$ python3 -B .cursor/scripts/workflow.py check 0030/0004/0200
+{
+  "id": "0030/0004/0200",
+  "revision": "15e19856dbb6883909eaff4b6c638189795e8aa8bb8fc36d1569042f8c3b4666",
+  "ok": true
+}
+exit 0
+
+$ python3 -B .cursor/scripts/workflow.py check 0030/0005
+{
+  "id": "0030/0005",
+  "revision": "dadd3bf9d81b7c2f1d80dccc8a5fd99c60bedb85e53e56920a5f15382c01220f",
+  "ok": true
+}
+exit 0
+
+$ python3 -B .cursor/scripts/workflow.py check 0030/0005/0100
+{
+  "id": "0030/0005/0100",
+  "revision": "49df6ddadddeb38d20a55841757a61bc3bc6e5950156ce58e5dc46bf40430de9",
+  "ok": true
+}
+exit 0
+
+$ python3 -B .cursor/scripts/workflow.py check 0030/0005/0200
+{
+  "id": "0030/0005/0200",
+  "revision": "abba19155baf2d610bce1da2f5b9a1eb7a912b84cb08787b17217181b760f3e4",
+  "ok": true
+}
+exit 0
+
+Исходные измерения аудита находятся в том же каталоге. Каждый файл содержит команду Docker, фактический вывод и exit.
+A1 — a1-first.log фиксирует ошибку подготовки EC-08. Полный исправленный прогон в a1.log.
+A2 — a2-decider.log, a2-selector.log, a2-random-time.log.
+A3 — a3-api.log, a3-e08.log. Отказ при пропаже и удвоении отметок в e08-counterexamples.log.
+Сводные проверки и отчёт c8 — suite.log, architecture.log, registry.log, full.log, executed.tsv, lcov.info.
+
+$ rg -N '^PASS A[123]|^V8 native|^E08 dual both colors|^E08 B changed |^E08 ET-09 cancellation|^E08 timed draws|^0 !== 2|^4 !== 2' .cursor/tasks/0030-epic-_-engine-devices/0006-task-_-acceptance/media/0000/implementation/{a1,a2-decider,a2-selector,a2-random-time,a3-api,a3-e08,e08-counterexamples}.log
+.cursor/tasks/0030-epic-_-engine-devices/0006-task-_-acceptance/media/0000/implementation/a3-api.log:PASS A3 API K03 E02 E03
+.cursor/tasks/0030-epic-_-engine-devices/0006-task-_-acceptance/media/0000/implementation/a3-e08.log:E08 dual both colors {"reading":1,"published":2,"calls":[[1,"x"],[1,"mul"]]}
+.cursor/tasks/0030-epic-_-engine-devices/0006-task-_-acceptance/media/0000/implementation/a3-e08.log:E08 B changed {"reading":0,"published":1,"calls":[[0,"ra"],[0,"rb"],[0,"broad"],[0,"copy"],[0,"emit"]]}
+.cursor/tasks/0030-epic-_-engine-devices/0006-task-_-acceptance/media/0000/implementation/a3-e08.log:E08 B changed {"reading":1,"published":2,"calls":[[1,"rb"],[1,"copy"],[1,"broad"]]}
+.cursor/tasks/0030-epic-_-engine-devices/0006-task-_-acceptance/media/0000/implementation/a3-e08.log:E08 B changed settled {"reading":2,"published":3,"calls":[]}
+.cursor/tasks/0030-epic-_-engine-devices/0006-task-_-acceptance/media/0000/implementation/a3-e08.log:E08 ET-09 cancellation {"reading":0,"published":1,"calls":[[0,"X"],[0,"P"],[0,"N"],[0,"Y"],[0,"zReader"],[0,"broad"]]}
+.cursor/tasks/0030-epic-_-engine-devices/0006-task-_-acceptance/media/0000/implementation/a3-e08.log:E08 ET-09 cancellation {"reading":1,"published":2,"calls":[[1,"X"],[1,"P"],[1,"N"],[1,"Y"]]}
+.cursor/tasks/0030-epic-_-engine-devices/0006-task-_-acceptance/media/0000/implementation/a3-e08.log:E08 ET-09 cancellation {"reading":2,"published":3,"calls":[[2,"X"],[2,"P"],[2,"N"],[2,"Y"]]}
+.cursor/tasks/0030-epic-_-engine-devices/0006-task-_-acceptance/media/0000/implementation/a3-e08.log:E08 ET-09 cancellation {"reading":3,"published":4,"calls":[[3,"X"],[3,"P"],[3,"N"],[3,"Y"]]}
+.cursor/tasks/0030-epic-_-engine-devices/0006-task-_-acceptance/media/0000/implementation/a3-e08.log:E08 timed draws [{"tuple":{"seed":"ee0f452b-185d-4101-9a8c-cef1a237df4a","phase":"step","tick":2,"deviceId":"rand","index":0},"u":0.39043447305448353,"candidates":[{"key":245,"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":7}]},{"tuple":{"seed":"ee0f452b-185d-4101-9a8c-cef1a237df4a","phase":"step","tick":5,"deviceId":"rand","index":0},"u":0.6153248862829059,"candidates":[{"key":245,"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":7}]}]
+.cursor/tasks/0030-epic-_-engine-devices/0006-task-_-acceptance/media/0000/implementation/a3-e08.log:PASS A3 E08
+.cursor/tasks/0030-epic-_-engine-devices/0006-task-_-acceptance/media/0000/implementation/a2-decider.log:PASS A2 DC-01..08
+.cursor/tasks/0030-epic-_-engine-devices/0006-task-_-acceptance/media/0000/implementation/e08-counterexamples.log:0 !== 2
+.cursor/tasks/0030-epic-_-engine-devices/0006-task-_-acceptance/media/0000/implementation/e08-counterexamples.log:4 !== 2
+.cursor/tasks/0030-epic-_-engine-devices/0006-task-_-acceptance/media/0000/implementation/a1.log:PASS A1 KC-01..08 KA-01..09 EC-08
+.cursor/tasks/0030-epic-_-engine-devices/0006-task-_-acceptance/media/0000/implementation/a2-random-time.log:V8 native invocation count without a loader hook {"functionName":"drawRandom","ranges":[{"startOffset":691,"endOffset":796,"count":11}],"isBlockCoverage":true}
+.cursor/tasks/0030-epic-_-engine-devices/0006-task-_-acceptance/media/0000/implementation/a2-random-time.log:PASS A2 KT-01..08
+.cursor/tasks/0030-epic-_-engine-devices/0006-task-_-acceptance/media/0000/implementation/a2-selector.log:PASS A2 KS-01..10
+exit 0
+
+$ shasum -a 256 .cursor/tasks/0030-epic-_-engine-devices/0006-task-_-acceptance/media/0000/implementation/{suite.log,architecture.log,registry.log,full.log,executed.tsv,lcov.info,a1-first.log,a1.log,a2-decider.log,a2-selector.log,a2-random-time.log,a3-api.log,a3-e08.log,e08-counterexamples.log}
+e35033d7b8d47613466dd574683844090fdaa57698054541ee6199b1d2fa12ab  .cursor/tasks/0030-epic-_-engine-devices/0006-task-_-acceptance/media/0000/implementation/suite.log
+167b3d2207db551aef945539dd4490a794606cad2141a5e16d95f22c309875b1  .cursor/tasks/0030-epic-_-engine-devices/0006-task-_-acceptance/media/0000/implementation/architecture.log
+24655c299859d2d4ec00d81056f6c90fd76ba3525a137c89424a4b30bf414497  .cursor/tasks/0030-epic-_-engine-devices/0006-task-_-acceptance/media/0000/implementation/registry.log
+97f2701389a133637fb2e04e9518590c8ec140d6e8aafdafe3e765982b66ee55  .cursor/tasks/0030-epic-_-engine-devices/0006-task-_-acceptance/media/0000/implementation/full.log
+013eb28d398a458fe42acfee18d9bd6c5ffe737322ba52daf07e923741165005  .cursor/tasks/0030-epic-_-engine-devices/0006-task-_-acceptance/media/0000/implementation/executed.tsv
+8e79663a919c33e3db58e887e7b3c13f437f1cfd757f11b60814e54385b7dd32  .cursor/tasks/0030-epic-_-engine-devices/0006-task-_-acceptance/media/0000/implementation/lcov.info
+7ffff65faabe8154132ece0af6eff7abc236352845df84c17264bfdb86c52643  .cursor/tasks/0030-epic-_-engine-devices/0006-task-_-acceptance/media/0000/implementation/a1-first.log
+6c0a8f11da4955ed1f460aed4cbaea53af2ab416d816c5de458374dcdcba18fe  .cursor/tasks/0030-epic-_-engine-devices/0006-task-_-acceptance/media/0000/implementation/a1.log
+bf4beec4561d87250148cc81d4bc05b832c11d9ceceee2aa624bbb25e6cc09ae  .cursor/tasks/0030-epic-_-engine-devices/0006-task-_-acceptance/media/0000/implementation/a2-decider.log
+ed4ae4c57590b67c0dbd14af537ae77bad09735f8195db509d19a10edf4e6c22  .cursor/tasks/0030-epic-_-engine-devices/0006-task-_-acceptance/media/0000/implementation/a2-selector.log
+271457876379d1075eec51ae6d87d60d8a5ef2571f5c6ab884c6849c0813b232  .cursor/tasks/0030-epic-_-engine-devices/0006-task-_-acceptance/media/0000/implementation/a2-random-time.log
+328116d8bb27cd5540492092b397c6761ca9961fb4749b06a0d6b3f4b233b783  .cursor/tasks/0030-epic-_-engine-devices/0006-task-_-acceptance/media/0000/implementation/a3-api.log
+f7c45bcce38e211a50e6ecf8235c21240fc00baeeeed35c01e3b32a8db584223  .cursor/tasks/0030-epic-_-engine-devices/0006-task-_-acceptance/media/0000/implementation/a3-e08.log
+e24e1bc2f28bfa363b7927c41b7e7f4346db33220c93143ccd050416d9d992d5  .cursor/tasks/0030-epic-_-engine-devices/0006-task-_-acceptance/media/0000/implementation/e08-counterexamples.log
+exit 0
+
+Сводка ручной приёмки 0030/0006 по одной записи на критерий.
+A1 PASS. Проверены KC-01…08, KA-01…09 и EC-08 через Catalog.open → getEngineData → Engine.createCircuit → createSimulation. 0.5 × 10 даёт 5 на t0. 10 SUB 2 даёт 0 на t0 и 8 на t1. ADD отклонён при сборке. У всех 11 операций есть дополнительные входы. Ошибки шага MUL, DIV, MOD, SHL, SHR, POW и погашенного Each не меняют выходы, вклады, версию и дельту. Исходные данные, ответы и точные проверки приведены в a1.log.
+A2 PASS. Проверены DC-01…08, KS-01…10, KT-01…08 через read, getSignals, getContributions и getDeviceState. Ветви сравнений при A=1,2,3 против 2 дали маски 001,100,010,011,110,101. Для всех девяти режимов Selector есть контрпримеры. При интервале 3 выходы 0,0,3,4,5,6. Время на t1 и t4 равно (5,1,4) и (8,0,4). Результаты, границы отказа и V8 в трёх файлах a2-*.log.
+A3 PASS. Подтверждены четыре типа, две формы Constant, 11 операций Arithmetic, шесть сравнений в Condition и девять режимов Selector. В двух профилях и обоих порядках устройства дали (10,0,0), (10,20,5), (10,20,25). Все типы каналов из Facts приняты по своим профилям. Видны изменённые части при нулевой сумме. На двух входах mul вызван один раз за шаг. Удаление и удвоение отметки обнаружены. Выборки 163, 10, 1 и 252 прошли каждая в своём составе. См. a3-api.log, a3-e08.log, e08-counterexamples.log, executed.tsv и отчёт о совместимости и c8 в report.md.
+ℹ tests 3
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+exit 0

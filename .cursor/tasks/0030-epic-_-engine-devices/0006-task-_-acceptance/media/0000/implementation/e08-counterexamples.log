@@ -1,0 +1,533 @@
+$ docker run --rm --init --user "$(id -u):$(id -g)" --read-only --network none --tmpfs /tmp:rw,mode=1777 --tmpfs /workspace:rw,mode=1777 -e HOME=/tmp -e F_LOGIC_DEV_PACKAGE=/opt/f-logic-dev/package.json -v "$PWD/src:/workspace/src:ro" -v "$PWD/data/signal-catalog/2.1.24:/workspace/data/signal-catalog/2.1.24:ro" -v "$PWD/dev:/workspace/dev:ro" -w /workspace f-logic-dev:1.56.1 timeout --verbose --kill-after=10s 600s node --input-type=module -e 'import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { Catalog } from "./src/catalog/index.js";
+import { registerHooks } from "node:module";
+const mode=process.argv[1];
+assert.ok(["normal","disabled","double"].includes(mode));
+const calls=globalThis.auditCalls=[];
+const draws=globalThis.auditDraws=[];
+const needles=new Map([
+ ["arithmetic.js","export function evaluateArithmetic({ device, left, right, outputKey, calculate }, run) {"],
+ ["decider.js","export function evaluateDecider({ groups, each, whenTrue, whenFalse }, run) {"],
+ ["selector.js","evaluate(plan, run, random) {"],
+ ["random.js","const u = randomUnit(tuple);"]
+]);
+const seen=new Set();
+const hook=registerHooks({
+ load(url,context,nextLoad){
+   const module=nextLoad(url,context);
+   const name=url.split("/").at(-1);
+   if(!needles.has(name)||!url.endsWith("/src/engine/"+name))return module;
+   const code=Buffer.from(module.source).toString("utf8");
+   const signature=needles.get(name);
+   assert.equal(code.split(signature).length,2,name);
+   assert.ok(!seen.has(name));seen.add(name);
+   const mark="globalThis.auditCalls.push([run.tick,arguments[0].device.id]);";
+   const note=name==="random.js"?"globalThis.auditDraws.push(structuredClone({tuple,u,candidates}));":mark.repeat({normal:1,disabled:0,double:2}[mode]);
+   return {...module,source:code.replace(signature,signature+note)};
+ }
+});
+const {Engine}=await import("./src/engine/index.js");
+hook.deregister();
+assert.equal(seen.size,4);
+logHooks();
+function logHooks(){console.log("E08 mode="+mode+" observed modules="+[...seen].join(","))}
+
+function ok(response) {
+  assert.equal(response.ok, true, JSON.stringify(response.error));
+  assert.ok(!("error" in response));
+  return response.value;
+}
+function log(label, value) { console.log(label, JSON.stringify(value)); }
+const catalog = {};
+const data = {};
+for (const profile of ["base","space-age"]) {
+  catalog[profile] = ok(await Catalog.open(profile, async path=>JSON.parse(await readFile(path,"utf8"))));
+  const facts = ok(catalog[profile].getEngineData());
+  assert.equal(facts.profile,profile);
+  assert.equal(facts.version,"2.1.24");
+  data[profile] = facts;
+  log("Catalog.open", [facts.profile,facts.version,facts.signals.length]);
+}
+const base=data.base, space=data["space-age"];
+const channel=(type,name,quality="normal")=>({type,name,quality});
+const [A,B,C,D,X,Y,Z]=[..."ABCDXYZ"].map(s=>channel("virtual","signal-"+s));
+const min=-2147483648, max=2147483647;
+const count=(signal,constant)=>({signal,constant});
+const read=(signal,source=["red"])=>({signal,source});
+const num=constant=>({constant});
+const src=(signals,id="src",network="R")=>({id,type:"constant",input:[],output:[network],enabled:true,signals});
+const calc=(operation,leftOperand=read(A),rightOperand=num(2),outputSignal=B,id="d",input=["R"],output=["O"])=>({
+  id,type:"arithmetic",input,output,operation,leftOperand,rightOperand,outputSignal
+});
+const sel=(operation,fields={},input=["R"],output=["O"],id="d")=>({id,type:"selector",input,output,operation,...fields});
+function def(facts,devices,world) {
+  const ids = new Set(devices.flatMap(d=>[...d.input,...d.output]));
+  const networks = Array.from(ids,id=>({id,color:["G","H","n2"].includes(id)?"green":"red"}));
+  const result={schemeId:"bb34e36a-19bc-49c9-b57f-22f873fe804c",profile:facts.profile,version:facts.version,networks,devices};
+  if(world) result.world=world;
+  return result;
+}
+function build(devices,facts=base,world) {return Engine.createCircuit(def(facts,devices,world),facts)}
+function invalid(label,devices,path,code="invalid-input",facts=base,world) {
+  const result=build(devices,facts,world);
+  assert.equal(result.ok,false,label);
+  assert.ok(!("value" in result));
+  assert.equal(result.error.code,code,label);
+  assert.equal(result.error.path,path,label);
+  log(label,result.error);
+}
+async function start(devices,facts=base,world) {
+  const circuit=ok(build(devices,facts,world));
+  const sim=ok(await circuit.createSimulation());
+  return {sim,devices,circuit,tick:0,version:0};
+}
+async function move(ctx,n=1) {
+  const reply=ok(await ctx.sim.step(n));
+  assert.equal(reply.stop,"done",JSON.stringify(reply.fault));
+  assert.equal(reply.completed,n);
+  assert.equal(reply.tick,ctx.tick+n);
+  assert.ok(reply.version>ctx.version);
+  if(ctx.runId)assert.equal(reply.runId,ctx.runId);
+  ctx.runId=reply.runId; ctx.version=reply.version; ctx.tick=reply.tick;
+}
+function rows(actual,expected) {
+  assert.equal(actual.length,expected.length,JSON.stringify({actual,expected}));
+  for(const item of expected)assert.deepEqual(actual.find(r=>r.signal.type===item.signal.type&&r.signal.name===item.signal.name&&r.signal.quality===item.signal.quality),item);
+}
+function observe(ctx,label,network,id,expected,absent=[]) {
+  const {sim,tick}=ctx;
+  const signals=ok(sim.getSignals(network));
+  const state=ok(sim.getDeviceState(id));
+  assert.equal(state.tick,tick);
+  assert.equal(state.deviceId,id);
+  rows(signals,expected); rows(state.outputs,expected);
+  const samples=[];
+  for(const {signal,constant} of [...expected,...absent.map(s=>count(s,0))]){
+    const value=ok(sim.read(network,signal));
+    const parts=ok(sim.getContributions(network,signal));
+    assert.equal(value,constant,label);
+    assert.deepEqual(parts,constant===0?[]:[{deviceId:id,value:constant}],label);
+    samples.push([signal.name,signal.quality,value,parts]);
+  }
+  log(label,{tick,network,signals,samples});
+}
+function snapshot(ctx,probes) {
+  const {sim,devices,version}=ctx;
+  const networks=[...new Set(devices.flatMap(d=>[...d.input,...d.output]))];
+  return {
+    states:devices.map(d=>ok(sim.getDeviceState(d.id))),
+    outputs:networks.map(n=>[n,ok(sim.getSignals(n)),probes.map(s=>[ok(sim.read(n,s)),ok(sim.getContributions(n,s))])]),
+    changes:ok(sim.getChanges(version)),
+    previous:version?ok(sim.getChanges(version-1)):null,
+  };
+}
+async function stopped(ctx,label,id="d",probes=[A,B,C,D,X,Y,Z]) {
+  const before=structuredClone(snapshot(ctx,probes));
+  const reply=ok(await ctx.sim.step());
+  assert.equal(reply.stop,"error",label); assert.equal(reply.completed,0);
+  assert.equal(reply.tick,ctx.tick); assert.equal(reply.version,ctx.version);
+  assert.equal(reply.fault.code,"unsupported-case"); assert.equal(reply.fault.tick,ctx.tick+1);
+  assert.equal(reply.fault.deviceId,id);
+  const after=snapshot(ctx,probes);
+  assert.deepEqual(after,before,label);
+  log(label,{fault:reply.fault,tick:reply.tick,version:reply.version,states:after.states,delta:after.changes.channels});
+}
+async function runStep(ctx,label,expected){
+  const before=calls.length;
+  const t=ctx.tick;
+  await move(ctx);
+  const actual=calls.slice(before);
+  log("E08 "+label,{reading:t,published:ctx.tick,calls:actual});
+  assert.equal(actual.length,expected.length,label+" real activation count");
+  for(const id of expected)assert.equal(actual.filter(pair=>pair[0]===t&&pair[1]===id).length,1,label+" "+id);
+}
+const dual=await start([
+ calc("SUM",read(X),num(1),X,"x",["R"],["R","G"]),
+ calc("MUL",read(X,["red","green"]),num(2),B,"mul",["R","G"],["H"])
+]);
+assert.equal(calls.length,0);
+await runStep(dual,"dual initial",["x","mul"]);
+observe(dual,"dual","H","mul",[],[B]);
+await runStep(dual,"dual both colors",["x","mul"]);
+observe(dual,"dual","H","mul",[count(B,4)]);
+for(const emit of [false,true]){
+ const list=[
+   src([count(A,5)]),calc("MUL",read(A),num(2),A,"ra",["R"],["oa"]),
+   calc("MUL",read(B),num(3),B,"rb",["R"],["ob"]),sel("COUNT",{signal:Z},["R"],["oc"],"broad"),
+   {id:"copy",type:"decider",input:["R"],output:["od"],conditions:[
+     {leftOperand:read(A),operation:"GT",rightOperand:num(0)}
+   ],whenTrue:[read(B)],whenFalse:[]}
+ ];
+ if(emit)list.push(calc("SUM",num(2),num(2),B,"emit",[],["R"]));
+ const ctx=await start(list);
+ const label=emit?"B changed":"static";
+ await runStep(ctx,label,emit?["ra","rb","broad","copy","emit"]:["ra","rb","broad","copy"]);
+ observe(ctx,label,"oa","ra",[count(A,10)]);
+ observe(ctx,label,"ob","rb",[],[B]);
+ observe(ctx,label,"oc","broad",[count(Z,1)]);
+ observe(ctx,label,"od","copy",[],[B]);
+ await runStep(ctx,label,emit?["rb","broad","copy"]:[]);
+ observe(ctx,label,"oa","ra",[count(A,10)]);
+ observe(ctx,label,"ob","rb",emit?[count(B,12)]:[],emit?[]:[B]);
+ observe(ctx,label,"oc","broad",[count(Z,emit?2:1)]);
+ observe(ctx,label,"od","copy",emit?[count(B,4)]:[],emit?[]:[B]);
+ await runStep(ctx,label+" settled",[]);
+}
+const loop=await start([
+ calc("SUM",read(X),num(1),X,"X",["R"],["R"]),
+ calc("MUL",read(X),num(1),Z,"P",["R"],["G"]),
+ calc("MUL",read(X),num(-1),Z,"N",["R"],["G"]),
+ calc("SUM",read(X),num(-1),Y,"Y",["R"],["H"]),
+ calc("MUL",read(Z,["green"]),num(2),C,"zReader",["G"],["oc"]),
+ sel("COUNT",{signal:A},["G"],["oa"],"broad")
+]);
+for(const [tick,magnitude] of [[1,0],[2,1],[3,2],[4,3]]){
+ const previous=loop.version;
+ await runStep(loop,"ET-09 cancellation",tick===1?["X","P","N","Y","zReader","broad"]:["X","P","N","Y"]);
+ const parts=magnitude?[{deviceId:"P",value:magnitude},{deviceId:"N",value:-magnitude}]:[];
+ assert.equal(ok(loop.sim.read("G",Z)),0);assert.deepEqual(ok(loop.sim.getSignals("G")),[]);
+ assert.deepEqual(ok(loop.sim.getContributions("G",Z)),parts);
+ const delta=ok(loop.sim.getChanges(previous));
+ const row=delta.channels.find(r=>r.networkId==="G");
+ assert.deepEqual(row,magnitude?{networkId:"G",signal:Z,total:0,parts}:undefined);
+ log("ET-09 changes",delta);
+ observe(loop,"cancelled signal","oc","zReader",[],[C]);
+ observe(loop,"cancelled broad","oa","broad",[],[A]);
+}
+const timed=await start([
+ src([count(A,7)]),sel("RANDOM",{interval:3},["R"],["O"],"rand"),
+ sel("TIME",{gameTick:B,dayTick:C,dayLength:D},[],["T"],"clock")
+],base,{origin:5,dayLength:4});
+assert.equal(draws.length,0);
+for(const [t,game,day,value,total] of [[0,5,1,0,0],[1,6,2,0,0],[2,7,3,7,1],[3,8,0,7,1],[4,9,1,7,1],[5,10,2,7,2]]){
+ assert.equal(timed.tick,t);
+ await runStep(timed,"RANDOM hold TIME",["rand","clock"]);
+ observe(timed,"RANDOM","O","rand",value?[count(A,7)]:[],value?[]:[A]);
+ observe(timed,"TIME","T","clock",day?[count(B,game),count(C,day),count(D,4)]:[count(B,game),count(D,4)],day?[]:[C]);
+ assert.equal(draws.length,total);
+}
+for(const [i,t] of [2,5].entries()){
+ const {tuple,u,candidates}=draws[i];
+ assert.deepEqual(tuple,{phase:"step",tick:t,seed:draws[0].tuple.seed,deviceId:"rand",index:0});
+ assert.ok(u>=0&&u<1);assert.equal(candidates.length,1);
+}
+log("E08 timed draws",draws);
+const dualRand=await start([src([count(B,4),count(A,7)]),sel("RANDOM",{interval:1})]);
+for(let t=0;t<4;t++){
+ await runStep(dualRand,"KT-04 ordered choice",["d"]);
+ assert.equal(draws.length,3+t);
+ const {tuple,u,candidates}=draws[2+t];
+ assert.deepEqual(tuple,{phase:"step",tick:t,seed:draws[2].tuple.seed,deviceId:"d",index:0});
+ assert.deepEqual(candidates.map(r=>r.signal),[A,B]);assert.deepEqual(candidates.map(r=>r.constant),[7,4]);
+ assert.ok(u>=0&&u<1);
+ observe(dualRand,"KT-04 u="+u,"O","d",u<0.5?[count(A,7)]:[count(B,4)],u<0.5?[B]:[A]);
+}
+log("E08 ordered draws",draws.slice(2));
+const fail=await start([
+ src([count(B,4),count(A,7)]),sel("RANDOM",{interval:2}),
+ sel("TIME",{dayLength:C},[],["T"],"clock")
+],base,{origin:max,dayLength:1});
+await runStep(fail,"before late fault",["d","clock"]);
+assert.equal(draws.length,6);
+for(let i=0;i<2;i++){
+ const before=calls.length;
+ await stopped(fail,"late TIME fault","clock");
+ assert.deepEqual(calls.slice(before),[[1,"d"],[1,"clock"]]);
+ assert.equal(draws.length,7+i);
+ observe(fail,"late TIME rejection","O","d",[],[A,B]);
+ observe(fail,"committed t1","T","clock",[count(C,1)]);
+}
+assert.deepEqual(draws[6],draws[7]);log("E08 retry",draws.slice(6));
+console.log("PASS A3 E08");' disabled
+E08 mode=disabled observed modules=arithmetic.js,decider.js,selector.js,random.js
+Catalog.open ["base","2.1.24",567]
+Catalog.open ["space-age","2.1.24",693]
+E08 dual initial {"reading":0,"published":1,"calls":[]}
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: dual initial real activation count
+
+0 !== 2
+
+    at runStep (file:///workspace/[eval1]:142:10)
+    at async file:///workspace/[eval1]:150:1 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 0,
+  expected: 2,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.20.0
+exit 1
+
+$ docker run --rm --init --user "$(id -u):$(id -g)" --read-only --network none --tmpfs /tmp:rw,mode=1777 --tmpfs /workspace:rw,mode=1777 -e HOME=/tmp -e F_LOGIC_DEV_PACKAGE=/opt/f-logic-dev/package.json -v "$PWD/src:/workspace/src:ro" -v "$PWD/data/signal-catalog/2.1.24:/workspace/data/signal-catalog/2.1.24:ro" -v "$PWD/dev:/workspace/dev:ro" -w /workspace f-logic-dev:1.56.1 timeout --verbose --kill-after=10s 600s node --input-type=module -e 'import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { Catalog } from "./src/catalog/index.js";
+import { registerHooks } from "node:module";
+const mode=process.argv[1];
+assert.ok(["normal","disabled","double"].includes(mode));
+const calls=globalThis.auditCalls=[];
+const draws=globalThis.auditDraws=[];
+const needles=new Map([
+ ["arithmetic.js","export function evaluateArithmetic({ device, left, right, outputKey, calculate }, run) {"],
+ ["decider.js","export function evaluateDecider({ groups, each, whenTrue, whenFalse }, run) {"],
+ ["selector.js","evaluate(plan, run, random) {"],
+ ["random.js","const u = randomUnit(tuple);"]
+]);
+const seen=new Set();
+const hook=registerHooks({
+ load(url,context,nextLoad){
+   const module=nextLoad(url,context);
+   const name=url.split("/").at(-1);
+   if(!needles.has(name)||!url.endsWith("/src/engine/"+name))return module;
+   const code=Buffer.from(module.source).toString("utf8");
+   const signature=needles.get(name);
+   assert.equal(code.split(signature).length,2,name);
+   assert.ok(!seen.has(name));seen.add(name);
+   const mark="globalThis.auditCalls.push([run.tick,arguments[0].device.id]);";
+   const note=name==="random.js"?"globalThis.auditDraws.push(structuredClone({tuple,u,candidates}));":mark.repeat({normal:1,disabled:0,double:2}[mode]);
+   return {...module,source:code.replace(signature,signature+note)};
+ }
+});
+const {Engine}=await import("./src/engine/index.js");
+hook.deregister();
+assert.equal(seen.size,4);
+logHooks();
+function logHooks(){console.log("E08 mode="+mode+" observed modules="+[...seen].join(","))}
+
+function ok(response) {
+  assert.equal(response.ok, true, JSON.stringify(response.error));
+  assert.ok(!("error" in response));
+  return response.value;
+}
+function log(label, value) { console.log(label, JSON.stringify(value)); }
+const catalog = {};
+const data = {};
+for (const profile of ["base","space-age"]) {
+  catalog[profile] = ok(await Catalog.open(profile, async path=>JSON.parse(await readFile(path,"utf8"))));
+  const facts = ok(catalog[profile].getEngineData());
+  assert.equal(facts.profile,profile);
+  assert.equal(facts.version,"2.1.24");
+  data[profile] = facts;
+  log("Catalog.open", [facts.profile,facts.version,facts.signals.length]);
+}
+const base=data.base, space=data["space-age"];
+const channel=(type,name,quality="normal")=>({type,name,quality});
+const [A,B,C,D,X,Y,Z]=[..."ABCDXYZ"].map(s=>channel("virtual","signal-"+s));
+const min=-2147483648, max=2147483647;
+const count=(signal,constant)=>({signal,constant});
+const read=(signal,source=["red"])=>({signal,source});
+const num=constant=>({constant});
+const src=(signals,id="src",network="R")=>({id,type:"constant",input:[],output:[network],enabled:true,signals});
+const calc=(operation,leftOperand=read(A),rightOperand=num(2),outputSignal=B,id="d",input=["R"],output=["O"])=>({
+  id,type:"arithmetic",input,output,operation,leftOperand,rightOperand,outputSignal
+});
+const sel=(operation,fields={},input=["R"],output=["O"],id="d")=>({id,type:"selector",input,output,operation,...fields});
+function def(facts,devices,world) {
+  const ids = new Set(devices.flatMap(d=>[...d.input,...d.output]));
+  const networks = Array.from(ids,id=>({id,color:["G","H","n2"].includes(id)?"green":"red"}));
+  const result={schemeId:"bb34e36a-19bc-49c9-b57f-22f873fe804c",profile:facts.profile,version:facts.version,networks,devices};
+  if(world) result.world=world;
+  return result;
+}
+function build(devices,facts=base,world) {return Engine.createCircuit(def(facts,devices,world),facts)}
+function invalid(label,devices,path,code="invalid-input",facts=base,world) {
+  const result=build(devices,facts,world);
+  assert.equal(result.ok,false,label);
+  assert.ok(!("value" in result));
+  assert.equal(result.error.code,code,label);
+  assert.equal(result.error.path,path,label);
+  log(label,result.error);
+}
+async function start(devices,facts=base,world) {
+  const circuit=ok(build(devices,facts,world));
+  const sim=ok(await circuit.createSimulation());
+  return {sim,devices,circuit,tick:0,version:0};
+}
+async function move(ctx,n=1) {
+  const reply=ok(await ctx.sim.step(n));
+  assert.equal(reply.stop,"done",JSON.stringify(reply.fault));
+  assert.equal(reply.completed,n);
+  assert.equal(reply.tick,ctx.tick+n);
+  assert.ok(reply.version>ctx.version);
+  if(ctx.runId)assert.equal(reply.runId,ctx.runId);
+  ctx.runId=reply.runId; ctx.version=reply.version; ctx.tick=reply.tick;
+}
+function rows(actual,expected) {
+  assert.equal(actual.length,expected.length,JSON.stringify({actual,expected}));
+  for(const item of expected)assert.deepEqual(actual.find(r=>r.signal.type===item.signal.type&&r.signal.name===item.signal.name&&r.signal.quality===item.signal.quality),item);
+}
+function observe(ctx,label,network,id,expected,absent=[]) {
+  const {sim,tick}=ctx;
+  const signals=ok(sim.getSignals(network));
+  const state=ok(sim.getDeviceState(id));
+  assert.equal(state.tick,tick);
+  assert.equal(state.deviceId,id);
+  rows(signals,expected); rows(state.outputs,expected);
+  const samples=[];
+  for(const {signal,constant} of [...expected,...absent.map(s=>count(s,0))]){
+    const value=ok(sim.read(network,signal));
+    const parts=ok(sim.getContributions(network,signal));
+    assert.equal(value,constant,label);
+    assert.deepEqual(parts,constant===0?[]:[{deviceId:id,value:constant}],label);
+    samples.push([signal.name,signal.quality,value,parts]);
+  }
+  log(label,{tick,network,signals,samples});
+}
+function snapshot(ctx,probes) {
+  const {sim,devices,version}=ctx;
+  const networks=[...new Set(devices.flatMap(d=>[...d.input,...d.output]))];
+  return {
+    states:devices.map(d=>ok(sim.getDeviceState(d.id))),
+    outputs:networks.map(n=>[n,ok(sim.getSignals(n)),probes.map(s=>[ok(sim.read(n,s)),ok(sim.getContributions(n,s))])]),
+    changes:ok(sim.getChanges(version)),
+    previous:version?ok(sim.getChanges(version-1)):null,
+  };
+}
+async function stopped(ctx,label,id="d",probes=[A,B,C,D,X,Y,Z]) {
+  const before=structuredClone(snapshot(ctx,probes));
+  const reply=ok(await ctx.sim.step());
+  assert.equal(reply.stop,"error",label); assert.equal(reply.completed,0);
+  assert.equal(reply.tick,ctx.tick); assert.equal(reply.version,ctx.version);
+  assert.equal(reply.fault.code,"unsupported-case"); assert.equal(reply.fault.tick,ctx.tick+1);
+  assert.equal(reply.fault.deviceId,id);
+  const after=snapshot(ctx,probes);
+  assert.deepEqual(after,before,label);
+  log(label,{fault:reply.fault,tick:reply.tick,version:reply.version,states:after.states,delta:after.changes.channels});
+}
+async function runStep(ctx,label,expected){
+  const before=calls.length;
+  const t=ctx.tick;
+  await move(ctx);
+  const actual=calls.slice(before);
+  log("E08 "+label,{reading:t,published:ctx.tick,calls:actual});
+  assert.equal(actual.length,expected.length,label+" real activation count");
+  for(const id of expected)assert.equal(actual.filter(pair=>pair[0]===t&&pair[1]===id).length,1,label+" "+id);
+}
+const dual=await start([
+ calc("SUM",read(X),num(1),X,"x",["R"],["R","G"]),
+ calc("MUL",read(X,["red","green"]),num(2),B,"mul",["R","G"],["H"])
+]);
+assert.equal(calls.length,0);
+await runStep(dual,"dual initial",["x","mul"]);
+observe(dual,"dual","H","mul",[],[B]);
+await runStep(dual,"dual both colors",["x","mul"]);
+observe(dual,"dual","H","mul",[count(B,4)]);
+for(const emit of [false,true]){
+ const list=[
+   src([count(A,5)]),calc("MUL",read(A),num(2),A,"ra",["R"],["oa"]),
+   calc("MUL",read(B),num(3),B,"rb",["R"],["ob"]),sel("COUNT",{signal:Z},["R"],["oc"],"broad"),
+   {id:"copy",type:"decider",input:["R"],output:["od"],conditions:[
+     {leftOperand:read(A),operation:"GT",rightOperand:num(0)}
+   ],whenTrue:[read(B)],whenFalse:[]}
+ ];
+ if(emit)list.push(calc("SUM",num(2),num(2),B,"emit",[],["R"]));
+ const ctx=await start(list);
+ const label=emit?"B changed":"static";
+ await runStep(ctx,label,emit?["ra","rb","broad","copy","emit"]:["ra","rb","broad","copy"]);
+ observe(ctx,label,"oa","ra",[count(A,10)]);
+ observe(ctx,label,"ob","rb",[],[B]);
+ observe(ctx,label,"oc","broad",[count(Z,1)]);
+ observe(ctx,label,"od","copy",[],[B]);
+ await runStep(ctx,label,emit?["rb","broad","copy"]:[]);
+ observe(ctx,label,"oa","ra",[count(A,10)]);
+ observe(ctx,label,"ob","rb",emit?[count(B,12)]:[],emit?[]:[B]);
+ observe(ctx,label,"oc","broad",[count(Z,emit?2:1)]);
+ observe(ctx,label,"od","copy",emit?[count(B,4)]:[],emit?[]:[B]);
+ await runStep(ctx,label+" settled",[]);
+}
+const loop=await start([
+ calc("SUM",read(X),num(1),X,"X",["R"],["R"]),
+ calc("MUL",read(X),num(1),Z,"P",["R"],["G"]),
+ calc("MUL",read(X),num(-1),Z,"N",["R"],["G"]),
+ calc("SUM",read(X),num(-1),Y,"Y",["R"],["H"]),
+ calc("MUL",read(Z,["green"]),num(2),C,"zReader",["G"],["oc"]),
+ sel("COUNT",{signal:A},["G"],["oa"],"broad")
+]);
+for(const [tick,magnitude] of [[1,0],[2,1],[3,2],[4,3]]){
+ const previous=loop.version;
+ await runStep(loop,"ET-09 cancellation",tick===1?["X","P","N","Y","zReader","broad"]:["X","P","N","Y"]);
+ const parts=magnitude?[{deviceId:"P",value:magnitude},{deviceId:"N",value:-magnitude}]:[];
+ assert.equal(ok(loop.sim.read("G",Z)),0);assert.deepEqual(ok(loop.sim.getSignals("G")),[]);
+ assert.deepEqual(ok(loop.sim.getContributions("G",Z)),parts);
+ const delta=ok(loop.sim.getChanges(previous));
+ const row=delta.channels.find(r=>r.networkId==="G");
+ assert.deepEqual(row,magnitude?{networkId:"G",signal:Z,total:0,parts}:undefined);
+ log("ET-09 changes",delta);
+ observe(loop,"cancelled signal","oc","zReader",[],[C]);
+ observe(loop,"cancelled broad","oa","broad",[],[A]);
+}
+const timed=await start([
+ src([count(A,7)]),sel("RANDOM",{interval:3},["R"],["O"],"rand"),
+ sel("TIME",{gameTick:B,dayTick:C,dayLength:D},[],["T"],"clock")
+],base,{origin:5,dayLength:4});
+assert.equal(draws.length,0);
+for(const [t,game,day,value,total] of [[0,5,1,0,0],[1,6,2,0,0],[2,7,3,7,1],[3,8,0,7,1],[4,9,1,7,1],[5,10,2,7,2]]){
+ assert.equal(timed.tick,t);
+ await runStep(timed,"RANDOM hold TIME",["rand","clock"]);
+ observe(timed,"RANDOM","O","rand",value?[count(A,7)]:[],value?[]:[A]);
+ observe(timed,"TIME","T","clock",day?[count(B,game),count(C,day),count(D,4)]:[count(B,game),count(D,4)],day?[]:[C]);
+ assert.equal(draws.length,total);
+}
+for(const [i,t] of [2,5].entries()){
+ const {tuple,u,candidates}=draws[i];
+ assert.deepEqual(tuple,{phase:"step",tick:t,seed:draws[0].tuple.seed,deviceId:"rand",index:0});
+ assert.ok(u>=0&&u<1);assert.equal(candidates.length,1);
+}
+log("E08 timed draws",draws);
+const dualRand=await start([src([count(B,4),count(A,7)]),sel("RANDOM",{interval:1})]);
+for(let t=0;t<4;t++){
+ await runStep(dualRand,"KT-04 ordered choice",["d"]);
+ assert.equal(draws.length,3+t);
+ const {tuple,u,candidates}=draws[2+t];
+ assert.deepEqual(tuple,{phase:"step",tick:t,seed:draws[2].tuple.seed,deviceId:"d",index:0});
+ assert.deepEqual(candidates.map(r=>r.signal),[A,B]);assert.deepEqual(candidates.map(r=>r.constant),[7,4]);
+ assert.ok(u>=0&&u<1);
+ observe(dualRand,"KT-04 u="+u,"O","d",u<0.5?[count(A,7)]:[count(B,4)],u<0.5?[B]:[A]);
+}
+log("E08 ordered draws",draws.slice(2));
+const fail=await start([
+ src([count(B,4),count(A,7)]),sel("RANDOM",{interval:2}),
+ sel("TIME",{dayLength:C},[],["T"],"clock")
+],base,{origin:max,dayLength:1});
+await runStep(fail,"before late fault",["d","clock"]);
+assert.equal(draws.length,6);
+for(let i=0;i<2;i++){
+ const before=calls.length;
+ await stopped(fail,"late TIME fault","clock");
+ assert.deepEqual(calls.slice(before),[[1,"d"],[1,"clock"]]);
+ assert.equal(draws.length,7+i);
+ observe(fail,"late TIME rejection","O","d",[],[A,B]);
+ observe(fail,"committed t1","T","clock",[count(C,1)]);
+}
+assert.deepEqual(draws[6],draws[7]);log("E08 retry",draws.slice(6));
+console.log("PASS A3 E08");' double
+E08 mode=double observed modules=arithmetic.js,decider.js,selector.js,random.js
+Catalog.open ["base","2.1.24",567]
+Catalog.open ["space-age","2.1.24",693]
+E08 dual initial {"reading":0,"published":1,"calls":[[0,"x"],[0,"x"],[0,"mul"],[0,"mul"]]}
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: dual initial real activation count
+
+4 !== 2
+
+    at runStep (file:///workspace/[eval1]:142:10)
+    at async file:///workspace/[eval1]:150:1 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 4,
+  expected: 2,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.20.0
+exit 1

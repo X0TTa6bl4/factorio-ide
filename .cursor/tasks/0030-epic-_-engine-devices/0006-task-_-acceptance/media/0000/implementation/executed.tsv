@@ -1,0 +1,427 @@
+selection	file	title	status
+suite	test/contract/catalog/search.test.mjs	CS-00	pass
+suite	test/contract/catalog/search.test.mjs	CS-01	pass
+suite	test/contract/catalog/search.test.mjs	CS-02	pass
+suite	test/contract/catalog/search.test.mjs	CS-03	pass
+suite	test/contract/catalog/search.test.mjs	CS-04	pass
+suite	test/contract/catalog/search.test.mjs	CS-05	pass
+suite	test/contract/catalog/search.test.mjs	CS-06	pass
+suite	test/contract/catalog/search.test.mjs	CS-07	pass
+suite	test/contract/catalog/search.test.mjs	CS-08	pass
+suite	test/contract/catalog/search.test.mjs	CS-09	pass
+suite	test/contract/catalog/search.test.mjs	CS-10	pass
+suite	test/contract/engine/arithmetic.test.mjs	KA-00	pass
+suite	test/contract/engine/arithmetic.test.mjs	KA-01	pass
+suite	test/contract/engine/arithmetic.test.mjs	KA-02	pass
+suite	test/contract/engine/arithmetic.test.mjs	KA-03	pass
+suite	test/contract/engine/arithmetic.test.mjs	KA-04	pass
+suite	test/contract/engine/arithmetic.test.mjs	KA-05	pass
+suite	test/contract/engine/arithmetic.test.mjs	KA-06	pass
+suite	test/contract/engine/arithmetic.test.mjs	KA-07	pass
+suite	test/contract/engine/arithmetic.test.mjs	KA-08	pass
+suite	test/contract/engine/arithmetic.test.mjs	KA-09	pass
+suite	test/contract/engine/constant.test.mjs	KC-00	pass
+suite	test/contract/engine/constant.test.mjs	KC-01	pass
+suite	test/contract/engine/constant.test.mjs	KC-02	pass
+suite	test/contract/engine/constant.test.mjs	KC-03	pass
+suite	test/contract/engine/constant.test.mjs	KC-04	pass
+suite	test/contract/engine/constant.test.mjs	KC-05	pass
+suite	test/contract/engine/constant.test.mjs	KC-06	pass
+suite	test/contract/engine/constant.test.mjs	KC-07	pass
+suite	test/contract/engine/constant.test.mjs	KC-08	pass
+suite	test/contract/engine/decider.test.mjs	DC-00	pass
+suite	test/contract/engine/decider.test.mjs	DC-01	pass
+suite	test/contract/engine/decider.test.mjs	DC-02	pass
+suite	test/contract/engine/decider.test.mjs	DC-03	pass
+suite	test/contract/engine/decider.test.mjs	DC-04	pass
+suite	test/contract/engine/decider.test.mjs	DC-05	pass
+suite	test/contract/engine/decider.test.mjs	DC-06	pass
+suite	test/contract/engine/decider.test.mjs	DC-07	pass
+suite	test/contract/engine/decider.test.mjs	DC-08	pass
+suite	test/contract/engine/random-time.test.mjs	KT-00	pass
+suite	test/contract/engine/random-time.test.mjs	KT-01	pass
+suite	test/contract/engine/random-time.test.mjs	KT-02	pass
+suite	test/contract/engine/random-time.test.mjs	KT-03	pass
+suite	test/contract/engine/random-time.test.mjs	KT-04	pass
+suite	test/contract/engine/random-time.test.mjs	KT-05	pass
+suite	test/contract/engine/random-time.test.mjs	KT-06	pass
+suite	test/contract/engine/random-time.test.mjs	KT-07	pass
+suite	test/contract/engine/random-time.test.mjs	KT-08	pass
+suite	test/contract/engine/selector.test.mjs	KS-00	pass
+suite	test/contract/engine/selector.test.mjs	KS-01	pass
+suite	test/contract/engine/selector.test.mjs	KS-02	pass
+suite	test/contract/engine/selector.test.mjs	KS-03	pass
+suite	test/contract/engine/selector.test.mjs	KS-04	pass
+suite	test/contract/engine/selector.test.mjs	KS-05	pass
+suite	test/contract/engine/selector.test.mjs	KS-06	pass
+suite	test/contract/engine/selector.test.mjs	KS-07	pass
+suite	test/contract/engine/selector.test.mjs	KS-08	pass
+suite	test/contract/engine/selector.test.mjs	KS-09	pass
+suite	test/contract/engine/selector.test.mjs	KS-10	pass
+suite	test/contract/engine/simulation.test.mjs	ET-00	pass
+suite	test/contract/engine/simulation.test.mjs	ET-01	pass
+suite	test/contract/engine/simulation.test.mjs	ET-02	pass
+suite	test/contract/engine/simulation.test.mjs	ET-03	pass
+suite	test/contract/engine/simulation.test.mjs	ET-04	pass
+suite	test/contract/engine/simulation.test.mjs	ET-05	pass
+suite	test/contract/engine/simulation.test.mjs	ET-06	pass
+suite	test/contract/engine/simulation.test.mjs	ET-07	pass
+suite	test/contract/engine/simulation.test.mjs	ET-08	pass
+suite	test/contract/engine/simulation.test.mjs	ET-09	pass
+suite	test/contract/engine/simulation.test.mjs	ET-10	pass
+suite	test/contract/engine/simulation.test.mjs	ET-11	pass
+suite	test/contract/engine/simulation.test.mjs	ET-12	pass
+suite	test/module/catalog/channels.test.mjs	CC-00	pass
+suite	test/module/catalog/channels.test.mjs	CC-01	pass
+suite	test/module/catalog/channels.test.mjs	CC-02	pass
+suite	test/module/catalog/channels.test.mjs	CC-03	pass
+suite	test/module/catalog/channels.test.mjs	CC-04	pass
+suite	test/module/catalog/channels.test.mjs	CC-05	pass
+suite	test/module/catalog/channels.test.mjs	CC-06	pass
+suite	test/module/catalog/channels.test.mjs	CC-07	pass
+suite	test/module/catalog/channels.test.mjs	CC-08	pass
+suite	test/module/catalog/profile.test.mjs	CP-00	pass
+suite	test/module/catalog/profile.test.mjs	CP-01	pass
+suite	test/module/catalog/profile.test.mjs	CP-02	pass
+suite	test/module/catalog/profile.test.mjs	CP-03	pass
+suite	test/module/catalog/profile.test.mjs	CP-04	pass
+suite	test/module/catalog/profile.test.mjs	CP-05	pass
+suite	test/module/catalog/profile.test.mjs	CP-06	pass
+suite	test/module/catalog/profile.test.mjs	CP-07	pass
+suite	test/module/catalog/profile.test.mjs	CP-08	pass
+suite	test/module/catalog/profile.test.mjs	CP-09	pass
+suite	test/module/catalog/profile.test.mjs	CP-10	pass
+suite	test/module/engine/circuit.test.mjs	EC-00	pass
+suite	test/module/engine/circuit.test.mjs	EC-01	pass
+suite	test/module/engine/circuit.test.mjs	EC-02	pass
+suite	test/module/engine/circuit.test.mjs	EC-03	pass
+suite	test/module/engine/circuit.test.mjs	EC-04	pass
+suite	test/module/engine/circuit.test.mjs	EC-05	pass
+suite	test/module/engine/circuit.test.mjs	EC-06	pass
+suite	test/module/engine/circuit.test.mjs	EC-07	pass
+suite	test/module/engine/circuit.test.mjs	EC-08	pass
+suite	test/module/engine/circuit.test.mjs	EC-09	pass
+suite	test/module/engine/circuit.test.mjs	EC-10	pass
+suite	test/module/engine/circuit.test.mjs	EC-11	pass
+suite	test/module/engine/circuit.test.mjs	EC-12	pass
+suite	test/module/engine/networks.test.mjs	EN-00	pass
+suite	test/module/engine/networks.test.mjs	EN-01	pass
+suite	test/module/engine/networks.test.mjs	EN-02	pass
+suite	test/module/engine/networks.test.mjs	EN-03	pass
+suite	test/module/engine/networks.test.mjs	EN-04	pass
+suite	test/module/engine/networks.test.mjs	EN-05	pass
+suite	test/module/engine/networks.test.mjs	EN-06	pass
+suite	test/module/engine/networks.test.mjs	EN-07	pass
+suite	test/module/engine/networks.test.mjs	EN-08	pass
+suite	test/module/engine/networks.test.mjs	EN-09	pass
+suite	test/unit/signal-catalog/chooser-review.test.mjs	сверка: удаление публичного пути сохраняет сырую запись, добавление не выдумывает группу	pass
+suite	test/unit/signal-catalog/chooser-review.test.mjs	сверка не теряет вложенные пути рецептов бочек	pass
+suite	test/unit/signal-catalog/chooser-review.test.mjs	сверка отвергает чужую версию, неполные вкладки, дубли и неизвестные ключи	pass
+suite	test/unit/signal-catalog/chooser-review.test.mjs	CLI принимает явную сверку и отвергает повтор/пропущенное значение	pass
+suite	test/unit/signal-catalog/chooser-review.test.mjs	пользовательский экспорт: 693 игровых ключа, 185 удалений, 5 добавлений, десять групп	pass
+suite	test/unit/signal-catalog/contract.test.mjs	CAT-02 CAT-05 CAT-08 обычный предмет, подпись и подтип	pass
+suite	test/unit/signal-catalog/contract.test.mjs	CAT-03 CAT-06 коллизия не сливает типы и не добавляет суффикс	pass
+suite	test/unit/signal-catalog/contract.test.mjs	CAT-04 служебное имя остаётся строкой без пути	pass
+suite	test/unit/signal-catalog/contract.test.mjs	CAT-03 CAT-04 перенос размера не затирает существующий путь	pass
+suite	test/unit/signal-catalog/contract.test.mjs	CAT-09 мета, качество и параметр не становятся обычным каналом	pass
+suite	test/unit/signal-catalog/contract.test.mjs	CAT-10 отсутствующая группа учитывается и не становится Unsorted	pass
+suite	test/unit/signal-catalog/contract.test.mjs	CAT-11 порядок входа и пустой order не меняют путь	pass
+suite	test/unit/signal-catalog/contract.test.mjs	CAT-12 CAT-13 сложная подпись не становится выдуманным переводом	pass
+suite	test/unit/signal-catalog/contract.test.mjs	CAT-14 качество сигнала не размножает строки	pass
+suite	test/unit/signal-catalog/contract.test.mjs	CAT-15 отсутствующее hide_from_signal_gui не становится false	pass
+suite	test/unit/signal-catalog/contract.test.mjs	CAT-16 CAT-17 скрытая запись и отсутствующая иконка остаются в учёте	pass
+suite	test/unit/signal-catalog/contract.test.mjs	совпадение иконки рецепта смотрит только item, fluid и virtual	pass
+suite	test/unit/signal-catalog/contract.test.mjs	скрытый предмет не скрывает recipe-сигнал с той же иконкой	pass
+suite	test/unit/signal-catalog/contract.test.mjs	рецепт наследует subgroup/order главного продукта, сохраняя явные настройки	pass
+suite	test/unit/signal-catalog/contract.test.mjs	разные разделы одного имени не конфликтуют, мета не требует подгруппы	pass
+suite	test/unit/signal-catalog/contract.test.mjs	покрытие, diff профилей и версий объясняют потери	pass
+suite	test/unit/signal-catalog/contract.test.mjs	CAT-25 CAT-26 вложенные бочки не дублируют плоский рецепт	pass
+suite	test/unit/signal-catalog/contract.test.mjs	CAT-27 CAT-28 предмет улья и пары астероида	pass
+suite	test/unit/signal-catalog/contract.test.mjs	CAT-20 индекс читает путь любой глубины	pass
+suite	test/unit/signal-catalog/contract.test.mjs	ключ иконки сохраняет порядок слоёв и не зависит от порядка полей	pass
+suite	test/unit/signal-catalog/errors.test.mjs	CAT-23 схема записи и групп отвергает повреждённый вход	pass
+suite	test/unit/signal-catalog/errors.test.mjs	служебные сигналы сверяются с отдельным списком	pass
+suite	test/unit/signal-catalog/errors.test.mjs	пустой корректный профиль даёт ноль строк	pass
+suite	test/unit/signal-catalog/errors.test.mjs	загрузчик отвергает пропуски, порчу и чужой тип	pass
+suite	test/unit/signal-catalog/errors.test.mjs	CAT-23 публикация не затирает прежний результат при ошибке	pass
+suite	test/unit/signal-catalog/errors.test.mjs	пустое ревью и неполный manifest не подставляют факты	pass
+suite	test/unit/signal-catalog/format.test.mjs	канонический JSON не зависит от порядка ключей и локали сравнения	pass
+suite	test/unit/signal-catalog/format.test.mjs	CAT-02 CAT-04 имя из prototype.name без перевода и без сокращения	pass
+suite	test/unit/signal-catalog/format.test.mjs	CAT-04 ведущий цифровой блок переносится целиком, остальные цифры сохраняются	pass
+suite	test/unit/signal-catalog/runtime-evidence.test.mjs	runtime-свидетельство: версия, архив, файлы и исходники probe зафиксированы	pass
+suite	test/unit/signal-catalog/runtime-evidence.test.mjs	runtime 2.1.24 base: исходное множество и официальный профиль совпадают	pass
+suite	test/unit/signal-catalog/runtime-evidence.test.mjs	runtime 2.1.24 base: видимость обычных рецептов, включая rocket-part	pass
+suite	test/unit/signal-catalog/runtime-evidence.test.mjs	runtime 2.1.24 space-age: исходное множество и официальный профиль совпадают	pass
+suite	test/unit/signal-catalog/runtime-evidence.test.mjs	runtime 2.1.24 space-age: видимость обычных рецептов, включая rocket-part	pass
+suite	test/unit/signal-catalog/runtime-evidence.test.mjs	runtime 2.1.24: четыре asteroid-chunk скрыты из меню и имеют предметный alias	pass
+suite	test/unit/signal-catalog/runtime-evidence.test.mjs	runtime: выбор сущности на карте не равен выбору сигнала в chooser	pass
+suite	test/unit/signal-catalog/snapshot.test.mjs	CAT-01 CAT-24 каждый исходный ID учтён один раз	pass
+suite	test/unit/signal-catalog/snapshot.test.mjs	CAT-02 CAT-06 CAT-09 контрольные имена и разные типы wooden-chest	pass
+suite	test/unit/signal-catalog/snapshot.test.mjs	CAT-03 CAT-07 CAT-20 CAT-21 пути однозначны, профили не склеены	pass
+suite	test/unit/signal-catalog/snapshot.test.mjs	CAT-12 CAT-13 CAT-14 CAT-16 CAT-17 подписи, качество и иконки не подменены	pass
+suite	test/unit/signal-catalog/snapshot.test.mjs	CAT-25 CAT-26 CAT-27 CAT-28 бочки, улей, астероиды и биолаборатория	pass
+suite	test/unit/signal-catalog/snapshot.test.mjs	CAT-18 CAT-19 CAT-22 происхождение, перестановка входов и baseline	pass
+suite	test/unit/signal-catalog/snapshot.test.mjs	готовые файлы и CLI совпадают с этой сборкой	pass
+architecture	test/unit/architecture.test.mjs	продуктовый архитектурный граф отсутствует — NOT_APPLICABLE	pass
+architecture	test/unit/architecture.test.mjs	ARC-01.02 — Widget→Workspace, транзитивный реэкспорт, запрещённый и разрешённый import()	pass
+architecture	test/unit/architecture.test.mjs	TC-07 — продуктовый граф без политики V2 даёт FAIL	pass
+architecture	test/unit/architecture.test.mjs	TC-08 — снятый режим pilot даёт отказ без чтения удалённых страниц	pass
+architecture	test/unit/architecture.test.mjs	TC-09 — overlayFiles обнаруживает запрещённую зависимость в корректном образце	pass
+architecture	test/unit/architecture.test.mjs	ARC-01.03 — цикл импортов на изолированном образце	pass
+architecture	test/unit/architecture.test.mjs	CA-01	pass
+architecture	test/unit/architecture.test.mjs	CA-02	pass
+architecture	test/unit/architecture.test.mjs	CA-03	pass
+architecture	test/unit/architecture.test.mjs	CA-04	pass
+registry	test/integration/runner-acceptance.test.mjs	RUN-F4 — полный набор без фикстур	pass
+full	test/browser/smoke.test.mjs	headless Chromium исполняет ES-модуль и открывает статическую библиотеку	pass
+full	test/contract/catalog/search.test.mjs	CS-00	pass
+full	test/contract/catalog/search.test.mjs	CS-01	pass
+full	test/contract/catalog/search.test.mjs	CS-02	pass
+full	test/contract/catalog/search.test.mjs	CS-03	pass
+full	test/contract/catalog/search.test.mjs	CS-04	pass
+full	test/contract/catalog/search.test.mjs	CS-05	pass
+full	test/contract/catalog/search.test.mjs	CS-06	pass
+full	test/contract/catalog/search.test.mjs	CS-07	pass
+full	test/contract/catalog/search.test.mjs	CS-08	pass
+full	test/contract/catalog/search.test.mjs	CS-09	pass
+full	test/contract/catalog/search.test.mjs	CS-10	pass
+full	test/contract/engine/arithmetic.test.mjs	KA-00	pass
+full	test/contract/engine/arithmetic.test.mjs	KA-01	pass
+full	test/contract/engine/arithmetic.test.mjs	KA-02	pass
+full	test/contract/engine/arithmetic.test.mjs	KA-03	pass
+full	test/contract/engine/arithmetic.test.mjs	KA-04	pass
+full	test/contract/engine/arithmetic.test.mjs	KA-05	pass
+full	test/contract/engine/arithmetic.test.mjs	KA-06	pass
+full	test/contract/engine/arithmetic.test.mjs	KA-07	pass
+full	test/contract/engine/arithmetic.test.mjs	KA-08	pass
+full	test/contract/engine/arithmetic.test.mjs	KA-09	pass
+full	test/contract/engine/constant.test.mjs	KC-00	pass
+full	test/contract/engine/constant.test.mjs	KC-01	pass
+full	test/contract/engine/constant.test.mjs	KC-02	pass
+full	test/contract/engine/constant.test.mjs	KC-03	pass
+full	test/contract/engine/constant.test.mjs	KC-04	pass
+full	test/contract/engine/constant.test.mjs	KC-05	pass
+full	test/contract/engine/constant.test.mjs	KC-06	pass
+full	test/contract/engine/constant.test.mjs	KC-07	pass
+full	test/contract/engine/constant.test.mjs	KC-08	pass
+full	test/contract/engine/decider.test.mjs	DC-00	pass
+full	test/contract/engine/decider.test.mjs	DC-01	pass
+full	test/contract/engine/decider.test.mjs	DC-02	pass
+full	test/contract/engine/decider.test.mjs	DC-03	pass
+full	test/contract/engine/decider.test.mjs	DC-04	pass
+full	test/contract/engine/decider.test.mjs	DC-05	pass
+full	test/contract/engine/decider.test.mjs	DC-06	pass
+full	test/contract/engine/decider.test.mjs	DC-07	pass
+full	test/contract/engine/decider.test.mjs	DC-08	pass
+full	test/contract/engine/random-time.test.mjs	KT-00	pass
+full	test/contract/engine/random-time.test.mjs	KT-01	pass
+full	test/contract/engine/random-time.test.mjs	KT-02	pass
+full	test/contract/engine/random-time.test.mjs	KT-03	pass
+full	test/contract/engine/random-time.test.mjs	KT-04	pass
+full	test/contract/engine/random-time.test.mjs	KT-05	pass
+full	test/contract/engine/random-time.test.mjs	KT-06	pass
+full	test/contract/engine/random-time.test.mjs	KT-07	pass
+full	test/contract/engine/random-time.test.mjs	KT-08	pass
+full	test/contract/engine/selector.test.mjs	KS-00	pass
+full	test/contract/engine/selector.test.mjs	KS-01	pass
+full	test/contract/engine/selector.test.mjs	KS-02	pass
+full	test/contract/engine/selector.test.mjs	KS-03	pass
+full	test/contract/engine/selector.test.mjs	KS-04	pass
+full	test/contract/engine/selector.test.mjs	KS-05	pass
+full	test/contract/engine/selector.test.mjs	KS-06	pass
+full	test/contract/engine/selector.test.mjs	KS-07	pass
+full	test/contract/engine/selector.test.mjs	KS-08	pass
+full	test/contract/engine/selector.test.mjs	KS-09	pass
+full	test/contract/engine/selector.test.mjs	KS-10	pass
+full	test/contract/engine/simulation.test.mjs	ET-00	pass
+full	test/contract/engine/simulation.test.mjs	ET-01	pass
+full	test/contract/engine/simulation.test.mjs	ET-02	pass
+full	test/contract/engine/simulation.test.mjs	ET-03	pass
+full	test/contract/engine/simulation.test.mjs	ET-04	pass
+full	test/contract/engine/simulation.test.mjs	ET-05	pass
+full	test/contract/engine/simulation.test.mjs	ET-06	pass
+full	test/contract/engine/simulation.test.mjs	ET-07	pass
+full	test/contract/engine/simulation.test.mjs	ET-08	pass
+full	test/contract/engine/simulation.test.mjs	ET-09	pass
+full	test/contract/engine/simulation.test.mjs	ET-10	pass
+full	test/contract/engine/simulation.test.mjs	ET-11	pass
+full	test/contract/engine/simulation.test.mjs	ET-12	pass
+full	test/integration/runner-acceptance.test.mjs	RUN-05.01 — сверить реестр 0001 с --list и журналами наборов	pass
+full	test/integration/runner-acceptance.test.mjs	RUN-05.02 — c8, структура UI и снимок media без вложенного test:full	pass
+full	test/integration/runner-acceptance.test.mjs	RUN-F4 — полный набор без фикстур	pass
+full	test/integration/runner-acceptance.test.mjs	RUN-F7 — отсутствующий и пустой E2E	pass
+full	test/integration/runner-acceptance.test.mjs	RUN-F8 — первый E2E попадает в полный запуск	pass
+full	test/integration/runner-acceptance.test.mjs	RUN-F9 — ошибка обхода не скрывается	pass
+full	test/integration/runner-browser.test.mjs	RUN-04.01 — fast и ключ storage, затем чистый контекст на динамическом порту	pass
+full	test/integration/runner-browser.test.mjs	RUN-04.02 — прерывание после запуска браузера, следующий сценарий чист	pass
+full	test/integration/runner-cli.test.mjs	RUN-02.03 — неизвестный уровень, опечатка флага, отсутствующий --file, пустое пересечение	pass
+full	test/integration/runner-cli.test.mjs	RUN-03.01 — диспетчер: PASS+FAIL ненулевой, затем только PASS нулевой	pass
+full	test/integration/runner-cli.test.mjs	RUN-03.02 — shell и JS: --list совпадает с предвыборкой и профилями	pass
+full	test/integration/runner-cli.test.mjs	RUN-F1 — смешанная выборка не теряет файл	pass
+full	test/integration/runner-cli.test.mjs	RUN-F2 — файл и фактическое имя	pass
+full	test/module/catalog/channels.test.mjs	CC-00	pass
+full	test/module/catalog/channels.test.mjs	CC-01	pass
+full	test/module/catalog/channels.test.mjs	CC-02	pass
+full	test/module/catalog/channels.test.mjs	CC-03	pass
+full	test/module/catalog/channels.test.mjs	CC-04	pass
+full	test/module/catalog/channels.test.mjs	CC-05	pass
+full	test/module/catalog/channels.test.mjs	CC-06	pass
+full	test/module/catalog/channels.test.mjs	CC-07	pass
+full	test/module/catalog/channels.test.mjs	CC-08	pass
+full	test/module/catalog/profile.test.mjs	CP-00	pass
+full	test/module/catalog/profile.test.mjs	CP-01	pass
+full	test/module/catalog/profile.test.mjs	CP-02	pass
+full	test/module/catalog/profile.test.mjs	CP-03	pass
+full	test/module/catalog/profile.test.mjs	CP-04	pass
+full	test/module/catalog/profile.test.mjs	CP-05	pass
+full	test/module/catalog/profile.test.mjs	CP-06	pass
+full	test/module/catalog/profile.test.mjs	CP-07	pass
+full	test/module/catalog/profile.test.mjs	CP-08	pass
+full	test/module/catalog/profile.test.mjs	CP-09	pass
+full	test/module/catalog/profile.test.mjs	CP-10	pass
+full	test/module/engine/circuit.test.mjs	EC-00	pass
+full	test/module/engine/circuit.test.mjs	EC-01	pass
+full	test/module/engine/circuit.test.mjs	EC-02	pass
+full	test/module/engine/circuit.test.mjs	EC-03	pass
+full	test/module/engine/circuit.test.mjs	EC-04	pass
+full	test/module/engine/circuit.test.mjs	EC-05	pass
+full	test/module/engine/circuit.test.mjs	EC-06	pass
+full	test/module/engine/circuit.test.mjs	EC-07	pass
+full	test/module/engine/circuit.test.mjs	EC-08	pass
+full	test/module/engine/circuit.test.mjs	EC-09	pass
+full	test/module/engine/circuit.test.mjs	EC-10	pass
+full	test/module/engine/circuit.test.mjs	EC-11	pass
+full	test/module/engine/circuit.test.mjs	EC-12	pass
+full	test/module/engine/networks.test.mjs	EN-00	pass
+full	test/module/engine/networks.test.mjs	EN-01	pass
+full	test/module/engine/networks.test.mjs	EN-02	pass
+full	test/module/engine/networks.test.mjs	EN-03	pass
+full	test/module/engine/networks.test.mjs	EN-04	pass
+full	test/module/engine/networks.test.mjs	EN-05	pass
+full	test/module/engine/networks.test.mjs	EN-06	pass
+full	test/module/engine/networks.test.mjs	EN-07	pass
+full	test/module/engine/networks.test.mjs	EN-08	pass
+full	test/module/engine/networks.test.mjs	EN-09	pass
+full	test/unit/architecture.test.mjs	продуктовый архитектурный граф отсутствует — NOT_APPLICABLE	pass
+full	test/unit/architecture.test.mjs	ARC-01.02 — Widget→Workspace, транзитивный реэкспорт, запрещённый и разрешённый import()	pass
+full	test/unit/architecture.test.mjs	TC-07 — продуктовый граф без политики V2 даёт FAIL	pass
+full	test/unit/architecture.test.mjs	TC-08 — снятый режим pilot даёт отказ без чтения удалённых страниц	pass
+full	test/unit/architecture.test.mjs	TC-09 — overlayFiles обнаруживает запрещённую зависимость в корректном образце	pass
+full	test/unit/architecture.test.mjs	ARC-01.03 — цикл импортов на изолированном образце	pass
+full	test/unit/architecture.test.mjs	CA-01	pass
+full	test/unit/architecture.test.mjs	CA-02	pass
+full	test/unit/architecture.test.mjs	CA-03	pass
+full	test/unit/architecture.test.mjs	CA-04	pass
+full	test/unit/coverage-sample.test.mjs	образец покрытия исполняется	pass
+full	test/unit/editor/editor-line-viewport.test.mjs	visibleLogicalLines ограничивает диапазон буфером	pass
+full	test/unit/editor/editor-line-viewport.test.mjs	lineIndexAtScroll и высоты переноса согласованы	pass
+full	test/unit/editor/editor-line-viewport.test.mjs	unionMeasureSpan расширяет правку видимым окном	pass
+full	test/unit/editor/editor-line-viewport.test.mjs	буфер по умолчанию предсказуем	pass
+full	test/unit/editor/visible-viewport.test.mjs	без visualViewport остаётся размер окна	pass
+full	test/unit/editor/visible-viewport.test.mjs	совпадение с окном не двигает оболочку	pass
+full	test/unit/editor/visible-viewport.test.mjs	клавиатура задаёт высоту и сдвиг видимой области	pass
+full	test/unit/editor/visible-viewport.test.mjs	меню остаётся над клавиатурой и переворачивается у нижнего края	pass
+full	test/unit/editor/visible-viewport.test.mjs	окно логических строк редактора учитывает прокрутку textarea	pass
+full	test/unit/editor/visible-viewport.test.mjs	узкий список скорости не растягивается до ширины подсказок	pass
+full	test/unit/runner-execution.test.mjs	TC-01 — несколько успешных тест-кейсов дают PASS и точное число	pass
+full	test/unit/runner-execution.test.mjs	TC-02 — один пустой файл как весь набор даёт FAIL и 0 кейсов	pass
+full	test/unit/runner-execution.test.mjs	TC-03 — несколько пустых файлов дают FAIL независимо от числа файлов	pass
+full	test/unit/runner-execution.test.mjs	TC-04 — все тесты skipped дают FAIL	pass
+full	test/unit/runner-execution.test.mjs	TC-05 — все тесты todo дают FAIL	pass
+full	test/unit/runner-execution.test.mjs	TC-06 — смесь skip и todo без выполненных тестов даёт FAIL	pass
+full	test/unit/runner-execution.test.mjs	TC-07 — один успешный тест среди skip/todo проходит проверку нулевого прогона	pass
+full	test/unit/runner-execution.test.mjs	TC-08 — один упавший тест даёт FAIL и сохраняет причину	pass
+full	test/unit/runner-execution.test.mjs	TC-09 — ошибка загрузки файла сохраняет исходную причину	pass
+full	test/unit/runner-execution.test.mjs	TC-10 — suite не удваивает вложенный тест-кейс	pass
+full	test/unit/runner-execution.test.mjs	TC-11 — выбор несуществующего теста по имени даёт FAIL	pass
+full	test/unit/runner-execution.test.mjs	TC-12 — выбор существующего теста по имени выполняет только его	pass
+full	test/unit/runner-execution.test.mjs	TC-13 — явно запрошенный skipped тест не считается выполненным	pass
+full	test/unit/runner-execution.test.mjs	TC-15 — отсутствующие продуктовые уровни дают NOT_APPLICABLE при выполненных unit-тестах	pass
+full	test/unit/runner-selection.test.mjs	RUN-01.01 — Unit U, Module M, контракт C, smoke S и профиль P; уровни Unit, затем Unit+Module	pass
+full	test/unit/runner-selection.test.mjs	RUN-01.02 — вторая область, пересечение уровня и области, --file без дублей, --list без запуска	pass
+full	test/unit/runner-selection.test.mjs	RUN-01.03 — полный набор пяти записей; дубликат регистрации и незарегистрированный тест	pass
+full	test/unit/runner-selection.test.mjs	RUN-02.01 — --changed производителя и пересекающейся зависимости	pass
+full	test/unit/runner-selection.test.mjs	RUN-02.02 — --changed absent.js --list: причина полного выбора без запуска	pass
+full	test/unit/runner-selection.test.mjs	RUN-F3 — карта известного изменения ui/scripts/catalog.js	pass
+full	test/unit/server.test.mjs	по умолчанию слушает localhost и отдаёт smoke-модуль	pass
+full	test/unit/server.test.mjs	не отдаёт файлы вне корня и неизвестные пути	pass
+full	test/unit/server.test.mjs	префикс GitHub Pages отдаёт те же файлы и не принимает POST	pass
+full	test/unit/server.test.mjs	явный host 0.0.0.0 нужен только для проброса порта	pass
+full	test/unit/signal-catalog/chooser-review.test.mjs	сверка: удаление публичного пути сохраняет сырую запись, добавление не выдумывает группу	pass
+full	test/unit/signal-catalog/chooser-review.test.mjs	сверка не теряет вложенные пути рецептов бочек	pass
+full	test/unit/signal-catalog/chooser-review.test.mjs	сверка отвергает чужую версию, неполные вкладки, дубли и неизвестные ключи	pass
+full	test/unit/signal-catalog/chooser-review.test.mjs	CLI принимает явную сверку и отвергает повтор/пропущенное значение	pass
+full	test/unit/signal-catalog/chooser-review.test.mjs	пользовательский экспорт: 693 игровых ключа, 185 удалений, 5 добавлений, десять групп	pass
+full	test/unit/signal-catalog/contract.test.mjs	CAT-02 CAT-05 CAT-08 обычный предмет, подпись и подтип	pass
+full	test/unit/signal-catalog/contract.test.mjs	CAT-03 CAT-06 коллизия не сливает типы и не добавляет суффикс	pass
+full	test/unit/signal-catalog/contract.test.mjs	CAT-04 служебное имя остаётся строкой без пути	pass
+full	test/unit/signal-catalog/contract.test.mjs	CAT-03 CAT-04 перенос размера не затирает существующий путь	pass
+full	test/unit/signal-catalog/contract.test.mjs	CAT-09 мета, качество и параметр не становятся обычным каналом	pass
+full	test/unit/signal-catalog/contract.test.mjs	CAT-10 отсутствующая группа учитывается и не становится Unsorted	pass
+full	test/unit/signal-catalog/contract.test.mjs	CAT-11 порядок входа и пустой order не меняют путь	pass
+full	test/unit/signal-catalog/contract.test.mjs	CAT-12 CAT-13 сложная подпись не становится выдуманным переводом	pass
+full	test/unit/signal-catalog/contract.test.mjs	CAT-14 качество сигнала не размножает строки	pass
+full	test/unit/signal-catalog/contract.test.mjs	CAT-15 отсутствующее hide_from_signal_gui не становится false	pass
+full	test/unit/signal-catalog/contract.test.mjs	CAT-16 CAT-17 скрытая запись и отсутствующая иконка остаются в учёте	pass
+full	test/unit/signal-catalog/contract.test.mjs	совпадение иконки рецепта смотрит только item, fluid и virtual	pass
+full	test/unit/signal-catalog/contract.test.mjs	скрытый предмет не скрывает recipe-сигнал с той же иконкой	pass
+full	test/unit/signal-catalog/contract.test.mjs	рецепт наследует subgroup/order главного продукта, сохраняя явные настройки	pass
+full	test/unit/signal-catalog/contract.test.mjs	разные разделы одного имени не конфликтуют, мета не требует подгруппы	pass
+full	test/unit/signal-catalog/contract.test.mjs	покрытие, diff профилей и версий объясняют потери	pass
+full	test/unit/signal-catalog/contract.test.mjs	CAT-25 CAT-26 вложенные бочки не дублируют плоский рецепт	pass
+full	test/unit/signal-catalog/contract.test.mjs	CAT-27 CAT-28 предмет улья и пары астероида	pass
+full	test/unit/signal-catalog/contract.test.mjs	CAT-20 индекс читает путь любой глубины	pass
+full	test/unit/signal-catalog/contract.test.mjs	ключ иконки сохраняет порядок слоёв и не зависит от порядка полей	pass
+full	test/unit/signal-catalog/errors.test.mjs	CAT-23 схема записи и групп отвергает повреждённый вход	pass
+full	test/unit/signal-catalog/errors.test.mjs	служебные сигналы сверяются с отдельным списком	pass
+full	test/unit/signal-catalog/errors.test.mjs	пустой корректный профиль даёт ноль строк	pass
+full	test/unit/signal-catalog/errors.test.mjs	загрузчик отвергает пропуски, порчу и чужой тип	pass
+full	test/unit/signal-catalog/errors.test.mjs	CAT-23 публикация не затирает прежний результат при ошибке	pass
+full	test/unit/signal-catalog/errors.test.mjs	пустое ревью и неполный manifest не подставляют факты	pass
+full	test/unit/signal-catalog/format.test.mjs	канонический JSON не зависит от порядка ключей и локали сравнения	pass
+full	test/unit/signal-catalog/format.test.mjs	CAT-02 CAT-04 имя из prototype.name без перевода и без сокращения	pass
+full	test/unit/signal-catalog/format.test.mjs	CAT-04 ведущий цифровой блок переносится целиком, остальные цифры сохраняются	pass
+full	test/unit/signal-catalog/runtime-evidence.test.mjs	runtime-свидетельство: версия, архив, файлы и исходники probe зафиксированы	pass
+full	test/unit/signal-catalog/runtime-evidence.test.mjs	runtime 2.1.24 base: исходное множество и официальный профиль совпадают	pass
+full	test/unit/signal-catalog/runtime-evidence.test.mjs	runtime 2.1.24 base: видимость обычных рецептов, включая rocket-part	pass
+full	test/unit/signal-catalog/runtime-evidence.test.mjs	runtime 2.1.24 space-age: исходное множество и официальный профиль совпадают	pass
+full	test/unit/signal-catalog/runtime-evidence.test.mjs	runtime 2.1.24 space-age: видимость обычных рецептов, включая rocket-part	pass
+full	test/unit/signal-catalog/runtime-evidence.test.mjs	runtime 2.1.24: четыре asteroid-chunk скрыты из меню и имеют предметный alias	pass
+full	test/unit/signal-catalog/runtime-evidence.test.mjs	runtime: выбор сущности на карте не равен выбору сигнала в chooser	pass
+full	test/unit/signal-catalog/snapshot.test.mjs	CAT-01 CAT-24 каждый исходный ID учтён один раз	pass
+full	test/unit/signal-catalog/snapshot.test.mjs	CAT-02 CAT-06 CAT-09 контрольные имена и разные типы wooden-chest	pass
+full	test/unit/signal-catalog/snapshot.test.mjs	CAT-03 CAT-07 CAT-20 CAT-21 пути однозначны, профили не склеены	pass
+full	test/unit/signal-catalog/snapshot.test.mjs	CAT-12 CAT-13 CAT-14 CAT-16 CAT-17 подписи, качество и иконки не подменены	pass
+full	test/unit/signal-catalog/snapshot.test.mjs	CAT-25 CAT-26 CAT-27 CAT-28 бочки, улей, астероиды и биолаборатория	pass
+full	test/unit/signal-catalog/snapshot.test.mjs	CAT-18 CAT-19 CAT-22 происхождение, перестановка входов и baseline	pass
+full	test/unit/signal-catalog/snapshot.test.mjs	готовые файлы и CLI совпадают с этой сборкой	pass
+full	test/unit/smoke.test.mjs	smoke-модуль возвращает маркер	pass
+full	test/unit/smoke.test.mjs	статические страницы не требуют Node, Playwright и прикладного сервера	pass
+full	test/unit/test-plan.test.mjs	test:plan исполняет каждое назначенное тело один раз, сохраняет три списка ключей	pass
+full	test/unit/test-plan.test.mjs	test:plan сравнивает каждое поле с декларацией до вызова тел	pass
+full	test/unit/test-plan.test.mjs	test:plan отклоняет пустой план, повторное назначение и дубли деклараций	pass
+full	test/unit/test-plan.test.mjs	test:plan не позволяет пропустить падающее тело через окружение, продолжает после FAIL	pass
+full	test/unit/test-plan.test.mjs	test:plan не засчитывает пропуск, TODO, отсутствие события и поддельный TAP	pass
+full	test/unit/test-plan.test.mjs	test:plan останавливает начатое тело и не запускает следующее при общем лимите	pass
+full	test/unit/test-plan.test.mjs	test:plan сохраняет чужие отчёты и отвергает совпадающие пути и ссылки	pass
+full	test/unit/test-plan.test.mjs	test:plan принимает объявленный вариант, отдельно подтверждает исход исполненного тела	pass
+full	test/unit/test-plan.test.mjs	test:plan отклоняет незаявленный дубль фактического события и подмену файла	pass
+full	test/unit/test-plan.test.mjs	test:plan не выходит за корень через путь и символическую ссылку	pass
+full	test/unit/test-plan.test.mjs	test:plan различает дедлайн кейса и лимит плана	pass
+full	test/unit/test-plan.test.mjs	test:plan через CLI сохраняет входной план, отклоняет лишние опции и перезапись	pass
+full	test/unit/test-plan.test.mjs	f-logic при отказе Docker оставляет чужие файлы и контейнеры нетронутыми	pass
+full	test/unit/test-plan.test.mjs	test:plan повторно сверяет вариант по завершившемуся файлу	pass
+full	test/unit/test-plan.test.mjs	test:plan при занятом имени контейнера завершается без очистки и повторов	pass
+full	test/unit/test-select.test.mjs	test — успешный файл не скрывает empty без выполненных кейсов	pass
+full	test/unit/test-select.test.mjs	test — успешный файл не скрывает skipped без выполненных кейсов	pass
+full	test/unit/test-select.test.mjs	test — точное имя проверяется по всем профилям вместе	pass
+full	test/unit/test-select.test.mjs	test:select — успешный файл не скрывает empty без выполненных кейсов	pass
+full	test/unit/test-select.test.mjs	test:select — успешный файл не скрывает skipped без выполненных кейсов	pass
+full	test/unit/test-select.test.mjs	test:select — точное имя проверяется по всем профилям вместе	pass
+full	test/unit/test-select.test.mjs	test:select --list объединяет файлы без дублей и не исполняет их	pass
+full	test/unit/test-select.test.mjs	test:select исполняет только точные имена и применяет preload только к browser	pass
+full	test/unit/test-select.test.mjs	test с путём ограничивает запуск файлом и возвращает ошибку упавшего теста	pass
+full	test/unit/test-select.test.mjs	повтор одного пути запускает файл один раз	pass
+full	test/unit/test-select.test.mjs	пустая выборка, опечатка или отсутствующий файл отменяют весь запуск	pass
+full	test/unit/test-select.test.mjs	отсутствующее имя даёт ошибку даже при наличии других совпадений	pass
+full	test/unit/test-select.test.mjs	пустой тестовый файл не засчитывается как успешная проверка	pass

@@ -1,0 +1,233 @@
+$ docker run --rm --init --user "$(id -u):$(id -g)" --read-only --network none --tmpfs /tmp:rw,mode=1777 --tmpfs /workspace:rw,mode=1777 -e HOME=/tmp -e NODE_V8_COVERAGE=/tmp/v8 -e F_LOGIC_DEV_PACKAGE=/opt/f-logic-dev/package.json -v "$PWD/src:/workspace/src:ro" -v "$PWD/data/signal-catalog/2.1.24:/workspace/data/signal-catalog/2.1.24:ro" -v "$PWD/dev:/workspace/dev:ro" -w /workspace f-logic-dev:1.56.1 timeout --verbose --kill-after=10s 600s node --input-type=module -e 'import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { Catalog } from "./src/catalog/index.js";
+import { Engine } from "./src/engine/index.js";
+function ok(response) {
+  assert.equal(response.ok, true, JSON.stringify(response.error));
+  assert.ok(!("error" in response));
+  return response.value;
+}
+function log(label, value) { console.log(label, JSON.stringify(value)); }
+const catalog = {};
+const data = {};
+for (const profile of ["base","space-age"]) {
+  catalog[profile] = ok(await Catalog.open(profile, async path=>JSON.parse(await readFile(path,"utf8"))));
+  const facts = ok(catalog[profile].getEngineData());
+  assert.equal(facts.profile,profile);
+  assert.equal(facts.version,"2.1.24");
+  data[profile] = facts;
+  log("Catalog.open", [facts.profile,facts.version,facts.signals.length]);
+}
+const base=data.base, space=data["space-age"];
+const channel=(type,name,quality="normal")=>({type,name,quality});
+const [A,B,C,D,X,Y,Z]=[..."ABCDXYZ"].map(s=>channel("virtual","signal-"+s));
+const min=-2147483648, max=2147483647;
+const count=(signal,constant)=>({signal,constant});
+const read=(signal,source=["red"])=>({signal,source});
+const num=constant=>({constant});
+const src=(signals,id="src",network="R")=>({id,type:"constant",input:[],output:[network],enabled:true,signals});
+const calc=(operation,leftOperand=read(A),rightOperand=num(2),outputSignal=B,id="d",input=["R"],output=["O"])=>({
+  id,type:"arithmetic",input,output,operation,leftOperand,rightOperand,outputSignal
+});
+const sel=(operation,fields={},input=["R"],output=["O"],id="d")=>({id,type:"selector",input,output,operation,...fields});
+function def(facts,devices,world) {
+  const ids = new Set(devices.flatMap(d=>[...d.input,...d.output]));
+  const networks = Array.from(ids,id=>({id,color:["G","H","n2"].includes(id)?"green":"red"}));
+  const result={schemeId:"bb34e36a-19bc-49c9-b57f-22f873fe804c",profile:facts.profile,version:facts.version,networks,devices};
+  if(world) result.world=world;
+  return result;
+}
+function build(devices,facts=base,world) {return Engine.createCircuit(def(facts,devices,world),facts)}
+function invalid(label,devices,path,code="invalid-input",facts=base,world) {
+  const result=build(devices,facts,world);
+  assert.equal(result.ok,false,label);
+  assert.ok(!("value" in result));
+  assert.equal(result.error.code,code,label);
+  assert.equal(result.error.path,path,label);
+  log(label,result.error);
+}
+async function start(devices,facts=base,world) {
+  const circuit=ok(build(devices,facts,world));
+  const sim=ok(await circuit.createSimulation());
+  return {sim,devices,circuit,tick:0,version:0};
+}
+async function move(ctx,n=1) {
+  const reply=ok(await ctx.sim.step(n));
+  assert.equal(reply.stop,"done",JSON.stringify(reply.fault));
+  assert.equal(reply.completed,n);
+  assert.equal(reply.tick,ctx.tick+n);
+  assert.ok(reply.version>ctx.version);
+  if(ctx.runId)assert.equal(reply.runId,ctx.runId);
+  ctx.runId=reply.runId; ctx.version=reply.version; ctx.tick=reply.tick;
+}
+function rows(actual,expected) {
+  assert.equal(actual.length,expected.length,JSON.stringify({actual,expected}));
+  for(const item of expected)assert.deepEqual(actual.find(r=>r.signal.type===item.signal.type&&r.signal.name===item.signal.name&&r.signal.quality===item.signal.quality),item);
+}
+function observe(ctx,label,network,id,expected,absent=[]) {
+  const {sim,tick}=ctx;
+  const signals=ok(sim.getSignals(network));
+  const state=ok(sim.getDeviceState(id));
+  assert.equal(state.tick,tick);
+  assert.equal(state.deviceId,id);
+  rows(signals,expected); rows(state.outputs,expected);
+  const samples=[];
+  for(const {signal,constant} of [...expected,...absent.map(s=>count(s,0))]){
+    const value=ok(sim.read(network,signal));
+    const parts=ok(sim.getContributions(network,signal));
+    assert.equal(value,constant,label);
+    assert.deepEqual(parts,constant===0?[]:[{deviceId:id,value:constant}],label);
+    samples.push([signal.name,signal.quality,value,parts]);
+  }
+  log(label,{tick,network,signals,samples});
+}
+function snapshot(ctx,probes) {
+  const {sim,devices,version}=ctx;
+  const networks=[...new Set(devices.flatMap(d=>[...d.input,...d.output]))];
+  return {
+    states:devices.map(d=>ok(sim.getDeviceState(d.id))),
+    outputs:networks.map(n=>[n,ok(sim.getSignals(n)),probes.map(s=>[ok(sim.read(n,s)),ok(sim.getContributions(n,s))])]),
+    changes:ok(sim.getChanges(version)),
+    previous:version?ok(sim.getChanges(version-1)):null,
+  };
+}
+async function stopped(ctx,label,id="d",probes=[A,B,C,D,X,Y,Z]) {
+  const before=structuredClone(snapshot(ctx,probes));
+  const reply=ok(await ctx.sim.step());
+  assert.equal(reply.stop,"error",label); assert.equal(reply.completed,0);
+  assert.equal(reply.tick,ctx.tick); assert.equal(reply.version,ctx.version);
+  assert.equal(reply.fault.code,"unsupported-case"); assert.equal(reply.fault.tick,ctx.tick+1);
+  assert.equal(reply.fault.deviceId,id);
+  const after=snapshot(ctx,probes);
+  assert.deepEqual(after,before,label);
+  log(label,{fault:reply.fault,tick:reply.tick,version:reply.version,states:after.states,delta:after.changes.channels});
+}
+import {isDeepStrictEqual} from "node:util";
+import { choose, randomUnit } from "./src/engine/random.js";
+import { takeCoverage } from "node:v8";
+import { readdir } from "node:fs/promises";
+const random=i=>sel("RANDOM",{interval:i});
+const time=fields=>sel("TIME",fields,[]);
+const world={origin:5,dayLength:4};
+const loop=calc("SUM",read(A),num(0),A,"inc",["R"],["R"]);
+const growing=await start([src([count(A,1)]),loop,random(3)]);
+for(const a of [0,0,3,4,5,6]){
+ await move(growing);observe(growing,"KT-01","O","d",a?[count(A,a)]:[],a?[]:[A]);
+}
+for(const [signals,i,expected] of [
+ [[count(A,7)],1,[count(A,7)]],[[],1,[]],[[count(A,7)],4294967295,[]]
+]){
+ const ctx=await start([src(signals),random(i)]);
+ for(let k=1;k<=3;k++){await move(ctx);observe(ctx,"KT-02 "+i,"O","d",expected,expected.length?[]:[A])}
+}
+const emitter=a=>calc("SUM",num(a),num(0),A,"emit",[],["R"]);
+const late=await start([emitter(1),random(2)]);
+for(const a of [0,0,1]){await move(late);observe(late,"KT-03 late","O","d",a?[count(A,1)]:[],a?[]:[A])}
+const lost=await start([src([count(A,1)]),emitter(-1),random(1)]);
+await move(lost);
+observe(lost,"KT-03 held","O","d",[count(A,1)]);
+assert.deepEqual(ok(lost.sim.getContributions("R",A)),[{deviceId:"src",value:1},{deviceId:"emit",value:-1}]);
+await stopped(lost,"KT-03 disappeared");
+const tuple={seed:"fixed",phase:"step",tick:2,deviceId:"d",index:0};
+const initial=randomUnit(tuple);
+randomUnit({...tuple,deviceId:"other"});
+assert.equal(randomUnit({...tuple}),initial);assert.ok(initial>=0&&initial<1);
+const a=count(A,7),b=count(B,4);
+for(const [u,v] of [[0,a],[0.499,a],[0.5,b],[0.999,b]])assert.deepEqual(choose([a,b],u),v);
+const shuffled=await start([src([b,a]),random(1)]);
+for(let k=1;k<=4;k++){
+ await move(shuffled);
+ const signals=ok(shuffled.sim.getSignals("O"));
+ assert.equal(signals.length,1);
+ const values=[ok(shuffled.sim.read("O",A)),ok(shuffled.sim.read("O",B))];
+ const parts=[ok(shuffled.sim.getContributions("O",A)),ok(shuffled.sim.getContributions("O",B))];
+ const result={signals,values,parts};
+ const allowed=[{signals:[a],values:[7,0],parts:[[{deviceId:"d",value:7}],[]]},
+   {signals:[b],values:[0,4],parts:[[],[{deviceId:"d",value:4}]]}];
+ assert.ok(allowed.some(v=>isDeepStrictEqual(v,result)));
+ log("KT-04 possible outputs without u observation",result);
+}
+for(const bad of [0,-1,1.5,4294967296,undefined,"3"]){
+ const d=random(bad);
+ if(bad===undefined)delete d.interval;
+ invalid("KT-05 "+bad,[src([a]),d],"/devices/1/interval");
+}
+const clock=time({gameTick:A,dayTick:B,dayLength:C});
+const running=await start([clock],base,world);
+for(const [g,d] of [[5,1],[6,2],[7,3],[8,0]]){
+ await move(running);
+ observe(running,"KT-06","O","d",d?[count(A,g),count(B,d),count(C,4)]:[count(A,g),count(C,4)],d?[]:[B]);
+}
+const length=await start([time({dayLength:C})],base,world);
+await move(length);observe(length,"KT-06 length","O","d",[count(C,4)],[A,B]);
+for(const [d,w,path] of [
+ [clock,undefined,"/world"],[time({}),world,"/devices/0"],[time({gameTick:A,dayTick:A}),world,"/devices/0/dayTick"],
+ [clock,{origin:5,dayLength:0},"/world/dayLength"],[clock,{origin:-1,dayLength:4},"/world/origin"]
+])invalid("KT-07 "+path,[d],path,"invalid-input",base,w);
+const overflow=await start([clock],base,{origin:max,dayLength:1});
+await move(overflow);observe(overflow,"KT-07 max","O","d",[count(A,max),count(C,1)],[B]);
+await stopped(overflow,"KT-07 overflow");
+invalid("KT-08 RANDOM",[src([a]),{...random(1),gameTick:B}],"/devices/1/gameTick");
+invalid("KT-08 TIME",[{...clock,interval:1}],"/devices/0/interval","invalid-input",base,world);
+takeCoverage();
+const directory=process.env.NODE_V8_COVERAGE;
+const files=await readdir(directory);
+const records=[];
+for(const f of files){
+ const report=JSON.parse(await readFile(directory+"/"+f,"utf8"));
+ records.push(...report.result.filter(row=>row.url.endsWith("/src/engine/random.js")));
+}
+assert.equal(records.length,1);
+const entry=records[0].functions.find(fn=>fn.functionName==="drawRandom");
+log("V8 native invocation count without a loader hook",entry);
+assert.equal(entry.ranges[0].count,11);
+console.log("PASS A2 KT-01..08");'
+Catalog.open ["base","2.1.24",567]
+Catalog.open ["space-age","2.1.24",693]
+KT-01 {"tick":1,"network":"O","signals":[],"samples":[["signal-A","normal",0,[]]]}
+KT-01 {"tick":2,"network":"O","signals":[],"samples":[["signal-A","normal",0,[]]]}
+KT-01 {"tick":3,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":3}],"samples":[["signal-A","normal",3,[{"deviceId":"d","value":3}]]]}
+KT-01 {"tick":4,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":4}],"samples":[["signal-A","normal",4,[{"deviceId":"d","value":4}]]]}
+KT-01 {"tick":5,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":5}],"samples":[["signal-A","normal",5,[{"deviceId":"d","value":5}]]]}
+KT-01 {"tick":6,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":6}],"samples":[["signal-A","normal",6,[{"deviceId":"d","value":6}]]]}
+KT-02 1 {"tick":1,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":7}],"samples":[["signal-A","normal",7,[{"deviceId":"d","value":7}]]]}
+KT-02 1 {"tick":2,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":7}],"samples":[["signal-A","normal",7,[{"deviceId":"d","value":7}]]]}
+KT-02 1 {"tick":3,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":7}],"samples":[["signal-A","normal",7,[{"deviceId":"d","value":7}]]]}
+KT-02 1 {"tick":1,"network":"O","signals":[],"samples":[["signal-A","normal",0,[]]]}
+KT-02 1 {"tick":2,"network":"O","signals":[],"samples":[["signal-A","normal",0,[]]]}
+KT-02 1 {"tick":3,"network":"O","signals":[],"samples":[["signal-A","normal",0,[]]]}
+KT-02 4294967295 {"tick":1,"network":"O","signals":[],"samples":[["signal-A","normal",0,[]]]}
+KT-02 4294967295 {"tick":2,"network":"O","signals":[],"samples":[["signal-A","normal",0,[]]]}
+KT-02 4294967295 {"tick":3,"network":"O","signals":[],"samples":[["signal-A","normal",0,[]]]}
+KT-03 late {"tick":1,"network":"O","signals":[],"samples":[["signal-A","normal",0,[]]]}
+KT-03 late {"tick":2,"network":"O","signals":[],"samples":[["signal-A","normal",0,[]]]}
+KT-03 late {"tick":3,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":1}],"samples":[["signal-A","normal",1,[{"deviceId":"d","value":1}]]]}
+KT-03 held {"tick":1,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":1}],"samples":[["signal-A","normal",1,[{"deviceId":"d","value":1}]]]}
+KT-03 disappeared {"fault":{"code":"unsupported-case","deviceId":"d","tick":2,"retryable":false},"tick":1,"version":1,"states":[{"deviceId":"src","tick":1,"fields":{},"outputs":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":1}]},{"deviceId":"emit","tick":1,"fields":{},"outputs":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":-1}]},{"deviceId":"d","tick":1,"fields":{},"outputs":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":1}]}],"delta":[]}
+KT-04 possible outputs without u observation {"signals":[{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":4}],"values":[0,4],"parts":[[],[{"deviceId":"d","value":4}]]}
+KT-04 possible outputs without u observation {"signals":[{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":4}],"values":[0,4],"parts":[[],[{"deviceId":"d","value":4}]]}
+KT-04 possible outputs without u observation {"signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":7}],"values":[7,0],"parts":[[{"deviceId":"d","value":7}],[]]}
+KT-04 possible outputs without u observation {"signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":7}],"values":[7,0],"parts":[[{"deviceId":"d","value":7}],[]]}
+KT-05 0 {"code":"invalid-input","path":"/devices/1/interval","retryable":false}
+KT-05 -1 {"code":"invalid-input","path":"/devices/1/interval","retryable":false}
+KT-05 1.5 {"code":"invalid-input","path":"/devices/1/interval","retryable":false}
+KT-05 4294967296 {"code":"invalid-input","path":"/devices/1/interval","retryable":false}
+KT-05 undefined {"code":"invalid-input","path":"/devices/1/interval","retryable":false}
+KT-05 3 {"code":"invalid-input","path":"/devices/1/interval","retryable":false}
+KT-06 {"tick":1,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":5},{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":1},{"signal":{"type":"virtual","name":"signal-C","quality":"normal"},"constant":4}],"samples":[["signal-A","normal",5,[{"deviceId":"d","value":5}]],["signal-B","normal",1,[{"deviceId":"d","value":1}]],["signal-C","normal",4,[{"deviceId":"d","value":4}]]]}
+KT-06 {"tick":2,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":6},{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":2},{"signal":{"type":"virtual","name":"signal-C","quality":"normal"},"constant":4}],"samples":[["signal-A","normal",6,[{"deviceId":"d","value":6}]],["signal-B","normal",2,[{"deviceId":"d","value":2}]],["signal-C","normal",4,[{"deviceId":"d","value":4}]]]}
+KT-06 {"tick":3,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":7},{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":3},{"signal":{"type":"virtual","name":"signal-C","quality":"normal"},"constant":4}],"samples":[["signal-A","normal",7,[{"deviceId":"d","value":7}]],["signal-B","normal",3,[{"deviceId":"d","value":3}]],["signal-C","normal",4,[{"deviceId":"d","value":4}]]]}
+KT-06 {"tick":4,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":8},{"signal":{"type":"virtual","name":"signal-C","quality":"normal"},"constant":4}],"samples":[["signal-A","normal",8,[{"deviceId":"d","value":8}]],["signal-C","normal",4,[{"deviceId":"d","value":4}]],["signal-B","normal",0,[]]]}
+KT-06 length {"tick":1,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-C","quality":"normal"},"constant":4}],"samples":[["signal-C","normal",4,[{"deviceId":"d","value":4}]],["signal-A","normal",0,[]],["signal-B","normal",0,[]]]}
+KT-07 /world {"code":"invalid-input","path":"/world","retryable":false}
+KT-07 /devices/0 {"code":"invalid-input","path":"/devices/0","retryable":false}
+KT-07 /devices/0/dayTick {"code":"invalid-input","path":"/devices/0/dayTick","retryable":false}
+KT-07 /world/dayLength {"code":"invalid-input","path":"/world/dayLength","retryable":false}
+KT-07 /world/origin {"code":"invalid-input","path":"/world/origin","retryable":false}
+KT-07 max {"tick":1,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":2147483647},{"signal":{"type":"virtual","name":"signal-C","quality":"normal"},"constant":1}],"samples":[["signal-A","normal",2147483647,[{"deviceId":"d","value":2147483647}]],["signal-C","normal",1,[{"deviceId":"d","value":1}]],["signal-B","normal",0,[]]]}
+KT-07 overflow {"fault":{"code":"unsupported-case","deviceId":"d","tick":2,"retryable":false},"tick":1,"version":1,"states":[{"deviceId":"d","tick":1,"fields":{},"outputs":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":2147483647},{"signal":{"type":"virtual","name":"signal-C","quality":"normal"},"constant":1}]}],"delta":[]}
+KT-08 RANDOM {"code":"invalid-input","path":"/devices/1/gameTick","retryable":false}
+KT-08 TIME {"code":"invalid-input","path":"/devices/0/interval","retryable":false}
+V8 native invocation count without a loader hook {"functionName":"drawRandom","ranges":[{"startOffset":691,"endOffset":796,"count":11}],"isBlockCoverage":true}
+PASS A2 KT-01..08
+exit 0

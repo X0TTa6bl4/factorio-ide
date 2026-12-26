@@ -1,0 +1,422 @@
+$ docker run --rm --init --user "$(id -u):$(id -g)" --read-only --network none --tmpfs /tmp:rw,mode=1777 --tmpfs /workspace:rw,mode=1777 -e HOME=/tmp -e F_LOGIC_DEV_PACKAGE=/opt/f-logic-dev/package.json -v "$PWD/src:/workspace/src:ro" -v "$PWD/data/signal-catalog/2.1.24:/workspace/data/signal-catalog/2.1.24:ro" -v "$PWD/dev:/workspace/dev:ro" -w /workspace f-logic-dev:1.56.1 timeout --verbose --kill-after=10s 600s node --input-type=module -e 'import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { Catalog } from "./src/catalog/index.js";
+import { Engine } from "./src/engine/index.js";
+function ok(response) {
+  assert.equal(response.ok, true, JSON.stringify(response.error));
+  assert.ok(!("error" in response));
+  return response.value;
+}
+function log(label, value) { console.log(label, JSON.stringify(value)); }
+const catalog = {};
+const data = {};
+for (const profile of ["base","space-age"]) {
+  catalog[profile] = ok(await Catalog.open(profile, async path=>JSON.parse(await readFile(path,"utf8"))));
+  const facts = ok(catalog[profile].getEngineData());
+  assert.equal(facts.profile,profile);
+  assert.equal(facts.version,"2.1.24");
+  data[profile] = facts;
+  log("Catalog.open", [facts.profile,facts.version,facts.signals.length]);
+}
+const base=data.base, space=data["space-age"];
+const channel=(type,name,quality="normal")=>({type,name,quality});
+const [A,B,C,D,X,Y,Z]=[..."ABCDXYZ"].map(s=>channel("virtual","signal-"+s));
+const min=-2147483648, max=2147483647;
+const count=(signal,constant)=>({signal,constant});
+const read=(signal,source=["red"])=>({signal,source});
+const num=constant=>({constant});
+const src=(signals,id="src",network="R")=>({id,type:"constant",input:[],output:[network],enabled:true,signals});
+const calc=(operation,leftOperand=read(A),rightOperand=num(2),outputSignal=B,id="d",input=["R"],output=["O"])=>({
+  id,type:"arithmetic",input,output,operation,leftOperand,rightOperand,outputSignal
+});
+const sel=(operation,fields={},input=["R"],output=["O"],id="d")=>({id,type:"selector",input,output,operation,...fields});
+function def(facts,devices,world) {
+  const ids = new Set(devices.flatMap(d=>[...d.input,...d.output]));
+  const networks = Array.from(ids,id=>({id,color:["G","H","n2"].includes(id)?"green":"red"}));
+  const result={schemeId:"bb34e36a-19bc-49c9-b57f-22f873fe804c",profile:facts.profile,version:facts.version,networks,devices};
+  if(world) result.world=world;
+  return result;
+}
+function build(devices,facts=base,world) {return Engine.createCircuit(def(facts,devices,world),facts)}
+function invalid(label,devices,path,code="invalid-input",facts=base,world) {
+  const result=build(devices,facts,world);
+  assert.equal(result.ok,false,label);
+  assert.ok(!("value" in result));
+  assert.equal(result.error.code,code,label);
+  assert.equal(result.error.path,path,label);
+  log(label,result.error);
+}
+async function start(devices,facts=base,world) {
+  const circuit=ok(build(devices,facts,world));
+  const sim=ok(await circuit.createSimulation());
+  return {sim,devices,circuit,tick:0,version:0};
+}
+async function move(ctx,n=1) {
+  const reply=ok(await ctx.sim.step(n));
+  assert.equal(reply.stop,"done",JSON.stringify(reply.fault));
+  assert.equal(reply.completed,n);
+  assert.equal(reply.tick,ctx.tick+n);
+  assert.ok(reply.version>ctx.version);
+  if(ctx.runId)assert.equal(reply.runId,ctx.runId);
+  ctx.runId=reply.runId; ctx.version=reply.version; ctx.tick=reply.tick;
+}
+function rows(actual,expected) {
+  assert.equal(actual.length,expected.length,JSON.stringify({actual,expected}));
+  for(const item of expected)assert.deepEqual(actual.find(r=>r.signal.type===item.signal.type&&r.signal.name===item.signal.name&&r.signal.quality===item.signal.quality),item);
+}
+function observe(ctx,label,network,id,expected,absent=[]) {
+  const {sim,tick}=ctx;
+  const signals=ok(sim.getSignals(network));
+  const state=ok(sim.getDeviceState(id));
+  assert.equal(state.tick,tick);
+  assert.equal(state.deviceId,id);
+  rows(signals,expected); rows(state.outputs,expected);
+  const samples=[];
+  for(const {signal,constant} of [...expected,...absent.map(s=>count(s,0))]){
+    const value=ok(sim.read(network,signal));
+    const parts=ok(sim.getContributions(network,signal));
+    assert.equal(value,constant,label);
+    assert.deepEqual(parts,constant===0?[]:[{deviceId:id,value:constant}],label);
+    samples.push([signal.name,signal.quality,value,parts]);
+  }
+  log(label,{tick,network,signals,samples});
+}
+function snapshot(ctx,probes) {
+  const {sim,devices,version}=ctx;
+  const networks=[...new Set(devices.flatMap(d=>[...d.input,...d.output]))];
+  return {
+    states:devices.map(d=>ok(sim.getDeviceState(d.id))),
+    outputs:networks.map(n=>[n,ok(sim.getSignals(n)),probes.map(s=>[ok(sim.read(n,s)),ok(sim.getContributions(n,s))])]),
+    changes:ok(sim.getChanges(version)),
+    previous:version?ok(sim.getChanges(version-1)):null,
+  };
+}
+async function stopped(ctx,label,id="d",probes=[A,B,C,D,X,Y,Z]) {
+  const before=structuredClone(snapshot(ctx,probes));
+  const reply=ok(await ctx.sim.step());
+  assert.equal(reply.stop,"error",label); assert.equal(reply.completed,0);
+  assert.equal(reply.tick,ctx.tick); assert.equal(reply.version,ctx.version);
+  assert.equal(reply.fault.code,"unsupported-case"); assert.equal(reply.fault.tick,ctx.tick+1);
+  assert.equal(reply.fault.deviceId,id);
+  const after=snapshot(ctx,probes);
+  assert.deepEqual(after,before,label);
+  log(label,{fault:reply.fault,tick:reply.tick,version:reply.version,states:after.states,delta:after.changes.channels});
+}
+const bank=(multiplier=1,min=10,max=null)=>({active:true,multiplier,filters:[{signal:A,min,max}]});
+const sections=(items,id="src")=>({id,type:"constant",input:[],output:["R"],enabled:true,sections:items});
+async function current(label,device,expected,n=0) {
+  const ctx=await start([device]);
+  assert.deepEqual(ok(ctx.circuit.getConnections("R")),[{networkId:"R",deviceId:"src",directions:["out"]}]);
+  const check=()=>observe(ctx,label,"R","src",expected?[count(A,expected)]:[],expected?[]:[A]);
+  check();
+  if(n){await move(ctx,n);check()}
+  return ctx;
+}
+for(const [name,vals,result] of [
+  ["KC-01",[1,10,null],10],["KC-01 max",[1,10,100],10],
+  ["KC-02",[0.5],5],["KC-02",[0],0],["KC-02",[-1],-10],
+  ["KC-03",[1,min],min],["KC-03",[1,max],max],["KC-03",[1,min,min],min],["KC-03",[1,min,max],min]
+]) await current(name+" "+vals,sections([bank(...vals)]),result);
+for(const [field,values] of [["min",[max+1,min-1,1.5]],["max",[max+1,min-1,1.5,"10",undefined]]]) {
+  for(const value of values) {
+    const item=bank(1,min);
+    if(value===undefined)delete item.filters[0].max; else item.filters[0][field]=value;
+    invalid("KC-03 "+field+" "+value,[sections([item])],"/devices/0/sections/0/filters/0/"+field);
+  }
+}
+const pair=[bank(),bank(1,-4)];
+for(const [label,device,result] of [
+ ["active",sections(pair),6],["inactive",sections([bank(),{...bank(1,-4),active:false}]),10],
+ ["disabled",{...sections(pair),enabled:false},0],["empty",sections([]),0]
+])await current("KC-04 "+label,device,result,100);
+const group=filters=>({group:"g",active:true,multiplier:1,filters});
+const fA={signal:A,min:10,max:null}, fB={signal:B,min:2,max:null};
+const linked=(a,b)=>[sections([group(a)]),sections([{...group(b),multiplier:0.5}],"other")];
+const g=await start(linked([fA],[{max:null,min:10,signal:{quality:"normal",name:"signal-A",type:"virtual"}}]));
+assert.equal(ok(g.sim.read("R",A)),15);
+assert.deepEqual(ok(g.sim.getSignals("R")),[count(A,15)]);
+const parts=ok(g.sim.getContributions("R",A));
+assert.deepEqual(parts,[{deviceId:"src",value:10},{deviceId:"other",value:5}]);
+log("KC-05 group=g",parts);
+for(const [a,b] of [[[fA],[{...fA,min:12}]],[[fA,fB],[fB,fA]],[[fA],[fA,fA]]]){
+  invalid("KC-05 groups",linked(a,b),"/devices/1/sections/0/filters");
+}
+const ordinary=src([count(A,10)]);
+const preserved=await current("KC-06 signals",ordinary,10);
+await current("KC-06 sections",sections([bank()]),10);
+invalid("KC-06 both",[{...ordinary,sections:[]}],"/devices/0/sections");
+const neither=sections([]);delete neither.sections;
+invalid("KC-06 neither",[neither],"/devices/0");
+for(const bad of [Infinity,NaN,"1"])invalid("KC-07 "+bad,[sections([bank(bad)])],"/devices/0/sections/0/multiplier");
+invalid("KC-07 group",[sections([{...bank(),group:""}])],"/devices/0/sections/0/group");
+invalid("KC-07 each",[sections([{...bank(),filters:[{...fA,signal:"each"}]}])],"/devices/0/sections/0/filters/0/signal");
+observe(preserved,"KC-07 unchanged","R","src",[count(A,10)]);
+await current("KC-08 exact",sections([bank(0.5)]),5);
+for(const item of [bank(0.5,3),bank(2,max)]){
+ const saved=ok(build([sections([item])]));
+ const result=await saved.createSimulation();
+ assert.equal(result.ok,false);assert.equal(result.error.code,"unsupported-case");
+ assert.equal(result.error.path,"/devices/0/sections/0/filters/0/min");
+ log("KC-08 rejected before t0",{item,error:result.error});
+}
+const ordinaryA=src([count(A,10)]);
+for(const [field,mutate,path] of [
+  ["ADD",d=>d.operation="ADD","1/operation"],
+  ["repeat",d=>d.leftOperand.source.push("red"),"1/leftOperand/source/1"],
+  ["blue",d=>d.leftOperand.source=["blue"],"1/leftOperand/source/0"],
+  ["source",d=>d.rightOperand.source=["red"],"1/rightOperand/source"],
+  ["quality",d=>delete d.leftOperand.signal.quality,"1/leftOperand/signal/quality"],
+  ["extra",d=>d.extra=true,"1/extra"],
+  ["sections",(d,s)=>s.sections=[],"0/sections"],
+  ["enabled",(d,s)=>delete s.enabled,"0/enabled"],
+  ["each",(d,s)=>s.signals[0].signal="each","0/signals/0/signal"]
+]){
+ const d=structuredClone(calc("MUL")), s=structuredClone(ordinaryA);mutate(d,s);
+ invalid("EC-08 "+field,[s,d],"/devices/"+path);
+}
+const list=["SUM","SUB","MUL","DIV","MOD","POW","SHL","SHR","AND","OR","XOR"];
+const values=[10,4,21,2,1,343,56,0,3,7,4];
+async function evaluate(label,devices,expected,absent=[]) {
+  const ctx=await start(devices);
+  observe(ctx,label,"O","d",[],[B]);
+  await move(ctx);
+  observe(ctx,label,"O","d",expected,absent);
+  return ctx;
+}
+for(const [name,op,a,b,result] of [
+  ["KA-01","SUB",10,2,8], ...list.map((op,i)=>["KA-02",op,7,3,values[i]]),
+  ["KA-03","DIV",-21,10,-2],["KA-03","MOD",-13,3,-1],["KA-03","SHR",-8,2,-2],
+  ["KA-03","SUM",max,1,min],["KA-03","SUB",min,1,max],["KA-03","SHL",1,31,min],["KA-03","SHR",min,31,-1],
+  ["A1 bits","AND",6,3,2],["A1 bits","OR",6,3,7],["A1 bits","XOR",6,3,5],
+  ["A1 bits","XOR",5,5,0]
+]){
+ await evaluate(name+" "+[op,a,b],[src([count(A,a)]),calc(op,read(A),num(b))],result?[count(B,result)]:[],result?[]:[B]);
+}
+const red=src([count(A,4)]), green=src([count(A,3),count(C,2)],"green","G");
+const both=["red","green"], ports=["R","G"];
+for(const [op,left,right,expected] of [["MUL",read(A,both),read(C,["green"]),14],["SUB",num(10),read(A),6],["MUL",read(A,[]),read(C,["green"]),0]]) {
+ await evaluate("KA-04 "+JSON.stringify([left,right]),[red,green,calc(op,left,right,B,"d",ports)],expected?[count(B,expected)]:[],expected?[]:[B]);
+}
+const ac=src([count(A,4),count(C,-2)]), each=read("each");
+for(const [op,left,right,out,expected] of [
+ ["MUL",each,num(3),"each",[count(A,12),count(C,-6)]],
+ ["MUL",each,num(3),B,[count(B,6)]],
+ ["SUB",num(3),each,"each",[count(A,-1),count(C,5)]]
+])await evaluate("KA-05 "+op,[ac,calc(op,left,right,out)],expected);
+await evaluate("KA-05 R+G",[ac,src([count(A,3),count(D,1)],"green","G"),calc("MUL",read("each",both),num(2),"each","d",ports)],[count(A,14),count(C,-4),count(D,2)]);
+await evaluate("KA-05 empty",[src([]),calc("MUL",each,num(3),"each")],[],[A,B]);
+for(const [left,right,out,path] of [
+ [each,each,B,"rightOperand/signal"],[read(A),num(1),"each","outputSignal"],
+ [read("anything"),num(2),B,"leftOperand/signal"],[read(A),read("everything"),B,"rightOperand/signal"],
+ [read(A),{constant:2,source:["red"]},B,"rightOperand/source"]
+])invalid("KA-06 "+path,[red,calc("SUM",left,right,out)],"/devices/1/"+path);
+invalid("KA-06 mismatched masks",[red,green,calc("SUM",each,read(C,["green"]),B,"d",ports)],"/devices/2/rightOperand/source","unsupported-case");
+for(const [op,a,b,expected] of [
+ ["MUL",65537,65537],["MUL",max,max],["MUL",min,-1],["MUL",min,2],["MUL",min,1,min],
+ ["DIV",7,0],["DIV",min,-1],["MOD",7,0],["MOD",min,-1],
+ ["SHL",1,-1],["SHL",1,0,1],["SHL",1,31,min],["SHL",1,32],
+ ["SHR",1,-1],["SHR",1,0,1],["SHR",1,31,0],["SHR",1,32],
+ ["POW",2,-1],["POW",2,0],["POW",2,31],["POW",3,20],["POW",2,30,1073741824]
+]){
+ const neighbor=op==="POW"?calc("SUM",num(1),num(2),C,"n",[],["G"]):calc("SUM",read(D,[]),num(3),C,"n",[],["G"]);
+ const ctx=await start([src([count(A,a)]),neighbor,calc(op,read(A),num(b))]);
+ const label=(op==="POW"?"KA-08 ":"KA-07 ")+[op,a,b];
+ if(expected===undefined){
+   await stopped(ctx,label);
+   observe(ctx,label,"G","n",[],[C]);
+   observe(ctx,label,"O","d",[],[B]);
+ }else{
+   await move(ctx);observe(ctx,label,"G","n",[count(C,3)]);
+   observe(ctx,label,"O","d",expected?[count(B,expected)]:[],expected?[]:[B]);
+ }
+}
+const opposite=src([count(A,-4)],"opposite","G");
+await evaluate("KA-09 ordinary",[red,opposite,calc("SUM",read(A,both),num(2),B,"d",ports)],[count(B,2)]);
+await stopped(await start([red,opposite,calc("SUM",read("each",both),num(2),B,"d",ports)]),"KA-09 each");
+console.log("PASS A1 KC-01..08 KA-01..09 EC-08");'
+Catalog.open ["base","2.1.24",567]
+Catalog.open ["space-age","2.1.24",693]
+KC-01 1,10, {"tick":0,"network":"R","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":10}],"samples":[["signal-A","normal",10,[{"deviceId":"src","value":10}]]]}
+KC-01 max 1,10,100 {"tick":0,"network":"R","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":10}],"samples":[["signal-A","normal",10,[{"deviceId":"src","value":10}]]]}
+KC-02 0.5 {"tick":0,"network":"R","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":5}],"samples":[["signal-A","normal",5,[{"deviceId":"src","value":5}]]]}
+KC-02 0 {"tick":0,"network":"R","signals":[],"samples":[["signal-A","normal",0,[]]]}
+KC-02 -1 {"tick":0,"network":"R","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":-10}],"samples":[["signal-A","normal",-10,[{"deviceId":"src","value":-10}]]]}
+KC-03 1,-2147483648 {"tick":0,"network":"R","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":-2147483648}],"samples":[["signal-A","normal",-2147483648,[{"deviceId":"src","value":-2147483648}]]]}
+KC-03 1,2147483647 {"tick":0,"network":"R","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":2147483647}],"samples":[["signal-A","normal",2147483647,[{"deviceId":"src","value":2147483647}]]]}
+KC-03 1,-2147483648,-2147483648 {"tick":0,"network":"R","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":-2147483648}],"samples":[["signal-A","normal",-2147483648,[{"deviceId":"src","value":-2147483648}]]]}
+KC-03 1,-2147483648,2147483647 {"tick":0,"network":"R","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":-2147483648}],"samples":[["signal-A","normal",-2147483648,[{"deviceId":"src","value":-2147483648}]]]}
+KC-03 min 2147483648 {"code":"invalid-input","path":"/devices/0/sections/0/filters/0/min","retryable":false}
+KC-03 min -2147483649 {"code":"invalid-input","path":"/devices/0/sections/0/filters/0/min","retryable":false}
+KC-03 min 1.5 {"code":"invalid-input","path":"/devices/0/sections/0/filters/0/min","retryable":false}
+KC-03 max 2147483648 {"code":"invalid-input","path":"/devices/0/sections/0/filters/0/max","retryable":false}
+KC-03 max -2147483649 {"code":"invalid-input","path":"/devices/0/sections/0/filters/0/max","retryable":false}
+KC-03 max 1.5 {"code":"invalid-input","path":"/devices/0/sections/0/filters/0/max","retryable":false}
+KC-03 max 10 {"code":"invalid-input","path":"/devices/0/sections/0/filters/0/max","retryable":false}
+KC-03 max undefined {"code":"invalid-input","path":"/devices/0/sections/0/filters/0/max","retryable":false}
+KC-04 active {"tick":0,"network":"R","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":6}],"samples":[["signal-A","normal",6,[{"deviceId":"src","value":6}]]]}
+KC-04 active {"tick":100,"network":"R","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":6}],"samples":[["signal-A","normal",6,[{"deviceId":"src","value":6}]]]}
+KC-04 inactive {"tick":0,"network":"R","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":10}],"samples":[["signal-A","normal",10,[{"deviceId":"src","value":10}]]]}
+KC-04 inactive {"tick":100,"network":"R","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":10}],"samples":[["signal-A","normal",10,[{"deviceId":"src","value":10}]]]}
+KC-04 disabled {"tick":0,"network":"R","signals":[],"samples":[["signal-A","normal",0,[]]]}
+KC-04 disabled {"tick":100,"network":"R","signals":[],"samples":[["signal-A","normal",0,[]]]}
+KC-04 empty {"tick":0,"network":"R","signals":[],"samples":[["signal-A","normal",0,[]]]}
+KC-04 empty {"tick":100,"network":"R","signals":[],"samples":[["signal-A","normal",0,[]]]}
+KC-05 group=g [{"deviceId":"src","value":10},{"deviceId":"other","value":5}]
+KC-05 groups {"code":"invalid-input","path":"/devices/1/sections/0/filters","retryable":false}
+KC-05 groups {"code":"invalid-input","path":"/devices/1/sections/0/filters","retryable":false}
+KC-05 groups {"code":"invalid-input","path":"/devices/1/sections/0/filters","retryable":false}
+KC-06 signals {"tick":0,"network":"R","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":10}],"samples":[["signal-A","normal",10,[{"deviceId":"src","value":10}]]]}
+KC-06 sections {"tick":0,"network":"R","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":10}],"samples":[["signal-A","normal",10,[{"deviceId":"src","value":10}]]]}
+KC-06 both {"code":"invalid-input","path":"/devices/0/sections","retryable":false}
+KC-06 neither {"code":"invalid-input","path":"/devices/0","retryable":false}
+KC-07 Infinity {"code":"invalid-input","path":"/devices/0/sections/0/multiplier","retryable":false}
+KC-07 NaN {"code":"invalid-input","path":"/devices/0/sections/0/multiplier","retryable":false}
+KC-07 1 {"code":"invalid-input","path":"/devices/0/sections/0/multiplier","retryable":false}
+KC-07 group {"code":"invalid-input","path":"/devices/0/sections/0/group","retryable":false}
+KC-07 each {"code":"invalid-input","path":"/devices/0/sections/0/filters/0/signal","retryable":false}
+KC-07 unchanged {"tick":0,"network":"R","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":10}],"samples":[["signal-A","normal",10,[{"deviceId":"src","value":10}]]]}
+KC-08 exact {"tick":0,"network":"R","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":5}],"samples":[["signal-A","normal",5,[{"deviceId":"src","value":5}]]]}
+KC-08 rejected before t0 {"item":{"active":true,"multiplier":0.5,"filters":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"min":3,"max":null}]},"error":{"code":"unsupported-case","path":"/devices/0/sections/0/filters/0/min","retryable":false}}
+KC-08 rejected before t0 {"item":{"active":true,"multiplier":2,"filters":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"min":2147483647,"max":null}]},"error":{"code":"unsupported-case","path":"/devices/0/sections/0/filters/0/min","retryable":false}}
+EC-08 ADD {"code":"invalid-input","path":"/devices/1/operation","retryable":false}
+EC-08 repeat {"code":"invalid-input","path":"/devices/1/leftOperand/source/1","retryable":false}
+EC-08 blue {"code":"invalid-input","path":"/devices/1/leftOperand/source/0","retryable":false}
+EC-08 source {"code":"invalid-input","path":"/devices/1/rightOperand/source","retryable":false}
+EC-08 quality {"code":"invalid-input","path":"/devices/1/leftOperand/signal/quality","retryable":false}
+EC-08 extra {"code":"invalid-input","path":"/devices/1/extra","retryable":false}
+EC-08 sections {"code":"invalid-input","path":"/devices/0/sections","retryable":false}
+EC-08 enabled {"code":"invalid-input","path":"/devices/0/enabled","retryable":false}
+EC-08 each {"code":"invalid-input","path":"/devices/0/signals/0/signal","retryable":false}
+KA-01 SUB,10,2 {"tick":0,"network":"O","signals":[],"samples":[["signal-B","normal",0,[]]]}
+KA-01 SUB,10,2 {"tick":1,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":8}],"samples":[["signal-B","normal",8,[{"deviceId":"d","value":8}]]]}
+KA-02 SUM,7,3 {"tick":0,"network":"O","signals":[],"samples":[["signal-B","normal",0,[]]]}
+KA-02 SUM,7,3 {"tick":1,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":10}],"samples":[["signal-B","normal",10,[{"deviceId":"d","value":10}]]]}
+KA-02 SUB,7,3 {"tick":0,"network":"O","signals":[],"samples":[["signal-B","normal",0,[]]]}
+KA-02 SUB,7,3 {"tick":1,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":4}],"samples":[["signal-B","normal",4,[{"deviceId":"d","value":4}]]]}
+KA-02 MUL,7,3 {"tick":0,"network":"O","signals":[],"samples":[["signal-B","normal",0,[]]]}
+KA-02 MUL,7,3 {"tick":1,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":21}],"samples":[["signal-B","normal",21,[{"deviceId":"d","value":21}]]]}
+KA-02 DIV,7,3 {"tick":0,"network":"O","signals":[],"samples":[["signal-B","normal",0,[]]]}
+KA-02 DIV,7,3 {"tick":1,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":2}],"samples":[["signal-B","normal",2,[{"deviceId":"d","value":2}]]]}
+KA-02 MOD,7,3 {"tick":0,"network":"O","signals":[],"samples":[["signal-B","normal",0,[]]]}
+KA-02 MOD,7,3 {"tick":1,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":1}],"samples":[["signal-B","normal",1,[{"deviceId":"d","value":1}]]]}
+KA-02 POW,7,3 {"tick":0,"network":"O","signals":[],"samples":[["signal-B","normal",0,[]]]}
+KA-02 POW,7,3 {"tick":1,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":343}],"samples":[["signal-B","normal",343,[{"deviceId":"d","value":343}]]]}
+KA-02 SHL,7,3 {"tick":0,"network":"O","signals":[],"samples":[["signal-B","normal",0,[]]]}
+KA-02 SHL,7,3 {"tick":1,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":56}],"samples":[["signal-B","normal",56,[{"deviceId":"d","value":56}]]]}
+KA-02 SHR,7,3 {"tick":0,"network":"O","signals":[],"samples":[["signal-B","normal",0,[]]]}
+KA-02 SHR,7,3 {"tick":1,"network":"O","signals":[],"samples":[["signal-B","normal",0,[]]]}
+KA-02 AND,7,3 {"tick":0,"network":"O","signals":[],"samples":[["signal-B","normal",0,[]]]}
+KA-02 AND,7,3 {"tick":1,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":3}],"samples":[["signal-B","normal",3,[{"deviceId":"d","value":3}]]]}
+KA-02 OR,7,3 {"tick":0,"network":"O","signals":[],"samples":[["signal-B","normal",0,[]]]}
+KA-02 OR,7,3 {"tick":1,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":7}],"samples":[["signal-B","normal",7,[{"deviceId":"d","value":7}]]]}
+KA-02 XOR,7,3 {"tick":0,"network":"O","signals":[],"samples":[["signal-B","normal",0,[]]]}
+KA-02 XOR,7,3 {"tick":1,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":4}],"samples":[["signal-B","normal",4,[{"deviceId":"d","value":4}]]]}
+KA-03 DIV,-21,10 {"tick":0,"network":"O","signals":[],"samples":[["signal-B","normal",0,[]]]}
+KA-03 DIV,-21,10 {"tick":1,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":-2}],"samples":[["signal-B","normal",-2,[{"deviceId":"d","value":-2}]]]}
+KA-03 MOD,-13,3 {"tick":0,"network":"O","signals":[],"samples":[["signal-B","normal",0,[]]]}
+KA-03 MOD,-13,3 {"tick":1,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":-1}],"samples":[["signal-B","normal",-1,[{"deviceId":"d","value":-1}]]]}
+KA-03 SHR,-8,2 {"tick":0,"network":"O","signals":[],"samples":[["signal-B","normal",0,[]]]}
+KA-03 SHR,-8,2 {"tick":1,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":-2}],"samples":[["signal-B","normal",-2,[{"deviceId":"d","value":-2}]]]}
+KA-03 SUM,2147483647,1 {"tick":0,"network":"O","signals":[],"samples":[["signal-B","normal",0,[]]]}
+KA-03 SUM,2147483647,1 {"tick":1,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":-2147483648}],"samples":[["signal-B","normal",-2147483648,[{"deviceId":"d","value":-2147483648}]]]}
+KA-03 SUB,-2147483648,1 {"tick":0,"network":"O","signals":[],"samples":[["signal-B","normal",0,[]]]}
+KA-03 SUB,-2147483648,1 {"tick":1,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":2147483647}],"samples":[["signal-B","normal",2147483647,[{"deviceId":"d","value":2147483647}]]]}
+KA-03 SHL,1,31 {"tick":0,"network":"O","signals":[],"samples":[["signal-B","normal",0,[]]]}
+KA-03 SHL,1,31 {"tick":1,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":-2147483648}],"samples":[["signal-B","normal",-2147483648,[{"deviceId":"d","value":-2147483648}]]]}
+KA-03 SHR,-2147483648,31 {"tick":0,"network":"O","signals":[],"samples":[["signal-B","normal",0,[]]]}
+KA-03 SHR,-2147483648,31 {"tick":1,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":-1}],"samples":[["signal-B","normal",-1,[{"deviceId":"d","value":-1}]]]}
+A1 bits AND,6,3 {"tick":0,"network":"O","signals":[],"samples":[["signal-B","normal",0,[]]]}
+A1 bits AND,6,3 {"tick":1,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":2}],"samples":[["signal-B","normal",2,[{"deviceId":"d","value":2}]]]}
+A1 bits OR,6,3 {"tick":0,"network":"O","signals":[],"samples":[["signal-B","normal",0,[]]]}
+A1 bits OR,6,3 {"tick":1,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":7}],"samples":[["signal-B","normal",7,[{"deviceId":"d","value":7}]]]}
+A1 bits XOR,6,3 {"tick":0,"network":"O","signals":[],"samples":[["signal-B","normal",0,[]]]}
+A1 bits XOR,6,3 {"tick":1,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":5}],"samples":[["signal-B","normal",5,[{"deviceId":"d","value":5}]]]}
+A1 bits XOR,5,5 {"tick":0,"network":"O","signals":[],"samples":[["signal-B","normal",0,[]]]}
+A1 bits XOR,5,5 {"tick":1,"network":"O","signals":[],"samples":[["signal-B","normal",0,[]]]}
+KA-04 [{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"source":["red","green"]},{"signal":{"type":"virtual","name":"signal-C","quality":"normal"},"source":["green"]}] {"tick":0,"network":"O","signals":[],"samples":[["signal-B","normal",0,[]]]}
+KA-04 [{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"source":["red","green"]},{"signal":{"type":"virtual","name":"signal-C","quality":"normal"},"source":["green"]}] {"tick":1,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":14}],"samples":[["signal-B","normal",14,[{"deviceId":"d","value":14}]]]}
+KA-04 [{"constant":10},{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"source":["red"]}] {"tick":0,"network":"O","signals":[],"samples":[["signal-B","normal",0,[]]]}
+KA-04 [{"constant":10},{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"source":["red"]}] {"tick":1,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":6}],"samples":[["signal-B","normal",6,[{"deviceId":"d","value":6}]]]}
+KA-04 [{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"source":[]},{"signal":{"type":"virtual","name":"signal-C","quality":"normal"},"source":["green"]}] {"tick":0,"network":"O","signals":[],"samples":[["signal-B","normal",0,[]]]}
+KA-04 [{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"source":[]},{"signal":{"type":"virtual","name":"signal-C","quality":"normal"},"source":["green"]}] {"tick":1,"network":"O","signals":[],"samples":[["signal-B","normal",0,[]]]}
+KA-05 MUL {"tick":0,"network":"O","signals":[],"samples":[["signal-B","normal",0,[]]]}
+KA-05 MUL {"tick":1,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":12},{"signal":{"type":"virtual","name":"signal-C","quality":"normal"},"constant":-6}],"samples":[["signal-A","normal",12,[{"deviceId":"d","value":12}]],["signal-C","normal",-6,[{"deviceId":"d","value":-6}]]]}
+KA-05 MUL {"tick":0,"network":"O","signals":[],"samples":[["signal-B","normal",0,[]]]}
+KA-05 MUL {"tick":1,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":6}],"samples":[["signal-B","normal",6,[{"deviceId":"d","value":6}]]]}
+KA-05 SUB {"tick":0,"network":"O","signals":[],"samples":[["signal-B","normal",0,[]]]}
+KA-05 SUB {"tick":1,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":-1},{"signal":{"type":"virtual","name":"signal-C","quality":"normal"},"constant":5}],"samples":[["signal-A","normal",-1,[{"deviceId":"d","value":-1}]],["signal-C","normal",5,[{"deviceId":"d","value":5}]]]}
+KA-05 R+G {"tick":0,"network":"O","signals":[],"samples":[["signal-B","normal",0,[]]]}
+KA-05 R+G {"tick":1,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":14},{"signal":{"type":"virtual","name":"signal-C","quality":"normal"},"constant":-4},{"signal":{"type":"virtual","name":"signal-D","quality":"normal"},"constant":2}],"samples":[["signal-A","normal",14,[{"deviceId":"d","value":14}]],["signal-C","normal",-4,[{"deviceId":"d","value":-4}]],["signal-D","normal",2,[{"deviceId":"d","value":2}]]]}
+KA-05 empty {"tick":0,"network":"O","signals":[],"samples":[["signal-B","normal",0,[]]]}
+KA-05 empty {"tick":1,"network":"O","signals":[],"samples":[["signal-A","normal",0,[]],["signal-B","normal",0,[]]]}
+KA-06 rightOperand/signal {"code":"invalid-input","path":"/devices/1/rightOperand/signal","retryable":false}
+KA-06 outputSignal {"code":"invalid-input","path":"/devices/1/outputSignal","retryable":false}
+KA-06 leftOperand/signal {"code":"invalid-input","path":"/devices/1/leftOperand/signal","retryable":false}
+KA-06 rightOperand/signal {"code":"invalid-input","path":"/devices/1/rightOperand/signal","retryable":false}
+KA-06 rightOperand/source {"code":"invalid-input","path":"/devices/1/rightOperand/source","retryable":false}
+KA-06 mismatched masks {"code":"unsupported-case","path":"/devices/2/rightOperand/source","retryable":false}
+KA-07 MUL,65537,65537 {"fault":{"code":"unsupported-case","deviceId":"d","tick":1,"retryable":false},"tick":0,"version":0,"states":[{"deviceId":"src","tick":0,"fields":{},"outputs":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":65537}]},{"deviceId":"n","tick":0,"fields":{},"outputs":[]},{"deviceId":"d","tick":0,"fields":{},"outputs":[]}],"delta":[]}
+KA-07 MUL,65537,65537 {"tick":0,"network":"G","signals":[],"samples":[["signal-C","normal",0,[]]]}
+KA-07 MUL,65537,65537 {"tick":0,"network":"O","signals":[],"samples":[["signal-B","normal",0,[]]]}
+KA-07 MUL,2147483647,2147483647 {"fault":{"code":"unsupported-case","deviceId":"d","tick":1,"retryable":false},"tick":0,"version":0,"states":[{"deviceId":"src","tick":0,"fields":{},"outputs":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":2147483647}]},{"deviceId":"n","tick":0,"fields":{},"outputs":[]},{"deviceId":"d","tick":0,"fields":{},"outputs":[]}],"delta":[]}
+KA-07 MUL,2147483647,2147483647 {"tick":0,"network":"G","signals":[],"samples":[["signal-C","normal",0,[]]]}
+KA-07 MUL,2147483647,2147483647 {"tick":0,"network":"O","signals":[],"samples":[["signal-B","normal",0,[]]]}
+KA-07 MUL,-2147483648,-1 {"fault":{"code":"unsupported-case","deviceId":"d","tick":1,"retryable":false},"tick":0,"version":0,"states":[{"deviceId":"src","tick":0,"fields":{},"outputs":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":-2147483648}]},{"deviceId":"n","tick":0,"fields":{},"outputs":[]},{"deviceId":"d","tick":0,"fields":{},"outputs":[]}],"delta":[]}
+KA-07 MUL,-2147483648,-1 {"tick":0,"network":"G","signals":[],"samples":[["signal-C","normal",0,[]]]}
+KA-07 MUL,-2147483648,-1 {"tick":0,"network":"O","signals":[],"samples":[["signal-B","normal",0,[]]]}
+KA-07 MUL,-2147483648,2 {"fault":{"code":"unsupported-case","deviceId":"d","tick":1,"retryable":false},"tick":0,"version":0,"states":[{"deviceId":"src","tick":0,"fields":{},"outputs":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":-2147483648}]},{"deviceId":"n","tick":0,"fields":{},"outputs":[]},{"deviceId":"d","tick":0,"fields":{},"outputs":[]}],"delta":[]}
+KA-07 MUL,-2147483648,2 {"tick":0,"network":"G","signals":[],"samples":[["signal-C","normal",0,[]]]}
+KA-07 MUL,-2147483648,2 {"tick":0,"network":"O","signals":[],"samples":[["signal-B","normal",0,[]]]}
+KA-07 MUL,-2147483648,1 {"tick":1,"network":"G","signals":[{"signal":{"type":"virtual","name":"signal-C","quality":"normal"},"constant":3}],"samples":[["signal-C","normal",3,[{"deviceId":"n","value":3}]]]}
+KA-07 MUL,-2147483648,1 {"tick":1,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":-2147483648}],"samples":[["signal-B","normal",-2147483648,[{"deviceId":"d","value":-2147483648}]]]}
+KA-07 DIV,7,0 {"fault":{"code":"unsupported-case","deviceId":"d","tick":1,"retryable":false},"tick":0,"version":0,"states":[{"deviceId":"src","tick":0,"fields":{},"outputs":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":7}]},{"deviceId":"n","tick":0,"fields":{},"outputs":[]},{"deviceId":"d","tick":0,"fields":{},"outputs":[]}],"delta":[]}
+KA-07 DIV,7,0 {"tick":0,"network":"G","signals":[],"samples":[["signal-C","normal",0,[]]]}
+KA-07 DIV,7,0 {"tick":0,"network":"O","signals":[],"samples":[["signal-B","normal",0,[]]]}
+KA-07 DIV,-2147483648,-1 {"fault":{"code":"unsupported-case","deviceId":"d","tick":1,"retryable":false},"tick":0,"version":0,"states":[{"deviceId":"src","tick":0,"fields":{},"outputs":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":-2147483648}]},{"deviceId":"n","tick":0,"fields":{},"outputs":[]},{"deviceId":"d","tick":0,"fields":{},"outputs":[]}],"delta":[]}
+KA-07 DIV,-2147483648,-1 {"tick":0,"network":"G","signals":[],"samples":[["signal-C","normal",0,[]]]}
+KA-07 DIV,-2147483648,-1 {"tick":0,"network":"O","signals":[],"samples":[["signal-B","normal",0,[]]]}
+KA-07 MOD,7,0 {"fault":{"code":"unsupported-case","deviceId":"d","tick":1,"retryable":false},"tick":0,"version":0,"states":[{"deviceId":"src","tick":0,"fields":{},"outputs":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":7}]},{"deviceId":"n","tick":0,"fields":{},"outputs":[]},{"deviceId":"d","tick":0,"fields":{},"outputs":[]}],"delta":[]}
+KA-07 MOD,7,0 {"tick":0,"network":"G","signals":[],"samples":[["signal-C","normal",0,[]]]}
+KA-07 MOD,7,0 {"tick":0,"network":"O","signals":[],"samples":[["signal-B","normal",0,[]]]}
+KA-07 MOD,-2147483648,-1 {"fault":{"code":"unsupported-case","deviceId":"d","tick":1,"retryable":false},"tick":0,"version":0,"states":[{"deviceId":"src","tick":0,"fields":{},"outputs":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":-2147483648}]},{"deviceId":"n","tick":0,"fields":{},"outputs":[]},{"deviceId":"d","tick":0,"fields":{},"outputs":[]}],"delta":[]}
+KA-07 MOD,-2147483648,-1 {"tick":0,"network":"G","signals":[],"samples":[["signal-C","normal",0,[]]]}
+KA-07 MOD,-2147483648,-1 {"tick":0,"network":"O","signals":[],"samples":[["signal-B","normal",0,[]]]}
+KA-07 SHL,1,-1 {"fault":{"code":"unsupported-case","deviceId":"d","tick":1,"retryable":false},"tick":0,"version":0,"states":[{"deviceId":"src","tick":0,"fields":{},"outputs":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":1}]},{"deviceId":"n","tick":0,"fields":{},"outputs":[]},{"deviceId":"d","tick":0,"fields":{},"outputs":[]}],"delta":[]}
+KA-07 SHL,1,-1 {"tick":0,"network":"G","signals":[],"samples":[["signal-C","normal",0,[]]]}
+KA-07 SHL,1,-1 {"tick":0,"network":"O","signals":[],"samples":[["signal-B","normal",0,[]]]}
+KA-07 SHL,1,0 {"tick":1,"network":"G","signals":[{"signal":{"type":"virtual","name":"signal-C","quality":"normal"},"constant":3}],"samples":[["signal-C","normal",3,[{"deviceId":"n","value":3}]]]}
+KA-07 SHL,1,0 {"tick":1,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":1}],"samples":[["signal-B","normal",1,[{"deviceId":"d","value":1}]]]}
+KA-07 SHL,1,31 {"tick":1,"network":"G","signals":[{"signal":{"type":"virtual","name":"signal-C","quality":"normal"},"constant":3}],"samples":[["signal-C","normal",3,[{"deviceId":"n","value":3}]]]}
+KA-07 SHL,1,31 {"tick":1,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":-2147483648}],"samples":[["signal-B","normal",-2147483648,[{"deviceId":"d","value":-2147483648}]]]}
+KA-07 SHL,1,32 {"fault":{"code":"unsupported-case","deviceId":"d","tick":1,"retryable":false},"tick":0,"version":0,"states":[{"deviceId":"src","tick":0,"fields":{},"outputs":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":1}]},{"deviceId":"n","tick":0,"fields":{},"outputs":[]},{"deviceId":"d","tick":0,"fields":{},"outputs":[]}],"delta":[]}
+KA-07 SHL,1,32 {"tick":0,"network":"G","signals":[],"samples":[["signal-C","normal",0,[]]]}
+KA-07 SHL,1,32 {"tick":0,"network":"O","signals":[],"samples":[["signal-B","normal",0,[]]]}
+KA-07 SHR,1,-1 {"fault":{"code":"unsupported-case","deviceId":"d","tick":1,"retryable":false},"tick":0,"version":0,"states":[{"deviceId":"src","tick":0,"fields":{},"outputs":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":1}]},{"deviceId":"n","tick":0,"fields":{},"outputs":[]},{"deviceId":"d","tick":0,"fields":{},"outputs":[]}],"delta":[]}
+KA-07 SHR,1,-1 {"tick":0,"network":"G","signals":[],"samples":[["signal-C","normal",0,[]]]}
+KA-07 SHR,1,-1 {"tick":0,"network":"O","signals":[],"samples":[["signal-B","normal",0,[]]]}
+KA-07 SHR,1,0 {"tick":1,"network":"G","signals":[{"signal":{"type":"virtual","name":"signal-C","quality":"normal"},"constant":3}],"samples":[["signal-C","normal",3,[{"deviceId":"n","value":3}]]]}
+KA-07 SHR,1,0 {"tick":1,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":1}],"samples":[["signal-B","normal",1,[{"deviceId":"d","value":1}]]]}
+KA-07 SHR,1,31 {"tick":1,"network":"G","signals":[{"signal":{"type":"virtual","name":"signal-C","quality":"normal"},"constant":3}],"samples":[["signal-C","normal",3,[{"deviceId":"n","value":3}]]]}
+KA-07 SHR,1,31 {"tick":1,"network":"O","signals":[],"samples":[["signal-B","normal",0,[]]]}
+KA-07 SHR,1,32 {"fault":{"code":"unsupported-case","deviceId":"d","tick":1,"retryable":false},"tick":0,"version":0,"states":[{"deviceId":"src","tick":0,"fields":{},"outputs":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":1}]},{"deviceId":"n","tick":0,"fields":{},"outputs":[]},{"deviceId":"d","tick":0,"fields":{},"outputs":[]}],"delta":[]}
+KA-07 SHR,1,32 {"tick":0,"network":"G","signals":[],"samples":[["signal-C","normal",0,[]]]}
+KA-07 SHR,1,32 {"tick":0,"network":"O","signals":[],"samples":[["signal-B","normal",0,[]]]}
+KA-08 POW,2,-1 {"fault":{"code":"unsupported-case","deviceId":"d","tick":1,"retryable":false},"tick":0,"version":0,"states":[{"deviceId":"src","tick":0,"fields":{},"outputs":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":2}]},{"deviceId":"n","tick":0,"fields":{},"outputs":[]},{"deviceId":"d","tick":0,"fields":{},"outputs":[]}],"delta":[]}
+KA-08 POW,2,-1 {"tick":0,"network":"G","signals":[],"samples":[["signal-C","normal",0,[]]]}
+KA-08 POW,2,-1 {"tick":0,"network":"O","signals":[],"samples":[["signal-B","normal",0,[]]]}
+KA-08 POW,2,0 {"fault":{"code":"unsupported-case","deviceId":"d","tick":1,"retryable":false},"tick":0,"version":0,"states":[{"deviceId":"src","tick":0,"fields":{},"outputs":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":2}]},{"deviceId":"n","tick":0,"fields":{},"outputs":[]},{"deviceId":"d","tick":0,"fields":{},"outputs":[]}],"delta":[]}
+KA-08 POW,2,0 {"tick":0,"network":"G","signals":[],"samples":[["signal-C","normal",0,[]]]}
+KA-08 POW,2,0 {"tick":0,"network":"O","signals":[],"samples":[["signal-B","normal",0,[]]]}
+KA-08 POW,2,31 {"fault":{"code":"unsupported-case","deviceId":"d","tick":1,"retryable":false},"tick":0,"version":0,"states":[{"deviceId":"src","tick":0,"fields":{},"outputs":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":2}]},{"deviceId":"n","tick":0,"fields":{},"outputs":[]},{"deviceId":"d","tick":0,"fields":{},"outputs":[]}],"delta":[]}
+KA-08 POW,2,31 {"tick":0,"network":"G","signals":[],"samples":[["signal-C","normal",0,[]]]}
+KA-08 POW,2,31 {"tick":0,"network":"O","signals":[],"samples":[["signal-B","normal",0,[]]]}
+KA-08 POW,3,20 {"fault":{"code":"unsupported-case","deviceId":"d","tick":1,"retryable":false},"tick":0,"version":0,"states":[{"deviceId":"src","tick":0,"fields":{},"outputs":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":3}]},{"deviceId":"n","tick":0,"fields":{},"outputs":[]},{"deviceId":"d","tick":0,"fields":{},"outputs":[]}],"delta":[]}
+KA-08 POW,3,20 {"tick":0,"network":"G","signals":[],"samples":[["signal-C","normal",0,[]]]}
+KA-08 POW,3,20 {"tick":0,"network":"O","signals":[],"samples":[["signal-B","normal",0,[]]]}
+KA-08 POW,2,30 {"tick":1,"network":"G","signals":[{"signal":{"type":"virtual","name":"signal-C","quality":"normal"},"constant":3}],"samples":[["signal-C","normal",3,[{"deviceId":"n","value":3}]]]}
+KA-08 POW,2,30 {"tick":1,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":1073741824}],"samples":[["signal-B","normal",1073741824,[{"deviceId":"d","value":1073741824}]]]}
+KA-09 ordinary {"tick":0,"network":"O","signals":[],"samples":[["signal-B","normal",0,[]]]}
+KA-09 ordinary {"tick":1,"network":"O","signals":[{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":2}],"samples":[["signal-B","normal",2,[{"deviceId":"d","value":2}]]]}
+KA-09 each {"fault":{"code":"unsupported-case","deviceId":"d","tick":1,"retryable":false},"tick":0,"version":0,"states":[{"deviceId":"src","tick":0,"fields":{},"outputs":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":4}]},{"deviceId":"opposite","tick":0,"fields":{},"outputs":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":-4}]},{"deviceId":"d","tick":0,"fields":{},"outputs":[]}],"delta":[]}
+PASS A1 KC-01..08 KA-01..09 EC-08
+exit 0
