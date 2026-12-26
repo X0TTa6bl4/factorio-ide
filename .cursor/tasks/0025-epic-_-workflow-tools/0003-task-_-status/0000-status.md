@@ -1,6 +1,6 @@
 ---
 type: task
-status: in-progress
+status: done
 priority: high
 created: 2026-12-26
 updated: 2026-12-26
@@ -9,7 +9,7 @@ predecessor: ../0002-task-_-context/0000-context.md
 workflow: STRICT
 checks: python
 files: .cursor/scripts/lib/status.py
-tests: .cursor/scripts/tests/test_status.py
+tests: .cursor/scripts/tests/test_status.py, .cursor/scripts/tests/support.py
 ---
 
 # 0003. Безопасная смена статуса
@@ -18,7 +18,7 @@ tests: .cursor/scripts/tests/test_status.py
 
 ## Критерии приёмки
 
-- [ ] Сохраняются текст, комментарии и переводы строк. При ошибке ни один документ не меняется. Для done всегда применяется тот же check.
+- [x] Сохраняются текст, комментарии и переводы строк. При ошибке ни один документ не меняется. Для done всегда применяется тот же check.
 
 ## Проверка
 

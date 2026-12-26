@@ -1,0 +1,11 @@
+{
+  "id": "0025/0003",
+  "stage": "tests",
+  "revision": "5f500b7f1c9d6a0a8567934d754e07a3c73d231d80a17bbd948e80c195096da9",
+  "executor": "Codex",
+  "reviewer": "/root/review",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Проверены предварительный просмотр, CRLF, чужой parent, повторный done и откат второй записи."
+}

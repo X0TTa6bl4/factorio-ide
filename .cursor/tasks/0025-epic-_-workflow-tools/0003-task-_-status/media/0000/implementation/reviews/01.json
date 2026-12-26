@@ -1,0 +1,12 @@
+{
+  "id": "0025/0003",
+  "stage": "implementation",
+  "revision": "8bcc54e2c99974517e280e305aa0b5a901582d9fc911bf0c1611f418e3086a13",
+  "greenSha256": "3876ba88a89bf4ab4f01b80715278398c45498ef72b414eb288fd26085e82062",
+  "executor": "Codex",
+  "reviewer": "/root/acceptance",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Проверено вычисление позиции по разделу карты, а не по примеру выше неё. В журнале Python 22 из 22, включая CRLF, повтор done, чужой parent, откат второй записи и предварительный просмотр. До допуска status done --dry-run и check дали один отказ."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "0025/0003",
+  "stage": "tests",
+  "revision": "3b3b8db6f38c862279e9f655b0d49a774837a0f396d199dc2c981e9728f54c83",
+  "executor": "Codex",
+  "reviewer": "/root/review",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Повторная сверка с общим стендом support.py. Проверяется пример вне карты."
+}
