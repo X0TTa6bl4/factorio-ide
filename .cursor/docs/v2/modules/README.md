@@ -18,6 +18,7 @@
 - [ARCH-010](../architecture/dependencies.md#arch-010) — Статические зависимости
 - [ARCH-011](../architecture/dependencies.md#arch-011) — Передача данных во время работы
 - [ARCH-012](../architecture/dependencies.md#arch-012) — Сквозная проверка
+- [ARCH-013](../architecture/principles.md#arch-013) — Изменение контрактов компонентов
 
 ## [Engine](engine/README.md)
 
