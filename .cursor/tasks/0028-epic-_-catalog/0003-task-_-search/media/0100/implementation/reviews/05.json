@@ -1,0 +1,17 @@
+{
+  "id": "0028/0003/0100",
+  "stage": "implementation",
+  "revision": "e9268e1c0bb20675c7e2671d5b71ed9f9b2b5f1f0330b82f11853e290145a0e0",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Совмещённое ревью шага 0028/0003/0100 на revision e9268e1c0bb20675c7e2671d5b71ed9f9b2b5f1f0330b82f11853e290145a0e0 и greenSha256 06cde38f77b38352d8d6631cdafdae6a9d30f6bcf4a9430e041d601e724090d7 из свежего context. Прежний implementation PASS №04 на revision f25259c461666c08c789919f6e8be3d31265666a08987e3d74a234dc4cbe91f6 и greenSha256 92d53180ba4c3ef9b230520261d75fb44aac9836ce5bb8a847290204c5fb8828 текущий приём не закрывает из-за смены общего входа e2e-discovery.mjs. Шаг STANDARD, checks только test-controls. green.json ссылается на эту revision и журнал implementation/recheck-c8-test-controls.log: CS-00 pass, tests 1, pass 1, fail 0, skipped 0, cancelled 0, exit 0; sha256 журнала 0f842dc2d707a1fc5b73fbf383427cbcc97f7ba191612291f96de4ce7825d6cc. context greenSha256 совпал с порученным хешем. check 0028/0003/0100 остановился на «Нет актуального PASS implementation, открыто []» после green(), значит sha256 журнала совпал с green.json. Журнал содержит ./dev/f-logic --timeout 180 test:select --file test/contract/catalog/search.test.mjs --name CS-00. Совмещённое ревью проверило весь набор 0100. CS-00 не импортирует Catalog. CS-01–CS-10 сохраняют публичный Catalog.open, Result, 567/693, Q13, иерархию CS-08, invalid-input CS-09 и Reflect.set CS-10. Закрытые T-CS01, T-CS05, T-CS07, T-CS08, T-CS10 не регрессировали. git diff b443607 по search.test.mjs пуст. Первичный RED и чувствительность — cases-red.log, cases-full-04b.log, sensitivity-red-04b.log. recheck-c8-cases.log: CS-00–CS-10 GREEN 11/11 на уже реализованном продукте. Правка фикстуры не меняет ожидания CS. GREEN cases/regression/architecture/registry на этом шаге не требовался. Прошлый PASS №04 оставил open [], resolved пуст. Шаг можно принимать по GREEN test-controls и повторно принятому набору TESTS.",
+  "optional": [
+    "CS-03 для item/water-barrel использует some.",
+    "CS-06 не сверяет total через независимое множество."
+  ],
+  "executor": "/root: Codex (исправление изоляции c8 и повторные проверки)",
+  "greenSha256": "06cde38f77b38352d8d6631cdafdae6a9d30f6bcf4a9430e041d601e724090d7",
+  "reviewer": "fcc546f0-4fbf-49b7-addb-45c5773b0b68",
+  "model": "grok-4.7-high"
+}

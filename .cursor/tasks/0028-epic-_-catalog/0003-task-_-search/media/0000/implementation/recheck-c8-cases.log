@@ -1,0 +1,22 @@
+$ ./dev/f-logic --timeout 600 test:select --file test/contract/catalog/search.test.mjs
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✔ CS-00 (37.120542ms)
+✔ CS-01 (172.095ms)
+✔ CS-02 (48.398417ms)
+✔ CS-03 (237.110041ms)
+✔ CS-04 (54.456125ms)
+✔ CS-05 (90.012959ms)
+✔ CS-06 (45.999542ms)
+✔ CS-07 (247.592708ms)
+✔ CS-08 (150.261542ms)
+✔ CS-09 (49.360166ms)
+✔ CS-10 (51.505083ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1222.638918
+exit 0

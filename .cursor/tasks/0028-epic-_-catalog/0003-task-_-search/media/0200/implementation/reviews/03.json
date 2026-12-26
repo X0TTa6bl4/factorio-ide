@@ -1,0 +1,18 @@
+{
+  "id": "0028/0003/0200",
+  "stage": "implementation",
+  "revision": "65f79ee4eb7b51031dd172980169b91728323a502379493c848e691aa7e93ddd",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Повторная независимая приёмка IMPLEMENTATION шага 0028/0003/0200 на revision 65f79ee4eb7b51031dd172980169b91728323a502379493c848e691aa7e93ddd и greenSha256 9f55db1b575371a58ab185c58588586f03d7d09a9060967e63a95b90928faba2 из свежего context. Прежний PASS №02 на revision 5f63390c6405c7543a8bfe70c69e2b0a7bc5d6fc720f204aeff36ab122bc6868 относился к версии до правки фикстуры. HEAD b443607. Входы шага включают test/fixtures/runner-acceptance; src/catalog/index.js и search.test.mjs совпадают с b443607. testsRevision корня 5eca6f25c720b30acc4008348dd7eb512a8ef0fbf35b6ac605095235af238da7 совпадает с TESTS PASS №05; 0100 done. GREEN: media/0200/implementation/green.json; журналы recheck-c8-cases.log 11/11 CS-00–CS-10, recheck-c8-regression.log 20/20, recheck-c8-architecture.log 10/10, recheck-c8-registry.log RUN-F4 exit 0; содержимое совпадает с журналами корня 0003. workflow.py check 0028/0003/0200 дошёл до «Нет актуального PASS implementation, открыто []» после green(), значит revision, состав checks и sha256 журналов подтверждены. C1–C3 закрыты CS-01–CS-10 на неизменном публичном Catalog: open, Result, поиск, группы, пагинация после фильтра, ordinary && channel. Пакеты B/C не регрессировали: compareRanked и compareCodeUnit на месте, публичные чтения возвращают Result. Служебного кода записи журналов в src/catalog нет. Прошлый PASS №02 оставил open [], resolved пуст. Обязательные критерии шага и GREEN cases/regression/architecture/registry выполнены. Конфликта требований нет. Вердикт PASS.",
+  "optional": [
+    "CS-03 для item/water-barrel использует some.",
+    "CS-06 не сверяет total через независимое множество.",
+    "search принимает limit=MAX_SAFE_INTEGER+1, тогда как offset той же величины отвергается; CS-09 этот вариант limit не назначает."
+  ],
+  "executor": "/root: Codex (исправление изоляции c8 и повторные проверки)",
+  "greenSha256": "9f55db1b575371a58ab185c58588586f03d7d09a9060967e63a95b90928faba2",
+  "reviewer": "be260306-acf6-44f2-8dc3-2fb54239910e",
+  "model": "grok-4.7-high"
+}

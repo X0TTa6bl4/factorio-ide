@@ -1,0 +1,18 @@
+{
+  "id": "0028/0003",
+  "stage": "implementation",
+  "revision": "013324cbd508ad35a6501a6efd8096ace15963ef39631476639d337cbb319d46",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Повторная независимая приёмка IMPLEMENTATION корня 0028/0003 на revision 013324cbd508ad35a6501a6efd8096ace15963ef39631476639d337cbb319d46 и greenSha256 0d2323ffd44774d4a792399bc53d69cfe8b72b81bb7d2a65c60ffe2473c7bc14 из свежего context. Прежний IMPLEMENTATION PASS №02 на revision 3b9aaa8399a3e2c5f63abad09d12b5bbd0147d32aa887b81729f68339bb3a973 относился к версии до правки фикстуры. HEAD b443607. git diff b443607 по src/catalog/index.js и search.test.mjs пуст; изменена только e2e-discovery.mjs. testsRevision 5eca6f25c720b30acc4008348dd7eb512a8ef0fbf35b6ac605095235af238da7 совпадает с TESTS PASS №05. TESTS оценены вместе с 0100: CS-00 читает base.json без импорта Catalog; CS-01–CS-10 вызывают Catalog.open; хелперы не выполняют поиск продукта; CS-07 сверяет 567/693 с независимым множеством channel=true, запрещённые ID и Q13; CS-08 проверяет иерархию без сортировки тестом; CS-10 мутирует выдачу через Reflect.set. Первичный RED — media/0100/cases-red.log, CS-00 PASS, CS-01–CS-10 без index.js; чувствительность — sensitivity-red-04b.log, barrels.length 2 !== 3. На работающей версии media/0100/implementation/recheck-c8-cases.log дал CS-00–CS-10 11/11, контроль CS-00 1/1. GREEN корня: media/0000/implementation/green.json; recheck-c8-cases.log 11/11 CS-00–CS-10, recheck-c8-regression.log 20/20 CC-00–CC-08 и CP-00–CP-10, recheck-c8-architecture.log 10/10, recheck-c8-registry.log RUN-F4 exit 0. Те же журналы сохранены в media/0200. context greenSha256 совпал с порученным хешем; sha256 журналов в green.json: 2242d8c50f05c920b52baa434e80b8f802756ca16cb9877859a0415baa9a23d0, 041604a6891117d451f1fdf1668ed476cf335632335017bea673284a73b9ffb0, f70050cf9bae0b61adf5245d3737ff313dc3b422a014e2d553e0e27d71079e8c, 1efb35d62abd4432718f99e43a46a686cc78952ca9f2568bc3a3062d97986ba1. workflow.py check 0028/0003 остановился на «Не завершено 0028/0003/0200». C1: CS-01–CS-03 GREEN; Catalog.open, Result, общая допустимость ordinary && channel. C2: CS-04–CS-07 GREEN; ранг, порядок по кодовым единицам, пагинация после фильтра, 567/693. C3: CS-08–CS-10 GREEN; группы, invalid-input offset/limit, целостность выдачи. Публичные get/getByKey/getById/has/getLabel/groups возвращают Result; compareRanked сохраняет иерархию пакета B. src/catalog без node:, DOM, localeCompare и paths.json. CA-01 GREEN. coverage-fix.log: после изоляции вложенного c8 test:full дал 168/168, src/catalog/index.js 98.23%, DA search 146 hits 119, groups 206 hits 13, open 217 hits 18; решение 0004 здесь не выносилось. Прошлый PASS №02 оставил open [], resolved пуст. Обязательные C1–C3 и GREEN cases/regression/architecture/registry выполнены. Конфликта требований нет. Вердикт PASS.",
+  "optional": [
+    "CS-03 для item/water-barrel использует some.",
+    "CS-06 не сверяет total через независимое множество.",
+    "search принимает limit=MAX_SAFE_INTEGER+1, тогда как offset той же величины отвергается; CS-09 этот вариант limit не назначает."
+  ],
+  "executor": "/root: Codex (исправление изоляции c8 и повторные проверки)",
+  "greenSha256": "0d2323ffd44774d4a792399bc53d69cfe8b72b81bb7d2a65c60ffe2473c7bc14",
+  "reviewer": "be260306-acf6-44f2-8dc3-2fb54239910e",
+  "model": "grok-4.7-high"
+}

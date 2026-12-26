@@ -1,0 +1,16 @@
+{
+  "id": "0028/0003",
+  "stage": "tests",
+  "revision": "5eca6f25c720b30acc4008348dd7eb512a8ef0fbf35b6ac605095235af238da7",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Повторный допуск STRICT TESTS задачи 0028/0003 на фактической testsRevision 5eca6f25c720b30acc4008348dd7eb512a8ef0fbf35b6ac605095235af238da7 из свежего context. Прежний TESTS PASS №04 на testsRevision bba908072f0a340e2a88f8241f7bd91ba43b2e50064943e175ac9569e941ced4 относился к версии до правки общей фикстуры и текущий приём не закрывает. HEAD b443607. git diff b443607 меняет только test/fixtures/runner-acceptance/e2e-discovery.mjs. search.test.mjs, profile.test.mjs, channels.test.mjs и src/catalog/index.js не менялись. Постановки 0000-search.md и 0100-tests.md изменены только в status и отметках плана. Сверены CAT-003, поиск эпика 0028, ARCH-008, план 0100 и прошлые TESTS 01–04. CS-00 читает base.json без импорта Catalog: три item raw-material, порядок prototypeOrder, две записи water-barrel, кириллица в «ЖЕЛЕЗНАЯ ПЛИТА». CS-01–CS-10 вызывают Catalog.open. Хелперы не выполняют поиск продукта: idsOnPage только читает id, unwrapSuccess требует ok===true, assertFault требует retryable boolean. CS-01 проверяет Result у getById/has/getLabel и устойчивость экземпляров после catalog-load-failed. CS-02 отделяет item/iron-plate от recipe. CS-07 сверяет 567/693 с независимым множеством channel=true, Q13 и хвост безгрупповых entity. CS-08 проверяет иерархию групп, barrel total=14 и platform без сортировки тестом. CS-09 требует invalid-input. CS-10 мутирует выдачу через Reflect.set и повторно читает getByKey. Общая фикстура задаёт NODE_V8_COVERAGE только для изолированного root дочернего test:full; RUN-F4 сохраняет путь search.test.mjs. Первичный RED: media/0100/cases-red.log, CS-00 PASS, CS-01–CS-10 падают без index.js. RED пакета Result/иерархии: cases-full-04b.log, 11/6/5. Чувствительность: sensitivity-red-04b.log, barrels.length 2 !== 3, текущий CS-00 снова ждёт 2. Новый RED старого продукта не требовался. На работающей версии recheck-c8-cases.log: ./dev/f-logic --timeout 600 test:select --file test/contract/catalog/search.test.mjs, exit 0, CS-00–CS-10, tests 11 pass 11 skipped 0. Контроль: recheck-c8-test-controls.log, CS-00 pass 1/1. context 0100: revision e9268e1c0bb20675c7e2671d5b71ed9f9b2b5f1f0330b82f11853e290145a0e0, greenSha256 06cde38f77b38352d8d6631cdafdae6a9d30f6bcf4a9430e041d601e724090d7. check 0028/0003/0100 дошёл до отсутствия актуального PASS implementation после green(). Прошлый PASS №04 оставил open [], resolved пуст. Результат 0004 здесь не принимался. Набор TESTS на testsRevision 5eca6f25c720b30acc4008348dd7eb512a8ef0fbf35b6ac605095235af238da7 принимается.",
+  "optional": [
+    "CS-03 для item/water-barrel использует some.",
+    "CS-06 не сверяет total через независимое множество."
+  ],
+  "executor": "/root: Codex (исправление изоляции c8 и повторные проверки)",
+  "reviewer": "fcc546f0-4fbf-49b7-addb-45c5773b0b68",
+  "model": "grok-4.7-high"
+}
