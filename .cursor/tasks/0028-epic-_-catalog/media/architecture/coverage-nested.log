@@ -1,0 +1,13 @@
+b443607. Проверка поведения вложенного c8 в одноразовой tmpfs, каталог проекта не монтируется. Сохранность метки родителя проверяется после запуска дочернего c8 с другим reports-dir и унаследованным NODE_V8_COVERAGE.
+docker run --rm --init --user "$(id -u):$(id -g)" --read-only --network none --tmpfs /tmp:rw,mode=1777 -e HOME=/tmp -w /tmp f-logic-dev:1.56.1 sh -ec 'mkdir -p /tmp/parent/tmp && printf "%s" snapshot >/tmp/parent/tmp/before.txt && export NODE_V8_COVERAGE=/tmp/parent/tmp && c8 --reports-dir=/tmp/child --reporter=text node -e "void 0" && if test -e /tmp/parent/tmp/before.txt; then echo "PARENT MARKER PRESENT"; else echo "PARENT MARKER MISSING"; fi; ls /tmp/parent/tmp'
+----------|---------|----------|---------|---------|-------------------
+File      | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+----------|---------|----------|---------|---------|-------------------
+All files |       0 |        0 |       0 |       0 |                   
+----------|---------|----------|---------|---------|-------------------
+PARENT MARKER MISSING
+coverage-10-1798299620539-0.json
+coverage-21-1798299620516-0.json
+
+exit 0
+В полном прогоне CS были перед интеграционными проверками. В выгрузке dev/artifacts/coverage/tmp от 18:35 присутствуют отчёты для channels.test.mjs и profile.test.mjs. Для search.test.mjs и src/catalog/index.js записей не осталось. test/fixtures/runner-acceptance/e2e-discovery.mjs передаёт env родителя, удаляя только NODE_TEST_CONTEXT. c8/lib/parse-args.js использует NODE_V8_COVERAGE для temp-directory по умолчанию.

@@ -1,0 +1,73 @@
+0028/0004 audit — 4 пункта постановки, 4 проверки
+revision задачи (context до прогонов): 8fdc2df3bc1162c3793811715520be5ea6be95b5baec1b4412298fbaba051991
+ветка: architecture-v2, HEAD: b443607
+executor: composer-9f2a6c1e-0028-0004-standard
+
+=== Снимок входов check full (files из context 0028/0004) ===
+src/catalog/profile.js, src/catalog/channels.js, src/catalog/index.js
+test/module/catalog/profile.test.mjs, test/module/catalog/channels.test.mjs, test/contract/catalog/search.test.mjs
+data/signal-catalog/2.1.24, test/unit/signal-catalog/
+dev/f-logic, dev/commands.mjs, dev/runner-cli.mjs, dev/runner-test-registry.mjs, dev/runner-selection.mjs, dev/test-execution.mjs
+dev/package.json, dev/package-lock.json, dev/Dockerfile, dev/check-coverage.mjs
+test/unit/architecture.test.mjs, test/fixtures/architecture
+test/integration/runner-acceptance.test.mjs, test/fixtures/runner-acceptance, test/fixtures/runner-selection
+test/unit/smoke.test.mjs, dev/runner-acceptance.mjs, dev/test-execution-reporter.mjs, dev/architecture-import-boundaries.mjs
+tools/signal-catalog, data/factorio/2.1.24
+data/evidence/constant-combinator-review-2026-11-18, data/evidence/runtime-2.1.24-2026-11-18
+tools/factorio-catalog/runtime-probe, test/browser/playwright-test-setup.mjs
+
+=== Принятые версии предшественников (context 2026-12-26, Docker) ===
+0028/0001 done — revision 4c50cef0e0380fb2f17ada0ab13d3b910462e7be2f2fccc5dd1cdd7b70393030, testsRevision 657ed6294648ae7c5e722960dec2f9c5c2b81a044f4b24033f9718edec01a0d0, greenSha256 c2cda58a1586adc947af0009f986faff9379bca3f2c58039f1dcb60462fa52b7
+0028/0002 done — revision 728247e3bc14b1cc266371c1f76ab0a3f848ac13478b7a6b7eb8d6201093a82d, testsRevision 7c058442f2d26c6618d6a9da33be186278b5a75164a072297233c05ba2e3dc87, greenSha256 a1c906ea30d8d4bfd3c008e76b63b0af60d32dabe2af204000079d04cab7164f
+0028/0003 done — revision 3b9aaa8399a3e2c5f63abad09d12b5bbd0147d32aa887b81729f68339bb3a973, testsRevision bba908072f0a340e2a88f8241f7bd91ba43b2e50064943e175ac9569e941ced4, greenSha256 77abd5e4425676be08df6f8b5f06ae218700e7bc3e169dc61724289cb18fac73
+Сверка: значения совпадают с поручением управляющего; текущая 0004 revision отличается (ожидаемо — расширенный объём приёмки).
+
+=== Фактическое дерево src (обход, 2026-12-26) ===
+src/catalog/channels.js
+src/catalog/index.js
+src/catalog/profile.js
+(других *.js под src/ нет)
+
+=== Выборка suite: файлы и имена ===
+Файлы (9):
+  test/module/catalog/profile.test.mjs
+  test/module/catalog/channels.test.mjs
+  test/contract/catalog/search.test.mjs
+  test/unit/signal-catalog/chooser-review.test.mjs
+  test/unit/signal-catalog/contract.test.mjs
+  test/unit/signal-catalog/errors.test.mjs
+  test/unit/signal-catalog/format.test.mjs
+  test/unit/signal-catalog/runtime-evidence.test.mjs
+  test/unit/signal-catalog/snapshot.test.mjs
+Имена каталога (31): CP-00…CP-10 (11), CC-00…CC-08 (9), CS-00…CS-10 (11)
+Шесть файлов signal-catalog: chooser-review, contract, errors, format, runtime-evidence, snapshot — все прогнаны (48 дополнительных имён в suite.log, итого tests 79).
+Источник выполнения: implementation/suite.log, exit 0 (suite.exit).
+
+=== Команды (назначенные ./dev/f-logic; факт — эквивалент node dev/commands.mjs в образе f-logic-dev:1.56.1, как в dev/f-logic run_test) ===
+Перед каждым запуском: docker ps --no-trunc (пусто).
+1) suite — timeout 600s, test:select с 9 --file (см. выше)
+2) full — timeout 1800s, test:full
+3) architecture — timeout 180s, test:select --file test/unit/architecture.test.mjs
+4) registry — timeout 600s, test:select --file test/integration/runner-acceptance.test.mjs --name "RUN-F4 — полный набор без фикстур"
+
+--- Пункт 1 (A1: журнал двух чтений, повреждённая последняя строка, независимость) ---
+Результат: PASS
+Источник: suite.log ✔ CP-01 (журнал requested = пара main+qualities, профиль/версия 2.1.24; экземпляр base не меняется после open space-age); ✔ CP-02 (invalid-input без чтения); ✔ CP-03 (invalid-catalog на порче в т.ч. последней строки/имени, ранее открытый экземпляр читает iron-plate); ✔ CP-10 (invalid-catalog на порче qualities, затем assertCleanPairPlate). architecture.log ✔ CA-01–CA-04; registry/full — RUN-F4 и полный набор.
+
+--- Пункт 2 (A2: бочки, iron-plate, rare в base, Facts) ---
+Результат: PASS
+Источник: suite.log ✔ CC-02 (rare iron-plate → unsupported-quality в base, ok в space-age); ✔ CC-04 (item iron-plate ok, recipe iron-plate unsupported-signal; water-barrel item/recipe); ✔ CC-05–CC-08 (Facts, nauvis, metallic asteroid, отсутствие ложных channel). CS-02/CS-03 в suite для DTO/search согласованности.
+
+--- Пункт 3 (A3: страницы, total, порядок) ---
+Результат: PASS
+Источник: suite.log ✔ CS-04–CS-09 (фильтры, total, соседние страницы entity platform offset 0/1, границы invalid-input); ✔ CS-10 (мутация выдачи не ломает повторный search/getByKey). Имена CS-08 barrelFillPage total=14 с фиксированными ID на страницах.
+
+--- Пункт 4 (границы: без DOM/Worker/приложения; c8 и K03) ---
+Результат: PASS с оговоркой по отчёту c8 для index.js
+Источник наблюдений:
+- rg по src/catalog: нет document., Worker, window., createElement (статический обход репозитория).
+- architecture.log: CA-01 analyzeImportGraph(repoRoot) PASS на реальном дереве; CA-02–CA-04 изолированные песочницы PASS.
+- full.log: NOT_APPLICABLE продуктовые уровни viewmodel/ui-component/e2e/performance; browser — инфраструктурный smoke, не Worker catalog.
+- full.log c8 (конец журнала): src/catalog/profile.js 98.84% lines; channels.js 96.52%; index.js 0% statements (строки 1–226 в таблице uncovered) при зелёных CS/CC/CP — фасад исполняется тестами, но c8 не начисляет попадания на index.js в полном прогоне. Неисполненные ветви отмечены в таблице; сверка перечня src: три файла catalog соответствуют отчёту. Объём 0028 — только Catalog (K03), без Engine/Selector.
+
+Итого проверок audit: 4/4 PASS (п.4 с зафиксированной оговоркой c8/index.js, не блокер прогона тестов).

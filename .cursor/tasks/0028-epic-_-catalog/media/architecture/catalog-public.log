@@ -1,0 +1,38 @@
+Повторная проверка по замечаниям двух архитекторов к 43257e0. Git blob до и после запуска в порядке index.js, channels.js, profile.js
+2ec510044a14daa2730e70d0343bf3b1822dfd5e
+22a23c9e46ce72f067981434663a6c1a37b465d2
+357f4049e2b50ec7866764b0d67cf76999a7856e
+
+docker run --rm --init --user "$(id -u):$(id -g)" --read-only --network none --tmpfs /tmp:rw,mode=1777 -v "$PWD/src/catalog:/workspace/src/catalog:ro" -v "$PWD/data/signal-catalog/2.1.24:/workspace/data/signal-catalog/2.1.24:ro" -w /workspace f-logic-dev:1.56.1 timeout 20s node --experimental-default-type=module --input-type=module -e 'import assert from "node:assert/strict";import {Catalog} from "./src/catalog/index.js";
+import {readFileSync} from "node:fs";
+for (const profile of ["base","space-age"]){
+ const load=async p=>JSON.parse(readFileSync(p,"utf8")); const catalog=(await Catalog.open(profile,load)).value;
+
+ const value=r=>{assert.equal(r.ok,true);assert.equal(r.error,undefined);return r.value};
+ const main=await load("data/signal-catalog/2.1.24/"+profile+".json")
+ const entries=value(catalog.search({query:"",offset:0,limit:3000})).items;
+ const facts=value(catalog.getEngineData())
+ const allowed=main.rows.filter(row=>row.role==="ordinary"&&row.channel===true)
+ assert.equal(allowed.length,profile==="base"?567:693)
+ assert.deepEqual(new Set(entries.map(x=>x.id)),new Set(allowed.map(x=>x.prototypeId)));
+ assert.deepEqual(new Set(facts.signals.map(x=>x.type+"/"+x.name)),new Set(allowed.map(x=>x.prototypeId)));
+ for(const row of main.rows){
+ const entry=value(catalog.getById(row.prototypeId));assert.equal(entry.id,row.prototypeId);
+ assert.equal(value(catalog.has(row.gameType,row.gameName)),true);
+ assert.deepEqual(value(catalog.getByKey(entry.type,entry.key)),entry);
+ assert.deepEqual(value(catalog.get(row.gameType,row.gameName)),entry);
+ assert.equal(typeof entry.properties,"object");assert.ok(Object.isFrozen(entry.properties));
+ for (const field of ["weight","stackSize"])assert.equal(entry.properties[field],row[field]?.status==="present"?row[field].value:undefined)
+ }
+ assert.equal(value(catalog.has("item","absent")),false);assert.equal(value(catalog.getById("item/absent")),null);
+ const query=profile==="base"?{query:"barrel",type:"recipe",group:"intermediate-products"}:{query:"platform",type:"entity"};
+ const first=value(catalog.search({...query,offset:0,limit:1})),second=value(catalog.search({...query,offset:1,limit:1}));
+ assert.equal(first.total,profile==="base"?14:2);assert.equal(second.total,first.total)
+ const heads=[first.items[0].id,second.items[0].id]
+ assert.deepEqual(heads,profile==="base"?["recipe/water-barrel","recipe/crude-oil-barrel"]:["entity/space-platform-hub","entity/wube-logo-space-platform"])
+ console.log(profile,"PASS",main.rows.length,"entries checked,",allowed.length,"search and Facts,",heads)
+}'
+base PASS 1218 entries checked, 567 search and Facts, [ 'recipe/water-barrel', 'recipe/crude-oil-barrel' ]
+space-age PASS 2249 entries checked, 693 search and Facts, [ 'entity/space-platform-hub', 'entity/wube-logo-space-platform' ]
+
+exit 0

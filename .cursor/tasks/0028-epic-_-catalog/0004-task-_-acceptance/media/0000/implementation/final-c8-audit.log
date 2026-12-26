@@ -1,0 +1,318 @@
+$ Ручная проверка A1–A4. Ниже входы, команды и наблюдения.
+Задача 0028/0004, версия ba13203b7b10440920610b6d9a5d51f5712197c6357ac792325f58b06058e317
+Проверено через workflow.py context и check на одном дереве
+[
+  {
+    "id": "0028/0001",
+    "revision": "9f34e31aca34c0a5277a23cf80dc7e34c4559810df8cbda4dfbf239f3d281221",
+    "testsRevision": "641ccae72fa72b3bbfac1460e5709adfd4e8f0c65697546881e025fc3574d876",
+    "greenSha256": "eb851cb872b7bb3fa45298585c6a681239f41dd57de7217e11ca5d620330d006",
+    "verdict": "PASS",
+    "check": "ok"
+  },
+  {
+    "id": "0028/0002",
+    "revision": "0701a9fcfe6f3c775d82537dd4b270a0318542d99d0cf4ec63dbb5ccc2b6bc50",
+    "testsRevision": "55ddbb97ec89400216acea7f94a12f5ff722e354b5335d6cb7420dc98e20d7d0",
+    "greenSha256": "819af0543572fbb7eba1f5828c82dbc13cbd472d6a276dd24ec0a24d80786f8a",
+    "verdict": "PASS",
+    "check": "ok"
+  },
+  {
+    "id": "0028/0003",
+    "revision": "013324cbd508ad35a6501a6efd8096ace15963ef39631476639d337cbb319d46",
+    "testsRevision": "5eca6f25c720b30acc4008348dd7eb512a8ef0fbf35b6ac605095235af238da7",
+    "greenSha256": "0d2323ffd44774d4a792399bc53d69cfe8b72b81bb7d2a65c60ffe2473c7bc14",
+    "verdict": "PASS",
+    "check": "ok"
+  }
+]
+Коммит, дерево src, импорты и независимая выборка полного прогона (RUN-F4)
+e869a6ead391be90795b1c04759d89f7810065cf
+src/catalog/channels.js
+src/catalog/index.js
+src/catalog/profile.js
+src/catalog/channels.js:import { catalogPrivateData } from "./profile.js";
+src/catalog/index.js:import { catalogPrivateData, openProfile } from "./profile.js";
+src/catalog/index.js:import { channels } from "./channels.js";
+/** Независимый перечень обычных тестов после очистки этапа 9. Не читает реестр раннера. */
+
+export const EXPECTED_UNIT_TESTS = [
+  "test/unit/architecture.test.mjs",
+  "test/unit/coverage-sample.test.mjs",
+  "test/unit/editor/editor-line-viewport.test.mjs",
+  "test/unit/editor/visible-viewport.test.mjs",
+  "test/unit/runner-execution.test.mjs",
+  "test/unit/runner-selection.test.mjs",
+  "test/unit/server.test.mjs",
+  "test/unit/signal-catalog/chooser-review.test.mjs",
+  "test/unit/signal-catalog/contract.test.mjs",
+  "test/unit/signal-catalog/errors.test.mjs",
+  "test/unit/signal-catalog/format.test.mjs",
+  "test/unit/signal-catalog/runtime-evidence.test.mjs",
+  "test/unit/signal-catalog/snapshot.test.mjs",
+  "test/unit/smoke.test.mjs",
+  "test/unit/test-plan.test.mjs",
+  "test/unit/test-select.test.mjs",
+];
+
+export const EXPECTED_MODULE_TESTS = [
+  "test/module/catalog/channels.test.mjs",
+  "test/module/catalog/profile.test.mjs",
+];
+
+export const EXPECTED_CONTRACT_TESTS = [
+  "test/contract/catalog/search.test.mjs",
+];
+
+export const EXPECTED_INTEGRATION_TESTS = [
+  "test/integration/runner-acceptance.test.mjs",
+  "test/integration/runner-browser.test.mjs",
+  "test/integration/runner-cli.test.mjs",
+];
+
+export const EXPECTED_BROWSER_TESTS = [
+  "test/browser/smoke.test.mjs",
+];
+
+export const EXPECTED_CLEANED_SUITE = [
+  ...EXPECTED_UNIT_TESTS,
+  ...EXPECTED_MODULE_TESTS,
+  ...EXPECTED_CONTRACT_TESTS,
+  ...EXPECTED_INTEGRATION_TESTS,
+  ...EXPECTED_BROWSER_TESTS,
+].sort((a, b) => a.localeCompare(b, "en"));
+
+Фактические входы (путь, Git blob)
+data/evidence/constant-combinator-review-2026-11-18/README.md 495d92da80d11e40e842dca3b3c5e169838e1ccc
+data/evidence/constant-combinator-review-2026-11-18/diff.json e0b6d01c1491c9cc3fb04f01cc71fb3292b03986
+data/evidence/constant-combinator-review-2026-11-18/returned.blueprint.json 1e76e914cf5ff52e9fce9c1e2c2a6d3cb9a190d7
+data/evidence/constant-combinator-review-2026-11-18/returned.blueprint.txt ef9e673b0bc6b50b7a23904a08ddbd10402bea39
+data/evidence/constant-combinator-review-2026-11-18/review.json fcabad41332aa3ab233861f7896078cea4ba9793
+data/evidence/runtime-2.1.24-2026-11-18/README.md b1e32b9f96f58147cdc71e6d1db664c9b4a65841
+data/evidence/runtime-2.1.24-2026-11-18/base.json 401ad29fe6d6fcaef0b7e6cf5daac7040e4aa990
+data/evidence/runtime-2.1.24-2026-11-18/manifest.json f9eb747d94b8785b023fd1e0e7f332047ac93e9d
+data/evidence/runtime-2.1.24-2026-11-18/space-age.json b446a37b24e67c525efc8765eeab8f8d02a7c0bb
+data/factorio/2.1.24/README.md b80255d80290372534ab8e6fa978fb2a790f6b61
+data/factorio/2.1.24/base/asteroid-chunks.json 339d29840bccf70150ac182081bb2a598ce0b5cf
+data/factorio/2.1.24/base/entities.json 138b0b999b1c873666712e0a7140759f4b27f681
+data/factorio/2.1.24/base/fluids.json 18ebac69d5c2fdd8e8985849230dcca70b3edbf9
+data/factorio/2.1.24/base/groups.json 650fbb2bdad5530274716f4460ffbcf15b3952af
+data/factorio/2.1.24/base/items.json 87f970ef3ab98a77a7196f65491ed175fd34cd2c
+data/factorio/2.1.24/base/qualities.json 2eae62c9d476e4ef34e5c71b77817dfb3d3c5865
+data/factorio/2.1.24/base/recipes.json 51e4215f0b9522114180251d606a763f8e133512
+data/factorio/2.1.24/base/space-locations.json da0f710411a26cae886cc3cf602813246bf9e2a1
+data/factorio/2.1.24/base/virtual-signals.json 1530e4cac3debd3239a7c8bf86bf44846cf96058
+data/factorio/2.1.24/manifest.json a0d64db83841ed2f03717de8f319ec5d7f463378
+data/factorio/2.1.24/space-age/asteroid-chunks.json c4eaf4d75f764b1158dd42708ed8a2860cf04730
+data/factorio/2.1.24/space-age/entities.json 1c5bde4f5c40397b879d79229aa842a1340f52cc
+data/factorio/2.1.24/space-age/fluids.json aeda121ff30cf2c8751af13885e4e836a9631664
+data/factorio/2.1.24/space-age/groups.json 4c4ba57f6313eb566ef67acb2062d41d11cedf8c
+data/factorio/2.1.24/space-age/items.json f1f453f684238f9f6a919be1d1b6f16d4a73aac9
+data/factorio/2.1.24/space-age/qualities.json e6409a8493bbc4e8b9e70dd4052af4abd8ef43f3
+data/factorio/2.1.24/space-age/recipes.json 5ff28895074a3c7488b2436b30c96ce513023e3e
+data/factorio/2.1.24/space-age/space-locations.json 1caa25bb0d2dfd9afc6fac9553757bf3f5707cd0
+data/factorio/2.1.24/space-age/virtual-signals.json 8479a589b6ec84698a0f7aae7741be59cf6df9a7
+data/factorio/2.1.24/special-signals.json c3fd95e9d1158898dd4d0527923a3d922c66690b
+data/signal-catalog/2.1.24/base-paths.json e3cf1ef88eda3c55fc9abf1f4906e04d2491b747
+data/signal-catalog/2.1.24/base-qualities.json 3df0e33a80ee85e24086ad2df963982ab92a4578
+data/signal-catalog/2.1.24/base.json c7a6b4e0d214d3184246cd079480bdb6d3614929
+data/signal-catalog/2.1.24/collisions.json 28c01881c1933f6b78e29c797250f547a8335324
+data/signal-catalog/2.1.24/coverage.json 871beecba54438ebfc676adb4c40061dbd9067bb
+data/signal-catalog/2.1.24/manifest.json f85c55d80715ee905a5470b41c83ca1538fd7ac4
+data/signal-catalog/2.1.24/profile-diff.json 6482ba948a3b0063809f3d435c8b9c71b30a4b6f
+data/signal-catalog/2.1.24/review.md d68966b2d5e1111b46d252da59e8e87d7bd60fae
+data/signal-catalog/2.1.24/space-age-paths.json 5609aa8f95a7297fb700dd1a4cb27106b1c65e6d
+data/signal-catalog/2.1.24/space-age-qualities.json 2e2465dd3f67eddf2cef0d946b3ce72eb0674c52
+data/signal-catalog/2.1.24/space-age.json 0f53a946b9dec83c095da935faea25d06d55840b
+data/signal-catalog/2.1.24/version-diff.json 18f6fdf71d30a53c17e00152b9dfd8bc22ee969b
+dev/Dockerfile 359ca0f4141daf1b4be54e365ddb597fef83beb4
+dev/architecture-import-boundaries.mjs d1fd59bdffdc69b7281e9c6f7dd1be3bcc3c8714
+dev/check-coverage.mjs 3a84562f1cf57f134d45aba5b532623ca79c16aa
+dev/commands.mjs 8d8b5168416cc884a05c49b7ff8cac7c7082734e
+dev/f-logic 45c053fd76bdd5b61b42dfd446d1957665a4f13a
+dev/package-lock.json 53bdd167e73843efd45207230904b4fe9b517649
+dev/package.json 8d839559bd7d108da6063a4d2e7b7e1053c20fee
+dev/runner-acceptance.mjs f52c08ec644bdb0c278e371a40632ba7e64c92db
+dev/runner-cli.mjs 03c48ef33558a8d87ea2db07bf9229cffcb24531
+dev/runner-selection.mjs 81eeeeffd41a343bcd178672a7eb7e1a5d9a5727
+dev/runner-test-registry.mjs 54c6bf85920af2592894481f31d260ecab4879fe
+dev/test-execution-reporter.mjs f7dc02f991a5fb16196c1f3429de160c84fc1dff
+dev/test-execution.mjs 0bedc4bfaa4fa07c652fefa401d69037cf4fb7fb
+src/catalog/channels.js 22a23c9e46ce72f067981434663a6c1a37b465d2
+src/catalog/index.js 2ec510044a14daa2730e70d0343bf3b1822dfd5e
+src/catalog/profile.js 357f4049e2b50ec7866764b0d67cf76999a7856e
+test/browser/playwright-test-setup.mjs 6ae31382ddfd2494581eefa49bc6a5edcf9da319
+test/contract/catalog/search.test.mjs 2f8d9d80bf5f9147f990f462327ba53a2c249342
+test/fixtures/architecture/expected.mjs 52e3b070f6635afa7d5512028fddb53b64541fec
+test/fixtures/architecture/samples/allowed-dynamic/locales/ru.mjs 441312ffdf8066ed977d950822ef66a61c1bca88
+test/fixtures/architecture/samples/allowed-dynamic/widget/public.mjs 96aa68441f1332af23f36737bfef50601f207cbd
+test/fixtures/architecture/samples/forbidden-dynamic/widget/public.mjs 565360607c826bf05f4643ea6b2104b511c5ad02
+test/fixtures/architecture/samples/forbidden-dynamic/workspace/app.mjs b15ec439f9f1080343cb83f05f78be02e841d840
+test/fixtures/architecture/samples/import-cycle/module-a.mjs 12915ea09bc57050ebcef915cb253649c57ec594
+test/fixtures/architecture/samples/import-cycle/module-b.mjs c0478e454451e7b28fb89db6d087ed014ff392bf
+test/fixtures/architecture/samples/pilot-clean/widget/stub.mjs aae44bb44511e9d04173e165019d0f0a9be90868
+test/fixtures/architecture/samples/transitive-reexport/shim/facade.mjs 2192172efcb1e41cc5c102212e8deb938491779d
+test/fixtures/architecture/samples/transitive-reexport/widget/public.mjs f50dfe844c1d10f719fe17014a91496f6fae24c9
+test/fixtures/architecture/samples/transitive-reexport/workspace/app.mjs b41190c2608e64410f5d589eceb6a7c1d0a67fce
+test/fixtures/architecture/samples/widget-workspace/widget/public.mjs 616be4a94b084307c2ea58cf0d433755ae93710c
+test/fixtures/architecture/samples/widget-workspace/workspace/app.mjs 3b8282e4ee4420885a8873ea215518a97e8c3399
+test/fixtures/runner-acceptance/baseline/discovery-alignment.mjs 05c6ade6794ad6c698b3dff33ed9b643c960db50
+test/fixtures/runner-acceptance/baseline/discovery-executable.json 680d70890edb54fc48ce1abe66b619c3c6108649
+test/fixtures/runner-acceptance/baseline/discovery-registry-isolated-snapshot.json 8aa20cc8c54068bffd09a0904bc304b1645f5bd3
+test/fixtures/runner-acceptance/constants.mjs 4683e756513ef70734b7e0bca34554b6372aef81
+test/fixtures/runner-acceptance/discovery-control.mjs 3b70f64e2a9088ce294d101bbe353099a8714019
+test/fixtures/runner-acceptance/discovery-input.mjs 3bcb9f40d6434ae3930c92226f8c0f944a1007aa
+test/fixtures/runner-acceptance/e2e-discovery.mjs 2d89c490c33dc6193b26c6edc33364d623d0afd7
+test/fixtures/runner-acceptance/expected-cleaned-suite.mjs bfcc284f81b09d75e090404601a8885c6da0d095
+test/fixtures/runner-acceptance/guard-control.mjs 75edd0c046135fd93fc7712961299a8a4078a0ed
+test/fixtures/runner-acceptance/guard-input.mjs 5badafd8c9d5afc1ae7961e5b6ccfcf5aa4acaed
+test/fixtures/runner-acceptance/planning-tree/test/contract/planning-contract.test.mjs ba51a8852d924b32e45c598c7922259cf31e1e38
+test/fixtures/runner-acceptance/planning-tree/test/module/planning-module.test.mjs d6213f4ddc9453ab1068c1630d1ac8f6d85d8864
+test/fixtures/runner-acceptance/planning-tree/test/unit/planning-unit.test.mjs 152bfca1b32380b82b10cde465451034ad217dd7
+test/fixtures/runner-acceptance/planning-tree/test/viewmodel/planning-viewmodel.test.mjs f5742b60842f31e562cd91bd466d14a184994d5e
+test/fixtures/runner-acceptance/suite-planning-control.mjs 1f9eb40eda00a47233fa4eac01d15c7694cd98d1
+test/fixtures/runner-acceptance/suite-planning-plan-fixtures.mjs 156c5d7acb2bb8a3d86d7a34f27ba4b3e35dc73b
+test/fixtures/runner-acceptance/suite-planning.mjs 903324e7540ca8c37096633b3e3adcaa706a2c58
+test/fixtures/runner-acceptance/tiny-suite-journal.mjs f0338428e57ea77c7475ad3b005211ff34491d8f
+test/fixtures/runner-selection/producer.mjs a7e9901cc8f53324eca3eaa927a3674c93635362
+test/fixtures/runner-selection/project-dependency-fixtures.mjs 4e41337c0816e8c30edc24c359e46b181e96b326
+test/fixtures/runner-selection/registry-fixtures.mjs 19d4cebff9807091fe9d4569315ff192910188e9
+test/fixtures/runner-selection/shared.mjs c3a59f35db5eb13fe788c21542c4d4f0e09f5ebf
+test/fixtures/runner-selection/unit-u.test.mjs 62432e42a15e32f5a3a2675d85544665253c3729
+test/fixtures/runner-selection/unregistered.test.mjs 675ee222fbf59cd81655e67c167d31adf80525fa
+test/integration/runner-acceptance.test.mjs 72cba54a519f1705187d41d5960885f36ff6f6da
+test/module/catalog/channels.test.mjs fe931178a6fccce1128edfb27d22b7e1e8c25753
+test/module/catalog/profile.test.mjs 5e7fcdd1e8039fbe768d1348984d4a012dfe9865
+test/unit/architecture.test.mjs 97370bcbbe6751472d35ceb76a4c9c6f170903b3
+test/unit/signal-catalog/chooser-review.test.mjs 865bd60ad6a462dcb0b118eb6461e6eb88f7ff6c
+test/unit/signal-catalog/contract.test.mjs 769099ce37bc5be880829b3342860b2e2fff24ad
+test/unit/signal-catalog/errors.test.mjs ecd2722776807cb8987e6b1ab82d92f8e1903372
+test/unit/signal-catalog/format.test.mjs e1ea3de419b3eb59d99a9ce9fe93e6c928a96882
+test/unit/signal-catalog/runtime-evidence.test.mjs c93853e4cef14c1f1c3f3fc9086309aadb586f28
+test/unit/signal-catalog/snapshot.test.mjs 39653da3a30a7b54bd6a7b4aabc51e13deaafb60
+test/unit/signal-catalog/support.mjs 4e8a38200acc49703612a12348dbbb616348412d
+test/unit/smoke.test.mjs 7fe42831702b9e647cec0c75fc1ad35168436a72
+tools/factorio-catalog/runtime-probe/README.md eb1f0b5e4743caee22852bf2509a5ca2f3cdf033
+tools/factorio-catalog/runtime-probe/mod/control.lua 4cb36c0e5c53e1a7c3ae919e8435a592b7745c4c
+tools/factorio-catalog/runtime-probe/mod/info.json 2dab8e67c7122fe6881b7848dd3103f2c2a522fc
+tools/factorio-catalog/runtime-probe/run.sh d617d555ce40783edb9f30626fcb41466bb42848
+tools/signal-catalog/build.mjs cee39577a88bfad67beebba77955441cf6d836b3
+tools/signal-catalog/chooser-review.mjs a71cef2af79d252f86bf89a9efcd8873c6666036
+tools/signal-catalog/cli.mjs f6ed81a0fe2adf0a0cae176a08cf3de55423d297
+tools/signal-catalog/decisions.mjs 77ec37ec1ee9da50d9b7d86365b631265662e315
+tools/signal-catalog/errors.mjs 1415fefeb4e22478f6a6554da26ea0db19d79b84
+tools/signal-catalog/expected.mjs f1f67ee7608706b546901883296892fab3cd3c2f
+tools/signal-catalog/format.mjs 601f870ca8ff9633db19ad9e129a071ecde27b11
+tools/signal-catalog/hash.mjs 828564d6e22d0180cd21d50c7f920ac8a13fa281
+tools/signal-catalog/load.mjs b1568cb69358a91c68ceeeb47c8682a08272c4cd
+tools/signal-catalog/names.mjs a214583d792043a1eeb059f600ea8f9d496283ec
+tools/signal-catalog/outputs.mjs a6709854897565e10a94079e918e8c18b55f1e9b
+tools/signal-catalog/publish.mjs b3ee70fc2ddcaacca48971f77f902c34b1a38afe
+tools/signal-catalog/review.mjs 54ac35fc74032114bd25bb5e7a7238d5f857a91c
+tools/signal-catalog/survey-blueprint.mjs e9b31b30799dbe20c592174af7af435c85771719
+tools/signal-catalog/tree.mjs b58796ecda3424e9624a85ffc642a020e0e45534
+
+
+A1, A2, A3 — отдельный публичный контроль после итоговых прогонов. Входы двух профилей, чтение старого экземпляра, повреждение последней записи, валидация и поиск бочек и плиты, соседние страницы и total. Фактический вывод
+
+docker run --rm --init --user "$(id -u):$(id -g)" --read-only --network none --tmpfs /tmp:rw,mode=1777 -v "$PWD/src/catalog:/workspace/src/catalog:ro" -v "$PWD/data/signal-catalog/2.1.24:/workspace/data/signal-catalog/2.1.24:ro" -w /workspace f-logic-dev:1.56.1 timeout 20s node --experimental-default-type=module --input-type=module -e 'import {Catalog} from "./src/catalog/index.js";
+import {readFileSync} from "node:fs";
+import assert from "node:assert/strict";
+const pass=r=>{assert.equal(r.ok,true,JSON.stringify(r.error));return r.value};
+const refuse=(r,code)=>{assert.equal(r.ok,false);assert.equal(r.error.code,code);assert.ok(!("value" in r))};
+const file=p=>JSON.parse(readFileSync(p,"utf8"));
+for(const profile of ["base","space-age"]){
+ const requests=[], root="data/signal-catalog/2.1.24/"+profile, cat=pass(await Catalog.open(profile,async path=>{requests.push(path);return file(path)}));
+ assert.deepEqual(requests,[root+".json",root+"-qualities.json"]);
+ assert.equal(cat.profile,profile);assert.equal(cat.version,"2.1.24");
+ const bad=await Catalog.open(profile,async p=>{const doc=file(p);if(doc.rows) doc.rows.at(-1).prototypeId="item/wrong-last-id";return doc});
+ refuse(bad,"invalid-catalog");assert.equal(pass(cat.getById("item/iron-plate")).key,"ironPlate");
+ console.log("A1",requests,cat.profile,cat.version,bad.error.code,"old instance still answers");
+ const facts=pass(cat.getEngineData());
+ for(const [type,name,expected] of [["item","iron-plate",true],["recipe","iron-plate",false],["item","water-barrel",true],["recipe","water-barrel",true]]){
+ const key=name==="iron-plate"?"ironPlate":"waterBarrel",entry=pass(cat.getByKey(type,key)),id=type+"/"+name;
+ assert.equal(entry.id,id);const signal={type,name,quality:"normal"};
+ const actual=cat.validateSignal(signal);if(expected)assert.deepEqual(pass(actual),signal);else refuse(actual,"unsupported-signal");
+ const page=pass(cat.search({query:key,type,offset:0,limit:100}));
+ assert.equal(page.items.some(e=>e.id===id),expected);
+ const rows=facts.signals.filter(row=>row.type===type&&row.name===name);assert.equal(rows.length,expected?1:0);
+ if(expected){for(const f of ["stackSize","weight"]){assert.equal(rows[0][f],entry.properties[f]);if(Object.hasOwn(rows[0],f))assert.ok(rows[0][f]>0)}}
+ console.log("A2",profile,id,"allowed",expected,"facts",JSON.stringify(rows),"search",page.total)
+ }
+ const rare=cat.validateSignal({type:"item",name:"iron-plate",quality:"rare"});
+ if(profile==="base"){refuse(rare,"unsupported-quality");console.log("A2 base rare",rare.error.code)}
+ else assert.equal(pass(rare).quality,"rare");
+ if(profile==="base"){
+ for(const [offset,limit,expected] of [[0,2,["item/iron-plate","item/copper-plate"]],[2,1,["item/steel-plate"]],[8,1,[]],[9,1,[]]]){
+ const page=pass(cat.search({query:"",type:"item",group:"raw-material",offset,limit}));
+ assert.equal(page.total,8);assert.deepEqual(page.items.map(x=>x.id),expected);console.log("A3",offset,limit,"total",page.total,page.items.map(x=>x.id));
+ }
+ }
+}'
+
+A1 [
+  'data/signal-catalog/2.1.24/base.json',
+  'data/signal-catalog/2.1.24/base-qualities.json'
+] base 2.1.24 invalid-catalog old instance still answers
+A2 base item/iron-plate allowed true facts [{"type":"item","name":"iron-plate","stackSize":100}] search 1
+A2 base recipe/iron-plate allowed false facts [] search 0
+A2 base item/water-barrel allowed true facts [{"type":"item","name":"water-barrel","stackSize":10,"weight":10000}] search 1
+A2 base recipe/water-barrel allowed true facts [{"type":"recipe","name":"water-barrel"}] search 2
+A2 base rare unsupported-quality
+A3 0 2 total 8 [ 'item/iron-plate', 'item/copper-plate' ]
+A3 2 1 total 8 [ 'item/steel-plate' ]
+A3 8 1 total 8 []
+A3 9 1 total 8 []
+A1 [
+  'data/signal-catalog/2.1.24/space-age.json',
+  'data/signal-catalog/2.1.24/space-age-qualities.json'
+] space-age 2.1.24 invalid-catalog old instance still answers
+A2 space-age item/iron-plate allowed true facts [{"type":"item","name":"iron-plate","stackSize":100}] search 1
+A2 space-age recipe/iron-plate allowed false facts [] search 0
+A2 space-age item/water-barrel allowed true facts [{"type":"item","name":"water-barrel","stackSize":10,"weight":10000}] search 1
+A2 space-age recipe/water-barrel allowed true facts [{"type":"recipe","name":"water-barrel"}] search 2
+
+
+exit 0
+
+A4 — src/catalog содержит три модуля без внешних импортов, зависимостей от приложения, DOM или Worker. Проверка K03 ограничена стороной Catalog. CA-01–04 и RUN-F4 на текущем дереве пройдены. В suite и full присутствуют CP-00–10, CC-00–08, CS-00–10 и все 48 назначенных регрессий. Команды через ./dev/f-logic и все исполненные имена в журналах с префиксом final-c8. Сверены 79 из 79 имён suite с full. В последнем 168 успешных внешних проверок, включая положительные и отрицательные RUN-F7–F9. Отдельные строки вложенных проверок не прибавлялись к итогам. В этот раз данные V8 контрактных тестов и фасада остаются в отчёте. Непокрытые строки фасада относятся к делегатам supportsQuality, getQualities и некорректному аргументу parentId. Дочернему c8 выделен каталог внутри временного дерева RUN-F7–9.
+
+python3 -B - <<'PY'
+import json,pathlib,collections
+p=pathlib.Path("dev/artifacts/coverage")
+urls=collections.Counter(s["url"] for f in (p/"tmp").glob("coverage-*.json") for s in json.loads(f.read_bytes()).get("result",[]))
+for item in ["test/contract/catalog/search.test.mjs","src/catalog/index.js","test/module/catalog/profile.test.mjs","test/module/catalog/channels.test.mjs"]:
+    n=urls["file:///workspace/"+item]
+    assert n, item
+    print(item,n,"V8")
+for block in (p/'lcov.info').read_text().split('end_of_record'):
+    file=next((x[3:] for x in block.splitlines() if x.startswith('SF:')),'')
+    rows={int(x.split(',')[0][3:]):int(x.split(',')[1]) for x in block.splitlines() if x.startswith('DA:')}
+    if file.endswith("unexecuted.js"):
+        assert rows and not any(rows.values());print(file,"zero hits",len(rows))
+    if file.startswith("src/"):
+        print(file, "hits",sum(bool(v) for v in rows.values()),"of",len(rows),"no hits",[line for line,v in rows.items() if v==0][:42])
+        if file=='src/catalog/index.js':
+            for name,ln in [('search',146),('groups',206),('open',217)]:
+                assert rows[ln]>0
+                print(name,ln,rows[ln])
+PY
+
+test/contract/catalog/search.test.mjs 1 V8
+src/catalog/index.js 1 V8
+test/module/catalog/profile.test.mjs 1 V8
+test/module/catalog/channels.test.mjs 1 V8
+dev/sample/unexecuted.js zero hits 3
+src/catalog/channels.js hits 111 of 115 no hits [26, 27, 79, 80]
+src/catalog/index.js hits 222 of 226 no hits [194, 197, 207, 208]
+search 146 119
+groups 206 13
+open 217 18
+src/catalog/profile.js hits 343 of 347 no hits [180, 181, 206, 207]
+
+
+exit 0
+
+Итог audit 4/4, пропусков нет.
+exit 0
