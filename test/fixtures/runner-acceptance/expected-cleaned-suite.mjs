@@ -28,6 +28,7 @@ export const EXPECTED_MODULE_TESTS = [
 
 export const EXPECTED_CONTRACT_TESTS = [
   "test/contract/catalog/search.test.mjs",
+  "test/contract/engine/simulation.test.mjs",
 ];
 
 export const EXPECTED_INTEGRATION_TESTS = [

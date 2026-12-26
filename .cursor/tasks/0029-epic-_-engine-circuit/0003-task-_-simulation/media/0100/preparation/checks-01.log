@@ -1,0 +1,332 @@
+Публичный Catalog.open на рабочей версии 0028/0003. Данные 2.1.24. Версия проверяемых файлов (Git blob)
+
+{"test/contract/engine/simulation.test.mjs":"4fc592e400d75c69e18492c16338848c72566714","test/module/engine/circuit.test.mjs":"ab5a68e659304ab646ef9374292ee20afbe3c19f","test/module/engine/networks.test.mjs":"0f485afe6a61bb5e82e7fdb2dfadf21215c86d15","src/engine/circuit.js":"1d862c2715dfcdce692eb91670d0cd0525044a2c","src/engine/networks.js":"a9af2cbfdae9d0e9a9599d334d3c4265ab59b937","src/catalog/index.js":"f9feff2ec6c18f0ae9884a99f8c2ca3040d94ebc","src/catalog/profile.js":"d4314f59fe91f9947e8596dd03d882517034761f","src/catalog/channels.js":"10a78dfa0f4582e1807e8c7cbc6c1618f1c405d3"}
+
+docker run --rm --init --user "$(id -u):$(id -g)" --read-only --network none --tmpfs /tmp:rw,mode=1777 -e HOME=/tmp -v "$PWD/data/signal-catalog/2.1.24:/workspace/data/signal-catalog/2.1.24:ro" -v "$PWD/.cursor/tasks/0029-epic-_-engine-circuit/0003-task-_-simulation/media/0100/preparation/simulation.test.mjs:/workspace/test/contract/engine/simulation.test.mjs:ro" -v "$PWD/.cursor/tasks/0029-epic-_-engine-circuit/0001-task-_-circuit/media/0100/preparation/circuit.test.mjs:/workspace/test/module/engine/circuit.test.mjs:ro" -v "$PWD/.cursor/tasks/0029-epic-_-engine-circuit/0002-task-_-networks/media/0100/preparation/networks.test.mjs:/workspace/test/module/engine/networks.test.mjs:ro" -v "$PWD/.cursor/tasks/0029-epic-_-engine-circuit/0002-task-_-networks/media/0200/preparation/circuit.js:/workspace/src/engine/circuit.js:ro" -v "$PWD/.cursor/tasks/0029-epic-_-engine-circuit/0002-task-_-networks/media/0200/preparation/networks.js:/workspace/src/engine/networks.js:ro" -v "$PWD/src/catalog/index.js:/workspace/src/catalog/index.js:ro" -v "$PWD/src/catalog/profile.js:/workspace/src/catalog/profile.js:ro" -v "$PWD/src/catalog/channels.js:/workspace/src/catalog/channels.js:ro" -w /workspace f-logic-dev:1.56.1 timeout --kill-after=10s 220s node --experimental-default-type=module --test --test-name-pattern="^ET-00$" test/contract/engine/simulation.test.mjs
+exit 0
+TAP version 13
+# Subtest: ET-00
+ok 1 - ET-00
+  ---
+  duration_ms: 59.136459
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 122.131083
+
+
+docker run --rm --init --user "$(id -u):$(id -g)" --read-only --network none --tmpfs /tmp:rw,mode=1777 -e HOME=/tmp -v "$PWD/data/signal-catalog/2.1.24:/workspace/data/signal-catalog/2.1.24:ro" -v "$PWD/.cursor/tasks/0029-epic-_-engine-circuit/0003-task-_-simulation/media/0100/preparation/simulation.test.mjs:/workspace/test/contract/engine/simulation.test.mjs:ro" -v "$PWD/.cursor/tasks/0029-epic-_-engine-circuit/0001-task-_-circuit/media/0100/preparation/circuit.test.mjs:/workspace/test/module/engine/circuit.test.mjs:ro" -v "$PWD/.cursor/tasks/0029-epic-_-engine-circuit/0002-task-_-networks/media/0100/preparation/networks.test.mjs:/workspace/test/module/engine/networks.test.mjs:ro" -v "$PWD/.cursor/tasks/0029-epic-_-engine-circuit/0002-task-_-networks/media/0200/preparation/circuit.js:/workspace/src/engine/circuit.js:ro" -v "$PWD/.cursor/tasks/0029-epic-_-engine-circuit/0002-task-_-networks/media/0200/preparation/networks.js:/workspace/src/engine/networks.js:ro" -v "$PWD/src/catalog/index.js:/workspace/src/catalog/index.js:ro" -v "$PWD/src/catalog/profile.js:/workspace/src/catalog/profile.js:ro" -v "$PWD/src/catalog/channels.js:/workspace/src/catalog/channels.js:ro" -w /workspace f-logic-dev:1.56.1 timeout --kill-after=10s 220s node --experimental-default-type=module --test test/contract/engine/simulation.test.mjs
+exit 1
+TAP version 13
+# Subtest: ET-00
+ok 1 - ET-00
+  ---
+  duration_ms: 54.376167
+  type: 'test'
+  ...
+# Subtest: ET-01
+not ok 2 - ET-01
+  ---
+  duration_ms: 2.544
+  type: 'test'
+  location: '/workspace/test/contract/engine/simulation.test.mjs:188:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot find module '/workspace/src/engine/index.js' imported from /workspace/test/contract/engine/simulation.test.mjs"
+  code: 'ERR_MODULE_NOT_FOUND'
+  stack: |-
+    finalizeResolution (node:internal/modules/esm/resolve:274:11)
+    moduleResolve (node:internal/modules/esm/resolve:859:10)
+    defaultResolve (node:internal/modules/esm/resolve:983:11)
+    #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+    ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+    ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+    onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:36)
+    TracingChannel.tracePromise (node:diagnostics_channel:344:14)
+    ModuleLoader.import (node:internal/modules/esm/loader:663:21)
+    defaultImportModuleDynamicallyForModule (node:internal/modules/esm/utils:222:31)
+  ...
+# Subtest: ET-02
+not ok 3 - ET-02
+  ---
+  duration_ms: 1.256125
+  type: 'test'
+  location: '/workspace/test/contract/engine/simulation.test.mjs:203:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot find module '/workspace/src/engine/index.js' imported from /workspace/test/contract/engine/simulation.test.mjs"
+  code: 'ERR_MODULE_NOT_FOUND'
+  stack: |-
+    finalizeResolution (node:internal/modules/esm/resolve:274:11)
+    moduleResolve (node:internal/modules/esm/resolve:859:10)
+    defaultResolve (node:internal/modules/esm/resolve:983:11)
+    #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+    ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+    ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+    onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:36)
+    TracingChannel.tracePromise (node:diagnostics_channel:344:14)
+    ModuleLoader.import (node:internal/modules/esm/loader:663:21)
+    defaultImportModuleDynamicallyForModule (node:internal/modules/esm/utils:222:31)
+  ...
+# Subtest: ET-03
+not ok 4 - ET-03
+  ---
+  duration_ms: 0.460416
+  type: 'test'
+  location: '/workspace/test/contract/engine/simulation.test.mjs:223:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot find module '/workspace/src/engine/index.js' imported from /workspace/test/contract/engine/simulation.test.mjs"
+  code: 'ERR_MODULE_NOT_FOUND'
+  stack: |-
+    finalizeResolution (node:internal/modules/esm/resolve:274:11)
+    moduleResolve (node:internal/modules/esm/resolve:859:10)
+    defaultResolve (node:internal/modules/esm/resolve:983:11)
+    #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+    ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+    ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+    onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:36)
+    TracingChannel.tracePromise (node:diagnostics_channel:344:14)
+    ModuleLoader.import (node:internal/modules/esm/loader:663:21)
+    defaultImportModuleDynamicallyForModule (node:internal/modules/esm/utils:222:31)
+  ...
+# Subtest: ET-04
+not ok 5 - ET-04
+  ---
+  duration_ms: 0.223
+  type: 'test'
+  location: '/workspace/test/contract/engine/simulation.test.mjs:252:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot find module '/workspace/src/engine/index.js' imported from /workspace/test/contract/engine/simulation.test.mjs"
+  code: 'ERR_MODULE_NOT_FOUND'
+  stack: |-
+    finalizeResolution (node:internal/modules/esm/resolve:274:11)
+    moduleResolve (node:internal/modules/esm/resolve:859:10)
+    defaultResolve (node:internal/modules/esm/resolve:983:11)
+    #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+    ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+    ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+    onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:36)
+    TracingChannel.tracePromise (node:diagnostics_channel:344:14)
+    ModuleLoader.import (node:internal/modules/esm/loader:663:21)
+    defaultImportModuleDynamicallyForModule (node:internal/modules/esm/utils:222:31)
+  ...
+# Subtest: ET-05
+not ok 6 - ET-05
+  ---
+  duration_ms: 0.276125
+  type: 'test'
+  location: '/workspace/test/contract/engine/simulation.test.mjs:272:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot find module '/workspace/src/engine/index.js' imported from /workspace/test/contract/engine/simulation.test.mjs"
+  code: 'ERR_MODULE_NOT_FOUND'
+  stack: |-
+    finalizeResolution (node:internal/modules/esm/resolve:274:11)
+    moduleResolve (node:internal/modules/esm/resolve:859:10)
+    defaultResolve (node:internal/modules/esm/resolve:983:11)
+    #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+    ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+    ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+    onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:36)
+    TracingChannel.tracePromise (node:diagnostics_channel:344:14)
+    ModuleLoader.import (node:internal/modules/esm/loader:663:21)
+    defaultImportModuleDynamicallyForModule (node:internal/modules/esm/utils:222:31)
+  ...
+# Subtest: ET-06
+not ok 7 - ET-06
+  ---
+  duration_ms: 0.310125
+  type: 'test'
+  location: '/workspace/test/contract/engine/simulation.test.mjs:289:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot find module '/workspace/src/engine/index.js' imported from /workspace/test/contract/engine/simulation.test.mjs"
+  code: 'ERR_MODULE_NOT_FOUND'
+  stack: |-
+    finalizeResolution (node:internal/modules/esm/resolve:274:11)
+    moduleResolve (node:internal/modules/esm/resolve:859:10)
+    defaultResolve (node:internal/modules/esm/resolve:983:11)
+    #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+    ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+    ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+    onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:36)
+    TracingChannel.tracePromise (node:diagnostics_channel:344:14)
+    ModuleLoader.import (node:internal/modules/esm/loader:663:21)
+    defaultImportModuleDynamicallyForModule (node:internal/modules/esm/utils:222:31)
+  ...
+# Subtest: ET-07
+not ok 8 - ET-07
+  ---
+  duration_ms: 0.201708
+  type: 'test'
+  location: '/workspace/test/contract/engine/simulation.test.mjs:309:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot find module '/workspace/src/engine/index.js' imported from /workspace/test/contract/engine/simulation.test.mjs"
+  code: 'ERR_MODULE_NOT_FOUND'
+  stack: |-
+    finalizeResolution (node:internal/modules/esm/resolve:274:11)
+    moduleResolve (node:internal/modules/esm/resolve:859:10)
+    defaultResolve (node:internal/modules/esm/resolve:983:11)
+    #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+    ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+    ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+    onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:36)
+    TracingChannel.tracePromise (node:diagnostics_channel:344:14)
+    ModuleLoader.import (node:internal/modules/esm/loader:663:21)
+    defaultImportModuleDynamicallyForModule (node:internal/modules/esm/utils:222:31)
+  ...
+# Subtest: ET-08
+not ok 9 - ET-08
+  ---
+  duration_ms: 0.484375
+  type: 'test'
+  location: '/workspace/test/contract/engine/simulation.test.mjs:330:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot find module '/workspace/src/engine/index.js' imported from /workspace/test/contract/engine/simulation.test.mjs"
+  code: 'ERR_MODULE_NOT_FOUND'
+  stack: |-
+    finalizeResolution (node:internal/modules/esm/resolve:274:11)
+    moduleResolve (node:internal/modules/esm/resolve:859:10)
+    defaultResolve (node:internal/modules/esm/resolve:983:11)
+    #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+    ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+    ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+    onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:36)
+    TracingChannel.tracePromise (node:diagnostics_channel:344:14)
+    ModuleLoader.import (node:internal/modules/esm/loader:663:21)
+    defaultImportModuleDynamicallyForModule (node:internal/modules/esm/utils:222:31)
+  ...
+# Subtest: ET-09
+not ok 10 - ET-09
+  ---
+  duration_ms: 0.655
+  type: 'test'
+  location: '/workspace/test/contract/engine/simulation.test.mjs:381:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot find module '/workspace/src/engine/index.js' imported from /workspace/test/contract/engine/simulation.test.mjs"
+  code: 'ERR_MODULE_NOT_FOUND'
+  stack: |-
+    finalizeResolution (node:internal/modules/esm/resolve:274:11)
+    moduleResolve (node:internal/modules/esm/resolve:859:10)
+    defaultResolve (node:internal/modules/esm/resolve:983:11)
+    #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+    ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+    ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+    onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:36)
+    TracingChannel.tracePromise (node:diagnostics_channel:344:14)
+    ModuleLoader.import (node:internal/modules/esm/loader:663:21)
+    defaultImportModuleDynamicallyForModule (node:internal/modules/esm/utils:222:31)
+  ...
+# Subtest: ET-10
+not ok 11 - ET-10
+  ---
+  duration_ms: 0.319583
+  type: 'test'
+  location: '/workspace/test/contract/engine/simulation.test.mjs:396:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot find module '/workspace/src/engine/index.js' imported from /workspace/test/contract/engine/simulation.test.mjs"
+  code: 'ERR_MODULE_NOT_FOUND'
+  stack: |-
+    finalizeResolution (node:internal/modules/esm/resolve:274:11)
+    moduleResolve (node:internal/modules/esm/resolve:859:10)
+    defaultResolve (node:internal/modules/esm/resolve:983:11)
+    #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+    ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+    ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+    onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:36)
+    TracingChannel.tracePromise (node:diagnostics_channel:344:14)
+    ModuleLoader.import (node:internal/modules/esm/loader:663:21)
+    defaultImportModuleDynamicallyForModule (node:internal/modules/esm/utils:222:31)
+  ...
+# Subtest: ET-11
+not ok 12 - ET-11
+  ---
+  duration_ms: 0.193125
+  type: 'test'
+  location: '/workspace/test/contract/engine/simulation.test.mjs:415:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot find module '/workspace/src/engine/index.js' imported from /workspace/test/contract/engine/simulation.test.mjs"
+  code: 'ERR_MODULE_NOT_FOUND'
+  stack: |-
+    finalizeResolution (node:internal/modules/esm/resolve:274:11)
+    moduleResolve (node:internal/modules/esm/resolve:859:10)
+    defaultResolve (node:internal/modules/esm/resolve:983:11)
+    #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+    ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+    ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+    onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:36)
+    TracingChannel.tracePromise (node:diagnostics_channel:344:14)
+    ModuleLoader.import (node:internal/modules/esm/loader:663:21)
+    defaultImportModuleDynamicallyForModule (node:internal/modules/esm/utils:222:31)
+  ...
+# Subtest: ET-12
+not ok 13 - ET-12
+  ---
+  duration_ms: 0.2055
+  type: 'test'
+  location: '/workspace/test/contract/engine/simulation.test.mjs:435:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot find module '/workspace/src/engine/index.js' imported from /workspace/test/contract/engine/simulation.test.mjs"
+  code: 'ERR_MODULE_NOT_FOUND'
+  stack: |-
+    finalizeResolution (node:internal/modules/esm/resolve:274:11)
+    moduleResolve (node:internal/modules/esm/resolve:859:10)
+    defaultResolve (node:internal/modules/esm/resolve:983:11)
+    #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+    ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+    ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+    onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:36)
+    TracingChannel.tracePromise (node:diagnostics_channel:344:14)
+    ModuleLoader.import (node:internal/modules/esm/loader:663:21)
+    defaultImportModuleDynamicallyForModule (node:internal/modules/esm/utils:222:31)
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 1
+# fail 12
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 109.736334
+
+
+docker run --rm --init --user "$(id -u):$(id -g)" --read-only --network none --tmpfs /tmp:rw,mode=1777 -e HOME=/tmp -v "$PWD/data/signal-catalog/2.1.24:/workspace/data/signal-catalog/2.1.24:ro" -v "$PWD/.cursor/tasks/0029-epic-_-engine-circuit/0003-task-_-simulation/media/0100/preparation/simulation.test.mjs:/original.mjs:ro" --tmpfs /workspace/test/contract:rw,mode=1777 -v "$PWD/.cursor/tasks/0029-epic-_-engine-circuit/0001-task-_-circuit/media/0100/preparation/circuit.test.mjs:/workspace/test/module/engine/circuit.test.mjs:ro" -v "$PWD/.cursor/tasks/0029-epic-_-engine-circuit/0002-task-_-networks/media/0100/preparation/networks.test.mjs:/workspace/test/module/engine/networks.test.mjs:ro" -v "$PWD/.cursor/tasks/0029-epic-_-engine-circuit/0002-task-_-networks/media/0200/preparation/circuit.js:/workspace/src/engine/circuit.js:ro" -v "$PWD/.cursor/tasks/0029-epic-_-engine-circuit/0002-task-_-networks/media/0200/preparation/networks.js:/workspace/src/engine/networks.js:ro" -v "$PWD/src/catalog/index.js:/workspace/src/catalog/index.js:ro" -v "$PWD/src/catalog/profile.js:/workspace/src/catalog/profile.js:ro" -v "$PWD/src/catalog/channels.js:/workspace/src/catalog/channels.js:ro" -w /workspace f-logic-dev:1.56.1 timeout --kill-after=10s 220s sh -ec 'mkdir -p test/contract/engine && sed "/const initial =/s/b: 0/b: 1/" /original.mjs > test/contract/engine/simulation.test.mjs && exec node --experimental-default-type=module --test --test-name-pattern="^ET-00$" test/contract/engine/simulation.test.mjs'
+exit 1
+TAP version 13
+# Subtest: ET-00
+not ok 1 - ET-00
+  ---
+  duration_ms: 57.236167
+  type: 'test'
+  location: '/workspace/test/contract/engine/simulation.test.mjs:161:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    n2
+    
+    0 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    assertChannel (file:///workspace/test/contract/engine/simulation.test.mjs:124:10)
+    assertChain (file:///workspace/test/contract/engine/simulation.test.mjs:141:3)
+    TestContext.<anonymous> (file:///workspace/test/contract/engine/simulation.test.mjs:179:3)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 105.396208

@@ -1,0 +1,19 @@
+{
+  "id": "0029/0003/0100",
+  "stage": "implementation",
+  "revision": "2473be4a1ba28f4e1ac047a88182a40f91bb7223b4e9d1e7041fd151d557f9a0",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Независимое ревью IMPLEMENTATION шага 0029/0003/0100 на порученной revision 2473be4a1ba28f4e1ac047a88182a40f91bb7223b4e9d1e7041fd151d557f9a0 и greenSha256 61cc518241d5bcfc0c44adf3d5e57e95407e5bbef1107496998239cb8de7a0e8. Обе величины сверены командой python3 -B .cursor/scripts/workflow.py context 0029/0003/0100 и совпадают с поручением; reviews.implementation пуст, это первое официальное решение шага. Вместе с корнем 0029/0003 оценён тот же набор TESTS на testsRevision c5507490fab916153080268cb4d75d2b993debc1daaeda96f681d0e9cfb67634. Шаг STANDARD, checks только test-controls. Материалы media/0100/preparation и media/0200/preparation исторические и эту приёмку не заменяют. Проверены 0100-tests.md, текущий test/contract/engine/simulation.test.mjs, EXPECTED_CLEANED_SUITE, green.json, control-report.md, control-test-controls.log, before-code.log и sensitivity.log. GREEN шага — контроль входов, а не исполнение будущих кейсов на коде: media/0100/implementation/green.json содержит id 0029/0003/0100, ту же revision, единственный результат test-controls с exit 0, tests 1, passed 1, failed 0, skipped 0, cancelled 0, log control-test-controls.log, sha256 a3b9b88955aa9429a69f40349533b07a800ade1e48a7e81fd4583636c084a2d5. Журнал фиксирует штатную команду ./dev/f-logic --timeout 180 test:select --file test/contract/engine/simulation.test.mjs --name ET-00, лимит 180 с, затем до 10 с на остановку, ET-00, tests 1, pass 1, fail 0, skipped 0, cancelled 0, exit 0. ET-00 открывает base через Catalog.open и getEngineData, собирает цепочку и петлю через prepareCircuit, читает границу 0 через initialize, сверяет связи n1/n2/n3, значения 10,0,0 и directions [in,out] у X на R; src/engine/index.js не импортирует. RED продукта приложен отдельно в before-code.log: ./dev/f-logic --timeout 600 test:select --file test/contract/engine/simulation.test.mjs, tests 13, pass 1, fail 12, skipped 0, cancelled 0, ET-00 проходит, ET-01–ET-12 падают с ERR_MODULE_NOT_FOUND для src/engine/index.js; строки падений 188/203/223/252/272/289/309/330/381/396/415/435 совпадают с текущим файлом. Это отсутствие публичного входа до реализации, не пустой запуск и не ошибка раннера. sensitivity.log показывает ожидаемые отказы: RUN-F4 при возврате прежнего списка без нового пути и ET-00 при подмене ожидания b: 0→1 с actual 0 expected 1; после контроля хостовый тест по-прежнему ждёт b: 0, git diff списка добавляет только test/contract/engine/simulation.test.mjs. В src нет index.js и simulation.js, продуктовые файлы Catalog, circuit.js и networks.js на месте, git diff -- src пуст. Фактическая выборка test-controls — один тест ET-00, как требует 0100-tests.md. python3 -B .cursor/scripts/workflow.py check 0029/0003/0100 сейчас отказывает из-за невыполненных отметок критериев; это согласуется с поручением закрывать шаг после подтверждения кейсов на коде. Контроль шага 0100 подтверждён; проверка конкретных выходов C1–C3 на Simulation относится к 0200 и в этом поручении не закрывается.",
+  "optional": [
+    "Отметки критериев 0100 остаются открытыми до подтверждения кейсов на коде, как указано в поручении.",
+    "Прямой docker run в sensitivity.log изолирует tmpfs-копии; штатный GREEN test-controls снят через ./dev/f-logic.",
+    "GREEN шага 0100 остаётся контролем ET-00; конкретные выходы C1–C3 закрываются выборкой 0200.",
+    "workflow.py check 0029/0003/0100 останавливается на открытых отметках критериев до сверки журнала GREEN; revision и greenSha256 подтверждены свежим context."
+  ],
+  "executor": "/root/circuit_executor",
+  "greenSha256": "61cc518241d5bcfc0c44adf3d5e57e95407e5bbef1107496998239cb8de7a0e8",
+  "reviewer": "6b370eb6-c002-482f-9c04-6ad0b16ff5f6",
+  "model": "grok-4.7-high"
+}

@@ -1,14 +1,16 @@
 import { getCircuitData } from "./circuit.js";
 
+const runs = new WeakMap();
+
 function ok(value) {
   return { ok: true, value };
 }
 
-// Одинаковое сложение int32 для повторов внутри устройства и суммы в сети.
-// Нулевые значения отсутствуют в таблице, собственные вклады хранятся на выходах.
-function add(table, key, signal, delta) {
-  const previous = table.get(key)?.constant ?? 0;
-  const constant = (previous + delta) | 0;
+function sum(value, delta) {
+  return (value + delta) | 0;
+}
+
+function put(table, key, signal, constant) {
   if (constant === 0) table.delete(key);
   else table.set(key, Object.freeze({ signal, constant }));
 }
@@ -17,28 +19,94 @@ function counts(table) {
   return Object.freeze(table ? [...table.values()] : []);
 }
 
+/** @internal Доступ к исполнению по результату initialize, без выдачи таблиц. */
+export function getNetworkRun(queries) {
+  return runs.get(queries);
+}
+
 export function initialize(circuit) {
   const data = getCircuitData(circuit);
   if (!data) return { ok: false, error: { code: "invalid-input", path: "/circuit", retryable: false } };
 
+  let tick = 0;
   const outputs = new Map();
   const totals = new Map();
+
+  function valueAt(networkId, key) {
+    return totals.get(networkId)?.get(key)?.constant ?? 0;
+  }
+
+  // Один путь публикации для начальных выходов и для последующих тиков.
+  // Собираем по одной строке на затронутый канал, включая взаимное погашение.
+  function publish(writes) {
+    const touched = new Map();
+    const changes = [];
+    for (const [device, table] of writes) {
+      const before = outputs.get(device.id);
+      const keys = new Set(table.keys());
+      if (before) {
+        for (const key of before.keys()) keys.add(key);
+      }
+
+      for (const key of keys) {
+        const old = before?.get(key);
+        const next = table.get(key);
+        const delta = (next?.constant ?? 0) - (old?.constant ?? 0);
+        if (delta === 0) continue;
+
+        for (const networkId of device.output) {
+          if (!touched.has(networkId)) touched.set(networkId, new Map());
+          const byKey = touched.get(networkId);
+          let row = byKey.get(key);
+          if (!row) {
+            const previous = valueAt(networkId, key);
+            row = { networkId, key, signal: (next ?? old).signal, previous, total: previous };
+            byKey.set(key, row);
+            changes.push(row);
+          }
+          row.total = sum(row.total, delta);
+        }
+      }
+    }
+
+    // Все вычисления завершены. В этой секции нет ожиданий или внешних вызовов.
+    for (const [device, table] of writes) {
+      if (table.size) outputs.set(device.id, table);
+      else outputs.delete(device.id);
+    }
+    for (const { networkId, key, signal, total } of changes) {
+      if (!totals.has(networkId)) totals.set(networkId, new Map());
+      put(totals.get(networkId), key, signal, total);
+    }
+    return changes;
+  }
+
+  const initial = new Map();
   for (const device of data.devices) {
     if (device.type !== "constant" || !device.enabled) continue;
     const table = new Map();
     for (const { signal, constant } of device.signals) {
       const key = data.resolveChannel(signal);
       if (!key.ok) return key;
-      add(table, key.value, signal, constant);
+      const previous = table.get(key.value)?.constant ?? 0;
+      put(table, key.value, signal, sum(previous, constant));
     }
-    if (!table.size) continue;
+    if (table.size) initial.set(device, table);
+  }
+  publish(initial);
 
-    outputs.set(device.id, table);
-    for (const networkId of device.output) {
-      if (!totals.has(networkId)) totals.set(networkId, new Map());
-      const sums = totals.get(networkId);
-      for (const [key, count] of table) add(sums, key, count.signal, count.constant);
+  function advance(values) {
+    const writes = new Map();
+    for (const [{ device, outputKey }, value] of values) {
+      const current = outputs.get(device.id)?.get(outputKey)?.constant ?? 0;
+      if (value === current) continue;
+      const table = new Map();
+      put(table, outputKey, device.outputSignal, value);
+      writes.set(device, table);
     }
+    const changes = publish(writes);
+    tick++;
+    return changes;
   }
 
   function read(networkId, channel) {
@@ -46,7 +114,7 @@ export function initialize(circuit) {
     if (!network.ok) return network;
     const key = data.resolveChannel(channel);
     if (!key.ok) return key;
-    return ok(totals.get(networkId)?.get(key.value)?.constant ?? 0);
+    return ok(valueAt(networkId, key.value));
   }
 
   function getSignals(networkId) {
@@ -74,9 +142,11 @@ export function initialize(circuit) {
     const device = circuit.getCombinator(deviceId);
     if (!device.ok) return device;
     return ok(Object.freeze({
-      deviceId, tick: 0, fields: Object.freeze({}), outputs: counts(outputs.get(deviceId)),
+      deviceId, tick, fields: Object.freeze({}), outputs: counts(outputs.get(deviceId)),
     }));
   }
 
-  return ok(Object.freeze({ read, getSignals, getContributions, getDeviceState }));
+  const queries = Object.freeze({ read, getSignals, getContributions, getDeviceState });
+  runs.set(queries, Object.freeze({ data, valueAt, advance, get tick() { return tick; } }));
+  return ok(queries);
 }

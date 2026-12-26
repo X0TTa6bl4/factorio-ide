@@ -1,0 +1,24 @@
+$ ./dev/f-logic --timeout 600 test:select --file test/contract/engine/simulation.test.mjs
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✔ ET-00 (58.711626ms)
+✔ ET-01 (101.779584ms)
+✔ ET-02 (37.027833ms)
+✔ ET-03 (37.957125ms)
+✔ ET-04 (30.962834ms)
+✔ ET-05 (31.784833ms)
+✔ ET-06 (35.008708ms)
+✔ ET-07 (44.589458ms)
+✔ ET-08 (29.216042ms)
+✔ ET-09 (31.641917ms)
+✔ ET-10 (29.110792ms)
+✔ ET-11 (31.744208ms)
+✔ ET-12 (29.245125ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 567.502334
+exit 0

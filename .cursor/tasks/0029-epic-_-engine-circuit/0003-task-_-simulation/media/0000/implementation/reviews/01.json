@@ -1,0 +1,19 @@
+{
+  "id": "0029/0003",
+  "stage": "implementation",
+  "revision": "5be91aecaec851229e39aa6dd6564113f2dbd8f37759fcbde55a277225d3a036",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Совмещённое независимое IMPLEMENTATION-ревью задачи 0029/0003 на порученной revision 5be91aecaec851229e39aa6dd6564113f2dbd8f37759fcbde55a277225d3a036 и greenSha256 0488cfa5a25304a3f654b798eb379c6e215651e9fce09f7867d98a8a4a5c2157. Обе величины сверены командой python3 -B .cursor/scripts/workflow.py context 0029/0003 и совпадают с поручением; reviews.implementation пуст, это первое официальное решение корня. Режим STRICT: официальный TESTS PASS есть в media/0000/tests/reviews/01.json на testsRevision c5507490fab916153080268cb4d75d2b993debc1daaeda96f681d0e9cfb67634; context подтверждает ту же testsRevision, набор ET-00…ET-12 с тех пор не менялся. Вместе оценены контроль 0100 на обновлённых circuit.js и networks.js и реализация 0200. Предшественник 0029/0002 status done; 0029/0001 status done; эпик 0028 status done; Catalog.open принят на 93b9039, HEAD 8178ef8. Материалы media/*/preparation исторические. Проверены AGENTS.md, review.md, launch.md, testing-ru, 0000-engine-circuit.md, 0000-simulation.md, 0100-tests.md, 0200-simulation.md, ENG-004, ENG-009, ENG-010, circuit.md, simulation.md, factorio/ticks.md, factorio/networks.md, factorio/arithmetic.md, ARCH-002/006/008/010, CAT-001–005, cases E02/E08, Q14/Q15/Q19 и stage-13. TESTS вместе: 13 статических кейсов, ожидания из литералов эпика, помощники не считают тик за продукт, контроль ET-00 до реализации, RED отдельно ERR_MODULE_NOT_FOUND, чувствительность RUN-F4 и ET-00. После появления кода ET-00 повторён в after-code-test-controls.log. Публичный маршрут Catalog.open → getEngineData → Engine.createCircuit → createSimulation → step → read подтверждён текущими src/engine/index.js и simulation.js. Два прогона на одном Circuit независимы; устройства читают завершённый срез; новые выходы публикуются вместе; доступны Constant и Arithmetic SUM/MUL. GREEN корня: media/0000/implementation/green.json, та же revision, cases 13/13, regression 54/54, architecture 10/10, registry 1/1, те же sha256 журналов, что у 0200: 42ddd23c…, 53da07c4…, 784fb1b8…, 595e5f7d…. Журналы media/0000/implementation/integrated-*.log побайтно совпадают с media/0200/implementation/integrated-*.log и фиксируют ./dev/f-logic, полные имена ET/CS/CC/CP/EC/EN, CA-01–CA-04 и RUN-F4, skipped 0 cancelled 0 exit 0. Критерии C1–C3 задачи закрываются ET-01–ET-04, ET-05–ET-08 и ET-09–ET-12 на этой выборке. python3 -B .cursor/scripts/workflow.py check 0029/0003 сейчас останавливается на незакрытых шагах 0100 и 0200, как и требуется до независимого ревью. Обязательные критерии реализации 0029/0003 на итоговой версии выполнены.",
+  "optional": [
+    "Полный test:full и повторная сверка версий закрытых 0029/0001 и 0029/0002 отнесены эпиком к 0004.",
+    "Q14, отдельный запрос устаревшей базы по Q15 и переполнение MUL по Q19 остаются вне назначенных ET-кейсов этой волны.",
+    "getDeviceState.fields тесты не уточняют; simulation.md требует поле, состав для этой волны таблица не задаёт.",
+    "Отметки критериев выставлены после успеха кейсов; статусы done и коммит относятся к решению после этого ревью."
+  ],
+  "executor": "/root/circuit_executor",
+  "greenSha256": "0488cfa5a25304a3f654b798eb379c6e215651e9fce09f7867d98a8a4a5c2157",
+  "reviewer": "2000dfea-ad89-40c9-900a-37af23a5a550",
+  "model": "grok-4.7-high"
+}

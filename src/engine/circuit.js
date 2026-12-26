@@ -200,12 +200,12 @@ function validateArithmetic(device, path, facts, form) {
   const inputKey = validateOperand(device.leftOperand, path + "/leftOperand", facts, form.leftOperand);
   validateOperand(device.rightOperand, path + "/rightOperand", facts, form.rightOperand);
   if (device.outputSignal === "each") reject(path + "/outputSignal", "unsupported-case");
-  checkChannel(device.outputSignal, path + "/outputSignal", facts);
+  const outputKey = checkChannel(device.outputSignal, path + "/outputSignal", facts);
   if (!form.operations.includes(device.operation)) {
     const future = ["SUB", "DIV", "MOD", "POW", "SHL", "SHR", "AND", "OR", "XOR"];
     reject(path + "/operation", future.includes(device.operation) ? "unsupported-case" : "invalid-input");
   }
-  return inputKey;
+  return { inputKey, outputKey };
 }
 
 function checkPort(port, path, networks) {
@@ -243,7 +243,7 @@ function checkDevice(device, path, facts, networks) {
 
 // Физические связи и подписки на каналы различаются. Устройство с пустой
 // маской остаётся в списке подключений, но не зависит от входных сигналов.
-function connect(device, inputKey, networks, connections, dependencies) {
+function connect(device, keys, networks, connections, dependencies, operations) {
   for (const networkId of new Set([...device.input, ...device.output])) {
     const directions = [];
     if (device.input.includes(networkId)) directions.push("in");
@@ -255,11 +255,13 @@ function connect(device, inputKey, networks, connections, dependencies) {
 
   if (device.type !== "arithmetic") return;
   const { source } = device.leftOperand;
-  for (const id of device.input) {
-    if (!source.includes(networks.get(id).color)) continue;
+  const inputs = device.input.filter((id) => source.includes(networks.get(id).color));
+  const operation = Object.freeze({ device, ...keys, inputs: Object.freeze(inputs) });
+  operations.push(operation);
+  for (const id of inputs) {
     const channels = dependencies.get(id);
-    if (!channels.has(inputKey)) channels.set(inputKey, []);
-    channels.get(inputKey).push(device);
+    if (!channels.has(keys.inputKey)) channels.set(keys.inputKey, []);
+    channels.get(keys.inputKey).push(operation);
   }
 }
 
@@ -285,6 +287,7 @@ function buildPlan(definition, facts) {
   const devices = new Map();
   const connections = new Map();
   const dependencies = new Map();
+  const operations = [];
   for (const [i, network] of definition.networks.entries()) {
     const path = `/networks/${i}`;
     fields(network, path, ["id", "color"]);
@@ -297,11 +300,11 @@ function buildPlan(definition, facts) {
   }
   for (const [i, device] of definition.devices.entries()) {
     const path = `/devices/${i}`;
-    const inputKey = checkDevice(device, path, facts, networks);
+    const keys = checkDevice(device, path, facts, networks);
     if (devices.has(device.id)) reject(path + "/id", "duplicate-id");
     const copy = frozenCopy(device);
     devices.set(copy.id, copy);
-    connect(copy, inputKey, networks, connections, dependencies);
+    connect(copy, keys, networks, connections, dependencies, operations);
   }
   for (const [i, network] of definition.networks.entries()) {
     const rows = connections.get(network.id);
@@ -312,7 +315,7 @@ function buildPlan(definition, facts) {
 
   return Object.freeze({
     schemeId: definition.schemeId, facts, world: frozenCopy(definition.world),
-    networks, devices, connections, dependencies,
+    networks, devices, connections, dependencies, operations: Object.freeze(operations),
     networkList: Object.freeze([...networks.values()]),
     deviceList: Object.freeze([...devices.values()]),
   });
@@ -344,20 +347,51 @@ export function getCircuitData(circuit) {
   return circuitData.get(circuit);
 }
 
-export function prepareCircuit(definition, facts) {
+function checkSimulationOptions(options) {
+  fields(options, "", [], ["historyLimit", "executor"]);
+  if (Object.hasOwn(options, "historyLimit") && (!isNat(options.historyLimit) || options.historyLimit === 0)) {
+    reject("/historyLimit");
+  }
+  if (Object.hasOwn(options, "executor")) {
+    const port = options.executor;
+    const methods = ["prepare", "evaluate", "commit", "discard", "restore", "close"];
+    if (!port || typeof port !== "object" || Array.isArray(port)) reject("/executor");
+    for (const name of methods) {
+      let method;
+      for (let obj = port; obj && !method; obj = Object.getPrototypeOf(obj)) {
+        method = Object.getOwnPropertyDescriptor(obj, name);
+      }
+      if (typeof method?.value !== "function") reject("/executor/" + name);
+    }
+    reject("/executor", "unsupported-case");
+  }
+  if (Object.hasOwn(options, "historyLimit")) reject("/historyLimit", "unsupported-case");
+  return null;
+}
+
+export function prepareCircuit(definition, facts, startSimulation) {
   return resultOf(() => {
     const plan = buildPlan(definition, indexFacts(facts));
-    const circuit = Object.freeze({
+    const circuit = {
       getNetwork: (id) => lookup(plan.networks, id, "/id"),
       getCombinator: (id) => lookup(plan.devices, id, "/id"),
       getNetworks: (offset, limit) => page(plan.networkList, offset, limit),
       getCombinators: (offset, limit) => page(plan.deviceList, offset, limit),
       getConnections: (networkId) => lookup(plan.connections, networkId, "/networkId"),
-    });
+    };
+    if (startSimulation) {
+      circuit.createSimulation = async (options = {}) => {
+        const checked = resultOf(() => checkSimulationOptions(options));
+        if (!checked.ok) return checked;
+        return startSimulation(circuit);
+      };
+    }
     circuitData.set(circuit, Object.freeze({
       devices: plan.deviceList,
+      operations: plan.operations,
+      readers: (networkId, key) => plan.dependencies.get(networkId)?.get(key),
       resolveChannel: (channel) => resultOf(() => checkChannel(channel, "/channel", plan.facts)),
     }));
-    return circuit;
+    return Object.freeze(circuit);
   });
 }
