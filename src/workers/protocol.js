@@ -104,7 +104,7 @@ function validResult(result, header, buffers) {
 
 const usedPorts = new WeakSet();
 
-export async function bootstrap(port, envelope) {
+export async function bootstrap(port, envelope, signal) {
   if (usedPorts.has(port) || !record(envelope)) return fault("invalid-input");
   if (Object.hasOwn(envelope, "protocol") && envelope.protocol !== 1) return fault("unsupported-version");
   if (!shape(envelope, ["protocol", "requestId", "op", "payload"]) || !uuid(envelope.requestId) ||
@@ -112,9 +112,14 @@ export async function bootstrap(port, envelope) {
     return fault("invalid-input");
   }
   usedPorts.add(port);
+  if (signal?.aborted) {
+    port.close();
+    return fault("cancelled");
+  }
   const { requestId } = envelope;
   return new Promise((resolve) => {
     function finish(result) {
+      signal?.removeEventListener("abort", cancel);
       port.removeEventListener("message", receive);
       port.removeEventListener("messageerror", lost);
       port.removeEventListener("close", lost);
@@ -122,6 +127,7 @@ export async function bootstrap(port, envelope) {
       resolve(result);
     }
     const lost = () => finish(fault("worker-lost"));
+    const cancel = () => finish(fault("cancelled"));
     function receive(event) {
       const packet = event.data;
       if (packet?.requestId !== requestId) return;
@@ -134,6 +140,7 @@ export async function bootstrap(port, envelope) {
     port.addEventListener("message", receive);
     port.addEventListener("messageerror", lost);
     port.addEventListener("close", lost);
+    signal?.addEventListener("abort", cancel);
     port.start();
     try {
       port.postMessage(envelope);
@@ -159,23 +166,23 @@ function inspectRequest(packet, header, operations) {
   return { operation, change, transfer: buffers ? [...buffers] : [] };
 }
 
-function sender(port, operations, matches, apply) {
+function sender(post, operations, matches, apply) {
   const pending = new Map();
   let writing;
   let confirmed;
-  let lost = false;
+  let lost;
 
-  function disconnect() {
-    lost = true;
+  function disconnect(reason = "worker-lost") {
+    lost = reason;
     for (const item of pending.values()) {
-      item.resolve(fault(item === writing ? "outcome-unknown" : "worker-lost"));
+      item.resolve(fault(item === writing ? "outcome-unknown" : reason));
     }
     pending.clear();
     writing = confirmed = undefined;
   }
 
   async function request(packet) {
-    if (lost) return fault("worker-lost");
+    if (lost) return fault(lost);
     if (record(packet) && Object.hasOwn(packet, "protocol") && packet.protocol !== 1) {
       return fault("unsupported-version");
     }
@@ -201,11 +208,7 @@ function sender(port, operations, matches, apply) {
     const item = { header, promise, resolve, input, applying: false };
     pending.set(header.requestId, item);
     if (spec.change) writing = item;
-    try {
-      port.postMessage(packet, spec.transfer);
-    } catch {
-      disconnect();
-    }
+    post(packet, spec.transfer);
     return promise;
   }
 
@@ -217,7 +220,7 @@ function sender(port, operations, matches, apply) {
     if (!validResult(result, header, buffers)) return;
     if (!item) {
       if (sameData(match.result, result)) {
-        port.postMessage({ ...header, kind: "ack" });
+        post({ ...header, kind: "ack" });
       }
       return;
     }
@@ -230,7 +233,7 @@ function sender(port, operations, matches, apply) {
         if (!waitingForAck(decision)) confirmed = { header, result: decision };
         writing = undefined;
       }
-      port.postMessage({ ...header, kind: "ack" });
+      post({ ...header, kind: "ack" });
       pending.delete(header.requestId);
       item.resolve(result);
     } catch {
@@ -244,14 +247,14 @@ function sender(port, operations, matches, apply) {
       if (header.lane === lane && header.generation === generation && item !== writing &&
           !item.applying && !item.cancelled) {
         item.cancelled = true;
-        port.postMessage({ ...header, kind: "cancel" });
+        post({ ...header, kind: "cancel" });
       }
     }
   }
   return { request, accept, cancel, disconnect };
 }
 
-function receiver(port, operations, matches) {
+function receiver(post, operations, matches) {
   const lanes = new Map();
   const running = new Map();
   let change;
@@ -259,7 +262,7 @@ function receiver(port, operations, matches) {
   let lost = false;
 
   function reply(header, result, transfer = []) {
-    if (!lost) port.postMessage({ ...header, kind: "reply", result }, transfer);
+    if (!lost) post({ ...header, kind: "reply", result }, transfer);
   }
 
   async function receive(packet, header, hasPorts) {
@@ -347,12 +350,29 @@ function receiver(port, operations, matches) {
   return { receive, control, disconnect };
 }
 
-export function createChannel({ port, scope, epoch, operations, apply }) {
+export function createChannel({ port, scope, epoch, operations, apply, onTransportError }) {
   const { projectId, sessionId } = scope;
   const matches = (header) => header.epoch === epoch && header.projectId === projectId &&
     header.sessionId === sessionId;
-  const outgoing = sender(port, operations, matches, apply);
-  const incoming = receiver(port, operations, matches);
+  const outgoing = sender(post, operations, matches, apply);
+  const incoming = receiver(post, operations, matches);
+  let closed = false;
+
+  function post(packet, transfer = []) {
+    if (closed) return;
+    try {
+      port.postMessage(packet, transfer);
+    } catch {
+      transmissionFailed();
+    }
+  }
+
+  // Доменный Fault в корректном Reply не означает сбой доставки.
+  function transmissionFailed() {
+    if (closed) return;
+    close("worker-lost");
+    onTransportError?.();
+  }
 
   function message(event) {
     const packet = event.data;
@@ -370,16 +390,20 @@ export function createChannel({ port, scope, epoch, operations, apply }) {
     }
   }
 
-  function disconnect() {
+  function close(reason = "stale") {
+    if (closed) return;
+    closed = true;
     port.removeEventListener("message", message);
-    port.removeEventListener("messageerror", disconnect);
+    port.removeEventListener("messageerror", transmissionFailed);
     port.removeEventListener("close", disconnect);
     incoming.disconnect();
-    outgoing.disconnect();
+    outgoing.disconnect(reason);
+    port.close();
   }
+  const disconnect = () => close("worker-lost");
   port.addEventListener("message", message);
-  port.addEventListener("messageerror", disconnect);
+  port.addEventListener("messageerror", transmissionFailed);
   port.addEventListener("close", disconnect);
   port.start();
-  return { request: outgoing.request, cancel: outgoing.cancel };
+  return { request: outgoing.request, cancel: outgoing.cancel, close };
 }

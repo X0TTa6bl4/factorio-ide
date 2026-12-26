@@ -1,0 +1,86 @@
+$ docker run --rm --init --user "$(id -u):$(id -g)" --ipc=host --read-only --network none --tmpfs /tmp:rw,exec,mode=1777 -e HOME=/tmp -e F_LOGIC_DEV_PACKAGE=/opt/f-logic-dev/package.json -v "$PWD:/workspace:ro" -w /workspace f-logic-dev:1.56.1 timeout --verbose --kill-after=10s 300s node --input-type=module -e 'import {runBrowser} from "./test/fixtures/workers/browser.mjs";
+const variants=["atomic","cooperative"].flatMap(mode=>["release-error","transport"].map(name=>({mode,name})));
+await runBrowser({name:"WL checks",diagnostic:console.log},variants,(page,v)=>page.evaluate(async ({name})=>{
+  const {createWorkers}=await import("../../../src/workers/index.js");
+  const {check,observe,until,wait,on}=await import("./observe.mjs");
+  const trace=observe();
+  const id=()=>crypto.randomUUID();
+  const s={projectId:id(),sessionId:id()};
+  const workers=[],errors=[],recoveries=[],faults=[],applied=[];
+  const success=r=>{check(r.ok,JSON.stringify(r));return r.value;};
+  const noResources=()=>check(Object.values(trace.count()).every(n=>n===0),JSON.stringify(trace.count()));
+  const operations={read:{type:"read",validate:()=>true},synchronized:{type:"read",validate:()=>true}};
+  const packet=(epoch,seq,op="read",payload={})=>({...s,protocol:1,epoch,seq,op,payload,requestId:id(),generation:0,lane:"test",kind:"request"});
+  const m=createWorkers({
+    start({role}){
+      const worker=new Worker("./lifecycle-worker.mjs?role="+role,{type:"module"});
+      trace.worker(worker);
+      workers.push(worker);
+      on.call(worker,"error",e=>{e.preventDefault();errors.push(e.message);});
+      return worker;
+    },
+    async recover({role,scope,epoch,reason}){
+      check(role==="Analysis"&&epoch!==first.epoch&&scope.sessionId===s.sessionId,"foreign worker");
+      const next=success(await m.client(role,{scope,operations,apply:r=>applied.push(r)}));
+      const read=success(await next.request(packet(epoch,1)));
+      check(read.revision===0,"not a fresh mirror");
+      recoveries.push({role,reason,newEpoch:epoch!==first.epoch});
+      return {ok:true,value:null};
+    },
+    onFault:e=>faults.push(e),
+  });
+  let first;
+  try{
+    first=success(await wait(m.acquire("Analysis",s),"init"));
+    if(name==="release-error"){
+      trace.intercept(p=>p.kind==="ready"&&trace.events.some(e=>e.kind==="release"&&e.requestId===p.requestId));
+      let settled=false;
+      const closing=m.release(s).finally(()=>{settled=true;});
+      await until(()=>trace.intercepted.length===1,"real release reply");
+      check(!settled&&trace.intercepted[0].data.result.ok,"release not held");
+      workers[0].postMessage({fixture:"crash"});
+      const result=await wait(closing,"settlement on real error");
+      check(errors.length===1&&errors[0].includes("WL loss Analysis"),"real error not seen");
+      check(result.error?.code==="worker-lost",JSON.stringify(result));
+      trace.replay();
+      success(await m.release(s));
+      check(workers.length===1&&!recoveries.length&&!faults.length,"retired role revived");
+      noResources();
+      return {starts:workers.length,errors,result:result.error.code,lateSuccessReplayed:true,recoveries,faults,resources:trace.count()};
+    }
+    const client=success(await m.client("Analysis",{scope:s,operations,apply:r=>applied.push(r)}));
+    const req=packet(first.epoch,1,"synchronized");
+    const domain=await wait(client.request(req),"real Fault");
+    check(domain.error?.code==="not-ready"&&applied.length===1&&applied[0].error?.code==="not-ready","domain not applied");
+    check(trace.sent.filter(e=>e.kind==="ack"&&e.requestId===req.requestId).length===1,"missing Ack");
+    const bad=packet(first.epoch,2,"read",{action(){}});
+    const rejected=await wait(client.request(bad),"invalid input");
+    check(rejected.error?.code==="invalid-input"&&!trace.sent.some(e=>e.requestId===bad.requestId),"invalid input reached transport");
+    check(success(await m.acquire("Analysis",s)).epoch===first.epoch&&workers.length===1,"premature replacement");
+    const current=packet(first.epoch,2);
+    const nativePost=MessagePort.prototype.postMessage;
+    const detached=new ArrayBuffer(1);
+    structuredClone(detached,{transfer:[detached]});
+    check(detached.byteLength===0,"transfer not detached");
+    MessagePort.prototype.postMessage=function(p,opts){
+      if(p.requestId!==current.requestId)return nativePost.call(this,p,opts);
+      try{return nativePost.call(this,p,[detached]);}
+      catch(e){errors.push(e.name);throw e;}
+    };
+    const failure=await wait(client.request(current),"native transport error");
+    MessagePort.prototype.postMessage=nativePost;
+    check(errors.length===1&&errors[0]==="DataCloneError","missing native DataCloneError");
+    check(failure.error?.code==="worker-lost",JSON.stringify(failure));
+    await until(()=>recoveries.length===1,"new worker ready");
+    check(workers.length===2&&!faults.length&&applied.length===2&&applied[1].ok,"wrong lifecycle outcome");
+    success(await wait(m.release(s),"cleanup"));
+    noResources();
+    return {starts:workers.length,domain:domain.error.code,ack:1,local:rejected.error.code,sameEpochUntilTransport:true,errors,result:failure.error.code,recoveries,faults,resources:trace.count()};
+  }finally{trace.cleanup();}
+},v));'
+Профиль Chromium через createRunnerBrowserContext
+WL checks atomic release-error production PASS, Worker созданы и завершены 1, crossOriginIsolated=true, {"starts":1,"errors":["Uncaught Error: WL loss Analysis"],"result":"worker-lost","lateSuccessReplayed":true,"recoveries":[],"faults":[],"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+WL checks atomic transport production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"domain":"not-ready","ack":1,"local":"invalid-input","sameEpochUntilTransport":true,"errors":["DataCloneError"],"result":"worker-lost","recoveries":[{"role":"Analysis","reason":"worker-lost","newEpoch":true}],"faults":[],"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+WL checks cooperative release-error production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"starts":1,"errors":["Uncaught Error: WL loss Analysis"],"result":"worker-lost","lateSuccessReplayed":true,"recoveries":[],"faults":[],"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+WL checks cooperative transport production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"domain":"not-ready","ack":1,"local":"invalid-input","sameEpochUntilTransport":true,"errors":["DataCloneError"],"result":"worker-lost","recoveries":[{"role":"Analysis","reason":"worker-lost","newEpoch":true}],"faults":[],"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+exit 0

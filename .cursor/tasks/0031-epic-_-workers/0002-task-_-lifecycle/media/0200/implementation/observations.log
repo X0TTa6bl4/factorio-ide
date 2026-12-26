@@ -1,0 +1,160 @@
+$ ./dev/f-logic --timeout 600 test:select --file test/integration/workers/lifecycle.test.mjs --name WL-07 --name WL-08 --name WL-09 --name WL-10 --name WL-11
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✖ WL-07 (20589.415093ms)
+ℹ Контрпример выявлен — актуальные повторы после базы [7,8]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-07 atomic два независимых сбоя production FAIL — page.evaluate: Error: Не наблюдалось событие — первый эпизод
+    at check (http://127.0.0.1:40749/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at until (http://127.0.0.1:40749/factorio-ide/test/fixtures/workers/observe.mjs:33:5)
+    at async analysis (http://127.0.0.1:40749/factorio-ide/test/fixtures/workers/lifecycle-page.mjs:466:3)
+    at async exercise (http://127.0.0.1:40749/factorio-ide/test/fixtures/workers/lifecycle-page.mjs:617:25)
+    at async <anonymous>:316:30
+ℹ WL-07 cooperative два независимых сбоя production FAIL — page.evaluate: Error: Не наблюдалось событие — первый эпизод
+    at check (http://127.0.0.1:36097/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at until (http://127.0.0.1:36097/factorio-ide/test/fixtures/workers/observe.mjs:33:5)
+    at async analysis (http://127.0.0.1:36097/factorio-ide/test/fixtures/workers/lifecycle-page.mjs:466:3)
+    at async exercise (http://127.0.0.1:36097/factorio-ide/test/fixtures/workers/lifecycle-page.mjs:617:25)
+    at async <anonymous>:316:30
+✖ WL-08 (40751.496435ms)
+ℹ Контрпример выявлен — зеркало после повторного C "ABCDC"
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-08 atomic правки сверх префикса production FAIL — page.evaluate: Error: Не наблюдалось событие — восстановление Editor
+    at check (http://127.0.0.1:35389/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at until (http://127.0.0.1:35389/factorio-ide/test/fixtures/workers/observe.mjs:33:5)
+    at async editor (http://127.0.0.1:35389/factorio-ide/test/fixtures/workers/lifecycle-page.mjs:516:3)
+    at async exercise (http://127.0.0.1:35389/factorio-ide/test/fixtures/workers/lifecycle-page.mjs:617:25)
+    at async <anonymous>:316:30
+ℹ WL-08 cooperative правки сверх префикса production FAIL — page.evaluate: Error: Не наблюдалось событие — восстановление Editor
+    at check (http://127.0.0.1:45193/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at until (http://127.0.0.1:45193/factorio-ide/test/fixtures/workers/observe.mjs:33:5)
+    at async editor (http://127.0.0.1:45193/factorio-ide/test/fixtures/workers/lifecycle-page.mjs:516:3)
+    at async exercise (http://127.0.0.1:45193/factorio-ide/test/fixtures/workers/lifecycle-page.mjs:617:25)
+    at async <anonymous>:316:30
+ℹ Контрпример выявлен — запуски Editor 3
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-08 atomic сбой до подтверждения production FAIL — page.evaluate: Error: Не наблюдалось событие — удержание подтверждения Editor
+    at check (http://127.0.0.1:37929/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at until (http://127.0.0.1:37929/factorio-ide/test/fixtures/workers/observe.mjs:33:5)
+    at async editor (http://127.0.0.1:37929/factorio-ide/test/fixtures/workers/lifecycle-page.mjs:506:5)
+    at async exercise (http://127.0.0.1:37929/factorio-ide/test/fixtures/workers/lifecycle-page.mjs:617:25)
+    at async <anonymous>:316:30
+ℹ WL-08 cooperative сбой до подтверждения production FAIL — page.evaluate: Error: Не наблюдалось событие — удержание подтверждения Editor
+    at check (http://127.0.0.1:46499/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at until (http://127.0.0.1:46499/factorio-ide/test/fixtures/workers/observe.mjs:33:5)
+    at async editor (http://127.0.0.1:46499/factorio-ide/test/fixtures/workers/lifecycle-page.mjs:506:5)
+    at async exercise (http://127.0.0.1:46499/factorio-ide/test/fixtures/workers/lifecycle-page.mjs:617:25)
+    at async <anonymous>:316:30
+✖ WL-09 (20367.832301ms)
+ℹ Контрпример выявлен — один отказ без третьего запуска [3,0]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-09 atomic потеря повтора production FAIL — page.evaluate: Error: Не наблюдалось событие — второй расчёт
+    at check (http://127.0.0.1:38433/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at until (http://127.0.0.1:38433/factorio-ide/test/fixtures/workers/observe.mjs:33:5)
+    at async analysis (http://127.0.0.1:38433/factorio-ide/test/fixtures/workers/lifecycle-page.mjs:453:5)
+    at async exercise (http://127.0.0.1:38433/factorio-ide/test/fixtures/workers/lifecycle-page.mjs:617:25)
+    at async <anonymous>:316:30
+ℹ WL-09 cooperative потеря повтора production FAIL — page.evaluate: Error: Не наблюдалось событие — второй расчёт
+    at check (http://127.0.0.1:42863/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at until (http://127.0.0.1:42863/factorio-ide/test/fixtures/workers/observe.mjs:33:5)
+    at async analysis (http://127.0.0.1:42863/factorio-ide/test/fixtures/workers/lifecycle-page.mjs:453:5)
+    at async exercise (http://127.0.0.1:42863/factorio-ide/test/fixtures/workers/lifecycle-page.mjs:617:25)
+    at async <anonymous>:316:30
+✖ WL-10 (40692.323019ms)
+ℹ Контрпример выявлен — один снимок и итог записи [2,"saved"]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-10 atomic база и потеря записи production FAIL — page.evaluate: Error: Не наблюдалось событие — уведомление о потере Project
+    at check (http://127.0.0.1:39455/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at until (http://127.0.0.1:39455/factorio-ide/test/fixtures/workers/observe.mjs:33:5)
+    at async loss (http://127.0.0.1:39455/factorio-ide/test/fixtures/workers/lifecycle-page.mjs:567:3)
+    at async exercise (http://127.0.0.1:39455/factorio-ide/test/fixtures/workers/lifecycle-page.mjs:617:25)
+    at async <anonymous>:316:30
+ℹ WL-10 atomic ложная синхронизация production FAIL — page.evaluate: Error: Не наблюдалось событие — уведомление о потере Project
+    at check (http://127.0.0.1:37041/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at until (http://127.0.0.1:37041/factorio-ide/test/fixtures/workers/observe.mjs:33:5)
+    at async loss (http://127.0.0.1:37041/factorio-ide/test/fixtures/workers/lifecycle-page.mjs:567:3)
+    at async exercise (http://127.0.0.1:37041/factorio-ide/test/fixtures/workers/lifecycle-page.mjs:617:25)
+    at async <anonymous>:316:30
+ℹ WL-10 cooperative база и потеря записи production FAIL — page.evaluate: Error: Не наблюдалось событие — уведомление о потере Project
+    at check (http://127.0.0.1:44461/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at until (http://127.0.0.1:44461/factorio-ide/test/fixtures/workers/observe.mjs:33:5)
+    at async loss (http://127.0.0.1:44461/factorio-ide/test/fixtures/workers/lifecycle-page.mjs:567:3)
+    at async exercise (http://127.0.0.1:44461/factorio-ide/test/fixtures/workers/lifecycle-page.mjs:617:25)
+    at async <anonymous>:316:30
+ℹ WL-10 cooperative ложная синхронизация production FAIL — page.evaluate: Error: Не наблюдалось событие — уведомление о потере Project
+    at check (http://127.0.0.1:39953/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at until (http://127.0.0.1:39953/factorio-ide/test/fixtures/workers/observe.mjs:33:5)
+    at async loss (http://127.0.0.1:39953/factorio-ide/test/fixtures/workers/lifecycle-page.mjs:567:3)
+    at async exercise (http://127.0.0.1:39953/factorio-ide/test/fixtures/workers/lifecycle-page.mjs:617:25)
+    at async <anonymous>:316:30
+✔ WL-11 (526.5205ms)
+ℹ Контрпример выявлен — единственное чтение S2 ["AB","AB"]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-11 atomic освобождение production PASS, Worker созданы и завершены 5, crossOriginIsolated=true, {"mode":"atomic","observation":["AB"],"starts":5,"recoveries":0,"errors":0,"faults":[],"applications":1,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-11 atomic чистое открытие production PASS, Worker созданы и завершены 1, crossOriginIsolated=true, {"mode":"atomic","observation":["AB"],"starts":1,"recoveries":0,"errors":0,"faults":[],"applications":1,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-11 cooperative освобождение production PASS, Worker созданы и завершены 5, crossOriginIsolated=false, {"mode":"cooperative","observation":["AB"],"starts":5,"recoveries":0,"errors":0,"faults":[],"applications":1,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-11 cooperative чистое открытие production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"mode":"cooperative","observation":["AB"],"starts":1,"recoveries":0,"errors":0,"faults":[],"applications":1,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ tests 5
+ℹ suites 0
+ℹ pass 1
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 122981.214472
+
+✖ failing tests:
+
+test at test/integration/workers/lifecycle.test.mjs:138:1
+✖ WL-07 (20589.415093ms)
+  page.evaluate: Error: Не наблюдалось событие — первый эпизод
+      at check (http://127.0.0.1:40749/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+      at until (http://127.0.0.1:40749/factorio-ide/test/fixtures/workers/observe.mjs:33:5)
+      at async analysis (http://127.0.0.1:40749/factorio-ide/test/fixtures/workers/lifecycle-page.mjs:466:3)
+      at async exercise (http://127.0.0.1:40749/factorio-ide/test/fixtures/workers/lifecycle-page.mjs:617:25)
+      at async <anonymous>:316:30
+      at /workspace/test/integration/workers/lifecycle.test.mjs:85:31
+      at contextRun (/workspace/test/fixtures/workers/browser.mjs:125:32)
+      at async runBrowser (/workspace/test/fixtures/workers/browser.mjs:158:25)
+      at async TestContext.<anonymous> (/workspace/test/integration/workers/lifecycle.test.mjs:139:3)
+
+test at test/integration/workers/lifecycle.test.mjs:142:1
+✖ WL-08 (40751.496435ms)
+  page.evaluate: Error: Не наблюдалось событие — восстановление Editor
+      at check (http://127.0.0.1:35389/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+      at until (http://127.0.0.1:35389/factorio-ide/test/fixtures/workers/observe.mjs:33:5)
+      at async editor (http://127.0.0.1:35389/factorio-ide/test/fixtures/workers/lifecycle-page.mjs:516:3)
+      at async exercise (http://127.0.0.1:35389/factorio-ide/test/fixtures/workers/lifecycle-page.mjs:617:25)
+      at async <anonymous>:316:30
+      at /workspace/test/integration/workers/lifecycle.test.mjs:85:31
+      at contextRun (/workspace/test/fixtures/workers/browser.mjs:125:32)
+      at async runBrowser (/workspace/test/fixtures/workers/browser.mjs:158:25)
+      at async groups (/workspace/test/integration/workers/lifecycle.test.mjs:103:11)
+      at async TestContext.<anonymous> (/workspace/test/integration/workers/lifecycle.test.mjs:143:3)
+
+test at test/integration/workers/lifecycle.test.mjs:149:1
+✖ WL-09 (20367.832301ms)
+  page.evaluate: Error: Не наблюдалось событие — второй расчёт
+      at check (http://127.0.0.1:38433/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+      at until (http://127.0.0.1:38433/factorio-ide/test/fixtures/workers/observe.mjs:33:5)
+      at async analysis (http://127.0.0.1:38433/factorio-ide/test/fixtures/workers/lifecycle-page.mjs:453:5)
+      at async exercise (http://127.0.0.1:38433/factorio-ide/test/fixtures/workers/lifecycle-page.mjs:617:25)
+      at async <anonymous>:316:30
+      at /workspace/test/integration/workers/lifecycle.test.mjs:85:31
+      at contextRun (/workspace/test/fixtures/workers/browser.mjs:125:32)
+      at async runBrowser (/workspace/test/fixtures/workers/browser.mjs:158:25)
+      at async TestContext.<anonymous> (/workspace/test/integration/workers/lifecycle.test.mjs:150:3)
+
+test at test/integration/workers/lifecycle.test.mjs:153:1
+✖ WL-10 (40692.323019ms)
+  page.evaluate: Error: Не наблюдалось событие — уведомление о потере Project
+      at check (http://127.0.0.1:39455/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+      at until (http://127.0.0.1:39455/factorio-ide/test/fixtures/workers/observe.mjs:33:5)
+      at async loss (http://127.0.0.1:39455/factorio-ide/test/fixtures/workers/lifecycle-page.mjs:567:3)
+      at async exercise (http://127.0.0.1:39455/factorio-ide/test/fixtures/workers/lifecycle-page.mjs:617:25)
+      at async <anonymous>:316:30
+      at /workspace/test/integration/workers/lifecycle.test.mjs:85:31
+      at contextRun (/workspace/test/fixtures/workers/browser.mjs:125:32)
+      at async runBrowser (/workspace/test/fixtures/workers/browser.mjs:158:25)
+      at async TestContext.<anonymous> (/workspace/test/integration/workers/lifecycle.test.mjs:154:3)
+упало тест-кейсов: 4
+exit 1

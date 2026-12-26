@@ -1,0 +1,92 @@
+$ docker run --rm --init --user "$(id -u):$(id -g)" --ipc=host --read-only --network none --tmpfs /tmp:rw,exec,mode=1777 -e HOME=/tmp -e F_LOGIC_DEV_PACKAGE=/opt/f-logic-dev/package.json -v "$PWD:/workspace:ro" -w /workspace f-logic-dev:1.56.1 timeout --verbose --kill-after=10s 300s node --input-type=module -e 'import {runBrowser} from "./test/fixtures/workers/browser.mjs";
+const variants=["atomic","cooperative"].flatMap(mode=>["abort","release","404"].map(name=>({mode,name})));
+await runBrowser({name:"WL checks",diagnostic:console.log},variants,(page,v)=>page.evaluate(async ({name})=>{
+  const {createWorkers,bootstrap}=await import("../../../src/workers/index.js");
+  const {check,observe,until,wait,on}=await import("./observe.mjs");
+  const trace=observe();
+  const uuid=()=>crypto.randomUUID();
+  const s={projectId:uuid(),sessionId:uuid()},s2={...s,sessionId:uuid()};
+  const envelope=()=>({protocol:1,requestId:uuid(),op:"open",payload:{projectId:s.projectId,text:"CD"}});
+  const success=r=>{check(r.ok,JSON.stringify(r)); return r.value;};
+  const noResources=()=>check(Object.values(trace.count()).every(n=>n===0),JSON.stringify(trace.count()));
+  try{
+    if(name==="abort"){
+      const results=[];
+      for(const early of [true,false]){
+        const {port1,port2}=new MessageChannel(), signal=new AbortController();
+        const req=envelope();
+        const received=[];
+        on.call(port2,"message",event=>received.push(event.data));
+        port2.start();
+        if(early)signal.abort();
+        const running=bootstrap(port1,req,signal.signal);
+        if(!early){
+          await until(()=>received.length===1,"bootstrap reached peer");
+          check(received[0].requestId===req.requestId,"foreign request");
+          signal.abort();
+        }
+        const answer=await wait(running,"cancel bootstrap");
+        check(answer.error?.code==="cancelled","not cancelled");
+        check(trace.events.filter(packet=>packet.requestId===req.requestId).length===Number(!early),"send count");
+        port2.postMessage({protocol:1,requestId:req.requestId,result:{ok:true,value:s2}});
+        port2.close();
+        noResources();
+        results.push({early,sent:received.length,result:answer.error.code});
+      }
+      return {starts:0,results};
+    }
+    const path=name==="404"?"./absent-worker.mjs":"./lifecycle-worker.mjs?role=Project";
+    const applied=[],errors=[];
+    const m=createWorkers({start(){
+      const worker=new Worker(path,{type:"module"});
+      trace.worker(worker);
+      on.call(worker,"error",e=>{e.preventDefault(); errors.push(e.type);});
+      return worker;
+    }});
+    if(name==="404"){
+      const response=await fetch(path);
+      check(response.status===404,"no test 404");
+      const result=await wait(m.acquire("Project",s),"failed load");
+      check(result.error?.code==="worker-lost"&&errors.length===1,"server failure hidden");
+      noResources();
+      return {server:response.status,errors,code:result.error.code};
+    }
+    const operations={save:{type:"change",validate:()=>true},read:{type:"read",validate:()=>true}};
+    const client=async scope=>success(await m.client("Project",{scope,operations,apply:r=>applied.push(r)}));
+    const packet=(scope,epoch,op)=>({...scope,protocol:1,requestId:uuid(),seq:1,lane:"race",epoch,generation:0,op,payload:{},kind:"request"});
+    const address=success(await m.acquire("Project",s));
+    const link=await client(s);
+    const candidate=envelope();
+    const write={...packet(s,address.epoch,"save"),operationId:uuid()};
+    trace.intercept(packet=>[write.requestId,candidate.requestId].includes(packet?.requestId));
+    const saving=link.request(write);
+    const choosing=m.bootstrap(candidate);
+    await until(()=>trace.intercepted.length===2,"two replies awaiting application");
+    check(trace.intercepted.every(entry=>entry.data.result.ok),"not genuine successes");
+    const r=trace.intercepted.find(item=>item.data.requestId===candidate.requestId).data.result.value;
+    trace.intercept(()=>false);
+    success(await wait(m.release(s),"release"));
+    const [first,second]=await wait(Promise.all([saving,choosing]),"settled requests");
+    check(first.error?.code==="outcome-unknown"&&second.error?.code==="cancelled","unsafe loss result");
+    noResources();
+    const live=success(await m.acquire("Project",s2));
+    check(live.epoch!==address.epoch,"reused epoch");
+    const newLink=await client(s2);
+    trace.replay();
+    const denied=await m.decide({projectId:r.projectId,sessionId:r.sessionId},true);
+    check(denied.error?.code==="stale","old candidate accepted");
+    const read=success(await newLink.request(packet(s2,live.epoch,"read")));
+    check(read.text==="AB"&&applied.length===1,"late result applied");
+    success(await m.release(s2));
+    noResources();
+    return {starts:2,write:first.error.code,bootstrap:second.error.code,decision:denied.error.code,text:read.text,applications:applied.length,resources:trace.count()};
+  }finally{trace.cleanup();}
+},v));'
+Профиль Chromium через createRunnerBrowserContext
+WL checks atomic abort production PASS, Worker созданы и завершены 0, crossOriginIsolated=true, {"starts":0,"results":[{"early":true,"sent":0,"result":"cancelled"},{"early":false,"sent":1,"result":"cancelled"}]}
+WL checks atomic release production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"write":"outcome-unknown","bootstrap":"cancelled","decision":"stale","text":"AB","applications":1,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+WL checks atomic 404 production PASS, Worker созданы и завершены 0, crossOriginIsolated=true, {"server":404,"errors":["error"],"code":"worker-lost"}
+WL checks cooperative abort production PASS, Worker созданы и завершены 0, crossOriginIsolated=false, {"starts":0,"results":[{"early":true,"sent":0,"result":"cancelled"},{"early":false,"sent":1,"result":"cancelled"}]}
+WL checks cooperative release production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"write":"outcome-unknown","bootstrap":"cancelled","decision":"stale","text":"AB","applications":1,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+WL checks cooperative 404 production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"server":404,"errors":["error"],"code":"worker-lost"}
+exit 0

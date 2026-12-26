@@ -1,6 +1,6 @@
 ---
 type: subtask
-status: planned
+status: done
 priority: medium
 workflow: STANDARD
 checks: cases, regression, architecture, registry
@@ -8,7 +8,7 @@ files: src, dev/architecture-import-boundaries.mjs, test/contract/workers/protoc
 parent: ./0000-lifecycle.md
 predecessor: ./0100-tests.md
 created: 2026-12-26
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 
 # 0200. Связать роли и освобождать сессию
@@ -21,8 +21,8 @@ updated: 2026-12-26
 
 ## Критерии приёмки
 
-- [ ] C1. WL-01–03, 06 подтверждают запуск и направления связей.
-- [ ] C2. WL-04–05 обнаруживают применение старого ответа и раннюю замену.
+- [x] C1. WL-01–03, 06 подтверждают запуск и направления связей.
+- [x] C2. WL-04–05 обнаруживают применение старого ответа и раннюю замену.
 
 ## Проверка
 

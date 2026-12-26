@@ -1,6 +1,6 @@
 ---
 type: subtask
-status: planned
+status: done
 priority: medium
 workflow: STANDARD
 checks: cases, regression, architecture, registry
@@ -8,7 +8,7 @@ files: src, dev/architecture-import-boundaries.mjs, test/contract/workers/protoc
 parent: ./0000-lifecycle.md
 predecessor: ./0200-lifecycle.md
 created: 2026-12-26
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 
 # 0300. Ограничить восстановление и остановить неподтверждённые операции
@@ -21,8 +21,8 @@ updated: 2026-12-26
 
 ## Критерии приёмки
 
-- [ ] C3. WL-07–10 подтверждают один повтор, последнюю версию и запрет подтверждений при потере владельца.
-- [ ] C2. WL-11 подтверждает очистку после сбоя. WL-01–06 сохраняются.
+- [x] C3. WL-07–10 подтверждают один повтор, последнюю версию и запрет подтверждений при потере владельца.
+- [x] C2. WL-11 подтверждает очистку после сбоя. WL-01–06 сохраняются.
 
 ## Проверка
 

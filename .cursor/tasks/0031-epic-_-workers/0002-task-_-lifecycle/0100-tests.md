@@ -1,13 +1,13 @@
 ---
 type: subtask
-status: planned
+status: done
 priority: medium
 workflow: STANDARD
 checks: test-controls
 files: test/contract/workers/protocol.test.mjs, test/integration/workers/lifecycle.test.mjs, test/fixtures/workers, dev/browser-test-profile.mjs, test/browser/playwright-test-setup.mjs, dev/server.mjs, dev/f-logic, dev/commands.mjs, dev/runner-cli.mjs, dev/runner-test-registry.mjs, dev/runner-selection.mjs, dev/test-execution.mjs, dev/package.json, dev/package-lock.json, dev/Dockerfile, dev/versions.env, test/unit/architecture.test.mjs, test/fixtures/architecture, test/integration/runner-acceptance.test.mjs, test/fixtures/runner-acceptance, test/fixtures/runner-selection, test/unit/smoke.test.mjs, dev/runner-acceptance.mjs, dev/test-execution-reporter.mjs
 parent: ./0000-lifecycle.md
 created: 2026-12-26
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 
 # 0100. TESTS — Подключать, восстанавливать и освобождать роли сессии
@@ -72,5 +72,5 @@ updated: 2026-12-26
 
 ## Критерии приёмки
 
-- [ ] Контроль WL-00 пройден, наблюдатели различают штатное действие и контрпример.
-- [ ] Для каждого критерия есть вход, независимые ожидания, исходная проверка и точная выборка. Рабочий код не изменён.
+- [x] Контроль WL-00 пройден, наблюдатели различают штатное действие и контрпример.
+- [x] Для каждого критерия есть вход, независимые ожидания, исходная проверка и точная выборка. Рабочий код не изменён.
