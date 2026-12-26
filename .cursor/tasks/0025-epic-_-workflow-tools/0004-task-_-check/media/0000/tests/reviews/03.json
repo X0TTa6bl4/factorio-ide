@@ -1,0 +1,11 @@
+{
+  "id": "0025/0004",
+  "stage": "tests",
+  "revision": "d2ed41c53d6ea80ca86899c98003c5358d1a1e16e03d0dfc84f80d7773bf8e47",
+  "executor": "Codex",
+  "reviewer": "/root/review",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Повторная сверка с общим стендом support.py. Добавлен контроль двух разделов и незавершённого пункта со звёздочкой."
+}

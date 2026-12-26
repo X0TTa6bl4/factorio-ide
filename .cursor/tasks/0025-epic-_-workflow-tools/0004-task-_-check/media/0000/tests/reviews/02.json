@@ -1,0 +1,13 @@
+{
+  "id": "0025/0004",
+  "stage": "tests",
+  "revision": "2bdfe36b280b4b55cb6a39ec6ff932dcc0686ce2cbb4f7134c216213e0adb31d",
+  "executor": "Codex",
+  "reviewer": "/root/review",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [
+    "B1"
+  ],
+  "summary": "Проверены отдельный отказ TESTS и подмена id или revision в GREEN с пересчитанным хешем. B1 закрыт."
+}

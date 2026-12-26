@@ -1,0 +1,12 @@
+{
+  "id": "0025/0004",
+  "stage": "implementation",
+  "revision": "c91e88438a3f5500be57d829dd20e80cd8db92cc9cfe6ccf1aaf183e016f8aa6",
+  "greenSha256": "bceb7bf168038b85c815b9d84879a78b457fdfe6a9a2552001c42eba6671f19d",
+  "executor": "Codex",
+  "reviewer": "/root/acceptance",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Сверены состав проверок, отдельный TESTS, участники, история B1, версии и хеши GREEN. В 22 из 22 учтены подмена данных, незавершённый пункт, повтор раздела, потомки и допуск эпика. При отсутствии решения реализации все шесть задач отклонены одинаково через check и status done --dry-run."
+}

@@ -1,0 +1,13 @@
+{
+  "id": "0025/0004",
+  "stage": "tests",
+  "revision": "0a25a2ad4c99ae15c3e60cd929a9fadfb2164464480156fc3397adda5fb0e0af",
+  "executor": "Codex",
+  "reviewer": "/root/review",
+  "verdict": "FAIL",
+  "open": [
+    "B1"
+  ],
+  "resolved": [],
+  "summary": "B1. Отсутствовали отрицательные проверки содержимого отдельного решения TESTS и подмены id или версии GREEN после обновления хеша."
+}

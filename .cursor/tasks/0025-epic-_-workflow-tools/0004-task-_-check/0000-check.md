@@ -1,6 +1,6 @@
 ---
 type: task
-status: in-progress
+status: done
 priority: high
 created: 2026-12-26
 updated: 2026-12-26
@@ -9,7 +9,7 @@ predecessor: ../0003-task-_-status/0000-status.md
 workflow: STRICT
 checks: python
 files: .cursor/scripts/lib/check.py, .cursor/scripts/workflow.py
-tests: .cursor/scripts/tests/test_check.py
+tests: .cursor/scripts/tests/test_check.py, .cursor/scripts/tests/support.py
 ---
 
 # 0004. Обязательная проверка перед закрытием
@@ -18,7 +18,7 @@ tests: .cursor/scripts/tests/test_check.py
 
 ## Критерии приёмки
 
-- [ ] Один и тот же отказ в check и status done. Нет обхода, сетевых запросов, запуска агентов или изменения Git.
+- [x] Один и тот же отказ в check и status done. Нет обхода, сетевых запросов, запуска агентов или изменения Git.
 
 ## Проверка
 
