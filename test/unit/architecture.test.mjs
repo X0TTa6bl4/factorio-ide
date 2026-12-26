@@ -411,3 +411,58 @@ test("WA-01", (t) => {
   }
   clean(repoRoot);
 });
+
+test("WA-02", (t) => {
+  const root = mkdtempSync(path.join(tmpdir(), "f-logic-simulation-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  writeTwinModuleSandbox(root);
+  mkdirSync(path.join(root, "src/workers"));
+  writeFileSync(path.join(root, "src/workers/index.js"), 'import "./local.js";\n');
+  writeFileSync(path.join(root, "src/workers/local.js"), 'export const side = "workers";\n');
+  mkdirSync(path.join(root, "src/application"));
+  const entry = "src/application/simulation-worker.js";
+  const libraries = ["workers", "catalog", "engine"];
+  const allowed = libraries.map((name) => 'import "../' + name + '/index.js";\n').join("");
+  writeFileSync(path.join(root, entry), allowed);
+
+  function clean(directory) {
+    const report = analyzeImportGraph({ root: directory });
+    assert.deepEqual(report.files, walkProductSources(directory));
+    assert.ok(report.files.includes(entry), "нет SimulationWorker в графе");
+    assert.equal(report.status, "PASS", report.reason);
+    assert.equal(report.ok, true, JSON.stringify(report.violations));
+    for (const name of libraries) assert.ok(report.files.includes("src/" + name + "/index.js"));
+  }
+
+  clean(root);
+  for (const name of libraries) {
+    const local = "src/" + name + "/local.js";
+    const hidden = "../" + name + "/local.js";
+    for (const [from, source, to] of [
+      [entry, allowed.replace(name + "/index.js", name + "/local.js"), local],
+      [local, 'import "../application/simulation-worker.js";', entry],
+      [entry, allowed + 'export { side } from "' + hidden + '";', local],
+      [entry, allowed + 'import("' + hidden + '");', local],
+    ]) {
+      const report = analyzeImportGraph({ root, overlayFiles: { [from]: source } });
+      assert.equal(report.status, "FAIL", source);
+      assert.equal(report.ok, false);
+      assert.deepEqual(report.files, walkProductSources(root));
+      const problem = report.violations.find(({ rule, edge }) =>
+        rule && rule !== "no-import-cycle" && edge?.from === from && edge?.to === to);
+      assert.ok(problem, JSON.stringify(report));
+      clean(root);
+      t.diagnostic([problem.rule, from, to, source.trim().split("\n").at(-1)].join(" "));
+    }
+  }
+  const other = "src/application/other.js";
+  writeFileSync(path.join(root, other), allowed);
+  const report = analyzeImportGraph({ root });
+  assert.equal(report.status, "FAIL");
+  assert.equal(report.ok, false);
+  assert.deepEqual(report.files, walkProductSources(root));
+  assert.ok(report.reason?.includes(other) || report.violations.some(({ edge }) => edge?.from === other));
+  rmSync(path.join(root, other));
+  clean(root);
+  clean(repoRoot);
+});

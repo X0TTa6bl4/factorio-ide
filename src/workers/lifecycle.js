@@ -89,7 +89,8 @@ function attach(worker, role, scope, epoch, selectedMode, onLost) {
 
   function revoke(reason) {
     slot.opening?.abort();
-    for (const client of clients) client.close(reason);
+    const closed = role === "Simulation" && reason === "worker-lost" ? "not-ready" : reason;
+    for (const client of clients) client.close(closed);
     clients.clear();
     for (const job of pending.values()) job.resolve(fault(reason));
     pending.clear();
@@ -214,7 +215,7 @@ export function createWorkers({ start, recover, onFault }) {
     if (typeof Worker !== "function") return fault("unsupported-browser");
     if (retired.has(scope.sessionId) || (active && !sameScope(active, scope)) ||
         (!active && (candidate || selecting))) return fault("stale");
-    if (blocked.has(role)) return fault("worker-lost");
+    if (blocked.has(role)) return fault(role === "Simulation" ? "not-ready" : "worker-lost");
     active ??= { ...scope };
     let slot;
     try {

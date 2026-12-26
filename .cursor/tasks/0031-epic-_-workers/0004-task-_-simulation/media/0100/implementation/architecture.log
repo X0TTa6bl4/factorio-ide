@@ -1,0 +1,54 @@
+$ ./dev/f-logic --timeout 180 test:select --file test/unit/architecture.test.mjs
+f-logic: лимит запуска 180 с, затем до 10 с на остановку
+✔ продуктовый архитектурный граф отсутствует — NOT_APPLICABLE (5.41725ms)
+✔ ARC-01.02 — Widget→Workspace, транзитивный реэкспорт, запрещённый и разрешённый import() (10.19175ms)
+✔ TC-07 — продуктовый граф без политики V2 даёт FAIL (1.084208ms)
+✔ TC-08 — снятый режим pilot даёт отказ без чтения удалённых страниц (0.203083ms)
+✔ TC-09 — overlayFiles обнаруживает запрещённую зависимость в корректном образце (2.262792ms)
+✔ ARC-01.03 — цикл импортов на изолированном образце (1.353875ms)
+✔ CA-01 (32.689208ms)
+✔ CA-02 (8.934708ms)
+✔ CA-03 (2.574375ms)
+✔ CA-04 (1.753875ms)
+✔ WA-01 (15.472834ms)
+ℹ src/workers/protocol.js — import "../engine/index.js"; — отказ и восстановление подтверждены
+ℹ src/catalog/local.js — import "../workers/index.js"; — отказ и восстановление подтверждены
+ℹ src/engine/local.js — import "../workers/index.js"; — отказ и восстановление подтверждены
+ℹ src/workers/protocol.js — export { ok } from "../catalog/index.js"; — отказ и восстановление подтверждены
+ℹ src/workers/protocol.js — import("../engine/local.js"); — отказ и восстановление подтверждены
+ℹ src/workers/protocol.js — import "./index.js"; — отказ и восстановление подтверждены
+✖ WA-02 (1.839333ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 11
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 129.527625
+
+✖ failing tests:
+
+test at test/unit/architecture.test.mjs:415:1
+✖ WA-02 (1.839333ms)
+  AssertionError [ERR_ASSERTION]: продуктовый граф: политика V2 не определена для модулей вне src/catalog, src/engine и src/workers (src/application/simulation-worker.js)
+
+  'FAIL' !== 'PASS'
+
+      at clean (file:///workspace/test/unit/architecture.test.mjs:432:12)
+      at TestContext.<anonymous> (file:///workspace/test/unit/architecture.test.mjs:437:3)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'FAIL',
+    expected: 'PASS',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+упало тест-кейсов: 1
+exit 1

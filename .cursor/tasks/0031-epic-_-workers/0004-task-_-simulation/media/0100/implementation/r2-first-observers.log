@@ -1,0 +1,70 @@
+$ docker run --rm --init --user "$(id -u):$(id -g)" --ipc=host --read-only --network none --tmpfs /tmp:rw,exec,mode=1777 -e HOME=/tmp -e F_LOGIC_DEV_PACKAGE=/opt/f-logic-dev/package.json -v "$PWD:/workspace:ro" -w /workspace f-logic-dev:1.56.1 timeout --verbose --kill-after=10s 300s node --input-type=module -e 'import { runBrowser } from "./test/fixtures/workers/browser.mjs";
+import { monitor } from "./test/fixtures/workers/simulation-monitor.mjs";
+import { readdirSync } from "node:fs";
+import assert from "node:assert/strict";
+const extras = [
+  ...["simulation-inputs", "simulation-page", "simulation-role", "summation"].map(name=>"/test/fixtures/workers/"+name+".mjs"),
+  ...["engine","catalog"].flatMap(lib=>readdirSync("./src/"+lib).filter(n=>n.endsWith(".js")).map(name=>"/src/"+lib+"/"+name)),
+  "/src/application/simulation-worker.js","/data/signal-catalog/2.1.24/base.json","/data/signal-catalog/2.1.24/base-qualities.json"
+];
+const rows=["atomic","cooperative"].flatMap(mode=>["clean","engine","catalog","fetch","graph","edit"].map(name=>({
+  test:"WS-00",name,mode,prefix:"",shape:"E02",catalog:"base",extras,
+})));
+await runBrowser({name:"проверка наблюдателей",diagnostic:console.log},rows,async(page,input)=>{
+  const verifyPage=await monitor(page,input);
+  await page.exposeFunction("injectGraph", async()=>{
+    const source=page.workers().find(w=>w.url().endsWith("role=Analysis"));
+    await source.evaluate(async()=>{
+      const {definition,id}=await import("./simulation-inputs.mjs");
+      self.postMessage({fixture:"leak",definition:definition("E02","base",id())});
+    });
+  });
+  const pageScripts=["engine","catalog"].includes(input.name);
+  const expectedError=input.name==="fetch"?"загрузка данных каталога на странице":
+    ["graph","edit"].includes(input.name)?"данные схемы на странице":null;
+  const actual=await page.evaluate(async input=>{
+    const {run}=await import("./simulation-page.mjs");
+    const {name}=input;
+    if (name==="engine"||name==="catalog") await import("/src/"+name+"/index.js");
+    if (name==="fetch") {
+      const response=await fetch("/data/signal-catalog/2.1.24/base-qualities.json");
+      if(!response.ok) throw new Error("нет реального ответа");
+      await response.json();
+    }
+    const original=window.watchWorker;
+    window.watchWorker=async (...args)=>{
+      const ready=await original(...args);
+      if(args[0]==="Analysis") {
+        if(name==="graph") await window.injectGraph();
+        if(name==="edit"){
+          const {port1,port2}=new MessageChannel();
+          port1.postMessage({kind:"request",requestId:crypto.randomUUID(),op:"edit",
+            lane:"edit",payload:{text:"AC",revision:8,definition:{devices:[]}}});
+          port1.close();
+          port2.close();
+        }
+      }
+      return ready;
+    };
+    try { return {error:null,result:(await run(input)).outcome} } catch(error){ return {error:error.message} }
+  },input);
+  if(pageScripts) await assert.rejects(verifyPage(),/Engine или Catalog на странице/);
+  else await verifyPage();
+  assert.equal(actual.error,expectedError);
+  if(!expectedError) assert.deepEqual(actual.result,[2,1]);
+  return {starts:2,detected:pageScripts?"Debugger.scriptParsed "+input.name:actual.error};
+});'
+Профиль Chromium через createRunnerBrowserContext
+проверка наблюдателей atomic clean production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"detected":null}
+проверка наблюдателей atomic engine production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"detected":"Debugger.scriptParsed engine"}
+проверка наблюдателей atomic catalog production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"detected":"Debugger.scriptParsed catalog"}
+проверка наблюдателей atomic fetch production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"detected":"загрузка данных каталога на странице"}
+проверка наблюдателей atomic graph production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"detected":"данные схемы на странице"}
+проверка наблюдателей atomic edit production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"detected":"данные схемы на странице"}
+проверка наблюдателей cooperative clean production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"detected":null}
+проверка наблюдателей cooperative engine production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"detected":"Debugger.scriptParsed engine"}
+проверка наблюдателей cooperative catalog production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"detected":"Debugger.scriptParsed catalog"}
+проверка наблюдателей cooperative fetch production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"detected":"загрузка данных каталога на странице"}
+проверка наблюдателей cooperative graph production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"detected":"данные схемы на странице"}
+проверка наблюдателей cooperative edit production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"detected":"данные схемы на странице"}
+exit 0

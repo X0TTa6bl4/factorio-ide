@@ -43,6 +43,7 @@ export const EXPECTED_INTEGRATION_TESTS = [
   "test/integration/runner-cli.test.mjs",
   "test/integration/workers/cancellation.test.mjs",
   "test/integration/workers/lifecycle.test.mjs",
+  "test/integration/workers/simulation.test.mjs",
 ];
 
 export const EXPECTED_BROWSER_TESTS = [

@@ -1,0 +1,29 @@
+$ docker run --rm --init --user "$(id -u):$(id -g)" --read-only --network none --tmpfs /tmp:rw,mode=1777 -e HOME=/tmp -e F_LOGIC_DEV_PACKAGE=/opt/f-logic-dev/package.json -v "$PWD:/workspace:ro" -w /workspace f-logic-dev:1.56.1 timeout --verbose --kill-after=10s 120s node --input-type=module -e 'import assert from "node:assert/strict";
+import { EXPECTED_CLEANED_SUITE, EXPECTED_CONTRACT_TESTS, EXPECTED_INTEGRATION_TESTS } from "./test/fixtures/runner-acceptance/expected-cleaned-suite.mjs";
+import { independentDiscoveredPaths } from "./test/fixtures/runner-acceptance/suite-planning.mjs";
+import { loadProjectTestRegistry } from "./dev/runner-test-registry.mjs";
+const target = "test/integration/workers/simulation.test.mjs";
+const discovered = independentDiscoveredPaths();
+assert.deepEqual(discovered, EXPECTED_CLEANED_SUITE);
+assert.equal(discovered.length, 35);
+assert.equal(EXPECTED_CONTRACT_TESTS.filter(path => path === "test/contract/workers/protocol.test.mjs").length, 1);
+assert.equal(EXPECTED_INTEGRATION_TESTS.filter(path => path === target).length, 1);
+assert.equal(EXPECTED_INTEGRATION_TESTS.filter(path => path === "test/integration/workers/lifecycle.test.mjs").length,1);
+assert.equal(EXPECTED_INTEGRATION_TESTS.filter(path => path === "test/integration/workers/cancellation.test.mjs").length,1);
+assert.ok(!discovered.includes("test/fixtures/workers/p05.mjs"));
+assert.deepEqual(EXPECTED_INTEGRATION_TESTS,[...EXPECTED_INTEGRATION_TESTS].sort((a,b)=>a.localeCompare(b,"en")));
+assert.ok(discovered.every(path=>!path.startsWith("test/fixtures/")));
+assert.deepEqual(EXPECTED_CONTRACT_TESTS, [...EXPECTED_CONTRACT_TESTS].sort((a,b)=>a.localeCompare(b,"en")));
+const engine = ["arithmetic","constant","decider","random-time","selector","simulation"].map(name=>"test/contract/engine/"+name+".test.mjs");
+assert.deepEqual(EXPECTED_CONTRACT_TESTS.filter(path=>path.startsWith("test/contract/engine/")),engine);
+const copy = EXPECTED_CLEANED_SUITE.filter(path => path !== target);
+assert.equal(copy.length, discovered.length - 1);
+assert.throws(() => assert.deepEqual(discovered, copy), { code: "ERR_ASSERTION" });
+assert.deepEqual(discovered.filter(path => !copy.includes(path)), [target]);
+const found = loadProjectTestRegistry().entries.filter(e => e.path === target);
+assert.equal(found.length, 1);
+assert.equal(found[0].level,"integration");
+assert.equal(found[0].executionProfile,"default");
+console.log("PASS", JSON.stringify({discovered:discovered.length,expected:EXPECTED_CLEANED_SUITE.length,omitted:copy.length,found,engine}));'
+PASS {"discovered":35,"expected":35,"omitted":34,"found":[{"path":"test/integration/workers/simulation.test.mjs","level":"integration","areas":[],"executionProfile":"default"}],"engine":["test/contract/engine/arithmetic.test.mjs","test/contract/engine/constant.test.mjs","test/contract/engine/decider.test.mjs","test/contract/engine/random-time.test.mjs","test/contract/engine/selector.test.mjs","test/contract/engine/simulation.test.mjs"]}
+exit 0

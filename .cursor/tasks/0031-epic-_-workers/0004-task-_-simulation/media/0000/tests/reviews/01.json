@@ -1,0 +1,12 @@
+{
+  "id": "0031/0004",
+  "stage": "tests",
+  "revision": "1f984bf46590336e7b308ce6be9aa25dcc3248d5a92530c1217fce93f845cb35",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Сверен context 0031/0004: workflow STRICT, status in-progress, predecessor 0031/0003 done, эпики 0028–0030 done, testsRevision 1f984bf46590336e7b308ce6be9aa25dcc3248d5a92530c1217fce93f845cb35 совпадает с поручением, reviews.tests пуст, previous пуст, greenSha256 null. Каталога media/.../preparation у этой задачи нет. На основном дереве после 0030 отсутствует src/application/simulation-worker.js, политика dev/architecture-import-boundaries.mjs по-прежнему знает только src/catalog, src/engine и src/workers, в src/workers нет resetSimulation; рабочий маршрут Simulation относится к 0200. Состав TESTS: статические имена WS-00–WS-11 в test/integration/workers/simulation.test.mjs, стенд simulation-inputs/page/role/monitor.mjs, WA-02 в test/unit/architecture.test.mjs, путь simulation.test.mjs добавлен в EXPECTED_INTEGRATION_TESTS. WS-00 отделён от RED: в Node через Catalog.open, getEngineData, Engine.createCircuit и createSimulation на base и space-age подтверждены E02 (10,0,0)→(10,20,5)→(10,20,25), вклад add=25, reverse после step(2) C=25, SUB B=8 и mul=8, петля G/Z +1/−1→+2/−2 и H/Y −1→0→1; перестановка 5 и 25 отвергнута. В Chromium production 1440×900 оба режима и оба способа профиля передают четыре Definition с Analysis на контрольный Receiver по порту 0002, исход [2,1], контрпример [2,0] отвергнут. WS-01–11 готовят данные, держат независимые ожидания эталона и контрпримеры; помощники не считают тик за Engine. На текущем входе каждый из 46 вариантов в cases.log и preload-cases.log завершился проверяемым отказом «Analysis готова, отсутствует рабочая точка /src/application/simulation-worker.js» с тем же ожиданием; пустой выборки, срыва загрузки и дедлайна нет. WA-02 на изолированном дереве требует PASS разрешённых index.js и FAIL внутренних путей, обратного импорта, реэкспорта, import() и other.js; сейчас RED из-за неопределённой политики для src/application/simulation-worker.js. regression.log 150/150 по CP/CC/CS/EC/EN/ET/KC/KA/DC/KS/KT/WP/WL/WC. registry-omission подтверждает 35 путей и отказ копии без simulation.test.mjs. Обязательные критерии TESTS на этой testsRevision выполнены.",
+  "executor": "/root/workers_executor",
+  "reviewer": "50b69ba9-3346-4106-9bea-8ef7e9cec263",
+  "model": "grok-4.7-high"
+}

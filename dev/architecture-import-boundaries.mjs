@@ -108,6 +108,9 @@ const V2_LIBRARY_PREFIXES = {
   workers: "src/workers/",
 };
 
+const simulationWorker = "src/application/simulation-worker.js";
+const simulationImports = new Set(["src/workers/index.js", "src/catalog/index.js", "src/engine/index.js"]);
+
 function libraryForRepoPath(repoPath) {
   for (const [name, prefix] of Object.entries(V2_LIBRARY_PREFIXES)) {
     if (repoPath.startsWith(prefix)) return name;
@@ -137,6 +140,15 @@ function detectComputedDynamicImports(source, from, fromLib, violations) {
 }
 
 function auditLibraryEdge(from, fromLib, specifier, root, files, violations) {
+  if (from === simulationWorker) {
+    const to = resolveSpecifier(from, specifier, root) ?? specifier;
+    if (!specifier.startsWith("../") || !simulationImports.has(to)) {
+      violations.push({ rule: "simulation-forbidden-import", edge: { from, to } });
+    } else if (!files.includes(to)) {
+      violations.push({ rule: "simulation-missing-module", edge: { from, to } });
+    }
+    return;
+  }
   if (specifier.startsWith("/")) {
     violations.push({
       rule: `${fromLib}-forbidden-absolute`,
@@ -205,12 +217,12 @@ function analyzeProductGraph(root, overlayFiles) {
   const violations = [];
   const legacyApplied = [];
 
-  const unknownPolicy = files.filter((file) => libraryForRepoPath(file) === null);
+  const unknownPolicy = files.filter((file) => file !== simulationWorker && libraryForRepoPath(file) === null);
   if (unknownPolicy.length > 0) {
     return {
       ok: false,
       status: "FAIL",
-      reason: `продуктовый граф: политика V2 не определена для модулей вне src/catalog, src/engine и src/workers (${unknownPolicy.join(", ")})`,
+      reason: `продуктовый граф: политика V2 не определена для модулей ${unknownPolicy.join(", ")}`,
       files,
       violations,
       cycles: [],
@@ -231,7 +243,7 @@ function analyzeProductGraph(root, overlayFiles) {
   }
 
   for (const from of files) {
-    const fromLib = libraryForRepoPath(from);
+    const fromLib = from === simulationWorker ? "simulation" : libraryForRepoPath(from);
     const source = readModuleSource(root, from, overlayFiles);
     const { static: staticSpecifiers, dynamicLiteral } = parseSpecifiers(source);
     detectComputedDynamicImports(source, from, fromLib, violations);

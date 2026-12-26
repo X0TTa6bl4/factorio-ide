@@ -1,0 +1,350 @@
+$ docker run --rm --init --user "$(id -u):$(id -g)" --ipc=host --read-only --network none --tmpfs /tmp:rw,exec,mode=1777 -e HOME=/tmp -e F_LOGIC_DEV_PACKAGE=/opt/f-logic-dev/package.json -v "$PWD:/workspace:ro" -w /workspace f-logic-dev:1.56.1 timeout --verbose --kill-after=10s 600s node --import=./test/browser/playwright-test-setup.mjs --test --test-reporter=spec test/integration/workers/simulation.test.mjs
+✔ WS-00 (2777.923085ms)
+ℹ base — перестановка 5 и 25 обнаружена
+ℹ base E02 direct [[10,0,0],[10,20,5],[10,20,25],[{"deviceId":"add","value":25}]]
+ℹ base reverse direct [[10,20,25],[{"deviceId":"add","value":25}]]
+ℹ base SUB direct [8,[{"deviceId":"mul","value":8}]]
+ℹ base loop direct [[[[1,[{"deviceId":"X","value":1}]],[0,[]],[-1,[{"deviceId":"Y","value":-1}]]],[[2,[{"deviceId":"X","value":2}]],[0,[{"deviceId":"P","value":1},{"deviceId":"N","value":-1}]],[0,[]]],[[3,[{"deviceId":"X","value":3}]],[0,[{"deviceId":"P","value":2},{"deviceId":"N","value":-2}]],[1,[{"deviceId":"Y","value":1}]]]],3]
+ℹ space-age — перестановка 5 и 25 обнаружена
+ℹ space-age E02 direct [[10,0,0],[10,20,5],[10,20,25],[{"deviceId":"add","value":25}]]
+ℹ space-age reverse direct [[10,20,25],[{"deviceId":"add","value":25}]]
+ℹ space-age SUB direct [8,[{"deviceId":"mul","value":8}]]
+ℹ space-age loop direct [[[[1,[{"deviceId":"X","value":1}]],[0,[]],[-1,[{"deviceId":"Y","value":-1}]]],[[2,[{"deviceId":"X","value":2}]],[0,[{"deviceId":"P","value":1},{"deviceId":"N","value":-1}]],[0,[]]],[[3,[{"deviceId":"X","value":3}]],[0,[{"deviceId":"P","value":2},{"deviceId":"N","value":-2}]],[1,[{"deviceId":"Y","value":1}]]]],3]
+ℹ Отвергнут контрпример [2,0], ожидается [2,1]
+ℹ Отвергнут контрпример [2,0], ожидается [2,1]
+ℹ Отвергнут контрпример [2,0], ожидается [2,1]
+ℹ Отвергнут контрпример [2,0], ожидается [2,1]
+ℹ Отвергнут контрпример [2,0], ожидается [2,1]
+ℹ Отвергнут контрпример [2,0], ожидается [2,1]
+ℹ Отвергнут контрпример [2,0], ожидается [2,1]
+ℹ Отвергнут контрпример [2,0], ожидается [2,1]
+ℹ Профиль Chromium через preload
+ℹ WS-00 atomic base /factorio-ide/ E02 production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",true],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",true]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"5bbebe24-9652-4959-8341-140dcd2a8e16","sessionId":"adb3affd-8f64-42ef-99e3-d73734730ebc","epoch":"7b4e8cc4-86dd-465e-8514-e08b354c7f1d","requestId":"d9bba418-349c-4680-824b-b2a7d8e49499","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 cooperative base /factorio-ide/ E02 production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",false],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",false]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"e39fd676-3765-4a85-81b9-9346f25c6f7b","sessionId":"05be7d8a-3213-4eba-bab2-9353af29dc5b","epoch":"18bf0b65-ff06-4f1a-b527-f7b7c51bc576","requestId":"757f9279-b771-47ff-a352-baba7ba6f72f","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 atomic base /factorio-ide/ reverse production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",true],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",true]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"5044961b-f607-4e9f-a4a1-78e97c873dbb","sessionId":"77c50893-70f2-491b-8b58-62e43336ec38","epoch":"6bd915d8-4cd9-487b-b546-09d724a0230e","requestId":"6e04fe1e-8881-4147-8dd0-b66da2d213f7","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 cooperative base /factorio-ide/ reverse production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",false],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",false]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"e4e31d14-a69b-4177-9df4-5b9a56f88fec","sessionId":"0794141c-4c0a-475d-8496-3cad6baae0cb","epoch":"850325f7-c53f-475e-803a-30fe21b9ac73","requestId":"5a27da59-3872-4661-91df-dc06924183fa","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 atomic base /factorio-ide/ SUB production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",true],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",true]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"58eec537-19c4-4993-bb4a-54a2a1c6205f","sessionId":"85b014be-1733-42ef-9564-734b1d5a37ac","epoch":"8ef46fa4-68b7-4908-a61a-a34588bafc7e","requestId":"7c60c30f-bca1-4648-9c84-fe70dd0d3460","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 cooperative base /factorio-ide/ SUB production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",false],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",false]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"c526d8ac-8561-42ba-87d7-0a86a6fa4eef","sessionId":"94d3a1c3-fec7-4ee4-b7bb-b728e2d3f217","epoch":"59f5d3ea-cbca-43be-a82a-701f34c58991","requestId":"b8661a2f-fab5-4e26-9e7c-86cbd52f7141","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 atomic base /factorio-ide/ loop production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",true],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",true]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"3cc99194-3aa4-41ad-9c03-d778b5b7b055","sessionId":"d008252f-63ac-40ac-bb2e-5a980ad84db6","epoch":"a017fde1-6ac4-47a3-b27a-df40d9f6ccc1","requestId":"4a614fe6-aca6-4da1-aaef-1f3f67c39232","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 cooperative base /factorio-ide/ loop production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",false],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",false]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"65f469e3-ec2f-42a2-a797-b226c3330f9d","sessionId":"f5003835-0382-441e-9354-c7cd5b253ed0","epoch":"2cffe5d0-09fd-47f5-89ea-5b6d97faca43","requestId":"3c0c0cf2-a290-44b7-bfe4-f36052d3e3ae","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 atomic space-age /factorio-ide/ E02 production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",true],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",true]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"39233018-9958-41df-8f72-09e0a16475bd","sessionId":"c08b4273-7176-4dfb-aa60-4fe055142920","epoch":"e9a764e4-9bdd-4409-8a56-9bd0c3612dc7","requestId":"2b5af233-2bee-4fab-8dfe-daff060e6867","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 cooperative space-age /factorio-ide/ E02 production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",false],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",false]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"730ce9d0-a0ef-4e3d-b9a7-98e94ffceac3","sessionId":"3a7a056f-ccb8-4ddd-b8f3-e48f2fae9d84","epoch":"43263ec1-f8a8-4d82-bf1f-90b981b79daa","requestId":"1e507696-9615-4723-ad37-b2b0d5f37eec","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 atomic space-age /factorio-ide/ reverse production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",true],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",true]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"362dd906-b0a6-41f7-ae82-b177aeac27cc","sessionId":"3a223335-f2a5-46ad-9b2a-cdc29d1f94ad","epoch":"c2187389-282b-4a18-95f8-1ba88779ca54","requestId":"a3757792-793c-4a62-9121-c85012ce7078","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 cooperative space-age /factorio-ide/ reverse production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",false],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",false]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"7483b1d5-14bd-454d-9fe9-4b1d86efa011","sessionId":"48e39c30-eb88-4856-89e2-f58666beda0c","epoch":"5f2c8431-b11d-48d6-9cc0-f5a4f423e48e","requestId":"9731890e-7f48-4164-bd6a-3e7f925f01da","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 atomic space-age /factorio-ide/ SUB production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",true],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",true]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"12906b58-a757-40fc-9576-32a88f4a59d9","sessionId":"f34d56b4-7b17-4f7b-8116-343601df186e","epoch":"53bff3d1-1c98-4f9c-845c-0d12d607254b","requestId":"c740ca1a-f37f-4086-86cd-f2212567e1d9","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 cooperative space-age /factorio-ide/ SUB production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",false],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",false]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"a227ce26-aa18-413e-8778-7f38ca380ac2","sessionId":"44f03cef-1e7c-4913-a3b7-c47ec54fad31","epoch":"274b127f-e8f3-49e2-aedb-666c05243bf0","requestId":"7dc60fac-be50-464e-8a80-c6e9abbfb773","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 atomic space-age /factorio-ide/ loop production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",true],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",true]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"1e37942b-4141-46bd-9248-c19d4df7e6b3","sessionId":"92e59a28-1d4b-4927-88d1-b9178851a5a6","epoch":"ca59976d-2154-4acc-9cf3-f7775f8cbc6c","requestId":"2b5d8ee0-f6f1-4192-9631-18f2e6fee878","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 cooperative space-age /factorio-ide/ loop production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",false],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",false]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"8c5ed490-6705-4c69-bfcd-5905198d5137","sessionId":"51d7f295-fc5f-4ece-be5e-bc5e2303637f","epoch":"eb5f3f4f-79a5-4b82-85b3-ae6d59858cfd","requestId":"7a18c6cf-ec85-437f-9d78-80093966f499","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+✖ WS-01 (895.963792ms)
+ℹ Отвергнут контрпример [1,0,["/data/signal-catalog/2.1.24/base.json","/data/signal-catalog/2.1.24/base-qualities.json"],1], ожидается [0,0,["/data/signal-catalog/2.1.24/base.json","/data/signal-catalog/2.1.24/base-qualities.json"],1]
+ℹ Отвергнут контрпример [1,0,["/factorio-ide/data/signal-catalog/2.1.24/base.json","/factorio-ide/data/signal-catalog/2.1.24/base-qualities.json"],1], ожидается [0,0,["/factorio-ide/data/signal-catalog/2.1.24/base.json","/factorio-ide/data/signal-catalog/2.1.24/base-qualities.json"],1]
+ℹ Отвергнут контрпример [1,0,["/data/signal-catalog/2.1.24/space-age.json","/data/signal-catalog/2.1.24/space-age-qualities.json"],1], ожидается [0,0,["/data/signal-catalog/2.1.24/space-age.json","/data/signal-catalog/2.1.24/space-age-qualities.json"],1]
+ℹ Отвергнут контрпример [1,0,["/factorio-ide/data/signal-catalog/2.1.24/space-age.json","/factorio-ide/data/signal-catalog/2.1.24/space-age-qualities.json"],1], ожидается [0,0,["/factorio-ide/data/signal-catalog/2.1.24/space-age.json","/factorio-ide/data/signal-catalog/2.1.24/space-age-qualities.json"],1]
+ℹ Профиль Chromium через preload
+ℹ WS-01 atomic base / E02 production FAIL — Analysis готова, отсутствует рабочая точка /src/application/simulation-worker.js для проверки [0,0,["/data/signal-catalog/2.1.24/base.json","/data/signal-catalog/2.1.24/base-qualities.json"],1]
+ℹ WS-01 cooperative base / E02 production FAIL — Analysis готова, отсутствует рабочая точка /src/application/simulation-worker.js для проверки [0,0,["/data/signal-catalog/2.1.24/base.json","/data/signal-catalog/2.1.24/base-qualities.json"],1]
+ℹ WS-01 atomic base /factorio-ide/ E02 production FAIL — Analysis готова, отсутствует рабочая точка /src/application/simulation-worker.js для проверки [0,0,["/factorio-ide/data/signal-catalog/2.1.24/base.json","/factorio-ide/data/signal-catalog/2.1.24/base-qualities.json"],1]
+ℹ WS-01 cooperative base /factorio-ide/ E02 production FAIL — Analysis готова, отсутствует рабочая точка /src/application/simulation-worker.js для проверки [0,0,["/factorio-ide/data/signal-catalog/2.1.24/base.json","/factorio-ide/data/signal-catalog/2.1.24/base-qualities.json"],1]
+ℹ WS-01 atomic space-age / E02 production FAIL — Analysis готова, отсутствует рабочая точка /src/application/simulation-worker.js для проверки [0,0,["/data/signal-catalog/2.1.24/space-age.json","/data/signal-catalog/2.1.24/space-age-qualities.json"],1]
+ℹ WS-01 cooperative space-age / E02 production FAIL — Analysis готова, отсутствует рабочая точка /src/application/simulation-worker.js для проверки [0,0,["/data/signal-catalog/2.1.24/space-age.json","/data/signal-catalog/2.1.24/space-age-qualities.json"],1]
+ℹ WS-01 atomic space-age /factorio-ide/ E02 production FAIL — Analysis готова, отсутствует рабочая точка /src/application/simulation-worker.js для проверки [0,0,["/factorio-ide/data/signal-catalog/2.1.24/space-age.json","/factorio-ide/data/signal-catalog/2.1.24/space-age-qualities.json"],1]
+ℹ WS-01 cooperative space-age /factorio-ide/ E02 production FAIL — Analysis готова, отсутствует рабочая точка /src/application/simulation-worker.js для проверки [0,0,["/factorio-ide/data/signal-catalog/2.1.24/space-age.json","/factorio-ide/data/signal-catalog/2.1.24/space-age-qualities.json"],1]
+✖ WS-02 (776.529251ms)
+ℹ Отвергнут контрпример [[10,0,0],[10,20,25],[10,20,5],[{"deviceId":"add","value":25}]], ожидается [[10,0,0],[10,20,5],[10,20,25],[{"deviceId":"add","value":25}]]
+ℹ Отвергнут контрпример [[10,0,0],[10,20,25],[10,20,5],[{"deviceId":"add","value":25}]], ожидается [[10,0,0],[10,20,5],[10,20,25],[{"deviceId":"add","value":25}]]
+ℹ Отвергнут контрпример [[10,0,0],[10,20,25],[10,20,5],[{"deviceId":"add","value":25}]], ожидается [[10,0,0],[10,20,5],[10,20,25],[{"deviceId":"add","value":25}]]
+ℹ Профиль Chromium через preload
+ℹ WS-02 atomic base /factorio-ide/ E02 production FAIL — Analysis готова, отсутствует рабочая точка /src/application/simulation-worker.js для проверки [[10,0,0],[10,20,5],[10,20,25],[{"deviceId":"add","value":25}]]
+ℹ WS-02 cooperative base /factorio-ide/ E02 production FAIL — Analysis готова, отсутствует рабочая точка /src/application/simulation-worker.js для проверки [[10,0,0],[10,20,5],[10,20,25],[{"deviceId":"add","value":25}]]
+ℹ WS-02 atomic space-age /factorio-ide/ E02 production FAIL — Analysis готова, отсутствует рабочая точка /src/application/simulation-worker.js для проверки [[10,0,0],[10,20,5],[10,20,25],[{"deviceId":"add","value":25}]]
+ℹ WS-02 cooperative space-age /factorio-ide/ E02 production FAIL — Analysis готова, отсутствует рабочая точка /src/application/simulation-worker.js для проверки [[10,0,0],[10,20,5],[10,20,25],[{"deviceId":"add","value":25}]]
+ℹ WS-02 atomic base /factorio-ide/ E02 подмена production FAIL — Analysis готова, отсутствует рабочая точка /src/application/simulation-worker.js для проверки [[10,0,0],[10,20,5],[10,20,25],[{"deviceId":"add","value":25}]]
+ℹ WS-02 cooperative base /factorio-ide/ E02 подмена production FAIL — Analysis готова, отсутствует рабочая точка /src/application/simulation-worker.js для проверки [[10,0,0],[10,20,5],[10,20,25],[{"deviceId":"add","value":25}]]
+✖ WS-03 (1058.270417ms)
+ℹ Отвергнут контрпример [[10,20,5],[{"deviceId":"add","value":5}]], ожидается [[10,20,25],[{"deviceId":"add","value":25}]]
+ℹ Отвергнут контрпример [20,[{"deviceId":"mul","value":20}]], ожидается [8,[{"deviceId":"mul","value":8}]]
+ℹ Отвергнут контрпример [[10,20,5],[{"deviceId":"add","value":5}]], ожидается [[10,20,25],[{"deviceId":"add","value":25}]]
+ℹ Отвергнут контрпример [20,[{"deviceId":"mul","value":20}]], ожидается [8,[{"deviceId":"mul","value":8}]]
+ℹ Профиль Chromium через preload
+ℹ WS-03 atomic base /factorio-ide/ reverse production FAIL — Analysis готова, отсутствует рабочая точка /src/application/simulation-worker.js для проверки [[10,20,25],[{"deviceId":"add","value":25}]]
+ℹ WS-03 cooperative base /factorio-ide/ reverse production FAIL — Analysis готова, отсутствует рабочая точка /src/application/simulation-worker.js для проверки [[10,20,25],[{"deviceId":"add","value":25}]]
+ℹ WS-03 atomic base /factorio-ide/ SUB production FAIL — Analysis готова, отсутствует рабочая точка /src/application/simulation-worker.js для проверки [8,[{"deviceId":"mul","value":8}]]
+ℹ WS-03 cooperative base /factorio-ide/ SUB production FAIL — Analysis готова, отсутствует рабочая точка /src/application/simulation-worker.js для проверки [8,[{"deviceId":"mul","value":8}]]
+ℹ WS-03 atomic space-age /factorio-ide/ reverse production FAIL — Analysis готова, отсутствует рабочая точка /src/application/simulation-worker.js для проверки [[10,20,25],[{"deviceId":"add","value":25}]]
+ℹ WS-03 cooperative space-age /factorio-ide/ reverse production FAIL — Analysis готова, отсутствует рабочая точка /src/application/simulation-worker.js для проверки [[10,20,25],[{"deviceId":"add","value":25}]]
+ℹ WS-03 atomic space-age /factorio-ide/ SUB production FAIL — Analysis готова, отсутствует рабочая точка /src/application/simulation-worker.js для проверки [8,[{"deviceId":"mul","value":8}]]
+ℹ WS-03 cooperative space-age /factorio-ide/ SUB production FAIL — Analysis готова, отсутствует рабочая точка /src/application/simulation-worker.js для проверки [8,[{"deviceId":"mul","value":8}]]
+✖ WS-04 (303.184792ms)
+ℹ Отвергнут контрпример [[[[1,[{"deviceId":"X","value":1}]],[0,[]],[-1,[{"deviceId":"Y","value":-1}]]],[[2,[{"deviceId":"X","value":2}]],[0,[{"deviceId":"P","value":1},{"deviceId":"N","value":-1}]],[0,[]]],[[3,[{"deviceId":"X","value":3}]],[0,[{"deviceId":"P","value":1},{"deviceId":"N","value":-1}]],[1,[{"deviceId":"Y","value":1}]]]],3], ожидается [[[[1,[{"deviceId":"X","value":1}]],[0,[]],[-1,[{"deviceId":"Y","value":-1}]]],[[2,[{"deviceId":"X","value":2}]],[0,[{"deviceId":"P","value":1},{"deviceId":"N","value":-1}]],[0,[]]],[[3,[{"deviceId":"X","value":3}]],[0,[{"deviceId":"P","value":2},{"deviceId":"N","value":-2}]],[1,[{"deviceId":"Y","value":1}]]]],3]
+ℹ Профиль Chromium через preload
+ℹ WS-04 atomic base /factorio-ide/ loop production FAIL — Analysis готова, отсутствует рабочая точка /src/application/simulation-worker.js для проверки [[[[1,[{"deviceId":"X","value":1}]],[0,[]],[-1,[{"deviceId":"Y","value":-1}]]],[[2,[{"deviceId":"X","value":2}]],[0,[{"deviceId":"P","value":1},{"deviceId":"N","value":-1}]],[0,[]]],[[3,[{"deviceId":"X","value":3}]],[0,[{"deviceId":"P","value":2},{"deviceId":"N","value":-2}]],[1,[{"deviceId":"Y","value":1}]]]],3]
+ℹ WS-04 cooperative base /factorio-ide/ loop production FAIL — Analysis готова, отсутствует рабочая точка /src/application/simulation-worker.js для проверки [[[[1,[{"deviceId":"X","value":1}]],[0,[]],[-1,[{"deviceId":"Y","value":-1}]]],[[2,[{"deviceId":"X","value":2}]],[0,[{"deviceId":"P","value":1},{"deviceId":"N","value":-1}]],[0,[]]],[[3,[{"deviceId":"X","value":3}]],[0,[{"deviceId":"P","value":2},{"deviceId":"N","value":-2}]],[1,[{"deviceId":"Y","value":1}]]]],3]
+✖ WS-05 (463.065625ms)
+ℹ Отвергнут контрпример ["invalid-input",0,5], ожидается ["invalid-input",5,25]
+ℹ Отвергнут контрпример ["unsupported-version",0,5], ожидается ["unsupported-version",5,25]
+ℹ Профиль Chromium через preload
+ℹ WS-05 atomic base /factorio-ide/ guard output production FAIL — Analysis готова, отсутствует рабочая точка /src/application/simulation-worker.js для проверки ["invalid-input",5,25]
+ℹ WS-05 cooperative base /factorio-ide/ guard output production FAIL — Analysis готова, отсутствует рабочая точка /src/application/simulation-worker.js для проверки ["invalid-input",5,25]
+ℹ WS-05 atomic base /factorio-ide/ guard version production FAIL — Analysis готова, отсутствует рабочая точка /src/application/simulation-worker.js для проверки ["unsupported-version",5,25]
+ℹ WS-05 cooperative base /factorio-ide/ guard version production FAIL — Analysis готова, отсутствует рабочая точка /src/application/simulation-worker.js для проверки ["unsupported-version",5,25]
+✖ WS-06 (865.345626ms)
+ℹ Отвергнут контрпример ["ok",5,1], ожидается ["invalid-input",5,1]
+ℹ Отвергнут контрпример ["ok",5,1], ожидается ["invalid-input",5,1]
+ℹ Отвергнут контрпример ["ok",5,1], ожидается ["invalid-input",5,1]
+ℹ Отвергнут контрпример ["ok",5,1], ожидается ["stale",5,1]
+ℹ Профиль Chromium через preload
+ℹ WS-06 atomic base /factorio-ide/ E02 schemeId production FAIL — Analysis готова, отсутствует рабочая точка /src/application/simulation-worker.js для проверки ["invalid-input",5,1]
+ℹ WS-06 cooperative base /factorio-ide/ E02 schemeId production FAIL — Analysis готова, отсутствует рабочая точка /src/application/simulation-worker.js для проверки ["invalid-input",5,1]
+ℹ WS-06 atomic base /factorio-ide/ E02 scope production FAIL — Analysis готова, отсутствует рабочая точка /src/application/simulation-worker.js для проверки ["invalid-input",5,1]
+ℹ WS-06 cooperative base /factorio-ide/ E02 scope production FAIL — Analysis готова, отсутствует рабочая точка /src/application/simulation-worker.js для проверки ["invalid-input",5,1]
+ℹ WS-06 atomic base /factorio-ide/ E02 client production FAIL — Analysis готова, отсутствует рабочая точка /src/application/simulation-worker.js для проверки ["invalid-input",5,1]
+ℹ WS-06 cooperative base /factorio-ide/ E02 client production FAIL — Analysis готова, отсутствует рабочая точка /src/application/simulation-worker.js для проверки ["invalid-input",5,1]
+ℹ WS-06 atomic base /factorio-ide/ E02 analysis production FAIL — Analysis готова, отсутствует рабочая точка /src/application/simulation-worker.js для проверки ["stale",5,1]
+ℹ WS-06 cooperative base /factorio-ide/ E02 analysis production FAIL — Analysis готова, отсутствует рабочая точка /src/application/simulation-worker.js для проверки ["stale",5,1]
+✖ WS-07 (272.5185ms)
+ℹ Отвергнут контрпример ["invalid-input","gap","unknown-id","busy",3,25,3], ожидается ["invalid-input","gap","unknown-id","busy",2,25,2]
+ℹ Профиль Chromium через preload
+ℹ WS-07 atomic base /factorio-ide/ E02 production FAIL — Analysis готова, отсутствует рабочая точка /src/application/simulation-worker.js для проверки ["invalid-input","gap","unknown-id","busy",2,25,2]
+ℹ WS-07 cooperative base /factorio-ide/ E02 production FAIL — Analysis готова, отсутствует рабочая точка /src/application/simulation-worker.js для проверки ["invalid-input","gap","unknown-id","busy",2,25,2]
+✖ WS-08 (284.813084ms)
+ℹ Отвергнут контрпример [5,"not-ready",true,8], ожидается [25,"not-ready",true,8]
+ℹ Профиль Chromium через preload
+ℹ WS-08 atomic base /factorio-ide/ E02 production FAIL — Analysis готова, отсутствует рабочая точка /src/application/simulation-worker.js для проверки [25,"not-ready",true,8]
+ℹ WS-08 cooperative base /factorio-ide/ E02 production FAIL — Analysis готова, отсутствует рабочая точка /src/application/simulation-worker.js для проверки [25,"not-ready",true,8]
+✖ WS-09 (277.811126ms)
+ℹ Отвергнут контрпример [1,1,5,1,["AB"],1,1,65537,true], ожидается [1,1,5,1,["AC"],1,1,65537,true]
+ℹ Профиль Chromium через preload
+ℹ WS-09 atomic base /factorio-ide/ E02 production FAIL — Analysis готова, отсутствует рабочая точка /src/application/simulation-worker.js для проверки [1,1,5,1,["AC"],1,1,65537,true]
+ℹ WS-09 cooperative base /factorio-ide/ E02 production FAIL — Analysis готова, отсутствует рабочая точка /src/application/simulation-worker.js для проверки [1,1,5,1,["AC"],1,1,65537,true]
+✖ WS-10 (262.497875ms)
+ℹ Отвергнут контрпример [0,5,true,5], ожидается [0,0,true,5]
+ℹ Профиль Chromium через preload
+ℹ WS-10 atomic base /factorio-ide/ E02 production FAIL — Analysis готова, отсутствует рабочая точка /src/application/simulation-worker.js для проверки [0,0,true,5]
+ℹ WS-10 cooperative base /factorio-ide/ E02 production FAIL — Analysis готова, отсутствует рабочая точка /src/application/simulation-worker.js для проверки [0,0,true,5]
+✖ WS-11 (278.613417ms)
+ℹ Отвергнут контрпример [1,3,25,true,5], ожидается [1,3,0,true,5]
+ℹ Профиль Chromium через preload
+ℹ WS-11 atomic base /factorio-ide/ E02 production FAIL — Analysis готова, отсутствует рабочая точка /src/application/simulation-worker.js для проверки [1,3,0,true,5]
+ℹ WS-11 cooperative base /factorio-ide/ E02 production FAIL — Analysis готова, отсутствует рабочая точка /src/application/simulation-worker.js для проверки [1,3,0,true,5]
+ℹ tests 12
+ℹ suites 0
+ℹ pass 1
+ℹ fail 11
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8742.80138
+
+✖ failing tests:
+
+test at test/integration/workers/simulation.test.mjs:149:1
+✖ WS-01 (895.963792ms)
+  AssertionError [ERR_ASSERTION]: Analysis готова, отсутствует рабочая точка /src/application/simulation-worker.js для проверки [0,0,["/data/signal-catalog/2.1.24/base.json","/data/signal-catalog/2.1.24/base-qualities.json"],1]
+      at file:///workspace/test/integration/workers/simulation.test.mjs:116:12
+      at async limit (file:///workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (file:///workspace/test/fixtures/workers/browser.mjs:126:20)
+      at async runBrowser (file:///workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async cases (file:///workspace/test/integration/workers/simulation.test.mjs:108:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/workers/simulation.test.mjs:158:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/integration/workers/simulation.test.mjs:161:1
+✖ WS-02 (776.529251ms)
+  AssertionError [ERR_ASSERTION]: Analysis готова, отсутствует рабочая точка /src/application/simulation-worker.js для проверки [[10,0,0],[10,20,5],[10,20,25],[{"deviceId":"add","value":25}]]
+      at file:///workspace/test/integration/workers/simulation.test.mjs:116:12
+      at async limit (file:///workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (file:///workspace/test/fixtures/workers/browser.mjs:126:20)
+      at async runBrowser (file:///workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async cases (file:///workspace/test/integration/workers/simulation.test.mjs:108:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/workers/simulation.test.mjs:167:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/integration/workers/simulation.test.mjs:170:1
+✖ WS-03 (1058.270417ms)
+  AssertionError [ERR_ASSERTION]: Analysis готова, отсутствует рабочая точка /src/application/simulation-worker.js для проверки [[10,20,25],[{"deviceId":"add","value":25}]]
+      at file:///workspace/test/integration/workers/simulation.test.mjs:116:12
+      at async limit (file:///workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (file:///workspace/test/fixtures/workers/browser.mjs:126:20)
+      at async runBrowser (file:///workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async cases (file:///workspace/test/integration/workers/simulation.test.mjs:108:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/workers/simulation.test.mjs:178:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/integration/workers/simulation.test.mjs:181:1
+✖ WS-04 (303.184792ms)
+  AssertionError [ERR_ASSERTION]: Analysis готова, отсутствует рабочая точка /src/application/simulation-worker.js для проверки [[[[1,[{"deviceId":"X","value":1}]],[0,[]],[-1,[{"deviceId":"Y","value":-1}]]],[[2,[{"deviceId":"X","value":2}]],[0,[{"deviceId":"P","value":1},{"deviceId":"N","value":-1}]],[0,[]]],[[3,[{"deviceId":"X","value":3}]],[0,[{"deviceId":"P","value":2},{"deviceId":"N","value":-2}]],[1,[{"deviceId":"Y","value":1}]]]],3]
+      at file:///workspace/test/integration/workers/simulation.test.mjs:116:12
+      at async limit (file:///workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (file:///workspace/test/fixtures/workers/browser.mjs:126:20)
+      at async runBrowser (file:///workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async cases (file:///workspace/test/integration/workers/simulation.test.mjs:108:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/workers/simulation.test.mjs:184:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/integration/workers/simulation.test.mjs:187:1
+✖ WS-05 (463.065625ms)
+  AssertionError [ERR_ASSERTION]: Analysis готова, отсутствует рабочая точка /src/application/simulation-worker.js для проверки ["invalid-input",5,25]
+      at file:///workspace/test/integration/workers/simulation.test.mjs:116:12
+      at runNextTicks (node:internal/process/task_queues:65:5)
+      at process.processImmediate (node:internal/timers:453:9)
+      at process.callbackTrampoline (node:internal/async_hooks:130:17)
+      at async limit (file:///workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (file:///workspace/test/fixtures/workers/browser.mjs:126:20)
+      at async runBrowser (file:///workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async cases (file:///workspace/test/integration/workers/simulation.test.mjs:108:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/workers/simulation.test.mjs:188:3)
+      at async Test.run (node:internal/test_runner/test:1054:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/integration/workers/simulation.test.mjs:194:1
+✖ WS-06 (865.345626ms)
+  AssertionError [ERR_ASSERTION]: Analysis готова, отсутствует рабочая точка /src/application/simulation-worker.js для проверки ["invalid-input",5,1]
+      at file:///workspace/test/integration/workers/simulation.test.mjs:116:12
+      at async limit (file:///workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (file:///workspace/test/fixtures/workers/browser.mjs:126:20)
+      at async runBrowser (file:///workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async cases (file:///workspace/test/integration/workers/simulation.test.mjs:108:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/workers/simulation.test.mjs:195:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/integration/workers/simulation.test.mjs:200:1
+✖ WS-07 (272.5185ms)
+  AssertionError [ERR_ASSERTION]: Analysis готова, отсутствует рабочая точка /src/application/simulation-worker.js для проверки ["invalid-input","gap","unknown-id","busy",2,25,2]
+      at file:///workspace/test/integration/workers/simulation.test.mjs:116:12
+      at async limit (file:///workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (file:///workspace/test/fixtures/workers/browser.mjs:126:20)
+      at async runBrowser (file:///workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async cases (file:///workspace/test/integration/workers/simulation.test.mjs:108:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/workers/simulation.test.mjs:202:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/integration/workers/simulation.test.mjs:205:1
+✖ WS-08 (284.813084ms)
+  AssertionError [ERR_ASSERTION]: Analysis готова, отсутствует рабочая точка /src/application/simulation-worker.js для проверки [25,"not-ready",true,8]
+      at file:///workspace/test/integration/workers/simulation.test.mjs:116:12
+      at async limit (file:///workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (file:///workspace/test/fixtures/workers/browser.mjs:126:20)
+      at async runBrowser (file:///workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async cases (file:///workspace/test/integration/workers/simulation.test.mjs:108:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/workers/simulation.test.mjs:206:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/integration/workers/simulation.test.mjs:209:1
+✖ WS-09 (277.811126ms)
+  AssertionError [ERR_ASSERTION]: Analysis готова, отсутствует рабочая точка /src/application/simulation-worker.js для проверки [1,1,5,1,["AC"],1,1,65537,true]
+      at file:///workspace/test/integration/workers/simulation.test.mjs:116:12
+      at async limit (file:///workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (file:///workspace/test/fixtures/workers/browser.mjs:126:20)
+      at async runBrowser (file:///workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async cases (file:///workspace/test/integration/workers/simulation.test.mjs:108:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/workers/simulation.test.mjs:210:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/integration/workers/simulation.test.mjs:214:1
+✖ WS-10 (262.497875ms)
+  AssertionError [ERR_ASSERTION]: Analysis готова, отсутствует рабочая точка /src/application/simulation-worker.js для проверки [0,0,true,5]
+      at file:///workspace/test/integration/workers/simulation.test.mjs:116:12
+      at async limit (file:///workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (file:///workspace/test/fixtures/workers/browser.mjs:126:20)
+      at async runBrowser (file:///workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async cases (file:///workspace/test/integration/workers/simulation.test.mjs:108:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/workers/simulation.test.mjs:215:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/integration/workers/simulation.test.mjs:218:1
+✖ WS-11 (278.613417ms)
+  AssertionError [ERR_ASSERTION]: Analysis готова, отсутствует рабочая точка /src/application/simulation-worker.js для проверки [1,3,0,true,5]
+      at file:///workspace/test/integration/workers/simulation.test.mjs:116:12
+      at async limit (file:///workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (file:///workspace/test/fixtures/workers/browser.mjs:126:20)
+      at async runBrowser (file:///workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async cases (file:///workspace/test/integration/workers/simulation.test.mjs:108:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/workers/simulation.test.mjs:219:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+exit 1

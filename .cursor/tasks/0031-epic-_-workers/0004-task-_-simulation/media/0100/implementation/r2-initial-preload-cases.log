@@ -1,0 +1,508 @@
+$ docker run --rm --init --user "$(id -u):$(id -g)" --ipc=host --read-only --network none --tmpfs /tmp:rw,exec,mode=1777 -e HOME=/tmp -e F_LOGIC_DEV_PACKAGE=/opt/f-logic-dev/package.json -v "$PWD:/workspace:ro" -w /workspace f-logic-dev:1.56.1 timeout --verbose --kill-after=10s 600s node --import=./test/browser/playwright-test-setup.mjs --test --test-reporter=spec test/integration/workers/simulation.test.mjs
+✔ WS-00 (2934.086792ms)
+ℹ base — перестановка 5 и 25 обнаружена
+ℹ base E02 direct [[10,0,0],[10,20,5],[10,20,25],[{"deviceId":"add","value":25}]]
+ℹ base reverse direct [[10,20,25],[{"deviceId":"add","value":25}]]
+ℹ base SUB direct [8,[{"deviceId":"mul","value":8}]]
+ℹ base loop direct [[[[1,[{"deviceId":"X","value":1}]],[0,[]],[-1,[{"deviceId":"Y","value":-1}]]],[[2,[{"deviceId":"X","value":2}]],[0,[{"deviceId":"P","value":1},{"deviceId":"N","value":-1}]],[0,[]]],[[3,[{"deviceId":"X","value":3}]],[0,[{"deviceId":"P","value":2},{"deviceId":"N","value":-2}]],[1,[{"deviceId":"Y","value":1}]]]],3]
+ℹ space-age — перестановка 5 и 25 обнаружена
+ℹ space-age E02 direct [[10,0,0],[10,20,5],[10,20,25],[{"deviceId":"add","value":25}]]
+ℹ space-age reverse direct [[10,20,25],[{"deviceId":"add","value":25}]]
+ℹ space-age SUB direct [8,[{"deviceId":"mul","value":8}]]
+ℹ space-age loop direct [[[[1,[{"deviceId":"X","value":1}]],[0,[]],[-1,[{"deviceId":"Y","value":-1}]]],[[2,[{"deviceId":"X","value":2}]],[0,[{"deviceId":"P","value":1},{"deviceId":"N","value":-1}]],[0,[]]],[[3,[{"deviceId":"X","value":3}]],[0,[{"deviceId":"P","value":2},{"deviceId":"N","value":-2}]],[1,[{"deviceId":"Y","value":1}]]]],3]
+ℹ Отвергнут контрпример [2,0], ожидается [2,1]
+ℹ Отвергнут контрпример [2,0], ожидается [2,1]
+ℹ Отвергнут контрпример [2,0], ожидается [2,1]
+ℹ Отвергнут контрпример [2,0], ожидается [2,1]
+ℹ Отвергнут контрпример [2,0], ожидается [2,1]
+ℹ Отвергнут контрпример [2,0], ожидается [2,1]
+ℹ Отвергнут контрпример [2,0], ожидается [2,1]
+ℹ Отвергнут контрпример [2,0], ожидается [2,1]
+ℹ Профиль Chromium через preload
+ℹ WS-00 atomic base /factorio-ide/ E02 production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",true],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",true]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"f6d7a7f5-b677-4b7c-9be0-263201d110c9","sessionId":"1adefbb5-846e-4461-80a1-b2773637c8aa","epoch":"18b9d713-8cff-4566-9284-222e4a7b9e5f","requestId":"1973617b-2d82-4bbf-bbf3-d7786b43ce08","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 cooperative base /factorio-ide/ E02 production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",false],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",false]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"b4ea0922-f900-4562-9ab1-49bef4587669","sessionId":"816f7ce4-3725-46d7-9a41-a48f04a287a4","epoch":"ff60dcbb-2379-40ca-a46e-8f7ab9155c2c","requestId":"7122b20f-a9dd-4f9e-8f22-a5bd57972317","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 atomic base /factorio-ide/ reverse production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",true],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",true]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"a76ecb89-cd24-47ca-bc0c-80dc4a415af9","sessionId":"fb68267b-1de9-414c-bef8-63cad638cf43","epoch":"127529a8-d98d-4c73-bbeb-56a491c8a558","requestId":"5a04188e-ae96-41ac-9e25-2abbf0876199","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 cooperative base /factorio-ide/ reverse production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",false],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",false]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"c386c637-7e75-474f-9601-8944159ec776","sessionId":"dcdacd2c-2ec6-4e18-809d-dcb2faa04751","epoch":"ea33d967-5024-4678-9f2f-b02af3e6e937","requestId":"f32943fd-0b84-4466-981d-c6bf49243981","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 atomic base /factorio-ide/ SUB production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",true],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",true]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"9688f374-52ea-4564-bfe9-05e24692517d","sessionId":"ca12d7f9-5574-4669-85ee-1ea7edc84eb7","epoch":"8fafc9cf-3c0f-44b8-956c-bd0c1d662e8c","requestId":"2cd87acd-c1e0-43dc-8734-2ebdf3b26aed","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 cooperative base /factorio-ide/ SUB production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",false],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",false]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"7aacf25a-ba6e-4e62-a3f1-ce80d7bb4192","sessionId":"52b9cc52-ead3-4837-bdc6-057bcb0d3cb6","epoch":"a663f6b1-c98d-4fda-898e-8338d3cd579e","requestId":"ccfafc59-a943-45b6-9c40-44102af1e018","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 atomic base /factorio-ide/ loop production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",true],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",true]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"0f156226-ddf8-4878-94be-11445db94589","sessionId":"046df205-e5dd-4bd2-988b-f3476a2c18aa","epoch":"25ddfa27-387c-4857-800f-2a7d4e04b021","requestId":"00732453-4b71-4db8-8f10-10569cb942b9","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 cooperative base /factorio-ide/ loop production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",false],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",false]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"cc87e2c9-1c8a-4484-a206-d2119d161b39","sessionId":"8a91d0b7-3a1c-4360-b9be-95dcc641768f","epoch":"39a53876-f750-4255-af56-fced452e59f4","requestId":"9bbe7a69-e6cc-476b-a1c6-6aa3b9cdd5b6","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 atomic space-age /factorio-ide/ E02 production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",true],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",true]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"0c73729d-97ba-45d2-93f6-e80a80f8861b","sessionId":"273990a6-334c-4db9-afd5-88edba739d4b","epoch":"5df99198-771f-47d4-be80-2c3d7ab89526","requestId":"502ac210-1b66-4863-980c-8118d9a224df","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 cooperative space-age /factorio-ide/ E02 production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",false],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",false]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"9ecdd423-8dbd-4568-a67d-ba14509ff785","sessionId":"24e4539e-edaa-4fde-bcfc-28f8d951c967","epoch":"3460f9b9-ef94-494c-ae2d-80fe22796ef0","requestId":"2a3d79d9-0a64-47c6-906b-a94d12b8de2f","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 atomic space-age /factorio-ide/ reverse production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",true],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",true]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"0c925b84-8edc-49e5-aab8-74fd6e5b7aa7","sessionId":"afef572c-4890-4fa8-a9d4-277dc3694b26","epoch":"c3fe7e03-29e5-4162-9409-1b786602d589","requestId":"28231271-5639-49e8-9255-e10ebdf45583","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 cooperative space-age /factorio-ide/ reverse production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",false],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",false]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"bf313c43-cbe1-4897-9b37-d618df3a3d86","sessionId":"50b443f2-054d-42e8-838a-7bf777673372","epoch":"03a568c3-d26b-4ff4-b240-a7bc39921694","requestId":"26834141-7dde-4678-8b7a-9d06373516a9","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 atomic space-age /factorio-ide/ SUB production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",true],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",true]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"5993be1e-18f2-442c-a624-76f418688cfa","sessionId":"4e0726c5-227d-4391-9606-52ba77517b6f","epoch":"a135170c-9cdc-4e7a-bf39-a4e5227b450a","requestId":"34fbad44-911e-4f58-9ff4-2c6008353c21","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 cooperative space-age /factorio-ide/ SUB production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",false],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",false]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"c0565ce8-7da1-4ee4-9dec-9e3f7f2c01d6","sessionId":"b63abc0d-cbfa-4dd3-a3d8-112e7c203996","epoch":"61eb7eec-cd5c-4a35-b580-9c1d5a5c52fe","requestId":"3579cdab-d0f6-470f-b234-aba8625b764b","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 atomic space-age /factorio-ide/ loop production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",true],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",true]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"a11dbe22-8ea4-4bcd-afbd-6e28480a53ae","sessionId":"e6a680b5-b908-428c-8f31-ef022e61e992","epoch":"b2c63774-b4e6-4862-a30e-d514b57186be","requestId":"01e8927c-6c47-4469-9361-4b36b4e3ae0f","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 cooperative space-age /factorio-ide/ loop production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",false],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",false]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"61784874-9d5f-4727-aed0-bab4bda08c14","sessionId":"5740f342-710d-4174-8e76-ffa3061feff8","epoch":"916ad7f3-9890-477d-8d63-59f932dea341","requestId":"16d68d43-4047-4f30-b925-11712ef04e01","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+✖ WS-01 (2005.891542ms)
+ℹ Отвергнут контрпример [1,0,["/data/signal-catalog/2.1.24/base.json","/data/signal-catalog/2.1.24/base-qualities.json"],1], ожидается [0,0,["/data/signal-catalog/2.1.24/base.json","/data/signal-catalog/2.1.24/base-qualities.json"],1]
+ℹ Отвергнут контрпример [1,0,["/factorio-ide/data/signal-catalog/2.1.24/base.json","/factorio-ide/data/signal-catalog/2.1.24/base-qualities.json"],1], ожидается [0,0,["/factorio-ide/data/signal-catalog/2.1.24/base.json","/factorio-ide/data/signal-catalog/2.1.24/base-qualities.json"],1]
+ℹ Отвергнут контрпример [1,0,["/data/signal-catalog/2.1.24/space-age.json","/data/signal-catalog/2.1.24/space-age-qualities.json"],1], ожидается [0,0,["/data/signal-catalog/2.1.24/space-age.json","/data/signal-catalog/2.1.24/space-age-qualities.json"],1]
+ℹ Отвергнут контрпример [1,0,["/factorio-ide/data/signal-catalog/2.1.24/space-age.json","/factorio-ide/data/signal-catalog/2.1.24/space-age-qualities.json"],1], ожидается [0,0,["/factorio-ide/data/signal-catalog/2.1.24/space-age.json","/factorio-ide/data/signal-catalog/2.1.24/space-age-qualities.json"],1]
+ℹ Профиль Chromium через preload
+ℹ WS-01 atomic base / E02 production FAIL — page.evaluate: Error: расчёт на странице
+    at check (http://127.0.0.1:36801/test/fixtures/workers/observe.mjs:10:25)
+    at Object.summary (http://127.0.0.1:36801/test/fixtures/workers/simulation-page.mjs:236:5)
+    at run (http://127.0.0.1:36801/test/fixtures/workers/simulation-page.mjs:541:17)
+    at async <anonymous>:316:30
+ℹ WS-01 cooperative base / E02 production FAIL — page.evaluate: Error: расчёт на странице
+    at check (http://127.0.0.1:42465/test/fixtures/workers/observe.mjs:10:25)
+    at Object.summary (http://127.0.0.1:42465/test/fixtures/workers/simulation-page.mjs:236:5)
+    at run (http://127.0.0.1:42465/test/fixtures/workers/simulation-page.mjs:541:17)
+    at async <anonymous>:316:30
+ℹ WS-01 atomic base /factorio-ide/ E02 production FAIL — page.evaluate: Error: расчёт на странице
+    at check (http://127.0.0.1:44005/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at Object.summary (http://127.0.0.1:44005/factorio-ide/test/fixtures/workers/simulation-page.mjs:236:5)
+    at run (http://127.0.0.1:44005/factorio-ide/test/fixtures/workers/simulation-page.mjs:541:17)
+    at async <anonymous>:316:30
+ℹ WS-01 cooperative base /factorio-ide/ E02 production FAIL — page.evaluate: Error: расчёт на странице
+    at check (http://127.0.0.1:46109/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at Object.summary (http://127.0.0.1:46109/factorio-ide/test/fixtures/workers/simulation-page.mjs:236:5)
+    at run (http://127.0.0.1:46109/factorio-ide/test/fixtures/workers/simulation-page.mjs:541:17)
+    at async <anonymous>:316:30
+ℹ WS-01 atomic space-age / E02 production FAIL — page.evaluate: Error: расчёт на странице
+    at check (http://127.0.0.1:38531/test/fixtures/workers/observe.mjs:10:25)
+    at Object.summary (http://127.0.0.1:38531/test/fixtures/workers/simulation-page.mjs:236:5)
+    at run (http://127.0.0.1:38531/test/fixtures/workers/simulation-page.mjs:541:17)
+    at async <anonymous>:316:30
+ℹ WS-01 cooperative space-age / E02 production FAIL — page.evaluate: Error: расчёт на странице
+    at check (http://127.0.0.1:41103/test/fixtures/workers/observe.mjs:10:25)
+    at Object.summary (http://127.0.0.1:41103/test/fixtures/workers/simulation-page.mjs:236:5)
+    at run (http://127.0.0.1:41103/test/fixtures/workers/simulation-page.mjs:541:17)
+    at async <anonymous>:316:30
+ℹ WS-01 atomic space-age /factorio-ide/ E02 production FAIL — page.evaluate: Error: расчёт на странице
+    at check (http://127.0.0.1:35643/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at Object.summary (http://127.0.0.1:35643/factorio-ide/test/fixtures/workers/simulation-page.mjs:236:5)
+    at run (http://127.0.0.1:35643/factorio-ide/test/fixtures/workers/simulation-page.mjs:541:17)
+    at async <anonymous>:316:30
+ℹ WS-01 cooperative space-age /factorio-ide/ E02 production FAIL — page.evaluate: Error: расчёт на странице
+    at check (http://127.0.0.1:44323/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at Object.summary (http://127.0.0.1:44323/factorio-ide/test/fixtures/workers/simulation-page.mjs:236:5)
+    at run (http://127.0.0.1:44323/factorio-ide/test/fixtures/workers/simulation-page.mjs:541:17)
+    at async <anonymous>:316:30
+✖ WS-02 (1826.575876ms)
+ℹ Отвергнут контрпример [[10,0,0],[10,20,25],[10,20,5],[{"deviceId":"add","value":25}]], ожидается [[10,0,0],[10,20,5],[10,20,25],[{"deviceId":"add","value":25}]]
+ℹ Отвергнут контрпример [[10,0,0],[10,20,25],[10,20,5],[{"deviceId":"add","value":25}]], ожидается [[10,0,0],[10,20,5],[10,20,25],[{"deviceId":"add","value":25}]]
+ℹ Отвергнут контрпример [[10,0,0],[10,20,25],[10,20,5],[{"deviceId":"add","value":25}]], ожидается [[10,0,0],[10,20,5],[10,20,25],[{"deviceId":"add","value":25}]]
+ℹ Профиль Chromium через preload
+ℹ WS-02 atomic base /factorio-ide/ E02 production FAIL — page.evaluate: Error: расчёт на странице
+    at check (http://127.0.0.1:40177/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at Object.summary (http://127.0.0.1:40177/factorio-ide/test/fixtures/workers/simulation-page.mjs:236:5)
+    at run (http://127.0.0.1:40177/factorio-ide/test/fixtures/workers/simulation-page.mjs:541:17)
+    at async <anonymous>:316:30
+ℹ WS-02 cooperative base /factorio-ide/ E02 production FAIL — page.evaluate: Error: расчёт на странице
+    at check (http://127.0.0.1:39127/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at Object.summary (http://127.0.0.1:39127/factorio-ide/test/fixtures/workers/simulation-page.mjs:236:5)
+    at run (http://127.0.0.1:39127/factorio-ide/test/fixtures/workers/simulation-page.mjs:541:17)
+    at async <anonymous>:316:30
+ℹ WS-02 atomic space-age /factorio-ide/ E02 production FAIL — page.evaluate: Error: расчёт на странице
+    at check (http://127.0.0.1:40023/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at Object.summary (http://127.0.0.1:40023/factorio-ide/test/fixtures/workers/simulation-page.mjs:236:5)
+    at run (http://127.0.0.1:40023/factorio-ide/test/fixtures/workers/simulation-page.mjs:541:17)
+    at async <anonymous>:316:30
+ℹ WS-02 cooperative space-age /factorio-ide/ E02 production FAIL — page.evaluate: Error: расчёт на странице
+    at check (http://127.0.0.1:45147/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at Object.summary (http://127.0.0.1:45147/factorio-ide/test/fixtures/workers/simulation-page.mjs:236:5)
+    at run (http://127.0.0.1:45147/factorio-ide/test/fixtures/workers/simulation-page.mjs:541:17)
+    at async <anonymous>:316:30
+ℹ WS-02 atomic base /factorio-ide/ E02 подмена production FAIL — page.evaluate: Error: расчёт на странице
+    at check (http://127.0.0.1:44645/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at Object.summary (http://127.0.0.1:44645/factorio-ide/test/fixtures/workers/simulation-page.mjs:236:5)
+    at run (http://127.0.0.1:44645/factorio-ide/test/fixtures/workers/simulation-page.mjs:541:17)
+    at async <anonymous>:316:30
+ℹ WS-02 cooperative base /factorio-ide/ E02 подмена production FAIL — page.evaluate: Error: расчёт на странице
+    at check (http://127.0.0.1:33005/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at Object.summary (http://127.0.0.1:33005/factorio-ide/test/fixtures/workers/simulation-page.mjs:236:5)
+    at run (http://127.0.0.1:33005/factorio-ide/test/fixtures/workers/simulation-page.mjs:541:17)
+    at async <anonymous>:316:30
+✖ WS-03 (1987.95125ms)
+ℹ Отвергнут контрпример [[10,20,5],[{"deviceId":"add","value":5}]], ожидается [[10,20,25],[{"deviceId":"add","value":25}]]
+ℹ Отвергнут контрпример [20,[{"deviceId":"mul","value":20}]], ожидается [8,[{"deviceId":"mul","value":8}]]
+ℹ Отвергнут контрпример [[10,20,5],[{"deviceId":"add","value":5}]], ожидается [[10,20,25],[{"deviceId":"add","value":25}]]
+ℹ Отвергнут контрпример [20,[{"deviceId":"mul","value":20}]], ожидается [8,[{"deviceId":"mul","value":8}]]
+ℹ Профиль Chromium через preload
+ℹ WS-03 atomic base /factorio-ide/ reverse production FAIL — page.evaluate: Error: расчёт на странице
+    at check (http://127.0.0.1:45853/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at Object.summary (http://127.0.0.1:45853/factorio-ide/test/fixtures/workers/simulation-page.mjs:236:5)
+    at run (http://127.0.0.1:45853/factorio-ide/test/fixtures/workers/simulation-page.mjs:541:17)
+    at async <anonymous>:316:30
+ℹ WS-03 cooperative base /factorio-ide/ reverse production FAIL — page.evaluate: Error: расчёт на странице
+    at check (http://127.0.0.1:41251/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at Object.summary (http://127.0.0.1:41251/factorio-ide/test/fixtures/workers/simulation-page.mjs:236:5)
+    at run (http://127.0.0.1:41251/factorio-ide/test/fixtures/workers/simulation-page.mjs:541:17)
+    at async <anonymous>:316:30
+ℹ WS-03 atomic base /factorio-ide/ SUB production FAIL — page.evaluate: Error: расчёт на странице
+    at check (http://127.0.0.1:46877/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at Object.summary (http://127.0.0.1:46877/factorio-ide/test/fixtures/workers/simulation-page.mjs:236:5)
+    at run (http://127.0.0.1:46877/factorio-ide/test/fixtures/workers/simulation-page.mjs:541:17)
+    at async <anonymous>:316:30
+ℹ WS-03 cooperative base /factorio-ide/ SUB production FAIL — page.evaluate: Error: расчёт на странице
+    at check (http://127.0.0.1:39047/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at Object.summary (http://127.0.0.1:39047/factorio-ide/test/fixtures/workers/simulation-page.mjs:236:5)
+    at run (http://127.0.0.1:39047/factorio-ide/test/fixtures/workers/simulation-page.mjs:541:17)
+    at async <anonymous>:316:30
+ℹ WS-03 atomic space-age /factorio-ide/ reverse production FAIL — page.evaluate: Error: расчёт на странице
+    at check (http://127.0.0.1:41461/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at Object.summary (http://127.0.0.1:41461/factorio-ide/test/fixtures/workers/simulation-page.mjs:236:5)
+    at run (http://127.0.0.1:41461/factorio-ide/test/fixtures/workers/simulation-page.mjs:541:17)
+    at async <anonymous>:316:30
+ℹ WS-03 cooperative space-age /factorio-ide/ reverse production FAIL — page.evaluate: Error: расчёт на странице
+    at check (http://127.0.0.1:35923/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at Object.summary (http://127.0.0.1:35923/factorio-ide/test/fixtures/workers/simulation-page.mjs:236:5)
+    at run (http://127.0.0.1:35923/factorio-ide/test/fixtures/workers/simulation-page.mjs:541:17)
+    at async <anonymous>:316:30
+ℹ WS-03 atomic space-age /factorio-ide/ SUB production FAIL — page.evaluate: Error: расчёт на странице
+    at check (http://127.0.0.1:43779/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at Object.summary (http://127.0.0.1:43779/factorio-ide/test/fixtures/workers/simulation-page.mjs:236:5)
+    at run (http://127.0.0.1:43779/factorio-ide/test/fixtures/workers/simulation-page.mjs:541:17)
+    at async <anonymous>:316:30
+ℹ WS-03 cooperative space-age /factorio-ide/ SUB production FAIL — page.evaluate: Error: расчёт на странице
+    at check (http://127.0.0.1:41363/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at Object.summary (http://127.0.0.1:41363/factorio-ide/test/fixtures/workers/simulation-page.mjs:236:5)
+    at run (http://127.0.0.1:41363/factorio-ide/test/fixtures/workers/simulation-page.mjs:541:17)
+    at async <anonymous>:316:30
+✖ WS-04 (571.047917ms)
+ℹ Отвергнут контрпример [[[[1,[{"deviceId":"X","value":1}]],[0,[]],[-1,[{"deviceId":"Y","value":-1}]]],[[2,[{"deviceId":"X","value":2}]],[0,[{"deviceId":"P","value":1},{"deviceId":"N","value":-1}]],[0,[]]],[[3,[{"deviceId":"X","value":3}]],[0,[{"deviceId":"P","value":1},{"deviceId":"N","value":-1}]],[1,[{"deviceId":"Y","value":1}]]]],3], ожидается [[[[1,[{"deviceId":"X","value":1}]],[0,[]],[-1,[{"deviceId":"Y","value":-1}]]],[[2,[{"deviceId":"X","value":2}]],[0,[{"deviceId":"P","value":1},{"deviceId":"N","value":-1}]],[0,[]]],[[3,[{"deviceId":"X","value":3}]],[0,[{"deviceId":"P","value":2},{"deviceId":"N","value":-2}]],[1,[{"deviceId":"Y","value":1}]]]],3]
+ℹ Профиль Chromium через preload
+ℹ WS-04 atomic base /factorio-ide/ loop production FAIL — page.evaluate: Error: расчёт на странице
+    at check (http://127.0.0.1:41599/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at Object.summary (http://127.0.0.1:41599/factorio-ide/test/fixtures/workers/simulation-page.mjs:236:5)
+    at run (http://127.0.0.1:41599/factorio-ide/test/fixtures/workers/simulation-page.mjs:541:17)
+    at async <anonymous>:316:30
+ℹ WS-04 cooperative base /factorio-ide/ loop production FAIL — page.evaluate: Error: расчёт на странице
+    at check (http://127.0.0.1:44343/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at Object.summary (http://127.0.0.1:44343/factorio-ide/test/fixtures/workers/simulation-page.mjs:236:5)
+    at run (http://127.0.0.1:44343/factorio-ide/test/fixtures/workers/simulation-page.mjs:541:17)
+    at async <anonymous>:316:30
+✖ WS-05 (1231.091001ms)
+ℹ Отвергнут контрпример ["invalid-input",0,5], ожидается ["invalid-input",5,25]
+ℹ Отвергнут контрпример ["unsupported-version",0,5], ожидается ["unsupported-version",5,25]
+ℹ Профиль Chromium через preload
+ℹ WS-05 atomic base /factorio-ide/ guard output production FAIL — page.evaluate: Error: расчёт на странице
+    at check (http://127.0.0.1:42621/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at Object.summary (http://127.0.0.1:42621/factorio-ide/test/fixtures/workers/simulation-page.mjs:236:5)
+    at run (http://127.0.0.1:42621/factorio-ide/test/fixtures/workers/simulation-page.mjs:541:17)
+    at async <anonymous>:316:30
+ℹ WS-05 cooperative base /factorio-ide/ guard output production FAIL — page.evaluate: Error: расчёт на странице
+    at check (http://127.0.0.1:39599/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at Object.summary (http://127.0.0.1:39599/factorio-ide/test/fixtures/workers/simulation-page.mjs:236:5)
+    at run (http://127.0.0.1:39599/factorio-ide/test/fixtures/workers/simulation-page.mjs:541:17)
+    at async <anonymous>:316:30
+ℹ WS-05 atomic base /factorio-ide/ guard version production FAIL — page.evaluate: Error: расчёт на странице
+    at check (http://127.0.0.1:41525/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at Object.summary (http://127.0.0.1:41525/factorio-ide/test/fixtures/workers/simulation-page.mjs:236:5)
+    at run (http://127.0.0.1:41525/factorio-ide/test/fixtures/workers/simulation-page.mjs:541:17)
+    at async <anonymous>:316:30
+ℹ WS-05 cooperative base /factorio-ide/ guard version production FAIL — page.evaluate: Error: расчёт на странице
+    at check (http://127.0.0.1:38471/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at Object.summary (http://127.0.0.1:38471/factorio-ide/test/fixtures/workers/simulation-page.mjs:236:5)
+    at run (http://127.0.0.1:38471/factorio-ide/test/fixtures/workers/simulation-page.mjs:541:17)
+    at async <anonymous>:316:30
+✖ WS-06 (1842.261793ms)
+ℹ Отвергнут контрпример ["ok",5,1], ожидается ["invalid-input",5,1]
+ℹ Отвергнут контрпример ["ok",5,1], ожидается ["invalid-input",5,1]
+ℹ Отвергнут контрпример ["ok",5,1], ожидается ["invalid-input",5,1]
+ℹ Отвергнут контрпример ["ok",5,1], ожидается ["stale",5,1]
+ℹ Профиль Chromium через preload
+ℹ WS-06 atomic base /factorio-ide/ E02 schemeId production FAIL — page.evaluate: Error: расчёт на странице
+    at check (http://127.0.0.1:38101/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at Object.summary (http://127.0.0.1:38101/factorio-ide/test/fixtures/workers/simulation-page.mjs:236:5)
+    at run (http://127.0.0.1:38101/factorio-ide/test/fixtures/workers/simulation-page.mjs:541:17)
+    at async <anonymous>:316:30
+ℹ WS-06 cooperative base /factorio-ide/ E02 schemeId production FAIL — page.evaluate: Error: расчёт на странице
+    at check (http://127.0.0.1:46191/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at Object.summary (http://127.0.0.1:46191/factorio-ide/test/fixtures/workers/simulation-page.mjs:236:5)
+    at run (http://127.0.0.1:46191/factorio-ide/test/fixtures/workers/simulation-page.mjs:541:17)
+    at async <anonymous>:316:30
+ℹ WS-06 atomic base /factorio-ide/ E02 scope production FAIL — page.evaluate: Error: расчёт на странице
+    at check (http://127.0.0.1:35163/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at Object.summary (http://127.0.0.1:35163/factorio-ide/test/fixtures/workers/simulation-page.mjs:236:5)
+    at run (http://127.0.0.1:35163/factorio-ide/test/fixtures/workers/simulation-page.mjs:541:17)
+    at async <anonymous>:316:30
+ℹ WS-06 cooperative base /factorio-ide/ E02 scope production FAIL — page.evaluate: Error: расчёт на странице
+    at check (http://127.0.0.1:39773/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at Object.summary (http://127.0.0.1:39773/factorio-ide/test/fixtures/workers/simulation-page.mjs:236:5)
+    at run (http://127.0.0.1:39773/factorio-ide/test/fixtures/workers/simulation-page.mjs:541:17)
+    at async <anonymous>:316:30
+ℹ WS-06 atomic base /factorio-ide/ E02 client production FAIL — page.evaluate: Error: расчёт на странице
+    at check (http://127.0.0.1:34549/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at Object.summary (http://127.0.0.1:34549/factorio-ide/test/fixtures/workers/simulation-page.mjs:236:5)
+    at run (http://127.0.0.1:34549/factorio-ide/test/fixtures/workers/simulation-page.mjs:541:17)
+    at async <anonymous>:316:30
+ℹ WS-06 cooperative base /factorio-ide/ E02 client production FAIL — page.evaluate: Error: расчёт на странице
+    at check (http://127.0.0.1:36631/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at Object.summary (http://127.0.0.1:36631/factorio-ide/test/fixtures/workers/simulation-page.mjs:236:5)
+    at run (http://127.0.0.1:36631/factorio-ide/test/fixtures/workers/simulation-page.mjs:541:17)
+    at async <anonymous>:316:30
+ℹ WS-06 atomic base /factorio-ide/ E02 analysis production FAIL — page.evaluate: Error: расчёт на странице
+    at check (http://127.0.0.1:41877/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at Object.summary (http://127.0.0.1:41877/factorio-ide/test/fixtures/workers/simulation-page.mjs:236:5)
+    at run (http://127.0.0.1:41877/factorio-ide/test/fixtures/workers/simulation-page.mjs:541:17)
+    at async <anonymous>:316:30
+ℹ WS-06 cooperative base /factorio-ide/ E02 analysis production FAIL — page.evaluate: Error: расчёт на странице
+    at check (http://127.0.0.1:33597/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at Object.summary (http://127.0.0.1:33597/factorio-ide/test/fixtures/workers/simulation-page.mjs:236:5)
+    at run (http://127.0.0.1:33597/factorio-ide/test/fixtures/workers/simulation-page.mjs:541:17)
+    at async <anonymous>:316:30
+✖ WS-07 (529.05225ms)
+ℹ Отвергнут контрпример ["invalid-input","gap","unknown-id","busy",3,25,3], ожидается ["invalid-input","gap","unknown-id","busy",2,25,2]
+ℹ Профиль Chromium через preload
+ℹ WS-07 atomic base /factorio-ide/ E02 production FAIL — page.evaluate: Error: расчёт на странице
+    at check (http://127.0.0.1:36787/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at Object.summary (http://127.0.0.1:36787/factorio-ide/test/fixtures/workers/simulation-page.mjs:236:5)
+    at run (http://127.0.0.1:36787/factorio-ide/test/fixtures/workers/simulation-page.mjs:541:17)
+    at async <anonymous>:316:30
+ℹ WS-07 cooperative base /factorio-ide/ E02 production FAIL — page.evaluate: Error: расчёт на странице
+    at check (http://127.0.0.1:40067/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at Object.summary (http://127.0.0.1:40067/factorio-ide/test/fixtures/workers/simulation-page.mjs:236:5)
+    at run (http://127.0.0.1:40067/factorio-ide/test/fixtures/workers/simulation-page.mjs:541:17)
+    at async <anonymous>:316:30
+✖ WS-08 (836.767209ms)
+ℹ Отвергнут контрпример [5,"not-ready",true,8], ожидается [25,"not-ready",true,8]
+ℹ Профиль Chromium через preload
+ℹ WS-08 atomic base /factorio-ide/ E02 production FAIL — page.evaluate: Error: расчёт на странице
+    at check (http://127.0.0.1:37321/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at Object.summary (http://127.0.0.1:37321/factorio-ide/test/fixtures/workers/simulation-page.mjs:236:5)
+    at run (http://127.0.0.1:37321/factorio-ide/test/fixtures/workers/simulation-page.mjs:541:17)
+    at async <anonymous>:316:30
+ℹ WS-08 cooperative base /factorio-ide/ E02 production FAIL — page.evaluate: Error: расчёт на странице
+    at check (http://127.0.0.1:43489/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at Object.summary (http://127.0.0.1:43489/factorio-ide/test/fixtures/workers/simulation-page.mjs:236:5)
+    at run (http://127.0.0.1:43489/factorio-ide/test/fixtures/workers/simulation-page.mjs:541:17)
+    at async <anonymous>:316:30
+✖ WS-09 (10644.41088ms)
+ℹ Отвергнут контрпример [1,1,5,1,["AB"],1,1,65537,true], ожидается [1,1,5,1,["AC"],1,1,65537,true]
+ℹ Профиль Chromium через preload
+ℹ WS-09 atomic base /factorio-ide/ E02 production FAIL — page.evaluate: Error: Не наблюдалось событие — общая память Project
+    at check (http://127.0.0.1:45135/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at until (http://127.0.0.1:45135/factorio-ide/test/fixtures/workers/observe.mjs:33:5)
+    at async acquire (http://127.0.0.1:45135/factorio-ide/test/fixtures/workers/simulation-page.mjs:93:7)
+    at async parallelStep (http://127.0.0.1:45135/factorio-ide/test/fixtures/workers/simulation-page.mjs:247:5)
+    at async run (http://127.0.0.1:45135/factorio-ide/test/fixtures/workers/simulation-page.mjs:539:21)
+    at async <anonymous>:316:30
+ℹ WS-09 cooperative base /factorio-ide/ E02 production FAIL — page.evaluate: Error: данные схемы на странице
+    at check (http://127.0.0.1:38369/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at Object.summary (http://127.0.0.1:38369/factorio-ide/test/fixtures/workers/simulation-page.mjs:235:5)
+    at run (http://127.0.0.1:38369/factorio-ide/test/fixtures/workers/simulation-page.mjs:541:17)
+    at async <anonymous>:316:30
+✖ WS-10 (560.049375ms)
+ℹ Отвергнут контрпример [0,5,true,5], ожидается [0,0,true,5]
+ℹ Профиль Chromium через preload
+ℹ WS-10 atomic base /factorio-ide/ E02 production FAIL — page.evaluate: Error: расчёт на странице
+    at check (http://127.0.0.1:32937/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at Object.summary (http://127.0.0.1:32937/factorio-ide/test/fixtures/workers/simulation-page.mjs:236:5)
+    at run (http://127.0.0.1:32937/factorio-ide/test/fixtures/workers/simulation-page.mjs:541:17)
+    at async <anonymous>:316:30
+ℹ WS-10 cooperative base /factorio-ide/ E02 production FAIL — page.evaluate: Error: расчёт на странице
+    at check (http://127.0.0.1:36135/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at Object.summary (http://127.0.0.1:36135/factorio-ide/test/fixtures/workers/simulation-page.mjs:236:5)
+    at run (http://127.0.0.1:36135/factorio-ide/test/fixtures/workers/simulation-page.mjs:541:17)
+    at async <anonymous>:316:30
+✖ WS-11 (2023.021501ms)
+ℹ Отвергнут контрпример [1,3,25,true,5,7,4], ожидается [1,3,0,true,5,7,4]
+ℹ Отвергнут контрпример [1,3,0,true,5,7,3], ожидается [1,3,0,true,5,null,3]
+ℹ Отвергнут контрпример [1,3,0,true,5,7,5], ожидается [1,3,0,true,5,8,5]
+ℹ Профиль Chromium через preload
+ℹ WS-11 atomic base /factorio-ide/ E02 step production FAIL — page.evaluate: Error: получено подтверждение Analysis r7, нет client.acceptAnalysis
+    at check (http://127.0.0.1:37317/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at publish (http://127.0.0.1:37317/factorio-ide/test/fixtures/workers/simulation-page.mjs:157:9)
+    at async Object.exercise (http://127.0.0.1:37317/factorio-ide/test/fixtures/workers/simulation-page.mjs:410:20)
+    at async run (http://127.0.0.1:37317/factorio-ide/test/fixtures/workers/simulation-page.mjs:539:21)
+    at async <anonymous>:316:30
+ℹ WS-11 cooperative base /factorio-ide/ E02 step production FAIL — page.evaluate: Error: получено подтверждение Analysis r7, нет client.acceptAnalysis
+    at check (http://127.0.0.1:34555/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at publish (http://127.0.0.1:34555/factorio-ide/test/fixtures/workers/simulation-page.mjs:157:9)
+    at async Object.exercise (http://127.0.0.1:34555/factorio-ide/test/fixtures/workers/simulation-page.mjs:410:20)
+    at async run (http://127.0.0.1:34555/factorio-ide/test/fixtures/workers/simulation-page.mjs:539:21)
+    at async <anonymous>:316:30
+ℹ WS-11 atomic base /factorio-ide/ E02 empty production FAIL — page.evaluate: Error: роль потеряна, нет manager.resetSimulation
+    at check (http://127.0.0.1:44153/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at loseRole (http://127.0.0.1:44153/factorio-ide/test/fixtures/workers/simulation-page.mjs:348:5)
+    at async run (http://127.0.0.1:44153/factorio-ide/test/fixtures/workers/simulation-page.mjs:539:21)
+    at async <anonymous>:316:30
+ℹ WS-11 cooperative base /factorio-ide/ E02 empty production FAIL — page.evaluate: Error: роль потеряна, нет manager.resetSimulation
+    at check (http://127.0.0.1:45935/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at loseRole (http://127.0.0.1:45935/factorio-ide/test/fixtures/workers/simulation-page.mjs:348:5)
+    at async run (http://127.0.0.1:45935/factorio-ide/test/fixtures/workers/simulation-page.mjs:539:21)
+    at async <anonymous>:316:30
+ℹ WS-11 atomic base /factorio-ide/ E02 equivalent production FAIL — page.evaluate: Error: получено подтверждение Analysis r7, нет client.acceptAnalysis
+    at check (http://127.0.0.1:43739/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at publish (http://127.0.0.1:43739/factorio-ide/test/fixtures/workers/simulation-page.mjs:157:9)
+    at async Object.exercise (http://127.0.0.1:43739/factorio-ide/test/fixtures/workers/simulation-page.mjs:410:20)
+    at async run (http://127.0.0.1:43739/factorio-ide/test/fixtures/workers/simulation-page.mjs:539:21)
+    at async <anonymous>:316:30
+ℹ WS-11 cooperative base /factorio-ide/ E02 equivalent production FAIL — page.evaluate: Error: получено подтверждение Analysis r7, нет client.acceptAnalysis
+    at check (http://127.0.0.1:36089/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at publish (http://127.0.0.1:36089/factorio-ide/test/fixtures/workers/simulation-page.mjs:157:9)
+    at async Object.exercise (http://127.0.0.1:36089/factorio-ide/test/fixtures/workers/simulation-page.mjs:410:20)
+    at async run (http://127.0.0.1:36089/factorio-ide/test/fixtures/workers/simulation-page.mjs:539:21)
+    at async <anonymous>:316:30
+ℹ tests 12
+ℹ suites 0
+ℹ pass 1
+ℹ fail 11
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 27246.969553
+
+✖ failing tests:
+
+test at test/integration/workers/simulation.test.mjs:149:1
+✖ WS-01 (2005.891542ms)
+  page.evaluate: Error: расчёт на странице
+      at check (http://127.0.0.1:36801/test/fixtures/workers/observe.mjs:10:25)
+      at Object.summary (http://127.0.0.1:36801/test/fixtures/workers/simulation-page.mjs:236:5)
+      at run (http://127.0.0.1:36801/test/fixtures/workers/simulation-page.mjs:541:17)
+      at async <anonymous>:316:30
+      at /workspace/test/integration/workers/simulation.test.mjs:112:31
+      at async limit (/workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (/workspace/test/fixtures/workers/browser.mjs:126:20)
+      at async runBrowser (/workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async cases (/workspace/test/integration/workers/simulation.test.mjs:108:3)
+      at async TestContext.<anonymous> (/workspace/test/integration/workers/simulation.test.mjs:158:3)
+
+test at test/integration/workers/simulation.test.mjs:161:1
+✖ WS-02 (1826.575876ms)
+  page.evaluate: Error: расчёт на странице
+      at check (http://127.0.0.1:40177/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+      at Object.summary (http://127.0.0.1:40177/factorio-ide/test/fixtures/workers/simulation-page.mjs:236:5)
+      at run (http://127.0.0.1:40177/factorio-ide/test/fixtures/workers/simulation-page.mjs:541:17)
+      at async <anonymous>:316:30
+      at /workspace/test/integration/workers/simulation.test.mjs:112:31
+      at async limit (/workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (/workspace/test/fixtures/workers/browser.mjs:126:20)
+      at async runBrowser (/workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async cases (/workspace/test/integration/workers/simulation.test.mjs:108:3)
+      at async TestContext.<anonymous> (/workspace/test/integration/workers/simulation.test.mjs:167:3)
+
+test at test/integration/workers/simulation.test.mjs:170:1
+✖ WS-03 (1987.95125ms)
+  page.evaluate: Error: расчёт на странице
+      at check (http://127.0.0.1:45853/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+      at Object.summary (http://127.0.0.1:45853/factorio-ide/test/fixtures/workers/simulation-page.mjs:236:5)
+      at run (http://127.0.0.1:45853/factorio-ide/test/fixtures/workers/simulation-page.mjs:541:17)
+      at async <anonymous>:316:30
+      at /workspace/test/integration/workers/simulation.test.mjs:112:31
+      at async limit (/workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (/workspace/test/fixtures/workers/browser.mjs:126:20)
+      at async runBrowser (/workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async cases (/workspace/test/integration/workers/simulation.test.mjs:108:3)
+      at async TestContext.<anonymous> (/workspace/test/integration/workers/simulation.test.mjs:178:3)
+
+test at test/integration/workers/simulation.test.mjs:181:1
+✖ WS-04 (571.047917ms)
+  page.evaluate: Error: расчёт на странице
+      at check (http://127.0.0.1:41599/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+      at Object.summary (http://127.0.0.1:41599/factorio-ide/test/fixtures/workers/simulation-page.mjs:236:5)
+      at run (http://127.0.0.1:41599/factorio-ide/test/fixtures/workers/simulation-page.mjs:541:17)
+      at async <anonymous>:316:30
+      at /workspace/test/integration/workers/simulation.test.mjs:112:31
+      at async limit (/workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (/workspace/test/fixtures/workers/browser.mjs:126:20)
+      at async runBrowser (/workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async cases (/workspace/test/integration/workers/simulation.test.mjs:108:3)
+      at async TestContext.<anonymous> (/workspace/test/integration/workers/simulation.test.mjs:184:3)
+
+test at test/integration/workers/simulation.test.mjs:187:1
+✖ WS-05 (1231.091001ms)
+  page.evaluate: Error: расчёт на странице
+      at check (http://127.0.0.1:42621/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+      at Object.summary (http://127.0.0.1:42621/factorio-ide/test/fixtures/workers/simulation-page.mjs:236:5)
+      at run (http://127.0.0.1:42621/factorio-ide/test/fixtures/workers/simulation-page.mjs:541:17)
+      at async <anonymous>:316:30
+      at /workspace/test/integration/workers/simulation.test.mjs:112:31
+      at async limit (/workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (/workspace/test/fixtures/workers/browser.mjs:126:20)
+      at async runBrowser (/workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async cases (/workspace/test/integration/workers/simulation.test.mjs:108:3)
+      at async TestContext.<anonymous> (/workspace/test/integration/workers/simulation.test.mjs:188:3)
+
+test at test/integration/workers/simulation.test.mjs:194:1
+✖ WS-06 (1842.261793ms)
+  page.evaluate: Error: расчёт на странице
+      at check (http://127.0.0.1:38101/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+      at Object.summary (http://127.0.0.1:38101/factorio-ide/test/fixtures/workers/simulation-page.mjs:236:5)
+      at run (http://127.0.0.1:38101/factorio-ide/test/fixtures/workers/simulation-page.mjs:541:17)
+      at async <anonymous>:316:30
+      at /workspace/test/integration/workers/simulation.test.mjs:112:31
+      at async limit (/workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (/workspace/test/fixtures/workers/browser.mjs:126:20)
+      at async runBrowser (/workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async cases (/workspace/test/integration/workers/simulation.test.mjs:108:3)
+      at async TestContext.<anonymous> (/workspace/test/integration/workers/simulation.test.mjs:195:3)
+
+test at test/integration/workers/simulation.test.mjs:200:1
+✖ WS-07 (529.05225ms)
+  page.evaluate: Error: расчёт на странице
+      at check (http://127.0.0.1:36787/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+      at Object.summary (http://127.0.0.1:36787/factorio-ide/test/fixtures/workers/simulation-page.mjs:236:5)
+      at run (http://127.0.0.1:36787/factorio-ide/test/fixtures/workers/simulation-page.mjs:541:17)
+      at async <anonymous>:316:30
+      at /workspace/test/integration/workers/simulation.test.mjs:112:31
+      at async limit (/workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (/workspace/test/fixtures/workers/browser.mjs:126:20)
+      at async runBrowser (/workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async cases (/workspace/test/integration/workers/simulation.test.mjs:108:3)
+      at async TestContext.<anonymous> (/workspace/test/integration/workers/simulation.test.mjs:202:3)
+
+test at test/integration/workers/simulation.test.mjs:205:1
+✖ WS-08 (836.767209ms)
+  page.evaluate: Error: расчёт на странице
+      at check (http://127.0.0.1:37321/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+      at Object.summary (http://127.0.0.1:37321/factorio-ide/test/fixtures/workers/simulation-page.mjs:236:5)
+      at run (http://127.0.0.1:37321/factorio-ide/test/fixtures/workers/simulation-page.mjs:541:17)
+      at async <anonymous>:316:30
+      at /workspace/test/integration/workers/simulation.test.mjs:112:31
+      at async limit (/workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (/workspace/test/fixtures/workers/browser.mjs:126:20)
+      at async runBrowser (/workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async cases (/workspace/test/integration/workers/simulation.test.mjs:108:3)
+      at async TestContext.<anonymous> (/workspace/test/integration/workers/simulation.test.mjs:206:3)
+
+test at test/integration/workers/simulation.test.mjs:209:1
+✖ WS-09 (10644.41088ms)
+  page.evaluate: Error: Не наблюдалось событие — общая память Project
+      at check (http://127.0.0.1:45135/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+      at until (http://127.0.0.1:45135/factorio-ide/test/fixtures/workers/observe.mjs:33:5)
+      at async acquire (http://127.0.0.1:45135/factorio-ide/test/fixtures/workers/simulation-page.mjs:93:7)
+      at async parallelStep (http://127.0.0.1:45135/factorio-ide/test/fixtures/workers/simulation-page.mjs:247:5)
+      at async run (http://127.0.0.1:45135/factorio-ide/test/fixtures/workers/simulation-page.mjs:539:21)
+      at async <anonymous>:316:30
+      at /workspace/test/integration/workers/simulation.test.mjs:112:31
+      at async limit (/workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (/workspace/test/fixtures/workers/browser.mjs:126:20)
+      at async runBrowser (/workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async cases (/workspace/test/integration/workers/simulation.test.mjs:108:3)
+      at async TestContext.<anonymous> (/workspace/test/integration/workers/simulation.test.mjs:210:3)
+
+test at test/integration/workers/simulation.test.mjs:214:1
+✖ WS-10 (560.049375ms)
+  page.evaluate: Error: расчёт на странице
+      at check (http://127.0.0.1:32937/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+      at Object.summary (http://127.0.0.1:32937/factorio-ide/test/fixtures/workers/simulation-page.mjs:236:5)
+      at run (http://127.0.0.1:32937/factorio-ide/test/fixtures/workers/simulation-page.mjs:541:17)
+      at async <anonymous>:316:30
+      at /workspace/test/integration/workers/simulation.test.mjs:112:31
+      at async limit (/workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (/workspace/test/fixtures/workers/browser.mjs:126:20)
+      at async runBrowser (/workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async cases (/workspace/test/integration/workers/simulation.test.mjs:108:3)
+      at async TestContext.<anonymous> (/workspace/test/integration/workers/simulation.test.mjs:215:3)
+
+test at test/integration/workers/simulation.test.mjs:218:1
+✖ WS-11 (2023.021501ms)
+  page.evaluate: Error: получено подтверждение Analysis r7, нет client.acceptAnalysis
+      at check (http://127.0.0.1:37317/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+      at publish (http://127.0.0.1:37317/factorio-ide/test/fixtures/workers/simulation-page.mjs:157:9)
+      at async Object.exercise (http://127.0.0.1:37317/factorio-ide/test/fixtures/workers/simulation-page.mjs:410:20)
+      at async run (http://127.0.0.1:37317/factorio-ide/test/fixtures/workers/simulation-page.mjs:539:21)
+      at async <anonymous>:316:30
+      at /workspace/test/integration/workers/simulation.test.mjs:112:31
+      at async limit (/workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (/workspace/test/fixtures/workers/browser.mjs:126:20)
+      at async runBrowser (/workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async cases (/workspace/test/integration/workers/simulation.test.mjs:108:3)
+      at async TestContext.<anonymous> (/workspace/test/integration/workers/simulation.test.mjs:219:3)
+exit 1

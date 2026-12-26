@@ -1,6 +1,6 @@
 ---
 type: subtask
-status: planned
+status: blocked
 priority: medium
 workflow: STANDARD
 checks: cases, regression, architecture, registry

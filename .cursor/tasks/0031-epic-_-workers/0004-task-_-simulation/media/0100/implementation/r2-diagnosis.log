@@ -1,0 +1,37 @@
+$ docker run --rm --init --user "$(id -u):$(id -g)" --ipc=host --read-only --network none --tmpfs /tmp:rw,exec,mode=1777 -e HOME=/tmp -e F_LOGIC_DEV_PACKAGE=/opt/f-logic-dev/package.json -v "$PWD:/workspace:ro" -w /workspace f-logic-dev:1.56.1 timeout --verbose --kill-after=10s 300s node --input-type=module -e 'import { runBrowser } from "./test/fixtures/workers/browser.mjs";
+import { monitor } from "./test/fixtures/workers/simulation-monitor.mjs";
+import { readdirSync } from "node:fs";
+import assert from "node:assert/strict";
+const extras = [
+  ...["simulation-inputs", "simulation-page", "simulation-role", "summation"].map(name=>"/test/fixtures/workers/"+name+".mjs"),
+  ...["engine","catalog"].flatMap(lib=>readdirSync("./src/"+lib).filter(n=>n.endsWith(".js")).map(name=>"/src/"+lib+"/"+name)),
+  "/src/application/simulation-worker.js","/data/signal-catalog/2.1.24/base.json","/data/signal-catalog/2.1.24/base-qualities.json"
+];
+const rows=["atomic","cooperative"].map(mode=>({test:"WS-01",name:"ResourceTiming",mode,prefix:"",shape:"E02",catalog:"base",extras}));
+await runBrowser({name:"диагностика",diagnostic:console.log},rows,async(page,input)=>{
+  const session=await page.context().newCDPSession(page);
+  const parsed=[];
+  session.on("Debugger.scriptParsed",e=>{if(e.url.startsWith("http")) parsed.push(new URL(e.url).pathname)});
+  await session.send("Debugger.enable");
+  await monitor(page,input);
+  try {
+    const diagnostic=await page.evaluate(async input=>{
+      const {run}=await import("./simulation-page.mjs");
+      let error;
+      try { await run(input); } catch (e) { error=e.message; }
+      return {error,loaded:performance.getEntriesByType("resource").map(v=>[new URL(v.name).pathname,v.initiatorType])};
+    },input);
+    console.log(JSON.stringify({parsed,diagnostic}));
+    assert.equal(diagnostic.error,"расчёт на странице");
+    assert.ok(diagnostic.loaded.some(([name])=>name==="/src/engine/index.js"));
+    assert.ok(!parsed.includes("/src/engine/index.js"));
+    assert.ok(parsed.includes("/src/workers/index.js"));
+    return {starts:2};
+  } finally {await session.detach()}
+});'
+Профиль Chromium через createRunnerBrowserContext
+{"parsed":["/test/fixtures/workers/simulation-page.mjs","/src/workers/index.js","/src/workers/protocol.js","/src/workers/cancellation.js","/src/workers/lifecycle.js","/test/fixtures/workers/observe.mjs","/test/fixtures/workers/simulation-inputs.mjs","/test/fixtures/workers/summation.mjs"],"diagnostic":{"error":"расчёт на странице","loaded":[["/test/fixtures/workers/simulation-page.mjs","script"],["/src/workers/index.js","script"],["/test/fixtures/workers/observe.mjs","script"],["/test/fixtures/workers/simulation-inputs.mjs","script"],["/test/fixtures/workers/summation.mjs","script"],["/src/workers/protocol.js","script"],["/src/workers/lifecycle.js","script"],["/src/workers/cancellation.js","script"],["/test/fixtures/workers/simulation-role.mjs","other"],["/src/workers/index.js","script"],["/test/fixtures/workers/observe.mjs","script"],["/test/fixtures/workers/simulation-inputs.mjs","script"],["/test/fixtures/workers/summation.mjs","script"],["/src/workers/protocol.js","script"],["/src/workers/lifecycle.js","script"],["/src/workers/cancellation.js","script"],["/src/application/simulation-worker.js","other"],["/src/catalog/index.js","script"],["/src/engine/index.js","script"],["/src/workers/index.js","script"],["/src/workers/protocol.js","script"],["/src/workers/lifecycle.js","script"],["/src/catalog/profile.js","script"],["/src/catalog/channels.js","script"],["/src/engine/circuit.js","script"],["/src/engine/simulation.js","script"],["/src/workers/cancellation.js","script"],["/src/engine/arithmetic.js","script"],["/src/engine/decider.js","script"],["/src/engine/selector.js","script"],["/src/engine/validation.js","script"],["/src/engine/networks.js","script"],["/src/engine/random.js","script"]]}}
+диагностика atomic ResourceTiming production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2}
+{"parsed":["/test/fixtures/workers/simulation-page.mjs","/src/workers/index.js","/src/workers/protocol.js","/src/workers/cancellation.js","/src/workers/lifecycle.js","/test/fixtures/workers/observe.mjs","/test/fixtures/workers/simulation-inputs.mjs","/test/fixtures/workers/summation.mjs"],"diagnostic":{"error":"расчёт на странице","loaded":[["/test/fixtures/workers/simulation-page.mjs","script"],["/src/workers/index.js","script"],["/test/fixtures/workers/observe.mjs","script"],["/test/fixtures/workers/summation.mjs","script"],["/test/fixtures/workers/simulation-inputs.mjs","script"],["/src/workers/protocol.js","script"],["/src/workers/lifecycle.js","script"],["/src/workers/cancellation.js","script"],["/test/fixtures/workers/simulation-role.mjs","other"],["/src/workers/index.js","script"],["/test/fixtures/workers/simulation-inputs.mjs","script"],["/test/fixtures/workers/observe.mjs","script"],["/test/fixtures/workers/summation.mjs","script"],["/src/workers/protocol.js","script"],["/src/workers/lifecycle.js","script"],["/src/workers/cancellation.js","script"],["/src/application/simulation-worker.js","other"],["/src/catalog/index.js","script"],["/src/engine/index.js","script"],["/src/workers/index.js","script"],["/src/catalog/profile.js","script"],["/src/workers/lifecycle.js","script"],["/src/catalog/channels.js","script"],["/src/workers/protocol.js","script"],["/src/engine/circuit.js","script"],["/src/engine/simulation.js","script"],["/src/engine/decider.js","script"],["/src/engine/arithmetic.js","script"],["/src/engine/selector.js","script"],["/src/engine/validation.js","script"],["/src/workers/cancellation.js","script"],["/src/engine/networks.js","script"],["/src/engine/random.js","script"]]}}
+диагностика cooperative ResourceTiming production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2}
+exit 0
