@@ -23,6 +23,7 @@ export const EXPECTED_MODULE_TESTS = [
   "test/module/catalog/channels.test.mjs",
   "test/module/catalog/profile.test.mjs",
   "test/module/engine/circuit.test.mjs",
+  "test/module/engine/networks.test.mjs",
 ];
 
 export const EXPECTED_CONTRACT_TESTS = [

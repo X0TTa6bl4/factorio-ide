@@ -1,0 +1,21 @@
+$ ./dev/f-logic --timeout 180 test:select --file test/module/engine/networks.test.mjs
+f-logic: лимит запуска 180 с, затем до 10 с на остановку
+✔ EN-00 (65.145875ms)
+✔ EN-01 (41.725333ms)
+✔ EN-02 (36.729208ms)
+✔ EN-03 (34.233375ms)
+✔ EN-04 (31.778458ms)
+✔ EN-05 (36.11425ms)
+✔ EN-06 (34.548041ms)
+✔ EN-07 (31.056541ms)
+✔ EN-08 (63.075041ms)
+✔ EN-09 (43.787166ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 465.192
+exit 0

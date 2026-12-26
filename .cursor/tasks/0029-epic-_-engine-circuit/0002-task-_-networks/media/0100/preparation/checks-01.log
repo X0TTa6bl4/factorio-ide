@@ -1,0 +1,380 @@
+Исходная версия каталога 1062f83. Версия проверяемых файлов (Git blob)
+
+{"circuit.js":"45eecad85eedd1d34d380b9ec0dfdf5e9f8afc1a","circuit.test.mjs":"ab5a68e659304ab646ef9374292ee20afbe3c19f","networks.test.mjs":"0f485afe6a61bb5e82e7fdb2dfadf21215c86d15"}
+
+docker run -i --rm --init --network none --user "$(id -u):$(id -g)" -e HOME=/tmp --read-only --tmpfs /tmp:rw,mode=1777 --tmpfs /workspace:rw,mode=1777 -v "$PWD/.cursor/tasks/0029-epic-_-engine-circuit/0001-task-_-circuit/media/0200/preparation/circuit.js:/preparation/circuit.js:ro" -v "$PWD/.cursor/tasks/0029-epic-_-engine-circuit/0001-task-_-circuit/media/0100/preparation/circuit.test.mjs:/preparation/circuit.test.mjs:ro" -w /workspace f-logic-dev:1.56.1 timeout --kill-after=10s 180s sh -ec 'tar -xf - && mkdir -p src/engine test/module/engine && cp /preparation/*.js src/engine/ && cp /preparation/*.mjs test/module/engine/ && exec node --experimental-default-type=module --test test/module/engine/circuit.test.mjs' < <(git archive --format=tar 1062f8313db761b94340ba8600f1a8faea94d8d0 src/catalog/profile.js src/catalog/channels.js data/signal-catalog/2.1.24)
+exit 0
+TAP version 13
+# Subtest: EC-00
+ok 1 - EC-00
+  ---
+  duration_ms: 97.967709
+  type: 'test'
+  ...
+# Subtest: EC-01
+ok 2 - EC-01
+  ---
+  duration_ms: 91.7625
+  type: 'test'
+  ...
+# Subtest: EC-02
+ok 3 - EC-02
+  ---
+  duration_ms: 42.952666
+  type: 'test'
+  ...
+# Subtest: EC-03
+ok 4 - EC-03
+  ---
+  duration_ms: 39.231167
+  type: 'test'
+  ...
+# Subtest: EC-04
+ok 5 - EC-04
+  ---
+  duration_ms: 35.618375
+  type: 'test'
+  ...
+# Subtest: EC-05
+ok 6 - EC-05
+  ---
+  duration_ms: 30.040083
+  type: 'test'
+  ...
+# Subtest: EC-06
+ok 7 - EC-06
+  ---
+  duration_ms: 36.185042
+  type: 'test'
+  ...
+# Subtest: EC-07
+ok 8 - EC-07
+  ---
+  duration_ms: 36.1905
+  type: 'test'
+  ...
+# Subtest: EC-08
+ok 9 - EC-08
+  ---
+  duration_ms: 39.045709
+  type: 'test'
+  ...
+# Subtest: EC-09
+ok 10 - EC-09
+  ---
+  duration_ms: 80.258917
+  type: 'test'
+  ...
+# Subtest: EC-10
+ok 11 - EC-10
+  ---
+  duration_ms: 37.14725
+  type: 'test'
+  ...
+# Subtest: EC-11
+ok 12 - EC-11
+  ---
+  duration_ms: 29.372875
+  type: 'test'
+  ...
+# Subtest: EC-12
+ok 13 - EC-12
+  ---
+  duration_ms: 27.739834
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 661.805583
+
+
+docker run -i --rm --init --network none --user "$(id -u):$(id -g)" -e HOME=/tmp --read-only --tmpfs /tmp:rw,mode=1777 --tmpfs /workspace:rw,mode=1777 -v "$PWD/.cursor/tasks/0029-epic-_-engine-circuit/0001-task-_-circuit/media/0200/preparation/circuit.js:/preparation/circuit.js:ro" -v "$PWD/.cursor/tasks/0029-epic-_-engine-circuit/0001-task-_-circuit/media/0100/preparation/circuit.test.mjs:/preparation/circuit.test.mjs:ro" -v "$PWD/.cursor/tasks/0029-epic-_-engine-circuit/0002-task-_-networks/media/0100/preparation/networks.test.mjs:/preparation/networks.test.mjs:ro" -w /workspace f-logic-dev:1.56.1 timeout --kill-after=10s 180s sh -ec 'tar -xf - && mkdir -p src/engine test/module/engine && cp /preparation/*.js src/engine/ && cp /preparation/*.mjs test/module/engine/ && exec node --experimental-default-type=module --test --test-name-pattern="^EN-00$" test/module/engine/networks.test.mjs' < <(git archive --format=tar 1062f8313db761b94340ba8600f1a8faea94d8d0 src/catalog/profile.js src/catalog/channels.js data/signal-catalog/2.1.24)
+exit 0
+TAP version 13
+# Subtest: EN-00
+ok 1 - EN-00
+  ---
+  duration_ms: 42.6125
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 80.586208
+
+
+docker run -i --rm --init --network none --user "$(id -u):$(id -g)" -e HOME=/tmp --read-only --tmpfs /tmp:rw,mode=1777 --tmpfs /workspace:rw,mode=1777 -v "$PWD/.cursor/tasks/0029-epic-_-engine-circuit/0001-task-_-circuit/media/0200/preparation/circuit.js:/preparation/circuit.js:ro" -v "$PWD/.cursor/tasks/0029-epic-_-engine-circuit/0001-task-_-circuit/media/0100/preparation/circuit.test.mjs:/preparation/circuit.test.mjs:ro" -v "$PWD/.cursor/tasks/0029-epic-_-engine-circuit/0002-task-_-networks/media/0100/preparation/networks.test.mjs:/preparation/networks.test.mjs:ro" -w /workspace f-logic-dev:1.56.1 timeout --kill-after=10s 180s sh -ec 'tar -xf - && mkdir -p src/engine test/module/engine && cp /preparation/*.js src/engine/ && cp /preparation/*.mjs test/module/engine/ && exec node --experimental-default-type=module --test test/module/engine/networks.test.mjs' < <(git archive --format=tar 1062f8313db761b94340ba8600f1a8faea94d8d0 src/catalog/profile.js src/catalog/channels.js data/signal-catalog/2.1.24)
+exit 1
+TAP version 13
+# Subtest: EN-00
+ok 1 - EN-00
+  ---
+  duration_ms: 42.479583
+  type: 'test'
+  ...
+# Subtest: EN-01
+not ok 2 - EN-01
+  ---
+  duration_ms: 0.666334
+  type: 'test'
+  location: '/workspace/test/module/engine/networks.test.mjs:100:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot find module '/workspace/src/engine/networks.js' imported from /workspace/test/module/engine/networks.test.mjs"
+  code: 'ERR_MODULE_NOT_FOUND'
+  stack: |-
+    finalizeResolution (node:internal/modules/esm/resolve:274:11)
+    moduleResolve (node:internal/modules/esm/resolve:859:10)
+    defaultResolve (node:internal/modules/esm/resolve:983:11)
+    #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+    ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+    ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+    onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:36)
+    TracingChannel.tracePromise (node:diagnostics_channel:344:14)
+    ModuleLoader.import (node:internal/modules/esm/loader:663:21)
+    defaultImportModuleDynamicallyForModule (node:internal/modules/esm/utils:222:31)
+  ...
+# Subtest: EN-02
+not ok 3 - EN-02
+  ---
+  duration_ms: 0.413958
+  type: 'test'
+  location: '/workspace/test/module/engine/networks.test.mjs:118:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot find module '/workspace/src/engine/networks.js' imported from /workspace/test/module/engine/networks.test.mjs"
+  code: 'ERR_MODULE_NOT_FOUND'
+  stack: |-
+    finalizeResolution (node:internal/modules/esm/resolve:274:11)
+    moduleResolve (node:internal/modules/esm/resolve:859:10)
+    defaultResolve (node:internal/modules/esm/resolve:983:11)
+    #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+    ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+    ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+    onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:36)
+    TracingChannel.tracePromise (node:diagnostics_channel:344:14)
+    ModuleLoader.import (node:internal/modules/esm/loader:663:21)
+    defaultImportModuleDynamicallyForModule (node:internal/modules/esm/utils:222:31)
+  ...
+# Subtest: EN-03
+not ok 4 - EN-03
+  ---
+  duration_ms: 0.332125
+  type: 'test'
+  location: '/workspace/test/module/engine/networks.test.mjs:141:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot find module '/workspace/src/engine/networks.js' imported from /workspace/test/module/engine/networks.test.mjs"
+  code: 'ERR_MODULE_NOT_FOUND'
+  stack: |-
+    finalizeResolution (node:internal/modules/esm/resolve:274:11)
+    moduleResolve (node:internal/modules/esm/resolve:859:10)
+    defaultResolve (node:internal/modules/esm/resolve:983:11)
+    #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+    ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+    ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+    onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:36)
+    TracingChannel.tracePromise (node:diagnostics_channel:344:14)
+    ModuleLoader.import (node:internal/modules/esm/loader:663:21)
+    defaultImportModuleDynamicallyForModule (node:internal/modules/esm/utils:222:31)
+  ...
+# Subtest: EN-04
+not ok 5 - EN-04
+  ---
+  duration_ms: 0.204041
+  type: 'test'
+  location: '/workspace/test/module/engine/networks.test.mjs:163:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot find module '/workspace/src/engine/networks.js' imported from /workspace/test/module/engine/networks.test.mjs"
+  code: 'ERR_MODULE_NOT_FOUND'
+  stack: |-
+    finalizeResolution (node:internal/modules/esm/resolve:274:11)
+    moduleResolve (node:internal/modules/esm/resolve:859:10)
+    defaultResolve (node:internal/modules/esm/resolve:983:11)
+    #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+    ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+    ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+    onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:36)
+    TracingChannel.tracePromise (node:diagnostics_channel:344:14)
+    ModuleLoader.import (node:internal/modules/esm/loader:663:21)
+    defaultImportModuleDynamicallyForModule (node:internal/modules/esm/utils:222:31)
+  ...
+# Subtest: EN-05
+not ok 6 - EN-05
+  ---
+  duration_ms: 0.293042
+  type: 'test'
+  location: '/workspace/test/module/engine/networks.test.mjs:180:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot find module '/workspace/src/engine/networks.js' imported from /workspace/test/module/engine/networks.test.mjs"
+  code: 'ERR_MODULE_NOT_FOUND'
+  stack: |-
+    finalizeResolution (node:internal/modules/esm/resolve:274:11)
+    moduleResolve (node:internal/modules/esm/resolve:859:10)
+    defaultResolve (node:internal/modules/esm/resolve:983:11)
+    #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+    ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+    ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+    onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:36)
+    TracingChannel.tracePromise (node:diagnostics_channel:344:14)
+    ModuleLoader.import (node:internal/modules/esm/loader:663:21)
+    defaultImportModuleDynamicallyForModule (node:internal/modules/esm/utils:222:31)
+  ...
+# Subtest: EN-06
+not ok 7 - EN-06
+  ---
+  duration_ms: 0.287
+  type: 'test'
+  location: '/workspace/test/module/engine/networks.test.mjs:200:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot find module '/workspace/src/engine/networks.js' imported from /workspace/test/module/engine/networks.test.mjs"
+  code: 'ERR_MODULE_NOT_FOUND'
+  stack: |-
+    finalizeResolution (node:internal/modules/esm/resolve:274:11)
+    moduleResolve (node:internal/modules/esm/resolve:859:10)
+    defaultResolve (node:internal/modules/esm/resolve:983:11)
+    #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+    ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+    ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+    onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:36)
+    TracingChannel.tracePromise (node:diagnostics_channel:344:14)
+    ModuleLoader.import (node:internal/modules/esm/loader:663:21)
+    defaultImportModuleDynamicallyForModule (node:internal/modules/esm/utils:222:31)
+  ...
+# Subtest: EN-07
+not ok 8 - EN-07
+  ---
+  duration_ms: 0.21125
+  type: 'test'
+  location: '/workspace/test/module/engine/networks.test.mjs:234:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot find module '/workspace/src/engine/networks.js' imported from /workspace/test/module/engine/networks.test.mjs"
+  code: 'ERR_MODULE_NOT_FOUND'
+  stack: |-
+    finalizeResolution (node:internal/modules/esm/resolve:274:11)
+    moduleResolve (node:internal/modules/esm/resolve:859:10)
+    defaultResolve (node:internal/modules/esm/resolve:983:11)
+    #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+    ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+    ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+    onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:36)
+    TracingChannel.tracePromise (node:diagnostics_channel:344:14)
+    ModuleLoader.import (node:internal/modules/esm/loader:663:21)
+    defaultImportModuleDynamicallyForModule (node:internal/modules/esm/utils:222:31)
+  ...
+# Subtest: EN-08
+not ok 9 - EN-08
+  ---
+  duration_ms: 0.47575
+  type: 'test'
+  location: '/workspace/test/module/engine/networks.test.mjs:255:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot find module '/workspace/src/engine/networks.js' imported from /workspace/test/module/engine/networks.test.mjs"
+  code: 'ERR_MODULE_NOT_FOUND'
+  stack: |-
+    finalizeResolution (node:internal/modules/esm/resolve:274:11)
+    moduleResolve (node:internal/modules/esm/resolve:859:10)
+    defaultResolve (node:internal/modules/esm/resolve:983:11)
+    #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+    ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+    ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+    onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:36)
+    TracingChannel.tracePromise (node:diagnostics_channel:344:14)
+    ModuleLoader.import (node:internal/modules/esm/loader:663:21)
+    defaultImportModuleDynamicallyForModule (node:internal/modules/esm/utils:222:31)
+  ...
+# Subtest: EN-09
+not ok 10 - EN-09
+  ---
+  duration_ms: 0.695208
+  type: 'test'
+  location: '/workspace/test/module/engine/networks.test.mjs:286:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot find module '/workspace/src/engine/networks.js' imported from /workspace/test/module/engine/networks.test.mjs"
+  code: 'ERR_MODULE_NOT_FOUND'
+  stack: |-
+    finalizeResolution (node:internal/modules/esm/resolve:274:11)
+    moduleResolve (node:internal/modules/esm/resolve:859:10)
+    defaultResolve (node:internal/modules/esm/resolve:983:11)
+    #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+    ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+    ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+    onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:36)
+    TracingChannel.tracePromise (node:diagnostics_channel:344:14)
+    ModuleLoader.import (node:internal/modules/esm/loader:663:21)
+    defaultImportModuleDynamicallyForModule (node:internal/modules/esm/utils:222:31)
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 1
+# fail 9
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 99.020625
+
+
+docker run -i --rm --init --network none --user "$(id -u):$(id -g)" -e HOME=/tmp --read-only --tmpfs /tmp:rw,mode=1777 --tmpfs /workspace:rw,mode=1777 -v "$PWD/.cursor/tasks/0029-epic-_-engine-circuit/0001-task-_-circuit/media/0200/preparation/circuit.js:/preparation/circuit.js:ro" -v "$PWD/.cursor/tasks/0029-epic-_-engine-circuit/0001-task-_-circuit/media/0100/preparation/circuit.test.mjs:/preparation/circuit.test.mjs:ro" -v "$PWD/.cursor/tasks/0029-epic-_-engine-circuit/0002-task-_-networks/media/0100/preparation/networks.test.mjs:/preparation/networks.test.mjs:ro" -w /workspace f-logic-dev:1.56.1 timeout --kill-after=10s 180s sh -ec 'tar -xf - && mkdir -p src/engine test/module/engine && cp /preparation/*.js src/engine/ && cp /preparation/*.mjs test/module/engine/ && sed -i "/assert.deepEqual(source.signals/s/constant: 10/constant: 11/" test/module/engine/networks.test.mjs && exec node --experimental-default-type=module --test --test-name-pattern="^EN-00$" test/module/engine/networks.test.mjs' < <(git archive --format=tar 1062f8313db761b94340ba8600f1a8faea94d8d0 src/catalog/profile.js src/catalog/channels.js data/signal-catalog/2.1.24)
+exit 1
+TAP version 13
+# Subtest: EN-00
+not ok 1 - EN-00
+  ---
+  duration_ms: 43.072958
+  type: 'test'
+  location: '/workspace/test/module/engine/networks.test.mjs:75:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+        {
+    +     constant: 10,
+    -     constant: 11,
+          signal: {
+            name: 'signal-A',
+            quality: 'normal',
+            type: 'virtual'
+          }
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      signal:
+        type: 'virtual'
+        name: 'signal-A'
+        quality: 'normal'
+      constant: 11
+  actual:
+    0:
+      signal:
+        type: 'virtual'
+        name: 'signal-A'
+        quality: 'normal'
+      constant: 10
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/test/module/engine/networks.test.mjs:86:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 92.697875

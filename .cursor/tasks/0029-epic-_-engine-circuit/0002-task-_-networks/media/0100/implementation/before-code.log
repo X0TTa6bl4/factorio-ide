@@ -1,0 +1,178 @@
+./dev/f-logic --timeout 180 test:select --file test/module/engine/networks.test.mjs
+f-logic: лимит запуска 180 с, затем до 10 с на остановку
+✔ EN-00 (60.699084ms)
+✖ EN-01 (0.800958ms)
+✖ EN-02 (0.479667ms)
+✖ EN-03 (0.371917ms)
+✖ EN-04 (0.281959ms)
+✖ EN-05 (0.435334ms)
+✖ EN-06 (0.312042ms)
+✖ EN-07 (0.364791ms)
+✖ EN-08 (0.605291ms)
+✖ EN-09 (0.809167ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 1
+ℹ fail 9
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 108.325792
+
+✖ failing tests:
+
+test at test/module/engine/networks.test.mjs:99:1
+✖ EN-01 (0.800958ms)
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/workspace/src/engine/networks.js' imported from /workspace/test/module/engine/networks.test.mjs
+      at finalizeResolution (node:internal/modules/esm/resolve:274:11)
+      at moduleResolve (node:internal/modules/esm/resolve:859:10)
+      at defaultResolve (node:internal/modules/esm/resolve:983:11)
+      at #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+      at ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+      at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+      at onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:36)
+      at TracingChannel.tracePromise (node:diagnostics_channel:344:14)
+      at ModuleLoader.import (node:internal/modules/esm/loader:663:21)
+      at defaultImportModuleDynamicallyForModule (node:internal/modules/esm/utils:222:31) {
+    code: 'ERR_MODULE_NOT_FOUND',
+    url: 'file:///workspace/src/engine/networks.js'
+  }
+
+test at test/module/engine/networks.test.mjs:117:1
+✖ EN-02 (0.479667ms)
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/workspace/src/engine/networks.js' imported from /workspace/test/module/engine/networks.test.mjs
+      at finalizeResolution (node:internal/modules/esm/resolve:274:11)
+      at moduleResolve (node:internal/modules/esm/resolve:859:10)
+      at defaultResolve (node:internal/modules/esm/resolve:983:11)
+      at #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+      at ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+      at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+      at onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:36)
+      at TracingChannel.tracePromise (node:diagnostics_channel:344:14)
+      at ModuleLoader.import (node:internal/modules/esm/loader:663:21)
+      at defaultImportModuleDynamicallyForModule (node:internal/modules/esm/utils:222:31) {
+    code: 'ERR_MODULE_NOT_FOUND',
+    url: 'file:///workspace/src/engine/networks.js'
+  }
+
+test at test/module/engine/networks.test.mjs:140:1
+✖ EN-03 (0.371917ms)
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/workspace/src/engine/networks.js' imported from /workspace/test/module/engine/networks.test.mjs
+      at finalizeResolution (node:internal/modules/esm/resolve:274:11)
+      at moduleResolve (node:internal/modules/esm/resolve:859:10)
+      at defaultResolve (node:internal/modules/esm/resolve:983:11)
+      at #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+      at ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+      at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+      at onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:36)
+      at TracingChannel.tracePromise (node:diagnostics_channel:344:14)
+      at ModuleLoader.import (node:internal/modules/esm/loader:663:21)
+      at defaultImportModuleDynamicallyForModule (node:internal/modules/esm/utils:222:31) {
+    code: 'ERR_MODULE_NOT_FOUND',
+    url: 'file:///workspace/src/engine/networks.js'
+  }
+
+test at test/module/engine/networks.test.mjs:162:1
+✖ EN-04 (0.281959ms)
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/workspace/src/engine/networks.js' imported from /workspace/test/module/engine/networks.test.mjs
+      at finalizeResolution (node:internal/modules/esm/resolve:274:11)
+      at moduleResolve (node:internal/modules/esm/resolve:859:10)
+      at defaultResolve (node:internal/modules/esm/resolve:983:11)
+      at #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+      at ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+      at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+      at onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:36)
+      at TracingChannel.tracePromise (node:diagnostics_channel:344:14)
+      at ModuleLoader.import (node:internal/modules/esm/loader:663:21)
+      at defaultImportModuleDynamicallyForModule (node:internal/modules/esm/utils:222:31) {
+    code: 'ERR_MODULE_NOT_FOUND',
+    url: 'file:///workspace/src/engine/networks.js'
+  }
+
+test at test/module/engine/networks.test.mjs:179:1
+✖ EN-05 (0.435334ms)
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/workspace/src/engine/networks.js' imported from /workspace/test/module/engine/networks.test.mjs
+      at finalizeResolution (node:internal/modules/esm/resolve:274:11)
+      at moduleResolve (node:internal/modules/esm/resolve:859:10)
+      at defaultResolve (node:internal/modules/esm/resolve:983:11)
+      at #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+      at ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+      at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+      at onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:36)
+      at TracingChannel.tracePromise (node:diagnostics_channel:344:14)
+      at ModuleLoader.import (node:internal/modules/esm/loader:663:21)
+      at defaultImportModuleDynamicallyForModule (node:internal/modules/esm/utils:222:31) {
+    code: 'ERR_MODULE_NOT_FOUND',
+    url: 'file:///workspace/src/engine/networks.js'
+  }
+
+test at test/module/engine/networks.test.mjs:199:1
+✖ EN-06 (0.312042ms)
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/workspace/src/engine/networks.js' imported from /workspace/test/module/engine/networks.test.mjs
+      at finalizeResolution (node:internal/modules/esm/resolve:274:11)
+      at moduleResolve (node:internal/modules/esm/resolve:859:10)
+      at defaultResolve (node:internal/modules/esm/resolve:983:11)
+      at #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+      at ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+      at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+      at onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:36)
+      at TracingChannel.tracePromise (node:diagnostics_channel:344:14)
+      at ModuleLoader.import (node:internal/modules/esm/loader:663:21)
+      at defaultImportModuleDynamicallyForModule (node:internal/modules/esm/utils:222:31) {
+    code: 'ERR_MODULE_NOT_FOUND',
+    url: 'file:///workspace/src/engine/networks.js'
+  }
+
+test at test/module/engine/networks.test.mjs:233:1
+✖ EN-07 (0.364791ms)
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/workspace/src/engine/networks.js' imported from /workspace/test/module/engine/networks.test.mjs
+      at finalizeResolution (node:internal/modules/esm/resolve:274:11)
+      at moduleResolve (node:internal/modules/esm/resolve:859:10)
+      at defaultResolve (node:internal/modules/esm/resolve:983:11)
+      at #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+      at ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+      at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+      at onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:36)
+      at TracingChannel.tracePromise (node:diagnostics_channel:344:14)
+      at ModuleLoader.import (node:internal/modules/esm/loader:663:21)
+      at defaultImportModuleDynamicallyForModule (node:internal/modules/esm/utils:222:31) {
+    code: 'ERR_MODULE_NOT_FOUND',
+    url: 'file:///workspace/src/engine/networks.js'
+  }
+
+test at test/module/engine/networks.test.mjs:254:1
+✖ EN-08 (0.605291ms)
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/workspace/src/engine/networks.js' imported from /workspace/test/module/engine/networks.test.mjs
+      at finalizeResolution (node:internal/modules/esm/resolve:274:11)
+      at moduleResolve (node:internal/modules/esm/resolve:859:10)
+      at defaultResolve (node:internal/modules/esm/resolve:983:11)
+      at #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+      at ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+      at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+      at onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:36)
+      at TracingChannel.tracePromise (node:diagnostics_channel:344:14)
+      at ModuleLoader.import (node:internal/modules/esm/loader:663:21)
+      at defaultImportModuleDynamicallyForModule (node:internal/modules/esm/utils:222:31) {
+    code: 'ERR_MODULE_NOT_FOUND',
+    url: 'file:///workspace/src/engine/networks.js'
+  }
+
+test at test/module/engine/networks.test.mjs:285:1
+✖ EN-09 (0.809167ms)
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/workspace/src/engine/networks.js' imported from /workspace/test/module/engine/networks.test.mjs
+      at finalizeResolution (node:internal/modules/esm/resolve:274:11)
+      at moduleResolve (node:internal/modules/esm/resolve:859:10)
+      at defaultResolve (node:internal/modules/esm/resolve:983:11)
+      at #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+      at ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+      at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+      at onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:36)
+      at TracingChannel.tracePromise (node:diagnostics_channel:344:14)
+      at ModuleLoader.import (node:internal/modules/esm/loader:663:21)
+      at defaultImportModuleDynamicallyForModule (node:internal/modules/esm/utils:222:31) {
+    code: 'ERR_MODULE_NOT_FOUND',
+    url: 'file:///workspace/src/engine/networks.js'
+  }
+упало тест-кейсов: 9
+
+exit 1

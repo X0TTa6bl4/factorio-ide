@@ -1,0 +1,288 @@
+Исходная версия каталога 1062f83. Версия проверяемых файлов (Git blob)
+
+{"circuit.js":"1d862c2715dfcdce692eb91670d0cd0525044a2c","circuit.test.mjs":"ab5a68e659304ab646ef9374292ee20afbe3c19f","networks.test.mjs":"0f485afe6a61bb5e82e7fdb2dfadf21215c86d15","networks.js":"a9af2cbfdae9d0e9a9599d334d3c4265ab59b937"}
+
+docker run -i --rm --init --network none --user "$(id -u):$(id -g)" -e HOME=/tmp --read-only --tmpfs /tmp:rw,mode=1777 --tmpfs /workspace:rw,mode=1777 -v "$PWD/.cursor/tasks/0029-epic-_-engine-circuit/0002-task-_-networks/media/0200/preparation/circuit.js:/preparation/circuit.js:ro" -v "$PWD/.cursor/tasks/0029-epic-_-engine-circuit/0001-task-_-circuit/media/0100/preparation/circuit.test.mjs:/preparation/circuit.test.mjs:ro" -v "$PWD/.cursor/tasks/0029-epic-_-engine-circuit/0002-task-_-networks/media/0100/preparation/networks.test.mjs:/preparation/networks.test.mjs:ro" -v "$PWD/.cursor/tasks/0029-epic-_-engine-circuit/0002-task-_-networks/media/0200/preparation/networks.js:/preparation/networks.js:ro" -w /workspace f-logic-dev:1.56.1 timeout --kill-after=10s 180s sh -ec 'tar -xf - && mkdir -p src/engine test/module/engine && cp /preparation/*.js src/engine/ && cp /preparation/*.mjs test/module/engine/ && exec node --experimental-default-type=module --test test/module/engine/networks.test.mjs' < <(git archive --format=tar 1062f8313db761b94340ba8600f1a8faea94d8d0 src/catalog/profile.js src/catalog/channels.js data/signal-catalog/2.1.24)
+exit 0
+TAP version 13
+# Subtest: EN-00
+ok 1 - EN-00
+  ---
+  duration_ms: 42.659291
+  type: 'test'
+  ...
+# Subtest: EN-01
+ok 2 - EN-01
+  ---
+  duration_ms: 30.639375
+  type: 'test'
+  ...
+# Subtest: EN-02
+ok 3 - EN-02
+  ---
+  duration_ms: 36.837625
+  type: 'test'
+  ...
+# Subtest: EN-03
+ok 4 - EN-03
+  ---
+  duration_ms: 28.441375
+  type: 'test'
+  ...
+# Subtest: EN-04
+ok 5 - EN-04
+  ---
+  duration_ms: 26.975833
+  type: 'test'
+  ...
+# Subtest: EN-05
+ok 6 - EN-05
+  ---
+  duration_ms: 27.399792
+  type: 'test'
+  ...
+# Subtest: EN-06
+ok 7 - EN-06
+  ---
+  duration_ms: 27.884792
+  type: 'test'
+  ...
+# Subtest: EN-07
+ok 8 - EN-07
+  ---
+  duration_ms: 25.715458
+  type: 'test'
+  ...
+# Subtest: EN-08
+ok 9 - EN-08
+  ---
+  duration_ms: 52.121042
+  type: 'test'
+  ...
+# Subtest: EN-09
+ok 10 - EN-09
+  ---
+  duration_ms: 37.599167
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 372.529333
+
+
+docker run -i --rm --init --network none --user "$(id -u):$(id -g)" -e HOME=/tmp --read-only --tmpfs /tmp:rw,mode=1777 --tmpfs /workspace:rw,mode=1777 -v "$PWD/.cursor/tasks/0029-epic-_-engine-circuit/0002-task-_-networks/media/0200/preparation/circuit.js:/preparation/circuit.js:ro" -v "$PWD/.cursor/tasks/0029-epic-_-engine-circuit/0001-task-_-circuit/media/0100/preparation/circuit.test.mjs:/preparation/circuit.test.mjs:ro" -v "$PWD/.cursor/tasks/0029-epic-_-engine-circuit/0002-task-_-networks/media/0100/preparation/networks.test.mjs:/preparation/networks.test.mjs:ro" -v "$PWD/.cursor/tasks/0029-epic-_-engine-circuit/0002-task-_-networks/media/0200/preparation/networks.js:/preparation/networks.js:ro" -w /workspace f-logic-dev:1.56.1 timeout --kill-after=10s 180s sh -ec 'tar -xf - && mkdir -p src/engine test/module/engine && cp /preparation/*.js src/engine/ && cp /preparation/*.mjs test/module/engine/ && exec node --experimental-default-type=module --test test/module/engine/circuit.test.mjs' < <(git archive --format=tar 1062f8313db761b94340ba8600f1a8faea94d8d0 src/catalog/profile.js src/catalog/channels.js data/signal-catalog/2.1.24)
+exit 0
+TAP version 13
+# Subtest: EC-00
+ok 1 - EC-00
+  ---
+  duration_ms: 95.934083
+  type: 'test'
+  ...
+# Subtest: EC-01
+ok 2 - EC-01
+  ---
+  duration_ms: 98.429959
+  type: 'test'
+  ...
+# Subtest: EC-02
+ok 3 - EC-02
+  ---
+  duration_ms: 41.850291
+  type: 'test'
+  ...
+# Subtest: EC-03
+ok 4 - EC-03
+  ---
+  duration_ms: 37.481709
+  type: 'test'
+  ...
+# Subtest: EC-04
+ok 5 - EC-04
+  ---
+  duration_ms: 33.495166
+  type: 'test'
+  ...
+# Subtest: EC-05
+ok 6 - EC-05
+  ---
+  duration_ms: 38.325416
+  type: 'test'
+  ...
+# Subtest: EC-06
+ok 7 - EC-06
+  ---
+  duration_ms: 37.104083
+  type: 'test'
+  ...
+# Subtest: EC-07
+ok 8 - EC-07
+  ---
+  duration_ms: 34.660583
+  type: 'test'
+  ...
+# Subtest: EC-08
+ok 9 - EC-08
+  ---
+  duration_ms: 37.638667
+  type: 'test'
+  ...
+# Subtest: EC-09
+ok 10 - EC-09
+  ---
+  duration_ms: 89.852375
+  type: 'test'
+  ...
+# Subtest: EC-10
+ok 11 - EC-10
+  ---
+  duration_ms: 27.100625
+  type: 'test'
+  ...
+# Subtest: EC-11
+ok 12 - EC-11
+  ---
+  duration_ms: 26.341834
+  type: 'test'
+  ...
+# Subtest: EC-12
+ok 13 - EC-12
+  ---
+  duration_ms: 27.000667
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 665.033792
+
+
+docker run -i --rm --init --network none --user "$(id -u):$(id -g)" -e HOME=/tmp --read-only --tmpfs /tmp:rw,mode=1777 --tmpfs /workspace:rw,mode=1777 -v "$PWD/.cursor/tasks/0029-epic-_-engine-circuit/0002-task-_-networks/media/0200/preparation/circuit.js:/preparation/circuit.js:ro" -v "$PWD/.cursor/tasks/0029-epic-_-engine-circuit/0001-task-_-circuit/media/0100/preparation/circuit.test.mjs:/preparation/circuit.test.mjs:ro" -v "$PWD/.cursor/tasks/0029-epic-_-engine-circuit/0002-task-_-networks/media/0100/preparation/networks.test.mjs:/preparation/networks.test.mjs:ro" -v "$PWD/.cursor/tasks/0029-epic-_-engine-circuit/0002-task-_-networks/media/0200/preparation/networks.js:/preparation/networks.js:ro" -w /workspace f-logic-dev:1.56.1 timeout --kill-after=10s 180s sh -ec 'tar -xf - && mkdir -p src/engine test/module/engine && cp /preparation/*.js src/engine/ && cp /preparation/*.mjs test/module/engine/ && sed -i "/assert.equal(success(state.read(.*)), 13);/s/13);/14);/" test/module/engine/networks.test.mjs && exec node --experimental-default-type=module --test test/module/engine/networks.test.mjs' < <(git archive --format=tar 1062f8313db761b94340ba8600f1a8faea94d8d0 src/catalog/profile.js src/catalog/channels.js data/signal-catalog/2.1.24)
+exit 1
+TAP version 13
+# Subtest: EN-00
+ok 1 - EN-00
+  ---
+  duration_ms: 51.156291
+  type: 'test'
+  ...
+# Subtest: EN-01
+ok 2 - EN-01
+  ---
+  duration_ms: 34.820833
+  type: 'test'
+  ...
+# Subtest: EN-02
+ok 3 - EN-02
+  ---
+  duration_ms: 33.2845
+  type: 'test'
+  ...
+# Subtest: EN-03
+not ok 4 - EN-03
+  ---
+  duration_ms: 31.129833
+  type: 'test'
+  location: '/workspace/test/module/engine/networks.test.mjs:141:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    13 !== 14
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 14
+  actual: 13
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/test/module/engine/networks.test.mjs:151:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: EN-04
+ok 5 - EN-04
+  ---
+  duration_ms: 31.058834
+  type: 'test'
+  ...
+# Subtest: EN-05
+ok 6 - EN-05
+  ---
+  duration_ms: 31.855875
+  type: 'test'
+  ...
+# Subtest: EN-06
+ok 7 - EN-06
+  ---
+  duration_ms: 32.805125
+  type: 'test'
+  ...
+# Subtest: EN-07
+ok 8 - EN-07
+  ---
+  duration_ms: 28.637792
+  type: 'test'
+  ...
+# Subtest: EN-08
+ok 9 - EN-08
+  ---
+  duration_ms: 58.52975
+  type: 'test'
+  ...
+# Subtest: EN-09
+ok 10 - EN-09
+  ---
+  duration_ms: 34.971
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 9
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 422.056791
+
+
+docker run -i --rm --init --network none --user "$(id -u):$(id -g)" -e HOME=/tmp --read-only --tmpfs /tmp:rw,mode=1777 --tmpfs /workspace:rw,mode=1777 -v "$PWD/.cursor/tasks/0029-epic-_-engine-circuit/0002-task-_-networks/media/0200/preparation/circuit.js:/preparation/circuit.js:ro" -v "$PWD/.cursor/tasks/0029-epic-_-engine-circuit/0001-task-_-circuit/media/0100/preparation/circuit.test.mjs:/preparation/circuit.test.mjs:ro" -v "$PWD/.cursor/tasks/0029-epic-_-engine-circuit/0002-task-_-networks/media/0100/preparation/networks.test.mjs:/preparation/networks.test.mjs:ro" -v "$PWD/.cursor/tasks/0029-epic-_-engine-circuit/0002-task-_-networks/media/0200/preparation/networks.js:/preparation/networks.js:ro" -w /workspace f-logic-dev:1.56.1 timeout --kill-after=10s 180s sh -ec 'tar -xf - && mkdir -p src/engine test/module/engine && cp /preparation/*.js src/engine/ && cp /preparation/*.mjs test/module/engine/ && exec node --experimental-default-type=module --input-type=module --eval "$1"' verify 'import assert from "node:assert/strict"
+import {readFile} from "node:fs/promises"
+import {openProfile} from "./src/catalog/profile.js"
+import {channels} from "./src/catalog/channels.js"
+import {prepareCircuit} from "./src/engine/circuit.js"
+import {initialize} from "./src/engine/networks.js"
+assert.equal(initialize({}).error.code,"invalid-input")
+for (const profile of ["base","space-age"]){
+ const c=await openProfile(profile,async f=>JSON.parse(await readFile(f,"utf8")))
+ const facts=channels(c.value).getEngineData().value
+ const {type,name}=facts.signals[0], first={type,name,quality:"normal"}
+ const definition={schemeId:"bb34e36a-19bc-49c9-b57f-22f873fe804c",profile,version:facts.version,networks:[{id:"n1",color:"red"}],devices:[{id:"src",type:"constant",input:[],output:["n1"],enabled:true,signals:[{signal:first,constant:-123}]}]}
+ const circuit=prepareCircuit(definition,facts)
+ assert.equal(circuit.ok,true)
+ const {read,getContributions}=initialize(circuit.value).value
+ assert.equal(read("n1",first).value,-123)
+ assert.deepEqual(getContributions("n1",first).value,[{deviceId:"src",value:-123}])
+ assert.equal(read("n1",{...first,name:"unknown-in-catalog-29"}).error.code,"unknown-id")
+ const rare=read("n1",{...first,quality:"rare"})
+ if(profile==="base")assert.equal(rare.error.code,"unsupported-quality")
+ else assert.equal(rare.value,0)
+ console.log("PASS",profile,first,"-123")
+}
+console.log("PASS invalid circuit, unknown pair and quality")' < <(git archive --format=tar 1062f8313db761b94340ba8600f1a8faea94d8d0 src/catalog/profile.js src/catalog/channels.js data/signal-catalog/2.1.24)
+exit 0
+PASS base { type: 'item', name: 'wooden-chest', quality: 'normal' } -123
+PASS space-age { type: 'entity', name: 'entity-ghost', quality: 'normal' } -123
+PASS invalid circuit, unknown pair and quality

@@ -1,3 +1,4 @@
+const circuitData = new WeakMap();
 const DATA_VERSION = "2.1.24";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SIGNAL_TYPES = ["item", "fluid", "recipe", "entity", "virtual", "space-location", "asteroid-chunk", "quality"];
@@ -125,7 +126,7 @@ function indexFacts(facts) {
     for (const locale of Object.keys(grade.labels)) {
       if (!isId(grade.labels[locale])) reject(path + "/labels/" + locale);
     }
-    qualities.set(grade.name, frozenCopy(grade));
+    qualities.set(grade.name, Object.freeze({ index: i, grade: frozenCopy(grade) }));
   }
   if (qualities.size !== expected.length) reject("/qualities");
 
@@ -145,7 +146,7 @@ function indexFacts(facts) {
     if (Object.hasOwn(signal, "weight") && (!Number.isFinite(signal.weight) || signal.weight <= 0)) {
       reject(path + "/weight");
     }
-    signals.set(id, frozenCopy(signal));
+    signals.set(id, Object.freeze({ index: i, signal: frozenCopy(signal) }));
   }
   return Object.freeze({ profile: facts.profile, version: facts.version, signals, qualities });
 }
@@ -154,8 +155,12 @@ function checkChannel(channel, path, facts) {
   fields(channel, path, ["type", "name", "quality"]);
   checkSignal(channel, path);
   if (!isId(channel.quality)) reject(path + "/quality");
-  if (!facts.signals.has(signalId(channel))) reject(path, "unknown-id");
-  if (!facts.qualities.has(channel.quality)) reject(path + "/quality", "unsupported-quality");
+  const signal = facts.signals.get(signalId(channel));
+  if (!signal) reject(path, "unknown-id");
+  const quality = facts.qualities.get(channel.quality);
+  if (!quality) reject(path + "/quality", "unsupported-quality");
+  // Внутри Circuit номер качества — индекс в Facts, а не игровой level.
+  return signal.index * facts.qualities.size + quality.index;
 }
 
 function validateConstant(device, path, facts) {
@@ -186,12 +191,13 @@ function validateOperand(operand, path, facts, expected) {
     previous = index;
   }
   if (operand.signal === "each") reject(path + "/signal", "unsupported-case");
-  checkChannel(operand.signal, path + "/signal", facts);
+  const key = checkChannel(operand.signal, path + "/signal", facts);
   if (expected !== "signal") reject(path, "unsupported-case");
+  return key;
 }
 
 function validateArithmetic(device, path, facts, form) {
-  validateOperand(device.leftOperand, path + "/leftOperand", facts, form.leftOperand);
+  const inputKey = validateOperand(device.leftOperand, path + "/leftOperand", facts, form.leftOperand);
   validateOperand(device.rightOperand, path + "/rightOperand", facts, form.rightOperand);
   if (device.outputSignal === "each") reject(path + "/outputSignal", "unsupported-case");
   checkChannel(device.outputSignal, path + "/outputSignal", facts);
@@ -199,6 +205,7 @@ function validateArithmetic(device, path, facts, form) {
     const future = ["SUB", "DIV", "MOD", "POW", "SHL", "SHR", "AND", "OR", "XOR"];
     reject(path + "/operation", future.includes(device.operation) ? "unsupported-case" : "invalid-input");
   }
+  return inputKey;
 }
 
 function checkPort(port, path, networks) {
@@ -231,12 +238,12 @@ function checkDevice(device, path, facts, networks) {
   if (!isId(device.id)) reject(path + "/id");
   checkPort(device.input, path + "/input", networks);
   checkPort(device.output, path + "/output", networks);
-  form.validate(device, path, facts, form);
+  return form.validate(device, path, facts, form);
 }
 
 // Физические связи и подписки на каналы различаются. Устройство с пустой
 // маской остаётся в списке подключений, но не зависит от входных сигналов.
-function connect(device, networks, connections, dependencies) {
+function connect(device, inputKey, networks, connections, dependencies) {
   for (const networkId of new Set([...device.input, ...device.output])) {
     const directions = [];
     if (device.input.includes(networkId)) directions.push("in");
@@ -247,13 +254,12 @@ function connect(device, networks, connections, dependencies) {
   }
 
   if (device.type !== "arithmetic") return;
-  const { signal, source } = device.leftOperand;
-  const key = `${signal.quality}/${signalId(signal)}`;
+  const { source } = device.leftOperand;
   for (const id of device.input) {
     if (!source.includes(networks.get(id).color)) continue;
     const channels = dependencies.get(id);
-    if (!channels.has(key)) channels.set(key, []);
-    channels.get(key).push(device);
+    if (!channels.has(inputKey)) channels.set(inputKey, []);
+    channels.get(inputKey).push(device);
   }
 }
 
@@ -291,11 +297,11 @@ function buildPlan(definition, facts) {
   }
   for (const [i, device] of definition.devices.entries()) {
     const path = `/devices/${i}`;
-    checkDevice(device, path, facts, networks);
+    const inputKey = checkDevice(device, path, facts, networks);
     if (devices.has(device.id)) reject(path + "/id", "duplicate-id");
     const copy = frozenCopy(device);
     devices.set(copy.id, copy);
-    connect(copy, networks, connections, dependencies);
+    connect(copy, inputKey, networks, connections, dependencies);
   }
   for (const [i, network] of definition.networks.entries()) {
     const rows = connections.get(network.id);
@@ -324,18 +330,34 @@ function page(list, offset, limit) {
   return ok(Object.freeze(list.slice(offset, offset + limit)));
 }
 
-export function prepareCircuit(definition, facts) {
+function resultOf(action) {
   try {
+    return ok(action());
+  } catch (error) {
+    if (error instanceof InvalidCircuit) return fault(error.path, error.message);
+    throw error;
+  }
+}
+
+/** @internal Доступ к проверенным устройствам и каналам без выдачи изменяемых индексов. */
+export function getCircuitData(circuit) {
+  return circuitData.get(circuit);
+}
+
+export function prepareCircuit(definition, facts) {
+  return resultOf(() => {
     const plan = buildPlan(definition, indexFacts(facts));
-    return ok(Object.freeze({
+    const circuit = Object.freeze({
       getNetwork: (id) => lookup(plan.networks, id, "/id"),
       getCombinator: (id) => lookup(plan.devices, id, "/id"),
       getNetworks: (offset, limit) => page(plan.networkList, offset, limit),
       getCombinators: (offset, limit) => page(plan.deviceList, offset, limit),
       getConnections: (networkId) => lookup(plan.connections, networkId, "/networkId"),
+    });
+    circuitData.set(circuit, Object.freeze({
+      devices: plan.deviceList,
+      resolveChannel: (channel) => resultOf(() => checkChannel(channel, "/channel", plan.facts)),
     }));
-  } catch (error) {
-    if (error instanceof InvalidCircuit) return fault(error.path, error.message);
-    throw error;
-  }
+    return circuit;
+  });
 }

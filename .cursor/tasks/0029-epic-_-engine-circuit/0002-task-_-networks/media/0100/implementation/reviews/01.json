@@ -1,0 +1,18 @@
+{
+  "id": "0029/0002/0100",
+  "stage": "implementation",
+  "revision": "07b806fbaf0634660368f6b1ecc8f4342feb89f946ebd7b5ace65b81dbd05515",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Независимое ревью IMPLEMENTATION шага 0029/0002/0100 на порученной revision 07b806fbaf0634660368f6b1ecc8f4342feb89f946ebd7b5ace65b81dbd05515 и greenSha256 d6a79a2108098e13891f3bcdfa50c18a425ae98cfbf1dd7216ce74b73e51f5c2. Обе величины сверены командой python3 -B .cursor/scripts/workflow.py context 0029/0002/0100 и совпадают с поручением; reviews.implementation пуст. Шаг STANDARD, checks только test-controls. Проверены 0100-tests.md, текущий test/module/engine/networks.test.mjs, EXPECTED_CLEANED_SUITE, green.json, control-report.md, control-test-controls.log, before-code.log и sensitivity.log. GREEN шага — контроль входов, а не исполнение будущих кейсов на коде: media/0100/implementation/green.json содержит id 0029/0002/0100, revision 07b806fbaf0634660368f6b1ecc8f4342feb89f946ebd7b5ace65b81dbd05515, единственный результат test-controls с exit 0, tests 1, passed 1, failed 0, skipped 0, cancelled 0, log control-test-controls.log, sha256 c01c5b9100bda54fe803af14d57c7720a6a284fb33c0966a40e4a285b501bb97. Журнал фиксирует штатную команду ./dev/f-logic --timeout 180 test:select --file test/module/engine/networks.test.mjs --name EN-00, лимит 180 с, затем до 10 с на остановку, EN-00, tests 1, pass 1, fail 0, skipped 0, cancelled 0, exit 0. EN-00 открывает base через Catalog.open и getEngineData, собирает цепочку и пустой Constant через prepareCircuit, сверяет input=[], output=[n1], signals src и связи n1, networks.js не импортирует. RED продукта приложен отдельно в before-code.log: ./dev/f-logic --timeout 180 test:select --file test/module/engine/networks.test.mjs, tests 10, pass 1, fail 9, skipped 0, EN-00 проходит, EN-01–EN-09 падают с ERR_MODULE_NOT_FOUND для src/engine/networks.js; строки падений совпадают с текущим файлом. Это отсутствие публичного входа до реализации, не пустой запуск и не ошибка раннера. sensitivity.log показывает ожидаемые отказы: RUN-F4 при возврате прежнего списка без нового пути и EN-00 при подмене ожидания constant 10→11; после контроля хостовые тест и список сохраняют правильные ожидания, git diff списка добавляет только test/module/engine/networks.test.mjs. В src нет networks.js, продуктовые файлы Catalog и circuit.js на месте, git diff -- src пуст. Фактическая выборка test-controls — один тест EN-00, как требует 0100-tests.md. Контроль шага 0100 подтверждён; проверка конкретных выходов C1–C3 на initialize относится к 0200 и в этом поручении не закрывается. Подготовка media/0100/preparation не заменяет эту приёмку итоговой версии.",
+  "optional": [
+    "Отметки критериев 0100 остаются открытыми до подтверждения кейсов на коде, как указано в поручении.",
+    "Прямой docker run в sensitivity.log изолирует tmpfs-копии; штатный GREEN test-controls снят через ./dev/f-logic.",
+    "workflow.py check 0029/0002/0100 сейчас отказывает из-за невыполненных отметок критериев; это согласуется с поручением закрывать шаг после подтверждения кейсов на коде."
+  ],
+  "executor": "/root/circuit_executor",
+  "greenSha256": "d6a79a2108098e13891f3bcdfa50c18a425ae98cfbf1dd7216ce74b73e51f5c2",
+  "reviewer": "38fae91a-7f5c-41c3-ae3c-2964aaf1d445",
+  "model": "grok-4.7-high"
+}

@@ -1,0 +1,18 @@
+{
+  "id": "0029/0002",
+  "stage": "implementation",
+  "revision": "4d97e90be9784191344b773f2be68e67844af21ff6553f3ee11fd706549a865f",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Совмещённое независимое IMPLEMENTATION-ревью задачи 0029/0002 на порученной revision 4d97e90be9784191344b773f2be68e67844af21ff6553f3ee11fd706549a865f и greenSha256 a054058cae57f79ee7f4630d185d92bfeb6e6d039757526d84d364b7f49202c1. Режим STRICT: официальный TESTS PASS до реализации есть в media/0000/tests/reviews/01.json на testsRevision 049d5dcd06ab782e90e50bcf24fb5bf7810a4c3e81e0684070f13f0263edcd0b; testsRevision по поручению прежняя, набор EN-00…EN-09 с тех пор не менялся. Вместе оценены контроль 0100 на обновлённых исходниках и реализация 0200. Предшественник 0029/0001 status done; эпик 0028 status done; Catalog.open принят, текущие тесты сетей и circuit.test.mjs получают Facts через Catalog.open и getEngineData. Материалы media/*/preparation исторические. Проверены AGENTS.md, review.md, 0000-engine-circuit.md, 0000-networks.md, 0100-tests.md, 0200-networks.md, ENG-007, ENG-009, circuit.md, simulation.md, factorio/networks.md. Контракт: синхронный initialize(circuit) → Result в src/engine/networks.js; на успехе доступны read, getSignals, getContributions и getDeviceState; вход проходит 0001; вычисляется только граница 0; данные подготовки принадлежат Circuit, выходы и вклады — прогону. Текущий src/engine/networks.js реализует этот путь, складывает вклады Constant по сетям, отделяет пустую таблицу от взаимно компенсирующих источников и не вводит второй алгоритм тиков. Регрессия EC-00–EC-12 на изменённом circuit.js прошла. GREEN media/0000/implementation/green.json: id 0029/0002, та же revision, checks cases/regression/architecture/registry, все exit 0. Журналы media/0000/implementation/integrated-cases.log, integrated-regression.log, integrated-architecture.log и integrated-registry.log совпадают по тексту и sha256 с журналами шага 0200: cases 10/10 sha256 52420a91084264ef716615e1a4a2f680fc3f36bd5c8fdbc1ef169b40b770de37; regression 44/44 sha256 db06cc76df863adcd5d5ceea8542d12154dfc6bfc591905c7d7da25616e931ef; architecture 10/10 sha256 5062efc013b0aae145214deecefec6ff47adb2afaf59e12bd068a5a3feeec945; registry 1/1 sha256 2c6a1620ea1ff651b9fe2992ad5e49a2f76f5d12fc04f994a418a0a505f0a579. Команды соответствуют 0100-tests.md: полный networks.test.mjs, четыре файла регрессии, полный architecture.test.mjs, RUN-F4. Отчёт integrated-report.md указывает ту же revision. Критерии C1–C3 корня по EN-01–EN-09 и итоговой выборке на этой версии подтверждены.",
+  "optional": [
+    "Один и тот же фактический прогон предъявлен для совпадающих выборок задачи и шага 0200.",
+    "Полный test:full оставлен до 0004.",
+    "Расширение circuit.js внутренним getCircuitData сохраняет публичные запросы 0001; сверка версии закрытой 0001 отнесена эпиком к 0004."
+  ],
+  "executor": "/root/circuit_executor",
+  "greenSha256": "a054058cae57f79ee7f4630d185d92bfeb6e6d039757526d84d364b7f49202c1",
+  "reviewer": "4e10fbba-5be0-44db-87eb-b347901f193d",
+  "model": "grok-4.7-high"
+}
