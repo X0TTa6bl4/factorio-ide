@@ -1,0 +1,367 @@
+// WRK-005. У запроса и его решения один Header назначения.
+const headerKeys = [
+  "projectId", "sessionId", "protocol", "epoch", "requestId", "seq", "lane", "generation", "op",
+];
+const uuid = (text) => typeof text === "string" &&
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(text);
+const id = (text) => typeof text === "string" && text.length > 0;
+const nat = (value) => Number.isSafeInteger(value) && value >= 0;
+const fault = (code) => ({ ok: false, error: { code, retryable: false } });
+
+function record(value) {
+  if (!value || typeof value !== "object") return false;
+  const proto = Object.getPrototypeOf(value);
+  return (proto === Object.prototype || proto === null) &&
+    Reflect.ownKeys(value).every((key) => {
+      const item = Object.getOwnPropertyDescriptor(value, key);
+      return typeof key === "string" && item.enumerable && Object.hasOwn(item, "value");
+    });
+}
+
+function shape(value, required, optional = []) {
+  return record(value) && required.every((key) => Object.hasOwn(value, key)) &&
+    Object.keys(value).every((key) => required.includes(key) || optional.includes(key));
+}
+
+function getHeader(packet) {
+  if (!record(packet) || !headerKeys.every((key) => Object.hasOwn(packet, key)) ||
+      packet.protocol !== 1 || !uuid(packet.projectId) || !uuid(packet.sessionId) ||
+      !uuid(packet.epoch) || !uuid(packet.requestId) || !id(packet.lane) || !id(packet.op) ||
+      !nat(packet.generation) || !nat(packet.seq) || !packet.seq) return null;
+  return Object.fromEntries(headerKeys.map((key) => [key, packet[key]]));
+}
+
+function sameHeader(left, right) {
+  return headerKeys.every((key) => left[key] === right[key]);
+}
+
+// Поле op встречается и в предметных данных. Сверяем его только внутри Header.
+function data(value, header, buffers, ancestors = new Set()) {
+  if (value === null || typeof value === "string" || typeof value === "boolean") return true;
+  if (typeof value !== "object") return Number.isFinite(value);
+  if (buffers && value instanceof ArrayBuffer) {
+    if (value.detached) return false;
+    buffers.add(value);
+    return true;
+  }
+  if (ancestors.has(value)) return false;
+  const array = Array.isArray(value);
+  if (!array && !record(value)) return false;
+  if (array && (Object.keys(value).length !== value.length ||
+      Reflect.ownKeys(value).length !== value.length + 1)) return false;
+  if (header && !array) {
+    for (const key of headerKeys) {
+      if (key === "op" && !Object.hasOwn(value, "requestId")) continue;
+      if (Object.hasOwn(value, key) && value[key] !== header[key]) return false;
+    }
+  }
+  ancestors.add(value);
+  const valid = Object.keys(value).every((key, index) =>
+    (!array || (key === String(index) && Object.hasOwn(Object.getOwnPropertyDescriptor(value, key), "value"))) &&
+    data(value[key], header, buffers, ancestors));
+  ancestors.delete(value);
+  return valid;
+}
+
+function sameData(a, b) {
+  if (a === b) return true;
+  if (!a || !b || typeof a !== "object" || typeof b !== "object") return false;
+  if (a instanceof ArrayBuffer || b instanceof ArrayBuffer) {
+    if (!(a instanceof ArrayBuffer && b instanceof ArrayBuffer) || a.byteLength !== b.byteLength) return false;
+    const other = new Uint8Array(b);
+    return new Uint8Array(a).every((byte, index) => byte === other[index]);
+  }
+  const keys = Object.keys(a);
+  return Array.isArray(a) === Array.isArray(b) && keys.length === Object.keys(b).length &&
+    keys.every((key) => Object.hasOwn(b, key) && sameData(a[key], b[key]));
+}
+
+function source(value) {
+  return shape(value, ["sectionId", "kind", "documentRevision", "from", "to"]) &&
+    id(value.sectionId) && ["configuration", "events"].includes(value.kind) &&
+    nat(value.documentRevision) && nat(value.from) && nat(value.to) && value.from <= value.to;
+}
+
+function validResult(result, header, buffers) {
+  if (!record(result)) return false;
+  if (result.ok === true) return shape(result, ["ok", "value"]) && data(result.value, header, buffers);
+  if (result.ok !== false || !shape(result, ["ok", "error"])) return false;
+  const { error } = result;
+  return shape(error, ["code", "retryable"], ["path", "source", "deviceId", "tick", "detail"]) &&
+    id(error.code) && typeof error.retryable === "boolean" &&
+    (!Object.hasOwn(error, "path") || typeof error.path === "string") &&
+    (!Object.hasOwn(error, "detail") || typeof error.detail === "string") &&
+    (!Object.hasOwn(error, "deviceId") || id(error.deviceId)) &&
+    (!Object.hasOwn(error, "tick") || nat(error.tick)) &&
+    (!Object.hasOwn(error, "source") || source(error.source));
+}
+
+const usedPorts = new WeakSet();
+
+export async function bootstrap(port, envelope) {
+  if (usedPorts.has(port) || !record(envelope)) return fault("invalid-input");
+  if (Object.hasOwn(envelope, "protocol") && envelope.protocol !== 1) return fault("unsupported-version");
+  if (!shape(envelope, ["protocol", "requestId", "op", "payload"]) || !uuid(envelope.requestId) ||
+      !["open", "create", "decode"].includes(envelope.op) || !data(envelope.payload)) {
+    return fault("invalid-input");
+  }
+  usedPorts.add(port);
+  const { requestId } = envelope;
+  return new Promise((resolve) => {
+    function finish(result) {
+      port.removeEventListener("message", receive);
+      port.removeEventListener("messageerror", lost);
+      port.removeEventListener("close", lost);
+      port.close();
+      resolve(result);
+    }
+    const lost = () => finish(fault("worker-lost"));
+    function receive(event) {
+      const packet = event.data;
+      if (packet?.requestId !== requestId) return;
+      if (!shape(packet, ["protocol", "requestId", "result"]) || event.ports.length) {
+        return finish(fault("invalid-input"));
+      }
+      if (packet.protocol !== 1) return finish(fault("unsupported-version"));
+      finish(validResult(packet.result) ? packet.result : fault("invalid-input"));
+    }
+    port.addEventListener("message", receive);
+    port.addEventListener("messageerror", lost);
+    port.addEventListener("close", lost);
+    port.start();
+    try {
+      port.postMessage(envelope);
+    } catch {
+      lost();
+    }
+  });
+}
+
+function inspectRequest(packet, header, operations) {
+  if (!shape(packet, [...headerKeys, "kind", "payload"], ["operationId"]) ||
+      packet.kind !== "request" || !Object.hasOwn(operations, header.op)) return null;
+  const operation = operations[header.op];
+  if (!["change", "read"].includes(operation?.type)) return null;
+  const change = operation.type === "change";
+  if ((change || Object.hasOwn(packet, "operationId")) && !uuid(packet.operationId)) return null;
+  const buffers = operation.binary === true ? new Set() : null;
+  try {
+    if (!data(packet.payload, header, buffers) || !operation.validate(packet.payload)) return null;
+  } catch {
+    return null;
+  }
+  return { operation, change, transfer: buffers ? [...buffers] : [] };
+}
+
+function sender(port, operations, matches, apply) {
+  const pending = new Map();
+  let writing;
+  let confirmed;
+  let lost = false;
+
+  function disconnect() {
+    lost = true;
+    for (const item of pending.values()) {
+      item.resolve(fault(item === writing ? "outcome-unknown" : "worker-lost"));
+    }
+    pending.clear();
+    writing = confirmed = undefined;
+  }
+
+  async function request(packet) {
+    if (lost) return fault("worker-lost");
+    if (record(packet) && Object.hasOwn(packet, "protocol") && packet.protocol !== 1) {
+      return fault("unsupported-version");
+    }
+    const header = getHeader(packet);
+    if (!header) return fault("invalid-input");
+    if (!matches(header)) return fault("stale");
+    const spec = inspectRequest(packet, header, operations);
+    if (!spec || typeof apply !== "function") return fault("invalid-input");
+
+    const active = pending.get(header.requestId);
+    if (active) return sameData(packet, active.input) ? active.promise : fault("invalid-input");
+    if (spec.change && writing) {
+      return fault(writing.input.operationId === packet.operationId ? "invalid-input" : "busy");
+    }
+
+    const { promise, resolve } = Promise.withResolvers();
+    let input;
+    try {
+      input = structuredClone(packet);
+    } catch {
+      return fault("invalid-input");
+    }
+    const item = { header, promise, resolve, input, applying: false };
+    pending.set(header.requestId, item);
+    if (spec.change) writing = item;
+    try {
+      port.postMessage(packet, spec.transfer);
+    } catch {
+      disconnect();
+    }
+    return promise;
+  }
+
+  async function accept(header, result) {
+    const item = pending.get(header.requestId);
+    const match = item ?? confirmed;
+    if (!match || match.applying || !sameHeader(match.header, header)) return;
+    const buffers = operations[header.op].binary === true ? new Set() : null;
+    if (!validResult(result, header, buffers)) return;
+    if (!item) {
+      if (sameData(confirmed.result, result)) {
+        port.postMessage({ ...header, kind: "ack" });
+      }
+      return;
+    }
+    item.applying = true;
+    try {
+      const decision = item === writing ? structuredClone(result) : null;
+      await apply(result, { ...header });
+      if (lost) return;
+      if (item === writing) {
+        confirmed = { header, result: decision };
+        writing = undefined;
+      }
+      port.postMessage({ ...header, kind: "ack" });
+      pending.delete(header.requestId);
+      item.resolve(result);
+    } catch {
+      disconnect();
+    }
+  }
+
+  function cancel(lane, generation) {
+    for (const item of pending.values()) {
+      const { header } = item;
+      if (header.lane === lane && header.generation === generation && item !== writing &&
+          !item.applying && !item.cancelled) {
+        item.cancelled = true;
+        port.postMessage({ ...header, kind: "cancel" });
+      }
+    }
+  }
+  return { request, accept, cancel, disconnect };
+}
+
+function receiver(port, operations, matches) {
+  const lanes = new Map();
+  const running = new Map();
+  let change;
+  let gap = false;
+  let lost = false;
+
+  function reply(header, result, transfer = []) {
+    if (!lost) port.postMessage({ ...header, kind: "reply", result }, transfer);
+  }
+
+  async function receive(packet, header, hasPorts) {
+    const reject = (code) => reply(header, fault(code));
+    if (!matches(header)) return reject("stale");
+    const spec = !hasPorts && inspectRequest(packet, header, operations);
+    if (!spec || typeof spec.operation.handle !== "function") return reject("invalid-input");
+
+    const active = running.get(header.requestId);
+    if (active) {
+      if (!sameData(active.input, packet)) return reject("invalid-input");
+      if (active.result) reply(header, active.result);
+      return;
+    }
+    if (spec.change && change) {
+      return reject(packet.operationId === change.input.operationId ? "invalid-input" : "busy");
+    }
+    if (spec.change && gap) return reject("gap");
+
+    const previous = lanes.get(header.lane);
+    const last = previous?.seq ?? 0;
+    if (header.seq <= last) return reject("stale");
+    const distance = header.seq - last;
+    if (distance > 1 && (spec.change || !previous || header.generation - previous.generation < distance)) {
+      if (spec.change) gap = true;
+      return reject("gap");
+    }
+
+    const controller = new AbortController();
+    const item = { header, controller, input: structuredClone(packet) };
+    if (spec.change) change = item;
+    lanes.set(header.lane, header);
+    running.set(header.requestId, item);
+
+    const buffers = spec.operation.binary === true ? new Set() : null;
+    let result;
+    try {
+      result = await spec.operation.handle(packet.payload, {
+        signal: controller.signal, header: { ...header }, operationId: packet.operationId,
+      });
+      if (!validResult(result, header, buffers)) {
+        result = fault("invalid-input");
+        buffers?.clear();
+      }
+    } catch {
+      result = fault(spec.change ? "outcome-unknown" : "worker-lost");
+    }
+    if (lost) return;
+    if (spec.change) item.result = structuredClone(result);
+    else running.delete(header.requestId);
+    reply(header, result, buffers ? [...buffers] : []);
+  }
+
+  function control(header, kind) {
+    const item = running.get(header.requestId);
+    if (!item || !sameHeader(item.header, header)) return;
+    if (kind === "cancel" && item !== change) item.controller.abort();
+    if (kind === "ack" && item === change && item.result) {
+      running.delete(header.requestId);
+      change = undefined;
+    }
+  }
+
+  function disconnect() {
+    lost = true;
+    for (const item of running.values()) {
+      if (item !== change) item.controller.abort();
+    }
+    running.clear();
+    lanes.clear();
+    change = undefined;
+  }
+  return { receive, control, disconnect };
+}
+
+export function createChannel({ port, scope, epoch, operations, apply }) {
+  const { projectId, sessionId } = scope;
+  const matches = (header) => header.epoch === epoch && header.projectId === projectId &&
+    header.sessionId === sessionId;
+  const outgoing = sender(port, operations, matches, apply);
+  const incoming = receiver(port, operations, matches);
+
+  function message(event) {
+    const packet = event.data;
+    const header = getHeader(packet);
+    if (!header) return;
+    if (packet.kind === "request") {
+      incoming.receive(packet, header, event.ports.length > 0);
+    } else if (event.ports.length === 0 && matches(header)) {
+      if (packet.kind === "reply" && shape(packet, [...headerKeys, "kind", "result"])) {
+        outgoing.accept(header, packet.result);
+      } else if ((packet.kind === "ack" || packet.kind === "cancel") &&
+          shape(packet, [...headerKeys, "kind"])) {
+        incoming.control(header, packet.kind);
+      }
+    }
+  }
+
+  function disconnect() {
+    port.removeEventListener("message", message);
+    port.removeEventListener("messageerror", disconnect);
+    port.removeEventListener("close", disconnect);
+    incoming.disconnect();
+    outgoing.disconnect();
+  }
+  port.addEventListener("message", message);
+  port.addEventListener("messageerror", disconnect);
+  port.addEventListener("close", disconnect);
+  port.start();
+  return { request: outgoing.request, cancel: outgoing.cancel };
+}

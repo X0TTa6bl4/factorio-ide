@@ -1,0 +1,45 @@
+При первом сохранении для Git сняты завершающие пробелы в строках вывода Node. Число изменённых строк — 0.
+$ docker run --rm --init --network none --label f-logic.run=0031-0001-0300-prep-03 -i --user "$(id -u):$(id -g)" -e HOME=/tmp -e npm_config_cache=/tmp/npm-cache -e F_LOGIC_DEV_PACKAGE=/opt/f-logic-dev/package.json --tmpfs /workspace:rw,exec,nosuid,mode=1777,size=512m -v "$PWD/.cursor/tasks/0031-epic-_-workers/0001-task-_-protocol/media/0100/preparation/test:/preparation/test:ro" -v "$PWD/.cursor/tasks/0031-epic-_-workers/0001-task-_-protocol/media/0200/preparation/src:/preparation/src:ro" -v "$PWD/.cursor/tasks/0031-epic-_-workers/0001-task-_-protocol/media/0300/preparation/dev:/preparation/dev:ro" -w /workspace f-logic-dev:1.56.1 timeout --verbose --kill-after=10s 615s sh -ec 'tar -xf -
+cp -R /preparation/test/. /workspace/test/
+cp -R /preparation/src/. /workspace/src/
+cp -R /preparation/dev/. /workspace/dev/
+echo "b017ead46614b399554c6a76bccea8b74f4ec20e, node $(node --version), host $(hostname)"
+sha256sum test/contract/workers/protocol.test.mjs test/unit/architecture.test.mjs test/fixtures/runner-acceptance/expected-cleaned-suite.mjs src/workers/index.js src/workers/protocol.js dev/architecture-import-boundaries.mjs
+date -u
+
+exec timeout --verbose --kill-after=10s 600s node dev/commands.mjs test:select --file test/integration/runner-acceptance.test.mjs --name "RUN-F4 — полный набор без фикстур" 2>&1' < <(git archive b017ead src dev test index.html ui/index.html ui/tests/check.mjs)
+b017ead46614b399554c6a76bccea8b74f4ec20e, node v22.20.0, host bb4369da9d74
+d981e72c5dad4dd495d233d3fb371a4fcf2d61a4abcf50ee5bd71aa72664e217  test/contract/workers/protocol.test.mjs
+86975a82d539654758555cac4f6ffac29a8cac14cbabcf56a02a4332eae1de65  test/unit/architecture.test.mjs
+096757bde357b499ae2e554b4af2f2961c8ae80a4aec0abd12f1fdb444c6e3b8  test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+daeb1492e1d00fbf968d78647089927a98df9cf5c97683e21672e7fe5f3919c0  src/workers/index.js
+06016780b1aa4c92f87aef8cf97ce91cfaa2d7d235dca59371b3dfa4be351342  src/workers/protocol.js
+4ae10f16161d95a1d0f18ac1f0f8f1fbb9762cd5d77d6d0945df198378f2c912  dev/architecture-import-boundaries.mjs
+Sat Dec 26 18:56:09 UTC 2026
+RUN-F4 child journal
+test/unit/architecture.test.mjs	продуктовый архитектурный граф отсутствует — NOT_APPLICABLE	pass
+test/unit/architecture.test.mjs	ARC-01.02 — Widget→Workspace, транзитивный реэкспорт, запрещённый и разрешённый import()	pass
+test/unit/architecture.test.mjs	TC-07 — продуктовый граф без политики V2 даёт FAIL	pass
+test/unit/architecture.test.mjs	TC-08 — снятый режим pilot даёт отказ без чтения удалённых страниц	pass
+test/unit/architecture.test.mjs	TC-09 — overlayFiles обнаруживает запрещённую зависимость в корректном образце	pass
+test/unit/architecture.test.mjs	ARC-01.03 — цикл импортов на изолированном образце	pass
+test/unit/architecture.test.mjs	CA-01	pass
+test/unit/architecture.test.mjs	CA-02	pass
+test/unit/architecture.test.mjs	CA-03	pass
+test/unit/architecture.test.mjs	CA-04	pass
+test/unit/architecture.test.mjs	WA-01	pass
+test/unit/smoke.test.mjs	smoke-модуль возвращает маркер	pass
+test/unit/smoke.test.mjs	статические страницы не требуют Node, Playwright и прикладного сервера	pass
+ℹ tests 13
+ℹ pass 13
+ℹ fail 0
+✔ RUN-F4 — полный набор без фикстур (158.467208ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 204.39125
+docker exit=0

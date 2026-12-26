@@ -1,0 +1,20 @@
+{
+  "id": "0031/0001/0100",
+  "stage": "tests",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Предварительное TESTS-ревью 0031/0001/0100 на изолированной копии поверх b017ead46614b399554c6a76bccea8b74f4ec20e. Проверены постановки 0031/0000, 0001/0000, 0100, Q22 и Q25, WRK-005–008, ARCH-006/008/009, файлы media/0100/preparation и журналы 01-tests.log и 02-registry.log. Общие src и test не менялись: src/workers нет, bootstrap и createChannel в продукте отсутствуют. WP-00 прошёл, наблюдатель MessageChannel отличает исходный пакет от копии без epoch и без последнего байта. WP-01–12 остановились на отсутствии входа после синтетического контрпримера; номера строк в логе совпадают с protocol.test.mjs. Кейсы покрывают bootstrap open/create/decode, закрытые DTO, Ack после apply, локальный отказ и сырую доставку, gap/stale/busy, повтор без второго commit, повреждённые Reply/Cancel/Ack, transfer и полный Fault. Таблица operations с type/validate/handle/binary и apply(result, header) соответствует Q22; ответ на принятый Header и молчание при непригодном Header, неизвестном kind и битых ответах соответствует Q25. WA-01 добавлен в architecture.test.mjs; положительная база временного дерева падает, потому что политика знает только src/catalog и src/engine — это ожидаемый отказ до 0300. RUN-F4 в первом журнале сорвался без ui/tests/check.mjs; повтор во 02-registry.log дошёл до малого прогона и упал на WA-01, при этом независимый перечень уже содержит test/contract/workers/protocol.test.mjs, контроль пропуска пути дал 27/27. GREEN нового поведения, правка WA и закрытие шага сейчас не требуются. Некритично: в WP-11 порт, SharedArrayBuffer и функция кладутся в text append, поэтому invalid-input может дать одна validate без правила connect; нет запроса с op вне таблицы, поэтому захардкоженные append/read/bytes тоже могут пройти; extra-поле конверта в WP-04 ждёт Fault при принятом Header по 0000, это согласовано с Q25 только если Header считается допустимым по своим полям. После появления входа эти места стоит перепроверить на ложный GREEN, сейчас обязательных нарушений шага нет.",
+  "executor": "/root/workers_executor",
+  "reviewer": "731898d6-226b-4fb0-9313-810e0393ccd6",
+  "model": "grok-4.7-high",
+  "scope": "Изолированная подготовка до архитектурного допуска 0030",
+  "base": "b017ead",
+  "inputs": [
+    "904068c901dfa73fb85e55834a9b5f22c376feec2c6fdbdf3ff87ca99a8e48e9  logs/01-tests.log",
+    "6cb8c3b9833836f11580696bde31b36f6fea686038c6dd6cb6e4c6a2034401af  logs/02-registry.log",
+    "d981e72c5dad4dd495d233d3fb371a4fcf2d61a4abcf50ee5bd71aa72664e217  test/contract/workers/protocol.test.mjs",
+    "096757bde357b499ae2e554b4af2f2961c8ae80a4aec0abd12f1fdb444c6e3b8  test/fixtures/runner-acceptance/expected-cleaned-suite.mjs",
+    "86975a82d539654758555cac4f6ffac29a8cac14cbabcf56a02a4332eae1de65  test/unit/architecture.test.mjs"
+  ]
+}

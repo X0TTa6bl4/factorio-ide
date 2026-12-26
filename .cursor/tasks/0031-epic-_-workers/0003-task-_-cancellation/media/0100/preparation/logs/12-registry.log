@@ -1,0 +1,83 @@
+При первом сохранении для Git удалены завершающие пробелы строк Node. Число изменённых строк — 0.
+$ docker run --rm --init --network none --label f-logic.run=0031-0003-0100-prep-12 -i --user "$(id -u):$(id -g)" -e HOME=/tmp -e npm_config_cache=/tmp/npm-cache -e F_LOGIC_DEV_PACKAGE=/opt/f-logic-dev/package.json --tmpfs /workspace:rw,exec,nosuid,mode=1777,size=512m -v "$PWD/.cursor/tasks/0031-epic-_-workers/0001-task-_-protocol/media/0100/preparation/test:/preparation/test:ro" --ipc=host -v "$PWD/.cursor/tasks/0031-epic-_-workers/0001-task-_-protocol/media/0200/preparation/src:/preparation/src:ro" -v "$PWD/.cursor/tasks/0031-epic-_-workers/0001-task-_-protocol/media/0300/preparation/dev:/preparation/dev:ro" -v "$PWD/.cursor/tasks/0031-epic-_-workers/0002-task-_-lifecycle/media/0100/preparation/test:/lifecycle/test:ro" -v "$PWD/.cursor/tasks/0031-epic-_-workers/0002-task-_-lifecycle/media/0200/preparation/src:/lifecycle/src:ro" -v "$PWD/.cursor/tasks/0031-epic-_-workers/0002-task-_-lifecycle/media/0300/preparation/src:/recovery/src:ro" -v "$PWD/.cursor/tasks/0031-epic-_-workers/0003-task-_-cancellation/media/0100/preparation/test:/cancel/test:ro" -w /workspace f-logic-dev:1.56.1 timeout --verbose --kill-after=10s 735s sh -ec 'tar -xf -
+cp -R /preparation/test/. /workspace/test/
+cp -R /preparation/src/. /workspace/src/
+cp -R /preparation/dev/. /workspace/dev/
+cp -R /lifecycle/test/. /workspace/test/
+cp -R /lifecycle/src/. /workspace/src/
+cp -R /recovery/src/. /workspace/src/
+cp -R /cancel/test/. /workspace/test/
+echo "b017ead46614b399554c6a76bccea8b74f4ec20e, node $(node --version), host $(hostname)"
+sha256sum test/contract/workers/protocol.test.mjs test/unit/architecture.test.mjs test/fixtures/runner-acceptance/expected-cleaned-suite.mjs src/workers/*.js dev/architecture-import-boundaries.mjs test/integration/workers/*.test.mjs test/fixtures/workers/* dev/versions.env
+date -u
+node --check test/fixtures/workers/p05.mjs
+timeout --verbose --kill-after=10s 120s node --input-type=module -e '\''import assert from "node:assert/strict";
+import { EXPECTED_CLEANED_SUITE } from "./test/fixtures/runner-acceptance/expected-cleaned-suite.mjs";
+import { independentDiscoveredPaths } from "./test/fixtures/runner-acceptance/suite-planning.mjs";
+import { loadProjectTestRegistry } from "./dev/runner-test-registry.mjs";
+const path="test/integration/workers/cancellation.test.mjs", discovered=independentDiscoveredPaths();
+const copy=EXPECTED_CLEANED_SUITE.filter(item=>item!==path);
+assert.deepEqual(discovered,EXPECTED_CLEANED_SUITE);
+assert.equal(discovered.length,copy.length+1);
+assert.throws(()=>assert.deepEqual(discovered,copy),{code:"ERR_ASSERTION"});
+const actual=loadProjectTestRegistry().entries.find(entry=>entry.path===path);
+assert.equal(actual.executionProfile,"default");
+assert.ok(!discovered.some(path=>path.includes("p05.mjs")));
+console.log("PASS omission",discovered.length,copy.length,actual);'\'' 2>&1
+exec timeout --verbose --kill-after=10s 600s node dev/commands.mjs test:select --file test/integration/runner-acceptance.test.mjs --name "RUN-F4 — полный набор без фикстур" 2>&1' < <(git archive b017ead src dev test index.html ui/index.html ui/tests/check.mjs)
+b017ead46614b399554c6a76bccea8b74f4ec20e, node v22.20.0, host 8820b0809ae2
+d981e72c5dad4dd495d233d3fb371a4fcf2d61a4abcf50ee5bd71aa72664e217  test/contract/workers/protocol.test.mjs
+86975a82d539654758555cac4f6ffac29a8cac14cbabcf56a02a4332eae1de65  test/unit/architecture.test.mjs
+a99e3eac746fd90c4e041448859cfb677fba95c9bdc092bda54debae9b5129f1  test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+7488ee1622c7bfe6df7533fa5408c12e3b31f293ce527156d40de9113fdaaf84  src/workers/index.js
+889c68ff23773492436128833e9e481c570a576caf019f9c99742511bca9b63c  src/workers/lifecycle.js
+2eea22b4db991102d5caad4ba287af19d6511c1a695e108180af4d2e5ae8c9f5  src/workers/protocol.js
+4ae10f16161d95a1d0f18ac1f0f8f1fbb9762cd5d77d6d0945df198378f2c912  dev/architecture-import-boundaries.mjs
+2c0a0a70fa079c3ca7087af3fd2406aead8713cc289102bd251ced012918479b  test/integration/workers/cancellation.test.mjs
+c6e5bbc8b2cf332eae50ad70f3e3a6082e51d1d06d44b5e600651ca21adb26c0  test/integration/workers/lifecycle.test.mjs
+baf677f588d555abd68851de7f23fa6406a558c931f16e30fe16b55d1af0133e  test/fixtures/workers/browser.mjs
+697cabc5bbe931deb018b3777f9799d65b7d94596b852d226a4f0b3606f2f178  test/fixtures/workers/cancellation-page.mjs
+8ed2bea040fee48d59955857e2f4e5ed3a96f82558854b89d008ce9717f4e7e8  test/fixtures/workers/cancellation-probe.mjs
+50db2ebde9f83b9fe41744da6288cfefa2959422c9c2a71485e2ef95ea8d4a57  test/fixtures/workers/cancellation-worker.mjs
+f2f498843541c4114d4310a1a14ed55c275a76042741ade753adba73a4217f54  test/fixtures/workers/lifecycle-page.mjs
+63f9bf1c0a18fc36786b1cec01abce766c32292adcb306ae8a49af793011d95c  test/fixtures/workers/lifecycle-worker.mjs
+4d4ef15773531c2ee8a2623b731138883222fc0b6d0adfd7dd5ec21ffa0be6b7  test/fixtures/workers/observe.mjs
+69dc97c64046b9420a71aab4732fb3e539bb3ca1526b90f9e0ec010fe0351895  test/fixtures/workers/p05.mjs
+6e79dc3712c345cf074827f83e2151c937f292670b45ceebc4f03c9b7b09838d  test/fixtures/workers/probe-worker.mjs
+730afbf838cb32521a6db8bbc78c46d6a05eba4a3568a416c4cb670ccb2a28d4  test/fixtures/workers/stand.html
+956ae373571498a6930e3039680bc9e528c41a659aa2882a07a54094804a3cf4  test/fixtures/workers/summation.mjs
+1eb2a9d3355f5a573a61536406a3715b12eea331e446587a660fcd21c98e5223  dev/versions.env
+Sat Dec 26 20:07:23 UTC 2026
+PASS omission 29 28 {
+  path: 'test/integration/workers/cancellation.test.mjs',
+  level: 'integration',
+  areas: [],
+  executionProfile: 'default'
+}
+RUN-F4 child journal
+test/unit/architecture.test.mjs	продуктовый архитектурный граф отсутствует — NOT_APPLICABLE	pass
+test/unit/architecture.test.mjs	ARC-01.02 — Widget→Workspace, транзитивный реэкспорт, запрещённый и разрешённый import()	pass
+test/unit/architecture.test.mjs	TC-07 — продуктовый граф без политики V2 даёт FAIL	pass
+test/unit/architecture.test.mjs	TC-08 — снятый режим pilot даёт отказ без чтения удалённых страниц	pass
+test/unit/architecture.test.mjs	TC-09 — overlayFiles обнаруживает запрещённую зависимость в корректном образце	pass
+test/unit/architecture.test.mjs	ARC-01.03 — цикл импортов на изолированном образце	pass
+test/unit/architecture.test.mjs	CA-01	pass
+test/unit/architecture.test.mjs	CA-02	pass
+test/unit/architecture.test.mjs	CA-03	pass
+test/unit/architecture.test.mjs	CA-04	pass
+test/unit/architecture.test.mjs	WA-01	pass
+test/unit/smoke.test.mjs	smoke-модуль возвращает маркер	pass
+test/unit/smoke.test.mjs	статические страницы не требуют Node, Playwright и прикладного сервера	pass
+ℹ tests 13
+ℹ pass 13
+ℹ fail 0
+✔ RUN-F4 — полный набор без фикстур (142.583625ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 187.12175
+docker exit=0

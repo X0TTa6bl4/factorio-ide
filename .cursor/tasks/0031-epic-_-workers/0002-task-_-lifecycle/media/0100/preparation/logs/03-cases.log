@@ -1,0 +1,325 @@
+При первом сохранении для Git удалены завершающие пробелы строк Node. Число изменённых строк — 0.
+$ docker run --rm --init --network none --label f-logic.run=0031-0002-0100-prep-03 -i --user "$(id -u):$(id -g)" -e HOME=/tmp -e npm_config_cache=/tmp/npm-cache -e F_LOGIC_DEV_PACKAGE=/opt/f-logic-dev/package.json --tmpfs /workspace:rw,exec,nosuid,mode=1777,size=512m -v "$PWD/.cursor/tasks/0031-epic-_-workers/0001-task-_-protocol/media/0100/preparation/test:/preparation/test:ro" --ipc=host -v "$PWD/.cursor/tasks/0031-epic-_-workers/0001-task-_-protocol/media/0200/preparation/src:/preparation/src:ro" -v "$PWD/.cursor/tasks/0031-epic-_-workers/0001-task-_-protocol/media/0300/preparation/dev:/preparation/dev:ro" -v "$PWD/.cursor/tasks/0031-epic-_-workers/0002-task-_-lifecycle/media/0100/preparation/test:/lifecycle/test:ro" -w /workspace f-logic-dev:1.56.1 timeout --verbose --kill-after=10s 615s sh -ec 'tar -xf -
+cp -R /preparation/test/. /workspace/test/
+cp -R /preparation/src/. /workspace/src/
+cp -R /preparation/dev/. /workspace/dev/
+cp -R /lifecycle/test/. /workspace/test/
+echo "b017ead46614b399554c6a76bccea8b74f4ec20e, node $(node --version), host $(hostname)"
+sha256sum test/contract/workers/protocol.test.mjs test/unit/architecture.test.mjs test/fixtures/runner-acceptance/expected-cleaned-suite.mjs src/workers/index.js src/workers/protocol.js dev/architecture-import-boundaries.mjs test/integration/workers/lifecycle.test.mjs test/fixtures/workers/*
+date -u
+
+exec timeout --verbose --kill-after=10s 600s node dev/commands.mjs test:select --file test/integration/workers/lifecycle.test.mjs 2>&1' < <(git archive b017ead src dev test index.html ui/index.html ui/tests/check.mjs)
+b017ead46614b399554c6a76bccea8b74f4ec20e, node v22.20.0, host 31edfdcab664
+d981e72c5dad4dd495d233d3fb371a4fcf2d61a4abcf50ee5bd71aa72664e217  test/contract/workers/protocol.test.mjs
+86975a82d539654758555cac4f6ffac29a8cac14cbabcf56a02a4332eae1de65  test/unit/architecture.test.mjs
+3d79b4f1521fdd16937e38d8fa90e79dad2f2d972cbc3b2beb0ed69bf80599fb  test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+daeb1492e1d00fbf968d78647089927a98df9cf5c97683e21672e7fe5f3919c0  src/workers/index.js
+06016780b1aa4c92f87aef8cf97ce91cfaa2d7d235dca59371b3dfa4be351342  src/workers/protocol.js
+4ae10f16161d95a1d0f18ac1f0f8f1fbb9762cd5d77d6d0945df198378f2c912  dev/architecture-import-boundaries.mjs
+c6e5bbc8b2cf332eae50ad70f3e3a6082e51d1d06d44b5e600651ca21adb26c0  test/integration/workers/lifecycle.test.mjs
+baf677f588d555abd68851de7f23fa6406a558c931f16e30fe16b55d1af0133e  test/fixtures/workers/browser.mjs
+f2f498843541c4114d4310a1a14ed55c275a76042741ade753adba73a4217f54  test/fixtures/workers/lifecycle-page.mjs
+63f9bf1c0a18fc36786b1cec01abce766c32292adcb306ae8a49af793011d95c  test/fixtures/workers/lifecycle-worker.mjs
+4d4ef15773531c2ee8a2623b731138883222fc0b6d0adfd7dd5ec21ffa0be6b7  test/fixtures/workers/observe.mjs
+6e79dc3712c345cf074827f83e2151c937f292670b45ceebc4f03c9b7b09838d  test/fixtures/workers/probe-worker.mjs
+730afbf838cb32521a6db8bbc78c46d6a05eba4a3568a416c4cb670ccb2a28d4  test/fixtures/workers/stand.html
+Sat Dec 26 19:12:27 UTC 2026
+✔ WL-00 (838.579418ms)
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-00 atomic fast-mock→production fast-mock PASS, Worker созданы и завершены 0, crossOriginIsolated=true, {"starts":0}
+ℹ WL-00 atomic fast-mock→production production PASS, Worker созданы и завершены 1, crossOriginIsolated=true, {"starts":1,"live":{"workers":1,"ports":1,"subscriptions":1,"timers":1},"closed":{"workers":0,"ports":0,"subscriptions":0,"timers":0},"events":[{"fixture":"connected","isolated":true,"shared":true,"resources":{"workers":0,"ports":1,"subscriptions":2,"timers":1},"thread":true,"native":true},{"fixture":"closed","resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}],"before":[8],"values":[8,7],"cell":1}
+ℹ WL-00 atomic production→fast-mock production PASS, Worker созданы и завершены 1, crossOriginIsolated=true, {"starts":1,"live":{"workers":1,"ports":1,"subscriptions":1,"timers":1},"closed":{"workers":0,"ports":0,"subscriptions":0,"timers":0},"events":[{"fixture":"connected","isolated":true,"shared":true,"resources":{"workers":0,"ports":1,"subscriptions":2,"timers":1},"thread":true,"native":true},{"fixture":"closed","resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}],"before":[8],"values":[8,7],"cell":1}
+ℹ WL-00 atomic production→fast-mock fast-mock PASS, Worker созданы и завершены 0, crossOriginIsolated=true, {"starts":0}
+ℹ WL-00 cooperative fast-mock→production fast-mock PASS, Worker созданы и завершены 0, crossOriginIsolated=false, {"starts":0}
+ℹ WL-00 cooperative fast-mock→production production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"starts":1,"live":{"workers":1,"ports":1,"subscriptions":1,"timers":1},"closed":{"workers":0,"ports":0,"subscriptions":0,"timers":0},"events":[{"fixture":"connected","isolated":false,"shared":false,"resources":{"workers":0,"ports":1,"subscriptions":2,"timers":1},"thread":true,"native":true},{"fixture":"closed","resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}],"before":[8],"values":[8,7],"cell":null}
+ℹ WL-00 cooperative production→fast-mock production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"starts":1,"live":{"workers":1,"ports":1,"subscriptions":1,"timers":1},"closed":{"workers":0,"ports":0,"subscriptions":0,"timers":0},"events":[{"fixture":"connected","isolated":false,"shared":false,"resources":{"workers":0,"ports":1,"subscriptions":2,"timers":1},"thread":true,"native":true},{"fixture":"closed","resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}],"before":[8],"values":[8,7],"cell":null}
+ℹ WL-00 cooperative production→fast-mock fast-mock PASS, Worker созданы и завершены 0, crossOriginIsolated=false, {"starts":0}
+✖ WL-01 (187.993584ms)
+ℹ Контрпример выявлен — один Project при двух acquire 5
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-01 atomic ленивый запуск production FAIL — нет createWorkers/bindWorker, доступны bootstrap, createChannel, рабочий путь не выполнен — один Project при двух acquire
+ℹ WL-01 cooperative ленивый запуск production FAIL — нет createWorkers/bindWorker, доступны bootstrap, createChannel, рабочий путь не выполнен — один Project при двух acquire
+✖ WL-02 (174.664792ms)
+ℹ Контрпример выявлен — готовые зеркала, индекс и схема ["AB",null,"AB","D7"]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-02 atomic прямые связи production FAIL — нет createWorkers/bindWorker, доступны bootstrap, createChannel, рабочий путь не выполнен — готовые зеркала, индекс и схема
+ℹ WL-02 cooperative прямые связи production FAIL — нет createWorkers/bindWorker, доступны bootstrap, createChannel, рабочий путь не выполнен — готовые зеркала, индекс и схема
+✖ WL-03 (668.083709ms)
+ℹ Контрпример выявлен — запрет до transfer 1
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-03 atomic Editor→Simulation production FAIL — нет createWorkers/bindWorker, доступны bootstrap, createChannel, рабочий путь не выполнен — запрет до transfer
+ℹ WL-03 atomic Project→Simulation production FAIL — нет createWorkers/bindWorker, доступны bootstrap, createChannel, рабочий путь не выполнен — запрет до transfer
+ℹ WL-03 atomic Application→Event production FAIL — нет createWorkers/bindWorker, доступны bootstrap, createChannel, рабочий путь не выполнен — запрет до transfer
+ℹ WL-03 atomic S2 production FAIL — нет createWorkers/bindWorker, доступны bootstrap, createChannel, рабочий путь не выполнен — запрет до transfer
+ℹ WL-03 atomic занятый порт production FAIL — нет createWorkers/bindWorker, доступны bootstrap, createChannel, рабочий путь не выполнен — запрет до transfer
+ℹ WL-03 cooperative Editor→Simulation production FAIL — нет createWorkers/bindWorker, доступны bootstrap, createChannel, рабочий путь не выполнен — запрет до transfer
+ℹ WL-03 cooperative Project→Simulation production FAIL — нет createWorkers/bindWorker, доступны bootstrap, createChannel, рабочий путь не выполнен — запрет до transfer
+ℹ WL-03 cooperative Application→Event production FAIL — нет createWorkers/bindWorker, доступны bootstrap, createChannel, рабочий путь не выполнен — запрет до transfer
+ℹ WL-03 cooperative S2 production FAIL — нет createWorkers/bindWorker, доступны bootstrap, createChannel, рабочий путь не выполнен — запрет до transfer
+ℹ WL-03 cooperative занятый порт production FAIL — нет createWorkers/bindWorker, доступны bootstrap, createChannel, рабочий путь не выполнен — запрет до transfer
+✖ WL-04 (307.084708ms)
+ℹ Контрпример выявлен — текст после трёх решений ["AB","CD","EF"]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-04 atomic активная S production FAIL — нет createWorkers/bindWorker, доступны bootstrap, createChannel, рабочий путь не выполнен — текст после трёх решений
+ℹ WL-04 atomic до первого Scope production FAIL — нет createWorkers/bindWorker, доступны bootstrap, createChannel, рабочий путь не выполнен — текст после трёх решений
+ℹ WL-04 cooperative активная S production FAIL — нет createWorkers/bindWorker, доступны bootstrap, createChannel, рабочий путь не выполнен — текст после трёх решений
+ℹ WL-04 cooperative до первого Scope production FAIL — нет createWorkers/bindWorker, доступны bootstrap, createChannel, рабочий путь не выполнен — текст после трёх решений
+✖ WL-05 (173.519084ms)
+ℹ Контрпример выявлен — число применений S 1
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-05 atomic повторный release production FAIL — нет createWorkers/bindWorker, доступны bootstrap, createChannel, рабочий путь не выполнен — число применений S
+ℹ WL-05 cooperative повторный release production FAIL — нет createWorkers/bindWorker, доступны bootstrap, createChannel, рабочий путь не выполнен — число применений S
+✖ WL-06 (353.746125ms)
+ℹ Контрпример выявлен — чтение на рабочем порту "main"
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-06 atomic чтение production FAIL — нет createWorkers/bindWorker, доступны bootstrap, createChannel, рабочий путь не выполнен — чтение на рабочем порту
+ℹ WL-06 cooperative чтение production FAIL — нет createWorkers/bindWorker, доступны bootstrap, createChannel, рабочий путь не выполнен — чтение на рабочем порту
+ℹ Контрпример выявлен — отсутствующий Worker "worker-lost"
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-06 atomic без Worker production FAIL — нет createWorkers/bindWorker, доступны bootstrap, createChannel, рабочий путь не выполнен — отсутствующий Worker
+ℹ WL-06 cooperative без Worker production FAIL — нет createWorkers/bindWorker, доступны bootstrap, createChannel, рабочий путь не выполнен — отсутствующий Worker
+✖ WL-07 (172.294334ms)
+ℹ Контрпример выявлен — актуальные повторы после базы [7,8]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-07 atomic два независимых сбоя production FAIL — нет createWorkers/bindWorker, доступны bootstrap, createChannel, рабочий путь не выполнен — актуальные повторы после базы
+ℹ WL-07 cooperative два независимых сбоя production FAIL — нет createWorkers/bindWorker, доступны bootstrap, createChannel, рабочий путь не выполнен — актуальные повторы после базы
+✖ WL-08 (358.928625ms)
+ℹ Контрпример выявлен — зеркало после повторного C "ABCDC"
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-08 atomic правки сверх префикса production FAIL — нет createWorkers/bindWorker, доступны bootstrap, createChannel, рабочий путь не выполнен — зеркало после повторного C
+ℹ WL-08 cooperative правки сверх префикса production FAIL — нет createWorkers/bindWorker, доступны bootstrap, createChannel, рабочий путь не выполнен — зеркало после повторного C
+ℹ Контрпример выявлен — запуски Editor 3
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-08 atomic сбой до подтверждения production FAIL — нет createWorkers/bindWorker, доступны bootstrap, createChannel, рабочий путь не выполнен — запуски Editor
+ℹ WL-08 cooperative сбой до подтверждения production FAIL — нет createWorkers/bindWorker, доступны bootstrap, createChannel, рабочий путь не выполнен — запуски Editor
+✖ WL-09 (182.76725ms)
+ℹ Контрпример выявлен — один отказ без третьего запуска [3,0]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-09 atomic потеря повтора production FAIL — нет createWorkers/bindWorker, доступны bootstrap, createChannel, рабочий путь не выполнен — один отказ без третьего запуска
+ℹ WL-09 cooperative потеря повтора production FAIL — нет createWorkers/bindWorker, доступны bootstrap, createChannel, рабочий путь не выполнен — один отказ без третьего запуска
+✖ WL-10 (310.493167ms)
+ℹ Контрпример выявлен — один снимок и итог записи [2,"saved"]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-10 atomic база и потеря записи production FAIL — нет createWorkers/bindWorker, доступны bootstrap, createChannel, рабочий путь не выполнен — один снимок и итог записи
+ℹ WL-10 atomic ложная синхронизация production FAIL — нет createWorkers/bindWorker, доступны bootstrap, createChannel, рабочий путь не выполнен — один снимок и итог записи
+ℹ WL-10 cooperative база и потеря записи production FAIL — нет createWorkers/bindWorker, доступны bootstrap, createChannel, рабочий путь не выполнен — один снимок и итог записи
+ℹ WL-10 cooperative ложная синхронизация production FAIL — нет createWorkers/bindWorker, доступны bootstrap, createChannel, рабочий путь не выполнен — один снимок и итог записи
+✖ WL-11 (297.76475ms)
+ℹ Контрпример выявлен — единственное чтение S2 ["AB","AB"]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-11 atomic освобождение production FAIL — нет createWorkers/bindWorker, доступны bootstrap, createChannel, рабочий путь не выполнен — единственное чтение S2
+ℹ WL-11 atomic чистое открытие production FAIL — нет createWorkers/bindWorker, доступны bootstrap, createChannel, рабочий путь не выполнен — единственное чтение S2
+ℹ WL-11 cooperative освобождение production FAIL — нет createWorkers/bindWorker, доступны bootstrap, createChannel, рабочий путь не выполнен — единственное чтение S2
+ℹ WL-11 cooperative чистое открытие production FAIL — нет createWorkers/bindWorker, доступны bootstrap, createChannel, рабочий путь не выполнен — единственное чтение S2
+ℹ tests 12
+ℹ suites 0
+ℹ pass 1
+ℹ fail 11
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4076.580627
+
+✖ failing tests:
+
+test at test/integration/workers/lifecycle.test.mjs:108:1
+✖ WL-01 (187.993584ms)
+  AssertionError [ERR_ASSERTION]: нет createWorkers/bindWorker, доступны bootstrap, createChannel, рабочий путь не выполнен — один Project при двух acquire
+      at file:///workspace/test/integration/workers/lifecycle.test.mjs:93:12
+      at async limit (file:///workspace/test/fixtures/workers/browser.mjs:51:12)
+      at async contextRun (file:///workspace/test/fixtures/workers/browser.mjs:125:20)
+      at async runBrowser (file:///workspace/test/fixtures/workers/browser.mjs:158:25)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/workers/lifecycle.test.mjs:109:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/integration/workers/lifecycle.test.mjs:112:1
+✖ WL-02 (174.664792ms)
+  AssertionError [ERR_ASSERTION]: нет createWorkers/bindWorker, доступны bootstrap, createChannel, рабочий путь не выполнен — готовые зеркала, индекс и схема
+      at file:///workspace/test/integration/workers/lifecycle.test.mjs:93:12
+      at async limit (file:///workspace/test/fixtures/workers/browser.mjs:51:12)
+      at async contextRun (file:///workspace/test/fixtures/workers/browser.mjs:125:20)
+      at async runBrowser (file:///workspace/test/fixtures/workers/browser.mjs:158:25)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/workers/lifecycle.test.mjs:113:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/integration/workers/lifecycle.test.mjs:117:1
+✖ WL-03 (668.083709ms)
+  AssertionError [ERR_ASSERTION]: нет createWorkers/bindWorker, доступны bootstrap, createChannel, рабочий путь не выполнен — запрет до transfer
+      at file:///workspace/test/integration/workers/lifecycle.test.mjs:93:12
+      at async limit (file:///workspace/test/fixtures/workers/browser.mjs:51:12)
+      at async contextRun (file:///workspace/test/fixtures/workers/browser.mjs:125:20)
+      at async runBrowser (file:///workspace/test/fixtures/workers/browser.mjs:158:25)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/workers/lifecycle.test.mjs:118:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/integration/workers/lifecycle.test.mjs:122:1
+✖ WL-04 (307.084708ms)
+  AssertionError [ERR_ASSERTION]: нет createWorkers/bindWorker, доступны bootstrap, createChannel, рабочий путь не выполнен — текст после трёх решений
+      at file:///workspace/test/integration/workers/lifecycle.test.mjs:93:12
+      at async limit (file:///workspace/test/fixtures/workers/browser.mjs:51:12)
+      at async contextRun (file:///workspace/test/fixtures/workers/browser.mjs:125:20)
+      at async runBrowser (file:///workspace/test/fixtures/workers/browser.mjs:158:25)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/workers/lifecycle.test.mjs:123:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/integration/workers/lifecycle.test.mjs:127:1
+✖ WL-05 (173.519084ms)
+  AssertionError [ERR_ASSERTION]: нет createWorkers/bindWorker, доступны bootstrap, createChannel, рабочий путь не выполнен — число применений S
+      at file:///workspace/test/integration/workers/lifecycle.test.mjs:93:12
+      at async limit (file:///workspace/test/fixtures/workers/browser.mjs:51:12)
+      at async contextRun (file:///workspace/test/fixtures/workers/browser.mjs:125:20)
+      at async runBrowser (file:///workspace/test/fixtures/workers/browser.mjs:158:25)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/workers/lifecycle.test.mjs:128:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/integration/workers/lifecycle.test.mjs:131:1
+✖ WL-06 (353.746125ms)
+  AssertionError [ERR_ASSERTION]: нет createWorkers/bindWorker, доступны bootstrap, createChannel, рабочий путь не выполнен — чтение на рабочем порту
+      at file:///workspace/test/integration/workers/lifecycle.test.mjs:93:12
+      at async limit (file:///workspace/test/fixtures/workers/browser.mjs:51:12)
+      at async contextRun (file:///workspace/test/fixtures/workers/browser.mjs:125:20)
+      at async runBrowser (file:///workspace/test/fixtures/workers/browser.mjs:158:25)
+      at async groups (file:///workspace/test/integration/workers/lifecycle.test.mjs:103:11)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/workers/lifecycle.test.mjs:132:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/integration/workers/lifecycle.test.mjs:138:1
+✖ WL-07 (172.294334ms)
+  AssertionError [ERR_ASSERTION]: нет createWorkers/bindWorker, доступны bootstrap, createChannel, рабочий путь не выполнен — актуальные повторы после базы
+      at file:///workspace/test/integration/workers/lifecycle.test.mjs:93:12
+      at async limit (file:///workspace/test/fixtures/workers/browser.mjs:51:12)
+      at async contextRun (file:///workspace/test/fixtures/workers/browser.mjs:125:20)
+      at async runBrowser (file:///workspace/test/fixtures/workers/browser.mjs:158:25)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/workers/lifecycle.test.mjs:139:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/integration/workers/lifecycle.test.mjs:142:1
+✖ WL-08 (358.928625ms)
+  AssertionError [ERR_ASSERTION]: нет createWorkers/bindWorker, доступны bootstrap, createChannel, рабочий путь не выполнен — зеркало после повторного C
+      at file:///workspace/test/integration/workers/lifecycle.test.mjs:93:12
+      at async limit (file:///workspace/test/fixtures/workers/browser.mjs:51:12)
+      at async contextRun (file:///workspace/test/fixtures/workers/browser.mjs:125:20)
+      at async runBrowser (file:///workspace/test/fixtures/workers/browser.mjs:158:25)
+      at async groups (file:///workspace/test/integration/workers/lifecycle.test.mjs:103:11)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/workers/lifecycle.test.mjs:143:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/integration/workers/lifecycle.test.mjs:149:1
+✖ WL-09 (182.76725ms)
+  AssertionError [ERR_ASSERTION]: нет createWorkers/bindWorker, доступны bootstrap, createChannel, рабочий путь не выполнен — один отказ без третьего запуска
+      at file:///workspace/test/integration/workers/lifecycle.test.mjs:93:12
+      at async limit (file:///workspace/test/fixtures/workers/browser.mjs:51:12)
+      at async contextRun (file:///workspace/test/fixtures/workers/browser.mjs:125:20)
+      at async runBrowser (file:///workspace/test/fixtures/workers/browser.mjs:158:25)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/workers/lifecycle.test.mjs:150:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/integration/workers/lifecycle.test.mjs:153:1
+✖ WL-10 (310.493167ms)
+  AssertionError [ERR_ASSERTION]: нет createWorkers/bindWorker, доступны bootstrap, createChannel, рабочий путь не выполнен — один снимок и итог записи
+      at file:///workspace/test/integration/workers/lifecycle.test.mjs:93:12
+      at async limit (file:///workspace/test/fixtures/workers/browser.mjs:51:12)
+      at async contextRun (file:///workspace/test/fixtures/workers/browser.mjs:125:20)
+      at async runBrowser (file:///workspace/test/fixtures/workers/browser.mjs:158:25)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/workers/lifecycle.test.mjs:154:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/integration/workers/lifecycle.test.mjs:158:1
+✖ WL-11 (297.76475ms)
+  AssertionError [ERR_ASSERTION]: нет createWorkers/bindWorker, доступны bootstrap, createChannel, рабочий путь не выполнен — единственное чтение S2
+      at file:///workspace/test/integration/workers/lifecycle.test.mjs:93:12
+      at async limit (file:///workspace/test/fixtures/workers/browser.mjs:51:12)
+      at async contextRun (file:///workspace/test/fixtures/workers/browser.mjs:125:20)
+      at async runBrowser (file:///workspace/test/fixtures/workers/browser.mjs:158:25)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/workers/lifecycle.test.mjs:159:19)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+упало тест-кейсов: 11
+docker exit=1

@@ -1,0 +1,396 @@
+import { bootstrap, createChannel } from "./protocol.js";
+
+const roles = ["Project", "Editor", "Analysis", "Simulation"];
+const routes = {
+  Application: roles,
+  Project: ["Editor", "Analysis", "Drive"],
+  Analysis: ["Editor", "Simulation"],
+};
+const ok = (value = null) => ({ ok: true, value });
+const fault = (code) => ({ ok: false, error: { code, retryable: false } });
+const uuid = (value) => typeof value === "string" &&
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
+
+function fields(value, names) {
+  return value !== null && typeof value === "object" && !Array.isArray(value) &&
+    Object.keys(value).length === names.length && names.every((name) => Object.hasOwn(value, name));
+}
+
+function validScope(scope) {
+  return fields(scope, ["projectId", "sessionId"]) && uuid(scope.projectId) && uuid(scope.sessionId);
+}
+
+function sameScope(a, b) {
+  return a === b || (a && b && a.projectId === b.projectId && a.sessionId === b.sessionId);
+}
+
+function scopeFrom(revision) {
+  if (!fields(revision, ["projectId", "sessionId", "projectRevision"]) ||
+      !Number.isSafeInteger(revision.projectRevision) || revision.projectRevision < 0) return null;
+  const scope = { projectId: revision.projectId, sessionId: revision.sessionId };
+  return validScope(scope) ? scope : null;
+}
+
+function allowed(role, from, to) {
+  return roles.includes(role) && (role === from || role === to) &&
+    Object.hasOwn(routes, from) && routes[from].includes(to);
+}
+
+function mode() {
+  if (globalThis.crossOriginIsolated) {
+    try {
+      const flag = new Int32Array(new SharedArrayBuffer(4));
+      Atomics.store(flag, 0, 1);
+      if (Atomics.load(flag, 0) === 1) return "atomic";
+    } catch {
+      // Изоляция сама по себе не гарантирует доступ к общей памяти.
+    }
+  }
+  return "cooperative";
+}
+
+function controlResult(result) {
+  if (result?.ok === true) return fields(result, ["ok", "value"]) && result.value === null;
+  return fields(result, ["ok", "error"]) && result.ok === false &&
+    typeof result.error?.code === "string" && typeof result.error.retryable === "boolean";
+}
+
+// Служебный обмен устанавливает права на порты. Предметные запросы идут
+// только через подключённые MessagePort с протоколом WRK-005.
+function attach(worker, role, scope, epoch, selectedMode) {
+  const pending = new Map();
+  const clients = new Set();
+  const slot = { worker, role, scope, epoch, mode: selectedMode, command, revoke, dispose, clients };
+  let disposed = false;
+
+  function receive({ data, ports }) {
+    const job = pending.get(data?.requestId);
+    if (!job || ports.length || !fields(data, ["kind", "requestId", "epoch", "result"]) ||
+        data.kind !== "ready" || data.epoch !== job.epoch || !controlResult(data.result)) return;
+    pending.delete(data.requestId);
+    job.resolve(data.result);
+  }
+
+  function command(kind, args = {}, port) {
+    if (disposed) return Promise.resolve(fault("worker-lost"));
+    const requestId = crypto.randomUUID();
+    const packet = { kind, requestId, role, scope: slot.scope, epoch: slot.epoch, ...args };
+    const { promise, resolve } = Promise.withResolvers();
+    pending.set(requestId, { resolve, epoch: packet.epoch });
+    try {
+      worker.postMessage(packet, port ? [port] : []);
+    } catch {
+      lost();
+    }
+    return promise;
+  }
+
+  function revoke(reason) {
+    slot.opening?.abort();
+    for (const client of clients) client.close(reason);
+    clients.clear();
+    for (const job of pending.values()) job.resolve(fault(reason));
+    pending.clear();
+  }
+
+  function dispose(reason) {
+    if (disposed) return;
+    disposed = true;
+    slot.ready = Promise.resolve(fault(reason));
+    revoke(reason);
+    worker.removeEventListener("message", receive);
+    worker.removeEventListener("error", lost);
+    worker.removeEventListener("messageerror", lost);
+    worker.terminate();
+  }
+
+  function lost() {
+    dispose("worker-lost");
+  }
+
+  worker.addEventListener("message", receive);
+  worker.addEventListener("error", lost);
+  worker.addEventListener("messageerror", lost);
+  slot.ready = command("init", { mode: selectedMode });
+  return slot;
+}
+
+export function createWorkers({ start }) {
+  const slots = new Map();
+  const transferred = new WeakSet();
+  const retired = new Set();
+  let active = null;
+  let candidate = null;
+  let selecting = false;
+
+  function launch(role, scope) {
+    const epoch = crypto.randomUUID();
+    const selectedMode = mode();
+    const worker = start({ role, scope: scope && { ...scope }, epoch, mode: selectedMode });
+    const slot = attach(worker, role, scope, epoch, selectedMode);
+    slots.set(role, slot);
+    return slot;
+  }
+
+  async function acquire(role, scope) {
+    if (!roles.includes(role) || !validScope(scope)) return fault("invalid-input");
+    if (typeof Worker !== "function") return fault("unsupported-browser");
+    if (retired.has(scope.sessionId) || (active && !sameScope(active, scope)) ||
+        (!active && (candidate || selecting))) return fault("stale");
+    active ??= { ...scope };
+    let slot;
+    try {
+      slot = slots.get(role) ?? launch(role, active);
+    } catch {
+      return fault("worker-lost");
+    }
+    const ready = await slot.ready;
+    if (!ready.ok) return ready;
+    if (slots.get(role) !== slot || !sameScope(slot.scope, scope)) return fault("stale");
+    return ok({ role, epoch: slot.epoch, mode: slot.mode });
+  }
+
+  async function connect(role, peer, port) {
+    const { from, to, scope } = peer ?? {};
+    const keys = to === "Drive" ? ["from", "to", "scope", "epoch"] : ["from", "to", "scope"];
+    if (!fields(peer, keys) || !allowed(role, from, to) || !validScope(scope) ||
+        !(port instanceof MessagePort) || transferred.has(port)) return fault("invalid-input");
+    if (!sameScope(scope, active)) return fault("stale");
+    const slot = slots.get(role);
+    const recipient = to === "Drive" ? peer.epoch : slots.get(to)?.epoch;
+    if (to === "Drive" && !uuid(recipient)) return fault("invalid-input");
+    if (!slot || !recipient || (from !== "Application" && !slots.has(from))) return fault("not-ready");
+    transferred.add(port);
+    return slot.command("connect", { from, to, recipient }, port);
+  }
+
+  async function client(role, { scope, operations, apply }) {
+    if (!roles.includes(role) || !validScope(scope) || typeof apply !== "function" || !operations) {
+      return fault("invalid-input");
+    }
+    if (!sameScope(scope, active)) return fault("stale");
+    const slot = slots.get(role);
+    if (!slot) return fault("not-ready");
+    const { port1, port2 } = new MessageChannel();
+    const connected = await connect(role, { from: "Application", to: role, scope }, port2);
+    if (!connected.ok || slots.get(role) !== slot || !sameScope(scope, active)) {
+      port1.close();
+      return connected.ok ? fault("stale") : connected;
+    }
+    const channel = createChannel({ port: port1, scope, epoch: slot.epoch, operations, apply });
+    slot.clients.add(channel);
+    return ok(channel);
+  }
+
+  function stop(slot) {
+    slots.delete(slot.role);
+    slot.revoke("stale");
+    return slot.command("release").finally(() => slot.dispose("stale"));
+  }
+
+  async function prepare(envelope) {
+    if (typeof Worker !== "function") return fault("unsupported-browser");
+    if (selecting || candidate) return fault("busy");
+    selecting = true;
+    let slot;
+    try {
+      slot = slots.get("Project") ?? launch("Project", active);
+      const ready = await slot.ready;
+      if (!ready.ok) return ready;
+      if (slots.get("Project") !== slot) return fault("stale");
+      const { port1, port2 } = new MessageChannel();
+      slot.opening = new AbortController();
+      const signal = slot.opening.signal;
+      try {
+        const connected = await slot.command("bootstrap", {}, port2);
+        if (!connected.ok) return connected;
+        const result = await bootstrap(port1, envelope, signal);
+        if (!result.ok) return result;
+        if (signal.aborted || slots.get("Project") !== slot) return fault("stale");
+        const next = scopeFrom(result.value);
+        if (!next) return fault("invalid-input");
+        if (retired.has(next.sessionId) || next.sessionId === active?.sessionId) {
+          await slot.command("decide", { candidate: next, accept: false, nextEpoch: crypto.randomUUID() });
+          return fault("stale");
+        }
+        candidate = next;
+        return result;
+      } finally {
+        port1.close();
+        slot.opening = null;
+      }
+    } catch {
+      return fault("worker-lost");
+    } finally {
+      if (!active && !candidate && slot && slots.get("Project") === slot) await stop(slot);
+      selecting = false;
+    }
+  }
+
+  async function retire(scope, keep) {
+    retired.add(scope.sessionId);
+    const closing = [];
+    for (const slot of slots.values()) {
+      if (slot === keep || !sameScope(slot.scope, scope)) continue;
+      closing.push(stop(slot));
+    }
+    const results = await Promise.all(closing);
+    return results.find((result) => !result.ok) ?? ok();
+  }
+
+  async function decide(scope, accept) {
+    if (!validScope(scope) || typeof accept !== "boolean") return fault("invalid-input");
+    const slot = slots.get("Project");
+    if (!slot || !sameScope(candidate, scope)) return fault("stale");
+    if (selecting) return fault("busy");
+    selecting = true;
+    try {
+      const nextEpoch = crypto.randomUUID();
+      const result = await slot.command("decide", { candidate, accept, nextEpoch });
+      if (!result.ok) return result;
+      if (slots.get("Project") !== slot || !sameScope(candidate, scope)) return fault("stale");
+      const previous = active;
+      if (!accept) {
+        retired.add(candidate.sessionId);
+        candidate = null;
+        return active ? ok() : await stop(slot);
+      }
+      slot.revoke("stale");
+      active = candidate;
+      candidate = null;
+      slot.scope = active;
+      slot.epoch = nextEpoch;
+      return previous ? await retire(previous, slot) : ok();
+    } finally {
+      selecting = false;
+    }
+  }
+
+  async function release(scope) {
+    if (!validScope(scope)) return fault("invalid-input");
+    if (!sameScope(active, scope)) return ok();
+    active = null;
+    candidate = null;
+    return retire(scope);
+  }
+
+  return { acquire, connect, client, bootstrap: prepare, decide, release };
+}
+
+export function bindWorker(handlers) {
+  let identity;
+  let opening;
+  let candidate;
+  const channels = new Set();
+
+  function closeChannels() {
+    for (const channel of channels) channel.close("stale");
+    channels.clear();
+  }
+
+  function listenForCandidate(port) {
+    opening?.();
+    const close = () => {
+      port.removeEventListener("message", receive);
+      port.close();
+      opening = null;
+    };
+    opening = close;
+    async function receive(event) {
+      port.removeEventListener("message", receive);
+      const envelope = event.data;
+      if (!uuid(envelope?.requestId)) return close();
+      const { requestId, op, protocol } = envelope;
+      let result = fault("invalid-input");
+      if (protocol !== 1) result = fault("unsupported-version");
+      else if (!event.ports.length && fields(envelope, ["protocol", "requestId", "op", "payload"]) &&
+          ["open", "create", "decode"].includes(op)) {
+        try {
+          result = await handlers.bootstrap(envelope);
+        } catch {
+          result = fault("invalid-input");
+        }
+      }
+      if (opening !== close) return;
+      if (result?.ok) {
+        candidate = scopeFrom(result.value);
+        if (!candidate) result = fault("invalid-input");
+      } else if (!controlResult(result)) result = fault("invalid-input");
+      port.postMessage({ protocol: 1, requestId, result });
+      close();
+    }
+    port.addEventListener("message", receive);
+    port.start();
+  }
+
+  async function dispatch(packet, ports) {
+    const { role, kind, scope, epoch } = packet;
+    const exact = (...args) => fields(packet, ["kind", "role", "scope", "epoch", "requestId", ...args]);
+    const sendsPort = kind === "connect" || kind === "bootstrap";
+    if (!roles.includes(role) || !uuid(epoch) || ports.length !== Number(sendsPort) ||
+        !(validScope(scope) || (role === "Project" && scope === null))) return fault("invalid-input");
+    if (kind === "init") {
+      if (identity || !exact("mode") || packet.mode !== mode()) return fault("invalid-input");
+      identity = { role, scope, epoch, mode: packet.mode };
+      return ok();
+    }
+    if (!identity || role !== identity.role || epoch !== identity.epoch ||
+        !sameScope(scope, identity.scope)) return fault("stale");
+    if (kind === "release" && exact()) {
+      self.removeEventListener("message", serve);
+      opening?.();
+      closeChannels();
+      candidate = null;
+      return await handlers.release?.() ?? ok();
+    }
+    if (kind === "connect" && exact("from", "to", "recipient")) {
+      const { from, to, recipient } = packet;
+      if (!scope || !allowed(role, from, to) || !uuid(recipient) ||
+          (role === to && recipient !== epoch)) return fault("invalid-input");
+      const channel = await handlers.connect({
+        role, scope, epoch: recipient, from, to, port: ports[0], mode: identity.mode,
+      });
+      if (typeof channel?.close !== "function") return fault("invalid-input");
+      channels.add(channel);
+      return ok();
+    }
+    if (role !== "Project") return fault("invalid-input");
+    if (kind === "bootstrap" && exact()) {
+      if (candidate) return fault("busy");
+      listenForCandidate(ports[0]);
+      return ok();
+    }
+    if (kind === "decide" && exact("accept", "candidate", "nextEpoch")) {
+      const { accept, nextEpoch } = packet;
+      if (typeof accept !== "boolean" || !uuid(nextEpoch) || !validScope(packet.candidate)) {
+        return fault("invalid-input");
+      }
+      if (!sameScope(candidate, packet.candidate)) return fault("stale");
+      const result = await handlers.decide({ scope: { ...candidate }, accept });
+      if (!result.ok) return result;
+      if (accept) {
+        closeChannels();
+        identity.scope = candidate;
+        identity.epoch = nextEpoch;
+      }
+      candidate = null;
+      return ok();
+    }
+    return fault("invalid-input");
+  }
+
+  async function serve({ data, ports }) {
+    if (!uuid(data?.requestId)) return;
+    let result;
+    try {
+      result = await dispatch(data, ports);
+    } catch {
+      result = fault("invalid-input");
+    }
+    if (!controlResult(result)) result = fault("invalid-input");
+    if (!result.ok) for (const port of ports) port.close();
+    self.postMessage({ kind: "ready", requestId: data.requestId, epoch: data.epoch, result });
+  }
+
+  self.addEventListener("message", serve);
+}

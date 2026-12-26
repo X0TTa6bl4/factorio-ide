@@ -1,0 +1,29 @@
+{
+  "id": "0031/0002/0100",
+  "stage": "tests",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Предварительное TESTS-ревью 0031/0002/0100 на изолированной копии поверх b017ead46614b399554c6a76bccea8b74f4ec20e; git rev-parse b017ead совпал, HEAD ca01e69f9e44410686171b2201f56408b15e87fe к этой подготовке не относится. Сверены AGENTS.md, review.md, testing-ru, 0031/0000, 0002/0000, 0100, 0200, 0300, WRK-001–002/004–006/009–015, C08/C10–C12/C14–C15, TST-002/007/008, принятые review-01.json шагов 0001/0100–0300 и материалы media/0100/preparation плюс входы 0001 в media/*/preparation. Общие src и test не содержат src/workers, test/integration/workers и test/fixtures/workers; рабочий architecture.test.mjs без WA-01; рабочий expected-cleaned-suite уже с путями 0030 и без protocol/lifecycle. Изолированный прогон: git archive b017ead, затем test/src/dev из 0001 и test из 0002. Журналы печатают хеши d981e72c5dad4dd495d233d3fb371a4fcf2d61a4abcf50ee5bd71aa72664e217 у protocol.test.mjs, 86975a82d539654758555cac4f6ffac29a8cac14cbabcf56a02a4332eae1de65 у architecture.test.mjs, 3d79b4f1521fdd16937e38d8fa90e79dad2f2d972cbc3b2beb0ed69bf80599fb у перечня 0002, daeb1492e1d00fbf968d78647089927a98df9cf5c97683e21672e7fe5f3919c0 у index.js, 06016780b1aa4c92f87aef8cf97ce91cfaa2d7d235dca59371b3dfa4be351342 у protocol.js, 4ae10f16161d95a1d0f18ac1f0f8f1fbb9762cd5d77d6d0945df198378f2c912 у политики, c6e5bbc8b2cf332eae50ad70f3e3a6082e51d1d06d44b5e600651ca21adb26c0 у lifecycle.test.mjs; перечень 0002 сохраняет protocol.test.mjs из 0001 и добавляет только test/integration/workers/lifecycle.test.mjs, фикстуры стенда в обычный набор не входят. WL-00 в 01-controls.log прошёл за 1333.7 мс без preload через createRunnerBrowserContext: 8 свежих контекстов, оба порядка fast-mock↔production, atomic и cooperative, префикс /factorio-ide и пустой префикс. В production настоящий module Worker передал 7 и вернул 8, создание и завершение экземпляра зафиксированы, в atomic SharedArrayBuffer дал запись 1 и чтение 1, в cooperative isolated=false и cell=null; удержанный ответ 7 провалил сравнение с 8; ресурсы после закрытия нулевые. 02-preload.log повторил WL-00 с --import=./test/browser/playwright-test-setup.mjs, диагностика «Профиль Chromium через preload», те же 8 вариантов PASS, ровно один профиль без конкурирующего fast-mock, native Worker/таймер и 1440×900. RED в 03-cases.log: 12 тестов, WL-00 pass, WL-01–11 fail; импорт index.js успешен, доступны только bootstrap и createChannel, нет createWorkers/bindWorker; каждый вариант atomic/cooperative записан, строки отказа 93 совпадают с lifecycle.test.mjs; перед отказом предъявлен синтетический контрпример на том же наблюдателе. Будущие входы грузятся только внутри кейсов после проверки экспорта. По коду стенда WL-01–11 после появления входа идут через настоящие Worker, start/recover/onFault, канал 0001 и независимые inspect/журналы: ленивый один Project, четыре роли и epoch, прямые направления и Drive 65/66, запрет до transfer, кандидат и release/S2, cooperative и unsupported-browser, один recover Analysis/Editor, повторный отказ без третьего запуска, base-mismatch при непрерывном seq, ложная синхронизация с чтением r=7 у получателя, outcome-unknown без новой отправки, очистка S и сверка S2 с чистым открытием. Регрессия 04-regression.log: WP-00–12, 13 pass. Architecture 05-architecture.log: 11 pass включая CA-01–04 и WA-01. Registry 06-registry.log: контроль пропуска lifecycle дал 28/27, профиль default, RUN-F4 pass и малый прогон 13/13. Рабочий код 0002 не менялся; штатный GREEN общего дерева, статусы и закрытие отложены до допуска 0030. Некритично: на RED поведенческие утверждения WL-01–11 не исполнялись, Node-наблюдение — сжатый срез, полные проверки лежат в lifecycle-page.mjs; синтетический контрпример не гоняет сам сценарий; WL-10 хранит Z в буфере стенда, UI/Storage позже; у WL-06 нет отдельного варианта ошибки сервера; стенд заранее требует manager.client, bindWorker и пакеты kind=connect/release; после допуска 0030 перечень RUN-F4 нужно слить с путями 0030. Обязательных нарушений шага нет.",
+  "executor": "/root/workers_executor",
+  "reviewer": "046e2279-03e1-40d9-ade5-be07acfe8703",
+  "model": "grok-4.7-high",
+  "scope": "Изолированная подготовка до архитектурного допуска 0030",
+  "base": "b017ead",
+  "inputs": [
+    "62497394fdee266692d4bbfd3782fcd1d7ff60e32f294c73292cede07ae2b9a0  logs/01-controls.log",
+    "17bd6a4df3a9ed8601ea707ddc1c433c3ac49d36db595f4b99363019ace492dc  logs/02-preload.log",
+    "dd47610eca6dfe448c9d1de6dbbff06e7c7a4aa35f51cbcf720c255a73335a4e  logs/03-cases.log",
+    "b2ace13c03cce48894475acab5d3af1a580cffa0be9cbf9002f6324d06ca235e  logs/04-regression.log",
+    "7f684e597843df12ff448b386b1c91d2ab20a58236e4c76c1154059f5543cc4c  logs/05-architecture.log",
+    "0cf457430b553a61804366bdf9476a64b2135fb29468a7fa571ab88bb54f20fd  logs/06-registry.log",
+    "3d79b4f1521fdd16937e38d8fa90e79dad2f2d972cbc3b2beb0ed69bf80599fb  test/fixtures/runner-acceptance/expected-cleaned-suite.mjs",
+    "baf677f588d555abd68851de7f23fa6406a558c931f16e30fe16b55d1af0133e  test/fixtures/workers/browser.mjs",
+    "f2f498843541c4114d4310a1a14ed55c275a76042741ade753adba73a4217f54  test/fixtures/workers/lifecycle-page.mjs",
+    "63f9bf1c0a18fc36786b1cec01abce766c32292adcb306ae8a49af793011d95c  test/fixtures/workers/lifecycle-worker.mjs",
+    "4d4ef15773531c2ee8a2623b731138883222fc0b6d0adfd7dd5ec21ffa0be6b7  test/fixtures/workers/observe.mjs",
+    "6e79dc3712c345cf074827f83e2151c937f292670b45ceebc4f03c9b7b09838d  test/fixtures/workers/probe-worker.mjs",
+    "730afbf838cb32521a6db8bbc78c46d6a05eba4a3568a416c4cb670ccb2a28d4  test/fixtures/workers/stand.html",
+    "c6e5bbc8b2cf332eae50ad70f3e3a6082e51d1d06d44b5e600651ca21adb26c0  test/integration/workers/lifecycle.test.mjs"
+  ]
+}

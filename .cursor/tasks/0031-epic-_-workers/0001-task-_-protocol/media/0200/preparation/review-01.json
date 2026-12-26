@@ -1,0 +1,23 @@
+{
+  "id": "0031/0001/0200",
+  "stage": "implementation",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Предварительное ревью реализации 0031/0001/0200 на изолированной копии поверх b017ead46614b399554c4c6a76bccea8b74f4ec20e. Сверены AGENTS.md, review.md, 0031/0000, 0001/0000, 0100, 0200, Q22, Q25, WRK-005–008, ARCH-006/008/009/010, принятый TESTS review-01.json, входы media/0100/preparation и файлы media/0200/preparation. Общие src и test не содержат src/workers и test/contract/workers/protocol.test.mjs; в dev/architecture-import-boundaries.mjs корня workers нет. index.js только реэкспортирует bootstrap и createChannel из protocol.js. Таблица operations с type read|change, validate(payload), handle(payload,{signal,header,operationId}) и binary, плюс apply(result,header) до Ack, соответствует Q22. При принятом Header и kind=request ошибка нагрузки даёт invalid-input, чужой контекст — stale; непригодный Header, неизвестный kind и повреждённые Reply/Cancel/Ack отбрасываются без решения по Q25. Конечный журнал 04-cases.log на git archive b017ead с наложением принятого теста и изолированных исходников: хеши d981e72c5dad4dd495d233d3fb371a4fcf2d61a4abcf50ee5bd71aa72664e217 у protocol.test.mjs, daeb1492e1d00fbf968d78647089927a98df9cf5c97683e21672e7fe5f3919c0 у index.js, 06016780b1aa4c92f87aef8cf97ce91cfaa2d7d235dca59371b3dfa4be351342 у protocol.js; WP-00–12 дали 13 pass, все объявленные варианты записаны, включая bootstrap open/create/decode, закрытые DTO, Ack после удержания apply, gap/busy/stale, повтор без второго commit, подмену Header и полный Fault. Журнал 05-operations.log на тех же хешах закрывает ложный GREEN из ревью 0100: неизвестный и prototype op, вложенные MessagePort/SharedArrayBuffer/ArrayBuffer/функция при permissive validate, getter массива, сырая доставка без вызова handle, произвольный op, игнор повреждённого повтора Reply и повторный Ack без второго apply. Журнал 06-false-success.log: после замены записи на if (false) WP-03 падает на независимом read, actual «A», expected «AB». Ранние 01–03 сохранены; в них protocol.js ещё 5cc98dd866aeb2705871cfe71addc36e42ec30967a7434e27114d64fc329f63e, итог шага сверен по 04–06. Штатный GREEN общего дерева, WA-01, architecture, registry, статусы и закрытие отложены до 0300 и допуска 0030. Некритично: UUID принимается без требования нижнего регистра; чтение снимается с running до Ack, изменение хранится до подтверждения; на канале есть cancel для WP-10, тогда как 0000 явно называет только request. Обязательных нарушений шага нет.",
+  "executor": "/root/workers_executor",
+  "reviewer": "9c332a31-1812-41cc-b54b-b13244daba35",
+  "model": "grok-4.7-high",
+  "scope": "Изолированная подготовка до архитектурного допуска 0030",
+  "base": "b017ead",
+  "inputs": [
+    "85e25032eef1d3f6676df0972740fcf42f8218249d902bcbdbb23916925a7e17  logs/01-cases.log",
+    "41b0f6440d8d704cb900e772bd246efce0020c5479812e731a93b2b47b01fb55  logs/02-operations.log",
+    "86eefc91ef13a006bd979da23db28c9eb890e7f4c553df2f177714b69292f15b  logs/03-false-success.log",
+    "cba90be2e5b32fe1ec229478bcd6633e03097c6ece32c75fda694456b4393835  logs/04-cases.log",
+    "62ffb6052aac0611ab0ce1d55ad3f51626c200b6f97d1772527c949a96b5512b  logs/05-operations.log",
+    "f583239f36a80c0a88b3354409fd1109a31994d6869f7fca283b1251feabc3ec  logs/06-false-success.log",
+    "daeb1492e1d00fbf968d78647089927a98df9cf5c97683e21672e7fe5f3919c0  src/workers/index.js",
+    "06016780b1aa4c92f87aef8cf97ce91cfaa2d7d235dca59371b3dfa4be351342  src/workers/protocol.js"
+  ]
+}

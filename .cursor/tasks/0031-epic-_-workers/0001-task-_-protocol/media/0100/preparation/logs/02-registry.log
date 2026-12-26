@@ -1,0 +1,116 @@
+$ docker run --rm --init --network none --label f-logic.run=0031-0001-0100-prep-02 -i --user "$(id -u):$(id -g)" -e HOME=/tmp -e npm_config_cache=/tmp/npm-cache -e F_LOGIC_DEV_PACKAGE=/opt/f-logic-dev/package.json --tmpfs /workspace:rw,exec,nosuid,mode=1777,size=512m -v "$PWD/.cursor/tasks/0031-epic-_-workers/0001-task-_-protocol/media/0100/preparation/test:/preparation/test:ro" -w /workspace f-logic-dev:1.56.1 timeout --verbose --kill-after=10s 620s sh -ec 'tar -xf -
+cp -R /preparation/test/. /workspace/test/
+echo "b017ead46614b399554c6a76bccea8b74f4ec20e, node $(node --version), host $(hostname)"
+sha256sum test/contract/workers/protocol.test.mjs test/unit/architecture.test.mjs test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+set +e
+echo "----- registry -----"
+date -u
+timeout --verbose --kill-after=10s 600s node dev/commands.mjs test:select --file test/integration/runner-acceptance.test.mjs --name "RUN-F4 — полный набор без фикстур" 2>&1
+echo "registry exit=$?"
+date -u
+' < <(git archive b017ead src dev test index.html ui/index.html ui/tests/check.mjs)
+b017ead46614b399554c6a76bccea8b74f4ec20e, node v22.20.0, host 25753e7e22c7
+d981e72c5dad4dd495d233d3fb371a4fcf2d61a4abcf50ee5bd71aa72664e217  test/contract/workers/protocol.test.mjs
+86975a82d539654758555cac4f6ffac29a8cac14cbabcf56a02a4332eae1de65  test/unit/architecture.test.mjs
+096757bde357b499ae2e554b4af2f2961c8ae80a4aec0abd12f1fdb444c6e3b8  test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+----- registry -----
+Sat Dec 26 18:38:57 UTC 2026
+RUN-F4 child journal
+test/unit/architecture.test.mjs	продуктовый архитектурный граф отсутствует — NOT_APPLICABLE	pass
+test/unit/architecture.test.mjs	ARC-01.02 — Widget→Workspace, транзитивный реэкспорт, запрещённый и разрешённый import()	pass
+test/unit/architecture.test.mjs	TC-07 — продуктовый граф без политики V2 даёт FAIL	pass
+test/unit/architecture.test.mjs	TC-08 — снятый режим pilot даёт отказ без чтения удалённых страниц	pass
+test/unit/architecture.test.mjs	TC-09 — overlayFiles обнаруживает запрещённую зависимость в корректном образце	pass
+test/unit/architecture.test.mjs	ARC-01.03 — цикл импортов на изолированном образце	pass
+test/unit/architecture.test.mjs	CA-01	pass
+test/unit/architecture.test.mjs	CA-02	pass
+test/unit/architecture.test.mjs	CA-03	pass
+test/unit/architecture.test.mjs	CA-04	pass
+test/unit/architecture.test.mjs	WA-01	fail
+test/unit/smoke.test.mjs	smoke-модуль возвращает маркер	pass
+test/unit/smoke.test.mjs	статические страницы не требуют Node, Playwright и прикладного сервера	pass
+test/unit/architecture.test.mjs	WA-01	fail
+ℹ tests 13
+ℹ pass 12
+ℹ fail 1
+✖ RUN-F4 — полный набор без фикстур (150.736291ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 200.671333
+
+✖ failing tests:
+
+test at test/integration/runner-acceptance.test.mjs:185:1
+✖ RUN-F4 — полный набор без фикстур (150.736291ms)
+  AssertionError [ERR_ASSERTION]: ✔ продуктовый архитектурный граф отсутствует — NOT_APPLICABLE (3.198959ms)
+  ✔ ARC-01.02 — Widget→Workspace, транзитивный реэкспорт, запрещённый и разрешённый import() (3.315958ms)
+  ✔ TC-07 — продуктовый граф без политики V2 даёт FAIL (0.89025ms)
+  ✔ TC-08 — снятый режим pilot даёт отказ без чтения удалённых страниц (0.151ms)
+  ✔ TC-09 — overlayFiles обнаруживает запрещённую зависимость в корректном образце (1.511166ms)
+  ✔ ARC-01.03 — цикл импортов на изолированном образце (0.416375ms)
+  ✔ CA-01 (10.551334ms)
+  ✔ CA-02 (2.75625ms)
+  ✔ CA-03 (1.818709ms)
+  ✔ CA-04 (1.259041ms)
+  ✖ WA-01 (1.414834ms)
+  ✔ smoke-модуль возвращает маркер (0.482417ms)
+  ✔ статические страницы не требуют Node, Playwright и прикладного сервера (4.526542ms)
+  ℹ tests 13
+  ℹ suites 0
+  ℹ pass 12
+  ℹ fail 1
+  ℹ cancelled 0
+  ℹ skipped 0
+  ℹ todo 0
+  ℹ duration_ms 94.591834
+  
+  ✖ failing tests:
+  
+  test at test/unit/architecture.test.mjs:369:1
+  ✖ WA-01 (1.414834ms)
+    AssertionError [ERR_ASSERTION]: продуктовый граф: политика V2 не определена для модулей вне src/catalog и src/engine (src/workers/index.js, src/workers/protocol.js)
+    
+    'FAIL' !== 'PASS'
+    
+        at clean (file:///workspace/test/unit/architecture.test.mjs:381:12)
+        at TestContext.<anonymous> (file:///workspace/test/unit/architecture.test.mjs:388:3)
+        at Test.runInAsyncScope (node:async_hooks:214:14)
+        at Test.run (node:internal/test_runner/test:1047:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+        at Test.postRun (node:internal/test_runner/test:1173:19)
+        at Test.run (node:internal/test_runner/test:1101:12)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+      generatedMessage: false,
+      code: 'ERR_ASSERTION',
+      actual: 'FAIL',
+      expected: 'PASS',
+      operator: 'strictEqual',
+      diff: 'simple'
+    }
+  
+  упало тест-кейсов: 1
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///workspace/test/integration/runner-acceptance.test.mjs:333:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.start (node:internal/test_runner/test:944:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+упало тест-кейсов: 1
+registry exit=1
+Sat Dec 26 18:38:57 UTC 2026
+docker exit=0

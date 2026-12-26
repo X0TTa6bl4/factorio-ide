@@ -1,0 +1,67 @@
+$ docker run --rm --init --network none --label f-logic.run=0031-0001-0200-prep-03 -i --user "$(id -u):$(id -g)" -e HOME=/tmp -e npm_config_cache=/tmp/npm-cache -e F_LOGIC_DEV_PACKAGE=/opt/f-logic-dev/package.json --tmpfs /workspace:rw,exec,nosuid,mode=1777,size=512m -v "$PWD/.cursor/tasks/0031-epic-_-workers/0001-task-_-protocol/media/0100/preparation/test:/preparation/test:ro" -v "$PWD/.cursor/tasks/0031-epic-_-workers/0001-task-_-protocol/media/0200/preparation/src:/preparation/src:ro" -w /workspace f-logic-dev:1.56.1 timeout --verbose --kill-after=10s 195s sh -ec 'tar -xf -
+cp -R /preparation/test/. /workspace/test/
+cp -R /preparation/src/. /workspace/src/
+echo "b017ead46614b399554c6a76bccea8b74f4ec20e, node $(node --version), host $(hostname)"
+sha256sum test/contract/workers/protocol.test.mjs src/workers/index.js src/workers/protocol.js
+date -u
+sed -i '\''s/if (!options.dropEffect) state.text = text;/if (false) state.text = text;/'\'' test/contract/workers/protocol.test.mjs
+grep -n -A1 '\''if (false) state.text = text;'\'' test/contract/workers/protocol.test.mjs
+sha256sum test/contract/workers/protocol.test.mjs
+exec timeout --verbose --kill-after=10s 180s node dev/commands.mjs test:select --file test/contract/workers/protocol.test.mjs --name WP-03 2>&1' < <(git archive b017ead src dev test index.html ui/index.html ui/tests/check.mjs)
+b017ead46614b399554c6a76bccea8b74f4ec20e, node v22.20.0, host 6673bebf27c0
+d981e72c5dad4dd495d233d3fb371a4fcf2d61a4abcf50ee5bd71aa72664e217  test/contract/workers/protocol.test.mjs
+daeb1492e1d00fbf968d78647089927a98df9cf5c97683e21672e7fe5f3919c0  src/workers/index.js
+5cc98dd866aeb2705871cfe71addc36e42ec30967a7434e27114d64fc329f63e  src/workers/protocol.js
+Sat Dec 26 18:49:49 UTC 2026
+184:        if (false) state.text = text;
+185-        return ok(text.length);
+30f5217e65e74f4ae5cd140d92cd0a5f5ec235bd01cf3ae1e3f89e170843e0fe  test/contract/workers/protocol.test.mjs
+✖ WP-03 (22.180334ms)
+ℹ Контрпример выявлен — ранний Ack при незавершённом apply
+ℹ WP-03 FAIL удержание apply — значение по независимому read
++ actual - expected
+
+  {
+    ok: true,
++   value: 'A'
+-   value: 'AB'
+  }
+
+ℹ WP-03 PASS ложный успех без записи
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 71.189458
+
+✖ failing tests:
+
+test at test/contract/workers/protocol.test.mjs:344:1
+✖ WP-03 (22.180334ms)
+  AssertionError [ERR_ASSERTION]: значение по независимому read
+  + actual - expected
+  
+    {
+      ok: true,
+  +   value: 'A'
+  -   value: 'AB'
+    }
+  
+      at readText (file:///workspace/test/contract/workers/protocol.test.mjs:243:10)
+      at async file:///workspace/test/contract/workers/protocol.test.mjs:374:9
+      at async variants (file:///workspace/test/contract/workers/protocol.test.mjs:74:7)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/workers/protocol.test.mjs:349:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { ok: true, value: 'A' },
+    expected: { ok: true, value: 'AB' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+упало тест-кейсов: 1
+docker exit=1
