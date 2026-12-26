@@ -1,0 +1,21 @@
+{
+  "id": "0028/0001",
+  "stage": "tests",
+  "revision": "fd9760682b463eb55cec51271425da2e037ee15a690df230b3bbb25e6fb55f96",
+  "executor": "e7fbdae7-3ce6-4efc-8e0e-6fda6b3128e5",
+  "reviewer": "independent-reviewer-02",
+  "verdict": "FAIL",
+  "open": [
+    "T-CP08",
+    "T-CA"
+  ],
+  "resolved": [
+    "T-CP02",
+    "T-CP03",
+    "T-CP06",
+    "T-CP09",
+    "T-REFUSAL",
+    "T-SENS"
+  ],
+  "summary": "Повторное STRICT TESTS ревью №02 задачи 0028/0001 на testsRevision fd9760682b463eb55cec51271425da2e037ee15a690df230b3bbb25e6fb55f96. Свежий context: revision задачи null, src/catalog/profile.js отсутствует — для TESTS ожидаемо; GREEN C4 не требовался. Сверены план 0100, контракт Catalog/Entry/Result/getLabel, test/module/catalog/profile.test.mjs, test/unit/architecture.test.mjs, expected-cleaned-suite.mjs, журналы media/0100 и прошлый FAIL 01.json. Продукт и dev/architecture-import-boundaries.mjs не менялись: при любом src заглушка возвращает FAIL, ok=false, пустые violations и reason «политика V2 ещё не подключена». Независимо, по одному контейнеру, перед запусками docker ps --no-trunc был пуст: CP-00 exit 0, tests 1 pass 1; cases exit 1, 11/1/10, CP-01–CP-10 ERR_MODULE_NOT_FOUND src/catalog/profile.js; architecture exit 1, 10/6/4, CA-01 NOT_APPLICABLE, CA-02 FAIL вместо PASS, CA-03 без рёбер, CA-04 падает на пустых violations заглушки; RUN-F4 exit 1 из-за вложенных CA-01–CA-04. Журналы исполнителя совпали с этими исходами и с текущими номерами строк тестов. CP-00 читает пары 2.1.24: base 1218 строк, space-age 2249. RUN-F4: путь test/module/catalog/profile.test.mjs есть в независимом EXPECTED_CLEANED_SUITE, прежние пути сохранены, итог отсортирован. NOT_APPLICABLE на изолированном пустом корне, TC-07/08/09, ARC-01.02/03 сохранены. Закрыты: T-CP02 — CP-02 для modded утверждает requested=[]; T-CP03 — заранее открытый baselineInstance, каждая порча одно поле, после отказа читается плита с того же экземпляра; T-CP06 — мутация snapshots.main, возвращённого load, повторное чтение через getByKey; T-CP09 — copper-plate переименован в iron-plate с prototypeId item/iron-plate; T-REFUSAL — после каждого отказа CP-02/CP-09/CP-10 открывается чистая пара и читается item/iron-plate; T-SENS — sensitivity-red.log показывает падение CP-00 при rows=1217, текущий тест снова ждёт 1218, независимый CP-00 прошёл. Открыто T-CP08. Место: test/module/catalog/profile.test.mjs:372-373 и 390-393. Воспроизведение: открыть копию, где у плиты status=unresolved, вызвать getLabel без локали. Ожидание плана: текст заглушки не участвует; сначала Iron plate/en, затем item/iron-plate/id. В снимке unresolved хранит заглушку вроде имени записи, например asteroid-chunk-unknown. Факт: тест сам записывает text=\"item/iron-plate\". Первая копия ещё отличает заглушку от Iron plate. Вторая копия ждёт тот же текст, что записан как заглушка, поэтому продукт, который возвращает unresolved text с source=id, проходит. Исправление: оставить исходную либо отличимую заглушку, не равную Iron plate и item/iron-plate; повтор CP-08. Проверка: продукт, берущий unresolved text, должен дать FAIL CP-08. Открыто T-CA. Прежние пункты про отсутствие рёбер CA-02, пропуск node:fs за existsSync, отсутствие замкнутого цикла и ложный PASS CA-04 на заглушке сняты: architecture сейчас красный, CA-04 требует violations. Осталось несоответствие плану 0100. Место: architecture.test.mjs CA-03:253-254 и 271-272, CA-02:223-226, CA-04:305-311. План: при нарушении FAIL, ok=false и конкретная причина; для ребра проверять violations[].edge.from и to. Факт: литеральный import() и отсутствующий модуль в CA-03 проверяют только ok=false; node:fs в CA-02 смотрит только edge.from; CA-04 не сверяет edge.to и причину, одно нарушение с from=src/catalog/local.js закрывает все шесть проб. После 0300 политика может отвергнуть дерево без соответствующего ребра или с общей причиной. Исправление: для import() и missing проверить from/to; для node:fs и CA-04 проверить to и различимую причину каждой пробы; повтор architecture. Проверка: отчёт с ok=false без нужного ребра должен дать FAIL. Необязательно: CP-01 требует порядок двух путей строже «ровно два файла»; CA-01 сверяет отсортированный массив; sensitivity-red.log — пересказ, сырой журнал восстановления не приложен. Конфликта требований нет. К реализации 0200 не переходить до закрытия T-CP08 и T-CA."
+}

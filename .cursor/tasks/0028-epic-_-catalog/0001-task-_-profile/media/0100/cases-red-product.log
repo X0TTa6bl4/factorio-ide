@@ -1,0 +1,6 @@
+Profile file: test/module/catalog/profile.test.mjs (all 11 tests)
+Exit code: 1
+CP-00: PASS (1/1)
+CP-01..CP-10: ERR_MODULE_NOT_FOUND src/catalog/profile.js (отсутствие входа, не нарушение ожидания)
+
+Summary: tests 11, pass 1, fail 10

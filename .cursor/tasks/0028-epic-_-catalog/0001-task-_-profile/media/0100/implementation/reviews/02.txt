@@ -1,0 +1,4 @@
+Совмещённое ревью №02 шага 0028/0001/0100. Вердикт FAIL.
+Открыто: T-CP08, T-CA.
+Закрыто: T-CP02, T-CP03, T-CP06, T-CP09, T-REFUSAL, T-SENS.
+Сводка: media/0100/implementation/reviews/02.json

@@ -1,0 +1,193 @@
+f-logic: лимит запуска 180 с, затем до 10 с на остановку
+✔ CP-00 (118.447917ms)
+✖ CP-01 (1.23225ms)
+✖ CP-02 (0.682625ms)
+✖ CP-03 (0.555375ms)
+✖ CP-04 (29.692084ms)
+✖ CP-05 (26.228375ms)
+✖ CP-06 (28.459458ms)
+✖ CP-07 (25.832042ms)
+✖ CP-08 (43.036542ms)
+✖ CP-09 (45.593042ms)
+✖ CP-10 (56.109917ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 1
+ℹ fail 10
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 406.841125
+
+✖ failing tests:
+
+test at test/module/catalog/profile.test.mjs:123:1
+✖ CP-01 (1.23225ms)
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/workspace/src/catalog/profile.js' imported from /workspace/test/module/catalog/profile.test.mjs
+      at finalizeResolution (node:internal/modules/esm/resolve:274:11)
+      at moduleResolve (node:internal/modules/esm/resolve:859:10)
+      at defaultResolve (node:internal/modules/esm/resolve:983:11)
+      at #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+      at ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+      at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+      at onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:36)
+      at TracingChannel.tracePromise (node:diagnostics_channel:344:14)
+      at ModuleLoader.import (node:internal/modules/esm/loader:663:21)
+      at defaultImportModuleDynamicallyForModule (node:internal/modules/esm/utils:222:31) {
+    code: 'ERR_MODULE_NOT_FOUND',
+    url: 'file:///workspace/src/catalog/profile.js'
+  }
+
+test at test/module/catalog/profile.test.mjs:152:1
+✖ CP-02 (0.682625ms)
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/workspace/src/catalog/profile.js' imported from /workspace/test/module/catalog/profile.test.mjs
+      at finalizeResolution (node:internal/modules/esm/resolve:274:11)
+      at moduleResolve (node:internal/modules/esm/resolve:859:10)
+      at defaultResolve (node:internal/modules/esm/resolve:983:11)
+      at #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+      at ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+      at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+      at onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:36)
+      at TracingChannel.tracePromise (node:diagnostics_channel:344:14)
+      at ModuleLoader.import (node:internal/modules/esm/loader:663:21)
+      at defaultImportModuleDynamicallyForModule (node:internal/modules/esm/utils:222:31) {
+    code: 'ERR_MODULE_NOT_FOUND',
+    url: 'file:///workspace/src/catalog/profile.js'
+  }
+
+test at test/module/catalog/profile.test.mjs:179:1
+✖ CP-03 (0.555375ms)
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/workspace/src/catalog/profile.js' imported from /workspace/test/module/catalog/profile.test.mjs
+      at finalizeResolution (node:internal/modules/esm/resolve:274:11)
+      at moduleResolve (node:internal/modules/esm/resolve:859:10)
+      at defaultResolve (node:internal/modules/esm/resolve:983:11)
+      at #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+      at ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+      at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+      at onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:36)
+      at TracingChannel.tracePromise (node:diagnostics_channel:344:14)
+      at ModuleLoader.import (node:internal/modules/esm/loader:663:21)
+      at defaultImportModuleDynamicallyForModule (node:internal/modules/esm/utils:222:31) {
+    code: 'ERR_MODULE_NOT_FOUND',
+    url: 'file:///workspace/src/catalog/profile.js'
+  }
+
+test at test/module/catalog/profile.test.mjs:262:1
+✖ CP-04 (29.692084ms)
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/workspace/src/catalog/profile.js' imported from /workspace/test/module/catalog/profile.test.mjs
+      at finalizeResolution (node:internal/modules/esm/resolve:274:11)
+      at moduleResolve (node:internal/modules/esm/resolve:859:10)
+      at defaultResolve (node:internal/modules/esm/resolve:983:11)
+      at #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+      at ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+      at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+      at onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:36)
+      at TracingChannel.tracePromise (node:diagnostics_channel:344:14)
+      at ModuleLoader.import (node:internal/modules/esm/loader:663:21)
+      at defaultImportModuleDynamicallyForModule (node:internal/modules/esm/utils:222:31) {
+    code: 'ERR_MODULE_NOT_FOUND',
+    url: 'file:///workspace/src/catalog/profile.js'
+  }
+
+test at test/module/catalog/profile.test.mjs:288:1
+✖ CP-05 (26.228375ms)
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/workspace/src/catalog/profile.js' imported from /workspace/test/module/catalog/profile.test.mjs
+      at finalizeResolution (node:internal/modules/esm/resolve:274:11)
+      at moduleResolve (node:internal/modules/esm/resolve:859:10)
+      at defaultResolve (node:internal/modules/esm/resolve:983:11)
+      at #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+      at ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+      at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+      at onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:36)
+      at TracingChannel.tracePromise (node:diagnostics_channel:344:14)
+      at ModuleLoader.import (node:internal/modules/esm/loader:663:21)
+      at defaultImportModuleDynamicallyForModule (node:internal/modules/esm/utils:222:31) {
+    code: 'ERR_MODULE_NOT_FOUND',
+    url: 'file:///workspace/src/catalog/profile.js'
+  }
+
+test at test/module/catalog/profile.test.mjs:317:1
+✖ CP-06 (28.459458ms)
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/workspace/src/catalog/profile.js' imported from /workspace/test/module/catalog/profile.test.mjs
+      at finalizeResolution (node:internal/modules/esm/resolve:274:11)
+      at moduleResolve (node:internal/modules/esm/resolve:859:10)
+      at defaultResolve (node:internal/modules/esm/resolve:983:11)
+      at #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+      at ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+      at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+      at onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:36)
+      at TracingChannel.tracePromise (node:diagnostics_channel:344:14)
+      at ModuleLoader.import (node:internal/modules/esm/loader:663:21)
+      at defaultImportModuleDynamicallyForModule (node:internal/modules/esm/utils:222:31) {
+    code: 'ERR_MODULE_NOT_FOUND',
+    url: 'file:///workspace/src/catalog/profile.js'
+  }
+
+test at test/module/catalog/profile.test.mjs:342:1
+✖ CP-07 (25.832042ms)
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/workspace/src/catalog/profile.js' imported from /workspace/test/module/catalog/profile.test.mjs
+      at finalizeResolution (node:internal/modules/esm/resolve:274:11)
+      at moduleResolve (node:internal/modules/esm/resolve:859:10)
+      at defaultResolve (node:internal/modules/esm/resolve:983:11)
+      at #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+      at ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+      at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+      at onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:36)
+      at TracingChannel.tracePromise (node:diagnostics_channel:344:14)
+      at ModuleLoader.import (node:internal/modules/esm/loader:663:21)
+      at defaultImportModuleDynamicallyForModule (node:internal/modules/esm/utils:222:31) {
+    code: 'ERR_MODULE_NOT_FOUND',
+    url: 'file:///workspace/src/catalog/profile.js'
+  }
+
+test at test/module/catalog/profile.test.mjs:364:1
+✖ CP-08 (43.036542ms)
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/workspace/src/catalog/profile.js' imported from /workspace/test/module/catalog/profile.test.mjs
+      at finalizeResolution (node:internal/modules/esm/resolve:274:11)
+      at moduleResolve (node:internal/modules/esm/resolve:859:10)
+      at defaultResolve (node:internal/modules/esm/resolve:983:11)
+      at #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+      at ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+      at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+      at onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:36)
+      at TracingChannel.tracePromise (node:diagnostics_channel:344:14)
+      at ModuleLoader.import (node:internal/modules/esm/loader:663:21)
+      at defaultImportModuleDynamicallyForModule (node:internal/modules/esm/utils:222:31) {
+    code: 'ERR_MODULE_NOT_FOUND',
+    url: 'file:///workspace/src/catalog/profile.js'
+  }
+
+test at test/module/catalog/profile.test.mjs:412:1
+✖ CP-09 (45.593042ms)
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/workspace/src/catalog/profile.js' imported from /workspace/test/module/catalog/profile.test.mjs
+      at finalizeResolution (node:internal/modules/esm/resolve:274:11)
+      at moduleResolve (node:internal/modules/esm/resolve:859:10)
+      at defaultResolve (node:internal/modules/esm/resolve:983:11)
+      at #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+      at ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+      at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+      at onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:36)
+      at TracingChannel.tracePromise (node:diagnostics_channel:344:14)
+      at ModuleLoader.import (node:internal/modules/esm/loader:663:21)
+      at defaultImportModuleDynamicallyForModule (node:internal/modules/esm/utils:222:31) {
+    code: 'ERR_MODULE_NOT_FOUND',
+    url: 'file:///workspace/src/catalog/profile.js'
+  }
+
+test at test/module/catalog/profile.test.mjs:483:1
+✖ CP-10 (56.109917ms)
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/workspace/src/catalog/profile.js' imported from /workspace/test/module/catalog/profile.test.mjs
+      at finalizeResolution (node:internal/modules/esm/resolve:274:11)
+      at moduleResolve (node:internal/modules/esm/resolve:859:10)
+      at defaultResolve (node:internal/modules/esm/resolve:983:11)
+      at #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+      at ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+      at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+      at onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:36)
+      at TracingChannel.tracePromise (node:diagnostics_channel:344:14)
+      at ModuleLoader.import (node:internal/modules/esm/loader:663:21)
+      at defaultImportModuleDynamicallyForModule (node:internal/modules/esm/utils:222:31) {
+    code: 'ERR_MODULE_NOT_FOUND',
+    url: 'file:///workspace/src/catalog/profile.js'
+  }
+упало тест-кейсов: 10

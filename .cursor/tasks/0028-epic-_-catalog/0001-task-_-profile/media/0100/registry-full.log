@@ -1,0 +1,163 @@
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+RUN-F4 child journal
+test/unit/architecture.test.mjs	продуктовый архитектурный граф отсутствует — NOT_APPLICABLE	pass
+test/unit/architecture.test.mjs	ARC-01.02 — Widget→Workspace, транзитивный реэкспорт, запрещённый и разрешённый import()	pass
+test/unit/architecture.test.mjs	TC-07 — продуктовый граф без политики V2 даёт FAIL	pass
+test/unit/architecture.test.mjs	TC-08 — снятый режим pilot даёт отказ без чтения удалённых страниц	pass
+test/unit/architecture.test.mjs	TC-09 — overlayFiles обнаруживает запрещённую зависимость в корректном образце	pass
+test/unit/architecture.test.mjs	ARC-01.03 — цикл импортов на изолированном образце	pass
+test/unit/architecture.test.mjs	CA-01	fail
+test/unit/architecture.test.mjs	CA-02	fail
+test/unit/architecture.test.mjs	CA-03	fail
+test/unit/architecture.test.mjs	CA-04	fail
+test/unit/smoke.test.mjs	smoke-модуль возвращает маркер	pass
+test/unit/smoke.test.mjs	статические страницы не требуют Node, Playwright и прикладного сервера	pass
+test/unit/architecture.test.mjs	CA-01	fail
+test/unit/architecture.test.mjs	CA-02	fail
+test/unit/architecture.test.mjs	CA-03	fail
+test/unit/architecture.test.mjs	CA-04	fail
+ℹ tests 12
+ℹ pass 8
+ℹ fail 4
+✖ RUN-F4 — полный набор без фикстур (242.1045ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 307.259376
+
+✖ failing tests:
+
+test at test/integration/runner-acceptance.test.mjs:185:1
+✖ RUN-F4 — полный набор без фикстур (242.1045ms)
+  AssertionError [ERR_ASSERTION]: ✔ продуктовый архитектурный граф отсутствует — NOT_APPLICABLE (3.952417ms)
+  ✔ ARC-01.02 — Widget→Workspace, транзитивный реэкспорт, запрещённый и разрешённый import() (8.432208ms)
+  ✔ TC-07 — продуктовый граф без политики V2 даёт FAIL (0.939208ms)
+  ✔ TC-08 — снятый режим pilot даёт отказ без чтения удалённых страниц (0.36525ms)
+  ✔ TC-09 — overlayFiles обнаруживает запрещённую зависимость в корректном образце (1.5945ms)
+  ✔ ARC-01.03 — цикл импортов на изолированном образце (1.165791ms)
+  ✖ CA-01 (0.936709ms)
+  ✖ CA-02 (1.011625ms)
+  ✖ CA-03 (5.901792ms)
+  ✖ CA-04 (0.704625ms)
+  ✔ smoke-модуль возвращает маркер (0.493167ms)
+  ✔ статические страницы не требуют Node, Playwright и прикладного сервера (7.421167ms)
+  ℹ tests 12
+  ℹ suites 0
+  ℹ pass 8
+  ℹ fail 4
+  ℹ cancelled 0
+  ℹ skipped 0
+  ℹ todo 0
+  ℹ duration_ms 100.806708
+  
+  ✖ failing tests:
+  
+  test at test/unit/architecture.test.mjs:171:1
+  ✖ CA-01 (0.936709ms)
+    AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'NOT_APPLICABLE'
+    - 'PASS'
+    
+        at TestContext.<anonymous> (file:///workspace/test/unit/architecture.test.mjs:173:10)
+        at Test.runInAsyncScope (node:async_hooks:214:14)
+        at Test.run (node:internal/test_runner/test:1047:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+        at Test.postRun (node:internal/test_runner/test:1173:19)
+        at Test.run (node:internal/test_runner/test:1101:12)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+      generatedMessage: true,
+      code: 'ERR_ASSERTION',
+      actual: 'NOT_APPLICABLE',
+      expected: 'PASS',
+      operator: 'strictEqual',
+      diff: 'simple'
+    }
+  
+  test at test/unit/architecture.test.mjs:181:1
+  ✖ CA-02 (1.011625ms)
+    AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+    
+    'FAIL' !== 'PASS'
+    
+        at TestContext.<anonymous> (file:///workspace/test/unit/architecture.test.mjs:186:10)
+        at Test.runInAsyncScope (node:async_hooks:214:14)
+        at Test.run (node:internal/test_runner/test:1047:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+        at Test.postRun (node:internal/test_runner/test:1173:19)
+        at Test.run (node:internal/test_runner/test:1101:12)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+      generatedMessage: true,
+      code: 'ERR_ASSERTION',
+      actual: 'FAIL',
+      expected: 'PASS',
+      operator: 'strictEqual',
+      diff: 'simple'
+    }
+  
+  test at test/unit/architecture.test.mjs:233:1
+  ✖ CA-03 (5.901792ms)
+    AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+    
+      assert.ok(
+        reexport.violations.some(
+          (item) => item.edge?.from === "src/catalog/local.js" && item.edge?.to?.includes("engine"),
+        ),
+      )
+    
+        at TestContext.<anonymous> (file:///workspace/test/unit/architecture.test.mjs:245:10)
+        at Test.runInAsyncScope (node:async_hooks:214:14)
+        at Test.run (node:internal/test_runner/test:1047:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+        at Test.postRun (node:internal/test_runner/test:1173:19)
+        at Test.run (node:internal/test_runner/test:1101:12)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+      generatedMessage: true,
+      code: 'ERR_ASSERTION',
+      actual: false,
+      expected: true,
+      operator: '==',
+      diff: 'simple'
+    }
+  
+  test at test/unit/architecture.test.mjs:303:1
+  ✖ CA-04 (0.704625ms)
+    AssertionError [ERR_ASSERTION]: node:fs: ожидалось конкретное нарушение, не заглушка reason (продуктовый граф появился, но политика V2 ещё не подключена)
+        at TestContext.<anonymous> (file:///workspace/test/unit/architecture.test.mjs:355:12)
+        at Test.runInAsyncScope (node:async_hooks:214:14)
+        at Test.run (node:internal/test_runner/test:1047:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+        at Test.postRun (node:internal/test_runner/test:1173:19)
+        at Test.run (node:internal/test_runner/test:1101:12)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+      generatedMessage: false,
+      code: 'ERR_ASSERTION',
+      actual: false,
+      expected: true,
+      operator: '==',
+      diff: 'simple'
+    }
+  
+  упало тест-кейсов: 4
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///workspace/test/integration/runner-acceptance.test.mjs:333:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.start (node:internal/test_runner/test:944:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+упало тест-кейсов: 1

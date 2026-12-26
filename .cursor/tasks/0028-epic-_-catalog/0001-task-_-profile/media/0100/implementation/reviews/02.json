@@ -1,0 +1,22 @@
+{
+  "id": "0028/0001/0100",
+  "stage": "implementation",
+  "revision": "e7ecfe863677f033a79f0e5a2459ab91f37bc8781e559de897007a31c1f3a280",
+  "greenSha256": "d6f79f3419b2d676dd864be107a91c552d883c5db37a085065238bde5e756ce3",
+  "executor": "e7fbdae7-3ce6-4efc-8e0e-6fda6b3128e5",
+  "reviewer": "independent-reviewer-02",
+  "verdict": "FAIL",
+  "open": [
+    "T-CP08",
+    "T-CA"
+  ],
+  "resolved": [
+    "T-CP02",
+    "T-CP03",
+    "T-CP06",
+    "T-CP09",
+    "T-REFUSAL",
+    "T-SENS"
+  ],
+  "summary": "Совмещённое ревью №02 шага 0028/0001/0100 на revision e7ecfe863677f033a79f0e5a2459ab91f37bc8781e559de897007a31c1f3a280 и greenSha256 d6f79f3419b2d676dd864be107a91c552d883c5db37a085065238bde5e756ce3 из свежего context. green.json ссылается на revision шага и журнал implementation/test-controls.log: CP-00 pass, tests 1, pass 1, fail 0. Независимый повтор CP-00 дал тот же GREEN. Этого недостаточно для закрытия шага: совмещённое ревью проверяет весь набор 0100. Подтверждены ожидаемый RED cases из-за отсутствия src/catalog/profile.js, RED architecture/registry из-за отсутствующего src и неподключённой политики V2, изоляция NOT_APPLICABLE, сохранение TC-07/08/09 и обновление RUN-F4. GREEN C4 не требовался. CA-04 больше не даёт ложный PASS на заглушке: независимый architecture падает на пустых violations. Закрыты T-CP02, T-CP03, T-CP06, T-CP09, T-REFUSAL, T-SENS — наблюдения совпали с планом и прошлым FAIL. Набор всё ещё не принимается. T-CP08: во второй копии CP-08 заглушка unresolved записана как item/iron-plate, совпадает с ожидаемым fallback ID, продукт с unresolved text может пройти. T-CA: CA-03 для import() и отсутствующего модуля проверяет только ok=false без ребра; CA-02 node:fs и CA-04 не держат edge.to и конкретную причину каждой пробы, хотя план 0100 этого требует. Подробности, воспроизведение и проверка исправления — в сводке TESTS 0028/0001 media/0000/tests/reviews/02.json. Шаг оставить в работе."
+}

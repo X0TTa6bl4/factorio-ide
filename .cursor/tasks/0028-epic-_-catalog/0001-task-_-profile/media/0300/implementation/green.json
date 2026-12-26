@@ -1,0 +1,39 @@
+{
+  "id": "0028/0001/0300",
+  "revision": "ddef6be6a97e34967647e3157b997778cbe5abfe50097a7fc006d19a234e9c85",
+  "results": [
+    {
+      "id": "cases",
+      "log": "cases.log",
+      "exit": 0,
+      "tests": 11,
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "sha256": "c56eb9986d2ebf4c48aa571c4d96a51999419346213882a87d83c1a816cd0818"
+    },
+    {
+      "id": "architecture",
+      "log": "architecture.log",
+      "exit": 0,
+      "tests": 10,
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "sha256": "8c5a48acdcf45e6111d1d012929e5f5f134a3b7f0d8bce3dc85431d851597a45"
+    },
+    {
+      "id": "registry",
+      "log": "registry.log",
+      "exit": 0,
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "sha256": "84a12813a728657206c35b2d8d4de7558dc22c5d52f9f20dcb6f3aeeb5b5738b"
+    }
+  ]
+}

@@ -24,7 +24,7 @@ function parseSpecifiers(source) {
 
   const staticPatterns = [
     /\bimport\s+(?:[^'";]+?\s+from\s+)?['"]([^'"]+)['"]/g,
-    /\bexport\s+(?:\*|\{[^}]*\})\s+from\s+['"]([^'"]+)['"]/g,
+    /\bexport\s+(?:\*(?:\s+as\s+(?:[^\s'";]+|"[^"]+"|'[^']+'))?|\{[^}]*\})\s+from\s+['"]([^'"]+)['"]/g,
   ];
   for (const pattern of staticPatterns) {
     for (const match of source.matchAll(pattern)) staticSpecifiers.push(match[1]);
@@ -100,6 +100,159 @@ function shortestPath(adjacency, start, goal) {
     }
   }
   return null;
+}
+
+const V2_LIBRARY_PREFIXES = {
+  catalog: "src/catalog/",
+  engine: "src/engine/",
+};
+
+function libraryForRepoPath(repoPath) {
+  if (repoPath.startsWith(V2_LIBRARY_PREFIXES.catalog)) return "catalog";
+  if (repoPath.startsWith(V2_LIBRARY_PREFIXES.engine)) return "engine";
+  return null;
+}
+
+function collectProductFiles(root) {
+  const files = [];
+  for (const name of ["src", "pages"]) {
+    if (existsSync(path.join(root, name))) {
+      files.push(...walkJsFiles(name, root));
+    }
+  }
+  return [...new Set(files)].sort((a, b) => a.localeCompare(b, "en"));
+}
+
+function detectComputedDynamicImports(source, from, fromLib, violations) {
+  if (!source || !fromLib) return;
+  const pattern = /\bimport\s*\(\s*(?!['"])/g;
+  if (pattern.test(source)) {
+    violations.push({
+      rule: `${fromLib}-forbidden-dynamic-computed`,
+      edge: { from, to: "import(name)" },
+    });
+  }
+}
+
+function auditLibraryEdge(from, fromLib, specifier, root, files, violations) {
+  if (specifier.startsWith("/")) {
+    violations.push({
+      rule: `${fromLib}-forbidden-absolute`,
+      edge: { from, to: specifier },
+    });
+    return;
+  }
+  if (/^node:/.test(specifier)) {
+    violations.push({
+      rule: `${fromLib}-forbidden-node`,
+      edge: { from, to: specifier },
+    });
+    return;
+  }
+  if (/^https?:/.test(specifier)) {
+    violations.push({
+      rule: `${fromLib}-forbidden-url`,
+      edge: { from, to: specifier },
+    });
+    return;
+  }
+
+  const target = resolveSpecifier(from, specifier, root);
+  if (target === null) {
+    if (specifier.includes("..")) {
+      violations.push({
+        rule: `${fromLib}-forbidden-outside-root`,
+        edge: { from, to: specifier },
+      });
+    }
+    return;
+  }
+
+  const toLib = libraryForRepoPath(target);
+  if (target.startsWith("src/") && toLib === null) {
+    violations.push({
+      rule: `${fromLib}-forbidden-unknown-root`,
+      edge: { from, to: target },
+    });
+    return;
+  }
+  if (toLib !== null && toLib !== fromLib) {
+    violations.push({
+      rule: `${fromLib}-forbidden-cross-${toLib}`,
+      edge: { from, to: target },
+    });
+    return;
+  }
+  if (toLib === fromLib && !files.includes(target)) {
+    violations.push({
+      rule: `${fromLib}-forbidden-missing-module`,
+      edge: { from, to: target },
+    });
+  }
+}
+
+function analyzeProductGraph(root, overlayFiles) {
+  const files = collectProductFiles(root);
+  const violations = [];
+  const legacyApplied = [];
+
+  const unknownPolicy = files.filter((file) => libraryForRepoPath(file) === null);
+  if (unknownPolicy.length > 0) {
+    return {
+      ok: false,
+      status: "FAIL",
+      reason: `продуктовый граф: политика V2 не определена для модулей вне src/catalog и src/engine (${unknownPolicy.join(", ")})`,
+      files,
+      violations,
+      cycles: [],
+      legacyApplied,
+    };
+  }
+
+  if (files.length === 0) {
+    return {
+      ok: false,
+      status: "FAIL",
+      reason: "продуктовый граф: политика V2 не подключена к пустому составу",
+      files,
+      violations,
+      cycles: [],
+      legacyApplied,
+    };
+  }
+
+  for (const from of files) {
+    const fromLib = libraryForRepoPath(from);
+    const source = readModuleSource(root, from, overlayFiles);
+    const { static: staticSpecifiers, dynamicLiteral } = parseSpecifiers(source);
+    detectComputedDynamicImports(source, from, fromLib, violations);
+    for (const specifier of [...staticSpecifiers, ...dynamicLiteral]) {
+      auditLibraryEdge(from, fromLib, specifier, root, files, violations);
+    }
+  }
+
+  const adjacency = buildAdjacency(root, files, overlayFiles);
+  const cycles = [];
+  const cycle = findCycle(adjacency, files);
+  if (cycle) {
+    cycles.push(cycle);
+    violations.push({
+      rule: "no-import-cycle",
+      edge: { from: cycle[0], to: cycle[1] },
+      chain: cycle,
+    });
+  }
+
+  const ok = violations.length === 0;
+  return {
+    ok,
+    status: ok ? "PASS" : "FAIL",
+    reason: ok ? undefined : "нарушены границы импорта V2",
+    files,
+    violations,
+    cycles,
+    legacyApplied,
+  };
 }
 
 function findCycle(adjacency, files) {
@@ -218,14 +371,7 @@ export function analyzeImportGraph(options = {}) {
     };
   }
 
-  return {
-    ok: false,
-    status: "FAIL",
-    reason: "продуктовый граф появился, но политика V2 ещё не подключена",
-    violations: [],
-    cycles: [],
-    legacyApplied: [],
-  };
+  return analyzeProductGraph(root, overlayFiles);
 }
 
 export async function verifyIsolatedPublicEntries(options) {

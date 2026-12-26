@@ -1,0 +1,109 @@
+f-logic: лимит запуска 180 с, затем до 10 с на остановку
+✔ продуктовый архитектурный граф отсутствует — NOT_APPLICABLE (2.721375ms)
+✔ ARC-01.02 — Widget→Workspace, транзитивный реэкспорт, запрещённый и разрешённый import() (14.674458ms)
+✔ TC-07 — продуктовый граф без политики V2 даёт FAIL (0.649708ms)
+✔ TC-08 — снятый режим pilot даёт отказ без чтения удалённых страниц (0.147375ms)
+✔ TC-09 — overlayFiles обнаруживает запрещённую зависимость в корректном образце (1.442459ms)
+✔ ARC-01.03 — цикл импортов на изолированном образце (1.254625ms)
+✖ CA-01 (0.922583ms)
+✖ CA-02 (0.882041ms)
+✖ CA-03 (6.682666ms)
+✖ CA-04 (1.321959ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 6
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 84.104916
+
+✖ failing tests:
+
+test at test/unit/architecture.test.mjs:171:1
+✖ CA-01 (0.922583ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'NOT_APPLICABLE'
+  - 'PASS'
+  
+      at TestContext.<anonymous> (file:///workspace/test/unit/architecture.test.mjs:173:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'NOT_APPLICABLE',
+    expected: 'PASS',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/unit/architecture.test.mjs:181:1
+✖ CA-02 (0.882041ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'FAIL' !== 'PASS'
+  
+      at TestContext.<anonymous> (file:///workspace/test/unit/architecture.test.mjs:186:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'FAIL',
+    expected: 'PASS',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/unit/architecture.test.mjs:233:1
+✖ CA-03 (6.682666ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(
+      reexport.violations.some(
+        (item) => item.edge?.from === "src/catalog/local.js" && item.edge?.to?.includes("engine"),
+      ),
+    )
+  
+      at TestContext.<anonymous> (file:///workspace/test/unit/architecture.test.mjs:245:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/unit/architecture.test.mjs:303:1
+✖ CA-04 (1.321959ms)
+  AssertionError [ERR_ASSERTION]: node:fs: ожидалось конкретное нарушение, не заглушка reason (продуктовый граф появился, но политика V2 ещё не подключена)
+      at TestContext.<anonymous> (file:///workspace/test/unit/architecture.test.mjs:355:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+упало тест-кейсов: 4

@@ -1,0 +1,80 @@
+{
+  "probes": [
+    {
+      "id": "I-REEXPORT-1",
+      "title": "overlay src/catalog/local.js = export * as engine from \"../engine/index.js\"",
+      "expect": "FAIL с ребром src/catalog/local.js → src/engine/index.js",
+      "pass": true,
+      "report": {
+        "status": "FAIL",
+        "ok": false,
+        "reason": "нарушены границы импорта V2",
+        "violations": [
+          {
+            "rule": "catalog-forbidden-cross-engine",
+            "edge": {
+              "from": "src/catalog/local.js",
+              "to": "src/engine/index.js"
+            }
+          }
+        ],
+        "cycles": []
+      }
+    },
+    {
+      "id": "I-REEXPORT-2",
+      "title": "overlay export * as missing from \"./missing-module.js\"",
+      "expect": "FAIL с ребром src/catalog/local.js → src/catalog/missing-module.js",
+      "pass": true,
+      "report": {
+        "status": "FAIL",
+        "ok": false,
+        "reason": "нарушены границы импорта V2",
+        "violations": [
+          {
+            "rule": "catalog-forbidden-missing-module",
+            "edge": {
+              "from": "src/catalog/local.js",
+              "to": "src/catalog/missing-module.js"
+            }
+          }
+        ],
+        "cycles": []
+      }
+    },
+    {
+      "id": "I-REEXPORT-3",
+      "title": "взаимный export * as между src/catalog/index.js и src/catalog/local.js",
+      "expect": "FAIL с замкнутым циклом в cycles",
+      "pass": true,
+      "report": {
+        "status": "FAIL",
+        "ok": false,
+        "reason": "нарушены границы импорта V2",
+        "violations": [
+          {
+            "rule": "no-import-cycle",
+            "edge": {
+              "from": "src/catalog/index.js",
+              "to": "src/catalog/local.js"
+            },
+            "chain": [
+              "src/catalog/index.js",
+              "src/catalog/local.js",
+              "src/catalog/index.js"
+            ]
+          }
+        ],
+        "cycles": [
+          [
+            "src/catalog/index.js",
+            "src/catalog/local.js",
+            "src/catalog/index.js"
+          ]
+        ]
+      }
+    }
+  ],
+  "allProbesFailClosed": true,
+  "allControlsHold": true
+}

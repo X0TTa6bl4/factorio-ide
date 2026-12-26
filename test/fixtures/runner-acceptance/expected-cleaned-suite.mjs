@@ -19,6 +19,10 @@ export const EXPECTED_UNIT_TESTS = [
   "test/unit/test-select.test.mjs",
 ];
 
+export const EXPECTED_MODULE_TESTS = [
+  "test/module/catalog/profile.test.mjs",
+];
+
 export const EXPECTED_INTEGRATION_TESTS = [
   "test/integration/runner-acceptance.test.mjs",
   "test/integration/runner-browser.test.mjs",
@@ -31,6 +35,7 @@ export const EXPECTED_BROWSER_TESTS = [
 
 export const EXPECTED_CLEANED_SUITE = [
   ...EXPECTED_UNIT_TESTS,
+  ...EXPECTED_MODULE_TESTS,
   ...EXPECTED_INTEGRATION_TESTS,
   ...EXPECTED_BROWSER_TESTS,
 ].sort((a, b) => a.localeCompare(b, "en"));

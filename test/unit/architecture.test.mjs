@@ -1,5 +1,13 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -40,8 +48,39 @@ function pathsEqual(left, right) {
   return path.normalize(left) === path.normalize(right);
 }
 
-test("продуктовый архитектурный граф отсутствует — NOT_APPLICABLE", () => {
-  const report = analyzeImportGraph({ root: repoRoot });
+function walkProductSources(root) {
+  const found = [];
+  const start = path.join(root, "src");
+  if (!existsSync(start)) return found;
+  const stack = [start];
+  while (stack.length > 0) {
+    const current = stack.pop();
+    for (const entry of readdirSync(current, { withFileTypes: true })) {
+      const absolute = path.join(current, entry.name);
+      if (entry.isDirectory()) stack.push(absolute);
+      else if (/\.(mjs|js)$/.test(entry.name)) {
+        found.push(path.relative(root, absolute).split(path.sep).join("/"));
+      }
+    }
+  }
+  return [...new Set(found)].sort((a, b) => a.localeCompare(b, "en"));
+}
+
+function writeTwinModuleSandbox(root) {
+  const catalogDir = path.join(root, "src/catalog");
+  const engineDir = path.join(root, "src/engine");
+  mkdirSync(catalogDir, { recursive: true });
+  mkdirSync(engineDir, { recursive: true });
+  writeFileSync(path.join(catalogDir, "local.js"), "export const side = 'catalog';\n");
+  writeFileSync(path.join(catalogDir, "index.js"), "import './local.js';\nexport const ok = true;\n");
+  writeFileSync(path.join(engineDir, "local.js"), "export const side = 'engine';\n");
+  writeFileSync(path.join(engineDir, "index.js"), "import './local.js';\nexport const ok = true;\n");
+}
+
+test("продуктовый архитектурный граф отсутствует — NOT_APPLICABLE", (t) => {
+  const root = mkdtempSync(path.join(tmpdir(), "f-logic-no-product-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const report = analyzeImportGraph({ root });
   assert.equal(report.status, "NOT_APPLICABLE");
   assert.equal(report.ok, false, "отсутствие графа не должно давать ложный GREEN");
   assert.match(report.reason, /отсутствует/);
@@ -127,4 +166,202 @@ test("ARC-01.03 — цикл импортов на изолированном о
     normalizedCycle,
     VIOLATION_CYCLE.cycle.map((segment) => path.normalize(segment)),
   );
+});
+
+test("CA-01", () => {
+  const report = analyzeImportGraph({ root: repoRoot });
+  assert.equal(report.status, "PASS");
+  assert.equal(report.ok, true, report.reason ?? JSON.stringify(report.violations));
+  const expected = walkProductSources(repoRoot);
+  assert.ok(expected.length > 0, "ожидался непустой состав исходников V2");
+  assert.deepEqual(report.files, expected);
+  assert.ok(report.files.includes("src/catalog/profile.js"));
+});
+
+test("CA-02", (t) => {
+  const root = mkdtempSync(path.join(tmpdir(), "f-logic-ca02-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  writeTwinModuleSandbox(root);
+  const clean = analyzeImportGraph({ root });
+  assert.equal(clean.status, "PASS");
+  assert.equal(clean.ok, true, clean.reason ?? JSON.stringify(clean.violations));
+
+  const engineCross = analyzeImportGraph({
+    root,
+    overlayFiles: {
+      "src/engine/local.js": "import '../catalog/index.js';\nexport const side = 'engine';\n",
+    },
+  });
+  assert.equal(engineCross.ok, false);
+  const engineHit = engineCross.violations.find(
+    (item) => item.edge?.from === "src/engine/local.js" && item.edge?.to === "src/catalog/index.js",
+  );
+  assert.ok(engineHit, JSON.stringify(engineCross.violations));
+
+  const catalogCross = analyzeImportGraph({
+    root,
+    overlayFiles: {
+      "src/catalog/local.js": "import '../engine/index.js';\nexport const side = 'catalog';\n",
+    },
+  });
+  assert.equal(catalogCross.ok, false);
+  const catalogHit = catalogCross.violations.find(
+    (item) => item.edge?.from === "src/catalog/local.js" && item.edge?.to === "src/engine/index.js",
+  );
+  assert.ok(catalogHit, JSON.stringify(catalogCross.violations));
+
+  const profileOverlay = existsSync(path.join(repoRoot, "src/catalog/profile.js"))
+    ? `${readFileSync(path.join(repoRoot, "src/catalog/profile.js"), "utf8")}\nimport "node:fs";\n`
+    : 'export async function openProfile() {}\nimport "node:fs";\n';
+  const withFs = analyzeImportGraph({
+    root: repoRoot,
+    overlayFiles: {
+      "src/catalog/profile.js": profileOverlay,
+    },
+  });
+  assert.equal(withFs.ok, false);
+  const fsHit = withFs.violations.find(
+    (item) => item.edge?.from === "src/catalog/profile.js" && item.edge?.to === "node:fs",
+  );
+  assert.ok(
+    fsHit,
+    `node:fs: ожидалось ребро from/to, не только reason: ${withFs.reason ?? ""} ${JSON.stringify(withFs.violations)}`,
+  );
+  assert.ok(fsHit.rule, "node:fs: ожидалась конкретная причина (rule)");
+});
+
+test("CA-03", (t) => {
+  const root = mkdtempSync(path.join(tmpdir(), "f-logic-ca03-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  writeTwinModuleSandbox(root);
+
+  const reexport = analyzeImportGraph({
+    root,
+    overlayFiles: {
+      "src/catalog/local.js": 'export { ok } from "../engine/index.js";\n',
+    },
+  });
+  assert.equal(reexport.ok, false);
+  assert.ok(
+    reexport.violations.some(
+      (item) => item.edge?.from === "src/catalog/local.js" && item.edge?.to?.includes("engine"),
+    ),
+  );
+
+  const dynamic = analyzeImportGraph({
+    root,
+    overlayFiles: {
+      "src/catalog/local.js": 'export const side = import("../engine/index.js");\n',
+    },
+  });
+  assert.equal(dynamic.ok, false);
+  assert.ok(
+    dynamic.violations.some(
+      (item) =>
+        item.edge?.from === "src/catalog/local.js" && item.edge?.to === "src/engine/index.js",
+    ),
+    JSON.stringify(dynamic.violations),
+  );
+
+  const cycle = analyzeImportGraph({
+    root,
+    overlayFiles: {
+      "src/catalog/local.js": 'import "./index.js";\nexport const side = "cycle";\n',
+    },
+  });
+  assert.equal(cycle.ok, false);
+  const route = cycle.cycles?.[0];
+  assert.ok(route?.length, "ожидался замкнутый маршрут цикла");
+  assert.equal(route[0], route[route.length - 1]);
+
+  const missing = analyzeImportGraph({
+    root,
+    overlayFiles: {
+      "src/catalog/local.js": 'import "./missing-module.js";\nexport const side = "missing";\n',
+    },
+  });
+  assert.equal(missing.ok, false);
+  assert.ok(
+    missing.violations.some(
+      (item) =>
+        item.edge?.from === "src/catalog/local.js" &&
+        item.edge?.to === "src/catalog/missing-module.js",
+    ),
+    JSON.stringify(missing.violations),
+  );
+
+  const fixed = analyzeImportGraph({
+    root,
+    overlayFiles: {
+      "src/catalog/local.js": "export const side = 'catalog';\n",
+    },
+  });
+  assert.equal(fixed.status, "PASS");
+  assert.equal(fixed.ok, true, fixed.reason ?? JSON.stringify(fixed.violations));
+});
+
+test("CA-04", (t) => {
+  const root = mkdtempSync(path.join(tmpdir(), "f-logic-ca04-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  mkdirSync(path.join(root, "src/catalog"), { recursive: true });
+  writeFileSync(path.join(root, "src/catalog/local.js"), "export const side = 'catalog';\n");
+  writeFileSync(path.join(root, "src/catalog/index.js"), "import './local.js';\nexport const ok = true;\n");
+
+  const probes = [
+    {
+      name: "node:fs",
+      body: 'import "node:fs";\nexport const ok = true;\n',
+      rule: "catalog-forbidden-node",
+      to: "node:fs",
+    },
+    {
+      name: "https",
+      body: 'import "https://example.com/pkg.mjs";\nexport const ok = true;\n',
+      rule: "catalog-forbidden-url",
+      to: "https://example.com/pkg.mjs",
+    },
+    {
+      name: "absolute",
+      body: 'import "/etc/passwd";\nexport const ok = true;\n',
+      rule: "catalog-forbidden-absolute",
+      to: "/etc/passwd",
+    },
+    {
+      name: "outside-root",
+      body: 'import "../../../outside.js";\nexport const ok = true;\n',
+      rule: "catalog-forbidden-outside-root",
+      to: "../../../outside.js",
+    },
+    {
+      name: "dynamic-variable",
+      body: 'const name = "./index.js";\nexport const load = () => import(name);\n',
+      rule: "catalog-forbidden-dynamic-computed",
+      to: "import(name)",
+    },
+    {
+      name: "unknown-root",
+      body: 'import "../other/secret.js";\nexport const ok = true;\n',
+      rule: "catalog-forbidden-unknown-root",
+      to: "src/other/secret.js",
+    },
+  ];
+
+  for (const probe of probes) {
+    const report = analyzeImportGraph({
+      root,
+      overlayFiles: { "src/catalog/local.js": probe.body },
+    });
+    assert.equal(report.ok, false, probe.name);
+    assert.ok(
+      report.violations.length > 0,
+      `${probe.name}: ожидалось конкретное нарушение, не заглушка reason (${report.reason ?? "нет"})`,
+    );
+    const hit = report.violations.find(
+      (item) =>
+        item.rule === probe.rule &&
+        item.edge?.from === "src/catalog/local.js" &&
+        item.edge?.to === probe.to,
+    );
+    assert.ok(hit, `${probe.name}: ${JSON.stringify(report.violations)}`);
+  }
 });

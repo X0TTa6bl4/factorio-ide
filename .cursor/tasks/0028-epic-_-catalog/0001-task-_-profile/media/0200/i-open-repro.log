@@ -1,0 +1,13 @@
+I-OPEN + I-QUAL (копии, openProfile без value)
+PASS исходный space-age -> ok=true
+PASS исходный base -> ok=true
+PASS epic.level=5 при legendary=5 -> ok=false code=invalid-catalog hasValue=false
+PASS uncommon.level=9 -> ok=false code=invalid-catalog hasValue=false
+PASS удалить quality/legendary -> ok=false code=invalid-catalog hasValue=false
+PASS rare.prototypeId=quality/wrong -> ok=false code=invalid-catalog hasValue=false
+PASS rare.gameName=wrong -> ok=false code=invalid-catalog hasValue=false
+PASS legendary role=technical level=3 -> ok=false code=invalid-catalog hasValue=false
+PASS qualities без schemaVersion -> ok=false code=invalid-catalog hasValue=false
+PASS main без schemaVersion -> ok=false code=invalid-catalog hasValue=false
+PASS I-QUAL uncommon role=technical level=9 -> ok=false code=invalid-catalog hasValue=false
+PASS I-QUAL rare role=technical и epic.level=2 -> ok=false code=invalid-catalog hasValue=false

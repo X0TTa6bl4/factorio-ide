@@ -1,0 +1,101 @@
+{
+  "probes": [
+    {
+      "id": "I-REEXPORT-1",
+      "title": "overlay src/catalog/local.js = export * as engine from \"../engine/index.js\"",
+      "expect": "FAIL с ребром src/catalog/local.js → src/engine/index.js",
+      "pass": false,
+      "report": {
+        "status": "PASS",
+        "ok": true,
+        "reason": null,
+        "files": [
+          "src/catalog/index.js",
+          "src/catalog/local.js",
+          "src/engine/index.js",
+          "src/engine/local.js"
+        ],
+        "violations": [],
+        "cycles": []
+      }
+    },
+    {
+      "id": "I-REEXPORT-2",
+      "title": "overlay export * as missing from \"./missing-module.js\"",
+      "expect": "FAIL с ребром src/catalog/local.js → src/catalog/missing-module.js",
+      "pass": false,
+      "report": {
+        "status": "PASS",
+        "ok": true,
+        "reason": null,
+        "files": [
+          "src/catalog/index.js",
+          "src/catalog/local.js",
+          "src/engine/index.js",
+          "src/engine/local.js"
+        ],
+        "violations": [],
+        "cycles": []
+      }
+    },
+    {
+      "id": "I-REEXPORT-3",
+      "title": "взаимный export * as между src/catalog/index.js и src/catalog/local.js",
+      "expect": "FAIL с замкнутым циклом в cycles",
+      "pass": false,
+      "report": {
+        "status": "PASS",
+        "ok": true,
+        "reason": null,
+        "files": [
+          "src/catalog/index.js",
+          "src/catalog/local.js",
+          "src/engine/index.js",
+          "src/engine/local.js"
+        ],
+        "violations": [],
+        "cycles": []
+      }
+    }
+  ],
+  "controls": [
+    {
+      "id": "control-export-star-from",
+      "pass": true
+    },
+    {
+      "id": "control-export-named-from",
+      "pass": true
+    },
+    {
+      "id": "control-import",
+      "pass": true
+    },
+    {
+      "id": "control-import-literal",
+      "pass": true
+    },
+    {
+      "id": "control-export-star-from-cycle",
+      "pass": true
+    },
+    {
+      "id": "control-clean-sandbox",
+      "pass": true
+    },
+    {
+      "id": "control-real-repo",
+      "pass": true
+    },
+    {
+      "id": "control-not-applicable",
+      "pass": true
+    },
+    {
+      "id": "control-pilot",
+      "pass": true
+    }
+  ],
+  "allProbesFailClosed": false,
+  "allControlsHold": true
+}

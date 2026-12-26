@@ -1,0 +1,23 @@
+Контроль чувствительности (попытка 2): временно PAIRS.base.rows = 1217 вместо 1218.
+
+Команда:
+docker ps --no-trunc && ./dev/f-logic --timeout 180 test:select --file test/module/catalog/profile.test.mjs --name CP-00
+
+Выход: exit 1
+
+✖ CP-00 (33.373375ms)
+ℹ tests 1
+ℹ pass 0
+ℹ fail 1
+
+✖ failing tests:
+
+test at test/module/catalog/profile.test.mjs:109:1
+✖ CP-00 (33.373375ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1218 !== 1217
+  
+      at TestContext.<anonymous> (file:///workspace/test/module/catalog/profile.test.mjs:115:12)
+
+Восстановлено rows: 1218; повтор CP-00 — exit 0, pass 1.

@@ -1,0 +1,15 @@
+{
+  "id": "0028/0001/0100",
+  "stage": "implementation",
+  "revision": "98650dad7804e3f9ce3d6804b11b1b83fba94ebb52a340e5c3a1ef43a6ef5ba5",
+  "greenSha256": "77486561438b73347b94c80f740c99d31ea243bb0b7b51b5f3166cc05ff252eb",
+  "executor": "e7fbdae7-3ce6-4efc-8e0e-6fda6b3128e5",
+  "reviewer": "independent-reviewer-03",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [
+    "T-CP08",
+    "T-CA"
+  ],
+  "summary": "Совмещённое ревью №03 шага 0028/0001/0100 на revision 98650dad7804e3f9ce3d6804b11b1b83fba94ebb52a340e5c3a1ef43a6ef5ba5 и greenSha256 77486561438b73347b94c80f740c99d31ea243bb0b7b51b5f3166cc05ff252eb из свежего context. green.json ссылается на revision шага и журнал implementation/test-controls.log: CP-00 pass, tests 1, pass 1, fail 0; sha256 журнала c0b3826b2800b5e8a272c5edf1dd316179ce6f335d614f750ed9570f8931489e совпал с фактическим файлом. Независимый повтор CP-00 дал тот же GREEN. Совмещённое ревью проверило весь набор 0100, а не только test-controls. Подтверждены ожидаемый RED cases из-за отсутствия src/catalog/profile.js, RED architecture/registry из-за отсутствующего src и неподключённой политики V2, изоляция NOT_APPLICABLE, сохранение TC-07/08/09 и обновление RUN-F4. GREEN C4 не требовался. Независимые повторы cases/architecture/registry совпали с журналами исполнителя и текущими строками тестов. Закрыты T-CP02, T-CP03, T-CP06, T-CP09, T-REFUSAL, T-SENS — наблюдения совпали с планом и прошлыми FAIL. T-CP08 закрыт: CP-08 сохраняет исходные тексты «Железная плита»/«Iron plate» при status=unresolved и отличает fallback Iron plate/en и item/iron-plate/id от заглушек. T-CA закрыт: CA-03 проверяет from/to для import() и missing, CA-02 node:fs и CA-04 проверяют to и различимую причину каждой пробы. Новых обязательных дефектов нет. Подробности — в сводке TESTS 0028/0001 media/0000/tests/reviews/03.json. Шаг можно принимать по GREEN test-controls и принятому набору TESTS."
+}
