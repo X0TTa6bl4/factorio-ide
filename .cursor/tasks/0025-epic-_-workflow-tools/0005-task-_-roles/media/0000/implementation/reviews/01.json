@@ -1,0 +1,12 @@
+{
+  "id": "0025/0005",
+  "stage": "implementation",
+  "revision": "8d64a7bac1ede4199ca25ffc3174213e48ee5de5c22239fce27336d64251720c",
+  "greenSha256": "ddbe31d2bf2a8938af484b91ec4180b61550cf6d8cdd94a6fe0808c59aadbded",
+  "executor": "/root/skills + Codex",
+  "reviewer": "/root/acceptance",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Проверены роли, остановка при неопределённости, смена после трёх отказов и передача Codex после шести. Сверены журнал шаблонов и ссылок, diff и отсутствие вызовов старого CLI в действующих инструкциях."
+}

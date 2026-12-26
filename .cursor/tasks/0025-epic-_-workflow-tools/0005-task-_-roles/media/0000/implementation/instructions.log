@@ -1,0 +1,4 @@
+Проверки инструкций 0025. Исполнитель /root/skills и сверка Codex.
+1. Проверены 118 локальных ссылок вне шаблонов, в том числе якоря. Битых ссылок нет.
+2. Проверены шесть шаблонов через lib.tasks.Item, включая смещения отметок и поля карт. Для шага TESTS предусмотрены собственные контрольные проверки.
+3. git diff HEAD --check -- .cursor/skills .cursor/README.md .cursor/docs/v2/README.md без ошибок. В активных инструкциях, правилах и README не найдено обращений к старым командам task_queue, task_status, task_flags, close_wf_task, test_manifest и workflow_v2. Цикл 3+3 и досрочная эскалация описаны в sequential-task-launch/launch.md.

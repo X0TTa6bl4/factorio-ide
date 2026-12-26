@@ -5,7 +5,7 @@
 | Снимок окружения и ветки | `workspace-preflight-ru` |
 | Описать задачу, эпик, баг, исправления ревью | `task-workflow-ru` |
 | Выполнить описанную задачу | `work-orchestrator-ru` |
-| Запустить очередь Composer 2.5 Standard с ревью Grok | `sequential-task-launch` |
+| Запустить очередь под управлением Grok | `sequential-task-launch` |
 | Разделить модель, сценарий и адаптеры | `layered-modules-architecture-ru` |
 | Изоляция UI, виджеты, каталог и демонстрационные состояния | [ui-development-ru](../ui-development-ru/SKILL.md) |
 | Уровни тестов, контракты, миграция проверок и измерения | [testing-ru](../testing-ru/SKILL.md) |
