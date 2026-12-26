@@ -1,0 +1,13 @@
+{
+  "id": "0030/0004",
+  "stage": "implementation",
+  "revision": "81695e04abdbc756776f5e32ea6ecaf01fda23b4cebd47153ef9cdfdc0ffc21d",
+  "greenSha256": "7393fc0f19ab2a1fc421eb08bb32b8015a62759ad8363f10782964de6500af9c",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Сверен context корня 0030/0004: workflow STRICT, predecessor 0030/0003, дети 0100 done и 0200 in-progress, revision 81695e04abdbc756776f5e32ea6ecaf01fda23b4cebd47153ef9cdfdc0ffc21d, greenSha256 7393fc0f19ab2a1fc421eb08bb32b8015a62759ad8363f10782964de6500af9c и testsRevision e2ffa8ffc2cc15d601c3d7f5f7bc28dd22f7a90fe80675ffda059570b30fe856 совпадают с TESTS PASS в media/0000/tests/reviews/02.json. green.json корня относится к 0030/0004 и этой revision, счётчики 11/95/10/1 и sha256 журналов совпадают с 0200; release-логи корня побайтно те же и содержат KS-00…KS-10 плюс регрессию с прошедшим DC-08. Критерии C1–C4 закрываются итоговой выборкой: ранги и COUNT, Facts water-barrel, фильтр/перенос/выбор качества, отказы base и семь форм без запрета будущих режимов. Расширение 0005 добавило RANDOM/TIME в тот же selectorForm и periodic-планировщик, не ослабив принятые KS и не импортируя Catalog из Engine.",
+  "executor": "/root/circuit_executor",
+  "reviewer": "b08d1648-35ec-44aa-b70c-083ce422d2e9",
+  "model": "grok-4.7-high"
+}

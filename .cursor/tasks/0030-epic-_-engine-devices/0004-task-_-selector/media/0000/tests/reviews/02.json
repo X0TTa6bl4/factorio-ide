@@ -1,0 +1,12 @@
+{
+  "id": "0030/0004",
+  "stage": "tests",
+  "revision": "e2ffa8ffc2cc15d601c3d7f5f7bc28dd22f7a90fe80675ffda059570b30fe856",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Сверен context 0030/0004: workflow STRICT, testsRevision e2ffa8ffc2cc15d601c3d7f5f7bc28dd22f7a90fe80675ffda059570b30fe856 совпадает с поручением, предыдущий TESTS PASS был на 453044ad7ff7bd1c2a93bafd96cb1c2ce24d662ac2c2c3424977a06f3bb0e603. В test/contract/engine/selector.test.mjs ровно одиннадцать имён KS-00…KS-10; сценарии открывают Catalog base/space-age, вызывают публичный Engine и сверяют каналы по полному ключу type/name/quality. KS-01…KS-10 покрывают ранги SELECT, COUNT после объединения цветов, Facts water-barrel stackSize=10 и weight=10000, отказы без веса/stackSize, фильтр/перенос/выбор качества с уровнями 0,1,2,3,5, unsupported-case в base и семь форм без запрета будущих RANDOM/TIME. DC-08 расширен до четырёх типов; dc-08-before.log прошёл на трёх типах, dc-08-after.log дал RED 3 !== 4, before-code.log выполнил 11 имён с 1 PASS и 10 RED, sensitivity.log сохранён.",
+  "executor": "/root/circuit_executor",
+  "reviewer": "a9ab2cd3-cb29-4a39-bac8-c3283b296b30",
+  "model": "grok-4.7-high"
+}

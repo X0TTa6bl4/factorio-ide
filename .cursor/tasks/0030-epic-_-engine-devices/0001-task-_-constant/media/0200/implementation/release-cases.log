@@ -1,0 +1,20 @@
+$ ./dev/f-logic --timeout 600 test:select --file test/contract/engine/constant.test.mjs
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✔ KC-00 (58.692584ms)
+✔ KC-01 (45.998084ms)
+✔ KC-02 (40.683208ms)
+✔ KC-03 (50.334167ms)
+✔ KC-04 (39.0885ms)
+✔ KC-05 (43.741042ms)
+✔ KC-06 (41.641083ms)
+✔ KC-07 (39.117709ms)
+✔ KC-08 (37.758292ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 463.569208
+exit 0

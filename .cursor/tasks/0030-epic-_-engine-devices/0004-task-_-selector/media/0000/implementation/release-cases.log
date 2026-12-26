@@ -1,0 +1,22 @@
+$ ./dev/f-logic --timeout 600 test:select --file test/contract/engine/selector.test.mjs
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✔ KS-00 (64.80825ms)
+✔ KS-01 (49.497084ms)
+✔ KS-02 (39.2375ms)
+✔ KS-03 (34.136042ms)
+✔ KS-04 (97.323833ms)
+✔ KS-05 (41.844958ms)
+✔ KS-06 (78.499625ms)
+✔ KS-07 (75.938208ms)
+✔ KS-08 (53.941584ms)
+✔ KS-09 (91.437792ms)
+✔ KS-10 (76.214375ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 767.144917
+exit 0

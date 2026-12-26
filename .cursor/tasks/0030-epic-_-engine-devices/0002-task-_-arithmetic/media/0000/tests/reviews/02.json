@@ -1,0 +1,12 @@
+{
+  "id": "0030/0002",
+  "stage": "tests",
+  "revision": "468a389f73b0661765eaaed2631d6e0910a5a604a13af20b3d1eddab51a529c6",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Сверен context 0030/0002: workflow STRICT, testsRevision 468a389f73b0661765eaaed2631d6e0910a5a604a13af20b3d1eddab51a529c6 совпадает с поручением, предыдущий TESTS PASS был на 35c5280f52f8aa8e820db2b79747d2b3756e51b53a31c28a7b4c4799597625e7. В test/contract/engine/arithmetic.test.mjs ровно десять имён KA-00…KA-09; каждый кейс готовит Facts, вызывает публичный Engine и сверяет шаг, выходы, read и вклады, не подменяя результат продукта. KA-01…KA-09 покрывают SUB=8 и 11 операций, знаковые DIV/MOD/SHR, маски и Each, invalid-input форм, отказ шага без публикации B/C и погашение each; EC-08 принимает корректный SUB и сохраняет ADD и остальные отрицательные контроли. Исходный overflow.log фиксирует KA-07 stop=done с B=131073 и C=3, before-code.log дал 10 имён с 1 PASS и 9 RED, sensitivity.log ловит подмену 20→21; повторный RED на готовом продукте не требуется.",
+  "executor": "/root/circuit_executor",
+  "reviewer": "a9ab2cd3-cb29-4a39-bac8-c3283b296b30",
+  "model": "grok-4.7-high"
+}

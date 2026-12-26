@@ -1,0 +1,12 @@
+{
+  "id": "0030/0001",
+  "stage": "tests",
+  "revision": "46ea3146ada0bb4ca6fcdb4fddf0b82bfe9e8473a289891ed85d0ed84ead79cc",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Сверен context 0030/0001: workflow STRICT, testsRevision 46ea3146ada0bb4ca6fcdb4fddf0b82bfe9e8473a289891ed85d0ed84ead79cc совпадает с поручением, предыдущий TESTS PASS был на 299a83c3e608240aad4ff9485ee6aa0c8cc020c8b1e8ec533ab9be68c29909da. В test/contract/engine/constant.test.mjs ровно девять имён KC-00…KC-08; каждый сценарий открывает Catalog, собирает Facts, вызывает Engine.createCircuit и сверяет read/getSignals/getContributions/getDeviceState, помощники только сравнивают Result. Покрытие C1–C3 сохранено: max не входит в выход, множители 0.5/0/−1, границы i32, суммы секций 6/10/0/0 без накопления, группа 15 и три конфликта списка, две формы схемы, пять invalid-input и unsupported-case на 1.5 и выходе за i32. В testsRevision учтены обязательное расширение EC-08 (SUB принимается, ADD и прочие отказы сохранены) и EXPECTED_CLEANED_SUITE с путями constant/arithmetic/decider/selector/random-time; исходные before-code.log (9 имён, 1 PASS и 8 RED) и sensitivity.log сохранены, повторный RED на готовом продукте не требуется.",
+  "executor": "/root/circuit_executor",
+  "reviewer": "a9ab2cd3-cb29-4a39-bac8-c3283b296b30",
+  "model": "grok-4.7-high"
+}

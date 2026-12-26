@@ -1,6 +1,6 @@
 {
   "id": "0030/0002",
-  "revision": "f0e6a959a2a684bc41a08c641938fd4fe758d5a380387b4ef54eeb5752c2d12d",
+  "revision": "1266e4de81846953acea5d2f43d63fcc6ec6cc2aeaa0743bf16b0ccd8e8568a2",
   "results": [
     {
       "id": "cases",
@@ -10,8 +10,8 @@
       "skipped": 0,
       "cancelled": 0,
       "exit": 0,
-      "log": "cases.log",
-      "sha256": "fdba5e7292c077aa1c227dea7675bc43af00b2b6823b8ed4b2fa1cdb086d1a0a"
+      "log": "release-cases.log",
+      "sha256": "b3276ccdd27683feb651ff19890d5944702706157d4ab9dd39c412a40ac4d279"
     },
     {
       "id": "regression",
@@ -21,8 +21,8 @@
       "skipped": 0,
       "cancelled": 0,
       "exit": 0,
-      "log": "regression.log",
-      "sha256": "8fd407be6af816b5e54538a4ceb2cbb3ca5131cd05b4abbd8aa96d534e0323e9"
+      "log": "release-regression.log",
+      "sha256": "9fec4aa6edd87e20c8832596f19ae2c01f6948357aeab25e3ac9d09e89d1ce51"
     },
     {
       "id": "architecture",
@@ -32,8 +32,8 @@
       "skipped": 0,
       "cancelled": 0,
       "exit": 0,
-      "log": "architecture.log",
-      "sha256": "4c88aaede210e613db155f8c43ecc76790be42d33634cad9d9e9bc45966f2359"
+      "log": "release-architecture.log",
+      "sha256": "599514932fb7ece11025ea25ceeb3a8134888f3071c1aa7ca46d578871cf2746"
     },
     {
       "id": "registry",
@@ -43,8 +43,8 @@
       "skipped": 0,
       "cancelled": 0,
       "exit": 0,
-      "log": "registry.log",
-      "sha256": "0ee883c45d5ad23e70d7f7162f6ff5b33bf429a6a2193a6926accfb85cf53d25"
+      "log": "release-registry.log",
+      "sha256": "bc386abd588018a44e75c4d6820a36964c41af8c78784e30a1177d4bce116746"
     }
   ]
 }
