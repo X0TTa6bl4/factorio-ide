@@ -1,0 +1,4 @@
+TESTS попытка 3 (Q09): cases exit 1, tests 9, pass 8, fail 1 — только CC-03 (expect:"ok" не invalid-input на текущем channels.js).
+CC-00, CC-04, CC-05 GREEN на чистых Channel.
+Полный журнал: ../0100/cases-red-03.log
+CC-03: ../0100/cc03-red-03.log

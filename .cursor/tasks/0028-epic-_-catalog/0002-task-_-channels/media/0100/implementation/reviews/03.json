@@ -1,0 +1,12 @@
+{
+  "id": "0028/0002/0100",
+  "stage": "implementation",
+  "revision": "a7b6d55b3e16287205a7a7fead99ef3145a05933061728d32efb3fb5e0fbc2b7",
+  "greenSha256": "dea435a41d7c1cd112957faf97255f9ead683f0ddff3a4f30c5b742e848eb9ab",
+  "executor": "a19c9287-4de4-47d1-926d-bdf1a952b1f5",
+  "reviewer": "033318a4-afa8-4a92-9639-8f9cffa059ad",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Совмещённое ревью №03 шага 0028/0002/0100 на revision a7b6d55b3e16287205a7a7fead99ef3145a05933061728d32efb3fb5e0fbc2b7 и greenSha256 dea435a41d7c1cd112957faf97255f9ead683f0ddff3a4f30c5b742e848eb9ab из свежего context после независимых прогонов. Шаг STANDARD, checks только test-controls. green.json ссылается на эту revision и журнал implementation/test-controls.log: CC-00 pass, tests 1, pass 1, fail 0, skipped 0; sha256 журнала 0ab36a36892fcf3ba6fed97aada96ff90eb64d333dc17ab4cb2e0a5c8ee4abbd. Независимый sha256 green.json совпал с greenSha256 context, sha256 журнала совпал с green.json. workflow.py check 0028/0002/0100 остановился на отсутствии актуального PASS implementation уже после green(). Независимо, по одному контейнеру, перед запусками docker ps --no-trunc был пуст: CC-00 exit 0 tests 1 pass 1; CC-03 exit 1 на строке 229; CC-04 и CC-05 exit 0; полный channels.test.mjs exit 1, 9/8/1, отказ только CC-03. Совмещённое ревью проверило весь набор 0100, а не только test-controls. Q09 выполнен: CC-03 ловит expect:\"ok\" как invalid-input; независимая проба показала, что текущий channels.js пропускает expect и отвергает extra:true, поэтому RED CC-03 — дефект отложенного продукта 0200, не ошибка теста. CC-04/CC-05 передают чистый Channel без expect и сверяют весь результат. CC-08 использует Reflect.set без пропуска sealed/frozen. CC-00 GREEN, прежние T-CC00/T-CC08 не регрессировали. Чувствительность: sensitivity-red-03.log, ожидание iron-plate восстановлено. Старые cases-red.log и sensitivity-red.log сохранены. GREEN cases/regression/architecture/registry на этом шаге не требовался. 0200 blocked, продукт 0200 не принимается. Прошлый implementation PASS №02 оставил open []; T-CC00 и T-CC08 снова не открывались, resolved пуст. Шаг можно принимать по GREEN test-controls и принятому набору TESTS. К реализации 0200 в рамках этого ревью не переходить."
+}

@@ -1,0 +1,3 @@
+f-logic: попытка 2 — cases exit 1, tests 9, pass 1, fail 8.
+CC-00 pass; CC-01…CC-08 — ERR_MODULE_NOT_FOUND src/catalog/channels.js.
+Полный журнал: ../0100/cases-red.log

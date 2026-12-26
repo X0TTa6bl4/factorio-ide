@@ -1,0 +1,39 @@
+f-logic: лимит запуска 180 с, затем до 10 с на остановку
+✔ CC-00 (11.171958ms)
+✔ CC-01 (121.79175ms)
+✔ CC-02 (112.515917ms)
+✖ CC-03 (47.859666ms)
+✔ CC-04 (80.138292ms)
+✔ CC-05 (55.705292ms)
+✔ CC-06 (265.646792ms)
+✔ CC-07 (156.636917ms)
+✔ CC-08 (58.196625ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 8
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 960.686417
+
+✖ failing tests:
+
+test at test/module/catalog/channels.test.mjs:200:1
+✖ CC-03 (47.859666ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at assertFault (file:///workspace/test/module/catalog/channels.test.mjs:55:10)
+      at TestContext.<anonymous> (file:///workspace/test/module/catalog/channels.test.mjs:229:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+упало тест-кейсов: 1

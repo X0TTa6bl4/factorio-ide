@@ -1,0 +1,15 @@
+{
+  "id": "0028/0002/0100",
+  "stage": "implementation",
+  "revision": "b0f08f2025986619948d1dd7c465f25f0be6bb84ed88b9477f17b2539945cbf4",
+  "greenSha256": "da6a3b521784d373f8e74a24de29e51a71f65e8515e3ebe65d3bae4b1b7908f3",
+  "executor": "a19c9287-4de4-47d1-926d-bdf1a952b1f5",
+  "reviewer": "independent-reviewer-01",
+  "verdict": "FAIL",
+  "open": [
+    "T-CC00",
+    "T-CC08"
+  ],
+  "resolved": [],
+  "summary": "Совмещённое ревью №01 шага 0028/0002/0100 на revision b0f08f2025986619948d1dd7c465f25f0be6bb84ed88b9477f17b2539945cbf4 и greenSha256 da6a3b521784d373f8e74a24de29e51a71f65e8515e3ebe65d3bae4b1b7908f3 из свежего context. green.json ссылается на revision шага и журнал implementation/test-controls.log: CC-00 pass, tests 1, pass 1, fail 0, skipped 0. SHA-256 green.json совпал с greenSha256 context. workflow.py check 0028/0002/0100 остановился на отсутствии implementation review уже после green(), поэтому sha256 журнала совпал с green.json. Независимый повтор CC-00 дал тот же GREEN. Этого недостаточно для закрытия шага: совмещённое ревью проверяет весь набор 0100. Подтверждены ожидаемый RED cases из-за отсутствия src/catalog/channels.js (независимо exit 1, 9/1/8, CC-01–CC-08 ERR_MODULE_NOT_FOUND), CC-00 без импорта будущего модуля, неизменённый profile.js, отсутствие channels.js, добавление пути channels.test.mjs в RUN-F4 с сохранением прежних путей, контроль чувствительности и восстановленное ожидание iron-plate. GREEN cases/regression/architecture/registry на этом шаге не требовался. Набор не принимается. T-CC00: CC-00 читает оба *-paths.json, но конкретные строки плиты и обеих бочек проверяет только в base; space-age для этих строк не утверждается. T-CC08: мутация выданного Facts без допуска запрета записи отвергнет замороженный DTO через TypeError, хотя повторное чтение каталога могло остаться верным. Подробности, воспроизведение и проверка исправления — в сводке TESTS 0028/0002 media/0000/tests/reviews/01.json. Шаг оставить в работе. К реализации 0200 не переходить."
+}

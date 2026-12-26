@@ -1,0 +1,21 @@
+f-logic: лимит запуска 180 с, затем до 10 с на остановку
+✔ CC-00 (6.535625ms)
+✖ CC-01 (45.621166ms)
+✖ CC-02 (44.755ms)
+✖ CC-03 (33.899208ms)
+✖ CC-04 (31.339291ms)
+✖ CC-05 (54.360417ms)
+✖ CC-06 (37.249666ms)
+✖ CC-07 (34.521708ms)
+✖ CC-08 (50.475583ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 1
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 382.543667
+
+CC-01…CC-08: ERR_MODULE_NOT_FOUND file:///workspace/src/catalog/channels.js
+упало тест-кейсов: 8

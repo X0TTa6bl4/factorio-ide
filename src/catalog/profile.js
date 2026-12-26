@@ -11,7 +11,7 @@ const PROFILE_PATHS = {
 
 const META_VIRTUAL_NAMES = new Set(["signal-each", "signal-anything", "signal-everything"]);
 const ASTEROID_CHUNK_SUFFIX = "-asteroid-chunk";
-const channelFlagsByInstance = new WeakMap();
+const catalogPrivateByInstance = new WeakMap();
 
 function fail(code) {
   return { ok: false, error: { code } };
@@ -72,6 +72,32 @@ function buildProperties(row) {
     if (typeof value === "number" && value > 0) properties.weight = value;
   }
   return Object.keys(properties).length > 0 ? properties : undefined;
+}
+
+function freezeGrade(grade) {
+  const labels = grade.labels ? Object.freeze({ ...grade.labels }) : Object.freeze({});
+  return Object.freeze({
+    name: grade.name,
+    level: grade.level,
+    labels,
+  });
+}
+
+function buildGrades(qualitiesDoc) {
+  const grades = [];
+  for (const entry of qualitiesDoc.entries) {
+    if (entry.prototypeId === "quality/quality-unknown") continue;
+    if (entry.level?.status !== "present" || typeof entry.level.value !== "number") continue;
+    grades.push(
+      freezeGrade({
+        name: entry.gameName,
+        level: entry.level.value,
+        labels: buildLabels(entry),
+      }),
+    );
+  }
+  grades.sort((a, b) => a.level - b.level);
+  return Object.freeze(grades);
 }
 
 function freezeEntry(entry) {
@@ -272,8 +298,14 @@ function buildCatalog(profile, mainDoc, qualitiesDoc) {
       return resolveLabel(internal.labels, locale, id);
     },
   };
-  channelFlagsByInstance.set(instance, channelById);
+  const grades = buildGrades(qualitiesDoc);
+  catalogPrivateByInstance.set(instance, { channelById, grades });
   return Object.freeze(instance);
+}
+
+/** @internal Для src/catalog/channels.js: признак channel и Grade без повторного чтения JSON. */
+export function catalogPrivateData(instance) {
+  return catalogPrivateByInstance.get(instance) ?? null;
 }
 
 export async function openProfile(profile, load) {
