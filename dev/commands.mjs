@@ -133,17 +133,6 @@ if (command === "serve") {
   process.exit(await run(["node", "dev/server.mjs"]));
 }
 
-if (command === "test:plan") {
-  const { runPlanCli } = await import("./test-plan-cli.mjs");
-  try {
-    const result = await runPlanCli(process.argv.slice(3));
-    process.exit(result.exitCode);
-  } catch (error) {
-    console.error(error.message);
-    process.exit(error.exitCode ?? 2);
-  }
-}
-
 if (command === "test:select") {
   const { runRunnerCli } = await import("./runner-cli.mjs");
   try {
@@ -232,6 +221,17 @@ if (command === "test:full") {
   process.exit(0);
 }
 
-console.error(`Неизвестная команда: ${command}`);
-console.error("Ожидается test, test:select, test:browser, test:editor-timing, test:full или serve.");
-process.exit(2);
+if (command === "test:plan") {
+  const { runPlanCli } = await import("./test-plan-cli.mjs");
+  try {
+    const result = await runPlanCli(process.argv.slice(3));
+    process.exitCode = result.exitCode;
+  } catch (error) {
+    console.error(error.message);
+    process.exitCode = error.exitCode ?? 2;
+  }
+} else {
+  console.error(`Неизвестная команда: ${command}`);
+  console.error("Ожидается test, test:plan, test:select, test:browser, test:editor-timing, test:full или serve.");
+  process.exitCode = 2;
+}

@@ -1,0 +1,11 @@
+{
+  "id": "0025/0006",
+  "stage": "tests",
+  "revision": "bebbe3945a889d9bef64d036ceeb9c7aa613b30cd9a917c9c2f0c118f9ca0dd7",
+  "executor": "Codex + /root/runner",
+  "reviewer": "/root/review",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Повторная сверка с общим стендом support.py. Изолированный CLI, шаги, устаревший допуск, старые операции и проверки реального исполнения в Docker."
+}

@@ -1,0 +1,12 @@
+{
+  "id": "0025/0006",
+  "stage": "implementation",
+  "revision": "475674936ae6e091121737576bf30cd2c0e4082a753013b35486106d92bd4efd",
+  "greenSha256": "e148353e7119786966160b074651a3b92d508a21eafe7b6e3bfff5837098226a",
+  "executor": "/root/runner + Codex",
+  "reviewer": "/root/acceptance",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Сверены удаление прежних команд, три операции CLI, изолированные сценарии, фактические события node:test и очистка Docker по идентификатору своего контейнера. Подтверждены журналы Python 22 из 22 и verify 133 из 133 после отрицательного контроля ENV-6. Повторно Docker не запускал."
+}

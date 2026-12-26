@@ -1,0 +1,28 @@
+python3 -B -m unittest discover -s .cursor/scripts/tests -v
+test_duplicate_criteria_and_incomplete_checks (test_check.Check) ... ok
+test_foreign_green_rehashed (test_check.Check) ... ok
+test_green_even_when_review_matches_file (test_check.Check) ... ok
+test_inputs (test_check.Check) ... ok
+test_missing_evidence (test_check.Check) ... ok
+test_modes (test_check.Check) ... ok
+test_outstanding_finding_and_retry (test_check.Check) ... ok
+test_review (test_check.Check) ... ok
+test_separate_tests_review (test_check.Check) ... ok
+test_ambiguous_or_unsafe (test_context.Context) ... ok
+test_missing_sources_do_not_block_preparation (test_context.Context) ... ok
+test_no_unsafe_input (test_context.Context) ... ok
+test_order_and_read_only (test_context.Context) ... ok
+test_done_and_reopen (test_status.Status) ... ok
+test_duplicate_map_row (test_status.Status) ... ok
+test_example_outside_map (test_status.Status) ... ok
+test_parent_integrity (test_status.Status) ... ok
+test_preserve_and_preview (test_status.Status) ... ok
+test_rollback_second_write (test_status.Status) ... ok
+test_no_legacy_op_or_bypass (test_workflow.Lifecycle) ... ok
+test_step_without_closing_task (test_workflow.Lifecycle) ... ok
+test_task_and_epic (test_workflow.Lifecycle) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 10.564s
+
+OK

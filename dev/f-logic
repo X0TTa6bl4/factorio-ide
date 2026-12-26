@@ -1,8 +1,7 @@
 #!/bin/sh
 set -eu
 
-SCRIPT_ROOT=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
-ROOT=${F_LOGIC_WORKSPACE_ROOT:-"$SCRIPT_ROOT"}
+ROOT=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
 # shellcheck disable=SC1091
 . "${ROOT}/dev/versions.env"
@@ -20,7 +19,8 @@ usage() {
 
   build       Собрать образ ${LOCAL_TAG}
   test        Быстрые unit-тесты, с путями — только указанные файлы
-  test:plan   --plan PATH --events PATH [--results PATH] — прогон назначенного плана
+  test:plan   --plan PATH --events PATH [--results PATH] — прогон плана в новые файлы
+              --discover [--root test/unit] — статические декларации без запуска
   test:select --file|--level|--area|--changed … [--list] [--list-format json]
               Выбор по реестру (runner-selection). Для legacy --file/--name без реестра: test <пути>.
   test:full   Unit, покрытие c8 и headless Chromium
@@ -46,17 +46,11 @@ need_docker() {
   fi
 }
 
-f_logic_forwarded_env() {
-  env | awk -F= '/^F_LOGIC_/ {print "-e " $0}'
-}
-
 docker_run() {
-  # shellcheck disable=SC2046
   docker run --rm --init --user "${uid}:${gid}" \
     -e HOME=/tmp \
     -e npm_config_cache=/tmp/npm-cache \
     -e F_LOGIC_DEV_PACKAGE=/opt/f-logic-dev/package.json \
-    $(f_logic_forwarded_env) \
     -v "${ROOT}:/workspace" \
     -w /workspace \
     "$@"
@@ -67,31 +61,11 @@ run_test() {
   shift
   runner=$1
   suite=$2
-  shift 2
-  if [ -n "${F_LOGIC_TESTS_OWNER_RUN_ID:-}" ]; then
-    name=f-logic-tests
-    owner="${F_LOGIC_TESTS_OWNER_RUN_ID}"
-    label_owner="${F_LOGIC_TESTS_OWNER_LABEL:-$owner}"
-    # Docker создаёт контейнер только при свободном имени. Никогда не
-    # подключаемся к уже существующему контейнеру через exec по имени.
-    # shellcheck disable=SC2046
-    cid=$(docker create --rm --name "$name" --init --user "${uid}:${gid}" \
-      --cidfile "${WORKFLOW_CID_FILE:?}" \
-      --label "f-logic.runId=${owner}" \
-      --label "f-logic.owner=${label_owner}" \
-      -e HOME=/tmp \
-      -e npm_config_cache=/tmp/npm-cache \
-      -e F_LOGIC_DEV_PACKAGE=/opt/f-logic-dev/package.json \
-      $(f_logic_forwarded_env) \
-      -v "${ROOT}:/workspace" -w /workspace --ipc=host \
-      "${LOCAL_TAG}" timeout --verbose --kill-after=10s "${seconds}s" node "$runner" "$suite" "$@")
-    identity=$(docker container inspect --format '{{.Id}} {{index .Config.Labels "f-logic.runId"}} {{index .Config.Labels "f-logic.owner"}}' "$name")
-    [ "$identity" = "$cid $owner $label_owner" ] || exit 4
-    echo "f-logic: лимит запуска ${seconds} с, затем до 10 с на остановку" >&2
-    exec docker start -a "$cid"
-  fi
-  set -- "${LOCAL_TAG}" timeout --verbose --kill-after=10s "${seconds}s" node "$runner" "$suite" "$@"
-  if [ "$cmd" = verify ] && [ "$suite" = test:full ]; then
+  set -- "${LOCAL_TAG}" timeout --verbose --kill-after=10s "${seconds}s" node "$@"
+  if [ "$cmd" = test:plan ]; then
+    # Docker резервирует имя атомарно, --rm удаляет только свой контейнер.
+    set -- --name f-logic-tests --ipc=host "$@"
+  elif [ "$cmd" = verify ] && [ "$suite" = test:full ]; then
     set -- --name "$full_name" --ipc=host "$@"
   elif [ "$runner" = dev/test-select.mjs ] || [ "$suite" != test ]; then
     set -- --ipc=host "$@"
@@ -107,16 +81,24 @@ ensure_image() {
 }
 
 verify() {
-  fail_test="${ROOT}/test/unit/intentional-fail.test.mjs"
+  fail_dir=
+  probe_dir=
+  server_id=
   server_name=f-logic-verify-server
   full_name=f-logic-verify-full
   host_port=${F_LOGIC_VERIFY_PORT:-4193}
   cleanup() {
-    rm -f "$fail_test"
-    docker rm -f "$server_name" "$full_name" >/dev/null 2>&1 || true
+    if [ -n "$fail_dir" ]; then
+      rm -f "$fail_dir/intentional-fail.test.mjs"
+      rmdir "$fail_dir"
+    fi
+    if [ -n "$probe_dir" ]; then
+      rm -f "$probe_dir/probe.txt"
+      rmdir "$probe_dir"
+    fi
+    if [ -n "$server_id" ]; then docker rm -f "$server_id" >/dev/null 2>&1 || true; fi
   }
   trap cleanup EXIT
-  cleanup
 
   need_docker
   test -f "${ROOT}/dev/package-lock.json"
@@ -138,10 +120,9 @@ verify() {
   echo "ENV-1: версии совпали с dev/versions.env"
 
   mkdir -p "${ROOT}/dev/artifacts"
-  rm -rf "${ROOT}/dev/artifacts/coverage"
-  probe="${ROOT}/dev/artifacts/ownership-probe.txt"
-  rm -f "$probe"
-  docker_run "${LOCAL_TAG}" node --input-type=module -e 'import { writeFileSync } from "node:fs"; writeFileSync("dev/artifacts/ownership-probe.txt", "probe\n");'
+  probe_dir=$(mktemp -d dev/artifacts/verify.XXXXXXXX)
+  probe="$probe_dir/probe.txt"
+  docker_run "${LOCAL_TAG}" node --input-type=module -e 'import { writeFileSync } from "node:fs"; writeFileSync(process.argv[1], "probe\n", {flag:"wx"});' "$probe"
   owner=$(stat -f '%u' "$probe" 2>/dev/null || stat -c '%u' "$probe")
   group=$(stat -f '%g' "$probe" 2>/dev/null || stat -c '%g' "$probe")
   if [ "$owner" != "$uid" ] || [ "$group" != "$gid" ]; then
@@ -150,12 +131,16 @@ verify() {
   fi
   printf 'host-edit\n' >> "$probe"
   rm -f "$probe"
+  rmdir "$probe_dir"
+  probe_dir=
   echo "ENV-3: файл создан uid=${uid} gid=${gid} и дополнен на хосте"
 
   echo "ENV-2: быстрый прогон"
   run_test 600 dev/commands.mjs test
   echo "ENV-2: unit ok"
 
+  fail_dir=$(mktemp -d test/unit/verify.XXXXXXXX)
+  fail_test="$fail_dir/intentional-fail.test.mjs"
   cat > "$fail_test" <<'EOF'
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -170,6 +155,8 @@ EOF
   set -e
   rm -f "$fail_test"
   test ! -e "$fail_test"
+  rmdir "$fail_dir"
+  fail_dir=
   if [ "$status" -ne 1 ]; then
     echo "ENV-6: ожидался код 1, получен ${status}" >&2
     exit 1
@@ -187,8 +174,7 @@ EOF
   fi
   echo "ENV-7: отчёты на хосте, контейнер удалён"
 
-  docker rm -f "$server_name" >/dev/null 2>&1 || true
-  docker run -d --name "$server_name" --init --user "${uid}:${gid}" \
+  server_id=$(docker run -d --rm --name "$server_name" --init --user "${uid}:${gid}" \
     -e HOME=/tmp \
     -e HOST=0.0.0.0 \
     -e PORT="${CONTAINER_PORT}" \
@@ -196,7 +182,7 @@ EOF
     -v "${ROOT}:/workspace" \
     -w /workspace \
     "${LOCAL_TAG}" \
-    node dev/commands.mjs serve >/dev/null
+    node dev/commands.mjs serve)
   ok=0
   i=0
   while [ "$i" -lt 30 ]; do
@@ -208,12 +194,12 @@ EOF
     sleep 1
   done
   if [ "$ok" -ne 1 ]; then
-    docker logs "$server_name" >&2 || true
+    docker logs "$server_id" >&2 || true
     echo "ENV-4: сервер не открылся на 127.0.0.1:${host_port}" >&2
     exit 1
   fi
-  published=$(docker port "$server_name" "${CONTAINER_PORT}")
-  user=$(docker inspect --format '{{.Config.User}}' "$server_name")
+  published=$(docker port "$server_id" "${CONTAINER_PORT}")
+  user=$(docker inspect --format '{{.Config.User}}' "$server_id")
   printf 'ENV-4 published=%s user=%s\n' "$published" "$user"
   case "$published" in
     *127.0.0.1*) ;;
@@ -232,7 +218,8 @@ EOF
   curl -fsS "http://127.0.0.1:${host_port}/factorio-ide/ui/" | grep -q 'библиотека интерфейса'
   echo "ENV-4: статические страницы открыты через 127.0.0.1:${host_port}"
   echo "ENV-8: страницы отданы как файлы, без Node на хосте"
-  docker rm -f "$server_name" >/dev/null
+  docker rm -f "$server_id" >/dev/null
+  server_id=
   test -f "${ROOT}/dev/artifacts/coverage/index.html"
   echo "ENV-5: модуль исполнен в полном прогоне"
   echo "verify: ok"
@@ -291,8 +278,7 @@ case "$cmd" in
   test:plan)
     need_docker
     ensure_image
-    seconds=${test_timeout:-600}
-    run_test "$seconds" dev/commands.mjs test:plan "$@"
+    run_test 600 dev/commands.mjs test:plan "$@"
     ;;
   test:full)
     if [ "$#" -ne 0 ]; then

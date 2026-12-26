@@ -1,0 +1,11 @@
+{
+  "id": "0025/0006",
+  "stage": "tests",
+  "revision": "745cdd769b5f5b8f2cc0081858759c1564b2c40e8fb6f380991e196fb6f4cd89",
+  "executor": "Codex + /root/runner",
+  "reviewer": "/root/review",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Изолированный CLI, шаги, устаревший допуск, старые операции и проверки реального исполнения в Docker."
+}

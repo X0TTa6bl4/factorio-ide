@@ -15,6 +15,7 @@ export const EXPECTED_UNIT_TESTS = [
   "test/unit/signal-catalog/runtime-evidence.test.mjs",
   "test/unit/signal-catalog/snapshot.test.mjs",
   "test/unit/smoke.test.mjs",
+  "test/unit/test-plan.test.mjs",
   "test/unit/test-select.test.mjs",
 ];
 
