@@ -1,0 +1,24 @@
+$ ./dev/f-logic --timeout 180 test:select --file test/module/engine/circuit.test.mjs
+f-logic: лимит запуска 180 с, затем до 10 с на остановку
+✔ EC-00 (117.486167ms)
+✔ EC-01 (93.837042ms)
+✔ EC-02 (45.516667ms)
+✔ EC-03 (41.149333ms)
+✔ EC-04 (36.206875ms)
+✔ EC-05 (38.822875ms)
+✔ EC-06 (41.269042ms)
+✔ EC-07 (37.0205ms)
+✔ EC-08 (40.442625ms)
+✔ EC-09 (89.405292ms)
+✔ EC-10 (44.421292ms)
+✔ EC-11 (29.875667ms)
+✔ EC-12 (31.627625ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 724.963251
+exit 0

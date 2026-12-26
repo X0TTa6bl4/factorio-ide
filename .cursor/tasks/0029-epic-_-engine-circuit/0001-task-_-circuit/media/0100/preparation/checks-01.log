@@ -1,0 +1,330 @@
+Исходная версия каталога 1062f83. Версия проверяемых файлов (Git blob)
+
+circuit.test.mjs ab5a68e659304ab646ef9374292ee20afbe3c19f
+
+docker run --rm --init --network none --user "$(id -u):$(id -g)" -e HOME=/tmp --read-only --tmpfs /tmp:rw,mode=1777 -v "$PWD/src/catalog/profile.js:/workspace/src/catalog/profile.js:ro" -v "$PWD/src/catalog/channels.js:/workspace/src/catalog/channels.js:ro" -v "$PWD/data/signal-catalog/2.1.24:/workspace/data/signal-catalog/2.1.24:ro" -v "$PWD/.cursor/tasks/0029-epic-_-engine-circuit/0001-task-_-circuit/media/0100/preparation/circuit.test.mjs:/workspace/test/module/engine/circuit.test.mjs:ro" -w /workspace f-logic-dev:1.56.1 timeout --kill-after=10s 180s node --experimental-default-type=module --test --test-name-pattern="^EC-00$" test/module/engine/circuit.test.mjs
+exit 0
+TAP version 13
+# Subtest: EC-00
+ok 1 - EC-00
+  ---
+  duration_ms: 131.868208
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 189.453208
+
+
+docker run --rm --init --network none --user "$(id -u):$(id -g)" -e HOME=/tmp --read-only --tmpfs /tmp:rw,mode=1777 -v "$PWD/src/catalog/profile.js:/workspace/src/catalog/profile.js:ro" -v "$PWD/src/catalog/channels.js:/workspace/src/catalog/channels.js:ro" -v "$PWD/data/signal-catalog/2.1.24:/workspace/data/signal-catalog/2.1.24:ro" -v "$PWD/.cursor/tasks/0029-epic-_-engine-circuit/0001-task-_-circuit/media/0100/preparation/circuit.test.mjs:/workspace/test/module/engine/circuit.test.mjs:ro" -w /workspace f-logic-dev:1.56.1 timeout --kill-after=10s 180s node --experimental-default-type=module --test test/module/engine/circuit.test.mjs
+exit 1
+TAP version 13
+# Subtest: EC-00
+ok 1 - EC-00
+  ---
+  duration_ms: 126.206167
+  type: 'test'
+  ...
+# Subtest: EC-01
+not ok 2 - EC-01
+  ---
+  duration_ms: 0.739042
+  type: 'test'
+  location: '/workspace/test/module/engine/circuit.test.mjs:105:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot find module '/workspace/src/engine/circuit.js' imported from /workspace/test/module/engine/circuit.test.mjs"
+  code: 'ERR_MODULE_NOT_FOUND'
+  stack: |-
+    finalizeResolution (node:internal/modules/esm/resolve:274:11)
+    moduleResolve (node:internal/modules/esm/resolve:859:10)
+    defaultResolve (node:internal/modules/esm/resolve:983:11)
+    #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+    ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+    ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+    onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:36)
+    TracingChannel.tracePromise (node:diagnostics_channel:344:14)
+    ModuleLoader.import (node:internal/modules/esm/loader:663:21)
+    defaultImportModuleDynamicallyForModule (node:internal/modules/esm/utils:222:31)
+  ...
+# Subtest: EC-02
+not ok 3 - EC-02
+  ---
+  duration_ms: 0.2665
+  type: 'test'
+  location: '/workspace/test/module/engine/circuit.test.mjs:118:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot find module '/workspace/src/engine/circuit.js' imported from /workspace/test/module/engine/circuit.test.mjs"
+  code: 'ERR_MODULE_NOT_FOUND'
+  stack: |-
+    finalizeResolution (node:internal/modules/esm/resolve:274:11)
+    moduleResolve (node:internal/modules/esm/resolve:859:10)
+    defaultResolve (node:internal/modules/esm/resolve:983:11)
+    #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+    ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+    ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+    onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:36)
+    TracingChannel.tracePromise (node:diagnostics_channel:344:14)
+    ModuleLoader.import (node:internal/modules/esm/loader:663:21)
+    defaultImportModuleDynamicallyForModule (node:internal/modules/esm/utils:222:31)
+  ...
+# Subtest: EC-03
+not ok 4 - EC-03
+  ---
+  duration_ms: 0.241417
+  type: 'test'
+  location: '/workspace/test/module/engine/circuit.test.mjs:135:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot find module '/workspace/src/engine/circuit.js' imported from /workspace/test/module/engine/circuit.test.mjs"
+  code: 'ERR_MODULE_NOT_FOUND'
+  stack: |-
+    finalizeResolution (node:internal/modules/esm/resolve:274:11)
+    moduleResolve (node:internal/modules/esm/resolve:859:10)
+    defaultResolve (node:internal/modules/esm/resolve:983:11)
+    #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+    ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+    ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+    onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:36)
+    TracingChannel.tracePromise (node:diagnostics_channel:344:14)
+    ModuleLoader.import (node:internal/modules/esm/loader:663:21)
+    defaultImportModuleDynamicallyForModule (node:internal/modules/esm/utils:222:31)
+  ...
+# Subtest: EC-04
+not ok 5 - EC-04
+  ---
+  duration_ms: 0.304208
+  type: 'test'
+  location: '/workspace/test/module/engine/circuit.test.mjs:162:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot find module '/workspace/src/engine/circuit.js' imported from /workspace/test/module/engine/circuit.test.mjs"
+  code: 'ERR_MODULE_NOT_FOUND'
+  stack: |-
+    finalizeResolution (node:internal/modules/esm/resolve:274:11)
+    moduleResolve (node:internal/modules/esm/resolve:859:10)
+    defaultResolve (node:internal/modules/esm/resolve:983:11)
+    #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+    ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+    ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+    onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:36)
+    TracingChannel.tracePromise (node:diagnostics_channel:344:14)
+    ModuleLoader.import (node:internal/modules/esm/loader:663:21)
+    defaultImportModuleDynamicallyForModule (node:internal/modules/esm/utils:222:31)
+  ...
+# Subtest: EC-05
+not ok 6 - EC-05
+  ---
+  duration_ms: 0.271709
+  type: 'test'
+  location: '/workspace/test/module/engine/circuit.test.mjs:189:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot find module '/workspace/src/engine/circuit.js' imported from /workspace/test/module/engine/circuit.test.mjs"
+  code: 'ERR_MODULE_NOT_FOUND'
+  stack: |-
+    finalizeResolution (node:internal/modules/esm/resolve:274:11)
+    moduleResolve (node:internal/modules/esm/resolve:859:10)
+    defaultResolve (node:internal/modules/esm/resolve:983:11)
+    #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+    ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+    ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+    onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:36)
+    TracingChannel.tracePromise (node:diagnostics_channel:344:14)
+    ModuleLoader.import (node:internal/modules/esm/loader:663:21)
+    defaultImportModuleDynamicallyForModule (node:internal/modules/esm/utils:222:31)
+  ...
+# Subtest: EC-06
+not ok 7 - EC-06
+  ---
+  duration_ms: 0.293375
+  type: 'test'
+  location: '/workspace/test/module/engine/circuit.test.mjs:216:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot find module '/workspace/src/engine/circuit.js' imported from /workspace/test/module/engine/circuit.test.mjs"
+  code: 'ERR_MODULE_NOT_FOUND'
+  stack: |-
+    finalizeResolution (node:internal/modules/esm/resolve:274:11)
+    moduleResolve (node:internal/modules/esm/resolve:859:10)
+    defaultResolve (node:internal/modules/esm/resolve:983:11)
+    #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+    ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+    ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+    onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:36)
+    TracingChannel.tracePromise (node:diagnostics_channel:344:14)
+    ModuleLoader.import (node:internal/modules/esm/loader:663:21)
+    defaultImportModuleDynamicallyForModule (node:internal/modules/esm/utils:222:31)
+  ...
+# Subtest: EC-07
+not ok 8 - EC-07
+  ---
+  duration_ms: 0.196
+  type: 'test'
+  location: '/workspace/test/module/engine/circuit.test.mjs:248:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot find module '/workspace/src/engine/circuit.js' imported from /workspace/test/module/engine/circuit.test.mjs"
+  code: 'ERR_MODULE_NOT_FOUND'
+  stack: |-
+    finalizeResolution (node:internal/modules/esm/resolve:274:11)
+    moduleResolve (node:internal/modules/esm/resolve:859:10)
+    defaultResolve (node:internal/modules/esm/resolve:983:11)
+    #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+    ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+    ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+    onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:36)
+    TracingChannel.tracePromise (node:diagnostics_channel:344:14)
+    ModuleLoader.import (node:internal/modules/esm/loader:663:21)
+    defaultImportModuleDynamicallyForModule (node:internal/modules/esm/utils:222:31)
+  ...
+# Subtest: EC-08
+not ok 9 - EC-08
+  ---
+  duration_ms: 0.587041
+  type: 'test'
+  location: '/workspace/test/module/engine/circuit.test.mjs:264:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot find module '/workspace/src/engine/circuit.js' imported from /workspace/test/module/engine/circuit.test.mjs"
+  code: 'ERR_MODULE_NOT_FOUND'
+  stack: |-
+    finalizeResolution (node:internal/modules/esm/resolve:274:11)
+    moduleResolve (node:internal/modules/esm/resolve:859:10)
+    defaultResolve (node:internal/modules/esm/resolve:983:11)
+    #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+    ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+    ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+    onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:36)
+    TracingChannel.tracePromise (node:diagnostics_channel:344:14)
+    ModuleLoader.import (node:internal/modules/esm/loader:663:21)
+    defaultImportModuleDynamicallyForModule (node:internal/modules/esm/utils:222:31)
+  ...
+# Subtest: EC-09
+not ok 10 - EC-09
+  ---
+  duration_ms: 0.70075
+  type: 'test'
+  location: '/workspace/test/module/engine/circuit.test.mjs:293:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot find module '/workspace/src/engine/circuit.js' imported from /workspace/test/module/engine/circuit.test.mjs"
+  code: 'ERR_MODULE_NOT_FOUND'
+  stack: |-
+    finalizeResolution (node:internal/modules/esm/resolve:274:11)
+    moduleResolve (node:internal/modules/esm/resolve:859:10)
+    defaultResolve (node:internal/modules/esm/resolve:983:11)
+    #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+    ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+    ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+    onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:36)
+    TracingChannel.tracePromise (node:diagnostics_channel:344:14)
+    ModuleLoader.import (node:internal/modules/esm/loader:663:21)
+    defaultImportModuleDynamicallyForModule (node:internal/modules/esm/utils:222:31)
+  ...
+# Subtest: EC-10
+not ok 11 - EC-10
+  ---
+  duration_ms: 0.325584
+  type: 'test'
+  location: '/workspace/test/module/engine/circuit.test.mjs:312:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot find module '/workspace/src/engine/circuit.js' imported from /workspace/test/module/engine/circuit.test.mjs"
+  code: 'ERR_MODULE_NOT_FOUND'
+  stack: |-
+    finalizeResolution (node:internal/modules/esm/resolve:274:11)
+    moduleResolve (node:internal/modules/esm/resolve:859:10)
+    defaultResolve (node:internal/modules/esm/resolve:983:11)
+    #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+    ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+    ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+    onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:36)
+    TracingChannel.tracePromise (node:diagnostics_channel:344:14)
+    ModuleLoader.import (node:internal/modules/esm/loader:663:21)
+    defaultImportModuleDynamicallyForModule (node:internal/modules/esm/utils:222:31)
+  ...
+# Subtest: EC-11
+not ok 12 - EC-11
+  ---
+  duration_ms: 0.261584
+  type: 'test'
+  location: '/workspace/test/module/engine/circuit.test.mjs:354:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot find module '/workspace/src/engine/circuit.js' imported from /workspace/test/module/engine/circuit.test.mjs"
+  code: 'ERR_MODULE_NOT_FOUND'
+  stack: |-
+    finalizeResolution (node:internal/modules/esm/resolve:274:11)
+    moduleResolve (node:internal/modules/esm/resolve:859:10)
+    defaultResolve (node:internal/modules/esm/resolve:983:11)
+    #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+    ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+    ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+    onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:36)
+    TracingChannel.tracePromise (node:diagnostics_channel:344:14)
+    ModuleLoader.import (node:internal/modules/esm/loader:663:21)
+    defaultImportModuleDynamicallyForModule (node:internal/modules/esm/utils:222:31)
+  ...
+# Subtest: EC-12
+not ok 13 - EC-12
+  ---
+  duration_ms: 0.190625
+  type: 'test'
+  location: '/workspace/test/module/engine/circuit.test.mjs:378:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot find module '/workspace/src/engine/circuit.js' imported from /workspace/test/module/engine/circuit.test.mjs"
+  code: 'ERR_MODULE_NOT_FOUND'
+  stack: |-
+    finalizeResolution (node:internal/modules/esm/resolve:274:11)
+    moduleResolve (node:internal/modules/esm/resolve:859:10)
+    defaultResolve (node:internal/modules/esm/resolve:983:11)
+    #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+    ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+    ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+    onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:36)
+    TracingChannel.tracePromise (node:diagnostics_channel:344:14)
+    ModuleLoader.import (node:internal/modules/esm/loader:663:21)
+    defaultImportModuleDynamicallyForModule (node:internal/modules/esm/utils:222:31)
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 1
+# fail 12
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 176.474958
+
+
+docker run --rm --init --network none --user "$(id -u):$(id -g)" -e HOME=/tmp --read-only --tmpfs /tmp:rw,mode=1777 -v "$PWD/src/catalog/profile.js:/workspace/src/catalog/profile.js:ro" -v "$PWD/src/catalog/channels.js:/workspace/src/catalog/channels.js:ro" -v "$PWD/data/signal-catalog/2.1.24:/workspace/data/signal-catalog/2.1.24:ro" -v "$PWD/.cursor/tasks/0029-epic-_-engine-circuit/0001-task-_-circuit/media/0100/preparation/circuit.test.mjs:/test-original.mjs:ro" --tmpfs /workspace/test:rw,mode=1777 -w /workspace f-logic-dev:1.56.1 timeout --kill-after=10s 180s sh -ec 'mkdir -p test/module/engine && sed "s/barrels.length, 2, profile/barrels.length, 1, profile/" /test-original.mjs > test/module/engine/circuit.test.mjs && exec node --experimental-default-type=module --test --test-name-pattern="^EC-00$" test/module/engine/circuit.test.mjs'
+exit 1
+TAP version 13
+# Subtest: EC-00
+not ok 1 - EC-00
+  ---
+  duration_ms: 42.252375
+  type: 'test'
+  location: '/workspace/test/module/engine/circuit.test.mjs:87:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    base
+    
+    2 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/test/module/engine/circuit.test.mjs:99:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 84.748125

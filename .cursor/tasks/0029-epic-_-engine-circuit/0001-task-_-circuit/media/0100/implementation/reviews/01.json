@@ -1,0 +1,17 @@
+{
+  "id": "0029/0001/0100",
+  "stage": "implementation",
+  "revision": "be27ef05f0c796ccec8a43159ddca78fa3f0e69b411a2b68dadc435d9b64dc9b",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Независимое ревью IMPLEMENTATION шага 0029/0001/0100 на порученной revision be27ef05f0c796ccec8a43159ddca78fa3f0e69b411a2b68dadc435d9b64dc9b и greenSha256 1755fd43d6efee24661033e9444409d226600a0321b81d1e4b7b8a58299bbf4e. Шаг STANDARD, checks только test-controls. Проверены 0100-tests.md, текущий test/module/engine/circuit.test.mjs, EXPECTED_CLEANED_SUITE, green.json, control-report.md, control-test-controls.log, before-code.log и sensitivity.log. GREEN шага — контроль входов, а не исполнение будущих кейсов на коде: media/0100/implementation/green.json содержит id 0029/0001/0100, revision be27ef05f0c796ccec8a43159ddca78fa3f0e69b411a2b68dadc435d9b64dc9b, единственный результат test-controls с exit 0, tests 1, passed 1, failed 0, skipped 0, cancelled 0, log control-test-controls.log, sha256 aa0e7532aa4dbe9dd49710434a441826d8967ddfcc55965c8123bc86c045183e. Журнал фиксирует штатную команду ./dev/f-logic --timeout 180 test:select --file test/module/engine/circuit.test.mjs --name EC-00, лимит 180 с, ✔ EC-00, tests 1, pass 1, fail 0, skipped 0, cancelled 0, exit 0. EC-00 открывает оба профиля через Catalog.open, не импортирует Engine и подтверждает исходные Facts. RED продукта приложен отдельно в before-code.log: ./dev/f-logic --timeout 180 test:select --file test/module/engine/circuit.test.mjs, tests 13, pass 1, fail 12, EC-00 проходит, EC-01–EC-12 падают с ERR_MODULE_NOT_FOUND для src/engine/circuit.js; это отсутствие публичного входа до реализации, не пустой запуск и не ошибка раннера. sensitivity.log показывает ожидаемые отказы: RUN-F4 при возврате прежнего списка без нового пути и EC-00 при подмене ожидания barrels.length; после контроля хостовые тест и список сохраняют правильные ожидания. В src нет engine, продуктовые файлы Catalog на месте. Критерии 0100 про данные, EC-00, исходный RED и состав выборки подтверждены для контроля шага; проверка конкретных выходов C1–C3 на реализации prepareCircuit относится к 0200 и в этом поручении не закрывается. Подготовка media/0100/preparation не заменяет эту приёмку итоговой версии.",
+  "optional": [
+    "Отметки критериев 0100 остаются открытыми до подтверждения кейсов на коде, как указано в поручении.",
+    "Прямой docker run в sensitivity.log изолирует tmpfs-копии; штатный GREEN test-controls снят через ./dev/f-logic."
+  ],
+  "executor": "/root/circuit_executor",
+  "greenSha256": "1755fd43d6efee24661033e9444409d226600a0321b81d1e4b7b8a58299bbf4e",
+  "reviewer": "0f2a3a14-3ed1-461d-bccb-ec41b95e976c",
+  "model": "grok-4.7-high"
+}

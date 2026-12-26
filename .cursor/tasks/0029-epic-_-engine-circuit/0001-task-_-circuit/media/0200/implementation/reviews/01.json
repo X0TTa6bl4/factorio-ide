@@ -1,0 +1,18 @@
+{
+  "id": "0029/0001/0200",
+  "stage": "implementation",
+  "revision": "b27d2879310d4cab6d1808f7cd08551f4dee15ace4b865bd8f57b751ba4d9f41",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Независимое IMPLEMENTATION-ревью шага 0029/0001/0200 на порученной revision b27d2879310d4cab6d1808f7cd08551f4dee15ace4b865bd8f57b751ba4d9f41 и greenSha256 70725a308126dd390623de042c77c54fb90b6b9069712dfd9c312ec221e8d820. Шаг STANDARD, predecessor 0100 done. Единое ревью результата с корнем 0029/0001: вход Catalog.open, src/engine/circuit.js и принятые тесты EC-00…EC-12. Материалы media/0200/preparation исторические: предварительный PASS подготовки не заменяет проверку итогового src/engine/circuit.js и штатных журналов media/0200/implementation. Проверены 0200-circuit.md, 0000-circuit.md, 0100-tests.md, 0000-engine-circuit.md, ENG-001–002/007, circuit.md, ARCH-006/008, текущий circuit.js и circuit.test.mjs. После TESTS реализован prepareCircuit: схема и чтение без изменяемых ссылок на входные DTO, закрытые формы Constant.signals и Arithmetic SUM/MUL этой волны, отказ unsupported-case для ещё не расширенных корректных режимов вроде SUB. C1 EC-01–EC-04: целостный вход из 0028 через Catalog.open и getEngineData, отказ до создания при несовпадении профиля, версии или ID. C2 EC-05–EC-09: ссылки, порты, числа и режимы по единой форме, JSON Pointer на EC-05, сохранность ранее собранного Circuit. C3 EC-10–EC-12: getConnections, страницы getNetworks/getCombinators, неизменяемость после правки входов и выданных сведений. Тесты не создают Circuit за продукт; EC-00 по-прежнему не импортирует Engine. GREEN media/0200/implementation/green.json: id 0029/0001/0200, та же revision, cases 13/13, regression 31/31, architecture 10/10, registry 1/1, все exit 0 без пропусков и отмен. Журналы шага: integrated-cases.log sha256 7b21e8f2db2de7444ae6b8ff2576387bce91e919f78a000e65969b0dad79ce60, команда ./dev/f-logic --timeout 180 test:select --file test/module/engine/circuit.test.mjs, имена EC-00…EC-12; integrated-regression.log sha256 8001572cd4c1c31c102037c4f909bb778ac737317949d282f6111fa6599d7abd, CP-00–CP-10, CC-00–CC-08, CS-00–CS-10; integrated-architecture.log sha256 03f5502a33e678a1e29a9047ca290763995adefbbb2626aa121ab6185ad1555b, CA-01–CA-04 в полном файле; integrated-registry.log sha256 5cae2f7e0205ec01f9154283fe14ed40c59a51ab97a5bca433e46037690453eb, RUN-F4 1/1. Эти журналы совпадают с журналами корня 0029/0001 и подтверждают один фактический прогон на обоих ID. circuit.js не содержит импортов; в продуктовом графе есть src/engine/circuit.js рядом с Catalog. Обязательные критерии C1–C3 шага 0200 на итоговой выборке подтверждены.",
+  "optional": [
+    "Предварительный checks-01.log подготовки монтировал файлы напрямую и не заменяет штатный GREEN через ./dev/f-logic.",
+    "Формы вне волны дают unsupported-case; ADD, lamp и смешение signals/sections остаются invalid-input. Это граница 0029, не постоянный отказ корректного режима 0030.",
+    "Проверка Facts повторяет целостность принятого Catalog; отсутствующие stackSize/weight не подменяются нулём."
+  ],
+  "executor": "/root/circuit_executor",
+  "greenSha256": "70725a308126dd390623de042c77c54fb90b6b9069712dfd9c312ec221e8d820",
+  "reviewer": "94afc711-47f5-4c00-af5a-82ae44c24969",
+  "model": "grok-4.7-high"
+}
