@@ -1,12 +1,18 @@
 import { catalogPrivateData, openProfile } from "./profile.js";
 import { channels } from "./channels.js";
 
-function fail(code) {
-  return { ok: false, error: { code } };
+function fail(code, retryable = false) {
+  return { ok: false, error: { code, retryable } };
 }
 
 function ok(value) {
   return { ok: true, value };
+}
+
+function compareCodeUnit(a, b) {
+  if (a < b) return -1;
+  if (a > b) return 1;
+  return 0;
 }
 
 function isSearchable(internal, channelById) {
@@ -32,31 +38,39 @@ function matchRank(query, entry) {
   return best;
 }
 
-function compareCatalogOrder(a, b) {
+function compareHierarchy(a, b) {
   const aGrouped = a.group ? 0 : 1;
   const bGrouped = b.group ? 0 : 1;
   if (aGrouped !== bGrouped) return aGrouped - bGrouped;
   if (aGrouped === 0) {
-    const byGroupOrder = a.groupOrder.localeCompare(b.groupOrder, "en");
-    if (byGroupOrder !== 0) return byGroupOrder;
-    const byGroupId = a.group.localeCompare(b.group, "en");
-    if (byGroupId !== 0) return byGroupId;
-    const bySubgroupOrder = a.subgroupOrder.localeCompare(b.subgroupOrder, "en");
-    if (bySubgroupOrder !== 0) return bySubgroupOrder;
-    const bySubgroupId = (a.subgroup ?? "").localeCompare(b.subgroup ?? "", "en");
-    if (bySubgroupId !== 0) return bySubgroupId;
+    let cmp = compareCodeUnit(a.groupOrder, b.groupOrder);
+    if (cmp !== 0) return cmp;
+    cmp = compareCodeUnit(a.group, b.group);
+    if (cmp !== 0) return cmp;
+    cmp = compareCodeUnit(a.subgroupOrder, b.subgroupOrder);
+    if (cmp !== 0) return cmp;
+    cmp = compareCodeUnit(a.subgroup ?? "", b.subgroup ?? "");
+    if (cmp !== 0) return cmp;
   }
-  const byEntryOrder = a.order.localeCompare(b.order, "en");
+  return 0;
+}
+
+function compareCatalogOrder(a, b) {
+  const byHierarchy = compareHierarchy(a, b);
+  if (byHierarchy !== 0) return byHierarchy;
+  const byEntryOrder = compareCodeUnit(a.order, b.order);
   if (byEntryOrder !== 0) return byEntryOrder;
-  return a.id.localeCompare(b.id, "en");
+  return compareCodeUnit(a.id, b.id);
 }
 
 function compareRanked(a, b, rankA, rankB, query) {
-  if (rankA !== rankB) return rankB - rankA;
   if (query === "") return compareCatalogOrder(a, b);
-  const byOrder = a.order.localeCompare(b.order, "en");
+  const byHierarchy = compareHierarchy(a, b);
+  if (byHierarchy !== 0) return byHierarchy;
+  if (rankA !== rankB) return rankB - rankA;
+  const byOrder = compareCodeUnit(a.order, b.order);
   if (byOrder !== 0) return byOrder;
-  return a.id.localeCompare(b.id, "en");
+  return compareCodeUnit(a.id, b.id);
 }
 
 function validateSearchParams(params) {
@@ -82,9 +96,9 @@ function validateSearchParams(params) {
 function sortGroupNodes(nodes) {
   return nodes
     .sort((a, b) => {
-      const byOrder = a.order.localeCompare(b.order, "en");
+      const byOrder = compareCodeUnit(a.order, b.order);
       if (byOrder !== 0) return byOrder;
-      return a.id.localeCompare(b.id, "en");
+      return compareCodeUnit(a.id, b.id);
     })
     .map((node) => Object.freeze({ ...node }));
 }
@@ -100,9 +114,8 @@ function buildCatalogApi(profileInstance, channelApi, privateData) {
     return list;
   }
 
-  function groups(parentId = null) {
+  function listGroups(parentId = null) {
     const parent = parentId === null || parentId === undefined ? null : parentId;
-    if (parent !== null && typeof parent !== "string") return [];
 
     const branches = new Map();
     for (const entry of searchableInternals()) {
@@ -163,19 +176,19 @@ function buildCatalogApi(profileInstance, channelApi, privateData) {
     profile: profileInstance.profile,
     version: profileInstance.version,
     get(type, name) {
-      return profileInstance.get(type, name);
+      return ok(profileInstance.get(type, name));
     },
     getByKey(type, key) {
-      return profileInstance.getByKey(type, key);
+      return ok(profileInstance.getByKey(type, key));
     },
     getById(id) {
-      return profileInstance.getById(id);
+      return ok(profileInstance.getById(id));
     },
     has(type, name) {
-      return profileInstance.has(type, name);
+      return ok(profileInstance.has(type, name));
     },
     getLabel(id, locale) {
-      return profileInstance.getLabel(id, locale);
+      return ok(profileInstance.getLabel(id, locale));
     },
     supportsQuality(quality) {
       return channelApi.supportsQuality(quality);
@@ -189,7 +202,12 @@ function buildCatalogApi(profileInstance, channelApi, privateData) {
     getEngineData() {
       return channelApi.getEngineData();
     },
-    groups,
+    groups(parentId = null) {
+      if (parentId !== null && parentId !== undefined && typeof parentId !== "string") {
+        return ok([]);
+      }
+      return ok(listGroups(parentId));
+    },
     search,
   });
 }

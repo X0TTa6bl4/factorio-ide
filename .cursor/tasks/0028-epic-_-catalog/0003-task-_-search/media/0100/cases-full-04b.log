@@ -1,0 +1,120 @@
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✔ CS-00 (33.938375ms)
+✖ CS-01 (176.309042ms)
+✖ CS-02 (48.538167ms)
+✔ CS-03 (230.338541ms)
+✔ CS-04 (55.446417ms)
+✔ CS-05 (97.896291ms)
+✔ CS-06 (46.549916ms)
+✔ CS-07 (253.261083ms)
+✖ CS-08 (46.390541ms)
+✖ CS-09 (46.160833ms)
+✖ CS-10 (47.917167ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 6
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1119.181334
+
+✖ failing tests:
+
+test at test/contract/catalog/search.test.mjs:150:1
+✖ CS-01 (176.309042ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - true
+  
+      at TestContext.<anonymous> (file:///workspace/test/contract/catalog/search.test.mjs:163:10)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/catalog/search.test.mjs:192:1
+✖ CS-02 (48.538167ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - true
+  
+      at TestContext.<anonymous> (file:///workspace/test/contract/catalog/search.test.mjs:215:10)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/catalog/search.test.mjs:424:1
+✖ CS-08 (46.390541ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - true
+  
+      at unwrapSuccess (file:///workspace/test/contract/catalog/search.test.mjs:49:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/catalog/search.test.mjs:427:22)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/catalog/search.test.mjs:505:1
+✖ CS-09 (46.160833ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'undefined'
+  - 'boolean'
+  
+      at assertFault (file:///workspace/test/contract/catalog/search.test.mjs:45:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/catalog/search.test.mjs:521:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'boolean',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/catalog/search.test.mjs:533:1
+✖ CS-10 (47.917167ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - true
+  
+      at TestContext.<anonymous> (file:///workspace/test/contract/catalog/search.test.mjs:559:10)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+упало тест-кейсов: 5

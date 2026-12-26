@@ -42,11 +42,12 @@ function assertFault(result, code) {
   assert.equal(result.ok, false);
   assert.equal(result.value, undefined);
   assert.equal(result.error?.code, code);
+  assert.equal(typeof result.error?.retryable, "boolean");
 }
 
-function assertSuccess(result) {
+function unwrapSuccess(result) {
   assert.equal(result.ok, true);
-  assert.ok(result.value);
+  assert.equal(result.error, undefined);
   return result.value;
 }
 
@@ -77,11 +78,11 @@ async function openProjectCatalog(profile, options = {}) {
     if (relPath === pair.qualities) return structuredClone(qualities);
     throw new Error(`unexpected path: ${relPath}`);
   };
-  return assertSuccess(await Catalog.open(profile, load));
+  return unwrapSuccess(await Catalog.open(profile, load));
 }
 
 function searchPage(catalog, params) {
-  return assertSuccess(catalog.search(params));
+  return unwrapSuccess(catalog.search(params));
 }
 
 function idsOnPage(page) {
@@ -92,20 +93,22 @@ function assertOpenInstanceStable(catalog, profile) {
   const meta = PAIRS[profile];
   assert.equal(catalog.profile, profile);
   assert.equal(catalog.version, "2.1.24");
-  assert.ok(catalog.getById(profile === "base" ? "item/iron-plate" : "virtual/signal-A"));
+  const byId = catalog.getById(profile === "base" ? "item/iron-plate" : "virtual/signal-A");
+  assert.equal(byId.ok, true);
+  assert.notEqual(byId.value, null);
   assert.deepEqual(
-    assertSuccess(catalog.validateSignal({ type: "item", name: "iron-plate", quality: "normal" })),
+    unwrapSuccess(catalog.validateSignal({ type: "item", name: "iron-plate", quality: "normal" })),
     { type: "item", name: "iron-plate", quality: "normal" },
   );
-  assert.equal(assertSuccess(catalog.getEngineData()).signals.length, meta.channelCount);
+  assert.equal(unwrapSuccess(catalog.getEngineData()).signals.length, meta.channelCount);
 }
 
 function assertNonemptyGroupBranches(catalog, parentId = null) {
-  const branches = catalog.groups(parentId);
+  const branches = unwrapSuccess(catalog.groups(parentId));
   for (const branch of branches) {
     const page = searchPage(catalog, { query: "", group: branch.id, offset: 0, limit: 1 });
     assert.ok(page.total > 0, `ветвь ${branch.id} должна содержать допустимые записи`);
-    for (const child of catalog.groups(branch.id)) {
+    for (const child of unwrapSuccess(catalog.groups(branch.id))) {
       const childPage = searchPage(catalog, { query: "", group: child.id, offset: 0, limit: 1 });
       assert.ok(childPage.total > 0, `подветвь ${child.id} должна содержать допустимые записи`);
     }
@@ -148,20 +151,31 @@ test("CS-01", async () => {
   const base = await openProjectCatalog("base");
   const space = await openProjectCatalog("space-age");
 
-  assert.equal(assertSuccess(base.getEngineData()).signals.length, PAIRS.base.channelCount);
-  assert.equal(assertSuccess(space.getEngineData()).signals.length, PAIRS["space-age"].channelCount);
+  assert.equal(unwrapSuccess(base.getEngineData()).signals.length, PAIRS.base.channelCount);
+  assert.equal(unwrapSuccess(space.getEngineData()).signals.length, PAIRS["space-age"].channelCount);
 
   assert.equal(base.profile, "base");
   assert.equal(space.profile, "space-age");
   assert.equal(base.version, "2.1.24");
   assert.equal(space.version, "2.1.24");
 
-  const plate = base.getById("item/iron-plate");
-  assert.ok(plate);
+  const plateResult = base.getById("item/iron-plate");
+  assert.equal(plateResult.ok, true);
+  const plate = plateResult.value;
+  assert.notEqual(plate, null);
+  assert.equal(unwrapSuccess(base.has("item", "iron-plate")), true);
+  const missingHas = base.has("item", "zz-no-such-prototype-name");
+  assert.equal(missingHas.ok, true);
+  assert.equal(missingHas.value, false);
+  const missingById = base.getById("item/zz-no-such-prototype-id");
+  assert.equal(missingById.ok, true);
+  assert.equal(missingById.value, null);
   assert.deepEqual(
-    assertSuccess(base.validateSignal({ type: "item", name: "iron-plate", quality: "normal" })),
+    unwrapSuccess(base.validateSignal({ type: "item", name: "iron-plate", quality: "normal" })),
     { type: "item", name: "iron-plate", quality: "normal" },
   );
+  const label = unwrapSuccess(base.getLabel("item/iron-plate", "ru"));
+  assert.equal(typeof label.text, "string");
 
   const Catalog = await importCatalog();
   const pair = PAIRS.base;
@@ -197,9 +211,14 @@ test("CS-02", async () => {
   assert.equal(recipePage.total, 0);
   assert.deepEqual(idsOnPage(recipePage), []);
 
-  const recipeEntry = catalog.getByKey("recipe", "ironPlate");
-  assert.ok(recipeEntry);
+  const recipeResult = catalog.getByKey("recipe", "ironPlate");
+  assert.equal(recipeResult.ok, true);
+  const recipeEntry = recipeResult.value;
+  assert.notEqual(recipeEntry, null);
   assert.equal(recipeEntry.id, "recipe/iron-plate");
+  const viaGet = catalog.get("recipe", "iron-plate");
+  assert.equal(viaGet.ok, true);
+  assert.equal(viaGet.value?.id, "recipe/iron-plate");
   assertFault(
     catalog.validateSignal({ type: "recipe", name: "iron-plate", quality: "normal" }),
     "unsupported-signal",
@@ -227,7 +246,7 @@ test("CS-03", async () => {
     const recipeIds = idsOnPage(recipePage);
     assert.deepEqual(recipeIds.slice(0, 2), ["recipe/water-barrel", "recipe/empty-water-barrel"]);
 
-    const facts = assertSuccess(catalog.getEngineData());
+    const facts = unwrapSuccess(catalog.getEngineData());
     const barrels = facts.signals.filter((signal) => signal.name === "water-barrel");
     assert.equal(barrels.length, 2);
     const types = barrels.map((signal) => signal.type).sort();
@@ -405,20 +424,20 @@ test("CS-07", async () => {
 test("CS-08", async () => {
   const base = await openProjectCatalog("base");
 
-  const rootGroups = base.groups();
+  const rootGroups = unwrapSuccess(base.groups());
   assert.ok(rootGroups.some((group) => group.id === "intermediate-products"));
   const enemiesRoot = rootGroups.find((group) => group.id === "enemies");
   assert.ok(enemiesRoot);
   assert.equal(enemiesRoot.order, "h");
   assertNonemptyGroupBranches(base);
 
-  const intermediate = base.groups("intermediate-products");
+  const intermediate = unwrapSuccess(base.groups("intermediate-products"));
   const rawMaterial = intermediate.find((group) => group.id === "raw-material");
   assert.ok(rawMaterial);
   assert.equal(rawMaterial.order, "c");
   assert.equal(intermediate.filter((group) => group.id === "raw-material").length, 1);
 
-  const enemiesBranch = base.groups("enemies");
+  const enemiesBranch = unwrapSuccess(base.groups("enemies"));
   const enemiesChild = enemiesBranch.find((group) => group.id === "enemies");
   assert.ok(enemiesChild);
   assert.equal(enemiesChild.order, "a");
@@ -440,13 +459,47 @@ test("CS-08", async () => {
   });
   assert.ok(plateViaGroup.items.some((entry) => entry.id === "item/iron-plate"));
 
+  const plateViaParentGroup = searchPage(base, {
+    query: "ironPlate",
+    group: "intermediate-products",
+    offset: 0,
+    limit: 10,
+  });
+  assert.ok(plateViaParentGroup.items.some((entry) => entry.id === "item/iron-plate"));
+
+  const barrelFillPage = searchPage(base, {
+    query: "barrel",
+    type: "recipe",
+    group: "intermediate-products",
+    offset: 0,
+    limit: 2,
+  });
+  assert.equal(barrelFillPage.total, 14);
+  assert.deepEqual(idsOnPage(barrelFillPage), ["recipe/water-barrel", "recipe/crude-oil-barrel"]);
+
   const space = await openProjectCatalog("space-age");
-  const platform = searchPage(space, {
+  const platformFirst = searchPage(space, {
+    query: "platform",
+    type: "entity",
+    offset: 0,
+    limit: 1,
+  });
+  assert.equal(platformFirst.total, 2);
+  assert.deepEqual(idsOnPage(platformFirst), ["entity/space-platform-hub"]);
+  const platformSecond = searchPage(space, {
+    query: "platform",
+    type: "entity",
+    offset: 1,
+    limit: 1,
+  });
+  assert.deepEqual(idsOnPage(platformSecond), ["entity/wube-logo-space-platform"]);
+
+  const wubePage = searchPage(space, {
     query: "wube-logo-space-platform",
     offset: 0,
     limit: 10,
   });
-  assert.ok(platform.items.some((entry) => entry.id === "entity/wube-logo-space-platform"));
+  assert.ok(wubePage.items.some((entry) => entry.id === "entity/wube-logo-space-platform"));
 });
 
 test("CS-09", async () => {
@@ -502,8 +555,10 @@ test("CS-10", async () => {
   assert.ok(ids.includes("recipe/water-barrel"));
   assert.ok(ids.includes("recipe/empty-water-barrel"));
 
-  const item = catalog.getByKey("item", "waterBarrel");
-  assert.ok(item);
+  const itemResult = catalog.getByKey("item", "waterBarrel");
+  assert.equal(itemResult.ok, true);
+  const item = itemResult.value;
+  assert.notEqual(item, null);
   assert.equal(item.type, "item");
   assert.equal(item.labels?.ru, "Вода (бочка)");
   assert.equal(item.key, "waterBarrel");
