@@ -1,0 +1,17 @@
+{
+  "id": "0026",
+  "stage": "tests",
+  "revision": "92d242709274ee1b5e15ca8526114887c1d8f5aef195d3043838b6edfecf00b6",
+  "executor": "df64139d-d951-428d-bda9-92aa6f1f7638",
+  "reviewer": "independent-reviewer-04",
+  "verdict": "FAIL",
+  "open": [
+    "TB10-HOME"
+  ],
+  "resolved": [
+    "TB11-LOST",
+    "TB11-WIRE",
+    "TB08-ACTIONS"
+  ],
+  "summary": "STRICT TESTS ревью №04 на testsRevision 92d242709274ee1b5e15ca8526114887c1d8f5aef195d3043838b6edfecf00b6. context совпал с поручением. Продукт не менялся, ui/scripts/simulation-toolbar.js отсутствует, compact.js по-прежнему сам меняет тик. Независимо повторены в одном контейнере: TB-00 GREEN exit 0 PASS TB-00 test-controls; toolbar RED exit 1, MODULE Failed to fetch и 11 FAIL без поведенческого прогона; compact RED exit 1, chromium /ui/ 320 Step disabled during play. green.json шага 0100 совпал с revision 73a3c531bc07af037c2822475eb7d7774528f5c7dd6bd8511dde5ed6fdb41cca, sha256 журнала test-controls.log 845eb87dae596ca0a42afbcdd8028fee895f9376e8b6a9cb865120e0515180b7 совпал. compact.mjs требует Step/Back disabled во время Play. Закрыты open ревью №03: TB11-LOST (simulation-toolbar.mjs:710-715 больше не требует innerText «Сбросить симуляцию»; на Chromium innerText pause-0 без имени Reset, innerText кнопки пустой, имя только в aria-label; проверяются tick —, доступный Reset и /сброс/i), TB11-WIRE (684-688 требуют import ./simulation-toolbar.js и вызов mountSimulationToolbar(, без дизъюнкции с mountCompact; 667-678 проверяют загрузку модуля, переход 0→1→0 и выключение Step/Back во время Play на compact.html и каталоге), TB08-ACTIONS (471, 485, 488 после каждого resync сверяют Play, Step, Back, Reset и скорость 10 на паузе 9). Ранее закрытые TB00-CATCH, TB03-SNAPSHOT, TB07-SPEED, TB07-SYNC, TB08-ORDER, TB08-MOUNT, TB09-SCOPE, TB-COVER не сломаны. Набор всё ещё нельзя принять. TB10-HOME: simulation-toolbar.mjs:614-617 фокусирует выбор скорости, жмёт Home и Enter и ждёт команду speed 1. widgets.js onSelectKey:315-331 обрабатывает Home только при открытом списке; закрытый Home ничего не делает, Enter лишь открывает меню. compact.mjs:243-248 сначала открывает список кликом, затем Home и Enter. Воспроизведение на /ui/compact.html: фокус кнопки скорости, Home, Enter — aria-expanded=true, значение остаётся 10. Контроль: клик, Home, Enter — значение 1. Ожидалось, что TB-10 выбирает скорость 1 тем же способом, что каталог и compact.mjs, на существующем виджете. Фактически корректная реализация с текущим widgets.js не даст команду speed 1. Исправление: открыть список перед Home и Enter, как compact.mjs, затем повторить TB-00 и RED и новое TESTS-ревью."
+}

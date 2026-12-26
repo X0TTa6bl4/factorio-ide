@@ -229,9 +229,15 @@ try {
      assert.equal(await play.getAttribute('aria-label'), 'Приостановить');
      const after = await play.boundingBox();
      assert.equal(size.width,after.width); assert.equal(size.height,after.height);
-     await page.locator('[data-demo-step]').click();
+     const step = page.locator('[data-demo-step]');
+     const back = page.locator('[data-demo-back]');
+     assert.equal(await step.isDisabled(), true, `${name} ${prefix} ${width}: Step disabled during play`);
+     assert.equal(await back.isDisabled(), true, `${name} ${prefix} ${width}: Back disabled during play`);
+     await play.click();
+     assert.equal(await play.getAttribute('aria-label'), 'Запустить');
+     await step.click();
      assert.equal(await page.locator('[data-demo-tick]').textContent(),'1');
-     await page.locator('[data-demo-back]').click();
+     await back.click();
      assert.equal(await page.locator('[data-demo-tick]').textContent(),'0');
      const speed = page.locator('[data-value-only]');
      await speed.locator('button').click();

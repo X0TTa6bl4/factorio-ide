@@ -1,0 +1,4 @@
+{"id":"0026/0100","revision":"7a36aad6e7f8583b81689cb215a954bcd0989475434786668d387d1ea4af601e","results":[
+  {"id":"test-controls","exit":0,"tests":1,"passed":1,"failed":0,"skipped":0,"cancelled":0,
+   "log":"test-controls.log","sha256":"845eb87dae596ca0a42afbcdd8028fee895f9376e8b6a9cb865120e0515180b7"}
+]}

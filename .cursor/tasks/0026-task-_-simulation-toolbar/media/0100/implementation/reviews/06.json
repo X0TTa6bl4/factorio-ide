@@ -1,0 +1,14 @@
+{
+  "id": "0026/0100",
+  "stage": "implementation",
+  "revision": "0c4dda32b88869668272df349e237ce969ab773634fa7d4c366c82b9f69e653f",
+  "greenSha256": "38277f4ed2a14b27d6554290f29388d70c262511e3f5788f33f454cf1b4baa22",
+  "executor": "df64139d-d951-428d-bda9-92aa6f1f7638",
+  "reviewer": "independent-reviewer-06",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [
+    "TB10-HOME"
+  ],
+  "summary": "STANDARD implementation-ревью шага 0100 №06 на revision 0c4dda32b88869668272df349e237ce969ab773634fa7d4c366c82b9f69e653f и greenSha256 38277f4ed2a14b27d6554290f29388d70c262511e3f5788f33f454cf1b4baa22. context совпал с поручением. green.json: test-controls exit 0, tests 1, sha256 журнала 845eb87dae596ca0a42afbcdd8028fee895f9376e8b6a9cb865120e0515180b7 совпал. Независимый повтор TB-00 дал exit 0 и PASS TB-00 test-controls. TB00-CATCH остаётся закрытым: чувствительность 10 vs 11 принимается только как AssertionError. Toolbar RED повторно показал отсутствие модуля без исполнения TB-01–11; compact RED повторно показал доступный Step во время Play. Продукт не менялся. Ранее закрытые контроли и проверки не сломаны. Вердикт согласован с TESTS PASS задачи 0026: TB10-HOME закрыт, TB-10 открывает список скорости кликом Playwright и отправляет Home и Enter на кнопку скорости, как compact.mjs. Независимый контроль на /ui/compact.html подтвердил, что этот путь выбирает 1, а прежний evaluate(click()) + page.keyboard оставляет 10. Для шага 0100 собственный GREEN test-controls и подготовленные TB-01–11 с compact.mjs подтверждены."
+}

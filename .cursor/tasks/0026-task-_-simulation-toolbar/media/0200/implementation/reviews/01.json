@@ -1,0 +1,18 @@
+{
+  "id": "0026/0200",
+  "stage": "implementation",
+  "revision": "92e382789fc8d246f36dfd289fb3e430ef3247e6666bb86057bc240800e389ce",
+  "greenSha256": "94cab46321488b8ebda1f156448fb06598f6e183bee0715e4dda2d94d6769117",
+  "executor": "73b2bdba-dee5-4f83-b170-ba9451c5372b",
+  "reviewer": "independent-reviewer-0200-01",
+  "verdict": "FAIL",
+  "open": [
+    "TB-KEY-LEAK",
+    "TB-FOCUS-PLAY",
+    "TB-FOCUS-OUTSIDE",
+    "TB-SESSION",
+    "DOC-API"
+  ],
+  "resolved": [],
+  "summary": "STRICT IMPLEMENTATION ревью №01 шага 0026/0200 на revision 92e382789fc8d246f36dfd289fb3e430ef3247e6666bb86057bc240800e389ce и greenSha256 94cab46321488b8ebda1f156448fb06598f6e183bee0715e4dda2d94d6769117. context 0026 и 0026/0200 совпал с поручением; testsRevision 90dcecb3756d991a77beb4e235a3bdf56ae827f2d211e73212b568392813d611, TESTS PASS №08. green.json: toolbar 11/11 sha256 4de0d0f59e486b27adb251cde252dff254586800417fa9f65e2261dcc415786b, compact 42/42 sha256 18d8e58c26ebf87eab55a68419786fce736311e3453edff0353ccea0c132d06b, catalog 41/41 sha256 1e139eea637f17c1b1a00f7c727518b33d0edbad02970a16dac089d49ff27f7b; хеши журналов совпали. compact.mjs sha256 bc0972540efb4a69d5bdb60668ed3b762ab118069d0199333a1d555813ebae92 совпал с TESTS PASS №08; Step/Back disabled во время Play сохранены. Независимо в контейнере f-logic-ui-check:1.56.1: toolbar exit 0 PASS TB-01–11; compact exit 0 PASS 42 сочетания Chromium/Firefox/WebKit; первый catalog exit 1 на check.mjs:228 gutter scrollTop 0 !== 80, повтор на чистом стенде exit 0, журнал содержит Firefox и WebKit 390/1440 и UI checks passed. Принятые тесты не ослаблены, но GREEN TB не закрывает обязательный контракт. Путь клика подтверждён: изолированный Step даёт [{type:step}] и оставляет тик 10 до update 11; compact.js больше не делает current += 1, стенд подтверждает команду снимком; живой compact 0→1→0. Галерея pending/error/lost смонтирована рабочим виджетом, статические ряды — нет. Engine/Application/Worker в стенде нет. TB-KEY-LEAK: ui/scripts/simulation-toolbar.js:246-251 window keydown считает шаг активным по keyboardCommandButton, даже если фокус уже вне пульта. Воспроизведение: /ui/compact.html, фокус «Шаг вперёд», клик в textarea, Enter или Space — тик 0→1; то же на /ui/index.html#compact; изолированно после фокуса Step фокус на внешней кнопке и Space добавляет второй {type:step}. Ожидалось: команда только с доступного действия пульта, один раз. Причина: focusin запоминает Step, focusout не очищает, обработчик висит на window. Проверка: тот же сценарий не меняет тик и журнал команд. TB-FOCUS-PLAY: simulation-toolbar.js:201-204 при playing переводит фокус на Pause, если toolbarEngaged. Воспроизведение: фокус на кнопке скорости, update playing — фокус на «Приостановить». Ожидалось сохранить фокус на доступной кнопке скорости. Проверка исправления: фокус остаётся на скорости. TB-FOCUS-OUTSIDE: simulation-toolbar.js:196-199 при pending фокусирует корень, если keyboardCommandButton ещё внутри пульта. Воспроизведение: фокус Step, фокус внешней кнопки, update pending — фокус на области «Управление симуляцией». Ожидалось не перемещать фокус извне. TB-SESSION: validateSnapshot simulation-toolbar.js:23 принимает sessionId 'not-a-uuid' и монтирует P с тиком 10. Контракт и APP-001/ARCH-006 требуют uuid. Ожидался TypeError до изменения DOM. DOC-API: ui/README.md описывает монтаж только [data-compact-toolbar] и команды «ровно по клику»; фактически корень также [data-toolbar-state=pending|error|lost], Step обрабатывается через window keydown, sessionId не проверяется как uuid. После исправления повторить toolbar/compact/catalog и сценарии фокуса и утечки клавиш."
+}

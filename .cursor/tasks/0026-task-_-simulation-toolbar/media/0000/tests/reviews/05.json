@@ -1,0 +1,13 @@
+{
+  "id": "0026",
+  "stage": "tests",
+  "revision": "05644f6b20c5c8e18ad119dfeb8ecbe927062aa134247128ea4ab5c8c82a8eff",
+  "executor": "df64139d-d951-428d-bda9-92aa6f1f7638",
+  "reviewer": "independent-reviewer-05",
+  "verdict": "FAIL",
+  "open": [
+    "TB10-HOME"
+  ],
+  "resolved": [],
+  "summary": "STRICT TESTS ревью №05 на testsRevision 05644f6b20c5c8e18ad119dfeb8ecbe927062aa134247128ea4ab5c8c82a8eff. context совпал с поручением. Продукт не менялся, ui/scripts/simulation-toolbar.js отсутствует, compact.js по-прежнему сам меняет тик. Независимо повторены в одном контейнере: TB-00 GREEN exit 0 PASS TB-00 test-controls; toolbar RED exit 1, MODULE Failed to fetch и 11 FAIL без поведенческого прогона; compact RED exit 1, chromium /ui/ 320 Step disabled during play. green.json шага 0100 совпал с revision bfa40d73c13821d1e954ce585170dd68974d2e695fe4889b697fad0791039c40 и greenSha256 6b6cd132dceefbaac584f6aa752995d87b63108b7fb2ae824e46bc08222dfd94, sha256 журнала test-controls.log 845eb87dae596ca0a42afbcdd8028fee895f9376e8b6a9cb865120e0515180b7 совпал. compact.mjs требует Step/Back disabled во время Play. Ранее закрытые TB00-CATCH, TB03-SNAPSHOT, TB07-SPEED, TB07-SYNC, TB08-ORDER, TB08-MOUNT, TB08-ACTIONS, TB09-SCOPE, TB-COVER, TB11-LOST, TB11-WIRE не сломаны. Набор всё ещё нельзя принять. TB10-HOME остаётся открытым: simulation-toolbar.mjs:611-617 после Space на Play открывает список через evaluate click(), затем шлёт Home и Enter через page.keyboard, и ждёт команду speed 1. HTMLElement.click() не переносит фокус: на /ui/compact.html после этой последовательности фокус остаётся на Приостановить, список открыт, значение 10; Enter возвращает Запустить. widgets.js:299-331 обрабатывает Home только на кнопке открытого списка. compact.mjs:243-248 открывает список и жмёт Home/Enter через locator кнопки скорости; контроль click+press даёт значение 1, как и Playwright click с последующим page.keyboard, потому что click Playwright фокусирует кнопку. Ожидалось, что TB-10 выбирает скорость 1 тем же способом, что compact.mjs, на существующем виджете. Фактически корректная реализация с текущим widgets.js не получит Home/Enter на выборе скорости и не даст команду speed 1. Исправление: после открытия списка отправлять Home и Enter на кнопку скорости, как compact.mjs, затем повторить TB-00 и RED и новое TESTS-ревью."
+}

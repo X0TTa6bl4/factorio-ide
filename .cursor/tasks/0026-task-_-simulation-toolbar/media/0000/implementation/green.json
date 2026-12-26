@@ -1,0 +1,39 @@
+{
+  "id": "0026",
+  "revision": "73dfb04eb22924c0c1cc0253d44a5b0bb6d11d1b6d8d32da82ebbba893fc46d4",
+  "results": [
+    {
+      "id": "toolbar",
+      "exit": 0,
+      "tests": 11,
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "log": "toolbar.log",
+      "sha256": "4de0d0f59e486b27adb251cde252dff254586800417fa9f65e2261dcc415786b"
+    },
+    {
+      "id": "compact",
+      "exit": 0,
+      "tests": 42,
+      "passed": 42,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "log": "compact.log",
+      "sha256": "18d8e58c26ebf87eab55a68419786fce736311e3453edff0353ccea0c132d06b"
+    },
+    {
+      "id": "catalog",
+      "exit": 0,
+      "tests": 41,
+      "passed": 41,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "log": "catalog.log",
+      "sha256": "1e139eea637f17c1b1a00f7c727518b33d0edbad02970a16dac089d49ff27f7b"
+    }
+  ]
+}

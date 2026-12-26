@@ -1,0 +1,20 @@
+{
+  "id": "0026/0100",
+  "stage": "implementation",
+  "revision": "fecba3adfea15892837c318a464c450e143611738f98dd1722ea6f4a763164b7",
+  "greenSha256": "546d4dada9bb15237ef8172e369d943bed730e17c310d0167f50b7fc2bd4c0b8",
+  "executor": "6dc2013e-6724-47b6-80c8-04608e1c8fc8",
+  "reviewer": "independent-reviewer-03",
+  "verdict": "FAIL",
+  "open": [
+    "TB11-LOST",
+    "TB11-WIRE",
+    "TB08-ACTIONS"
+  ],
+  "resolved": [
+    "TB07-SYNC",
+    "TB08-ORDER",
+    "TB-COVER"
+  ],
+  "summary": "STANDARD implementation-ревью шага 0100 №03 на revision fecba3adfea15892837c318a464c450e143611738f98dd1722ea6f4a763164b7 и greenSha256 546d4dada9bb15237ef8172e369d943bed730e17c310d0167f50b7fc2bd4c0b8. context совпал с поручением. green.json: test-controls exit 0, tests 1, sha256 журнала 845eb87dae596ca0a42afbcdd8028fee895f9376e8b6a9cb865120e0515180b7 совпал. Независимый повтор TB-00 дал exit 0 и PASS TB-00 test-controls. TB00-CATCH остаётся закрытым: чувствительность 10 vs 11 принимается только как AssertionError. Toolbar RED повторно показал отсутствие модуля без исполнения TB-01–11; compact RED повторно показал доступный Step во время Play. Продукт не менялся. Закрыты open ревью №02 шага: TB07-SYNC, TB08-ORDER и перечисленные в №02 пункты TB-COVER. Вердикт согласован с TESTS FAIL задачи 0026: TB11-LOST требует в innerText галереи строку «Сбросить симуляцию», которой нет у icon-кнопки; TB11-WIRE не отличает загрузку файла от вызова виджета; TB08-ACTIONS не проверяет доступные действия после resync. Для PASS шага нужны исправленные TB-08 и TB-11, новый GREEN test-controls и новое ревью."
+}

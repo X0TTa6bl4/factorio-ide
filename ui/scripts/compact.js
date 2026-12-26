@@ -1,5 +1,116 @@
 // Демонстрация состояний UI. Не запускает пользовательский код и движок.
 import { createWorkViews } from "./workbench-views.js";
+import { mountSimulationToolbar } from "./simulation-toolbar.js";
+
+const DEMO_SESSION = "00000000-0000-4000-8000-000000000001";
+
+const STATIC_TOOLBAR_STATES = new Set(["pause-dash", "pause-0", "play-999", "tick-1000", "tick-long"]);
+
+const GALLERY_SNAPSHOTS = {
+  pending: {
+    sessionId: DEMO_SESSION,
+    version: 1,
+    analysis: "pending",
+    playback: "paused",
+    tick: 0,
+    failedTick: null,
+    canBack: false,
+    speed: 10,
+  },
+  error: {
+    sessionId: DEMO_SESSION,
+    version: 1,
+    analysis: "ready",
+    playback: "error",
+    tick: 14,
+    failedTick: 15,
+    canBack: false,
+    speed: 10,
+  },
+  lost: {
+    sessionId: DEMO_SESSION,
+    version: 1,
+    analysis: "ready",
+    playback: "lost",
+    tick: null,
+    failedTick: null,
+    canBack: false,
+    speed: 10,
+  },
+};
+
+function demoInitial() {
+  return {
+    sessionId: DEMO_SESSION,
+    version: 1,
+    analysis: "ready",
+    playback: "paused",
+    tick: 0,
+    failedTick: null,
+    canBack: false,
+    speed: 10,
+  };
+}
+
+function applyDemoCommand(snapshot, command) {
+  const next = { ...snapshot, version: snapshot.version + 1, failedTick: null };
+  switch (command.type) {
+    case "play":
+      next.playback = "playing";
+      break;
+    case "pause":
+      next.playback = "paused";
+      break;
+    case "step":
+      next.playback = "paused";
+      next.tick = (next.tick ?? 0) + 1;
+      next.canBack = next.tick > 0;
+      break;
+    case "back":
+      if (snapshot.playback === "error") {
+        next.playback = "paused";
+        next.tick = snapshot.tick;
+        next.failedTick = null;
+      } else if (snapshot.canBack && typeof snapshot.tick === "number" && snapshot.tick > 0) {
+        next.tick = snapshot.tick - 1;
+        next.canBack = next.tick > 0;
+      }
+      break;
+    case "reset":
+      return {
+        sessionId: DEMO_SESSION,
+        version: snapshot.version + 1,
+        analysis: "ready",
+        playback: "idle",
+        tick: null,
+        failedTick: null,
+        canBack: false,
+        speed: snapshot.speed,
+      };
+    case "speed":
+      next.speed = command.value;
+      break;
+    default:
+      return snapshot;
+  }
+  return next;
+}
+
+function mountToolbar(toolbar) {
+  if (toolbar.dataset.simulationToolbarReady === "true") return;
+  const state = toolbar.dataset.toolbarState;
+  if (state && STATIC_TOOLBAR_STATES.has(state)) return;
+  if (state && GALLERY_SNAPSHOTS[state]) {
+    mountSimulationToolbar(toolbar, GALLERY_SNAPSHOTS[state], () => ({ ok: true }));
+    return;
+  }
+  let snapshot = demoInitial();
+  const api = mountSimulationToolbar(toolbar, snapshot, command => {
+    snapshot = applyDemoCommand(snapshot, command);
+    api.update(snapshot);
+    return { ok: true };
+  });
+}
 
 function errorLabel(count) {
   const mod10 = count % 10;
@@ -70,27 +181,9 @@ function mountDiagnosticMenus(root) {
 
 export function mountCompact(root = document) {
   mountDiagnosticMenus(root);
-  root.querySelectorAll("[data-compact-toolbar]").forEach(toolbar => {
-    if (toolbar.dataset.compactReady) return;
-    toolbar.dataset.compactReady = "true";
-    const play = toolbar.querySelector("[data-demo-play]");
-    const back = toolbar.querySelector("[data-demo-back]");
-    const tick = toolbar.querySelector("[data-demo-tick]");
-    let current = 0;
-    const paint = () => { tick.textContent = String(current); back.disabled = current === 0; };
-    const running = value => {
-      play.setAttribute("aria-pressed", String(value));
-      play.setAttribute("aria-label", value ? "Приостановить" : "Запустить");
-      play.title = play.getAttribute("aria-label");
-      play.querySelector("path").setAttribute("d", value ? "M8 5v14M16 5v14" : "m8 5 11 7-11 7Z");
-      toolbar.querySelector("[data-demo-run-status]").textContent = value ? "Запущено · демонстрация" : "Приостановлено";
-    };
-    play.addEventListener("click", () => running(play.getAttribute("aria-pressed") !== "true"));
-    toolbar.querySelector("[data-demo-step]").addEventListener("click", () => { current += 1; paint(); });
-    back.addEventListener("click", () => { current = Math.max(0, current - 1); paint(); });
-    toolbar.querySelector("[data-demo-reset]").addEventListener("click", () => { current = 0; running(false); paint(); });
-    paint();
-  });
+  root.querySelectorAll(
+    "[data-compact-toolbar], [data-toolbar-state=pending], [data-toolbar-state=error], [data-toolbar-state=lost]",
+  ).forEach(mountToolbar);
   root.querySelectorAll("[data-compact-workbench]").forEach(work => {
     if (work.dataset.compactReady) return;
     work.dataset.compactReady = "true";

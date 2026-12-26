@@ -1,0 +1,14 @@
+{
+  "id": "0026/0100",
+  "stage": "implementation",
+  "revision": "bfa40d73c13821d1e954ce585170dd68974d2e695fe4889b697fad0791039c40",
+  "greenSha256": "6b6cd132dceefbaac584f6aa752995d87b63108b7fb2ae824e46bc08222dfd94",
+  "executor": "df64139d-d951-428d-bda9-92aa6f1f7638",
+  "reviewer": "independent-reviewer-05",
+  "verdict": "FAIL",
+  "open": [
+    "TB10-HOME"
+  ],
+  "resolved": [],
+  "summary": "STANDARD implementation-ревью шага 0100 №05 на revision bfa40d73c13821d1e954ce585170dd68974d2e695fe4889b697fad0791039c40 и greenSha256 6b6cd132dceefbaac584f6aa752995d87b63108b7fb2ae824e46bc08222dfd94. context совпал с поручением. green.json: test-controls exit 0, tests 1, sha256 журнала 845eb87dae596ca0a42afbcdd8028fee895f9376e8b6a9cb865120e0515180b7 совпал. Независимый повтор TB-00 дал exit 0 и PASS TB-00 test-controls. TB00-CATCH остаётся закрытым: чувствительность 10 vs 11 принимается только как AssertionError. Toolbar RED повторно показал отсутствие модуля без исполнения TB-01–11; compact RED повторно показал доступный Step во время Play. Продукт не менялся. Ранее закрытые контроли и проверки не сломаны. Вердикт согласован с TESTS FAIL задачи 0026: TB10-HOME в simulation-toolbar.mjs:611-617 после Space открывает скорость через evaluate click() и шлёт Home/Enter через page.keyboard. На /ui/compact.html фокус остаётся на Приостановить, значение скорости остаётся 10, Enter снова включает Запустить. compact.mjs выбирает 1 через click и press на кнопке скорости. Для PASS шага нужно отправлять Home и Enter на кнопку скорости, новый GREEN test-controls и новое ревью."
+}

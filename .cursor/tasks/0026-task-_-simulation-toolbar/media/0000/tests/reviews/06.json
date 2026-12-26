@@ -1,0 +1,13 @@
+{
+  "id": "0026",
+  "stage": "tests",
+  "revision": "292457492ca99f31cca32834ceacb5dbc15df611eacbf9513e7fff42872f19d3",
+  "executor": "df64139d-d951-428d-bda9-92aa6f1f7638",
+  "reviewer": "independent-reviewer-06",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [
+    "TB10-HOME"
+  ],
+  "summary": "STRICT TESTS ревью №06 на testsRevision 292457492ca99f31cca32834ceacb5dbc15df611eacbf9513e7fff42872f19d3. context совпал с поручением. Продукт не менялся, ui/scripts/simulation-toolbar.js отсутствует, compact.js по-прежнему сам меняет тик через current += 1. Независимо повторены в одном контейнере: TB-00 GREEN exit 0 PASS TB-00 test-controls; toolbar RED exit 1, MODULE Failed to fetch и 11 FAIL без поведенческого прогона; compact RED exit 1, chromium /ui/ 320 Step disabled during play. green.json шага 0100 совпал с revision 0c4dda32b88869668272df349e237ce969ab773634fa7d4c366c82b9f69e653f и greenSha256 38277f4ed2a14b27d6554290f29388d70c262511e3f5788f33f454cf1b4baa22, sha256 журнала test-controls.log 845eb87dae596ca0a42afbcdd8028fee895f9376e8b6a9cb865120e0515180b7 совпал. compact.mjs требует Step/Back disabled во время Play, затем Pause и Step → 1, Back → 0. TB-00 ловит только AssertionError actual 11 expected 10. TB-01–11 покрывают C1–C4: снимок и команды, ожидание и resync, фокус и два экземпляра, подключение обеих страниц. Ранее закрытые TB00-CATCH, TB03-SNAPSHOT, TB07-SPEED, TB07-SYNC, TB08-ORDER, TB08-MOUNT, TB08-ACTIONS, TB09-SCOPE, TB-COVER, TB11-LOST, TB11-WIRE не сломаны. TB10-HOME закрыт: simulation-toolbar.mjs:614-620 открывает список через Playwright locator('#host [data-value-only] button').click(), проверяет фокус и data-open, затем press Home и Enter на той же кнопке, как compact.mjs:243-248, и ждёт {type:speed,value:1}. evaluate(click()) и page.keyboard для скорости больше не используются. Независимый контроль на /ui/compact.html: старый путь evaluate(click()) + page.keyboard после Space оставляет значение 10, фокус на Запустить и список открытым; путь locator click/press ставит фокус на кнопку, открывает список и выбирает 1, как compact.mjs. widgets.js:315-336 обрабатывает Home только на кнопке открытого списка. Обязательные критерии этапа TESTS подтверждены."
+}

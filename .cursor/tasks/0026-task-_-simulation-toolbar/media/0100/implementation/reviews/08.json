@@ -1,0 +1,12 @@
+{
+  "id": "0026/0100",
+  "stage": "implementation",
+  "revision": "7a36aad6e7f8583b81689cb215a954bcd0989475434786668d387d1ea4af601e",
+  "greenSha256": "727d0b585a2b5ba16630aea5f772f682ec095b68dadd035a37ae4ab33a0f585c",
+  "executor": "df64139d-d951-428d-bda9-92aa6f1f7638",
+  "reviewer": "independent-reviewer-08",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "STANDARD implementation-ревью шага 0100 №08 на revision 7a36aad6e7f8583b81689cb215a954bcd0989475434786668d387d1ea4af601e и greenSha256 727d0b585a2b5ba16630aea5f772f682ec095b68dadd035a37ae4ab33a0f585c. context совпал с поручением. green.json: test-controls exit 0, tests 1, sha256 журнала 845eb87dae596ca0a42afbcdd8028fee895f9376e8b6a9cb865120e0515180b7 совпал. Независимый повтор TB-00 дал exit 0 и PASS TB-00 test-controls. TB00-CATCH остаётся закрытым: чувствительность 10 vs 11 принимается только как AssertionError. Изменение TB-10 минимально: только создание touch-страницы переведено на page.context().browser().newPage({ hasTouch: true, viewport: { width: 390, height: 700 } }). Независимый контроль подтвердил, что Playwright 1.56.1 отвергает page.context().newPage с опциями ошибкой Please use browser.newContext(), а новый вызов даёт 390×700 и maxTouchPoints 1. Касание Step сохранено: tap по «Шаг вперёд» и ровно одна команда step. Остальные TB и compact.mjs не ослаблены; compact.mjs по-прежнему требует Step/Back disabled во время Play и открывает касания через browser.newPage. Независимый compact exit 0, PASS 42 сочетаний. GREEN toolbar TB-01–11 на текущей реализации получен независимо и не подменяет сверку тестов. Ранее закрытые контроли и проверки не сломаны. Вердикт согласован с TESTS PASS задачи 0026: для шага 0100 собственный GREEN test-controls и подготовленные TB-01–11 с compact.mjs подтверждены на актуальной версии после исправления создания touch-страницы TB-10."
+}

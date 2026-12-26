@@ -1,0 +1,19 @@
+{
+  "id": "0026",
+  "stage": "tests",
+  "revision": "239f989d702cfe3c467c0199e1b3363a3a04065245d88e94dcf5f096bb776ddb",
+  "executor": "6dc2013e-6724-47b6-80c8-04608e1c8fc8",
+  "reviewer": "independent-reviewer-03",
+  "verdict": "FAIL",
+  "open": [
+    "TB11-LOST",
+    "TB11-WIRE",
+    "TB08-ACTIONS"
+  ],
+  "resolved": [
+    "TB07-SYNC",
+    "TB08-ORDER",
+    "TB-COVER"
+  ],
+  "summary": "STRICT TESTS ревью №03 на testsRevision 239f989d702cfe3c467c0199e1b3363a3a04065245d88e94dcf5f096bb776ddb. context совпал с поручением. Продукт не менялся, ui/scripts/simulation-toolbar.js отсутствует. Независимо повторены в одном контейнере: TB-00 GREEN exit 0 PASS TB-00 test-controls; toolbar RED exit 1, MODULE Failed to fetch и 11 FAIL без поведенческого прогона; compact RED exit 1, chromium /ui/ 320 Step disabled during play. green.json revision совпал, sha256 журнала test-controls.log 845eb87dae596ca0a42afbcdd8028fee895f9376e8b6a9cb865120e0515180b7 совпал. compact.mjs по-прежнему требует Step/Back disabled во время Play. Закрыты open ревью №02: TB07-SYNC (simulation-toolbar.mjs:380-383 для 4 после callback ждёт speedValue 4; до подтверждения остаётся для 1/2/10), TB08-ORDER (416-418 монтаж version 0; 474-477 тик 0 и MAX_SAFE_INTEGER на version 5/6; 479-484 MAX_SAFE_INTEGER applied, меньшая version ignored, MAX_SAFE_INTEGER+1/+2 resync), TB-COVER (TB-05 наследует P и читает причину через reasonSurface; TB-06 lost проверяет единственный Reset и speed; TB-10 pending наследует P, имена после playing, фокус на корне пульта). Ранее закрытые TB00-CATCH, TB03-SNAPSHOT, TB07-SPEED, TB08-MOUNT, TB09-SCOPE не сломаны. Набор всё ещё нельзя принять. TB11-LOST: simulation-toolbar.mjs:663-668 для lost требует sample.innerText() совпадение /Сбросить симуляцию/. На текущей галерее Chromium innerText pause-0 = «Скорость\\n10\\n0», innerText кнопки Reset пустой, имя только в aria-label. Контракт сохраняет icon-кнопки и доступные имена; таблица TB-11 требует lost с доступным Reset, это уже проверяется строкой 670. Ожидалось наблюдение доступного Reset без обязательной видимой строки имени кнопки. Воспроизведение: открыть /ui/index.html#compact, снять innerText [data-toolbar-state=pause-0] и кнопки Сбросить симуляцию. Исправление: убрать match innerText на имя Reset, оставить доступность кнопки и причину lost по тексту пульта. TB11-WIRE: simulation-toolbar.mjs:645-656 считает достаточными подстроку simulation-toolbar в compact.js, дизъюнкцию mountSimulationToolbar||mountCompact (catalog.js уже содержит mountCompact) и отсутствие current += 1; probeModule проверяет только загрузку файла. Живой переход 0→1→0 совпадает с текущим compact.js. 0100 прямо говорит, что одна загрузка файла без вызова виджета недостаточна. Ожидалось, что TB-11 отвергает страницу без вызова mountSimulationToolbar. Исправление: требовать вызов mountSimulationToolbar в compact.js и наблюдаемый признак рабочего виджета на обеих страницах, не дизъюнкцию с уже существующим mountCompact. TB08-ACTIONS: simulation-toolbar.mjs:468-471 после каждого дефекта проверяет только resync и тик 9. Таблица TB-08 требует ещё прежние доступные действия. Ожидалось: после resync на паузе 9 доступны Play, Step, Back, Reset и скорость. Исправление: после каждого дефекта сверить доступность действий с принятым снимком v3/тик 9. После правок повторить TB-00 и RED и новое TESTS-ревью."
+}
