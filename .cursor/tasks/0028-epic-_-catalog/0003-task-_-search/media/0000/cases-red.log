@@ -1,0 +1,7 @@
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✔ CS-00 (34.430084ms)
+✖ CS-01 … CS-10 — ERR_MODULE_NOT_FOUND: /workspace/src/catalog/index.js
+ℹ tests 11 | pass 1 | fail 10
+упало тест-кейсов: 10
+
+Полный журнал: ../0100/cases-red.log

@@ -1,0 +1,63 @@
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✔ CS-00 (34.430084ms)
+✖ CS-01 (1.939208ms)
+✖ CS-02 (0.866875ms)
+✖ CS-03 (0.74925ms)
+✖ CS-04 (0.522125ms)
+✖ CS-05 (69.82425ms)
+✖ CS-06 (1.125792ms)
+✖ CS-07 (0.900375ms)
+✖ CS-08 (0.974625ms)
+✖ CS-09 (1.02075ms)
+✖ CS-10 (0.635083ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 1
+ℹ fail 10
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 146.724
+
+✖ failing tests:
+
+test at test/contract/catalog/search.test.mjs:123:1
+✖ CS-01 (1.939208ms)
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/workspace/src/catalog/index.js' imported from /workspace/test/contract/catalog/search.test.mjs
+
+test at test/contract/catalog/search.test.mjs:156:1
+✖ CS-02 (0.866875ms)
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/workspace/src/catalog/index.js' imported from /workspace/test/contract/catalog/search.test.mjs
+
+test at test/contract/catalog/search.test.mjs:187:1
+✖ CS-03 (0.74925ms)
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/workspace/src/catalog/index.js' imported from /workspace/test/contract/catalog/search.test.mjs
+
+test at test/contract/catalog/search.test.mjs:225:1
+✖ CS-04 (0.522125ms)
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/workspace/src/catalog/index.js' imported from /workspace/test/contract/catalog/search.test.mjs
+
+test at test/contract/catalog/search.test.mjs:243:1
+✖ CS-05 (69.82425ms)
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/workspace/src/catalog/index.js' imported from /workspace/test/contract/catalog/search.test.mjs
+
+test at test/contract/catalog/search.test.mjs:287:1
+✖ CS-06 (1.125792ms)
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/workspace/src/catalog/index.js' imported from /workspace/test/contract/catalog/search.test.mjs
+
+test at test/contract/catalog/search.test.mjs:305:1
+✖ CS-07 (0.900375ms)
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/workspace/src/catalog/index.js' imported from /workspace/test/contract/catalog/search.test.mjs
+
+test at test/contract/catalog/search.test.mjs:348:1
+✖ CS-08 (0.974625ms)
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/workspace/src/catalog/index.js' imported from /workspace/test/contract/catalog/search.test.mjs
+
+test at test/contract/catalog/search.test.mjs:391:1
+✖ CS-09 (1.02075ms)
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/workspace/src/catalog/index.js' imported from /workspace/test/contract/catalog/search.test.mjs
+
+test at test/contract/catalog/search.test.mjs:419:1
+✖ CS-10 (0.635083ms)
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/workspace/src/catalog/index.js' imported from /workspace/test/contract/catalog/search.test.mjs
+упало тест-кейсов: 10

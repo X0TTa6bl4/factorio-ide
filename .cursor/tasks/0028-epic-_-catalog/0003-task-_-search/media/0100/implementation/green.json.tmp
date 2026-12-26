@@ -1,0 +1,17 @@
+{
+  "id": "0028/0003/0100",
+  "revision": "9dcfdb4ebb888a19ebeb27b771377f33a9144211c258bdee79503dd32dd0ffbd",
+  "results": [
+    {
+      "id": "test-controls",
+      "exit": 0,
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "log": "test-controls.log",
+      "sha256": "PLACEHOLDER_SHA"
+    }
+  ]
+}

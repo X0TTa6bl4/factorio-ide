@@ -1,0 +1,17 @@
+{
+  "id": "0028/0003",
+  "stage": "tests",
+  "revision": "43455164641b90749787fe6f5d33913bb5803427b2a9f54c1ecebb4b15a0af02",
+  "executor": "4d7eacc2-785e-4afe-9b02-48bd11ea0963",
+  "reviewer": "6490396e-2b76-44d7-ba87-fb6c5fd45c96",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [
+    "T-CS01",
+    "T-CS05",
+    "T-CS07",
+    "T-CS08",
+    "T-CS10"
+  ],
+  "summary": "Повторное STRICT TESTS ревью №02 задачи 0028/0003 на testsRevision 43455164641b90749787fe6f5d33913bb5803427b2a9f54c1ecebb4b15a0af02 из свежего context. Попытка 2 после FAIL №01, отказов TESTS было 1 из 6. Сверены план 0100, CAT-003–005, поиск эпика 0028, прошлый FAIL media/0000/tests/reviews/01.json, test/contract/catalog/search.test.mjs, expected-cleaned-suite.mjs и журналы media/0100. context корня: revision null, src/catalog/index.js отсутствует — для TESTS ожидаемо; GREEN cases/regression/architecture/registry не требовался. В src/catalog только profile.js и channels.js. RUN-F4: EXPECTED_CONTRACT_TESTS содержит test/contract/catalog/search.test.mjs, прежние пути сохранены, итог сортируется localeCompare en. context 0100: revision 5ea0291a9bc812b1b8136d99793a4e4520adf7ef74bfa19bfcb467ab16f2377a, greenSha256 b95f69d1bd7a1ee18ff6d0096705ce24048b70011eab5db7f40ac8f8357d9f6f. Независимый sha256 green.json совпал с greenSha256; sha256 test-controls.log c40aa878935c67c4a5cdbc2a300d521fa6e194f8c9302c0d4c559ca478ba1b33 совпал с green.json; green.json.revision совпала с context 0100. Журналы исполнителя cases-red-02.log и sensitivity-red-02.log сокращены и не принимались без собственного прогона. Независимо, по одному контейнеру, перед запусками docker ps --no-trunc был пуст: ./dev/f-logic --timeout 180 test:select --file test/contract/catalog/search.test.mjs --name CS-00 → exit 0, tests 1 pass 1; полный файл → exit 1, tests 11 pass 1 fail 10. CS-00 не импортирует будущий модуль. CS-01–CS-10 падают с ERR_MODULE_NOT_FOUND file:///workspace/src/catalog/index.js — отсутствие входа, не ошибка раннера. Поведенческие тесты открывают каталог только через Catalog.open. Хелперы не выполняют поиск продукта: idsOnPage только читает id, channelKeysFromPathsDoc строит эталон из *-paths.json. Независимо channel=true: 567 и 693. CS-00 GREEN подтверждает три item raw-material, порядок prototypeOrder и две записи water-barrel; текущий тест снова ждёт две бочки. T-CS01 закрыт: после catalog-load-failed assertOpenInstanceStable повторяет profile, version, getById, validateSignal и длины 567/693 у обоих экземпляров. T-CS05 закрыт: во втором варианте prototypeOrder iron-plate копируется с copper-plate, ожидание copper, iron, steel сохранено; исходные order a/b/c сверены в base.json. T-CS07 закрыт: отдельно search query=signal-each с total=0 и пустой выдачей. T-CS08 закрыт: в корневом groups() enemies с order=h, assertNonemptyGroupBranches по группам и подгруппам, подгруппа enemies order=a label=enemies сохранена; в data/factorio/2.1.24/base/groups.json группа enemies order h, подгруппа enemies order a, raw-material order c. T-CS10 закрыт: Reflect.set для labels.ru и first.items.length без требования успешной записи, затем повторный поиск water-barrel и getByKey с типом item, «Вода (бочка)» и ключом waterBarrel. Новых обязательных дефектов нет. Необязательно, как в ревью №01: CS-03 для item/water-barrel использует some; CS-06 не сверяет total через независимое множество item raw-material. Набор TESTS принимается."
+}

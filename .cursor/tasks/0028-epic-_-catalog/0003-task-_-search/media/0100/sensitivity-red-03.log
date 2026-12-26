@@ -1,0 +1,27 @@
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✖ CS-07 (298.090458ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 342.442333
+
+✖ failing tests:
+
+test at test/contract/catalog/search.test.mjs:339:1
+✖ CS-07 (298.090458ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'entity/entity-ghost',
+      'entity/item-on-ground',
+      'entity/item-request-proxy',
+      'entity/tile-ghost',
+  +   'entity/wube-logo-space-platform'
+  -   'entity/sensitivity-probe-wrong-id'
+    ]
+упало тест-кейсов: 1

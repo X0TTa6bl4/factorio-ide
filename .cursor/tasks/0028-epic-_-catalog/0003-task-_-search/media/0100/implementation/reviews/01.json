@@ -1,0 +1,18 @@
+{
+  "id": "0028/0003/0100",
+  "stage": "implementation",
+  "revision": "9dcfdb4ebb888a19ebeb27b771377f33a9144211c258bdee79503dd32dd0ffbd",
+  "greenSha256": "72f446258b7ad237bbef3d928b969aa5e8f1e9d469422576140d9c4e532f0605",
+  "executor": "4d7eacc2-785e-4afe-9b02-48bd11ea0963",
+  "reviewer": "3db7d4d8-2556-49a1-a6dc-c8611da73567",
+  "verdict": "FAIL",
+  "open": [
+    "T-CS01",
+    "T-CS05",
+    "T-CS07",
+    "T-CS08",
+    "T-CS10"
+  ],
+  "resolved": [],
+  "summary": "Совмещённое ревью №01 шага 0028/0003/0100 на revision 9dcfdb4ebb888a19ebeb27b771377f33a9144211c258bdee79503dd32dd0ffbd и greenSha256 72f446258b7ad237bbef3d928b969aa5e8f1e9d469422576140d9c4e532f0605 из свежего context. Шаг STANDARD, checks только test-controls. green.json ссылается на эту revision и журнал implementation/test-controls.log: CS-00 pass, tests 1, pass 1, fail 0, skipped 0; sha256 журнала 64ff3da2f26a39faf683c993d4306042971f49fd8806a478a5297894012e13d9. Независимый sha256 green.json совпал с greenSha256 context, sha256 журнала совпал с green.json. workflow.py check 0028/0003/0100 остановился на отсутствии implementation review уже после green(). Независимо, по одному контейнеру, перед запусками docker ps --no-trunc был пуст: CS-00 exit 0 tests 1 pass 1; полный search.test.mjs exit 1, 11/1/10, CS-01–CS-10 ERR_MODULE_NOT_FOUND src/catalog/index.js. Этого недостаточно для закрытия шага: совмещённое ревью проверяет весь набор 0100. Подтверждены CS-00 GREEN без импорта будущего модуля, ожидаемый RED cases из-за отсутствия входа, неизменённый src, отсутствие index.js, добавление пути search.test.mjs в RUN-F4 с сохранением прежних путей, контроль чувствительности и восстановленное ожидание двух water-barrel. GREEN cases/regression/architecture/registry на этом шаге не требовался. Набор не принимается. T-CS01: после catalog-load-failed не повторяются version, validateSignal и длины 567/693. T-CS05: второй вариант не уравнивает order и ждёт copper, iron, steel, тогда как исходный игровой порядок даёт iron, copper, steel. T-CS07: signal-each не запрашивается поиском. T-CS08: не проверяются корневая группа enemies с order=h и отсутствие пустых ветвей. T-CS10: мутация labels и длины выдачи без допуска запрета записи отвергнет замороженный DTO через TypeError. Подробности, воспроизведение и проверка исправления — в сводке TESTS 0028/0003 media/0000/tests/reviews/01.json. Шаг оставить в работе. К реализации 0200 не переходить."
+}

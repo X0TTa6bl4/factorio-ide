@@ -1,0 +1,6 @@
+f-logic: лимит запуска 180 с, затем до 10 с на остановку
+✖ CS-00 (40.825542ms)
+ℹ tests 1 | pass 0 | fail 1
+
+AssertionError: 2 !== 3 (barrels.length)
+упало тест-кейсов: 1

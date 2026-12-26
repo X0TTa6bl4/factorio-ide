@@ -1,0 +1,18 @@
+{
+  "id": "0028/0003/0100",
+  "stage": "implementation",
+  "revision": "5ea0291a9bc812b1b8136d99793a4e4520adf7ef74bfa19bfcb467ab16f2377a",
+  "greenSha256": "b95f69d1bd7a1ee18ff6d0096705ce24048b70011eab5db7f40ac8f8357d9f6f",
+  "executor": "4d7eacc2-785e-4afe-9b02-48bd11ea0963",
+  "reviewer": "6490396e-2b76-44d7-ba87-fb6c5fd45c96",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [
+    "T-CS01",
+    "T-CS05",
+    "T-CS07",
+    "T-CS08",
+    "T-CS10"
+  ],
+  "summary": "Совмещённое ревью №02 шага 0028/0003/0100 на revision 5ea0291a9bc812b1b8136d99793a4e4520adf7ef74bfa19bfcb467ab16f2377a и greenSha256 b95f69d1bd7a1ee18ff6d0096705ce24048b70011eab5db7f40ac8f8357d9f6f из свежего context. Шаг STANDARD, checks только test-controls. green.json ссылается на эту revision и журнал implementation/test-controls.log: CS-00 pass, tests 1, pass 1, fail 0, skipped 0; sha256 журнала c40aa878935c67c4a5cdbc2a300d521fa6e194f8c9302c0d4c559ca478ba1b33. Независимый sha256 green.json совпал с greenSha256 context, sha256 журнала совпал с green.json. Совмещённое ревью проверило весь набор 0100, а не только test-controls. Журналы cases-red-02.log и sensitivity-red-02.log исполнителя сокращены и не принимались без собственного прогона. Независимо, по одному контейнеру, перед запусками docker ps --no-trunc был пуст: CS-00 exit 0 tests 1 pass 1; полный search.test.mjs exit 1, 11/1/10, CS-01–CS-10 ERR_MODULE_NOT_FOUND src/catalog/index.js. Подтверждены CS-00 GREEN без импорта будущего модуля, ожидаемый RED cases из-за отсутствия входа, в src/catalog только profile.js и channels.js, отсутствие index.js, публичный Catalog.open, добавление пути search.test.mjs в RUN-F4 с сохранением прежних путей. GREEN cases/regression/architecture/registry на этом шаге не требовался. Закрыты T-CS01, T-CS05, T-CS07, T-CS08 и T-CS10: после catalog-load-failed повторяются profile, version, getById, validateSignal и длины 567/693; второй вариант CS-05 уравнивает order iron-plate с copper-plate; CS-07 ищет signal-each; CS-08 проверяет корневую enemies order=h и непустые ветви; CS-10 мутирует labels и длину выдачи через Reflect.set. Подробности — в сводке TESTS 0028/0003 media/0000/tests/reviews/02.json. Новых обязательных дефектов нет. Шаг можно принимать по GREEN test-controls и принятому набору TESTS."
+}

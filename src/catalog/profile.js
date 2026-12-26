@@ -248,6 +248,12 @@ function buildCatalog(profile, mainDoc, qualitiesDoc) {
         : "";
     const group = row.group?.status === "present" ? row.group.id : undefined;
     const subgroup = row.subgroup?.status === "present" ? row.subgroup.id : undefined;
+    const groupOrder =
+      row.group?.status === "present" && typeof row.group.order === "string" ? row.group.order : "";
+    const subgroupOrder =
+      row.subgroup?.status === "present" && typeof row.subgroup.order === "string"
+        ? row.subgroup.order
+        : "";
 
     const internal = {
       id,
@@ -257,6 +263,8 @@ function buildCatalog(profile, mainDoc, qualitiesDoc) {
       role: normalizeRole(row.role),
       labels,
       order,
+      groupOrder,
+      subgroupOrder,
       ...(group ? { group } : {}),
       ...(subgroup ? { subgroup } : {}),
       ...(properties ? { properties } : {}),
@@ -299,7 +307,7 @@ function buildCatalog(profile, mainDoc, qualitiesDoc) {
     },
   };
   const grades = buildGrades(qualitiesDoc);
-  catalogPrivateByInstance.set(instance, { channelById, grades });
+  catalogPrivateByInstance.set(instance, { channelById, grades, byId });
   return Object.freeze(instance);
 }
 
