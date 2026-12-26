@@ -1,0 +1,238 @@
+$ docker run --rm --init --network none --label f-logic.run=0032-0001-0200-prep-02-program -i --user "$(id -u):$(id -g)" -e HOME=/tmp -e npm_config_cache=/tmp/npm-cache -e F_LOGIC_DEV_PACKAGE=/opt/f-logic-dev/package.json --tmpfs /workspace:rw,exec,nosuid,mode=1777,size=512m -v "$PWD/.cursor/tasks/0032-epic-_-engine-events/0001-task-_-event-program/media/0100/preparation/test:/preparation/test:ro" -v "$PWD/.cursor/tasks/0032-epic-_-engine-events/0001-task-_-event-program/media/0200/preparation/src:/preparation/src:ro" -w /workspace f-logic-dev:1.56.1 timeout --verbose --kill-after=10s 1500s sh -ec 'tar -xf -
+cp -R /preparation/src/. /workspace/src/
+cp -R /preparation/test/. /workspace/test/
+echo "611bd5e0165f639770345229ec57f942cdde9fee, node $(node --version), host $(hostname)"
+date -u
+sha256sum src/engine/circuit.js src/engine/event-program.js test/contract/engine/decider.test.mjs test/fixtures/engine-events/compile-observer.mjs test/fixtures/engine-events/station.mjs test/fixtures/runner-acceptance/expected-cleaned-suite.mjs test/module/engine/event-program.test.mjs
+set +e
+echo "----- cases -----"
+date -u
+timeout --verbose --kill-after=10s 180s node dev/commands.mjs test:select --file test/module/engine/event-program.test.mjs 2>&1
+echo "cases exit=$?"
+date -u
+echo "----- regression-0030 -----"
+date -u
+timeout --verbose --kill-after=10s 600s node dev/commands.mjs test:select --file test/module/catalog/profile.test.mjs --file test/module/catalog/channels.test.mjs --file test/contract/catalog/search.test.mjs --file test/module/engine/circuit.test.mjs --file test/module/engine/networks.test.mjs --file test/contract/engine/simulation.test.mjs --file test/contract/engine/constant.test.mjs --file test/contract/engine/arithmetic.test.mjs --file test/contract/engine/decider.test.mjs --file test/contract/engine/selector.test.mjs --file test/contract/engine/random-time.test.mjs 2>&1
+echo "regression-0030 exit=$?"
+date -u
+echo "----- architecture -----"
+date -u
+timeout --verbose --kill-after=10s 180s node dev/commands.mjs test:select --file test/unit/architecture.test.mjs 2>&1
+echo "architecture exit=$?"
+date -u
+echo "----- registry -----"
+date -u
+timeout --verbose --kill-after=10s 600s node dev/commands.mjs test:select --file test/integration/runner-acceptance.test.mjs --name "RUN-F4 — полный набор без фикстур" 2>&1
+echo "registry exit=$?"
+date -u' < <(git archive 611bd5e0165f639770345229ec57f942cdde9fee src dev test index.html ui/index.html ui/tests/check.mjs data/signal-catalog/2.1.24)
+611bd5e0165f639770345229ec57f942cdde9fee, node v22.20.0, host 4a200b54c7af
+Sat Dec 26 21:28:19 UTC 2026
+400ea68e677b23ff392a59258b3a611ace8b1fec76672d68e4eabb3bcd4587d7  src/engine/circuit.js
+ad84c68cb2bb7f7b4b9d114b85db08f6f43336002a8ab83def63015dca45354f  src/engine/event-program.js
+62b8ac167a4dc2dd9978d3361aadf0ae64099c0cd18a2bfb1a4b5628fe041c68  test/contract/engine/decider.test.mjs
+412165dccd0de6ad05c7f3df5de6398850d1c00e05f9828f5e522c5514b65f67  test/fixtures/engine-events/compile-observer.mjs
+a3b8ba0f100137cb709688a05c8ac46507a48d771f6ca10e49cbe0c7cbb2a2ae  test/fixtures/engine-events/station.mjs
+e09e2cf51621ab6f3e6c7c4e0417a42b1a26a78b7ffd1ba8691d0bc7540dfaf6  test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+c4db4e6e419178cebbe9cd479f95b79523eb7b97cae73370bc9b9cd009058ac6  test/module/engine/event-program.test.mjs
+----- cases -----
+Sat Dec 26 21:28:19 UTC 2026
+✔ EP-00 (194.953083ms)
+✔ EP-01 (82.49625ms)
+✔ EP-02 (47.195333ms)
+✔ EP-03 (41.211125ms)
+✔ EP-04 (31.363291ms)
+✔ EP-05 (37.276209ms)
+✔ EP-06 (33.779084ms)
+✔ EP-07 (31.426458ms)
+✔ EP-08 (31.789833ms)
+✔ EP-09 (44.689708ms)
+✔ EP-10 (27.534458ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 643.037584
+cases exit=0
+Sat Dec 26 21:28:20 UTC 2026
+----- regression-0030 -----
+Sat Dec 26 21:28:20 UTC 2026
+✔ CS-00 (28.693625ms)
+✔ CS-01 (155.334083ms)
+✔ CS-02 (47.186792ms)
+✔ CS-03 (280.212ms)
+✔ CS-04 (61.792917ms)
+✔ CS-05 (90.63ms)
+✔ CS-06 (46.301708ms)
+✔ CS-07 (290.953ms)
+✔ CS-08 (168.246042ms)
+✔ CS-09 (56.729041ms)
+✔ CS-10 (45.244416ms)
+✔ KA-00 (45.675041ms)
+✔ KA-01 (39.0475ms)
+✔ KA-02 (47.628291ms)
+✔ KA-03 (35.317875ms)
+✔ KA-04 (39.283458ms)
+✔ KA-05 (34.01775ms)
+✔ KA-06 (34.157125ms)
+✔ KA-07 (41.986834ms)
+✔ KA-08 (34.751ms)
+✔ KA-09 (33.731041ms)
+✔ KC-00 (43.517542ms)
+✔ KC-01 (37.601875ms)
+✔ KC-02 (31.978583ms)
+✔ KC-03 (43.194ms)
+✔ KC-04 (31.619667ms)
+✔ KC-05 (38.043292ms)
+✔ KC-06 (28.652166ms)
+✔ KC-07 (28.063ms)
+✔ KC-08 (29.467917ms)
+✔ DC-00 (43.354458ms)
+✔ DC-01 (67.221916ms)
+✔ DC-02 (30.960625ms)
+✔ DC-03 (29.635083ms)
+✔ DC-04 (33.651584ms)
+✔ DC-05 (35.780167ms)
+✔ DC-06 (35.869208ms)
+✔ DC-07 (28.991917ms)
+✔ DC-08 (47.783875ms)
+✔ KT-00 (42.504292ms)
+✔ KT-01 (40.069709ms)
+✔ KT-02 (46.561208ms)
+✔ KT-03 (36.048375ms)
+✔ KT-04 (34.288542ms)
+✔ KT-05 (30.705708ms)
+✔ KT-06 (28.732167ms)
+✔ KT-07 (29.7205ms)
+✔ KT-08 (28.091ms)
+✔ KS-00 (43.783583ms)
+✔ KS-01 (44.296333ms)
+✔ KS-02 (36.172625ms)
+✔ KS-03 (31.993333ms)
+✔ KS-04 (88.752ms)
+✔ KS-05 (38.210458ms)
+✔ KS-06 (65.492333ms)
+✔ KS-07 (70.109833ms)
+✔ KS-08 (48.628458ms)
+✔ KS-09 (87.108417ms)
+✔ KS-10 (72.566625ms)
+✔ ET-00 (42.712625ms)
+✔ ET-01 (91.345542ms)
+✔ ET-02 (34.883042ms)
+✔ ET-03 (36.292167ms)
+✔ ET-04 (27.96775ms)
+✔ ET-05 (29.102125ms)
+✔ ET-06 (99.420958ms)
+✔ ET-07 (28.692708ms)
+✔ ET-08 (31.182083ms)
+✔ ET-09 (30.798334ms)
+✔ ET-10 (26.137292ms)
+✔ ET-11 (26.722208ms)
+✔ ET-12 (25.549125ms)
+✔ CC-00 (5.338334ms)
+✔ CC-01 (87.063667ms)
+✔ CC-02 (85.698167ms)
+✔ CC-03 (27.957583ms)
+✔ CC-04 (71.312625ms)
+✔ CC-05 (49.473167ms)
+✔ CC-06 (254.121375ms)
+✔ CC-07 (139.920876ms)
+✔ CC-08 (56.102292ms)
+✔ CP-00 (103.789542ms)
+✔ CP-01 (246.108333ms)
+✔ CP-02 (215.863833ms)
+✔ CP-03 (855.313417ms)
+✔ CP-04 (52.485584ms)
+✔ CP-05 (234.320625ms)
+✔ CP-06 (46.743125ms)
+✔ CP-07 (188.283959ms)
+✔ CP-08 (113.563167ms)
+✔ CP-09 (827.350042ms)
+✔ CP-10 (456.879208ms)
+✔ EC-00 (101.567125ms)
+✔ EC-01 (86.309125ms)
+✔ EC-02 (38.205708ms)
+✔ EC-03 (37.796166ms)
+✔ EC-04 (31.748333ms)
+✔ EC-05 (29.438958ms)
+✔ EC-06 (32.748834ms)
+✔ EC-07 (32.082916ms)
+✔ EC-08 (50.323334ms)
+✔ EC-09 (86.500333ms)
+✔ EC-10 (30.502459ms)
+✔ EC-11 (27.555583ms)
+✔ EC-12 (27.303209ms)
+✔ EN-00 (41.457958ms)
+✔ EN-01 (38.292208ms)
+✔ EN-02 (31.677042ms)
+✔ EN-03 (30.664709ms)
+✔ EN-04 (28.810334ms)
+✔ EN-05 (31.722375ms)
+✔ EN-06 (35.893ms)
+✔ EN-07 (29.413ms)
+✔ EN-08 (55.642916ms)
+✔ EN-09 (33.055333ms)
+ℹ tests 115
+ℹ suites 0
+ℹ pass 115
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9308.176546
+regression-0030 exit=0
+Sat Dec 26 21:28:29 UTC 2026
+----- architecture -----
+Sat Dec 26 21:28:29 UTC 2026
+✔ продуктовый архитектурный граф отсутствует — NOT_APPLICABLE (2.417541ms)
+✔ ARC-01.02 — Widget→Workspace, транзитивный реэкспорт, запрещённый и разрешённый import() (2.985334ms)
+✔ TC-07 — продуктовый граф без политики V2 даёт FAIL (0.809875ms)
+✔ TC-08 — снятый режим pilot даёт отказ без чтения удалённых страниц (0.153417ms)
+✔ TC-09 — overlayFiles обнаруживает запрещённую зависимость в корректном образце (1.413ms)
+✔ ARC-01.03 — цикл импортов на изолированном образце (0.462208ms)
+✔ CA-01 (11.042334ms)
+✔ CA-02 (3.78ms)
+✔ CA-03 (2.078834ms)
+✔ CA-04 (1.446833ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 60.395917
+architecture exit=0
+Sat Dec 26 21:28:29 UTC 2026
+----- registry -----
+Sat Dec 26 21:28:29 UTC 2026
+RUN-F4 child journal
+test/unit/architecture.test.mjs	продуктовый архитектурный граф отсутствует — NOT_APPLICABLE	pass
+test/unit/architecture.test.mjs	ARC-01.02 — Widget→Workspace, транзитивный реэкспорт, запрещённый и разрешённый import()	pass
+test/unit/architecture.test.mjs	TC-07 — продуктовый граф без политики V2 даёт FAIL	pass
+test/unit/architecture.test.mjs	TC-08 — снятый режим pilot даёт отказ без чтения удалённых страниц	pass
+test/unit/architecture.test.mjs	TC-09 — overlayFiles обнаруживает запрещённую зависимость в корректном образце	pass
+test/unit/architecture.test.mjs	ARC-01.03 — цикл импортов на изолированном образце	pass
+test/unit/architecture.test.mjs	CA-01	pass
+test/unit/architecture.test.mjs	CA-02	pass
+test/unit/architecture.test.mjs	CA-03	pass
+test/unit/architecture.test.mjs	CA-04	pass
+test/unit/smoke.test.mjs	smoke-модуль возвращает маркер	pass
+test/unit/smoke.test.mjs	статические страницы не требуют Node, Playwright и прикладного сервера	pass
+ℹ tests 12
+ℹ pass 12
+ℹ fail 0
+✔ RUN-F4 — полный набор без фикстур (139.178083ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 185.462375
+registry exit=0
+Sat Dec 26 21:28:29 UTC 2026
+exit 0

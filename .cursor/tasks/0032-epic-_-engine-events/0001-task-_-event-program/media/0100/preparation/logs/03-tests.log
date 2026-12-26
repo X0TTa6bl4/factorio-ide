@@ -1,0 +1,593 @@
+$ docker run --rm --init --network none --label f-logic.run=0032-0001-0100-prep-03-tests -i --user "$(id -u):$(id -g)" -e HOME=/tmp -e npm_config_cache=/tmp/npm-cache -e F_LOGIC_DEV_PACKAGE=/opt/f-logic-dev/package.json --tmpfs /workspace:rw,exec,nosuid,mode=1777,size=512m -v "$PWD/.cursor/tasks/0032-epic-_-engine-events/0001-task-_-event-program/media/0100/preparation/test:/preparation/test:ro" -w /workspace f-logic-dev:1.56.1 timeout --verbose --kill-after=10s 1500s sh -ec 'tar -xf -
+cp test/fixtures/runner-acceptance/expected-cleaned-suite.mjs /tmp/base-list.mjs
+cp -R /preparation/test/. /workspace/test/
+echo "611bd5e0165f639770345229ec57f942cdde9fee, node $(node --version), host $(hostname)"
+date -u
+sha256sum test/contract/engine/decider.test.mjs test/fixtures/engine-events/compile-observer.mjs test/fixtures/engine-events/station.mjs test/fixtures/runner-acceptance/expected-cleaned-suite.mjs test/module/engine/event-program.test.mjs
+cp /tmp/base-list.mjs test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+echo "----- omission -----"
+set +e
+timeout --verbose --kill-after=10s 600s node dev/commands.mjs test:select --file test/integration/runner-acceptance.test.mjs --name "RUN-F4 — полный набор без фикстур" 2>&1
+echo "omission exit=$?"
+set -e
+cp /preparation/test/fixtures/runner-acceptance/expected-cleaned-suite.mjs test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+sha256sum test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+set +e
+echo "----- DC-08-extended -----"
+date -u
+timeout --verbose --kill-after=10s 180s node dev/commands.mjs test:select --file test/contract/engine/decider.test.mjs --name DC-08 2>&1
+echo "DC-08-extended exit=$?"
+date -u
+echo "----- test-controls -----"
+date -u
+timeout --verbose --kill-after=10s 180s node dev/commands.mjs test:select --file test/module/engine/event-program.test.mjs --name EP-00 2>&1
+echo "test-controls exit=$?"
+date -u
+echo "----- cases -----"
+date -u
+timeout --verbose --kill-after=10s 180s node dev/commands.mjs test:select --file test/module/engine/event-program.test.mjs 2>&1
+echo "cases exit=$?"
+date -u
+echo "----- regression-0030 -----"
+date -u
+timeout --verbose --kill-after=10s 600s node dev/commands.mjs test:select --file test/module/catalog/profile.test.mjs --file test/module/catalog/channels.test.mjs --file test/contract/catalog/search.test.mjs --file test/module/engine/circuit.test.mjs --file test/module/engine/networks.test.mjs --file test/contract/engine/simulation.test.mjs --file test/contract/engine/constant.test.mjs --file test/contract/engine/arithmetic.test.mjs --file test/contract/engine/decider.test.mjs --file test/contract/engine/selector.test.mjs --file test/contract/engine/random-time.test.mjs 2>&1
+echo "regression-0030 exit=$?"
+date -u
+echo "----- architecture -----"
+date -u
+timeout --verbose --kill-after=10s 180s node dev/commands.mjs test:select --file test/unit/architecture.test.mjs 2>&1
+echo "architecture exit=$?"
+date -u
+echo "----- registry -----"
+date -u
+timeout --verbose --kill-after=10s 600s node dev/commands.mjs test:select --file test/integration/runner-acceptance.test.mjs --name "RUN-F4 — полный набор без фикстур" 2>&1
+echo "registry exit=$?"
+date -u' < <(git archive 611bd5e0165f639770345229ec57f942cdde9fee src dev test index.html ui/index.html ui/tests/check.mjs data/signal-catalog/2.1.24)
+611bd5e0165f639770345229ec57f942cdde9fee, node v22.20.0, host 1b2916a841ac
+Sat Dec 26 21:11:33 UTC 2026
+62b8ac167a4dc2dd9978d3361aadf0ae64099c0cd18a2bfb1a4b5628fe041c68  test/contract/engine/decider.test.mjs
+a55fe104294bfd522b318564eb5f00cab17e1e1f4d06ff80c1965f42b341a095  test/fixtures/engine-events/compile-observer.mjs
+a3b8ba0f100137cb709688a05c8ac46507a48d771f6ca10e49cbe0c7cbb2a2ae  test/fixtures/engine-events/station.mjs
+e09e2cf51621ab6f3e6c7c4e0417a42b1a26a78b7ffd1ba8691d0bc7540dfaf6  test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+fcd00b20db688310f03c1ca05cd1452d48a6ad85816310465ce629fdbde73c87  test/module/engine/event-program.test.mjs
+----- omission -----
+✖ RUN-F4 — полный набор без фикстур (6.375208ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 59.787708
+
+✖ failing tests:
+
+test at test/integration/runner-acceptance.test.mjs:185:1
+✖ RUN-F4 — полный набор без фикстур (6.375208ms)
+  AssertionError [ERR_ASSERTION]: обнаруженный состав совпадает с независимым перечнем
+  + actual - expected
+  ... Skipped lines
+  
+    [
+      'test/browser/smoke.test.mjs',
+      'test/contract/catalog/search.test.mjs',
+      'test/contract/engine/arithmetic.test.mjs',
+      'test/contract/engine/constant.test.mjs',
+  ...
+      'test/module/engine/circuit.test.mjs',
+  +   'test/module/engine/event-program.test.mjs',
+      'test/module/engine/networks.test.mjs',
+      'test/unit/architecture.test.mjs',
+      'test/unit/coverage-sample.test.mjs',
+      'test/unit/editor/editor-line-viewport.test.mjs',
+      'test/unit/editor/visible-viewport.test.mjs',
+  
+      at TestContext.<anonymous> (file:///workspace/test/integration/runner-acceptance.test.mjs:207:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.start (node:internal/test_runner/test:944:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'test/browser/smoke.test.mjs', 'test/contract/catalog/search.test.mjs', 'test/contract/engine/arithmetic.test.mjs', 'test/contract/engine/constant.test.mjs', 'test/contract/engine/decider.test.mjs', 'test/contract/engine/random-time.test.mjs', 'test/contract/engine/selector.test.mjs', 'test/contract/engine/simulation.test.mjs', 'test/integration/runner-acceptance.test.mjs', 'test/integration/runner-browser.test.mjs', 'test/integration/runner-cli.test.mjs', 'test/module/catalog/channels.test.mjs', 'test/module/catalog/profile.test.mjs', 'test/module/engine/circuit.test.mjs', 'test/module/engine/event-program.test.mjs', 'test/module/engine/networks.test.mjs', 'test/unit/architecture.test.mjs', 'test/unit/coverage-sample.test.mjs', 'test/unit/editor/editor-line-viewport.test.mjs', 'test/unit/editor/visible-viewport.test.mjs', 'test/unit/runner-execution.test.mjs', 'test/unit/runner-selection.test.mjs', 'test/unit/server.test.mjs', 'test/unit/signal-catalog/chooser-review.test.mjs', 'test/unit/signal-catalog/contract.test.mjs', 'test/unit/signal-catalog/errors.test.mjs', 'test/unit/signal-catalog/format.test.mjs', 'test/unit/signal-catalog/runtime-evidence.test.mjs', 'test/unit/signal-catalog/snapshot.test.mjs', 'test/unit/smoke.test.mjs', 'test/unit/test-plan.test.mjs', 'test/unit/test-select.test.mjs' ],
+    expected: [ 'test/browser/smoke.test.mjs', 'test/contract/catalog/search.test.mjs', 'test/contract/engine/arithmetic.test.mjs', 'test/contract/engine/constant.test.mjs', 'test/contract/engine/decider.test.mjs', 'test/contract/engine/random-time.test.mjs', 'test/contract/engine/selector.test.mjs', 'test/contract/engine/simulation.test.mjs', 'test/integration/runner-acceptance.test.mjs', 'test/integration/runner-browser.test.mjs', 'test/integration/runner-cli.test.mjs', 'test/module/catalog/channels.test.mjs', 'test/module/catalog/profile.test.mjs', 'test/module/engine/circuit.test.mjs', 'test/module/engine/networks.test.mjs', 'test/unit/architecture.test.mjs', 'test/unit/coverage-sample.test.mjs', 'test/unit/editor/editor-line-viewport.test.mjs', 'test/unit/editor/visible-viewport.test.mjs', 'test/unit/runner-execution.test.mjs', 'test/unit/runner-selection.test.mjs', 'test/unit/server.test.mjs', 'test/unit/signal-catalog/chooser-review.test.mjs', 'test/unit/signal-catalog/contract.test.mjs', 'test/unit/signal-catalog/errors.test.mjs', 'test/unit/signal-catalog/format.test.mjs', 'test/unit/signal-catalog/runtime-evidence.test.mjs', 'test/unit/signal-catalog/snapshot.test.mjs', 'test/unit/smoke.test.mjs', 'test/unit/test-plan.test.mjs', 'test/unit/test-select.test.mjs' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+упало тест-кейсов: 1
+omission exit=1
+e09e2cf51621ab6f3e6c7c4e0417a42b1a26a78b7ffd1ba8691d0bc7540dfaf6  test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+----- DC-08-extended -----
+Sat Dec 26 21:11:33 UTC 2026
+✖ DC-08 (47.260042ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 91.091333
+
+✖ failing tests:
+
+test at test/contract/engine/decider.test.mjs:390:1
+✖ DC-08 (47.260042ms)
+  AssertionError [ERR_ASSERTION]: типы
+  
+  4 !== 5
+  
+      at assertMembers (file:///workspace/test/contract/engine/decider.test.mjs:112:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/engine/decider.test.mjs:393:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 4,
+    expected: 5,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+упало тест-кейсов: 1
+DC-08-extended exit=1
+Sat Dec 26 21:11:33 UTC 2026
+----- test-controls -----
+Sat Dec 26 21:11:33 UTC 2026
+✖ EP-00 (33.420584ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 67.297625
+
+✖ failing tests:
+
+test at test/module/engine/event-program.test.mjs:183:1
+✖ EP-00 (33.420584ms)
+  AssertionError [ERR_ASSERTION]: наблюдатель компиляции чувствителен к vm.Script
+      at TestContext.<anonymous> (file:///workspace/test/module/engine/event-program.test.mjs:184:10)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+упало тест-кейсов: 1
+test-controls exit=1
+Sat Dec 26 21:11:33 UTC 2026
+----- cases -----
+Sat Dec 26 21:11:33 UTC 2026
+✖ EP-00 (29.747083ms)
+✖ EP-01 (47.630125ms)
+✖ EP-02 (40.280041ms)
+✖ EP-03 (33.1765ms)
+✖ EP-04 (35.210084ms)
+✖ EP-05 (31.470375ms)
+✖ EP-06 (39.063458ms)
+✖ EP-07 (26.374958ms)
+✖ EP-08 (26.724375ms)
+✖ EP-09 (26.297334ms)
+✖ EP-10 (28.101292ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 0
+ℹ fail 11
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 399.847792
+
+✖ failing tests:
+
+test at test/module/engine/event-program.test.mjs:183:1
+✖ EP-00 (29.747083ms)
+  AssertionError [ERR_ASSERTION]: наблюдатель компиляции чувствителен к vm.Script
+      at TestContext.<anonymous> (file:///workspace/test/module/engine/event-program.test.mjs:184:10)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/module/engine/event-program.test.mjs:213:1
+✖ EP-01 (47.630125ms)
+  AssertionError [ERR_ASSERTION]: base
+  
+  4 !== 5
+  
+      at assertMembers (file:///workspace/test/module/engine/event-program.test.mjs:102:10)
+      at TestContext.<anonymous> (file:///workspace/test/module/engine/event-program.test.mjs:217:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 4,
+    expected: 5,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/module/engine/event-program.test.mjs:234:1
+✖ EP-02 (40.280041ms)
+  AssertionError [ERR_ASSERTION]: станция — unsupported-case /program
+  
+  false !== true
+  
+      at success (file:///workspace/test/module/engine/event-program.test.mjs:36:10)
+      at file:///workspace/test/module/engine/event-program.test.mjs:240:21
+      at watchCompilation (file:///workspace/test/fixtures/engine-events/compile-observer.mjs:48:26)
+      at async TestContext.<anonymous> (file:///workspace/test/module/engine/event-program.test.mjs:239:40)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/module/engine/event-program.test.mjs:264:1
+✖ EP-03 (33.1765ms)
+  AssertionError [ERR_ASSERTION]: положительная станция — unsupported-case /program
+  
+  false !== true
+  
+      at success (file:///workspace/test/module/engine/event-program.test.mjs:36:10)
+      at reference (file:///workspace/test/module/engine/event-program.test.mjs:135:17)
+      at async TestContext.<anonymous> (file:///workspace/test/module/engine/event-program.test.mjs:265:36)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/module/engine/event-program.test.mjs:279:1
+✖ EP-04 (35.210084ms)
+  AssertionError [ERR_ASSERTION]: положительная станция — unsupported-case /program
+  
+  false !== true
+  
+      at success (file:///workspace/test/module/engine/event-program.test.mjs:36:10)
+      at reference (file:///workspace/test/module/engine/event-program.test.mjs:135:17)
+      at async TestContext.<anonymous> (file:///workspace/test/module/engine/event-program.test.mjs:280:36)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/module/engine/event-program.test.mjs:309:1
+✖ EP-05 (31.470375ms)
+  AssertionError [ERR_ASSERTION]: положительная станция — unsupported-case /program
+  
+  false !== true
+  
+      at success (file:///workspace/test/module/engine/event-program.test.mjs:36:10)
+      at reference (file:///workspace/test/module/engine/event-program.test.mjs:135:17)
+      at async TestContext.<anonymous> (file:///workspace/test/module/engine/event-program.test.mjs:310:36)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/module/engine/event-program.test.mjs:329:1
+✖ EP-06 (39.063458ms)
+  AssertionError [ERR_ASSERTION]: положительная станция — unsupported-case /program
+  
+  false !== true
+  
+      at success (file:///workspace/test/module/engine/event-program.test.mjs:36:10)
+      at reference (file:///workspace/test/module/engine/event-program.test.mjs:135:17)
+      at async TestContext.<anonymous> (file:///workspace/test/module/engine/event-program.test.mjs:330:36)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/module/engine/event-program.test.mjs:358:1
+✖ EP-07 (26.374958ms)
+  AssertionError [ERR_ASSERTION]: положительная станция — unsupported-case /program
+  
+  false !== true
+  
+      at success (file:///workspace/test/module/engine/event-program.test.mjs:36:10)
+      at reference (file:///workspace/test/module/engine/event-program.test.mjs:135:17)
+      at async TestContext.<anonymous> (file:///workspace/test/module/engine/event-program.test.mjs:359:36)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/module/engine/event-program.test.mjs:378:1
+✖ EP-08 (26.724375ms)
+  AssertionError [ERR_ASSERTION]: положительная станция — unsupported-case /program
+  
+  false !== true
+  
+      at success (file:///workspace/test/module/engine/event-program.test.mjs:36:10)
+      at reference (file:///workspace/test/module/engine/event-program.test.mjs:135:17)
+      at async TestContext.<anonymous> (file:///workspace/test/module/engine/event-program.test.mjs:379:36)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/module/engine/event-program.test.mjs:404:1
+✖ EP-09 (26.297334ms)
+  AssertionError [ERR_ASSERTION]: положительная станция — unsupported-case /program
+  
+  false !== true
+  
+      at success (file:///workspace/test/module/engine/event-program.test.mjs:36:10)
+      at reference (file:///workspace/test/module/engine/event-program.test.mjs:135:17)
+      at async TestContext.<anonymous> (file:///workspace/test/module/engine/event-program.test.mjs:405:36)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/module/engine/event-program.test.mjs:450:1
+✖ EP-10 (28.101292ms)
+  AssertionError [ERR_ASSERTION]: неизменяемая станция — unsupported-case /program
+  
+  false !== true
+  
+      at success (file:///workspace/test/module/engine/event-program.test.mjs:36:10)
+      at TestContext.<anonymous> (file:///workspace/test/module/engine/event-program.test.mjs:453:19)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+упало тест-кейсов: 11
+cases exit=1
+Sat Dec 26 21:11:33 UTC 2026
+----- regression-0030 -----
+Sat Dec 26 21:11:33 UTC 2026
+✔ CS-00 (29.618833ms)
+✔ CS-01 (161.0605ms)
+✔ CS-02 (47.105834ms)
+✔ CS-03 (267.431333ms)
+✔ CS-04 (61.133292ms)
+✔ CS-05 (93.107583ms)
+✔ CS-06 (46.603125ms)
+✔ CS-07 (236.266959ms)
+✔ CS-08 (143.127584ms)
+✔ CS-09 (46.682416ms)
+✔ CS-10 (50.791958ms)
+✔ KA-00 (44.080083ms)
+✔ KA-01 (36.672ms)
+✔ KA-02 (43.948459ms)
+✔ KA-03 (32.266458ms)
+✔ KA-04 (34.793334ms)
+✔ KA-05 (28.10375ms)
+✔ KA-06 (32.177958ms)
+✔ KA-07 (38.997834ms)
+✔ KA-08 (31.407375ms)
+✔ KA-09 (28.123875ms)
+✔ KC-00 (40.409834ms)
+✔ KC-01 (35.155416ms)
+✔ KC-02 (32.673209ms)
+✔ KC-03 (47.565416ms)
+✔ KC-04 (31.863834ms)
+✔ KC-05 (32.42075ms)
+✔ KC-06 (28.886042ms)
+✔ KC-07 (33.439ms)
+✔ KC-08 (29.476833ms)
+✔ DC-00 (40.588625ms)
+✔ DC-01 (60.049541ms)
+✔ DC-02 (29.690959ms)
+✔ DC-03 (29.58525ms)
+✔ DC-04 (31.78225ms)
+✔ DC-05 (34.482416ms)
+✔ DC-06 (34.419416ms)
+✔ DC-07 (27.695333ms)
+✖ DC-08 (25.490376ms)
+✔ KT-00 (42.966958ms)
+✔ KT-01 (36.975417ms)
+✔ KT-02 (34.323167ms)
+✔ KT-03 (30.793291ms)
+✔ KT-04 (36.8095ms)
+✔ KT-05 (30.017083ms)
+✔ KT-06 (27.659417ms)
+✔ KT-07 (28.436583ms)
+✔ KT-08 (27.974333ms)
+✔ KS-00 (42.112458ms)
+✔ KS-01 (45.658666ms)
+✔ KS-02 (34.870458ms)
+✔ KS-03 (30.415792ms)
+✔ KS-04 (86.572334ms)
+✔ KS-05 (39.84925ms)
+✔ KS-06 (64.081959ms)
+✔ KS-07 (69.091ms)
+✔ KS-08 (48.074166ms)
+✔ KS-09 (85.676958ms)
+✔ KS-10 (70.144125ms)
+✔ ET-00 (44.006167ms)
+✔ ET-01 (88.889208ms)
+✔ ET-02 (35.134375ms)
+✔ ET-03 (35.840834ms)
+✔ ET-04 (27.809625ms)
+✔ ET-05 (29.196583ms)
+✔ ET-06 (35.426ms)
+✔ ET-07 (27.736125ms)
+✔ ET-08 (29.604959ms)
+✔ ET-09 (30.40575ms)
+✔ ET-10 (26.395917ms)
+✔ ET-11 (26.860042ms)
+✔ ET-12 (25.583125ms)
+✔ CC-00 (5.077417ms)
+✔ CC-01 (93.440917ms)
+✔ CC-02 (91.048083ms)
+✔ CC-03 (26.701459ms)
+✔ CC-04 (71.3195ms)
+✔ CC-05 (50.62975ms)
+✔ CC-06 (303.037917ms)
+✔ CC-07 (137.222167ms)
+✔ CC-08 (52.141375ms)
+✔ CP-00 (100.583042ms)
+✔ CP-01 (230.901459ms)
+✔ CP-02 (202.904626ms)
+✔ CP-03 (793.799667ms)
+✔ CP-04 (50.286292ms)
+✔ CP-05 (219.813125ms)
+✔ CP-06 (46.180958ms)
+✔ CP-07 (183.866209ms)
+✔ CP-08 (126.253958ms)
+✔ CP-09 (826.885792ms)
+✔ CP-10 (464.612917ms)
+✔ EC-00 (97.55425ms)
+✔ EC-01 (90.289625ms)
+✔ EC-02 (37.511333ms)
+✔ EC-03 (38.10475ms)
+✔ EC-04 (30.47575ms)
+✔ EC-05 (29.047667ms)
+✔ EC-06 (32.876541ms)
+✔ EC-07 (33.044292ms)
+✔ EC-08 (56.768583ms)
+✔ EC-09 (91.81625ms)
+✔ EC-10 (27.85725ms)
+✔ EC-11 (26.635917ms)
+✔ EC-12 (26.399542ms)
+✔ EN-00 (42.666166ms)
+✔ EN-01 (35.953375ms)
+✔ EN-02 (30.189083ms)
+✔ EN-03 (29.463833ms)
+✔ EN-04 (27.636917ms)
+✔ EN-05 (32.598417ms)
+✔ EN-06 (30.84175ms)
+✔ EN-07 (29.870459ms)
+✔ EN-08 (72.352583ms)
+✔ EN-09 (51.77525ms)
+ℹ tests 115
+ℹ suites 0
+ℹ pass 114
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9023.834921
+
+✖ failing tests:
+
+test at test/contract/engine/decider.test.mjs:390:1
+✖ DC-08 (25.490376ms)
+  AssertionError [ERR_ASSERTION]: типы
+  
+  4 !== 5
+  
+      at assertMembers (file:///workspace/test/contract/engine/decider.test.mjs:112:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/engine/decider.test.mjs:393:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 4,
+    expected: 5,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+упало тест-кейсов: 1
+regression-0030 exit=1
+Sat Dec 26 21:11:42 UTC 2026
+----- architecture -----
+Sat Dec 26 21:11:42 UTC 2026
+✔ продуктовый архитектурный граф отсутствует — NOT_APPLICABLE (1.540292ms)
+✔ ARC-01.02 — Widget→Workspace, транзитивный реэкспорт, запрещённый и разрешённый import() (3.674167ms)
+✔ TC-07 — продуктовый граф без политики V2 даёт FAIL (1.002625ms)
+✔ TC-08 — снятый режим pilot даёт отказ без чтения удалённых страниц (0.150833ms)
+✔ TC-09 — overlayFiles обнаруживает запрещённую зависимость в корректном образце (1.68725ms)
+✔ ARC-01.03 — цикл импортов на изолированном образце (0.452291ms)
+✔ CA-01 (12.066709ms)
+✔ CA-02 (3.992417ms)
+✔ CA-03 (2.020541ms)
+✔ CA-04 (2.138459ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 68.024416
+architecture exit=0
+Sat Dec 26 21:11:42 UTC 2026
+----- registry -----
+Sat Dec 26 21:11:42 UTC 2026
+RUN-F4 child journal
+test/unit/architecture.test.mjs	продуктовый архитектурный граф отсутствует — NOT_APPLICABLE	pass
+test/unit/architecture.test.mjs	ARC-01.02 — Widget→Workspace, транзитивный реэкспорт, запрещённый и разрешённый import()	pass
+test/unit/architecture.test.mjs	TC-07 — продуктовый граф без политики V2 даёт FAIL	pass
+test/unit/architecture.test.mjs	TC-08 — снятый режим pilot даёт отказ без чтения удалённых страниц	pass
+test/unit/architecture.test.mjs	TC-09 — overlayFiles обнаруживает запрещённую зависимость в корректном образце	pass
+test/unit/architecture.test.mjs	ARC-01.03 — цикл импортов на изолированном образце	pass
+test/unit/architecture.test.mjs	CA-01	pass
+test/unit/architecture.test.mjs	CA-02	pass
+test/unit/architecture.test.mjs	CA-03	pass
+test/unit/architecture.test.mjs	CA-04	pass
+test/unit/smoke.test.mjs	smoke-модуль возвращает маркер	pass
+test/unit/smoke.test.mjs	статические страницы не требуют Node, Playwright и прикладного сервера	pass
+ℹ tests 12
+ℹ pass 12
+ℹ fail 0
+✔ RUN-F4 — полный набор без фикстур (134.472292ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 182.745959
+registry exit=0
+Sat Dec 26 21:11:43 UTC 2026
+exit 0

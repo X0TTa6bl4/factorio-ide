@@ -1,0 +1,27 @@
+$ docker run --rm --init --network none --label f-logic.run=0032-0001-0100-prep-01-dc08-original -i --user "$(id -u):$(id -g)" -e HOME=/tmp -e npm_config_cache=/tmp/npm-cache -e F_LOGIC_DEV_PACKAGE=/opt/f-logic-dev/package.json --tmpfs /workspace:rw,exec,nosuid,mode=1777,size=512m -w /workspace f-logic-dev:1.56.1 timeout --verbose --kill-after=10s 1500s sh -ec 'tar -xf -
+echo "611bd5e0165f639770345229ec57f942cdde9fee, node $(node --version), host $(hostname)"
+date -u
+sha256sum test/contract/engine/decider.test.mjs
+set +e
+echo "----- DC-08 -----"
+date -u
+timeout --verbose --kill-after=10s 180s node dev/commands.mjs test:select --file test/contract/engine/decider.test.mjs --name DC-08 2>&1
+echo "DC-08 exit=$?"
+date -u' < <(git archive 611bd5e0165f639770345229ec57f942cdde9fee src dev test index.html ui/index.html data/signal-catalog/2.1.24)
+611bd5e0165f639770345229ec57f942cdde9fee, node v22.20.0, host 27fca405bfa1
+Sat Dec 26 20:56:56 UTC 2026
+03472425890a46b7d19a80558cac8a79d1d2144704cdb2bd9baad8c524461165  test/contract/engine/decider.test.mjs
+----- DC-08 -----
+Sat Dec 26 20:56:56 UTC 2026
+✔ DC-08 (84.136542ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 135.875417
+DC-08 exit=0
+Sat Dec 26 20:56:56 UTC 2026
+exit 0
