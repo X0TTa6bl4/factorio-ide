@@ -14,4 +14,4 @@
 
 ## Размещение
 
-Возможные пути — `src/modules/networks/domain/` для правил связей, `src/modules/workspace/presentation/` для общей ViewModel, `ui/widgets/network-panel/` для представления и `pages/configure/` для сборки. Сохраняй текущие входы, пока они нужны. Для единственной функции достаточно файла с публичным экспортом.
+Для [панели сетей V2](../../docs/v2/modules/ui/networks.md) сверяй границы с [картой модулей](../../docs/v2/architecture/overview.md). Analyzer публикует топологию, Engine поставляет состояние прогона, Application связывает данные с текущей сессией, UI отображает панель. Найди фактическую точку сборки в рабочем дереве. В [каталоге](../../../ui/index.html#network-connections-preview) пока доступен статический образец.

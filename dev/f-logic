@@ -14,7 +14,7 @@ usage() {
   cat <<EOF
 Использование: ./dev/f-logic [--timeout СЕКУНДЫ] <команда>
   Лимит одного тестового запуска в контейнере (1–3600 с).
-  test и test:select — 600 с, test:full и test:editor-timing — 1800 с.
+  test, test:select и test:plan — 600 с, test:full — 1800 с.
   verify ограничивает каждый тестовый запуск отдельно.
 
   build       Собрать образ ${LOCAL_TAG}
@@ -24,7 +24,7 @@ usage() {
   test:select --file|--level|--area|--changed … [--list] [--list-format json]
               Выбор по реестру (runner-selection). Для legacy --file/--name без реестра: test <пути>.
   test:full   Unit, покрытие c8 и headless Chromium
-  test:editor-timing  Матрица замеров редакторов (ручной прогон)
+  test:editor-timing  Набор замеров отсутствует. Команда завершается с кодом 1.
   serve       Статический сервер на 127.0.0.1:\${F_LOGIC_PORT:-4173}
   verify      Проверка матрицы ENV-1…ENV-8
   lock        Обновить dev/package-lock.json внутри базового образа
