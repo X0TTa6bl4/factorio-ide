@@ -1,0 +1,174 @@
+$ docker run --rm --init --network none --ipc=host --label f-logic.run=0041-controls-1 -i --user "$(id -u):$(id -g)" -e HOME=/tmp -e ACCEPT_VARIANT=base -e F_LOGIC_DEV_PACKAGE=/opt/f-logic-dev/package.json --tmpfs /workspace:rw,exec,nosuid,mode=1777,size=512m -v "$PWD/.cursor/tasks/0041-epic-_-acceptance/0001-task-_-inventory/media/0100/preparation/test/fixtures/acceptance/oracle:/prepared:ro" -w /workspace f-logic-dev:1.56.1 timeout --verbose --kill-after=10s 200s sh -ec 'tar -xf -; mkdir -p test/fixtures/acceptance/oracle; cp -R /prepared/. test/fixtures/acceptance/oracle/; date -u; node --version; find test/fixtures/acceptance/oracle -type f | LC_ALL=C sort | xargs sha256sum; timeout --verbose --kill-after=10s 180s node --test test/fixtures/acceptance/oracle/controls.mjs' < <(git archive adaed28d8da271ad05c9c1f01b3c1f2347757dca src dev test index.html ui .cursor/docs/v2)
+Sat Dec 26 22:20:42 UTC 2026
+v22.20.0
+e4233a967e6c66c0b0b0950d5abca7c637f8def6a81f8a9c46f723d78b2d8827  test/fixtures/acceptance/oracle/controls.mjs
+fa6a8b5247f33cb91c2b05fc609ab8a54d9a54e4f3564e98d750350167df1b96  test/fixtures/acceptance/oracle/history.mjs
+7e7944c07272b7c180cfe7e3a48e557f1b8a715e2c68778340a45a79f2dad6cf  test/fixtures/acceptance/oracle/inventory.mjs
+ef367dbac496136142060199b1378b27eae6e4514160f321630af6cb088d72fa  test/fixtures/acceptance/oracle/probes.mjs
+9cbe153175c9098f07aab9a9251af31c2aecc2bda70ee33a0870121b878bccb3  test/fixtures/acceptance/oracle/samples.mjs
+902ee1c98d2a6408e798b3472f41361e8a9b6afe0e6f0dceb9d4c002a7cf1a92  test/fixtures/acceptance/oracle/station-samples.mjs
+c9e6770948fe8396d48dec97f22fa7545d1248c313e9df0e92dc3f108184ca2f  test/fixtures/acceptance/oracle/stations.mjs
+TAP version 13
+# Subtest: VI-01
+ok 1 - VI-01
+  ---
+  duration_ms: 2.759292
+  type: 'test'
+  ...
+# src/z.js
+# test/new.mjs
+# src/b.js, src/z.js
+# журнал не изменил версию
+# Subtest: VI-02
+ok 2 - VI-02
+  ---
+  duration_ms: 2.291375
+  type: 'test'
+  ...
+# {"missing":[{"file":"b.mjs","names":["B","step"],"parameter":"B","profile":"production","repeat":1}],"extra":[{"file":"a.mjs","names":["A","step"],"parameter":"A","profile":"production","repeat":1}],"invalid":[]}
+# {"missing":[{"file":"b.mjs","names":["B","step"],"parameter":"B","profile":"production","repeat":1}],"extra":[{"file":"b.mjs","names":["B","step"],"profile":"production","repeat":1}],"invalid":[]}
+# {"missing":[{"file":"b.mjs","names":["B","step"],"parameter":"B","profile":"production","repeat":1}],"extra":[{"file":"b.mjs","names":["B","step"],"parameter":"B","profile":"fast-mock","repeat":1}],"invalid":[]}
+# {"missing":[],"extra":[{"file":"a.mjs","names":["A","step"],"parameter":"A","profile":"production","repeat":2}],"invalid":[]}
+# {"missing":[],"extra":[{"file":"a.mjs","names":["A","step"],"parameter":"A","profile":"production","repeat":1}],"invalid":[]}
+# {"missing":[{"file":"b.mjs","names":["B","step"],"parameter":"B","profile":"production","repeat":1}],"extra":[{"file":"b.mjs","names":["A","step"],"parameter":"B","profile":"production","repeat":1}],"invalid":[]}
+# B production: unfinished
+# B production: skip
+# B production: todo
+# B production: cancelled
+# B production: fail
+# Subtest: VI-03
+ok 3 - VI-03
+  ---
+  duration_ms: 1.192459
+  type: 'test'
+  ...
+# обнаружено E02/receiver
+# обнаружено E02/example
+# обнаружено E11/decision
+# обнаружено E02/revision
+# Subtest: VI-04
+ok 4 - VI-04
+  ---
+  duration_ms: 1.886291
+  type: 'test'
+  ...
+# обнаружено step/t1/r.c/C
+# обнаружено step/t2/g.zero/Z/parts/0/plus
+# обнаружено repeat/t2/r.c/C
+# обнаружено engine/B
+# обнаружено root/B
+# обнаружено configure/B
+# Subtest: VI-05
+ok 5 - VI-05
+  ---
+  duration_ms: 3.804083
+  type: 'test'
+  ...
+# обнаружено UI/network
+# обнаружено UI/selection/2
+# обнаружено UI/hints/0
+# обнаружено UI/warnings/0
+# обнаружено UI/part/1
+# обнаружено accepted/text
+# обнаружено slot/text
+# обнаружено reopened/text
+# обнаружено atomic/A processed
+# обнаружено atomic/tail
+# обнаружено cooperative/A processed
+# обнаружено cooperative/tail
+# Subtest: VI-06
+ok 6 - VI-06
+  ---
+  duration_ms: 11.296584
+  type: 'test'
+  ...
+# обнаружено R41-messages/t8/LoadingStation.StationSim→UnloadingStation.StationSim
+# обнаружено R41-messages/t9/CT+counter
+# обнаружено R146/t313/Depot.DepotZero→Depot.TrainZero/station-command/sent
+# обнаружено R146/t326/Depot.TrainZero/cargo
+# обнаружено R146/t342/Depot.TrainZero/pending
+# обнаружено R146/t347/UnloadingStation.StationSim→Depot.TrainZero/transferred
+# обнаружено R146/t349/Depot.TrainZero/cargo
+# обнаружено R146/t323/Depot.TrainZero→LoadingStationIronOre.StationSim/transfer/recipient
+# обнаружено R146/H
+# Subtest: VI-07
+ok 7 - VI-07
+  ---
+  duration_ms: 7.076833
+  type: 'test'
+  ...
+# обнаружено interval/5/device
+# обнаружено interval/9/end
+# обнаружено interval/9/clock
+# обнаружено P06/devices
+# обнаружено L1000/networks
+# обнаружено traverse/work
+# обнаружено sensor/get
+# обнаружено get/calibration
+# обнаружено sensor/keys
+# обнаружено keys/calibration
+# обнаружено sensor/clone
+# обнаружено clone/calibration
+# обнаружено sensor/traverse
+# обнаружено traverse/calibration
+# обнаружено sensor/redraw
+# обнаружено redraw/calibration
+# обнаружено messages/bytes
+# обнаружено lifetime/ports
+# Subtest: VI-08
+ok 8 - VI-08
+  ---
+  duration_ms: 0.736792
+  type: 'test'
+  ...
+# обнаружено worker/origin
+# обнаружено game/before
+# обнаружено game/source
+# обнаружено game/observer
+# обнаружено phone/device
+# обнаружено phone/load
+# обнаружено Drive/source
+# Subtest: VI-09
+ok 9 - VI-09
+  ---
+  duration_ms: 2.049833
+  type: 'test'
+  ...
+# обнаружено files/src/dormant.mjs
+# обнаружено Worker/process
+# обнаружено Worker/f
+# обнаружено page/bytes
+# обнаружено Worker/branches/no
+# обнаружено graph/2
+# обнаружено Node
+# обнаружено page
+# обнаружено Worker
+# обнаружено worker/independent origin
+# Subtest: VI-10
+ok 10 - VI-10
+  ---
+  duration_ms: 3.780333
+  type: 'test'
+  ...
+# обнаружено missing/Q81
+# обнаружено duplicate/Q84
+# обнаружено wording/Q81
+# обнаружено order/Q81
+# обнаружено history/1
+# обнаружено unparsed
+# обнаружено open/Q91
+# обнаружено answer-source/Q84
+# обнаружено answer/Q84
+# обнаружено effects-version/Q84
+# обнаружено runs/missing/0
+# обнаружено effects/Q84
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 111.144625
+exit 0
