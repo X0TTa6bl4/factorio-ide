@@ -1,0 +1,48 @@
+0030/0002 f0e6a959a2a684bc41a08c641938fd4fe758d5a380387b4ef54eeb5752c2d12d
+Проверка Q19 на втором шаге и повтор после остановки. Значения A, B и C в этом порядке.
+$ docker run --rm --init --network none --read-only --tmpfs /tmp:rw,mode=1777 --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/workspace:ro" -w /workspace -i f-logic-dev:1.56.1 timeout 90 node --input-type=module <<'NODE'
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {Engine} from './src/engine/index.js';
+import {Catalog} from './src/catalog/index.js';
+const ok = result => {assert.equal(result.ok,true,JSON.stringify(result.error));return result.value};
+const signal = name => ({type:'virtual',name:'signal-'+name,quality:'normal'});
+const A=signal('A'),B=signal('B'),C=signal('C');
+for (const profile of ['base','space-age']) {
+ const catalog=ok(await Catalog.open(profile,async path=>JSON.parse(await readFile(path,'utf8'))));
+ const facts=ok(catalog.getEngineData());
+ for (const reversed of [false,true]) {
+  const devices=[
+   {id:'src',type:'constant',enabled:true,input:[],output:['R'],signals:[{signal:A,constant:46340}]},
+   {id:'plus',type:'arithmetic',input:[],output:['R'],leftOperand:{constant:1},rightOperand:{constant:0},operation:'SUM',outputSignal:A},
+   {id:'counter',type:'arithmetic',input:['R'],output:['R'],leftOperand:{signal:C,source:['red']},rightOperand:{constant:1},operation:'SUM',outputSignal:C},
+   {id:'square',type:'arithmetic',input:['R'],output:['G'],leftOperand:{signal:A,source:['red']},rightOperand:{signal:A,source:['red']},operation:'MUL',outputSignal:B}
+  ];
+  const circuit=ok(Engine.createCircuit({schemeId:crypto.randomUUID(),profile,version:facts.version,networks:[{id:'R',color:'red'},{id:'G',color:'green'}],devices:reversed?devices.reverse():devices},facts));
+  const sim=ok(await circuit.createSimulation());
+  assert.equal(ok(sim.read('R',A)),46340);
+  let saved;
+  for (const n of [3,1]) {
+   const v=ok(await sim.step(n));
+   assert.equal(v.stop,'error');assert.equal(v.completed,n===3?1:0); assert.equal(v.tick,1);assert.equal(v.version,1);
+   assert.equal(v.fault.code,'unsupported-case');assert.equal(v.fault.tick,2);assert.equal(v.fault.deviceId,'square');
+   const values=[ok(sim.read('R',A)),ok(sim.read('G',B)),ok(sim.read('R',C))];
+   assert.deepEqual(values,[46341,2147395600,1]);
+   assert.deepEqual(ok(sim.getContributions('G',B)),[{deviceId:'square',value:2147395600}]);
+   assert.deepEqual(ok(sim.getContributions('R',C)),[{deviceId:'counter',value:1}]);
+   assert.deepEqual(ok(sim.getChanges(1)).channels,[]);
+   const delta=ok(sim.getChanges(0)); if(saved)assert.deepEqual(delta,saved);else saved=structuredClone(delta);
+   console.log(JSON.stringify({profile,reversed,step:n,values,completed:v.completed,tick:v.tick,version:v.version,fault:v.fault}));
+  }
+ }
+}
+NODE
+{"profile":"base","reversed":false,"step":3,"values":[46341,2147395600,1],"completed":1,"tick":1,"version":1,"fault":{"code":"unsupported-case","deviceId":"square","tick":2,"retryable":false}}
+{"profile":"base","reversed":false,"step":1,"values":[46341,2147395600,1],"completed":0,"tick":1,"version":1,"fault":{"code":"unsupported-case","deviceId":"square","tick":2,"retryable":false}}
+{"profile":"base","reversed":true,"step":3,"values":[46341,2147395600,1],"completed":1,"tick":1,"version":1,"fault":{"code":"unsupported-case","deviceId":"square","tick":2,"retryable":false}}
+{"profile":"base","reversed":true,"step":1,"values":[46341,2147395600,1],"completed":0,"tick":1,"version":1,"fault":{"code":"unsupported-case","deviceId":"square","tick":2,"retryable":false}}
+{"profile":"space-age","reversed":false,"step":3,"values":[46341,2147395600,1],"completed":1,"tick":1,"version":1,"fault":{"code":"unsupported-case","deviceId":"square","tick":2,"retryable":false}}
+{"profile":"space-age","reversed":false,"step":1,"values":[46341,2147395600,1],"completed":0,"tick":1,"version":1,"fault":{"code":"unsupported-case","deviceId":"square","tick":2,"retryable":false}}
+{"profile":"space-age","reversed":true,"step":3,"values":[46341,2147395600,1],"completed":1,"tick":1,"version":1,"fault":{"code":"unsupported-case","deviceId":"square","tick":2,"retryable":false}}
+{"profile":"space-age","reversed":true,"step":1,"values":[46341,2147395600,1],"completed":0,"tick":1,"version":1,"fault":{"code":"unsupported-case","deviceId":"square","tick":2,"retryable":false}}
+exit 0

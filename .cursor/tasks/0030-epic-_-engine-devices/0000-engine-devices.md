@@ -21,7 +21,7 @@ ENG-003, 008, 009, 012, 016. Секции и группы Constant, все оп�
 ## Карта задач
 
 - [x] [0001. Секции Constant и общий справочник форм](./0001-task-_-constant/0000-constant.md)
-- [ ] [0002. Все одиннадцать операций Arithmetic и маски цветов](./0002-task-_-arithmetic/0000-arithmetic.md)
+- [x] [0002. Все одиннадцать операций Arithmetic и маски цветов](./0002-task-_-arithmetic/0000-arithmetic.md)
 - [ ] [0003. Условия Decider и обе ветви выходов](./0003-task-_-decider/0000-decider.md)
 - [ ] [0004. Selector — ранги, количество, свойства и качества](./0004-task-_-selector/0000-selector.md)
 - [ ] [0005. Selector — RANDOM, TIME и повторяемая случайность](./0005-task-_-random-time/0000-random-time.md)

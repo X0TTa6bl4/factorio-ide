@@ -1,6 +1,6 @@
 ---
 type: task
-status: planned
+status: done
 priority: medium
 workflow: STRICT
 checks: cases, regression, architecture, registry
@@ -26,14 +26,14 @@ updated: 2026-12-26
 
 ## Критерии приёмки
 
-- [ ] C1. Точные числовые операции и справка. KA-01, KA-02, KA-03.
-- [ ] C2. Маски, порядок и Each. KA-04, KA-05, KA-06.
-- [ ] C3. Отказ без частичной публикации. KA-07, KA-08, KA-09.
+- [x] C1. Точные числовые операции и справка. KA-01, KA-02, KA-03.
+- [x] C2. Маски, порядок и Each. KA-04, KA-05, KA-06.
+- [x] C3. Отказ без частичной публикации. KA-07, KA-08, KA-09.
 
 ## План
 
-- [ ] [0100. TESTS — Arithmetic](./0100-tests.md)
-- [ ] [0200. Все одиннадцать операций Arithmetic и маски цветов](./0200-arithmetic.md)
+- [x] [0100. TESTS — Arithmetic](./0100-tests.md)
+- [x] [0200. Все одиннадцать операций Arithmetic и маски цветов](./0200-arithmetic.md)
 
 ## Проверка
 

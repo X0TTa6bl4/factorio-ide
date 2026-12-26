@@ -1,0 +1,13 @@
+{
+  "id": "0030/0002/0200",
+  "stage": "implementation",
+  "revision": "1161bb296f400d408325845af9894999b52783ff72f3631e000f9e8bb058c86f",
+  "greenSha256": "021ce59aa68cae1b0ff7c32ab31246b4dfb10ddaf455455594559d98a2fad9a2",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Сверен context 0030/0002/0200: status in-progress, workflow STANDARD, predecessor 0030/0002/0100 done, checks cases/regression/architecture/registry, revision 1161bb296f400d408325845af9894999b52783ff72f3631e000f9e8bb058c86f и greenSha256 021ce59aa68cae1b0ff7c32ab31246b4dfb10ddaf455455594559d98a2fad9a2 совпадают с поручением; reviews.implementation пуст. green.json относится к этому ID и revision, четыре записи с exit 0, passed=tests, без fail/skip/cancel. Журналы media/0200/implementation: cases.log — ./dev/f-logic --timeout 600 test:select --file test/contract/engine/arithmetic.test.mjs, KA-00…KA-09 по одному разу, tests 10 pass 10 exit 0; regression.log — семь назначенных файлов, CS-00…10, CC-00…08, CS уже в выборке, KC-00…08, ET-00…12, CP-00…10, EC-00…12 включая EC-08, EN-00…09, tests 76 pass 76 exit 0; architecture.log — 10/10 включая CA-01…04; registry.log — RUN-F4 1/1 и дочерние 12 pass. Состав имён совпадает с файлами тестов. Принятые TESTS не менялись: testsRevision задачи 35c5280f52f8aa8e820db2b79747d2b3756e51b53a31c28a7b4c4799597625e7, revision 0100 3d6c3be1b092254a24a80d5c49a47660a9f512ed786062ef2e4640e5698bcbc3. Тесты KA сами открывают Catalog.open → getEngineData → Engine.createCircuit → createSimulation → step и читают read/getSignals/getContributions/getDeviceState; помощники только сверяют Result. Код: src/engine/arithmetic.js задаёт 11 операций, MUL проверяет произведение до i32 и при выходе даёт null, DIV/MOD отвергают 0 и MIN/-1, POW и сдвиги вне подтверждённого диапазона дают null, Each считает каналы и при полном погашении возвращает null; simulation.js публикует тик только после успеха всех активных устройств, иначе stop=error без сдвига tick/version; networks.js сохраняет суммирование вкладов через |0. C1: KA-01 SUB даёт B=8, ADD invalid-input, getOperations 11 имён; KA-02/KA-03 закрывают 11 операций, знаковые DIV/MOD/SHR и границы i32. C2: KA-04…KA-06 маски, Each, запрещённые формы. C3 и Q19: KA-07 отвергает MUL 65537×65537, MAX×MAX, MIN×-1, MIN×2 без публикации B и C соседа, MIN×1 даёт B=MIN и C=3; KA-08 сохраняет выходы при отказе POW; KA-09 отвергает погашение Each. Регрессия EC-08 принимает SUB и сохраняет отказ ADD и пустую маску. git diff src/catalog пуст; Engine не импортирует Catalog. Обязательные критерии шага 0200 на этой версии подтверждены.",
+  "executor": "/root/circuit_executor",
+  "reviewer": "64168992-9550-47fb-be5d-1ed840f937e8",
+  "model": "grok-4.7-high"
+}

@@ -286,7 +286,9 @@ test("EC-08", async () => {
 
   const sub = chain(facts);
   sub.devices[1].operation = "SUB";
-  assertRejected(prepareCircuit(sub, facts), saved, "unsupported-case", "SUB");
+  const result = prepareCircuit(sub, facts);
+  const accepted = success(result, `SUB — ${result.error?.code} ${result.error?.path}`);
+  assert.equal(success(accepted.getCombinator("mul")).operation, "SUB");
 });
 
 test("EC-09", async () => {

@@ -1,4 +1,5 @@
-import { getCircuitData, isI32 } from "./circuit.js";
+import { getCircuitData } from "./circuit.js";
+import { isI32 } from "./validation.js";
 
 const runs = new WeakMap();
 
@@ -13,6 +14,11 @@ function sum(value, delta) {
 function put(table, key, signal, constant) {
   if (constant === 0) table.delete(key);
   else table.set(key, Object.freeze({ signal, constant }));
+}
+
+function add(table, key, signal, constant) {
+  const previous = table.get(key)?.constant ?? 0;
+  put(table, key, signal, sum(previous, constant));
 }
 
 function counts(table) {
@@ -47,6 +53,22 @@ export function initialize(circuit) {
 
   function valueAt(networkId, key) {
     return totals.get(networkId)?.get(key)?.constant ?? 0;
+  }
+
+  function sumOn(inputs, key) {
+    let total = 0;
+    for (const id of inputs) total = sum(total, valueAt(id, key));
+    return total;
+  }
+
+  function channelsOn(inputs) {
+    const channels = new Map();
+    for (const id of inputs) {
+      const table = totals.get(id);
+      if (!table) continue;
+      for (const [key, row] of table) channels.set(key, row.signal);
+    }
+    return channels;
   }
 
   // Один путь публикации для начальных выходов и для последующих тиков.
@@ -106,22 +128,13 @@ export function initialize(circuit) {
       }
       const key = data.resolveChannel(signal);
       if (!key.ok) return key;
-      const previous = table.get(key.value)?.constant ?? 0;
-      put(table, key.value, signal, sum(previous, constant));
+      add(table, key.value, signal, constant);
     }
     if (table.size) initial.set(device, table);
   }
   publish(initial);
 
-  function advance(values) {
-    const writes = new Map();
-    for (const [{ device, outputKey }, value] of values) {
-      const current = outputs.get(device.id)?.get(outputKey)?.constant ?? 0;
-      if (value === current) continue;
-      const table = new Map();
-      put(table, outputKey, device.outputSignal, value);
-      writes.set(device, table);
-    }
+  function advance(writes) {
     const changes = publish(writes);
     tick++;
     return changes;
@@ -165,6 +178,6 @@ export function initialize(circuit) {
   }
 
   const queries = Object.freeze({ read, getSignals, getContributions, getDeviceState });
-  runs.set(queries, Object.freeze({ data, valueAt, advance, get tick() { return tick; } }));
+  runs.set(queries, Object.freeze({ data, sumOn, channelsOn, add, advance, get tick() { return tick; } }));
   return ok(queries);
 }

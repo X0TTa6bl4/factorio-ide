@@ -1,0 +1,33 @@
+$ ./dev/f-logic --timeout 600 test:select --file test/module/engine/circuit.test.mjs --name EC-08
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✖ EC-08 (86.280958ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 128.854875
+
+✖ failing tests:
+
+test at test/module/engine/circuit.test.mjs:263:1
+✖ EC-08 (86.280958ms)
+  AssertionError [ERR_ASSERTION]: SUB — unsupported-case /devices/1/operation
+
+  false !== true
+
+      at success (file:///workspace/test/module/engine/circuit.test.mjs:7:10)
+      at TestContext.<anonymous> (file:///workspace/test/module/engine/circuit.test.mjs:290:20)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+упало тест-кейсов: 1
+exit 1

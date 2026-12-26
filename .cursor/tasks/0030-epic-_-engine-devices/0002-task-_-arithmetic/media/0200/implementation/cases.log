@@ -1,0 +1,21 @@
+$ ./dev/f-logic --timeout 600 test:select --file test/contract/engine/arithmetic.test.mjs
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✔ KA-00 (65.995167ms)
+✔ KA-01 (54.3195ms)
+✔ KA-02 (56.837792ms)
+✔ KA-03 (49.329625ms)
+✔ KA-04 (51.685125ms)
+✔ KA-05 (47.803458ms)
+✔ KA-06 (50.392708ms)
+✔ KA-07 (59.161209ms)
+✔ KA-08 (46.333292ms)
+✔ KA-09 (44.771458ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 574.725667
+exit 0

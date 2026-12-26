@@ -1,0 +1,201 @@
+$ ./dev/f-logic --timeout 600 test:select --file test/contract/engine/arithmetic.test.mjs
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✔ KA-00 (64.032041ms)
+✖ KA-01 (34.318834ms)
+✖ KA-02 (36.572166ms)
+✖ KA-03 (35.508917ms)
+✖ KA-04 (32.674583ms)
+✖ KA-05 (29.715625ms)
+✖ KA-06 (29.326ms)
+✖ KA-07 (33.447458ms)
+✖ KA-08 (31.044416ms)
+✖ KA-09 (35.507375ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 1
+ℹ fail 9
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 403.003583
+
+✖ failing tests:
+
+test at test/contract/engine/arithmetic.test.mjs:157:1
+✖ KA-01 (34.318834ms)
+  AssertionError [ERR_ASSERTION]: SUB — unsupported-case /devices/1/operation
+
+  false !== true
+
+      at success (file:///workspace/test/contract/engine/arithmetic.test.mjs:19:10)
+      at start (file:///workspace/test/contract/engine/arithmetic.test.mjs:121:19)
+      at TestContext.<anonymous> (file:///workspace/test/contract/engine/arithmetic.test.mjs:160:21)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/engine/arithmetic.test.mjs:177:1
+✖ KA-02 (36.572166ms)
+  AssertionError [ERR_ASSERTION]: SUB — unsupported-case /devices/1/operation
+
+  false !== true
+
+      at success (file:///workspace/test/contract/engine/arithmetic.test.mjs:19:10)
+      at start (file:///workspace/test/contract/engine/arithmetic.test.mjs:121:19)
+      at TestContext.<anonymous> (file:///workspace/test/contract/engine/arithmetic.test.mjs:184:23)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/engine/arithmetic.test.mjs:193:1
+✖ KA-03 (35.508917ms)
+  AssertionError [ERR_ASSERTION]: DIV(-21,10) — unsupported-case /devices/1/operation
+
+  false !== true
+
+      at success (file:///workspace/test/contract/engine/arithmetic.test.mjs:19:10)
+      at start (file:///workspace/test/contract/engine/arithmetic.test.mjs:121:19)
+      at TestContext.<anonymous> (file:///workspace/test/contract/engine/arithmetic.test.mjs:202:23)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/engine/arithmetic.test.mjs:211:1
+✖ KA-04 (32.674583ms)
+  AssertionError [ERR_ASSERTION]: оба цвета — unsupported-case /devices/2/rightOperand
+
+  false !== true
+
+      at success (file:///workspace/test/contract/engine/arithmetic.test.mjs:19:10)
+      at start (file:///workspace/test/contract/engine/arithmetic.test.mjs:121:19)
+      at TestContext.<anonymous> (file:///workspace/test/contract/engine/arithmetic.test.mjs:223:23)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/engine/arithmetic.test.mjs:232:1
+✖ KA-05 (29.715625ms)
+  AssertionError [ERR_ASSERTION]: each → each — unsupported-case /devices/1/leftOperand/signal
+
+  false !== true
+
+      at success (file:///workspace/test/contract/engine/arithmetic.test.mjs:19:10)
+      at start (file:///workspace/test/contract/engine/arithmetic.test.mjs:121:19)
+      at TestContext.<anonymous> (file:///workspace/test/contract/engine/arithmetic.test.mjs:256:23)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/engine/arithmetic.test.mjs:265:1
+✖ KA-06 (29.326ms)
+  AssertionError [ERR_ASSERTION]: два each
+  + actual - expected
+
+  + 'unsupported-case'
+  - 'invalid-input'
+
+      at rejected (file:///workspace/test/contract/engine/arithmetic.test.mjs:28:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/engine/arithmetic.test.mjs:281:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'unsupported-case',
+    expected: 'invalid-input',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/engine/arithmetic.test.mjs:292:1
+✖ KA-07 (33.447458ms)
+  AssertionError [ERR_ASSERTION]: MUL(65537,65537)
+  step {"ok":true,"value":{"runId":"a697d50c-04f3-4b93-8a39-753526d7a0dd","completed":1,"tick":1,"version":1,"stop":"done"}}
+  calc {"ok":true,"value":{"deviceId":"calc","tick":1,"fields":{},"outputs":[{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":131073}]}}
+  neighbor {"ok":true,"value":{"deviceId":"neighbor","tick":1,"fields":{},"outputs":[{"signal":{"type":"virtual","name":"signal-C","quality":"normal"},"constant":3}]}}
+  G {"ok":true,"value":[{"signal":{"type":"virtual","name":"signal-C","quality":"normal"},"constant":3},{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":131073}]}
+  G/B {"ok":true,"value":131073} {"ok":true,"value":[{"deviceId":"calc","value":131073}]}
+  G/C {"ok":true,"value":3} {"ok":true,"value":[{"deviceId":"neighbor","value":3}]}
+
+  'done' !== 'error'
+
+      at stepError (file:///workspace/test/contract/engine/arithmetic.test.mjs:136:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/engine/arithmetic.test.mjs:306:7)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'done',
+    expected: 'error',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/engine/arithmetic.test.mjs:348:1
+✖ KA-08 (31.044416ms)
+  AssertionError [ERR_ASSERTION]: POW(2,-1) — unsupported-case /devices/1/leftOperand
+
+  false !== true
+
+      at success (file:///workspace/test/contract/engine/arithmetic.test.mjs:19:10)
+      at start (file:///workspace/test/contract/engine/arithmetic.test.mjs:121:19)
+      at TestContext.<anonymous> (file:///workspace/test/contract/engine/arithmetic.test.mjs:354:23)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/engine/arithmetic.test.mjs:367:1
+✖ KA-09 (35.507375ms)
+  AssertionError [ERR_ASSERTION]: each SUM 2 — unsupported-case /devices/2/leftOperand/signal
+
+  false !== true
+
+      at success (file:///workspace/test/contract/engine/arithmetic.test.mjs:19:10)
+      at start (file:///workspace/test/contract/engine/arithmetic.test.mjs:121:19)
+      at TestContext.<anonymous> (file:///workspace/test/contract/engine/arithmetic.test.mjs:375:23)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+упало тест-кейсов: 9
+exit 1

@@ -1,0 +1,3 @@
+$ ./dev/f-logic --timeout 600 test:select --file test/contract/engine/arithmetic.test.mjs
+ERROR: failed to build: failed to update builder last activity time: open /Users/maksimbazlov/.docker/buildx/activity/.tmp-desktop-linux1105061080: operation not permitted
+exit 1

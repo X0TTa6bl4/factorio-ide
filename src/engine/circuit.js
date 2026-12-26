@@ -1,9 +1,12 @@
+import { arithmetic, validateArithmetic } from "./arithmetic.js";
+import {
+  COLORS, InvalidCircuit, array, checkChannel, checkI32, checkSignal, fields, isId, record, reject, signalId,
+} from "./validation.js";
+
 const circuitData = new WeakMap();
 const DATA_VERSION = "2.1.24";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const SIGNAL_TYPES = ["item", "fluid", "recipe", "entity", "virtual", "space-location", "asteroid-chunk", "quality"];
 const QUALITIES = ["normal", "uncommon", "rare", "epic", "legendary"];
-const COLORS = ["red", "green"];
 
 function required(name, kind) {
   return { name, kind, required: true };
@@ -12,7 +15,7 @@ function required(name, kind) {
 const PORT_FIELDS = [required("id", "id"), required("input", "id[]"), required("output", "id[]")];
 const ARITHMETIC_FIELDS = [
   ...PORT_FIELDS, required("leftOperand", "Operand"), required("rightOperand", "Operand"),
-  required("outputSignal", "Channel"),
+  required("outputSignal", "Channel|each"),
 ];
 const DEVICE_FORMS = new Map([
   ["constant", {
@@ -22,8 +25,7 @@ const DEVICE_FORMS = new Map([
     validate: validateConstant,
   }],
   ["arithmetic", {
-    variants: ["SUM", "MUL"].map((operation) => ({ operation, fields: ARITHMETIC_FIELDS })),
-    leftOperand: "signal", rightOperand: "constant",
+    variants: Object.keys(arithmetic).map((operation) => ({ operation, fields: ARITHMETIC_FIELDS })),
     validate: validateArithmetic,
   }],
 ]);
@@ -36,66 +38,8 @@ function fault(path, code = "invalid-input") {
   return { ok: false, error: { code, path, retryable: false } };
 }
 
-class InvalidCircuit extends Error {
-  constructor(path, code = "invalid-input") {
-    super(code);
-    this.path = path;
-  }
-}
-
-function reject(path, code) {
-  throw new InvalidCircuit(path, code);
-}
-
-function isId(value) {
-  return typeof value === "string" && value.length > 0;
-}
-
 function isNat(value) {
   return Number.isSafeInteger(value) && value >= 0;
-}
-
-export function isI32(value) {
-  return Number.isInteger(value) && value >= -2147483648 && value <= 2147483647;
-}
-
-function checkI32(value, path) {
-  if (!isI32(value)) reject(path);
-}
-
-// Закрытые DTO. Чтение описания схемы не должно вызывать пользовательские геттеры.
-function record(value, path) {
-  if (value === null || typeof value !== "object" || Array.isArray(value)) reject(path);
-  const proto = Object.getPrototypeOf(value);
-  if (proto !== Object.prototype && proto !== null) reject(path);
-  for (const key of Reflect.ownKeys(value)) {
-    if (typeof key !== "string") reject(path);
-    const descriptor = Object.getOwnPropertyDescriptor(value, key);
-    if (!descriptor.enumerable || !("value" in descriptor)) reject(pointer(path, key));
-  }
-}
-
-function pointer(path, field) {
-  return path + "/" + field.replaceAll("~", "~0").replaceAll("/", "~1");
-}
-
-function fields(value, path, required, optional = []) {
-  record(value, path);
-  for (const key of required) {
-    if (!Object.hasOwn(value, key)) reject(pointer(path, key));
-  }
-  for (const key of Object.keys(value)) {
-    if (!required.includes(key) && !optional.includes(key)) reject(pointer(path, key));
-  }
-}
-
-function array(value, path) {
-  if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype) reject(path);
-  if (Reflect.ownKeys(value).length !== value.length + 1) reject(path);
-  for (let i = 0; i < value.length; i++) {
-    const descriptor = Object.getOwnPropertyDescriptor(value, i);
-    if (!descriptor?.enumerable || !("value" in descriptor)) reject(`${path}/${i}`);
-  }
 }
 
 // Копируем только проверенные поля. Входные массивы и записи остаются у клиента.
@@ -105,15 +49,6 @@ function frozenCopy(value) {
   const copy = {};
   for (const key of Object.keys(value)) copy[key] = frozenCopy(value[key]);
   return Object.freeze(copy);
-}
-
-function signalId(signal) {
-  return `${signal.type}/${signal.name}`;
-}
-
-function checkSignal(signal, path) {
-  if (!SIGNAL_TYPES.includes(signal.type)) reject(path + "/type");
-  if (!isId(signal.name)) reject(path + "/name");
 }
 
 function checkProfile(input) {
@@ -165,18 +100,6 @@ function indexFacts(facts) {
   return Object.freeze({ profile: facts.profile, version: facts.version, signals, qualities });
 }
 
-function checkChannel(channel, path, facts) {
-  fields(channel, path, ["type", "name", "quality"]);
-  checkSignal(channel, path);
-  if (!isId(channel.quality)) reject(path + "/quality");
-  const signal = facts.signals.get(signalId(channel));
-  if (!signal) reject(path, "unknown-id");
-  const quality = facts.qualities.get(channel.quality);
-  if (!quality) reject(path + "/quality", "unsupported-quality");
-  // Внутри Circuit номер качества — индекс в Facts, а не игровой level.
-  return signal.index * facts.qualities.size + quality.index;
-}
-
 function sameFilters(first, next) {
   return first.length === next.length && first.every((filter, i) => {
     const other = next[i];
@@ -225,35 +148,6 @@ function validateConstant(device, path, facts, { variant, groups }) {
   }
 }
 
-function validateOperand(operand, path, facts, expected) {
-  if (operand && Object.hasOwn(operand, "constant")) {
-    fields(operand, path, ["constant"]);
-    checkI32(operand.constant, path + "/constant");
-    if (expected !== "constant") reject(path, "unsupported-case");
-    return;
-  }
-  fields(operand, path, ["signal", "source"]);
-  array(operand.source, path + "/source");
-  let previous = -1;
-  for (const [i, color] of operand.source.entries()) {
-    const index = COLORS.indexOf(color);
-    if (index <= previous) reject(`${path}/source/${i}`);
-    previous = index;
-  }
-  if (operand.signal === "each") reject(path + "/signal", "unsupported-case");
-  const key = checkChannel(operand.signal, path + "/signal", facts);
-  if (expected !== "signal") reject(path, "unsupported-case");
-  return key;
-}
-
-function validateArithmetic(device, path, facts, { form }) {
-  const inputKey = validateOperand(device.leftOperand, path + "/leftOperand", facts, form.leftOperand);
-  validateOperand(device.rightOperand, path + "/rightOperand", facts, form.rightOperand);
-  if (device.outputSignal === "each") reject(path + "/outputSignal", "unsupported-case");
-  const outputKey = checkChannel(device.outputSignal, path + "/outputSignal", facts);
-  return { inputKey, outputKey };
-}
-
 function checkPort(port, path, networks) {
   array(port, path);
   const colors = new Set();
@@ -283,10 +177,7 @@ function selectVariant(device, path, variants) {
     return variant;
   }
   const variant = variants.find(({ operation }) => operation === device.operation);
-  if (!variant) {
-    const future = ["SUB", "DIV", "MOD", "POW", "SHL", "SHR", "AND", "OR", "XOR"];
-    reject(path + "/operation", future.includes(device.operation) ? "unsupported-case" : "invalid-input");
-  }
+  if (!variant) reject(path + "/operation");
   return variant;
 }
 
@@ -305,12 +196,12 @@ function checkDevice(device, path, facts, networks, groups) {
   if (!isId(device.id)) reject(path + "/id");
   checkPort(device.input, path + "/input", networks);
   checkPort(device.output, path + "/output", networks);
-  return form.validate(device, path, facts, { form, variant, groups });
+  return form.validate(device, path, facts, { variant, networks, groups });
 }
 
 // Физические связи и подписки на каналы различаются. Устройство с пустой
 // маской остаётся в списке подключений, но не зависит от входных сигналов.
-function connect(device, keys, networks, connections, dependencies, operations) {
+function connect(device, plan, connections, dependencies, operations) {
   for (const networkId of new Set([...device.input, ...device.output])) {
     const directions = [];
     if (device.input.includes(networkId)) directions.push("in");
@@ -321,14 +212,16 @@ function connect(device, keys, networks, connections, dependencies, operations) 
   }
 
   if (device.type !== "arithmetic") return;
-  const { source } = device.leftOperand;
-  const inputs = device.input.filter((id) => source.includes(networks.get(id).color));
-  const operation = Object.freeze({ device, ...keys, inputs: Object.freeze(inputs) });
+  const operation = Object.freeze({ device, ...plan });
   operations.push(operation);
-  for (const id of inputs) {
-    const channels = dependencies.get(id);
-    if (!channels.has(keys.inputKey)) channels.set(keys.inputKey, []);
-    channels.get(keys.inputKey).push(operation);
+  for (const { key, inputs } of [operation.left, operation.right]) {
+    if (!inputs) continue;
+    for (const id of inputs) {
+      const channels = dependencies.get(id);
+      if (!channels.has(key)) channels.set(key, []);
+      const readers = channels.get(key);
+      if (readers.at(-1) !== operation) readers.push(operation);
+    }
   }
 }
 
@@ -368,11 +261,11 @@ function buildPlan(definition, facts) {
   }
   for (const [i, device] of definition.devices.entries()) {
     const path = `/devices/${i}`;
-    const keys = checkDevice(device, path, facts, networks, groups);
+    const plan = checkDevice(device, path, facts, networks, groups);
     if (devices.has(device.id)) reject(path + "/id", "duplicate-id");
     const copy = frozenCopy(device);
     devices.set(copy.id, copy);
-    connect(copy, keys, networks, connections, dependencies, operations);
+    connect(copy, plan, connections, dependencies, operations);
   }
   for (const [i, network] of definition.networks.entries()) {
     const rows = connections.get(network.id);

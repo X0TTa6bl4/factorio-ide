@@ -1,9 +1,5 @@
+import { evaluateArithmetic } from "./arithmetic.js";
 import { getNetworkRun, initialize } from "./networks.js";
-
-const arithmetic = {
-  SUM: (left, right) => (left + right) | 0,
-  MUL: Math.imul,
-};
 
 function ok(value) {
   return { ok: true, value: Object.freeze(value) };
@@ -11,13 +7,6 @@ function ok(value) {
 
 function invalid(path, code = "invalid-input") {
   return { ok: false, error: { code, path, retryable: false } };
-}
-
-function evaluate(operation, run) {
-  const { device, inputs, inputKey } = operation;
-  let left = 0;
-  for (const id of inputs) left = (left + run.valueAt(id, inputKey)) | 0;
-  return arithmetic[device.operation](left, device.rightOperand.constant);
 }
 
 export function createSimulation(circuit) {
@@ -34,9 +23,17 @@ export function createSimulation(circuit) {
 
   function advance() {
     // Каждый расчёт видит одну и ту же завершённую границу.
-    const values = new Map();
-    for (const operation of active) values.set(operation, evaluate(operation, run));
-    changes = run.advance(values);
+    const writes = new Map();
+    for (const operation of active) {
+      const table = evaluateArithmetic(operation, run);
+      if (table === null) {
+        return Object.freeze({
+          code: "unsupported-case", deviceId: operation.device.id, tick: run.tick + 1, retryable: false,
+        });
+      }
+      writes.set(operation.device, table);
+    }
+    changes = run.advance(writes);
     previousVersion = version;
     version++;
 
@@ -45,9 +42,11 @@ export function createSimulation(circuit) {
     active = new Set();
     for (const { networkId, key, previous, total } of changes) {
       if (previous === total) continue;
-      const readers = run.data.readers(networkId, key);
-      if (readers) {
-        for (const operation of readers) active.add(operation);
+      for (const channel of [key, "each"]) {
+        const readers = run.data.readers(networkId, channel);
+        if (readers) {
+          for (const operation of readers) active.add(operation);
+        }
       }
     }
   }
@@ -62,7 +61,10 @@ export function createSimulation(circuit) {
     try {
       // Удерживаем команду до завершения Promise даже на схеме без активных устройств.
       await Promise.resolve();
-      for (let i = 0; i < count; i++) advance();
+      for (let i = 0; i < count; i++) {
+        const fault = advance();
+        if (fault) return ok({ runId, completed: i, tick: run.tick, version, stop: "error", fault });
+      }
       return ok({ runId, completed: count, tick: run.tick, version, stop: "done" });
     } finally {
       busy = false;

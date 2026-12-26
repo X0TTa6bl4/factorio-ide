@@ -1,0 +1,39 @@
+$ ./dev/f-logic --timeout 600 test:select --file test/contract/engine/arithmetic.test.mjs --name KA-07
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✖ KA-07 (60.068208ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 104.147542
+
+✖ failing tests:
+
+test at test/contract/engine/arithmetic.test.mjs:292:1
+✖ KA-07 (60.068208ms)
+  AssertionError [ERR_ASSERTION]: MUL(65537,65537)
+  step {"ok":true,"value":{"runId":"ca4205bf-89f5-4368-8ed3-bad3a2a38b99","completed":1,"tick":1,"version":1,"stop":"done"}}
+  calc {"ok":true,"value":{"deviceId":"calc","tick":1,"fields":{},"outputs":[{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":131073}]}}
+  neighbor {"ok":true,"value":{"deviceId":"neighbor","tick":1,"fields":{},"outputs":[{"signal":{"type":"virtual","name":"signal-C","quality":"normal"},"constant":3}]}}
+  G {"ok":true,"value":[{"signal":{"type":"virtual","name":"signal-C","quality":"normal"},"constant":3},{"signal":{"type":"virtual","name":"signal-B","quality":"normal"},"constant":131073}]}
+  G/B {"ok":true,"value":131073} {"ok":true,"value":[{"deviceId":"calc","value":131073}]}
+  G/C {"ok":true,"value":3} {"ok":true,"value":[{"deviceId":"neighbor","value":3}]}
+
+  'done' !== 'error'
+
+      at stepError (file:///workspace/test/contract/engine/arithmetic.test.mjs:136:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/engine/arithmetic.test.mjs:306:7)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'done',
+    expected: 'error',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+упало тест-кейсов: 1
+exit 1

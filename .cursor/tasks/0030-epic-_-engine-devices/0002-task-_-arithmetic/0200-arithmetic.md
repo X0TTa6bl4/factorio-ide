@@ -1,6 +1,6 @@
 ---
 type: subtask
-status: planned
+status: done
 priority: medium
 workflow: STANDARD
 checks: cases, regression, architecture, registry
@@ -21,9 +21,9 @@ updated: 2026-12-26
 
 ## Критерии приёмки
 
-- [ ] C1. Точные числовые операции и справка. KA-01, KA-02, KA-03.
-- [ ] C2. Маски, порядок и Each. KA-04, KA-05, KA-06.
-- [ ] C3. Отказ без частичной публикации. KA-07, KA-08, KA-09.
+- [x] C1. Точные числовые операции и справка. KA-01, KA-02, KA-03.
+- [x] C2. Маски, порядок и Each. KA-04, KA-05, KA-06.
+- [x] C3. Отказ без частичной публикации. KA-07, KA-08, KA-09.
 
 ## Проверка
 

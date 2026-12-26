@@ -1,0 +1,12 @@
+{
+  "id": "0030/0002",
+  "stage": "tests",
+  "revision": "35c5280f52f8aa8e820db2b79747d2b3756e51b53a31c28a7b4c4799597625e7",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Сверен context: workflow STRICT, статус in-progress, testsRevision совпадает с поручением 35c5280f52f8aa8e820db2b79747d2b3756e51b53a31c28a7b4c4799597625e7, ревью tests пусто. git diff src/catalog и src/engine пуст относительно HEAD 4644043 и базового d21be54. Из тестов изменены только test/contract/engine/arithmetic.test.mjs (новый файл с десятью статическими именами KA-00…KA-09), одна строка test/contract/engine/arithmetic.test.mjs в EXPECTED_CLEANED_SUITE и в EC-08 только ожидание SUB; девять invalid-input, пустая маска и отказ ADD сохранены. Каждый KA сам открывает Catalog, собирает Facts, вызывает публичные Engine.createCircuit/createSimulation/step/read/getSignals/getContributions/getDeviceState и сравнивает исход; помощники success/rejected/assertBoundary только проверяют Result и не правят ответ продукта. KA-00 на принятой цепочке 0029 даёт B=20 на t1 и invalid-input для ADD. KA-01…KA-09 покрывают таблицу 0100: SUB=8 и 11 уникальных операций, 11 операций на 7 и 3, знаковые DIV/MOD/SHR и границы i32, два цвета и обратный порядок операндов, Each, запрещённые формы с путём правого операнда при конфликте на нём, Q19-отказ MUL за границами i32 с соседом D source=[] SUM 3, POW и погашение each. overflow.log и before-code.log фиксируют исходный отказ KA-07 на t1: MUL(65537,65537) завершился stop=done, tick=1, B=131073 и C=3 вместо stop=error, completed=0, tick=0, fault.tick=1 без обеих публикаций. ec-08-before.log прошёл старое ожидание; ec-08-after.log дал RED на SUB unsupported-case /devices/1/operation уже после сохранённых отрицательных контролей. before-code.log выполнил 10 имён: KA-00 PASS, KA-01…KA-09 RED по конкретной причине сборки или шага. sensitivity.log ловит подмену KA-00 20→21 и исключение пути из EXPECTED_CLEANED_SUITE; в рабочем тесте снова constant: 20. Продуктовый GREEN KA-01…KA-09 на этапе TESTS не требуется.",
+  "executor": "/root/circuit_executor",
+  "reviewer": "e5ed9f21-af72-44fb-b636-5fd96740b8e2",
+  "model": "grok-4.7-high"
+}
