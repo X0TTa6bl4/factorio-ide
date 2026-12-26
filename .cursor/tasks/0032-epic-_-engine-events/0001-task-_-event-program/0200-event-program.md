@@ -1,0 +1,30 @@
+---
+type: subtask
+status: planned
+priority: medium
+workflow: STANDARD
+checks: cases, regression, architecture, registry
+files: src/catalog, src/engine, src/application, src/workers, dev/architecture-import-boundaries.mjs, test/module/engine/event-program.test.mjs, test/module/catalog/profile.test.mjs, test/module/catalog/channels.test.mjs, test/contract/catalog/search.test.mjs, test/module/engine/circuit.test.mjs, test/module/engine/networks.test.mjs, test/contract/engine/simulation.test.mjs, test/contract/engine/constant.test.mjs, test/contract/engine/arithmetic.test.mjs, test/contract/engine/decider.test.mjs, test/contract/engine/selector.test.mjs, test/contract/engine/random-time.test.mjs, test/contract/workers/protocol.test.mjs, test/integration/workers/lifecycle.test.mjs, test/integration/workers/cancellation.test.mjs, test/integration/workers/simulation.test.mjs, test/integration/workers/event-port.test.mjs, test/fixtures/workers, test/fixtures/engine-events, data/signal-catalog/2.1.24, dev/f-logic, dev/commands.mjs, dev/runner-cli.mjs, dev/runner-test-registry.mjs, dev/runner-selection.mjs, dev/test-execution.mjs, dev/package.json, dev/package-lock.json, dev/Dockerfile, test/unit/architecture.test.mjs, test/fixtures/architecture, test/integration/runner-acceptance.test.mjs, test/fixtures/runner-acceptance, test/fixtures/runner-selection, test/unit/smoke.test.mjs, dev/runner-acceptance.mjs, dev/test-execution-reporter.mjs, dev/browser-test-profile.mjs, dev/server.mjs, dev/versions.env, test/browser/playwright-test-setup.mjs
+parent: ./0000-event-program.md
+predecessor: ./0100-tests.md
+created: 2026-12-26
+updated: 2026-12-26
+---
+
+# 0200. Проверить Program и привязки Event в Circuit
+
+[Контракт](./0000-event-program.md) · [Сценарии](./0100-tests.md#тест-кейсы)
+
+## Результат и границы
+
+После приёмки TESTS и подтверждения входа задачи включить статические привязки в ту же схему и индексы, что обслуживают четыре принятых типа. Не менять API обычных устройств и алгоритм шага. У Event допустимы несколько сетей одного цвета при различных явных путях и регистрации обычным портом. Соблюдать [предел доверия](../0000-engine-events.md#граница-исполнения).
+
+## Критерии приёмки
+
+- [ ] C1. EP-01–EP-03 и обновлённый DC-08 дают пять типов, валидный Circuit и отказ без порта.
+- [ ] C2. EP-04–EP-08 подтверждают полную проверку связей и отсутствие частичной замены.
+- [ ] C3. EP-09–EP-10 подтверждают диапазоны и неизменяемость топологии.
+
+## Проверка
+
+Выполнить [cases, regression, architecture, registry](./0100-tests.md#обязательные-проверки-для-итогового-green). Сверить положительные и отрицательные варианты по фактическим завершениям. Пропуск обязательного результата не допускается. Материалы шага — `media/0200/`.

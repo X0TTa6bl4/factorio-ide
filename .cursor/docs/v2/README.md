@@ -1,5 +1,13 @@
 # Подготовка f logic V2
 
+## Этап 13. Постановки V2
+
+[План 0028–0041](stage-13.md) · [Реестр задач](../../tasks/README.md) · [0028. Catalog](../../tasks/0028-epic-_-catalog/0000-catalog.md) · [0029. Engine](../../tasks/0029-epic-_-engine-circuit/0000-engine-circuit.md)
+
+## Этап 12. Пилот
+
+Приняты [0026](../../tasks/0026-task-_-simulation-toolbar/0000-simulation-toolbar.md) и [0027](../../tasks/0027-task-_-toolbar-simplification/0000-toolbar-simplification.md). Пульт прошёл дополнительное ревью на этапе подготовки к коммиту `69bd758`.
+
 ## Этап 11. Инструкции и инструменты
 
 [Эпик 0025](../../tasks/0025-epic-_-workflow-tools/0000-workflow-tools.md) · [Команды и приёмка](../../scripts/README.md)
