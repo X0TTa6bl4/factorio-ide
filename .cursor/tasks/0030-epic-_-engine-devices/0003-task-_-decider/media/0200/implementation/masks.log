@@ -1,0 +1,48 @@
+$ docker run --rm --init --user "$(id -u):$(id -g)" --read-only --network none --tmpfs /tmp:rw,mode=1777 -e HOME=/tmp -v "$PWD/src:/workspace/src:ro" -v "$PWD/data/signal-catalog/2.1.24:/workspace/data/signal-catalog/2.1.24:ro" -w /workspace f-logic-dev:1.56.1 timeout --verbose --kill-after=10s 600s node --input-type=module -e '
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { Catalog } from "./src/catalog/index.js";
+import { Engine } from "./src/engine/index.js";
+function success(result) {
+  assert.equal(result.ok, true, JSON.stringify(result.error));
+  return result.value;
+}
+const catalog = success(await Catalog.open("base", async (path) => JSON.parse(await readFile(path, "utf8"))));
+const facts = success(catalog.getEngineData());
+const A = { type: "virtual", name: "signal-A", quality: "normal" };
+const B = { type: "virtual", name: "signal-B", quality: "normal" };
+for (const [b, expected] of [[2, 3], [4, 0]]) {
+  const circuit = success(Engine.createCircuit({
+    schemeId: "bb34e36a-19bc-49c9-b57f-22f873fe804c",
+    profile: facts.profile, version: facts.version,
+    networks: [{ id: "R", color: "red" }, { id: "G", color: "green" }, { id: "O", color: "red" }],
+    devices: [
+      { id: "a", type: "constant", input: [], output: ["R"], enabled: true, signals: [{ signal: A, constant: 3 }] },
+      { id: "b", type: "constant", input: [], output: ["G"], enabled: true, signals: [{ signal: B, constant: b }] },
+      { id: "d", type: "decider", input: ["R","G"], output: ["O"],
+        conditions: [{ leftOperand: { signal: "each", source: ["red"] }, operation: "GT",
+                       rightOperand: { signal: B, source: ["green"] } }],
+        whenTrue: [{ signal: "each", source: ["red"] }], whenFalse: [] },
+    ],
+  }, facts));
+  const sim = success(await circuit.createSimulation());
+  assert.equal(success(sim.read("R", A)), 3);
+  assert.equal(success(sim.read("G", B)), b);
+  assert.deepEqual(success(sim.getSignals("O")), []);
+  const reply = success(await sim.step());
+  assert.equal(reply.stop, "done");
+  assert.equal(reply.completed, 1);
+  assert.equal(reply.tick, 1);
+  const rows = success(sim.getSignals("O"));
+  const parts = success(sim.getContributions("O", A));
+  const state = success(sim.getDeviceState("d"));
+  console.log("Each(red) GT B(green), A=3, B=" + b, JSON.stringify({reply, rows, parts, state}));
+  assert.deepEqual(rows, expected === 3 ? [{ signal: A, constant: 3 }] : []);
+  assert.deepEqual(state.outputs, rows);
+  assert.deepEqual(parts, expected === 3 ? [{ deviceId: "d", value: 3 }] : []);
+  assert.equal(success(sim.read("O", A)), expected);
+}
+'
+Each(red) GT B(green), A=3, B=2 {"reply":{"runId":"872ab20d-5d7b-4716-9c4e-af0ca3f584cc","completed":1,"tick":1,"version":1,"stop":"done"},"rows":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":3}],"parts":[{"deviceId":"d","value":3}],"state":{"deviceId":"d","tick":1,"fields":{},"outputs":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":3}]}}
+Each(red) GT B(green), A=3, B=4 {"reply":{"runId":"25d69066-d41f-4709-a173-114a01124a25","completed":1,"tick":1,"version":1,"stop":"done"},"rows":[],"parts":[],"state":{"deviceId":"d","tick":1,"fields":{},"outputs":[]}}
+exit 0

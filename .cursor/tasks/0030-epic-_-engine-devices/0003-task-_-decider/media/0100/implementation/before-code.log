@@ -1,0 +1,173 @@
+$ ./dev/f-logic --timeout 600 test:select --file test/contract/engine/decider.test.mjs
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✔ DC-00 (63.440958ms)
+✖ DC-01 (39.607708ms)
+✖ DC-02 (33.683875ms)
+✖ DC-03 (34.500041ms)
+✖ DC-04 (32.517833ms)
+✖ DC-05 (30.544625ms)
+✖ DC-06 (34.209292ms)
+✖ DC-07 (31.546125ms)
+✖ DC-08 (32.933125ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 1
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 385.705542
+
+✖ failing tests:
+
+test at test/contract/engine/decider.test.mjs:132:1
+✖ DC-01 (39.607708ms)
+  AssertionError [ERR_ASSERTION]: 1 GT 2 — unsupported-case /devices/1/type
+
+  false !== true
+
+      at success (file:///workspace/test/contract/engine/decider.test.mjs:18:10)
+      at start (file:///workspace/test/contract/engine/decider.test.mjs:96:19)
+      at TestContext.<anonymous> (file:///workspace/test/contract/engine/decider.test.mjs:142:25)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/engine/decider.test.mjs:153:1
+✖ DC-02 (33.683875ms)
+  AssertionError [ERR_ASSERTION]: GT OR GT AND EQ — unsupported-case /devices/1/type
+
+  false !== true
+
+      at success (file:///workspace/test/contract/engine/decider.test.mjs:18:10)
+      at start (file:///workspace/test/contract/engine/decider.test.mjs:96:19)
+      at TestContext.<anonymous> (file:///workspace/test/contract/engine/decider.test.mjs:169:23)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/engine/decider.test.mjs:178:1
+✖ DC-03 (34.500041ms)
+  AssertionError [ERR_ASSERTION]: копировать B из green — unsupported-case /devices/2/type
+
+  false !== true
+
+      at success (file:///workspace/test/contract/engine/decider.test.mjs:18:10)
+      at start (file:///workspace/test/contract/engine/decider.test.mjs:96:19)
+      at TestContext.<anonymous> (file:///workspace/test/contract/engine/decider.test.mjs:188:23)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/engine/decider.test.mjs:197:1
+✖ DC-04 (32.517833ms)
+  AssertionError [ERR_ASSERTION]: пустая R, everything — unsupported-case /devices/1/type
+
+  false !== true
+
+      at success (file:///workspace/test/contract/engine/decider.test.mjs:18:10)
+      at start (file:///workspace/test/contract/engine/decider.test.mjs:96:19)
+      at TestContext.<anonymous> (file:///workspace/test/contract/engine/decider.test.mjs:214:23)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/engine/decider.test.mjs:223:1
+✖ DC-05 (30.544625ms)
+  AssertionError [ERR_ASSERTION]: копирование — unsupported-case /devices/1/type
+
+  false !== true
+
+      at success (file:///workspace/test/contract/engine/decider.test.mjs:18:10)
+      at start (file:///workspace/test/contract/engine/decider.test.mjs:96:19)
+      at TestContext.<anonymous> (file:///workspace/test/contract/engine/decider.test.mjs:243:23)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/engine/decider.test.mjs:252:1
+✖ DC-06 (34.209292ms)
+  AssertionError [ERR_ASSERTION]: исходный Circuit — unsupported-case /devices/1/type
+
+  false !== true
+
+      at success (file:///workspace/test/contract/engine/decider.test.mjs:18:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/engine/decider.test.mjs:256:17)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/engine/decider.test.mjs:294:1
+✖ DC-07 (31.546125ms)
+  AssertionError [ERR_ASSERTION]: непустой anything — unsupported-case /devices/1/type
+
+  false !== true
+
+      at success (file:///workspace/test/contract/engine/decider.test.mjs:18:10)
+      at start (file:///workspace/test/contract/engine/decider.test.mjs:96:19)
+      at TestContext.<anonymous> (file:///workspace/test/contract/engine/decider.test.mjs:298:21)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/engine/decider.test.mjs:377:1
+✖ DC-08 (32.933125ms)
+  AssertionError [ERR_ASSERTION]: типы
+
+  2 !== 3
+
+      at assertMembers (file:///workspace/test/contract/engine/decider.test.mjs:111:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/engine/decider.test.mjs:380:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 3,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+упало тест-кейсов: 8
+exit 1

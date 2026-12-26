@@ -79,3 +79,30 @@ export function checkChannel(channel, path, facts) {
   // Внутри Circuit номер качества — индекс в Facts, а не игровой level.
   return signal.index * facts.qualities.size + quality.index;
 }
+
+export function prepareInputs(source, path, ports, networks) {
+  array(source, path);
+  let previous = -1;
+  for (const [i, color] of source.entries()) {
+    const index = COLORS.indexOf(color);
+    if (index <= previous) reject(`${path}/${i}`);
+    previous = index;
+  }
+  return Object.freeze(ports.filter((id) => source.includes(networks.get(id).color)));
+}
+
+export function sameMask(a, b) {
+  return a.length === b.length && a.every((color, i) => color === b[i]);
+}
+
+export function prepareOperand(operand, path, facts, ports, networks, meta = []) {
+  if (operand && Object.hasOwn(operand, "constant")) {
+    fields(operand, path, ["constant"]);
+    checkI32(operand.constant, path + "/constant");
+    return Object.freeze({ constant: operand.constant });
+  }
+  fields(operand, path, ["signal", "source"]);
+  const inputs = prepareInputs(operand.source, path + "/source", ports, networks);
+  const key = meta.includes(operand.signal) ? operand.signal : checkChannel(operand.signal, path + "/signal", facts);
+  return Object.freeze({ key, inputs });
+}

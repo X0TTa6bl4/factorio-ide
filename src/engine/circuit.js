@@ -1,4 +1,5 @@
-import { arithmetic, validateArithmetic } from "./arithmetic.js";
+import { arithmetic, evaluateArithmetic, validateArithmetic } from "./arithmetic.js";
+import { comparisons, evaluateDecider, validateDecider } from "./decider.js";
 import {
   COLORS, InvalidCircuit, array, checkChannel, checkI32, checkSignal, fields, isId, record, reject, signalId,
 } from "./validation.js";
@@ -27,6 +28,16 @@ const DEVICE_FORMS = new Map([
   ["arithmetic", {
     variants: Object.keys(arithmetic).map((operation) => ({ operation, fields: ARITHMETIC_FIELDS })),
     validate: validateArithmetic,
+    evaluate: evaluateArithmetic,
+  }],
+  ["decider", {
+    variants: [{ fields: [
+      ...PORT_FIELDS, required("conditions", "Condition+"),
+      required("whenTrue", "Output[]"), required("whenFalse", "Output[]"),
+    ] }],
+    comparisons,
+    validate: validateDecider,
+    evaluate: evaluateDecider,
   }],
 ]);
 
@@ -164,13 +175,14 @@ function checkPort(port, path, networks) {
 function deviceForm(type, path) {
   const form = DEVICE_FORMS.get(type);
   if (!form) {
-    const future = ["decider", "selector", "event"];
+    const future = ["selector", "event"];
     reject(path + "/type", future.includes(type) ? "unsupported-case" : "invalid-input");
   }
   return form;
 }
 
 function selectVariant(device, path, variants) {
+  if (variants.length === 1 && !variants[0].operation) return variants[0];
   if (device.type === "constant") {
     const variant = variants.find(({ key }) => Object.hasOwn(device, key));
     if (!variant) reject(path);
@@ -196,7 +208,8 @@ function checkDevice(device, path, facts, networks, groups) {
   if (!isId(device.id)) reject(path + "/id");
   checkPort(device.input, path + "/input", networks);
   checkPort(device.output, path + "/output", networks);
-  return form.validate(device, path, facts, { variant, networks, groups });
+  const plan = form.validate(device, path, facts, { variant, networks, groups });
+  if (plan) return { ...plan, evaluate: form.evaluate };
 }
 
 // Физические связи и подписки на каналы различаются. Устройство с пустой
@@ -211,15 +224,17 @@ function connect(device, plan, connections, dependencies, operations) {
     }));
   }
 
-  if (device.type !== "arithmetic") return;
-  const operation = Object.freeze({ device, ...plan });
+  if (!plan) return;
+  const { reads, ...config } = plan;
+  const operation = Object.freeze({ device, ...config });
   operations.push(operation);
-  for (const { key, inputs } of [operation.left, operation.right]) {
+  for (const { key, inputs } of reads) {
     if (!inputs) continue;
+    const channel = typeof key === "number" ? key : "each";
     for (const id of inputs) {
       const channels = dependencies.get(id);
-      if (!channels.has(key)) channels.set(key, []);
-      const readers = channels.get(key);
+      if (!channels.has(channel)) channels.set(channel, []);
+      const readers = channels.get(channel);
       if (readers.at(-1) !== operation) readers.push(operation);
     }
   }
@@ -316,9 +331,11 @@ export function getSchema(type) {
 }
 
 export function getOperations(type) {
-  return resultOf(() => Object.freeze(deviceForm(type, "").variants
-    .filter(({ operation }) => operation)
-    .map(({ operation }) => operation)));
+  return resultOf(() => {
+    const form = deviceForm(type, "");
+    if (form.comparisons) return Object.freeze(Object.keys(form.comparisons));
+    return Object.freeze(form.variants.filter(({ operation }) => operation).map(({ operation }) => operation));
+  });
 }
 
 /** @internal Доступ к проверенным устройствам и каналам без выдачи изменяемых индексов. */

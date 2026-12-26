@@ -1,4 +1,3 @@
-import { evaluateArithmetic } from "./arithmetic.js";
 import { getNetworkRun, initialize } from "./networks.js";
 
 function ok(value) {
@@ -25,7 +24,7 @@ export function createSimulation(circuit) {
     // Каждый расчёт видит одну и ту же завершённую границу.
     const writes = new Map();
     for (const operation of active) {
-      const table = evaluateArithmetic(operation, run);
+      const table = operation.evaluate(operation, run);
       if (table === null) {
         return Object.freeze({
           code: "unsupported-case", deviceId: operation.device.id, tick: run.tick + 1, retryable: false,

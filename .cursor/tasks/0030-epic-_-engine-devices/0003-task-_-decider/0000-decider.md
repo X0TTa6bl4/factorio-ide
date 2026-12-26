@@ -1,6 +1,6 @@
 ---
 type: task
-status: planned
+status: done
 priority: medium
 workflow: STRICT
 checks: cases, regression, architecture, registry
@@ -24,14 +24,14 @@ updated: 2026-12-26
 
 ## Критерии приёмки
 
-- [ ] C1. Шесть сравнений и группировка. DC-01, DC-02.
-- [ ] C2. Конкретные и множественные выходы. DC-03, DC-04, DC-05.
-- [ ] C3. Валидация и единая схема. DC-06, DC-07, DC-08.
+- [x] C1. Шесть сравнений и группировка. DC-01, DC-02.
+- [x] C2. Конкретные и множественные выходы. DC-03, DC-04, DC-05.
+- [x] C3. Валидация и единая схема. DC-06, DC-07, DC-08.
 
 ## План
 
-- [ ] [0100. TESTS — Decider](./0100-tests.md)
-- [ ] [0200. Условия Decider и обе ветви выходов](./0200-decider.md)
+- [x] [0100. TESTS — Decider](./0100-tests.md)
+- [x] [0200. Условия Decider и обе ветви выходов](./0200-decider.md)
 
 ## Проверка
 

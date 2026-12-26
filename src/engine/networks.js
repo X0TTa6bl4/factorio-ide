@@ -61,6 +61,10 @@ export function initialize(circuit) {
     return total;
   }
 
+  function scalar(operand) {
+    return operand.constant ?? sumOn(operand.inputs, operand.key);
+  }
+
   function channelsOn(inputs) {
     const channels = new Map();
     for (const id of inputs) {
@@ -178,6 +182,6 @@ export function initialize(circuit) {
   }
 
   const queries = Object.freeze({ read, getSignals, getContributions, getDeviceState });
-  runs.set(queries, Object.freeze({ data, sumOn, channelsOn, add, advance, get tick() { return tick; } }));
+  runs.set(queries, Object.freeze({ data, scalar, sumOn, channelsOn, add, advance, get tick() { return tick; } }));
   return ok(queries);
 }

@@ -1,0 +1,20 @@
+$ ./dev/f-logic --timeout 600 test:select --file test/contract/engine/decider.test.mjs
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✔ DC-00 (63.16975ms)
+✔ DC-01 (63.663833ms)
+✔ DC-02 (30.87525ms)
+✔ DC-03 (31.445791ms)
+✔ DC-04 (33.550041ms)
+✔ DC-05 (37.922542ms)
+✔ DC-06 (36.087958ms)
+✔ DC-07 (29.830084ms)
+✔ DC-08 (44.306791ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 417.407125
+exit 0
