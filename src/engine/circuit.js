@@ -1,17 +1,15 @@
 import { arithmetic, evaluateArithmetic, validateArithmetic } from "./arithmetic.js";
-import { comparisons, evaluateDecider, validateDecider } from "./decider.js";
+import { evaluateDecider, validateDecider } from "./decider.js";
+import { selectorForm } from "./selector.js";
 import {
-  COLORS, InvalidCircuit, array, checkChannel, checkI32, checkSignal, fields, isId, record, reject, signalId,
+  COLORS, InvalidCircuit, array, checkChannel, checkI32, checkSignal, comparisons,
+  fields, isId, record, reject, required, signalId,
 } from "./validation.js";
 
 const circuitData = new WeakMap();
 const DATA_VERSION = "2.1.24";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const QUALITIES = ["normal", "uncommon", "rare", "epic", "legendary"];
-
-function required(name, kind) {
-  return { name, kind, required: true };
-}
 
 const PORT_FIELDS = [required("id", "id"), required("input", "id[]"), required("output", "id[]")];
 const ARITHMETIC_FIELDS = [
@@ -39,6 +37,7 @@ const DEVICE_FORMS = new Map([
     validate: validateDecider,
     evaluate: evaluateDecider,
   }],
+  ["selector", selectorForm(PORT_FIELDS)],
 ]);
 
 function ok(value) {
@@ -108,7 +107,14 @@ function indexFacts(facts) {
     }
     signals.set(id, Object.freeze({ index: i, signal: frozenCopy(signal) }));
   }
-  return Object.freeze({ profile: facts.profile, version: facts.version, signals, qualities });
+  // Номер канала кодирует пару индексов. Здесь хранятся ссылки на уже проверенные записи.
+  const items = Array.from(signals.values(), (entry) => entry.signal);
+  const grades = Array.from(qualities.values(), (entry) => entry.grade);
+  return Object.freeze({
+    profile: facts.profile, version: facts.version, signals, qualities,
+    signalAt: (key) => items[Math.floor(key / grades.length)],
+    gradeAt: (key) => grades[key % grades.length],
+  });
 }
 
 function sameFilters(first, next) {
@@ -175,8 +181,7 @@ function checkPort(port, path, networks) {
 function deviceForm(type, path) {
   const form = DEVICE_FORMS.get(type);
   if (!form) {
-    const future = ["selector", "event"];
-    reject(path + "/type", future.includes(type) ? "unsupported-case" : "invalid-input");
+    reject(path + "/type", type === "event" ? "unsupported-case" : "invalid-input");
   }
   return form;
 }
@@ -189,7 +194,10 @@ function selectVariant(device, path, variants) {
     return variant;
   }
   const variant = variants.find(({ operation }) => operation === device.operation);
-  if (!variant) reject(path + "/operation");
+  if (!variant) {
+    const future = device.type === "selector" && ["RANDOM", "TIME"].includes(device.operation);
+    reject(path + "/operation", future ? "unsupported-case" : "invalid-input");
+  }
   return variant;
 }
 
@@ -385,6 +393,8 @@ export function prepareCircuit(definition, facts, startSimulation) {
     circuitData.set(circuit, Object.freeze({
       devices: plan.deviceList,
       operations: plan.operations,
+      signalAt: plan.facts.signalAt,
+      gradeAt: plan.facts.gradeAt,
       readers: (networkId, key) => plan.dependencies.get(networkId)?.get(key),
       resolveChannel: (channel) => resultOf(() => checkChannel(channel, "/channel", plan.facts)),
     }));

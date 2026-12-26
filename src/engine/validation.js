@@ -12,6 +12,24 @@ export function reject(path, code) {
   throw new InvalidCircuit(path, code);
 }
 
+export function required(name, kind) {
+  return { name, kind, required: true };
+}
+
+export const comparisons = Object.freeze({
+  GT: (a, b) => a > b,
+  LT: (a, b) => a < b,
+  EQ: (a, b) => a === b,
+  GTE: (a, b) => a >= b,
+  LTE: (a, b) => a <= b,
+  NEQ: (a, b) => a !== b,
+});
+
+export function comparison(name, path) {
+  if (typeof name !== "string" || !Object.hasOwn(comparisons, name)) reject(path);
+  return comparisons[name];
+}
+
 export function isId(value) {
   return typeof value === "string" && value.length > 0;
 }

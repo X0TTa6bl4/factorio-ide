@@ -1,0 +1,216 @@
+$ ./dev/f-logic --timeout 600 test:select --file test/contract/engine/selector.test.mjs
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✔ KS-00 (59.037042ms)
+✖ KS-01 (39.03275ms)
+✖ KS-02 (32.712834ms)
+✖ KS-03 (31.466208ms)
+✖ KS-04 (31.12425ms)
+✖ KS-05 (34.901542ms)
+✖ KS-06 (59.280584ms)
+✖ KS-07 (63.83225ms)
+✖ KS-08 (62.660958ms)
+✖ KS-09 (43.264541ms)
+✖ KS-10 (59.497291ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 1
+ℹ fail 10
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 565.6455
+
+✖ failing tests:
+
+test at test/contract/engine/selector.test.mjs:146:1
+✖ KS-01 (39.03275ms)
+  AssertionError [ERR_ASSERTION]: EQ — unsupported-case /devices/1/type
+
+  false !== true
+
+      at success (file:///workspace/test/contract/engine/selector.test.mjs:21:10)
+      at start (file:///workspace/test/contract/engine/selector.test.mjs:102:19)
+      at TestContext.<anonymous> (file:///workspace/test/contract/engine/selector.test.mjs:155:23)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/engine/selector.test.mjs:164:1
+✖ KS-02 (32.712834ms)
+  AssertionError [ERR_ASSERTION]: ASC 0 — unsupported-case /devices/1/type
+
+  false !== true
+
+      at success (file:///workspace/test/contract/engine/selector.test.mjs:21:10)
+      at start (file:///workspace/test/contract/engine/selector.test.mjs:102:19)
+      at TestContext.<anonymous> (file:///workspace/test/contract/engine/selector.test.mjs:175:23)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/engine/selector.test.mjs:191:1
+✖ KS-03 (31.466208ms)
+  AssertionError [ERR_ASSERTION]: пустая R — unsupported-case /devices/1/type
+
+  false !== true
+
+      at success (file:///workspace/test/contract/engine/selector.test.mjs:21:10)
+      at start (file:///workspace/test/contract/engine/selector.test.mjs:102:19)
+      at TestContext.<anonymous> (file:///workspace/test/contract/engine/selector.test.mjs:200:23)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/engine/selector.test.mjs:209:1
+✖ KS-04 (31.12425ms)
+  AssertionError [ERR_ASSERTION]: STACK_SIZE / base / normal — unsupported-case /devices/1/type
+
+  false !== true
+
+      at success (file:///workspace/test/contract/engine/selector.test.mjs:21:10)
+      at start (file:///workspace/test/contract/engine/selector.test.mjs:102:19)
+      at TestContext.<anonymous> (file:///workspace/test/contract/engine/selector.test.mjs:218:25)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/engine/selector.test.mjs:228:1
+✖ KS-05 (34.901542ms)
+  AssertionError [ERR_ASSERTION]: iron-plate — unsupported-case /devices/1/type
+
+  false !== true
+
+      at success (file:///workspace/test/contract/engine/selector.test.mjs:21:10)
+      at start (file:///workspace/test/contract/engine/selector.test.mjs:102:19)
+      at TestContext.<anonymous> (file:///workspace/test/contract/engine/selector.test.mjs:240:23)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/engine/selector.test.mjs:261:1
+✖ KS-06 (59.280584ms)
+  AssertionError [ERR_ASSERTION]: EQ rare — unsupported-case /devices/1/type
+
+  false !== true
+
+      at success (file:///workspace/test/contract/engine/selector.test.mjs:21:10)
+      at start (file:///workspace/test/contract/engine/selector.test.mjs:102:19)
+      at TestContext.<anonymous> (file:///workspace/test/contract/engine/selector.test.mjs:278:23)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/engine/selector.test.mjs:287:1
+✖ KS-07 (63.83225ms)
+  AssertionError [ERR_ASSERTION]: явное качество — unsupported-case /devices/1/type
+
+  false !== true
+
+      at success (file:///workspace/test/contract/engine/selector.test.mjs:21:10)
+      at start (file:///workspace/test/contract/engine/selector.test.mjs:102:19)
+      at TestContext.<anonymous> (file:///workspace/test/contract/engine/selector.test.mjs:304:23)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/engine/selector.test.mjs:317:1
+✖ KS-08 (62.660958ms)
+  AssertionError [ERR_ASSERTION]: highest=true — unsupported-case /devices/1/type
+
+  false !== true
+
+      at success (file:///workspace/test/contract/engine/selector.test.mjs:21:10)
+      at start (file:///workspace/test/contract/engine/selector.test.mjs:102:19)
+      at TestContext.<anonymous> (file:///workspace/test/contract/engine/selector.test.mjs:332:23)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/engine/selector.test.mjs:374:1
+✖ KS-09 (43.264541ms)
+  AssertionError [ERR_ASSERTION]: QUALITY_FILTER
+  + actual - expected
+
+  + '/devices/1/type'
+  - '/devices/1/operation'
+                ^
+
+      at rejected (file:///workspace/test/contract/engine/selector.test.mjs:31:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/engine/selector.test.mjs:385:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '/devices/1/type',
+    expected: '/devices/1/operation',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/engine/selector.test.mjs:405:1
+✖ KS-10 (59.497291ms)
+  AssertionError [ERR_ASSERTION]: SELECT — unsupported-case /devices/1/type
+
+  false !== true
+
+      at success (file:///workspace/test/contract/engine/selector.test.mjs:21:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/engine/selector.test.mjs:427:21)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+упало тест-кейсов: 10
+exit 1

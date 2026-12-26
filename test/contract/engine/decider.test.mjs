@@ -377,7 +377,7 @@ function assertBuild(facts, device, required, label) {
 test("DC-08", async () => {
   const facts = await loadFacts();
   const types = success(Engine.getCombinatorTypes(), "getCombinatorTypes");
-  assertMembers(types, ["constant", "arithmetic", "decider"], "типы");
+  assertMembers(types, ["constant", "arithmetic", "decider", "selector"], "типы");
 
   const constants = variants("constant", [], 2);
   for (const [name, kind] of [["signals", "Count[]"], ["sections", "Bank[]"]]) {

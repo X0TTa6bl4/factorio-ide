@@ -1,0 +1,3 @@
+$ ./dev/f-logic --timeout 600 test:select --file test/contract/engine/decider.test.mjs --name DC-08
+ERROR: failed to build: failed to update builder last activity time: open /Users/maksimbazlov/.docker/buildx/activity/.tmp-desktop-linux1759646527: operation not permitted
+exit 1

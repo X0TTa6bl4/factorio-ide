@@ -1,16 +1,8 @@
 import {
-  array, checkChannel, checkI32, fields, prepareInputs, prepareOperand, reject, sameMask,
+  array, checkChannel, checkI32, comparison, fields, prepareInputs, prepareOperand, reject, sameMask,
 } from "./validation.js";
 
 const META = ["each", "anything", "everything"];
-export const comparisons = Object.freeze({
-  GT: (a, b) => a > b,
-  LT: (a, b) => a < b,
-  EQ: (a, b) => a === b,
-  GTE: (a, b) => a >= b,
-  LTE: (a, b) => a <= b,
-  NEQ: (a, b) => a !== b,
-});
 
 function prepareBranch(outputs, path, eachMask, facts, ports, networks) {
   array(outputs, path);
@@ -56,7 +48,7 @@ export function validateDecider(device, path, facts, { networks }) {
     const names = ["leftOperand", "rightOperand", "operation"];
     if (i > 0) names.push("logic");
     fields(row, item, names);
-    if (typeof row.operation !== "string" || !Object.hasOwn(comparisons, row.operation)) reject(item + "/operation");
+    const compare = comparison(row.operation, item + "/operation");
     if (i > 0 && row.logic !== "AND" && row.logic !== "OR") reject(item + "/logic");
     if (row.logic === "OR") {
       firstOr ??= item + "/logic";
@@ -78,7 +70,7 @@ export function validateDecider(device, path, facts, { networks }) {
       each = left;
     }
     reads.push(left, right);
-    groups.at(-1).push(Object.freeze({ left, right, compare: comparisons[row.operation] }));
+    groups.at(-1).push(Object.freeze({ left, right, compare }));
   }
   if (each && firstOr) reject(firstOr);
   for (const group of groups) Object.freeze(group);
@@ -88,20 +80,13 @@ export function validateDecider(device, path, facts, { networks }) {
   return { groups: Object.freeze(groups), each, whenTrue, whenFalse, reads: reads.concat(whenTrue, whenFalse) };
 }
 
-function* present(inputs, run) {
-  for (const [key, signal] of run.channelsOn(inputs)) {
-    const constant = run.sumOn(inputs, key);
-    if (constant !== 0) yield { key, signal, constant };
-  }
-}
-
 function passes({ left, right, compare }, run, eachValue) {
   const target = run.scalar(right);
   if (left.key === "each") return compare(eachValue, target);
   if (typeof left.key === "number") return compare(run.scalar(left), target);
 
   const all = left.key === "everything";
-  for (const row of present(left.inputs, run)) {
+  for (const row of run.present(left.inputs)) {
     if (row.key === right.key) continue;
     const matched = compare(row.constant, target);
     if (all && !matched) return false;
@@ -130,7 +115,7 @@ function produce(branch, selection, table, run) {
       if (!emit(table, output.key, output.signal, value, run)) return false;
       continue;
     }
-    const rows = selection ?? present(output.inputs, run);
+    const rows = selection ?? run.present(output.inputs);
     for (const row of rows) {
       if (output.key === "anything") return false;
       if (!emit(table, row.key, row.signal, output.constant ?? row.constant, run)) return false;
@@ -148,7 +133,7 @@ export function evaluateDecider({ groups, each, whenTrue, whenFalse }, run) {
 
   const passed = [];
   const failed = [];
-  for (const row of present(each.inputs, run)) {
+  for (const row of run.present(each.inputs)) {
     const selection = matches(groups, run, row.constant) ? passed : failed;
     selection.push(row);
   }

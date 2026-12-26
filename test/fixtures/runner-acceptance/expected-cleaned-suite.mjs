@@ -31,6 +31,7 @@ export const EXPECTED_CONTRACT_TESTS = [
   "test/contract/engine/arithmetic.test.mjs",
   "test/contract/engine/constant.test.mjs",
   "test/contract/engine/decider.test.mjs",
+  "test/contract/engine/selector.test.mjs",
   "test/contract/engine/simulation.test.mjs",
 ];
 

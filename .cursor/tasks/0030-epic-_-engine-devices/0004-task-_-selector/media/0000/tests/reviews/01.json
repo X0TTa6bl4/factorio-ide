@@ -1,0 +1,12 @@
+{
+  "id": "0030/0004",
+  "stage": "tests",
+  "revision": "453044ad7ff7bd1c2a93bafd96cb1c2ce24d662ac2c2c3424977a06f3bb0e603",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Сверен context 0030/0004: workflow STRICT, status in-progress, predecessor 0030/0003 done, дети 0100 in-progress и 0200 planned, testsRevision 453044ad7ff7bd1c2a93bafd96cb1c2ce24d662ac2c2c3424977a06f3bb0e603 совпадает с поручением, reviews.tests пуст, greenSha256 корня null. git diff src/catalog и src/engine пуст; в src/engine/circuit.js selector остаётся future и даёт unsupported-case у /devices/1/type, getCombinatorTypes возвращает constant, arithmetic, decider. Добавлен test/contract/engine/selector.test.mjs с одиннадцатью статическими именами KS-00…KS-10, путь внесён в EXPECTED_CLEANED_SUITE, в DC-08 ожидание списка расширено до constant, arithmetic, decider, selector. Каждый KS сам открывает Catalog.open, берёт getEngineData, собирает Engine.createCircuit и при вычислении вызывает createSimulation/step, затем сверяет getDeviceState, getSignals, read и getContributions; помощники только сравнивают Result и не правят ответ продукта. KS-00 на принятой базе проверяет stackSize=10 и weight=10000 у item/water-barrel, отсутствие weight у item/iron-plate и Decider A=3 GT 2 → C=7. KS-01…KS-08 готовят заданные входы Selector и ждут наблюдаемые каналы, количества, отказы шага и профили space-age для качеств. KS-09 требует unsupported-case для режимов качества в base и invalid-input для повреждённых форм, плюс getSchema только с полями своей операции. KS-10 принимает семь форм, отвергает пропуск обязательного и чужое поле, сверяет справку без запрета будущих RANDOM/TIME; перечень из четырёх типов остаётся в DC-08 и не фиксирует ровно семь операций. До правки DC-08 прошёл на трёх типах; после расширения списка журнал dc-08-after.log даёт RED 3 !== 4. before-code.log выполнил 11 имён по разу: KS-00 PASS, KS-01…KS-08 и KS-10 RED на unsupported-case type, KS-09 RED на пути /devices/1/type вместо /devices/1/operation; утверждения после первого отказа остаются к 0200. sensitivity.log ловит подмену ожидания KS-00 C=7→8 с фактическим C=7 и исключение selector.test.mjs из независимого списка; в рабочем тесте снова count(C, 7). Продуктовый GREEN KS-01…KS-10 и DC-08 на этапе TESTS не требуется.",
+  "executor": "/root/circuit_executor",
+  "reviewer": "3beaeb28-dd53-4f4d-9953-e36f0baa6459",
+  "model": "grok-4.7-high"
+}

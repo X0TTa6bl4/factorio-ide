@@ -1,6 +1,6 @@
 ---
 type: subtask
-status: planned
+status: done
 priority: medium
 workflow: STANDARD
 checks: cases, regression, architecture, registry
@@ -21,10 +21,10 @@ updated: 2026-12-26
 
 ## Критерии приёмки
 
-- [ ] C1. Ранги и количество. KS-01, KS-02, KS-03.
-- [ ] C2. Значения из Facts. KS-04, KS-05.
-- [ ] C3. Фильтрация и перенос качества. KS-06, KS-07, KS-08.
-- [ ] C4. Отказы и доступные формы. KS-09, KS-10.
+- [x] C1. Ранги и количество. KS-01, KS-02, KS-03.
+- [x] C2. Значения из Facts. KS-04, KS-05.
+- [x] C3. Фильтрация и перенос качества. KS-06, KS-07, KS-08.
+- [x] C4. Отказы и доступные формы. KS-09, KS-10.
 
 ## Проверка
 

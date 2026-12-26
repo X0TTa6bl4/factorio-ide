@@ -75,6 +75,13 @@ export function initialize(circuit) {
     return channels;
   }
 
+  function* present(inputs) {
+    for (const [key, signal] of channelsOn(inputs)) {
+      const constant = sumOn(inputs, key);
+      if (constant !== 0) yield { key, signal, constant };
+    }
+  }
+
   // Один путь публикации для начальных выходов и для последующих тиков.
   // Собираем по одной строке на затронутый канал, включая взаимное погашение.
   function publish(writes) {
@@ -182,6 +189,8 @@ export function initialize(circuit) {
   }
 
   const queries = Object.freeze({ read, getSignals, getContributions, getDeviceState });
-  runs.set(queries, Object.freeze({ data, scalar, sumOn, channelsOn, add, advance, get tick() { return tick; } }));
+  runs.set(queries, Object.freeze({
+    data, scalar, sumOn, channelsOn, present, add, advance, get tick() { return tick; },
+  }));
   return ok(queries);
 }

@@ -1,0 +1,33 @@
+$ ./dev/f-logic --timeout 600 test:select --file test/contract/engine/decider.test.mjs --name DC-08
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✖ DC-08 (41.648542ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 102.271417
+
+✖ failing tests:
+
+test at test/contract/engine/decider.test.mjs:377:1
+✖ DC-08 (41.648542ms)
+  AssertionError [ERR_ASSERTION]: типы
+
+  3 !== 4
+
+      at assertMembers (file:///workspace/test/contract/engine/decider.test.mjs:111:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/engine/decider.test.mjs:380:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 3,
+    expected: 4,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+упало тест-кейсов: 1
+exit 1

@@ -1,0 +1,62 @@
+$ docker run --rm --init --user "$(id -u):$(id -g)" --read-only --network none --tmpfs /tmp:rw,mode=1777 -e HOME=/tmp -v "$PWD/src:/workspace/src:ro" -v "$PWD/data/signal-catalog/2.1.24:/workspace/data/signal-catalog/2.1.24:ro" -w /workspace f-logic-dev:1.56.1 timeout --verbose --kill-after=10s 600s node --input-type=module -e '
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { Catalog } from "./src/catalog/index.js";
+import { Engine } from "./src/engine/index.js";
+function success(result) {
+  assert.equal(result.ok, true, JSON.stringify(result.error));
+  return result.value;
+}
+const catalog = success(await Catalog.open("space-age", async (path) => JSON.parse(await readFile(path, "utf8"))));
+const facts = success(catalog.getEngineData());
+const A = { type: "virtual", name: "signal-A", quality: "normal" };
+const B = { type: "virtual", name: "signal-B", quality: "normal" };
+async function verify(signals, fields, expected) {
+  const circuit = success(Engine.createCircuit({
+    schemeId: "bb34e36a-19bc-49c9-b57f-22f873fe804c",
+    profile: facts.profile, version: facts.version,
+    networks: [{ id: "R", color: "red" }, { id: "O", color: "red" }],
+    devices: [
+      { id: "src", type: "constant", input: [], output: ["R"], enabled: true, signals },
+      { id: "s", type: "selector", input: ["R"], output: ["O"], ...fields },
+    ],
+  }, facts));
+  const sim = success(await circuit.createSimulation());
+  assert.deepEqual(success(sim.getSignals("R")), signals);
+  assert.deepEqual(success(sim.getSignals("O")), []);
+  const step = success(await sim.step());
+  assert.equal(step.stop, "done");
+  assert.equal(step.completed, 1);
+  assert.equal(step.tick, 1);
+  const rows = success(sim.getSignals("O"));
+  const parts = success(sim.getContributions("O", A));
+  console.log(JSON.stringify({fields, step, rows, parts}));
+  assert.deepEqual(rows, expected === 10 ? [{ signal: A, constant: 10 }] : []);
+  assert.deepEqual(success(sim.getDeviceState("s")).outputs, rows);
+  assert.equal(success(sim.read("O", A)), expected);
+  assert.deepEqual(parts, expected === 10 ? [{ deviceId: "s", value: 10 }] : []);
+}
+for (const [compare, atZero] of [["EQ", 10], ["GT", 0], ["LT", 0], ["GTE", 10], ["LTE", 10], ["NEQ", 0]]) {
+  const mode = { operation: "SELECT", sort: "ASC", compare };
+  await verify([{ signal: A, constant: 10 }], { ...mode, index: { constant: 0 } }, atZero);
+  await verify([{ signal: A, constant: 10 }], { ...mode, index: { constant: 7 } }, 10);
+}
+await verify([
+  { signal: { ...B, quality: "uncommon" }, constant: 1 },
+  { signal: { ...B, quality: "legendary" }, constant: 1 },
+], { operation: "QUALITY_TRANSFER", source: { signal: B }, destination: A }, 0);
+'
+{"fields":{"operation":"SELECT","sort":"ASC","compare":"EQ","index":{"constant":0}},"step":{"runId":"c504e2ba-c113-448b-9e50-22cda14d08ab","completed":1,"tick":1,"version":1,"stop":"done"},"rows":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":10}],"parts":[{"deviceId":"s","value":10}]}
+{"fields":{"operation":"SELECT","sort":"ASC","compare":"EQ","index":{"constant":7}},"step":{"runId":"33fa5615-af7d-401f-8a0d-253bdb360ade","completed":1,"tick":1,"version":1,"stop":"done"},"rows":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":10}],"parts":[{"deviceId":"s","value":10}]}
+{"fields":{"operation":"SELECT","sort":"ASC","compare":"GT","index":{"constant":0}},"step":{"runId":"ae3c6cb2-0972-43f1-b5fe-239454bfb80a","completed":1,"tick":1,"version":1,"stop":"done"},"rows":[],"parts":[]}
+{"fields":{"operation":"SELECT","sort":"ASC","compare":"GT","index":{"constant":7}},"step":{"runId":"c938a1c4-4431-4e3d-8fb9-b51277b58ab0","completed":1,"tick":1,"version":1,"stop":"done"},"rows":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":10}],"parts":[{"deviceId":"s","value":10}]}
+{"fields":{"operation":"SELECT","sort":"ASC","compare":"LT","index":{"constant":0}},"step":{"runId":"07097d55-8e6f-4243-bce0-b43a5b63d417","completed":1,"tick":1,"version":1,"stop":"done"},"rows":[],"parts":[]}
+{"fields":{"operation":"SELECT","sort":"ASC","compare":"LT","index":{"constant":7}},"step":{"runId":"6a54b237-58ca-406a-a237-758b508612bf","completed":1,"tick":1,"version":1,"stop":"done"},"rows":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":10}],"parts":[{"deviceId":"s","value":10}]}
+{"fields":{"operation":"SELECT","sort":"ASC","compare":"GTE","index":{"constant":0}},"step":{"runId":"c5f318a8-47cc-42f9-b772-65cb25850c42","completed":1,"tick":1,"version":1,"stop":"done"},"rows":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":10}],"parts":[{"deviceId":"s","value":10}]}
+{"fields":{"operation":"SELECT","sort":"ASC","compare":"GTE","index":{"constant":7}},"step":{"runId":"ddec1c82-5fef-4f7f-9995-ff23f3ca5f7f","completed":1,"tick":1,"version":1,"stop":"done"},"rows":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":10}],"parts":[{"deviceId":"s","value":10}]}
+{"fields":{"operation":"SELECT","sort":"ASC","compare":"LTE","index":{"constant":0}},"step":{"runId":"7e208f7d-cc5c-451f-86de-f7157a43590b","completed":1,"tick":1,"version":1,"stop":"done"},"rows":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":10}],"parts":[{"deviceId":"s","value":10}]}
+{"fields":{"operation":"SELECT","sort":"ASC","compare":"LTE","index":{"constant":7}},"step":{"runId":"88f1e733-f312-4494-ae2c-1bb133bc3c13","completed":1,"tick":1,"version":1,"stop":"done"},"rows":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":10}],"parts":[{"deviceId":"s","value":10}]}
+{"fields":{"operation":"SELECT","sort":"ASC","compare":"NEQ","index":{"constant":0}},"step":{"runId":"9b5ab6b2-5320-40a0-9cde-753058fb53bb","completed":1,"tick":1,"version":1,"stop":"done"},"rows":[],"parts":[]}
+{"fields":{"operation":"SELECT","sort":"ASC","compare":"NEQ","index":{"constant":7}},"step":{"runId":"afc680ed-c732-4aef-95c4-82b3f6071d97","completed":1,"tick":1,"version":1,"stop":"done"},"rows":[{"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":10}],"parts":[{"deviceId":"s","value":10}]}
+{"fields":{"operation":"QUALITY_TRANSFER","source":{"signal":{"type":"virtual","name":"signal-B","quality":"normal"}},"destination":{"type":"virtual","name":"signal-A","quality":"normal"}},"step":{"runId":"f1d5e8ad-f34f-4d0b-84cd-a1300c84f65a","completed":1,"tick":1,"version":1,"stop":"done"},"rows":[],"parts":[]}
+exit 0
