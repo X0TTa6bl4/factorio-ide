@@ -1,0 +1,113 @@
+{
+  "closeResponse": {
+    "defect": "I18-B1: foreign APPROVED cleared tests_not_ready",
+    "foreignArch": {
+      "action": "NONE",
+      "data": {},
+      "next": [
+        "next"
+      ],
+      "reason": "module_not_complete",
+      "schema": 1,
+      "seq": 23,
+      "status": "BLOCKED"
+    },
+    "opened": {
+      "action": "EXECUTE",
+      "data": {
+        "action": "EXECUTE",
+        "assignment": "A5",
+        "attempt": 1,
+        "chatId": "C-ex",
+        "chatMode": "agent",
+        "configDigest": "b0ef1772eeec663c676196d1f36553d0e9b1fa6a71c3a00186431bbcf57e9ff0",
+        "launch": "L1",
+        "modelId": "composer-2.5",
+        "phase": "TESTS",
+        "promptPath": ".cursor/tasks/9001-epic-_-workflow-stand/0003-task/media/queue/prompts/A5.json",
+        "replay": false,
+        "resultPath": ".cursor/tasks/9001-epic-_-workflow-stand/0003-task/media/0100/implementation/results/A5.json",
+        "reviewIndex": 4,
+        "revision": "b0ef1772eeec663c676196d1f36553d0e9b1fa6a71c3a00186431bbcf57e9ff0",
+        "role": "executor",
+        "step": "0100",
+        "task": "0003",
+        "workflow": "STRICT",
+        "writeScope": ".cursor/tasks/9001-epic-_-workflow-stand/0003-task/"
+      },
+      "next": [],
+      "reason": "reserved",
+      "schema": 1,
+      "seq": 25,
+      "status": "OK"
+    },
+    "realArch": {
+      "action": "NONE",
+      "data": {
+        "decisionDigest": "fa838e1dce5ad75d0eba4093b9a5fcdcfbce3c2811362b7556273df8afbfb312",
+        "decisionPath": ".cursor/W18-02-b-foreign-real-arch.json",
+        "module": "mod-M",
+        "packageDigest": "034f1739f2ff50b008910541e3915ee63886a4dd479b4ac625073f1e5e8634bf",
+        "replay": false,
+        "revision": "c5085da9d54003965c098054b43a45d8df5bcbccbd7bd003fba78a8736ea20ba+0f79e881de49",
+        "verdict": "APPROVED"
+      },
+      "next": [
+        "next"
+      ],
+      "reason": "decision_registered",
+      "schema": 1,
+      "seq": 24,
+      "status": "OK"
+    },
+    "restart": {
+      "decision": {
+        "decisionDigest": "fa838e1dce5ad75d0eba4093b9a5fcdcfbce3c2811362b7556273df8afbfb312",
+        "decisionPath": ".cursor/W18-02-b-foreign-real-arch.json",
+        "module": "mod-M",
+        "packageDigest": "034f1739f2ff50b008910541e3915ee63886a4dd479b4ac625073f1e5e8634bf",
+        "response": {
+          "action": "NONE",
+          "data": {
+            "decisionDigest": "fa838e1dce5ad75d0eba4093b9a5fcdcfbce3c2811362b7556273df8afbfb312",
+            "decisionPath": ".cursor/W18-02-b-foreign-real-arch.json",
+            "module": "mod-M",
+            "packageDigest": "034f1739f2ff50b008910541e3915ee63886a4dd479b4ac625073f1e5e8634bf",
+            "replay": false,
+            "revision": "c5085da9d54003965c098054b43a45d8df5bcbccbd7bd003fba78a8736ea20ba+0f79e881de49",
+            "verdict": "APPROVED"
+          },
+          "next": [
+            "next"
+          ],
+          "reason": "decision_registered",
+          "schema": 1,
+          "seq": 24,
+          "status": "OK"
+        },
+        "revision": "c5085da9d54003965c098054b43a45d8df5bcbccbd7bd003fba78a8736ea20ba+0f79e881de49",
+        "verdict": "APPROVED"
+      },
+      "resume": {
+        "action": "NONE",
+        "data": {
+          "eventsApplied": 0,
+          "replay": true
+        },
+        "next": [],
+        "reason": "recovered",
+        "schema": 1,
+        "seq": 24,
+        "status": "OK"
+      }
+    }
+  },
+  "gitHeadBeforeClose": "9684bb8d36f5915c8a71f798c366c112d93bf005",
+  "queueSeq": 25,
+  "schema": 1,
+  "task": "0003",
+  "taskRoot": ".cursor/tasks/9001-epic-_-workflow-stand/0003-task-_-depends-m/0000-m.md",
+  "variantId": "W18-02-b-foreign-foreign-approved-bypass",
+  "workflow": "STRICT",
+  "workflowPy": "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/workflow.py"
+}

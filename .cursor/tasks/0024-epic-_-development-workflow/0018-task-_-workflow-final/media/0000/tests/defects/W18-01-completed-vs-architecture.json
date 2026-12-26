@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "defect": "next_after_task_close_not_completed",
+  "variantIds": ["W18-01-a-strict", "W18-01-a-light", "W18-01-b-strict", "W18-01-b-light", "W12-01-a", "W12-01-c-ok"],
+  "reproduce": {
+    "command": "python3 -B workflow.py close (OK) затем python3 -B workflow.py next на W16Stand после STRICT/LIGHT цикла",
+    "actual": {"status": "WAIT", "action": "ARCHITECTURE_REQUIRED", "reason": "module_acceptance_pending", "module": "workflow-stand"}
+  },
+  "log": "runs/0100/3-w18-0100-20261226002756/unittest-w18.log"
+}

@@ -43,6 +43,7 @@ from w03_support import (
     assert_step_complete_evidence_reject,
     assert_summary_not_registered,
     assert_task_start_views,
+    assert_transition_envelope_ok,
     assert_unique_success_numbers,
     assert_yaml_write_aborted,
     count_journal_events,
@@ -116,9 +117,25 @@ class WorkflowW03Tests(unittest.TestCase):
             stand.materialize_planned_standard_task()
             before = snapshot_bytes(stand, snapshot_watch_paths())
             start_task = stand.next(request_id="w03-01-b-task")
-            assert_next_started_task(
+            package = assert_next_started_task(
                 start_task, variant_id="W03-01-b-task", stand=stand, before=before
             )
+            registered = stand.run_op(
+                "register",
+                {
+                    **{key: package[key] for key in ("assignment", "launch", "revision", "modelId", "role")},
+                    "agentId": "w03-01-b-executor",
+                    "chatId": package.get("chatId") or "w03-01-b-chat",
+                },
+                actor="orchestrator",
+                task=package["task"],
+                request_id="w03-01-b-register",
+                expected_seq=queue_seq(stand),
+            )
+            receipt = assert_transition_envelope_ok(
+                registered, variant_id="W03-01-b-register", stand=stand, op="register"
+            )
+            self.assertEqual(receipt["assignment"], package["assignment"])
             step_start = stand.executor_step_start(request_id="w03-01-b-step")
             assert_executor_step_start_ok(
                 step_start, variant_id="W03-01-b-step", stand=stand
@@ -409,10 +426,27 @@ class WorkflowW03Tests(unittest.TestCase):
             self.assertTrue(numbers)
 
     def test_W03_03(self) -> None:
+        for fault in ("missing", "path", "digest"):
+            variant = f"W03-03-a-projection-{fault}"
+            with self.case(variant):
+                stand = W03Stand()
+                self.addCleanup(stand.close)
+                stand.materialize_planned_standard_task()
+                adapter_publish_event_then_partial_yaml(stand, request_id=variant, fault=fault)
+                before = snapshot_bytes(stand, snapshot_watch_paths())
+                journal = journal_event_names(stand)
+                result = stand.resume(request_id=f"{variant}-recover")
+                assert_resume_blocked(result, variant_id=variant, stand=stand)
+                self.assertEqual(result["reason"], "repair_evidence")
+                self.assertEqual(snapshot_bytes(stand, snapshot_watch_paths()), before)
+                self.assertEqual(journal_event_names(stand), journal)
+
         with self.case("W03-03-a"):
             stand = W03Stand()
             self.addCleanup(stand.close)
             stand.materialize_planned_standard_task()
+            stand.write_text(STAND_TASK_ROOT, stand.read_text(STAND_TASK_ROOT)
+                             + "\n## Исходное требование\n\nСохранить текст и ссылку [ABC](./ABC).\n")
             planned_before = snapshot_bytes(stand, snapshot_watch_paths())
             l1_before = l1_snapshot_bytes(stand)
             adapter_publish_event_then_partial_yaml(stand, request_id="w03-03-a")
@@ -422,8 +456,8 @@ class WorkflowW03Tests(unittest.TestCase):
             assert_next_blocked_ambiguous(blocked, variant_id="W03-03-a-next", stand=stand)
             rec = stand.resume(request_id="w03-03-a-recover")
             assert_resume_ok(rec, variant_id="W03-03-a", stand=stand)
-            planned_before_task = dict(planned_before)
-            planned_before_task[STAND_TASK_ROOT] = planned_before[STAND_TASK_ROOT]
+            self.assertEqual(stand.read_bytes(STAND_TASK_ROOT).split(b"---", 2)[2],
+                             planned_before[STAND_TASK_ROOT].split(b"---", 2)[2])
             assert_task_start_views(stand, variant_id="W03-03-a", before=planned_before)
             assert_recovery_coherent(
                 stand,

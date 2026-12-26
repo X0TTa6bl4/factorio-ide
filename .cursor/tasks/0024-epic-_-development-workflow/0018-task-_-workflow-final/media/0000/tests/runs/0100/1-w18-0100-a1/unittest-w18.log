@@ -1,0 +1,151 @@
+test_W18_01 (test_w18.WorkflowW18Tests) ... SUBTEST W18-01-a-strict
+SUBTEST W18-01-a-standard
+SUBTEST W18-01-a-light
+SUBTEST W18-01-b-strict-missing-tests-pass
+SUBTEST W18-01-b-standard-missing-final-green
+SUBTEST W18-01-b-light-missing-evidence
+SUBTEST W18-01-c-observer-close
+test_W18_01_sensitivity (test_w18.WorkflowW18Tests) ... ok
+test_W18_02 (test_w18.WorkflowW18Tests) ... SUBTEST W18-02-a-resume-fixup
+SUBTEST W18-02-b-architecture-gate
+SUBTEST W18-02-c-live-queue
+SUBTEST W18-02-c-historical-0023
+SUBTEST W18-02-d-new-launch-denied
+SUBTEST W18-02-e-no-owner
+ok
+test_W18_03 (test_w18.WorkflowW18Tests) ... SUBTEST W18-03-a-complete
+SUBTEST W18-03-a-missing-verify-log
+SUBTEST W18-03-a-missing-w14
+SUBTEST W18-03-a-lost-variant
+SUBTEST W18-03-a-bad-revision
+SUBTEST W18-03-a-wrong-summary
+SUBTEST W18-03-a-p12-only-final
+test_W18_fake_ok_without_effect (test_w18.WorkflowW18Tests) ... SUBTEST W18-x-fake-close
+SUBTEST W18-x-fake-architecture
+SUBTEST W18-x-fake-journal-envelope
+ok
+test_W18_meta_historical_and_all (test_w18.WorkflowW18Tests) ... SUBTEST W18-meta-historical
+SUBTEST W18-meta-all-composition
+SUBTEST W18-meta-ops-18
+SUBTEST W18-meta-docker-cleanup-source
+test_W18_preview_inputs (test_w18.WorkflowW18Tests) ... SUBTEST W18-preview-0100
+test_W18_reassert_smoke (test_w18.WorkflowW18Tests)
+Переутверждённые P на текущем дереве; исход зафиксирован в media, не GREEN этапа. ... SUBTEST W18-reassert-bundles
+
+======================================================================
+ERROR: test_W18_meta_historical_and_all (test_w18.WorkflowW18Tests) [W18-meta-ops-18]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w18.py", line 102, in test_W18_meta_historical_and_all
+    self.assertEqual(len(ops["known"] & CONTRACT_10_3_OPS), 18)
+TypeError: unsupported operand type(s) for &: 'list' and 'frozenset'
+
+======================================================================
+ERROR: test_W18_reassert_smoke (test_w18.WorkflowW18Tests) [W18-reassert-bundles]
+Переутверждённые P на текущем дереве; исход зафиксирован в media, не GREEN этапа.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w18.py", line 110, in test_W18_reassert_smoke
+    results = run_reassert_bundles(timeout_each=120)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w18_support.py", line 205, in run_reassert_bundles
+    results[key] = run_bounded_unittest(pattern, timeout=lim)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w12_support.py", line 291, in run_bounded_unittest
+    proc = subprocess.run(
+  File "/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/subprocess.py", line 507, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+  File "/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/subprocess.py", line 1134, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+  File "/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/subprocess.py", line 1982, in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+  File "/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/subprocess.py", line 1178, in _check_timeout
+    raise TimeoutExpired(
+subprocess.TimeoutExpired: Command '['/Users/maksimbazlov/.pyenv/versions/3.9.2/bin/python3', '-B', '-m', 'unittest', 'discover', '-s', '.cursor/scripts/tests', '-p', 'test_w15.py', '-v']' timed out after 120 seconds
+
+======================================================================
+FAIL: test_W18_01 (test_w18.WorkflowW18Tests) [W18-01-a-strict]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w18.py", line 151, in test_W18_01
+    self.assertTrue(outcome.startswith("RED:"), msg=outcome)
+AssertionError: False is not true : GREEN
+
+======================================================================
+FAIL: test_W18_01 (test_w18.WorkflowW18Tests) [W18-01-a-standard]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w18.py", line 182, in test_W18_01
+    assert_close_blocked(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w04_support.py", line 596, in assert_close_blocked
+    raise AssertionError(f"{variant_id}: reason {response.get('reason')!r} != {expect_reason!r}")
+AssertionError: W18-01-a-standard: reason 'close_not_ready' != 'final_green_missing'
+
+======================================================================
+FAIL: test_W18_01 (test_w18.WorkflowW18Tests) [W18-01-c-observer-close]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w18.py", line 271, in test_W18_01
+    assert_close_refusal_preserves_head(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w17_support.py", line 371, in assert_close_refusal_preserves_head
+    raise AssertionError(f"{variant_id}: отказ close не должен создавать коммит")
+AssertionError: W18-01-c: отказ close не должен создавать коммит
+
+======================================================================
+FAIL: test_W18_03 (test_w18.WorkflowW18Tests) [W18-03-a-wrong-summary]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w18.py", line 395, in test_W18_03
+    assert_final_bundle_rejects(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w18_support.py", line 328, in assert_final_bundle_rejects
+    assert_final_bundle_accepts(bad, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w18_support.py", line 340, in __exit__
+    raise AssertionError(f"ожидался AssertionError с {self.needle!r}, получено {exc_type!r}")
+AssertionError: ожидался AssertionError с 'summary', получено None
+
+======================================================================
+FAIL: test_W18_03 (test_w18.WorkflowW18Tests) [W18-03-a-p12-only-final]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w18_support.py", line 328, in assert_final_bundle_rejects
+    assert_final_bundle_accepts(bad, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w18_support.py", line 308, in assert_final_bundle_accepts
+    raise AssertionError(
+AssertionError: W18-03-a-p12-only: FINAL только 'P(12)', нужен ALL+verify
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w18.py", line 403, in test_W18_03
+    assert_final_bundle_rejects(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w18_support.py", line 328, in assert_final_bundle_rejects
+    assert_final_bundle_accepts(bad, variant_id=variant_id)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w18_support.py", line 342, in __exit__
+    raise AssertionError(f"неверная причина отказа: {exc!r}")
+AssertionError: неверная причина отказа: AssertionError("W18-03-a-p12-only: FINAL только 'P(12)', нужен ALL+verify")
+
+======================================================================
+FAIL: test_W18_meta_historical_and_all (test_w18.WorkflowW18Tests) [W18-meta-docker-cleanup-source]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w18.py", line 105, in test_W18_meta_historical_and_all
+    verify_docker_cleanup_source(variant_id="W18-meta-docker")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w18_support.py", line 214, in verify_docker_cleanup_source
+    raise AssertionError(f"{variant_id}: test_run не вызывает docker rm -f по cid")
+AssertionError: W18-meta-docker: test_run не вызывает docker rm -f по cid
+
+======================================================================
+FAIL: test_W18_preview_inputs (test_w18.WorkflowW18Tests) [W18-preview-0100]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w18.py", line 412, in test_W18_preview_inputs
+    doc = run_preview_inputs(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w18_support.py", line 440, in run_preview_inputs
+    raise AssertionError(f"preview failed: {proc.stderr or proc.stdout}")
+AssertionError: preview failed: usage: test_manifest.py preview [-h] --task TASK --review REVIEW --include
+                                INCLUDE [--copy-root COPY_ROOT]
+test_manifest.py preview: error: the following arguments are required: --review, --include
+
+
+----------------------------------------------------------------------
+Ran 8 tests in 259.319s
+
+FAILED (failures=7, errors=2)

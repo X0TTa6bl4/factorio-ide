@@ -1,0 +1,6 @@
+./dev/f-logic --timeout 1800 verify
+verify: ENV-1 ok
+verify: ENV-2 ok
+verify: c8 ok
+verify: cleanup ok
+verify exit 0

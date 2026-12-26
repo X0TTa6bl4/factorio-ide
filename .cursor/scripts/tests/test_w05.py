@@ -13,7 +13,6 @@ import w13_support  # noqa: F401
 from w01_support import DEFAULT_CAPABILITIES, assert_response_envelope, digest_for_config
 from w03_support import count_journal_events, queue_seq
 from w04_support import (
-    agreed_green_results,
     assert_transition_assignment,
     full_cli_review_summary,
     guard_transition_cli,
@@ -25,6 +24,7 @@ from w05_support import (
     Q31_ROOT,
     S17_ROOT,
     S22_CORE,
+    S22_DIR,
     S22_ROOT,
     W05Stand,
     assert_assignment_package,
@@ -33,6 +33,14 @@ from w05_support import (
     load_fixture,
     run_assignment_field_paired_control,
     run_register_mismatch_paired_control,
+)
+from w15_support import (
+    W15Stand,
+    assert_cli,
+    materialize_w90_assignment_plans,
+    materialize_w90_execution_tree,
+    plan_for_task_dir,
+    run_assigned_selection_evidence,
 )
 
 
@@ -235,9 +243,13 @@ class WorkflowW05Tests(unittest.TestCase):
             self.assertTrue(refs)
 
         with self.case("W05-02-b"):
-            stand = W05Stand()
+            stand = W15Stand()
             self.addCleanup(stand.close)
             stand.materialize_task("0022")
+            plan = plan_for_task_dir(S22_DIR, task_id="0022")
+            stand.write_text(f"{S22_DIR}/plan.json", json.dumps(plan))
+            materialize_w90_execution_tree(stand)
+            materialize_w90_assignment_plans(stand, S22_ROOT)
             stand.seed_profiles()
             stand.seed_journal_task_start("0022", request_id="w05-s22-start")
             stand.seed_s22_handoff()
@@ -252,16 +264,18 @@ class WorkflowW05Tests(unittest.TestCase):
             )
             registered = stand.register(
                 task="0022",
-                actor="executor",
-                payload={},
+                actor="orchestrator",
+                payload={"agentId": "w05-02-b-executor", "chatId": impl_pkg["chatId"]},
                 request_id="w05-02-b-reg",
             )
+            assert_cli(stand, registered, variant_id="W05-02-b-reg", op="register")
             self.assertEqual(registered.get("status"), "OK", msg=registered)
+            self.assertEqual(registered["data"]["assignment"], impl_pkg["assignment"])
             reserved = stand.load_state().get("activePackage") or stand.load_state().get("assignment")
             self.assertTrue(reserved, msg="W05-02-b: register снял резерв")
             wait = stand.next(request_id="w05-02-b-wait", extra_payload=default_next_payload())
             self.assertEqual(wait.get("status"), "WAIT", msg=wait)
-            stand.run_op(
+            started = stand.run_op(
                 "step-start",
                 {"step": "0200", "path": S22_CORE},
                 actor="executor",
@@ -270,27 +284,32 @@ class WorkflowW05Tests(unittest.TestCase):
                 request_id="w05-02-b-start",
                 expected_seq=queue_seq(stand),
             )
-            evidence_rel = ".cursor/w05-02-b-green.json"
-            raw = json.dumps(agreed_green_results(task="0022", results_rel=evidence_rel), sort_keys=True) + "\n"
-            stand.write_text(evidence_rel, raw)
-            digest = __import__("hashlib").sha256(raw.encode("utf-8")).hexdigest()
-            stand.run_op(
+            assert_cli(stand, started, variant_id="W05-02-b-start", op="step-start")
+            self.assertEqual(started["status"], "OK", msg=started)
+            evidence_rel, digest, proof = run_assigned_selection_evidence(
+                stand, task_root=S22_ROOT, task_num="0022", selection_id="SEL-W90-02",
+                phase=impl_pkg["phase"], variant_id="W05-02-b",
+            )
+            completed = stand.run_op(
                 "step-complete",
-                {"step": "0200", "path": S22_CORE, "evidence": {"status": "GREEN", "digest": digest}},
+                {"step": "0200", "path": S22_CORE, "evidence": proof},
                 actor="executor",
                 task="0022",
                 step="0200",
                 request_id="w05-02-b-complete",
                 expected_seq=queue_seq(stand),
             )
+            assert_cli(stand, completed, variant_id="W05-02-b-complete", op="step-complete")
+            self.assertEqual(completed["status"], "OK", msg=completed)
             submitted = stand.run_op(
                 "submit",
-                {"resultPath": evidence_rel, "digest": digest},
+                {"resultPath": evidence_rel, "digest": digest, "eventsPath": proof["eventsPath"]},
                 actor="orchestrator",
                 task="0022",
                 request_id="w05-02-b-submit",
                 expected_seq=queue_seq(stand),
             )
+            assert_cli(stand, submitted, variant_id="W05-02-b-submit", op="submit")
             self.assertEqual(submitted.get("status"), "OK", msg=submitted)
             reserved_after = stand.load_state().get("activePackage") or stand.load_state().get("assignment")
             self.assertFalse(reserved_after, msg="W05-02-b: после submit резерв должен быть снят штатно")

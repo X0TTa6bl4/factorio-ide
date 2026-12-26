@@ -1,0 +1,84 @@
+{
+  "closeResponse": {
+    "afterAdmit": {
+      "action": "EXECUTE",
+      "data": {
+        "action": "EXECUTE",
+        "assignment": "A6",
+        "attempt": 1,
+        "chatId": "C-ex",
+        "chatMode": "agent",
+        "configDigest": "b0ef1772eeec663c676196d1f36553d0e9b1fa6a71c3a00186431bbcf57e9ff0",
+        "launch": "L1",
+        "modelId": "composer-2.5",
+        "phase": "TESTS",
+        "promptPath": ".cursor/tasks/9001-epic-_-workflow-stand/0003-task/media/queue/prompts/A6.json",
+        "replay": false,
+        "resultPath": ".cursor/tasks/9001-epic-_-workflow-stand/0003-task/media/0100/implementation/results/A6.json",
+        "reviewIndex": 2,
+        "revision": "b0ef1772eeec663c676196d1f36553d0e9b1fa6a71c3a00186431bbcf57e9ff0",
+        "role": "executor",
+        "step": "0100",
+        "task": "0003",
+        "workflow": "STRICT",
+        "writeScope": ".cursor/tasks/9001-epic-_-workflow-stand/0003-task/"
+      },
+      "next": [],
+      "reason": "reserved",
+      "schema": 1,
+      "seq": 27,
+      "status": "OK"
+    },
+    "assignmentB": "A5",
+    "defect": "I18-B1: dependent A opened while B active",
+    "restart": {
+      "decision": {
+        "decisionDigest": "773d35d7235e3b498d4a9c4cf6c21c964ea3352e7daec5864e8d588d0c7bd34a",
+        "decisionPath": ".cursor/W18-02-b-busy-busy-arch.json",
+        "module": "mod-M",
+        "packageDigest": "9e1848a76eb374169559e1f021243679f073b5ddd657569a90d2a34b205411d9",
+        "response": {
+          "action": "NONE",
+          "data": {
+            "decisionDigest": "773d35d7235e3b498d4a9c4cf6c21c964ea3352e7daec5864e8d588d0c7bd34a",
+            "decisionPath": ".cursor/W18-02-b-busy-busy-arch.json",
+            "module": "mod-M",
+            "packageDigest": "9e1848a76eb374169559e1f021243679f073b5ddd657569a90d2a34b205411d9",
+            "replay": false,
+            "revision": "c57e1238bed5cff005ee4fe796fa7c89eb9a17dd0183bff7e8afefbaf7c50294+0f79e881de49",
+            "verdict": "APPROVED"
+          },
+          "next": [
+            "next"
+          ],
+          "reason": "decision_registered",
+          "schema": 1,
+          "seq": 26,
+          "status": "OK"
+        },
+        "revision": "c57e1238bed5cff005ee4fe796fa7c89eb9a17dd0183bff7e8afefbaf7c50294+0f79e881de49",
+        "verdict": "APPROVED"
+      },
+      "resume": {
+        "action": "NONE",
+        "data": {
+          "eventsApplied": 0,
+          "replay": true
+        },
+        "next": [],
+        "reason": "recovered",
+        "schema": 1,
+        "seq": 26,
+        "status": "OK"
+      }
+    }
+  },
+  "gitHeadBeforeClose": "61f8bf170e7ea1503e83823f7b046682b17bc987",
+  "queueSeq": 27,
+  "schema": 1,
+  "task": "0004",
+  "taskRoot": ".cursor/tasks/9001-epic-_-workflow-stand/0004-task-_-independent/0000-independent.md",
+  "variantId": "W18-02-b-busy-busy-bypass",
+  "workflow": "STRICT",
+  "workflowPy": "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/workflow.py"
+}

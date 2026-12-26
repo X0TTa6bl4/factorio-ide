@@ -1,0 +1,179 @@
+{
+  "light": {
+    "admissions": {
+      "combinedReviewPass": true,
+      "combinedReviewRegistered": true,
+      "lastReviewVerdict": "PASS",
+      "lightEvidence": true,
+      "manifestChecked": true,
+      "testsPass": true
+    },
+    "close": {
+      "data": {
+        "baseHead": "b1f7ac714dc1951e0dc911bb7b9b0d3ad5c3073a",
+        "closeKey": "153ed9a778f452765053ae2d007899c250be7376623d4e602442b13139a8e8be",
+        "commit": "bac4c4cba6849cd11cb9d3052ad57db8c3ad67dc",
+        "replay": false,
+        "task": "0086",
+        "tree": "5aa4f8b9ea881bbef667a4247b43738621743019"
+      },
+      "reason": "closed",
+      "status": "OK"
+    },
+    "closeEffect": "OK",
+    "nextAfterClose": {
+      "action": "ARCHITECTURE_REQUIRED",
+      "data": {
+        "contractDigest": "321959b0742abe34712de7902f4a88cd148e666a59bdfa7b528d1dea36fc5868",
+        "contractVersion": "d1b67f1e1182768a73faa3ec2b06920263775511ac20b2cf1f3ba73a7c1f5fdd",
+        "implementationRevision": "1e70f2eba3bbf955628efb41e7da1a21990f3aaa7c58f10e886028fc05c9aeb9",
+        "inputDigest": "11a471e3bc87a66ffe660fe1fd3d3a82ac3c90ce0d8519cd55a3d4c5b0bd9291",
+        "module": "workflow-stand",
+        "packageDigest": "a6189ccc15014621487b206aae3296cabff3bf45ee017390814a4b9693ab10d4",
+        "packagePath": ".cursor/tasks/9001-epic-_-workflow-stand/media/architecture-review/d1b67f1e1182768a73faa3ec2b06920263775511ac20b2cf1f3ba73a7c1f5fdd+1e70f2eba3bb/package.json",
+        "promptPath": ".cursor/tasks/9001-epic-_-workflow-stand/media/architecture-review/d1b67f1e1182768a73faa3ec2b06920263775511ac20b2cf1f3ba73a7c1f5fdd+1e70f2eba3bb/senior-prompt.md",
+        "revision": "d1b67f1e1182768a73faa3ec2b06920263775511ac20b2cf1f3ba73a7c1f5fdd+1e70f2eba3bb"
+      },
+      "reason": "module_acceptance_pending",
+      "status": "WAIT"
+    },
+    "package": {
+      "module": "workflow-stand",
+      "packagePath": ".cursor/tasks/9001-epic-_-workflow-stand/media/architecture-review/d1b67f1e1182768a73faa3ec2b06920263775511ac20b2cf1f3ba73a7c1f5fdd+1e70f2eba3bb/package.json",
+      "revision": "d1b67f1e1182768a73faa3ec2b06920263775511ac20b2cf1f3ba73a7c1f5fdd+1e70f2eba3bb"
+    },
+    "reviewNext": {
+      "action": "REVIEW_COMBINED",
+      "phase": "REVIEW_COMBINED",
+      "reason": "reserved",
+      "status": "OK"
+    },
+    "steps": [
+      {
+        "complete": {
+          "data": {
+            "replay": false
+          },
+          "reason": "accepted",
+          "status": "OK"
+        },
+        "phase": "TESTS",
+        "rel": ".cursor/d-LIGHT-light-0100.json",
+        "start": "OK"
+      },
+      {
+        "complete": {
+          "data": {
+            "replay": false
+          },
+          "reason": "accepted",
+          "status": "OK"
+        },
+        "phase": "TESTS",
+        "rel": ".cursor/d-LIGHT-light-0200.json",
+        "start": "OK"
+      }
+    ],
+    "submit": {
+      "data": {
+        "replay": false,
+        "resultPath": ".cursor/d-LIGHT-light-0200.json",
+        "revision": "b0ef1772eeec663c676196d1f36553d0e9b1fa6a71c3a00186431bbcf57e9ff0"
+      },
+      "reason": "submitted",
+      "status": "OK"
+    },
+    "workflow": "LIGHT"
+  },
+  "standard": {
+    "admissions": {
+      "combinedReviewPass": true,
+      "combinedReviewRegistered": true,
+      "implementationGreen": true,
+      "lastReviewVerdict": "PASS",
+      "manifestChecked": false,
+      "testsConfigDigest": "b0ef1772eeec663c676196d1f36553d0e9b1fa6a71c3a00186431bbcf57e9ff0",
+      "testsPass": true,
+      "testsSnapshot": ".cursor/tasks/9001-epic-_-workflow-stand/0085-task-_-lifecycle-standard/0100-tests.md",
+      "testsTaskDigest": "97ed529688210eda90d5bf4fff1125e49126d4c2cd62c2ed97e5bb5524f80af9",
+      "testsVerificationDigest": "1ef91361d7860ced76ca3b2aeacbde0391f64262739a88a0fe19f6930773648b"
+    },
+    "close": {
+      "data": {
+        "baseHead": "9b586a033612207ccadd6faaa2c02af3d16e3584",
+        "closeKey": "57810f826b2f4e4e2e67212fb67a2e1e967330a388aac89fb661a5b7e36b6e45",
+        "commit": "ae39a9468680fda0e218d6e986f560ebb322a068",
+        "replay": false,
+        "task": "0085",
+        "tree": "95e491ff4a24fe5b5366fb3f2d73899266e41421"
+      },
+      "reason": "closed",
+      "status": "OK"
+    },
+    "closeEffect": "OK",
+    "nextAfterClose": {
+      "action": "ARCHITECTURE_REQUIRED",
+      "data": {
+        "contractDigest": "f8d0379bffb4062e24a5e8b69a5049b312248bde347cebbd9640d0c7de65ff36",
+        "contractVersion": "bea6c24ee6cae1cd11f6448b4d4a11c18097c95c880910d76917ba81de273b75",
+        "implementationRevision": "db8de5854dda7d86d1608446058ffbf10ff38f925995507ba12010fc845f0cb0",
+        "inputDigest": "11a471e3bc87a66ffe660fe1fd3d3a82ac3c90ce0d8519cd55a3d4c5b0bd9291",
+        "module": "workflow-stand",
+        "packageDigest": "f6207ce99547842d2a2b5d39e1e6d80e42c106f7898838403641804717f0c569",
+        "packagePath": ".cursor/tasks/9001-epic-_-workflow-stand/media/architecture-review/bea6c24ee6cae1cd11f6448b4d4a11c18097c95c880910d76917ba81de273b75+db8de5854dda/package.json",
+        "promptPath": ".cursor/tasks/9001-epic-_-workflow-stand/media/architecture-review/bea6c24ee6cae1cd11f6448b4d4a11c18097c95c880910d76917ba81de273b75+db8de5854dda/senior-prompt.md",
+        "revision": "bea6c24ee6cae1cd11f6448b4d4a11c18097c95c880910d76917ba81de273b75+db8de5854dda"
+      },
+      "reason": "module_acceptance_pending",
+      "status": "WAIT"
+    },
+    "package": {
+      "module": "workflow-stand",
+      "packagePath": ".cursor/tasks/9001-epic-_-workflow-stand/media/architecture-review/bea6c24ee6cae1cd11f6448b4d4a11c18097c95c880910d76917ba81de273b75+db8de5854dda/package.json",
+      "revision": "bea6c24ee6cae1cd11f6448b4d4a11c18097c95c880910d76917ba81de273b75+db8de5854dda"
+    },
+    "reviewNext": {
+      "action": "REVIEW_COMBINED",
+      "phase": "REVIEW_COMBINED",
+      "reason": "reserved",
+      "status": "OK"
+    },
+    "steps": [
+      {
+        "complete": {
+          "data": {
+            "replay": false
+          },
+          "reason": "accepted",
+          "status": "OK"
+        },
+        "phase": "TESTS",
+        "rel": ".cursor/d-STANDARD-0100-assigned-results.json",
+        "start": "OK"
+      },
+      {
+        "complete": {
+          "data": {
+            "replay": false
+          },
+          "reason": "accepted",
+          "status": "OK"
+        },
+        "phase": "TESTS",
+        "rel": ".cursor/d-STANDARD-0200-assigned-results.json",
+        "start": "OK"
+      }
+    ],
+    "submit": {
+      "data": {
+        "replay": false,
+        "resultPath": ".cursor/d-STANDARD-0200-assigned-results.json",
+        "revision": "b0ef1772eeec663c676196d1f36553d0e9b1fa6a71c3a00186431bbcf57e9ff0",
+        "runId": "w15-d-STANDARD-0200-tests"
+      },
+      "reason": "submitted",
+      "status": "OK"
+    },
+    "workflow": "STANDARD"
+  }
+}

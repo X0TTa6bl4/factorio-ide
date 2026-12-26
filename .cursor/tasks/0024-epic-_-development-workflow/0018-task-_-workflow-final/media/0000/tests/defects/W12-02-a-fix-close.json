@@ -1,0 +1,19 @@
+{
+  "closeResponse": {
+    "action": "NONE",
+    "data": {},
+    "next": [],
+    "reason": "review_not_complete",
+    "schema": 1,
+    "seq": 24,
+    "status": "BLOCKED"
+  },
+  "gitHeadBeforeClose": "99a7af8fef7b0b985dc74f2593fd0445140a36c5",
+  "queueSeq": 24,
+  "schema": 1,
+  "task": "0022",
+  "taskRoot": ".cursor/tasks/9001-epic-_-workflow-stand/0022-task-_-lifecycle-standard/0025-fixup.md",
+  "variantId": "W12-02-a-fix-close",
+  "workflow": "STANDARD",
+  "workflowPy": "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/workflow.py"
+}

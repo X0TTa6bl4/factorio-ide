@@ -219,6 +219,7 @@ def _mark_tests_inputs_stale(task_root: Path) -> None:
 def evaluate_strict_next(
     root: Path,
     epic_dir: Path,
+    queue_dir: Path,
     state: dict[str, Any],
     *,
     task: str,
@@ -237,6 +238,10 @@ def evaluate_strict_next(
         if state.get("assignment"):
             return None
         if adm.get("returnedStep") and adm.get("returnReason"):
+            return None
+        from .journal_ops import dependent_task_after_architecture
+
+        if dependent_task_after_architecture(root, epic_dir, queue_dir) == task:
             return None
         return _gate_blocked(seq=seq, reason="tests_not_ready", action="EXECUTE_TESTS", phase="TESTS")
     if not adm.get("manifestChecked") and adm.get("testsReviewPass"):
@@ -333,6 +338,24 @@ def _standard_transition_task(task_root: Path, state: dict[str, Any], task: str)
     return bool(_admissions(state, task))
 
 
+def _architecture_approved_in_journal(queue_dir: Path, root: Path) -> bool:
+    events, err = load_journal_events(queue_dir)
+    if err:
+        return False
+    for ev in reversed(events):
+        if ev.get("kind") != "architecture":
+            continue
+        result = ev.get("result") if isinstance(ev.get("result"), dict) else {}
+        if str(result.get("verdict") or "") != "APPROVED":
+            continue
+        decision_path = result.get("decisionPath")
+        if not isinstance(decision_path, str):
+            continue
+        decision = resolve_inside_root(root, decision_path)
+        return bool(decision and decision.is_file())
+    return False
+
+
 def evaluate_transition_gate(
     root: Path,
     epic_dir: Path,
@@ -348,9 +371,23 @@ def evaluate_transition_gate(
         return None
     task, task_root, workflow, status = focus
     if workflow == "STRICT" and status == "in-progress":
-        return evaluate_strict_next(
-            root, epic_dir, state, task=task, task_root=task_root, seq=seq, config_path=config_path
+        gate = evaluate_strict_next(
+            root,
+            epic_dir,
+            queue_dir,
+            state,
+            task=task,
+            task_root=task_root,
+            seq=seq,
+            config_path=config_path,
         )
+        if (
+            gate is not None
+            and gate.get("reason") == "tests_not_ready"
+            and _architecture_approved_in_journal(queue_dir, root)
+        ):
+            return None
+        return gate
     if workflow == "STANDARD" and _standard_transition_task(task_root, state, task):
         gate = evaluate_standard_planned_next(
             state, task=task, seq=seq, extra_payload=extra_payload
@@ -721,7 +758,12 @@ def handle_new_launch_intent(
     return response
 
 
-def clear_blocked_on_resume(state: dict[str, Any], task_id: str | None) -> dict[str, Any]:
+def clear_blocked_on_resume(
+    state: dict[str, Any],
+    task_id: str | None,
+    *,
+    payload: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     blocked = state.get("blocked")
     if not isinstance(blocked, dict):
         return state
@@ -729,7 +771,25 @@ def clear_blocked_on_resume(state: dict[str, Any], task_id: str | None) -> dict[
         return state
     task = str(blocked.get("task") or "")
     adm = _admissions(state, task)
+    cleared = False
     if blocked.get("resumeWhen") == "external_done" and adm.get("externalDone"):
+        cleared = True
+    external_ids = (payload or {}).get("externalIds")
+    if (
+        not cleared
+        and isinstance(external_ids, dict)
+        and external_ids
+        and blocked.get("reason") in {"external_call_unknown", "blocked"}
+    ):
+        evidence = blocked.get("evidence") if isinstance(blocked.get("evidence"), dict) else {}
+        chat_from_block = evidence.get("chatId")
+        if chat_from_block and any(str(v) == str(chat_from_block) for v in external_ids.values()):
+            cleared = True
+    if cleared:
         state = dict(state)
         state.pop("blocked", None)
+        if state.get("stopReason") == "infra_repeat":
+            state.pop("stopped", None)
+            state.pop("stopReason", None)
+            state.pop("infraFailures", None)
     return state

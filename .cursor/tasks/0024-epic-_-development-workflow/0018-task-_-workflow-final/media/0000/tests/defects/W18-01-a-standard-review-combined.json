@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "defect": "standard_combined_submit_no_review_combined",
+  "variantId": "W18-01-a-standard",
+  "reproduce": {
+    "steps": ["STANDARD 0100+0200 START/COMPLETE", "один submit", "next"],
+    "expectedPhase": "REVIEW_COMBINED",
+    "actual": {"phase": "TESTS", "step": "0200", "replay": true}
+  },
+  "log": "runs/0100/3-w18-0100-20261226002756/unittest-w18.log"
+}

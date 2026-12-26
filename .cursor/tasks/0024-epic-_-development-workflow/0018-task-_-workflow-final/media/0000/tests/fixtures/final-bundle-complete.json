@@ -1,0 +1,25 @@
+{
+  "verifyLog": "media/0000/implementation/logs/verify.log",
+  "w14_03": "media/0000/implementation/runs/0300/1-final/w14-03-green.json",
+  "variantId": "W18-03-a",
+  "revision": "rev-complete",
+  "summaryPath": "media/0000/implementation/summary-launch-1.json",
+  "selectionProfile": "ALL+verify",
+  "methodCount": 3,
+  "variantOutcomes": [
+    [
+      "W18-01-a",
+      "RED"
+    ],
+    [
+      "W18-02-a",
+      "RED"
+    ],
+    [
+      "W18-03-a",
+      "PASS"
+    ]
+  ],
+  "closeReceiptPath": "media/0000/implementation/runs/0100/2-attempt/close-receipt.json",
+  "foreignAttemptGreen": "media/0000/implementation/runs/0100/1-attempt/green-other.json"
+}

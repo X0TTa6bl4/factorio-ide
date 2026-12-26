@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "command": "python3 -B -m unittest discover -s .cursor/scripts/tests -p test_w18.py -v",
+  "limitSeconds": 3600,
+  "durationSeconds": 546.485,
+  "exitCode": 1,
+  "stage": "TESTS",
+  "profile": "P(18)"
+}

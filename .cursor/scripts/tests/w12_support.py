@@ -15,6 +15,7 @@ from w01_support import DEFAULT_CAPABILITIES, REPO_ROOT, WORKFLOW_PY
 from w02_support import SCRIPTS_DIR, ensure_scripts_on_path
 from w03_support import count_journal_events, journal_event_names, queue_seq
 from w04_support import (
+    STAND_EPIC_DIR,
     STAND_LIGHT_ROOT,
     STAND_TASK_ROOT,
     W04Stand,
@@ -62,27 +63,55 @@ def classify_red_outcome(exc: BaseException) -> str:
 
 
 def run_e2e_paired_control(variant_id: str) -> None:
-    good = {"blocked": True, "reason": "manifest_not_checked"}
-    bad = {"blocked": False, "reason": "manifest_not_checked"}
-    if good != bad:
-        return
-    raise AssertionError(f"{variant_id}: e2e paired control did not diverge")
+    from w15_support import run_slug_naming_paired_control
+
+    run_slug_naming_paired_control(variant_id)
 
 
 def run_resume_paired_control(variant_id: str) -> None:
-    a = {"assignment": "A1", "count": 1}
-    b = {"assignment": "A1", "count": 2}
-    if a != b:
-        return
-    raise AssertionError(f"{variant_id}: resume paired control did not diverge")
+    """Парный контроль на пути resume: фактический CLI и искажённый конверт."""
+    from w05_support import default_next_payload
+    from w16_support import W16Stand
+    from w03_support import queue_seq
+
+    stand = W16Stand()
+    try:
+        path = stand.materialize_draft_task("STANDARD", task_num="0022")
+        stand.validate_task(path, request_id=f"{variant_id}-val")
+        stand.senior_approve(path, request_id=f"{variant_id}-appr")
+        nxt = stand.next(request_id=f"{variant_id}-n1", extra_payload=default_next_payload())
+        if nxt.get("status") != "OK":
+            raise AssertionError(f"{variant_id}: next перед resume: {nxt!r}")
+        bad = stand.run_op(
+            "resume",
+            {"launch": "L9", "action": "recover"},
+            actor="orchestrator",
+            request_id=f"{variant_id}-resume-bad",
+            expected_seq=queue_seq(stand),
+        )
+        if bad.get("status") == "OK":
+            raise AssertionError(
+                f"{variant_id}: resume с чужим launch прошёл как OK: {bad!r}"
+            )
+        if bad.get("status") not in {"INVALID", "DENIED", "BLOCKED"}:
+            raise AssertionError(f"{variant_id}: искажённый resume без отказа: {bad!r}")
+        good = stand.run_op(
+            "resume",
+            {"launch": "L1", "action": "recover"},
+            actor="orchestrator",
+            request_id=f"{variant_id}-resume-good",
+            expected_seq=queue_seq(stand),
+        )
+        if good.get("status") != "OK":
+            raise AssertionError(f"{variant_id}: фактический resume не OK: {good!r}")
+    finally:
+        stand.close()
 
 
 def run_package_paired_control(variant_id: str) -> None:
-    a = {"digest": "aaa"}
-    b = {"digest": "bbb"}
-    if a != b:
-        return
-    raise AssertionError(f"{variant_id}: package paired control did not diverge")
+    from w16_support import run_field_paired_control
+
+    run_field_paired_control(variant_id)
 
 
 class W12Stand(W05Stand):
@@ -97,6 +126,54 @@ class W12Stand(W05Stand):
         pkg_dst.mkdir(parents=True, exist_ok=True)
         for path in pkg_src.glob("*.py"):
             (pkg_dst / path.name).write_bytes(path.read_bytes())
+
+
+def w12_assert_close_red_on_stub(
+    stand: W04Stand,
+    resp: dict[str, Any],
+    *,
+    variant_id: str,
+    task: str,
+) -> None:
+    """Сохранённый отрицательный контроль: close_ready без Git-эффекта не принимается."""
+    from w17_support import (
+        assert_close_contract_effect,
+        close_key_from_response_or_journal,
+        git_head,
+    )
+
+    guard_transition_cli(resp, variant_id=variant_id, op="close")
+    if resp.get("reason") == "unknown_command":
+        return
+    if resp.get("reason") != "close_ready":
+        assert_close_blocked(
+            resp,
+            variant_id=variant_id,
+            stand=stand,
+            expect_reason=str(resp.get("reason") or "close_blocked"),
+        )
+        return
+    task_roots = {
+        "0001": f"{stand.root}/{STAND_TASK_ROOT}",
+        "0002": f"{stand.root}/{STAND_LIGHT_ROOT}",
+        "0003": f"{stand.root}/{STAND_EPIC_DIR}/0003-task-_-standard-stand/0000-standard-stand.md",
+    }
+    task_root = task_roots.get(task, f"{stand.root}/{STAND_TASK_ROOT}")
+    head = git_head(stand)
+    try:
+        assert_close_contract_effect(
+            stand,
+            resp,
+            variant_id=variant_id,
+            task_root=task_root,
+            base_head=head,
+            foreign_snapshot=None,
+            close_key=close_key_from_response_or_journal(stand, resp),
+        )
+        raise AssertionError(f"{variant_id}: close_ready прошёл как целевой контракт")
+    except AssertionError as exc:
+        if "фиктивный close_ready" not in str(exc):
+            raise
 
 
 def strict_cycle_close_ready(stand: W04Stand, *, variant_id: str) -> dict[str, Any]:
@@ -253,6 +330,8 @@ def run_bounded_unittest(
         "durationSeconds": round(time.monotonic() - start, 2),
         "stdoutTail": proc.stdout[-4000:],
         "stderrTail": proc.stderr[-2000:],
+        "stdoutFull": proc.stdout,
+        "stderrFull": proc.stderr,
     }
 
 

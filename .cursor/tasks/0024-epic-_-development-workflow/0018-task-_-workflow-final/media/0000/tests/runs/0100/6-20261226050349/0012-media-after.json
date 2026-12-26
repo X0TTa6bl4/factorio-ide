@@ -1,0 +1,17 @@
+{
+  ".cursor/tasks/0024-epic-_-development-workflow/0012-task-_-acceptance/media/0000/implementation/p12-green.json": "dbb752ed64ae39ac19d3e77ec6fab048872d10389af6d844d79e8c470f11071c",
+  ".cursor/tasks/0024-epic-_-development-workflow/0012-task-_-acceptance/media/0000/implementation/reviews/grok-0000-implementation-01.md": "e9940b0bda79f8692a734c8107aaf8d771454fb2fc224a003bc66f980647478c",
+  ".cursor/tasks/0024-epic-_-development-workflow/0012-task-_-acceptance/media/0000/implementation/runs/p12-final/p12-final.log": "48f90050e8214afe044899dd25ba389eac43b8daefeaee48aa11150feb717940",
+  ".cursor/tasks/0024-epic-_-development-workflow/0012-task-_-acceptance/media/0000/tests/contract-coverage.md": "304d944a8819833334c8f057103257c9ee838367e69cda7afa3b3e54f3064f70",
+  ".cursor/tasks/0024-epic-_-development-workflow/0012-task-_-acceptance/media/0000/tests/manifest-preview.json": "3d15515e7fe477075ef9ff80781db33ab3c6fc731234cb7f3cf2d5436cf4eb8f",
+  ".cursor/tasks/0024-epic-_-development-workflow/0012-task-_-acceptance/media/0000/tests/manifest.json": "5aac4b49aa4014da457faf16ee542fa79992384ffd296f75b36c65c66c5af5a1",
+  ".cursor/tasks/0024-epic-_-development-workflow/0012-task-_-acceptance/media/0000/tests/preview-includes.md": "123cdfca402e0077bd4a6b252e2c95470db90051935f5a050a2bd5b11b9e36dc",
+  ".cursor/tasks/0024-epic-_-development-workflow/0012-task-_-acceptance/media/0000/tests/reviews/grok-0000-tests-01.md": "0c483c8acb134acfb857a3536fdebe519e89ded288c800173cbc5be12f347457",
+  ".cursor/tasks/0024-epic-_-development-workflow/0012-task-_-acceptance/media/0012/implementation/architecture-review/05c7fe806d6ee5bd/package.json": "20ee5965a598ddf5571841a24d1d0f4e5fe233799554a025517387ca31260940",
+  ".cursor/tasks/0024-epic-_-development-workflow/0012-task-_-acceptance/media/0012/implementation/architecture-review/05c7fe806d6ee5bd/prompt.md": "9cac6147144b237844d88602e08ca11522f4bcd12724afb224e4bff1b308ef37",
+  ".cursor/tasks/0024-epic-_-development-workflow/0012-task-_-acceptance/media/0012/implementation/architecture-review/14276485aaa1490e/package.json": "d63d052d371961893c48be4d10262e4f0a945c5595af3e14760a6c57c6a9fa85",
+  ".cursor/tasks/0024-epic-_-development-workflow/0012-task-_-acceptance/media/0012/implementation/architecture-review/14276485aaa1490e/prompt.md": "a5c1f57cd8d3e291546acaf89b949f544c3ddc49c4124c0e2fce71ebb78268cf",
+  ".cursor/tasks/0024-epic-_-development-workflow/0012-task-_-acceptance/media/0012/implementation/architecture-review/3e0a52705df8490d/package.json": "656625e30b1a160626893c4b87e1f04ea25f7948fccf2e6abde209354e15f7ee",
+  ".cursor/tasks/0024-epic-_-development-workflow/0012-task-_-acceptance/media/0012/implementation/architecture-review/3e0a52705df8490d/prompt.md": "e18a687a7e83d597c935448042bdff409266f4afb49cba24225b5efb6e9254b7",
+  ".cursor/tasks/0024-epic-_-development-workflow/0012-task-_-acceptance/media/queue/state.json": "cf17707b40277cd57b6141d72d131665cc24d6144cfa2ff93f226d4fe9586d16"
+}

@@ -599,17 +599,34 @@ def adapter_publish_config_snapshot_event(
     )
 
 
-def adapter_publish_event_then_partial_yaml(stand: W03Stand, *, request_id: str) -> None:
+def adapter_publish_event_then_partial_yaml(
+    stand: W03Stand, *, request_id: str, fault: str | None = None,
+) -> None:
+    original = stand.read_bytes(STAND_TASK_ROOT)
+    projection = {
+        "path": STAND_TASK_ROOT,
+        "text": original.decode("utf-8"),
+        "digest": raw_bytes_digest(original),
+    }
+    if fault == "digest":
+        projection["text"] += "\nСторонняя правка.\n"
+    elif fault == "path":
+        projection["path"] = STAND_STEP
+    elif fault not in (None, "missing"):
+        raise ValueError(fault)
+    result: dict[str, Any] = {"status": "accepted"}
+    if fault != "missing":
+        result["taskProjection"] = projection
     adapter_write_event(
         stand,
         seq=queue_seq(stand) + 1,
         request_id=request_id,
         kind="next",
         actor="orchestrator",
+        result=result,
     )
-    partial = yaml_stand_task(status="in-progress").replace(
-        "updated: 2026-12-24", "updated: 2026-12-25"
-    )
+    partial = original.decode("utf-8").replace("status: planned", "status: in-progress", 1)
+    partial = partial.replace("updated: 2026-12-24", "updated: 2026-12-25", 1)
     close = partial.index("---", 4)
     truncated = partial[:close] + "---\n"
     stand.write_text(STAND_TASK_ROOT, truncated)

@@ -1,0 +1,91 @@
+test_W18_02_approval (w18_authority_controls.WorkflowAuthorityControls) ... SUBTEST W18-02-approve-other-task
+SUBTEST W18-02-approve-matched
+SUBTEST W18-02-approve-not-draft
+test_W18_02_issued_review (w18_authority_controls.WorkflowAuthorityControls) ... SUBTEST W18-02-review-unregistered
+SUBTEST W18-02-review-task
+SUBTEST W18-02-review-phase
+SUBTEST W18-02-review-launch
+SUBTEST W18-02-review-reviewerId
+SUBTEST W18-02-review-executorId
+SUBTEST W18-02-review-criteria
+SUBTEST W18-02-review-cases
+SUBTEST W18-02-review-filesChecked
+SUBTEST W18-02-review-valid
+test_W18_02_owner_decision (w18_authority_controls.WorkflowAuthorityControls) ... SUBTEST W18-02-new-launch-text
+SUBTEST W18-02-new-launch-integer
+SUBTEST W18-02-new-launch-array
+test_W18_02_effects_architecture_inputs (w18_effect_controls.WorkflowEffectControls) ... SUBTEST W18-02-effects-version-implementation
+SUBTEST W18-02-effects-version-dependencies
+SUBTEST W18-02-effects-version-contract
+SUBTEST W18-02-effects-version-unrelated
+test_W18_02_effects_architecture_refusal (w18_effect_controls.WorkflowEffectControls) ... SUBTEST W18-02-effects-unchanged-after-rejection
+test_W18_02_effects_distinct_final (w18_effect_controls.WorkflowEffectControls) ... SUBTEST W18-02-effects-separate-final
+test_W18_02_effects_tree (w18_effect_controls.WorkflowEffectControls) ... SUBTEST W18-02-effects-tree
+SUBTEST W18-02-effects-changed-after-review
+test_W18_02_lifecycle_body (w18_lifecycle_controls.WorkflowLifecycleControls) ... SUBTEST W18-02-lifecycle-body
+test_W18_02_lifecycle_budget (w18_lifecycle_controls.WorkflowLifecycleControls) ... SUBTEST W18-02-lifecycle-budget
+test_W18_02_lifecycle_next (w18_lifecycle_controls.WorkflowLifecycleControls) ... SUBTEST W18-02-lifecycle-stale
+SUBTEST W18-02-lifecycle-replay
+test_W18_02_lifecycle_paths (w18_lifecycle_controls.WorkflowLifecycleControls) ... SUBTEST W18-02-lifecycle-paths
+test_W18_02_lifecycle_step (w18_lifecycle_controls.WorkflowLifecycleControls) ... SUBTEST W18-02-lifecycle-unregistered
+SUBTEST W18-02-lifecycle-foreign-step
+test_W18_02_run_assignment (w18_run_controls.WorkflowRunControls) ... SUBTEST W18-02-run-assignment
+SUBTEST W18-02-run-launch
+SUBTEST W18-02-run-revision
+SUBTEST W18-02-run-omit-task
+test_W18_02_run_paths (w18_run_controls.WorkflowRunControls) ... SUBTEST W18-02-run-prior-result
+SUBTEST W18-02-run-prior-events
+SUBTEST W18-02-run-plan
+SUBTEST W18-02-run-selection
+SUBTEST W18-02-run-same-file
+SUBTEST W18-02-run-outside
+test_W18_02_run_replay (w18_run_controls.WorkflowRunControls) ... SUBTEST W18-02-run-receipt
+SUBTEST W18-02-run-replay
+SUBTEST W18-02-run-mismatch
+test_W18_00_docker_and_meta (test_w18.WorkflowW18Tests) ... SUBTEST W18-meta-docker-w16-02
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/runpy.py", line 197, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/runpy.py", line 87, in _run_code
+    exec(code, run_globals)
+  File "/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/unittest/__main__.py", line 18, in <module>
+    main(module=None)
+  File "/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/unittest/main.py", line 101, in __init__
+    self.runTests()
+  File "/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/unittest/main.py", line 271, in runTests
+    self.result = testRunner.run(self.test)
+  File "/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/unittest/runner.py", line 176, in run
+    test(result)
+  File "/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+  File "/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/unittest/suite.py", line 122, in run
+    test(result)
+  File "/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+  File "/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/unittest/suite.py", line 122, in run
+    test(result)
+  File "/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+  File "/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/unittest/suite.py", line 122, in run
+    test(result)
+  File "/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/unittest/case.py", line 653, in __call__
+    return self.run(*args, **kwds)
+  File "/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/unittest/case.py", line 593, in run
+    self._callTestMethod(testMethod)
+  File "/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/unittest/case.py", line 550, in _callTestMethod
+    method()
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w18.py", line 86, in test_W18_00_docker_and_meta
+    res = run_docker_w16_02_safety(variant_id="W18-meta-docker-w16-02")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w18_support.py", line 1914, in run_docker_w16_02_safety
+    return run_bounded_unittest(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w12_support.py", line 319, in run_bounded_unittest
+    proc = subprocess.run(
+  File "/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/subprocess.py", line 507, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+  File "/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/subprocess.py", line 1134, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+  File "/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/subprocess.py", line 1981, in _communicate
+    ready = selector.select(timeout)
+  File "/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/selectors.py", line 416, in select
+    fd_event_list = self._selector.poll(timeout)
+KeyboardInterrupt

@@ -1,0 +1,302 @@
+{
+  "schema": 1,
+  "reviewer": null,
+  "active": {
+    "stage": "TESTS",
+    "launch": 2,
+    "completed": 0,
+    "last_review": 6,
+    "previous": null,
+    "action": "assign",
+    "executor": "composer-2.5",
+    "limit": 6,
+    "attempt": 1,
+    "review": 7,
+    "report": ".cursor/tasks/0024-epic-_-development-workflow/0018-task-_-workflow-final/media/0000/tests/reviews/grok-0000-tests-07.md",
+    "task": "0000-workflow-final.md"
+  },
+  "history": {
+    "0000-workflow-final.md:TESTS": [
+      {
+        "stage": "TESTS",
+        "launch": 1,
+        "completed": 0,
+        "last_review": 0,
+        "previous": null,
+        "action": "assign",
+        "executor": "composer-2.5",
+        "limit": 6,
+        "attempt": 1,
+        "review": 1,
+        "report": "grok-0000-tests-01.md",
+        "task": "0000-workflow-final.md",
+        "agent": "a62f5050-05a2-4b89-abae-bd996e44ab59",
+        "reviewer": "f43130a1-568f-44e6-a2e4-1c533fdb47c1",
+        "sha256": "ef4dbf60271732ffebce21f989aa97e88356c92347cab5c195928d120746ec58",
+        "verdict": "CHANGES_REQUIRED",
+        "issues": [
+          "T18-B1 Положительный W18-01-a для STANDARD и LIGHT недостижим; подмена admissions",
+          "T18-B2 W18-01-a-strict не требует целевой close; validate пропущен",
+          "T18-B3 W18-01-b готовит отказ записью состояния, без повтора с исправленным входом",
+          "T18-B4 W18-01-c не фиксирует обязательный эффект close",
+          "T18-B5 W18-02-a не воспроизводит W12-02",
+          "T18-B6 W18-02-b глотает close_ready и не проверяет допуск, stats и 18 операций",
+          "T18-B7 W18-02-c сравнивает два снимка без цикла и не видит запись в живую очередь",
+          "T18-B8 P(18)/P(12) пишут пакет 10.10 в живой корень 0024",
+          "T18-B9 W18-02-d/e не включают W15-03 d/e и close после нового запуска",
+          "T18-B10 Переутверждение W12 сохранило заглушку close и seed admissions",
+          "T18-B11 W18-03-a проверяет синтетический срез, не копию комплекта",
+          "T18-B12 Переутверждение ALL/BASE/P не выполнено; чувствительность подменена сравнением литералов",
+          "T18-B13 Preview из 56 файлов не покрывает входы включённых тестов; до Docker нет проверки W16-02",
+          "T18-B14 Доказательства RED и повтор не разделяют попытку назначения"
+        ],
+        "call": {
+          "path": ".cursor/tasks/0024-epic-_-development-workflow/0018-task-_-workflow-final/media/0000/tests/calls/grok-0000-tests-01.json",
+          "sha256": "c88fb012085d7cfbc0b44fb42e44fa0e26946eda7d3c02b8fa066524bb24bbd0"
+        }
+      },
+      {
+        "stage": "TESTS",
+        "launch": 1,
+        "completed": 1,
+        "last_review": 1,
+        "previous": "CHANGES_REQUIRED",
+        "action": "assign",
+        "executor": "composer-2.5",
+        "limit": 6,
+        "attempt": 2,
+        "review": 2,
+        "report": "grok-0000-tests-02.md",
+        "task": "0000-workflow-final.md",
+        "agent": "a62f5050-05a2-4b89-abae-bd996e44ab59",
+        "reviewer": "f43130a1-568f-44e6-a2e4-1c533fdb47c1",
+        "sha256": "3407ed2cbcbee559942b8f3afb9077de58b8268c95cc98860e2f723c79778203",
+        "verdict": "CHANGES_REQUIRED",
+        "issues": [
+          "T18-B1 Положительный W18-01-a для STANDARD и LIGHT принимает отказ; шаг 0200 не исполняется",
+          "T18-B2 После STRICT close не проверяется COMPLETED",
+          "T18-B3 W18-01-b не снимает один вход и не повторяет тот же стенд",
+          "T18-B5 W18-02-a не воспроизводит W12-02",
+          "T18-B6 18 операций и допуск architecture не наблюдаются по эффекту",
+          "T18-B7 W18-02-c не окружает действительный цикл; эталон 2dea0f6 не проверяется",
+          "T18-B8 Живой пакет 0012 остаётся; снимок по-прежнему пропускает media 0012",
+          "T18-B9 W18-02-d/e не дают рестарт, close и полный набор e",
+          "T18-B10 Переутверждение W12 сохранило seed admissions, порты и заглушку close",
+          "T18-B11 W18-03-a по-прежнему синтетический срез, не копия комплекта",
+          "T18-B12 Переутверждение P/BASE не подтверждено; P(12) exit 1 разрешён",
+          "T18-B13 Preview 97 файлов не покрывает исполняемые входы; W16-02 в последнем P(18) не дошёл",
+          "T18-B14 Доказательства попытки 2 не сходятся с логом и текущими байтами"
+        ],
+        "call": {
+          "path": ".cursor/tasks/0024-epic-_-development-workflow/0018-task-_-workflow-final/media/0000/tests/calls/grok-0000-tests-02.json",
+          "sha256": "db498078aa6acadd666e8ba2582a36a6bc479b99e69782c5be831ce61a819dfb"
+        }
+      },
+      {
+        "stage": "TESTS",
+        "launch": 1,
+        "completed": 2,
+        "last_review": 2,
+        "previous": "CHANGES_REQUIRED",
+        "action": "assign",
+        "executor": "composer-2.5",
+        "limit": 6,
+        "attempt": 3,
+        "review": 3,
+        "report": "grok-0000-tests-03.md",
+        "task": "0000-workflow-final.md",
+        "agent": "a62f5050-05a2-4b89-abae-bd996e44ab59",
+        "reviewer": "f43130a1-568f-44e6-a2e4-1c533fdb47c1",
+        "sha256": "37bbea8e6cbd8b3904dee063b33bcd360c9d6c38cd30a9efa7d1f27c0f372a69",
+        "verdict": "CHANGES_REQUIRED",
+        "issues": [
+          "T18-B2 Тест требует COMPLETED сразу после close; это не контракт 10.3/10.4",
+          "T18-B1 Положительный STANDARD не доходит до close; LIGHT обрывается на неверном COMPLETED",
+          "T18-B3 W18-01-b всё ещё не даёт однофакторный отказ и успешный повтор",
+          "T18-B5 W18-02-a не воспроизводит W12-02",
+          "T18-B6 18 операций не наблюдаются по эффекту в совокупности W18-01 и W18-02",
+          "T18-B8 Живой пакет 0012 остаётся; основной снимок пропускает media 0012",
+          "T18-B7 W18-02-c не завершает цикл наблюдателя",
+          "T18-B9 W18-02-d/e не дают рестарт, close и полный набор e",
+          "T18-B10 Переутверждение W12 сохранило seed admissions, порты и заглушку close",
+          "T18-B11 W18-03-a по-прежнему синтетический срез, не копия комплекта",
+          "T18-B12 Переутверждение P/BASE не подтверждено; preview теста не манифест",
+          "T18-B13 Исполнительский preview не совпадает с версией review 3; W16-02 в сохранённом логе не виден",
+          "T18-B14 Лог попытки 3 обрезан; полный перечень FAIL по ID не восстановить из файла"
+        ],
+        "call": {
+          "path": ".cursor/tasks/0024-epic-_-development-workflow/0018-task-_-workflow-final/media/0000/tests/calls/grok-0000-tests-03.json",
+          "sha256": "7fc9be24180009628def763028dcb237f42665b649726030737e593fed65c575"
+        }
+      },
+      {
+        "stage": "TESTS",
+        "launch": 1,
+        "completed": 3,
+        "last_review": 3,
+        "previous": "CHANGES_REQUIRED",
+        "action": "assign",
+        "executor": "grok",
+        "limit": 6,
+        "attempt": 4,
+        "review": 4,
+        "report": "grok-0000-tests-04.md",
+        "task": "0000-workflow-final.md",
+        "agent": "50ab0f23-3767-4f6e-98cf-da3ea1400be4",
+        "reviewer": "f43130a1-568f-44e6-a2e4-1c533fdb47c1",
+        "sha256": "255e51135f6bb537a229b9849ae766ada520641a5ecd3d0ee3a6cb1f95fc21f3",
+        "verdict": "CHANGES_REQUIRED",
+        "issues": [
+          "T18-B3 W18-01-b STRICT всё ещё снимает не один вход; LIGHT не фиксирует причину",
+          "T18-B5 W18-02-a не воспроизводит остановку W12-02",
+          "T18-B9 W18-02-e не включает возврат при оставшихся попытках TESTS",
+          "T18-B6 W18-02-b не повторяет рестарт W12-03; агрегат не видит успешный new-launch",
+          "T18-B10 Переутверждение W12 сохранило общий сценарий W12-02 и слабые различия вариантов",
+          "T18-B8 Живой пакет 0012 остаётся; тест принимает пропуск media 0012 продуктом",
+          "T18-B11 W18-03-a читает копию, но контроль GREEN другой попытки инвертирован",
+          "T18-B12 Переутверждение P(12) недействительно, пока W12-02 не воспроизведён; ALL-meta — наличие файлов"
+        ],
+        "call": {
+          "path": ".cursor/tasks/0024-epic-_-development-workflow/0018-task-_-workflow-final/media/0000/tests/calls/grok-0000-tests-04.json",
+          "sha256": "fbcdde755e89a3fb88e0be70c85c1f1fe9c5d139b76e261cc9ddf5cf44078c82"
+        }
+      },
+      {
+        "stage": "TESTS",
+        "launch": 1,
+        "completed": 4,
+        "last_review": 4,
+        "previous": "CHANGES_REQUIRED",
+        "action": "assign",
+        "executor": "grok",
+        "limit": 6,
+        "attempt": 5,
+        "review": 5,
+        "report": "grok-0000-tests-05.md",
+        "task": "0000-workflow-final.md",
+        "agent": "50ab0f23-3767-4f6e-98cf-da3ea1400be4",
+        "reviewer": "f43130a1-568f-44e6-a2e4-1c533fdb47c1",
+        "sha256": "5b92b01302b3b39a9e08cfed8dcd728141c50be9a27e697529cff85db9a95ace",
+        "verdict": "CHANGES_REQUIRED",
+        "issues": [
+          "T18-B13 Preview review 5 не покрывает входы ALL-состава и historical check-commit"
+        ],
+        "call": {
+          "path": ".cursor/tasks/0024-epic-_-development-workflow/0018-task-_-workflow-final/media/0000/tests/calls/grok-0000-tests-05.json",
+          "sha256": "3a85b52c8a4a927173be0272a5c93e7c239d49a70812c28cada37369a0d47065"
+        }
+      },
+      {
+        "stage": "TESTS",
+        "launch": 1,
+        "completed": 5,
+        "last_review": 5,
+        "previous": "CHANGES_REQUIRED",
+        "action": "assign",
+        "executor": "grok",
+        "limit": 6,
+        "attempt": 6,
+        "review": 6,
+        "report": "grok-0000-tests-06.md",
+        "task": "0000-workflow-final.md",
+        "agent": "50ab0f23-3767-4f6e-98cf-da3ea1400be4",
+        "reviewer": "f43130a1-568f-44e6-a2e4-1c533fdb47c1",
+        "sha256": "7b8c9de4e405992124a45d81cbd71ad54a2ae9a53b1417084dd3e5743d859a18",
+        "verdict": "PASS",
+        "issues": [],
+        "call": {
+          "path": ".cursor/tasks/0024-epic-_-development-workflow/0018-task-_-workflow-final/media/0000/tests/calls/grok-0000-tests-06.json",
+          "sha256": "adb165fd2db1eed69ceccd1317ec32729a01b9d85cb6969951538c91a7906dc5"
+        }
+      }
+    ],
+    "0000-workflow-final.md:IMPLEMENTATION": [
+      {
+        "stage": "IMPLEMENTATION",
+        "launch": 1,
+        "completed": 0,
+        "last_review": 0,
+        "previous": null,
+        "action": "assign",
+        "executor": "composer-2.5",
+        "limit": 6,
+        "attempt": 1,
+        "review": 1,
+        "report": "grok-0000-implementation-01.md",
+        "task": "0000-workflow-final.md",
+        "manifest": "a3ddd4f45f29327f3e4fed6093f6f0220241a5f1fbefb36f9d894981d0051014",
+        "agent": "b199da56-db87-4b5d-8ed2-65e0a9e8fea3",
+        "reviewer": "f43130a1-568f-44e6-a2e4-1c533fdb47c1",
+        "sha256": "fbf8d8233758f81c64aee215c361f852ef6d28a3462ad865c9fe20e6349f52d9",
+        "verdict": "CHANGES_REQUIRED",
+        "issues": [
+          "I18-T1 принятый W18-02-b требует выдачи зависимой A при занятом резерве B; вернуть на TESTS",
+          "I18-B1 вне области 0018 сняты активный резерв и tests_not_ready по произвольному прошлому APPROVED",
+          "I18-B2 close после сохранённого CHANGES_REQUIRED даёт review_not_complete; владелец 0008/0015",
+          "I18-B3 правки вне области 0018; дефекты 0015–0017 не возвращены владельцу как отдельные постановки",
+          "I18-B4 acceptance.py снял пропуск media 0012; полного GREEN 0200/0000 нет"
+        ],
+        "call": {
+          "path": ".cursor/tasks/0024-epic-_-development-workflow/0018-task-_-workflow-final/media/0000/implementation/calls/grok-0000-implementation-01.json",
+          "sha256": "469c93abfce80300bf7e9dcbdffd4454cc409c1dfa649344cd5c284a702e6a21"
+        }
+      }
+    ]
+  },
+  "closed": {},
+  "boundEvidence": true,
+  "agent_models": {
+    "a62f5050-05a2-4b89-abae-bd996e44ab59": "composer-2.5",
+    "50ab0f23-3767-4f6e-98cf-da3ea1400be4": "grok",
+    "b199da56-db87-4b5d-8ed2-65e0a9e8fea3": "composer-2.5"
+  },
+  "agents": [
+    "a62f5050-05a2-4b89-abae-bd996e44ab59",
+    "50ab0f23-3767-4f6e-98cf-da3ea1400be4",
+    "b199da56-db87-4b5d-8ed2-65e0a9e8fea3"
+  ],
+  "invalidated": {
+    "0000-workflow-final.md": "Владелец прямо разрешил второй цикл TESTS 0018 для исправления I18-T1, необходимые исправления за границами 0018, без обходов проверок, с независимым ревью и полным прогоном"
+  },
+  "launches": {
+    "0000-workflow-final.md:TESTS": [
+      {
+        "after_review": 6,
+        "reason": "Владелец прямо разрешил второй цикл TESTS 0018 для исправления I18-T1, необходимые исправления за границами 0018, без обходов проверок, с независимым ревью и полным прогоном",
+        "previous_report": ".cursor/tasks/0024-epic-_-development-workflow/0018-task-_-workflow-final/media/0000/tests/reviews/grok-0000-tests-06.md",
+        "previous_open_issues": [
+          "I18-T1 принятый W18-02-b требует выдачи зависимой A при занятом резерве B; вернуть на TESTS",
+          "I18-B1 вне области 0018 сняты активный резерв и tests_not_ready по произвольному прошлому APPROVED",
+          "I18-B2 close после сохранённого CHANGES_REQUIRED даёт review_not_complete; владелец 0008/0015",
+          "I18-B3 правки вне области 0018; дефекты 0015–0017 не возвращены владельцу как отдельные постановки",
+          "I18-B4 acceptance.py снял пропуск media 0012; полного GREEN 0200/0000 нет"
+        ],
+        "previous_route_issues": [],
+        "implementation_return": {
+          "review": 1,
+          "issue": "I18-T1",
+          "manifest": "a3ddd4f45f29327f3e4fed6093f6f0220241a5f1fbefb36f9d894981d0051014",
+          "report": ".cursor/tasks/0024-epic-_-development-workflow/0018-task-_-workflow-final/media/0000/implementation/reviews/grok-0000-implementation-01.md",
+          "sha256": "fbf8d8233758f81c64aee215c361f852ef6d28a3462ad865c9fe20e6349f52d9",
+          "issues": [
+            "I18-T1 принятый W18-02-b требует выдачи зависимой A при занятом резерве B; вернуть на TESTS",
+            "I18-B1 вне области 0018 сняты активный резерв и tests_not_ready по произвольному прошлому APPROVED",
+            "I18-B2 close после сохранённого CHANGES_REQUIRED даёт review_not_complete; владелец 0008/0015",
+            "I18-B3 правки вне области 0018; дефекты 0015–0017 не возвращены владельцу как отдельные постановки",
+            "I18-B4 acceptance.py снял пропуск media 0012; полного GREEN 0200/0000 нет"
+          ],
+          "owner_approved": true
+        }
+      }
+    ]
+  },
+  "previous_reviewers": [
+    {
+      "reviewer": "f43130a1-568f-44e6-a2e4-1c533fdb47c1",
+      "reason": "new-launch",
+      "task": "0000-workflow-final.md",
+      "stage": "TESTS",
+      "after_review": 6
+    }
+  ]
+}

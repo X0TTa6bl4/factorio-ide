@@ -183,6 +183,9 @@ def materialize_w90_execution_tree(stand: W15Stand) -> None:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(
                 f"// plan-timeout: {int(case['timeout'])}\n"
+                f"// plan-variant: {case['variant']}\n"
+                f"// plan-profile: {case['profile']}\n"
+                f"// plan-level: {case['level']}\n"
                 'import test from "node:test";\n'
                 'import { mkdirSync, writeFileSync } from "node:fs";\n'
                 'import path from "node:path";\n'
@@ -842,6 +845,13 @@ def plan_for_task_dir(task_dir: str, *, task_id: str) -> dict[str, Any]:
 
 
 class W15Stand(W05Stand):
+    def register(self, *, task, actor, payload, request_id):
+        response = super().register(task=task, actor=actor, payload=payload, request_id=request_id)
+        if response.get("status") == "OK" and payload.get("agentId") and payload.get("role"):
+            participants = self.__dict__.setdefault("_registered_roles", {})
+            participants[task, payload["role"]] = payload["agentId"]
+        return response
+
     def run_op(self, op: str, payload: dict[str, Any], **kwargs: Any) -> dict[str, Any]:
         if op != "test":
             return super().run_op(op, payload, **kwargs)
@@ -1058,6 +1068,27 @@ class W15Stand(W05Stand):
         return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
     def write_review_summary(self, rel: str, summary: dict[str, Any]) -> str:
+        # Для сквозного стенда заменяем шаблонные имена моделей из W08
+        # фактическими участниками успешных register данного задания.
+        summary = dict(summary)
+        task = str(summary.get("task") or "")
+        placeholders = load_fixture("review-summary-pass.json")
+        for role in ("executor", "reviewer"):
+            key = role + "Id"
+            registered = getattr(self, "_registered_roles", {}).get((task, role))
+            if registered and summary.get(key) == placeholders[key]:
+                summary[key] = registered
+        # Не заменяем пустые наборы и подменённые поля отрицательных контролей.
+        plans = list((self.root / STAND_EPIC_DIR).glob(f"{task}-*/plan.json"))
+        if len(plans) == 1:
+            plan = json.loads(plans[0].read_bytes())
+            if summary.get("filesChecked") == placeholders["filesChecked"]:
+                folder = plans[0].parent
+                checked = [plans[0], *folder.glob("[0-9][0-9][0-9][0-9]-*.md")]
+                summary["filesChecked"] = sorted(p.relative_to(self.root).as_posix() for p in checked)
+            for name in ("criteria", "cases"):
+                if summary.get(name) == placeholders[name]:
+                    summary[name] = [entry["id"] for entry in plan[name]]
         raw = json.dumps(summary, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
         self.write_text(rel, raw)
         return hashlib.sha256(raw.encode("utf-8")).hexdigest()

@@ -1,0 +1,38 @@
+{
+  "closeResponse": {
+    "acceptedStep": "0100",
+    "assignmentBefore": "A1",
+    "blockedAfter": {
+      "evidence": {
+        "chatId": "C1",
+        "code": "A1-unknown"
+      },
+      "reason": "external_call_unknown",
+      "task": "0022"
+    },
+    "contract": "10.3 resume: launch, externalIds и подтверждение вызова",
+    "registered": {
+      "agentId": "A1",
+      "chatId": "C1"
+    },
+    "resume": {
+      "action": "NONE",
+      "data": {},
+      "next": [],
+      "reason": "payload_unknown",
+      "schema": 1,
+      "seq": 0,
+      "status": "INVALID"
+    },
+    "stop": "before-submit",
+    "submitted": false
+  },
+  "gitHeadBeforeClose": "fcf7a5c5c4d76eb0dcc1b8e47a4f769ae4f27853",
+  "queueSeq": 7,
+  "schema": 1,
+  "task": "0022",
+  "taskRoot": ".cursor/tasks/9001-epic-_-workflow-stand/0022-task-_-lifecycle-standard/0000-sample.md",
+  "variantId": "W12-02-a-resume-block",
+  "workflow": "STANDARD",
+  "workflowPy": "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/workflow.py"
+}

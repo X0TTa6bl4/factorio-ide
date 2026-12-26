@@ -1,0 +1,58 @@
+{
+  "closeResponse": {
+    "activePackage": {
+      "action": "REVIEW_IMPLEMENTATION",
+      "assignment": "A14",
+      "attempt": 1,
+      "chatId": "G-rev",
+      "chatMode": "agent",
+      "configDigest": "b0ef1772eeec663c676196d1f36553d0e9b1fa6a71c3a00186431bbcf57e9ff0",
+      "launch": "L1",
+      "modelId": "grok",
+      "phase": "REVIEW_IMPLEMENTATION",
+      "promptPath": ".cursor/tasks/9001-epic-_-workflow-stand/0071-task/media/queue/prompts/A14.json",
+      "replay": false,
+      "resultPath": ".cursor/tasks/9001-epic-_-workflow-stand/0071-task/media/0200/implementation/results/A14.json",
+      "reviewIndex": 6,
+      "revision": "b0ef1772eeec663c676196d1f36553d0e9b1fa6a71c3a00186431bbcf57e9ff0",
+      "role": "reviewer",
+      "step": "0200",
+      "task": "0071",
+      "workflow": "STRICT",
+      "writeScope": ".cursor/tasks/9001-epic-_-workflow-stand/0071-task/"
+    },
+    "newLaunch": {
+      "action": "NONE",
+      "data": {},
+      "next": [
+        "register"
+      ],
+      "reason": "active_assignment",
+      "schema": 1,
+      "seq": 58,
+      "status": "BLOCKED"
+    },
+    "resume": {
+      "action": "NONE",
+      "data": {
+        "eventsApplied": 0,
+        "replay": true
+      },
+      "next": [],
+      "reason": "recovered",
+      "schema": 1,
+      "seq": 58,
+      "status": "OK"
+    },
+    "resumeAssignment": "A14",
+    "returnAssignment": null
+  },
+  "gitHeadBeforeClose": "feb8ed95087c455f3df8242dac37e5756ea7f90e",
+  "queueSeq": 58,
+  "schema": 1,
+  "task": "0071",
+  "taskRoot": ".cursor/tasks/9001-epic-_-workflow-stand/0071-task-_-lifecycle-strict/0000-sample.md",
+  "variantId": "W18-02-d-resume-restores-assignment",
+  "workflow": "STRICT",
+  "workflowPy": "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/workflow.py"
+}

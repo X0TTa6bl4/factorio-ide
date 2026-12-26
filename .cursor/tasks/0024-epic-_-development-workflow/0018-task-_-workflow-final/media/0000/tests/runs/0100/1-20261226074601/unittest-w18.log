@@ -1,0 +1,233 @@
+SUBTEST W18-meta-docker-w16-02
+SUBTEST W18-meta-historical
+SUBTEST W18-meta-all-composition
+SUBTEST W18-meta-ops-18
+SUBTEST W18-meta-docker-cleanup-source
+SUBTEST W18-01-a-strict
+SUBTEST W18-01-a-standard
+SUBTEST W18-01-a-light
+SUBTEST W18-01-b-strict-missing-tests-pass
+SUBTEST W18-01-b-standard-missing-final-green
+SUBTEST W18-01-b-light-missing-evidence
+SUBTEST W18-01-c-observer-close
+SUBTEST W18-01-sensitivity-e2e
+SUBTEST W18-01-sensitivity-e2e
+SUBTEST W18-01-sensitivity-resume
+SUBTEST W18-01-sensitivity-package
+SUBTEST W18-02-a-resume-fixup
+SUBTEST W18-02-b-free
+SUBTEST W18-02-b-busy
+SUBTEST W18-02-b-foreign-approved
+SUBTEST W18-02-c-live-queue
+SUBTEST W18-02-c-historical-0023
+SUBTEST W18-02-c-tamper-copy
+SUBTEST W18-02-e-no-owner
+SUBTEST W18-02-e-mid-tests-return
+SUBTEST W18-02-a-review-unresolved
+SUBTEST W18-02-a-review-mask
+SUBTEST W18-02-a-review-confirm
+SUBTEST W18-02-a-review-history
+SUBTEST W18-02-d-review-close
+SUBTEST W18-03-a-complete
+SUBTEST W18-03-a-missing-verify-log
+SUBTEST W18-03-a-missing-w14
+SUBTEST W18-03-a-lost-variant
+SUBTEST W18-03-a-bad-revision
+SUBTEST W18-03-a-wrong-summary
+SUBTEST W18-03-a-p12-only-final
+SUBTEST W18-03-a-bad-receipt
+SUBTEST W18-03-a-foreign-green
+SUBTEST W18-x-fake-close
+SUBTEST W18-x-fake-architecture
+SUBTEST W18-x-fake-journal-envelope
+SUBTEST W18-preview-manifest-note
+SUBTEST W18-reassert-bundles
+SUBTEST W18-meta-ops-aggregate
+
+--- stderr ---
+test_W18_00_docker_and_meta (test_w18.WorkflowW18Tests) ... ok
+test_W18_01 (test_w18.WorkflowW18Tests) ... ok
+test_W18_01_sensitivity (test_w18.WorkflowW18Tests) ... ok
+test_W18_02 (test_w18.WorkflowW18Tests) ... test_W18_02_review (test_w18.WorkflowW18Tests) ... test_W18_03 (test_w18.WorkflowW18Tests) ... ok
+test_W18_fake_ok_without_effect (test_w18.WorkflowW18Tests) ... ok
+test_W18_preview_inputs (test_w18.WorkflowW18Tests) ... ok
+test_W18_reassert_smoke (test_w18.WorkflowW18Tests) ... test_W18_z_ops_aggregate (test_w18.WorkflowW18Tests) ... 
+======================================================================
+FAIL: test_W18_02 (test_w18.WorkflowW18Tests) [W18-02-a-resume-fixup]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w18.py", line 208, in test_W18_02
+    def test_W18_02(self) -> None:
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w18_support.py", line 1852, in scenario_w12_02_cli_for_w18
+    _finalize_standard_light_close(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w18_support.py", line 633, in _finalize_standard_light_close
+    raise AssertionError(
+AssertionError: W18-02-a-fix-close: close STANDARD отказал ('review_not_complete'); воспроизведение .cursor/tasks/0024-epic-_-development-workflow/0018-task-_-workflow-final/media/0000/tests/defects/W18-02-a-fix-close.json
+
+======================================================================
+FAIL: test_W18_02 (test_w18.WorkflowW18Tests) [W18-02-b-free]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w18.py", line 218, in test_W18_02
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w18_support.py", line 1093, in run_w18_02_b_free_reserve
+    raise AssertionError(f"{variant_id}: повторный next должен быть WAIT: {repeated!r}")
+AssertionError: W18-02-b-free: повторный next должен быть WAIT: {'schema': 1, 'seq': 26, 'status': 'OK', 'action': 'EXECUTE', 'reason': 'reserved', 'data': {'assignment': 'A5', 'launch': 'L1', 'task': '0003', 'step': '0200', 'phase': 'IMPLEMENTATION', 'role': 'executor', 'modelId': 'composer-2.5', 'chatMode': 'agent', 'chatId': 'C-ex', 'attempt': 1, 'reviewIndex': 4, 'revision': 'b0ef1772eeec663c676196d1f36553d0e9b1fa6a71c3a00186431bbcf57e9ff0', 'writeScope': '.cursor/tasks/9001-epic-_-workflow-stand/0003-task/', 'promptPath': '.cursor/tasks/9001-epic-_-workflow-stand/0003-task/media/queue/prompts/A5.json', 'resultPath': '.cursor/tasks/9001-epic-_-workflow-stand/0003-task/media/0200/implementation/results/A5.json', 'action': 'EXECUTE', 'workflow': 'STRICT', 'configDigest': 'b0ef1772eeec663c676196d1f36553d0e9b1fa6a71c3a00186431bbcf57e9ff0', 'replay': False}, 'next': []}
+
+======================================================================
+FAIL: test_W18_02 (test_w18.WorkflowW18Tests) [W18-02-b-busy]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w18.py", line 223, in test_W18_02
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w18_support.py", line 1160, in run_w18_02_b_busy_reserve
+    raise AssertionError(
+AssertionError: W18-02-b-busy: RED продукта — A открыта при активной B (.cursor/tasks/0024-epic-_-development-workflow/0018-task-_-workflow-final/media/0000/tests/defects/W18-02-b-busy-busy-bypass.json)
+
+======================================================================
+FAIL: test_W18_02 (test_w18.WorkflowW18Tests) [W18-02-b-foreign-approved]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w18.py", line 228, in test_W18_02
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w18_support.py", line 1224, in run_w18_02_b_foreign_approved_gate
+    raise AssertionError(
+AssertionError: W18-02-b-foreign: RED — чужой APPROVED открыл A без допуска (.cursor/tasks/0024-epic-_-development-workflow/0018-task-_-workflow-final/media/0000/tests/defects/W18-02-b-foreign-foreign-approved-bypass.json)
+
+======================================================================
+FAIL: test_W18_02_review (test_w18.WorkflowW18Tests) [W18-02-a-review-confirm]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w18.py", line 255, in test_W18_02_review
+    run_w18_02_a_review_unresolved(variant_id="W18-02-a-review-unresolved")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w18_support.py", line 1475, in run_w18_02_a_review_confirm_close
+    raise AssertionError(
+AssertionError: W18-02-a-review-confirm: RED I18-B2 — close после подтверждённого PASS отклонён (.cursor/tasks/0024-epic-_-development-workflow/0018-task-_-workflow-final/media/0000/tests/defects/W18-02-a-review-confirm-fix-close.json)
+
+======================================================================
+FAIL: test_W18_02_review (test_w18.WorkflowW18Tests) [W18-02-d-review-close]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w18.py", line 259, in test_W18_02_review
+    run_w18_02_a_review_confirm_close(variant_id="W18-02-a-review-confirm")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w18_support.py", line 2594, in run_w18_02_d_return_new_launch_close
+    close_payload_for_task(stand, task, evidence),
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w18_support.py", line 2307, in _w18_cli_ok
+AssertionError: W18-02-d-review-close-close: close не OK: {'schema': 1, 'seq': 75, 'status': 'BLOCKED', 'action': 'NONE', 'reason': 'review_not_complete', 'data': {}, 'next': []}
+
+======================================================================
+FAIL: test_W18_reassert_smoke (test_w18.WorkflowW18Tests) [W18-reassert-bundles]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w18.py", line 108, in test_W18_reassert_smoke
+    with self.case("W18-reassert-bundles"):
+AssertionError: 1 != 0 : P15: SUBTEST W15-01-a-9001-strict
+SUBTEST W15-01-a-9001-standard
+SUBTEST W15-01-a-9001-light
+SUBTEST W15-01-a-9002-strict
+SUBTEST W15-01-a-deny-role
+SUBTEST W15-01-a-deny-revision
+SUBTEST W15-01-a-deny-etalon
+SUBTEST W15-01-b
+SUBTEST W15-01-b-wait
+SUBTEST W15-01-b-model-unavailable
+SUBTEST W15-01-b-seq-stale
+SUBTEST W15-01-c
+SUBTEST W15-01-c-mut-assignment
+SUBTEST W15-01-c-mut-role
+SUBTEST W15-01-c-mut-modelId
+SUBTEST W15-01-c-mut-agentId
+SUBTEST W15-01-c-mut-reviewPass
+SUBTEST W15-01-c-mut-verdict
+SUBTEST W15-01-c-replay-id
+SUBTEST W15-01-c-mismatch-id
+SUBTEST W15-01-c-foreign-agent
+SUBTEST W15-02-a-review-cli
+SUBTEST W15-02-a-strict-review
+SUBTEST W15-02-a-standard-review
+SUBTEST W15-02-a-light-review
+SUBTEST W15-02-a-review-implementation
+SUBTEST W15-02-a-close-before-pass
+SUBTEST W15-02-a-deny-self-id
+SUBTEST W15-02-a-deny-revision
+SUBTEST W15-02-a-deny-summary
+SUBTEST W15-02-b-cli-review-budget
+SUBTEST W15-02-b-3plus3
+SUBTEST W15-02-b-2plus3
+SUBTEST W15-02-b-eight-missed
+SUBTEST W15-02-b-infra-repeat
+SUBTEST W15-02-b-repair-no-spend
+SUBTEST W15-02-b-one-id-no-early
+SUBTEST W15-02-b-strict-independent
+SUBTEST W15-02-c-return
+SUBTEST W15-02-c-block
+SUBTEST W15-02-c-unauthorized
+SUBTEST W15-02-d-standard-lifecycle
+SUBTEST W15-02-d-standard-plain
+SUBTEST W15-02-d-standard-custom
+SUBTEST W15-02-d-standard-slug-observed
+SUBTEST W15-02-d-light-lifecycle
+SUBTEST W15-02-d-light-plain
+SUBTEST W15-02-d-light-custom
+SUBTEST W15-02-d-light-slug-observed
+SUBTEST W15-02-d-strict-lifecycle
+SUBTEST W15-02-d-strict-plain
+SUBTEST W15-02-d-lifecycle-no-evidence
+SUBTEST W15-02-d-sensitivity-slug
+SUBTEST W15-03-a-crash-before-projection
+SUBTEST W15-03-a-crash-after-register
+SUBTEST W15-03-b-confirm
+SUBTEST W15-03-b-empty
+SUBTEST W15-03-b-foreign-id
+SUBTEST W15-03-b-bad-digest
+SUBTEST W15-03-b-unconfirmed
+SUBTEST W15-03-c-no-owner
+SUBTEST W15-03-c-wrong-previous
+SUBTEST W15-03-c-before-complete
+SUBTEST W15-03-c-new-launch
+SUBTEST W15-03-d-return-new-launch
+SUBTEST W15-03-e-no-owner
+SUBTEST W15-03-e-wrong-launch
+SUBTEST W15-03-e-bad-finding
+SUBTEST W15-03-e-bad-revision
+SUBTEST W15-03-e-active-assignment
+SUBTEST W15-03-e-mid-tests-return
+SUBTEST W15-x-fake-approve-ok
+SUBTEST W15-x-fake-register-ok
+SUBTEST W15-x-fake-review-ok
+
+test_W15_01 (test_w15.WorkflowW15Tests) ... ok
+test_W15_01_sensitivity (test_w15.WorkflowW15Tests) ... ok
+test_W15_02 (test_w15.WorkflowW15Tests) ... ok
+test_W15_02_sensitivity (test_w15.WorkflowW15Tests) ... ok
+test_W15_03 (test_w15.WorkflowW15Tests) ... test_W15_03_sensitivity (test_w15.WorkflowW15Tests) ... ok
+test_W15_fake_ok_without_effect (test_w15.WorkflowW15Tests) ... ok
+
+======================================================================
+FAIL: test_W15_03 (test_w15.WorkflowW15Tests) [W15-03-d-return-new-launch]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w15.py", line 1833, in test_W15_03
+    self.assertEqual(resumed.get("status"), "OK", msg=resumed)
+AssertionError: 'INVALID' != 'OK'
+- INVALID
++ OK
+ : {'schema': 1, 'seq': 68, 'status': 'INVALID', 'action': 'NONE', 'reason': 'launch_mismatch', 'data': {}, 'next': ['resume']}
+
+----------------------------------------------------------------------
+Ran 7 tests in 232.935s
+
+FAILED (failures=1)
+
+
+======================================================================
+FAIL: test_W18_z_ops_aggregate (test_w18.WorkflowW18Tests) [W18-meta-ops-aggregate]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w18.py", line 357, in test_W18_z_ops_aggregate
+    self.assertNotIn(forbidden, p)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w18_support.py", line 199, in record_cli_op_for_missing_ops
+    raise AssertionError(f"{variant_id}: операции без эффекта CLI: {missing!r}")
+AssertionError: W18-meta-ops-fill: операции без эффекта CLI: ['stats']
+
+----------------------------------------------------------------------
+Ran 10 tests in 839.912s
+
+FAILED (failures=8)

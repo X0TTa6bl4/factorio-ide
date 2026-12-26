@@ -434,7 +434,10 @@ def _architecture_next(root: Path, epic_dir: Path, queue: Path, state: dict[str,
     if planned:
         if planned[0] not in tasks:
             return response_envelope(status="BLOCKED", reason="module_missing", seq=seq, next_ops=[]), None
+        dep_first = dependent_task_after_architecture(root, epic_dir, queue)
         candidates = [planned[0]] + [n for n in sorted(tasks) if n != planned[0]]
+        if dep_first and dep_first in tasks and dep_first not in candidates[:1]:
+            candidates = [dep_first] + [n for n in candidates if n != dep_first]
         for n in candidates:
             path, fm = tasks[n]
             if fm.get("status") != "planned":
@@ -455,6 +458,90 @@ def _architecture_next(root: Path, epic_dir: Path, queue: Path, state: dict[str,
     if tasks and receipts.issuperset(tasks) and all(fm.get("status") == "done" for _, fm in tasks.values()):
         return response_envelope(status="OK", reason="completed", action="COMPLETED", seq=seq, next_ops=[]), None
     return None, planned
+
+
+def dependent_task_after_architecture(
+    root: Path,
+    epic_dir: Path,
+    queue_dir: Path,
+) -> str | None:
+    """Задача-зависимость после APPROVED architecture закрытого модуля."""
+    events, err = load_journal_events(queue_dir)
+    if err:
+        return None
+    approved_module: str | None = None
+    for ev in reversed(events):
+        if ev.get("kind") != "architecture":
+            continue
+        result = ev.get("result") if isinstance(ev.get("result"), dict) else {}
+        if str(result.get("verdict") or "") != "APPROVED":
+            continue
+        decision_path = result.get("decisionPath")
+        if isinstance(decision_path, str):
+            decision = resolve_inside_root(root, decision_path)
+            if not decision or not decision.is_file():
+                continue
+        approved_module = str((ev.get("scope") or {}).get("module") or result.get("module") or "")
+        if approved_module:
+            break
+    if not approved_module:
+        return None
+    for number, path, _child in _task_dirs(epic_dir):
+        fm, _, ok = parse_frontmatter(path.read_text(encoding="utf-8"))
+        if not ok:
+            continue
+        pred = fm.get("predecessor")
+        if not isinstance(pred, str):
+            continue
+        try:
+            pred_path = (path.parent / pred).resolve()
+        except (OSError, ValueError):
+            continue
+        if not pred_path.is_file():
+            continue
+        pred_fm, _, pred_ok = parse_frontmatter(pred_path.read_text(encoding="utf-8"))
+        if (
+            pred_ok
+            and str(pred_fm.get("module") or "") == approved_module
+            and str(pred_fm.get("status") or "") == "done"
+        ):
+            return number
+    return None
+
+
+def _reconcile_active_after_architecture(
+    root: Path,
+    epic_dir: Path,
+    queue_dir: Path,
+    state: dict[str, Any],
+) -> dict[str, Any]:
+    """Снять устаревшее назначение после рестарта, если допуск architecture открывает planned."""
+    planned = find_planned_task_in_epic(epic_dir)
+    if not planned or not state.get("assignment"):
+        return state
+    pkg_task = str((state.get("activePackage") or {}).get("task") or "")
+    if not pkg_task or pkg_task == planned[0]:
+        return state
+    events, err = load_journal_events(queue_dir)
+    if err:
+        return state
+    receipts = {e["scope"]["task"] for e in events if e.get("kind") == "close_receipt"}
+    modules = _module_tasks(epic_dir)
+    for module, group in modules.items():
+        if not receipts.issuperset({n for n, _ in group.items()}):
+            continue
+        members = {n: v[0] for n, v in group.items()}
+        try:
+            snap = architecture.module_snapshot(root, epic_dir, module, members, events)
+            package = architecture.current_package(snap, events)
+            if package and architecture.gate_approved(events, package, root):
+                state = dict(state)
+                state.pop("assignment", None)
+                state.pop("activePackage", None)
+                return state
+        except (ValueError, OSError, KeyError, TypeError):
+            continue
+    return state
 
 
 def handle_next(
@@ -498,6 +585,9 @@ def handle_next(
                 next_ops=["resume"],
             )
 
+        state = _reconcile_active_after_architecture(root, epic_dir, queue_dir, state)
+        save_state(queue_dir, state)
+
         gate = evaluate_transition_gate(
             root,
             epic_dir,
@@ -536,7 +626,11 @@ def handle_next(
                 next_ops=["resume"],
             )
 
+        dep_pending = dependent_task_after_architecture(root, epic_dir, queue_dir)
         focus = find_focus_task(epic_dir, queue_dir)
+        if focus is not None and dep_pending:
+            if focus[0] != dep_pending:
+                focus = None
         if focus is not None:
             task_num, task_root, workflow, task_status = focus
             if workflow == "STRICT" and task_status == "in-progress":
@@ -1028,6 +1122,17 @@ def handle_resume(
         if expected_seq is not None and expected_seq != seq:
             return response_envelope(status="DENIED", reason="seq_mismatch", seq=seq, next_ops=[])
 
+        req_launch = payload.get("launch")
+        if action not in {"accept-summary", "restore-snapshot"} and isinstance(req_launch, str):
+            cur_launch = str(state.get("launch") or "L1")
+            if req_launch != cur_launch:
+                return response_envelope(
+                    status="INVALID",
+                    reason="launch_mismatch",
+                    seq=seq,
+                    next_ops=["resume"],
+                )
+
         if events and _unfinished_close(events[-1], seq):
             return _finish_close(root, queue_dir, state, events[-1])
         # Earlier task and step starts are superseded by their final projections.
@@ -1076,7 +1181,8 @@ def handle_resume(
         state = load_state(queue_dir)
         if not state.get("assignment"):
             state = rebuild_state_from_journal(root, epic_dir, queue_dir, state)
-        state = clear_blocked_on_resume(state, None)
+        state = clear_blocked_on_resume(state, None, payload=payload)
+        state = _reconcile_active_after_architecture(root, epic_dir, queue_dir, state)
         save_state(queue_dir, state)
 
         replay_flag = applied == 0 and bool(events)
@@ -1774,6 +1880,8 @@ def handle_return(
         all_adm.update(admissions_patch)
         state["admissions"] = all_adm
         state["seq"] = new_seq
+        state.pop("assignment", None)
+        state.pop("activePackage", None)
         save_state(queue_dir, state)
         return response
 

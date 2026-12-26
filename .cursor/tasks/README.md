@@ -11,6 +11,6 @@
 
 ## Текущие эпики и задачи
 
-- [0024. Автоматизация разработки](./0024-epic-_-development-workflow/0000-development-workflow.md) — in-progress. WF-01 закрыт (0001, 0013, 0014); в работе 0002–0012.
+- [0024. Автоматизация разработки](./0024-epic-_-development-workflow/0000-development-workflow.md) — in-progress. После аудита запланированы [0015–0018](./0024-epic-_-development-workflow/0000-development-workflow.md#исправления-после-аудита). Переключение на новый CLI ожидает допуска 10.10.
 
 История 0001–0023 сохранена в Git на 2dea0f6. Последний выданный номер — 0024.

@@ -1,0 +1,70 @@
+test_W18_01 (test_w18.WorkflowW18Tests) ... SUBTEST W18-01-a-strict
+SUBTEST W18-01-a-standard
+SUBTEST W18-01-a-light
+SUBTEST W18-01-b-strict-missing-tests-pass
+SUBTEST W18-01-b-standard-missing-final-green
+SUBTEST W18-01-b-light-missing-evidence
+SUBTEST W18-01-c-observer-close
+ok
+test_W18_01_sensitivity (test_w18.WorkflowW18Tests) ... SUBTEST W18-01-sensitivity-e2e
+SUBTEST W18-01-sensitivity-e2e
+SUBTEST W18-01-sensitivity-resume
+SUBTEST W18-01-sensitivity-package
+ok
+test_W18_02 (test_w18.WorkflowW18Tests) ... SUBTEST W18-02-a-resume-fixup
+SUBTEST W18-02-b-architecture-gate
+SUBTEST W18-02-c-live-queue
+SUBTEST W18-02-c-historical-0023
+SUBTEST W18-02-c-tamper-copy
+SUBTEST W18-02-d-return-new-launch
+SUBTEST W18-02-e-no-owner
+SUBTEST W18-02-e-mid-tests-return
+
+======================================================================
+FAIL: test_W18_02 (test_w18.WorkflowW18Tests) [W18-02-a-resume-fixup]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w18.py", line 201, in test_W18_02
+    out = scenario_w12_02_cli_for_w18(stand, variant_id="W18-02-a", stop="before-submit")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w18_support.py", line 1299, in scenario_w12_02_cli_for_w18
+    raise AssertionError(f"{variant_id}: после resume и submit ожидался REVIEW_COMBINED: {rn!r}")
+AssertionError: W18-02-a: после resume и submit ожидался REVIEW_COMBINED: {'schema': 1, 'seq': 10, 'status': 'BLOCKED', 'action': 'NONE', 'reason': 'infra_repeat', 'data': {}, 'next': []}
+
+======================================================================
+FAIL: test_W18_02 (test_w18.WorkflowW18Tests) [W18-02-b-architecture-gate]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w18.py", line 211, in test_W18_02
+    run_w18_02_b_architecture_gate(stand, variant_id="W18-02-b")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w18_support.py", line 1076, in run_w18_02_b_architecture_gate
+    raise AssertionError(
+AssertionError: W18-02-b: зависимость не открыта после рестарта: {'schema': 1, 'seq': 25, 'status': 'BLOCKED', 'action': 'NONE', 'reason': 'tests_not_ready', 'data': {'action': 'EXECUTE_TESTS', 'phase': 'TESTS'}, 'next': []} vs '0003'
+
+======================================================================
+FAIL: test_W18_02 (test_w18.WorkflowW18Tests) [W18-02-c-live-queue]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w18.py", line 214, in test_W18_02
+    run_live_queue_observer_cycle(variant_id="W18-02-c")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w18_support.py", line 1024, in run_live_queue_observer_cycle
+    assert_acceptance_snapshot_sees_0012_media(variant_id=f"{variant_id}-live-0012")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w18_support.py", line 976, in assert_acceptance_snapshot_sees_0012_media
+    raise AssertionError(
+AssertionError: W18-02-c-live-0012: снимок приёмки пропускает media 0012: ['.cursor/tasks/0024-epic-_-development-workflow/0012-task-_-acceptance/media/queue/state.json']
+
+======================================================================
+FAIL: test_W18_02 (test_w18.WorkflowW18Tests) [W18-02-d-return-new-launch]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w18.py", line 228, in test_W18_02
+    run_w18_02_d_return_new_launch_close(variant_id="W18-02-d")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w18_support.py", line 2158, in run_w18_02_d_return_new_launch_close
+    _w18_cli_ok(stand, close, variant_id=f"{variant_id}-close", op="close")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w18_support.py", line 1871, in _w18_cli_ok
+    raise AssertionError(f"{variant_id}: {op} не OK: {resp!r}")
+AssertionError: W18-02-d-close: close не OK: {'schema': 1, 'seq': 75, 'status': 'BLOCKED', 'action': 'NONE', 'reason': 'review_not_complete', 'data': {}, 'next': []}
+
+----------------------------------------------------------------------
+Ran 3 tests in 162.885s
+
+FAILED (failures=4)

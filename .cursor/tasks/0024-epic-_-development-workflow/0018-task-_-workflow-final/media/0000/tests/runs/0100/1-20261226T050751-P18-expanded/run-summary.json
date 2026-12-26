@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "stage": "TESTS",
+  "launch": 2,
+  "assignmentAttempt": 1,
+  "review": 7,
+  "runId": "20261226T050751-P18-expanded",
+  "command": [
+    "/Users/maksimbazlov/.pyenv/versions/3.9.2/bin/python3",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    ".cursor/scripts/tests",
+    "-p",
+    "test_w18.py",
+    "-v"
+  ],
+  "profile": "P18-expanded",
+  "runBy": "Codex",
+  "head": "25588985116f8ea869704bc8ac5457e4afbb0a9f",
+  "exitCode": -2,
+  "durationSeconds": 94.49,
+  "limitSeconds": 3600,
+  "log": "P18-expanded.log",
+  "logSha256": "2753000e937aee685aed62afde084b53a183d1c75ec683aa59094639af674dab",
+  "changedInputs": [],
+  "live0012MediaUnchanged": true,
+  "dockerEmptyAfter": true
+}

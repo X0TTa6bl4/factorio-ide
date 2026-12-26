@@ -20,10 +20,6 @@ _LIVE_SKIP_SUFFIXES = (
     "/media/queue/events/",
 )
 
-_LIVE_SKIP_PARTS = (
-    "/0012-task-_-acceptance/media/",
-)
-
 
 def digest_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
@@ -44,9 +40,8 @@ def classify_red_outcome(exc: BaseException) -> str:
 
 def _should_skip_live_path(rel: str) -> bool:
     norm = rel.replace("\\", "/")
-    for part in _LIVE_SKIP_PARTS:
-        if part in norm:
-            return True
+    if "/0012-task-_-acceptance/media/" in norm:
+        return False
     for suf in _LIVE_SKIP_SUFFIXES:
         if suf.endswith("/"):
             if suf in norm:
@@ -57,7 +52,7 @@ def _should_skip_live_path(rel: str) -> bool:
 
 
 def snapshot_live_queue(root: Path, *, epic_slug: str = EPIC_0024_SLUG) -> dict[str, str]:
-    """SHA-256 байтов материалов эпика 0024 без потоковых логов и стенда 0012."""
+    """SHA-256 байтов материалов эпика 0024 без потоковых логов очереди."""
     epic = root / ".cursor" / "tasks" / epic_slug
     if not epic.is_dir():
         raise ValueError("epic_missing")

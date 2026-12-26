@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "command": "python3 -B -m unittest discover -s .cursor/scripts/tests -p test_w18.py -v",
+  "limitSeconds": 3600,
+  "durationSeconds": 781.25,
+  "exitCode": 1,
+  "stage": "TESTS",
+  "profile": "P(18)",
+  "assignmentAttempt": 5,
+  "runId": "20261226044429",
+  "live0012MediaUnchanged": true,
+  "live0012Added": [],
+  "live0012Removed": [],
+  "live0012Changed": []
+}

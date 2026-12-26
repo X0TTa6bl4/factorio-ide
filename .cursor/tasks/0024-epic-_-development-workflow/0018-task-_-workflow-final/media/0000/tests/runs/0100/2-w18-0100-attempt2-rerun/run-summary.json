@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "command": "python3 -B -m unittest discover -s .cursor/scripts/tests -p test_w18.py -v",
+  "limitSeconds": 3600,
+  "durationSeconds": 534.842,
+  "exitCode": 1,
+  "stage": "TESTS",
+  "profile": "P(18)",
+  "assignmentAttempt": 2,
+  "runId": "2-w18-0100-attempt2-rerun"
+}

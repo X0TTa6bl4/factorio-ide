@@ -1,0 +1,47 @@
+test_W18_02 (test_w18.WorkflowW18Tests) ... SUBTEST W18-02-a-resume-fixup
+SUBTEST W18-02-b-architecture-gate
+SUBTEST W18-02-c-live-queue
+SUBTEST W18-02-c-historical-0023
+SUBTEST W18-02-c-tamper-copy
+SUBTEST W18-02-d-return-new-launch
+SUBTEST W18-02-e-no-owner
+SUBTEST W18-02-e-mid-tests-return
+
+======================================================================
+FAIL: test_W18_02 (test_w18.WorkflowW18Tests) [W18-02-a-resume-fixup]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w18.py", line 201, in test_W18_02
+    out = scenario_w12_02_cli_for_w18(stand, variant_id="W18-02-a", stop="before-submit")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w18_support.py", line 1416, in scenario_w12_02_cli_for_w18
+    _finalize_standard_light_close(
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w18_support.py", line 626, in _finalize_standard_light_close
+    raise AssertionError(
+AssertionError: W18-02-a-fix-close: close STANDARD отказал ('review_not_complete'); воспроизведение .cursor/tasks/0024-epic-_-development-workflow/0018-task-_-workflow-final/media/0000/tests/defects/W18-02-a-fix-close.json
+
+======================================================================
+FAIL: test_W18_02 (test_w18.WorkflowW18Tests) [W18-02-b-architecture-gate]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w18.py", line 211, in test_W18_02
+    run_w18_02_b_architecture_gate(stand, variant_id="W18-02-b")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w18_support.py", line 1076, in run_w18_02_b_architecture_gate
+    raise AssertionError(
+AssertionError: W18-02-b: зависимость не открыта после рестарта: {'schema': 1, 'seq': 25, 'status': 'BLOCKED', 'action': 'NONE', 'reason': 'tests_not_ready', 'data': {'action': 'EXECUTE_TESTS', 'phase': 'TESTS'}, 'next': []} vs '0003'
+
+======================================================================
+FAIL: test_W18_02 (test_w18.WorkflowW18Tests) [W18-02-d-return-new-launch]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w18.py", line 228, in test_W18_02
+    run_w18_02_d_return_new_launch_close(variant_id="W18-02-d")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w18_support.py", line 2158, in run_w18_02_d_return_new_launch_close
+    _w18_cli_ok(stand, close, variant_id=f"{variant_id}-close", op="close")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w18_support.py", line 1871, in _w18_cli_ok
+    raise AssertionError(f"{variant_id}: {op} не OK: {resp!r}")
+AssertionError: W18-02-d-close: close не OK: {'schema': 1, 'seq': 75, 'status': 'BLOCKED', 'action': 'NONE', 'reason': 'review_not_complete', 'data': {}, 'next': []}
+
+----------------------------------------------------------------------
+Ran 1 test in 131.012s
+
+FAILED (failures=3)

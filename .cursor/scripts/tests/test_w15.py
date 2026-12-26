@@ -1828,7 +1828,18 @@ class WorkflowW15Tests(unittest.TestCase):
             self.assertGreaterEqual(int(impl2_data.get("attempt") or 0), 2)
             self.assertGreater(int(impl2_data.get("attempt") or 0), ctx["first_attempt"])
             v1 = snapshot_paths(stand, path)
-            resumed = stand.resume_queue(request_id="W15-03-d-resume")
+            self.assertEqual(impl2_data.get("launch"), "L2", msg=impl2)
+            stale = stand.resume_queue(request_id="W15-03-d-stale-resume")
+            self._cli(stand, stale, variant_id="W15-03-d-stale-resume", op="resume")
+            self.assertEqual((stale["status"], stale["reason"]), ("INVALID", "launch_mismatch"))
+            self.assertEqual(snapshot_paths(stand, path), v1)
+            resumed = stand.run_op(
+                "resume",
+                {"launch": impl2_data["launch"], "action": "recover"},
+                actor="orchestrator",
+                request_id="W15-03-d-resume",
+                expected_seq=queue_seq(stand),
+            )
             self._cli(stand, resumed, variant_id="W15-03-d-resume", op="resume")
             self.assertEqual(resumed.get("status"), "OK", msg=resumed)
             self.assertEqual(snapshot_paths(stand, path), v1)

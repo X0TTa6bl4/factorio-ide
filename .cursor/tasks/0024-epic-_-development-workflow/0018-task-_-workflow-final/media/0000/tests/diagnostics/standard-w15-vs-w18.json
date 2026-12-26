@@ -1,0 +1,665 @@
+{
+  "w15_standard": {
+    "route": "w15-0100-submit",
+    "workflow": "STANDARD",
+    "prep": {
+      "validate": {
+        "status": "OK",
+        "action": "NONE",
+        "reason": "valid",
+        "phase": null,
+        "step": null,
+        "role": null,
+        "replay": null,
+        "task": null
+      },
+      "approve": {
+        "status": "OK",
+        "action": "NONE",
+        "reason": "accepted",
+        "phase": null,
+        "step": null,
+        "role": null,
+        "replay": false,
+        "task": null
+      },
+      "next": {
+        "status": "OK",
+        "action": "EXECUTE",
+        "reason": "reserved",
+        "phase": "TESTS",
+        "step": "0100",
+        "role": "executor",
+        "replay": false,
+        "task": "0081"
+      }
+    },
+    "start": {
+      "status": "OK",
+      "action": "NONE",
+      "reason": "accepted",
+      "phase": null,
+      "step": null,
+      "role": null,
+      "replay": false,
+      "task": null
+    },
+    "complete": {
+      "status": "OK",
+      "action": "NONE",
+      "reason": "accepted",
+      "phase": null,
+      "step": null,
+      "role": null,
+      "replay": false,
+      "task": null
+    },
+    "submit": {
+      "status": "OK",
+      "action": "NONE",
+      "reason": "submitted",
+      "phase": null,
+      "step": null,
+      "role": null,
+      "replay": false,
+      "task": null
+    },
+    "nextAfterSubmit": {
+      "schema": 1,
+      "seq": 7,
+      "status": "OK",
+      "action": "REVIEW_COMBINED",
+      "reason": "reserved",
+      "data": {
+        "assignment": "A2",
+        "launch": "L1",
+        "task": "0081",
+        "step": "0100",
+        "phase": "REVIEW_COMBINED",
+        "role": "reviewer",
+        "modelId": "grok",
+        "chatMode": "agent",
+        "chatId": null,
+        "attempt": 1,
+        "reviewIndex": 1,
+        "revision": "b0ef1772eeec663c676196d1f36553d0e9b1fa6a71c3a00186431bbcf57e9ff0",
+        "writeScope": ".cursor/tasks/9001-epic-_-workflow-stand/0081-task/",
+        "promptPath": ".cursor/tasks/9001-epic-_-workflow-stand/0081-task/media/queue/prompts/A2.json",
+        "resultPath": ".cursor/tasks/9001-epic-_-workflow-stand/0081-task/media/0100/implementation/results/A2.json",
+        "action": "REVIEW_COMBINED",
+        "workflow": "STANDARD",
+        "configDigest": "b0ef1772eeec663c676196d1f36553d0e9b1fa6a71c3a00186431bbcf57e9ff0",
+        "replay": false
+      },
+      "next": []
+    },
+    "admissions": {
+      "manifestChecked": false,
+      "testsConfigDigest": "b0ef1772eeec663c676196d1f36553d0e9b1fa6a71c3a00186431bbcf57e9ff0",
+      "testsPass": true,
+      "testsSnapshot": ".cursor/tasks/9001-epic-_-workflow-stand/0081-task-_-lifecycle-standard/0100-tests.md",
+      "testsTaskDigest": "0ed38346c88c1d54884dff99dc4172440f1211522978c5d56ee316030cf37a07",
+      "testsVerificationDigest": "1ef91361d7860ced76ca3b2aeacbde0391f64262739a88a0fe19f6930773648b"
+    },
+    "pkgRevision": "b0ef1772eeec663c676196d1f36553d0e9b1fa6a71c3a00186431bbcf57e9ff0"
+  },
+  "w15_light": {
+    "route": "w15-0100-submit",
+    "workflow": "LIGHT",
+    "prep": {
+      "validate": {
+        "status": "OK",
+        "action": "NONE",
+        "reason": "valid",
+        "phase": null,
+        "step": null,
+        "role": null,
+        "replay": null,
+        "task": null
+      },
+      "approve": {
+        "status": "OK",
+        "action": "NONE",
+        "reason": "accepted",
+        "phase": null,
+        "step": null,
+        "role": null,
+        "replay": false,
+        "task": null
+      },
+      "next": {
+        "status": "OK",
+        "action": "EXECUTE",
+        "reason": "reserved",
+        "phase": "TESTS",
+        "step": "0100",
+        "role": "executor",
+        "replay": false,
+        "task": "0081"
+      }
+    },
+    "start": {
+      "status": "OK",
+      "action": "NONE",
+      "reason": "accepted",
+      "phase": null,
+      "step": null,
+      "role": null,
+      "replay": false,
+      "task": null
+    },
+    "complete": {
+      "status": "OK",
+      "action": "NONE",
+      "reason": "accepted",
+      "phase": null,
+      "step": null,
+      "role": null,
+      "replay": false,
+      "task": null
+    },
+    "submit": {
+      "status": "OK",
+      "action": "NONE",
+      "reason": "submitted",
+      "phase": null,
+      "step": null,
+      "role": null,
+      "replay": false,
+      "task": null
+    },
+    "nextAfterSubmit": {
+      "schema": 1,
+      "seq": 7,
+      "status": "OK",
+      "action": "REVIEW_COMBINED",
+      "reason": "reserved",
+      "data": {
+        "assignment": "A2",
+        "launch": "L1",
+        "task": "0081",
+        "step": "0100",
+        "phase": "REVIEW_COMBINED",
+        "role": "reviewer",
+        "modelId": "grok",
+        "chatMode": "agent",
+        "chatId": null,
+        "attempt": 1,
+        "reviewIndex": 1,
+        "revision": "b0ef1772eeec663c676196d1f36553d0e9b1fa6a71c3a00186431bbcf57e9ff0",
+        "writeScope": ".cursor/tasks/9001-epic-_-workflow-stand/0081-task/",
+        "promptPath": ".cursor/tasks/9001-epic-_-workflow-stand/0081-task/media/queue/prompts/A2.json",
+        "resultPath": ".cursor/tasks/9001-epic-_-workflow-stand/0081-task/media/0100/implementation/results/A2.json",
+        "action": "REVIEW_COMBINED",
+        "workflow": "LIGHT",
+        "configDigest": "b0ef1772eeec663c676196d1f36553d0e9b1fa6a71c3a00186431bbcf57e9ff0",
+        "replay": false
+      },
+      "next": []
+    },
+    "admissions": {
+      "lightEvidence": true,
+      "manifestChecked": true,
+      "testsPass": true
+    },
+    "pkgRevision": "b0ef1772eeec663c676196d1f36553d0e9b1fa6a71c3a00186431bbcf57e9ff0"
+  },
+  "w18_standard_agreed": {
+    "route": "w18-0100-0200-one-submit",
+    "workflow": "STANDARD",
+    "real0200": false,
+    "prep": {
+      "validate": {
+        "status": "OK",
+        "action": "NONE",
+        "reason": "valid",
+        "phase": null,
+        "step": null,
+        "role": null,
+        "replay": null,
+        "task": null
+      },
+      "approve": {
+        "status": "OK",
+        "action": "NONE",
+        "reason": "accepted",
+        "phase": null,
+        "step": null,
+        "role": null,
+        "replay": false,
+        "task": null
+      },
+      "next": {
+        "status": "OK",
+        "action": "EXECUTE",
+        "reason": "reserved",
+        "phase": "TESTS",
+        "step": "0100",
+        "role": "executor",
+        "replay": false,
+        "task": "0082"
+      }
+    },
+    "steps": [
+      {
+        "step": "0100",
+        "start": {
+          "status": "OK",
+          "action": "NONE",
+          "reason": "accepted",
+          "phase": null,
+          "step": null,
+          "role": null,
+          "replay": false,
+          "task": null
+        },
+        "complete": {
+          "schema": 1,
+          "seq": 5,
+          "status": "OK",
+          "action": "NONE",
+          "reason": "accepted",
+          "data": {
+            "replay": false
+          },
+          "next": []
+        },
+        "evidenceKeys": [
+          "digest",
+          "eventsPath",
+          "finishedKeys",
+          "resultsPath",
+          "runId",
+          "selectionId"
+        ],
+        "rel": ".cursor/diag-w18-standard-agreed-0100-assigned-results.json"
+      },
+      {
+        "step": "0200",
+        "start": {
+          "status": "OK",
+          "action": "NONE",
+          "reason": "accepted",
+          "phase": null,
+          "step": null,
+          "role": null,
+          "replay": false,
+          "task": null
+        },
+        "complete": {
+          "schema": 1,
+          "seq": 6,
+          "status": "BLOCKED",
+          "action": "NONE",
+          "reason": "step_evidence_invalid",
+          "data": {
+            "issues": [
+              "missing_eventsPath",
+              "missing_events",
+              "assignment",
+              "launch",
+              "revision",
+              "step"
+            ]
+          },
+          "next": [
+            "step-complete"
+          ]
+        },
+        "evidenceKeys": [
+          "digest",
+          "finishedKeys",
+          "resultsPath",
+          "runId",
+          "selectionId"
+        ],
+        "rel": ".cursor/diag-w18-standard-agreed-0200-agreed.json"
+      }
+    ],
+    "submit": {
+      "schema": 1,
+      "seq": 0,
+      "status": "BLOCKED",
+      "action": "NONE",
+      "reason": "repair_evidence",
+      "data": {
+        "issues": [
+          "missing_events"
+        ],
+        "resultPath": ".cursor/diag-w18-standard-agreed-0200-agreed.json"
+      },
+      "next": [
+        "submit"
+      ]
+    },
+    "nextAfterSubmit": {
+      "schema": 1,
+      "seq": 6,
+      "status": "WAIT",
+      "action": "WAIT",
+      "reason": "active",
+      "data": {
+        "assignment": "A1",
+        "launch": "L1",
+        "replay": true,
+        "phase": "TESTS",
+        "step": "0200",
+        "role": "executor",
+        "action": "EXECUTE",
+        "chatId": null
+      },
+      "next": [
+        "register",
+        "resume"
+      ]
+    },
+    "admissions": {},
+    "activePackage": {
+      "action": "EXECUTE",
+      "assignment": "A1",
+      "attempt": 1,
+      "chatId": null,
+      "chatMode": "agent",
+      "configDigest": "b0ef1772eeec663c676196d1f36553d0e9b1fa6a71c3a00186431bbcf57e9ff0",
+      "launch": "L1",
+      "modelId": "composer-2.5",
+      "phase": "TESTS",
+      "promptPath": ".cursor/tasks/9001-epic-_-workflow-stand/0082-task/media/queue/prompts/A1.json",
+      "replay": false,
+      "resultPath": ".cursor/tasks/9001-epic-_-workflow-stand/0082-task/media/0100/implementation/results/A1.json",
+      "reviewIndex": 1,
+      "revision": "b0ef1772eeec663c676196d1f36553d0e9b1fa6a71c3a00186431bbcf57e9ff0",
+      "role": "executor",
+      "step": "0200",
+      "task": "0082",
+      "workflow": "STANDARD",
+      "writeScope": ".cursor/tasks/9001-epic-_-workflow-stand/0082-task/"
+    },
+    "pkgRevision": "b0ef1772eeec663c676196d1f36553d0e9b1fa6a71c3a00186431bbcf57e9ff0",
+    "pkgStep": "0100",
+    "pkgPhase": "TESTS"
+  },
+  "w18_standard_real": {
+    "route": "w18-0100-0200-one-submit",
+    "workflow": "STANDARD",
+    "real0200": true,
+    "prep": {
+      "validate": {
+        "status": "OK",
+        "action": "NONE",
+        "reason": "valid",
+        "phase": null,
+        "step": null,
+        "role": null,
+        "replay": null,
+        "task": null
+      },
+      "approve": {
+        "status": "OK",
+        "action": "NONE",
+        "reason": "accepted",
+        "phase": null,
+        "step": null,
+        "role": null,
+        "replay": false,
+        "task": null
+      },
+      "next": {
+        "status": "OK",
+        "action": "EXECUTE",
+        "reason": "reserved",
+        "phase": "TESTS",
+        "step": "0100",
+        "role": "executor",
+        "replay": false,
+        "task": "0082"
+      }
+    },
+    "steps": [
+      {
+        "step": "0100",
+        "start": {
+          "status": "OK",
+          "action": "NONE",
+          "reason": "accepted",
+          "phase": null,
+          "step": null,
+          "role": null,
+          "replay": false,
+          "task": null
+        },
+        "complete": {
+          "schema": 1,
+          "seq": 5,
+          "status": "OK",
+          "action": "NONE",
+          "reason": "accepted",
+          "data": {
+            "replay": false
+          },
+          "next": []
+        },
+        "evidenceKeys": [
+          "digest",
+          "eventsPath",
+          "finishedKeys",
+          "resultsPath",
+          "runId",
+          "selectionId"
+        ],
+        "rel": ".cursor/diag-w18-standard-real-0100-assigned-results.json"
+      }
+    ],
+    "failedStep": "0200",
+    "error": "diag-w18-standard-real-0200: назначенный test неуспешен, отчёт не синтезируется: {'schema': 1, 'seq': 0, 'status': 'BLOCKED', 'action': 'NONE', 'reason': 'test_phase_mismatch', 'data': {}, 'next': []}",
+    "admissions": {},
+    "activePackage": {
+      "action": "EXECUTE",
+      "assignment": "A1",
+      "attempt": 1,
+      "chatId": null,
+      "chatMode": "agent",
+      "configDigest": "b0ef1772eeec663c676196d1f36553d0e9b1fa6a71c3a00186431bbcf57e9ff0",
+      "launch": "L1",
+      "modelId": "composer-2.5",
+      "phase": "TESTS",
+      "promptPath": ".cursor/tasks/9001-epic-_-workflow-stand/0082-task/media/queue/prompts/A1.json",
+      "replay": false,
+      "resultPath": ".cursor/tasks/9001-epic-_-workflow-stand/0082-task/media/0100/implementation/results/A1.json",
+      "reviewIndex": 1,
+      "revision": "b0ef1772eeec663c676196d1f36553d0e9b1fa6a71c3a00186431bbcf57e9ff0",
+      "role": "executor",
+      "step": "0200",
+      "task": "0082",
+      "workflow": "STANDARD",
+      "writeScope": ".cursor/tasks/9001-epic-_-workflow-stand/0082-task/"
+    },
+    "pkgRevision": "b0ef1772eeec663c676196d1f36553d0e9b1fa6a71c3a00186431bbcf57e9ff0",
+    "pkgStep": "0100",
+    "pkgPhase": "TESTS"
+  },
+  "w18_light": {
+    "route": "w18-0100-0200-one-submit",
+    "workflow": "LIGHT",
+    "real0200": false,
+    "prep": {
+      "validate": {
+        "status": "OK",
+        "action": "NONE",
+        "reason": "valid",
+        "phase": null,
+        "step": null,
+        "role": null,
+        "replay": null,
+        "task": null
+      },
+      "approve": {
+        "status": "OK",
+        "action": "NONE",
+        "reason": "accepted",
+        "phase": null,
+        "step": null,
+        "role": null,
+        "replay": false,
+        "task": null
+      },
+      "next": {
+        "status": "OK",
+        "action": "EXECUTE",
+        "reason": "reserved",
+        "phase": "TESTS",
+        "step": "0100",
+        "role": "executor",
+        "replay": false,
+        "task": "0082"
+      }
+    },
+    "steps": [
+      {
+        "step": "0100",
+        "start": {
+          "status": "OK",
+          "action": "NONE",
+          "reason": "accepted",
+          "phase": null,
+          "step": null,
+          "role": null,
+          "replay": false,
+          "task": null
+        },
+        "complete": {
+          "schema": 1,
+          "seq": 5,
+          "status": "OK",
+          "action": "NONE",
+          "reason": "accepted",
+          "data": {
+            "replay": false
+          },
+          "next": []
+        },
+        "evidenceKeys": [
+          "expected",
+          "id",
+          "kind",
+          "observation",
+          "observed",
+          "path",
+          "revision",
+          "role",
+          "schema"
+        ],
+        "rel": ".cursor/diag-w18-light-agreed-light-0100.json"
+      },
+      {
+        "step": "0200",
+        "start": {
+          "status": "OK",
+          "action": "NONE",
+          "reason": "accepted",
+          "phase": null,
+          "step": null,
+          "role": null,
+          "replay": false,
+          "task": null
+        },
+        "complete": {
+          "schema": 1,
+          "seq": 7,
+          "status": "OK",
+          "action": "NONE",
+          "reason": "accepted",
+          "data": {
+            "replay": false
+          },
+          "next": []
+        },
+        "evidenceKeys": [
+          "expected",
+          "id",
+          "kind",
+          "observation",
+          "observed",
+          "path",
+          "revision",
+          "role",
+          "schema"
+        ],
+        "rel": ".cursor/diag-w18-light-agreed-light-0200.json"
+      }
+    ],
+    "submit": {
+      "schema": 1,
+      "seq": 8,
+      "status": "OK",
+      "action": "NONE",
+      "reason": "submitted",
+      "data": {
+        "resultPath": ".cursor/diag-w18-light-agreed-light-0200.json",
+        "revision": "b0ef1772eeec663c676196d1f36553d0e9b1fa6a71c3a00186431bbcf57e9ff0",
+        "replay": false
+      },
+      "next": [
+        "register"
+      ]
+    },
+    "nextAfterSubmit": {
+      "schema": 1,
+      "seq": 9,
+      "status": "OK",
+      "action": "REVIEW_COMBINED",
+      "reason": "reserved",
+      "data": {
+        "assignment": "A2",
+        "launch": "L1",
+        "task": "0082",
+        "step": "0100",
+        "phase": "REVIEW_COMBINED",
+        "role": "reviewer",
+        "modelId": "grok",
+        "chatMode": "agent",
+        "chatId": null,
+        "attempt": 1,
+        "reviewIndex": 1,
+        "revision": "b0ef1772eeec663c676196d1f36553d0e9b1fa6a71c3a00186431bbcf57e9ff0",
+        "writeScope": ".cursor/tasks/9001-epic-_-workflow-stand/0082-task/",
+        "promptPath": ".cursor/tasks/9001-epic-_-workflow-stand/0082-task/media/queue/prompts/A2.json",
+        "resultPath": ".cursor/tasks/9001-epic-_-workflow-stand/0082-task/media/0100/implementation/results/A2.json",
+        "action": "REVIEW_COMBINED",
+        "workflow": "LIGHT",
+        "configDigest": "b0ef1772eeec663c676196d1f36553d0e9b1fa6a71c3a00186431bbcf57e9ff0",
+        "replay": false
+      },
+      "next": []
+    },
+    "admissions": {
+      "lightEvidence": true,
+      "manifestChecked": true,
+      "testsPass": true
+    },
+    "activePackage": {
+      "action": "REVIEW_COMBINED",
+      "assignment": "A2",
+      "attempt": 1,
+      "chatId": null,
+      "chatMode": "agent",
+      "configDigest": "b0ef1772eeec663c676196d1f36553d0e9b1fa6a71c3a00186431bbcf57e9ff0",
+      "launch": "L1",
+      "modelId": "grok",
+      "phase": "REVIEW_COMBINED",
+      "promptPath": ".cursor/tasks/9001-epic-_-workflow-stand/0082-task/media/queue/prompts/A2.json",
+      "replay": false,
+      "resultPath": ".cursor/tasks/9001-epic-_-workflow-stand/0082-task/media/0100/implementation/results/A2.json",
+      "reviewIndex": 1,
+      "revision": "b0ef1772eeec663c676196d1f36553d0e9b1fa6a71c3a00186431bbcf57e9ff0",
+      "role": "reviewer",
+      "step": "0100",
+      "task": "0082",
+      "workflow": "LIGHT",
+      "writeScope": ".cursor/tasks/9001-epic-_-workflow-stand/0082-task/"
+    },
+    "pkgRevision": "b0ef1772eeec663c676196d1f36553d0e9b1fa6a71c3a00186431bbcf57e9ff0",
+    "pkgStep": "0100",
+    "pkgPhase": "TESTS"
+  }
+}

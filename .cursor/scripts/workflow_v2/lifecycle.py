@@ -176,12 +176,24 @@ def rebuild_state_from_journal(
                 state["openFindings"] = result.get("openFindings")
             if result.get("findings") is not None:
                 state["findings"] = result.get("findings")
-        if kind == "return" and isinstance(task, str):
-            adm = dict((state.get("admissions") or {}).get(task) or {})
-            adm.update(result.get("admissions") or {})
+        if kind == "return":
+            tasks_ret = scope.get("tasks")
+            if not isinstance(tasks_ret, list):
+                tasks_ret = [task] if isinstance(task, str) else []
+            patch = result.get("admissions") if isinstance(result.get("admissions"), dict) else {}
             all_adm = dict(state.get("admissions") or {})
-            all_adm[task] = adm
+            for tkey in tasks_ret:
+                if not isinstance(tkey, str):
+                    continue
+                adm = dict(all_adm.get(tkey) or {})
+                if isinstance(patch.get(tkey), dict):
+                    adm.update(patch[tkey])
+                elif patch and not patch.get(tkey):
+                    adm.update(patch)
+                all_adm[tkey] = adm
             state["admissions"] = all_adm
+            assignment = None
+            active_pkg = None
         if kind == "block":
             if result.get("blocked"):
                 state["blocked"] = result.get("blocked")

@@ -1,0 +1,103 @@
+SUBTEST W18-meta-docker-w16-02
+SUBTEST W18-meta-historical
+SUBTEST W18-meta-all-composition
+SUBTEST W18-meta-ops-18
+SUBTEST W18-meta-docker-cleanup-source
+SUBTEST W18-01-a-strict
+SUBTEST W18-01-a-standard
+SUBTEST W18-01-a-light
+SUBTEST W18-01-b-strict-missing-tests-pass
+SUBTEST W18-01-b-standard-missing-final-green
+SUBTEST W18-01-b-light-missing-evidence
+SUBTEST W18-01-c-observer-close
+SUBTEST W18-01-sensitivity-e2e
+SUBTEST W18-02-a-resume-fixup
+SUBTEST W18-02-b-architecture-gate
+SUBTEST W18-02-c-live-queue
+SUBTEST W18-02-c-historical-0023
+SUBTEST W18-02-c-tamper-copy
+SUBTEST W18-02-d-return-new-launch
+SUBTEST W18-02-e-no-owner
+SUBTEST W18-03-a-complete
+SUBTEST W18-03-a-missing-verify-log
+SUBTEST W18-03-a-missing-w14
+SUBTEST W18-03-a-lost-variant
+SUBTEST W18-03-a-bad-revision
+SUBTEST W18-03-a-wrong-summary
+SUBTEST W18-03-a-p12-only-final
+SUBTEST W18-03-a-bad-receipt
+SUBTEST W18-03-a-foreign-green
+SUBTEST W18-x-fake-close
+SUBTEST W18-x-fake-architecture
+SUBTEST W18-x-fake-journal-envelope
+SUBTEST W18-preview-manifest-note
+SUBTEST W18-reassert-bundles
+SUBTEST W18-meta-ops-aggregate
+
+--- stderr ---
+test_W18_00_docker_and_meta (test_w18.WorkflowW18Tests) ... ok
+test_W18_01 (test_w18.WorkflowW18Tests) ... ok
+test_W18_01_sensitivity (test_w18.WorkflowW18Tests) ... ok
+test_W18_02 (test_w18.WorkflowW18Tests) ... test_W18_03 (test_w18.WorkflowW18Tests) ... ok
+test_W18_fake_ok_without_effect (test_w18.WorkflowW18Tests) ... ok
+test_W18_preview_inputs (test_w18.WorkflowW18Tests) ... ok
+test_W18_reassert_smoke (test_w18.WorkflowW18Tests) ... test_W18_z_ops_aggregate (test_w18.WorkflowW18Tests) ... 
+======================================================================
+FAIL: test_W18_02 (test_w18.WorkflowW18Tests) [W18-02-a-resume-fixup]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w18.py", line 197, in test_W18_02
+    out = scenario_w12_02_cli_for_w18(stand, variant_id="W18-02-a")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w18_support.py", line 1081, in scenario_w12_02_cli_for_w18
+    raise AssertionError(
+AssertionError: W18-02-a: resume после block не восстановил работу (status='INVALID' reason='payload_unknown' blocked={'evidence': {'chatId': 'C1', 'code': 'A1-unknown'}, 'reason': 'external_call_unknown', 'task': '0022'}); воспроизведение .cursor/tasks/0024-epic-_-development-workflow/0018-task-_-workflow-final/media/0000/tests/defects/W18-02-a-resume-block.json
+
+======================================================================
+FAIL: test_W18_02 (test_w18.WorkflowW18Tests) [W18-02-d-return-new-launch]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w18.py", line 223, in test_W18_02
+    run_w18_02_d_return_new_launch_close(variant_id="W18-02-d")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w18_support.py", line 1865, in run_w18_02_d_return_new_launch_close
+    raise AssertionError(
+AssertionError: W18-02-d: после return рестарт resume восстановил назначение 'A14', new-launch отказал ('active_assignment'); воспроизведение .cursor/tasks/0024-epic-_-development-workflow/0018-task-_-workflow-final/media/0000/tests/defects/W18-02-d-resume-restores-assignment.json
+
+======================================================================
+FAIL: test_W18_reassert_smoke (test_w18.WorkflowW18Tests) [W18-reassert-bundles]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w18.py", line 100, in test_W18_reassert_smoke
+    self.assertEqual(
+AssertionError: 1 != 0 : P(12): SUBTEST W12-01-a
+SUBTEST W12-01-b
+SUBTEST W12-01-c
+SUBTEST W12-01-x
+SUBTEST W12-01-sensitivity
+SUBTEST W12-02-a
+SUBTEST W12-02-b
+SUBTEST W12-02-c
+SUBTEST W12-02-d
+SUBTEST W12-02-x
+SUBTEST W12-03-a
+SUBTEST W12-03-b
+SUBTEST W12-03-c
+SUBTEST W12-03-d
+SUBTEST W12-03-x
+SUBTEST A1-A3-A4-P01-P13
+SUBTEST A2-A5-A6-P14-sample
+
+
+======================================================================
+FAIL: test_W18_z_ops_aggregate (test_w18.WorkflowW18Tests) [W18-meta-ops-aggregate]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w18.py", line 324, in test_W18_z_ops_aggregate
+    record_cli_op_for_missing_ops(variant_id="W18-meta-ops-fill")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w18_support.py", line 190, in record_cli_op_for_missing_ops
+    raise AssertionError(f"{variant_id}: операции без эффекта CLI: {missing!r}")
+AssertionError: W18-meta-ops-fill: операции без эффекта CLI: ['new-launch']
+
+----------------------------------------------------------------------
+Ran 9 tests in 702.254s
+
+FAILED (failures=4)

@@ -24,7 +24,7 @@ import w07_support  # noqa: F401
 import w15_support  # noqa: F401
 
 from w03_support import queue_seq
-from w06_support import compare_discovery_to_plan, mutate_plan_field
+from w06_support import case_key, compare_discovery_to_plan, mutate_plan_field
 from w07_support import import_evidence_port
 from w15_support import (
     assert_cli,
@@ -91,6 +91,43 @@ class WorkflowW16Tests(unittest.TestCase):
     def case(self, variant_id: str):
         print(f"SUBTEST {variant_id}", flush=True)
         return self.subTest(variant_id)
+
+    def _assert_discovery_rejection(self, stand: W16Stand, plan: dict, field: str, vid: str) -> None:
+        """Сверка должна остановить оба тела до старта по единственному изменённому полю."""
+        original = load_fixture("plan-w16-two-in-file.json")
+        rel = f"{W16_TASK_REL}/media/0000/tests/fixtures/plan-w16-mut-{field}.json"
+        stand.write_plan(rel, plan)
+        marker_rel = stand.enable_marker_dir(stand.marker_dir_rel(vid))
+        events_rel = f".cursor/tmp/w16-mut-{field}.jsonl"
+        results_rel = f".cursor/tmp/w16-mut-{field}.json"
+        resp = stand.run_test_op(
+            {
+                "selectionId": original["selectionId"],
+                "planPath": rel,
+                "eventsPath": events_rel,
+                "resultsPath": results_rel,
+                "runId": f"w16-mut-{field}",
+            },
+            request_id=vid,
+        )
+        guard_w16_cli(stand, resp, variant_id=vid, op="test")
+        self.assertFalse(list((stand.root / marker_rel).iterdir()), "до отказа запущено тело теста")
+        self.assertFalse(any(e["kind"] == "start" for e in stand.read_events(events_rel)))
+        self.assertEqual(("FAILED", "test_plan_discovery"), (resp["status"], resp["reason"]))
+        summary = json.loads(stand.read_text(results_rel))
+        self.assertEqual("plan_discovery_mismatch", summary["reason"])
+        self.assertEqual(1, len(summary["mismatch"]))
+        mismatch = summary["mismatch"][0]
+        self.assertEqual(case_key(plan["cases"][0]), mismatch["key"].replace("\x00", "|"))
+        if field in ("path", "fullName", "id"):
+            self.assertEqual("missing_in_discovery", mismatch["kind"])
+        else:
+            self.assertEqual(f"field_{field}", mismatch["kind"])
+            self.assertEqual(plan["cases"][0][field], mismatch["expected"])
+            self.assertEqual(original["cases"][0][field], mismatch["actual"])
+        if field in ("variant", "profile", "repeat"):
+            self.assertEqual(sorted(map(case_key, original["cases"])), summary["discoveredKeys"])
+            self.assertNotEqual(summary["assignedKeys"], summary["discoveredKeys"])
 
     def _marker_run(
         self,
@@ -506,23 +543,7 @@ class WorkflowW16Tests(unittest.TestCase):
                 with W16Stand() as stand:
                     plan = copy.deepcopy(load_fixture("plan-w16-two-in-file.json"))
                     plan["cases"][0][field] = mutation_values[field]
-                    rel = f"{W16_TASK_REL}/media/0000/tests/fixtures/plan-w16-mut-{field}.json"
-                    stand.write_plan(rel, plan)
-                    resp = stand.run_test_op(
-                        {
-                            "selectionId": "SEL-W16-MUT",
-                            "planPath": rel,
-                            "eventsPath": f".cursor/tmp/w16-mut-{field}.jsonl",
-                            "resultsPath": f".cursor/tmp/w16-mut-{field}.json",
-                            "runId": f"w16-mut-{field}",
-                            "planEnv": {"F_LOGIC_PLAN_FAST": ""},
-                        },
-                        request_id=vid,
-                    )
-                    guard_w16_cli(stand, resp, variant_id=vid, op="test")
-                    self.assertIn(resp.get("status"), {"INVALID", "FAILED", "BLOCKED"})
-                    if resp.get("status") == "OK":
-                        self.fail(f"RED: несовпадение {field} не остановило нагрузку")
+                    self._assert_discovery_rejection(stand, plan, field, vid)
 
         for field in ("path", "fullName", "id"):
             with self.case(f"W16-01-b-{field}-x"):
@@ -536,21 +557,7 @@ class WorkflowW16Tests(unittest.TestCase):
                         plan = mutate_plan_field(plan, "fullName", "[WRONG] name")
                     else:
                         plan["cases"][0]["id"] = "WRONG-ID"
-                    rel = f"{W16_TASK_REL}/media/0000/tests/fixtures/plan-w16-x-{field}.json"
-                    stand.write_plan(rel, plan)
-                    resp = stand.run_test_op(
-                        {
-                            "selectionId": "SEL-W16-X",
-                            "planPath": rel,
-                            "eventsPath": f".cursor/tmp/w16-x-{field}.jsonl",
-                            "resultsPath": f".cursor/tmp/w16-x-{field}.json",
-                            "runId": f"w16-x-{field}",
-                            "planEnv": dict(PLAN_ENV_REAL),
-                        },
-                        request_id=f"w16-01-b-{field}-x",
-                    )
-                    guard_w16_cli(stand, resp, variant_id=f"W16-01-b-{field}-x", op="test")
-                    self.assertNotEqual(resp.get("status"), "OK")
+                    self._assert_discovery_rejection(stand, plan, field, f"W16-01-b-{field}-x")
 
         with self.case("W16-01-b-skip"):
             with W16Stand() as stand:

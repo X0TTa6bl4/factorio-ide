@@ -1,0 +1,57 @@
+5fad9c21352880ef6cd0b40084b872+e4a32a7cd0fa/senior-prompt.md'}, 'next': ['architecture', 'next']}
+
+======================================================================
+FAIL: test_W18_02 (test_w18.WorkflowW18Tests) [W18-02-c-live-queue]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w18.py", line 209, in test_W18_02
+    run_live_queue_observer_cycle(variant_id="W18-02-c")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w18_support.py", line 808, in run_live_queue_observer_cycle
+    drive_strict_close_via_cli(stand, variant_id=f"{variant_id}-iso-cycle")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w18_support.py", line 364, in drive_strict_close_via_cli
+    _assert_completed_next(stand, variant_id=f"{variant_id}-completed")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w18_support.py", line 405, in _assert_completed_next
+    raise AssertionError(
+AssertionError: W18-02-c-iso-cycle-completed: после close ожидался COMPLETED, факт action='ARCHITECTURE_REQUIRED' reason='module_acceptance_pending' {'schema': 1, 'seq': 20, 'status': 'WAIT', 'action': 'ARCHITECTURE_REQUIRED', 'reason': 'module_acceptance_pending', 'data': {'packageDigest': '20021c27070e1dadc23df43fc33693ec2e68fc0eca9701eebe46847a3c0b0562', 'contractDigest': 'cfa50005784ec360d75a9064cdce26ef8cb62dac522c4468d0f7a2f0c5598324', 'inputDigest': 'd8c9a1308ec4721d2921fac4e292c4d699da78965ec3bd1c9532f2318647e4c3', 'contractVersion': 'd81608b2a958a1eb43d868836ae50c193d001547ce225cd697d0f0e1609701de', 'implementationRevision': '40753abcf557838a73ade0184fdfa629b1eee590c70c81938ac7b2bf51c280d9', 'module': 'workflow-stand', 'revision': 'd81608b2a958a1eb43d868836ae50c193d001547ce225cd697d0f0e1609701de+40753abcf557', 'packagePath': '.cursor/tasks/9001-epic-_-workflow-stand/media/architecture-review/d81608b2a958a1eb43d868836ae50c193d001547ce225cd697d0f0e1609701de+40753abcf557/package.json', 'promptPath': '.cursor/tasks/9001-epic-_-workflow-stand/media/architecture-review/d81608b2a958a1eb43d868836ae50c193d001547ce225cd697d0f0e1609701de+40753abcf557/senior-prompt.md'}, 'next': ['architecture', 'next']}
+
+======================================================================
+FAIL: test_W18_reassert_smoke (test_w18.WorkflowW18Tests) [W18-reassert-bundles]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w18.py", line 107, in test_W18_reassert_smoke
+    self.assertEqual(res.get("exitCode"), 0, msg=f"{key}: {res.get('stdoutTail')}")
+AssertionError: 1 != 0 : P(12): SUBTEST W12-01-a
+SUBTEST W12-01-b
+SUBTEST W12-01-c
+SUBTEST W12-01-x
+SUBTEST W12-01-sensitivity
+SUBTEST W12-02-a
+SUBTEST W12-02-b
+SUBTEST W12-02-c
+SUBTEST W12-02-d
+SUBTEST W12-02-x
+SUBTEST W12-03-a
+SUBTEST W12-03-b
+SUBTEST W12-03-c
+SUBTEST W12-03-d
+SUBTEST W12-03-x
+SUBTEST A1-A3-A4-P01-P13
+SUBTEST A2-A5-A6-P14-sample
+
+
+======================================================================
+FAIL: test_W18_z_ops_aggregate (test_w18.WorkflowW18Tests) [W18-meta-ops-aggregate]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w18.py", line 334, in test_W18_z_ops_aggregate
+    verify_ops_seen_aggregate(variant_id="W18-meta-ops-aggregate")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w18_support.py", line 211, in verify_ops_seen_aggregate
+    raise AssertionError(f"{variant_id}: не вызваны через workflow.py: {missing!r}")
+AssertionError: W18-meta-ops-aggregate: не вызваны через workflow.py: ['architecture', 'config', 'new-launch', 'return']
+
+----------------------------------------------------------------------
+Ran 9 tests in 546.485s
+
+FAILED (failures=9)
+
+--- stderr ---

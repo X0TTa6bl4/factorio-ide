@@ -1,0 +1,19 @@
+Использование: ./dev/f-logic [--timeout СЕКУНДЫ] <команда>
+  Лимит одного тестового запуска в контейнере (1–3600 с).
+  test и test:select — 600 с, test:full и test:editor-timing — 1800 с.
+  verify ограничивает каждый тестовый запуск отдельно.
+
+  build       Собрать образ f-logic-dev:1.56.1
+  test        Быстрые unit-тесты, с путями — только указанные файлы
+  test:plan   --plan PATH --events PATH [--results PATH] — прогон назначенного плана
+  test:select --file|--level|--area|--changed … [--list] [--list-format json]
+              Выбор по реестру (runner-selection). Для legacy --file/--name без реестра: test <пути>.
+  test:full   Unit, покрытие c8 и headless Chromium
+  test:editor-timing  Матрица замеров редакторов (ручной прогон)
+  serve       Статический сервер на 127.0.0.1:${F_LOGIC_PORT:-4173}
+  verify      Проверка матрицы ENV-1…ENV-8
+  lock        Обновить dev/package-lock.json внутри базового образа
+  catalog     Собрать data/signal-catalog/2.1.24 из снимка Factorio
+  help        Эта справка
+
+Node.js на хосте не используется. Установка Docker: dev/README.md

@@ -1,0 +1,16 @@
+test_w18 (unittest.loader._FailedTest) ... ERROR
+
+======================================================================
+ERROR: test_w18 (unittest.loader._FailedTest)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_w18
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/.pyenv/versions/3.9.2/lib/python3.9/unittest/loader.py", line 154, in loadTestsFromName
+    module = __import__(module_name)
+ModuleNotFoundError: No module named 'test_w18'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)

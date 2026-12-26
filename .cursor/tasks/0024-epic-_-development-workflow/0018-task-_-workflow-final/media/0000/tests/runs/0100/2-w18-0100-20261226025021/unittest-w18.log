@@ -1,0 +1,112 @@
+test_W18_01 (test_w18.WorkflowW18Tests) ... SUBTEST W18-01-a-strict
+SUBTEST W18-01-a-standard
+SUBTEST W18-01-a-light
+SUBTEST W18-01-b-strict-missing-tests-pass
+SUBTEST W18-01-b-standard-missing-final-green
+SUBTEST W18-01-b-light-missing-evidence
+SUBTEST W18-01-c-observer-close
+ok
+test_W18_01_sensitivity (test_w18.WorkflowW18Tests) ... SUBTEST W18-01-sensitivity-e2e
+ok
+test_W18_02 (test_w18.WorkflowW18Tests) ... SUBTEST W18-02-a-resume-fixup
+SUBTEST W18-02-b-architecture-gate
+SUBTEST W18-02-c-live-queue
+SUBTEST W18-02-c-historical-0023
+SUBTEST W18-02-c-tamper-copy
+SUBTEST W18-02-d-return-new-launch
+SUBTEST W18-02-e-no-owner
+test_W18_03 (test_w18.WorkflowW18Tests) ... SUBTEST W18-03-a-complete
+SUBTEST W18-03-a-missing-verify-log
+SUBTEST W18-03-a-missing-w14
+SUBTEST W18-03-a-lost-variant
+SUBTEST W18-03-a-bad-revision
+SUBTEST W18-03-a-wrong-summary
+SUBTEST W18-03-a-p12-only-final
+SUBTEST W18-03-a-bad-receipt
+SUBTEST W18-03-a-foreign-green
+ok
+test_W18_fake_ok_without_effect (test_w18.WorkflowW18Tests) ... SUBTEST W18-x-fake-close
+SUBTEST W18-x-fake-architecture
+SUBTEST W18-x-fake-journal-envelope
+ok
+test_W18_meta_historical_and_all (test_w18.WorkflowW18Tests) ... SUBTEST W18-meta-historical
+SUBTEST W18-meta-all-composition
+SUBTEST W18-meta-ops-18
+SUBTEST W18-meta-docker-cleanup-source
+SUBTEST W18-meta-docker-w16-02
+ok
+test_W18_preview_inputs (test_w18.WorkflowW18Tests) ... SUBTEST W18-preview-0100
+test_W18_reassert_smoke (test_w18.WorkflowW18Tests) ... SUBTEST W18-reassert-bundles
+
+======================================================================
+ERROR: test_W18_02 (test_w18.WorkflowW18Tests) [W18-02-a-resume-fixup]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w18.py", line 204, in test_W18_02
+    out = scenario_w12_02_cli_for_w18(stand, variant_id="W18-02-a")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w18_support.py", line 768, in scenario_w12_02_cli_for_w18
+    resume = stand.resume_queue(request_id=f"{variant_id}-resume")
+AttributeError: 'W12Stand' object has no attribute 'resume_queue'
+
+======================================================================
+FAIL: test_W18_02 (test_w18.WorkflowW18Tests) [W18-02-b-architecture-gate]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w18.py", line 213, in test_W18_02
+    self.assertFalse(
+AssertionError: frozenset({'validate', 'config', 'block', 'return', 'new-launch', 'resume', 'architecture'}) is not false : не зафиксированы операции через workflow.py: ['architecture', 'block', 'config', 'new-launch', 'resume', 'return', 'validate']
+
+======================================================================
+FAIL: test_W18_02 (test_w18.WorkflowW18Tests) [W18-02-c-live-queue]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w18.py", line 219, in test_W18_02
+    run_live_queue_observer_cycle(variant_id="W18-02-c")
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w18_support.py", line 656, in run_live_queue_observer_cycle
+    before = snapshot_live_extended(REPO_ROOT)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w18_support.py", line 648, in snapshot_live_extended
+    snap[f"git:ref:{REFERENCE_COMMIT}"] = _git_ref_digest(root, REFERENCE_COMMIT)
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/w18_support.py", line 627, in _git_ref_digest
+    raise AssertionError(f"git rev-parse {ref}: {proc.stderr}")
+AssertionError: git rev-parse 2dea0f6f6f6d4d8c6fd94730284617962e03fa848e: fatal: ambiguous argument '2dea0f6f6f6d4d8c6fd94730284617962e03fa848e': unknown revision or path not in the working tree.
+Use '--' to separate paths from revisions, like this:
+'git <command> [<revision>...] -- [<file>...]'
+
+
+======================================================================
+FAIL: test_W18_preview_inputs (test_w18.WorkflowW18Tests) [W18-preview-0100]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w18.py", line 326, in test_W18_preview_inputs
+    self.assertGreaterEqual(doc.get("count", 0), 40)
+AssertionError: 33 not greater than or equal to 40
+
+======================================================================
+FAIL: test_W18_reassert_smoke (test_w18.WorkflowW18Tests) [W18-reassert-bundles]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/maksimbazlov/My projects/f logic/.cursor/scripts/tests/test_w18.py", line 102, in test_W18_reassert_smoke
+    self.assertEqual(res.get("exitCode"), 0, msg=f"{key}: {res.get('stdoutTail')}")
+AssertionError: 1 != 0 : P(12): SUBTEST W12-01-a
+SUBTEST W12-01-b
+SUBTEST W12-01-c
+SUBTEST W12-01-x
+SUBTEST W12-01-sensitivity
+SUBTEST W12-02-a
+SUBTEST W12-02-b
+SUBTEST W12-02-c
+SUBTEST W12-02-d
+SUBTEST W12-02-x
+SUBTEST W12-03-a
+SUBTEST W12-03-b
+SUBTEST W12-03-c
+SUBTEST W12-03-d
+SUBTEST W12-03-x
+SUBTEST A1-A3-A4-P01-P13
+SUBTEST A2-A5-A6-P14-sample
+
+
+----------------------------------------------------------------------
+Ran 8 tests in 533.037s
+
+FAILED (failures=4, errors=1)

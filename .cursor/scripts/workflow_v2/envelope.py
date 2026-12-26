@@ -69,7 +69,7 @@ REVIEW_PAYLOAD_KEYS = frozenset({"reportPath", "digest"})
 RETURN_PAYLOAD_KEYS = frozenset({"reason", "affected", "evidence"})
 BLOCK_PAYLOAD_KEYS = frozenset({"reason", "affected", "evidence"})
 
-RESUME_PAYLOAD_KEYS = frozenset({"launch", "queuePath", "action", "summaryPath"})
+RESUME_PAYLOAD_KEYS = frozenset({"launch", "queuePath", "action", "summaryPath", "externalIds"})
 
 STEP_START_PAYLOAD_KEYS = frozenset({"step", "path", "revision"})
 
@@ -216,6 +216,13 @@ def validate_resume_payload(payload: dict[str, Any]) -> str | None:
     queue_path = payload.get("queuePath")
     if queue_path is not None and not isinstance(queue_path, str):
         return "queue_path"
+    external_ids = payload.get("externalIds")
+    if external_ids is not None:
+        if not isinstance(external_ids, dict):
+            return "payload_unknown"
+        for key, value in external_ids.items():
+            if not isinstance(key, str) or not isinstance(value, str):
+                return "payload_unknown"
     return None
 
 
