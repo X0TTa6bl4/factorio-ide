@@ -1,0 +1,17 @@
+{
+  "id": "0028/0001/0300",
+  "stage": "implementation",
+  "revision": "196dc299dafe59bda2db178a8421c66d67a50c618d585b1c54ba0f4800e22b6d",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Повторная независимая приёмка IMPLEMENTATION шага 0028/0001/0300 на revision 196dc299dafe59bda2db178a8421c66d67a50c618d585b1c54ba0f4800e22b6d и greenSha256 456aca5f9007af50f5c81946ece9622383eefbec8ba355ebc800690244133cf2 из свежего context. Прежний PASS №03 на revision 96d80e890c580c12e54cce98d324f6808ca6f95eab8584c6a5da0522d830711e относился к версии до правки общей фикстуры. HEAD b443607. Входы шага включают test/fixtures/runner-acceptance, поэтому revision сменилась из-за e2e-discovery.mjs. git diff b443607 по src, политике импортов, architecture.test.mjs и runner-acceptance.test.mjs пуст; фикстура меняет только NODE_V8_COVERAGE изолированного root. testsRevision корня 641ccae72fa72b3bbfac1460e5709adfd4e8f0c65697546881e025fc3574d876 совпадает с TESTS PASS №06; CP-00–CP-10 и CA-01–CA-04 не ослаблены. GREEN: media/0300/implementation/green.json, журналы recheck-c8-cases.log 11/11, recheck-c8-architecture.log 10/10, recheck-c8-registry.log RUN-F4 exit 0; содержимое совпадает с журналами корня 0001. workflow.py check 0028/0001/0300 дошёл до «Нет актуального PASS implementation, открыто []» после green(), значит revision green.json совпала с context, состав checks полный и sha256 журналов совпали с green.json. C4: CA-01–CA-04 GREEN на реальном дереве; src содержит только src/catalog/profile.js, channels.js и index.js; локальные импорты остаются внутри catalog, profile.js без import; parseSpecifiers по-прежнему разбирает export * as ns from. I-REEXPORT остаётся закрытым на неизменной политике. RUN-F4: EXPECTED_CLEANED_SUITE содержит test/module/catalog/profile.test.mjs. 0001/0200 не задет. Покрытие test:full из coverage-fix.log к шагу 0300 не добавлялось как новый критерий. Прошлый PASS №03 оставил open [], resolved пуст. Обязательные критерии шага и GREEN cases/architecture/registry выполнены. Конфликта требований нет. Вердикт PASS.",
+  "optional": [
+    "CA-01 сверяет отсортированный массив files.",
+    "CA-03 для reexport допускает to.includes(\"engine\")."
+  ],
+  "executor": "/root: Codex (исправление изоляции c8 и повторные проверки)",
+  "greenSha256": "456aca5f9007af50f5c81946ece9622383eefbec8ba355ebc800690244133cf2",
+  "reviewer": "be260306-acf6-44f2-8dc3-2fb54239910e",
+  "model": "grok-4.7-high"
+}

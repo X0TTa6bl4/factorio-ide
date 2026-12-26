@@ -171,6 +171,8 @@ export function createIsolatedFullSuiteTree(shape = {}) {
 export function spawnCommandsTestFull(root, options = {}) {
   const env = { ...process.env };
   delete env.NODE_TEST_CONTEXT;
+  // Node наследует и удалённую из env переменную. Вложенный c8 очищает только каталог фикстуры.
+  env.NODE_V8_COVERAGE = path.join(root, "dev/artifacts/coverage/tmp");
   const timeout = options.timeoutMs ?? 180_000;
   return spawnSync(process.execPath, [path.join(root, "dev/commands.mjs"), "test:full"], {
     cwd: root,

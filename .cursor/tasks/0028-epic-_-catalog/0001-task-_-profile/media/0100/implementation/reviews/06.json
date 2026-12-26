@@ -1,0 +1,18 @@
+{
+  "id": "0028/0001/0100",
+  "stage": "implementation",
+  "revision": "349eaadfc979354be5d7fbfb891b9c25b2b14fe68f018ff992c5a2fe41733d88",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Совмещённое ревью шага 0028/0001/0100 на revision 349eaadfc979354be5d7fbfb891b9c25b2b14fe68f018ff992c5a2fe41733d88 и greenSha256 14c2584bacf57fa4b96c9da63a25c5fe003c4843281ba2874ea17404965d8c53 из свежего context. Прежний implementation PASS №05 на revision d79640da6a91a6b08ed530de81b7d791cf2f9a9213a73af80d21bfac56bc13ba и greenSha256 ce792f6232e67d1f94415fb4058fb5efe98c1ee71f93309bf33a382f8c4ccc56 текущий приём не закрывает: сменился общий вход test/fixtures/runner-acceptance/e2e-discovery.mjs. Шаг STANDARD, checks только test-controls. green.json ссылается на эту revision и журнал implementation/recheck-c8-test-controls.log: CP-00 pass, tests 1, pass 1, fail 0, skipped 0, cancelled 0, exit 0; sha256 журнала fbd5c646979cf9c3bf81960f0c953751411aabd8e83e6f9bfbf176e813b79374. context greenSha256 совпал с порученным хешем green.json. workflow.py check 0028/0001/0100 остановился на «Нет актуального PASS implementation, открыто []» уже после green(), поэтому sha256 журнала совпал с green.json. Журнал содержит штатную команду ./dev/f-logic --timeout 180 test:select --file test/module/catalog/profile.test.mjs --name CP-00 и строку лимита запуска. Совмещённое ревью проверило весь набор 0100, а не только test-controls. CP-00 не импортирует profile.js. CP-01–CP-10 и CA-01–CA-04 соответствуют плану; закрытые T-CP02, T-CP03, T-CP06, T-CP08, T-CP09, T-REFUSAL, T-CA, T-SENS не регрессировали. git diff b443607 по profile.test.mjs, architecture.test.mjs и src пуст. Первичный RED и чувствительность взяты из media/0100/cases-red-product.log, cases-red-43257e0-part-a.log и sensitivity-red.log; новый RED при неизменных ожиданиях не требовался. Дополнительный журнал recheck-c8-cases.log показывает CP-00–CP-10 GREEN 11/11 на уже реализованном продукте. Правка e2e-discovery.mjs направляет NODE_V8_COVERAGE только в изолированный root дочернего test:full и не меняет ожидания CP/CA. GREEN cases/architecture/registry корня на этом шаге не требовался. Прошлый PASS №05 шага оставил open [], поэтому resolved пуст. Новых обязательных дефектов нет. Шаг можно принимать по GREEN test-controls и повторно принятому набору TESTS.",
+  "optional": [
+    "CP-01 требует порядок двух путей строже формулировки «ровно два файла».",
+    "CA-01 сверяет отсортированный массив files.",
+    "CA-03 для reexport допускает to.includes(\"engine\")."
+  ],
+  "executor": "/root: Codex (исправление изоляции c8 и повторные проверки)",
+  "greenSha256": "14c2584bacf57fa4b96c9da63a25c5fe003c4843281ba2874ea17404965d8c53",
+  "reviewer": "fcc546f0-4fbf-49b7-addb-45c5773b0b68",
+  "model": "grok-4.7-high"
+}
