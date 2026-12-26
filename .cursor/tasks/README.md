@@ -11,7 +11,7 @@
 
 ## Текущие эпики и задачи
 
-- [0025. Инструменты оркестратора](./0025-epic-_-workflow-tools/0000-workflow-tools.md) — in-progress. План Б, семь задач.
+- [0025. Инструменты оркестратора](./0025-epic-_-workflow-tools/0000-workflow-tools.md) — done. План Б, семь задач приняты. [Команды и проверка](../scripts/README.md).
 
 - [0024. Автоматизация разработки](./0024-epic-_-development-workflow/0000-development-workflow.md) — cancelled. Полный механизм очереди отменён, 0018 не принята. Снимок реализации — `b54fd85`.
 
