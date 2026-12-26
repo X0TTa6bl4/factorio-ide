@@ -4,41 +4,6 @@ import { mountSimulationToolbar } from "./simulation-toolbar.js";
 
 const DEMO_SESSION = "00000000-0000-4000-8000-000000000001";
 
-const STATIC_TOOLBAR_STATES = new Set(["pause-dash", "pause-0", "play-999", "tick-1000", "tick-long"]);
-
-const GALLERY_SNAPSHOTS = {
-  pending: {
-    sessionId: DEMO_SESSION,
-    version: 1,
-    analysis: "pending",
-    playback: "paused",
-    tick: 0,
-    failedTick: null,
-    canBack: false,
-    speed: 10,
-  },
-  error: {
-    sessionId: DEMO_SESSION,
-    version: 1,
-    analysis: "ready",
-    playback: "error",
-    tick: 14,
-    failedTick: 15,
-    canBack: false,
-    speed: 10,
-  },
-  lost: {
-    sessionId: DEMO_SESSION,
-    version: 1,
-    analysis: "ready",
-    playback: "lost",
-    tick: null,
-    failedTick: null,
-    canBack: false,
-    speed: 10,
-  },
-};
-
 function demoInitial() {
   return {
     sessionId: DEMO_SESSION,
@@ -52,11 +17,18 @@ function demoInitial() {
   };
 }
 
+const GALLERY_SNAPSHOTS = {
+  pending: { ...demoInitial(), analysis: "pending" },
+  error: { ...demoInitial(), playback: "error", tick: 14, failedTick: 15 },
+  lost: { ...demoInitial(), playback: "lost", tick: null },
+};
+
 function applyDemoCommand(snapshot, command) {
   const next = { ...snapshot, version: snapshot.version + 1, failedTick: null };
   switch (command.type) {
     case "play":
       next.playback = "playing";
+      next.tick ??= 0;
       break;
     case "pause":
       next.playback = "paused";
@@ -77,16 +49,7 @@ function applyDemoCommand(snapshot, command) {
       }
       break;
     case "reset":
-      return {
-        sessionId: DEMO_SESSION,
-        version: snapshot.version + 1,
-        analysis: "ready",
-        playback: "idle",
-        tick: null,
-        failedTick: null,
-        canBack: false,
-        speed: snapshot.speed,
-      };
+      return { ...next, playback: "idle", tick: null, canBack: false };
     case "speed":
       next.speed = command.value;
       break;
@@ -99,16 +62,14 @@ function applyDemoCommand(snapshot, command) {
 function mountToolbar(toolbar) {
   if (toolbar.dataset.simulationToolbarReady === "true") return;
   const state = toolbar.dataset.toolbarState;
-  if (state && STATIC_TOOLBAR_STATES.has(state)) return;
-  if (state && GALLERY_SNAPSHOTS[state]) {
-    mountSimulationToolbar(toolbar, GALLERY_SNAPSHOTS[state], () => ({ ok: true }));
+  if (state) {
+    mountSimulationToolbar(toolbar, GALLERY_SNAPSHOTS[state], () => {});
     return;
   }
   let snapshot = demoInitial();
   const api = mountSimulationToolbar(toolbar, snapshot, command => {
-    snapshot = applyDemoCommand(snapshot, command);
-    api.update(snapshot);
-    return { ok: true };
+    const next = applyDemoCommand(snapshot, command);
+    if (api.update(next) === "applied") snapshot = next;
   });
 }
 
@@ -181,9 +142,7 @@ function mountDiagnosticMenus(root) {
 
 export function mountCompact(root = document) {
   mountDiagnosticMenus(root);
-  root.querySelectorAll(
-    "[data-compact-toolbar], [data-toolbar-state=pending], [data-toolbar-state=error], [data-toolbar-state=lost]",
-  ).forEach(mountToolbar);
+  root.querySelectorAll("[data-simulation-toolbar]").forEach(mountToolbar);
   root.querySelectorAll("[data-compact-workbench]").forEach(work => {
     if (work.dataset.compactReady) return;
     work.dataset.compactReady = "true";
