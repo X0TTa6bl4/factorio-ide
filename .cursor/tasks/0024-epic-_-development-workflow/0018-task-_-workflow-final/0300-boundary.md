@@ -1,9 +1,9 @@
 ---
 type: subtask
-status: planned
+status: cancelled
 priority: high
 created: 2026-12-25
-updated: 2026-12-25
+updated: 2026-12-26
 module: development-workflow
 workflow: STRICT
 parent: ./0000-workflow-final.md

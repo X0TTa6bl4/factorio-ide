@@ -1,6 +1,6 @@
 ---
 type: task
-status: in-progress
+status: cancelled
 priority: high
 created: 2026-12-25
 updated: 2026-12-26
@@ -11,6 +11,8 @@ predecessor: ../0017-task-_-workflow-effects/0000-workflow-effects.md
 ---
 
 # 0018. Сквозная приёмка и пакет 10.10
+
+**Отменена вместе с эпиком 0024.** После TESTS №6 ревью реализации №1 потребовало исправлений. Второй цикл TESTS прерван до сводки №7. Сохранённые результаты не дают итогового допуска.
 
 B5, B6 · WF-01–10 · [Предшественник](../0017-task-_-workflow-effects/0000-workflow-effects.md) · [Порядок исправлений](../0000-development-workflow.md#исправления-после-аудита)
 
