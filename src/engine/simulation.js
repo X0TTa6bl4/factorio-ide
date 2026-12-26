@@ -14,6 +14,9 @@ export function createSimulation(circuit) {
   const queries = initial.value;
   const run = getNetworkRun(queries);
   const runId = crypto.randomUUID();
+  const seed = crypto.randomUUID();
+  const timers = run.data.operations.filter((operation) => operation.periodic);
+  let randomState = new Map();
   let version = 0;
   let previousVersion = null;
   let changes = [];
@@ -23,8 +26,9 @@ export function createSimulation(circuit) {
   function advance() {
     // Каждый расчёт видит одну и ту же завершённую границу.
     const writes = new Map();
+    const random = { seed, current: randomState, next: new Map() };
     for (const operation of active) {
-      const table = operation.evaluate(operation, run);
+      const table = operation.evaluate(operation, run, random);
       if (table === null) {
         return Object.freeze({
           code: "unsupported-case", deviceId: operation.device.id, tick: run.tick + 1, retryable: false,
@@ -33,12 +37,13 @@ export function createSimulation(circuit) {
       writes.set(operation.device, table);
     }
     changes = run.advance(writes);
+    randomState = random.next;
     previousVersion = version;
     version++;
 
     // Изменение одних вкладов попадает в дельту. Читателей активирует смена
     // суммы, причём срабатывания от двух входов объединяются по самой операции.
-    active = new Set();
+    active = new Set(timers);
     for (const { networkId, key, previous, total } of changes) {
       if (previous === total) continue;
       for (const channel of [key, "each"]) {

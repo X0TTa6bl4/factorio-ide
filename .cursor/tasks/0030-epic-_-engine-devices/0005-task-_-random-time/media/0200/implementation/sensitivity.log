@@ -1,0 +1,183 @@
+$ docker run --rm --init --user "$(id -u):$(id -g)" --read-only --network none --tmpfs /tmp:rw,mode=1777 --tmpfs /workspace:rw,mode=1777 -e HOME=/tmp -e F_LOGIC_DEV_PACKAGE=/opt/f-logic-dev/package.json -v "$PWD/src:/source-src:ro" -v "$PWD/data/signal-catalog/2.1.24:/workspace/data/signal-catalog/2.1.24:ro" -v "$PWD/dev:/workspace/dev:ro" -v "$PWD/test:/source-test:ro" -w /workspace f-logic-dev:1.56.1 timeout --verbose --kill-after=10s 600s sh -ec 'cp -R /source-test /workspace/test && cp -R /source-src /workspace/src && sed -i "/const key = JSON.stringify/s/seed/null/" src/engine/random.js && grep "const key = JSON.stringify" src/engine/random.js && node dev/commands.mjs test:select --file test/contract/engine/random-time.test.mjs --name KT-04'
+  const key = JSON.stringify([null, phase, tick, deviceId, index]);
+✖ KT-04 (39.780084ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 98.085958
+
+✖ failing tests:
+
+test at test/contract/engine/random-time.test.mjs:299:1
+✖ KT-04 (39.780084ms)
+  AssertionError [ERR_ASSERTION]: randomUnit не реагирует на seed
+      at TestContext.<anonymous> (file:///workspace/test/contract/engine/random-time.test.mjs:327:12)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+упало тест-кейсов: 1
+exit 1
+
+$ docker run --rm --init --user "$(id -u):$(id -g)" --read-only --network none --tmpfs /tmp:rw,mode=1777 --tmpfs /workspace:rw,mode=1777 -e HOME=/tmp -e F_LOGIC_DEV_PACKAGE=/opt/f-logic-dev/package.json -v "$PWD/src:/source-src:ro" -v "$PWD/data/signal-catalog/2.1.24:/workspace/data/signal-catalog/2.1.24:ro" -v "$PWD/dev:/workspace/dev:ro" -v "$PWD/test:/source-test:ro" -w /workspace f-logic-dev:1.56.1 timeout --verbose --kill-after=10s 600s sh -ec 'cp -R /source-test /workspace/test && cp -R /source-src /workspace/src && sed -i "/const key = JSON.stringify/s/phase/null/" src/engine/random.js && grep "const key = JSON.stringify" src/engine/random.js && node dev/commands.mjs test:select --file test/contract/engine/random-time.test.mjs --name KT-04'
+  const key = JSON.stringify([seed, null, tick, deviceId, index]);
+✖ KT-04 (41.394125ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 103.712917
+
+✖ failing tests:
+
+test at test/contract/engine/random-time.test.mjs:299:1
+✖ KT-04 (41.394125ms)
+  AssertionError [ERR_ASSERTION]: randomUnit не реагирует на phase
+      at TestContext.<anonymous> (file:///workspace/test/contract/engine/random-time.test.mjs:327:12)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+упало тест-кейсов: 1
+exit 1
+
+$ docker run --rm --init --user "$(id -u):$(id -g)" --read-only --network none --tmpfs /tmp:rw,mode=1777 --tmpfs /workspace:rw,mode=1777 -e HOME=/tmp -e F_LOGIC_DEV_PACKAGE=/opt/f-logic-dev/package.json -v "$PWD/src:/source-src:ro" -v "$PWD/data/signal-catalog/2.1.24:/workspace/data/signal-catalog/2.1.24:ro" -v "$PWD/dev:/workspace/dev:ro" -v "$PWD/test:/source-test:ro" -w /workspace f-logic-dev:1.56.1 timeout --verbose --kill-after=10s 600s sh -ec 'cp -R /source-test /workspace/test && cp -R /source-src /workspace/src && sed -i "/const key = JSON.stringify/s/tick/null/" src/engine/random.js && grep "const key = JSON.stringify" src/engine/random.js && node dev/commands.mjs test:select --file test/contract/engine/random-time.test.mjs --name KT-04'
+  const key = JSON.stringify([seed, phase, null, deviceId, index]);
+✖ KT-04 (48.443792ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 89.570584
+
+✖ failing tests:
+
+test at test/contract/engine/random-time.test.mjs:299:1
+✖ KT-04 (48.443792ms)
+  AssertionError [ERR_ASSERTION]: randomUnit не реагирует на tick
+      at TestContext.<anonymous> (file:///workspace/test/contract/engine/random-time.test.mjs:327:12)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+упало тест-кейсов: 1
+exit 1
+
+$ docker run --rm --init --user "$(id -u):$(id -g)" --read-only --network none --tmpfs /tmp:rw,mode=1777 --tmpfs /workspace:rw,mode=1777 -e HOME=/tmp -e F_LOGIC_DEV_PACKAGE=/opt/f-logic-dev/package.json -v "$PWD/src:/source-src:ro" -v "$PWD/data/signal-catalog/2.1.24:/workspace/data/signal-catalog/2.1.24:ro" -v "$PWD/dev:/workspace/dev:ro" -v "$PWD/test:/source-test:ro" -w /workspace f-logic-dev:1.56.1 timeout --verbose --kill-after=10s 600s sh -ec 'cp -R /source-test /workspace/test && cp -R /source-src /workspace/src && sed -i "/const key = JSON.stringify/s/deviceId/null/" src/engine/random.js && grep "const key = JSON.stringify" src/engine/random.js && node dev/commands.mjs test:select --file test/contract/engine/random-time.test.mjs --name KT-04'
+  const key = JSON.stringify([seed, phase, tick, null, index]);
+✖ KT-04 (51.142875ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 95.541083
+
+✖ failing tests:
+
+test at test/contract/engine/random-time.test.mjs:299:1
+✖ KT-04 (51.142875ms)
+  AssertionError [ERR_ASSERTION]: randomUnit не реагирует на deviceId
+      at TestContext.<anonymous> (file:///workspace/test/contract/engine/random-time.test.mjs:327:12)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+упало тест-кейсов: 1
+exit 1
+
+$ docker run --rm --init --user "$(id -u):$(id -g)" --read-only --network none --tmpfs /tmp:rw,mode=1777 --tmpfs /workspace:rw,mode=1777 -e HOME=/tmp -e F_LOGIC_DEV_PACKAGE=/opt/f-logic-dev/package.json -v "$PWD/src:/source-src:ro" -v "$PWD/data/signal-catalog/2.1.24:/workspace/data/signal-catalog/2.1.24:ro" -v "$PWD/dev:/workspace/dev:ro" -v "$PWD/test:/source-test:ro" -w /workspace f-logic-dev:1.56.1 timeout --verbose --kill-after=10s 600s sh -ec 'cp -R /source-test /workspace/test && cp -R /source-src /workspace/src && sed -i "/const key = JSON.stringify/s/index/null/" src/engine/random.js && grep "const key = JSON.stringify" src/engine/random.js && node dev/commands.mjs test:select --file test/contract/engine/random-time.test.mjs --name KT-04'
+  const key = JSON.stringify([seed, phase, tick, deviceId, null]);
+✖ KT-04 (57.902167ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 105.896959
+
+✖ failing tests:
+
+test at test/contract/engine/random-time.test.mjs:299:1
+✖ KT-04 (57.902167ms)
+  AssertionError [ERR_ASSERTION]: randomUnit не реагирует на index
+      at TestContext.<anonymous> (file:///workspace/test/contract/engine/random-time.test.mjs:327:12)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+упало тест-кейсов: 1
+exit 1
+
+$ docker run --rm --init --user "$(id -u):$(id -g)" --read-only --network none --tmpfs /tmp:rw,mode=1777 --tmpfs /workspace:rw,mode=1777 -e HOME=/tmp -e F_LOGIC_DEV_PACKAGE=/opt/f-logic-dev/package.json -v "$PWD/src:/source-src:ro" -v "$PWD/data/signal-catalog/2.1.24:/workspace/data/signal-catalog/2.1.24:ro" -v "$PWD/dev:/workspace/dev:ro" -v "$PWD/test:/source-test:ro" -w /workspace f-logic-dev:1.56.1 timeout --verbose --kill-after=10s 600s sh -ec 'cp -R /source-test /workspace/test && cp -R /source-src /workspace/src && sed -i "s@^      const note = .*@      const note = String();@" test/contract/engine/random-time.test.mjs && grep "const note =" test/contract/engine/random-time.test.mjs && node dev/commands.mjs test:select --file test/contract/engine/random-time.test.mjs --name KT-02'
+      const note = String();
+✖ KT-02 (58.700625ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 101.507
+
+✖ failing tests:
+
+test at test/contract/engine/random-time.test.mjs:231:1
+✖ KT-02 (58.700625ms)
+  AssertionError [ERR_ASSERTION]: вызов при interval=1
+
+  0 !== 1
+
+      at checkObserver (file:///workspace/test/contract/engine/random-time.test.mjs:183:10)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/engine/random-time.test.mjs:238:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+упало тест-кейсов: 1
+exit 1

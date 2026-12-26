@@ -1,0 +1,110 @@
+$ docker run --rm --init --user "$(id -u):$(id -g)" --read-only --network none --tmpfs /tmp:rw,mode=1777 --tmpfs /workspace:rw,mode=1777 -e HOME=/tmp -e F_LOGIC_DEV_PACKAGE=/opt/f-logic-dev/package.json -v "$PWD/src:/workspace/src:ro" -v "$PWD/data/signal-catalog/2.1.24:/workspace/data/signal-catalog/2.1.24:ro" -v "$PWD/dev:/workspace/dev:ro" -w /workspace f-logic-dev:1.56.1 timeout --verbose --kill-after=10s 600s node --input-type=module -e 'import assert from "node:assert/strict";
+import { registerHooks } from "node:module";
+import { readFile } from "node:fs/promises";
+import { Catalog } from "./src/catalog/index.js";
+globalThis.draws = [];
+const hook = registerHooks({
+  load(url, context, nextLoad) {
+    const file = nextLoad(url, context);
+    if (url !== new URL("./src/engine/random.js", import.meta.url).href) return file;
+    const script = Buffer.from(file.source).toString("utf8");
+    const call = "return choose(candidates, u);";
+    assert.equal(script.split(call).length, 2);
+    const note = "const picked = choose(candidates, u); globalThis.draws.push(structuredClone({tuple, u, picked})); return picked;";
+    return {...file, source:script.replace(call, note)};
+  },
+});
+const { Engine } = await import("./src/engine/index.js");
+hook.deregister();
+
+function ok(reply) { assert.equal(reply.ok, true, JSON.stringify(reply.error)); return reply.value; }
+const catalog = ok(await Catalog.open("base", async path => JSON.parse(await readFile(path, "utf8"))));
+const facts = ok(catalog.getEngineData());
+const [A, B, C] = ["A","B","C"].map(name => ({type:"virtual", name:"signal-"+name, quality:"normal"}));
+const max = 2147483647;
+async function start(world, outputs, withRandom = false) {
+  const networks = [{id:"O",color:"red"}];
+  const devices = [];
+  if (withRandom) {
+    networks.push({id:"R",color:"red"});
+    devices.push({id:"src",type:"constant",enabled:true,input:[],output:["R"],
+      signals:[{signal:A,constant:7},{signal:B,constant:4}]});
+    devices.push({id:"r",type:"selector",operation:"RANDOM",input:["R"],output:["O"],interval:2});
+  }
+  devices.push({id:"clock",type:"selector",operation:"TIME",input:[],output:["O"],...outputs});
+  const definition = {schemeId:"bb34e36a-19bc-49c9-b57f-22f873fe804c",profile:facts.profile,version:facts.version,networks,devices,world};
+  const circuit = ok(Engine.createCircuit(definition, facts));
+  return ok(await circuit.createSimulation());
+}
+function fault(reply, tick) {
+  assert.equal(reply.stop, "error");
+  assert.equal(reply.completed, 0);
+  assert.equal(reply.tick, tick-1);
+  assert.equal(reply.version, tick-1);
+  assert.equal(reply.fault.deviceId, "clock");
+  assert.equal(reply.fault.code, "unsupported-case");
+  assert.equal(reply.fault.tick, tick);
+}
+const world = {origin:5, dayLength:max+1};
+const day = await start(world, {dayTick:B});
+assert.equal(ok(await day.step()).stop, "done");
+assert.equal(ok(day.read("O", B)), 5);
+assert.deepEqual(ok(day.getContributions("O", B)), [{deviceId:"clock",value:5}]);
+const length = await start(world, {dayTick:B, dayLength:C});
+const rejected = ok(await length.step());
+fault(rejected, 1);
+assert.deepEqual(ok(length.getSignals("O")), []);
+assert.deepEqual(ok(length.getChanges(0)).channels, []);
+console.log("Large dayLength", world, ok(day.getSignals("O")), rejected, ok(length.getSignals("O")));
+
+const sim = await start({origin:max, dayLength:1}, {dayLength:C}, true);
+const first = ok(await sim.step());
+assert.equal(first.stop, "done");
+assert.equal(first.tick, 1);
+assert.equal(first.version, 1);
+assert.equal(draws.length, 0);
+const previous = ok(sim.getChanges(0));
+assert.deepEqual(previous.channels, [{networkId:"O",signal:C,total:1,parts:[{deviceId:"clock",value:1}]}]);
+console.log("Committed t1", JSON.stringify(previous));
+for (let i=1; i<=2; i++) {
+  const failed = ok(await sim.step());
+  fault(failed, 2);
+  assert.equal(draws.length, i);
+  assert.equal(draws[i-1].tuple.tick, 1);
+  assert.equal(draws[i-1].tuple.deviceId, "r");
+  assert.deepEqual(ok(sim.getChanges(0)), previous);
+  assert.deepEqual(ok(sim.getChanges(1)).channels, []);
+  assert.deepEqual(ok(sim.getDeviceState("r")), {deviceId:"r",tick:1,fields:{},outputs:[]});
+  assert.deepEqual(ok(sim.getDeviceState("clock")), {deviceId:"clock",tick:1,fields:{},outputs:[{signal:C,constant:1}]});
+  assert.deepEqual(ok(sim.getSignals("O")), [{signal:C,constant:1}]);
+  for (const signal of [A,B]) {
+    assert.equal(ok(sim.read("O", signal)), 0);
+    assert.deepEqual(ok(sim.getContributions("O", signal)), []);
+  }
+  console.log("Retry", i, JSON.stringify({failed,draw:draws[i-1],output:ok(sim.getSignals("O")),previous:ok(sim.getChanges(0))}));
+}
+assert.deepEqual(draws[1],draws[0]);
+console.log("PASS: both rejected ticks drew the same row, kept outputs and the previous delta");'
+Large dayLength { origin: 5, dayLength: 2147483648 } [
+  {
+    signal: { type: 'virtual', name: 'signal-B', quality: 'normal' },
+    constant: 5
+  }
+] {
+  runId: '778c3d36-3453-4c52-b8df-742c754d87fb',
+  completed: 0,
+  tick: 0,
+  version: 0,
+  stop: 'error',
+  fault: {
+    code: 'unsupported-case',
+    deviceId: 'clock',
+    tick: 1,
+    retryable: false
+  }
+} []
+Committed t1 {"runId":"4c98a409-0be5-4829-9b27-cf85acfdff5e","base":0,"version":1,"tick":1,"channels":[{"networkId":"O","signal":{"type":"virtual","name":"signal-C","quality":"normal"},"total":1,"parts":[{"deviceId":"clock","value":1}]}]}
+Retry 1 {"failed":{"runId":"4c98a409-0be5-4829-9b27-cf85acfdff5e","completed":0,"tick":1,"version":1,"stop":"error","fault":{"code":"unsupported-case","deviceId":"clock","tick":2,"retryable":false}},"draw":{"tuple":{"seed":"8600e392-0161-4346-8b01-d91dc79c51ab","phase":"step","tick":1,"deviceId":"r","index":0},"u":0.08739272691309452,"picked":{"key":245,"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":7}},"output":[{"signal":{"type":"virtual","name":"signal-C","quality":"normal"},"constant":1}],"previous":{"runId":"4c98a409-0be5-4829-9b27-cf85acfdff5e","base":0,"version":1,"tick":1,"channels":[{"networkId":"O","signal":{"type":"virtual","name":"signal-C","quality":"normal"},"total":1,"parts":[{"deviceId":"clock","value":1}]}]}}
+Retry 2 {"failed":{"runId":"4c98a409-0be5-4829-9b27-cf85acfdff5e","completed":0,"tick":1,"version":1,"stop":"error","fault":{"code":"unsupported-case","deviceId":"clock","tick":2,"retryable":false}},"draw":{"tuple":{"seed":"8600e392-0161-4346-8b01-d91dc79c51ab","phase":"step","tick":1,"deviceId":"r","index":0},"u":0.08739272691309452,"picked":{"key":245,"signal":{"type":"virtual","name":"signal-A","quality":"normal"},"constant":7}},"output":[{"signal":{"type":"virtual","name":"signal-C","quality":"normal"},"constant":1}],"previous":{"runId":"4c98a409-0be5-4829-9b27-cf85acfdff5e","base":0,"version":1,"tick":1,"channels":[{"networkId":"O","signal":{"type":"virtual","name":"signal-C","quality":"normal"},"total":1,"parts":[{"deviceId":"clock","value":1}]}]}}
+PASS: both rejected ticks drew the same row, kept outputs and the previous delta
+exit 0

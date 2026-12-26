@@ -1,6 +1,6 @@
 ---
 type: subtask
-status: planned
+status: done
 priority: medium
 workflow: STANDARD
 checks: cases, regression, architecture, registry
@@ -21,9 +21,9 @@ updated: 2026-12-26
 
 ## Критерии приёмки
 
-- [ ] C1. Ожидание выбора и удержание. KT-01, KT-02, KT-03.
-- [ ] C2. Детерминизм и смена интервала. KT-04, KT-05.
-- [ ] C3. Время симуляции и границы форм. KT-06, KT-07, KT-08.
+- [x] C1. Ожидание выбора и удержание. KT-01, KT-02, KT-03.
+- [x] C2. Детерминизм и смена интервала. KT-04, KT-05.
+- [x] C3. Время симуляции и границы форм. KT-06, KT-07, KT-08.
 
 ## Проверка
 

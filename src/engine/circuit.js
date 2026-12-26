@@ -194,14 +194,11 @@ function selectVariant(device, path, variants) {
     return variant;
   }
   const variant = variants.find(({ operation }) => operation === device.operation);
-  if (!variant) {
-    const future = device.type === "selector" && ["RANDOM", "TIME"].includes(device.operation);
-    reject(path + "/operation", future ? "unsupported-case" : "invalid-input");
-  }
+  if (!variant) reject(path + "/operation");
   return variant;
 }
 
-function checkDevice(device, path, facts, networks, groups) {
+function checkDevice(device, path, facts, networks, groups, world) {
   record(device, path);
   const form = deviceForm(device.type, path);
   const variant = selectVariant(device, path, form.variants);
@@ -216,7 +213,7 @@ function checkDevice(device, path, facts, networks, groups) {
   if (!isId(device.id)) reject(path + "/id");
   checkPort(device.input, path + "/input", networks);
   checkPort(device.output, path + "/output", networks);
-  const plan = form.validate(device, path, facts, { variant, networks, groups });
+  const plan = form.validate(device, path, facts, { variant, networks, groups, world });
   if (plan) return { ...plan, evaluate: form.evaluate };
 }
 
@@ -253,11 +250,13 @@ function buildPlan(definition, facts) {
   checkProfile(definition);
   if (definition.profile !== facts.profile) reject("/profile");
   if (!isId(definition.schemeId) || !UUID.test(definition.schemeId)) reject("/schemeId");
+  let world;
   if (Object.hasOwn(definition, "world")) {
-    const { world } = definition;
-    fields(world, "/world", ["origin", "dayLength"]);
-    if (!isNat(world.origin)) reject("/world/origin");
-    if (!isNat(world.dayLength) || world.dayLength === 0) reject("/world/dayLength");
+    fields(definition.world, "/world", ["origin", "dayLength"]);
+    const { origin, dayLength } = definition.world;
+    if (!isNat(origin)) reject("/world/origin");
+    if (!isNat(dayLength) || dayLength === 0) reject("/world/dayLength");
+    world = Object.freeze({ origin, dayLength });
   }
   if (Object.hasOwn(definition, "program")) {
     fields(definition.program, "/program", ["version", "modules", "entries"]);
@@ -284,7 +283,7 @@ function buildPlan(definition, facts) {
   }
   for (const [i, device] of definition.devices.entries()) {
     const path = `/devices/${i}`;
-    const plan = checkDevice(device, path, facts, networks, groups);
+    const plan = checkDevice(device, path, facts, networks, groups, world);
     if (devices.has(device.id)) reject(path + "/id", "duplicate-id");
     const copy = frozenCopy(device);
     devices.set(copy.id, copy);
@@ -298,7 +297,7 @@ function buildPlan(definition, facts) {
   }
 
   return Object.freeze({
-    schemeId: definition.schemeId, facts, world: frozenCopy(definition.world),
+    schemeId: definition.schemeId, facts, world,
     networks, devices, connections, dependencies, operations: Object.freeze(operations),
     networkList: Object.freeze([...networks.values()]),
     deviceList: Object.freeze([...devices.values()]),

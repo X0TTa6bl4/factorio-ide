@@ -1,0 +1,176 @@
+$ ./dev/f-logic --timeout 600 test:select --file test/contract/engine/random-time.test.mjs
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✔ KT-00 (60.878084ms)
+✖ KT-01 (38.28975ms)
+✖ KT-02 (31.771167ms)
+✖ KT-03 (32.351167ms)
+✖ KT-04 (32.602708ms)
+✖ KT-05 (31.473125ms)
+✖ KT-06 (32.778667ms)
+✖ KT-07 (30.078041ms)
+✖ KT-08 (30.249708ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 1
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 368.768792
+
+✖ failing tests:
+
+test at test/contract/engine/random-time.test.mjs:205:1
+✖ KT-01 (38.28975ms)
+  AssertionError [ERR_ASSERTION]: контроль наблюдения — unsupported-case /devices/1/operation
+
+  false !== true
+
+      at success (file:///workspace/test/contract/engine/random-time.test.mjs:53:10)
+      at start (file:///workspace/test/contract/engine/random-time.test.mjs:133:19)
+      at checkObserver (file:///workspace/test/contract/engine/random-time.test.mjs:178:21)
+      at TestContext.<anonymous> (file:///workspace/test/contract/engine/random-time.test.mjs:207:9)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/engine/random-time.test.mjs:231:1
+✖ KT-02 (31.771167ms)
+  AssertionError [ERR_ASSERTION]: контроль наблюдения — unsupported-case /devices/1/operation
+
+  false !== true
+
+      at success (file:///workspace/test/contract/engine/random-time.test.mjs:53:10)
+      at start (file:///workspace/test/contract/engine/random-time.test.mjs:133:19)
+      at checkObserver (file:///workspace/test/contract/engine/random-time.test.mjs:178:21)
+      at TestContext.<anonymous> (file:///workspace/test/contract/engine/random-time.test.mjs:238:11)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/engine/random-time.test.mjs:254:1
+✖ KT-03 (32.351167ms)
+  AssertionError [ERR_ASSERTION]: контроль наблюдения — unsupported-case /devices/1/operation
+
+  false !== true
+
+      at success (file:///workspace/test/contract/engine/random-time.test.mjs:53:10)
+      at start (file:///workspace/test/contract/engine/random-time.test.mjs:133:19)
+      at checkObserver (file:///workspace/test/contract/engine/random-time.test.mjs:178:21)
+      at TestContext.<anonymous> (file:///workspace/test/contract/engine/random-time.test.mjs:256:9)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/engine/random-time.test.mjs:299:1
+✖ KT-04 (32.602708ms)
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/workspace/src/engine/random.js' imported from /workspace/test/contract/engine/random-time.test.mjs
+      at finalizeResolution (node:internal/modules/esm/resolve:274:11)
+      at moduleResolve (node:internal/modules/esm/resolve:859:10)
+      at defaultResolve (node:internal/modules/esm/resolve:983:11)
+      at #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+      at ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+      at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+      at onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:36)
+      at TracingChannel.tracePromise (node:diagnostics_channel:344:14)
+      at ModuleLoader.import (node:internal/modules/esm/loader:663:21)
+      at defaultImportModuleDynamicallyForModule (node:internal/modules/esm/utils:222:31) {
+    code: 'ERR_MODULE_NOT_FOUND',
+    url: 'file:///workspace/src/engine/random.js'
+  }
+
+test at test/contract/engine/random-time.test.mjs:333:1
+✖ KT-05 (31.473125ms)
+  AssertionError [ERR_ASSERTION]: {"interval":0}
+  + actual - expected
+
+  + 'unsupported-case'
+  - 'invalid-input'
+
+      at rejected (file:///workspace/test/contract/engine/random-time.test.mjs:62:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/engine/random-time.test.mjs:342:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'unsupported-case',
+    expected: 'invalid-input',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/engine/random-time.test.mjs:346:1
+✖ KT-06 (32.778667ms)
+  AssertionError [ERR_ASSERTION]: все часы — unsupported-case /devices/0/operation
+
+  false !== true
+
+      at success (file:///workspace/test/contract/engine/random-time.test.mjs:53:10)
+      at start (file:///workspace/test/contract/engine/random-time.test.mjs:133:19)
+      at TestContext.<anonymous> (file:///workspace/test/contract/engine/random-time.test.mjs:349:21)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/engine/random-time.test.mjs:368:1
+✖ KT-07 (30.078041ms)
+  AssertionError [ERR_ASSERTION]: без world
+  + actual - expected
+
+  + 'unsupported-case'
+  - 'invalid-input'
+
+      at rejected (file:///workspace/test/contract/engine/random-time.test.mjs:62:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/engine/random-time.test.mjs:381:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'unsupported-case',
+    expected: 'invalid-input',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/engine/random-time.test.mjs:398:1
+✖ KT-08 (30.249708ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  7 !== 9
+
+      at TestContext.<anonymous> (file:///workspace/test/contract/engine/random-time.test.mjs:410:10)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 7,
+    expected: 9,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+упало тест-кейсов: 8
+exit 1

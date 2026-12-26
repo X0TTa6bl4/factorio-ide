@@ -1,6 +1,8 @@
+import { drawRandom } from "./random.js";
 import { checkChannel, checkI32, comparison, fields, isI32, reject, required } from "./validation.js";
 
 const ROCKET_LIFT = 1000000;
+const TIME_FIELDS = ["gameTick", "dayTick", "dayLength"];
 
 export function selectorForm(ports) {
   function mode(operation, fields, prepare, select) {
@@ -14,6 +16,7 @@ export function selectorForm(ports) {
         required("index", "{constant:i32}|{signal:Channel}"),
       ], prepareSelect, selectRank),
       mode("COUNT", [required("signal", "Channel")], prepareCount, count),
+      mode("RANDOM", [required("interval", "pos")], prepareRandom, selectRandom),
       mode("STACK_SIZE", [], null, itemProperties),
       mode("ROCKET_CAPACITY", [], null, itemProperties),
       mode("QUALITY_FILTER", [
@@ -23,17 +26,19 @@ export function selectorForm(ports) {
         required("source", "{quality:Quality}|{signal:Channel}"), required("destination", "Channel"),
       ], prepareTransfer, transferQuality),
       mode("QUALITY_SELECT", [required("highest", "bool")], prepareQualitySelect, selectQuality),
+      mode("TIME", TIME_FIELDS.map((name) => ({ name, kind: "Channel", required: false })), prepareTime, time),
     ],
-    validate(device, path, facts, { variant }) {
+    validate(device, path, facts, { variant, world }) {
       if (variant.operation.startsWith("QUALITY_") && facts.profile !== "space-age") {
         reject(path + "/operation", "unsupported-case");
       }
-      const config = variant.prepare?.(device, path, facts);
-      return { ...config, select: variant.select, reads: [{ key: "each", inputs: device.input }] };
+      const config = variant.prepare?.(device, path, facts, world);
+      const reads = config?.periodic ? [] : [{ key: "each", inputs: device.input }];
+      return { ...config, select: variant.select, reads };
     },
-    evaluate(plan, run) {
-      const rows = [...run.present(plan.device.input)];
-      const selected = plan.select(plan, rows, run);
+    evaluate(plan, run, random) {
+      const rows = plan.device.operation === "TIME" ? [] : [...run.present(plan.device.input)];
+      const selected = plan.select(plan, rows, run, random);
       if (selected === null) return null;
       const table = new Map();
       for (const { key, signal, constant } of selected) run.add(table, key, signal, constant);
@@ -72,6 +77,66 @@ function prepareCount(device, path, facts) {
 
 function count({ device, outputKey }, rows) {
   return [{ key: outputKey, signal: device.signal, constant: rows.length }];
+}
+
+function prepareRandom({ interval }, path) {
+  if (!Number.isInteger(interval) || interval < 1 || interval > 4294967295) reject(path + "/interval");
+  return { periodic: true };
+}
+
+function compareChannels(a, b) {
+  for (const field of ["type", "name", "quality"]) {
+    if (a.signal[field] < b.signal[field]) return -1;
+    if (a.signal[field] > b.signal[field]) return 1;
+  }
+  return 0;
+}
+
+function selectRandom({ device }, rows, run, random) {
+  const state = random.current.get(device.id);
+  let selected;
+  if (state?.held !== undefined) {
+    selected = rows.find(({ key }) => key === state.held);
+    if (!selected) return null;
+  }
+  // Каждый RANDOM вычисляется на каждом шаге. Пустой вход до первого
+  // выбора не переносит пройденную часть интервала на следующую границу.
+  if (!rows.length) return [];
+  let elapsed = (state?.elapsed ?? 0) + 1;
+  if (elapsed === device.interval) {
+    selected = drawRandom(rows.sort(compareChannels), {
+      seed: random.seed, phase: "step", tick: run.tick, deviceId: device.id, index: 0,
+    });
+    elapsed = 0;
+  }
+  random.next.set(device.id, { held: selected?.key, elapsed });
+  return selected ? [selected] : [];
+}
+
+function prepareTime(device, path, facts, world) {
+  if (!world) reject("/world");
+  const outputs = [];
+  for (const name of TIME_FIELDS) {
+    if (!Object.hasOwn(device, name)) continue;
+    const key = checkChannel(device[name], path + "/" + name, facts);
+    if (outputs.some((output) => output.key === key)) reject(path + "/" + name);
+    outputs.push(Object.freeze({ name, key }));
+  }
+  if (!outputs.length) reject(path);
+  return { periodic: true, world, outputs: Object.freeze(outputs) };
+}
+
+function time({ device, world, outputs }, rows, run) {
+  const gameTick = world.origin + run.tick;
+  if (!isI32(gameTick)) return null;
+  const values = { gameTick, dayTick: gameTick % world.dayLength, dayLength: world.dayLength };
+  const selected = [];
+  for (const { name, key } of outputs) {
+    const constant = values[name];
+    if (!isI32(constant)) return null;
+    selected.push({ key, signal: device[name], constant });
+  }
+  return selected;
 }
 
 function itemProperties({ device }, rows, run) {
