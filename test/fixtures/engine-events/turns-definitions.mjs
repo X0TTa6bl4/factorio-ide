@@ -7,6 +7,8 @@ import {
 import { buildEwStationProgram } from "./ew-station-program.mjs";
 import { programForScenario } from "./turns-programs.mjs";
 
+import { guardInput } from "./guard.mjs";
+
 const B = { type: "virtual", name: "signal-B", quality: "normal" };
 const C = SIGNAL_C;
 const D = { type: "virtual", name: "signal-D", quality: "normal" };
@@ -42,6 +44,8 @@ export function e02Definition(facts) {
 /** @param {{ scenario: string, variant?: string, facts: object }} input */
 export function definitionForScenario({ scenario, variant = "default", facts }) {
   switch (scenario) {
+    case "guard":
+      return guardInput(variant).definition(facts);
     case "e02":
       return e02Definition(facts);
     case "station":

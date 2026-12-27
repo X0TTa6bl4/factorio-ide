@@ -1,0 +1,48 @@
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✖ WS-11 (1959.508626ms)
+ℹ Отвергнут контрпример [1,3,25,true,5,7,4], ожидается [1,3,0,true,5,7,4]
+ℹ Отвергнут контрпример [1,3,0,true,5,7,3], ожидается [1,3,0,true,5,null,3]
+ℹ Отвергнут контрпример [1,3,0,true,5,7,5], ожидается [1,3,0,true,5,8,5]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WS-11 atomic base /factorio-ide/ E02 step production FAIL — page.evaluate: Error: ожидается outcome-unknown, получено {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at check (http://127.0.0.1:38493/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at fault (http://127.0.0.1:38493/factorio-ide/test/fixtures/workers/simulation-page.mjs:24:3)
+    at loseRole (http://127.0.0.1:38493/factorio-ide/test/fixtures/workers/simulation-page.mjs:344:18)
+    at async run (http://127.0.0.1:38493/factorio-ide/test/fixtures/workers/simulation-page.mjs:547:21)
+    at async <anonymous>:316:30
+ℹ WS-11 cooperative base /factorio-ide/ E02 step production FAIL — page.evaluate: Error: ожидается outcome-unknown, получено {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at check (http://127.0.0.1:43327/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at fault (http://127.0.0.1:43327/factorio-ide/test/fixtures/workers/simulation-page.mjs:24:3)
+    at loseRole (http://127.0.0.1:43327/factorio-ide/test/fixtures/workers/simulation-page.mjs:344:18)
+    at async run (http://127.0.0.1:43327/factorio-ide/test/fixtures/workers/simulation-page.mjs:547:21)
+    at async <anonymous>:316:30
+ℹ WS-11 atomic base /factorio-ide/ E02 empty production PASS, Worker созданы и завершены 3, crossOriginIsolated=true, {"starts":3,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",true],["Simulation","/factorio-ide/src/application/simulation-worker.js",true],["Simulation","/factorio-ide/src/application/simulation-worker.js",true]],"audits":[{"Analysis":{"requests":1,"replies":1,"acks":1},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[]},{"Analysis":{"requests":3,"replies":3,"acks":3},"Simulation":{"requests":4,"replies":4,"acks":4},"loads":[{"projectId":"1b09e323-4b01-4313-a759-9143c1bd46af","sessionId":"810b300c-c8e7-4703-baf1-68e67d7ec74c","epoch":"3bea8fbe-879a-4852-9679-8c9588c2e115","requestId":"e5086f89-e4f0-4ef2-aec2-d1a78b77018e","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[1,3,0,true,5,null,3]}
+ℹ WS-11 cooperative base /factorio-ide/ E02 empty production PASS, Worker созданы и завершены 3, crossOriginIsolated=false, {"starts":3,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",false],["Simulation","/factorio-ide/src/application/simulation-worker.js",false],["Simulation","/factorio-ide/src/application/simulation-worker.js",false]],"audits":[{"Analysis":{"requests":1,"replies":1,"acks":1},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[]},{"Analysis":{"requests":3,"replies":3,"acks":3},"Simulation":{"requests":4,"replies":4,"acks":4},"loads":[{"projectId":"4133b89f-b27b-4183-8c14-401f95c884cc","sessionId":"275585f1-f9e6-46a4-8734-7bd65723d2da","epoch":"23ac8d4e-fcfa-43f6-86a5-6b2cc9693987","requestId":"416d56d0-0f33-4217-9d24-e95a966cd6c8","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[1,3,0,true,5,null,3]}
+ℹ WS-11 atomic base /factorio-ide/ E02 equivalent production PASS, Worker созданы и завершены 3, crossOriginIsolated=true, {"starts":3,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",true],["Simulation","/factorio-ide/src/application/simulation-worker.js",true],["Simulation","/factorio-ide/src/application/simulation-worker.js",true]],"audits":[{"Analysis":{"requests":3,"replies":3,"acks":3},"Simulation":{"requests":3,"replies":3,"acks":3},"loads":[{"projectId":"1f48c93b-7352-43d9-a588-86f83a7e0d58","sessionId":"9a206d03-7933-4fc5-9a0a-bccb9ca1e52d","epoch":"a53fb3e1-cfe2-45b7-a001-8e53b6e42db0","requestId":"e61e9685-b56a-4f77-997b-4fde87f8e2ef","op":"load","seq":1,"generation":0,"lane":"load"},{"projectId":"1f48c93b-7352-43d9-a588-86f83a7e0d58","sessionId":"9a206d03-7933-4fc5-9a0a-bccb9ca1e52d","epoch":"a53fb3e1-cfe2-45b7-a001-8e53b6e42db0","requestId":"efaa20f9-d620-4635-ada1-482705d9bc72","op":"load","seq":2,"generation":0,"lane":"load"}]},{"Analysis":{"requests":5,"replies":5,"acks":5},"Simulation":{"requests":4,"replies":4,"acks":4},"loads":[{"projectId":"1f48c93b-7352-43d9-a588-86f83a7e0d58","sessionId":"9a206d03-7933-4fc5-9a0a-bccb9ca1e52d","epoch":"58cc289a-0194-4982-8308-3331bf8e8bf5","requestId":"dbccd591-f969-4361-95ee-1b6dbb92a3f9","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[1,3,0,true,5,8,5]}
+ℹ WS-11 cooperative base /factorio-ide/ E02 equivalent production PASS, Worker созданы и завершены 3, crossOriginIsolated=false, {"starts":3,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",false],["Simulation","/factorio-ide/src/application/simulation-worker.js",false],["Simulation","/factorio-ide/src/application/simulation-worker.js",false]],"audits":[{"Analysis":{"requests":3,"replies":3,"acks":3},"Simulation":{"requests":3,"replies":3,"acks":3},"loads":[{"projectId":"a570b811-3016-49f3-b7ac-73f9fbc9f950","sessionId":"aa1f639b-6ee1-43f7-84cb-834a198c9f0b","epoch":"369912e6-0120-47d8-a52c-4ae172534ac1","requestId":"0e8e98e4-6de9-4360-8f63-3a2a5209493c","op":"load","seq":1,"generation":0,"lane":"load"},{"projectId":"a570b811-3016-49f3-b7ac-73f9fbc9f950","sessionId":"aa1f639b-6ee1-43f7-84cb-834a198c9f0b","epoch":"369912e6-0120-47d8-a52c-4ae172534ac1","requestId":"8429dac6-1660-4b0c-9402-dd7ca1202346","op":"load","seq":2,"generation":0,"lane":"load"}]},{"Analysis":{"requests":5,"replies":5,"acks":5},"Simulation":{"requests":4,"replies":4,"acks":4},"loads":[{"projectId":"a570b811-3016-49f3-b7ac-73f9fbc9f950","sessionId":"aa1f639b-6ee1-43f7-84cb-834a198c9f0b","epoch":"2e6b8d8b-d646-4a2e-95a9-f512c5808b73","requestId":"9130abca-3ddb-4b94-945b-580ce13a621b","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[1,3,0,true,5,8,5]}
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2039.268584
+
+✖ failing tests:
+
+test at test/integration/workers/simulation.test.mjs:226:1
+✖ WS-11 (1959.508626ms)
+  page.evaluate: Error: ожидается outcome-unknown, получено {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+      at check (http://127.0.0.1:38493/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+      at fault (http://127.0.0.1:38493/factorio-ide/test/fixtures/workers/simulation-page.mjs:24:3)
+      at loseRole (http://127.0.0.1:38493/factorio-ide/test/fixtures/workers/simulation-page.mjs:344:18)
+      at async run (http://127.0.0.1:38493/factorio-ide/test/fixtures/workers/simulation-page.mjs:547:21)
+      at async <anonymous>:316:30
+      at /workspace/test/integration/workers/simulation.test.mjs:117:27
+      at async limit (/workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (/workspace/test/fixtures/workers/browser.mjs:126:20)
+      at async runBrowser (/workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async cases (/workspace/test/integration/workers/simulation.test.mjs:111:3)
+      at async TestContext.<anonymous> (/workspace/test/integration/workers/simulation.test.mjs:227:3)
+упало тест-кейсов: 1

@@ -1,5 +1,5 @@
 import { Catalog } from "../catalog/index.js";
-import { Engine } from "../engine/index.js";
+import { Engine, stepSimulation } from "../engine/index.js";
 import { bindWorker, createChannel } from "../workers/index.js";
 import { createEventPort } from "./event-port.js";
 
@@ -8,6 +8,7 @@ const fault = (code) => ({ ok: false, error: { code, retryable: code === "busy" 
 const uuid = (value) => typeof value === "string" &&
   /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value);
 const natural = (n) => Number.isSafeInteger(n) && n >= 0;
+const lostCodes = new Set(["timeout", "worker-lost", "outcome-unknown"]);
 
 function fields(input, required, optional = []) {
   return input !== null && typeof input === "object" && !Array.isArray(input) &&
@@ -25,9 +26,9 @@ let current;
 let changing = false;
 
 // Сериализация нужна и между разными портами Analysis и Application.
-function change(validate, handle) {
+function change(validate, handle, cancellable = false) {
   return {
-    type: "change", validate,
+    type: "change", validate, cancellable,
     async handle(input, context) {
       if (changing) return fault("busy");
       changing = true;
@@ -124,7 +125,7 @@ function connectEvent(scope) {
     }
   }
 
-  return { open, release };
+  return { open, release, lost: () => failure.signal.aborted, retire: () => failure.abort() };
 }
 
 async function closeSimulation(state) {
@@ -133,6 +134,7 @@ async function closeSimulation(state) {
   state.simulation = null;
   state.event = null;
   state.pendingEvent = null;
+  state.lost = false;
   await Promise.all([event?.release(), pendingEvent?.release()]);
 }
 
@@ -159,7 +161,7 @@ function analysisOperations(scope, connected) {
       if (!connected()) return fault("stale");
       current = {
         receipt, circuit: circuit.value, hasEvent: definition.devices.some(({ type }) => type === "event"),
-        simulation: null, event: null, pendingEvent: null, generation: 0,
+        simulation: null, event: null, pendingEvent: null, generation: 0, lost: false,
       };
     }
     return ok(receipt);
@@ -190,10 +192,26 @@ function read(validate, query) {
   };
 }
 
-function clientOperations(scope, connected) {
+function step(input, context, startStep) {
+  return withAnalysis(async ({ count }) => {
+    const state = current;
+    const { simulation, event } = state;
+    if (!simulation || state.lost || event?.lost()) return fault("not-ready");
+    const beforeDecision = startStep?.(context.header, context.operationId);
+    const result = await stepSimulation(simulation, count, context.signal, beforeDecision);
+    if (!result.ok && lostCodes.has(result.error.code)) {
+      state.lost = true;
+      event?.retire();
+    }
+    return result;
+  })(input, context);
+}
+
+function clientOperations(scope, connected, startStep) {
   return {
     createSimulation: change(forAnalysis, withAnalysis(async (_, header) => {
       const state = current;
+      if (state.lost || state.event?.lost()) return fault("not-ready");
       let event;
       let options;
       let adopted = false;
@@ -215,6 +233,7 @@ function clientOperations(scope, connected) {
         const created = await state.circuit.createSimulation(options);
         if (current !== state || !connected()) return fault("stale");
         if (!created.ok) return created;
+        if (state.event?.lost()) return fault("not-ready");
 
         const previous = state.event;
         state.event = event;
@@ -228,8 +247,7 @@ function clientOperations(scope, connected) {
         if (!adopted) await event?.release();
       }
     })),
-    step: change(forStep, withAnalysis(({ count }) =>
-      current.simulation ? current.simulation.step(count) : fault("not-ready"))),
+    step: change(forStep, (input, context) => step(input, context, startStep), true),
     reset: change(forAnalysis, withAnalysis(async (_, header) => {
       const state = current;
       state.generation = header.generation + 1;
@@ -247,14 +265,14 @@ function clientOperations(scope, connected) {
 }
 
 bindWorker({
-  connect({ role, scope, epoch, from, to, port }) {
+  connect({ role, scope, epoch, from, to, port, startStep }) {
     if (role !== "Simulation" || to !== role || !["Analysis", "Application"].includes(from)) {
       throw new Error("Неизвестный порт Simulation");
     }
     let connected = true;
     const isConnected = () => connected;
     const operations = from === "Analysis"
-      ? analysisOperations(scope, isConnected) : clientOperations(scope, isConnected);
+      ? analysisOperations(scope, isConnected) : clientOperations(scope, isConnected, startStep);
     const channel = createChannel({ port, scope, epoch, operations });
     return {
       close(reason) {

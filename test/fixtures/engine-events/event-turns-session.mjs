@@ -35,10 +35,10 @@ function withOwnerBoundary(client) {
       if (result.ok) version = result.value.version;
       return result;
     },
-    async observe() {
+    async observe(base = version) {
       const cursor = await host("owner-boundary-cursor");
-      const published = value(await client.getChanges(version), "запрос принятой границы");
-      const boundary = await host("owner-boundary", { boundary: { runId: published.runId, version, cursor } });
+      const published = value(await client.getChanges(base), "запрос принятой границы");
+      const boundary = await host("owner-boundary", { boundary: { runId: published.runId, version: published.version, cursor } });
       same([boundary.runId, boundary.version, boundary.tick],
         [published.runId, published.version, published.tick], "снимок владельца относится к принятой границе");
       return boundary;
@@ -151,6 +151,15 @@ async function connectNestedEvent(scope, mediatorOrigin) {
   }
 }
 
+async function controlFaultsPort(action, { op, id, mode }) {
+  const { armDomain, releaseDomain, duplicateWire, markFaultsFence } = await import("./faults-port.mjs");
+  if (action === "arm") armDomain(op, id);
+  if (action === "release") releaseDomain(id);
+  if (action === "duplicate") duplicateWire(op, mode);
+  if (action === "telemetry-fence") markFaultsFence(id);
+  return null;
+}
+
 async function openEventExecutor(setup) {
   const { createEventPort } = await import("../../../src/application/event-port.js");
   const { projectId, sessionId } = setup.labels;
@@ -247,11 +256,41 @@ async function openEventExecutor(setup) {
       });
     }
     const randomInputs = () => host("random-inputs", { attempt: connection.attempt });
-    return { executor, traffic, close, randomInputs };
+    return { executor, traffic, close, randomInputs, attempt: connection.attempt, epoch: connection.epoch };
   } catch (error) {
     await close();
     throw error;
   }
+}
+
+export function createFaultsPeerControl(setup) {
+  let peer;
+  let runId;
+  return async (action) => {
+    if (action === "open-peer") {
+      check(!peer, "EF один отдельный канал");
+      peer = await openEventExecutor(setup);
+      runId = uuid();
+      const program = programForScenario(setup.scenario, setup.variant);
+      try {
+        const initialized = value(await peer.executor.prepare(runId, program, STATION_SEED), "EF prepare отдельного канала");
+        same(initialized.map(({ deviceId }) => deviceId), ["Sender", "Receiver", "Guard"], "отдельный EventWorker готов");
+        return { attempt: peer.attempt, epoch: peer.epoch };
+      } catch (error) {
+        await peer.close();
+        peer = undefined;
+        throw error;
+      }
+    }
+    check(action === "close-peer" && peer, "EF закрытие открытого отдельного канала");
+    try {
+      value(await peer.executor.close(runId), "EF решение close отдельного канала");
+    } finally {
+      await peer.close();
+      peer = undefined;
+    }
+    return null;
+  };
 }
 
 async function openDirect(setup) {
@@ -274,8 +313,14 @@ async function openDirect(setup) {
       }
       value(created, "createSimulation");
     }
-    return wrapSimulation(created.value, connection.traffic, { route: "direct", ...observationIds(definition) }, connection.close,
+    const client = wrapSimulation(created.value, connection.traffic, { route: "direct", ...observationIds(definition) }, connection.close,
       connection.randomInputs);
+    if (setup.scenario === "guard") {
+      const peer = createFaultsPeerControl(setup);
+      client.control = (action, args) => action.endsWith("-peer") ? peer(action) : controlFaultsPort(action, args);
+      client.attempt = () => connection.attempt;
+    }
+    return client;
   } catch (error) {
     await connection.close();
     throw error;
@@ -288,6 +333,11 @@ function createSimulationWorker(setup, url) {
   const attempts = new Set();
   const scope = { projectId: setup.labels.projectId, sessionId: setup.labels.sessionId };
   const allowed = new Set(["connect", "inspect", "dispose", "sample", "random-inputs", "owner-event-port"]);
+
+  if (setup.scenario === "guard") {
+    allowed.add("ef-domain");
+    allowed.add("ef-replay");
+  }
 
   async function forward({ data, ports }) {
     if (!data?.command) return;
@@ -331,6 +381,20 @@ function createSimulationWorker(setup, url) {
   self.addEventListener("message", notifyFailure);
   return {
     worker,
+    control(action, parameters) {
+      const { id = uuid() } = parameters;
+      const response = Promise.withResolvers();
+      function receive({ data }) {
+        if (data?.fixture !== "ef-port-ack" || data.id !== id || data.action !== action) return;
+        if (data.error) response.reject(new Error(data.error));
+        else response.resolve(data.value ?? null);
+      }
+      worker.addEventListener("message", receive);
+      const fixture = action.endsWith("-peer") ? "ef-peer-control" : "ef-port-control";
+      worker.postMessage({ fixture, ...parameters, action, id });
+      return wait(response.promise, "EF " + action).finally(() => worker.removeEventListener("message", receive));
+    },
+    attempt: () => [...attempts].at(-1),
     closeRelay() {
       worker.removeEventListener("message", forward);
       self.removeEventListener("message", notifyFailure);
@@ -347,6 +411,17 @@ async function openWorker(setup) {
   const prefix = setup.prefix ?? "";
   const log = [];
   let simulationOwner;
+  let lastStep;
+  let generation = 0;
+  const faults = [];
+  const guarded = setup.scenario === "guard";
+  const nativeSend = MessagePort.prototype.postMessage;
+  if (guarded) {
+    MessagePort.prototype.postMessage = function (packet, ...other) {
+      if (packet?.kind === "request" && packet.op === "step") lastStep = { port: this, packet };
+      return nativeSend.call(this, packet, ...other);
+    };
+  }
   const changeOps = ["createSimulation", "step", "reset", "load"];
   const failure = Promise.withResolvers();
   failure.promise.catch(() => {});
@@ -356,6 +431,7 @@ async function openWorker(setup) {
       value(await wait(manager.release(scope), "release"), "release");
     } finally {
       simulationOwner?.closeRelay();
+      if (guarded) MessagePort.prototype.postMessage = nativeSend;
     }
   }
   const manager = createWorkers({
@@ -369,6 +445,10 @@ async function openWorker(setup) {
       if (role === "Simulation") simulationOwner = createSimulationWorker(setup, url);
       const worker = role === "Simulation" ? simulationOwner.worker : new Worker(url, { type: "module" });
       worker.addEventListener("error", (event) => {
+        if (guarded && role === "Simulation" && event.message.includes("EF SimulationWorker crash")) {
+          event.preventDefault();
+          return;
+        }
         const detail = [event.message, event.filename, event.lineno].filter(Boolean).join(" ");
         failure.reject(new Error(role + " " + url.href + " — " + (detail || "ошибка загрузки Worker")));
       });
@@ -378,12 +458,12 @@ async function openWorker(setup) {
       log.push({ role, epoch });
       return worker;
     },
-    onFault() {},
+    onFault(fault) { faults.push(fault); },
   });
-  const analysisId = uuid();
+  let analysisId = uuid();
   const projectRevision = 7;
   let simulationFacade;
-  try {
+  async function bootstrap({ load, create }) {
     for (const role of ["Analysis", "Simulation"]) {
       const acquired = value(await transition(manager.acquire(role, scope), "acquire " + role), "acquire " + role);
       const { epoch } = log.findLast((item) => item.role === role);
@@ -415,12 +495,13 @@ async function openWorker(setup) {
       }), "client " + role), "client " + role);
       const { epoch } = log.findLast((item) => item.role === role);
       const sequences = new Map();
-      const call = async (op, data, lane = op) => {
+      const call = async (op, data, lane = op, wireGeneration = role === "Simulation" ? generation : 0) => {
         const seq = (sequences.get(lane) ?? 0) + 1;
         sequences.set(lane, seq);
-        const req = packet(scope, epoch, op, data, changeOps.includes(op), lane, seq, 0);
+        const req = packet(scope, epoch, op, data, changeOps.includes(op), lane, seq, wireGeneration);
         const result = await transition(channel.request(req), role + "/" + op);
         const applied = observed.get(req.requestId);
+        if (guarded && !applied && !result.ok) return result;
         check(applied, "нет подтверждения применения " + role + "/" + op);
         for (const key of ["projectId", "sessionId", "protocol", "epoch", "requestId", "op", "seq", "generation", "lane"]) {
           same(applied.header[key], req[key], "ответ " + role + "/" + op + " " + key);
@@ -436,6 +517,10 @@ async function openWorker(setup) {
     simulationFacade = await bindClient("Simulation", [
       "createSimulation", "step", "reset", "read", "getChanges", "getDeviceState", "getContributions",
     ]);
+    if (!load) return { analysisClient };
+    return finishBootstrap(analysisClient, create);
+  }
+  async function finishBootstrap(analysisClient, create) {
     const receipt = value(await analysisClient.call("publish", {
       analysisId, projectRevision, definition,
     }), "publish");
@@ -443,6 +528,7 @@ async function openWorker(setup) {
     check(typeof simulationFacade.acceptAnalysis === "function", "acceptAnalysis");
     same(value(simulationFacade.acceptAnalysis(receipt), "acceptAnalysis"), null, "готовность Analysis");
     damageClientDefinition(definition, setup.scenario);
+    if (!create) return;
     const created = await simulationFacade.call("createSimulation", { analysisId });
     if (!created.ok && created.error.code === "not-ready" &&
         definition.devices.some((device) => device.type === "event")) {
@@ -450,6 +536,9 @@ async function openWorker(setup) {
     }
     value(created, "SimulationWorker createSimulation");
     same(created.value, null, "createSimulation");
+  }
+  try {
+    await bootstrap({ load: true, create: true });
   } catch (error) {
     await release();
     throw error;
@@ -467,6 +556,63 @@ async function openWorker(setup) {
       const rows = await host("owner-event-port", { scope });
       return host("random-inputs", { attempt: rows[0].attempt });
     },
+    ...(guarded && {
+      attempt: () => simulationOwner.attempt(),
+      async control(action, args) {
+        if (["arm", "release", "duplicate", "open-peer", "close-peer", "telemetry-fence"].includes(action)) {
+          return simulationOwner.control(action, action === "open-peer" ? { ...args, setup } : args);
+        }
+        if (action === "cancel") {
+          check(lastStep?.packet.payload.count === 2, "EF Cancel относится к пакету текущего шага");
+          const { port, packet: request } = lastStep;
+          const { kind, payload, operationId, ...header } = request;
+          nativeSend.call(port, { ...header, kind: "cancel" });
+          return header;
+        }
+        if (action === "crash") {
+          simulationOwner.worker.postMessage({ fixture: "ef-simulation-crash" });
+          return null;
+        }
+        if (action === "role-state") {
+          return { epoch: log.findLast(({ role }) => role === "Simulation").epoch, analysisId, scope,
+            fault: faults.at(-1) };
+        }
+        if (action === "reset") {
+          const reset = value(await simulationFacade.call("reset", { analysisId }), "EF reset");
+          generation++;
+          value(await simulationFacade.call("createSimulation", { analysisId }), "EF новый прогон");
+          return reset;
+        }
+        if (action === "stale-generation-step") {
+          const result = await simulationFacade.call("step", { analysisId, count: 1 }, "step", args.generation);
+          return { result, requestId: lastStep.packet.requestId };
+        }
+        if (action === "recover-role") {
+          const epoch = log.findLast(({ role }) => role === "Simulation").epoch;
+          const lost = { scope, epoch, analysisId };
+          const blocked = [];
+          for (const wrong of [
+            { ...lost, analysisId: null },
+            { ...lost, analysisId: uuid() },
+            { ...lost, epoch: uuid() },
+          ]) {
+            blocked.push({ reset: manager.resetSimulation(wrong), acquire: await manager.acquire("Simulation", scope) });
+          }
+          const reset = manager.resetSimulation(lost);
+          const repeated = manager.resetSimulation(lost);
+          value(reset, "EF resetSimulation");
+          simulationOwner.closeRelay();
+          generation = 0;
+          analysisId = uuid();
+          // Новые порты Analysis и Simulation имеют собственную последовательность.
+          const { analysisClient } = await bootstrap({ load: false, create: false });
+          const beforeLoad = await simulationFacade.call("step", { analysisId, count: 1 });
+          await finishBootstrap(analysisClient, true);
+          return { blocked, reset, repeated, beforeLoad };
+        }
+        throw new Error("EF неизвестное управление " + action);
+      },
+    }),
     meta: { route: "worker", analysisId, scope, ...observationIds(definition) },
     close: release,
   });

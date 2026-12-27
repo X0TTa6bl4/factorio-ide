@@ -8,6 +8,8 @@ import {
 import { buildSingleEntryProgram } from "./program-shared.mjs";
 import { buildEwStationProgram, EW_STATION_NATIVE_CODE, EW_STATION_DOCUMENT_TEXT } from "./ew-station-program.mjs";
 
+import { guardInput } from "./guard.mjs";
+
 const signalA = JSON.stringify(SIGNAL_A);
 const signalC = JSON.stringify(SIGNAL_C);
 const signalB = JSON.stringify({ type: "virtual", name: "signal-B", quality: "normal" });
@@ -530,6 +532,8 @@ function buildEv02Program(variant) {
 
 export function programForScenario(scenario, variant = "default") {
   switch (scenario) {
+    case "guard":
+      return guardInput(variant).program;
     case "station":
       return buildEv07Program();
     case "ev01":

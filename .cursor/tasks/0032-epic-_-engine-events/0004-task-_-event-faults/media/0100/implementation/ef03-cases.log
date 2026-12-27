@@ -1,0 +1,595 @@
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✔ EF-00 (1884.859042ms)
+ℹ EF-00 direct atomic default ok {"ticks":[1,2],"effect":[2,1,2]}
+ℹ EF-00 direct cooperative default ok {"ticks":[1,2],"effect":[2,1,2]}
+ℹ EF-00 worker atomic default ok {"ticks":[1,2],"effect":[2,1,2]}
+ℹ EF-00 worker cooperative default ok {"ticks":[1,2],"effect":[2,1,2]}
+✔ EF-01 (2225.527501ms)
+ℹ EF-01 direct atomic fault ok {"terminal":74,"evaluations":75,"commits":74,"discarded":1}
+ℹ EF-01 direct cooperative fault ok {"terminal":74,"evaluations":75,"commits":74,"discarded":1}
+ℹ EF-01 worker atomic fault ok {"terminal":74,"evaluations":75,"commits":74,"discarded":1}
+ℹ EF-01 worker cooperative fault ok {"terminal":74,"evaluations":75,"commits":74,"discarded":1}
+✖ EF-02 (2067.168543ms)
+ℹ EF-02 direct atomic default ok {"terminal":75,"evaluations":75,"commits":75,"discarded":0}
+ℹ EF-02 direct cooperative default FAIL #1
+ℹ EF-02 worker atomic default ok {"terminal":75,"evaluations":75,"commits":75,"discarded":0}
+ℹ EF-02 worker cooperative default ok {"terminal":75,"evaluations":75,"commits":75,"discarded":0}
+ℹ #1 Expected values to be strictly deep-equal:
++ actual - expected
+... Skipped lines
+  [
+    1,
+    2,
+    3,
+    4,
+...
+    74,
+-   75
+  ]
+at async file:///workspace/test/fixtures/engine-events/scenarios.mjs:65:14
+✖ EF-03 (7646.547337ms)
+ℹ EF-03 direct atomic stepId FAIL #1
+ℹ EF-03 direct atomic runId FAIL #1
+ℹ EF-03 direct atomic commandId FAIL #1
+ℹ EF-03 direct atomic tick FAIL #1
+ℹ EF-03 direct cooperative stepId FAIL #1
+ℹ EF-03 direct cooperative runId FAIL #1
+ℹ EF-03 direct cooperative commandId FAIL #1
+ℹ EF-03 direct cooperative tick FAIL #1
+ℹ EF-03 worker atomic stepId FAIL #1
+ℹ EF-03 worker atomic runId FAIL #1
+ℹ EF-03 worker atomic commandId FAIL #1
+ℹ EF-03 worker atomic tick FAIL #1
+ℹ EF-03 worker cooperative stepId FAIL #1
+ℹ EF-03 worker cooperative runId FAIL #1
+ℹ EF-03 worker cooperative commandId FAIL #1
+ℹ EF-03 worker cooperative tick FAIL #1
+ℹ #1 Fault принятого шага
++ actual - expected
+  {
++   code: 'stale',
+-   code: 'invalid-input',
+    retryable: false,
+    tick: 2
+  }
+at async file:///workspace/test/fixtures/engine-events/scenarios.mjs:65:14
+✖ EF-04 (5931.55142ms)
+ℹ EF-04 direct atomic copy FAIL #1
+ℹ EF-04 direct atomic duplicate FAIL #2
+ℹ EF-04 direct atomic unset-and-field ok {"variant":"unset-and-field","code":"invalid-state","tick":1,"discard":true}
+ℹ EF-04 direct atomic NaN ok {"variant":"NaN","code":"invalid-state","tick":1,"discard":true}
+ℹ EF-04 direct cooperative copy FAIL #1
+ℹ EF-04 direct cooperative duplicate FAIL #2
+ℹ EF-04 direct cooperative unset-and-field ok {"variant":"unset-and-field","code":"invalid-state","tick":1,"discard":true}
+ℹ EF-04 direct cooperative NaN ok {"variant":"NaN","code":"invalid-state","tick":1,"discard":true}
+ℹ EF-04 worker atomic copy FAIL #1
+ℹ EF-04 worker atomic duplicate FAIL #2
+ℹ EF-04 worker atomic unset-and-field ok {"variant":"unset-and-field","code":"invalid-state","tick":1,"discard":true}
+ℹ EF-04 worker atomic NaN ok {"variant":"NaN","code":"invalid-state","tick":1,"discard":true}
+ℹ EF-04 worker cooperative copy FAIL #1
+ℹ EF-04 worker cooperative duplicate FAIL #2
+ℹ EF-04 worker cooperative unset-and-field ok {"variant":"unset-and-field","code":"invalid-state","tick":1,"discard":true}
+ℹ EF-04 worker cooperative NaN ok {"variant":"NaN","code":"invalid-state","tick":1,"discard":true}
+ℹ #1 Fault принятого шага
++ actual - expected
+  {
++   code: 'unknown-id',
+-   code: 'invalid-input',
+    retryable: false,
+    tick: 2
+  }
+at async file:///workspace/test/fixtures/engine-events/scenarios.mjs:65:14
+ℹ #2 Fault принятого шага
++ actual - expected
+  {
++   code: 'invalid-input',
+-   code: 'duplicate-id',
+    retryable: false,
+    tick: 2
+  }
+at async file:///workspace/test/fixtures/engine-events/scenarios.mjs:65:14
+✔ EF-05 (5855.280752ms)
+ℹ EF-05 direct atomic foreign-network ok {"variant":"foreign-network","code":"forbidden-operation","tick":1,"discard":true}
+ℹ EF-05 direct atomic unknown-signal ok {"variant":"unknown-signal","code":"unknown-id","tick":1,"discard":true}
+ℹ EF-05 direct atomic above-i32 ok {"variant":"above-i32","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-05 direct atomic zero-duration ok {"variant":"zero-duration","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-05 direct cooperative foreign-network ok {"variant":"foreign-network","code":"forbidden-operation","tick":1,"discard":true}
+ℹ EF-05 direct cooperative unknown-signal ok {"variant":"unknown-signal","code":"unknown-id","tick":1,"discard":true}
+ℹ EF-05 direct cooperative above-i32 ok {"variant":"above-i32","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-05 direct cooperative zero-duration ok {"variant":"zero-duration","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-05 worker atomic foreign-network ok {"variant":"foreign-network","code":"forbidden-operation","tick":1,"discard":true}
+ℹ EF-05 worker atomic unknown-signal ok {"variant":"unknown-signal","code":"unknown-id","tick":1,"discard":true}
+ℹ EF-05 worker atomic above-i32 ok {"variant":"above-i32","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-05 worker atomic zero-duration ok {"variant":"zero-duration","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-05 worker cooperative foreign-network ok {"variant":"foreign-network","code":"forbidden-operation","tick":1,"discard":true}
+ℹ EF-05 worker cooperative unknown-signal ok {"variant":"unknown-signal","code":"unknown-id","tick":1,"discard":true}
+ℹ EF-05 worker cooperative above-i32 ok {"variant":"above-i32","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-05 worker cooperative zero-duration ok {"variant":"zero-duration","code":"invalid-input","tick":1,"discard":true}
+✔ EF-06 (8721.82588ms)
+ℹ EF-06 direct atomic from ok {"variant":"from","code":"forbidden-operation","tick":1,"discard":true}
+ℹ EF-06 direct atomic to ok {"variant":"to","code":"forbidden-operation","tick":1,"discard":true}
+ℹ EF-06 direct atomic sentTick ok {"variant":"sentTick","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-06 direct atomic deliveryTick ok {"variant":"deliveryTick","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-06 direct atomic sequence ok {"variant":"sequence","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-06 direct atomic type ok {"variant":"type","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-06 direct cooperative from ok {"variant":"from","code":"forbidden-operation","tick":1,"discard":true}
+ℹ EF-06 direct cooperative to ok {"variant":"to","code":"forbidden-operation","tick":1,"discard":true}
+ℹ EF-06 direct cooperative sentTick ok {"variant":"sentTick","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-06 direct cooperative deliveryTick ok {"variant":"deliveryTick","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-06 direct cooperative sequence ok {"variant":"sequence","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-06 direct cooperative type ok {"variant":"type","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-06 worker atomic from ok {"variant":"from","code":"forbidden-operation","tick":1,"discard":true}
+ℹ EF-06 worker atomic to ok {"variant":"to","code":"forbidden-operation","tick":1,"discard":true}
+ℹ EF-06 worker atomic sentTick ok {"variant":"sentTick","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-06 worker atomic deliveryTick ok {"variant":"deliveryTick","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-06 worker atomic sequence ok {"variant":"sequence","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-06 worker atomic type ok {"variant":"type","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-06 worker cooperative from ok {"variant":"from","code":"forbidden-operation","tick":1,"discard":true}
+ℹ EF-06 worker cooperative to ok {"variant":"to","code":"forbidden-operation","tick":1,"discard":true}
+ℹ EF-06 worker cooperative sentTick ok {"variant":"sentTick","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-06 worker cooperative deliveryTick ok {"variant":"deliveryTick","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-06 worker cooperative sequence ok {"variant":"sequence","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-06 worker cooperative type ok {"variant":"type","code":"invalid-input","tick":1,"discard":true}
+✔ EF-07 (1441.904375ms)
+ℹ EF-07 direct atomic budget ok {"code":"budget-exceeded","tick":1,"discard":true}
+ℹ EF-07 direct cooperative budget ok {"code":"budget-exceeded","tick":1,"discard":true}
+ℹ EF-07 worker atomic budget ok {"code":"budget-exceeded","tick":1,"discard":true}
+ℹ EF-07 worker cooperative budget ok {"code":"budget-exceeded","tick":1,"discard":true}
+✖ EF-08 (1760.668251ms)
+ℹ EF-08 контроль discard: верные наблюдения приняты, лишний commit, ошибка решения с тем же Ack и лишняя публикация отклонены, другой Turn и изменения каждой дроби отклонены
+ℹ EF-08 контроль commit: верные наблюдения приняты, лишний commit, ошибка решения с тем же Ack и лишняя публикация отклонены
+ℹ EF-08 worker atomic before-commit FAIL #1
+ℹ EF-08 worker atomic after-commit FAIL #2
+ℹ EF-08 worker cooperative before-commit FAIL #3
+ℹ EF-08 worker cooperative after-commit FAIL #4
+ℹ #1 результат относится к точной принятой границе
++ actual - expected
+  [
+    '856fee3c-069e-4e6d-a32a-72e79cb14a85',
++   3,
++   3,
++   2,
++   'done'
+-   1,
+-   1,
+-   0,
+-   'cancelled'
+  ]
+at async file:///workspace/test/fixtures/engine-events/scenarios.mjs:65:14
+ℹ #2 результат относится к точной принятой границе
++ actual - expected
+  [
+    '214d380c-22fd-498b-a890-882c893decad',
++   3,
++   3,
+    2,
++   'done'
+-   2,
+-   1,
+-   'cancelled'
+  ]
+at async file:///workspace/test/fixtures/engine-events/scenarios.mjs:65:14
+ℹ #3 результат относится к точной принятой границе
++ actual - expected
+  [
+    '394077ca-f15b-4bfe-9717-6656220c5905',
++   3,
++   3,
++   2,
++   'done'
+-   1,
+-   1,
+-   0,
+-   'cancelled'
+  ]
+at async file:///workspace/test/fixtures/engine-events/scenarios.mjs:65:14
+ℹ #4 результат относится к точной принятой границе
++ actual - expected
+  [
+    '06884209-78ed-44d2-983d-795e6c8f51d4',
++   3,
++   3,
+    2,
++   'done'
+-   2,
+-   1,
+-   'cancelled'
+  ]
+at async file:///workspace/test/fixtures/engine-events/scenarios.mjs:65:14
+✔ EF-09 (2446.409959ms)
+ℹ EF-09 worker atomic running-duplicate ok {"variant":"running-duplicate","requestPairs":2,"boundaries":[2]}
+ℹ EF-09 worker atomic stored-decision ok {"variant":"stored-decision","requestPairs":2,"boundaries":[2]}
+ℹ EF-09 worker atomic different-input ok {"variant":"different-input","requestPairs":1,"boundaries":[2]}
+ℹ EF-09 worker cooperative running-duplicate ok {"variant":"running-duplicate","requestPairs":2,"boundaries":[2]}
+ℹ EF-09 worker cooperative stored-decision ok {"variant":"stored-decision","requestPairs":2,"boundaries":[2]}
+ℹ EF-09 worker cooperative different-input ok {"variant":"different-input","requestPairs":1,"boundaries":[2]}
+✔ EF-10 (907.264042ms)
+ℹ EF-10 worker atomic default ok {"commits":1,"repeatedReply":true,"tick":3}
+ℹ EF-10 worker cooperative default ok {"commits":1,"repeatedReply":true,"tick":3}
+✖ EF-11 (6141.586253ms)
+ℹ EF-11 worker atomic lost-commit FAIL #1
+ℹ EF-11 worker atomic budget-lost-discard FAIL #1
+ℹ EF-11 worker cooperative lost-commit FAIL #1
+ℹ EF-11 worker cooperative budget-lost-discard FAIL #1
+ℹ #1 внешний отказ outcome-unknown
++ actual - expected
+  [
++   true,
++   undefined,
++   undefined
+-   false,
+-   'outcome-unknown',
+-   false
+  ]
+at async file:///workspace/test/fixtures/engine-events/scenarios.mjs:65:14
+✖ EF-12 (10138.269463ms)
+ℹ EF-12 worker atomic stall FAIL #1
+ℹ EF-12 worker atomic stall-revoke-failure FAIL #1
+ℹ EF-12 worker atomic stall-revoke-hang FAIL #1
+ℹ EF-12 worker cooperative stall FAIL #1
+ℹ EF-12 worker cooperative stall-revoke-failure FAIL #1
+ℹ EF-12 worker cooperative stall-revoke-hang FAIL #1
+ℹ #1 внешний отказ timeout
++ actual - expected
+  [
++   true,
++   undefined,
++   undefined
+-   false,
+-   'timeout',
+-   false
+  ]
+at async file:///workspace/test/fixtures/engine-events/scenarios.mjs:65:14
+✖ EF-13 (4484.933169ms)
+ℹ EF-13 worker atomic event-crash FAIL #1
+ℹ EF-13 worker atomic simulation-crash FAIL #2
+ℹ EF-13 worker cooperative event-crash FAIL #1
+ℹ EF-13 worker cooperative simulation-crash FAIL #2
+ℹ #1 внешний отказ worker-lost
++ actual - expected
+  [
++   true,
++   undefined,
++   undefined
+-   false,
+-   'worker-lost',
+-   false
+  ]
+at async file:///workspace/test/fixtures/engine-events/scenarios.mjs:65:14
+ℹ #2 внешний отказ worker-lost
++ actual - expected
+  [
+    false,
++   'outcome-unknown',
+-   'worker-lost',
+    false
+  ]
+at async file:///workspace/test/fixtures/engine-events/scenarios.mjs:65:14
+✖ EF-14 (20563.741634ms)
+ℹ EF-14 worker atomic lost-commit FAIL #1
+ℹ EF-14 worker atomic budget-lost-discard FAIL #1
+ℹ EF-14 worker atomic stall FAIL #2
+ℹ EF-14 worker atomic stall-revoke-failure FAIL #2
+ℹ EF-14 worker atomic stall-revoke-hang FAIL #2
+ℹ EF-14 worker atomic event-crash FAIL #3
+ℹ EF-14 worker atomic simulation-crash FAIL #4
+ℹ EF-14 worker cooperative lost-commit FAIL #1
+ℹ EF-14 worker cooperative budget-lost-discard FAIL #1
+ℹ EF-14 worker cooperative stall FAIL #2
+ℹ EF-14 worker cooperative stall-revoke-failure FAIL #2
+ℹ EF-14 worker cooperative stall-revoke-hang FAIL #2
+ℹ EF-14 worker cooperative event-crash FAIL #3
+ℹ EF-14 worker cooperative simulation-crash FAIL #4
+ℹ #1 внешний отказ outcome-unknown
++ actual - expected
+  [
++   true,
++   undefined,
++   undefined
+-   false,
+-   'outcome-unknown',
+-   false
+  ]
+at async file:///workspace/test/fixtures/engine-events/scenarios.mjs:65:14
+ℹ #2 внешний отказ timeout
++ actual - expected
+  [
++   true,
++   undefined,
++   undefined
+-   false,
+-   'timeout',
+-   false
+  ]
+at async file:///workspace/test/fixtures/engine-events/scenarios.mjs:65:14
+ℹ #3 внешний отказ worker-lost
++ actual - expected
+  [
++   true,
++   undefined,
++   undefined
+-   false,
+-   'worker-lost',
+-   false
+  ]
+at async file:///workspace/test/fixtures/engine-events/scenarios.mjs:65:14
+ℹ #4 внешний отказ worker-lost
++ actual - expected
+  [
+    false,
++   'outcome-unknown',
+-   'worker-lost',
+    false
+  ]
+at async file:///workspace/test/fixtures/engine-events/scenarios.mjs:65:14
+ℹ tests 15
+ℹ suites 0
+ℹ pass 7
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 82296.714663
+
+✖ failing tests:
+
+test at test/integration/engine/event-faults.test.mjs:204:1
+✖ EF-02 (2067.168543ms)
+  Error: EF-02: 1 отказов
+  #1 Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+    [
+      1,
+      2,
+      3,
+      4,
+  ...
+      74,
+  -   75
+    ]
+  at async file:///workspace/test/fixtures/engine-events/scenarios.mjs:65:14
+      at runTurnsBrowser (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:424:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+      at async runEventCase (file:///workspace/test/fixtures/engine-events/scenarios.mjs:58:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/engine/event-faults.test.mjs:205:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/engine/event-faults.test.mjs:318:1
+✖ EF-03 (7646.547337ms)
+  Error: EF-03: 16 отказов
+  #1 Fault принятого шага
+  + actual - expected
+    {
+  +   code: 'stale',
+  -   code: 'invalid-input',
+      retryable: false,
+      tick: 2
+    }
+  at async file:///workspace/test/fixtures/engine-events/scenarios.mjs:65:14
+      at runTurnsBrowser (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:424:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+      at async runEventCase (file:///workspace/test/fixtures/engine-events/scenarios.mjs:58:3)
+      at async corrupted (file:///workspace/test/integration/engine/event-faults.test.mjs:238:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/engine/event-faults.test.mjs:319:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/engine/event-faults.test.mjs:322:1
+✖ EF-04 (5931.55142ms)
+  Error: EF-04: 8 отказов
+  #1 Fault принятого шага
+  + actual - expected
+    {
+  +   code: 'unknown-id',
+  -   code: 'invalid-input',
+      retryable: false,
+      tick: 2
+    }
+  at async file:///workspace/test/fixtures/engine-events/scenarios.mjs:65:14
+  #2 Fault принятого шага
+  + actual - expected
+    {
+  +   code: 'invalid-input',
+  -   code: 'duplicate-id',
+      retryable: false,
+      tick: 2
+    }
+  at async file:///workspace/test/fixtures/engine-events/scenarios.mjs:65:14
+      at runTurnsBrowser (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:424:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+      at async runEventCase (file:///workspace/test/fixtures/engine-events/scenarios.mjs:58:3)
+      at async corrupted (file:///workspace/test/integration/engine/event-faults.test.mjs:238:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/engine/event-faults.test.mjs:323:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/engine/event-faults.test.mjs:407:1
+✖ EF-08 (1760.668251ms)
+  Error: EF-08: 4 отказов
+  #1 результат относится к точной принятой границе
+  + actual - expected
+    [
+      '856fee3c-069e-4e6d-a32a-72e79cb14a85',
+  +   3,
+  +   3,
+  +   2,
+  +   'done'
+  -   1,
+  -   1,
+  -   0,
+  -   'cancelled'
+    ]
+  at async file:///workspace/test/fixtures/engine-events/scenarios.mjs:65:14
+  #2 результат относится к точной принятой границе
+  + actual - expected
+    [
+      '214d380c-22fd-498b-a890-882c893decad',
+  +   3,
+  +   3,
+      2,
+  +   'done'
+  -   2,
+  -   1,
+  -   'cancelled'
+    ]
+  at async file:///workspace/test/fixtures/engine-events/scenarios.mjs:65:14
+  #3 результат относится к точной принятой границе
+  + actual - expected
+    [
+      '394077ca-f15b-4bfe-9717-6656220c5905',
+  +   3,
+  +   3,
+  +   2,
+  +   'done'
+  -   1,
+  -   1,
+  -   0,
+  -   'cancelled'
+    ]
+  at async file:///workspace/test/fixtures/engine-events/scenarios.mjs:65:14
+  #4 результат относится к точной принятой границе
+  + actual - expected
+    [
+      '06884209-78ed-44d2-983d-795e6c8f51d4',
+  +   3,
+  +   3,
+      2,
+  +   'done'
+  -   2,
+  -   1,
+  -   'cancelled'
+    ]
+  at async file:///workspace/test/fixtures/engine-events/scenarios.mjs:65:14
+      at runTurnsBrowser (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:424:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+      at async runEventCase (file:///workspace/test/fixtures/engine-events/scenarios.mjs:58:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/engine/event-faults.test.mjs:414:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/engine/event-faults.test.mjs:690:1
+✖ EF-11 (6141.586253ms)
+  Error: EF-11: 4 отказов
+  #1 внешний отказ outcome-unknown
+  + actual - expected
+    [
+  +   true,
+  +   undefined,
+  +   undefined
+  -   false,
+  -   'outcome-unknown',
+  -   false
+    ]
+  at async file:///workspace/test/fixtures/engine-events/scenarios.mjs:65:14
+      at runTurnsBrowser (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:424:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+      at async runEventCase (file:///workspace/test/fixtures/engine-events/scenarios.mjs:58:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/engine/event-faults.test.mjs:691:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/engine/event-faults.test.mjs:729:1
+✖ EF-12 (10138.269463ms)
+  Error: EF-12: 6 отказов
+  #1 внешний отказ timeout
+  + actual - expected
+    [
+  +   true,
+  +   undefined,
+  +   undefined
+  -   false,
+  -   'timeout',
+  -   false
+    ]
+  at async file:///workspace/test/fixtures/engine-events/scenarios.mjs:65:14
+      at runTurnsBrowser (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:424:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+      at async runEventCase (file:///workspace/test/fixtures/engine-events/scenarios.mjs:58:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/engine/event-faults.test.mjs:730:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/engine/event-faults.test.mjs:785:1
+✖ EF-13 (4484.933169ms)
+  Error: EF-13: 4 отказов
+  #1 внешний отказ worker-lost
+  + actual - expected
+    [
+  +   true,
+  +   undefined,
+  +   undefined
+  -   false,
+  -   'worker-lost',
+  -   false
+    ]
+  at async file:///workspace/test/fixtures/engine-events/scenarios.mjs:65:14
+  #2 внешний отказ worker-lost
+  + actual - expected
+    [
+      false,
+  +   'outcome-unknown',
+  -   'worker-lost',
+      false
+    ]
+  at async file:///workspace/test/fixtures/engine-events/scenarios.mjs:65:14
+      at runTurnsBrowser (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:424:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+      at async runEventCase (file:///workspace/test/fixtures/engine-events/scenarios.mjs:58:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/engine/event-faults.test.mjs:786:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/engine/event-faults.test.mjs:791:1
+✖ EF-14 (20563.741634ms)
+  Error: EF-14: 14 отказов
+  #1 внешний отказ outcome-unknown
+  + actual - expected
+    [
+  +   true,
+  +   undefined,
+  +   undefined
+  -   false,
+  -   'outcome-unknown',
+  -   false
+    ]
+  at async file:///workspace/test/fixtures/engine-events/scenarios.mjs:65:14
+  #2 внешний отказ timeout
+  + actual - expected
+    [
+  +   true,
+  +   undefined,
+  +   undefined
+  -   false,
+  -   'timeout',
+  -   false
+    ]
+  at async file:///workspace/test/fixtures/engine-events/scenarios.mjs:65:14
+  #3 внешний отказ worker-lost
+  + actual - expected
+    [
+  +   true,
+  +   undefined,
+  +   undefined
+  -   false,
+  -   'worker-lost',
+  -   false
+    ]
+  at async file:///workspace/test/fixtures/engine-events/scenarios.mjs:65:14
+  #4 внешний отказ worker-lost
+  + actual - expected
+    [
+      false,
+  +   'outcome-unknown',
+  -   'worker-lost',
+      false
+    ]
+  at async file:///workspace/test/fixtures/engine-events/scenarios.mjs:65:14
+      at runTurnsBrowser (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:424:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+      at async runEventCase (file:///workspace/test/fixtures/engine-events/scenarios.mjs:58:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/engine/event-faults.test.mjs:792:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+упало тест-кейсов: 8

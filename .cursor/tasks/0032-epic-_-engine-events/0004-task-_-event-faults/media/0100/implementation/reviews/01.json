@@ -1,0 +1,12 @@
+{
+  "executor": "/root/sol32_faults_tests",
+  "reviewer": "/root/sol32_faults_tests_review",
+  "resolved": [],
+  "id": "0032/0004/0100",
+  "stage": "implementation",
+  "revision": "74f9808713211d64ec5dd1da767c49c892955040f68d08fd509be357ecfd199e",
+  "greenSha256": "9852a68b4d4a8c17d4947e8517c7db27f9fa68c647681889502b6c236e389692",
+  "verdict": "PASS",
+  "open": [],
+  "summary": "Текущий green.json и sha256 журнала ef02-test-controls.log совпали с фактическими байтами. EF-00 завершён 1/1, четыре варианта direct/worker × atomic/cooperative, без отмен и пропусков. Контроль удерживает подтверждённый evaluate перед commit, читает прежнюю публичную границу и отсутствие публикации, затем проверяет реальные границы 1 и 2. На полученном снимке тем же утверждением по отдельности отклоняет прежнее A=1, потерянное сообщение n=2 и неизменившееся seen=0. diff src пуст. Отдельный прогон ревьюером не выполнялся."
+}

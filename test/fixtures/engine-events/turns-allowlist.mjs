@@ -53,6 +53,7 @@ const TURNS_APP_STATIC = [
 /** Только модули, загружаемые в браузере (без Node-only цепочек). */
 const TURNS_BROWSER_WALK_SEEDS = [
   "test/fixtures/engine-events/event-turns-client.mjs",
+  "test/fixtures/engine-events/faults-port.mjs",
   "test/fixtures/engine-events/event-turns-runner.mjs",
   "test/fixtures/engine-events/event-turns-host.mjs",
   "test/fixtures/engine-events/event-turns-analysis-role.mjs",

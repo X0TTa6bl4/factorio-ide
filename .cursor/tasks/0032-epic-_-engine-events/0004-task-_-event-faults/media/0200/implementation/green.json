@@ -1,0 +1,56 @@
+{
+  "id": "0032/0004/0200",
+  "revision": "bc065277f33e677dbea1c77f091090474239f772010a9e9ef192164e7c722d70",
+  "checkRevisions": {
+    "cases": "bc065277f33e677dbea1c77f091090474239f772010a9e9ef192164e7c722d70",
+    "regression": "bc065277f33e677dbea1c77f091090474239f772010a9e9ef192164e7c722d70",
+    "architecture": "bc065277f33e677dbea1c77f091090474239f772010a9e9ef192164e7c722d70",
+    "registry": "bc065277f33e677dbea1c77f091090474239f772010a9e9ef192164e7c722d70"
+  },
+  "results": [
+    {
+      "id": "cases",
+      "tests": 15,
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "exit": 0,
+      "log": "ef13-cases.log",
+      "sha256": "539813bb147efcb7ba87233b47d2b30689bb0f3511b1e5707f424080a2082031"
+    },
+    {
+      "id": "regression",
+      "tests": 214,
+      "passed": 214,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "exit": 0,
+      "log": "ef13-regression.log",
+      "sha256": "48c50fb76006cec0bb6a3c0783bcc7d74e397e5a7040154b41af2ee25bc42610"
+    },
+    {
+      "id": "architecture",
+      "tests": 22,
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "exit": 0,
+      "log": "ef13-architecture.log",
+      "sha256": "17678aa305c10246f24a473a9968f91c92062d7e726bb409c5fe4e030c4a06e7"
+    },
+    {
+      "id": "registry",
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "exit": 0,
+      "log": "ef13-registry.log",
+      "sha256": "e45d328cdc5d026fdecfd6f7b0fb665e748020aba2a6ea155552898e863b730c"
+    }
+  ]
+}

@@ -1,0 +1,217 @@
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✔ EF-00 (1902.882918ms)
+ℹ EF-00 direct atomic default ok {"ticks":[1,2],"effect":[2,1,2]}
+ℹ EF-00 direct cooperative default ok {"ticks":[1,2],"effect":[2,1,2]}
+ℹ EF-00 worker atomic default ok {"ticks":[1,2],"effect":[2,1,2]}
+ℹ EF-00 worker cooperative default ok {"ticks":[1,2],"effect":[2,1,2]}
+✔ EF-01 (2335.46921ms)
+ℹ EF-01 direct atomic fault ok {"terminal":74,"evaluations":75,"commits":74,"discarded":1}
+ℹ EF-01 direct cooperative fault ok {"terminal":74,"evaluations":75,"commits":74,"discarded":1}
+ℹ EF-01 worker atomic fault ok {"terminal":74,"evaluations":75,"commits":74,"discarded":1}
+ℹ EF-01 worker cooperative fault ok {"terminal":74,"evaluations":75,"commits":74,"discarded":1}
+✔ EF-02 (2550.165543ms)
+ℹ EF-02 direct atomic default ok {"terminal":75,"evaluations":75,"commits":75,"discarded":0}
+ℹ EF-02 direct cooperative default ok {"terminal":75,"evaluations":75,"commits":75,"discarded":0}
+ℹ EF-02 worker atomic default ok {"terminal":75,"evaluations":75,"commits":75,"discarded":0}
+ℹ EF-02 worker cooperative default ok {"terminal":75,"evaluations":75,"commits":75,"discarded":0}
+✔ EF-03 (7657.668712ms)
+ℹ EF-03 direct atomic stepId ok {"variant":"stepId","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-03 direct atomic runId ok {"variant":"runId","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-03 direct atomic commandId ok {"variant":"commandId","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-03 direct atomic tick ok {"variant":"tick","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-03 direct cooperative stepId ok {"variant":"stepId","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-03 direct cooperative runId ok {"variant":"runId","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-03 direct cooperative commandId ok {"variant":"commandId","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-03 direct cooperative tick ok {"variant":"tick","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-03 worker atomic stepId ok {"variant":"stepId","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-03 worker atomic runId ok {"variant":"runId","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-03 worker atomic commandId ok {"variant":"commandId","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-03 worker atomic tick ok {"variant":"tick","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-03 worker cooperative stepId ok {"variant":"stepId","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-03 worker cooperative runId ok {"variant":"runId","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-03 worker cooperative commandId ok {"variant":"commandId","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-03 worker cooperative tick ok {"variant":"tick","code":"invalid-input","tick":1,"discard":true}
+✔ EF-04 (6020.747752ms)
+ℹ EF-04 direct atomic copy ok {"variant":"copy","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-04 direct atomic duplicate ok {"variant":"duplicate","code":"duplicate-id","tick":1,"discard":true}
+ℹ EF-04 direct atomic unset-and-field ok {"variant":"unset-and-field","code":"invalid-state","tick":1,"discard":true}
+ℹ EF-04 direct atomic NaN ok {"variant":"NaN","code":"invalid-state","tick":1,"discard":true}
+ℹ EF-04 direct cooperative copy ok {"variant":"copy","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-04 direct cooperative duplicate ok {"variant":"duplicate","code":"duplicate-id","tick":1,"discard":true}
+ℹ EF-04 direct cooperative unset-and-field ok {"variant":"unset-and-field","code":"invalid-state","tick":1,"discard":true}
+ℹ EF-04 direct cooperative NaN ok {"variant":"NaN","code":"invalid-state","tick":1,"discard":true}
+ℹ EF-04 worker atomic copy ok {"variant":"copy","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-04 worker atomic duplicate ok {"variant":"duplicate","code":"duplicate-id","tick":1,"discard":true}
+ℹ EF-04 worker atomic unset-and-field ok {"variant":"unset-and-field","code":"invalid-state","tick":1,"discard":true}
+ℹ EF-04 worker atomic NaN ok {"variant":"NaN","code":"invalid-state","tick":1,"discard":true}
+ℹ EF-04 worker cooperative copy ok {"variant":"copy","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-04 worker cooperative duplicate ok {"variant":"duplicate","code":"duplicate-id","tick":1,"discard":true}
+ℹ EF-04 worker cooperative unset-and-field ok {"variant":"unset-and-field","code":"invalid-state","tick":1,"discard":true}
+ℹ EF-04 worker cooperative NaN ok {"variant":"NaN","code":"invalid-state","tick":1,"discard":true}
+✔ EF-05 (5940.939836ms)
+ℹ EF-05 direct atomic foreign-network ok {"variant":"foreign-network","code":"forbidden-operation","tick":1,"discard":true}
+ℹ EF-05 direct atomic unknown-signal ok {"variant":"unknown-signal","code":"unknown-id","tick":1,"discard":true}
+ℹ EF-05 direct atomic above-i32 ok {"variant":"above-i32","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-05 direct atomic zero-duration ok {"variant":"zero-duration","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-05 direct cooperative foreign-network ok {"variant":"foreign-network","code":"forbidden-operation","tick":1,"discard":true}
+ℹ EF-05 direct cooperative unknown-signal ok {"variant":"unknown-signal","code":"unknown-id","tick":1,"discard":true}
+ℹ EF-05 direct cooperative above-i32 ok {"variant":"above-i32","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-05 direct cooperative zero-duration ok {"variant":"zero-duration","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-05 worker atomic foreign-network ok {"variant":"foreign-network","code":"forbidden-operation","tick":1,"discard":true}
+ℹ EF-05 worker atomic unknown-signal ok {"variant":"unknown-signal","code":"unknown-id","tick":1,"discard":true}
+ℹ EF-05 worker atomic above-i32 ok {"variant":"above-i32","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-05 worker atomic zero-duration ok {"variant":"zero-duration","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-05 worker cooperative foreign-network ok {"variant":"foreign-network","code":"forbidden-operation","tick":1,"discard":true}
+ℹ EF-05 worker cooperative unknown-signal ok {"variant":"unknown-signal","code":"unknown-id","tick":1,"discard":true}
+ℹ EF-05 worker cooperative above-i32 ok {"variant":"above-i32","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-05 worker cooperative zero-duration ok {"variant":"zero-duration","code":"invalid-input","tick":1,"discard":true}
+✔ EF-06 (8909.332254ms)
+ℹ EF-06 direct atomic from ok {"variant":"from","code":"forbidden-operation","tick":1,"discard":true}
+ℹ EF-06 direct atomic to ok {"variant":"to","code":"forbidden-operation","tick":1,"discard":true}
+ℹ EF-06 direct atomic sentTick ok {"variant":"sentTick","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-06 direct atomic deliveryTick ok {"variant":"deliveryTick","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-06 direct atomic sequence ok {"variant":"sequence","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-06 direct atomic type ok {"variant":"type","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-06 direct cooperative from ok {"variant":"from","code":"forbidden-operation","tick":1,"discard":true}
+ℹ EF-06 direct cooperative to ok {"variant":"to","code":"forbidden-operation","tick":1,"discard":true}
+ℹ EF-06 direct cooperative sentTick ok {"variant":"sentTick","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-06 direct cooperative deliveryTick ok {"variant":"deliveryTick","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-06 direct cooperative sequence ok {"variant":"sequence","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-06 direct cooperative type ok {"variant":"type","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-06 worker atomic from ok {"variant":"from","code":"forbidden-operation","tick":1,"discard":true}
+ℹ EF-06 worker atomic to ok {"variant":"to","code":"forbidden-operation","tick":1,"discard":true}
+ℹ EF-06 worker atomic sentTick ok {"variant":"sentTick","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-06 worker atomic deliveryTick ok {"variant":"deliveryTick","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-06 worker atomic sequence ok {"variant":"sequence","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-06 worker atomic type ok {"variant":"type","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-06 worker cooperative from ok {"variant":"from","code":"forbidden-operation","tick":1,"discard":true}
+ℹ EF-06 worker cooperative to ok {"variant":"to","code":"forbidden-operation","tick":1,"discard":true}
+ℹ EF-06 worker cooperative sentTick ok {"variant":"sentTick","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-06 worker cooperative deliveryTick ok {"variant":"deliveryTick","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-06 worker cooperative sequence ok {"variant":"sequence","code":"invalid-input","tick":1,"discard":true}
+ℹ EF-06 worker cooperative type ok {"variant":"type","code":"invalid-input","tick":1,"discard":true}
+✔ EF-07 (1503.329834ms)
+ℹ EF-07 direct atomic budget ok {"code":"budget-exceeded","tick":1,"discard":true}
+ℹ EF-07 direct cooperative budget ok {"code":"budget-exceeded","tick":1,"discard":true}
+ℹ EF-07 worker atomic budget ok {"code":"budget-exceeded","tick":1,"discard":true}
+ℹ EF-07 worker cooperative budget ok {"code":"budget-exceeded","tick":1,"discard":true}
+✔ EF-08 (1888.170084ms)
+ℹ EF-08 контроль discard: верные наблюдения приняты, лишний commit, ошибка решения с тем же Ack и лишняя публикация отклонены, другой Turn и изменения каждой дроби отклонены
+ℹ EF-08 контроль commit: верные наблюдения приняты, лишний commit, ошибка решения с тем же Ack и лишняя публикация отклонены
+ℹ EF-08 worker atomic before-commit ok {"variant":"before-commit","expectedTick":1,"cancelled":true}
+ℹ EF-08 worker atomic after-commit ok {"variant":"after-commit","expectedTick":2,"cancelled":true}
+ℹ EF-08 worker cooperative before-commit ok {"variant":"before-commit","expectedTick":1,"cancelled":true}
+ℹ EF-08 worker cooperative after-commit ok {"variant":"after-commit","expectedTick":2,"cancelled":true}
+✔ EF-09 (2529.809627ms)
+ℹ EF-09 worker atomic running-duplicate ok {"variant":"running-duplicate","requestPairs":2,"boundaries":[2]}
+ℹ EF-09 worker atomic stored-decision ok {"variant":"stored-decision","requestPairs":2,"boundaries":[2]}
+ℹ EF-09 worker atomic different-input ok {"variant":"different-input","requestPairs":1,"boundaries":[2]}
+ℹ EF-09 worker cooperative running-duplicate ok {"variant":"running-duplicate","requestPairs":2,"boundaries":[2]}
+ℹ EF-09 worker cooperative stored-decision ok {"variant":"stored-decision","requestPairs":2,"boundaries":[2]}
+ℹ EF-09 worker cooperative different-input ok {"variant":"different-input","requestPairs":1,"boundaries":[2]}
+✔ EF-10 (922.650584ms)
+ℹ EF-10 worker atomic default ok {"commits":1,"repeatedReply":true,"tick":3}
+ℹ EF-10 worker cooperative default ok {"commits":1,"repeatedReply":true,"tick":3}
+✔ EF-11 (6225.320461ms)
+ℹ EF-11 worker atomic lost-commit ok {"old":"cece8a2b-ecf2-4fa4-ae87-8164488123a0","recovered":"3abc36b6-8b98-422b-a709-445623aaec34","recoveredPort":"23ed34be-a22d-4686-8a06-477c8c22a066","generation":[0,1],"ticks":[0,1],"generationProb
+ℹ EF-11 worker atomic budget-lost-discard ok {"old":"ed023e7d-607d-4472-b78c-40703907d14a","recovered":"a7ca8580-b6a4-456f-ad5a-942cc497a728","recoveredPort":"94c45633-8908-4879-a92f-6ce6a753222e","generation":[0,1],"ticks":[0,1],"generationProb
+ℹ EF-11 worker cooperative lost-commit ok {"old":"77db39d2-56f4-476c-833e-6896425ea883","recovered":"53b703a5-ccf8-4490-b68c-8babc5218730","recoveredPort":"a56d23ab-815a-4e8c-8475-51007fce1d86","generation":[0,1],"ticks":[0,1],"generationProb
+ℹ EF-11 worker cooperative budget-lost-discard ok {"old":"d116b8b2-a46b-4f72-98f9-fddc1315852b","recovered":"d378c3c2-4085-48b0-9db6-57a9fe1d578b","recoveredPort":"9e04f67a-b81b-4e5c-bc9e-3b1b069457df","generation":[0,1],"ticks":[0,1],"generationProb
+✔ EF-12 (10274.90738ms)
+ℹ EF-12 worker atomic stall ok {"old":"2f00baf7-a995-4474-982d-9bf0bde5efd0","recovered":"d947dfd7-129b-4d3d-9601-513c1e8aa9a1","recoveredPort":"7dbe3d4f-3e24-4c25-9b7a-aa56696db8c9","generation":[0,1],"ticks":[0,1],"generationProb
+ℹ EF-12 worker atomic stall-revoke-failure ok {"old":"8d9cbc0c-1cae-4d45-9c12-f1455623152d","recovered":"f7fd294d-ce73-47c3-a4c2-67e329ea3dad","recoveredPort":"c7fc0117-a7b6-41ab-908c-1471b6ed8683","generation":[0,1],"ticks":[0,1],"generationProb
+ℹ EF-12 worker atomic stall-revoke-hang ok {"old":"7ccf2119-efd8-47fc-8ec0-bfd3859da1d0","recovered":"b587d0cd-08f2-4979-b74d-e4902fcfaea4","recoveredPort":"0fc7565d-fa1f-4414-8ad2-4811e3bebdf6","generation":[0,1],"ticks":[0,1],"generationProb
+ℹ EF-12 worker cooperative stall ok {"old":"0d6553a8-f7d0-4b56-95bd-1863fa537536","recovered":"8ea0fa79-5e8e-4279-b012-d4c35e9c5f39","recoveredPort":"9f6d94bd-4d2a-4af3-a3c0-a4a40ec7a5f1","generation":[0,1],"ticks":[0,1],"generationProb
+ℹ EF-12 worker cooperative stall-revoke-failure ok {"old":"db0b9fae-b9fe-4244-a253-703f46323f81","recovered":"de4c006c-b0e3-4151-8650-94a0eb78e974","recoveredPort":"38ec63c7-f7ea-4c96-995a-241dbd81179a","generation":[0,1],"ticks":[0,1],"generationProb
+ℹ EF-12 worker cooperative stall-revoke-hang ok {"old":"6a39048d-062e-4de3-9be0-306971b8ea11","recovered":"5e23dc54-c3f8-4d4a-81b8-7841606abe91","recoveredPort":"a21e5b33-20ed-4ece-b489-0ac135458916","generation":[0,1],"ticks":[0,1],"generationProb
+✖ EF-13 (4651.236711ms)
+ℹ После замены SimulationWorker: первый прогон 064aed00-aaa7-4c38-95f5-39af0ae00095, порт 66486975-030f-4a44-85d2-ad34302b5621, границы 0→1 в поколении 0; после отдельного reset: прогон 92e40814-338e-4c59-bfa0-cda0b888b884, порт 431d8921-ffb5-4e78-bb9f-78a6d7393fdf, поколения 0→1
+ℹ После замены SimulationWorker: первый прогон e06645af-9fa5-43a1-ac34-252efb3fc610, порт 01104b00-f496-4283-b163-af9184c56811, границы 0→1 в поколении 0; после отдельного reset: прогон 60ee8d15-a09b-4640-b9a0-c2666d01d58a, порт c140a1b7-00a0-4ba9-b8df-adaa067dedc2, поколения 0→1
+ℹ EF-13 worker atomic event-crash FAIL #1
+ℹ EF-13 worker atomic simulation-crash ok {"old":"ae961652-fce4-4073-9a73-89cce1a47bdb","recovered":"064aed00-aaa7-4c38-95f5-39af0ae00095","recoveredPort":"66486975-030f-4a44-85d2-ad34302b5621","generation":[0,1],"ticks":[0,1],"generationProb
+ℹ EF-13 worker cooperative event-crash FAIL #1
+ℹ EF-13 worker cooperative simulation-crash ok {"old":"451ea249-d945-4d1d-ba28-4a0aca68cef7","recovered":"e06645af-9fa5-43a1-ac34-252efb3fc610","recoveredPort":"01104b00-f496-4283-b163-af9184c56811","generation":[0,1],"ticks":[0,1],"generationProb
+ℹ #1 внешний отказ worker-lost
++ actual - expected
+  [
+    false,
++   'timeout',
+-   'worker-lost',
+    false
+  ]
+at async file:///workspace/test/fixtures/engine-events/scenarios.mjs:65:14
+✖ EF-14 (21016.523634ms)
+ℹ После замены SimulationWorker: первый прогон e838eabc-0d35-457f-803c-61f2121cc341, порт 6bdc6b12-89b0-4e7d-92ae-5d6dbce6570c, границы 0→1 в поколении 0; после отдельного reset: прогон a96d2459-b26f-481a-8af7-ec33c4ed6683, порт 08e23b4d-3180-4736-a657-6dc167c1ac66, поколения 0→1
+ℹ После замены SimulationWorker: первый прогон b8adbb04-b733-4e6b-a9f7-f88ca94aa964, порт e6c61d99-ff2a-4f12-8b5f-c0241c913990, границы 0→1 в поколении 0; после отдельного reset: прогон 304d1c77-afbf-4c99-b469-445642fd2c1e, порт 5f7833a3-6e8c-439b-a47f-345c3415b528, поколения 0→1
+ℹ EF-14 worker atomic lost-commit ok {"old":"96bfb81b-e4c8-42b1-9b40-b66ccff3e926","recovered":"655a32b6-e248-4668-aa23-7fef7be804d6","recoveredPort":"5fe1dd53-5fac-44d0-b956-8890fdd99420","generation":[0,1],"ticks":[0,1],"generationProb
+ℹ EF-14 worker atomic budget-lost-discard ok {"old":"2a04a83b-58f5-45ad-bb9e-3c3abe0205e4","recovered":"d423e126-7d1f-4bfc-a4ed-7a1e4b49de50","recoveredPort":"a35c76c2-e6a6-4dab-b804-d51cb9b86c93","generation":[0,1],"ticks":[0,1],"generationProb
+ℹ EF-14 worker atomic stall ok {"old":"94f42e85-384a-4c7c-813a-e5d9d2c4193a","recovered":"e43382a2-b056-4200-909f-3177a3f78c64","recoveredPort":"7e775925-0085-4fb8-8baf-e5df1bc2b81b","generation":[0,1],"ticks":[0,1],"generationProb
+ℹ EF-14 worker atomic stall-revoke-failure ok {"old":"7c1f9e3e-a007-4a42-974f-cf6fd52ca70b","recovered":"8fba4214-4bf4-43e0-9346-efc0d23e339a","recoveredPort":"e5377304-913d-4190-8f6a-4b0811903f67","generation":[0,1],"ticks":[0,1],"generationProb
+ℹ EF-14 worker atomic stall-revoke-hang ok {"old":"fc36856b-0ebf-4431-abf3-9020abfefa0d","recovered":"3f6e822c-b71d-401a-bd9a-e1a626b4bf4b","recoveredPort":"1c93adc4-c269-40c6-8317-1ff65ecc8761","generation":[0,1],"ticks":[0,1],"generationProb
+ℹ EF-14 worker atomic event-crash FAIL #1
+ℹ EF-14 worker atomic simulation-crash ok {"old":"6eb8af05-0cba-4418-9e43-7d1e60dfbcee","recovered":"e838eabc-0d35-457f-803c-61f2121cc341","recoveredPort":"6bdc6b12-89b0-4e7d-92ae-5d6dbce6570c","generation":[0,1],"ticks":[0,1],"generationProb
+ℹ EF-14 worker cooperative lost-commit ok {"old":"7867cc51-1c20-4ec5-b921-1e48b48c8678","recovered":"89aa684a-2830-447f-8520-9e86b80ff514","recoveredPort":"9f71e31c-f53c-482d-b9f9-c792ceccfdb7","generation":[0,1],"ticks":[0,1],"generationProb
+ℹ EF-14 worker cooperative budget-lost-discard ok {"old":"f0006003-7be2-42e0-884c-a717f06fa9ce","recovered":"9876183e-a458-41ae-be4f-d66537798a69","recoveredPort":"e3f1a8af-8133-43b3-bce4-517502af0807","generation":[0,1],"ticks":[0,1],"generationProb
+ℹ EF-14 worker cooperative stall ok {"old":"884b8d82-125b-4b4d-896d-d6341773ee50","recovered":"cee185f3-7bb3-406e-8845-55a4ce05b6ae","recoveredPort":"8cd280ca-2244-4a22-843c-3fe7258b2bfe","generation":[0,1],"ticks":[0,1],"generationProb
+ℹ EF-14 worker cooperative stall-revoke-failure ok {"old":"c92c69d8-6840-469b-9869-820dc6b292dd","recovered":"e57ada5a-5465-47fc-bf36-68a1ae7a43bb","recoveredPort":"1cc6b83b-ab8e-426a-a815-2dc33f9f16a6","generation":[0,1],"ticks":[0,1],"generationProb
+ℹ EF-14 worker cooperative stall-revoke-hang ok {"old":"ba76b99a-a0ed-4c4d-890a-18478300f14a","recovered":"89954ecc-4e49-4030-b4d4-4441b34c3ca2","recoveredPort":"d29ce63e-a3a9-4a45-a6ce-34708c3b2c37","generation":[0,1],"ticks":[0,1],"generationProb
+ℹ EF-14 worker cooperative event-crash FAIL #1
+ℹ EF-14 worker cooperative simulation-crash ok {"old":"c359185a-f5e7-4c6c-bfc5-1493432cd9a9","recovered":"b8adbb04-b733-4e6b-a9f7-f88ca94aa964","recoveredPort":"e6c61d99-ff2a-4f12-8b5f-c0241c913990","generation":[0,1],"ticks":[0,1],"generationProb
+ℹ #1 внешний отказ worker-lost
++ actual - expected
+  [
+    false,
++   'timeout',
+-   'worker-lost',
+    false
+  ]
+at async file:///workspace/test/fixtures/engine-events/scenarios.mjs:65:14
+ℹ tests 15
+ℹ suites 0
+ℹ pass 13
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 84412.658913
+
+✖ failing tests:
+
+test at test/integration/engine/event-faults.test.mjs:856:1
+✖ EF-13 (4651.236711ms)
+  Error: EF-13: 2 отказов
+  #1 внешний отказ worker-lost
+  + actual - expected
+    [
+      false,
+  +   'timeout',
+  -   'worker-lost',
+      false
+    ]
+  at async file:///workspace/test/fixtures/engine-events/scenarios.mjs:65:14
+      at runTurnsBrowser (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:424:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+      at async runEventCase (file:///workspace/test/fixtures/engine-events/scenarios.mjs:58:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/engine/event-faults.test.mjs:857:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/engine/event-faults.test.mjs:862:1
+✖ EF-14 (21016.523634ms)
+  Error: EF-14: 2 отказов
+  #1 внешний отказ worker-lost
+  + actual - expected
+    [
+      false,
+  +   'timeout',
+  -   'worker-lost',
+      false
+    ]
+  at async file:///workspace/test/fixtures/engine-events/scenarios.mjs:65:14
+      at runTurnsBrowser (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:424:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+      at async runEventCase (file:///workspace/test/fixtures/engine-events/scenarios.mjs:58:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/engine/event-faults.test.mjs:863:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+упало тест-кейсов: 2

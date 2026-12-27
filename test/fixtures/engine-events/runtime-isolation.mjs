@@ -40,8 +40,11 @@ export async function attachGuestProbe(browser, page, stand, { variant, publicat
     assert.equal(new URL(frame.url()).origin, mediatorOrigin);
     // У iframe нет allow="cross-origin-isolated". Ограничение действует в обоих профилях приложения.
     assert.equal(await frame.evaluate(() => crossOriginIsolated), false);
-    assert.equal(active.size, 1, "у сессии ровно один исполнитель");
-    const [worker] = active;
+    const candidates = variant.concurrentGuests
+      ? [...active].filter((candidate) => ![...sessions.values()].some(({ worker }) => worker === candidate))
+      : [...active];
+    assert.equal(candidates.length, 1, "у новой попытки ровно один новый исполнитель");
+    const [worker] = candidates;
     const state = { worker, frame, attempt, epoch,
       closed: new Promise((done) => worker.once("close", done)) };
     sessions.set(attempt, state);

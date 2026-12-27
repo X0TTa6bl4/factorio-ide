@@ -138,6 +138,12 @@ function validResult(result, header, buffers) {
 }
 
 const usedPorts = new WeakSet();
+const stepTrackers = new WeakMap();
+
+/** @internal Подтверждение фазы на служебной связи с ролью Simulation. */
+export function updateStepPhase(channel, header, operationId, phase) {
+  return stepTrackers.get(channel)?.(header, operationId, phase) ?? false;
+}
 
 export async function bootstrap(port, envelope, signal) {
   if (usedPorts.has(port) || !record(envelope)) return fault("invalid-input");
@@ -217,7 +223,12 @@ function sender(post, operations, matches, apply, lanes) {
     }
     lanes.clear();
     for (const item of pending.values()) {
-      item.resolve(fault(item === writing ? "outcome-unknown" : reason));
+      let code = reason;
+      if (item === writing) {
+        const interrupted = item.phase === "working" && (reason === "not-ready" || reason === "worker-lost");
+        code = interrupted ? "worker-lost" : "outcome-unknown";
+      }
+      item.resolve(fault(code));
     }
     pending.clear();
     writing = confirmed = undefined;
@@ -319,12 +330,19 @@ function sender(post, operations, matches, apply, lanes) {
   function cancel(lane, generation) {
     for (const item of pending.values()) {
       const { header } = item;
-      if (header.lane === lane && header.generation === generation && item !== writing) {
+      if (header.lane === lane && header.generation === generation && (item !== writing || header.op === "step")) {
         interrupt(item, post, drop);
       }
     }
   }
-  return { request, accept, cancel, disconnect };
+
+  function trackStep(header, operationId, phase) {
+    if (!writing || header?.op !== "step" || !sameHeader(writing.header, header) ||
+        writing.input.operationId !== operationId) return false;
+    if (phase === "decision" || writing.phase === undefined) writing.phase = phase;
+    return true;
+  }
+  return { request, accept, cancel, disconnect, trackStep };
 }
 
 function receiver(post, operations, matches, replaceable) {
@@ -381,7 +399,8 @@ function receiver(post, operations, matches, replaceable) {
 
     const controller = new AbortController();
     const control = lane && workControl(lane, controller.signal);
-    const item = { header, controller, input: structuredClone(packet) };
+    const cancellable = spec.operation.cancellable === true;
+    const item = { header, controller, cancellable, input: structuredClone(packet) };
     if (spec.change) change = item;
     lanes.set(header.lane, header);
     running.set(header.requestId, item);
@@ -410,7 +429,7 @@ function receiver(post, operations, matches, replaceable) {
   function control(header, kind) {
     const item = running.get(header.requestId);
     if (!item || !sameHeader(item.header, header)) return;
-    if (kind === "cancel" && item !== change) item.controller.abort();
+    if (kind === "cancel" && (item !== change || item.cancellable)) item.controller.abort();
     if (kind === "ack" && item === change && item.result) {
       running.delete(header.requestId);
       change = undefined;
@@ -472,7 +491,11 @@ export function createChannel({ port, scope, epoch, operations, apply, onTranspo
   }
 
   function close(reason = "stale") {
-    if (closed) return;
+    if (closed) {
+      // Владелец потерянной роли закрывает доступ и после обрыва самого порта.
+      if (reason === "not-ready") outgoing.disconnect(reason);
+      return;
+    }
     closed = true;
     port.removeEventListener("message", message);
     port.removeEventListener("messageerror", transmissionFailed);
@@ -486,5 +509,7 @@ export function createChannel({ port, scope, epoch, operations, apply, onTranspo
   port.addEventListener("messageerror", transmissionFailed);
   port.addEventListener("close", disconnect);
   port.start();
-  return { request: outgoing.request, cancel: outgoing.cancel, close };
+  const channel = { request: outgoing.request, cancel: outgoing.cancel, close };
+  stepTrackers.set(channel, outgoing.trackStep);
+  return channel;
 }

@@ -1,0 +1,12 @@
+{
+  "executor": "/root/sol32_faults_tests",
+  "reviewer": "/root/sol32_faults_tests_review",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "id": "0032/0004/0100",
+  "stage": "implementation",
+  "revision": "c74c49024ec577d492b4cecb0cd2be8eb04830d859edc6217f6c781aa5038752",
+  "greenSha256": "7851d22620e39aa112937f100530a3b0c40611440fcc82d7b11774fe47476fbf",
+  "summary": "ef08-test-controls.log подтверждает один завершённый EF-00 без пропусков и отмен. Четыре сочетания direct/worker и atomic/cooperative дошли от границы 1 до границы 2 с A=2, seen=1 и n=2. Барьер и три отрицательных наблюдения EF-00 сохранены. Ревизия, хеш журнала и хеш green.json совпадают с текущим контекстом. Самостоятельного прогона не было."
+}

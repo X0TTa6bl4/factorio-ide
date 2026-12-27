@@ -1,3 +1,4 @@
+import { host } from "../workers/event-port-stand.mjs";
 import { check } from "../workers/observe.mjs";
 import {
   openTurnsClient,
@@ -50,6 +51,24 @@ self.onmessage = async ({ data }) => {
           result = { ok: true };
           break;
         }
+        case "ef-arm-revocation":
+        case "ef-release-revocation":
+          result = await host(data.op, data.args);
+          break;
+        case "ef-release-frame":
+          result = await host("dispose", { attempt: data.args.attempt });
+          break;
+        case "ef-inspect": {
+          const { action, fields, attempt } = data.args;
+          result = await host("inspect", { attempt: attempt ?? session.attempt(), action, fields: { fields } });
+          break;
+        }
+        case "ef-control":
+          result = await session.control(data.args.action, data.args.params);
+          break;
+        case "ef-attempt":
+          result = await session.attempt();
+          break;
         case "step":
           result = await session.step(data.args.count ?? 1);
           break;
@@ -66,7 +85,7 @@ self.onmessage = async ({ data }) => {
           result = await session.getChanges(data.args.base);
           break;
         case "observe":
-          result = await session.observe();
+          result = await session.observe(data.args.base);
           break;
         case "traffic":
           result = await session.traffic();

@@ -41,7 +41,7 @@ async function call(executor, op, ...args) {
   } catch {
     // Разрыв между доверенными участниками нельзя трактовать как отказ программы.
   }
-  return fault("worker-lost");
+  return fault(op === "commit" || op === "discard" ? "outcome-unknown" : "worker-lost");
 }
 
 export async function openEventTurns(run, queries, executor, runId, seed) {
@@ -125,23 +125,27 @@ export async function openEventTurns(run, queries, executor, runId, seed) {
   function stage(reply, turn) {
     fields(reply, "", ["runId", "commandId", "stepId", "tick", "changes"]);
     const { changes, ...stamp } = reply;
-    if (!sameData(stamp, turn)) reject("", "stale");
+    if (!sameData(stamp, turn)) reject("");
     array(changes, "");
     const queue = [];
     const delivery = receive(run.queue, turn.tick, entries);
     const draft = new Map();
     expireAt(turn.tick, draft);
     const states = [];
+    const seen = new Set();
     let order = -1;
     let deviceId;
     try {
       for (const change of changes) {
+        deviceId = undefined;
         fields(change, "", ["state", "writes", "messages"]);
         fields(change.state, "", ["deviceId", "fields", "unset"]);
         deviceId = change.state.deviceId;
         const entry = entries.get(deviceId);
-        if (!entry) reject("", "unknown-id");
-        if (entry.order <= order) reject("");
+        if (!entry) reject("");
+        if (seen.has(deviceId)) reject("", "duplicate-id");
+        if (entry.order < order) reject("");
+        seen.add(deviceId);
         order = entry.order;
         states.push(validateState(change.state, deviceId));
         array(change.writes, "");
@@ -159,7 +163,7 @@ export async function openEventTurns(run, queries, executor, runId, seed) {
       }
     } catch (error) {
       if (!(error instanceof InvalidCircuit)) throw error;
-      return fault(error.message, { deviceId, tick: turn.tick + 1 });
+      return fault(error.message, { ...(isId(deviceId) && { deviceId }), tick: turn.tick + 1 });
     }
 
     const outputs = new Map();
@@ -178,7 +182,7 @@ export async function openEventTurns(run, queries, executor, runId, seed) {
     return { ok: true, value: { delivery, draft, states, outputs, queue: Object.freeze(queue) } };
   }
 
-  async function evaluate(turn, version) {
+  async function evaluate(turn, version, signal, beforeDecision) {
     const networks = [...dirtyInputs].map((networkId) => ({
       networkId,
       signals: queries.getSignals(networkId).value.map(({ signal, constant: value }) => ({ signal, value })),
@@ -196,9 +200,13 @@ export async function openEventTurns(run, queries, executor, runId, seed) {
       }
     }
 
-    if (!staged.ok) {
+    if (beforeDecision && !(await beforeDecision())) return { ...fault("worker-lost"), lost: true };
+    if (!staged.ok || signal?.aborted) {
       const discarded = await call(executor, "discard", turn);
-      if (discarded.ok && discarded.value === null) return staged;
+      if (discarded.ok && discarded.value === null) {
+        return staged.ok ? { ok: true, value: null } : staged;
+      }
+      if (!discarded.ok && lostCodes.has(discarded.error.code)) return { ...discarded, lost: true };
       return { ...fault("outcome-unknown"), lost: true };
     }
     const committed = await call(executor, "commit", turn, version + 1);

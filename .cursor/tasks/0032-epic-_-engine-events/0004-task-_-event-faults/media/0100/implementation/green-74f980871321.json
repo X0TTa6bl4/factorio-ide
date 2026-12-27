@@ -1,0 +1,20 @@
+{
+  "id": "0032/0004/0100",
+  "revision": "74f9808713211d64ec5dd1da767c49c892955040f68d08fd509be357ecfd199e",
+  "checkRevisions": {
+    "test-controls": "74f9808713211d64ec5dd1da767c49c892955040f68d08fd509be357ecfd199e"
+  },
+  "results": [
+    {
+      "id": "test-controls",
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "exit": 0,
+      "log": "ef02-test-controls.log",
+      "sha256": "65fa1402cd0444ea7f3ba0f0f5f713ad98bcc7873b0dacf3bf63a7cf4470a48b"
+    }
+  ]
+}

@@ -11,6 +11,8 @@ export async function mountHost(setup) {
 
   const worker = new Worker(url, { type: "module" });
   const frames = new Map();
+  const stoppedAttempts = new Set();
+  let revocation;
   const failure = Promise.withResolvers();
   failure.promise.catch(() => {});
   worker.addEventListener("error", (event) => {
@@ -39,6 +41,26 @@ export async function mountHost(setup) {
 
   async function command(data, ports) {
     const { attempt, relay } = data;
+    if (setup.scenario === "guard") {
+      if (data.command === "ef-domain") return window.faultsDomain(data.idOfHold, data.result);
+      if (data.command === "ef-replay") {
+        const entry = frames.get(attempt);
+        check(entry, "EF повтор на действующем порту");
+        return entry.frame.inspect("ef-replay", { fields: data.fields });
+      }
+    }
+    if (data.command === "ef-arm-revocation") {
+      check(setup.scenario === "guard" && frames.has(attempt) && !revocation, "EF отзыв текущей попытки");
+      revocation = { attempt, mode: data.mode, gate: Promise.withResolvers() };
+      return null;
+    }
+    if (data.command === "ef-release-revocation") {
+      if (revocation?.attempt === attempt) {
+        revocation.gate.resolve(null);
+        revocation = undefined;
+      }
+      return null;
+    }
     if (data.command === "owner-boundary-cursor") return window.ownerBoundaryCursor();
     if (data.command === "owner-boundary") return window.readOwnerBoundary(data.boundary);
     if (data.command === "owner-event-port") return window.readOwnerEventPort(data.scope, data.expectedCount);
@@ -46,7 +68,7 @@ export async function mountHost(setup) {
       check(!frames.has(attempt), "повторная попытка " + attempt);
       const frame = await openRuntimeFrame(mediatorOrigin, attempt, () =>
         worker.postMessage({ failed: attempt, relay }));
-      frames.set(attempt, { frame, relay });
+      frames.set(attempt, { frame, relay, inspections: new Set() });
       try {
         await wait(window.beginGuest(attempt, data.epoch), "готовность наблюдения EventWorker");
         if (setup.scenario === "ev14") await window.watchTurnRandom(attempt);
@@ -58,21 +80,43 @@ export async function mountHost(setup) {
       }
     }
     const entry = frames.get(attempt);
+    if (!entry && stoppedAttempts.has(attempt) && ["ef-release-wire", "ef-release-handler"].includes(data.action)) return null;
     check(entry, "неизвестная попытка " + attempt);
     if (relay) check(entry.relay === relay, "чужая попытка " + attempt);
     const { frame } = entry;
     if (data.command === "random-inputs") return window.readTurnRandom(attempt);
     if (data.command === "sample") return window.readGuest(attempt, data.requestId);
     if (data.command === "inspect") {
-      const state = await frame.inspect(data.action, data.fields);
-      if (state.guestTerminated) {
-        state.verifiedStop = await wait(window.awaitStopped(attempt), "остановка EventWorker");
+      const inspection = frame.inspect(data.action, data.fields);
+      if (setup.scenario === "guard") entry.inspections.add(inspection);
+      try {
+        const state = await inspection;
+        if (state.guestTerminated) {
+          state.verifiedStop = await wait(window.awaitStopped(attempt), "остановка EventWorker");
+        }
+        return state;
+      } finally {
+        entry.inspections.delete(inspection);
       }
-      return state;
     }
     if (data.command === "dispose") {
       frames.delete(attempt);
-      return frame.dispose();
+      if (setup.scenario === "guard") {
+        stoppedAttempts.add(attempt);
+        await Promise.allSettled(entry.inspections);
+      }
+      const disposed = await frame.dispose();
+      if (setup.scenario === "guard") {
+        const stopped = await window.awaitStopped(attempt);
+        check(stopped, "EF EventWorker закрыт");
+        const hold = revocation;
+        if (hold?.attempt === attempt) {
+          console.debug("ef-revocation " + JSON.stringify({ attempt, mode: hold.mode, stopped }));
+          if (hold.mode === "failure") throw new Error("EF отказ подтверждения отзыва");
+          if (hold.mode === "hang") await hold.gate.promise;
+        }
+      }
+      return disposed;
     }
     throw new Error("неизвестная команда " + data.command);
   }
@@ -106,6 +150,8 @@ export async function mountHost(setup) {
         data?.kind === "rpc-reply" && data.id === id, op);
     },
     async dispose() {
+      revocation?.gate.resolve(null);
+      revocation = undefined;
       try {
         await host.call("dispose");
       } finally {

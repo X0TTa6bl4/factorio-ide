@@ -10,6 +10,8 @@ import { observeSource } from "./runtime-passive-budget.mjs";
 import { EVENT_WORKER_SCRIPT } from "./runtime-allowlist.mjs";
 import { turnsAppAllowlist, turnsMediatorAllowlist } from "./turns-allowlist.mjs";
 import { supply } from "./trusted-station-bundle.mjs";
+import { createFaultsControl } from "./faults-browser-control.mjs";
+import { instrumentFaults } from "./faults-hooks.mjs";
 import { programForScenario } from "./turns-programs.mjs";
 import { resolveTurnsCatalogProfile } from "./turns-catalog-profile.mjs";
 import { resolveTurnsBrowserProfile, TURNS_BROWSER_PROFILE } from "./turns-stand-profile.mjs";
@@ -108,6 +110,7 @@ async function startServer(host, allow, isolated, journal, options = {}) {
         assert.ok(source.includes(entry), "вход randomUnit");
         body = source.replace(entry, entry + '\n  console.debug("ev14-random-input", { seed, phase, tick, deviceId, index });');
       }
+      if (options.faults) body = instrumentFaults(path, body.toString(), options.faults);
       if (options.observed && path === EVENT_WORKER_SCRIPT) body = observeSource(body.toString(), true, false);
       if (path === EVENT_WORKER_SCRIPT) {
         res.setHeader("Content-Security-Policy",
@@ -227,15 +230,17 @@ async function contextRun(browser, variant, exercise) {
       enabled: bundle.enabled,
       observed,
       randomObserved: variant.scenario === "ev14",
+      faults: variant.scenario === "guard" ? variant : null,
     };
     mediatorServer = await startServer("127.0.0.2", mediatorAllow, isolated, journal, mediatorOptions);
     const mediatorOrigin = "http://127.0.0.2:" + mediatorServer.address().port;
     appServer = await startServer("127.0.0.1", appAllow, isolated, journal, {
       frameSrc: mediatorOrigin,
+      faults: variant.scenario === "guard" ? { ...variant, app: true } : null,
       boundaryObserved: true,
       nestedControl: variant.nestedControl,
       observeGuest: observed,
-      portObserved: variant.scenario === "ev14" || variant.route === "worker" && variant.scenario !== "e02",
+      portObserved: variant.scenario === "ev14" || variant.route === "worker" && !["e02", "guard"].includes(variant.scenario),
     });
     const appOrigin = "http://127.0.0.1:" + appServer.address().port;
     mediatorOptions.appOrigin = appOrigin;
@@ -287,10 +292,11 @@ async function contextRun(browser, variant, exercise) {
     assert.equal(response.headers()["content-security-policy"],
       "frame-src " + mediatorOrigin + "; default-src 'self'");
     const stand = { journal, appOrigin, mediatorOrigin, prefix, isolated, catalogProfile, browserProfile };
+    if (variant.scenario === "guard") stand.faults = await createFaultsControl(page);
     if (variant.scenario !== "e02") {
       await attachGuestProbe(browser, page, {
         ...stand, expectedGuest: mediatorOrigin + EVENT_WORKER_SCRIPT,
-      }, { ...bundle, variant: { testId: variant.testName, kind: "station", observed } });
+      }, { ...bundle, variant: { testId: variant.testName, kind: "station", observed, concurrentGuests: variant.scenario === "guard" } });
     }
     if (variant.scenario === "ev14") await installRandomProbe(page, mediatorOrigin + EVENT_WORKER_SCRIPT);
     await page.exposeFunction("ownerBoundaryCursor", () => ownerBoundaries.length);
