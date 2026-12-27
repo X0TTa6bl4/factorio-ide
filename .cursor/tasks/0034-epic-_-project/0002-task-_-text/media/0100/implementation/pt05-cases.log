@@ -1,0 +1,110 @@
+f-logic: лимит запуска 180 с, затем до 10 с на остановку
+✔ PT-00 (86.240125ms)
+ℹ PT-00: read AB и UTF-16 контроль без apply
+✔ PT-01 (53.745ms)
+ℹ PT-01: до apply обнаружены неверные previous и D
+✔ PT-02 (49.30575ms)
+ℹ PT-02: наблюдатель повтора отклонил Result с новой r
+ℹ PT-02: реальный ответ повтора совпал, подмена r обнаружена
+✔ PT-03 (52.985792ms)
+ℹ PT-03: до apply наблюдатель отклонил принятие чужого Scope
+✔ PT-04 (47.819292ms)
+ℹ PT-04: до apply обнаружено изменение незатронутой D
+✔ PT-05 (45.12925ms)
+ℹ PT-05: эталонный наблюдатель отклонил перестановку edits и лишние поля
+ℹ PT-05: реальный ответ принят, три искажения обнаружены
+✔ PT-06 (47.300708ms)
+ℹ PT-06: контроль атомарности обнаружил AC при прежних r и D
+ℹ PT-06 PASS overlap-a
+ℹ PT-06 PASS overlap-b
+ℹ PT-06 PASS touching
+✔ PT-07 (46.363625ms)
+ℹ PT-07: до apply наблюдатель отклонил успех для разрезов UTF-16 и неверных диапазонов
+ℹ PT-07 PASS surrogate-cut
+ℹ PT-07 PASS surrogate-from
+ℹ PT-07 PASS empty-surrogate
+ℹ PT-07 PASS reversed
+ℹ PT-07 PASS whole-over
+ℹ PT-07 PASS negative
+ℹ PT-07 PASS fraction
+ℹ PT-07 PASS string-index
+ℹ PT-07 PASS max-safe-plus
+ℹ PT-07: реальные отказы сохранены, ложное принятие разреза UTF-16 обнаружено
+✔ PT-08 (45.349209ms)
+ℹ PT-08: до apply обнаружены оставшийся текст и изменение r при тождественной правке
+✖ PT-09 (46.558833ms)
+ℹ PT-09: до apply наблюдатель отклонил успех при лишних полях запроса, change, patch и последнего Edit
+ℹ PT-09 PASS unknown-id-s99
+ℹ PT-09 PASS base-max-safe
+ℹ PT-09 PASS missing-operationId
+ℹ PT-09 PASS extra-root
+ℹ PT-09 PASS revision-in-apply
+ℹ PT-09 PASS missing-change-type
+ℹ PT-09 PASS extra-change-field
+ℹ PT-09 PASS null-operationId
+ℹ PT-09 PASS null-change-type
+ℹ PT-09 PASS missing-patch-sectionId
+ℹ PT-09 FAIL empty-patch-sectionId — Expected values to be strictly equal:
++ actual - expected
+
++ 'unknown-id'
+- 'invalid-input'
+
+ℹ PT-09 PASS extra-patch-field
+ℹ PT-09 PASS bad-patch-kind
+ℹ PT-09 PASS null-patch-kind
+ℹ PT-09 PASS missing-edit-from
+ℹ PT-09 PASS extra-edit-field
+ℹ PT-09 PASS bad-operationId
+ℹ PT-09 PASS null-insert
+ℹ PT-09 PASS empty-edits
+ℹ PT-09 PASS negative-base
+ℹ PT-09 PASS fraction-base
+ℹ PT-09 PASS string-base
+ℹ PT-09 PASS max-base-plus
+✔ PT-10 (51.281375ms)
+ℹ PT-10: до apply обнаружена подмена edits и D сохранённого ответа
+✔ PT-11 (46.880583ms)
+ℹ PT-11: до apply обнаружены искажение повтора отказа и ложный успех с AB
+✔ PT-12 (849.358042ms)
+ℹ {"mode":"plain","sessionId":"83ff269f-35d4-43cc-81ee-47a6ba61dcbc","documentSHA":"5a2a1dc487dc9f52b8246e8cd0a75f736dbbf29ab3dda730b325b18e1b25669e","loadedSHA":"5a2a1dc487dc9f52b8246e8cd0a75f736dbbf29ab3dda730b325b18e1b25669e","effect":{"apply":"5aa184e4ee43104f2151fdfeaf1548267c58d941506f458978474373f1cc03f5","snapshot":"171a46efd186ddd1236aecd2623a2651a0c81cca54c8073fb63738a6ee0db78e","reads":"f522c5f09dd941cbf01dfa3fe048d192216ebc6eb06ecc5a35d438b862e736e9"}}
+ℹ PT-12 PASS plain
+ℹ {"mode":"observed","sessionId":"1b6bb241-0bd8-41e3-a6cb-d8da374e7783","documentSHA":"5a2a1dc487dc9f52b8246e8cd0a75f736dbbf29ab3dda730b325b18e1b25669e","loadedSHA":"5a2a1dc487dc9f52b8246e8cd0a75f736dbbf29ab3dda730b325b18e1b25669e","positiveControl":{"fullTraversals":1,"fullTreeCopies":1},"counts":{"fullTraversals":0,"fullTreeCopies":0},"effect":{"apply":"5aa184e4ee43104f2151fdfeaf1548267c58d941506f458978474373f1cc03f5","snapshot":"171a46efd186ddd1236aecd2623a2651a0c81cca54c8073fb63738a6ee0db78e","reads":"f522c5f09dd941cbf01dfa3fe048d192216ebc6eb06ecc5a35d438b862e736e9"}}
+ℹ PT-12 PASS observed
+ℹ {"mode":"extra-traversal","sessionId":"44530bb3-8713-4fb3-8604-6cd5b2f89db3","documentSHA":"5a2a1dc487dc9f52b8246e8cd0a75f736dbbf29ab3dda730b325b18e1b25669e","loadedSHA":"15ae244ce07b4e62ef0a3c0ce3cf577b712130fe4e75d40dd7d72cd1b7851079","positiveControl":{"fullTraversals":1,"fullTreeCopies":1},"counts":{"fullTraversals":1,"fullTreeCopies":0},"effect":{"apply":"5aa184e4ee43104f2151fdfeaf1548267c58d941506f458978474373f1cc03f5","snapshot":"171a46efd186ddd1236aecd2623a2651a0c81cca54c8073fb63738a6ee0db78e","reads":"f522c5f09dd941cbf01dfa3fe048d192216ebc6eb06ecc5a35d438b862e736e9"}}
+ℹ PT-12 PASS extra-traversal
+ℹ {"mode":"extra-copy","sessionId":"20020db5-8dad-43b3-8175-d53d63d2841b","documentSHA":"5a2a1dc487dc9f52b8246e8cd0a75f736dbbf29ab3dda730b325b18e1b25669e","loadedSHA":"693b876d3cb0c44fa5d9483c68e4cfab8901f1aadb9043cd8ebb2e314ae4e474","positiveControl":{"fullTraversals":1,"fullTreeCopies":1},"counts":{"fullTraversals":1,"fullTreeCopies":1},"effect":{"apply":"5aa184e4ee43104f2151fdfeaf1548267c58d941506f458978474373f1cc03f5","snapshot":"171a46efd186ddd1236aecd2623a2651a0c81cca54c8073fb63738a6ee0db78e","reads":"f522c5f09dd941cbf01dfa3fe048d192216ebc6eb06ecc5a35d438b862e736e9"}}
+ℹ PT-12 PASS extra-copy
+упало тест-кейсов: 1
+ℹ tests 13
+ℹ suites 0
+ℹ pass 12
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1522.847501
+
+✖ failing tests:
+
+test at test/module/project/text.test.mjs:768:1
+✖ PT-09 (46.558833ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'unknown-id'
+  - 'invalid-input'
+  
+      at assertFault (file:///workspace/test/fixtures/project/document-helpers.mjs:137:10)
+      at file:///workspace/test/module/project/text.test.mjs:913:5
+      at runVariants (file:///workspace/test/fixtures/project/document-helpers.mjs:335:13)
+      at async TestContext.<anonymous> (file:///workspace/test/module/project/text.test.mjs:910:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'unknown-id',
+    expected: 'invalid-input',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

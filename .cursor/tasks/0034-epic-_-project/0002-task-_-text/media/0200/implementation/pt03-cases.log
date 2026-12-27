@@ -1,0 +1,70 @@
+f-logic: лимит запуска 180 с, затем до 10 с на остановку
+✔ PT-00 (81.595125ms)
+ℹ PT-00: read AB и UTF-16 контроль без apply
+✔ PT-01 (51.8015ms)
+✔ PT-02 (47.199458ms)
+ℹ PT-02: наблюдатель повтора отклонил Result с новой r
+ℹ PT-02: реальный ответ повтора совпал, подмена r обнаружена
+✔ PT-03 (50.7825ms)
+✔ PT-04 (46.073708ms)
+✔ PT-05 (43.187583ms)
+ℹ PT-05: эталонный наблюдатель отклонил перестановку edits и лишние поля
+ℹ PT-05: реальный ответ принят, три искажения обнаружены
+✔ PT-06 (44.508417ms)
+ℹ PT-06: контроль атомарности обнаружил AC при прежних r и D
+ℹ PT-06 PASS overlap-a
+ℹ PT-06 PASS overlap-b
+ℹ PT-06 PASS touching
+✔ PT-07 (42.983291ms)
+ℹ PT-07 PASS surrogate-cut
+ℹ PT-07 PASS surrogate-from
+ℹ PT-07 PASS empty-surrogate
+ℹ PT-07 PASS reversed
+ℹ PT-07 PASS whole-over
+ℹ PT-07 PASS negative
+ℹ PT-07 PASS fraction
+ℹ PT-07 PASS string-index
+ℹ PT-07 PASS max-safe-plus
+✔ PT-08 (42.508583ms)
+✔ PT-09 (44.353958ms)
+ℹ PT-09 PASS unknown-id-s99
+ℹ PT-09 PASS base-max-safe
+ℹ PT-09 PASS missing-operationId
+ℹ PT-09 PASS extra-root
+ℹ PT-09 PASS revision-in-apply
+ℹ PT-09 PASS missing-change-type
+ℹ PT-09 PASS extra-change-field
+ℹ PT-09 PASS null-operationId
+ℹ PT-09 PASS null-change-type
+ℹ PT-09 PASS missing-patch-sectionId
+ℹ PT-09 PASS extra-patch-field
+ℹ PT-09 PASS bad-patch-kind
+ℹ PT-09 PASS null-patch-kind
+ℹ PT-09 PASS missing-edit-from
+ℹ PT-09 PASS extra-edit-field
+ℹ PT-09 PASS bad-operationId
+ℹ PT-09 PASS null-insert
+ℹ PT-09 PASS empty-edits
+ℹ PT-09 PASS negative-base
+ℹ PT-09 PASS fraction-base
+ℹ PT-09 PASS string-base
+ℹ PT-09 PASS max-base-plus
+✔ PT-10 (48.32275ms)
+✔ PT-11 (43.293125ms)
+✔ PT-12 (821.039958ms)
+ℹ {"mode":"plain","sessionId":"84f46412-633a-4907-af90-254bb3069dd5","documentSHA":"5a2a1dc487dc9f52b8246e8cd0a75f736dbbf29ab3dda730b325b18e1b25669e","loadedSHA":"5a2a1dc487dc9f52b8246e8cd0a75f736dbbf29ab3dda730b325b18e1b25669e","effect":{"apply":"04a73fe3e9b659f976c226d29af043c84dd273c70d4d1377cc9fa5d2afbf69f7","snapshot":"135fe5c77cd7bfe101d97b2697bc3a137981446b279e153d3247d630ff11d79e","reads":"f522c5f09dd941cbf01dfa3fe048d192216ebc6eb06ecc5a35d438b862e736e9"}}
+ℹ PT-12 PASS plain
+ℹ {"mode":"observed","sessionId":"bf2837a8-7c11-454d-8ed7-0026d10840b6","documentSHA":"5a2a1dc487dc9f52b8246e8cd0a75f736dbbf29ab3dda730b325b18e1b25669e","loadedSHA":"5a2a1dc487dc9f52b8246e8cd0a75f736dbbf29ab3dda730b325b18e1b25669e","positiveControl":{"fullTraversals":1,"fullTreeCopies":1},"counts":{"fullTraversals":0,"fullTreeCopies":0},"effect":{"apply":"04a73fe3e9b659f976c226d29af043c84dd273c70d4d1377cc9fa5d2afbf69f7","snapshot":"135fe5c77cd7bfe101d97b2697bc3a137981446b279e153d3247d630ff11d79e","reads":"f522c5f09dd941cbf01dfa3fe048d192216ebc6eb06ecc5a35d438b862e736e9"}}
+ℹ PT-12 PASS observed
+ℹ {"mode":"extra-traversal","sessionId":"f8420e1b-82d9-4b4f-a9a6-f1c1a72f723c","documentSHA":"5a2a1dc487dc9f52b8246e8cd0a75f736dbbf29ab3dda730b325b18e1b25669e","loadedSHA":"4beda16a6a720205375a0e819ea0626626882d69577bf4759675703b0fe7869d","positiveControl":{"fullTraversals":1,"fullTreeCopies":1},"counts":{"fullTraversals":1,"fullTreeCopies":0},"effect":{"apply":"04a73fe3e9b659f976c226d29af043c84dd273c70d4d1377cc9fa5d2afbf69f7","snapshot":"135fe5c77cd7bfe101d97b2697bc3a137981446b279e153d3247d630ff11d79e","reads":"f522c5f09dd941cbf01dfa3fe048d192216ebc6eb06ecc5a35d438b862e736e9"}}
+ℹ PT-12 PASS extra-traversal
+ℹ {"mode":"extra-copy","sessionId":"e280f297-10aa-42fe-9d74-d08734a89e07","documentSHA":"5a2a1dc487dc9f52b8246e8cd0a75f736dbbf29ab3dda730b325b18e1b25669e","loadedSHA":"2c3fc5c4499b97799a6ae9b76625366b926966f773cfa6bd586df23c0fe7e9a2","positiveControl":{"fullTraversals":1,"fullTreeCopies":1},"counts":{"fullTraversals":1,"fullTreeCopies":1},"effect":{"apply":"04a73fe3e9b659f976c226d29af043c84dd273c70d4d1377cc9fa5d2afbf69f7","snapshot":"135fe5c77cd7bfe101d97b2697bc3a137981446b279e153d3247d630ff11d79e","reads":"f522c5f09dd941cbf01dfa3fe048d192216ebc6eb06ecc5a35d438b862e736e9"}}
+ℹ PT-12 PASS extra-copy
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1455.778167

@@ -11,31 +11,31 @@ import {
 import { S9_CONFIGURATION } from "../../fixtures/project/document-expectations.mjs";
 import {
   applyExpectFault,
-  applyOk,
+  applyOk as applyWithOriginal,
   applyScope,
   assertApplySuccess,
   assertReadDtoSensitivity,
-  assertReadWhole,
+  assertReadValue,
   assertS1Observation,
-  assertSnapshotDocuments,
-  assertSnapshotSectionConfiguration,
+  assertSnapshotValue,
+  assertTextObservation,
+  expectedApplyValue,
+  expectedRead,
+  expectedSnapshot,
+  observedDocument,
   bindApply,
   buildContentS1Only,
   buildContentS1S2,
-  buildThousandSectionContent,
   newOperationId,
-  openContent,
+  openText,
   readRFromApplyResult,
   reorderChangeKeys,
   replaceEdit,
   textPatch,
 } from "../../fixtures/project/text-helpers.mjs";
 import {
-  assertPt12BudgetExceeded,
-  assertPt12BudgetZero,
-  createPt12Observer,
-  installPt12BudgetProbe,
-  uninstallPt12BudgetProbe,
+  runPt12Mode,
+  pt12Modes,
 } from "../../fixtures/project/text-pt12-observer.mjs";
 
 async function acquireProject(t, criterion) {
@@ -44,13 +44,47 @@ async function acquireProject(t, criterion) {
     t,
     criterion,
     () => assert.equal(catalog.version, "2.1.24"),
-    () => assert.equal(catalog.version, "0"),
   );
   return {
     project: unwrapOk(createProject({ version: catalog.version })),
     version: catalog.version,
     createProject,
   };
+}
+
+// Отделяем эталон accepted change от входа продукта.
+function applyOk(project, r, operationId, change) {
+  return applyWithOriginal(project, r, operationId, structuredClone(change));
+}
+
+function assertCounterexample(value, observe, label, corrupt) {
+  observe(value);
+  const broken = structuredClone(value);
+  corrupt(broken);
+  assert.throws(() => observe(broken), (error) => (
+    error.code === "ERR_ASSERTION" && error.actual === broken
+  ), label);
+}
+
+function assertRejectedApply(result, wronglyAccepted, code, description) {
+  assertFault(result, code);
+  assert.throws(
+    () => assertFault({ ok: true, value: wronglyAccepted }, code),
+    { code: "ERR_ASSERTION", actual: true, expected: false },
+    description,
+  );
+}
+
+function faultSample(code) {
+  return { ok: false, error: { code, retryable: false } };
+}
+
+function assertRepeatResult(actual, expected) {
+  assert.deepEqual(actual, expected, "повтор возвращает исходный Result");
+}
+
+function applyRequest(project, r, operationId, change) {
+  return project.apply({ ...applyScope(r), operationId, change: structuredClone(change) });
 }
 
 function buildPt01ThroughR7(project, version) {
@@ -60,7 +94,7 @@ function buildPt01ThroughR7(project, version) {
     name: "PT01",
     version,
   });
-  let r = openContent(project, content).scope;
+  let r = openText(project, content).scope;
   const planned = [
     { edits: [replaceEdit(0, 0, "A")], text: "A", nextR: 1 },
     { edits: [replaceEdit(1, 1, "B")], text: "AB", nextR: 2 },
@@ -89,13 +123,13 @@ function buildPt01ThroughR7(project, version) {
     assertS1Observation(project, r, step.text, step.nextR);
   }
   const savedR7 = { ...r };
-  const snapshotR7 = unwrapOk(project.snapshot(savedR7));
-  assertReadWhole(project, savedR7, "s1", "configuration", "AB", 7);
-  assert.equal(snapshotR7.projectRevision, 7);
+  const { snapshot: snapshotR7 } = assertS1Observation(project, savedR7, "AB", 7);
 
   const mId = newOperationId();
   const mChange = textPatch("s1", "configuration", 7, [replaceEdit(1, 2, "C")]);
-  return { r, savedR7, snapshotR7, mId, mChange, content };
+  return { r, savedR7, snapshotR7, mId, mChange, content, expectedR7: expectedSnapshot(project, savedR7, [
+    observedDocument("s1", "configuration", "AB", 7),
+  ]) };
 }
 
 test("PT-00", async (t) => {
@@ -106,7 +140,7 @@ test("PT-00", async (t) => {
     version,
     configuration: "AB",
   });
-  const { scope: r } = openContent(project, content);
+  const { scope: r } = openText(project, content);
   const read = unwrapOk(
     project.read({
       ...r,
@@ -138,10 +172,25 @@ test("PT-00", async (t) => {
 
 test("PT-01", async (t) => {
   const { project, version } = await acquireProject(t, "PT-01");
-  const { r, savedR7, snapshotR7, mId, mChange } = buildPt01ThroughR7(project, version);
+  const observeVersions = (value, expectation) => {
+    const observe = (actual) => assertApplySuccess(actual, expectation);
+    assertCounterexample(value, observe, "PT-01: пропущено увеличение D",
+      (broken) => { broken.documents[0].documentRevision = expectation.previous; });
+    assertCounterexample(value, observe, "PT-01: неверная прежняя r",
+      (broken) => { broken.previous -= 1; });
+  };
+  const planned = {
+    scopeOrR: { projectId: randomUUID(), sessionId: randomUUID(), projectRevision: 7 },
+    operationId: newOperationId(), previous: 7, projectRevision: 8,
+    applied: textPatch("s1", "configuration", 7, [replaceEdit(1, 2, "C")]),
+    documents: [{ sectionId: "s1", kind: "configuration", documentRevision: 8 }],
+  };
+  observeVersions(expectedApplyValue(planned), planned);
+  t.diagnostic("PT-01: до apply обнаружены неверные previous и D");
+  const { r, savedR7, snapshotR7, mId, mChange, expectedR7 } = buildPt01ThroughR7(project, version);
 
   const mResult = applyOk(project, r, mId, mChange);
-  assertApplySuccess(mResult, {
+  const expectation = {
     scopeOrR: r,
     operationId: mId,
     previous: 7,
@@ -150,14 +199,11 @@ test("PT-01", async (t) => {
     documents: [
       { sectionId: "s1", kind: "configuration", documentRevision: 8 },
     ],
-  });
+  };
+  observeVersions(mResult, expectation);
   const r8 = readRFromApplyResult(mResult);
   assertS1Observation(project, r8, "AC", 8);
-  assert.deepEqual(snapshotR7.documents, [
-    { sectionId: "s1", kind: "configuration", documentRevision: 7 },
-    { sectionId: "s1", kind: "events", documentRevision: 0 },
-  ]);
-  assertSnapshotSectionConfiguration(snapshotR7, "s1", "AB");
+  assertSnapshotValue(snapshotR7, expectedR7);
   assertFault(
     project.read({
       ...savedR7,
@@ -168,38 +214,53 @@ test("PT-01", async (t) => {
     }),
     "stale",
   );
+  assertS1Observation(project, r8, "AC", 8);
   assertFault(project.snapshot(savedR7), "stale");
+  assertS1Observation(project, r8, "AC", 8);
 });
 
 test("PT-02", async (t) => {
   const { project, version } = await acquireProject(t, "PT-02");
-  bindApply(project, "PT-02");
+  // Контроли работают до появления apply, затем повторяются на реальном ответе.
+  const fixtureR = {
+    projectId: randomUUID(), sessionId: randomUUID(), projectRevision: 7,
+  };
+  const fixture = { ok: true, value: expectedApplyValue({
+    scopeOrR: fixtureR,
+    operationId: newOperationId(),
+    previous: 7,
+    projectRevision: 8,
+    applied: textPatch("s1", "configuration", 7, [replaceEdit(1, 2, "C")]),
+    documents: [{ sectionId: "s1", kind: "configuration", documentRevision: 8 }],
+  }) };
+  const advanceReplay = (broken) => { broken.value.projectRevision += 1; };
+  assertCounterexample(
+    fixture, (actual) => assertRepeatResult(actual, fixture), "PT-02: повтор с новой r", advanceReplay,
+  );
+  t.diagnostic("PT-02: наблюдатель повтора отклонил Result с новой r");
+
   const { r, mId, mChange } = buildPt01ThroughR7(project, version);
-  const mFirst = applyOk(project, r, mId, mChange);
-  assertApplySuccess(mFirst, {
+  const expectation = {
     scopeOrR: r,
     operationId: mId,
     previous: 7,
     projectRevision: 8,
     applied: mChange,
-    documents: [
-      { sectionId: "s1", kind: "configuration", documentRevision: 8 },
-    ],
-  });
+    documents: [{ sectionId: "s1", kind: "configuration", documentRevision: 8 }],
+  };
+  const first = applyRequest(project, r, mId, mChange);
+  const mFirst = unwrapOk(first);
+  assertApplySuccess(mFirst, expectation);
+  const savedFirst = structuredClone(first);
   const r8 = readRFromApplyResult(mFirst);
   assertS1Observation(project, r8, "AC", 8);
 
-  const repeated = applyOk(project, r8, mId, reorderChangeKeys(mChange));
-  assertApplySuccess(repeated, {
-    scopeOrR: r8,
-    operationId: mId,
-    previous: 7,
-    projectRevision: 8,
-    applied: mChange,
-    documents: [
-      { sectionId: "s1", kind: "configuration", documentRevision: 8 },
-    ],
-  });
+  const repeated = applyRequest(project, r8, mId, reorderChangeKeys(mChange));
+  assertApplySuccess(unwrapOk(repeated), expectation);
+  assertCounterexample(
+    repeated, (actual) => assertRepeatResult(actual, savedFirst), "PT-02: повтор с новой r", advanceReplay,
+  );
+  t.diagnostic("PT-02: реальный ответ повтора совпал, подмена r обнаружена");
   assertS1Observation(project, r8, "AC", 8);
 
   const tamperZ = structuredClone(mChange);
@@ -223,6 +284,14 @@ test("PT-02", async (t) => {
 
 test("PT-03", async (t) => {
   const { project, version } = await acquireProject(t, "PT-03");
+  const prospect = expectedApplyValue({
+    scopeOrR: { projectId: randomUUID(), sessionId: randomUUID(), projectRevision: 0 },
+    operationId: newOperationId(), previous: 0, projectRevision: 1,
+    applied: textPatch("s1", "configuration", 0, [replaceEdit(0, 0, "X")]),
+    documents: [{ sectionId: "s1", kind: "configuration", documentRevision: 1 }],
+  });
+  assertRejectedApply(faultSample("stale"), prospect, "stale", "PT-03: успех с чужим Scope");
+  t.diagnostic("PT-03: до apply наблюдатель отклонил принятие чужого Scope");
   bindApply(project, "PT-03");
   const { r, mId, mChange, content } = buildPt01ThroughR7(project, version);
   const mResult = applyOk(project, r, mId, mChange);
@@ -258,38 +327,48 @@ test("PT-03", async (t) => {
   applyExpectFault(project, scopeR, mId, mChange, "base-mismatch");
   assertS1Observation(project, scopeR, "AD", 9);
 
-  const staleSession = applyScope(scopeR);
-  const reopened = openContent(project, content);
-  assert.equal(reopened.scope.projectRevision, 0);
+  const reopened = openText(project, content);
+  assert.equal(reopened.scope.projectId, scopeR.projectId);
+  assert.notEqual(reopened.scope.sessionId, scopeR.sessionId);
   assertS1Observation(project, reopened.scope, "", 0);
 
   applyExpectFault(project, scopeR, mId, mChange, "stale");
-  assertFault(
-    project.apply({ ...staleSession, operationId: mId, change: mChange }),
-    "stale",
-  );
+  assertS1Observation(project, reopened.scope, "", 0);
 
-  assertFault(
-    project.apply({
-      projectId: randomUUID(),
-      sessionId: reopened.scope.sessionId,
-      operationId: newOperationId(),
-      change: mChange,
-    }),
-    "stale",
-  );
+  const freshChange = textPatch("s1", "configuration", 0, [replaceEdit(0, 0, "X")]);
+  applyExpectFault(project, scopeR, newOperationId(), freshChange, "stale");
+  assertS1Observation(project, reopened.scope, "", 0);
+
+  const otherProjectId = randomUUID();
+  assert.notEqual(otherProjectId, reopened.scope.projectId);
+  const foreignScope = { ...reopened.scope, projectId: otherProjectId };
+  const foreignId = newOperationId();
+  const rejected = applyRequest(project, foreignScope, foreignId, freshChange);
+  assertRejectedApply(rejected, {
+    ...prospect, ...applyScope(reopened.scope), operationId: foreignId, applied: freshChange,
+  }, "stale", "PT-03: успех с чужим P");
   assertS1Observation(project, reopened.scope, "", 0);
 });
 
 test("PT-04", async (t) => {
   const { project, version } = await acquireProject(t, "PT-04");
-  bindApply(project, "PT-04");
   const content = buildContentS1S2({
     id: randomUUID(),
     name: "PT04",
     version,
   });
-  let r = openContent(project, content).scope;
+  let r = openText(project, content).scope;
+  const events = observedDocument("s1", "events", "main(", 1);
+  const originalConfiguration = observedDocument("s1", "configuration", "AB", 7);
+  const checkUnrelatedDocument = (actual, expected) => {
+    assertCounterexample(actual, (value) => assertSnapshotValue(value, expected),
+      "PT-04: изменение незатронутой D при правке events",
+      (broken) => { broken.documents[0].documentRevision += 1; });
+  };
+  const anticipated = expectedSnapshot(project, { ...r, projectRevision: 8 }, [originalConfiguration, events]);
+  checkUnrelatedDocument(anticipated, anticipated);
+  t.diagnostic("PT-04: до apply обнаружено изменение незатронутой D");
+  bindApply(project, "PT-04");
   const pt04Steps = [
     { edits: [replaceEdit(0, 0, "A")], text: "A", nextR: 1 },
     { edits: [replaceEdit(1, 1, "B")], text: "AB", nextR: 2 },
@@ -315,17 +394,7 @@ test("PT-04", async (t) => {
       ],
     });
     r = readRFromApplyResult(result);
-    assertReadWhole(project, r, "s1", "configuration", step.text, step.nextR);
-    assertReadWhole(project, r, "s1", "events", "", 0);
-    assertReadWhole(project, r, "s2", "configuration", "", 0);
-    assertReadWhole(project, r, "s2", "events", "", 0);
-    const snap = unwrapOk(project.snapshot(r));
-    assertSnapshotDocuments(snap, [
-      { sectionId: "s1", kind: "configuration", documentRevision: step.nextR },
-      { sectionId: "s1", kind: "events", documentRevision: 0 },
-      { sectionId: "s2", kind: "configuration", documentRevision: 0 },
-      { sectionId: "s2", kind: "events", documentRevision: 0 },
-    ]);
+    assertS1Observation(project, r, step.text, step.nextR);
   }
   const mId = newOperationId();
   const mChange = textPatch("s1", "configuration", 7, [replaceEdit(1, 2, "C")]);
@@ -342,16 +411,14 @@ test("PT-04", async (t) => {
     documents: [{ sectionId: "s1", kind: "events", documentRevision: 1 }],
   });
   let scopeR = readRFromApplyResult(evResult);
-  assertReadWhole(project, scopeR, "s1", "configuration", "AB", 7);
-  assertReadWhole(project, scopeR, "s1", "events", "main(", 1);
-  assertReadWhole(project, scopeR, "s2", "configuration", "", 0);
-  assertReadWhole(project, scopeR, "s2", "events", "", 0);
-  assertSnapshotDocuments(unwrapOk(project.snapshot(scopeR)), [
-    { sectionId: "s1", kind: "configuration", documentRevision: 7 },
-    { sectionId: "s1", kind: "events", documentRevision: 1 },
-    { sectionId: "s2", kind: "configuration", documentRevision: 0 },
-    { sectionId: "s2", kind: "events", documentRevision: 0 },
-  ]);
+  const withEvents = assertTextObservation(project, scopeR, [originalConfiguration, events]);
+  const expectedEvents = expectedSnapshot(project, scopeR, [originalConfiguration, events]);
+  checkUnrelatedDocument(withEvents.snapshot, expectedEvents);
+  assertCounterexample(withEvents.snapshot, (actual) => assertSnapshotValue(actual, expectedEvents),
+    "PT-04: изменение events в snapshot", (broken) => { broken.content.tree[0].events = ""; });
+  const expectEventsRead = expectedRead("s1", "events", "main(", 1);
+  assertCounterexample(withEvents.reads[1], (actual) => assertReadValue(actual, expectEventsRead),
+    "PT-04: чужой адрес в read", (broken) => { broken.sectionId = "s2"; });
 
   const s2Change = textPatch("s2", "configuration", 0, [replaceEdit(0, 0, "X")]);
   const s2Id = newOperationId();
@@ -365,16 +432,8 @@ test("PT-04", async (t) => {
     documents: [{ sectionId: "s2", kind: "configuration", documentRevision: 1 }],
   });
   scopeR = readRFromApplyResult(s2Result);
-  assertReadWhole(project, scopeR, "s1", "configuration", "AB", 7);
-  assertReadWhole(project, scopeR, "s1", "events", "main(", 1);
-  assertReadWhole(project, scopeR, "s2", "configuration", "X", 1);
-  assertReadWhole(project, scopeR, "s2", "events", "", 0);
-  assertSnapshotDocuments(unwrapOk(project.snapshot(scopeR)), [
-    { sectionId: "s1", kind: "configuration", documentRevision: 7 },
-    { sectionId: "s1", kind: "events", documentRevision: 1 },
-    { sectionId: "s2", kind: "configuration", documentRevision: 1 },
-    { sectionId: "s2", kind: "events", documentRevision: 0 },
-  ]);
+  const east = observedDocument("s2", "configuration", "X", 1);
+  assertTextObservation(project, scopeR, [originalConfiguration, events, east]);
 
   const mResult = applyOk(project, scopeR, mId, mChange);
   assertApplySuccess(mResult, {
@@ -389,18 +448,8 @@ test("PT-04", async (t) => {
   });
   scopeR = readRFromApplyResult(mResult);
 
-  assertReadWhole(project, scopeR, "s1", "configuration", "AC", 8);
-  assertReadWhole(project, scopeR, "s1", "events", "main(", 1);
-  assertReadWhole(project, scopeR, "s2", "configuration", "X", 1);
-  assertReadWhole(project, scopeR, "s2", "events", "", 0);
-
-  const snap = unwrapOk(project.snapshot(scopeR));
-  assertSnapshotDocuments(snap, [
-    { sectionId: "s1", kind: "configuration", documentRevision: 8 },
-    { sectionId: "s1", kind: "events", documentRevision: 1 },
-    { sectionId: "s2", kind: "configuration", documentRevision: 1 },
-    { sectionId: "s2", kind: "events", documentRevision: 0 },
-  ]);
+  const finalDocuments = [observedDocument("s1", "configuration", "AC", 8), events, east];
+  assertTextObservation(project, scopeR, finalDocuments);
 
   applyExpectFault(
     project,
@@ -409,28 +458,18 @@ test("PT-04", async (t) => {
     textPatch("s1", "events", 0, [replaceEdit(0, 0, "Y")]),
     "base-mismatch",
   );
-  assertReadWhole(project, scopeR, "s1", "configuration", "AC", 8);
-  assertReadWhole(project, scopeR, "s1", "events", "main(", 1);
-  assertReadWhole(project, scopeR, "s2", "configuration", "X", 1);
-  assertReadWhole(project, scopeR, "s2", "events", "", 0);
-  assertSnapshotDocuments(unwrapOk(project.snapshot(scopeR)), [
-    { sectionId: "s1", kind: "configuration", documentRevision: 8 },
-    { sectionId: "s1", kind: "events", documentRevision: 1 },
-    { sectionId: "s2", kind: "configuration", documentRevision: 1 },
-    { sectionId: "s2", kind: "events", documentRevision: 0 },
-  ]);
+  assertTextObservation(project, scopeR, finalDocuments);
 });
 
 test("PT-05", async (t) => {
   const { project, version } = await acquireProject(t, "PT-05");
-  bindApply(project, "PT-05");
   const content = buildContentS1Only({
     id: randomUUID(),
     name: "PT05",
     version,
     configuration: "abcdef",
   });
-  let r = openContent(project, content).scope;
+  const r = openText(project, content).scope;
   const change = textPatch("s1", "configuration", 0, [
     replaceEdit(0, 1, "XY"),
     replaceEdit(1, 3, ""),
@@ -438,24 +477,54 @@ test("PT-05", async (t) => {
     replaceEdit(6, 6, "!"),
   ]);
   const opId = newOperationId();
-  const result = applyOk(project, r, opId, change);
-  assertApplySuccess(result, {
+  const expectation = {
     scopeOrR: r,
     operationId: opId,
     previous: 0,
     projectRevision: 1,
     applied: change,
-    documents: [
-      { sectionId: "s1", kind: "configuration", documentRevision: 1 },
-    ],
-  });
-  r = readRFromApplyResult(result);
-  assertS1Observation(project, r, "XYdZef!", 1);
-  assert.deepEqual(result.applied.patch.edits, change.patch.edits);
+    documents: [{ sectionId: "s1", kind: "configuration", documentRevision: 1 }],
+  };
+  const observe = (actual) => assertApplySuccess(actual, expectation);
+  const damage = [
+    ["порядок edits", (broken) => { broken.applied.patch.edits.reverse(); }],
+    ["лишнее поле верхнего уровня", (broken) => { broken.unexpected = true; }],
+    ["лишнее поле D", (broken) => { broken.documents[0].unexpected = true; }],
+  ];
+  for (const [label, corrupt] of damage) {
+    assertCounterexample(expectedApplyValue(expectation), observe, label, corrupt);
+  }
+  t.diagnostic("PT-05: эталонный наблюдатель отклонил перестановку edits и лишние поля");
+  bindApply(project, "PT-05");
+  const result = applyOk(project, r, opId, change);
+  assertS1Observation(project, readRFromApplyResult(result), "XYdZef!", 1);
+  for (const [label, corrupt] of damage) {
+    assertCounterexample(result, observe, label, corrupt);
+  }
+  t.diagnostic("PT-05: реальный ответ принят, три искажения обнаружены");
+  const replay = applyOk(project, r, opId, reorderChangeKeys(change));
+  observe(replay);
+  const after = readRFromApplyResult(result);
+  assertS1Observation(project, after, "XYdZef!", 1);
+
+  const reordered = structuredClone(change);
+  reordered.patch.edits.reverse();
+  assert.notDeepEqual(reordered.patch.edits, change.patch.edits);
+  const rejected = applyRequest(project, after, opId, reordered);
+  assertRejectedApply(rejected, replay, "invalid-input", "PT-05: прежний успех с другим порядком edits");
+  assertS1Observation(project, after, "XYdZef!", 1);
 });
 
 test("PT-06", async (t) => {
   const { project, version } = await acquireProject(t, "PT-06");
+  const control = openText(project, buildContentS1Only({
+    id: randomUUID(), name: "PT06-control", version, configuration: "AB",
+  }));
+  const expected = expectedSnapshot(project, control.scope);
+  const observe = (actual) => assertSnapshotValue(actual, expected);
+  const partialApply = (broken) => { broken.content.tree[0].configuration = "AC"; };
+  assertCounterexample(control.snapshot, observe, "PT-06: первая замена после отказа", partialApply);
+  t.diagnostic("PT-06: контроль атомарности обнаружил AC при прежних r и D");
   bindApply(project, "PT-06");
   const { r: scope7 } = buildPt01ThroughR7(project, version);
 
@@ -469,7 +538,12 @@ test("PT-06", async (t) => {
     ]),
     "invalid-input",
   );
-  assertS1Observation(project, scope7, "AB", 7);
+  const afterFault = assertS1Observation(project, scope7, "AB", 7);
+  const expectedAfterFault = expectedSnapshot(project, scope7, [
+    observedDocument("s1", "configuration", "AB", 7),
+  ]);
+  assertCounterexample(afterFault.snapshot, (actual) => assertSnapshotValue(actual, expectedAfterFault),
+    "PT-06: частичный результат после отказа", partialApply);
 
   const allowedAb = textPatch("s1", "configuration", 7, [replaceEdit(1, 2, "C")]);
   const fixAbId = newOperationId();
@@ -487,16 +561,6 @@ test("PT-06", async (t) => {
   const rAb = readRFromApplyResult(fixAb);
   assertS1Observation(project, rAb, "AC", 8);
 
-  const openAbcd = openContent(
-    project,
-    buildContentS1Only({
-      id: randomUUID(),
-      name: "PT06",
-      version,
-      configuration: "abcd",
-    }),
-  );
-
   const variants = [
     ["overlap-a", textPatch("s1", "configuration", 0, [replaceEdit(0, 2, "X"), replaceEdit(1, 3, "X")])],
     ["overlap-b", textPatch("s1", "configuration", 0, [replaceEdit(2, 3, "X"), replaceEdit(0, 1, "X")])],
@@ -504,39 +568,28 @@ test("PT-06", async (t) => {
   ];
 
   await runVariants(t, variants, async (_name, badChange) => {
-    applyExpectFault(
-      project,
-      openAbcd.scope,
-      newOperationId(),
-      badChange,
-      "invalid-input",
-    );
-    assertS1Observation(project, openAbcd.scope, "abcd", 0);
-  });
+    const { scope } = openText(project, buildContentS1Only({
+      id: randomUUID(), name: "PT06", version, configuration: "abcd",
+    }));
+    applyExpectFault(project, scope, newOperationId(), badChange, "invalid-input");
+    assertS1Observation(project, scope, "abcd", 0);
 
-  const allowedAbcd = textPatch("s1", "configuration", 0, [replaceEdit(0, 1, "X")]);
-  const fixAbcdId = newOperationId();
-  const fixAbcd = applyOk(project, openAbcd.scope, fixAbcdId, allowedAbcd);
-  assertApplySuccess(fixAbcd, {
-    scopeOrR: openAbcd.scope,
-    operationId: fixAbcdId,
-    previous: 0,
-    projectRevision: 1,
-    applied: allowedAbcd,
-    documents: [
-      { sectionId: "s1", kind: "configuration", documentRevision: 1 },
-    ],
+    const allowed = textPatch("s1", "configuration", 0, [replaceEdit(0, 1, "X")]);
+    const operationId = newOperationId();
+    const fixed = applyOk(project, scope, operationId, allowed);
+    assertApplySuccess(fixed, {
+      scopeOrR: scope, operationId, previous: 0, projectRevision: 1, applied: allowed,
+      documents: [{ sectionId: "s1", kind: "configuration", documentRevision: 1 }],
+    });
+    assertS1Observation(project, readRFromApplyResult(fixed), "Xbcd", 1);
   });
-  const rAbcd = readRFromApplyResult(fixAbcd);
-  assertS1Observation(project, rAbcd, "Xbcd", 1);
 });
 
 test("PT-07", async (t) => {
   const { project, version } = await acquireProject(t, "PT-07");
-  bindApply(project, "PT-07");
   const emoji = S9_CONFIGURATION;
   assert.equal(emoji.length, 4);
-  const { scope: r } = openContent(
+  const { scope: r } = openText(
     project,
     buildContentS1Only({
       id: randomUUID(),
@@ -548,8 +601,7 @@ test("PT-07", async (t) => {
 
   const good = textPatch("s1", "configuration", 0, [replaceEdit(1, 3, "C")]);
   const goodId = newOperationId();
-  const goodResult = applyOk(project, r, goodId, good);
-  assertApplySuccess(goodResult, {
+  const goodExpectation = {
     scopeOrR: r,
     operationId: goodId,
     previous: 0,
@@ -558,8 +610,7 @@ test("PT-07", async (t) => {
     documents: [
       { sectionId: "s1", kind: "configuration", documentRevision: 1 },
     ],
-  });
-  assertS1Observation(project, readRFromApplyResult(goodResult), "ACB", 1);
+  };
 
   const invalidSpans = [
     ["surrogate-cut", [replaceEdit(2, 3, "C")]],
@@ -573,8 +624,24 @@ test("PT-07", async (t) => {
     ["max-safe-plus", [{ from: 0, to: Number.MAX_SAFE_INTEGER + 1, insert: "C" }]],
   ];
 
-  await runVariants(t, invalidSpans, async (_name, edits) => {
-    const fresh = openContent(
+  const falseAcceptance = (baseline, scope, operationId, change) => ({
+    ...baseline, ...applyScope(scope), operationId, applied: change,
+  });
+  const invalidInput = faultSample("invalid-input");
+  for (const [name, edits] of invalidSpans) {
+    const change = textPatch("s1", "configuration", 0, edits);
+    assertRejectedApply(invalidInput, falseAcceptance(expectedApplyValue(goodExpectation), r, goodId, change),
+      "invalid-input", `PT-07: успешный Result для ${name}`);
+  }
+  t.diagnostic("PT-07: до apply наблюдатель отклонил успех для разрезов UTF-16 и неверных диапазонов");
+  bindApply(project, "PT-07");
+
+  const goodResult = applyOk(project, r, goodId, good);
+  assertApplySuccess(goodResult, goodExpectation);
+  assertS1Observation(project, readRFromApplyResult(goodResult), "ACB", 1);
+
+  await runVariants(t, invalidSpans, async (name, edits) => {
+    const fresh = openText(
       project,
       buildContentS1Only({
         id: randomUUID(),
@@ -583,21 +650,19 @@ test("PT-07", async (t) => {
         configuration: emoji,
       }),
     );
-    applyExpectFault(
-      project,
-      fresh.scope,
-      newOperationId(),
-      textPatch("s1", "configuration", 0, edits),
-      "invalid-input",
-    );
+    const operationId = newOperationId();
+    const change = textPatch("s1", "configuration", 0, edits);
+    const rejected = applyRequest(project, fresh.scope, operationId, change);
+    assertRejectedApply(rejected, falseAcceptance(goodResult, fresh.scope, operationId, change),
+      "invalid-input", `PT-07: успешный Result для ${name}`);
     assertS1Observation(project, fresh.scope, emoji, 0);
   });
+  t.diagnostic("PT-07: реальные отказы сохранены, ложное принятие разреза UTF-16 обнаружено");
 });
 
 test("PT-08", async (t) => {
   const { project, version } = await acquireProject(t, "PT-08");
-  bindApply(project, "PT-08");
-  const ab = openContent(
+  const ab = openText(
     project,
     buildContentS1Only({
       id: randomUUID(),
@@ -609,6 +674,34 @@ test("PT-08", async (t) => {
   let r = ab.scope;
   const clear = textPatch("s1", "configuration", 0, [replaceEdit(0, 2, "")]);
   const clearId = newOperationId();
+  const expectedEmpty = expectedSnapshot(project, { ...r, projectRevision: 1 }, [
+    observedDocument("s1", "configuration", "", 1),
+  ]);
+  const checkEmpty = (actual) => assertCounterexample(
+    actual, (value) => assertSnapshotValue(value, expectedEmpty),
+    "PT-08: оставленный суффикс", (broken) => { broken.content.tree[0].configuration = "AB"; },
+  );
+  const noop = textPatch("s1", "configuration", 0, [
+    replaceEdit(0, 1, "AB"),
+    replaceEdit(1, 2, ""),
+  ]);
+  const noopId = newOperationId();
+  const plannedNoop = {
+    scopeOrR: r, operationId: noopId, previous: 0, projectRevision: 0,
+    changed: false, applied: noop, documents: [],
+  };
+  const checkNoop = (actual, expectation) => {
+    const observe = (value) => assertApplySuccess(value, expectation);
+    assertCounterexample(actual, observe, "PT-08: изменение r при changed=false",
+      (broken) => { broken.projectRevision += 1; });
+    assertCounterexample(actual, observe, "PT-08: nodeId при changed=false",
+      (broken) => { broken.nodeId = "s1"; });
+  };
+  checkEmpty(expectedEmpty);
+  checkNoop(expectedApplyValue(plannedNoop), plannedNoop);
+  t.diagnostic("PT-08: до apply обнаружены оставшийся текст и изменение r при тождественной правке");
+  bindApply(project, "PT-08");
+
   const clearResult = applyOk(project, r, clearId, clear);
   assertApplySuccess(clearResult, {
     scopeOrR: r,
@@ -621,7 +714,8 @@ test("PT-08", async (t) => {
     ],
   });
   r = readRFromApplyResult(clearResult);
-  assertS1Observation(project, r, "", 1);
+  const afterClear = assertS1Observation(project, r, "", 1);
+  checkEmpty(afterClear.snapshot);
 
   const insertX = textPatch("s1", "configuration", 1, [replaceEdit(0, 0, "X")]);
   const insertId = newOperationId();
@@ -639,7 +733,7 @@ test("PT-08", async (t) => {
   r = readRFromApplyResult(insertResult);
   assertS1Observation(project, r, "X", 2);
 
-  const freshAb = openContent(
+  const freshAb = openText(
     project,
     buildContentS1Only({
       id: randomUUID(),
@@ -648,21 +742,8 @@ test("PT-08", async (t) => {
       configuration: "AB",
     }),
   );
-  const noop = textPatch("s1", "configuration", 0, [
-    replaceEdit(0, 1, "AB"),
-    replaceEdit(1, 2, ""),
-  ]);
-  const noopId = newOperationId();
   const noopResult = applyOk(project, freshAb.scope, noopId, noop);
-  assertApplySuccess(noopResult, {
-    scopeOrR: freshAb.scope,
-    operationId: noopId,
-    previous: 0,
-    projectRevision: 0,
-    changed: false,
-    applied: noop,
-    documents: [],
-  });
+  checkNoop(noopResult, { ...plannedNoop, scopeOrR: freshAb.scope });
   assertS1Observation(project, freshAb.scope, "AB", 0);
 
   const emptyInsert = textPatch("s1", "configuration", 0, [replaceEdit(2, 2, "")]);
@@ -686,27 +767,12 @@ function assertPt09Baseline(project, r) {
 
 test("PT-09", async (t) => {
   const { project, version, createProject } = await acquireProject(t, "PT-09");
-  bindApply(project, "PT-09");
-  const { scope: r } = openContent(
+  const { scope: r } = openText(
     project,
     buildContentS1Only({ id: randomUUID(), name: "PT09", version, configuration: "AB" }),
   );
 
-  const valid = textPatch("s1", "configuration", 0, [replaceEdit(0, 1, "X")]);
-
-  const notReadyProject = unwrapOk(createProject({ version }));
-  bindApply(notReadyProject, "PT-09-not-ready");
-  applyExpectFault(notReadyProject, r, newOperationId(), valid, "not-ready");
-
-  const separateCases = [
-    ["unknown-id-s99", textPatch("s99", "configuration", 0, [replaceEdit(0, 0, "X")]), "unknown-id"],
-    ["base-max-safe", textPatch("s1", "configuration", Number.MAX_SAFE_INTEGER, [replaceEdit(0, 0, "X")]), "base-mismatch"],
-  ];
-
-  await runVariants(t, separateCases, async (_name, change, code) => {
-    applyExpectFault(project, r, newOperationId(), change, code);
-    assertPt09Baseline(project, r);
-  });
+  const valid = textPatch("s1", "configuration", 0, [replaceEdit(0, 1, "X"), replaceEdit(1, 2, "Y")]);
 
   function freshApplyBody(changeOverride = valid) {
     return {
@@ -739,6 +805,10 @@ test("PT-09", async (t) => {
   extraChange.change = { ...valid, tail: 1 };
   corruptCases.push(["extra-change-field", extraChange]);
 
+  const nullOperation = freshApplyBody();
+  nullOperation.operationId = null;
+  corruptCases.push(["null-operationId", nullOperation]);
+
   const nullType = freshApplyBody();
   nullType.change = { type: null, patch: valid.patch };
   corruptCases.push(["null-change-type", nullType]);
@@ -747,6 +817,10 @@ test("PT-09", async (t) => {
   const { sectionId: _s, ...patchNoSection } = valid.patch;
   missingSection.change = { type: "text", patch: patchNoSection };
   corruptCases.push(["missing-patch-sectionId", missingSection]);
+
+  const emptySection = freshApplyBody();
+  emptySection.change.patch.sectionId = "";
+  corruptCases.push(["empty-patch-sectionId", emptySection]);
 
   const extraPatch = freshApplyBody();
   extraPatch.change = textPatch("s1", "configuration", 0, valid.patch.edits);
@@ -758,26 +832,26 @@ test("PT-09", async (t) => {
     freshApplyBody(textPatch("s1", "grammar", 0, valid.patch.edits)),
   ]);
 
+  corruptCases.push([
+    "null-patch-kind",
+    freshApplyBody(textPatch("s1", null, 0, valid.patch.edits)),
+  ]);
+
   const missingFrom = freshApplyBody();
-  missingFrom.change = textPatch("s1", "configuration", 0, [{ to: 1, insert: "X" }]);
+  delete missingFrom.change.patch.edits.at(-1).from;
   corruptCases.push(["missing-edit-from", missingFrom]);
 
   const extraEdit = freshApplyBody();
-  extraEdit.change = textPatch("s1", "configuration", 0, [
-    { from: 0, to: 1, insert: "X", meta: 1 },
-  ]);
+  extraEdit.change.patch.edits.at(-1).meta = 1;
   corruptCases.push(["extra-edit-field", extraEdit]);
 
   const badUuid = freshApplyBody();
   badUuid.operationId = "not-a-uuid";
   corruptCases.push(["bad-operationId", badUuid]);
 
-  corruptCases.push([
-    "null-insert",
-    freshApplyBody(
-      textPatch("s1", "configuration", 0, [{ from: 0, to: 0, insert: null }]),
-    ),
-  ]);
+  const nullInsert = freshApplyBody();
+  nullInsert.change.patch.edits.at(-1).insert = null;
+  corruptCases.push(["null-insert", nullInsert]);
 
   corruptCases.push([
     "empty-edits",
@@ -796,33 +870,91 @@ test("PT-09", async (t) => {
     ]);
   }
 
-  await runVariants(t, corruptCases, async (_name, body) => {
-    assertFault(project.apply(body), "invalid-input");
+  const validId = newOperationId();
+  const acceptedExpectation = {
+    scopeOrR: r, operationId: validId, previous: 0, projectRevision: 1, applied: valid,
+    documents: [{ sectionId: "s1", kind: "configuration", documentRevision: 1 }],
+  };
+  const closedInputObservation = (name, body, rejected, baseline) => {
+    const wronglyAccepted = { ...baseline, operationId: body.operationId, applied: body.change };
+    assertRejectedApply(rejected, wronglyAccepted, "invalid-input", `PT-09: успешный Result для ${name}`);
+  };
+  for (const [name, body] of corruptCases) {
+    closedInputObservation(name, body, faultSample("invalid-input"), expectedApplyValue(acceptedExpectation));
+  }
+  assert.throws(
+    () => assertFault(faultSample("unknown-id"), "invalid-input"),
+    { code: "ERR_ASSERTION", actual: "unknown-id", expected: "invalid-input" },
+    "PT-09: пустой sectionId нельзя считать отсутствующим разделом",
+  );
+  t.diagnostic("PT-09: до apply наблюдатель отклонил успех при лишних полях запроса, change, patch и последнего Edit");
+  bindApply(project, "PT-09");
+
+  const notReadyProject = unwrapOk(createProject({ version }));
+  bindApply(notReadyProject, "PT-09-not-ready");
+  applyExpectFault(notReadyProject, r, newOperationId(), valid, "not-ready");
+  assertFault(notReadyProject.snapshot(r), "not-ready");
+  assertPt09Baseline(project, r);
+
+  const separateCases = [
+    ["unknown-id-s99", textPatch("s99", "configuration", 0, [replaceEdit(0, 0, "X")]), "unknown-id"],
+    ["base-max-safe", textPatch("s1", "configuration", Number.MAX_SAFE_INTEGER, [replaceEdit(0, 0, "X")]), "base-mismatch"],
+  ];
+
+  await runVariants(t, separateCases, async (_name, change, code) => {
+    applyExpectFault(project, r, newOperationId(), change, code);
     assertPt09Baseline(project, r);
   });
+
+  const rejectedInputs = [];
+  await runVariants(t, corruptCases, async (name, body) => {
+    const result = project.apply(structuredClone(body));
+    assertPt09Baseline(project, r);
+    assertFault(result, "invalid-input");
+    rejectedInputs.push({ name, body, result });
+  });
+
+  const accepted = applyOk(project, r, validId, valid);
+  assertApplySuccess(accepted, acceptedExpectation);
+  assertS1Observation(project, readRFromApplyResult(accepted), "XY", 1);
+  for (const { name, body, result } of rejectedInputs) {
+    closedInputObservation(name, body, result, accepted);
+  }
+  t.diagnostic("PT-09: реальные отказы сохранены, ложное принятие лишнего поля обнаружено");
 });
 
 test("PT-10", async (t) => {
   const { project, version } = await acquireProject(t, "PT-10");
+  const observeOwnership = (actual, expectation) => {
+    const observe = (value) => assertApplySuccess(value, expectation);
+    assertCounterexample(actual, observe, "PT-10: подменённое значение edits при повторе",
+      (broken) => { broken.applied.patch.edits[0].insert = "Z"; });
+    assertCounterexample(actual, observe, "PT-10: подменённая D при повторе",
+      (broken) => { broken.documents[0].documentRevision = 99; });
+  };
+  const planned = {
+    scopeOrR: { projectId: randomUUID(), sessionId: randomUUID(), projectRevision: 7 },
+    operationId: newOperationId(), previous: 7, projectRevision: 8,
+    applied: textPatch("s1", "configuration", 7, [replaceEdit(1, 2, "C")]),
+    documents: [{ sectionId: "s1", kind: "configuration", documentRevision: 8 }],
+  };
+  observeOwnership(expectedApplyValue(planned), planned);
+  t.diagnostic("PT-10: до apply обнаружена подмена edits и D сохранённого ответа");
   bindApply(project, "PT-10");
   const { r, mId, mChange } = buildPt01ThroughR7(project, version);
 
   const savedM = structuredClone(mChange);
-  const first = applyOk(project, r, mId, mChange);
-  assertApplySuccess(first, {
-    scopeOrR: r,
-    operationId: mId,
-    previous: 7,
-    projectRevision: 8,
-    applied: savedM,
-    documents: [
-      { sectionId: "s1", kind: "configuration", documentRevision: 8 },
-    ],
-  });
+  const first = applyWithOriginal(project, r, mId, mChange);
+  const expectation = {
+    scopeOrR: r, operationId: mId, previous: 7, projectRevision: 8, applied: savedM,
+    documents: [{ sectionId: "s1", kind: "configuration", documentRevision: 8 }],
+  };
+  assertApplySuccess(first, expectation);
   const r8 = readRFromApplyResult(first);
   assertS1Observation(project, r8, "AC", 8);
 
   mChange.patch.edits[0].insert = "Z";
+  assertApplySuccess(first, expectation);
 
   try {
     first.applied.patch.edits[0].insert = "Z";
@@ -830,30 +962,31 @@ test("PT-10", async (t) => {
     assert.ok(error instanceof TypeError);
   }
   try {
-    if (first.documents.length > 0) {
-      first.documents[0].documentRevision = 99;
-    }
+    first.documents[0].documentRevision = 99;
   } catch (error) {
     assert.ok(error instanceof TypeError);
   }
 
   const replay = applyOk(project, r8, mId, savedM);
-  assertApplySuccess(replay, {
-    scopeOrR: r8,
-    operationId: mId,
-    previous: 7,
-    projectRevision: 8,
-    changed: true,
-    applied: savedM,
-    documents: [
-      { sectionId: "s1", kind: "configuration", documentRevision: 8 },
-    ],
-  });
+  observeOwnership(replay, expectation);
   assertS1Observation(project, r8, "AC", 8);
 });
 
 test("PT-11", async (t) => {
   const { project, version } = await acquireProject(t, "PT-11");
+  const expected = expectedRead("s1", "configuration", "AC", 8);
+  const checkTextAfterSuccess = (actual, retainedText) => {
+    assertCounterexample(actual, (value) => assertReadValue(value, expected),
+      "PT-11: успешный apply оставил текст AB", (broken) => { broken.text = retainedText; });
+  };
+  const checkFaultReplay = (actual, first) => {
+    assertCounterexample(actual, (value) => assertRepeatResult(value, first),
+      "PT-11: искажённый повтор отказа", (broken) => { broken.error.code = "base-mismatch"; });
+  };
+  const plannedFault = faultSample("invalid-input");
+  checkFaultReplay(plannedFault, plannedFault);
+  checkTextAfterSuccess(expected, "AB");
+  t.diagnostic("PT-11: до apply обнаружены искажение повтора отказа и ложный успех с AB");
   bindApply(project, "PT-11");
   const { r } = buildPt01ThroughR7(project, version);
 
@@ -861,16 +994,12 @@ test("PT-11", async (t) => {
   const badId = newOperationId();
   const badFirst = project.apply({ ...applyScope(r), operationId: badId, change: bad });
   assertFault(badFirst, "invalid-input");
+  const beforeReplay = assertS1Observation(project, r, "AB", 7);
+  const savedFault = structuredClone(badFirst);
   const badSecond = project.apply({ ...applyScope(r), operationId: badId, change: bad });
   assertFault(badSecond, "invalid-input");
-  assert.deepEqual(badFirst, badSecond);
+  checkFaultReplay(badSecond, savedFault);
   assertS1Observation(project, r, "AB", 7);
-
-  assert.throws(() => {
-    const live = assertReadWhole(project, r, "s1", "configuration", "AB", 7);
-    assert.equal(live.text, "AC");
-    assert.equal(live.documentRevision, 8);
-  }, { code: "ERR_ASSERTION" });
 
   const fixedSameId = textPatch("s1", "configuration", 7, [replaceEdit(1, 2, "C")]);
   applyExpectFault(project, r, badId, fixedSameId, "invalid-input");
@@ -889,153 +1018,23 @@ test("PT-11", async (t) => {
     ],
   });
   const r8 = readRFromApplyResult(okResult);
-  assertS1Observation(project, r8, "AC", 8);
+  const afterSuccess = assertS1Observation(project, r8, "AC", 8);
+  checkTextAfterSuccess(afterSuccess.reads[0], beforeReplay.reads[0].text);
 });
 
-function assertPt12WarmObservation(project, r, s500Configuration, s500ConfigurationRev) {
-  assertReadWhole(project, r, "s500", "configuration", s500Configuration, s500ConfigurationRev);
-  assertReadWhole(project, r, "s500", "events", "", 0);
-  const snap = unwrapOk(project.snapshot(r));
-  assert.equal(snap.projectRevision, r.projectRevision);
-  assert.equal(snap.documents.length, 2000);
-  for (const doc of snap.documents) {
-    if (doc.sectionId === "s500" && doc.kind === "configuration") {
-      assert.equal(doc.documentRevision, s500ConfigurationRev);
-    } else {
-      assert.equal(doc.documentRevision, 0);
-    }
-  }
-  for (let index = 1; index <= 1000; index += 1) {
-    const section = snap.content.tree[index - 1];
-    assert.equal(section.id, `s${index}`);
-    if (index === 500) {
-      assert.equal(section.configuration, s500Configuration);
-      assert.equal(section.events, "");
-    } else {
-      assert.equal(section.configuration, "AB");
-      assert.equal(section.events, "");
-    }
-  }
-}
-
-function warmPt12Scope(project, version) {
-  const content = buildThousandSectionContent({
-    id: randomUUID(),
-    name: "PT12",
-    version,
-  });
-  let r = openContent(project, content).scope;
-  const warmupZ = textPatch("s500", "configuration", 0, [replaceEdit(1, 2, "Z")]);
-  const w1Id = newOperationId();
-  const w1 = applyOk(project, r, w1Id, warmupZ);
-  assertApplySuccess(w1, {
-    scopeOrR: r,
-    operationId: w1Id,
-    previous: 0,
-    projectRevision: 1,
-    applied: warmupZ,
-    documents: [
-      { sectionId: "s500", kind: "configuration", documentRevision: 1 },
-    ],
-  });
-  r = readRFromApplyResult(w1);
-  assertPt12WarmObservation(project, r, "AZ", 1);
-
-  const warmupB = textPatch("s500", "configuration", 1, [replaceEdit(1, 2, "B")]);
-  const w2Id = newOperationId();
-  const w2 = applyOk(project, r, w2Id, warmupB);
-  assertApplySuccess(w2, {
-    scopeOrR: r,
-    operationId: w2Id,
-    previous: 1,
-    projectRevision: 2,
-    applied: warmupB,
-    documents: [
-      { sectionId: "s500", kind: "configuration", documentRevision: 2 },
-    ],
-  });
-  r = readRFromApplyResult(w2);
-  assertPt12WarmObservation(project, r, "AB", 2);
-  return r;
-}
-
-function assertPt12Effect(project, afterR) {
-  assertReadWhole(project, afterR, "s500", "configuration", "AC", 3);
-  assertReadWhole(project, afterR, "s500", "events", "", 0);
-  for (let index = 1; index <= 1000; index += 1) {
-    if (index === 500) {
-      continue;
-    }
-    assertReadWhole(project, afterR, `s${index}`, "configuration", "AB", 0);
-    assertReadWhole(project, afterR, `s${index}`, "events", "", 0);
-  }
-  const snap = unwrapOk(project.snapshot(afterR));
-  assert.equal(snap.projectRevision, 3);
-  assert.equal(snap.documents.length, 2000);
-  for (const doc of snap.documents) {
-    if (doc.sectionId === "s500" && doc.kind === "configuration") {
-      assert.equal(doc.documentRevision, 3);
-    } else if (doc.sectionId === "s500" && doc.kind === "events") {
-      assert.equal(doc.documentRevision, 0);
-    } else {
-      assert.equal(doc.documentRevision, 0);
-    }
-  }
-}
-
 test("PT-12", async (t) => {
-  installPt12BudgetProbe();
-  t.after(() => uninstallPt12BudgetProbe());
-
-  const { project, version } = await acquireProject(t, "PT-12");
-  bindApply(project, "PT-12");
-
-  const measuredChange = textPatch("s500", "configuration", 2, [replaceEdit(1, 2, "C")]);
-  const observer = createPt12Observer(project);
-
-  await runVariants(
-    t,
-    [
-      ["без наблюдателя", false],
-      ["с наблюдателем", true],
-    ],
-    async (variantName, withObserver) => {
-      const replayR = warmPt12Scope(project, version);
-      const measuredId = newOperationId();
-
-      const applyResult = withObserver
-        ? observer.measureApply(replayR, measuredId, measuredChange)
-        : project.apply({
-          ...applyScope(replayR),
-          operationId: measuredId,
-          change: measuredChange,
-        });
-      const result = unwrapOk(applyResult);
-      assertApplySuccess(result, {
-        scopeOrR: replayR,
-        operationId: measuredId,
-        previous: 2,
-        projectRevision: 3,
-        applied: measuredChange,
-        documents: [
-          { sectionId: "s500", kind: "configuration", documentRevision: 3 },
-        ],
-      });
-      const afterR = readRFromApplyResult(result);
-
-      if (withObserver) {
-        assertPt12BudgetZero(observer.readCounts(), variantName);
-      }
-
-      assertPt12Effect(project, afterR);
-
-      observer.runPositiveControl(afterR);
-
-      const extraTraversal = observer.runExtraTraversalProbe(afterR);
-      assertPt12BudgetExceeded(extraTraversal, `${variantName}: +1 обход`, 1, 0);
-
-      const extraCopy = observer.runExtraCopyProbe(afterR);
-      assertPt12BudgetExceeded(extraCopy, `${variantName}: +1 копия`, 1, 1);
-    },
-  );
+  const ids = {
+    project: randomUUID(),
+    operations: [newOperationId(), newOperationId(), newOperationId()],
+  };
+  const sessions = new Set();
+  let baseline;
+  await runVariants(t, pt12Modes.map((mode) => [mode]), (mode) => {
+    const report = runPt12Mode(mode, ids);
+    assert.ok(!sessions.has(report.sessionId), "независимая сессия");
+    sessions.add(report.sessionId);
+    baseline ??= report.effect; // Обычный запуск всегда первый.
+    assert.deepEqual(report.effect, baseline, "ответ apply и состояние совпадают с обычной загрузкой");
+    t.diagnostic(JSON.stringify({ mode, ...report }));
+  });
 });

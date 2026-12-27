@@ -1,0 +1,80 @@
+f-logic: лимит запуска 180 с, затем до 10 с на остановку
+✔ PT-00 (92.605375ms)
+ℹ PT-00: read AB и UTF-16 контроль без apply
+✔ PT-01 (64.145084ms)
+ℹ PT-01: до apply обнаружены неверные previous и D
+✔ PT-02 (53.6835ms)
+ℹ PT-02: наблюдатель повтора отклонил Result с новой r
+ℹ PT-02: реальный ответ повтора совпал, подмена r обнаружена
+✔ PT-03 (54.701083ms)
+ℹ PT-03: до apply наблюдатель отклонил принятие чужого Scope
+✔ PT-04 (48.362042ms)
+ℹ PT-04: до apply обнаружено изменение незатронутой D
+✔ PT-05 (45.648625ms)
+ℹ PT-05: эталонный наблюдатель отклонил перестановку edits и лишние поля
+ℹ PT-05: реальный ответ принят, три искажения обнаружены
+✔ PT-06 (47.674ms)
+ℹ PT-06: контроль атомарности обнаружил AC при прежних r и D
+ℹ PT-06 PASS overlap-a
+ℹ PT-06 PASS overlap-b
+ℹ PT-06 PASS touching
+✔ PT-07 (46.199583ms)
+ℹ PT-07: до apply наблюдатель отклонил успех для разрезов UTF-16 и неверных диапазонов
+ℹ PT-07 PASS surrogate-cut
+ℹ PT-07 PASS surrogate-from
+ℹ PT-07 PASS empty-surrogate
+ℹ PT-07 PASS reversed
+ℹ PT-07 PASS whole-over
+ℹ PT-07 PASS negative
+ℹ PT-07 PASS fraction
+ℹ PT-07 PASS string-index
+ℹ PT-07 PASS max-safe-plus
+ℹ PT-07: реальные отказы сохранены, ложное принятие разреза UTF-16 обнаружено
+✔ PT-08 (45.694875ms)
+ℹ PT-08: до apply обнаружены оставшийся текст и изменение r при тождественной правке
+✔ PT-09 (50.083708ms)
+ℹ PT-09: до apply наблюдатель отклонил успех при лишних полях запроса, change, patch и последнего Edit
+ℹ PT-09 PASS unknown-id-s99
+ℹ PT-09 PASS base-max-safe
+ℹ PT-09 PASS missing-operationId
+ℹ PT-09 PASS extra-root
+ℹ PT-09 PASS revision-in-apply
+ℹ PT-09 PASS missing-change-type
+ℹ PT-09 PASS extra-change-field
+ℹ PT-09 PASS null-operationId
+ℹ PT-09 PASS null-change-type
+ℹ PT-09 PASS missing-patch-sectionId
+ℹ PT-09 PASS extra-patch-field
+ℹ PT-09 PASS bad-patch-kind
+ℹ PT-09 PASS null-patch-kind
+ℹ PT-09 PASS missing-edit-from
+ℹ PT-09 PASS extra-edit-field
+ℹ PT-09 PASS bad-operationId
+ℹ PT-09 PASS null-insert
+ℹ PT-09 PASS empty-edits
+ℹ PT-09 PASS negative-base
+ℹ PT-09 PASS fraction-base
+ℹ PT-09 PASS string-base
+ℹ PT-09 PASS max-base-plus
+ℹ PT-09: реальные отказы сохранены, ложное принятие лишнего поля обнаружено
+✔ PT-10 (53.030791ms)
+ℹ PT-10: до apply обнаружена подмена edits и D сохранённого ответа
+✔ PT-11 (46.264625ms)
+ℹ PT-11: до apply обнаружены искажение повтора отказа и ложный успех с AB
+✔ PT-12 (867.740375ms)
+ℹ {"mode":"plain","sessionId":"25d263b3-b5cb-4338-8713-6feacb95bde2","documentSHA":"5a2a1dc487dc9f52b8246e8cd0a75f736dbbf29ab3dda730b325b18e1b25669e","loadedSHA":"5a2a1dc487dc9f52b8246e8cd0a75f736dbbf29ab3dda730b325b18e1b25669e","effect":{"apply":"c5b3a9d77ccab0d0bef4da4ecfd74f2624feb828875a6c5ea9d3d9519876c765","snapshot":"451e4266b58fb4d6ae7fbe4c355b7048a64544fe6316d41f656317a33b1a413d","reads":"f522c5f09dd941cbf01dfa3fe048d192216ebc6eb06ecc5a35d438b862e736e9"}}
+ℹ PT-12 PASS plain
+ℹ {"mode":"observed","sessionId":"72297382-c40a-45eb-8d5e-eaaadb15dec3","documentSHA":"5a2a1dc487dc9f52b8246e8cd0a75f736dbbf29ab3dda730b325b18e1b25669e","loadedSHA":"5a2a1dc487dc9f52b8246e8cd0a75f736dbbf29ab3dda730b325b18e1b25669e","positiveControl":{"fullTraversals":1,"fullTreeCopies":1},"counts":{"fullTraversals":0,"fullTreeCopies":0},"effect":{"apply":"c5b3a9d77ccab0d0bef4da4ecfd74f2624feb828875a6c5ea9d3d9519876c765","snapshot":"451e4266b58fb4d6ae7fbe4c355b7048a64544fe6316d41f656317a33b1a413d","reads":"f522c5f09dd941cbf01dfa3fe048d192216ebc6eb06ecc5a35d438b862e736e9"}}
+ℹ PT-12 PASS observed
+ℹ {"mode":"extra-traversal","sessionId":"5326cc22-ac38-4ed4-ba8c-7592ebf2d52d","documentSHA":"5a2a1dc487dc9f52b8246e8cd0a75f736dbbf29ab3dda730b325b18e1b25669e","loadedSHA":"71d9175eeb12ebca9d4aee56468a56459142003aa487ba38763c5caf1cb0ce5e","positiveControl":{"fullTraversals":1,"fullTreeCopies":1},"counts":{"fullTraversals":1,"fullTreeCopies":0},"effect":{"apply":"c5b3a9d77ccab0d0bef4da4ecfd74f2624feb828875a6c5ea9d3d9519876c765","snapshot":"451e4266b58fb4d6ae7fbe4c355b7048a64544fe6316d41f656317a33b1a413d","reads":"f522c5f09dd941cbf01dfa3fe048d192216ebc6eb06ecc5a35d438b862e736e9"}}
+ℹ PT-12 PASS extra-traversal
+ℹ {"mode":"extra-copy","sessionId":"13669277-40f7-4aa2-910b-e7176e09dcea","documentSHA":"5a2a1dc487dc9f52b8246e8cd0a75f736dbbf29ab3dda730b325b18e1b25669e","loadedSHA":"2dfdf4d072c656dbff659d036910ddd633f63f900944a3a8d6a2cdeea28d986f","positiveControl":{"fullTraversals":1,"fullTreeCopies":1},"counts":{"fullTraversals":1,"fullTreeCopies":1},"effect":{"apply":"c5b3a9d77ccab0d0bef4da4ecfd74f2624feb828875a6c5ea9d3d9519876c765","snapshot":"451e4266b58fb4d6ae7fbe4c355b7048a64544fe6316d41f656317a33b1a413d","reads":"f522c5f09dd941cbf01dfa3fe048d192216ebc6eb06ecc5a35d438b862e736e9"}}
+ℹ PT-12 PASS extra-copy
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1571.817459

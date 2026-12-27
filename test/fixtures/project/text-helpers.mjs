@@ -5,6 +5,7 @@ import {
   scopeFromSnapshot,
   unwrapOk,
 } from "./document-helpers.mjs";
+import { assertUuid } from "./document-expectations.mjs";
 
 /** Независимые ожидания PT: не выводить из ответа apply/read. */
 
@@ -146,12 +147,18 @@ export function readWhole(project, r, sectionId, kind, text) {
   return readSpan(project, r, sectionId, kind, 0, text.length);
 }
 
-export function assertReadWhole(project, r, sectionId, kind, expectedText, expectedRevision) {
-  const read = readWhole(project, r, sectionId, kind, expectedText);
-  assert.equal(read.text, expectedText);
-  assert.equal(read.documentRevision, expectedRevision);
-  assert.equal(read.from, 0);
-  assert.equal(read.to, expectedText.length);
+export function expectedRead(sectionId, kind, text, documentRevision) {
+  return { sectionId, kind, from: 0, to: text.length, text, documentRevision };
+}
+
+export function assertReadValue(actual, expected) {
+  assert.deepEqual(actual, expected, "точный DTO read");
+}
+
+export function assertReadWhole(project, r, sectionId, kind, text, documentRevision) {
+  const expected = expectedRead(sectionId, kind, text, documentRevision);
+  const read = readWhole(project, r, sectionId, kind, text);
+  assertReadValue(read, expected);
   return read;
 }
 
@@ -167,38 +174,72 @@ export function assertSnapshotDocuments(snapshot, expectedPairs) {
   }
 }
 
-export function assertSnapshotSectionConfiguration(snapshot, sectionId, expectedText) {
-  function findSection(nodes) {
-    for (const node of nodes) {
-      if (node.type === "section" && node.id === sectionId) {
-        return node;
-      }
-      if (node.type === "folder" && Array.isArray(node.children)) {
-        const nested = findSection(node.children);
-        if (nested) {
-          return nested;
-        }
-      }
-    }
-    return null;
-  }
-  const section = findSection(snapshot.content.tree);
-  assert.ok(section, `раздел ${sectionId} не найден в сохранённом снимке`);
-  assert.equal(section.configuration, expectedText);
+const initialContent = new WeakMap();
+
+export function openText(project, content) {
+  initialContent.set(project, structuredClone(content));
+  const { snapshot, scope } = openContent(project, content);
+  assert.equal(scope.projectId, initialContent.get(project).id);
+  assertUuid(scope.sessionId);
+  assert.equal(scope.projectRevision, 0);
+  assertSnapshotValue(snapshot, expectedSnapshot(project, scope));
+  return { snapshot, scope };
 }
 
-export function assertS1Observation(project, r, configuration, configurationRev, eventsRev = 0) {
-  assertReadWhole(project, r, "s1", "configuration", configuration, configurationRev);
-  assertReadWhole(project, r, "s1", "events", "", eventsRev);
-  const snap = unwrapOk(project.snapshot(r));
-  assert.equal(snap.projectRevision, r.projectRevision);
-  assertSnapshotDocuments(snap, [
-    { sectionId: "s1", kind: "configuration", documentRevision: configurationRev },
-    { sectionId: "s1", kind: "events", documentRevision: eventsRev },
+export function expectedSnapshot(project, r, changes = []) {
+  const content = structuredClone(initialContent.get(project));
+  const changedDocuments = new Map(changes.map((doc) => [`${doc.sectionId}:${doc.kind}`, doc]));
+  const documents = [];
+  // Все текстовые фикстуры PT содержат плоское дерево разделов.
+  for (const section of content.tree) {
+    for (const kind of ["configuration", "events"]) {
+      const document = changedDocuments.get(`${section.id}:${kind}`);
+      if (document) {
+        section[kind] = document.text;
+      }
+      documents.push({
+        sectionId: section.id,
+        kind,
+        documentRevision: document?.documentRevision ?? 0,
+      });
+    }
+  }
+  return { ...r, content, documents };
+}
+
+export function assertSnapshotValue(actual, expected) {
+  assert.deepEqual(actual, expected, "точный DTO snapshot");
+}
+
+export function assertTextObservation(project, r, changes = []) {
+  const expected = expectedSnapshot(project, r, changes);
+  const snapshot = unwrapOk(project.snapshot(r));
+  assertSnapshotValue(snapshot, expected);
+  const reads = [];
+  for (const [index, section] of expected.content.tree.entries()) {
+    for (const [kindIndex, kind] of ["configuration", "events"].entries()) {
+      const { documentRevision } = expected.documents[index * 2 + kindIndex];
+      const text = section[kind];
+      reads.push(assertReadWhole(project, r, section.id, kind, text, documentRevision));
+      // Совпадающий префикс сам по себе не доказывает длину документа.
+      assertFault(project.read({ ...r, sectionId: section.id, kind, from: 0, to: text.length + 1 }),
+        "invalid-input");
+    }
+  }
+  return { snapshot, reads };
+}
+
+export function observedDocument(sectionId, kind, text, documentRevision) {
+  return { sectionId, kind, text, documentRevision };
+}
+
+export function assertS1Observation(project, r, configuration, configurationRev) {
+  return assertTextObservation(project, r, [
+    observedDocument("s1", "configuration", configuration, configurationRev),
   ]);
 }
 
-export function assertApplySuccess(result, {
+export function expectedApplyValue({
   scopeOrR,
   operationId,
   previous,
@@ -207,28 +248,13 @@ export function assertApplySuccess(result, {
   applied,
   documents,
 }) {
-  assert.equal(result.projectId, scopeOrR.projectId);
-  assert.equal(result.sessionId, scopeOrR.sessionId);
-  assert.equal(result.projectRevision, projectRevision);
-  assert.equal(result.operationId, operationId);
-  assert.equal(result.previous, previous);
-  assert.equal(result.changed, changed);
-  assert.deepEqual(result.applied, applied);
-  if (changed) {
-    assert.deepEqual(
-      result.documents.map(({ sectionId, kind, documentRevision }) => ({
-        sectionId,
-        kind,
-        documentRevision,
-      })),
-      documents,
-    );
-    assert.equal(result.nodeId, undefined);
-  } else {
-    assert.deepEqual(result.documents, []);
-    assert.equal(result.projectRevision, scopeOrR.projectRevision);
-    assert.equal(result.previous, scopeOrR.projectRevision);
-  }
+  return {
+    ...applyScope(scopeOrR), operationId, previous, projectRevision, changed, applied, documents,
+  };
+}
+
+export function assertApplySuccess(result, expectation) {
+  assert.deepEqual(result, expectedApplyValue(expectation), "точный DTO apply");
 }
 
 export function assertReadDtoSensitivity(reference) {

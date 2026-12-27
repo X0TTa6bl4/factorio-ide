@@ -1,0 +1,70 @@
+f-logic: лимит запуска 180 с, затем до 10 с на остановку
+✔ PT-00 (74.240542ms)
+ℹ Контрпример сценария — PT-00
+ℹ PT-00: read AB и UTF-16 контроль без apply
+✔ PT-01 (53.430875ms)
+ℹ Контрпример сценария — PT-01
+✔ PT-02 (54.318292ms)
+ℹ Контрпример сценария — PT-02
+✔ PT-03 (51.929542ms)
+ℹ Контрпример сценария — PT-03
+✔ PT-04 (46.59225ms)
+ℹ Контрпример сценария — PT-04
+✔ PT-05 (43.213209ms)
+ℹ Контрпример сценария — PT-05
+✔ PT-06 (45.416833ms)
+ℹ Контрпример сценария — PT-06
+ℹ PT-06 PASS overlap-a
+ℹ PT-06 PASS overlap-b
+ℹ PT-06 PASS touching
+✔ PT-07 (44.985791ms)
+ℹ Контрпример сценария — PT-07
+ℹ PT-07 PASS surrogate-cut
+ℹ PT-07 PASS surrogate-from
+ℹ PT-07 PASS empty-surrogate
+ℹ PT-07 PASS reversed
+ℹ PT-07 PASS whole-over
+ℹ PT-07 PASS negative
+ℹ PT-07 PASS fraction
+ℹ PT-07 PASS string-index
+ℹ PT-07 PASS max-safe-plus
+✔ PT-08 (43.352542ms)
+ℹ Контрпример сценария — PT-08
+✔ PT-09 (45.321917ms)
+ℹ Контрпример сценария — PT-09
+ℹ PT-09 PASS unknown-id-s99
+ℹ PT-09 PASS base-max-safe
+ℹ PT-09 PASS missing-operationId
+ℹ PT-09 PASS extra-root
+ℹ PT-09 PASS revision-in-apply
+ℹ PT-09 PASS missing-change-type
+ℹ PT-09 PASS extra-change-field
+ℹ PT-09 PASS null-change-type
+ℹ PT-09 PASS missing-patch-sectionId
+ℹ PT-09 PASS extra-patch-field
+ℹ PT-09 PASS bad-patch-kind
+ℹ PT-09 PASS missing-edit-from
+ℹ PT-09 PASS extra-edit-field
+ℹ PT-09 PASS bad-operationId
+ℹ PT-09 PASS null-insert
+ℹ PT-09 PASS empty-edits
+ℹ PT-09 PASS negative-base
+ℹ PT-09 PASS fraction-base
+ℹ PT-09 PASS string-base
+ℹ PT-09 PASS max-base-plus
+✔ PT-10 (52.549042ms)
+ℹ Контрпример сценария — PT-10
+✔ PT-11 (45.367125ms)
+ℹ Контрпример сценария — PT-11
+✔ PT-12 (129.099292ms)
+ℹ Контрпример сценария — PT-12
+ℹ PT-12 PASS без наблюдателя
+ℹ PT-12 PASS с наблюдателем
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 789.734084

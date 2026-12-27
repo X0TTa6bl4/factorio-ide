@@ -239,7 +239,11 @@ export function createProjectDocument(factoryVersion) {
     ) {
       return fail("invalid-input");
     }
-    if (typeof patch.sectionId !== "string" || !DOC_KINDS.has(patch.kind)) {
+    if (
+      typeof patch.sectionId !== "string" ||
+      patch.sectionId.length === 0 ||
+      !DOC_KINDS.has(patch.kind)
+    ) {
       return fail("invalid-input");
     }
     if (!isNat(patch.documentRevision)) {

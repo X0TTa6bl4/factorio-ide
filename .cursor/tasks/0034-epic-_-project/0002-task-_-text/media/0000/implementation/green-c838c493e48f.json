@@ -1,0 +1,56 @@
+{
+  "id": "0034/0002",
+  "revision": "c838c493e48f3f0b2a844615e31622bc84eea217e265c24141752d3eadeb084c",
+  "checkRevisions": {
+    "cases": "c838c493e48f3f0b2a844615e31622bc84eea217e265c24141752d3eadeb084c",
+    "regression": "c838c493e48f3f0b2a844615e31622bc84eea217e265c24141752d3eadeb084c",
+    "architecture": "c838c493e48f3f0b2a844615e31622bc84eea217e265c24141752d3eadeb084c",
+    "registry": "c838c493e48f3f0b2a844615e31622bc84eea217e265c24141752d3eadeb084c"
+  },
+  "results": [
+    {
+      "id": "cases",
+      "tests": 13,
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "exit": 0,
+      "log": "pt03-cases.log",
+      "sha256": "15aa68c51f3dd0eb87228abff6d28915c7e59d1a3b05098fa952cf8abd5b248d"
+    },
+    {
+      "id": "regression",
+      "tests": 45,
+      "passed": 45,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "exit": 0,
+      "log": "pt03-regression.log",
+      "sha256": "2746c03732f80243bb32472db8cc4d38b03b1c5bed099928546a5bf74fbf8288"
+    },
+    {
+      "id": "architecture",
+      "tests": 15,
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "exit": 0,
+      "log": "pt03-architecture.log",
+      "sha256": "a321c9a32df1caa645045529f2d127e4b6b8fe9329e7393e30c4aad357dad17d"
+    },
+    {
+      "id": "registry",
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "exit": 0,
+      "log": "pt03-registry.log",
+      "sha256": "3de147ff83a416dc28f809f3885c88c8b426929f40aa5b252a06f416844bed2a"
+    }
+  ]
+}

@@ -1,6 +1,23 @@
 import assert from "node:assert/strict";
-import { unwrapOk } from "./document-helpers.mjs";
-import { applyScope } from "./text-helpers.mjs";
+import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { registerHooks } from "node:module";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { openCatalogProfile, unwrapOk } from "./document-helpers.mjs";
+import {
+  applyScope,
+  assertApplySuccess,
+  assertSnapshotValue,
+  assertTextObservation,
+  bindApply,
+  buildThousandSectionContent,
+  expectedSnapshot,
+  observedDocument,
+  openText,
+  replaceEdit,
+  textPatch,
+} from "./text-helpers.mjs";
 
 const PT12_SECTION_COUNT = 1000;
 
@@ -27,15 +44,12 @@ function countSectionsInTree(tree) {
     return 0;
   }
   let total = 0;
-  function walk(nodes) {
-    for (const node of nodes) {
-      total += 1;
-      if (node?.type === "folder" && Array.isArray(node.children)) {
-        walk(node.children);
-      }
-    }
+  // Классификация входа structuredClone сама не входит в счётчик обхода.
+  for (let index = 0; index < tree.length; index += 1) {
+    const node = tree[index];
+    if (node?.type === "section") total += 1;
+    if (node?.type === "folder") total += countSectionsInTree(node.children);
   }
-  walk(tree);
   return total;
 }
 
@@ -102,28 +116,12 @@ function noteFullTreeCopy() {
   }
 }
 
-/** Обход как collectSections (for...of по узлам, без копирования). */
-export function walkTreeLikeCollectSections(tree) {
-  let sections = 0;
-  function walk(nodes) {
-    for (const node of nodes) {
-      if (node.type === "section") {
-        sections += 1;
-      } else if (node.type === "folder") {
-        walk(node.children);
-      }
-    }
-  }
-  walk(tree);
-  return sections;
-}
-
 export function installPt12BudgetProbe() {
   if (installed) {
     return;
   }
 
-  originalStructuredClone = globalThis.structuredClone.bind(globalThis);
+  originalStructuredClone = globalThis.structuredClone;
   originalArrayIterator = Array.prototype[Symbol.iterator];
 
   globalThis.structuredClone = function pt12StructuredClone(value, options) {
@@ -214,30 +212,6 @@ export function createPt12Observer(project) {
         probe.controlWindow = false;
       }
     },
-
-    runExtraTraversalProbe(r) {
-      const snap = unwrapOk(snapshotFn(r));
-      probe.controlWindow = true;
-      resetCounts();
-      try {
-        assert.equal(walkTreeLikeCollectSections(snap.content.tree), PT12_SECTION_COUNT);
-        return { ...probe.counts };
-      } finally {
-        probe.controlWindow = false;
-      }
-    },
-
-    runExtraCopyProbe(r) {
-      const snap = unwrapOk(snapshotFn(r));
-      probe.controlWindow = true;
-      resetCounts();
-      try {
-        globalThis.structuredClone(snap.content);
-        return { ...probe.counts };
-      } finally {
-        probe.controlWindow = false;
-      }
-    },
   };
 }
 
@@ -257,4 +231,153 @@ export function assertPt12BudgetZero(counts, label) {
 export function assertPt12BudgetExceeded(counts, label, expectTraversals, expectCopies) {
   assert.equal(counts.fullTraversals, expectTraversals, `${label}: обходы`);
   assert.equal(counts.fullTreeCopies, expectCopies, `${label}: копии`);
+}
+
+export const pt12Modes = ["plain", "observed", "extra-traversal", "extra-copy"];
+const projectEntry = new URL("../../../src/project/index.js", import.meta.url);
+const documentURL = new URL("./document.js", projectEntry);
+const sha256 = (value) => createHash("sha256").update(value).digest("hex");
+export function runPt12Mode(mode, ids) {
+  const documentSHA = sha256(readFileSync(documentURL));
+  const child = spawnSync(process.execPath, [
+    fileURLToPath(import.meta.url), mode, JSON.stringify(ids),
+  ], { encoding: "utf8", timeout: 30_000, killSignal: "SIGKILL" });
+  if (child.error) throw child.error;
+  assert.equal(child.signal, null, mode);
+  assert.equal(child.status, 0, `${mode}: ${child.stderr}`);
+  const report = JSON.parse(child.stdout);
+  assert.equal(report.mode, mode);
+  assert.equal(report.documentSHA, documentSHA);
+  assert.equal(report.loadedSHA === documentSHA, mode === "plain" || mode === "observed");
+  return report;
+}
+
+async function loadProject(mode, measuredId, documentSHA) {
+  if (mode === "plain" || mode === "observed") {
+    return { createProject: (await import(projectEntry.href)).createProject, loadedSHA: documentSHA };
+  }
+
+  // Только в памяти дочернего процесса. Вставка действует на один измеряемый
+  // UUID внутри настоящего apply. Прогрев и возврат результата штатные.
+  const extra = mode === "extra-traversal" ? `
+        const visited = [];
+        collectSections(active.content.tree, visited);
+        if (visited.length !== ${PT12_SECTION_COUNT}) throw Error("неполный обход");` : `
+        const copy = deepClone(active.content.tree);
+        let count = 0;
+        for (const node of copy) {
+          count++;
+          if (node.id !== "s" + count || node.configuration !== "AB" || node.events !== "") {
+            throw Error("неверное содержимое копии");
+          }
+        }
+        if (count !== ${PT12_SECTION_COUNT}) throw Error("неполная копия");`;
+  const anchor = "      const section = active.tree.findById(sectionId)?.node;";
+  let loadedSHA;
+  const hook = registerHooks({
+    load(url, context, nextLoad) {
+      const loaded = nextLoad(url, context);
+      if (url !== documentURL.href) return loaded;
+      assert.equal(loadedSHA, undefined);
+      const original = Buffer.from(loaded.source).toString("utf8");
+      assert.equal(sha256(original), documentSHA);
+      assert.equal(original.split(anchor).length, 2, "одна точка внутри текстового apply");
+      const insertion = `      if (operationId === ${JSON.stringify(measuredId)}) {${extra}\n      }\n`;
+      const source = original.replace(anchor, insertion + anchor);
+      loadedSHA = sha256(source);
+      return { ...loaded, source };
+    },
+  });
+  try {
+    const { createProject } = await import(projectEntry.href);
+    assert.ok(loadedSHA, "контрольная вставка загружена");
+    return { createProject, loadedSHA };
+  } finally {
+    hook.deregister();
+  }
+}
+
+async function runTrial(mode, ids) {
+  assert.ok(pt12Modes.includes(mode));
+  const documentSHA = sha256(readFileSync(documentURL));
+  const observed = mode !== "plain";
+  if (observed) installPt12BudgetProbe();
+  try {
+    const { createProject, loadedSHA } = await loadProject(mode, ids.operations[2], documentSHA);
+    const { version } = await openCatalogProfile("base");
+    const project = unwrapOk(createProject({ version }));
+    const content = buildThousandSectionContent({ id: ids.project, name: "PT12", version });
+    let r = openText(project, content).scope;
+    const apply = bindApply(project, "PT-12");
+    const observer = observed ? createPt12Observer(project) : null;
+    let positiveControl;
+    let counts;
+    let result;
+    let after;
+    const inserts = ["Z", "B", "C"];
+    for (let previous = 0; previous < inserts.length; previous += 1) {
+      const operationId = ids.operations[previous];
+      const change = textPatch("s500", "configuration", previous, [replaceEdit(1, 2, inserts[previous])]);
+      const input = structuredClone(change);
+      if (previous === 2 && observer) {
+        const controlSnapshot = observer.runPositiveControl(r);
+        positiveControl = observer.readCounts();
+        assertSnapshotValue(controlSnapshot, expectedSnapshot(project, r, [
+          observedDocument("s500", "configuration", "AB", 2),
+        ]));
+        result = unwrapOk(observer.measureApply(r, operationId, input));
+        counts = observer.readCounts();
+      } else {
+        result = unwrapOk(apply({ ...applyScope(r), operationId, change: input }));
+      }
+      const documentRevision = previous + 1;
+      assertApplySuccess(result, {
+        scopeOrR: r, operationId, previous, projectRevision: documentRevision,
+        applied: change, documents: [{ sectionId: "s500", kind: "configuration", documentRevision }],
+      });
+      r = { ...r, projectRevision: documentRevision };
+      after = assertTextObservation(project, r, [
+        observedDocument("s500", "configuration", `A${inserts[previous]}`, documentRevision),
+      ]);
+    }
+
+    if (mode === "observed") {
+      assertPt12BudgetZero(counts, mode);
+      const expected = expectedSnapshot(project, r, [
+        observedDocument("s500", "configuration", "AC", 3),
+      ]);
+      const duplicateDocument = structuredClone(after.snapshot);
+      duplicateDocument.documents[998] = structuredClone(duplicateDocument.documents[999]);
+      assert.throws(
+        () => assertSnapshotValue(duplicateDocument, expected),
+        { code: "ERR_ASSERTION", actual: duplicateDocument, expected },
+      );
+    } else if (observed) {
+      assertPt12BudgetExceeded(counts, mode, 1, mode === "extra-copy" ? 1 : 0);
+      assert.throws(() => assertPt12BudgetZero(counts, mode), {
+        code: "ERR_ASSERTION", actual: 1, expected: 0,
+        message: new RegExp(`^${mode}: ожидалось 0 полных обходов, получено 1(?=\\r?\\n|$)`),
+      });
+    }
+
+    // UUID сессии различается между пробами и проверен для всех ответов выше.
+    const { sessionId, ...value } = result;
+    const { sessionId: snapshotSessionId, ...snapshot } = after.snapshot;
+    assert.equal(snapshotSessionId, sessionId);
+    return {
+      mode, sessionId, documentSHA, loadedSHA, positiveControl, counts,
+      effect: {
+        apply: sha256(JSON.stringify(value)),
+        snapshot: sha256(JSON.stringify(snapshot)),
+        reads: sha256(JSON.stringify(after.reads)),
+      },
+    };
+  } finally {
+    if (observed) uninstallPt12BudgetProbe();
+  }
+}
+
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+  const [, , mode, ids] = process.argv;
+  console.log(JSON.stringify(await runTrial(mode, JSON.parse(ids))));
 }

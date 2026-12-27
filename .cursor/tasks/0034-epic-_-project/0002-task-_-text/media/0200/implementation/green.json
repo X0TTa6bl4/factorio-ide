@@ -1,6 +1,12 @@
 {
   "id": "0034/0002/0200",
-  "revision": "702634134555779e3e799d9249a0c05b500faa2b1a3449e482065d33be6307a7",
+  "revision": "7626bcbe59dacdcdb2aeef9065feccc1ca531a622eb929da7601dd8b0f0fdcea",
+  "checkRevisions": {
+    "cases": "7626bcbe59dacdcdb2aeef9065feccc1ca531a622eb929da7601dd8b0f0fdcea",
+    "regression": "7626bcbe59dacdcdb2aeef9065feccc1ca531a622eb929da7601dd8b0f0fdcea",
+    "architecture": "7626bcbe59dacdcdb2aeef9065feccc1ca531a622eb929da7601dd8b0f0fdcea",
+    "registry": "7626bcbe59dacdcdb2aeef9065feccc1ca531a622eb929da7601dd8b0f0fdcea"
+  },
   "results": [
     {
       "id": "cases",
@@ -10,8 +16,8 @@
       "skipped": 0,
       "cancelled": 0,
       "exit": 0,
-      "log": "run1-cases.log",
-      "sha256": "ecc2b8c006925b36d05f85452827a6f066c10ad909ba689c135bd98055d599b6"
+      "log": "pt06-cases.log",
+      "sha256": "a968bdf8308d5931e05ae9082531e0b61c7c1464063108f73c831c260490cea5"
     },
     {
       "id": "regression",
@@ -21,19 +27,19 @@
       "skipped": 0,
       "cancelled": 0,
       "exit": 0,
-      "log": "run1-regression.log",
-      "sha256": "344bc6f9a4fb37e489ea0de9f5f738ed094032a9fabf0498e3d0fb43e8eb3ddc"
+      "log": "pt06-regression.log",
+      "sha256": "f2e4872e4cb11d0d78800cc0346a31928e0c3317e60b1a440269a397e3f87343"
     },
     {
       "id": "architecture",
-      "tests": 14,
-      "passed": 14,
+      "tests": 15,
+      "passed": 15,
       "failed": 0,
       "skipped": 0,
       "cancelled": 0,
       "exit": 0,
-      "log": "run1-architecture.log",
-      "sha256": "759b5a1c92de1af8481b3032de95237cf85644479d75286d9aa66fada399e1be"
+      "log": "pt06-architecture.log",
+      "sha256": "fd1091556d49bc2b36658257f86ce6899f0e0ba74dddb0b89ea09c8e7b513c1e"
     },
     {
       "id": "registry",
@@ -43,8 +49,8 @@
       "skipped": 0,
       "cancelled": 0,
       "exit": 0,
-      "log": "run1-registry.log",
-      "sha256": "92bd7afbfb41087237a06078e4753515f9fca326f46478792ba0dbb1ad6e276b"
+      "log": "pt06-registry.log",
+      "sha256": "578c90735bdcac36b7c4e3dbabddf3255fe898fd1b2573bd089a1c7af2c8cab4"
     }
   ]
 }
