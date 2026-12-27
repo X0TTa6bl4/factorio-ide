@@ -1,0 +1,14 @@
+{
+  "scope": "Независимая проверка отдельного кандидата joint1-green.json. Действующий green.json прежней версии на момент ревью сохранён. До согласования действующих результатов формальной приёмки нет.",
+  "id": "0031/0002/0300",
+  "stage": "implementation",
+  "revision": "35eeabf28f9adf8ee883ada27daf0205fe69cedbf906a1750c8bd016dc238b9f",
+  "greenSha256": "c27d65cb77cc036b83bef63011f8131f399df58ef79f0a34c021e0cb120b7512",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Сверен context 0031/0002/0300: STANDARD, revision 35eeabf28f9adf8ee883ada27daf0205fe69cedbf906a1750c8bd016dc238b9f; текущий greenSha256 3dcddb7bcd4cadc4073b44b5b9323f0d7b70bb6321a94f68bff64710bc93358d — прежняя приёмка, архив green-3dcddb7bcd4cad.json совпал с green.json. Кандидат joint1-green.json: cases 12/12, regression 13/13, architecture 13/13, registry 1/1. joint1-cases.log — полный WL-00–11: WL-07 [8,8] recoveries 2, WL-08 «ABCD» и worker-lost, WL-09 [2,1], WL-10 [1,\"outcome-unknown\"], WL-11 [\"AB\"] и нулевые ресурсы; WL-01–06 сохраняют исходы 0200. regression/architecture/registry совпали с журналами 0200 и корня. C3 и C2 шага 0300 на полном наборе подтверждены.",
+  "executor": "/root/workers_executor",
+  "reviewer": "49b23489-cfd8-4b6f-9489-e784ac4e5b73",
+  "model": "grok-4.7-high"
+}

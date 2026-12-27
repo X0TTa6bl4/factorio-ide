@@ -1,0 +1,14 @@
+{
+  "scope": "Независимая проверка отдельного кандидата joint1-green.json. Действующий green.json прежней версии на момент ревью сохранён. До согласования действующих результатов формальной приёмки нет.",
+  "id": "0031/0001",
+  "stage": "implementation",
+  "revision": "587202485ab1c0b51ced823a0b81a78037fed5d84751ed02aac1af991d77830d",
+  "greenSha256": "eec86154639623948b1acb924a1a130561b5969546dc81b81d41269a226c6028",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Сверен context 0031/0001: STRICT, revision 587202485ab1c0b51ced823a0b81a78037fed5d84751ed02aac1af991d77830d, testsRevision 511eaaeae96586ac5e334d76230ddd5803f953d7cf13ca732f61bc8f49a16572 и TESTS PASS reviews/03.json; текущий greenSha256 d4ae020fd1bb5ec4aeb7e82f3625d237f9512f64196e143c5c19b63f23e2ea62 — прежняя приёмка, архив green-d4ae020fd1bb5e.json совпал с green.json. Кандидат media/0000/implementation/joint1-green.json на текущей revision: cases 13/13, architecture 13/13, registry 1/1; журналы joint1-cases/architecture/registry.log побайтно совпали с одноимёнными журналами 0300. C1: WP-01–05 и WP-11–12 на MessageChannel. C2: WP-06–10, включая конфликт одного Header и WP-09 «ABC». C3: WA-01 и RUN-F4 на полном графе с EventPort. src/workers/index.js реэкспортирует bootstrap, createChannel, bindWorker и createWorkers; protocol.js хранит одно неподтверждённое изменение. Обязательные критерии корня подтверждены.",
+  "executor": "/root/workers_executor",
+  "reviewer": "49b23489-cfd8-4b6f-9489-e784ac4e5b73",
+  "model": "grok-4.7-high"
+}

@@ -1,0 +1,14 @@
+{
+  "scope": "Независимая проверка отдельного кандидата joint1-green.json. Действующий green.json прежней версии на момент ревью сохранён. До согласования действующих результатов формальной приёмки нет.",
+  "id": "0031/0004",
+  "stage": "implementation",
+  "revision": "7ea942cca3b46df2c40073e85689c3ad06706f3288c10b595d387388e5cff955",
+  "greenSha256": "3e29f71148a85f24eccb601bffe4696ca16557023e01293a4bc164c74170cff4",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Сверен context 0031/0004: STRICT, revision 7ea942cca3b46df2c40073e85689c3ad06706f3288c10b595d387388e5cff955, testsRevision 8adbce463de2c32fcd158d2a63b48c83ccfcaab6e466f5b557ef5f1a7f8f953d и TESTS PASS reviews/03.json; текущий greenSha256 98d6994838ec0a60179e7650e1a10e9f5f7ab262b1216870c90533211a9f3b47 — прежняя приёмка, архив green-98d6994838ec0a.json совпал с green.json. Кандидат media/0000/implementation/joint1-green.json: cases 12/12, regression 150/150, architecture 13/13, registry 1/1; журналы корня побайтно совпали с 0200. C1: WS-01, 05–06 и WA-02. C2: WS-02–04, 07 с эталоном и отказами. C3: WS-08–11, потеря роли и resetSimulation. EventPort 0005 уже в графе и RUN-F4 15/15; код с 23183531 не менялся. Обязательные критерии корня подтверждены.",
+  "executor": "de490029-b31f-485c-b52d-4739e6adccba",
+  "reviewer": "49b23489-cfd8-4b6f-9489-e784ac4e5b73",
+  "model": "grok-4.7-high"
+}
