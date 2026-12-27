@@ -1,0 +1,18 @@
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✔ EV-00 (2602.384085ms)
+ℹ EV-00 direct atomic default ok [1,10,20,5]
+ℹ EV-00 direct cooperative default ok [1,10,20,5]
+ℹ EV-00 worker atomic default ok [1,10,20,5]
+ℹ EV-00 worker cooperative default ok [1,10,20,5]
+ℹ EW-01 station atomic observed production ok, Worker 2 {"testId":"EW-01","kind":"station","runId":"d8370d33-df43-46cc-ac33-073057812092","attempt":"f2878381-b892-4d7a-b5ac-12a37391fdb0","phases":[{"output":"ok","calls":["init_sender","init_receiver"],"work":{"paid":{},"budget":[null,null]}},{"output":"ok","calls":["main_sender","main_receiver"],"work":{"paid":{},"budget":[null,null]}}],"pageUrl":"http://127.0.0.1:39383/factorio-ide/test/fixtures/engine-events/event-runtime-app.html","appOrigin":"http://127.0.0.1:39383","isolated":true}
+ℹ EW-01 syntax atomic observed production ok, Worker 2 {"testId":"EW-01","kind":"syntax","runId":"336e4584-1ec7-4a13-a348-b2929872e1ef","attempt":"0f879b08-fe76-4e44-ab8a-26ffd03c31a3","phases":[{"output":"ok","calls":["init_syntax"],"work":{"paid":{},"budget":[null]}},{"output":"ok","calls":["main_syntax"],"work":{"paid":{},"budget":[null]}}],"pageUrl":"http://127.0.0.1:37215/factorio-ide/test/fixtures/engine-events/event-runtime-app.html","appOrigin":"http://127.0.0.1:37215","isolated":true}
+ℹ EW-01 station cooperative observed production ok, Worker 2 {"testId":"EW-01","kind":"station","runId":"2d3cc723-bb7d-41a7-a7eb-0c8863cf9dc1","attempt":"42e3503d-84a9-4683-a643-4d027597c368","phases":[{"output":"ok","calls":["init_sender","init_receiver"],"work":{"paid":{},"budget":[null,null]}},{"output":"ok","calls":["main_sender","main_receiver"],"work":{"paid":{},"budget":[null,null]}}],"pageUrl":"http://127.0.0.1:40009/factorio-ide/test/fixtures/engine-events/event-runtime-app.html","appOrigin":"http://127.0.0.1:40009","isolated":false}
+ℹ EW-01 syntax cooperative observed production ok, Worker 2 {"testId":"EW-01","kind":"syntax","runId":"00ad4388-3f1a-4b69-8209-f72cd6aaf65a","attempt":"d7e4be58-91b3-43a0-b848-7eebc45ad686","phases":[{"output":"ok","calls":["init_syntax"],"work":{"paid":{},"budget":[null]}},{"output":"ok","calls":["main_syntax"],"work":{"paid":{},"budget":[null]}}],"pageUrl":"http://127.0.0.1:37719/factorio-ide/test/fixtures/engine-events/event-runtime-app.html","appOrigin":"http://127.0.0.1:37719","isolated":false}
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2672.739834

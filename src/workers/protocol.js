@@ -43,8 +43,34 @@ function sameHeader(left, right) {
   return headerKeys.every((key) => left[key] === right[key]);
 }
 
-// Поле op встречается и в предметных данных. Сверяем его только внутри Header.
-function data(value, header, buffers, ancestors = new Set()) {
+// null обозначает целое поле JSON, ключ arrayElement — элемент массива в DTO.
+const arrayElement = Symbol("arrayElement");
+const eventState = { fields: null };
+const messages = { [arrayElement]: { data: null } };
+const states = { [arrayElement]: eventState };
+const eventInputJson = {
+  evaluate: { inputs: { inbox: messages } },
+  restore: { states, inbox: messages },
+};
+const eventOutputJson = {
+  prepare: states,
+  evaluate: { changes: { [arrayElement]: { state: eventState, messages } } },
+};
+
+function jsonFields(header, reply) {
+  if (reply && header?.op === "getDeviceState") return eventState;
+  if (header?.lane !== "event") return undefined;
+  const fields = reply ? eventOutputJson : eventInputJson;
+  return Object.hasOwn(fields, header.op) ? fields[header.op] : undefined;
+}
+
+function data(value, header, buffers, json, ancestors = new Set()) {
+  // Внутри поля JSON даже полное совпадение формы со Scope или Header
+  // остаётся предметными данными. Проверка структуры действует на весь объём.
+  if (json === null) {
+    header = null;
+    buffers = null;
+  }
   if (value === null || typeof value === "string" || typeof value === "boolean") return true;
   if (typeof value !== "object") return Number.isFinite(value);
   if (buffers && value instanceof ArrayBuffer) {
@@ -64,9 +90,14 @@ function data(value, header, buffers, ancestors = new Set()) {
     }
   }
   ancestors.add(value);
-  const valid = Object.keys(value).every((key, index) =>
-    (!array || (key === String(index) && Object.hasOwn(Object.getOwnPropertyDescriptor(value, key), "value"))) &&
-    data(value[key], header, buffers, ancestors));
+  const valid = Object.keys(value).every((key, index) => {
+    if (array && (key !== String(index) || !Object.hasOwn(Object.getOwnPropertyDescriptor(value, key), "value"))) {
+      return false;
+    }
+    const field = array ? arrayElement : key;
+    const nested = json && Object.hasOwn(json, field) ? json[field] : undefined;
+    return data(value[key], header, buffers, nested, ancestors);
+  });
   ancestors.delete(value);
   return valid;
 }
@@ -92,7 +123,9 @@ function source(value) {
 
 function validResult(result, header, buffers) {
   if (!record(result)) return false;
-  if (result.ok === true) return shape(result, ["ok", "value"]) && data(result.value, header, buffers);
+  if (result.ok === true) {
+    return shape(result, ["ok", "value"]) && data(result.value, header, buffers, jsonFields(header, true));
+  }
   if (result.ok !== false || !shape(result, ["ok", "error"])) return false;
   const { error } = result;
   return shape(error, ["code", "retryable"], ["path", "source", "deviceId", "tick", "detail"]) &&
@@ -162,7 +195,8 @@ function inspectRequest(packet, header, operations) {
   if ((change || Object.hasOwn(packet, "operationId")) && !uuid(packet.operationId)) return null;
   const buffers = operation.binary === true ? new Set() : null;
   try {
-    if (!data(packet.payload, header, buffers) || !operation.validate(packet.payload)) return null;
+    if (!data(packet.payload, header, buffers, jsonFields(header, false)) ||
+        !operation.validate(packet.payload)) return null;
   } catch {
     return null;
   }

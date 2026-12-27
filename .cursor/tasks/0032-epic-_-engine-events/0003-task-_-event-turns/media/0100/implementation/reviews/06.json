@@ -1,0 +1,12 @@
+{
+  "id": "0032/0003/0100",
+  "stage": "implementation",
+  "revision": "386d5835c77ce62a74dec73ee1e61e8c9a1dd4fef2c4cacdabc4f2cd27c5babe",
+  "greenSha256": "7c6b404f067d8fed9dd447fd9e98a9599e722f121e23ef903c206de94a0059ad",
+  "executor": "/root/sol32_tests",
+  "reviewer": "/root/sol32_review",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Актуализировано ревью после точечных изменений списков URL в test/integration/workers/simulation.test.mjs и event-port.test.mjs. В WS добавлены две реальные зависимости SimulationWorker и Engine: event-port.js и event-turn.js. В WE-04 добавлен только event-turn.js, event-port.js уже выдавался стендом. Ветки контрольных подстановок, состав кейсов, утверждения и отрицательные варианты не ослаблены. В turn02-regression WE-04 и WS-01–WS-11 падали с worker-lost при acquire; это согласуется с отсутствием обязательных статических импортов в выдаче стендов. В turn03-regression оба маршрута вновь достигают исходных утверждений, WE-04 и WS-01–WS-11 проходят, регрессия 199/199. Хеши GREEN и связанных журналов всех трёх ID совпали. EV-00 1/1, cases 15/15 с 180 исходами, architecture 22/22, registry 1/1 и дочерние 24/24. Решение относится к актуальной версии TESTS и контролю 0100; приёмка продуктового кода остаётся отдельным ревью. Новые прогоны не выполнялись."
+}

@@ -1,0 +1,796 @@
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✔ EV-00 (2559.674501ms)
+ℹ EV-00 direct atomic default ok [1,10,20,5]
+ℹ EV-00 direct cooperative default ok [1,10,20,5]
+ℹ EV-00 worker atomic default ok [1,10,20,5]
+ℹ EV-00 worker cooperative default ok [1,10,20,5]
+ℹ EW-01 station atomic observed production ok, Worker 2 {"testId":"EW-01","kind":"station","runId":"63e33b9d-78db-49cc-964f-5769542d644c","attempt":"e46746be-dfd5-47e8-80e0-d9ce8a2ce6bc","phases":[{"output":"ok","calls":["init_sender","init_receiver"],"work":{"paid":{},"budget":[null,null]}},{"output":"ok","calls":["main_sender","main_receiver"],"work":{"paid":{},"budget":[null,null]}}],"pageUrl":"http://127.0.0.1:43799/factorio-ide/test/fixtures/engine-events/event-runtime-app.html","appOrigin":"http://127.0.0.1:43799","isolated":true}
+ℹ EW-01 syntax atomic observed production ok, Worker 2 {"testId":"EW-01","kind":"syntax","runId":"b02a39ef-99c3-4b14-82fe-fd56d3fa1a4b","attempt":"d5f59480-2c20-4498-b1e1-881e51e0fad3","phases":[{"output":"ok","calls":["init_syntax"],"work":{"paid":{},"budget":[null]}},{"output":"ok","calls":["main_syntax"],"work":{"paid":{},"budget":[null]}}],"pageUrl":"http://127.0.0.1:41875/factorio-ide/test/fixtures/engine-events/event-runtime-app.html","appOrigin":"http://127.0.0.1:41875","isolated":true}
+ℹ EW-01 station cooperative observed production ok, Worker 2 {"testId":"EW-01","kind":"station","runId":"4061c70c-a86f-47d9-8ba2-bdc82dfce996","attempt":"09127a04-617c-4033-a71e-22fd9a4d0217","phases":[{"output":"ok","calls":["init_sender","init_receiver"],"work":{"paid":{},"budget":[null,null]}},{"output":"ok","calls":["main_sender","main_receiver"],"work":{"paid":{},"budget":[null,null]}}],"pageUrl":"http://127.0.0.1:37507/factorio-ide/test/fixtures/engine-events/event-runtime-app.html","appOrigin":"http://127.0.0.1:37507","isolated":false}
+ℹ EW-01 syntax cooperative observed production ok, Worker 2 {"testId":"EW-01","kind":"syntax","runId":"cf4913ac-4867-453b-94a4-cc3e5553a0d7","attempt":"8299357f-5382-45e8-a10a-b85b06e3e43d","phases":[{"output":"ok","calls":["init_syntax"],"work":{"paid":{},"budget":[null]}},{"output":"ok","calls":["main_syntax"],"work":{"paid":{},"budget":[null]}}],"pageUrl":"http://127.0.0.1:43349/factorio-ide/test/fixtures/engine-events/event-runtime-app.html","appOrigin":"http://127.0.0.1:43349","isolated":false}
+✖ EV-01 (935.263875ms)
+ℹ EV-01 direct atomic default FAIL — SESSION_UNAVAILABLE:unsupported-case
+ℹ EV-01 direct cooperative default FAIL — SESSION_UNAVAILABLE:unsupported-case
+ℹ EV-01 worker atomic default FAIL — SESSION_UNAVAILABLE:not-ready
+ℹ EV-01 worker cooperative default FAIL — SESSION_UNAVAILABLE:not-ready
+✖ EV-02 (855.914542ms)
+ℹ EV-02 direct atomic default FAIL — page.evaluate: Error: Error: createCircuit unknown-id
+    at check (http://127.0.0.1:41901/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:41901/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:17:3)
+    at openDirect (http://127.0.0.1:41901/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:122:19)
+    at async ensureSession (http://127.0.0.1:41901/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:16:13)
+    at async self.onmessage (http://127.0.0.1:41901/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:37:26)
+    at check (http://127.0.0.1:41901/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:41901/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:17:3)
+    at openDirect (http://127.0.0.1:41901/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:122:19)
+    at async ensureSession (http://127.0.0.1:41901/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:16:13)
+    at async self.onmessage (http://127.0.0.1:41901/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:37:26)
+    at exchange (http://127.0.0.1:41901/factorio-ide/test/fixtures/engine-events/event-turns-host.mjs:33:31)
+    at async <anonymous>:316:30
+ℹ EV-02 direct cooperative default FAIL — page.evaluate: Error: Error: createCircuit unknown-id
+    at check (http://127.0.0.1:43053/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:43053/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:17:3)
+    at openDirect (http://127.0.0.1:43053/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:122:19)
+    at async ensureSession (http://127.0.0.1:43053/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:16:13)
+    at async self.onmessage (http://127.0.0.1:43053/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:37:26)
+    at check (http://127.0.0.1:43053/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:43053/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:17:3)
+    at openDirect (http://127.0.0.1:43053/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:122:19)
+    at async ensureSession (http://127.0.0.1:43053/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:16:13)
+    at async self.onmessage (http://127.0.0.1:43053/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:37:26)
+    at exchange (http://127.0.0.1:43053/factorio-ide/test/fixtures/engine-events/event-turns-host.mjs:33:31)
+    at async <anonymous>:316:30
+ℹ EV-02 worker atomic default FAIL — page.evaluate: Error: Error: publish unknown-id
+    at check (http://127.0.0.1:44047/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:44047/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:17:3)
+    at openWorker (http://127.0.0.1:44047/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:238:21)
+    at async ensureSession (http://127.0.0.1:44047/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:16:13)
+    at async self.onmessage (http://127.0.0.1:44047/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:37:26)
+    at check (http://127.0.0.1:44047/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:44047/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:17:3)
+    at openWorker (http://127.0.0.1:44047/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:238:21)
+    at async ensureSession (http://127.0.0.1:44047/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:16:13)
+    at async self.onmessage (http://127.0.0.1:44047/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:37:26)
+    at exchange (http://127.0.0.1:44047/factorio-ide/test/fixtures/engine-events/event-turns-host.mjs:33:31)
+    at async <anonymous>:316:30
+ℹ EV-02 worker cooperative default FAIL — page.evaluate: Error: Error: publish unknown-id
+    at check (http://127.0.0.1:40621/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:40621/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:17:3)
+    at openWorker (http://127.0.0.1:40621/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:238:21)
+    at async ensureSession (http://127.0.0.1:40621/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:16:13)
+    at async self.onmessage (http://127.0.0.1:40621/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:37:26)
+    at check (http://127.0.0.1:40621/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:40621/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:17:3)
+    at openWorker (http://127.0.0.1:40621/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:238:21)
+    at async ensureSession (http://127.0.0.1:40621/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:16:13)
+    at async self.onmessage (http://127.0.0.1:40621/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:37:26)
+    at exchange (http://127.0.0.1:40621/factorio-ide/test/fixtures/engine-events/event-turns-host.mjs:33:31)
+    at async <anonymous>:316:30
+✖ EV-03 (964.212542ms)
+ℹ EV-03 direct atomic default FAIL — SESSION_UNAVAILABLE:forbidden-operation
+ℹ EV-03 direct cooperative default FAIL — SESSION_UNAVAILABLE:forbidden-operation
+ℹ EV-03 worker atomic default FAIL — SESSION_UNAVAILABLE:not-ready
+ℹ EV-03 worker cooperative default FAIL — SESSION_UNAVAILABLE:not-ready
+✖ EV-04 (927.933584ms)
+ℹ EV-04 direct atomic default FAIL — SESSION_UNAVAILABLE:forbidden-operation
+ℹ EV-04 direct cooperative default FAIL — SESSION_UNAVAILABLE:forbidden-operation
+ℹ EV-04 worker atomic default FAIL — SESSION_UNAVAILABLE:not-ready
+ℹ EV-04 worker cooperative default FAIL — SESSION_UNAVAILABLE:not-ready
+✖ EV-05 (939.079417ms)
+ℹ EV-05 direct atomic default FAIL — SESSION_UNAVAILABLE:forbidden-operation
+ℹ EV-05 direct cooperative default FAIL — SESSION_UNAVAILABLE:forbidden-operation
+ℹ EV-05 worker atomic default FAIL — SESSION_UNAVAILABLE:not-ready
+ℹ EV-05 worker cooperative default FAIL — SESSION_UNAVAILABLE:not-ready
+✖ EV-06 (855.541375ms)
+ℹ EV-06 direct atomic default FAIL — page.evaluate: Error: Error: createCircuit duplicate-id
+    at check (http://127.0.0.1:41505/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:41505/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:17:3)
+    at openDirect (http://127.0.0.1:41505/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:122:19)
+    at async ensureSession (http://127.0.0.1:41505/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:16:13)
+    at async self.onmessage (http://127.0.0.1:41505/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:37:26)
+    at check (http://127.0.0.1:41505/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:41505/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:17:3)
+    at openDirect (http://127.0.0.1:41505/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:122:19)
+    at async ensureSession (http://127.0.0.1:41505/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:16:13)
+    at async self.onmessage (http://127.0.0.1:41505/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:37:26)
+    at exchange (http://127.0.0.1:41505/factorio-ide/test/fixtures/engine-events/event-turns-host.mjs:33:31)
+    at async <anonymous>:316:30
+ℹ EV-06 direct cooperative default FAIL — page.evaluate: Error: Error: createCircuit duplicate-id
+    at check (http://127.0.0.1:38835/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:38835/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:17:3)
+    at openDirect (http://127.0.0.1:38835/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:122:19)
+    at async ensureSession (http://127.0.0.1:38835/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:16:13)
+    at async self.onmessage (http://127.0.0.1:38835/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:37:26)
+    at check (http://127.0.0.1:38835/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:38835/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:17:3)
+    at openDirect (http://127.0.0.1:38835/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:122:19)
+    at async ensureSession (http://127.0.0.1:38835/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:16:13)
+    at async self.onmessage (http://127.0.0.1:38835/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:37:26)
+    at exchange (http://127.0.0.1:38835/factorio-ide/test/fixtures/engine-events/event-turns-host.mjs:33:31)
+    at async <anonymous>:316:30
+ℹ EV-06 worker atomic default FAIL — page.evaluate: Error: Error: publish duplicate-id
+    at check (http://127.0.0.1:39519/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:39519/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:17:3)
+    at openWorker (http://127.0.0.1:39519/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:238:21)
+    at async ensureSession (http://127.0.0.1:39519/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:16:13)
+    at async self.onmessage (http://127.0.0.1:39519/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:37:26)
+    at check (http://127.0.0.1:39519/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:39519/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:17:3)
+    at openWorker (http://127.0.0.1:39519/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:238:21)
+    at async ensureSession (http://127.0.0.1:39519/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:16:13)
+    at async self.onmessage (http://127.0.0.1:39519/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:37:26)
+    at exchange (http://127.0.0.1:39519/factorio-ide/test/fixtures/engine-events/event-turns-host.mjs:33:31)
+    at async <anonymous>:316:30
+ℹ EV-06 worker cooperative default FAIL — page.evaluate: Error: Error: publish duplicate-id
+    at check (http://127.0.0.1:36077/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:36077/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:17:3)
+    at openWorker (http://127.0.0.1:36077/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:238:21)
+    at async ensureSession (http://127.0.0.1:36077/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:16:13)
+    at async self.onmessage (http://127.0.0.1:36077/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:37:26)
+    at check (http://127.0.0.1:36077/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:36077/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:17:3)
+    at openWorker (http://127.0.0.1:36077/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:238:21)
+    at async ensureSession (http://127.0.0.1:36077/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:16:13)
+    at async self.onmessage (http://127.0.0.1:36077/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:37:26)
+    at exchange (http://127.0.0.1:36077/factorio-ide/test/fixtures/engine-events/event-turns-host.mjs:33:31)
+    at async <anonymous>:316:30
+✖ EV-07 (914.058626ms)
+ℹ EV-07 direct atomic default FAIL — SESSION_UNAVAILABLE:forbidden-operation
+ℹ EV-07 direct cooperative default FAIL — SESSION_UNAVAILABLE:forbidden-operation
+ℹ EV-07 worker atomic default FAIL — SESSION_UNAVAILABLE:not-ready
+ℹ EV-07 worker cooperative default FAIL — SESSION_UNAVAILABLE:not-ready
+✖ EV-08 (876.636709ms)
+ℹ EV-08 direct atomic default FAIL — page.evaluate: Error: Error: createCircuit unknown-id
+    at check (http://127.0.0.1:37081/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:37081/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:17:3)
+    at openDirect (http://127.0.0.1:37081/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:122:19)
+    at async ensureSession (http://127.0.0.1:37081/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:16:13)
+    at async self.onmessage (http://127.0.0.1:37081/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:37:26)
+    at check (http://127.0.0.1:37081/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:37081/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:17:3)
+    at openDirect (http://127.0.0.1:37081/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:122:19)
+    at async ensureSession (http://127.0.0.1:37081/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:16:13)
+    at async self.onmessage (http://127.0.0.1:37081/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:37:26)
+    at exchange (http://127.0.0.1:37081/factorio-ide/test/fixtures/engine-events/event-turns-host.mjs:33:31)
+    at async <anonymous>:316:30
+ℹ EV-08 direct cooperative default FAIL — page.evaluate: Error: Error: createCircuit unknown-id
+    at check (http://127.0.0.1:41257/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:41257/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:17:3)
+    at openDirect (http://127.0.0.1:41257/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:122:19)
+    at async ensureSession (http://127.0.0.1:41257/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:16:13)
+    at async self.onmessage (http://127.0.0.1:41257/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:37:26)
+    at check (http://127.0.0.1:41257/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:41257/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:17:3)
+    at openDirect (http://127.0.0.1:41257/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:122:19)
+    at async ensureSession (http://127.0.0.1:41257/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:16:13)
+    at async self.onmessage (http://127.0.0.1:41257/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:37:26)
+    at exchange (http://127.0.0.1:41257/factorio-ide/test/fixtures/engine-events/event-turns-host.mjs:33:31)
+    at async <anonymous>:316:30
+ℹ EV-08 worker atomic default FAIL — page.evaluate: Error: Error: publish unknown-id
+    at check (http://127.0.0.1:42155/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:42155/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:17:3)
+    at openWorker (http://127.0.0.1:42155/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:238:21)
+    at async ensureSession (http://127.0.0.1:42155/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:16:13)
+    at async self.onmessage (http://127.0.0.1:42155/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:37:26)
+    at check (http://127.0.0.1:42155/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:42155/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:17:3)
+    at openWorker (http://127.0.0.1:42155/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:238:21)
+    at async ensureSession (http://127.0.0.1:42155/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:16:13)
+    at async self.onmessage (http://127.0.0.1:42155/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:37:26)
+    at exchange (http://127.0.0.1:42155/factorio-ide/test/fixtures/engine-events/event-turns-host.mjs:33:31)
+    at async <anonymous>:316:30
+ℹ EV-08 worker cooperative default FAIL — page.evaluate: Error: Error: publish unknown-id
+    at check (http://127.0.0.1:42523/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:42523/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:17:3)
+    at openWorker (http://127.0.0.1:42523/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:238:21)
+    at async ensureSession (http://127.0.0.1:42523/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:16:13)
+    at async self.onmessage (http://127.0.0.1:42523/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:37:26)
+    at check (http://127.0.0.1:42523/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:42523/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:17:3)
+    at openWorker (http://127.0.0.1:42523/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:238:21)
+    at async ensureSession (http://127.0.0.1:42523/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:16:13)
+    at async self.onmessage (http://127.0.0.1:42523/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:37:26)
+    at exchange (http://127.0.0.1:42523/factorio-ide/test/fixtures/engine-events/event-turns-host.mjs:33:31)
+    at async <anonymous>:316:30
+✖ EV-09 (926.718459ms)
+ℹ EV-09 direct atomic default FAIL — SESSION_UNAVAILABLE:forbidden-operation
+ℹ EV-09 direct cooperative default FAIL — SESSION_UNAVAILABLE:forbidden-operation
+ℹ EV-09 worker atomic default FAIL — SESSION_UNAVAILABLE:not-ready
+ℹ EV-09 worker cooperative default FAIL — SESSION_UNAVAILABLE:not-ready
+✖ EV-10 (829.960042ms)
+ℹ EV-10 direct atomic default FAIL — page.evaluate: Error: Error: createCircuit unknown-id
+    at check (http://127.0.0.1:45889/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:45889/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:17:3)
+    at openDirect (http://127.0.0.1:45889/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:122:19)
+    at async ensureSession (http://127.0.0.1:45889/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:16:13)
+    at async self.onmessage (http://127.0.0.1:45889/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:37:26)
+    at check (http://127.0.0.1:45889/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:45889/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:17:3)
+    at openDirect (http://127.0.0.1:45889/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:122:19)
+    at async ensureSession (http://127.0.0.1:45889/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:16:13)
+    at async self.onmessage (http://127.0.0.1:45889/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:37:26)
+    at exchange (http://127.0.0.1:45889/factorio-ide/test/fixtures/engine-events/event-turns-host.mjs:33:31)
+    at async <anonymous>:316:30
+ℹ EV-10 direct cooperative default FAIL — page.evaluate: Error: Error: createCircuit unknown-id
+    at check (http://127.0.0.1:37289/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:37289/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:17:3)
+    at openDirect (http://127.0.0.1:37289/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:122:19)
+    at async ensureSession (http://127.0.0.1:37289/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:16:13)
+    at async self.onmessage (http://127.0.0.1:37289/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:37:26)
+    at check (http://127.0.0.1:37289/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:37289/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:17:3)
+    at openDirect (http://127.0.0.1:37289/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:122:19)
+    at async ensureSession (http://127.0.0.1:37289/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:16:13)
+    at async self.onmessage (http://127.0.0.1:37289/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:37:26)
+    at exchange (http://127.0.0.1:37289/factorio-ide/test/fixtures/engine-events/event-turns-host.mjs:33:31)
+    at async <anonymous>:316:30
+ℹ EV-10 worker atomic default FAIL — page.evaluate: Error: Error: publish unknown-id
+    at check (http://127.0.0.1:40329/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:40329/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:17:3)
+    at openWorker (http://127.0.0.1:40329/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:238:21)
+    at async ensureSession (http://127.0.0.1:40329/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:16:13)
+    at async self.onmessage (http://127.0.0.1:40329/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:37:26)
+    at check (http://127.0.0.1:40329/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:40329/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:17:3)
+    at openWorker (http://127.0.0.1:40329/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:238:21)
+    at async ensureSession (http://127.0.0.1:40329/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:16:13)
+    at async self.onmessage (http://127.0.0.1:40329/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:37:26)
+    at exchange (http://127.0.0.1:40329/factorio-ide/test/fixtures/engine-events/event-turns-host.mjs:33:31)
+    at async <anonymous>:316:30
+ℹ EV-10 worker cooperative default FAIL — page.evaluate: Error: Error: publish unknown-id
+    at check (http://127.0.0.1:34065/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:34065/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:17:3)
+    at openWorker (http://127.0.0.1:34065/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:238:21)
+    at async ensureSession (http://127.0.0.1:34065/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:16:13)
+    at async self.onmessage (http://127.0.0.1:34065/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:37:26)
+    at check (http://127.0.0.1:34065/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:34065/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:17:3)
+    at openWorker (http://127.0.0.1:34065/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:238:21)
+    at async ensureSession (http://127.0.0.1:34065/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:16:13)
+    at async self.onmessage (http://127.0.0.1:34065/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:37:26)
+    at exchange (http://127.0.0.1:34065/factorio-ide/test/fixtures/engine-events/event-turns-host.mjs:33:31)
+    at async <anonymous>:316:30
+✖ EV-11 (941.04475ms)
+ℹ EV-11 direct atomic default FAIL — SESSION_UNAVAILABLE:forbidden-operation
+ℹ EV-11 direct cooperative default FAIL — SESSION_UNAVAILABLE:forbidden-operation
+ℹ EV-11 worker atomic default FAIL — SESSION_UNAVAILABLE:not-ready
+ℹ EV-11 worker cooperative default FAIL — SESSION_UNAVAILABLE:not-ready
+✖ EV-12 (910.639584ms)
+ℹ EV-12 direct atomic i32-min FAIL — SESSION_UNAVAILABLE:forbidden-operation
+ℹ EV-12 direct cooperative i32-min FAIL — SESSION_UNAVAILABLE:forbidden-operation
+ℹ EV-12 worker atomic i32-min FAIL — SESSION_UNAVAILABLE:not-ready
+ℹ EV-12 worker cooperative i32-min FAIL — SESSION_UNAVAILABLE:not-ready
+✖ EV-13 (670.028751ms)
+ℹ EV-13 direct atomic default FAIL — page.evaluate: Error: Error: маркер документа не найден: Clock {
+    at buildSingleEntryProgram (http://127.0.0.1:41545/factorio-ide/test/fixtures/engine-events/program-shared.mjs:16:11)
+    at buildEv13Program (http://127.0.0.1:41545/factorio-ide/test/fixtures/engine-events/turns-programs.mjs:380:10)
+    at programForScenario (http://127.0.0.1:41545/factorio-ide/test/fixtures/engine-events/turns-programs.mjs:520:14)
+    at definitionForScenario (http://127.0.0.1:41545/factorio-ide/test/fixtures/engine-events/turns-definitions.mjs:70:33)
+    at openDirect (http://127.0.0.1:41545/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:121:22)
+    at async ensureSession (http://127.0.0.1:41545/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:16:13)
+    at async self.onmessage (http://127.0.0.1:41545/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:37:26)
+    at buildSingleEntryProgram (http://127.0.0.1:41545/factorio-ide/test/fixtures/engine-events/program-shared.mjs:16:11)
+    at buildEv13Program (http://127.0.0.1:41545/factorio-ide/test/fixtures/engine-events/turns-programs.mjs:380:10)
+    at programForScenario (http://127.0.0.1:41545/factorio-ide/test/fixtures/engine-events/turns-programs.mjs:520:14)
+    at definitionForScenario (http://127.0.0.1:41545/factorio-ide/test/fixtures/engine-events/turns-definitions.mjs:70:33)
+    at openDirect (http://127.0.0.1:41545/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:121:22)
+    at async ensureSession (http://127.0.0.1:41545/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:16:13)
+    at async self.onmessage (http://127.0.0.1:41545/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:37:26)
+    at exchange (http://127.0.0.1:41545/factorio-ide/test/fixtures/engine-events/event-turns-host.mjs:33:31)
+    at async <anonymous>:316:30
+ℹ EV-13 direct cooperative default FAIL — page.evaluate: Error: Error: маркер документа не найден: Clock {
+    at buildSingleEntryProgram (http://127.0.0.1:38471/factorio-ide/test/fixtures/engine-events/program-shared.mjs:16:11)
+    at buildEv13Program (http://127.0.0.1:38471/factorio-ide/test/fixtures/engine-events/turns-programs.mjs:380:10)
+    at programForScenario (http://127.0.0.1:38471/factorio-ide/test/fixtures/engine-events/turns-programs.mjs:520:14)
+    at definitionForScenario (http://127.0.0.1:38471/factorio-ide/test/fixtures/engine-events/turns-definitions.mjs:70:33)
+    at openDirect (http://127.0.0.1:38471/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:121:22)
+    at async ensureSession (http://127.0.0.1:38471/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:16:13)
+    at async self.onmessage (http://127.0.0.1:38471/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:37:26)
+    at buildSingleEntryProgram (http://127.0.0.1:38471/factorio-ide/test/fixtures/engine-events/program-shared.mjs:16:11)
+    at buildEv13Program (http://127.0.0.1:38471/factorio-ide/test/fixtures/engine-events/turns-programs.mjs:380:10)
+    at programForScenario (http://127.0.0.1:38471/factorio-ide/test/fixtures/engine-events/turns-programs.mjs:520:14)
+    at definitionForScenario (http://127.0.0.1:38471/factorio-ide/test/fixtures/engine-events/turns-definitions.mjs:70:33)
+    at openDirect (http://127.0.0.1:38471/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:121:22)
+    at async ensureSession (http://127.0.0.1:38471/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:16:13)
+    at async self.onmessage (http://127.0.0.1:38471/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:37:26)
+    at exchange (http://127.0.0.1:38471/factorio-ide/test/fixtures/engine-events/event-turns-host.mjs:33:31)
+    at async <anonymous>:316:30
+ℹ EV-13 worker atomic default FAIL — page.evaluate: Error: Error: маркер документа не найден: Clock {
+    at buildSingleEntryProgram (http://127.0.0.1:43857/factorio-ide/test/fixtures/engine-events/program-shared.mjs:16:11)
+    at buildEv13Program (http://127.0.0.1:43857/factorio-ide/test/fixtures/engine-events/turns-programs.mjs:380:10)
+    at programForScenario (http://127.0.0.1:43857/factorio-ide/test/fixtures/engine-events/turns-programs.mjs:520:14)
+    at definitionForScenario (http://127.0.0.1:43857/factorio-ide/test/fixtures/engine-events/turns-definitions.mjs:70:33)
+    at openWorker (http://127.0.0.1:43857/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:162:22)
+    at async ensureSession (http://127.0.0.1:43857/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:16:13)
+    at async self.onmessage (http://127.0.0.1:43857/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:37:26)
+    at buildSingleEntryProgram (http://127.0.0.1:43857/factorio-ide/test/fixtures/engine-events/program-shared.mjs:16:11)
+    at buildEv13Program (http://127.0.0.1:43857/factorio-ide/test/fixtures/engine-events/turns-programs.mjs:380:10)
+    at programForScenario (http://127.0.0.1:43857/factorio-ide/test/fixtures/engine-events/turns-programs.mjs:520:14)
+    at definitionForScenario (http://127.0.0.1:43857/factorio-ide/test/fixtures/engine-events/turns-definitions.mjs:70:33)
+    at openWorker (http://127.0.0.1:43857/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:162:22)
+    at async ensureSession (http://127.0.0.1:43857/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:16:13)
+    at async self.onmessage (http://127.0.0.1:43857/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:37:26)
+    at exchange (http://127.0.0.1:43857/factorio-ide/test/fixtures/engine-events/event-turns-host.mjs:33:31)
+    at async <anonymous>:316:30
+ℹ EV-13 worker cooperative default FAIL — page.evaluate: Error: Error: маркер документа не найден: Clock {
+    at buildSingleEntryProgram (http://127.0.0.1:38489/factorio-ide/test/fixtures/engine-events/program-shared.mjs:16:11)
+    at buildEv13Program (http://127.0.0.1:38489/factorio-ide/test/fixtures/engine-events/turns-programs.mjs:380:10)
+    at programForScenario (http://127.0.0.1:38489/factorio-ide/test/fixtures/engine-events/turns-programs.mjs:520:14)
+    at definitionForScenario (http://127.0.0.1:38489/factorio-ide/test/fixtures/engine-events/turns-definitions.mjs:70:33)
+    at openWorker (http://127.0.0.1:38489/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:162:22)
+    at async ensureSession (http://127.0.0.1:38489/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:16:13)
+    at async self.onmessage (http://127.0.0.1:38489/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:37:26)
+    at buildSingleEntryProgram (http://127.0.0.1:38489/factorio-ide/test/fixtures/engine-events/program-shared.mjs:16:11)
+    at buildEv13Program (http://127.0.0.1:38489/factorio-ide/test/fixtures/engine-events/turns-programs.mjs:380:10)
+    at programForScenario (http://127.0.0.1:38489/factorio-ide/test/fixtures/engine-events/turns-programs.mjs:520:14)
+    at definitionForScenario (http://127.0.0.1:38489/factorio-ide/test/fixtures/engine-events/turns-definitions.mjs:70:33)
+    at openWorker (http://127.0.0.1:38489/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:162:22)
+    at async ensureSession (http://127.0.0.1:38489/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:16:13)
+    at async self.onmessage (http://127.0.0.1:38489/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:37:26)
+    at exchange (http://127.0.0.1:38489/factorio-ide/test/fixtures/engine-events/event-turns-host.mjs:33:31)
+    at async <anonymous>:316:30
+✖ EV-14 (919.317584ms)
+ℹ EV-14 direct atomic default FAIL — SESSION_UNAVAILABLE:forbidden-operation
+ℹ EV-14 direct cooperative default FAIL — SESSION_UNAVAILABLE:forbidden-operation
+ℹ EV-14 worker atomic default FAIL — SESSION_UNAVAILABLE:not-ready
+ℹ EV-14 worker cooperative default FAIL — SESSION_UNAVAILABLE:not-ready
+упало тест-кейсов: 14
+ℹ tests 15
+ℹ suites 0
+ℹ pass 1
+ℹ fail 14
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15095.877632
+
+✖ failing tests:
+
+test at test/integration/engine/event-turns.test.mjs:40:1
+✖ EV-01 (935.263875ms)
+  Error: SESSION_UNAVAILABLE:unsupported-case
+      at contextRun (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:197:13)
+      at async runTurnsBrowser (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:237:28)
+      ... 2 lines matching cause stack trace ...
+      at async TestContext.<anonymous> (file:///workspace/test/integration/engine/event-turns.test.mjs:41:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    [cause]: Error: SESSION_UNAVAILABLE:unsupported-case
+        at call (file:///workspace/test/fixtures/engine-events/turns-remote-client.mjs:15:45)
+        at async Object.open (file:///workspace/test/fixtures/engine-events/turns-remote-client.mjs:21:22)
+        at async file:///workspace/test/integration/engine/event-turns.test.mjs:33:5
+        at async file:///workspace/test/fixtures/engine-events/scenarios.mjs:62:14
+        at async limit (file:///workspace/test/fixtures/workers/browser.mjs:52:12)
+        at async contextRun (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:181:16)
+        at async runTurnsBrowser (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:237:28)
+        at async runEventCase (file:///workspace/test/fixtures/engine-events/scenarios.mjs:55:3)
+        at async positiveCase (file:///workspace/test/integration/engine/event-turns.test.mjs:32:3)
+        at async TestContext.<anonymous> (file:///workspace/test/integration/engine/event-turns.test.mjs:41:3) {
+      code: 'unsupported-case'
+    }
+  }
+
+test at test/integration/engine/event-turns.test.mjs:44:1
+✖ EV-02 (855.914542ms)
+  Error: page.evaluate: Error: Error: createCircuit unknown-id
+      at check (http://127.0.0.1:41901/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+      at value (http://127.0.0.1:41901/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:17:3)
+      at openDirect (http://127.0.0.1:41901/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:122:19)
+      at async ensureSession (http://127.0.0.1:41901/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:16:13)
+      at async self.onmessage (http://127.0.0.1:41901/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:37:26)
+      at check (http://127.0.0.1:41901/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+      at value (http://127.0.0.1:41901/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:17:3)
+      at openDirect (http://127.0.0.1:41901/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:122:19)
+      at async ensureSession (http://127.0.0.1:41901/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:16:13)
+      at async self.onmessage (http://127.0.0.1:41901/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:37:26)
+      at exchange (http://127.0.0.1:41901/factorio-ide/test/fixtures/engine-events/event-turns-host.mjs:33:31)
+      at async <anonymous>:316:30
+      at contextRun (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:197:13)
+      at async runTurnsBrowser (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:237:28)
+      at async runEventCase (file:///workspace/test/fixtures/engine-events/scenarios.mjs:55:3)
+      at async positiveCase (file:///workspace/test/integration/engine/event-turns.test.mjs:32:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/engine/event-turns.test.mjs:46:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    [cause]: page.evaluate: Error: Error: createCircuit unknown-id
+        at check (http://127.0.0.1:41901/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+        at value (http://127.0.0.1:41901/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:17:3)
+        at openDirect (http://127.0.0.1:41901/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:122:19)
+        at async ensureSession (http://127.0.0.1:41901/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:16:13)
+        at async self.onmessage (http://127.0.0.1:41901/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:37:26)
+        ... collapsed 5 duplicate lines matching above lines ...
+        at exchange (http://127.0.0.1:41901/factorio-ide/test/fixtures/engine-events/event-turns-host.mjs:33:31)
+        at async <anonymous>:316:30
+        at call (/workspace/test/fixtures/engine-events/turns-remote-client.mjs:12:31)
+        at Object.open (/workspace/test/fixtures/engine-events/turns-remote-client.mjs:21:28)
+        at /workspace/test/integration/engine/event-turns.test.mjs:33:18
+        at /workspace/test/fixtures/engine-events/scenarios.mjs:62:20
+        at async limit (/workspace/test/fixtures/workers/browser.mjs:52:12)
+        at async contextRun (/workspace/test/fixtures/engine-events/event-turns-browser.mjs:181:16)
+        at async runTurnsBrowser (/workspace/test/fixtures/engine-events/event-turns-browser.mjs:237:28)
+        at async runEventCase (/workspace/test/fixtures/engine-events/scenarios.mjs:55:3)
+        at async positiveCase (/workspace/test/integration/engine/event-turns.test.mjs:32:3)
+        at async TestContext.<anonymous> (/workspace/test/integration/engine/event-turns.test.mjs:46:5)
+  }
+
+test at test/integration/engine/event-turns.test.mjs:50:1
+✖ EV-03 (964.212542ms)
+  Error: SESSION_UNAVAILABLE:forbidden-operation
+      at contextRun (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:197:13)
+      at runNextTicks (node:internal/process/task_queues:65:5)
+      at process.processImmediate (node:internal/timers:453:9)
+      at process.callbackTrampoline (node:internal/async_hooks:130:17)
+      at async runTurnsBrowser (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:237:28)
+      ... 2 lines matching cause stack trace ...
+      at async TestContext.<anonymous> (file:///workspace/test/integration/engine/event-turns.test.mjs:52:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    [cause]: Error: SESSION_UNAVAILABLE:forbidden-operation
+        at call (file:///workspace/test/fixtures/engine-events/turns-remote-client.mjs:15:45)
+        at async Object.open (file:///workspace/test/fixtures/engine-events/turns-remote-client.mjs:21:22)
+        at async file:///workspace/test/integration/engine/event-turns.test.mjs:33:5
+        at async file:///workspace/test/fixtures/engine-events/scenarios.mjs:62:14
+        at async limit (file:///workspace/test/fixtures/workers/browser.mjs:52:12)
+        at async contextRun (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:181:16)
+        at async runTurnsBrowser (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:237:28)
+        at async runEventCase (file:///workspace/test/fixtures/engine-events/scenarios.mjs:55:3)
+        at async positiveCase (file:///workspace/test/integration/engine/event-turns.test.mjs:32:3)
+        at async TestContext.<anonymous> (file:///workspace/test/integration/engine/event-turns.test.mjs:52:5) {
+      code: 'forbidden-operation'
+    }
+  }
+
+test at test/integration/engine/event-turns.test.mjs:56:1
+✖ EV-04 (927.933584ms)
+  Error: SESSION_UNAVAILABLE:forbidden-operation
+      at contextRun (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:197:13)
+      at runNextTicks (node:internal/process/task_queues:65:5)
+      at process.processImmediate (node:internal/timers:453:9)
+      at process.callbackTrampoline (node:internal/async_hooks:130:17)
+      at async runTurnsBrowser (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:237:28)
+      ... 2 lines matching cause stack trace ...
+      at async TestContext.<anonymous> (file:///workspace/test/integration/engine/event-turns.test.mjs:57:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    [cause]: Error: SESSION_UNAVAILABLE:forbidden-operation
+        at call (file:///workspace/test/fixtures/engine-events/turns-remote-client.mjs:15:45)
+        at async Object.open (file:///workspace/test/fixtures/engine-events/turns-remote-client.mjs:21:22)
+        at async file:///workspace/test/integration/engine/event-turns.test.mjs:33:5
+        at async file:///workspace/test/fixtures/engine-events/scenarios.mjs:62:14
+        at async limit (file:///workspace/test/fixtures/workers/browser.mjs:52:12)
+        at async contextRun (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:181:16)
+        at async runTurnsBrowser (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:237:28)
+        at async runEventCase (file:///workspace/test/fixtures/engine-events/scenarios.mjs:55:3)
+        at async positiveCase (file:///workspace/test/integration/engine/event-turns.test.mjs:32:3)
+        at async TestContext.<anonymous> (file:///workspace/test/integration/engine/event-turns.test.mjs:57:3) {
+      code: 'forbidden-operation'
+    }
+  }
+
+test at test/integration/engine/event-turns.test.mjs:60:1
+✖ EV-05 (939.079417ms)
+  Error: SESSION_UNAVAILABLE:forbidden-operation
+      at contextRun (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:197:13)
+      at async runTurnsBrowser (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:237:28)
+      ... 2 lines matching cause stack trace ...
+      at async TestContext.<anonymous> (file:///workspace/test/integration/engine/event-turns.test.mjs:61:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    [cause]: Error: SESSION_UNAVAILABLE:forbidden-operation
+        at call (file:///workspace/test/fixtures/engine-events/turns-remote-client.mjs:15:45)
+        at async Object.open (file:///workspace/test/fixtures/engine-events/turns-remote-client.mjs:21:22)
+        at async file:///workspace/test/integration/engine/event-turns.test.mjs:33:5
+        at async file:///workspace/test/fixtures/engine-events/scenarios.mjs:62:14
+        at async limit (file:///workspace/test/fixtures/workers/browser.mjs:52:12)
+        at async contextRun (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:181:16)
+        at async runTurnsBrowser (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:237:28)
+        at async runEventCase (file:///workspace/test/fixtures/engine-events/scenarios.mjs:55:3)
+        at async positiveCase (file:///workspace/test/integration/engine/event-turns.test.mjs:32:3)
+        at async TestContext.<anonymous> (file:///workspace/test/integration/engine/event-turns.test.mjs:61:3) {
+      code: 'forbidden-operation'
+    }
+  }
+
+test at test/integration/engine/event-turns.test.mjs:64:1
+✖ EV-06 (855.541375ms)
+  Error: page.evaluate: Error: Error: createCircuit duplicate-id
+      at check (http://127.0.0.1:41505/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+      at value (http://127.0.0.1:41505/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:17:3)
+      at openDirect (http://127.0.0.1:41505/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:122:19)
+      at async ensureSession (http://127.0.0.1:41505/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:16:13)
+      at async self.onmessage (http://127.0.0.1:41505/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:37:26)
+      at check (http://127.0.0.1:41505/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+      at value (http://127.0.0.1:41505/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:17:3)
+      at openDirect (http://127.0.0.1:41505/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:122:19)
+      at async ensureSession (http://127.0.0.1:41505/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:16:13)
+      at async self.onmessage (http://127.0.0.1:41505/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:37:26)
+      at exchange (http://127.0.0.1:41505/factorio-ide/test/fixtures/engine-events/event-turns-host.mjs:33:31)
+      at async <anonymous>:316:30
+      at contextRun (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:197:13)
+      at runNextTicks (node:internal/process/task_queues:65:5)
+      at process.processImmediate (node:internal/timers:453:9)
+      at process.callbackTrampoline (node:internal/async_hooks:130:17)
+      at async runTurnsBrowser (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:237:28)
+      at async runEventCase (file:///workspace/test/fixtures/engine-events/scenarios.mjs:55:3)
+      at async positiveCase (file:///workspace/test/integration/engine/event-turns.test.mjs:32:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/engine/event-turns.test.mjs:65:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    [cause]: page.evaluate: Error: Error: createCircuit duplicate-id
+        at check (http://127.0.0.1:41505/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+        at value (http://127.0.0.1:41505/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:17:3)
+        at openDirect (http://127.0.0.1:41505/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:122:19)
+        at async ensureSession (http://127.0.0.1:41505/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:16:13)
+        at async self.onmessage (http://127.0.0.1:41505/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:37:26)
+        ... collapsed 5 duplicate lines matching above lines ...
+        at exchange (http://127.0.0.1:41505/factorio-ide/test/fixtures/engine-events/event-turns-host.mjs:33:31)
+        at async <anonymous>:316:30
+        at call (/workspace/test/fixtures/engine-events/turns-remote-client.mjs:12:31)
+        at Object.open (/workspace/test/fixtures/engine-events/turns-remote-client.mjs:21:28)
+        at /workspace/test/integration/engine/event-turns.test.mjs:33:18
+        at /workspace/test/fixtures/engine-events/scenarios.mjs:62:20
+        at async limit (/workspace/test/fixtures/workers/browser.mjs:52:12)
+        at async contextRun (/workspace/test/fixtures/engine-events/event-turns-browser.mjs:181:16)
+        at async runTurnsBrowser (/workspace/test/fixtures/engine-events/event-turns-browser.mjs:237:28)
+        at async runEventCase (/workspace/test/fixtures/engine-events/scenarios.mjs:55:3)
+        at async positiveCase (/workspace/test/integration/engine/event-turns.test.mjs:32:3)
+        at async TestContext.<anonymous> (/workspace/test/integration/engine/event-turns.test.mjs:65:3)
+  }
+
+test at test/integration/engine/event-turns.test.mjs:69:1
+✖ EV-07 (914.058626ms)
+  Error: SESSION_UNAVAILABLE:forbidden-operation
+      at contextRun (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:197:13)
+      at async runTurnsBrowser (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:237:28)
+      ... 2 lines matching cause stack trace ...
+      at async TestContext.<anonymous> (file:///workspace/test/integration/engine/event-turns.test.mjs:70:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    [cause]: Error: SESSION_UNAVAILABLE:forbidden-operation
+        at call (file:///workspace/test/fixtures/engine-events/turns-remote-client.mjs:15:45)
+        at async Object.open (file:///workspace/test/fixtures/engine-events/turns-remote-client.mjs:21:22)
+        at async file:///workspace/test/integration/engine/event-turns.test.mjs:33:5
+        at async file:///workspace/test/fixtures/engine-events/scenarios.mjs:62:14
+        at async limit (file:///workspace/test/fixtures/workers/browser.mjs:52:12)
+        at async contextRun (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:181:16)
+        at async runTurnsBrowser (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:237:28)
+        at async runEventCase (file:///workspace/test/fixtures/engine-events/scenarios.mjs:55:3)
+        at async positiveCase (file:///workspace/test/integration/engine/event-turns.test.mjs:32:3)
+        at async TestContext.<anonymous> (file:///workspace/test/integration/engine/event-turns.test.mjs:70:3) {
+      code: 'forbidden-operation'
+    }
+  }
+
+test at test/integration/engine/event-turns.test.mjs:73:1
+✖ EV-08 (876.636709ms)
+  Error: page.evaluate: Error: Error: createCircuit unknown-id
+      at check (http://127.0.0.1:37081/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+      at value (http://127.0.0.1:37081/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:17:3)
+      at openDirect (http://127.0.0.1:37081/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:122:19)
+      at async ensureSession (http://127.0.0.1:37081/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:16:13)
+      at async self.onmessage (http://127.0.0.1:37081/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:37:26)
+      at check (http://127.0.0.1:37081/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+      at value (http://127.0.0.1:37081/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:17:3)
+      at openDirect (http://127.0.0.1:37081/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:122:19)
+      at async ensureSession (http://127.0.0.1:37081/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:16:13)
+      at async self.onmessage (http://127.0.0.1:37081/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:37:26)
+      at exchange (http://127.0.0.1:37081/factorio-ide/test/fixtures/engine-events/event-turns-host.mjs:33:31)
+      at async <anonymous>:316:30
+      at contextRun (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:197:13)
+      at async runTurnsBrowser (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:237:28)
+      at async runEventCase (file:///workspace/test/fixtures/engine-events/scenarios.mjs:55:3)
+      at async positiveCase (file:///workspace/test/integration/engine/event-turns.test.mjs:32:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/engine/event-turns.test.mjs:74:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    [cause]: page.evaluate: Error: Error: createCircuit unknown-id
+        at check (http://127.0.0.1:37081/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+        at value (http://127.0.0.1:37081/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:17:3)
+        at openDirect (http://127.0.0.1:37081/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:122:19)
+        at async ensureSession (http://127.0.0.1:37081/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:16:13)
+        at async self.onmessage (http://127.0.0.1:37081/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:37:26)
+        ... collapsed 5 duplicate lines matching above lines ...
+        at exchange (http://127.0.0.1:37081/factorio-ide/test/fixtures/engine-events/event-turns-host.mjs:33:31)
+        at async <anonymous>:316:30
+        at call (/workspace/test/fixtures/engine-events/turns-remote-client.mjs:12:31)
+        at Object.open (/workspace/test/fixtures/engine-events/turns-remote-client.mjs:21:28)
+        at /workspace/test/integration/engine/event-turns.test.mjs:33:18
+        at /workspace/test/fixtures/engine-events/scenarios.mjs:62:20
+        at async limit (/workspace/test/fixtures/workers/browser.mjs:52:12)
+        at async contextRun (/workspace/test/fixtures/engine-events/event-turns-browser.mjs:181:16)
+        at async runTurnsBrowser (/workspace/test/fixtures/engine-events/event-turns-browser.mjs:237:28)
+        at async runEventCase (/workspace/test/fixtures/engine-events/scenarios.mjs:55:3)
+        at async positiveCase (/workspace/test/integration/engine/event-turns.test.mjs:32:3)
+        at async TestContext.<anonymous> (/workspace/test/integration/engine/event-turns.test.mjs:74:3)
+  }
+
+test at test/integration/engine/event-turns.test.mjs:77:1
+✖ EV-09 (926.718459ms)
+  Error: SESSION_UNAVAILABLE:forbidden-operation
+      at contextRun (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:197:13)
+      at async runTurnsBrowser (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:237:28)
+      ... 2 lines matching cause stack trace ...
+      at async TestContext.<anonymous> (file:///workspace/test/integration/engine/event-turns.test.mjs:78:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    [cause]: Error: SESSION_UNAVAILABLE:forbidden-operation
+        at call (file:///workspace/test/fixtures/engine-events/turns-remote-client.mjs:15:45)
+        at async Object.open (file:///workspace/test/fixtures/engine-events/turns-remote-client.mjs:21:22)
+        at async file:///workspace/test/integration/engine/event-turns.test.mjs:33:5
+        at async file:///workspace/test/fixtures/engine-events/scenarios.mjs:62:14
+        at async limit (file:///workspace/test/fixtures/workers/browser.mjs:52:12)
+        at async contextRun (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:181:16)
+        at async runTurnsBrowser (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:237:28)
+        at async runEventCase (file:///workspace/test/fixtures/engine-events/scenarios.mjs:55:3)
+        at async positiveCase (file:///workspace/test/integration/engine/event-turns.test.mjs:32:3)
+        at async TestContext.<anonymous> (file:///workspace/test/integration/engine/event-turns.test.mjs:78:3) {
+      code: 'forbidden-operation'
+    }
+  }
+
+test at test/integration/engine/event-turns.test.mjs:82:1
+✖ EV-10 (829.960042ms)
+  Error: page.evaluate: Error: Error: createCircuit unknown-id
+      at check (http://127.0.0.1:45889/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+      at value (http://127.0.0.1:45889/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:17:3)
+      at openDirect (http://127.0.0.1:45889/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:122:19)
+      at async ensureSession (http://127.0.0.1:45889/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:16:13)
+      at async self.onmessage (http://127.0.0.1:45889/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:37:26)
+      at check (http://127.0.0.1:45889/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+      at value (http://127.0.0.1:45889/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:17:3)
+      at openDirect (http://127.0.0.1:45889/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:122:19)
+      at async ensureSession (http://127.0.0.1:45889/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:16:13)
+      at async self.onmessage (http://127.0.0.1:45889/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:37:26)
+      at exchange (http://127.0.0.1:45889/factorio-ide/test/fixtures/engine-events/event-turns-host.mjs:33:31)
+      at async <anonymous>:316:30
+      at contextRun (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:197:13)
+      at async runTurnsBrowser (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:237:28)
+      at async runEventCase (file:///workspace/test/fixtures/engine-events/scenarios.mjs:55:3)
+      at async positiveCase (file:///workspace/test/integration/engine/event-turns.test.mjs:32:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/engine/event-turns.test.mjs:83:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    [cause]: page.evaluate: Error: Error: createCircuit unknown-id
+        at check (http://127.0.0.1:45889/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+        at value (http://127.0.0.1:45889/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:17:3)
+        at openDirect (http://127.0.0.1:45889/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:122:19)
+        at async ensureSession (http://127.0.0.1:45889/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:16:13)
+        at async self.onmessage (http://127.0.0.1:45889/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:37:26)
+        ... collapsed 5 duplicate lines matching above lines ...
+        at exchange (http://127.0.0.1:45889/factorio-ide/test/fixtures/engine-events/event-turns-host.mjs:33:31)
+        at async <anonymous>:316:30
+        at call (/workspace/test/fixtures/engine-events/turns-remote-client.mjs:12:31)
+        at Object.open (/workspace/test/fixtures/engine-events/turns-remote-client.mjs:21:28)
+        at /workspace/test/integration/engine/event-turns.test.mjs:33:18
+        at /workspace/test/fixtures/engine-events/scenarios.mjs:62:20
+        at async limit (/workspace/test/fixtures/workers/browser.mjs:52:12)
+        at async contextRun (/workspace/test/fixtures/engine-events/event-turns-browser.mjs:181:16)
+        at async runTurnsBrowser (/workspace/test/fixtures/engine-events/event-turns-browser.mjs:237:28)
+        at async runEventCase (/workspace/test/fixtures/engine-events/scenarios.mjs:55:3)
+        at async positiveCase (/workspace/test/integration/engine/event-turns.test.mjs:32:3)
+        at async TestContext.<anonymous> (/workspace/test/integration/engine/event-turns.test.mjs:83:3)
+  }
+
+test at test/integration/engine/event-turns.test.mjs:86:1
+✖ EV-11 (941.04475ms)
+  Error: SESSION_UNAVAILABLE:forbidden-operation
+      at contextRun (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:197:13)
+      at async runTurnsBrowser (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:237:28)
+      ... 2 lines matching cause stack trace ...
+      at async TestContext.<anonymous> (file:///workspace/test/integration/engine/event-turns.test.mjs:87:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    [cause]: Error: SESSION_UNAVAILABLE:forbidden-operation
+        at call (file:///workspace/test/fixtures/engine-events/turns-remote-client.mjs:15:45)
+        at async Object.open (file:///workspace/test/fixtures/engine-events/turns-remote-client.mjs:21:22)
+        at async file:///workspace/test/integration/engine/event-turns.test.mjs:33:5
+        at async file:///workspace/test/fixtures/engine-events/scenarios.mjs:62:14
+        at async limit (file:///workspace/test/fixtures/workers/browser.mjs:52:12)
+        at async contextRun (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:181:16)
+        at async runTurnsBrowser (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:237:28)
+        at async runEventCase (file:///workspace/test/fixtures/engine-events/scenarios.mjs:55:3)
+        at async positiveCase (file:///workspace/test/integration/engine/event-turns.test.mjs:32:3)
+        at async TestContext.<anonymous> (file:///workspace/test/integration/engine/event-turns.test.mjs:87:3) {
+      code: 'forbidden-operation'
+    }
+  }
+
+test at test/integration/engine/event-turns.test.mjs:91:1
+✖ EV-12 (910.639584ms)
+  Error: SESSION_UNAVAILABLE:forbidden-operation
+      at contextRun (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:197:13)
+      at async runTurnsBrowser (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:237:28)
+      ... 2 lines matching cause stack trace ...
+      at async TestContext.<anonymous> (file:///workspace/test/integration/engine/event-turns.test.mjs:93:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    [cause]: Error: SESSION_UNAVAILABLE:forbidden-operation
+        at call (file:///workspace/test/fixtures/engine-events/turns-remote-client.mjs:15:45)
+        at async Object.open (file:///workspace/test/fixtures/engine-events/turns-remote-client.mjs:21:22)
+        at async file:///workspace/test/integration/engine/event-turns.test.mjs:33:5
+        at async file:///workspace/test/fixtures/engine-events/scenarios.mjs:62:14
+        at async limit (file:///workspace/test/fixtures/workers/browser.mjs:52:12)
+        at async contextRun (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:181:16)
+        at async runTurnsBrowser (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:237:28)
+        at async runEventCase (file:///workspace/test/fixtures/engine-events/scenarios.mjs:55:3)
+        at async positiveCase (file:///workspace/test/integration/engine/event-turns.test.mjs:32:3)
+        at async TestContext.<anonymous> (file:///workspace/test/integration/engine/event-turns.test.mjs:93:5) {
+      code: 'forbidden-operation'
+    }
+  }
+
+test at test/integration/engine/event-turns.test.mjs:101:1
+✖ EV-13 (670.028751ms)
+  Error: page.evaluate: Error: Error: маркер документа не найден: Clock {
+      at buildSingleEntryProgram (http://127.0.0.1:41545/factorio-ide/test/fixtures/engine-events/program-shared.mjs:16:11)
+      at buildEv13Program (http://127.0.0.1:41545/factorio-ide/test/fixtures/engine-events/turns-programs.mjs:380:10)
+      at programForScenario (http://127.0.0.1:41545/factorio-ide/test/fixtures/engine-events/turns-programs.mjs:520:14)
+      at definitionForScenario (http://127.0.0.1:41545/factorio-ide/test/fixtures/engine-events/turns-definitions.mjs:70:33)
+      at openDirect (http://127.0.0.1:41545/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:121:22)
+      at async ensureSession (http://127.0.0.1:41545/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:16:13)
+      at async self.onmessage (http://127.0.0.1:41545/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:37:26)
+      at buildSingleEntryProgram (http://127.0.0.1:41545/factorio-ide/test/fixtures/engine-events/program-shared.mjs:16:11)
+      at buildEv13Program (http://127.0.0.1:41545/factorio-ide/test/fixtures/engine-events/turns-programs.mjs:380:10)
+      at programForScenario (http://127.0.0.1:41545/factorio-ide/test/fixtures/engine-events/turns-programs.mjs:520:14)
+      at definitionForScenario (http://127.0.0.1:41545/factorio-ide/test/fixtures/engine-events/turns-definitions.mjs:70:33)
+      at openDirect (http://127.0.0.1:41545/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:121:22)
+      at async ensureSession (http://127.0.0.1:41545/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:16:13)
+      at async self.onmessage (http://127.0.0.1:41545/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:37:26)
+      at exchange (http://127.0.0.1:41545/factorio-ide/test/fixtures/engine-events/event-turns-host.mjs:33:31)
+      at async <anonymous>:316:30
+      at contextRun (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:197:13)
+      at runNextTicks (node:internal/process/task_queues:65:5)
+      at process.processImmediate (node:internal/timers:453:9)
+      at process.callbackTrampoline (node:internal/async_hooks:130:17)
+      at async runTurnsBrowser (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:237:28)
+      at async runEventCase (file:///workspace/test/fixtures/engine-events/scenarios.mjs:55:3)
+      at async positiveCase (file:///workspace/test/integration/engine/event-turns.test.mjs:32:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/engine/event-turns.test.mjs:102:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    [cause]: page.evaluate: Error: Error: маркер документа не найден: Clock {
+        at buildSingleEntryProgram (http://127.0.0.1:41545/factorio-ide/test/fixtures/engine-events/program-shared.mjs:16:11)
+        at buildEv13Program (http://127.0.0.1:41545/factorio-ide/test/fixtures/engine-events/turns-programs.mjs:380:10)
+        at programForScenario (http://127.0.0.1:41545/factorio-ide/test/fixtures/engine-events/turns-programs.mjs:520:14)
+        at definitionForScenario (http://127.0.0.1:41545/factorio-ide/test/fixtures/engine-events/turns-definitions.mjs:70:33)
+        at openDirect (http://127.0.0.1:41545/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:121:22)
+        at async ensureSession (http://127.0.0.1:41545/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:16:13)
+        at async self.onmessage (http://127.0.0.1:41545/factorio-ide/test/fixtures/engine-events/event-turns-client.mjs:37:26)
+        ... collapsed 7 duplicate lines matching above lines ...
+        at exchange (http://127.0.0.1:41545/factorio-ide/test/fixtures/engine-events/event-turns-host.mjs:33:31)
+        at async <anonymous>:316:30
+        at call (/workspace/test/fixtures/engine-events/turns-remote-client.mjs:12:31)
+        at Object.open (/workspace/test/fixtures/engine-events/turns-remote-client.mjs:21:28)
+        at /workspace/test/integration/engine/event-turns.test.mjs:33:18
+        at /workspace/test/fixtures/engine-events/scenarios.mjs:62:20
+        at async limit (/workspace/test/fixtures/workers/browser.mjs:52:12)
+        at async contextRun (/workspace/test/fixtures/engine-events/event-turns-browser.mjs:181:16)
+        at async runTurnsBrowser (/workspace/test/fixtures/engine-events/event-turns-browser.mjs:237:28)
+        at async runEventCase (/workspace/test/fixtures/engine-events/scenarios.mjs:55:3)
+        at async positiveCase (/workspace/test/integration/engine/event-turns.test.mjs:32:3)
+        at async TestContext.<anonymous> (/workspace/test/integration/engine/event-turns.test.mjs:102:3)
+  }
+
+test at test/integration/engine/event-turns.test.mjs:105:1
+✖ EV-14 (919.317584ms)
+  Error: SESSION_UNAVAILABLE:forbidden-operation
+      at contextRun (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:197:13)
+      at async runTurnsBrowser (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:237:28)
+      ... 2 lines matching cause stack trace ...
+      at async TestContext.<anonymous> (file:///workspace/test/integration/engine/event-turns.test.mjs:106:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    [cause]: Error: SESSION_UNAVAILABLE:forbidden-operation
+        at call (file:///workspace/test/fixtures/engine-events/turns-remote-client.mjs:15:45)
+        at async Object.open (file:///workspace/test/fixtures/engine-events/turns-remote-client.mjs:21:22)
+        at async file:///workspace/test/integration/engine/event-turns.test.mjs:33:5
+        at async file:///workspace/test/fixtures/engine-events/scenarios.mjs:62:14
+        at async limit (file:///workspace/test/fixtures/workers/browser.mjs:52:12)
+        at async contextRun (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:181:16)
+        at async runTurnsBrowser (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:237:28)
+        at async runEventCase (file:///workspace/test/fixtures/engine-events/scenarios.mjs:55:3)
+        at async positiveCase (file:///workspace/test/integration/engine/event-turns.test.mjs:32:3)
+        at async TestContext.<anonymous> (file:///workspace/test/integration/engine/event-turns.test.mjs:106:3) {
+      code: 'forbidden-operation'
+    }
+  }

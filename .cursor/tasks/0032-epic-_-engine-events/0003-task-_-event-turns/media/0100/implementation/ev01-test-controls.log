@@ -1,0 +1,24 @@
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✖ EV-00 (67.54675ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 139.209291
+
+✖ failing tests:
+
+test at test/integration/engine/event-turns.test.mjs:19:1
+✖ EV-00 (67.54675ms)
+  Error: TURNS_STAND_BROKEN:allowlist — app нет /ew-control.mjs; test/fixtures/workers/browser.mjs -> /dev/browser-test-profile.mjs (app); test/fixtures/workers/browser.mjs -> /dev/server.mjs (app)
+      at assertTurnsAllowlistClosure (file:///workspace/test/fixtures/engine-events/turns-allowlist.mjs:111:29)
+      at runEventCase (file:///workspace/test/fixtures/engine-events/scenarios.mjs:44:3)
+      at TestContext.<anonymous> (file:///workspace/test/integration/engine/event-turns.test.mjs:25:13)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.start (node:internal/test_runner/test:944:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+упало тест-кейсов: 1

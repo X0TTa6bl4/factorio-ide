@@ -1,0 +1,469 @@
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✔ EV-00 (2777.948251ms)
+ℹ EV-00 direct atomic default ok [1,10,20,5]
+ℹ EV-00 direct cooperative default ok [1,10,20,5]
+ℹ EV-00 worker atomic default ok [1,10,20,5]
+ℹ EV-00 worker cooperative default ok [1,10,20,5]
+ℹ EW-01 station atomic observed production ok, Worker 2 {"testId":"EW-01","kind":"station","runId":"c2f755f2-75a9-4a1f-88ad-98d262b1c878","attempt":"336b6655-b2b5-44d3-82b7-3d220f44f88b","phases":[{"output":"ok","calls":["init_sender","init_receiver"],"work":{"paid":{},"budget":[null,null]}},{"output":"ok","calls":["main_sender","main_receiver"],"work":{"paid":{},"budget":[null,null]}}],"pageUrl":"http://127.0.0.1:36371/factorio-ide/test/fixtures/engine-events/event-runtime-app.html","appOrigin":"http://127.0.0.1:36371","isolated":true}
+ℹ EW-01 syntax atomic observed production ok, Worker 2 {"testId":"EW-01","kind":"syntax","runId":"41dc3ea5-011c-47dd-94e4-7a332144a858","attempt":"a6e8aea5-beca-4699-8403-53b2a9ac1057","phases":[{"output":"ok","calls":["init_syntax"],"work":{"paid":{},"budget":[null]}},{"output":"ok","calls":["main_syntax"],"work":{"paid":{},"budget":[null]}}],"pageUrl":"http://127.0.0.1:33307/factorio-ide/test/fixtures/engine-events/event-runtime-app.html","appOrigin":"http://127.0.0.1:33307","isolated":true}
+ℹ EW-01 station cooperative observed production ok, Worker 2 {"testId":"EW-01","kind":"station","runId":"ed3ac233-7096-4121-bc9b-ab008645a943","attempt":"a6509450-9a9d-4850-9404-ea379a3e6dec","phases":[{"output":"ok","calls":["init_sender","init_receiver"],"work":{"paid":{},"budget":[null,null]}},{"output":"ok","calls":["main_sender","main_receiver"],"work":{"paid":{},"budget":[null,null]}}],"pageUrl":"http://127.0.0.1:34497/factorio-ide/test/fixtures/engine-events/event-runtime-app.html","appOrigin":"http://127.0.0.1:34497","isolated":false}
+ℹ EW-01 syntax cooperative observed production ok, Worker 2 {"testId":"EW-01","kind":"syntax","runId":"b7774b4c-66e0-4b1c-9a61-992b4b3bdded","attempt":"6b822d83-620d-43e2-9f84-8b3e7754be31","phases":[{"output":"ok","calls":["init_syntax"],"work":{"paid":{},"budget":[null]}},{"output":"ok","calls":["main_syntax"],"work":{"paid":{},"budget":[null]}}],"pageUrl":"http://127.0.0.1:35829/factorio-ide/test/fixtures/engine-events/event-runtime-app.html","appOrigin":"http://127.0.0.1:35829","isolated":false}
+✖ EV-01 (1018.848126ms)
+ℹ EV-01 direct atomic default FAIL #1
+ℹ EV-01 direct cooperative default FAIL #1
+ℹ EV-01 worker atomic default FAIL #2
+ℹ EV-01 worker cooperative default FAIL #2
+ℹ #1 page.evaluate: Error: Error: PRODUCT_RED: direct createSimulation /executor unsupported-case
+at openDirect (http://127.0.0.1:<порт>/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:194:15)
+ℹ #2 page.evaluate: Error: Error: PRODUCT_RED: SimulationWorker createSimulation not-ready после load и acceptAnalysis
+at openWorker (http://127.0.0.1:<порт>/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:308:13)
+✖ EV-02 (2973.545502ms)
+ℹ EV-02 direct atomic default FAIL #1
+ℹ EV-02 direct atomic abstract FAIL #1
+ℹ EV-02 direct atomic super-plus FAIL #1
+ℹ EV-02 direct cooperative default FAIL #1
+ℹ EV-02 direct cooperative abstract FAIL #1
+ℹ EV-02 direct cooperative super-plus FAIL #1
+ℹ EV-02 worker atomic default FAIL #2
+ℹ EV-02 worker atomic abstract FAIL #2
+ℹ EV-02 worker atomic super-plus FAIL #2
+ℹ EV-02 worker cooperative default FAIL #2
+ℹ EV-02 worker cooperative abstract FAIL #2
+ℹ EV-02 worker cooperative super-plus FAIL #2
+ℹ #1 page.evaluate: Error: Error: PRODUCT_RED: direct createSimulation /executor unsupported-case
+at openDirect (http://127.0.0.1:<порт>/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:194:15)
+ℹ #2 page.evaluate: Error: Error: PRODUCT_RED: SimulationWorker createSimulation not-ready после load и acceptAnalysis
+at openWorker (http://127.0.0.1:<порт>/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:308:13)
+✖ EV-03 (2985.895502ms)
+ℹ EV-03 direct atomic default FAIL #1
+ℹ EV-03 direct atomic reverse FAIL #1
+ℹ EV-03 direct atomic forbidden-peer-write FAIL #1
+ℹ EV-03 direct cooperative default FAIL #1
+ℹ EV-03 direct cooperative reverse FAIL #1
+ℹ EV-03 direct cooperative forbidden-peer-write FAIL #1
+ℹ EV-03 worker atomic default FAIL #2
+ℹ EV-03 worker atomic reverse FAIL #2
+ℹ EV-03 worker atomic forbidden-peer-write FAIL #2
+ℹ EV-03 worker cooperative default FAIL #2
+ℹ EV-03 worker cooperative reverse FAIL #2
+ℹ EV-03 worker cooperative forbidden-peer-write FAIL #2
+ℹ #1 page.evaluate: Error: Error: PRODUCT_RED: direct createSimulation /executor unsupported-case
+at openDirect (http://127.0.0.1:<порт>/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:194:15)
+ℹ #2 page.evaluate: Error: Error: PRODUCT_RED: SimulationWorker createSimulation not-ready после load и acceptAnalysis
+at openWorker (http://127.0.0.1:<порт>/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:308:13)
+✖ EV-04 (1030.220625ms)
+ℹ EV-04 direct atomic default FAIL #1
+ℹ EV-04 direct cooperative default FAIL #1
+ℹ EV-04 worker atomic default FAIL #2
+ℹ EV-04 worker cooperative default FAIL #2
+ℹ #1 page.evaluate: Error: Error: PRODUCT_RED: direct createSimulation /executor unsupported-case
+at openDirect (http://127.0.0.1:<порт>/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:194:15)
+ℹ #2 page.evaluate: Error: Error: PRODUCT_RED: SimulationWorker createSimulation not-ready после load и acceptAnalysis
+at openWorker (http://127.0.0.1:<порт>/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:308:13)
+✖ EV-05 (1012.003959ms)
+ℹ EV-05 direct atomic default FAIL #1
+ℹ EV-05 direct cooperative default FAIL #1
+ℹ EV-05 worker atomic default FAIL #2
+ℹ EV-05 worker cooperative default FAIL #2
+ℹ #1 page.evaluate: Error: Error: PRODUCT_RED: direct createSimulation /executor unsupported-case
+at openDirect (http://127.0.0.1:<порт>/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:194:15)
+ℹ #2 page.evaluate: Error: Error: PRODUCT_RED: SimulationWorker createSimulation not-ready после load и acceptAnalysis
+at openWorker (http://127.0.0.1:<порт>/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:308:13)
+✖ EV-06 (1936.142709ms)
+ℹ EV-06 direct atomic default FAIL #1
+ℹ EV-06 direct atomic clear-signal FAIL #1
+ℹ EV-06 direct cooperative default FAIL #1
+ℹ EV-06 direct cooperative clear-signal FAIL #1
+ℹ EV-06 worker atomic default FAIL #2
+ℹ EV-06 worker atomic clear-signal FAIL #2
+ℹ EV-06 worker cooperative default FAIL #2
+ℹ EV-06 worker cooperative clear-signal FAIL #2
+ℹ #1 page.evaluate: Error: Error: PRODUCT_RED: direct createSimulation /executor unsupported-case
+at openDirect (http://127.0.0.1:<порт>/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:194:15)
+ℹ #2 page.evaluate: Error: Error: PRODUCT_RED: SimulationWorker createSimulation not-ready после load и acceptAnalysis
+at openWorker (http://127.0.0.1:<порт>/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:308:13)
+✖ EV-07 (1011.186209ms)
+ℹ EV-07 direct atomic default FAIL #1
+ℹ EV-07 direct cooperative default FAIL #1
+ℹ EV-07 worker atomic default FAIL #2
+ℹ EV-07 worker cooperative default FAIL #2
+ℹ #1 page.evaluate: Error: Error: PRODUCT_RED: direct createSimulation /executor unsupported-case
+at openDirect (http://127.0.0.1:<порт>/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:194:15)
+ℹ #2 page.evaluate: Error: Error: PRODUCT_RED: SimulationWorker createSimulation not-ready после load и acceptAnalysis
+at openWorker (http://127.0.0.1:<порт>/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:308:13)
+✖ EV-08 (985.497375ms)
+ℹ EV-08 direct atomic default FAIL #1
+ℹ EV-08 direct cooperative default FAIL #1
+ℹ EV-08 worker atomic default FAIL #2
+ℹ EV-08 worker cooperative default FAIL #2
+ℹ #1 page.evaluate: Error: Error: PRODUCT_RED: direct createSimulation /executor unsupported-case
+at openDirect (http://127.0.0.1:<порт>/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:194:15)
+ℹ #2 page.evaluate: Error: Error: PRODUCT_RED: SimulationWorker createSimulation not-ready после load и acceptAnalysis
+at openWorker (http://127.0.0.1:<порт>/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:308:13)
+✖ EV-09 (1910.801585ms)
+ℹ EV-09 direct atomic default FAIL #1
+ℹ EV-09 direct atomic forbidden-address FAIL #1
+ℹ EV-09 direct cooperative default FAIL #1
+ℹ EV-09 direct cooperative forbidden-address FAIL #1
+ℹ EV-09 worker atomic default FAIL #2
+ℹ EV-09 worker atomic forbidden-address FAIL #2
+ℹ EV-09 worker cooperative default FAIL #2
+ℹ EV-09 worker cooperative forbidden-address FAIL #2
+ℹ #1 page.evaluate: Error: Error: PRODUCT_RED: direct createSimulation /executor unsupported-case
+at openDirect (http://127.0.0.1:<порт>/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:194:15)
+ℹ #2 page.evaluate: Error: Error: PRODUCT_RED: SimulationWorker createSimulation not-ready после load и acceptAnalysis
+at openWorker (http://127.0.0.1:<порт>/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:308:13)
+✖ EV-10 (974.612417ms)
+ℹ EV-10 direct atomic default FAIL #1
+ℹ EV-10 direct cooperative default FAIL #1
+ℹ EV-10 worker atomic default FAIL #2
+ℹ EV-10 worker cooperative default FAIL #2
+ℹ #1 page.evaluate: Error: Error: PRODUCT_RED: direct createSimulation /executor unsupported-case
+at openDirect (http://127.0.0.1:<порт>/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:194:15)
+ℹ #2 page.evaluate: Error: Error: PRODUCT_RED: SimulationWorker createSimulation not-ready после load и acceptAnalysis
+at openWorker (http://127.0.0.1:<порт>/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:308:13)
+✖ EV-11 (1931.8155ms)
+ℹ EV-11 direct atomic default FAIL #1
+ℹ EV-11 direct atomic mutate-read FAIL #1
+ℹ EV-11 direct cooperative default FAIL #1
+ℹ EV-11 direct cooperative mutate-read FAIL #1
+ℹ EV-11 worker atomic default FAIL #2
+ℹ EV-11 worker atomic mutate-read FAIL #2
+ℹ EV-11 worker cooperative default FAIL #2
+ℹ EV-11 worker cooperative mutate-read FAIL #2
+ℹ #1 page.evaluate: Error: Error: PRODUCT_RED: direct createSimulation /executor unsupported-case
+at openDirect (http://127.0.0.1:<порт>/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:194:15)
+ℹ #2 page.evaluate: Error: Error: PRODUCT_RED: SimulationWorker createSimulation not-ready после load и acceptAnalysis
+at openWorker (http://127.0.0.1:<порт>/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:308:13)
+✖ EV-12 (16521.110467ms)
+ℹ EV-12 direct atomic i32-min FAIL #1
+ℹ EV-12 direct atomic i32-max FAIL #1
+ℹ EV-12 direct atomic pulse-i32-min FAIL #1
+ℹ EV-12 direct atomic pulse-i32-max FAIL #1
+ℹ EV-12 direct atomic over-max FAIL #1
+ℹ EV-12 direct atomic under-min FAIL #1
+ℹ EV-12 direct atomic float FAIL #1
+ℹ EV-12 direct atomic string FAIL #1
+ℹ EV-12 direct atomic pulse-over-max FAIL #1
+ℹ EV-12 direct atomic pulse-under-min FAIL #1
+ℹ EV-12 direct atomic pulse-float FAIL #1
+ℹ EV-12 direct atomic pulse-string FAIL #1
+ℹ EV-12 direct atomic pulse-dur-0 FAIL #1
+ℹ EV-12 direct atomic pulse-dur-neg FAIL #1
+ℹ EV-12 direct atomic pulse-dur-float FAIL #1
+ℹ EV-12 direct atomic pulse-max-safe FAIL #1
+ℹ EV-12 direct atomic pulse-over-safe FAIL #1
+ℹ EV-12 direct atomic pulse-two-steps FAIL #1
+ℹ EV-12 direct cooperative i32-min FAIL #1
+ℹ EV-12 direct cooperative i32-max FAIL #1
+ℹ EV-12 direct cooperative pulse-i32-min FAIL #1
+ℹ EV-12 direct cooperative pulse-i32-max FAIL #1
+ℹ EV-12 direct cooperative over-max FAIL #1
+ℹ EV-12 direct cooperative under-min FAIL #1
+ℹ EV-12 direct cooperative float FAIL #1
+ℹ EV-12 direct cooperative string FAIL #1
+ℹ EV-12 direct cooperative pulse-over-max FAIL #1
+ℹ EV-12 direct cooperative pulse-under-min FAIL #1
+ℹ EV-12 direct cooperative pulse-float FAIL #1
+ℹ EV-12 direct cooperative pulse-string FAIL #1
+ℹ EV-12 direct cooperative pulse-dur-0 FAIL #1
+ℹ EV-12 direct cooperative pulse-dur-neg FAIL #1
+ℹ EV-12 direct cooperative pulse-dur-float FAIL #1
+ℹ EV-12 direct cooperative pulse-max-safe FAIL #1
+ℹ EV-12 direct cooperative pulse-over-safe FAIL #1
+ℹ EV-12 direct cooperative pulse-two-steps FAIL #1
+ℹ EV-12 worker atomic i32-min FAIL #2
+ℹ EV-12 worker atomic i32-max FAIL #2
+ℹ EV-12 worker atomic pulse-i32-min FAIL #2
+ℹ EV-12 worker atomic pulse-i32-max FAIL #2
+ℹ EV-12 worker atomic over-max FAIL #2
+ℹ EV-12 worker atomic under-min FAIL #2
+ℹ EV-12 worker atomic float FAIL #2
+ℹ EV-12 worker atomic string FAIL #2
+ℹ EV-12 worker atomic pulse-over-max FAIL #2
+ℹ EV-12 worker atomic pulse-under-min FAIL #2
+ℹ EV-12 worker atomic pulse-float FAIL #2
+ℹ EV-12 worker atomic pulse-string FAIL #2
+ℹ EV-12 worker atomic pulse-dur-0 FAIL #2
+ℹ EV-12 worker atomic pulse-dur-neg FAIL #2
+ℹ EV-12 worker atomic pulse-dur-float FAIL #2
+ℹ EV-12 worker atomic pulse-max-safe FAIL #2
+ℹ EV-12 worker atomic pulse-over-safe FAIL #2
+ℹ EV-12 worker atomic pulse-two-steps FAIL #2
+ℹ EV-12 worker cooperative i32-min FAIL #2
+ℹ EV-12 worker cooperative i32-max FAIL #2
+ℹ EV-12 worker cooperative pulse-i32-min FAIL #2
+ℹ EV-12 worker cooperative pulse-i32-max FAIL #2
+ℹ EV-12 worker cooperative over-max FAIL #2
+ℹ EV-12 worker cooperative under-min FAIL #2
+ℹ EV-12 worker cooperative float FAIL #2
+ℹ EV-12 worker cooperative string FAIL #2
+ℹ EV-12 worker cooperative pulse-over-max FAIL #2
+ℹ EV-12 worker cooperative pulse-under-min FAIL #2
+ℹ EV-12 worker cooperative pulse-float FAIL #2
+ℹ EV-12 worker cooperative pulse-string FAIL #2
+ℹ EV-12 worker cooperative pulse-dur-0 FAIL #2
+ℹ EV-12 worker cooperative pulse-dur-neg FAIL #2
+ℹ EV-12 worker cooperative pulse-dur-float FAIL #2
+ℹ EV-12 worker cooperative pulse-max-safe FAIL #2
+ℹ EV-12 worker cooperative pulse-over-safe FAIL #2
+ℹ EV-12 worker cooperative pulse-two-steps FAIL #2
+ℹ #1 page.evaluate: Error: Error: PRODUCT_RED: direct createSimulation /executor unsupported-case
+at openDirect (http://127.0.0.1:<порт>/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:194:15)
+ℹ #2 page.evaluate: Error: Error: PRODUCT_RED: SimulationWorker createSimulation not-ready после load и acceptAnalysis
+at openWorker (http://127.0.0.1:<порт>/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:308:13)
+✖ EV-13 (1023.138876ms)
+ℹ EV-13 direct atomic default FAIL #1
+ℹ EV-13 direct cooperative default FAIL #1
+ℹ EV-13 worker atomic default FAIL #2
+ℹ EV-13 worker cooperative default FAIL #2
+ℹ #1 page.evaluate: Error: Error: PRODUCT_RED: direct createSimulation /executor unsupported-case
+at openDirect (http://127.0.0.1:<порт>/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:194:15)
+ℹ #2 page.evaluate: Error: Error: PRODUCT_RED: SimulationWorker createSimulation not-ready после load и acceptAnalysis
+at openWorker (http://127.0.0.1:<порт>/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:308:13)
+✖ EV-14 (5563.660752ms)
+ℹ EV-14 direct atomic default ok
+ℹ EV-14 direct atomic swapped ok
+ℹ EV-14 direct cooperative default ok
+ℹ EV-14 direct cooperative swapped ok
+ℹ EV-14 direct atomic default FAIL #1
+ℹ EV-14 direct atomic invalid-min-max-swap FAIL #1
+ℹ EV-14 direct atomic invalid-min-under FAIL #1
+ℹ EV-14 direct atomic invalid-max-over FAIL #1
+ℹ EV-14 direct atomic invalid-random-float-arg FAIL #1
+ℹ EV-14 direct cooperative default FAIL #1
+ℹ EV-14 direct cooperative invalid-min-max-swap FAIL #1
+ℹ EV-14 direct cooperative invalid-min-under FAIL #1
+ℹ EV-14 direct cooperative invalid-max-over FAIL #1
+ℹ EV-14 direct cooperative invalid-random-float-arg FAIL #1
+ℹ EV-14 worker atomic default FAIL #2
+ℹ EV-14 worker atomic invalid-min-max-swap FAIL #2
+ℹ EV-14 worker atomic invalid-min-under FAIL #2
+ℹ EV-14 worker atomic invalid-max-over FAIL #2
+ℹ EV-14 worker atomic invalid-random-float-arg FAIL #2
+ℹ EV-14 worker cooperative default FAIL #2
+ℹ EV-14 worker cooperative invalid-min-max-swap FAIL #2
+ℹ EV-14 worker cooperative invalid-min-under FAIL #2
+ℹ EV-14 worker cooperative invalid-max-over FAIL #2
+ℹ EV-14 worker cooperative invalid-random-float-arg FAIL #2
+ℹ #1 page.evaluate: Error: Error: PRODUCT_RED: direct createSimulation /executor unsupported-case
+at openDirect (http://127.0.0.1:<порт>/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:194:15)
+ℹ #2 page.evaluate: Error: Error: PRODUCT_RED: SimulationWorker createSimulation not-ready после load и acceptAnalysis
+at openWorker (http://127.0.0.1:<порт>/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:308:13)
+упало тест-кейсов: 14
+ℹ tests 15
+ℹ suites 0
+ℹ pass 1
+ℹ fail 14
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 43735.631062
+
+✖ failing tests:
+
+test at test/integration/engine/event-turns.test.mjs:42:1
+✖ EV-01 (1018.848126ms)
+  Error: EV-01: 4 отказов
+  #1 page.evaluate: Error: Error: PRODUCT_RED: direct createSimulation /executor unsupported-case
+  at openDirect (http://127.0.0.1:<порт>/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:194:15)
+  #2 page.evaluate: Error: Error: PRODUCT_RED: SimulationWorker createSimulation not-ready после load и acceptAnalysis
+  at openWorker (http://127.0.0.1:<порт>/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:308:13)
+      at runTurnsBrowser (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:404:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+      at async runEventCase (file:///workspace/test/fixtures/engine-events/scenarios.mjs:56:3)
+      at async positiveCase (file:///workspace/test/integration/engine/event-turns.test.mjs:35:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/engine/event-turns.test.mjs:43:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/engine/event-turns.test.mjs:46:1
+✖ EV-02 (2973.545502ms)
+  Error: EV-02: 12 отказов
+  #1 page.evaluate: Error: Error: PRODUCT_RED: direct createSimulation /executor unsupported-case
+  at openDirect (http://127.0.0.1:<порт>/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:194:15)
+  #2 page.evaluate: Error: Error: PRODUCT_RED: SimulationWorker createSimulation not-ready после load и acceptAnalysis
+  at openWorker (http://127.0.0.1:<порт>/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:308:13)
+      at runTurnsBrowser (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:404:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+      at async runEventCase (file:///workspace/test/fixtures/engine-events/scenarios.mjs:56:3)
+      at async positiveCase (file:///workspace/test/integration/engine/event-turns.test.mjs:35:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/engine/event-turns.test.mjs:47:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/engine/event-turns.test.mjs:50:1
+✖ EV-03 (2985.895502ms)
+  Error: EV-03: 12 отказов
+  #1 page.evaluate: Error: Error: PRODUCT_RED: direct createSimulation /executor unsupported-case
+  at openDirect (http://127.0.0.1:<порт>/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:194:15)
+  #2 page.evaluate: Error: Error: PRODUCT_RED: SimulationWorker createSimulation not-ready после load и acceptAnalysis
+  at openWorker (http://127.0.0.1:<порт>/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:308:13)
+      at runTurnsBrowser (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:404:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+      at async runEventCase (file:///workspace/test/fixtures/engine-events/scenarios.mjs:56:3)
+      at async positiveCase (file:///workspace/test/integration/engine/event-turns.test.mjs:35:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/engine/event-turns.test.mjs:51:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/engine/event-turns.test.mjs:54:1
+✖ EV-04 (1030.220625ms)
+  Error: EV-04: 4 отказов
+  #1 page.evaluate: Error: Error: PRODUCT_RED: direct createSimulation /executor unsupported-case
+  at openDirect (http://127.0.0.1:<порт>/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:194:15)
+  #2 page.evaluate: Error: Error: PRODUCT_RED: SimulationWorker createSimulation not-ready после load и acceptAnalysis
+  at openWorker (http://127.0.0.1:<порт>/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:308:13)
+      at runTurnsBrowser (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:404:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+      at async runEventCase (file:///workspace/test/fixtures/engine-events/scenarios.mjs:56:3)
+      at async positiveCase (file:///workspace/test/integration/engine/event-turns.test.mjs:35:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/engine/event-turns.test.mjs:55:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/engine/event-turns.test.mjs:58:1
+✖ EV-05 (1012.003959ms)
+  Error: EV-05: 4 отказов
+  #1 page.evaluate: Error: Error: PRODUCT_RED: direct createSimulation /executor unsupported-case
+  at openDirect (http://127.0.0.1:<порт>/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:194:15)
+  #2 page.evaluate: Error: Error: PRODUCT_RED: SimulationWorker createSimulation not-ready после load и acceptAnalysis
+  at openWorker (http://127.0.0.1:<порт>/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:308:13)
+      at runTurnsBrowser (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:404:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+      at async runEventCase (file:///workspace/test/fixtures/engine-events/scenarios.mjs:56:3)
+      at async positiveCase (file:///workspace/test/integration/engine/event-turns.test.mjs:35:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/engine/event-turns.test.mjs:59:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/engine/event-turns.test.mjs:62:1
+✖ EV-06 (1936.142709ms)
+  Error: EV-06: 8 отказов
+  #1 page.evaluate: Error: Error: PRODUCT_RED: direct createSimulation /executor unsupported-case
+  at openDirect (http://127.0.0.1:<порт>/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:194:15)
+  #2 page.evaluate: Error: Error: PRODUCT_RED: SimulationWorker createSimulation not-ready после load и acceptAnalysis
+  at openWorker (http://127.0.0.1:<порт>/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:308:13)
+      at runTurnsBrowser (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:404:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+      at async runEventCase (file:///workspace/test/fixtures/engine-events/scenarios.mjs:56:3)
+      at async positiveCase (file:///workspace/test/integration/engine/event-turns.test.mjs:35:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/engine/event-turns.test.mjs:63:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/engine/event-turns.test.mjs:66:1
+✖ EV-07 (1011.186209ms)
+  Error: EV-07: 4 отказов
+  #1 page.evaluate: Error: Error: PRODUCT_RED: direct createSimulation /executor unsupported-case
+  at openDirect (http://127.0.0.1:<порт>/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:194:15)
+  #2 page.evaluate: Error: Error: PRODUCT_RED: SimulationWorker createSimulation not-ready после load и acceptAnalysis
+  at openWorker (http://127.0.0.1:<порт>/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:308:13)
+      at runTurnsBrowser (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:404:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+      at async runEventCase (file:///workspace/test/fixtures/engine-events/scenarios.mjs:56:3)
+      at async positiveCase (file:///workspace/test/integration/engine/event-turns.test.mjs:35:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/engine/event-turns.test.mjs:67:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/engine/event-turns.test.mjs:70:1
+✖ EV-08 (985.497375ms)
+  Error: EV-08: 4 отказов
+  #1 page.evaluate: Error: Error: PRODUCT_RED: direct createSimulation /executor unsupported-case
+  at openDirect (http://127.0.0.1:<порт>/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:194:15)
+  #2 page.evaluate: Error: Error: PRODUCT_RED: SimulationWorker createSimulation not-ready после load и acceptAnalysis
+  at openWorker (http://127.0.0.1:<порт>/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:308:13)
+      at runTurnsBrowser (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:404:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+      at async runEventCase (file:///workspace/test/fixtures/engine-events/scenarios.mjs:56:3)
+      at async positiveCase (file:///workspace/test/integration/engine/event-turns.test.mjs:35:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/engine/event-turns.test.mjs:71:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/engine/event-turns.test.mjs:74:1
+✖ EV-09 (1910.801585ms)
+  Error: EV-09: 8 отказов
+  #1 page.evaluate: Error: Error: PRODUCT_RED: direct createSimulation /executor unsupported-case
+  at openDirect (http://127.0.0.1:<порт>/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:194:15)
+  #2 page.evaluate: Error: Error: PRODUCT_RED: SimulationWorker createSimulation not-ready после load и acceptAnalysis
+  at openWorker (http://127.0.0.1:<порт>/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:308:13)
+      at runTurnsBrowser (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:404:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+      at async runEventCase (file:///workspace/test/fixtures/engine-events/scenarios.mjs:56:3)
+      at async positiveCase (file:///workspace/test/integration/engine/event-turns.test.mjs:35:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/engine/event-turns.test.mjs:75:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/engine/event-turns.test.mjs:78:1
+✖ EV-10 (974.612417ms)
+  Error: EV-10: 4 отказов
+  #1 page.evaluate: Error: Error: PRODUCT_RED: direct createSimulation /executor unsupported-case
+  at openDirect (http://127.0.0.1:<порт>/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:194:15)
+  #2 page.evaluate: Error: Error: PRODUCT_RED: SimulationWorker createSimulation not-ready после load и acceptAnalysis
+  at openWorker (http://127.0.0.1:<порт>/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:308:13)
+      at runTurnsBrowser (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:404:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+      at async runEventCase (file:///workspace/test/fixtures/engine-events/scenarios.mjs:56:3)
+      at async positiveCase (file:///workspace/test/integration/engine/event-turns.test.mjs:35:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/engine/event-turns.test.mjs:79:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/engine/event-turns.test.mjs:82:1
+✖ EV-11 (1931.8155ms)
+  Error: EV-11: 8 отказов
+  #1 page.evaluate: Error: Error: PRODUCT_RED: direct createSimulation /executor unsupported-case
+  at openDirect (http://127.0.0.1:<порт>/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:194:15)
+  #2 page.evaluate: Error: Error: PRODUCT_RED: SimulationWorker createSimulation not-ready после load и acceptAnalysis
+  at openWorker (http://127.0.0.1:<порт>/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:308:13)
+      at runTurnsBrowser (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:404:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+      at async runEventCase (file:///workspace/test/fixtures/engine-events/scenarios.mjs:56:3)
+      at async positiveCase (file:///workspace/test/integration/engine/event-turns.test.mjs:35:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/engine/event-turns.test.mjs:83:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/engine/event-turns.test.mjs:86:1
+✖ EV-12 (16521.110467ms)
+  Error: EV-12: 72 отказов
+  #1 page.evaluate: Error: Error: PRODUCT_RED: direct createSimulation /executor unsupported-case
+  at openDirect (http://127.0.0.1:<порт>/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:194:15)
+  #2 page.evaluate: Error: Error: PRODUCT_RED: SimulationWorker createSimulation not-ready после load и acceptAnalysis
+  at openWorker (http://127.0.0.1:<порт>/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:308:13)
+      at runTurnsBrowser (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:404:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+      at async runEventCase (file:///workspace/test/fixtures/engine-events/scenarios.mjs:56:3)
+      at async positiveCase (file:///workspace/test/integration/engine/event-turns.test.mjs:35:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/engine/event-turns.test.mjs:87:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/engine/event-turns.test.mjs:90:1
+✖ EV-13 (1023.138876ms)
+  Error: EV-13: 4 отказов
+  #1 page.evaluate: Error: Error: PRODUCT_RED: direct createSimulation /executor unsupported-case
+  at openDirect (http://127.0.0.1:<порт>/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:194:15)
+  #2 page.evaluate: Error: Error: PRODUCT_RED: SimulationWorker createSimulation not-ready после load и acceptAnalysis
+  at openWorker (http://127.0.0.1:<порт>/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:308:13)
+      at runTurnsBrowser (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:404:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+      at async runEventCase (file:///workspace/test/fixtures/engine-events/scenarios.mjs:56:3)
+      at async positiveCase (file:///workspace/test/integration/engine/event-turns.test.mjs:35:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/engine/event-turns.test.mjs:91:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/engine/event-turns.test.mjs:116:1
+✖ EV-14 (5563.660752ms)
+  Error: EV-14: 20 отказов
+  #1 page.evaluate: Error: Error: PRODUCT_RED: direct createSimulation /executor unsupported-case
+  at openDirect (http://127.0.0.1:<порт>/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:194:15)
+  #2 page.evaluate: Error: Error: PRODUCT_RED: SimulationWorker createSimulation not-ready после load и acceptAnalysis
+  at openWorker (http://127.0.0.1:<порт>/factorio-ide/test/fixtures/engine-events/event-turns-session.mjs:308:13)
+      at TestContext.<anonymous> (file:///workspace/test/integration/engine/event-turns.test.mjs:129:30)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)

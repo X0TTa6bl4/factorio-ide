@@ -352,8 +352,15 @@ function buildPlan(definition, facts) {
     for (const readers of dependencies.get(network.id).values()) Object.freeze(readers);
   }
 
+  if (hasEvent) {
+    const ordered = [...eventIds];
+    if (definition.program.entries.some(({ deviceId }, i) => deviceId !== ordered[i]) ||
+        ordered.length !== definition.program.entries.length) reject("/program/entries");
+  }
+
   return Object.freeze({
     schemeId: definition.schemeId, facts, world, hasEvent,
+    program: hasEvent ? frozenCopy(definition.program) : null,
     networks, devices, connections, dependencies, operations: Object.freeze(operations),
     networkList: Object.freeze([...networks.values()]),
     deviceList: Object.freeze([...devices.values()]),
@@ -406,7 +413,7 @@ export function getCircuitData(circuit) {
   return circuitData.get(circuit);
 }
 
-function checkSimulationOptions(options) {
+function checkSimulationOptions(options, hasEvent) {
   fields(options, "", [], ["historyLimit", "executor"]);
   if (Object.hasOwn(options, "historyLimit") && (!isNat(options.historyLimit) || options.historyLimit === 0)) {
     reject("/historyLimit");
@@ -422,9 +429,10 @@ function checkSimulationOptions(options) {
       }
       if (typeof method?.value !== "function") reject("/executor/" + name);
     }
-    reject("/executor", "unsupported-case");
+    if (!hasEvent) reject("/executor", "unsupported-case");
+    return port;
   }
-  if (Object.hasOwn(options, "historyLimit")) reject("/historyLimit", "unsupported-case");
+  if (Object.hasOwn(options, "historyLimit") && !hasEvent) reject("/historyLimit", "unsupported-case");
   return null;
 }
 
@@ -440,14 +448,15 @@ export function prepareCircuit(definition, facts, startSimulation) {
     };
     if (startSimulation) {
       circuit.createSimulation = async (options = {}) => {
-        const checked = resultOf(() => checkSimulationOptions(options));
+        const checked = resultOf(() => checkSimulationOptions(options, plan.hasEvent));
         if (!checked.ok) return checked;
-        if (plan.hasEvent) return fault("", "not-ready");
-        return startSimulation(circuit);
+        if (plan.hasEvent && !checked.value) return fault("", "not-ready");
+        return startSimulation(circuit, checked.value);
       };
     }
     circuitData.set(circuit, Object.freeze({
       devices: plan.deviceList,
+      program: plan.program,
       operations: plan.operations,
       signalAt: plan.facts.signalAt,
       gradeAt: plan.facts.gradeAt,

@@ -1,0 +1,208 @@
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✔ EV-00 (2857.932043ms)
+ℹ EV-00 direct atomic default ok [1,10,20,5]
+ℹ EV-00 direct cooperative default ok [1,10,20,5]
+ℹ EV-00 worker atomic default ok [1,10,20,5]
+ℹ EV-00 worker cooperative default ok [1,10,20,5]
+ℹ EW-01 station atomic observed production ok, Worker 2 {"testId":"EW-01","kind":"station","runId":"104fb305-0f46-402e-b775-622ac1f79e58","attempt":"65c1574d-ca36-456c-a866-25a560d49e90","phases":[{"output":"ok","calls":["init_sender","init_receiver"],"work":{"paid":{},"budget":[null,null]}},{"output":"ok","calls":["main_sender","main_receiver"],"work":{"paid":{},"budget":[null,null]}}],"pageUrl":"http://127.0.0.1:40941/factorio-ide/test/fixtures/engine-events/event-runtime-app.html","appOrigin":"http://127.0.0.1:40941","isolated":true}
+ℹ EW-01 syntax atomic observed production ok, Worker 2 {"testId":"EW-01","kind":"syntax","runId":"d563be11-f9f1-4efb-832b-898cdafcb5f3","attempt":"da577284-cd26-49e8-ad8f-94c19ca875b7","phases":[{"output":"ok","calls":["init_syntax"],"work":{"paid":{},"budget":[null]}},{"output":"ok","calls":["main_syntax"],"work":{"paid":{},"budget":[null]}}],"pageUrl":"http://127.0.0.1:46317/factorio-ide/test/fixtures/engine-events/event-runtime-app.html","appOrigin":"http://127.0.0.1:46317","isolated":true}
+ℹ EW-01 station cooperative observed production ok, Worker 2 {"testId":"EW-01","kind":"station","runId":"9db06626-7093-4620-92cf-518d9852c43f","attempt":"30fe3bdd-0b8f-4cc6-9ef6-d319cbac2666","phases":[{"output":"ok","calls":["init_sender","init_receiver"],"work":{"paid":{},"budget":[null,null]}},{"output":"ok","calls":["main_sender","main_receiver"],"work":{"paid":{},"budget":[null,null]}}],"pageUrl":"http://127.0.0.1:34203/factorio-ide/test/fixtures/engine-events/event-runtime-app.html","appOrigin":"http://127.0.0.1:34203","isolated":false}
+ℹ EW-01 syntax cooperative observed production ok, Worker 2 {"testId":"EW-01","kind":"syntax","runId":"b9bcd240-1bb7-4f0d-923f-1bde91b57b74","attempt":"75b3a0a6-0485-4663-80cf-1dc5f1cfab8c","phases":[{"output":"ok","calls":["init_syntax"],"work":{"paid":{},"budget":[null]}},{"output":"ok","calls":["main_syntax"],"work":{"paid":{},"budget":[null]}}],"pageUrl":"http://127.0.0.1:44609/factorio-ide/test/fixtures/engine-events/event-runtime-app.html","appOrigin":"http://127.0.0.1:44609","isolated":false}
+✔ EV-01 (1559.156334ms)
+ℹ EV-01 direct atomic default ok
+ℹ EV-01 direct cooperative default ok
+ℹ EV-01 worker atomic default ok
+ℹ EV-01 worker cooperative default ok
+✔ EV-02 (3932.597752ms)
+ℹ EV-02 direct atomic default ok
+ℹ EV-02 direct atomic abstract ok
+ℹ EV-02 direct atomic super-plus ok
+ℹ EV-02 direct cooperative default ok
+ℹ EV-02 direct cooperative abstract ok
+ℹ EV-02 direct cooperative super-plus ok
+ℹ EV-02 worker atomic default ok
+ℹ EV-02 worker atomic abstract ok
+ℹ EV-02 worker atomic super-plus ok
+ℹ EV-02 worker cooperative default ok
+ℹ EV-02 worker cooperative abstract ok
+ℹ EV-02 worker cooperative super-plus ok
+✔ EV-03 (4473.016377ms)
+ℹ EV-03 direct atomic default ok
+ℹ EV-03 direct atomic reverse ok
+ℹ EV-03 direct atomic forbidden-peer-write ok
+ℹ EV-03 direct cooperative default ok
+ℹ EV-03 direct cooperative reverse ok
+ℹ EV-03 direct cooperative forbidden-peer-write ok
+ℹ EV-03 worker atomic default ok
+ℹ EV-03 worker atomic reverse ok
+ℹ EV-03 worker atomic forbidden-peer-write ok
+ℹ EV-03 worker cooperative default ok
+ℹ EV-03 worker cooperative reverse ok
+ℹ EV-03 worker cooperative forbidden-peer-write ok
+✔ EV-04 (1255.263584ms)
+ℹ EV-04 direct atomic default ok
+ℹ EV-04 direct cooperative default ok
+ℹ EV-04 worker atomic default ok
+ℹ EV-04 worker cooperative default ok
+✔ EV-05 (1307.217542ms)
+ℹ EV-05 direct atomic default ok
+ℹ EV-05 direct cooperative default ok
+ℹ EV-05 worker atomic default ok
+ℹ EV-05 worker cooperative default ok
+✔ EV-06 (2294.432126ms)
+ℹ EV-06 direct atomic default ok
+ℹ EV-06 direct atomic clear-signal ok
+ℹ EV-06 direct cooperative default ok
+ℹ EV-06 direct cooperative clear-signal ok
+ℹ EV-06 worker atomic default ok
+ℹ EV-06 worker atomic clear-signal ok
+ℹ EV-06 worker cooperative default ok
+ℹ EV-06 worker cooperative clear-signal ok
+✔ EV-07 (1318.174709ms)
+ℹ EV-07 direct atomic default ok
+ℹ EV-07 direct cooperative default ok
+ℹ EV-07 worker atomic default ok
+ℹ EV-07 worker cooperative default ok
+✔ EV-08 (1190.809042ms)
+ℹ EV-08 direct atomic default ok
+ℹ EV-08 direct cooperative default ok
+ℹ EV-08 worker atomic default ok
+ℹ EV-08 worker cooperative default ok
+✔ EV-09 (2305.330792ms)
+ℹ EV-09 direct atomic default ok
+ℹ EV-09 direct atomic forbidden-address ok
+ℹ EV-09 direct cooperative default ok
+ℹ EV-09 direct cooperative forbidden-address ok
+ℹ EV-09 worker atomic default ok
+ℹ EV-09 worker atomic forbidden-address ok
+ℹ EV-09 worker cooperative default ok
+ℹ EV-09 worker cooperative forbidden-address ok
+✔ EV-10 (1182.392209ms)
+ℹ EV-10 direct atomic default ok
+ℹ EV-10 direct cooperative default ok
+ℹ EV-10 worker atomic default ok
+ℹ EV-10 worker cooperative default ok
+✔ EV-11 (2267.477293ms)
+ℹ EV-11 direct atomic default ok
+ℹ EV-11 direct atomic mutate-read ok
+ℹ EV-11 direct cooperative default ok
+ℹ EV-11 direct cooperative mutate-read ok
+ℹ EV-11 worker atomic default ok
+ℹ EV-11 worker atomic mutate-read ok
+ℹ EV-11 worker cooperative default ok
+ℹ EV-11 worker cooperative mutate-read ok
+✔ EV-12 (20179.266967ms)
+ℹ EV-12 direct atomic i32-min ok
+ℹ EV-12 direct atomic i32-max ok
+ℹ EV-12 direct atomic pulse-i32-min ok
+ℹ EV-12 direct atomic pulse-i32-max ok
+ℹ EV-12 direct atomic over-max ok
+ℹ EV-12 direct atomic under-min ok
+ℹ EV-12 direct atomic float ok
+ℹ EV-12 direct atomic string ok
+ℹ EV-12 direct atomic pulse-over-max ok
+ℹ EV-12 direct atomic pulse-under-min ok
+ℹ EV-12 direct atomic pulse-float ok
+ℹ EV-12 direct atomic pulse-string ok
+ℹ EV-12 direct atomic pulse-dur-0 ok
+ℹ EV-12 direct atomic pulse-dur-neg ok
+ℹ EV-12 direct atomic pulse-dur-float ok
+ℹ EV-12 direct atomic pulse-max-safe ok
+ℹ EV-12 direct atomic pulse-over-safe ok
+ℹ EV-12 direct atomic pulse-two-steps ok
+ℹ EV-12 direct cooperative i32-min ok
+ℹ EV-12 direct cooperative i32-max ok
+ℹ EV-12 direct cooperative pulse-i32-min ok
+ℹ EV-12 direct cooperative pulse-i32-max ok
+ℹ EV-12 direct cooperative over-max ok
+ℹ EV-12 direct cooperative under-min ok
+ℹ EV-12 direct cooperative float ok
+ℹ EV-12 direct cooperative string ok
+ℹ EV-12 direct cooperative pulse-over-max ok
+ℹ EV-12 direct cooperative pulse-under-min ok
+ℹ EV-12 direct cooperative pulse-float ok
+ℹ EV-12 direct cooperative pulse-string ok
+ℹ EV-12 direct cooperative pulse-dur-0 ok
+ℹ EV-12 direct cooperative pulse-dur-neg ok
+ℹ EV-12 direct cooperative pulse-dur-float ok
+ℹ EV-12 direct cooperative pulse-max-safe ok
+ℹ EV-12 direct cooperative pulse-over-safe ok
+ℹ EV-12 direct cooperative pulse-two-steps ok
+ℹ EV-12 worker atomic i32-min ok
+ℹ EV-12 worker atomic i32-max ok
+ℹ EV-12 worker atomic pulse-i32-min ok
+ℹ EV-12 worker atomic pulse-i32-max ok
+ℹ EV-12 worker atomic over-max ok
+ℹ EV-12 worker atomic under-min ok
+ℹ EV-12 worker atomic float ok
+ℹ EV-12 worker atomic string ok
+ℹ EV-12 worker atomic pulse-over-max ok
+ℹ EV-12 worker atomic pulse-under-min ok
+ℹ EV-12 worker atomic pulse-float ok
+ℹ EV-12 worker atomic pulse-string ok
+ℹ EV-12 worker atomic pulse-dur-0 ok
+ℹ EV-12 worker atomic pulse-dur-neg ok
+ℹ EV-12 worker atomic pulse-dur-float ok
+ℹ EV-12 worker atomic pulse-max-safe ok
+ℹ EV-12 worker atomic pulse-over-safe ok
+ℹ EV-12 worker atomic pulse-two-steps ok
+ℹ EV-12 worker cooperative i32-min ok
+ℹ EV-12 worker cooperative i32-max ok
+ℹ EV-12 worker cooperative pulse-i32-min ok
+ℹ EV-12 worker cooperative pulse-i32-max ok
+ℹ EV-12 worker cooperative over-max ok
+ℹ EV-12 worker cooperative under-min ok
+ℹ EV-12 worker cooperative float ok
+ℹ EV-12 worker cooperative string ok
+ℹ EV-12 worker cooperative pulse-over-max ok
+ℹ EV-12 worker cooperative pulse-under-min ok
+ℹ EV-12 worker cooperative pulse-float ok
+ℹ EV-12 worker cooperative pulse-string ok
+ℹ EV-12 worker cooperative pulse-dur-0 ok
+ℹ EV-12 worker cooperative pulse-dur-neg ok
+ℹ EV-12 worker cooperative pulse-dur-float ok
+ℹ EV-12 worker cooperative pulse-max-safe ok
+ℹ EV-12 worker cooperative pulse-over-safe ok
+ℹ EV-12 worker cooperative pulse-two-steps ok
+✔ EV-13 (1497.960668ms)
+ℹ EV-13 direct atomic default ok
+ℹ EV-13 direct cooperative default ok
+ℹ EV-13 worker atomic default ok
+ℹ EV-13 worker cooperative default ok
+✔ EV-14 (7803.868754ms)
+ℹ EV-14 direct atomic default ok
+ℹ EV-14 direct atomic swapped ok
+ℹ EV-14 direct cooperative default ok
+ℹ EV-14 direct cooperative swapped ok
+ℹ EV-14 worker atomic default ok
+ℹ EV-14 worker atomic swapped ok
+ℹ EV-14 worker cooperative default ok
+ℹ EV-14 worker cooperative swapped ok
+ℹ EV-14 direct atomic default ok
+ℹ EV-14 direct atomic invalid-min-max-swap ok
+ℹ EV-14 direct atomic invalid-min-under ok
+ℹ EV-14 direct atomic invalid-max-over ok
+ℹ EV-14 direct atomic invalid-random-float-arg ok
+ℹ EV-14 direct cooperative default ok
+ℹ EV-14 direct cooperative invalid-min-max-swap ok
+ℹ EV-14 direct cooperative invalid-min-under ok
+ℹ EV-14 direct cooperative invalid-max-over ok
+ℹ EV-14 direct cooperative invalid-random-float-arg ok
+ℹ EV-14 worker atomic default ok
+ℹ EV-14 worker atomic invalid-min-max-swap ok
+ℹ EV-14 worker atomic invalid-min-under ok
+ℹ EV-14 worker atomic invalid-max-over ok
+ℹ EV-14 worker atomic invalid-random-float-arg ok
+ℹ EV-14 worker cooperative default ok
+ℹ EV-14 worker cooperative invalid-min-max-swap ok
+ℹ EV-14 worker cooperative invalid-min-under ok
+ℹ EV-14 worker cooperative invalid-max-over ok
+ℹ EV-14 worker cooperative invalid-random-float-arg ok
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 55521.814941

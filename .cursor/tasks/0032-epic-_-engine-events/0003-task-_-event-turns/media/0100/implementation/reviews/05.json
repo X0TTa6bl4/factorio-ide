@@ -1,0 +1,12 @@
+{
+  "id": "0032/0003/0100",
+  "stage": "implementation",
+  "revision": "cd9a0df0e497c2f995eb1f0c6ecf84ec06d388f295420281e37292d764dea29d",
+  "greenSha256": "34c9e6b71692d1ac3d5dfce316c8a08317b264cc7bf1f2cf8faaaf66735d051e",
+  "executor": "/root/sol32_tests",
+  "reviewer": "/root/sol32_review",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Сверена актуальность обязательного test-controls после изменений Engine, SimulationWorker и политики графа. В корне testsRevision совпадает с принятым PASS 04, план подтверждает tests=current. История TESTS не менялась. У 0100 новая версия включает изменённый src и совпадает с revision и checkRevisions предъявленного GREEN. SHA-256 GREEN и turn01-test-controls.log сверены по байтам. Предъявленный повтор по ./dev/f-logic --timeout 600 test:select --file test/integration/engine/event-turns.test.mjs --name EV-00 завершился 1/1, без ошибок, пропусков и отмен. E02 подтвердил [1,10,20,5] в обоих маршрутах и режимах; EW-01 подтвердил station и syntax в atomic и cooperative production. Решение покрывает актуальный контроль 0100. Новых прогонов при ревью не выполнялось."
+}

@@ -1,0 +1,12 @@
+{
+  "id": "0032/0003/0100",
+  "stage": "implementation",
+  "revision": "e9e9ed334fbd39d1b3235e08afcdc88c8687b28c3e22acbf853719d090926482",
+  "greenSha256": "0448fc33bfb91243579160f2e4dfe40619e3955fee6423a4924c3b2b54a0bb41",
+  "executor": "/root/sol32_tests",
+  "reviewer": "/root/sol32_review",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Повторно проверена актуальность test-controls после правки src/workers/protocol.js. Корневой testsRevision совпадает с PASS TESTS 06, plan возвращает tests=current. В 0100 revision и checkRevisions GREEN совпадают с текущим context и plan. Хеш GREEN и хеш turn05-test-controls.log сверены по байтам. Журнал подтверждает EV-00 1/1 без пропусков и отмен, E02 [1,10,20,5] в обоих маршрутах и режимах, EW-01 station и syntax в production atomic/cooperative. Решение покрывает контроль 0100. Новых прогонов при ревью не выполнялось."
+}

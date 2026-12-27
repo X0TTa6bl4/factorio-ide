@@ -112,7 +112,10 @@ const V2_LIBRARY_PREFIXES = {
 const applicationEntries = new Map([
   ["src/application/simulation-worker.js", {
     name: "simulation",
-    imports: new Set(["src/workers/index.js", "src/catalog/index.js", "src/engine/index.js"]),
+    imports: new Set([
+      "src/workers/index.js", "src/catalog/index.js", "src/engine/index.js", "src/application/event-port.js",
+    ]),
+    local: "./event-port.js",
   }],
   ["src/application/event-worker.js", {
     name: "event-worker",
@@ -189,7 +192,7 @@ function auditLibraryEdge(from, fromLib, specifier, root, files, violations) {
   const entry = applicationEntries.get(from);
   if (entry) {
     const to = resolveSpecifier(from, specifier, root) ?? specifier;
-    if (!specifier.startsWith("../") || !entry.imports.has(to)) {
+    if (!(specifier.startsWith("../") || specifier === entry.local) || !entry.imports.has(to)) {
       violations.push({ rule: `${entry.name}-forbidden-import`, edge: { from, to } });
     } else if (!files.includes(to)) {
       violations.push({ rule: `${entry.name}-missing-module`, edge: { from, to } });

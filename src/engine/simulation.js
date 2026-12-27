@@ -1,3 +1,4 @@
+import { openEventTurns } from "./event-turn.js";
 import { getNetworkRun, initialize } from "./networks.js";
 
 function ok(value) {
@@ -8,13 +9,19 @@ function invalid(path, code = "invalid-input") {
   return { ok: false, error: { code, path, retryable: false } };
 }
 
-export function createSimulation(circuit) {
+export async function createSimulation(circuit, executor) {
   const initial = initialize(circuit);
   if (!initial.ok) return initial;
   const queries = initial.value;
   const run = getNetworkRun(queries);
   const runId = crypto.randomUUID();
   const seed = crypto.randomUUID();
+  let events;
+  if (executor) {
+    const opened = await openEventTurns(run, queries, executor, runId, seed);
+    if (!opened.ok) return opened;
+    events = opened.value;
+  }
   const timers = run.data.operations.filter((operation) => operation.periodic);
   let randomState = new Map();
   let version = 0;
@@ -23,20 +30,32 @@ export function createSimulation(circuit) {
   let active = new Set(run.data.operations);
   let busy = false;
 
-  function advance() {
+  function stopped(error, lost = false) {
+    run.error = Object.freeze({ ...error, tick: run.tick + 1 });
+    run.lost = lost;
+    return run.error;
+  }
+
+  async function advance(commandId) {
     // Каждый расчёт видит одну и ту же завершённую границу.
     const writes = new Map();
     const random = { seed, current: randomState, next: new Map() };
     for (const operation of active) {
       const table = operation.evaluate(operation, run, random);
       if (table === null) {
-        return Object.freeze({
-          code: "unsupported-case", deviceId: operation.device.id, tick: run.tick + 1, retryable: false,
-        });
+        return stopped({ code: "unsupported-case", deviceId: operation.device.id, retryable: false });
       }
       writes.set(operation.device, table);
     }
-    changes = run.advance(writes);
+    let eventDraft;
+    if (events) {
+      const turn = Object.freeze({ runId, commandId, stepId: crypto.randomUUID(), tick: run.tick });
+      const result = await events.evaluate(turn, version);
+      if (!result.ok) return stopped(result.error, result.lost);
+      eventDraft = result.value;
+    }
+    changes = run.advance(writes, eventDraft);
+    events?.accept(eventDraft, changes);
     randomState = random.next;
     previousVersion = version;
     version++;
@@ -57,6 +76,7 @@ export function createSimulation(circuit) {
 
   async function step(count = 1) {
     if (busy) return { ok: false, error: { code: "busy", retryable: true } };
+    if (run.lost) return { ok: false, error: { code: "not-ready", retryable: false } };
     if (!Number.isSafeInteger(count) || count <= 0 || count > Number.MAX_SAFE_INTEGER - version) {
       return invalid("/count");
     }
@@ -65,8 +85,9 @@ export function createSimulation(circuit) {
     try {
       // Удерживаем команду до завершения Promise даже на схеме без активных устройств.
       await Promise.resolve();
+      const commandId = events ? crypto.randomUUID() : undefined;
       for (let i = 0; i < count; i++) {
-        const fault = advance();
+        const fault = await advance(commandId);
         if (fault) return ok({ runId, completed: i, tick: run.tick, version, stop: "error", fault });
       }
       return ok({ runId, completed: count, tick: run.tick, version, stop: "done" });

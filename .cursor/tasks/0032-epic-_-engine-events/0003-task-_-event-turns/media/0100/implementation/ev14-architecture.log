@@ -1,0 +1,142 @@
+f-logic: лимит запуска 180 с, затем до 10 с на остановку
+✔ продуктовый архитектурный граф отсутствует — NOT_APPLICABLE (2.658416ms)
+✔ ARC-01.02 — Widget→Workspace, транзитивный реэкспорт, запрещённый и разрешённый import() (7.603125ms)
+✔ TC-07 — продуктовый граф без политики V2 даёт FAIL (1.295708ms)
+✔ TC-08 — снятый режим pilot даёт отказ без чтения удалённых страниц (0.129583ms)
+✔ TC-09 — overlayFiles обнаруживает запрещённую зависимость в корректном образце (0.866125ms)
+✔ ARC-01.03 — цикл импортов на изолированном образце (1.17825ms)
+✔ CA-01 (27.319ms)
+✔ CA-02 (15.005542ms)
+✔ CA-03 (12.555583ms)
+✔ CA-04 (2.118958ms)
+✔ PA-01 (22.207417ms)
+ℹ src/project/document.js — отказ и восстановление PASS подтверждены
+ℹ src/project/document.js — отказ и восстановление PASS подтверждены
+ℹ src/catalog/local.js — отказ и восстановление PASS подтверждены
+ℹ src/project/index.js — отказ и восстановление PASS подтверждены
+ℹ src/engine/local.js — отказ и восстановление PASS подтверждены
+ℹ src/project/document.js — отказ и восстановление PASS подтверждены
+ℹ src/project/document.js — отказ и восстановление PASS подтверждены
+ℹ src/project/document.js — отказ и восстановление PASS подтверждены
+ℹ src/project/document.js — отказ и восстановление PASS подтверждены
+ℹ src/project/document.js — отказ и восстановление PASS подтверждены
+✔ WA-01 (16.172583ms)
+ℹ src/workers/protocol.js — import "../engine/index.js"; — отказ и восстановление подтверждены
+ℹ src/catalog/local.js — import "../workers/index.js"; — отказ и восстановление подтверждены
+ℹ src/engine/local.js — import "../workers/index.js"; — отказ и восстановление подтверждены
+ℹ src/workers/protocol.js — export { ok } from "../catalog/index.js"; — отказ и восстановление подтверждены
+ℹ src/workers/protocol.js — import("../engine/local.js"); — отказ и восстановление подтверждены
+ℹ src/workers/protocol.js — import "./index.js"; — отказ и восстановление подтверждены
+✔ WA-02 (22.712375ms)
+ℹ simulation-forbidden-import src/application/simulation-worker.js src/workers/local.js import "../engine/index.js";
+ℹ workers-forbidden-unknown-root src/workers/local.js src/application/simulation-worker.js import "../application/simulation-worker.js";
+ℹ simulation-forbidden-import src/application/simulation-worker.js src/workers/local.js export { side } from "../workers/local.js";
+ℹ simulation-forbidden-import src/application/simulation-worker.js src/workers/local.js import("../workers/local.js");
+ℹ simulation-forbidden-import src/application/simulation-worker.js src/catalog/local.js import "../engine/index.js";
+ℹ catalog-forbidden-unknown-root src/catalog/local.js src/application/simulation-worker.js import "../application/simulation-worker.js";
+ℹ simulation-forbidden-import src/application/simulation-worker.js src/catalog/local.js export { side } from "../catalog/local.js";
+ℹ simulation-forbidden-import src/application/simulation-worker.js src/catalog/local.js import("../catalog/local.js");
+ℹ simulation-forbidden-import src/application/simulation-worker.js src/engine/local.js import "../engine/local.js";
+ℹ engine-forbidden-unknown-root src/engine/local.js src/application/simulation-worker.js import "../application/simulation-worker.js";
+ℹ simulation-forbidden-import src/application/simulation-worker.js src/engine/local.js export { side } from "../engine/local.js";
+ℹ simulation-forbidden-import src/application/simulation-worker.js src/engine/local.js import("../engine/local.js");
+✔ WA-03 (16.0305ms)
+ℹ event-port-forbidden-import src/application/event-port.js src/workers/protocol.js
+ℹ event-port-forbidden-import src/application/event-port.js src/engine/index.js
+ℹ workers-forbidden-unknown-root src/workers/local.js src/application/event-port.js
+ℹ no-import-cycle src/workers/protocol.js src/workers/index.js
+✔ EA-01 (25.640167ms)
+ℹ event-worker-forbidden-import src/application/event-worker.js src/engine/local.js
+ℹ event-worker-forbidden-import src/application/event-worker.js src/workers/local.js
+ℹ event-worker-forbidden-import src/application/event-worker.js src/catalog/index.js
+ℹ event-worker-forbidden-import src/application/event-worker.js src/catalog/index.js
+ℹ event-worker-forbidden-import src/application/event-worker.js test/fixtures/engine-events/station.mjs
+ℹ engine-forbidden-unknown-root src/engine/local.js src/application/event-worker.js
+ℹ event-worker-forbidden-dynamic-computed src/application/event-worker.js import(request.url)
+ℹ event-worker-forbidden-dynamic-computed src/application/event-worker.js import(foreignUrl)
+ℹ event-worker-forbidden-dynamic-computed src/application/event-worker.js import(choose(bytes))
+ℹ event-worker-forbidden-dynamic-computed src/application/event-worker.js import(url)
+ℹ workers-forbidden-dynamic-computed src/workers/local.js import(name)
+▶ EA-02
+  ✖ граф различает настоящее, удалённое и закомментированное ребро (1.515917ms)
+  ✔ запрещён обратный цикл (0.406459ms)
+  ✔ запрещён прямой импорт EventWorker (0.394833ms)
+  ✔ обычный модуль и страница не получают EventPort (0.572167ms)
+  ✖ разрешено ребро SimulationWorker → EventPort (0.865125ms)
+  ✖ штатный граф содержит разрешённое ребро (21.701959ms)
+✖ EA-02 (26.74875ms)
+упало тест-кейсов: 4
+ℹ tests 22
+ℹ suites 0
+ℹ pass 18
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 253.528584
+
+✖ failing tests:
+
+test at test/unit/architecture.test.mjs:727:11
+✖ граф различает настоящее, удалённое и закомментированное ребро (1.515917ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (file:///workspace/test/unit/architecture.test.mjs:731:14)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.start (node:internal/test_runner/test:944:17)
+      at TestContext.test (node:internal/test_runner/test:373:20)
+      at TestContext.<anonymous> (file:///workspace/test/unit/architecture.test.mjs:727:11)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { code: 'ERR_ASSERTION', message: /ожидалось нарушение no-import-cycle/ },
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at test/unit/architecture.test.mjs:776:11
+✖ разрешено ребро SimulationWorker → EventPort (0.865125ms)
+  AssertionError [ERR_ASSERTION]: [{"rule":"simulation-forbidden-import","edge":{"from":"src/application/simulation-worker.js","to":"src/application/event-port.js"}}]
+  
+  'FAIL' !== 'PASS'
+  
+      at TestContext.<anonymous> (file:///workspace/test/unit/architecture.test.mjs:778:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.start (node:internal/test_runner/test:944:17)
+      at TestContext.test (node:internal/test_runner/test:373:20)
+      at TestContext.<anonymous> (file:///workspace/test/unit/architecture.test.mjs:776:11)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'FAIL',
+    expected: 'PASS',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/unit/architecture.test.mjs:782:11
+✖ штатный граф содержит разрешённое ребро (21.701959ms)
+  AssertionError [ERR_ASSERTION]: ожидалось нарушение no-import-cycle от src/application/event-port.js
+      at assertViolation (file:///workspace/test/unit/architecture.test.mjs:31:10)
+      at assertActualEdge (file:///workspace/test/unit/architecture.test.mjs:720:5)
+      at TestContext.<anonymous> (file:///workspace/test/unit/architecture.test.mjs:786:5)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.start (node:internal/test_runner/test:944:17)
+      at TestContext.test (node:internal/test_runner/test:373:20)
+      at TestContext.<anonymous> (file:///workspace/test/unit/architecture.test.mjs:782:11)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

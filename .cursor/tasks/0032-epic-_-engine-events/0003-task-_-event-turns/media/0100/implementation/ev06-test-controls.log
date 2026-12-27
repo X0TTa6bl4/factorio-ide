@@ -1,0 +1,25 @@
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✖ EV-00 (10498.635463ms)
+ℹ EV-00 direct atomic default FAIL — page.evaluate: Error: Нет перехода — host-init
+    at http://127.0.0.1:34295/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10565.255671
+
+✖ failing tests:
+
+test at test/integration/engine/event-turns.test.mjs:10:1
+✖ EV-00 (10498.635463ms)
+  page.evaluate: Error: Нет перехода — host-init
+      at http://127.0.0.1:34295/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+      at /workspace/test/fixtures/engine-events/scenarios.mjs:54:16
+      at contextRun (/workspace/test/fixtures/engine-events/event-turns-browser.mjs:164:7)
+      at async runTurnsBrowser (/workspace/test/fixtures/engine-events/event-turns-browser.mjs:198:25)
+      at async runEventCase (/workspace/test/fixtures/engine-events/scenarios.mjs:53:3)
+      at async TestContext.<anonymous> (/workspace/test/integration/engine/event-turns.test.mjs:17:7)
+упало тест-кейсов: 1
