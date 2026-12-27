@@ -1,0 +1,50 @@
+{
+  "id": "0034/0004/0200",
+  "revision": "97fc013f6a5a0ff4a60e01da94af930c18eae0905043f5cbf0e1dc58eb16dab4",
+  "results": [
+    {
+      "id": "cases",
+      "tests": 8,
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "exit": 0,
+      "log": "pw10sub-cases.log",
+      "sha256": "7c81d32d2efad2faefc870723a258d9c63cf33b73050627e7d66f889b32b282e"
+    },
+    {
+      "id": "regression",
+      "tests": 108,
+      "passed": 108,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "exit": 0,
+      "log": "pw10-regression.log",
+      "sha256": "2ea9a417e5663f082fbe2c68100d41f99379027254003dd3f67fde9c59c104f5"
+    },
+    {
+      "id": "architecture",
+      "tests": 15,
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "exit": 0,
+      "log": "pw10-architecture.log",
+      "sha256": "1f4f619e8168d90f316d0f34732cd39f63ae983a822f8ba6fb8b5ae8b2a43ee6"
+    },
+    {
+      "id": "registry",
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "exit": 0,
+      "log": "pw10-registry.log",
+      "sha256": "44c585cbf1bae807a99c06795f3a15ca4f3505c5658246f95fb2a01dbc5b02e2"
+    }
+  ]
+}

@@ -1,6 +1,12 @@
 {
   "id": "0034/0004/0300",
-  "revision": "ed0ff9fecae6199779f3a22119290100def7de16f67faf94daae9514d4b09219",
+  "revision": "c4adac832be9b75cbe2014f90b5008ce677257276a76d183deb11e8799d4908e",
+  "checkRevisions": {
+    "cases": "c4adac832be9b75cbe2014f90b5008ce677257276a76d183deb11e8799d4908e",
+    "regression": "c4adac832be9b75cbe2014f90b5008ce677257276a76d183deb11e8799d4908e",
+    "architecture": "c4adac832be9b75cbe2014f90b5008ce677257276a76d183deb11e8799d4908e",
+    "registry": "c4adac832be9b75cbe2014f90b5008ce677257276a76d183deb11e8799d4908e"
+  },
   "results": [
     {
       "id": "cases",
@@ -10,8 +16,8 @@
       "skipped": 0,
       "cancelled": 0,
       "exit": 0,
-      "log": "pw10-cases.log",
-      "sha256": "74d6bd54db31f78840927f8d82b86d2db18df41a354a2cf29c3d07ec2a276669"
+      "log": "pw11-cases.log",
+      "sha256": "4a3137b4285d5ceee2f281cff10cf8cfec5abfc500e51377ba8e60c76f3d2531"
     },
     {
       "id": "regression",
@@ -21,8 +27,8 @@
       "skipped": 0,
       "cancelled": 0,
       "exit": 0,
-      "log": "pw10-regression.log",
-      "sha256": "2ea9a417e5663f082fbe2c68100d41f99379027254003dd3f67fde9c59c104f5"
+      "log": "pw11-regression.log",
+      "sha256": "ec18163c61270ac787ad8da9ff4337a4511743e623da694ec983de7e3f5e4318"
     },
     {
       "id": "architecture",
@@ -32,8 +38,8 @@
       "skipped": 0,
       "cancelled": 0,
       "exit": 0,
-      "log": "pw10-architecture.log",
-      "sha256": "1f4f619e8168d90f316d0f34732cd39f63ae983a822f8ba6fb8b5ae8b2a43ee6"
+      "log": "pw11-architecture.log",
+      "sha256": "36ea1f893b419b9b66e70193444efb65dbdb9de1bec5d3d1954464d207b859cf"
     },
     {
       "id": "registry",
@@ -43,8 +49,8 @@
       "skipped": 0,
       "cancelled": 0,
       "exit": 0,
-      "log": "pw10-registry.log",
-      "sha256": "44c585cbf1bae807a99c06795f3a15ca4f3505c5658246f95fb2a01dbc5b02e2"
+      "log": "pw11-registry.log",
+      "sha256": "7db7aa3b345db96699702b1acfc99019151ed564d9bbab482be3470ea292065b"
     }
   ]
 }

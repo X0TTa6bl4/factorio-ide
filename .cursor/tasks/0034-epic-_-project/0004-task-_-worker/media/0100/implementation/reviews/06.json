@@ -1,0 +1,22 @@
+{
+  "id": "0034/0004/0100",
+  "stage": "implementation",
+  "revision": "a15adb959cbf16d91453696ad85d476f1a93fe5a472ee3664a0a9f24e022461a",
+  "greenSha256": "6b364a53e7ce215bd5c42b87d041aea7f830cba19132088928fefdbac5f62d15",
+  "executor": "/root/execute_project_tests",
+  "reviewer": "/root/sol34_worker_tests_review",
+  "head": "058a42a9c46a3e988c81e317226272b46284f544",
+  "briefSha256": "c921e77e9747dc3659b6d68aae77e6ac08acda4e6c81df6c54c86f4acc91ee20",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "defects": [],
+  "summary": "Раунд 06. GREEN и текущий журнал совпали по SHA-256. Только PW-00, 1/1, exit 0, без пропусков и отмен. Оба режима Chromium production подтверждены, в каждом по 10 созданных и завершённых Worker. Проверены реальные транспортные входы, Catalog и Project, WL-01–04, оба прямых порта, PT-01 до AB D7 и m до AC D8. Самостоятельные прогоны не выполнялись.",
+  "log": "../pw11-test-controls.log",
+  "logSha256": "830ffca78c19be2a689518ef1955eec62bebde9510c0720a47174b556c16133d",
+  "previous": {
+    "T-PW00-PORTS": "Метки сопоставлены на обоих концах семи обменов. Фактические operationId зеркал и epoch сверены с отправителем и слотами. Порча получателя, текста, D и потеря или подмена operationId отклонены по точным причинам.",
+    "T-PW00-ACK": "Ноль Ack у владельца после обмена при удержанном применении Reply, один Ack того же Header после снятия в finally. Отрицательные пробы дают owner.length и client.2.kind.",
+    "T-0031-FIXTURE-SCOPE": "test/fixtures/workers/observe.mjs совпадает с исходной версией по SHA-256 4d4ef15773531c2ee8a2623b731138883222fc0b6d0adfd7dd5ec21ffa0be6b7. Новое наблюдение локализовано в test/fixtures/project/."
+  }
+}

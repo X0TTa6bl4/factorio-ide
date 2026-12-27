@@ -1,0 +1,23 @@
+{
+  "id": "0034/0004/0200",
+  "stage": "implementation",
+  "revision": "a8a1aaa9a31187a55ea04071bcb26e482cca014d66b1fb832807710ce75aac86",
+  "greenSha256": "b7f29daaa6cbd194d51fb04d3bcb2ad168446ce49a7cd013471a0555ecdefc40",
+  "executor": "/root/execute_project_tests",
+  "reviewer": "/root/sol34_worker_impl_review",
+  "head": "058a42a9c46a3e988c81e317226272b46284f544",
+  "briefSha256": "182ca053ce6d83960d318e22f659265839d6760fd1461d8c33271708cd5eb860",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "defects": [],
+  "summary": "Повторно приняты C1–C2. Модульная точка ProjectWorker использует отдельного кандидата, реальный Catalog и явный выбор клиента 0031. Прежние порты отзываются и S с epoch меняются только при принятии. Клиентский канал выдаёт решения действительного Project для разрешённых операций, используя Scope из Header и operationId из Request. PW-05–07 подтвердили busy, повтор без второго применения, порядок Ack, отклонение недопустимых нагрузок, обе подмены и отсутствие полного Snapshot на клиентском порте.",
+  "evidence": {
+    "cases": "../pw11-partial.log. PW-00–07 8/8, 28 вариантов production atomic и cooperative, 70 Worker завершены. Точный состав имён и сочетаний сверён.",
+    "regression": "../pw11-regression.log. 108/108 из девяти требуемых файлов Project, Catalog и Workers.",
+    "architecture": "../pw11-architecture.log. 15/15. PA-02 проверил фактический граф и отрицательные рёбра. Точке разрешены три публичных index.js Project, Catalog и Workers.",
+    "registry": "../pw11-registry.log. RUN-F4 1/1, состав дочернего запуска architecture и smoke 17/17. SHA-256 всех четырёх журналов совпали с GREEN."
+  },
+  "scope": "Ревью без самостоятельного прогона. PW-00 использует контрольную роль 0031, PW-01–07 проверяют настоящий ProjectWorker. Решения TESTS и 0100 актуальны.",
+  "attempt": 2
+}
