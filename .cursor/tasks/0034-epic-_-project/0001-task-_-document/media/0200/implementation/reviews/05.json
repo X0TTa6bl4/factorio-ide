@@ -1,0 +1,22 @@
+{
+  "id": "0034/0001/0200",
+  "stage": "implementation",
+  "revision": "670e9a6b74a2c6e20ea6b0ac2e7d09baa803145c1b0336ce78d7867529468771",
+  "greenSha256": "8b7b704b61e20d45aa0d45e70bc47d461ee10911df7cd396d65123ff894f7af2",
+  "executor": "44520b08-c0da-4c47-b430-8b8f99783711",
+  "reviewer": "/root/sol34_document_review",
+  "head": "d536abe7bc8a23df452a2b2f3388cab2c1f79c14",
+  "briefSha256": "dfd1bc306011d51fdfc4ac529b3cbec78859ece38bf5b404e0e34ee542cea9ab",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "evidence": [
+    "Сверены HEAD, brief, context и plan каждого ID, карта checkRevisions, SHA-256 GREEN и всех журналов. Журналы pd07 общие для трёх ID. Ревью опирается на исходники и сохранённые прогоны.",
+    "PASS TESTS 04 и контроль 0100 PASS 04 актуальны. Проверен хеш журнала test-controls, в нём PD-00 прошёл 1/1.",
+    "Между 46ba54ee и d536abe7 изменение продукта ограничено validateTextChange. Пустой sectionId возвращает invalid-input до поиска документа и применения правки по ARCH-006 и ARCH-007. Другие адреса сохраняют прежний ход обработки. В 0002 адресный PT-09 PASS empty-patch-sectionId подтверждён в pt06-cases.log.",
+    "В createProject, create, open, snapshot, read, children и findSection сохранены проверка входных записей, активация валидного кандидата с новой сессией и нулевыми ревизиями, точные чтения и независимые DTO. Сверены прежние PD-I01 и PD-I02, включая различие неверных и неизвестных адресов и проверку границ UTF-16. Невалидный open оставляет прежнее содержимое и сессию.",
+    "PD-00–13 прошли 14/14. Каталожные CP-00–10, CC-00–08 и CS-00–10 прошли 31/31. В GREEN exit 0, в журналах нет пропусков, отказов и отмен."
+  ],
+  "findings": [],
+  "summary": "Шаг 0200 соответствует C1 и C2. Подтверждены атомарное открытие, чтение текущей ревизии, независимость DTO и обе обязательные проверки."
+}

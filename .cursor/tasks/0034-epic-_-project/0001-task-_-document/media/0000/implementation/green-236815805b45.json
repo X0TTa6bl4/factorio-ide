@@ -1,0 +1,56 @@
+{
+  "id": "0034/0001",
+  "revision": "236815805b45e582b3bcb9a6d97bc8a7532881b25192b9227743bf7a745254cd",
+  "results": [
+    {
+      "id": "cases",
+      "tests": 14,
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "exit": 0,
+      "log": "verify-pd10-cases.log",
+      "sha256": "f2b91446aab158d08c1e6c90a44a87585c14a766604ec982c246c04e862978b5"
+    },
+    {
+      "id": "regression",
+      "tests": 31,
+      "passed": 31,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "exit": 0,
+      "log": "verify-pd10-regression.log",
+      "sha256": "01c22c6f558a3fd8873268a811000d41de15a45441b077fc029bc21abd12e683"
+    },
+    {
+      "id": "architecture",
+      "tests": 15,
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "exit": 0,
+      "log": "verify-pd10-architecture.log",
+      "sha256": "2fb18e34f5b77a51ba3eae2e8909e2e8f735f2a4cadd5b7586dd0bdf344d56cb"
+    },
+    {
+      "id": "registry",
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "exit": 0,
+      "log": "verify-pd10-registry.log",
+      "sha256": "ce0642bb28d7a7ccbf2f76951c203a5397777d13bf691ea4d1d42edcd3eabba8"
+    }
+  ],
+  "checkRevisions": {
+    "cases": "1541ecbdca7b33072160fd4d3a40173a71741f932e08045bcffb517176c53228",
+    "regression": "1541ecbdca7b33072160fd4d3a40173a71741f932e08045bcffb517176c53228",
+    "architecture": "236815805b45e582b3bcb9a6d97bc8a7532881b25192b9227743bf7a745254cd",
+    "registry": "236815805b45e582b3bcb9a6d97bc8a7532881b25192b9227743bf7a745254cd"
+  }
+}

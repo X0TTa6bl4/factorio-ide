@@ -1,0 +1,32 @@
+{
+  "id": "0034/0001/0200",
+  "revision": "64f9f5d83eb0ae35d9613ee03ec9e40e17ee2a198f6f86d615cacfe375a24d4b",
+  "results": [
+    {
+      "id": "cases",
+      "tests": 14,
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "exit": 0,
+      "log": "verify-pd08-cases.log",
+      "sha256": "f546bf40f4c9416219fce10358cdfd74c29a8c061fee4fade4a39c08655e730f"
+    },
+    {
+      "id": "regression",
+      "tests": 31,
+      "passed": 31,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "exit": 0,
+      "log": "verify-pd08-regression.log",
+      "sha256": "af1c890e71234551afc8eea4f71304ecbcd66bd4be35b40c265176d0a6fee615"
+    }
+  ],
+  "checkRevisions": {
+    "cases": "64f9f5d83eb0ae35d9613ee03ec9e40e17ee2a198f6f86d615cacfe375a24d4b",
+    "regression": "64f9f5d83eb0ae35d9613ee03ec9e40e17ee2a198f6f86d615cacfe375a24d4b"
+  }
+}

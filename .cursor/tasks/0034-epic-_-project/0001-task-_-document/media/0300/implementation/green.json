@@ -1,6 +1,12 @@
 {
   "id": "0034/0001/0300",
-  "revision": "db458512fce139811fbbfcbed4bbbd8b1d9923bb53687f37a76083d880fc19ae",
+  "revision": "d8649dbf2760e2c6a3308b4f4fe53af3431cafbb750a60df84633b642da68cc4",
+  "checkRevisions": {
+    "cases": "0549efa5e53b7ff88eee679fb13cd368dbe573b0240430b0fe3f4af9a5635f8a",
+    "regression": "0549efa5e53b7ff88eee679fb13cd368dbe573b0240430b0fe3f4af9a5635f8a",
+    "architecture": "d8649dbf2760e2c6a3308b4f4fe53af3431cafbb750a60df84633b642da68cc4",
+    "registry": "d8649dbf2760e2c6a3308b4f4fe53af3431cafbb750a60df84633b642da68cc4"
+  },
   "results": [
     {
       "id": "cases",
@@ -10,8 +16,8 @@
       "skipped": 0,
       "cancelled": 0,
       "exit": 0,
-      "log": "verify-pd10-cases.log",
-      "sha256": "f2b91446aab158d08c1e6c90a44a87585c14a766604ec982c246c04e862978b5"
+      "log": "pd07-cases.log",
+      "sha256": "886502f03abb640d32a3ef8dd0dd192cac6191e9de4cd21bee7dd1e2196dfeb0"
     },
     {
       "id": "regression",
@@ -21,8 +27,8 @@
       "skipped": 0,
       "cancelled": 0,
       "exit": 0,
-      "log": "verify-pd10-regression.log",
-      "sha256": "01c22c6f558a3fd8873268a811000d41de15a45441b077fc029bc21abd12e683"
+      "log": "pd07-regression.log",
+      "sha256": "496ddfb1d69410e814c4e9285f9d6b8319580bfd3436cdff63964521cac94815"
     },
     {
       "id": "architecture",
@@ -32,8 +38,8 @@
       "skipped": 0,
       "cancelled": 0,
       "exit": 0,
-      "log": "verify-pd10-architecture.log",
-      "sha256": "2fb18e34f5b77a51ba3eae2e8909e2e8f735f2a4cadd5b7586dd0bdf344d56cb"
+      "log": "pd07-architecture.log",
+      "sha256": "75e3371f44826712e67fdbe5919d9899563269544146323ac2280b34f7e2d137"
     },
     {
       "id": "registry",
@@ -43,14 +49,8 @@
       "skipped": 0,
       "cancelled": 0,
       "exit": 0,
-      "log": "verify-pd10-registry.log",
-      "sha256": "ce0642bb28d7a7ccbf2f76951c203a5397777d13bf691ea4d1d42edcd3eabba8"
+      "log": "pd07-registry.log",
+      "sha256": "50c5425ba8d38a20fbe99c0aa934a698b559645893e954af0a9a54bfbe092011"
     }
-  ],
-  "checkRevisions": {
-    "cases": "c546a9eb1583e763c9223cbbbb358dca7d3d692d2d0d777c161ad4adce1c8392",
-    "regression": "c546a9eb1583e763c9223cbbbb358dca7d3d692d2d0d777c161ad4adce1c8392",
-    "architecture": "db458512fce139811fbbfcbed4bbbd8b1d9923bb53687f37a76083d880fc19ae",
-    "registry": "db458512fce139811fbbfcbed4bbbd8b1d9923bb53687f37a76083d880fc19ae"
-  }
+  ]
 }
