@@ -1,0 +1,21 @@
+f-logic: лимит запуска 180 с, затем до 10 с на остановку
+✖ AC-00 (50.370416ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 130.93275
+
+✖ failing tests:
+
+test at test/contract/analyzer/configuration.test.mjs:155:1
+✖ AC-00 (50.370416ms)
+  TypeError [Error]: Cannot assign to read only property 'profile' of object '#<Object>'
+      at openProject (file:///workspace/test/fixtures/analyzer/helpers.mjs:35:19)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/analyzer/configuration.test.mjs:162:17)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+упало тест-кейсов: 1

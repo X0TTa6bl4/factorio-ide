@@ -241,7 +241,10 @@ const V2_LIBRARY_PREFIXES = {
   engine: "src/engine/",
   workers: "src/workers/",
   project: "src/project/",
+  analyzer: "src/analyzer/",
 };
+
+const analyzerImports = new Set(["src/engine/index.js", "src/catalog/index.js"]);
 
 const applicationEntries = new Map([
   ["src/application/project-worker.js", {
@@ -315,9 +318,10 @@ function auditLibraryEdge(from, fromLib, specifier, root, files, violations) {
     });
     return;
   }
-  if (fromLib === "project" && !specifier.startsWith("./") && !specifier.startsWith("../")) {
+  const relativeOnly = fromLib === "project" || fromLib === "analyzer";
+  if (relativeOnly && !specifier.startsWith("./") && !specifier.startsWith("../")) {
     violations.push({
-      rule: "project-forbidden-bare",
+      rule: `${fromLib}-forbidden-bare`,
       edge: { from, to: specifier },
     });
     return;
@@ -333,9 +337,9 @@ function auditLibraryEdge(from, fromLib, specifier, root, files, violations) {
     return;
   }
 
-  if (fromLib === "project" && !target.startsWith("src/")) {
+  if (relativeOnly && !target.startsWith("src/")) {
     violations.push({
-      rule: "project-forbidden-unknown-root",
+      rule: `${fromLib}-forbidden-unknown-root`,
       edge: { from, to: target },
     });
     return;
@@ -349,14 +353,15 @@ function auditLibraryEdge(from, fromLib, specifier, root, files, violations) {
     });
     return;
   }
-  if (toLib !== null && toLib !== fromLib) {
+  const publicEntry = fromLib === "analyzer" && analyzerImports.has(target);
+  if (toLib !== null && toLib !== fromLib && !publicEntry) {
     violations.push({
       rule: `${fromLib}-forbidden-cross-${toLib}`,
       edge: { from, to: target },
     });
     return;
   }
-  if (toLib === fromLib && !files.includes(target)) {
+  if ((toLib === fromLib || publicEntry) && !files.includes(target)) {
     violations.push({
       rule: `${fromLib}-forbidden-missing-module`,
       edge: { from, to: target },

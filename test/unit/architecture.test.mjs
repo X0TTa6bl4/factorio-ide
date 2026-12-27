@@ -730,3 +730,67 @@ test("WA-03", (t) => {
   cleanSandbox(root);
   cleanSandbox(repoRoot);
 });
+test("AA-01", (t) => {
+  const root = mkdtempSync(path.join(tmpdir(), "f-logic-analyzer-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  writeTripleModuleSandbox(root);
+  const analyzer = "src/analyzer/index.js";
+  const parser = "src/analyzer/configuration.js";
+  const workers = "src/workers/index.js";
+  const allowed = 'import "./configuration.js";\nimport "../engine/index.js";\nimport "../catalog/index.js";\n';
+  mkdirSync(path.join(root, "src/analyzer"));
+  mkdirSync(path.join(root, "src/workers"));
+  writeFileSync(path.join(root, analyzer), allowed);
+  writeFileSync(path.join(root, parser), "export const parser = true;\n");
+  writeFileSync(path.join(root, workers), "export const worker = true;\n");
+
+  function clean(directory) {
+    const report = analyzeImportGraph({ root: directory });
+    assert.deepEqual(report.files, walkProductSources(directory));
+    assert.ok(report.files.includes(analyzer));
+    assert.equal(report.status, "PASS", report.reason ?? JSON.stringify(report.violations));
+    assert.equal(report.ok, true);
+  }
+
+  const probes = [
+    [parser, 'import "../engine/local.js";', "src/engine/local.js"],
+    [parser, 'import "../catalog/local.js";', "src/catalog/local.js"],
+    [parser, 'export { createProject } from "../project/index.js";', "src/project/index.js"],
+    [parser, 'export const load = () => import("../workers/index.js");', workers],
+    ["src/engine/local.js", 'import "../analyzer/index.js";', analyzer],
+    ["src/catalog/local.js", 'import "../analyzer/index.js";', analyzer],
+    [parser, 'import "./index.js";', analyzer],
+  ];
+  // Отдельно доказываем чувствительность оракула до появления разрешающей политики.
+  function defect(report, from, to) {
+    assert.equal(report.status, "FAIL");
+    assert.equal(report.ok, false);
+    if (from === parser && to === analyzer) {
+      assert.ok(report.cycles.some((cycle) => cycle.length === 3 && cycle[0] === cycle[2] &&
+        cycle.includes(parser) && cycle.includes(analyzer)), JSON.stringify(report.cycles));
+    } else {
+      assert.ok(report.violations.some(({ rule, edge }) => rule !== "no-import-cycle" &&
+        edge?.from === from && edge?.to === to), JSON.stringify(report.violations));
+    }
+  }
+
+  for (const [from, , to] of probes) {
+    const correct = { status: "FAIL", ok: false, violations: [{ rule: "forbidden", edge: { from, to } }],
+      cycles: [[analyzer, parser, analyzer]] };
+    defect(correct, from, to);
+    const wrong = { ...correct, violations: [{ rule: "forbidden", edge: { from, to: workers + ".missing" } }],
+      cycles: [[analyzer, parser, workers]] };
+    assert.throws(() => defect(wrong, from, to), { code: "ERR_ASSERTION" });
+  }
+
+  clean(root);
+  for (const [from, source, to] of probes) {
+    const original = readFileSync(path.join(root, from), "utf8");
+    const report = analyzeImportGraph({ root, overlayFiles: { [from]: original + source } });
+    assert.deepEqual(report.files, walkProductSources(root));
+    defect(report, from, to);
+    clean(root);
+    t.diagnostic(from + " → " + to + " — отказ и восстановление");
+  }
+  clean(repoRoot);
+});

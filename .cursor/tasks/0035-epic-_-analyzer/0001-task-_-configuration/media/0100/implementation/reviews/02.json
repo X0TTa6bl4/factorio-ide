@@ -1,0 +1,12 @@
+{
+  "id": "0035/0001/0100",
+  "stage": "implementation",
+  "revision": "a8ed70610f334de036b9a0ef08800f6cedeecc74c088f10fd9df79e9c13fbd59",
+  "greenSha256": "92d906f569082b4025bd90de8708b96c77cc70149c56e1f939e7a572e2546284",
+  "executor": "01a2b89a-a397-7451-8056-61da03a08729",
+  "reviewer": "01a2b456-ffcf-7240-993b-c5b151afbe96",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Проверены исходники и ac03-test-controls.log. Только AC-00, 1/1 без пропусков. Реальные Project, Catalog и Engine. Проверены потеря D, пропуск файла, различение barrel, отказ Recipe.ironPlate, B=20 против B=10, чувствительность к пропуску createCircuit, другой Definition, неполным Facts и запуску Simulation. Наблюдение и калибровка разделены, сессия освобождается в finally."
+}

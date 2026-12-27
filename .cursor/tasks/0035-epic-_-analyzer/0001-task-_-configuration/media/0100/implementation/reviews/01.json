@@ -1,0 +1,12 @@
+{
+  "id": "0035/0001/0100",
+  "stage": "implementation",
+  "revision": "5303563c2f709001f0feace33c8d0348d38ab038804014428ed56bc576af1f40",
+  "greenSha256": "ba9797d2e09b6441778d02922b3c8924c605601657f25f2715e891dc61b5af11",
+  "executor": "/root/astra35_config",
+  "reviewer": "/root/sol35_config_tests_review",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Подтверждён отдельный test-controls. ac02-test-controls.log имеет SHA-256 446fb57f49a406e2c63ac110276f580b6f020a3c81ae365b57c6d1b815895b85 и содержит только AC-00 — 1/1, пропусков, отмен и todo нет. Проверены настоящий снимок F из Project, сохранение R при потере D в испорченной копии, обе записи waterBarrel через getByKey, отказ validateSignal для Recipe.ironPlate, Engine на t1 B=20 и чувствительность к B=10, к запуску Simulation и к пропуску пути в реестре. В сводке TESTS задачи остаются T-10 и T-11."
+}

@@ -1,0 +1,23 @@
+{
+  "id": "0035/0001",
+  "stage": "tests",
+  "revision": "876acdd51ebef97530b6d4698156544d4c2b057038f3cebf4261ef37322498af",
+  "executor": "/root/astra35_config",
+  "reviewer": "/root/sol35_config_tests_review",
+  "verdict": "FAIL",
+  "open": ["T-10", "T-11"],
+  "resolved": [],
+  "summary": "Проверены AC-00–12, AA-01 и RUN-F4 на e3f9cda54a7ad725fffee68c3eb6f7a585e17ff1, brief e42030ee2c89. Входы идут через публичные Project.open/apply/snapshot/read, настоящий Catalog обоих профилей и реальный Engine. Ожидания количеств, каналов, порядка и диапазонов UTF-16 заданы независимо. AC-00 прошёл 1/1, регрессия 157/157. В cases 70 вариантов AC-01–12 дошли до барьера отсутствующего Analyzer. В architecture единственное падение в AA-01 из-за отсутствующей политики, RUN-F4 показывает тот же исход дочернего исполнения. AA-01 сверяет обход src независимо. AC-00 обнаруживает удаление нового пути из реестра. Основание FAIL — два пропуска обязательного контракта 0000.",
+  "defects": [
+    {
+      "id": "T-10",
+      "location": "test/fixtures/analyzer/helpers.mjs:110,175–203; test/contract/analyzer/configuration.test.mjs:114–118,492–501",
+      "detail": "Убрать подготовку Circuit из корректного Analyzer, сохранив нормализацию и текущие диагностики, в том числе отказ на Selector COUNT с sort. Такой Analyzer пройдёт проверки: наблюдатель во время analyze считает только входы в createSimulation, а Engine.createCircuit с результатом и отдельный эталонный отказ Engine выполняет сам тест. Этап требует вызова настоящего Engine внутри Analyzer.analyze с полными Facts. Зафиксировать вызов на границе analyze и подтвердить, что наблюдатель отклоняет правильный DTO без вызова Engine и по-прежнему ловит старт Simulation."
+    },
+    {
+      "id": "T-11",
+      "location": "test/contract/analyzer/configuration.test.mjs:424–445,467–490",
+      "detail": "AC-10 подаёт чужую S и будущую R только в analyze. AC-11 передаёт в snapshot повреждённые DTO с ожиданием invalid-input. Реализация, принимающая валидный снимок чужой сессии или откатывающая принятую базу на старую R, пройдёт обе проверки. По контракту snapshot должен вернуть stale. Подать валидные DTO из другого Project.open и прежний R0 после принятия R1, полученного через Project.apply/snapshot. После каждого отказа проверить сохранение текущей R и результата R1."
+    }
+  ]
+}

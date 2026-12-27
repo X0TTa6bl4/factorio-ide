@@ -1,14 +1,14 @@
 ---
 type: task
-status: planned
+status: done
 priority: medium
 workflow: STRICT
 checks: cases, regression, architecture, registry
 files: src, dev/architecture-import-boundaries.mjs
-tests: test/module/project/document.test.mjs, test/module/project/text.test.mjs, test/contract/project/tree.test.mjs, test/module/catalog/profile.test.mjs, test/module/catalog/channels.test.mjs, test/contract/catalog/search.test.mjs, test/module/engine/circuit.test.mjs, test/module/engine/networks.test.mjs, test/contract/engine/simulation.test.mjs, test/contract/engine/constant.test.mjs, test/contract/engine/arithmetic.test.mjs, test/contract/engine/decider.test.mjs, test/contract/engine/selector.test.mjs, test/contract/engine/random-time.test.mjs, test/contract/analyzer/configuration.test.mjs, test/fixtures/analyzer, dev/f-logic, dev/commands.mjs, dev/runner-cli.mjs, dev/runner-test-registry.mjs, dev/runner-selection.mjs, dev/test-execution.mjs, dev/test-execution-reporter.mjs, dev/package.json, dev/package-lock.json, dev/Dockerfile, dev/versions.env, test/unit/architecture.test.mjs, test/fixtures/architecture, test/integration/runner-acceptance.test.mjs, test/fixtures/runner-acceptance, test/fixtures/runner-selection, test/unit/smoke.test.mjs, dev/smoke, ui/index.html, dev/runner-acceptance.mjs, data/signal-catalog/2.1.24
+tests: test/module/project/document.test.mjs, test/module/project/text.test.mjs, test/contract/project/tree.test.mjs, test/module/catalog/profile.test.mjs, test/module/catalog/channels.test.mjs, test/contract/catalog/search.test.mjs, test/module/engine/circuit.test.mjs, test/module/engine/networks.test.mjs, test/contract/engine/simulation.test.mjs, test/contract/engine/constant.test.mjs, test/contract/engine/arithmetic.test.mjs, test/contract/engine/decider.test.mjs, test/contract/engine/selector.test.mjs, test/contract/engine/random-time.test.mjs, test/contract/analyzer/configuration.test.mjs, test/fixtures/analyzer, test/fixtures/project/document-expectations.mjs, test/fixtures/project/document-helpers.mjs, test/fixtures/project/text-helpers.mjs, test/fixtures/project/text-pt12-observer.mjs, test/fixtures/project/tree-expectations.mjs, test/fixtures/project/tree-helpers.mjs, dev/f-logic, dev/commands.mjs, dev/runner-cli.mjs, dev/runner-test-registry.mjs, dev/runner-selection.mjs, dev/test-execution.mjs, dev/test-execution-reporter.mjs, dev/package.json, dev/package-lock.json, dev/Dockerfile, dev/versions.env, test/unit/architecture.test.mjs, test/fixtures/architecture, test/integration/runner-acceptance.test.mjs, test/fixtures/runner-acceptance, test/fixtures/runner-selection, test/unit/smoke.test.mjs, dev/smoke, ui/index.html, dev/runner-acceptance.mjs, data/signal-catalog/2.1.24
 parent: ../0000-analyzer.md
 created: 2026-12-26
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 
 # 0035/0001. Разобрать конфигурацию и проверить устройства
@@ -24,15 +24,15 @@ updated: 2026-12-26
 
 ## Критерии приёмки
 
-- [ ] C1. Проверяемая первая сборка, формы, ошибки и границы. AC-01–05, AC-10–12 в 0200.
-- [ ] C2. Реальный каталог, качество, тип и нормативные значения. AC-06–09 в 0200.
-- [ ] C3. Полнота и изоляция графа. AA-01 в 0300.
+- [x] C1. Проверяемая первая сборка, формы, ошибки и границы. AC-01–05, AC-10–12 в 0200.
+- [x] C2. Реальный каталог, качество, тип и нормативные значения. AC-06–09 в 0200.
+- [x] C3. Полнота и изоляция графа. AA-01 в 0300.
 
 ## План
 
-- [ ] [0100. TESTS — проверки всей задачи](./0100-tests.md)
-- [ ] [0200. Собрать первую проверенную Definition](./0200-configuration.md)
-- [ ] [0300. Разрешить только публичные импорты](./0300-policy.md)
+- [x] [0100. TESTS — проверки всей задачи](./0100-tests.md)
+- [x] [0200. Собрать первую проверенную Definition](./0200-configuration.md)
+- [x] [0300. Разрешить только публичные импорты](./0300-policy.md)
 
 ## Проверка
 

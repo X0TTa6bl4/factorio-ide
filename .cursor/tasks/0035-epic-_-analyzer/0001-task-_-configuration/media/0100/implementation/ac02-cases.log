@@ -1,0 +1,312 @@
+f-logic: лимит запуска 180 с, затем до 10 с на остановку
+✔ AC-00 (111.131792ms)
+ℹ Обход обнаружил пропуск файла, потеря D при той же R обнаружена, B=10 и запуск Simulation обнаружены
+✖ AC-01 (3.6785ms)
+ℹ F / r0 — контроль пройден, отсутствует src/analyzer/index.js
+✖ AC-02 (8.967083ms)
+ℹ ANL-007 дословно — контроль пройден, отсутствует src/analyzer/index.js
+ℹ комментарии, Src_1, конечная запятая — контроль пройден, отсутствует src/analyzer/index.js
+ℹ пустой Constant — контроль пройден, отсутствует src/analyzer/index.js
+✖ AC-03 (15.103084ms)
+ℹ пропущена запятая — контроль пройден, отсутствует src/analyzer/index.js
+ℹ фигурные скобки объявления — контроль пройден, отсутствует src/analyzer/index.js
+ℹ незакрытый комментарий — контроль пройден, отсутствует src/analyzer/index.js
+ℹ выражение — контроль пройден, отсутствует src/analyzer/index.js
+ℹ повтор поля — контроль пройден, отсутствует src/analyzer/index.js
+ℹ лишнее поле — контроль пройден, отсутствует src/analyzer/index.js
+ℹ коллизия Calc — контроль пройден, отсутствует src/analyzer/index.js
+ℹ коллизия CALC — контроль пройден, отсутствует src/analyzer/index.js
+✖ AC-04 (16.307041ms)
+ℹ ссылка k — контроль пройден, отсутствует src/analyzer/index.js
+ℹ цепочка k→z — контроль пройден, отсутствует src/analyzer/index.js
+ℹ нет k — контроль пройден, отсутствует src/analyzer/index.js
+ℹ регистр K — контроль пройден, отсутствует src/analyzer/index.js
+ℹ повтор k — контроль пройден, отсутствует src/analyzer/index.js
+ℹ цикл k→z→k — контроль пройден, отсутствует src/analyzer/index.js
+ℹ сигнал вместо числа — контроль пройден, отсутствует src/analyzer/index.js
+ℹ операция через переменную — контроль пройден, отсутствует src/analyzer/index.js
+✖ AC-05 (30.737375ms)
+ℹ source пропущен — контроль пройден, отсутствует src/analyzer/index.js
+ℹ пустой source — контроль пройден, отсутствует src/analyzer/index.js
+ℹ повтор цвета — контроль пройден, отсутствует src/analyzer/index.js
+ℹ source у числа — контроль пройден, отсутствует src/analyzer/index.js
+ℹ input не массив — контроль пройден, отсутствует src/analyzer/index.js
+ℹ два красных порта — контроль пройден, отсутствует src/analyzer/index.js
+ℹ g.2 — контроль пройден, отсутствует src/analyzer/index.js
+✖ AC-06 (22.39625ms)
+ℹ Item.ironPlate — контроль пройден, отсутствует src/analyzer/index.js
+ℹ Item.ironPlate.normal — контроль пройден, отсутствует src/analyzer/index.js
+ℹ Recipe.ironPlate — контроль пройден, отсутствует src/analyzer/index.js
+ℹ Item.noSuchEntry — контроль пройден, отсутствует src/analyzer/index.js
+ℹ Item.ironPlatte — контроль пройден, отсутствует src/analyzer/index.js
+ℹ Signal.each — контроль пройден, отсутствует src/analyzer/index.js
+✖ AC-07 (258.012542ms)
+ℹ base / waterBarrel — контроль пройден, отсутствует src/analyzer/index.js
+ℹ space-age / waterBarrel — контроль пройден, отсутствует src/analyzer/index.js
+✖ AC-08 (82.336834ms)
+ℹ base / normal — контроль пройден, отсутствует src/analyzer/index.js
+ℹ base / uncommon — контроль пройден, отсутствует src/analyzer/index.js
+ℹ base / rare — контроль пройден, отсутствует src/analyzer/index.js
+ℹ base / epic — контроль пройден, отсутствует src/analyzer/index.js
+ℹ base / legendary — контроль пройден, отсутствует src/analyzer/index.js
+ℹ space-age / normal — контроль пройден, отсутствует src/analyzer/index.js
+ℹ space-age / uncommon — контроль пройден, отсутствует src/analyzer/index.js
+ℹ space-age / rare — контроль пройден, отсутствует src/analyzer/index.js
+ℹ space-age / epic — контроль пройден, отсутствует src/analyzer/index.js
+ℹ space-age / legendary — контроль пройден, отсутствует src/analyzer/index.js
+ℹ SpaceLocation.nauvis — контроль пройден, отсутствует src/analyzer/index.js
+ℹ Quality.rare — контроль пройден, отсутствует src/analyzer/index.js
+ℹ AsteroidChunk.metallic — контроль пройден, отсутствует src/analyzer/index.js
+✖ AC-09 (11.105667ms)
+ℹ граница -2147483648 — контроль пройден, отсутствует src/analyzer/index.js
+ℹ граница 2147483647 — контроль пройден, отсутствует src/analyzer/index.js
+ℹ вне i32 -2147483649 — контроль пройден, отсутствует src/analyzer/index.js
+ℹ вне i32 2147483648 — контроль пройден, отсутствует src/analyzer/index.js
+ℹ вне i32 0.5 — контроль пройден, отсутствует src/analyzer/index.js
+ℹ дробный множитель Bank — контроль пройден, отсутствует src/analyzer/index.js
+✖ AC-10 (4.02775ms)
+ℹ до snapshot — контроль пройден, отсутствует src/analyzer/index.js
+ℹ чужая S — контроль пройден, отсутствует src/analyzer/index.js
+ℹ будущая R — контроль пройден, отсутствует src/analyzer/index.js
+ℹ иной профиль — контроль пройден, отсутствует src/analyzer/index.js
+ℹ иная версия — контроль пройден, отсутствует src/analyzer/index.js
+ℹ информационная версия файла 2.0.0 — контроль пройден, отсутствует src/analyzer/index.js
+✖ AC-11 (10.220959ms)
+ℹ отсутствует D событий — контроль пройден, отсутствует src/analyzer/index.js
+ℹ переставлены D — контроль пройден, отсутствует src/analyzer/index.js
+ℹ чужой P в Content — контроль пройден, отсутствует src/analyzer/index.js
+ℹ лишнее поле — контроль пройден, отсутствует src/analyzer/index.js
+ℹ тип текста — контроль пройден, отсутствует src/analyzer/index.js
+ℹ повтор ID в дереве — контроль пройден, отсутствует src/analyzer/index.js
+ℹ лишний sort в COUNT — контроль пройден, отсутствует src/analyzer/index.js
+✖ AC-12 (3.823583ms)
+ℹ неканоническая ADD — контроль пройден, отсутствует src/analyzer/index.js
+ℹ неизвестное поле — контроль пройден, отсутствует src/analyzer/index.js
+ℹ две ошибки и повторная публикация — контроль пройден, отсутствует src/analyzer/index.js
+упало тест-кейсов: 12
+ℹ tests 13
+ℹ suites 0
+ℹ pass 1
+ℹ fail 12
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 686.509125
+
+✖ failing tests:
+
+test at test/contract/analyzer/configuration.test.mjs:201:1
+✖ AC-01 (3.6785ms)
+  AssertionError [ERR_ASSERTION]: Отсутствует src/analyzer/index.js: F / r0
+  
+  1 !== 0
+  
+      at variants (file:///workspace/test/fixtures/analyzer/helpers.mjs:103:10)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/analyzer/configuration.test.mjs:202:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/analyzer/configuration.test.mjs:205:1
+✖ AC-02 (8.967083ms)
+  AssertionError [ERR_ASSERTION]: Отсутствует src/analyzer/index.js: ANL-007 дословно, комментарии, Src_1, конечная запятая, пустой Constant
+  
+  3 !== 0
+  
+      at variants (file:///workspace/test/fixtures/analyzer/helpers.mjs:103:10)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/analyzer/configuration.test.mjs:236:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 3,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/analyzer/configuration.test.mjs:257:1
+✖ AC-03 (15.103084ms)
+  AssertionError [ERR_ASSERTION]: Отсутствует src/analyzer/index.js: пропущена запятая, фигурные скобки объявления, незакрытый комментарий, выражение, повтор поля, лишнее поле, коллизия Calc, коллизия CALC
+  
+  8 !== 0
+  
+      at variants (file:///workspace/test/fixtures/analyzer/helpers.mjs:103:10)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/analyzer/configuration.test.mjs:259:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 8,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/analyzer/configuration.test.mjs:271:1
+✖ AC-04 (16.307041ms)
+  AssertionError [ERR_ASSERTION]: Отсутствует src/analyzer/index.js: ссылка k, цепочка k→z, нет k, регистр K, повтор k, цикл k→z→k, сигнал вместо числа, операция через переменную
+  
+  8 !== 0
+  
+      at variants (file:///workspace/test/fixtures/analyzer/helpers.mjs:103:10)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/analyzer/configuration.test.mjs:275:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 8,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/analyzer/configuration.test.mjs:288:1
+✖ AC-05 (30.737375ms)
+  AssertionError [ERR_ASSERTION]: Отсутствует src/analyzer/index.js: source пропущен, пустой source, повтор цвета, source у числа, input не массив, два красных порта, g.2
+  
+  7 !== 0
+  
+      at variants (file:///workspace/test/fixtures/analyzer/helpers.mjs:103:10)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/analyzer/configuration.test.mjs:315:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 7,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/analyzer/configuration.test.mjs:324:1
+✖ AC-06 (22.39625ms)
+  AssertionError [ERR_ASSERTION]: Отсутствует src/analyzer/index.js: Item.ironPlate, Item.ironPlate.normal, Recipe.ironPlate, Item.noSuchEntry, Item.ironPlatte, Signal.each
+  
+  6 !== 0
+  
+      at variants (file:///workspace/test/fixtures/analyzer/helpers.mjs:103:10)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/analyzer/configuration.test.mjs:345:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 6,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/analyzer/configuration.test.mjs:348:1
+✖ AC-07 (258.012542ms)
+  AssertionError [ERR_ASSERTION]: Отсутствует src/analyzer/index.js: base / waterBarrel, space-age / waterBarrel
+  
+  2 !== 0
+  
+      at variants (file:///workspace/test/fixtures/analyzer/helpers.mjs:103:10)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/analyzer/configuration.test.mjs:350:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/analyzer/configuration.test.mjs:371:1
+✖ AC-08 (82.336834ms)
+  AssertionError [ERR_ASSERTION]: Отсутствует src/analyzer/index.js: base / normal, base / uncommon, base / rare, base / epic, base / legendary, space-age / normal, space-age / uncommon, space-age / rare, space-age / epic, space-age / legendary, SpaceLocation.nauvis, Quality.rare, AsteroidChunk.metallic
+  
+  13 !== 0
+  
+      at variants (file:///workspace/test/fixtures/analyzer/helpers.mjs:103:10)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/analyzer/configuration.test.mjs:394:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 13,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/analyzer/configuration.test.mjs:397:1
+✖ AC-09 (11.105667ms)
+  AssertionError [ERR_ASSERTION]: Отсутствует src/analyzer/index.js: граница -2147483648, граница 2147483647, вне i32 -2147483649, вне i32 2147483648, вне i32 0.5, дробный множитель Bank
+  
+  6 !== 0
+  
+      at variants (file:///workspace/test/fixtures/analyzer/helpers.mjs:103:10)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/analyzer/configuration.test.mjs:422:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 6,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/analyzer/configuration.test.mjs:425:1
+✖ AC-10 (4.02775ms)
+  AssertionError [ERR_ASSERTION]: Отсутствует src/analyzer/index.js: до snapshot, чужая S, будущая R, иной профиль, иная версия, информационная версия файла 2.0.0
+  
+  6 !== 0
+  
+      at variants (file:///workspace/test/fixtures/analyzer/helpers.mjs:103:10)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/analyzer/configuration.test.mjs:464:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 6,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/analyzer/configuration.test.mjs:467:1
+✖ AC-11 (10.220959ms)
+  AssertionError [ERR_ASSERTION]: Отсутствует src/analyzer/index.js: отсутствует D событий, переставлены D, чужой P в Content, лишнее поле, тип текста, повтор ID в дереве, лишний sort в COUNT
+  
+  7 !== 0
+  
+      at variants (file:///workspace/test/fixtures/analyzer/helpers.mjs:103:10)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/analyzer/configuration.test.mjs:502:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 7,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/analyzer/configuration.test.mjs:505:1
+✖ AC-12 (3.823583ms)
+  AssertionError [ERR_ASSERTION]: Отсутствует src/analyzer/index.js: неканоническая ADD, неизвестное поле, две ошибки и повторная публикация
+  
+  3 !== 0
+  
+      at variants (file:///workspace/test/fixtures/analyzer/helpers.mjs:103:10)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/analyzer/configuration.test.mjs:508:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 3,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

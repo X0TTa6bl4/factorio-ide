@@ -1,0 +1,12 @@
+{
+  "id": "0035/0001/0300",
+  "stage": "implementation",
+  "revision": "f934d13ddfb3aac15979c891e50677a874baa39e6c0beddee98aa4ea93b4f0da",
+  "greenSha256": "a22974bc83c57b4be66b0cb62e0c71b3dfa864dde3844943ea71b1578a164e4f",
+  "executor": "01a2b89a-a397-7451-8056-61da03a08729",
+  "reviewer": "01a2b456-ffcf-7240-993b-c5b151afbe96",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "В dev/architecture-import-boundaries.mjs зарегистрирован Analyzer. Исключение для чужих библиотек ограничено двумя публичными index.js Engine и Catalog по точному пути. AA-01 проверяет внутренние импорты, Project, Workers, обратные рёбра и цикл с восстановлением, фактический обход src совпал. ac05 подтверждает 13, 157, 16 и 1 без пропусков."
+}

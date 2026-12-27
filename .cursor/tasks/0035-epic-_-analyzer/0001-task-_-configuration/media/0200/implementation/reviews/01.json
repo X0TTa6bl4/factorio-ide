@@ -1,0 +1,12 @@
+{
+  "id": "0035/0001/0200",
+  "stage": "implementation",
+  "revision": "2942a0abaa67652959e473dc9ac532507d1a60fad58f612e1e2a5f53c2f8d7fd",
+  "greenSha256": "b1a5170ffc1ef8dbb38ba67e806137aa66066533a9874beb4bc7cad0fb42300e",
+  "executor": "01a2b89a-a397-7451-8056-61da03a08729",
+  "reviewer": "01a2b456-ffcf-7240-993b-c5b151afbe96",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "В src/analyzer проверены закрытые формы и сохранение актуальной базы, разбор деклараций без исполнения, различение имён и регистра, циклы констант, числовые пределы, маски и данные Catalog обоих профилей. Путь ошибки Engine переводится в координаты Source UTF-16. При invalid частичная Definition не выдаётся. При успехе вызван реальный Engine.createCircuit без запуска Simulation. ac04, затем ac05 на том же src/analyzer: все AC-00–12 и регрессия 157/157."
+}

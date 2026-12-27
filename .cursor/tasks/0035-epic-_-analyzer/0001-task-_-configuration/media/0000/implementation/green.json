@@ -1,0 +1,56 @@
+{
+  "id": "0035/0001",
+  "revision": "fc7582652655cfb8a2825276020e53f8f56835d7a57208e1a0e8424ac24933ef",
+  "checkRevisions": {
+    "cases": "fc7582652655cfb8a2825276020e53f8f56835d7a57208e1a0e8424ac24933ef",
+    "regression": "fc7582652655cfb8a2825276020e53f8f56835d7a57208e1a0e8424ac24933ef",
+    "architecture": "fc7582652655cfb8a2825276020e53f8f56835d7a57208e1a0e8424ac24933ef",
+    "registry": "fc7582652655cfb8a2825276020e53f8f56835d7a57208e1a0e8424ac24933ef"
+  },
+  "results": [
+    {
+      "id": "cases",
+      "tests": 13,
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "exit": 0,
+      "log": "ac05-cases.log",
+      "sha256": "41c31455758dc6347996700603c45d08d95424198ca9694a30ab075253e96068"
+    },
+    {
+      "id": "regression",
+      "tests": 157,
+      "passed": 157,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "exit": 0,
+      "log": "ac05-regression.log",
+      "sha256": "63ba98b6284b2fe990de845dac5a8bdc668a947fd9b99f245306119ecb9b2d9c"
+    },
+    {
+      "id": "architecture",
+      "tests": 16,
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "exit": 0,
+      "log": "ac05-architecture.log",
+      "sha256": "5c0ff262bf4b64f73be3013a4864a8eaf3a468b35410de992b4937406eda0d4c"
+    },
+    {
+      "id": "registry",
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "exit": 0,
+      "log": "ac05-registry.log",
+      "sha256": "b5434b437ff4b41521c99b10a536d1d92c6d881053ba0dbee018e1aeed9c4d26"
+    }
+  ]
+}

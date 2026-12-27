@@ -1,0 +1,32 @@
+{
+  "id": "0035/0001/0200",
+  "revision": "2942a0abaa67652959e473dc9ac532507d1a60fad58f612e1e2a5f53c2f8d7fd",
+  "checkRevisions": {
+    "cases": "2942a0abaa67652959e473dc9ac532507d1a60fad58f612e1e2a5f53c2f8d7fd",
+    "regression": "2942a0abaa67652959e473dc9ac532507d1a60fad58f612e1e2a5f53c2f8d7fd"
+  },
+  "results": [
+    {
+      "id": "cases",
+      "tests": 13,
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "exit": 0,
+      "log": "ac04-cases.log",
+      "sha256": "0d67c0b80a23df04385b0f63eea39b20f698d08988a9fa332a2a2a10e6fa467f"
+    },
+    {
+      "id": "regression",
+      "tests": 157,
+      "passed": 157,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "exit": 0,
+      "log": "ac04-regression.log",
+      "sha256": "a11d2e432d162382a51ff26d38623dcb3ec8f55fe8becffc340a55612c495ab1"
+    }
+  ]
+}
