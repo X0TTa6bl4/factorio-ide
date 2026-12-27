@@ -1,13 +1,13 @@
 ---
 type: subtask
-status: planned
+status: done
 priority: medium
 workflow: STANDARD
 checks: test-controls
-files: test/contract/analyzer/configuration.test.mjs, test/contract/analyzer/topology.test.mjs, test/module/project/document.test.mjs, test/module/project/text.test.mjs, test/contract/project/tree.test.mjs, test/module/catalog/profile.test.mjs, test/module/catalog/channels.test.mjs, test/contract/catalog/search.test.mjs, test/module/engine/circuit.test.mjs, test/module/engine/networks.test.mjs, test/contract/engine/simulation.test.mjs, test/contract/engine/constant.test.mjs, test/contract/engine/arithmetic.test.mjs, test/contract/engine/decider.test.mjs, test/contract/engine/selector.test.mjs, test/contract/engine/random-time.test.mjs, test/module/engine/event-program.test.mjs, test/contract/analyzer/program.test.mjs, test/fixtures/analyzer, test/fixtures/engine-events, dev/f-logic, dev/commands.mjs, dev/runner-cli.mjs, dev/runner-test-registry.mjs, dev/runner-selection.mjs, dev/test-execution.mjs, dev/test-execution-reporter.mjs, dev/package.json, dev/package-lock.json, dev/Dockerfile, dev/versions.env, test/unit/architecture.test.mjs, test/fixtures/architecture, test/integration/runner-acceptance.test.mjs, test/fixtures/runner-acceptance, test/fixtures/runner-selection, test/unit/smoke.test.mjs, dev/smoke, ui/index.html, dev/runner-acceptance.mjs, data/signal-catalog/2.1.24
+files: test/contract/analyzer/configuration.test.mjs, test/contract/analyzer/topology.test.mjs, test/module/project/document.test.mjs, test/module/project/text.test.mjs, test/contract/project/tree.test.mjs, test/module/catalog/profile.test.mjs, test/module/catalog/channels.test.mjs, test/contract/catalog/search.test.mjs, test/module/engine/circuit.test.mjs, test/module/engine/networks.test.mjs, test/contract/engine/simulation.test.mjs, test/contract/engine/constant.test.mjs, test/contract/engine/arithmetic.test.mjs, test/contract/engine/decider.test.mjs, test/contract/engine/selector.test.mjs, test/contract/engine/random-time.test.mjs, test/module/engine/event-program.test.mjs, test/contract/analyzer/program.test.mjs, test/fixtures/analyzer, test/fixtures/project/document-expectations.mjs, test/fixtures/project/document-helpers.mjs, test/fixtures/project/text-helpers.mjs, test/fixtures/project/text-pt12-observer.mjs, test/fixtures/project/tree-expectations.mjs, test/fixtures/project/tree-helpers.mjs, test/fixtures/engine-events, dev/f-logic, dev/commands.mjs, dev/runner-cli.mjs, dev/runner-test-registry.mjs, dev/runner-selection.mjs, dev/test-execution.mjs, dev/test-execution-reporter.mjs, dev/package.json, dev/package-lock.json, dev/Dockerfile, dev/versions.env, test/unit/architecture.test.mjs, test/fixtures/architecture, test/integration/runner-acceptance.test.mjs, test/fixtures/runner-acceptance, test/fixtures/runner-selection, test/unit/smoke.test.mjs, dev/smoke, ui/index.html, dev/runner-acceptance.mjs, data/signal-catalog/2.1.24
 parent: ./0000-program.md
 created: 2026-12-26
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 
 # 0100. TESTS — Подготовить Program из проверенного дерева событий
@@ -43,13 +43,15 @@ Receiver {
 }
 ```
 
+### Сценарии AP-01–AP-14
+
 | Критерий | Имя | Подготовка и действие | Независимое ожидание |
 |---|---|---|---|
-| C1 | `AP-01` | Передать S в анализ и проверку Engine. Сравнить с EP-01, EP-02 и EP-05 по устройствам и адресам, без подстановки ID | Ровно три Constant и два Event. У Sender publicFields=[n], входы R,O,G, выход O. У Receiver [seen], вход O, выходов нет. Взаимные peer. В каждом случае ID из принятого устройства. До создания Simulation нет ни вызова тела, ни исполнения конструктора. |
+| C1 | `AP-01` | Передать S в анализ и проверку Engine. Сравнить с EP-01, EP-02 и EP-05 по устройствам и адресам, без подстановки ID | Ровно три Constant и два Event. У Sender publicFields=[n], входы R,O,G, выход O. У Receiver [seen], вход O, выходов нет. Взаимные peer. В каждом случае ID из принятого устройства. Статически сверить форму экспорта events, пары entry/deviceId и обе функции по подготовленному коду без импорта. До создания Simulation нет ни вызова тела, ни исполнения конструктора. |
 | C1 | `AP-02` | В другом разделе Base объявить abstract Station по [примеру](../../../docs/v2/modules/engine/events.md#данные-и-разрешение), в S — Loading extends Base.Station с явным super(), в S зарегистрировать g.inventory. Повторить с обычным родителем и его отдельной регистрацией в Base | В первом варианте один Event в S, унаследованный выход ведёт на g.inventory раздела S. resolve возвращает диапазон ссылки в Base.events. Во втором два отдельных Event и две локальные сети с собственными выходами. |
 | C1 | `AP-03` | В Sender добавить повтор r.storage.get и второй r.output.set. Проверить отдельно направления in и out на O, привязки и обе ссылки на R | Один порт на каждую пару и направление. getConnections(O) содержит anchor/out, Sender/in,out, Receiver/in. resolve для чтения ведёт к первому чтению, для записи к первой записи, включая D7 в исходном варианте. |
 | C1 | `AP-04` | В S удалить единственную обычную регистрацию O, затем исправить. Отдельно сослаться на r.missing и попытаться присвоить r.storage переменной или вычислить имя сети | Без регистрации unknown-id у ссылки и status=invalid, события не создают O. При исправлении успех. Отсутствующее имя unknown-id. Передача и вычисляемая сеть дают forbidden-operation. |
-| C1 | `AP-05` | Вынести Receiver в раздел East. Обновить ссылку Sender на East.Receiver, сохранить S.Sender. Переименовать East, затем исправить и удалить раздел. Попробовать чтение непубличного old и запись чужого n | Валидный переход ведёт к Event East. После переименования и удаления unknown-id у исходного адреса. Private и запись чужого поля дают forbidden-operation. Никакого автоматического переименования. |
+| C1 | `AP-05` | Перенести Receiver в новый локальный East. Зарегистрировать в East отдельную r.output обычным пустым Constant, оставить O в S. Обновить адрес Sender на East.Receiver, сохранить у Receiver ссылку S.Sender. Переименовать East в West, исправить адрес на West.Receiver и удалить West. На исходной валидной паре разделов отдельно проверить из Receiver чтение S.Sender.old и запись S.Sender.n | Сначала верны адрес East.Receiver и вход Receiver из East, отличный от O раздела S. Переименование даёт unknown-id на East.Receiver, исправление возвращает успех, удаление даёт unknown-id на West.Receiver. Private и запись чужого поля дают forbidden-operation. Никакого автоматического переименования. |
 | C2 | `AP-06` | Отдельно отсутствующий родитель, цикл из двух родителей, экземпляр без main, duplicate main, два блока Sender и SENDER, this до super(), чтение сети или почты в constructor | По порядку unknown-id, cyclic-reference, invalid-input, duplicate-name для обоих повторов, forbidden-operation для оставшихся. В каждом отказе Source конкретного нарушения. |
 | C2 | `AP-07` | Добавить в разрешённый main именованную локальную переменную, блок, if, switch, for, while, do…while с конечным числом итераций, деструктуризацию массива и объекта, арифметику, сравнения, логические и побитовые выражения, собственный метод и статическую функцию. Покрыть вход [EW-01](../../0032-epic-_-engine-events/0002-task-_-event-runtime/0100-tests.md#проверка-подготовленной-программы-ew-01) | Все формы принимаются, код не исполняется. Для вызова, обработчика и каждой итерации в подготовке есть защищённая точка учёта, действие проверяет AX в 0006. |
 | C2 | `AP-08` | Для каждого разрешённого метода Array, String, Object и Math из [перечня](../../../docs/v2/modules/engine/events.md#данные-и-разрешение) задать подходящий получатель и аргументы. Обработчик только синхронный, для sort числовой. Повторить с подменой метода на неизвестный, вынести стрелку в поле | Допустимы все перечисленные формы, новый метод и сохранённый обработчик дают forbidden-operation. Не приписывать подтверждение исполнения статическому разбору. |
@@ -88,5 +90,10 @@ Receiver {
 
 ## Критерии приёмки
 
-- [ ] `test-controls` выполняет только AP-00. Контрпример обнаружен, причина проверена.
-- [ ] Каждому критерию соответствуют воспроизводимый вход, независимое ожидание, исходная проверка и команда. Продуктовые файлы не изменены.
+- [x] `test-controls` выполняет только AP-00. Контрпример обнаружен, причина проверена.
+- [x] Каждому критерию соответствуют воспроизводимый вход, независимое ожидание, исходная проверка и команда. Продуктовые файлы не изменены.
+
+## Контекст шага
+
+- [TST-002](../../../docs/v2/testing/strategy.md#tst-002)
+- [0032/0001/0100. Матрица проверок](../../0032-epic-_-engine-events/0001-task-_-event-program/0100-tests.md#матрица-проверок)

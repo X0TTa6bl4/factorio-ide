@@ -4,13 +4,15 @@ import { sectionValues } from "./values.js";
 import { buildDevice } from "./devices.js";
 import { nodes } from "./snapshot.js";
 import { connect } from "./topology.js";
+import { parseEvents } from "./event-syntax.js";
 
 const messages = {
   "invalid-syntax": "Нарушен синтаксис конфигурации",
   "invalid-input": "Недопустимое поле или значение",
   "duplicate-name": "Имя уже объявлено",
   "unknown-id": "Неизвестное имя",
-  "cyclic-reference": "Циклическая ссылка между константами",
+  "cyclic-reference": "Циклическая ссылка",
+  "forbidden-operation": "Недопустимая операция в событии",
   "unknown-entry": "Запись отсутствует в каталоге",
   "unsupported-signal": "Эту запись нельзя использовать как сигнал",
   "unsupported-quality": "Качество недоступно в выбранном профиле",
@@ -81,6 +83,7 @@ export function createCompiler(catalog, facts, world) {
     const warnings = [];
     const locations = new Map();
     const parsed = new Map();
+    const programs = [];
     const order = new Map();
     const hasErrors = () => diagnostics.some((d) => d.level === "error");
     function report(code, source, level = "error") {
@@ -93,13 +96,27 @@ export function createCompiler(catalog, facts, world) {
       order.set(section.id, index);
       const doc = snapshot.documents[index++];
       const events = snapshot.documents[index++];
-      if (section.events) report("unsupported-case", { ...events, from: 0, to: section.events.length });
+      const old = cache.get(section.id);
+      const cached = {};
+      parsed.set(section.id, cached);
+      if (section.events) {
+        try {
+          cached.events = section.events;
+          cached.classes = old?.classes && old.events === section.events ? old.classes : parseEvents(section.events);
+          programs.push({ section, document: events, classes: cached.classes });
+        } catch (error) {
+          if (error instanceof RangeError) report("invalid-input", { ...events, from: 0, to: section.events.length });
+          else if (error instanceof ConfigurationError) {
+            const { from, to } = error.token;
+            report(error.message, { ...events, from, to });
+          } else throw error;
+        }
+      }
       try {
-        const old = cache.get(section.id);
         const text = section.configuration;
         const declarations = old?.revision === doc.documentRevision && old.text === text
           ? old.declarations : parse(text);
-        parsed.set(section.id, { text, revision: doc.documentRevision, declarations });
+        Object.assign(cached, { text, revision: doc.documentRevision, declarations });
         prepareSection(section, doc, declarations, catalog, { symbols, rows, locations, report, warnings });
       } catch (error) {
         if (!(error instanceof ConfigurationError)) throw error;
@@ -112,10 +129,12 @@ export function createCompiler(catalog, facts, world) {
     let topology;
     if (!hasErrors()) {
       try {
-        topology = connect(rows, definition, symbols, last);
+        topology = connect(rows, definition, symbols, last, programs, catalog, order);
       } catch (error) {
-        if (!(error instanceof ConfigurationError)) throw error;
-        report(error.message, error.token);
+        if (error instanceof RangeError && programs.length) {
+          report("invalid-input", { ...programs[0].document, from: 0, to: programs[0].section.events.length });
+        } else if (error instanceof ConfigurationError) report(error.message, error.token);
+        else throw error;
       }
     }
     if (topology) {

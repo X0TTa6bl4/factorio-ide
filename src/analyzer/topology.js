@@ -1,4 +1,5 @@
 import { invalid } from "./syntax.js";
+import { prepareEvents } from "./event-program.js";
 
 // Имена полей не задают порядок выполнения. Порядок элементов массивов значим.
 function fingerprint(value) {
@@ -42,7 +43,7 @@ function assignDevices(rows, last) {
   return { named, anonymous };
 }
 
-export function connect(rows, definition, symbols, last) {
+export function connect(rows, definition, symbols, last, programs, catalog, order) {
   const identities = assignDevices(rows, last);
   const globals = new Set();
   for (const row of rows) {
@@ -82,10 +83,29 @@ export function connect(rows, definition, symbols, last) {
     definition.devices.push(device);
   }
 
-  // Facts и профиль неизменны в экземпляре Analyzer. Координаты и подписи
-  // не входят в Definition, а номера портов и порядок устройств входят.
+  if (programs.length) {
+    const ordinary = new Map(rows.map(({ device, section }) => [device.id, order.get(section.id)]));
+    const program = prepareEvents(programs, catalog, {
+      networks, globals, last, named: identities.named, symbols, sources, order,
+      publish(device, sectionId) {
+        ordinary.set(device.id, order.get(sectionId));
+        definition.devices.push(device);
+      },
+    });
+    if (program) {
+      definition.program = program;
+      definition.devices.sort((a, b) => ordinary.get(a.id) - ordinary.get(b.id));
+    }
+  }
+
+  // Код детерминированно получен из дерева. Перемещение исходного текста
+  // меняет карту, но не инструкции, адреса и порядок выполнения.
   const signature = fingerprint({
     ...definition,
+    program: definition.program && {
+      entries: definition.program.entries,
+      modules: definition.program.modules.map(({ sectionId, code }) => ({ sectionId, code })),
+    },
     networks: [...definition.networks].sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
   });
   const schemeId = last?.signature === signature ? last.schemeId : crypto.randomUUID();

@@ -1,0 +1,738 @@
+f-logic: лимит запуска 180 с, затем до 10 с на остановку
+✔ AP-00 (252.733501ms)
+✖ AP-01 (72.791667ms)
+ℹ семь change — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":7,"from":0,"to":450}}]
+
+'invalid' !== 'valid'
+
+ℹ snapshot D7 — Analyzer не вызвал Engine.createCircuit
+ℹ constructor и main — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":148}}]
+
+'invalid' !== 'valid'
+
+✖ AP-02 (27.707042ms)
+ℹ abstract — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s2","kind":"events","documentRevision":0,"from":0,"to":104}},{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":101}}]
+
+'invalid' !== 'valid'
+
+ℹ обычный — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s2","kind":"events","documentRevision":0,"from":0,"to":95}},{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":101}}]
+
+'invalid' !== 'valid'
+
+✖ AP-03 (32.73875ms)
+ℹ D7 — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":7,"from":0,"to":450}}]
+
+'invalid' !== 'valid'
+
+ℹ D8, повторы — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":8,"from":0,"to":522}}]
+
+'invalid' !== 'valid'
+
+✖ AP-04 (60.352708ms)
+ℹ нет O и восстановление — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":7,"from":0,"to":450}}]
++ actual - expected
+
++ 'unsupported-case'
+- 'unknown-id'
+     ^
+
+ℹ отсутствующая сеть — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":450}}]
++ actual - expected
+
++ 'unsupported-case'
+- 'unknown-id'
+     ^
+
+ℹ передача сети — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":42}}]
++ actual - expected
+
++ 'unsupported-case'
+- 'forbidden-operation'
+
+ℹ вычисляемая сеть — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":69}}]
++ actual - expected
+
++ 'unsupported-case'
+- 'forbidden-operation'
+
+✖ AP-05 (51.174792ms)
+ℹ East → West → удаление — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":298}},{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s2","kind":"events","documentRevision":0,"from":0,"to":154}}]
+
+'invalid' !== 'valid'
+
+ℹ this.previous = S.Sender.old — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":298}},{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s2","kind":"events","documentRevision":1,"from":0,"to":156}}]
++ actual - expected
+
++ 'unsupported-case'
+- 'forbidden-operation'
+
+ℹ S.Sender.n = 10 — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":298}},{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s2","kind":"events","documentRevision":1,"from":0,"to":143}}]
++ actual - expected
+
++ 'unsupported-case'
+- 'forbidden-operation'
+
+✖ AP-06 (155.2625ms)
+ℹ родитель — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":35}}]
++ actual - expected
+
++ 'unsupported-case'
+- 'unknown-id'
+     ^
+
+ℹ цикл — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":51}}]
++ actual - expected
+
++ 'unsupported-case'
+- 'cyclic-reference'
+
+ℹ нет main — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":22}}]
++ actual - expected
+
++ 'unsupported-case'
+- 'invalid-input'
+
+ℹ два main — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":29}}]
++ actual - expected
+
++ 'unsupported-case'
+- 'duplicate-name'
+
+ℹ имена — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":41}}]
++ actual - expected
+
++ 'unsupported-case'
+- 'duplicate-name'
+
+ℹ до super — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":88}}]
++ actual - expected
+
++ 'unsupported-case'
+- 'forbidden-operation'
+
+ℹ сеть в constructor — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":70}}]
++ actual - expected
+
++ 'unsupported-case'
+- 'forbidden-operation'
+
+ℹ почта в constructor — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":72}}]
++ actual - expected
+
++ 'unsupported-case'
+- 'forbidden-operation'
+
+✖ AP-07 (46.931833ms)
+ℹ локальные формы — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":7,"from":0,"to":557}}]
+
+'invalid' !== 'valid'
+
+ℹ документ EW-01 — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":7,"from":0,"to":823}}]
+
+'invalid' !== 'valid'
+
+✖ AP-08 (823.079375ms)
+ℹ Array.length — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":67}}]
+
+'invalid' !== 'valid'
+
+ℹ Array.push(3) — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":68}}]
+
+'invalid' !== 'valid'
+
+ℹ Array.pop() — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":66}}]
+
+'invalid' !== 'valid'
+
+ℹ Array.shift() — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":68}}]
+
+'invalid' !== 'valid'
+
+ℹ Array.unshift(0) — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":71}}]
+
+'invalid' !== 'valid'
+
+ℹ Array.includes(1) — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":72}}]
+
+'invalid' !== 'valid'
+
+ℹ Array.indexOf(2) — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":71}}]
+
+'invalid' !== 'valid'
+
+ℹ Array.find(x => x === 2) — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":79}}]
+
+'invalid' !== 'valid'
+
+ℹ Array.filter(x => x > 1) — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":79}}]
+
+'invalid' !== 'valid'
+
+ℹ Array.map(x => x + 1) — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":76}}]
+
+'invalid' !== 'valid'
+
+ℹ Array.some(x => x < 2) — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":77}}]
+
+'invalid' !== 'valid'
+
+ℹ Array.every(x => x > 0) — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":78}}]
+
+'invalid' !== 'valid'
+
+ℹ Array.sort((x, y) => x - y) — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":82}}]
+
+'invalid' !== 'valid'
+
+ℹ Array.slice(0, 1) — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":72}}]
+
+'invalid' !== 'valid'
+
+ℹ Array.unknown — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":57}}]
++ actual - expected
+
++ 'unsupported-case'
+- 'forbidden-operation'
+
+ℹ String.length — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":67}}]
+
+'invalid' !== 'valid'
+
+ℹ String.includes("A") — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":74}}]
+
+'invalid' !== 'valid'
+
+ℹ String.startsWith(" ") — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":76}}]
+
+'invalid' !== 'valid'
+
+ℹ String.endsWith("b ") — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":75}}]
+
+'invalid' !== 'valid'
+
+ℹ String.toLowerCase() — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":74}}]
+
+'invalid' !== 'valid'
+
+ℹ String.toUpperCase() — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":74}}]
+
+'invalid' !== 'valid'
+
+ℹ String.slice(0, 2) — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":72}}]
+
+'invalid' !== 'valid'
+
+ℹ String.trim() — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":67}}]
+
+'invalid' !== 'valid'
+
+ℹ String.unknown — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":57}}]
++ actual - expected
+
++ 'unsupported-case'
+- 'forbidden-operation'
+
+ℹ Object.keys(data) — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":73}}]
+
+'invalid' !== 'valid'
+
+ℹ Object.values(data) — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":75}}]
+
+'invalid' !== 'valid'
+
+ℹ Object.entries(data) — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":76}}]
+
+'invalid' !== 'valid'
+
+ℹ Object.fromEntries([["n", 3]]) — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":86}}]
+
+'invalid' !== 'valid'
+
+ℹ Object.unknown — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":59}}]
++ actual - expected
+
++ 'unsupported-case'
+- 'forbidden-operation'
+
+ℹ Math.abs(-1) — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":48}}]
+
+'invalid' !== 'valid'
+
+ℹ Math.min(3, 1) — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":50}}]
+
+'invalid' !== 'valid'
+
+ℹ Math.max(3, 1) — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":50}}]
+
+'invalid' !== 'valid'
+
+ℹ Math.floor(2.5) — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":51}}]
+
+'invalid' !== 'valid'
+
+ℹ Math.ceil(2.5) — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":50}}]
+
+'invalid' !== 'valid'
+
+ℹ Math.round(2.5) — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":51}}]
+
+'invalid' !== 'valid'
+
+ℹ Math.trunc(2.5) — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":51}}]
+
+'invalid' !== 'valid'
+
+ℹ Math.sqrt(9) — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":48}}]
+
+'invalid' !== 'valid'
+
+ℹ Math.pow(2, 3) — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":50}}]
+
+'invalid' !== 'valid'
+
+ℹ Math.unknown — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":37}}]
++ actual - expected
+
++ 'unsupported-case'
+- 'forbidden-operation'
+
+ℹ стрелка в поле — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":44}}]
++ actual - expected
+
++ 'unsupported-case'
+- 'forbidden-operation'
+
+ℹ async в map — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":57}}]
++ actual - expected
+
++ 'unsupported-case'
+- 'forbidden-operation'
+
+✖ AP-09 (244.932708ms)
+ℹ async — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":56}}]
++ actual - expected
+
++ 'unsupported-case'
+- 'forbidden-operation'
+
+ℹ Promise — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":39}}]
++ actual - expected
+
++ 'unsupported-case'
+- 'forbidden-operation'
+
+ℹ Date — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":31}}]
++ actual - expected
+
++ 'unsupported-case'
+- 'forbidden-operation'
+
+ℹ браузер — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":36}}]
++ actual - expected
+
++ 'unsupported-case'
+- 'forbidden-operation'
+
+ℹ импорт — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":32}}]
++ actual - expected
+
++ 'unsupported-case'
+- 'forbidden-operation'
+
+ℹ строковый код — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":30}}]
++ actual - expected
+
++ 'unsupported-case'
+- 'forbidden-operation'
+
+ℹ прототип — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":44}}]
++ actual - expected
+
++ 'unsupported-case'
+- 'forbidden-operation'
+
+ℹ конструктор — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":46}}]
++ actual - expected
+
++ 'unsupported-case'
+- 'forbidden-operation'
+
+ℹ рекурсия — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":32}}]
++ actual - expected
+
++ 'unsupported-case'
+- 'forbidden-operation'
+
+ℹ взаимная рекурсия — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":55}}]
++ actual - expected
+
++ 'unsupported-case'
+- 'forbidden-operation'
+
+ℹ слова в строке и комментарии — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":88}}]
+
+'invalid' !== 'valid'
+
+✖ AP-10 (88.640292ms)
+ℹ собственный ключ — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":7,"from":0,"to":476}}]
+
+'invalid' !== 'valid'
+
+ℹ вычисляемый адрес — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":7,"from":0,"to":466}}]
++ actual - expected
+
++ 'unsupported-case'
+- 'forbidden-operation'
+
+ℹ ответ отправителю — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":7,"from":0,"to":501}}]
+
+'invalid' !== 'valid'
+
+ℹ поддельный отправитель — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":83}}]
++ actual - expected
+
++ 'unsupported-case'
+- 'forbidden-operation'
+
+✖ AP-11 (100.861334ms)
+ℹ super.main — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":90}}]
+
+'invalid' !== 'valid'
+
+ℹ нет метода у abstract — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":67}}]
++ actual - expected
+
++ 'unsupported-case'
+- 'unknown-id'
+     ^
+
+ℹ ветка if — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":49}}]
++ actual - expected
+
++ 'unsupported-case'
+- 'forbidden-operation'
+
+ℹ ветка else — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":56}}]
++ actual - expected
+
++ 'unsupported-case'
+- 'forbidden-operation'
+
+✖ AP-12 (21.892833ms)
+✖ AP-13 (92.181459ms)
+ℹ S, D7 — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":7,"from":0,"to":450}}]
+
+'invalid' !== 'valid'
+
+ℹ наследование — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s2","kind":"events","documentRevision":0,"from":0,"to":104}},{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":101}}]
+
+'invalid' !== 'valid'
+
+ℹ второй фрагмент — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s2","kind":"events","documentRevision":0,"from":0,"to":37}},{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":450}}]
+
+'invalid' !== 'valid'
+
+ℹ UTF-16 — [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":7,"from":0,"to":468}}]
+
+'invalid' !== 'valid'
+
+✖ AP-14 (26.863833ms)
+упало тест-кейсов: 14
+ℹ tests 15
+ℹ suites 0
+ℹ pass 1
+ℹ fail 14
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2196.580459
+
+✖ failing tests:
+
+test at test/contract/analyzer/program.test.mjs:144:1
+✖ AP-01 (72.791667ms)
+  AssertionError [ERR_ASSERTION]: [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":7,"from":0,"to":450}}]
+  
+  'invalid' !== 'valid'
+  
+      at valid (file:///workspace/test/fixtures/analyzer/program.mjs:90:10)
+      at async watchCompilation (file:///workspace/test/fixtures/engine-events/compile-observer.mjs:50:14)
+      at async uncompiled (file:///workspace/test/contract/analyzer/program.test.mjs:49:31)
+      at async checkSender (file:///workspace/test/contract/analyzer/program.test.mjs:113:16)
+      at async cases (file:///workspace/test/contract/analyzer/program.test.mjs:34:7)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/analyzer/program.test.mjs:145:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'invalid',
+    expected: 'valid',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/analyzer/program.test.mjs:152:1
+✖ AP-02 (27.707042ms)
+  AssertionError [ERR_ASSERTION]: [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s2","kind":"events","documentRevision":0,"from":0,"to":104}},{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":101}}]
+  
+  'invalid' !== 'valid'
+  
+      at valid (file:///workspace/test/fixtures/analyzer/program.mjs:90:10)
+      at async file:///workspace/test/contract/analyzer/program.test.mjs:155:18
+      at async cases (file:///workspace/test/contract/analyzer/program.test.mjs:34:7)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/analyzer/program.test.mjs:153:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'invalid',
+    expected: 'valid',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/analyzer/program.test.mjs:178:1
+✖ AP-03 (32.73875ms)
+  AssertionError [ERR_ASSERTION]: [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":7,"from":0,"to":450}}]
+  
+  'invalid' !== 'valid'
+  
+      at valid (file:///workspace/test/fixtures/analyzer/program.mjs:90:10)
+      at async file:///workspace/test/contract/analyzer/program.test.mjs:183:18
+      at async cases (file:///workspace/test/contract/analyzer/program.test.mjs:34:7)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/analyzer/program.test.mjs:179:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'invalid',
+    expected: 'valid',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/analyzer/program.test.mjs:194:1
+✖ AP-04 (60.352708ms)
+  AssertionError [ERR_ASSERTION]: [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":7,"from":0,"to":450}}]
+  + actual - expected
+  
+  + 'unsupported-case'
+  - 'unknown-id'
+       ^
+  
+      at invalid (file:///workspace/test/fixtures/analyzer/program.mjs:107:10)
+      at async file:///workspace/test/contract/analyzer/program.test.mjs:199:7
+      at async cases (file:///workspace/test/contract/analyzer/program.test.mjs:34:7)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/analyzer/program.test.mjs:195:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'unsupported-case',
+    expected: 'unknown-id',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/analyzer/program.test.mjs:209:1
+✖ AP-05 (51.174792ms)
+  AssertionError [ERR_ASSERTION]: [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":298}},{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s2","kind":"events","documentRevision":0,"from":0,"to":154}}]
+  
+  'invalid' !== 'valid'
+  
+      at valid (file:///workspace/test/fixtures/analyzer/program.mjs:90:10)
+      at async file:///workspace/test/contract/analyzer/program.test.mjs:215:20
+      at async cases (file:///workspace/test/contract/analyzer/program.test.mjs:34:7)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/analyzer/program.test.mjs:212:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'invalid',
+    expected: 'valid',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/analyzer/program.test.mjs:232:1
+✖ AP-06 (155.2625ms)
+  AssertionError [ERR_ASSERTION]: [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":35}}]
+  + actual - expected
+  
+  + 'unsupported-case'
+  - 'unknown-id'
+       ^
+  
+      at invalid (file:///workspace/test/fixtures/analyzer/program.mjs:107:10)
+      at async reject (file:///workspace/test/contract/analyzer/program.test.mjs:45:3)
+      at async cases (file:///workspace/test/contract/analyzer/program.test.mjs:34:7)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/analyzer/program.test.mjs:233:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'unsupported-case',
+    expected: 'unknown-id',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/analyzer/program.test.mjs:236:1
+✖ AP-07 (46.931833ms)
+  AssertionError [ERR_ASSERTION]: [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":7,"from":0,"to":557}}]
+  
+  'invalid' !== 'valid'
+  
+      at valid (file:///workspace/test/fixtures/analyzer/program.mjs:90:10)
+      at async watchCompilation (file:///workspace/test/fixtures/engine-events/compile-observer.mjs:50:14)
+      at async uncompiled (file:///workspace/test/contract/analyzer/program.test.mjs:49:31)
+      at async file:///workspace/test/contract/analyzer/program.test.mjs:242:18
+      at async cases (file:///workspace/test/contract/analyzer/program.test.mjs:34:7)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/analyzer/program.test.mjs:237:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'invalid',
+    expected: 'valid',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/analyzer/program.test.mjs:259:1
+✖ AP-08 (823.079375ms)
+  AssertionError [ERR_ASSERTION]: [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":67}}]
+  
+  'invalid' !== 'valid'
+  
+      at valid (file:///workspace/test/fixtures/analyzer/program.mjs:90:10)
+      at async file:///workspace/test/contract/analyzer/program.test.mjs:265:22
+      at async cases (file:///workspace/test/contract/analyzer/program.test.mjs:34:7)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/analyzer/program.test.mjs:277:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'invalid',
+    expected: 'valid',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/analyzer/program.test.mjs:280:1
+✖ AP-09 (244.932708ms)
+  AssertionError [ERR_ASSERTION]: [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":56}}]
+  + actual - expected
+  
+  + 'unsupported-case'
+  - 'forbidden-operation'
+  
+      at invalid (file:///workspace/test/fixtures/analyzer/program.mjs:107:10)
+      at async reject (file:///workspace/test/contract/analyzer/program.test.mjs:45:3)
+      at async cases (file:///workspace/test/contract/analyzer/program.test.mjs:34:7)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/analyzer/program.test.mjs:281:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'unsupported-case',
+    expected: 'forbidden-operation',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/analyzer/program.test.mjs:293:1
+✖ AP-10 (88.640292ms)
+  AssertionError [ERR_ASSERTION]: [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":7,"from":0,"to":476}}]
+  
+  'invalid' !== 'valid'
+  
+      at valid (file:///workspace/test/fixtures/analyzer/program.mjs:90:10)
+      at async file:///workspace/test/contract/analyzer/program.test.mjs:297:20
+      at async cases (file:///workspace/test/contract/analyzer/program.test.mjs:34:7)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/analyzer/program.test.mjs:294:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'invalid',
+    expected: 'valid',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/analyzer/program.test.mjs:320:1
+✖ AP-11 (100.861334ms)
+  AssertionError [ERR_ASSERTION]: [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":0,"from":0,"to":90}}]
+  
+  'invalid' !== 'valid'
+  
+      at valid (file:///workspace/test/fixtures/analyzer/program.mjs:90:10)
+      at async file:///workspace/test/contract/analyzer/program.test.mjs:325:20
+      at async cases (file:///workspace/test/contract/analyzer/program.test.mjs:34:7)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/analyzer/program.test.mjs:322:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'invalid',
+    expected: 'valid',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/analyzer/program.test.mjs:337:1
+✖ AP-12 (21.892833ms)
+  AssertionError [ERR_ASSERTION]: [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":7,"from":0,"to":116}}]
+  
+  'invalid' !== 'valid'
+  
+      at valid (file:///workspace/test/fixtures/analyzer/program.mjs:90:10)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/analyzer/program.test.mjs:342:18)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'invalid',
+    expected: 'valid',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/analyzer/program.test.mjs:366:1
+✖ AP-13 (92.181459ms)
+  AssertionError [ERR_ASSERTION]: [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":7,"from":0,"to":450}}]
+  
+  'invalid' !== 'valid'
+  
+      at valid (file:///workspace/test/fixtures/analyzer/program.mjs:90:10)
+      at async file:///workspace/test/contract/analyzer/program.test.mjs:374:25
+      at async cases (file:///workspace/test/contract/analyzer/program.test.mjs:34:7)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/analyzer/program.test.mjs:367:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'invalid',
+    expected: 'valid',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/analyzer/program.test.mjs:392:1
+✖ AP-14 (26.863833ms)
+  AssertionError [ERR_ASSERTION]: [{"code":"unsupported-case","level":"error","message":"Это сочетание параметров не поддерживается","source":{"sectionId":"s1","kind":"events","documentRevision":7,"from":0,"to":450}}]
+  
+  'invalid' !== 'valid'
+  
+      at valid (file:///workspace/test/fixtures/analyzer/program.mjs:90:10)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/analyzer/program.test.mjs:394:16)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'invalid',
+    expected: 'valid',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

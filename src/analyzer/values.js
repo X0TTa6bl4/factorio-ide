@@ -6,7 +6,7 @@ const types = new Map([
   ["Quality", "quality"],
 ]);
 
-function signal(node, catalog, report) {
+export function signal(node, catalog, report) {
   const [prefix, key, quality, extra] = node.parts;
   const type = types.get(prefix.value);
   if (!type) invalid(prefix, "unknown-id");
