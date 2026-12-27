@@ -1,7 +1,7 @@
 """Проверка предъявленных фактов. Не запускает команды и не принимает решений за ревьюера."""
 import re
 
-from .context import context, read, sha
+from .context import check_revisions, context, read, sha
 from .tasks import require, safe, section
 
 
@@ -53,6 +53,7 @@ def green(item, facts):
         path = safe(base / safe(r["log"]))
         require(path.is_file() and path.stat().st_size and sha(path) == r.get("sha256"),
                 f"Не подтверждён журнал {path}")
+    return data
 
 
 def check(item):
@@ -77,6 +78,8 @@ def check(item):
         require(facts["workflow"] in ("STRICT", "STANDARD", "LIGHT"), "Не задан режим")
         if facts["workflow"] == "STRICT":
             review(facts, "tests", facts["testsRevision"])
-        green(item, facts)
+        data = green(item, facts)
+        if "checkRevisions" in data:
+            require(data["checkRevisions"] == check_revisions(item, facts), "Изменились входы проверок")
         review(facts, "implementation", facts["revision"])
     return dict(id=item.key, revision=facts["revision"], ok=True)

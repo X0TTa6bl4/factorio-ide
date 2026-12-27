@@ -11,7 +11,7 @@ def sha(path):
     return hashlib.sha256(safe(path).read_bytes()).hexdigest()
 
 
-def revision(item, tests=False):
+def revision(item, tests=False, *, independent=()):
     if item.fields["type"] != "epic" and not item.values("tests" if tests else "files"):
         return None
     text = re.sub(r"^(status|updated):[^\n]*", "", item.text[:len(item.text)-len(item.body)], flags=re.M)
@@ -28,10 +28,15 @@ def revision(item, tests=False):
         if not files:
             return None
         for file in files:
-            inputs[str(file)] = sha(file)
+            # Только для плана отдельной проверки. Не исключаем каталоги, тесты
+            # и файлы, также покрытые другим входом (например, общим src).
+            if raw in independent and raw not in item.values("tests") and file == path:
+                inputs.setdefault(str(file), None)
+            else:
+                inputs[str(file)] = sha(file)
     if not tests:
         for child in item.children():
-            value = revision(child)
+            value = revision(child, independent=independent)
             if not value:
                 return None
             inputs[child.key] = value
@@ -45,6 +50,27 @@ def read(path):
     data = json.loads(safe(path).read_bytes(), object_pairs_hook=unique)
     require(isinstance(data, dict), path)
     return data
+
+
+def check_revisions(item, facts):
+    """Полный вход по умолчанию. Отличия разрешены только для явно названных файлов."""
+    versions = dict.fromkeys(facts["checks"], facts["revision"])
+    path = safe(item.media / "brief/checks.json")
+    if not path.exists() or not facts["revision"]:
+        return versions
+    rules = read(path)
+    allowed = {p for p in facts["files"] if safe(p).parts[0] != "test"} - set(facts["tests"])
+    snapshots = {}
+    for name, files in rules.items():
+        require(name in versions and isinstance(files, list) and files
+                and all(isinstance(p, str) and p in allowed and safe(p).is_file() for p in files)
+                and len(set(files)) == len(files), f"Проверь входы {name} в {path}")
+        excluded = frozenset(files)
+        if excluded not in snapshots:
+            snapshots[excluded] = revision(item, independent=excluded)
+            require(snapshots[excluded], f"Входы изменились во время планирования {item.key}")
+        versions[name] = snapshots[excluded]
+    return versions
 
 
 def reviews(item, stage):

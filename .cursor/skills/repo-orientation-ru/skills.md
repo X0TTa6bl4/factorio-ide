@@ -5,7 +5,7 @@
 | Снимок окружения и ветки | `workspace-preflight-ru` |
 | Описать задачу, эпик, баг, исправления ревью | `task-workflow-ru` |
 | Выполнить описанную задачу | `work-orchestrator-ru` |
-| Запустить очередь под управлением Grok | `sequential-task-launch` |
+| Запустить очередь задач | `sequential-task-launch` |
 | Разделить модель, сценарий и адаптеры | `layered-modules-architecture-ru` |
 | Изоляция UI, виджеты, каталог и демонстрационные состояния | [ui-development-ru](../ui-development-ru/SKILL.md) |
 | Уровни тестов, контракты, миграция проверок и измерения | [testing-ru](../testing-ru/SKILL.md) |
@@ -17,4 +17,4 @@
 | Коммит, ветка, merge, pull, push | `git-commit-ru` |
 | Создать или обновить скилл / правило | `command-skill-authoring` |
 
-Тесты, линтер и сборка выбираются из реальной конфигурации проекта. Требования к моделям Composer и Grok действуют при запуске через `sequential-task-launch`.
+Тесты, линтер и сборка выбираются из реальной конфигурации проекта. Требования к моделям Sol и Astra действуют при запуске через `sequential-task-launch`.

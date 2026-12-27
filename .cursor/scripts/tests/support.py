@@ -42,9 +42,9 @@ class Project(unittest.TestCase):
     def snapshot(self):
         return {p: p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
 
-    def call(self, *args, ok=True):
+    def call(self, *args, ok=True, stdin=None):
         p = subprocess.run([sys.executable, "-B", CLI, *args], cwd=self.root,
-                           capture_output=True, text=True, timeout=10)
+                           input=stdin, capture_output=True, text=True, timeout=10)
         self.assertEqual(p.returncode == 0, ok, (args, p.stdout, p.stderr))
         if not ok:
             self.assertNotIn("Traceback", p.stderr)
