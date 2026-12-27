@@ -1,0 +1,421 @@
+log	line	path	name
+ea02-full.log	6	test/browser/smoke.test.mjs	headless Chromium исполняет ES-модуль и открывает статическую библиотеку
+ea02-full.log	7	test/contract/catalog/search.test.mjs	CS-00
+ea02-full.log	8	test/contract/catalog/search.test.mjs	CS-01
+ea02-full.log	9	test/contract/catalog/search.test.mjs	CS-02
+ea02-full.log	10	test/contract/catalog/search.test.mjs	CS-03
+ea02-full.log	11	test/contract/catalog/search.test.mjs	CS-04
+ea02-full.log	12	test/contract/catalog/search.test.mjs	CS-05
+ea02-full.log	13	test/contract/catalog/search.test.mjs	CS-06
+ea02-full.log	14	test/contract/catalog/search.test.mjs	CS-07
+ea02-full.log	15	test/contract/catalog/search.test.mjs	CS-08
+ea02-full.log	16	test/contract/catalog/search.test.mjs	CS-09
+ea02-full.log	17	test/contract/catalog/search.test.mjs	CS-10
+ea02-full.log	18	test/contract/engine/arithmetic.test.mjs	KA-00
+ea02-full.log	19	test/contract/engine/arithmetic.test.mjs	KA-01
+ea02-full.log	20	test/contract/engine/arithmetic.test.mjs	KA-02
+ea02-full.log	21	test/contract/engine/arithmetic.test.mjs	KA-03
+ea02-full.log	22	test/contract/engine/arithmetic.test.mjs	KA-04
+ea02-full.log	23	test/contract/engine/arithmetic.test.mjs	KA-05
+ea02-full.log	24	test/contract/engine/arithmetic.test.mjs	KA-06
+ea02-full.log	25	test/contract/engine/arithmetic.test.mjs	KA-07
+ea02-full.log	26	test/contract/engine/arithmetic.test.mjs	KA-08
+ea02-full.log	27	test/contract/engine/arithmetic.test.mjs	KA-09
+ea02-full.log	28	test/contract/engine/constant.test.mjs	KC-00
+ea02-full.log	29	test/contract/engine/constant.test.mjs	KC-01
+ea02-full.log	30	test/contract/engine/constant.test.mjs	KC-02
+ea02-full.log	31	test/contract/engine/constant.test.mjs	KC-03
+ea02-full.log	32	test/contract/engine/constant.test.mjs	KC-04
+ea02-full.log	33	test/contract/engine/constant.test.mjs	KC-05
+ea02-full.log	34	test/contract/engine/constant.test.mjs	KC-06
+ea02-full.log	35	test/contract/engine/constant.test.mjs	KC-07
+ea02-full.log	36	test/contract/engine/constant.test.mjs	KC-08
+ea02-full.log	37	test/contract/engine/decider.test.mjs	DC-00
+ea02-full.log	38	test/contract/engine/decider.test.mjs	DC-01
+ea02-full.log	39	test/contract/engine/decider.test.mjs	DC-02
+ea02-full.log	40	test/contract/engine/decider.test.mjs	DC-03
+ea02-full.log	41	test/contract/engine/decider.test.mjs	DC-04
+ea02-full.log	42	test/contract/engine/decider.test.mjs	DC-05
+ea02-full.log	43	test/contract/engine/decider.test.mjs	DC-06
+ea02-full.log	44	test/contract/engine/decider.test.mjs	DC-07
+ea02-full.log	45	test/contract/engine/decider.test.mjs	DC-08
+ea02-full.log	46	test/contract/engine/random-time.test.mjs	KT-00
+ea02-full.log	47	test/contract/engine/random-time.test.mjs	KT-01
+ea02-full.log	48	test/contract/engine/random-time.test.mjs	KT-02
+ea02-full.log	49	test/contract/engine/random-time.test.mjs	KT-03
+ea02-full.log	50	test/contract/engine/random-time.test.mjs	KT-04
+ea02-full.log	51	test/contract/engine/random-time.test.mjs	KT-05
+ea02-full.log	52	test/contract/engine/random-time.test.mjs	KT-06
+ea02-full.log	53	test/contract/engine/random-time.test.mjs	KT-07
+ea02-full.log	54	test/contract/engine/random-time.test.mjs	KT-08
+ea02-full.log	55	test/contract/engine/selector.test.mjs	KS-00
+ea02-full.log	56	test/contract/engine/selector.test.mjs	KS-01
+ea02-full.log	57	test/contract/engine/selector.test.mjs	KS-02
+ea02-full.log	58	test/contract/engine/selector.test.mjs	KS-03
+ea02-full.log	59	test/contract/engine/selector.test.mjs	KS-04
+ea02-full.log	60	test/contract/engine/selector.test.mjs	KS-05
+ea02-full.log	61	test/contract/engine/selector.test.mjs	KS-06
+ea02-full.log	62	test/contract/engine/selector.test.mjs	KS-07
+ea02-full.log	63	test/contract/engine/selector.test.mjs	KS-08
+ea02-full.log	64	test/contract/engine/selector.test.mjs	KS-09
+ea02-full.log	65	test/contract/engine/selector.test.mjs	KS-10
+ea02-full.log	66	test/contract/engine/simulation.test.mjs	ET-00
+ea02-full.log	67	test/contract/engine/simulation.test.mjs	ET-01
+ea02-full.log	68	test/contract/engine/simulation.test.mjs	ET-02
+ea02-full.log	69	test/contract/engine/simulation.test.mjs	ET-03
+ea02-full.log	70	test/contract/engine/simulation.test.mjs	ET-04
+ea02-full.log	71	test/contract/engine/simulation.test.mjs	ET-05
+ea02-full.log	72	test/contract/engine/simulation.test.mjs	ET-06
+ea02-full.log	73	test/contract/engine/simulation.test.mjs	ET-07
+ea02-full.log	74	test/contract/engine/simulation.test.mjs	ET-08
+ea02-full.log	75	test/contract/engine/simulation.test.mjs	ET-09
+ea02-full.log	76	test/contract/engine/simulation.test.mjs	ET-10
+ea02-full.log	77	test/contract/engine/simulation.test.mjs	ET-11
+ea02-full.log	78	test/contract/engine/simulation.test.mjs	ET-12
+ea02-full.log	79	test/contract/project/tree.test.mjs	PR-00
+ea02-full.log	82	test/contract/project/tree.test.mjs	PR-01
+ea02-full.log	84	test/contract/project/tree.test.mjs	PR-02
+ea02-full.log	86	test/contract/project/tree.test.mjs	PR-03
+ea02-full.log	112	test/contract/project/tree.test.mjs	PR-04
+ea02-full.log	115	test/contract/project/tree.test.mjs	PR-05
+ea02-full.log	117	test/contract/project/tree.test.mjs	PR-06
+ea02-full.log	119	test/contract/project/tree.test.mjs	PR-07
+ea02-full.log	145	test/contract/project/tree.test.mjs	PR-08
+ea02-full.log	155	test/contract/project/tree.test.mjs	PR-09
+ea02-full.log	157	test/contract/project/tree.test.mjs	PR-10
+ea02-full.log	159	test/contract/project/tree.test.mjs	PR-11
+ea02-full.log	161	test/contract/project/tree.test.mjs	PR-12
+ea02-full.log	163	test/contract/project/tree.test.mjs	PR-13
+ea02-full.log	181	test/contract/project/tree.test.mjs	PR-14
+ea02-full.log	183	test/contract/workers/protocol.test.mjs	WP-00
+ea02-full.log	187	test/contract/workers/protocol.test.mjs	WP-01
+ea02-full.log	192	test/contract/workers/protocol.test.mjs	WP-02
+ea02-full.log	199	test/contract/workers/protocol.test.mjs	WP-03
+ea02-full.log	203	test/contract/workers/protocol.test.mjs	WP-04
+ea02-full.log	229	test/contract/workers/protocol.test.mjs	WP-05
+ea02-full.log	244	test/contract/workers/protocol.test.mjs	WP-06
+ea02-full.log	247	test/contract/workers/protocol.test.mjs	WP-07
+ea02-full.log	252	test/contract/workers/protocol.test.mjs	WP-08
+ea02-full.log	257	test/contract/workers/protocol.test.mjs	WP-09
+ea02-full.log	262	test/contract/workers/protocol.test.mjs	WP-10
+ea02-full.log	294	test/contract/workers/protocol.test.mjs	WP-11
+ea02-full.log	300	test/contract/workers/protocol.test.mjs	WP-12
+ea02-full.log	308	test/integration/engine/event-faults.test.mjs	EF-00
+ea02-full.log	313	test/integration/engine/event-faults.test.mjs	EF-01
+ea02-full.log	318	test/integration/engine/event-faults.test.mjs	EF-02
+ea02-full.log	323	test/integration/engine/event-faults.test.mjs	EF-03
+ea02-full.log	340	test/integration/engine/event-faults.test.mjs	EF-04
+ea02-full.log	357	test/integration/engine/event-faults.test.mjs	EF-05
+ea02-full.log	374	test/integration/engine/event-faults.test.mjs	EF-06
+ea02-full.log	399	test/integration/engine/event-faults.test.mjs	EF-07
+ea02-full.log	404	test/integration/engine/event-faults.test.mjs	EF-08
+ea02-full.log	411	test/integration/engine/event-faults.test.mjs	EF-09
+ea02-full.log	418	test/integration/engine/event-faults.test.mjs	EF-10
+ea02-full.log	421	test/integration/engine/event-faults.test.mjs	EF-11
+ea02-full.log	426	test/integration/engine/event-faults.test.mjs	EF-12
+ea02-full.log	433	test/integration/engine/event-faults.test.mjs	EF-13
+ea02-full.log	442	test/integration/engine/event-faults.test.mjs	EF-14
+ea02-full.log	461	test/integration/engine/event-runtime.test.mjs	EW-00
+ea02-full.log	569	test/integration/engine/event-runtime.test.mjs	EW-01
+ea02-full.log	576	test/integration/engine/event-runtime.test.mjs	EW-02
+ea02-full.log	583	test/integration/engine/event-runtime.test.mjs	EW-03
+ea02-full.log	587	test/integration/engine/event-runtime.test.mjs	EW-04
+ea02-full.log	597	test/integration/engine/event-runtime.test.mjs	EW-05
+ea02-full.log	613	test/integration/engine/event-runtime.test.mjs	EW-06
+ea02-full.log	629	test/integration/engine/event-runtime.test.mjs	EW-07
+ea02-full.log	645	test/integration/engine/event-runtime.test.mjs	EW-08
+ea02-full.log	671	test/integration/engine/event-runtime.test.mjs	EW-09
+ea02-full.log	693	test/integration/engine/event-runtime.test.mjs	EW-10
+ea02-full.log	727	test/integration/engine/event-runtime.test.mjs	EW-11
+ea02-full.log	755	test/integration/engine/event-runtime.test.mjs	EW-12
+ea02-full.log	771	test/integration/engine/event-runtime.test.mjs	EW-13
+ea02-full.log	787	test/integration/engine/event-runtime.test.mjs	EW-14
+ea02-full.log	797	test/integration/engine/event-turns.test.mjs	EV-00
+ea02-full.log	806	test/integration/engine/event-turns.test.mjs	EV-01
+ea02-full.log	811	test/integration/engine/event-turns.test.mjs	EV-02
+ea02-full.log	824	test/integration/engine/event-turns.test.mjs	EV-03
+ea02-full.log	837	test/integration/engine/event-turns.test.mjs	EV-04
+ea02-full.log	842	test/integration/engine/event-turns.test.mjs	EV-05
+ea02-full.log	847	test/integration/engine/event-turns.test.mjs	EV-06
+ea02-full.log	856	test/integration/engine/event-turns.test.mjs	EV-07
+ea02-full.log	861	test/integration/engine/event-turns.test.mjs	EV-08
+ea02-full.log	866	test/integration/engine/event-turns.test.mjs	EV-09
+ea02-full.log	879	test/integration/engine/event-turns.test.mjs	EV-10
+ea02-full.log	884	test/integration/engine/event-turns.test.mjs	EV-11
+ea02-full.log	893	test/integration/engine/event-turns.test.mjs	EV-12
+ea02-full.log	966	test/integration/engine/event-turns.test.mjs	EV-13
+ea02-full.log	971	test/integration/engine/event-turns.test.mjs	EV-14
+ea02-full.log	1062	test/integration/runner-acceptance.test.mjs	RUN-05.01 — сверить реестр 0001 с --list и журналами наборов
+ea02-full.log	1063	test/integration/runner-acceptance.test.mjs	RUN-05.02 — c8, структура UI и снимок media без вложенного test:full
+ea02-full.log	1064	test/integration/runner-acceptance.test.mjs	RUN-F4 — полный набор без фикстур
+ea02-full.log	1065	test/integration/runner-acceptance.test.mjs	RUN-F7 — отсутствующий и пустой E2E
+ea02-full.log	1066	test/integration/runner-acceptance.test.mjs	RUN-F8 — первый E2E попадает в полный запуск
+ea02-full.log	1067	test/integration/runner-acceptance.test.mjs	RUN-F9 — ошибка обхода не скрывается
+ea02-full.log	1068	test/integration/runner-browser.test.mjs	RUN-04.01 — fast и ключ storage, затем чистый контекст на динамическом порту
+ea02-full.log	1069	test/integration/runner-browser.test.mjs	RUN-04.02 — прерывание после запуска браузера, следующий сценарий чист
+ea02-full.log	1070	test/integration/runner-cli.test.mjs	RUN-02.03 — неизвестный уровень, опечатка флага, отсутствующий --file, пустое пересечение
+ea02-full.log	1071	test/integration/runner-cli.test.mjs	RUN-03.01 — диспетчер: PASS+FAIL ненулевой, затем только PASS нулевой
+ea02-full.log	1072	test/integration/runner-cli.test.mjs	RUN-03.02 — shell и JS: --list совпадает с предвыборкой и профилями
+ea02-full.log	1073	test/integration/runner-cli.test.mjs	RUN-F1 — смешанная выборка не теряет файл
+ea02-full.log	1074	test/integration/runner-cli.test.mjs	RUN-F2 — файл и фактическое имя
+ea02-full.log	1075	test/integration/workers/cancellation.test.mjs	WC-00
+ea02-full.log	1080	test/integration/workers/cancellation.test.mjs	WC-01
+ea02-full.log	1085	test/integration/workers/cancellation.test.mjs	WC-02
+ea02-full.log	1095	test/integration/workers/cancellation.test.mjs	WC-03
+ea02-full.log	1100	test/integration/workers/cancellation.test.mjs	WC-04
+ea02-full.log	1107	test/integration/workers/cancellation.test.mjs	WC-05
+ea02-full.log	1112	test/integration/workers/cancellation.test.mjs	WC-06
+ea02-full.log	1121	test/integration/workers/cancellation.test.mjs	WC-07
+ea02-full.log	1126	test/integration/workers/cancellation.test.mjs	WC-08
+ea02-full.log	1133	test/integration/workers/cancellation.test.mjs	WC-09
+ea02-full.log	1138	test/integration/workers/event-port.test.mjs	WE-00
+ea02-full.log	1141	test/integration/workers/event-port.test.mjs	WE-01
+ea02-full.log	1146	test/integration/workers/event-port.test.mjs	WE-02
+ea02-full.log	1151	test/integration/workers/event-port.test.mjs	WE-03
+ea02-full.log	1156	test/integration/workers/event-port.test.mjs	WE-04
+ea02-full.log	1161	test/integration/workers/event-port.test.mjs	WE-05
+ea02-full.log	1166	test/integration/workers/event-port.test.mjs	WE-06
+ea02-full.log	1171	test/integration/workers/event-port.test.mjs	WE-07
+ea02-full.log	1176	test/integration/workers/event-port.test.mjs	WE-08
+ea02-full.log	1181	test/integration/workers/event-port.test.mjs	WE-09
+ea02-full.log	1186	test/integration/workers/event-port.test.mjs	WE-10
+ea02-full.log	1191	test/integration/workers/lifecycle.test.mjs	WL-00
+ea02-full.log	1201	test/integration/workers/lifecycle.test.mjs	WL-01
+ea02-full.log	1206	test/integration/workers/lifecycle.test.mjs	WL-02
+ea02-full.log	1211	test/integration/workers/lifecycle.test.mjs	WL-03
+ea02-full.log	1224	test/integration/workers/lifecycle.test.mjs	WL-04
+ea02-full.log	1231	test/integration/workers/lifecycle.test.mjs	WL-05
+ea02-full.log	1236	test/integration/workers/lifecycle.test.mjs	WL-06
+ea02-full.log	1245	test/integration/workers/lifecycle.test.mjs	WL-07
+ea02-full.log	1250	test/integration/workers/lifecycle.test.mjs	WL-08
+ea02-full.log	1259	test/integration/workers/lifecycle.test.mjs	WL-09
+ea02-full.log	1264	test/integration/workers/lifecycle.test.mjs	WL-10
+ea02-full.log	1271	test/integration/workers/lifecycle.test.mjs	WL-11
+ea02-full.log	1278	test/integration/workers/simulation.test.mjs	WS-00
+ea02-full.log	1314	test/integration/workers/simulation.test.mjs	WS-01
+ea02-full.log	1328	test/integration/workers/simulation.test.mjs	WS-02
+ea02-full.log	1339	test/integration/workers/simulation.test.mjs	WS-03
+ea02-full.log	1353	test/integration/workers/simulation.test.mjs	WS-04
+ea02-full.log	1358	test/integration/workers/simulation.test.mjs	WS-05
+ea02-full.log	1366	test/integration/workers/simulation.test.mjs	WS-06
+ea02-full.log	1380	test/integration/workers/simulation.test.mjs	WS-07
+ea02-full.log	1385	test/integration/workers/simulation.test.mjs	WS-08
+ea02-full.log	1390	test/integration/workers/simulation.test.mjs	WS-09
+ea02-full.log	1395	test/integration/workers/simulation.test.mjs	WS-10
+ea02-full.log	1400	test/integration/workers/simulation.test.mjs	WS-11
+ea02-full.log	1411	test/module/catalog/channels.test.mjs	CC-00
+ea02-full.log	1412	test/module/catalog/channels.test.mjs	CC-01
+ea02-full.log	1413	test/module/catalog/channels.test.mjs	CC-02
+ea02-full.log	1414	test/module/catalog/channels.test.mjs	CC-03
+ea02-full.log	1415	test/module/catalog/channels.test.mjs	CC-04
+ea02-full.log	1416	test/module/catalog/channels.test.mjs	CC-05
+ea02-full.log	1417	test/module/catalog/channels.test.mjs	CC-06
+ea02-full.log	1418	test/module/catalog/channels.test.mjs	CC-07
+ea02-full.log	1419	test/module/catalog/channels.test.mjs	CC-08
+ea02-full.log	1420	test/module/catalog/profile.test.mjs	CP-00
+ea02-full.log	1421	test/module/catalog/profile.test.mjs	CP-01
+ea02-full.log	1422	test/module/catalog/profile.test.mjs	CP-02
+ea02-full.log	1423	test/module/catalog/profile.test.mjs	CP-03
+ea02-full.log	1424	test/module/catalog/profile.test.mjs	CP-04
+ea02-full.log	1425	test/module/catalog/profile.test.mjs	CP-05
+ea02-full.log	1426	test/module/catalog/profile.test.mjs	CP-06
+ea02-full.log	1427	test/module/catalog/profile.test.mjs	CP-07
+ea02-full.log	1428	test/module/catalog/profile.test.mjs	CP-08
+ea02-full.log	1429	test/module/catalog/profile.test.mjs	CP-09
+ea02-full.log	1430	test/module/catalog/profile.test.mjs	CP-10
+ea02-full.log	1431	test/module/engine/circuit.test.mjs	EC-00
+ea02-full.log	1432	test/module/engine/circuit.test.mjs	EC-01
+ea02-full.log	1433	test/module/engine/circuit.test.mjs	EC-02
+ea02-full.log	1434	test/module/engine/circuit.test.mjs	EC-03
+ea02-full.log	1435	test/module/engine/circuit.test.mjs	EC-04
+ea02-full.log	1436	test/module/engine/circuit.test.mjs	EC-05
+ea02-full.log	1437	test/module/engine/circuit.test.mjs	EC-06
+ea02-full.log	1438	test/module/engine/circuit.test.mjs	EC-07
+ea02-full.log	1439	test/module/engine/circuit.test.mjs	EC-08
+ea02-full.log	1440	test/module/engine/circuit.test.mjs	EC-09
+ea02-full.log	1441	test/module/engine/circuit.test.mjs	EC-10
+ea02-full.log	1442	test/module/engine/circuit.test.mjs	EC-11
+ea02-full.log	1443	test/module/engine/circuit.test.mjs	EC-12
+ea02-full.log	1444	test/module/engine/event-program.test.mjs	EP-00
+ea02-full.log	1445	test/module/engine/event-program.test.mjs	EP-01
+ea02-full.log	1446	test/module/engine/event-program.test.mjs	EP-02
+ea02-full.log	1447	test/module/engine/event-program.test.mjs	EP-03
+ea02-full.log	1448	test/module/engine/event-program.test.mjs	EP-04
+ea02-full.log	1449	test/module/engine/event-program.test.mjs	EP-05
+ea02-full.log	1450	test/module/engine/event-program.test.mjs	EP-06
+ea02-full.log	1451	test/module/engine/event-program.test.mjs	EP-07
+ea02-full.log	1452	test/module/engine/event-program.test.mjs	EP-08
+ea02-full.log	1453	test/module/engine/event-program.test.mjs	EP-09
+ea02-full.log	1454	test/module/engine/event-program.test.mjs	EP-10
+ea02-full.log	1455	test/module/engine/networks.test.mjs	EN-00
+ea02-full.log	1456	test/module/engine/networks.test.mjs	EN-01
+ea02-full.log	1457	test/module/engine/networks.test.mjs	EN-02
+ea02-full.log	1458	test/module/engine/networks.test.mjs	EN-03
+ea02-full.log	1459	test/module/engine/networks.test.mjs	EN-04
+ea02-full.log	1460	test/module/engine/networks.test.mjs	EN-05
+ea02-full.log	1461	test/module/engine/networks.test.mjs	EN-06
+ea02-full.log	1462	test/module/engine/networks.test.mjs	EN-07
+ea02-full.log	1463	test/module/engine/networks.test.mjs	EN-08
+ea02-full.log	1464	test/module/engine/networks.test.mjs	EN-09
+ea02-full.log	1465	test/module/project/document.test.mjs	PD-00
+ea02-full.log	1467	test/module/project/document.test.mjs	PD-01
+ea02-full.log	1470	test/module/project/document.test.mjs	PD-02
+ea02-full.log	1472	test/module/project/document.test.mjs	PD-03
+ea02-full.log	1475	test/module/project/document.test.mjs	PD-04
+ea02-full.log	1477	test/module/project/document.test.mjs	PD-05
+ea02-full.log	1479	test/module/project/document.test.mjs	PD-06
+ea02-full.log	1486	test/module/project/document.test.mjs	PD-07
+ea02-full.log	1488	test/module/project/document.test.mjs	PD-08
+ea02-full.log	1490	test/module/project/document.test.mjs	PD-09
+ea02-full.log	1492	test/module/project/document.test.mjs	PD-10
+ea02-full.log	1494	test/module/project/document.test.mjs	PD-11
+ea02-full.log	1496	test/module/project/document.test.mjs	PD-12
+ea02-full.log	1498	test/module/project/document.test.mjs	PD-13
+ea02-full.log	1501	test/module/project/text.test.mjs	PT-00
+ea02-full.log	1504	test/module/project/text.test.mjs	PT-01
+ea02-full.log	1506	test/module/project/text.test.mjs	PT-02
+ea02-full.log	1508	test/module/project/text.test.mjs	PT-03
+ea02-full.log	1510	test/module/project/text.test.mjs	PT-04
+ea02-full.log	1512	test/module/project/text.test.mjs	PT-05
+ea02-full.log	1514	test/module/project/text.test.mjs	PT-06
+ea02-full.log	1519	test/module/project/text.test.mjs	PT-07
+ea02-full.log	1530	test/module/project/text.test.mjs	PT-08
+ea02-full.log	1532	test/module/project/text.test.mjs	PT-09
+ea02-full.log	1554	test/module/project/text.test.mjs	PT-10
+ea02-full.log	1556	test/module/project/text.test.mjs	PT-11
+ea02-full.log	1558	test/module/project/text.test.mjs	PT-12
+ea02-full.log	1562	test/unit/architecture.test.mjs	продуктовый архитектурный граф отсутствует — NOT_APPLICABLE
+ea02-full.log	1563	test/unit/architecture.test.mjs	ARC-01.02 — Widget→Workspace, транзитивный реэкспорт, запрещённый и разрешённый import()
+ea02-full.log	1564	test/unit/architecture.test.mjs	TC-07 — продуктовый граф без политики V2 даёт FAIL
+ea02-full.log	1565	test/unit/architecture.test.mjs	TC-08 — снятый режим pilot даёт отказ без чтения удалённых страниц
+ea02-full.log	1566	test/unit/architecture.test.mjs	TC-09 — overlayFiles обнаруживает запрещённую зависимость в корректном образце
+ea02-full.log	1567	test/unit/architecture.test.mjs	ARC-01.03 — цикл импортов на изолированном образце
+ea02-full.log	1568	test/unit/architecture.test.mjs	CA-01
+ea02-full.log	1569	test/unit/architecture.test.mjs	CA-02
+ea02-full.log	1570	test/unit/architecture.test.mjs	CA-03
+ea02-full.log	1571	test/unit/architecture.test.mjs	CA-04
+ea02-full.log	1572	test/unit/architecture.test.mjs	PA-01
+ea02-full.log	1583	test/unit/architecture.test.mjs	WA-01
+ea02-full.log	1590	test/unit/architecture.test.mjs	WA-02
+ea02-full.log	1603	test/unit/architecture.test.mjs	WA-03
+ea02-full.log	1608	test/unit/architecture.test.mjs	EA-01
+ea02-full.log	1621	test/unit/architecture.test.mjs	граф различает импорт, комментарии, строку и отсутствие импорта
+ea02-full.log	1622	test/unit/architecture.test.mjs	запрещён обратный цикл
+ea02-full.log	1623	test/unit/architecture.test.mjs	запрещён прямой импорт EventWorker
+ea02-full.log	1624	test/unit/architecture.test.mjs	обычный модуль и страница не получают EventPort
+ea02-full.log	1625	test/unit/architecture.test.mjs	разрешено ребро SimulationWorker → EventPort
+ea02-full.log	1626	test/unit/architecture.test.mjs	штатный граф содержит разрешённое ребро
+ea02-full.log	1627	test/unit/architecture.test.mjs	EA-02
+ea02-full.log	1628	test/unit/coverage-sample.test.mjs	образец покрытия исполняется
+ea02-full.log	1629	test/unit/editor/editor-line-viewport.test.mjs	visibleLogicalLines ограничивает диапазон буфером
+ea02-full.log	1630	test/unit/editor/editor-line-viewport.test.mjs	lineIndexAtScroll и высоты переноса согласованы
+ea02-full.log	1631	test/unit/editor/editor-line-viewport.test.mjs	unionMeasureSpan расширяет правку видимым окном
+ea02-full.log	1632	test/unit/editor/editor-line-viewport.test.mjs	буфер по умолчанию предсказуем
+ea02-full.log	1633	test/unit/editor/visible-viewport.test.mjs	без visualViewport остаётся размер окна
+ea02-full.log	1634	test/unit/editor/visible-viewport.test.mjs	совпадение с окном не двигает оболочку
+ea02-full.log	1635	test/unit/editor/visible-viewport.test.mjs	клавиатура задаёт высоту и сдвиг видимой области
+ea02-full.log	1636	test/unit/editor/visible-viewport.test.mjs	меню остаётся над клавиатурой и переворачивается у нижнего края
+ea02-full.log	1637	test/unit/editor/visible-viewport.test.mjs	окно логических строк редактора учитывает прокрутку textarea
+ea02-full.log	1638	test/unit/editor/visible-viewport.test.mjs	узкий список скорости не растягивается до ширины подсказок
+ea02-full.log	1639	test/unit/runner-execution.test.mjs	TC-01 — несколько успешных тест-кейсов дают PASS и точное число
+ea02-full.log	1640	test/unit/runner-execution.test.mjs	TC-02 — один пустой файл как весь набор даёт FAIL и 0 кейсов
+ea02-full.log	1641	test/unit/runner-execution.test.mjs	TC-03 — несколько пустых файлов дают FAIL независимо от числа файлов
+ea02-full.log	1642	test/unit/runner-execution.test.mjs	TC-04 — все тесты skipped дают FAIL
+ea02-full.log	1643	test/unit/runner-execution.test.mjs	TC-05 — все тесты todo дают FAIL
+ea02-full.log	1644	test/unit/runner-execution.test.mjs	TC-06 — смесь skip и todo без выполненных тестов даёт FAIL
+ea02-full.log	1645	test/unit/runner-execution.test.mjs	TC-07 — один успешный тест среди skip/todo проходит проверку нулевого прогона
+ea02-full.log	1646	test/unit/runner-execution.test.mjs	TC-08 — один упавший тест даёт FAIL и сохраняет причину
+ea02-full.log	1647	test/unit/runner-execution.test.mjs	TC-09 — ошибка загрузки файла сохраняет исходную причину
+ea02-full.log	1648	test/unit/runner-execution.test.mjs	TC-10 — suite не удваивает вложенный тест-кейс
+ea02-full.log	1649	test/unit/runner-execution.test.mjs	TC-11 — выбор несуществующего теста по имени даёт FAIL
+ea02-full.log	1650	test/unit/runner-execution.test.mjs	TC-12 — выбор существующего теста по имени выполняет только его
+ea02-full.log	1651	test/unit/runner-execution.test.mjs	TC-13 — явно запрошенный skipped тест не считается выполненным
+ea02-full.log	1652	test/unit/runner-execution.test.mjs	TC-15 — отсутствующие продуктовые уровни дают NOT_APPLICABLE при выполненных unit-тестах
+ea02-full.log	1653	test/unit/runner-selection.test.mjs	RUN-01.01 — Unit U, Module M, контракт C, smoke S и профиль P; уровни Unit, затем Unit+Module
+ea02-full.log	1654	test/unit/runner-selection.test.mjs	RUN-01.02 — вторая область, пересечение уровня и области, --file без дублей, --list без запуска
+ea02-full.log	1655	test/unit/runner-selection.test.mjs	RUN-01.03 — полный набор пяти записей; дубликат регистрации и незарегистрированный тест
+ea02-full.log	1656	test/unit/runner-selection.test.mjs	RUN-02.01 — --changed производителя и пересекающейся зависимости
+ea02-full.log	1657	test/unit/runner-selection.test.mjs	RUN-02.02 — --changed absent.js --list: причина полного выбора без запуска
+ea02-full.log	1658	test/unit/runner-selection.test.mjs	RUN-F3 — карта известного изменения ui/scripts/catalog.js
+ea02-full.log	1659	test/unit/server.test.mjs	по умолчанию слушает localhost и отдаёт smoke-модуль
+ea02-full.log	1660	test/unit/server.test.mjs	не отдаёт файлы вне корня и неизвестные пути
+ea02-full.log	1661	test/unit/server.test.mjs	префикс GitHub Pages отдаёт те же файлы и не принимает POST
+ea02-full.log	1662	test/unit/server.test.mjs	явный host 0.0.0.0 нужен только для проброса порта
+ea02-full.log	1663	test/unit/signal-catalog/chooser-review.test.mjs	сверка: удаление публичного пути сохраняет сырую запись, добавление не выдумывает группу
+ea02-full.log	1664	test/unit/signal-catalog/chooser-review.test.mjs	сверка не теряет вложенные пути рецептов бочек
+ea02-full.log	1665	test/unit/signal-catalog/chooser-review.test.mjs	сверка отвергает чужую версию, неполные вкладки, дубли и неизвестные ключи
+ea02-full.log	1666	test/unit/signal-catalog/chooser-review.test.mjs	CLI принимает явную сверку и отвергает повтор/пропущенное значение
+ea02-full.log	1667	test/unit/signal-catalog/chooser-review.test.mjs	пользовательский экспорт: 693 игровых ключа, 185 удалений, 5 добавлений, десять групп
+ea02-full.log	1668	test/unit/signal-catalog/contract.test.mjs	CAT-02 CAT-05 CAT-08 обычный предмет, подпись и подтип
+ea02-full.log	1669	test/unit/signal-catalog/contract.test.mjs	CAT-03 CAT-06 коллизия не сливает типы и не добавляет суффикс
+ea02-full.log	1670	test/unit/signal-catalog/contract.test.mjs	CAT-04 служебное имя остаётся строкой без пути
+ea02-full.log	1671	test/unit/signal-catalog/contract.test.mjs	CAT-03 CAT-04 перенос размера не затирает существующий путь
+ea02-full.log	1672	test/unit/signal-catalog/contract.test.mjs	CAT-09 мета, качество и параметр не становятся обычным каналом
+ea02-full.log	1673	test/unit/signal-catalog/contract.test.mjs	CAT-10 отсутствующая группа учитывается и не становится Unsorted
+ea02-full.log	1674	test/unit/signal-catalog/contract.test.mjs	CAT-11 порядок входа и пустой order не меняют путь
+ea02-full.log	1675	test/unit/signal-catalog/contract.test.mjs	CAT-12 CAT-13 сложная подпись не становится выдуманным переводом
+ea02-full.log	1676	test/unit/signal-catalog/contract.test.mjs	CAT-14 качество сигнала не размножает строки
+ea02-full.log	1677	test/unit/signal-catalog/contract.test.mjs	CAT-15 отсутствующее hide_from_signal_gui не становится false
+ea02-full.log	1678	test/unit/signal-catalog/contract.test.mjs	CAT-16 CAT-17 скрытая запись и отсутствующая иконка остаются в учёте
+ea02-full.log	1679	test/unit/signal-catalog/contract.test.mjs	совпадение иконки рецепта смотрит только item, fluid и virtual
+ea02-full.log	1680	test/unit/signal-catalog/contract.test.mjs	скрытый предмет не скрывает recipe-сигнал с той же иконкой
+ea02-full.log	1681	test/unit/signal-catalog/contract.test.mjs	рецепт наследует subgroup/order главного продукта, сохраняя явные настройки
+ea02-full.log	1682	test/unit/signal-catalog/contract.test.mjs	разные разделы одного имени не конфликтуют, мета не требует подгруппы
+ea02-full.log	1683	test/unit/signal-catalog/contract.test.mjs	покрытие, diff профилей и версий объясняют потери
+ea02-full.log	1684	test/unit/signal-catalog/contract.test.mjs	CAT-25 CAT-26 вложенные бочки не дублируют плоский рецепт
+ea02-full.log	1685	test/unit/signal-catalog/contract.test.mjs	CAT-27 CAT-28 предмет улья и пары астероида
+ea02-full.log	1686	test/unit/signal-catalog/contract.test.mjs	CAT-20 индекс читает путь любой глубины
+ea02-full.log	1687	test/unit/signal-catalog/contract.test.mjs	ключ иконки сохраняет порядок слоёв и не зависит от порядка полей
+ea02-full.log	1688	test/unit/signal-catalog/errors.test.mjs	CAT-23 схема записи и групп отвергает повреждённый вход
+ea02-full.log	1689	test/unit/signal-catalog/errors.test.mjs	служебные сигналы сверяются с отдельным списком
+ea02-full.log	1690	test/unit/signal-catalog/errors.test.mjs	пустой корректный профиль даёт ноль строк
+ea02-full.log	1691	test/unit/signal-catalog/errors.test.mjs	загрузчик отвергает пропуски, порчу и чужой тип
+ea02-full.log	1692	test/unit/signal-catalog/errors.test.mjs	CAT-23 публикация не затирает прежний результат при ошибке
+ea02-full.log	1693	test/unit/signal-catalog/errors.test.mjs	пустое ревью и неполный manifest не подставляют факты
+ea02-full.log	1694	test/unit/signal-catalog/format.test.mjs	канонический JSON не зависит от порядка ключей и локали сравнения
+ea02-full.log	1695	test/unit/signal-catalog/format.test.mjs	CAT-02 CAT-04 имя из prototype.name без перевода и без сокращения
+ea02-full.log	1696	test/unit/signal-catalog/format.test.mjs	CAT-04 ведущий цифровой блок переносится целиком, остальные цифры сохраняются
+ea02-full.log	1697	test/unit/signal-catalog/runtime-evidence.test.mjs	runtime-свидетельство: версия, архив, файлы и исходники probe зафиксированы
+ea02-full.log	1698	test/unit/signal-catalog/runtime-evidence.test.mjs	runtime 2.1.24 base: исходное множество и официальный профиль совпадают
+ea02-full.log	1699	test/unit/signal-catalog/runtime-evidence.test.mjs	runtime 2.1.24 base: видимость обычных рецептов, включая rocket-part
+ea02-full.log	1700	test/unit/signal-catalog/runtime-evidence.test.mjs	runtime 2.1.24 space-age: исходное множество и официальный профиль совпадают
+ea02-full.log	1701	test/unit/signal-catalog/runtime-evidence.test.mjs	runtime 2.1.24 space-age: видимость обычных рецептов, включая rocket-part
+ea02-full.log	1702	test/unit/signal-catalog/runtime-evidence.test.mjs	runtime 2.1.24: четыре asteroid-chunk скрыты из меню и имеют предметный alias
+ea02-full.log	1703	test/unit/signal-catalog/runtime-evidence.test.mjs	runtime: выбор сущности на карте не равен выбору сигнала в chooser
+ea02-full.log	1704	test/unit/signal-catalog/snapshot.test.mjs	CAT-01 CAT-24 каждый исходный ID учтён один раз
+ea02-full.log	1705	test/unit/signal-catalog/snapshot.test.mjs	CAT-02 CAT-06 CAT-09 контрольные имена и разные типы wooden-chest
+ea02-full.log	1706	test/unit/signal-catalog/snapshot.test.mjs	CAT-03 CAT-07 CAT-20 CAT-21 пути однозначны, профили не склеены
+ea02-full.log	1707	test/unit/signal-catalog/snapshot.test.mjs	CAT-12 CAT-13 CAT-14 CAT-16 CAT-17 подписи, качество и иконки не подменены
+ea02-full.log	1708	test/unit/signal-catalog/snapshot.test.mjs	CAT-25 CAT-26 CAT-27 CAT-28 бочки, улей, астероиды и биолаборатория
+ea02-full.log	1709	test/unit/signal-catalog/snapshot.test.mjs	CAT-18 CAT-19 CAT-22 происхождение, перестановка входов и baseline
+ea02-full.log	1711	test/unit/signal-catalog/snapshot.test.mjs	готовые файлы и CLI совпадают с этой сборкой
+ea02-full.log	1712	test/unit/smoke.test.mjs	smoke-модуль возвращает маркер
+ea02-full.log	1713	test/unit/smoke.test.mjs	статические страницы не требуют Node, Playwright и прикладного сервера
+ea02-full.log	1714	test/unit/test-plan.test.mjs	test:plan исполняет каждое назначенное тело один раз, сохраняет три списка ключей
+ea02-full.log	1715	test/unit/test-plan.test.mjs	test:plan сравнивает каждое поле с декларацией до вызова тел
+ea02-full.log	1716	test/unit/test-plan.test.mjs	test:plan отклоняет пустой план, повторное назначение и дубли деклараций
+ea02-full.log	1717	test/unit/test-plan.test.mjs	test:plan не позволяет пропустить падающее тело через окружение, продолжает после FAIL
+ea02-full.log	1718	test/unit/test-plan.test.mjs	test:plan не засчитывает пропуск, TODO, отсутствие события и поддельный TAP
+ea02-full.log	1719	test/unit/test-plan.test.mjs	test:plan останавливает начатое тело и не запускает следующее при общем лимите
+ea02-full.log	1720	test/unit/test-plan.test.mjs	test:plan сохраняет чужие отчёты и отвергает совпадающие пути и ссылки
+ea02-full.log	1721	test/unit/test-plan.test.mjs	test:plan принимает объявленный вариант, отдельно подтверждает исход исполненного тела
+ea02-full.log	1722	test/unit/test-plan.test.mjs	test:plan отклоняет незаявленный дубль фактического события и подмену файла
+ea02-full.log	1723	test/unit/test-plan.test.mjs	test:plan не выходит за корень через путь и символическую ссылку
+ea02-full.log	1724	test/unit/test-plan.test.mjs	test:plan различает дедлайн кейса и лимит плана
+ea02-full.log	1725	test/unit/test-plan.test.mjs	test:plan через CLI сохраняет входной план, отклоняет лишние опции и перезапись
+ea02-full.log	1726	test/unit/test-plan.test.mjs	f-logic при отказе Docker оставляет чужие файлы и контейнеры нетронутыми
+ea02-full.log	1727	test/unit/test-plan.test.mjs	test:plan повторно сверяет вариант по завершившемуся файлу
+ea02-full.log	1728	test/unit/test-plan.test.mjs	test:plan при занятом имени контейнера завершается без очистки и повторов
+ea02-full.log	1729	test/unit/test-select.test.mjs	test — успешный файл не скрывает empty без выполненных кейсов
+ea02-full.log	1730	test/unit/test-select.test.mjs	test — успешный файл не скрывает skipped без выполненных кейсов
+ea02-full.log	1731	test/unit/test-select.test.mjs	test — точное имя проверяется по всем профилям вместе
+ea02-full.log	1732	test/unit/test-select.test.mjs	test:select — успешный файл не скрывает empty без выполненных кейсов
+ea02-full.log	1733	test/unit/test-select.test.mjs	test:select — успешный файл не скрывает skipped без выполненных кейсов
+ea02-full.log	1734	test/unit/test-select.test.mjs	test:select — точное имя проверяется по всем профилям вместе
+ea02-full.log	1735	test/unit/test-select.test.mjs	test:select --list объединяет файлы без дублей и не исполняет их
+ea02-full.log	1736	test/unit/test-select.test.mjs	test:select исполняет только точные имена и применяет preload только к browser
+ea02-full.log	1737	test/unit/test-select.test.mjs	test с путём ограничивает запуск файлом и возвращает ошибку упавшего теста
+ea02-full.log	1738	test/unit/test-select.test.mjs	повтор одного пути запускает файл один раз
+ea02-full.log	1739	test/unit/test-select.test.mjs	пустая выборка, опечатка или отсутствующий файл отменяют весь запуск
+ea02-full.log	1740	test/unit/test-select.test.mjs	отсутствующее имя даёт ошибку даже при наличии других совпадений
+ea02-full.log	1741	test/unit/test-select.test.mjs	пустой тестовый файл не засчитывается как успешная проверка

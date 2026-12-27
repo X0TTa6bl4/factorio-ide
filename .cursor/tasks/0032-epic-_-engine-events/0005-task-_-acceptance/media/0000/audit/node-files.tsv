@@ -1,0 +1,16 @@
+path	linesHit	linesTotal	functionsHit	functionsTotal	branchesHit	branchesTotal
+src/engine/arithmetic.js	78	78	14	14	71	75
+src/engine/circuit.js	449	468	36	36	216	246
+src/engine/decider.js	141	143	7	7	109	119
+src/engine/event-context.js	16	189	0	4	1	1
+src/engine/event-data.js	16	100	0	7	1	1
+src/engine/event-program.js	177	186	16	16	29	74
+src/engine/event-runtime.js	18	142	0	7	1	1
+src/engine/event-turn.js	11	246	0	5	1	1
+src/engine/index.js	15	15	1	1	2	2
+src/engine/networks.js	207	226	21	21	101	111
+src/engine/random.js	18	21	3	4	6	6
+src/engine/selector.js	238	239	21	21	123	128
+src/engine/simulation.js	128	147	8	10	51	66
+src/engine/validation.js	126	126	23	23	57	68
+src/application/event-worker.js	0	188	0	1	0	1

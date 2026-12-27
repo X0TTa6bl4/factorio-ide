@@ -1,0 +1,14 @@
+✔ EV-07 (1691.171917ms)
+ℹ EV-07 direct atomic default ok
+ℹ EV-07 direct cooperative default ok
+ℹ EV-07 worker atomic default ok
+ℹ EV-07 worker cooperative default ok
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1918.45121
+exit 0

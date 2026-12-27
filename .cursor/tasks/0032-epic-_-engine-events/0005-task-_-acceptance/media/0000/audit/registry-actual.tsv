@@ -1,0 +1,2 @@
+log	line	path	name
+ea01-registry.log	24	test/integration/runner-acceptance.test.mjs	RUN-F4 — полный набор без фикстур

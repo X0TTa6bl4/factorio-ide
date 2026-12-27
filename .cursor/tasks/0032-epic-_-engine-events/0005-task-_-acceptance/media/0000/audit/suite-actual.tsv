@@ -1,0 +1,278 @@
+log	line	path	name
+ea01-suite.log	2	test/contract/catalog/search.test.mjs	CS-00
+ea01-suite.log	3	test/contract/catalog/search.test.mjs	CS-01
+ea01-suite.log	4	test/contract/catalog/search.test.mjs	CS-02
+ea01-suite.log	5	test/contract/catalog/search.test.mjs	CS-03
+ea01-suite.log	6	test/contract/catalog/search.test.mjs	CS-04
+ea01-suite.log	7	test/contract/catalog/search.test.mjs	CS-05
+ea01-suite.log	8	test/contract/catalog/search.test.mjs	CS-06
+ea01-suite.log	9	test/contract/catalog/search.test.mjs	CS-07
+ea01-suite.log	10	test/contract/catalog/search.test.mjs	CS-08
+ea01-suite.log	11	test/contract/catalog/search.test.mjs	CS-09
+ea01-suite.log	12	test/contract/catalog/search.test.mjs	CS-10
+ea01-suite.log	13	test/contract/engine/arithmetic.test.mjs	KA-00
+ea01-suite.log	14	test/contract/engine/arithmetic.test.mjs	KA-01
+ea01-suite.log	15	test/contract/engine/arithmetic.test.mjs	KA-02
+ea01-suite.log	16	test/contract/engine/arithmetic.test.mjs	KA-03
+ea01-suite.log	17	test/contract/engine/arithmetic.test.mjs	KA-04
+ea01-suite.log	18	test/contract/engine/arithmetic.test.mjs	KA-05
+ea01-suite.log	19	test/contract/engine/arithmetic.test.mjs	KA-06
+ea01-suite.log	20	test/contract/engine/arithmetic.test.mjs	KA-07
+ea01-suite.log	21	test/contract/engine/arithmetic.test.mjs	KA-08
+ea01-suite.log	22	test/contract/engine/arithmetic.test.mjs	KA-09
+ea01-suite.log	23	test/contract/engine/constant.test.mjs	KC-00
+ea01-suite.log	24	test/contract/engine/constant.test.mjs	KC-01
+ea01-suite.log	25	test/contract/engine/constant.test.mjs	KC-02
+ea01-suite.log	26	test/contract/engine/constant.test.mjs	KC-03
+ea01-suite.log	27	test/contract/engine/constant.test.mjs	KC-04
+ea01-suite.log	28	test/contract/engine/constant.test.mjs	KC-05
+ea01-suite.log	29	test/contract/engine/constant.test.mjs	KC-06
+ea01-suite.log	30	test/contract/engine/constant.test.mjs	KC-07
+ea01-suite.log	31	test/contract/engine/constant.test.mjs	KC-08
+ea01-suite.log	32	test/contract/engine/decider.test.mjs	DC-00
+ea01-suite.log	33	test/contract/engine/decider.test.mjs	DC-01
+ea01-suite.log	34	test/contract/engine/decider.test.mjs	DC-02
+ea01-suite.log	35	test/contract/engine/decider.test.mjs	DC-03
+ea01-suite.log	36	test/contract/engine/decider.test.mjs	DC-04
+ea01-suite.log	37	test/contract/engine/decider.test.mjs	DC-05
+ea01-suite.log	38	test/contract/engine/decider.test.mjs	DC-06
+ea01-suite.log	39	test/contract/engine/decider.test.mjs	DC-07
+ea01-suite.log	40	test/contract/engine/decider.test.mjs	DC-08
+ea01-suite.log	41	test/contract/engine/random-time.test.mjs	KT-00
+ea01-suite.log	42	test/contract/engine/random-time.test.mjs	KT-01
+ea01-suite.log	43	test/contract/engine/random-time.test.mjs	KT-02
+ea01-suite.log	44	test/contract/engine/random-time.test.mjs	KT-03
+ea01-suite.log	45	test/contract/engine/random-time.test.mjs	KT-04
+ea01-suite.log	46	test/contract/engine/random-time.test.mjs	KT-05
+ea01-suite.log	47	test/contract/engine/random-time.test.mjs	KT-06
+ea01-suite.log	48	test/contract/engine/random-time.test.mjs	KT-07
+ea01-suite.log	49	test/contract/engine/random-time.test.mjs	KT-08
+ea01-suite.log	50	test/contract/engine/selector.test.mjs	KS-00
+ea01-suite.log	51	test/contract/engine/selector.test.mjs	KS-01
+ea01-suite.log	52	test/contract/engine/selector.test.mjs	KS-02
+ea01-suite.log	53	test/contract/engine/selector.test.mjs	KS-03
+ea01-suite.log	54	test/contract/engine/selector.test.mjs	KS-04
+ea01-suite.log	55	test/contract/engine/selector.test.mjs	KS-05
+ea01-suite.log	56	test/contract/engine/selector.test.mjs	KS-06
+ea01-suite.log	57	test/contract/engine/selector.test.mjs	KS-07
+ea01-suite.log	58	test/contract/engine/selector.test.mjs	KS-08
+ea01-suite.log	59	test/contract/engine/selector.test.mjs	KS-09
+ea01-suite.log	60	test/contract/engine/selector.test.mjs	KS-10
+ea01-suite.log	61	test/contract/engine/simulation.test.mjs	ET-00
+ea01-suite.log	62	test/contract/engine/simulation.test.mjs	ET-01
+ea01-suite.log	63	test/contract/engine/simulation.test.mjs	ET-02
+ea01-suite.log	64	test/contract/engine/simulation.test.mjs	ET-03
+ea01-suite.log	65	test/contract/engine/simulation.test.mjs	ET-04
+ea01-suite.log	66	test/contract/engine/simulation.test.mjs	ET-05
+ea01-suite.log	67	test/contract/engine/simulation.test.mjs	ET-06
+ea01-suite.log	68	test/contract/engine/simulation.test.mjs	ET-07
+ea01-suite.log	69	test/contract/engine/simulation.test.mjs	ET-08
+ea01-suite.log	70	test/contract/engine/simulation.test.mjs	ET-09
+ea01-suite.log	71	test/contract/engine/simulation.test.mjs	ET-10
+ea01-suite.log	72	test/contract/engine/simulation.test.mjs	ET-11
+ea01-suite.log	73	test/contract/engine/simulation.test.mjs	ET-12
+ea01-suite.log	74	test/contract/workers/protocol.test.mjs	WP-00
+ea01-suite.log	78	test/contract/workers/protocol.test.mjs	WP-01
+ea01-suite.log	83	test/contract/workers/protocol.test.mjs	WP-02
+ea01-suite.log	90	test/contract/workers/protocol.test.mjs	WP-03
+ea01-suite.log	94	test/contract/workers/protocol.test.mjs	WP-04
+ea01-suite.log	120	test/contract/workers/protocol.test.mjs	WP-05
+ea01-suite.log	135	test/contract/workers/protocol.test.mjs	WP-06
+ea01-suite.log	138	test/contract/workers/protocol.test.mjs	WP-07
+ea01-suite.log	143	test/contract/workers/protocol.test.mjs	WP-08
+ea01-suite.log	148	test/contract/workers/protocol.test.mjs	WP-09
+ea01-suite.log	153	test/contract/workers/protocol.test.mjs	WP-10
+ea01-suite.log	185	test/contract/workers/protocol.test.mjs	WP-11
+ea01-suite.log	191	test/contract/workers/protocol.test.mjs	WP-12
+ea01-suite.log	199	test/integration/engine/event-faults.test.mjs	EF-00
+ea01-suite.log	204	test/integration/engine/event-faults.test.mjs	EF-01
+ea01-suite.log	209	test/integration/engine/event-faults.test.mjs	EF-02
+ea01-suite.log	214	test/integration/engine/event-faults.test.mjs	EF-03
+ea01-suite.log	231	test/integration/engine/event-faults.test.mjs	EF-04
+ea01-suite.log	248	test/integration/engine/event-faults.test.mjs	EF-05
+ea01-suite.log	265	test/integration/engine/event-faults.test.mjs	EF-06
+ea01-suite.log	290	test/integration/engine/event-faults.test.mjs	EF-07
+ea01-suite.log	295	test/integration/engine/event-faults.test.mjs	EF-08
+ea01-suite.log	302	test/integration/engine/event-faults.test.mjs	EF-09
+ea01-suite.log	309	test/integration/engine/event-faults.test.mjs	EF-10
+ea01-suite.log	312	test/integration/engine/event-faults.test.mjs	EF-11
+ea01-suite.log	317	test/integration/engine/event-faults.test.mjs	EF-12
+ea01-suite.log	324	test/integration/engine/event-faults.test.mjs	EF-13
+ea01-suite.log	333	test/integration/engine/event-faults.test.mjs	EF-14
+ea01-suite.log	352	test/integration/engine/event-runtime.test.mjs	EW-00
+ea01-suite.log	460	test/integration/engine/event-runtime.test.mjs	EW-01
+ea01-suite.log	467	test/integration/engine/event-runtime.test.mjs	EW-02
+ea01-suite.log	474	test/integration/engine/event-runtime.test.mjs	EW-03
+ea01-suite.log	478	test/integration/engine/event-runtime.test.mjs	EW-04
+ea01-suite.log	488	test/integration/engine/event-runtime.test.mjs	EW-05
+ea01-suite.log	504	test/integration/engine/event-runtime.test.mjs	EW-06
+ea01-suite.log	520	test/integration/engine/event-runtime.test.mjs	EW-07
+ea01-suite.log	536	test/integration/engine/event-runtime.test.mjs	EW-08
+ea01-suite.log	562	test/integration/engine/event-runtime.test.mjs	EW-09
+ea01-suite.log	584	test/integration/engine/event-runtime.test.mjs	EW-10
+ea01-suite.log	618	test/integration/engine/event-runtime.test.mjs	EW-11
+ea01-suite.log	646	test/integration/engine/event-runtime.test.mjs	EW-12
+ea01-suite.log	662	test/integration/engine/event-runtime.test.mjs	EW-13
+ea01-suite.log	678	test/integration/engine/event-runtime.test.mjs	EW-14
+ea01-suite.log	688	test/integration/engine/event-turns.test.mjs	EV-00
+ea01-suite.log	697	test/integration/engine/event-turns.test.mjs	EV-01
+ea01-suite.log	702	test/integration/engine/event-turns.test.mjs	EV-02
+ea01-suite.log	715	test/integration/engine/event-turns.test.mjs	EV-03
+ea01-suite.log	728	test/integration/engine/event-turns.test.mjs	EV-04
+ea01-suite.log	733	test/integration/engine/event-turns.test.mjs	EV-05
+ea01-suite.log	738	test/integration/engine/event-turns.test.mjs	EV-06
+ea01-suite.log	747	test/integration/engine/event-turns.test.mjs	EV-07
+ea01-suite.log	752	test/integration/engine/event-turns.test.mjs	EV-08
+ea01-suite.log	757	test/integration/engine/event-turns.test.mjs	EV-09
+ea01-suite.log	770	test/integration/engine/event-turns.test.mjs	EV-10
+ea01-suite.log	775	test/integration/engine/event-turns.test.mjs	EV-11
+ea01-suite.log	784	test/integration/engine/event-turns.test.mjs	EV-12
+ea01-suite.log	857	test/integration/engine/event-turns.test.mjs	EV-13
+ea01-suite.log	862	test/integration/engine/event-turns.test.mjs	EV-14
+ea01-suite.log	891	test/integration/workers/cancellation.test.mjs	WC-00
+ea01-suite.log	896	test/integration/workers/cancellation.test.mjs	WC-01
+ea01-suite.log	901	test/integration/workers/cancellation.test.mjs	WC-02
+ea01-suite.log	911	test/integration/workers/cancellation.test.mjs	WC-03
+ea01-suite.log	916	test/integration/workers/cancellation.test.mjs	WC-04
+ea01-suite.log	923	test/integration/workers/cancellation.test.mjs	WC-05
+ea01-suite.log	928	test/integration/workers/cancellation.test.mjs	WC-06
+ea01-suite.log	937	test/integration/workers/cancellation.test.mjs	WC-07
+ea01-suite.log	942	test/integration/workers/cancellation.test.mjs	WC-08
+ea01-suite.log	949	test/integration/workers/cancellation.test.mjs	WC-09
+ea01-suite.log	954	test/integration/workers/event-port.test.mjs	WE-00
+ea01-suite.log	957	test/integration/workers/event-port.test.mjs	WE-01
+ea01-suite.log	962	test/integration/workers/event-port.test.mjs	WE-02
+ea01-suite.log	967	test/integration/workers/event-port.test.mjs	WE-03
+ea01-suite.log	972	test/integration/workers/event-port.test.mjs	WE-04
+ea01-suite.log	977	test/integration/workers/event-port.test.mjs	WE-05
+ea01-suite.log	982	test/integration/workers/event-port.test.mjs	WE-06
+ea01-suite.log	987	test/integration/workers/event-port.test.mjs	WE-07
+ea01-suite.log	992	test/integration/workers/event-port.test.mjs	WE-08
+ea01-suite.log	997	test/integration/workers/event-port.test.mjs	WE-09
+ea01-suite.log	1002	test/integration/workers/event-port.test.mjs	WE-10
+ea01-suite.log	1007	test/integration/workers/lifecycle.test.mjs	WL-00
+ea01-suite.log	1017	test/integration/workers/lifecycle.test.mjs	WL-01
+ea01-suite.log	1022	test/integration/workers/lifecycle.test.mjs	WL-02
+ea01-suite.log	1027	test/integration/workers/lifecycle.test.mjs	WL-03
+ea01-suite.log	1040	test/integration/workers/lifecycle.test.mjs	WL-04
+ea01-suite.log	1047	test/integration/workers/lifecycle.test.mjs	WL-05
+ea01-suite.log	1052	test/integration/workers/lifecycle.test.mjs	WL-06
+ea01-suite.log	1061	test/integration/workers/lifecycle.test.mjs	WL-07
+ea01-suite.log	1066	test/integration/workers/lifecycle.test.mjs	WL-08
+ea01-suite.log	1075	test/integration/workers/lifecycle.test.mjs	WL-09
+ea01-suite.log	1080	test/integration/workers/lifecycle.test.mjs	WL-10
+ea01-suite.log	1087	test/integration/workers/lifecycle.test.mjs	WL-11
+ea01-suite.log	1094	test/integration/workers/simulation.test.mjs	WS-00
+ea01-suite.log	1130	test/integration/workers/simulation.test.mjs	WS-01
+ea01-suite.log	1144	test/integration/workers/simulation.test.mjs	WS-02
+ea01-suite.log	1155	test/integration/workers/simulation.test.mjs	WS-03
+ea01-suite.log	1169	test/integration/workers/simulation.test.mjs	WS-04
+ea01-suite.log	1174	test/integration/workers/simulation.test.mjs	WS-05
+ea01-suite.log	1182	test/integration/workers/simulation.test.mjs	WS-06
+ea01-suite.log	1196	test/integration/workers/simulation.test.mjs	WS-07
+ea01-suite.log	1201	test/integration/workers/simulation.test.mjs	WS-08
+ea01-suite.log	1206	test/integration/workers/simulation.test.mjs	WS-09
+ea01-suite.log	1211	test/integration/workers/simulation.test.mjs	WS-10
+ea01-suite.log	1216	test/integration/workers/simulation.test.mjs	WS-11
+ea01-suite.log	1227	test/module/catalog/channels.test.mjs	CC-00
+ea01-suite.log	1228	test/module/catalog/channels.test.mjs	CC-01
+ea01-suite.log	1229	test/module/catalog/channels.test.mjs	CC-02
+ea01-suite.log	1230	test/module/catalog/channels.test.mjs	CC-03
+ea01-suite.log	1231	test/module/catalog/channels.test.mjs	CC-04
+ea01-suite.log	1232	test/module/catalog/channels.test.mjs	CC-05
+ea01-suite.log	1233	test/module/catalog/channels.test.mjs	CC-06
+ea01-suite.log	1234	test/module/catalog/channels.test.mjs	CC-07
+ea01-suite.log	1235	test/module/catalog/channels.test.mjs	CC-08
+ea01-suite.log	1236	test/module/catalog/profile.test.mjs	CP-00
+ea01-suite.log	1237	test/module/catalog/profile.test.mjs	CP-01
+ea01-suite.log	1238	test/module/catalog/profile.test.mjs	CP-02
+ea01-suite.log	1239	test/module/catalog/profile.test.mjs	CP-03
+ea01-suite.log	1240	test/module/catalog/profile.test.mjs	CP-04
+ea01-suite.log	1241	test/module/catalog/profile.test.mjs	CP-05
+ea01-suite.log	1242	test/module/catalog/profile.test.mjs	CP-06
+ea01-suite.log	1243	test/module/catalog/profile.test.mjs	CP-07
+ea01-suite.log	1244	test/module/catalog/profile.test.mjs	CP-08
+ea01-suite.log	1245	test/module/catalog/profile.test.mjs	CP-09
+ea01-suite.log	1246	test/module/catalog/profile.test.mjs	CP-10
+ea01-suite.log	1247	test/module/engine/circuit.test.mjs	EC-00
+ea01-suite.log	1248	test/module/engine/circuit.test.mjs	EC-01
+ea01-suite.log	1249	test/module/engine/circuit.test.mjs	EC-02
+ea01-suite.log	1250	test/module/engine/circuit.test.mjs	EC-03
+ea01-suite.log	1251	test/module/engine/circuit.test.mjs	EC-04
+ea01-suite.log	1252	test/module/engine/circuit.test.mjs	EC-05
+ea01-suite.log	1253	test/module/engine/circuit.test.mjs	EC-06
+ea01-suite.log	1254	test/module/engine/circuit.test.mjs	EC-07
+ea01-suite.log	1255	test/module/engine/circuit.test.mjs	EC-08
+ea01-suite.log	1256	test/module/engine/circuit.test.mjs	EC-09
+ea01-suite.log	1257	test/module/engine/circuit.test.mjs	EC-10
+ea01-suite.log	1258	test/module/engine/circuit.test.mjs	EC-11
+ea01-suite.log	1259	test/module/engine/circuit.test.mjs	EC-12
+ea01-suite.log	1260	test/module/engine/event-program.test.mjs	EP-00
+ea01-suite.log	1261	test/module/engine/event-program.test.mjs	EP-01
+ea01-suite.log	1262	test/module/engine/event-program.test.mjs	EP-02
+ea01-suite.log	1263	test/module/engine/event-program.test.mjs	EP-03
+ea01-suite.log	1264	test/module/engine/event-program.test.mjs	EP-04
+ea01-suite.log	1265	test/module/engine/event-program.test.mjs	EP-05
+ea01-suite.log	1266	test/module/engine/event-program.test.mjs	EP-06
+ea01-suite.log	1267	test/module/engine/event-program.test.mjs	EP-07
+ea01-suite.log	1268	test/module/engine/event-program.test.mjs	EP-08
+ea01-suite.log	1269	test/module/engine/event-program.test.mjs	EP-09
+ea01-suite.log	1270	test/module/engine/event-program.test.mjs	EP-10
+ea01-suite.log	1271	test/module/engine/networks.test.mjs	EN-00
+ea01-suite.log	1272	test/module/engine/networks.test.mjs	EN-01
+ea01-suite.log	1273	test/module/engine/networks.test.mjs	EN-02
+ea01-suite.log	1274	test/module/engine/networks.test.mjs	EN-03
+ea01-suite.log	1275	test/module/engine/networks.test.mjs	EN-04
+ea01-suite.log	1276	test/module/engine/networks.test.mjs	EN-05
+ea01-suite.log	1277	test/module/engine/networks.test.mjs	EN-06
+ea01-suite.log	1278	test/module/engine/networks.test.mjs	EN-07
+ea01-suite.log	1279	test/module/engine/networks.test.mjs	EN-08
+ea01-suite.log	1280	test/module/engine/networks.test.mjs	EN-09
+ea01-suite.log	1281	test/unit/signal-catalog/chooser-review.test.mjs	сверка: удаление публичного пути сохраняет сырую запись, добавление не выдумывает группу
+ea01-suite.log	1282	test/unit/signal-catalog/chooser-review.test.mjs	сверка не теряет вложенные пути рецептов бочек
+ea01-suite.log	1283	test/unit/signal-catalog/chooser-review.test.mjs	сверка отвергает чужую версию, неполные вкладки, дубли и неизвестные ключи
+ea01-suite.log	1284	test/unit/signal-catalog/chooser-review.test.mjs	CLI принимает явную сверку и отвергает повтор/пропущенное значение
+ea01-suite.log	1285	test/unit/signal-catalog/chooser-review.test.mjs	пользовательский экспорт: 693 игровых ключа, 185 удалений, 5 добавлений, десять групп
+ea01-suite.log	1286	test/unit/signal-catalog/contract.test.mjs	CAT-02 CAT-05 CAT-08 обычный предмет, подпись и подтип
+ea01-suite.log	1287	test/unit/signal-catalog/contract.test.mjs	CAT-03 CAT-06 коллизия не сливает типы и не добавляет суффикс
+ea01-suite.log	1288	test/unit/signal-catalog/contract.test.mjs	CAT-04 служебное имя остаётся строкой без пути
+ea01-suite.log	1289	test/unit/signal-catalog/contract.test.mjs	CAT-03 CAT-04 перенос размера не затирает существующий путь
+ea01-suite.log	1290	test/unit/signal-catalog/contract.test.mjs	CAT-09 мета, качество и параметр не становятся обычным каналом
+ea01-suite.log	1291	test/unit/signal-catalog/contract.test.mjs	CAT-10 отсутствующая группа учитывается и не становится Unsorted
+ea01-suite.log	1292	test/unit/signal-catalog/contract.test.mjs	CAT-11 порядок входа и пустой order не меняют путь
+ea01-suite.log	1293	test/unit/signal-catalog/contract.test.mjs	CAT-12 CAT-13 сложная подпись не становится выдуманным переводом
+ea01-suite.log	1294	test/unit/signal-catalog/contract.test.mjs	CAT-14 качество сигнала не размножает строки
+ea01-suite.log	1295	test/unit/signal-catalog/contract.test.mjs	CAT-15 отсутствующее hide_from_signal_gui не становится false
+ea01-suite.log	1296	test/unit/signal-catalog/contract.test.mjs	CAT-16 CAT-17 скрытая запись и отсутствующая иконка остаются в учёте
+ea01-suite.log	1297	test/unit/signal-catalog/contract.test.mjs	совпадение иконки рецепта смотрит только item, fluid и virtual
+ea01-suite.log	1298	test/unit/signal-catalog/contract.test.mjs	скрытый предмет не скрывает recipe-сигнал с той же иконкой
+ea01-suite.log	1299	test/unit/signal-catalog/contract.test.mjs	рецепт наследует subgroup/order главного продукта, сохраняя явные настройки
+ea01-suite.log	1300	test/unit/signal-catalog/contract.test.mjs	разные разделы одного имени не конфликтуют, мета не требует подгруппы
+ea01-suite.log	1301	test/unit/signal-catalog/contract.test.mjs	покрытие, diff профилей и версий объясняют потери
+ea01-suite.log	1302	test/unit/signal-catalog/contract.test.mjs	CAT-25 CAT-26 вложенные бочки не дублируют плоский рецепт
+ea01-suite.log	1303	test/unit/signal-catalog/contract.test.mjs	CAT-27 CAT-28 предмет улья и пары астероида
+ea01-suite.log	1304	test/unit/signal-catalog/contract.test.mjs	CAT-20 индекс читает путь любой глубины
+ea01-suite.log	1305	test/unit/signal-catalog/contract.test.mjs	ключ иконки сохраняет порядок слоёв и не зависит от порядка полей
+ea01-suite.log	1306	test/unit/signal-catalog/errors.test.mjs	CAT-23 схема записи и групп отвергает повреждённый вход
+ea01-suite.log	1307	test/unit/signal-catalog/errors.test.mjs	служебные сигналы сверяются с отдельным списком
+ea01-suite.log	1308	test/unit/signal-catalog/errors.test.mjs	пустой корректный профиль даёт ноль строк
+ea01-suite.log	1309	test/unit/signal-catalog/errors.test.mjs	загрузчик отвергает пропуски, порчу и чужой тип
+ea01-suite.log	1310	test/unit/signal-catalog/errors.test.mjs	CAT-23 публикация не затирает прежний результат при ошибке
+ea01-suite.log	1311	test/unit/signal-catalog/errors.test.mjs	пустое ревью и неполный manifest не подставляют факты
+ea01-suite.log	1312	test/unit/signal-catalog/format.test.mjs	канонический JSON не зависит от порядка ключей и локали сравнения
+ea01-suite.log	1313	test/unit/signal-catalog/format.test.mjs	CAT-02 CAT-04 имя из prototype.name без перевода и без сокращения
+ea01-suite.log	1314	test/unit/signal-catalog/format.test.mjs	CAT-04 ведущий цифровой блок переносится целиком, остальные цифры сохраняются
+ea01-suite.log	1315	test/unit/signal-catalog/runtime-evidence.test.mjs	runtime-свидетельство: версия, архив, файлы и исходники probe зафиксированы
+ea01-suite.log	1316	test/unit/signal-catalog/runtime-evidence.test.mjs	runtime 2.1.24 base: исходное множество и официальный профиль совпадают
+ea01-suite.log	1317	test/unit/signal-catalog/runtime-evidence.test.mjs	runtime 2.1.24 base: видимость обычных рецептов, включая rocket-part
+ea01-suite.log	1318	test/unit/signal-catalog/runtime-evidence.test.mjs	runtime 2.1.24 space-age: исходное множество и официальный профиль совпадают
+ea01-suite.log	1319	test/unit/signal-catalog/runtime-evidence.test.mjs	runtime 2.1.24 space-age: видимость обычных рецептов, включая rocket-part
+ea01-suite.log	1320	test/unit/signal-catalog/runtime-evidence.test.mjs	runtime 2.1.24: четыре asteroid-chunk скрыты из меню и имеют предметный alias
+ea01-suite.log	1321	test/unit/signal-catalog/runtime-evidence.test.mjs	runtime: выбор сущности на карте не равен выбору сигнала в chooser
+ea01-suite.log	1322	test/unit/signal-catalog/snapshot.test.mjs	CAT-01 CAT-24 каждый исходный ID учтён один раз
+ea01-suite.log	1323	test/unit/signal-catalog/snapshot.test.mjs	CAT-02 CAT-06 CAT-09 контрольные имена и разные типы wooden-chest
+ea01-suite.log	1324	test/unit/signal-catalog/snapshot.test.mjs	CAT-03 CAT-07 CAT-20 CAT-21 пути однозначны, профили не склеены
+ea01-suite.log	1325	test/unit/signal-catalog/snapshot.test.mjs	CAT-12 CAT-13 CAT-14 CAT-16 CAT-17 подписи, качество и иконки не подменены
+ea01-suite.log	1326	test/unit/signal-catalog/snapshot.test.mjs	CAT-25 CAT-26 CAT-27 CAT-28 бочки, улей, астероиды и биолаборатория
+ea01-suite.log	1327	test/unit/signal-catalog/snapshot.test.mjs	CAT-18 CAT-19 CAT-22 происхождение, перестановка входов и baseline
+ea01-suite.log	1329	test/unit/signal-catalog/snapshot.test.mjs	готовые файлы и CLI совпадают с этой сборкой

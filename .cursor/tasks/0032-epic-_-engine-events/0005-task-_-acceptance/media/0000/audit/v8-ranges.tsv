@@ -1,0 +1,943 @@
+source	role	file	type	function	start:end UTF16	lines	count	zeroReason
+v801/EV-07-direct-atomic.json	owner	src/engine/circuit.js	function	ok	1870:1922	50-52	18	—
+v801/EV-07-direct-atomic.json	owner	src/engine/circuit.js	function	lookup	14706:14863	370-374	11	—
+v801/EV-07-direct-atomic.json	owner	src/engine/circuit.js	block	lookup	14758:14777	371	0	Известные непустые ID станции и корректные сигналы
+v801/EV-07-direct-atomic.json	owner	src/engine/circuit.js	block	lookup	14800:14833	372	0	Известные непустые ID станции и корректные сигналы
+v801/EV-07-direct-atomic.json	owner	src/engine/circuit.js	function	resultOf	15076:15261	382-389	7	—
+v801/EV-07-direct-atomic.json	owner	src/engine/circuit.js	function	getNetwork	17302:17342	443	4	—
+v801/EV-07-direct-atomic.json	owner	src/engine/circuit.js	function	getCombinator	17365:17404	444	7	—
+v801/EV-07-direct-atomic.json	owner	src/engine/circuit.js	function	readers	18247:18309	463	2	—
+v801/EV-07-direct-atomic.json	owner	src/engine/circuit.js	function	resolveChannel	18333:18407	464	7	—
+v801/EV-07-direct-atomic.json	owner	src/engine/circuit.js	function	(anonymous)	18355:18406	464	7	—
+v801/EV-07-direct-atomic.json	owner	src/engine/event-data.js	function	copyData	234:1066	5-23	216	—
+v801/EV-07-direct-atomic.json	owner	src/engine/event-data.js	function	(anonymous)	618:659	13	10	—
+v801/EV-07-direct-atomic.json	owner	src/engine/event-data.js	function	sameData	1075:1422	25-32	35	—
+v801/EV-07-direct-atomic.json	owner	src/engine/event-data.js	block	sameData	1124:1136	26	28	—
+v801/EV-07-direct-atomic.json	owner	src/engine/event-data.js	block	sameData	1136:1151	26-27	7	—
+v801/EV-07-direct-atomic.json	owner	src/engine/event-data.js	block	sameData	1152:1176	27	7	—
+v801/EV-07-direct-atomic.json	owner	src/engine/event-data.js	block	sameData	1177:1201	27	7	—
+v801/EV-07-direct-atomic.json	owner	src/engine/event-data.js	block	sameData	1202:1248	27-28	7	—
+v801/EV-07-direct-atomic.json	owner	src/engine/event-data.js	block	sameData	1250:1263	28	0	Корректные снимки, сообщения и метки, без повреждения структуры, повторов и конфликтов
+v801/EV-07-direct-atomic.json	owner	src/engine/event-data.js	block	sameData	1263:1419	28-31	7	—
+v801/EV-07-direct-atomic.json	owner	src/engine/event-data.js	function	(anonymous)	1360:1418	31	28	—
+v801/EV-07-direct-atomic.json	owner	src/engine/event-data.js	function	receive	2693:3918	73-100	7	—
+v801/EV-07-direct-atomic.json	owner	src/engine/event-data.js	block	receive	2841:3644	77-91	1	—
+v801/EV-07-direct-atomic.json	owner	src/engine/event-data.js	block	receive	3301:3312	84	0	Корректные снимки, сообщения и метки, без повреждения структуры, повторов и конфликтов
+v801/EV-07-direct-atomic.json	owner	src/engine/event-data.js	block	receive	3459:3470	87	0	Корректные снимки, сообщения и метки, без повреждения структуры, повторов и конфликтов
+v801/EV-07-direct-atomic.json	owner	src/engine/event-data.js	block	receive	3689:3897	92-98	1	—
+v801/EV-07-direct-atomic.json	owner	src/engine/event-data.js	function	(anonymous)	3709:3862	93-96	0	Один пакет M, сортировка не вызывает сравнение пары
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	function	validateState	385:921	11-23	11	—
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	function	(anonymous)	607:626	15	36	—
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	function	validateMessage	923:1489	25-35	1	—
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	block	validateMessage	1250:1294	29-31	0	Корректные адреса и состав changes, одна последовательная доставка на t=5
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	block	validateMessage	1427:1438	33	0	Корректные адреса и состав changes, одна последовательная доставка на t=5
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	function	call	1491:1877	37-45	28	—
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	function	expireAt	3139:3319	75-79	7	—
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	block	expireAt	3230:3315	76-78	0	Один корректный set(A,11), без импульсов, удаления, clear, нарушений прав и неверных значений
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	function	draftPort	3323:3768	81-92	7	—
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	block	draftPort	3553:3558	85	6	—
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	block	draftPort	3670:3676	88	6	—
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	block	draftPort	3702:3710	88	6	—
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	function	write	3772:5128	94-123	7	—
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	block	write	3878:3912	96	0	Корректные адреса и состав changes, одна последовательная доставка на t=5
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	block	write	4007:4124	98-103	0	Один корректный set(A,11), без импульсов, удаления, clear, нарушений прав и неверных значений
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	block	write	4150:4171	104	0	Один корректный set(A,11), без импульсов, удаления, clear, нарушений прав и неверных значений
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	block	write	4173:4184	104	0	Один корректный set(A,11), без импульсов, удаления, clear, нарушений прав и неверных значений
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	block	write	4292:4306	106	0	Один корректный set(A,11), без импульсов, удаления, clear, нарушений прав и неверных значений
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	block	write	4343:4354	107	0	Один корректный set(A,11), без импульсов, удаления, clear, нарушений прав и неверных значений
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	block	write	4425:4464	109	0	Один корректный set(A,11), без импульсов, удаления, clear, нарушений прав и неверных значений
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	block	write	4630:4670	112-113	0	Корректные адреса и состав changes, одна последовательная доставка на t=5
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	block	write	4690:4755	115-116	0	Корректные адреса и состав changes, одна последовательная доставка на t=5
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	block	write	4757:5124	116-122	0	Один корректный set(A,11), без импульсов, удаления, clear, нарушений прав и неверных значений
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	function	stage	5132:7554	125-183	7	—
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	block	stage	5311:5322	128	0	Корректные адреса и состав changes, одна последовательная доставка на t=5
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	block	stage	5626:6821	139-163	11	—
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	block	stage	5893:5904	145	0	Корректные адреса и состав changes, одна последовательная доставка на t=5
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	block	stage	5937:5964	146	0	Корректные адреса и состав changes, одна последовательная доставка на t=5
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	block	stage	5998:6009	147	0	Корректные адреса и состав changes, одна последовательная доставка на t=5
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	block	stage	6202:6238	152	7	—
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	block	stage	6311:6813	154-162	1	—
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	block	stage	6492:6527	157	0	Корректные адреса и состав changes, одна последовательная доставка на t=5
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	block	stage	6582:6628	158	0	Корректные адреса и состав changes, одна последовательная доставка на t=5
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	block	stage	6828:7005	164-167	0	Корректные адреса и состав changes, одна последовательная доставка на t=5
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	block	stage	7288:7398	175-177	0	Один корректный set(A,11), без импульсов, удаления, clear, нарушений прав и неверных значений
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	function	(anonymous)	6363:6386	155	1	—
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	function	evaluate	7558:9049	185-216	7	—
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	block	evaluate	7944:7979	191	0	Фиксация успешна, нет отмены, потери исполнителя или отказа до решения
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	block	evaluate	7981:8014	191	0	Фиксация успешна, нет отмены, потери исполнителя или отказа до решения
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	block	evaluate	8126:8249	197-200	0	Фиксация успешна, нет отмены, потери исполнителя или отказа до решения
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	block	evaluate	8280:8308	203	0	Фиксация успешна, нет отмены, потери исполнителя или отказа до решения
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	block	evaluate	8310:8357	203	0	Фиксация успешна, нет отмены, потери исполнителя или отказа до решения
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	block	evaluate	8386:8395	204	0	Фиксация успешна, нет отмены, потери исполнителя или отказа до решения
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	block	evaluate	8397:8751	204-211	0	Фиксация успешна, нет отмены, потери исполнителя или отказа до решения
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	block	evaluate	8847:8885	213	0	Фиксация успешна, нет отмены, потери исполнителя или отказа до решения
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	block	evaluate	8887:8923	213	0	Фиксация успешна, нет отмены, потери исполнителя или отказа до решения
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	block	evaluate	8975:9026	214	0	Фиксация успешна, нет отмены, потери исполнителя или отказа до решения
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	function	(anonymous)	7665:7816	186-189	4	—
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	function	(anonymous)	7755:7807	188	3	—
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	function	accept	9053:10234	218-243	7	—
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	block	accept	9192:9204	220	1	—
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	block	accept	9298:9526	222-228	6	—
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	block	accept	9354:9516	223-227	0	Один корректный set(A,11), без импульсов, удаления, clear, нарушений прав и неверных значений
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	block	accept	9609:9623	230	0	Один корректный set(A,11), без импульсов, удаления, clear, нарушений прав и неверных значений
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	block	accept	9655:9696	230-231	0	Один корректный set(A,11), без импульсов, удаления, clear, нарушений прав и неверных значений
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	block	accept	9741:9873	232-235	0	Один корректный set(A,11), без импульсов, удаления, clear, нарушений прав и неверных значений
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	block	accept	9937:9972	237-238	0	Фиксация успешна, нет отмены, потери исполнителя или отказа до решения
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	block	accept	10028:10064	240	1	—
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	function	(anonymous)	10106:10193	241-242	1	—
+v801/EV-07-direct-atomic.json	owner	src/engine/event-turn.js	function	(anonymous)	10199:10227	242	1	—
+v801/EV-07-direct-atomic.json	owner	src/engine/networks.js	function	ok	157:209	7-9	11	—
+v801/EV-07-direct-atomic.json	owner	src/engine/networks.js	function	sum	211:271	11-13	1	—
+v801/EV-07-direct-atomic.json	owner	src/engine/networks.js	function	put	273:420	15-18	1	—
+v801/EV-07-direct-atomic.json	owner	src/engine/networks.js	function	counts	572:656	25-27	11	—
+v801/EV-07-direct-atomic.json	owner	src/engine/networks.js	block	counts	626:647	26	10	—
+v801/EV-07-direct-atomic.json	owner	src/engine/networks.js	block	counts	648:652	26	1	—
+v801/EV-07-direct-atomic.json	owner	src/engine/networks.js	function	valueAt	1476:1573	56-58	1	—
+v801/EV-07-direct-atomic.json	owner	src/engine/networks.js	function	publish	2428:4426	89-143	7	—
+v801/EV-07-direct-atomic.json	owner	src/engine/networks.js	function	collect	2528:3431	93-118	7	—
+v801/EV-07-direct-atomic.json	owner	src/engine/networks.js	function	advance	5192:5479	163-172	7	—
+v801/EV-07-direct-atomic.json	owner	src/engine/networks.js	block	advance	5340:5383	166	11	—
+v801/EV-07-direct-atomic.json	owner	src/engine/networks.js	function	getSignals	5735:5905	182-186	4	—
+v801/EV-07-direct-atomic.json	owner	src/engine/networks.js	block	getSignals	5840:5855	184	0	Читается существующий Receiver с полями без исходящих вкладов
+v801/EV-07-direct-atomic.json	owner	src/engine/networks.js	function	getDeviceState	6535:7095	204-217	7	—
+v801/EV-07-direct-atomic.json	owner	src/engine/networks.js	block	getDeviceState	6643:6657	206	0	Читается существующий Receiver с полями без исходящих вкладов
+v801/EV-07-direct-atomic.json	owner	src/engine/networks.js	block	getDeviceState	6817:6825	210	0	Читается существующий Receiver с полями без исходящих вкладов
+v801/EV-07-direct-atomic.json	owner	src/engine/networks.js	block	getDeviceState	6835:6938	210-212	0	Читается существующий Receiver с полями без исходящих вкладов
+v801/EV-07-direct-atomic.json	owner	src/engine/networks.js	block	getDeviceState	7043:7057	215	0	Читается существующий Receiver с полями без исходящих вкладов
+v801/EV-07-direct-atomic.json	owner	src/engine/networks.js	function	get tick	7262:7289	221	30	—
+v801/EV-07-direct-atomic.json	owner	src/engine/simulation.js	function	ok	373:447	11-13	15	—
+v801/EV-07-direct-atomic.json	owner	src/engine/simulation.js	function	advance	1388:3130	45-84	7	—
+v801/EV-07-direct-atomic.json	owner	src/engine/simulation.js	block	advance	1643:1909	49-55	0	На станции нет активных вычислителей обычных устройств и их зависимых входов
+v801/EV-07-direct-atomic.json	owner	src/engine/simulation.js	block	advance	2179:2193	60	0	Семь штатных одиночных шагов с Event, без прерывания, потери, неверной команды или параллельного запуска
+v801/EV-07-direct-atomic.json	owner	src/engine/simulation.js	block	advance	2232:2447	62-65	0	Семь штатных одиночных шагов с Event, без прерывания, потери, неверной команды или параллельного запуска
+v801/EV-07-direct-atomic.json	owner	src/engine/simulation.js	block	advance	2865:3126	75-83	1	—
+v801/EV-07-direct-atomic.json	owner	src/engine/simulation.js	block	advance	2897:2906	76	0	Нет изменения вкладов при той же сумме
+v801/EV-07-direct-atomic.json	owner	src/engine/simulation.js	block	advance	2950:3120	77-82	2	—
+v801/EV-07-direct-atomic.json	owner	src/engine/simulation.js	block	advance	3035:3112	79-81	0	На станции нет активных вычислителей обычных устройств и их зависимых входов
+v801/EV-07-direct-atomic.json	owner	src/engine/simulation.js	function	runCommand	3134:4623	86-121	7	—
+v801/EV-07-direct-atomic.json	owner	src/engine/simulation.js	block	runCommand	3214:3277	87	0	Семь штатных одиночных шагов с Event, без прерывания, потери, неверной команды или параллельного запуска
+v801/EV-07-direct-atomic.json	owner	src/engine/simulation.js	block	runCommand	3296:3365	88	0	Семь штатных одиночных шагов с Event, без прерывания, потери, неверной команды или параллельного запуска
+v801/EV-07-direct-atomic.json	owner	src/engine/simulation.js	block	runCommand	3463:3502	89-91	0	Семь штатных одиночных шагов с Event, без прерывания, потери, неверной команды или параллельного запуска
+v801/EV-07-direct-atomic.json	owner	src/engine/simulation.js	block	runCommand	3547:3689	93-97	0	У прямого API нет внешнего подтверждения SimulationWorker
+v801/EV-07-direct-atomic.json	owner	src/engine/simulation.js	block	runCommand	3890:3901	102	0	Семь штатных одиночных шагов с Event, без прерывания, потери, неверной команды или параллельного запуска
+v801/EV-07-direct-atomic.json	owner	src/engine/simulation.js	block	runCommand	3969:3978	104	0	Семь штатных одиночных шагов с Event, без прерывания, потери, неверной команды или параллельного запуска
+v801/EV-07-direct-atomic.json	owner	src/engine/simulation.js	block	runCommand	4073:4079	106	0	Семь штатных одиночных шагов с Event, без прерывания, потери, неверной команды или параллельного запуска
+v801/EV-07-direct-atomic.json	owner	src/engine/simulation.js	block	runCommand	4081:4212	106-109	0	Семь штатных одиночных шагов с Event, без прерывания, потери, неверной команды или параллельного запуска
+v801/EV-07-direct-atomic.json	owner	src/engine/simulation.js	block	runCommand	4231:4235	110	0	Семь штатных одиночных шагов с Event, без прерывания, потери, неверной команды или параллельного запуска
+v801/EV-07-direct-atomic.json	owner	src/engine/simulation.js	block	runCommand	4247:4395	110-113	0	Семь штатных одиночных шагов с Event, без прерывания, потери, неверной команды или параллельного запуска
+v801/EV-07-direct-atomic.json	owner	src/engine/simulation.js	block	runCommand	4414:4421	114	0	Семь штатных одиночных шагов с Event, без прерывания, потери, неверной команды или параллельного запуска
+v801/EV-07-direct-atomic.json	owner	src/engine/simulation.js	block	runCommand	4432:4438	114	0	Семь штатных одиночных шагов с Event, без прерывания, потери, неверной команды или параллельного запуска
+v801/EV-07-direct-atomic.json	owner	src/engine/simulation.js	block	runCommand	4541:4550	117	0	Семь штатных одиночных шагов с Event, без прерывания, потери, неверной команды или параллельного запуска
+v801/EV-07-direct-atomic.json	owner	src/engine/simulation.js	block	runCommand	4551:4564	117	0	Семь штатных одиночных шагов с Event, без прерывания, потери, неверной команды или параллельного запуска
+v801/EV-07-direct-atomic.json	owner	src/engine/simulation.js	function	beforeDecision	3551:3688	93-97	0	У прямого API нет внешнего подтверждения SimulationWorker
+v801/EV-07-direct-atomic.json	owner	src/engine/simulation.js	function	getChanges	4627:5527	123-136	8	—
+v801/EV-07-direct-atomic.json	owner	src/engine/simulation.js	block	getChanges	4993:5017	124	0	Запрошена текущая версия, без неверной базы и дельты предыдущей версии
+v801/EV-07-direct-atomic.json	owner	src/engine/simulation.js	block	getChanges	5043:5070	125	0	Запрошена текущая версия, без неверной базы и дельты предыдущей версии
+v801/EV-07-direct-atomic.json	owner	src/engine/simulation.js	block	getChanges	5072:5103	125	0	Запрошена текущая версия, без неверной базы и дельты предыдущей версии
+v801/EV-07-direct-atomic.json	owner	src/engine/simulation.js	block	getChanges	5164:5431	128-134	0	Запрошена текущая версия, без неверной базы и дельты предыдущей версии
+v801/EV-07-direct-atomic.json	owner	src/engine/simulation.js	function	step	5572:5627	140-142	7	—
+v801/EV-07-direct-atomic.json	owner	src/engine/validation.js	function	isId	830:910	33-35	63	—
+v801/EV-07-direct-atomic.json	owner	src/engine/validation.js	function	isI32	919:1025	37-39	7	—
+v801/EV-07-direct-atomic.json	owner	src/engine/validation.js	function	record	1196:1682	46-55	148	—
+v801/EV-07-direct-atomic.json	owner	src/engine/validation.js	function	fields	1799:2113	61-69	60	—
+v801/EV-07-direct-atomic.json	owner	src/engine/validation.js	function	array	2122:2518	71-78	70	—
+v801/EV-07-direct-atomic.json	owner	src/engine/validation.js	function	signalId	2527:2598	80-82	7	—
+v801/EV-07-direct-atomic.json	owner	src/engine/validation.js	function	checkSignal	2607:2762	84-87	7	—
+v801/EV-07-direct-atomic.json	owner	src/engine/validation.js	function	checkChannel	2771:3314	89-99	7	—
+v801/EV-07-direct-atomic.json	guest	src/application/event-worker.js	function	uuid	227:322	6	70	—
+v801/EV-07-direct-atomic.json	guest	src/application/event-worker.js	function	natural	340:392	7	28	—
+v801/EV-07-direct-atomic.json	guest	src/application/event-worker.js	function	fields	688:924	13-16	49	—
+v801/EV-07-direct-atomic.json	guest	src/application/event-worker.js	function	(anonymous)	887:920	15	259	—
+v801/EV-07-direct-atomic.json	guest	src/application/event-worker.js	function	validTurn	3654:3838	77-80	14	—
+v801/EV-07-direct-atomic.json	guest	src/application/event-worker.js	function	handle	5675:6662	137-156	14	—
+v801/EV-07-direct-atomic.json	guest	src/application/event-worker.js	function	(anonymous)	6821:7462	160-176	28	—
+v801/EV-07-direct-atomic.json	guest	src/application/event-worker.js	function	(anonymous)	7666:7853	182-186	14	—
+v801/EV-07-direct-atomic.json	guest	src/engine/event-context.js	function	api	363:434	8	56	—
+v801/EV-07-direct-atomic.json	guest	src/engine/event-context.js	function	snapshot	1028:1688	23-36	14	—
+v801/EV-07-direct-atomic.json	guest	src/engine/event-context.js	function	invoke	1835:6461	40-189	14	—
+v801/EV-07-direct-atomic.json	guest	src/engine/event-context.js	function	fail	2533:2639	58-61	0	У станции разрешённые адреса, запись set с числом, явное data и доступные поля, ошибок и pulse нет
+v801/EV-07-direct-atomic.json	guest	src/engine/event-context.js	function	step	2642:2719	62-64	156	—
+v801/EV-07-direct-atomic.json	guest	src/engine/event-context.js	block	step	2708:2715	63	0	У станции разрешённые адреса, запись set с числом, явное data и доступные поля, ошибок и pulse нет
+v801/EV-07-direct-atomic.json	guest	src/engine/event-context.js	function	charge	2722:2848	65-69	14	—
+v801/EV-07-direct-atomic.json	guest	src/engine/event-context.js	function	random	2851:2988	70-73	0	Тело станции не вызывает этот метод
+v801/EV-07-direct-atomic.json	guest	src/engine/event-context.js	function	randomInt	2991:3154	74-77	0	Тело станции не вызывает этот метод
+v801/EV-07-direct-atomic.json	guest	src/engine/event-context.js	function	resolvePeer	3157:3315	78-83	1	—
+v801/EV-07-direct-atomic.json	guest	src/engine/event-context.js	block	resolvePeer	3278:3285	81	0	У станции разрешённые адреса, запись set с числом, явное data и доступные поля, ошибок и pulse нет
+v801/EV-07-direct-atomic.json	guest	src/engine/event-context.js	function	(anonymous)	3232:3260	80	1	—
+v801/EV-07-direct-atomic.json	guest	src/engine/event-context.js	function	send	3318:3824	84-96	1	—
+v801/EV-07-direct-atomic.json	guest	src/engine/event-context.js	block	send	3398:3405	86	0	У станции разрешённые адреса, запись set с числом, явное data и доступные поля, ошибок и pulse нет
+v801/EV-07-direct-atomic.json	guest	src/engine/event-context.js	block	send	3496:3503	89	0	У станции разрешённые адреса, запись set с числом, явное data и доступные поля, ошибок и pulse нет
+v801/EV-07-direct-atomic.json	guest	src/engine/event-context.js	block	send	3581:3587	90	0	У станции разрешённые адреса, запись set с числом, явное data и доступные поля, ошибок и pulse нет
+v801/EV-07-direct-atomic.json	guest	src/engine/event-context.js	block	send	3778:3820	93-95	0	У станции разрешённые адреса, запись set с числом, явное data и доступные поля, ошибок и pulse нет
+v801/EV-07-direct-atomic.json	guest	src/engine/event-context.js	function	network	3828:5163	98-143	28	—
+v801/EV-07-direct-atomic.json	guest	src/engine/event-context.js	block	network	3954:3961	101	0	У станции разрешённые адреса, запись set с числом, явное data и доступные поля, ошибок и pulse нет
+v801/EV-07-direct-atomic.json	guest	src/engine/event-context.js	function	(anonymous)	3905:3933	100	49	—
+v801/EV-07-direct-atomic.json	guest	src/engine/event-context.js	function	permit	4013:4112	103-106	42	—
+v801/EV-07-direct-atomic.json	guest	src/engine/event-context.js	block	permit	4099:4106	105	0	У станции разрешённые адреса, запись set с числом, явное data и доступные поля, ошибок и pulse нет
+v801/EV-07-direct-atomic.json	guest	src/engine/event-context.js	function	write	4117:4510	107-117	7	—
+v801/EV-07-direct-atomic.json	guest	src/engine/event-context.js	block	write	4226:4278	109	0	У станции разрешённые адреса, запись set с числом, явное data и доступные поля, ошибок и pulse нет
+v801/EV-07-direct-atomic.json	guest	src/engine/event-context.js	block	write	4280:4302	109	0	У станции разрешённые адреса, запись set с числом, явное data и доступные поля, ошибок и pulse нет
+v801/EV-07-direct-atomic.json	guest	src/engine/event-context.js	block	write	4414:4438	112	0	У станции разрешённые адреса, запись set с числом, явное data и доступные поля, ошибок и pulse нет
+v801/EV-07-direct-atomic.json	guest	src/engine/event-context.js	block	write	4473:4504	114-116	0	У станции разрешённые адреса, запись set с числом, явное data и доступные поля, ошибок и pulse нет
+v801/EV-07-direct-atomic.json	guest	src/engine/event-context.js	function	get	4534:4720	119-126	35	—
+v801/EV-07-direct-atomic.json	guest	src/engine/event-context.js	block	get	4661:4665	122	2	—
+v801/EV-07-direct-atomic.json	guest	src/engine/event-context.js	block	get	4677:4712	123-125	0	У станции разрешённые адреса, запись set с числом, явное data и доступные поля, ошибок и pulse нет
+v801/EV-07-direct-atomic.json	guest	src/engine/event-context.js	function	read	4728:4820	127-130	0	Тело станции не вызывает этот метод
+v801/EV-07-direct-atomic.json	guest	src/engine/event-context.js	function	set	4828:4897	131-133	7	—
+v801/EV-07-direct-atomic.json	guest	src/engine/event-context.js	function	pulse	4905:4998	134-136	0	Тело станции не вызывает этот метод
+v801/EV-07-direct-atomic.json	guest	src/engine/event-context.js	function	clear	5006:5150	137-141	0	Тело станции не вызывает этот метод
+v801/EV-07-direct-atomic.json	guest	src/engine/event-context.js	function	getAll	5190:5227	146	14	—
+v801/EV-07-direct-atomic.json	guest	src/engine/event-context.js	function	getNew	5233:5268	147	14	—
+v801/EV-07-direct-atomic.json	guest	src/engine/event-context.js	function	getLast	5274:5308	148	14	—
+v801/EV-07-direct-atomic.json	guest	src/engine/event-context.js	function	get	5393:5423	152	42	—
+v801/EV-07-direct-atomic.json	guest	src/engine/event-context.js	function	key	5583:5713	159-162	0	Тело станции не вызывает этот метод
+v801/EV-07-direct-atomic.json	guest	src/engine/event-context.js	function	peer	5719:5859	163-167	1	—
+v801/EV-07-direct-atomic.json	guest	src/engine/event-context.js	function	public	5865:6147	168-173	0	Тело станции не вызывает этот метод
+v801/EV-07-direct-atomic.json	guest	src/engine/event-data.js	function	copyData	234:1066	5-23	377	—
+v801/EV-07-direct-atomic.json	guest	src/engine/event-data.js	function	(anonymous)	618:659	13	33	—
+v801/EV-07-direct-atomic.json	guest	src/engine/event-data.js	function	sameData	1075:1422	25-32	98	—
+v801/EV-07-direct-atomic.json	guest	src/engine/event-data.js	function	(anonymous)	1360:1418	31	84	—
+v801/EV-07-direct-atomic.json	guest	src/engine/event-data.js	function	channel	1431:1654	34-39	45	—
+v801/EV-07-direct-atomic.json	guest	src/engine/event-data.js	block	channel	1565:1576	37	0	Корректные снимки, сообщения и метки, без повреждения структуры, повторов и конфликтов
+v801/EV-07-direct-atomic.json	guest	src/engine/event-data.js	function	signalKey	1663:1792	41-44	38	—
+v801/EV-07-direct-atomic.json	guest	src/engine/event-data.js	function	table	1794:2161	46-56	4	—
+v801/EV-07-direct-atomic.json	guest	src/engine/event-data.js	block	table	1899:2089	49-54	3	—
+v801/EV-07-direct-atomic.json	guest	src/engine/event-data.js	block	table	2042:2053	52	0	Корректные снимки, сообщения и метки, без повреждения структуры, повторов и конфликтов
+v801/EV-07-direct-atomic.json	guest	src/engine/event-data.js	function	mirror	2170:2684	58-71	7	—
+v801/EV-07-direct-atomic.json	guest	src/engine/event-data.js	block	mirror	2337:2601	62-68	4	—
+v801/EV-07-direct-atomic.json	guest	src/engine/event-data.js	block	mirror	2485:2496	65	0	Корректные снимки, сообщения и метки, без повреждения структуры, повторов и конфликтов
+v801/EV-07-direct-atomic.json	guest	src/engine/event-data.js	block	mirror	2629:2663	69	21	—
+v801/EV-07-direct-atomic.json	guest	src/engine/event-data.js	block	mirror	2652:2663	69	0	Корректные снимки, сообщения и метки, без повреждения структуры, повторов и конфликтов
+v801/EV-07-direct-atomic.json	guest	src/engine/event-data.js	function	receive	2693:3918	73-100	7	—
+v801/EV-07-direct-atomic.json	guest	src/engine/event-data.js	block	receive	2841:3644	77-91	1	—
+v801/EV-07-direct-atomic.json	guest	src/engine/event-data.js	block	receive	3301:3312	84	0	Корректные снимки, сообщения и метки, без повреждения структуры, повторов и конфликтов
+v801/EV-07-direct-atomic.json	guest	src/engine/event-data.js	block	receive	3459:3470	87	0	Корректные снимки, сообщения и метки, без повреждения структуры, повторов и конфликтов
+v801/EV-07-direct-atomic.json	guest	src/engine/event-data.js	block	receive	3689:3897	92-98	1	—
+v801/EV-07-direct-atomic.json	guest	src/engine/event-data.js	function	(anonymous)	3709:3862	93-96	0	Один пакет M, сортировка не вызывает сравнение пары
+v801/EV-07-direct-atomic.json	guest	src/engine/event-runtime.js	function	success	254:286	6	14	—
+v801/EV-07-direct-atomic.json	guest	src/engine/event-runtime.js	function	evaluate	3536:5127	89-125	7	—
+v801/EV-07-direct-atomic.json	guest	src/engine/event-runtime.js	block	evaluate	3653:3675	90	0	Открытый прогон, актуальная база и turn, все вызовы main и commit успешны
+v801/EV-07-direct-atomic.json	guest	src/engine/event-runtime.js	block	evaluate	3693:3714	91	0	Открытый прогон, актуальная база и turn, все вызовы main и commit успешны
+v801/EV-07-direct-atomic.json	guest	src/engine/event-runtime.js	block	evaluate	3871:3901	94	0	Открытый прогон, актуальная база и turn, все вызовы main и commit успешны
+v801/EV-07-direct-atomic.json	guest	src/engine/event-runtime.js	block	evaluate	4141:4191	101-103	0	Открытый прогон, актуальная база и turn, все вызовы main и commit успешны
+v801/EV-07-direct-atomic.json	guest	src/engine/event-runtime.js	block	evaluate	4534:5056	109-122	14	—
+v801/EV-07-direct-atomic.json	guest	src/engine/event-runtime.js	block	evaluate	4721:4746	114	7	—
+v801/EV-07-direct-atomic.json	guest	src/engine/event-runtime.js	block	evaluate	4747:4783	114	7	—
+v801/EV-07-direct-atomic.json	guest	src/engine/event-runtime.js	block	evaluate	4785:4879	114-117	11	—
+v801/EV-07-direct-atomic.json	guest	src/engine/event-runtime.js	block	evaluate	4916:4971	118	1	—
+v801/EV-07-direct-atomic.json	guest	src/engine/event-runtime.js	block	evaluate	4980:5050	119-121	0	Открытый прогон, актуальная база и turn, все вызовы main и commit успешны
+v801/EV-07-direct-atomic.json	guest	src/engine/event-runtime.js	function	commit	5131:5417	127-133	7	—
+v801/EV-07-direct-atomic.json	guest	src/engine/event-runtime.js	block	commit	5218:5240	128	0	Открытый прогон, актуальная база и turn, все вызовы main и commit успешны
+v801/EV-07-direct-atomic.json	guest	src/engine/event-runtime.js	block	commit	5303:5333	129	0	Открытый прогон, актуальная база и turn, все вызовы main и commit успешны
+v801/EV-07-direct-atomic.json	guest	src/engine/validation.js	function	isId	830:910	33-35	138	—
+v801/EV-07-direct-atomic.json	guest	src/engine/validation.js	function	isI32	919:1025	37-39	10	—
+v801/EV-07-direct-atomic.json	guest	src/engine/validation.js	function	record	1196:1682	46-55	163	—
+v801/EV-07-direct-atomic.json	guest	src/engine/validation.js	function	fields	1799:2113	61-69	56	—
+v801/EV-07-direct-atomic.json	guest	src/engine/validation.js	function	array	2122:2518	71-78	61	—
+v801/EV-07-direct-atomic.json	guest	src/engine/validation.js	function	checkSignal	2607:2762	84-87	45	—
+v801/EV-07-direct-atomic.json	guest	src/engine/validation.js	block	checkSignal	2687:2710	85	0	Известные непустые ID станции и корректные сигналы
+v801/EV-07-direct-atomic.json	guest	src/engine/validation.js	block	checkSignal	2737:2760	86	0	Известные непустые ID станции и корректные сигналы
+v801/EV-07-direct-cooperative.json	owner	src/engine/circuit.js	function	ok	1870:1922	50-52	18	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/circuit.js	function	lookup	14706:14863	370-374	11	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/circuit.js	block	lookup	14758:14777	371	0	Известные непустые ID станции и корректные сигналы
+v801/EV-07-direct-cooperative.json	owner	src/engine/circuit.js	block	lookup	14800:14833	372	0	Известные непустые ID станции и корректные сигналы
+v801/EV-07-direct-cooperative.json	owner	src/engine/circuit.js	function	resultOf	15076:15261	382-389	7	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/circuit.js	function	getNetwork	17302:17342	443	4	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/circuit.js	function	getCombinator	17365:17404	444	7	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/circuit.js	function	readers	18247:18309	463	2	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/circuit.js	function	resolveChannel	18333:18407	464	7	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/circuit.js	function	(anonymous)	18355:18406	464	7	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-data.js	function	copyData	234:1066	5-23	216	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-data.js	function	(anonymous)	618:659	13	10	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-data.js	function	sameData	1075:1422	25-32	35	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-data.js	block	sameData	1124:1136	26	28	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-data.js	block	sameData	1136:1151	26-27	7	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-data.js	block	sameData	1152:1176	27	7	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-data.js	block	sameData	1177:1201	27	7	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-data.js	block	sameData	1202:1248	27-28	7	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-data.js	block	sameData	1250:1263	28	0	Корректные снимки, сообщения и метки, без повреждения структуры, повторов и конфликтов
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-data.js	block	sameData	1263:1419	28-31	7	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-data.js	function	(anonymous)	1360:1418	31	28	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-data.js	function	receive	2693:3918	73-100	7	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-data.js	block	receive	2841:3644	77-91	1	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-data.js	block	receive	3301:3312	84	0	Корректные снимки, сообщения и метки, без повреждения структуры, повторов и конфликтов
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-data.js	block	receive	3459:3470	87	0	Корректные снимки, сообщения и метки, без повреждения структуры, повторов и конфликтов
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-data.js	block	receive	3689:3897	92-98	1	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-data.js	function	(anonymous)	3709:3862	93-96	0	Один пакет M, сортировка не вызывает сравнение пары
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	function	validateState	385:921	11-23	11	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	function	(anonymous)	607:626	15	36	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	function	validateMessage	923:1489	25-35	1	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	block	validateMessage	1250:1294	29-31	0	Корректные адреса и состав changes, одна последовательная доставка на t=5
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	block	validateMessage	1427:1438	33	0	Корректные адреса и состав changes, одна последовательная доставка на t=5
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	function	call	1491:1877	37-45	28	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	function	expireAt	3139:3319	75-79	7	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	block	expireAt	3230:3315	76-78	0	Один корректный set(A,11), без импульсов, удаления, clear, нарушений прав и неверных значений
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	function	draftPort	3323:3768	81-92	7	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	block	draftPort	3553:3558	85	6	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	block	draftPort	3670:3676	88	6	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	block	draftPort	3702:3710	88	6	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	function	write	3772:5128	94-123	7	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	block	write	3878:3912	96	0	Корректные адреса и состав changes, одна последовательная доставка на t=5
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	block	write	4007:4124	98-103	0	Один корректный set(A,11), без импульсов, удаления, clear, нарушений прав и неверных значений
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	block	write	4150:4171	104	0	Один корректный set(A,11), без импульсов, удаления, clear, нарушений прав и неверных значений
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	block	write	4173:4184	104	0	Один корректный set(A,11), без импульсов, удаления, clear, нарушений прав и неверных значений
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	block	write	4292:4306	106	0	Один корректный set(A,11), без импульсов, удаления, clear, нарушений прав и неверных значений
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	block	write	4343:4354	107	0	Один корректный set(A,11), без импульсов, удаления, clear, нарушений прав и неверных значений
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	block	write	4425:4464	109	0	Один корректный set(A,11), без импульсов, удаления, clear, нарушений прав и неверных значений
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	block	write	4630:4670	112-113	0	Корректные адреса и состав changes, одна последовательная доставка на t=5
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	block	write	4690:4755	115-116	0	Корректные адреса и состав changes, одна последовательная доставка на t=5
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	block	write	4757:5124	116-122	0	Один корректный set(A,11), без импульсов, удаления, clear, нарушений прав и неверных значений
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	function	stage	5132:7554	125-183	7	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	block	stage	5311:5322	128	0	Корректные адреса и состав changes, одна последовательная доставка на t=5
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	block	stage	5626:6821	139-163	11	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	block	stage	5893:5904	145	0	Корректные адреса и состав changes, одна последовательная доставка на t=5
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	block	stage	5937:5964	146	0	Корректные адреса и состав changes, одна последовательная доставка на t=5
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	block	stage	5998:6009	147	0	Корректные адреса и состав changes, одна последовательная доставка на t=5
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	block	stage	6202:6238	152	7	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	block	stage	6311:6813	154-162	1	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	block	stage	6492:6527	157	0	Корректные адреса и состав changes, одна последовательная доставка на t=5
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	block	stage	6582:6628	158	0	Корректные адреса и состав changes, одна последовательная доставка на t=5
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	block	stage	6828:7005	164-167	0	Корректные адреса и состав changes, одна последовательная доставка на t=5
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	block	stage	7288:7398	175-177	0	Один корректный set(A,11), без импульсов, удаления, clear, нарушений прав и неверных значений
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	function	(anonymous)	6363:6386	155	1	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	function	evaluate	7558:9049	185-216	7	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	block	evaluate	7944:7979	191	0	Фиксация успешна, нет отмены, потери исполнителя или отказа до решения
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	block	evaluate	7981:8014	191	0	Фиксация успешна, нет отмены, потери исполнителя или отказа до решения
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	block	evaluate	8126:8249	197-200	0	Фиксация успешна, нет отмены, потери исполнителя или отказа до решения
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	block	evaluate	8280:8308	203	0	Фиксация успешна, нет отмены, потери исполнителя или отказа до решения
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	block	evaluate	8310:8357	203	0	Фиксация успешна, нет отмены, потери исполнителя или отказа до решения
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	block	evaluate	8386:8395	204	0	Фиксация успешна, нет отмены, потери исполнителя или отказа до решения
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	block	evaluate	8397:8751	204-211	0	Фиксация успешна, нет отмены, потери исполнителя или отказа до решения
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	block	evaluate	8847:8885	213	0	Фиксация успешна, нет отмены, потери исполнителя или отказа до решения
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	block	evaluate	8887:8923	213	0	Фиксация успешна, нет отмены, потери исполнителя или отказа до решения
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	block	evaluate	8975:9026	214	0	Фиксация успешна, нет отмены, потери исполнителя или отказа до решения
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	function	(anonymous)	7665:7816	186-189	4	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	function	(anonymous)	7755:7807	188	3	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	function	accept	9053:10234	218-243	7	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	block	accept	9192:9204	220	1	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	block	accept	9298:9526	222-228	6	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	block	accept	9354:9516	223-227	0	Один корректный set(A,11), без импульсов, удаления, clear, нарушений прав и неверных значений
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	block	accept	9609:9623	230	0	Один корректный set(A,11), без импульсов, удаления, clear, нарушений прав и неверных значений
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	block	accept	9655:9696	230-231	0	Один корректный set(A,11), без импульсов, удаления, clear, нарушений прав и неверных значений
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	block	accept	9741:9873	232-235	0	Один корректный set(A,11), без импульсов, удаления, clear, нарушений прав и неверных значений
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	block	accept	9937:9972	237-238	0	Фиксация успешна, нет отмены, потери исполнителя или отказа до решения
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	block	accept	10028:10064	240	1	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	function	(anonymous)	10106:10193	241-242	1	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/event-turn.js	function	(anonymous)	10199:10227	242	1	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/networks.js	function	ok	157:209	7-9	11	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/networks.js	function	sum	211:271	11-13	1	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/networks.js	function	put	273:420	15-18	1	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/networks.js	function	counts	572:656	25-27	11	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/networks.js	block	counts	626:647	26	10	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/networks.js	block	counts	648:652	26	1	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/networks.js	function	valueAt	1476:1573	56-58	1	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/networks.js	function	publish	2428:4426	89-143	7	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/networks.js	function	collect	2528:3431	93-118	7	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/networks.js	function	advance	5192:5479	163-172	7	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/networks.js	block	advance	5340:5383	166	11	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/networks.js	function	getSignals	5735:5905	182-186	4	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/networks.js	block	getSignals	5840:5855	184	0	Читается существующий Receiver с полями без исходящих вкладов
+v801/EV-07-direct-cooperative.json	owner	src/engine/networks.js	function	getDeviceState	6535:7095	204-217	7	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/networks.js	block	getDeviceState	6643:6657	206	0	Читается существующий Receiver с полями без исходящих вкладов
+v801/EV-07-direct-cooperative.json	owner	src/engine/networks.js	block	getDeviceState	6817:6825	210	0	Читается существующий Receiver с полями без исходящих вкладов
+v801/EV-07-direct-cooperative.json	owner	src/engine/networks.js	block	getDeviceState	6835:6938	210-212	0	Читается существующий Receiver с полями без исходящих вкладов
+v801/EV-07-direct-cooperative.json	owner	src/engine/networks.js	block	getDeviceState	7043:7057	215	0	Читается существующий Receiver с полями без исходящих вкладов
+v801/EV-07-direct-cooperative.json	owner	src/engine/networks.js	function	get tick	7262:7289	221	30	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/simulation.js	function	ok	373:447	11-13	15	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/simulation.js	function	advance	1388:3130	45-84	7	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/simulation.js	block	advance	1643:1909	49-55	0	На станции нет активных вычислителей обычных устройств и их зависимых входов
+v801/EV-07-direct-cooperative.json	owner	src/engine/simulation.js	block	advance	2179:2193	60	0	Семь штатных одиночных шагов с Event, без прерывания, потери, неверной команды или параллельного запуска
+v801/EV-07-direct-cooperative.json	owner	src/engine/simulation.js	block	advance	2232:2447	62-65	0	Семь штатных одиночных шагов с Event, без прерывания, потери, неверной команды или параллельного запуска
+v801/EV-07-direct-cooperative.json	owner	src/engine/simulation.js	block	advance	2865:3126	75-83	1	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/simulation.js	block	advance	2897:2906	76	0	Нет изменения вкладов при той же сумме
+v801/EV-07-direct-cooperative.json	owner	src/engine/simulation.js	block	advance	2950:3120	77-82	2	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/simulation.js	block	advance	3035:3112	79-81	0	На станции нет активных вычислителей обычных устройств и их зависимых входов
+v801/EV-07-direct-cooperative.json	owner	src/engine/simulation.js	function	runCommand	3134:4623	86-121	7	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/simulation.js	block	runCommand	3214:3277	87	0	Семь штатных одиночных шагов с Event, без прерывания, потери, неверной команды или параллельного запуска
+v801/EV-07-direct-cooperative.json	owner	src/engine/simulation.js	block	runCommand	3296:3365	88	0	Семь штатных одиночных шагов с Event, без прерывания, потери, неверной команды или параллельного запуска
+v801/EV-07-direct-cooperative.json	owner	src/engine/simulation.js	block	runCommand	3463:3502	89-91	0	Семь штатных одиночных шагов с Event, без прерывания, потери, неверной команды или параллельного запуска
+v801/EV-07-direct-cooperative.json	owner	src/engine/simulation.js	block	runCommand	3547:3689	93-97	0	У прямого API нет внешнего подтверждения SimulationWorker
+v801/EV-07-direct-cooperative.json	owner	src/engine/simulation.js	block	runCommand	3890:3901	102	0	Семь штатных одиночных шагов с Event, без прерывания, потери, неверной команды или параллельного запуска
+v801/EV-07-direct-cooperative.json	owner	src/engine/simulation.js	block	runCommand	3969:3978	104	0	Семь штатных одиночных шагов с Event, без прерывания, потери, неверной команды или параллельного запуска
+v801/EV-07-direct-cooperative.json	owner	src/engine/simulation.js	block	runCommand	4073:4079	106	0	Семь штатных одиночных шагов с Event, без прерывания, потери, неверной команды или параллельного запуска
+v801/EV-07-direct-cooperative.json	owner	src/engine/simulation.js	block	runCommand	4081:4212	106-109	0	Семь штатных одиночных шагов с Event, без прерывания, потери, неверной команды или параллельного запуска
+v801/EV-07-direct-cooperative.json	owner	src/engine/simulation.js	block	runCommand	4231:4235	110	0	Семь штатных одиночных шагов с Event, без прерывания, потери, неверной команды или параллельного запуска
+v801/EV-07-direct-cooperative.json	owner	src/engine/simulation.js	block	runCommand	4247:4395	110-113	0	Семь штатных одиночных шагов с Event, без прерывания, потери, неверной команды или параллельного запуска
+v801/EV-07-direct-cooperative.json	owner	src/engine/simulation.js	block	runCommand	4414:4421	114	0	Семь штатных одиночных шагов с Event, без прерывания, потери, неверной команды или параллельного запуска
+v801/EV-07-direct-cooperative.json	owner	src/engine/simulation.js	block	runCommand	4432:4438	114	0	Семь штатных одиночных шагов с Event, без прерывания, потери, неверной команды или параллельного запуска
+v801/EV-07-direct-cooperative.json	owner	src/engine/simulation.js	block	runCommand	4541:4550	117	0	Семь штатных одиночных шагов с Event, без прерывания, потери, неверной команды или параллельного запуска
+v801/EV-07-direct-cooperative.json	owner	src/engine/simulation.js	block	runCommand	4551:4564	117	0	Семь штатных одиночных шагов с Event, без прерывания, потери, неверной команды или параллельного запуска
+v801/EV-07-direct-cooperative.json	owner	src/engine/simulation.js	function	beforeDecision	3551:3688	93-97	0	У прямого API нет внешнего подтверждения SimulationWorker
+v801/EV-07-direct-cooperative.json	owner	src/engine/simulation.js	function	getChanges	4627:5527	123-136	8	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/simulation.js	block	getChanges	4993:5017	124	0	Запрошена текущая версия, без неверной базы и дельты предыдущей версии
+v801/EV-07-direct-cooperative.json	owner	src/engine/simulation.js	block	getChanges	5043:5070	125	0	Запрошена текущая версия, без неверной базы и дельты предыдущей версии
+v801/EV-07-direct-cooperative.json	owner	src/engine/simulation.js	block	getChanges	5072:5103	125	0	Запрошена текущая версия, без неверной базы и дельты предыдущей версии
+v801/EV-07-direct-cooperative.json	owner	src/engine/simulation.js	block	getChanges	5164:5431	128-134	0	Запрошена текущая версия, без неверной базы и дельты предыдущей версии
+v801/EV-07-direct-cooperative.json	owner	src/engine/simulation.js	function	step	5572:5627	140-142	7	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/validation.js	function	isId	830:910	33-35	63	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/validation.js	function	isI32	919:1025	37-39	7	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/validation.js	function	record	1196:1682	46-55	148	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/validation.js	function	fields	1799:2113	61-69	60	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/validation.js	function	array	2122:2518	71-78	70	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/validation.js	function	signalId	2527:2598	80-82	7	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/validation.js	function	checkSignal	2607:2762	84-87	7	—
+v801/EV-07-direct-cooperative.json	owner	src/engine/validation.js	function	checkChannel	2771:3314	89-99	7	—
+v801/EV-07-direct-cooperative.json	guest	src/application/event-worker.js	function	uuid	227:322	6	70	—
+v801/EV-07-direct-cooperative.json	guest	src/application/event-worker.js	function	natural	340:392	7	28	—
+v801/EV-07-direct-cooperative.json	guest	src/application/event-worker.js	function	fields	688:924	13-16	49	—
+v801/EV-07-direct-cooperative.json	guest	src/application/event-worker.js	function	(anonymous)	887:920	15	259	—
+v801/EV-07-direct-cooperative.json	guest	src/application/event-worker.js	function	validTurn	3654:3838	77-80	14	—
+v801/EV-07-direct-cooperative.json	guest	src/application/event-worker.js	function	handle	5675:6662	137-156	14	—
+v801/EV-07-direct-cooperative.json	guest	src/application/event-worker.js	function	(anonymous)	6821:7462	160-176	28	—
+v801/EV-07-direct-cooperative.json	guest	src/application/event-worker.js	function	(anonymous)	7666:7853	182-186	14	—
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-context.js	function	api	363:434	8	56	—
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-context.js	function	snapshot	1028:1688	23-36	14	—
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-context.js	function	invoke	1835:6461	40-189	14	—
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-context.js	function	fail	2533:2639	58-61	0	У станции разрешённые адреса, запись set с числом, явное data и доступные поля, ошибок и pulse нет
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-context.js	function	step	2642:2719	62-64	156	—
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-context.js	block	step	2708:2715	63	0	У станции разрешённые адреса, запись set с числом, явное data и доступные поля, ошибок и pulse нет
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-context.js	function	charge	2722:2848	65-69	14	—
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-context.js	function	random	2851:2988	70-73	0	Тело станции не вызывает этот метод
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-context.js	function	randomInt	2991:3154	74-77	0	Тело станции не вызывает этот метод
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-context.js	function	resolvePeer	3157:3315	78-83	1	—
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-context.js	block	resolvePeer	3278:3285	81	0	У станции разрешённые адреса, запись set с числом, явное data и доступные поля, ошибок и pulse нет
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-context.js	function	(anonymous)	3232:3260	80	1	—
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-context.js	function	send	3318:3824	84-96	1	—
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-context.js	block	send	3398:3405	86	0	У станции разрешённые адреса, запись set с числом, явное data и доступные поля, ошибок и pulse нет
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-context.js	block	send	3496:3503	89	0	У станции разрешённые адреса, запись set с числом, явное data и доступные поля, ошибок и pulse нет
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-context.js	block	send	3581:3587	90	0	У станции разрешённые адреса, запись set с числом, явное data и доступные поля, ошибок и pulse нет
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-context.js	block	send	3778:3820	93-95	0	У станции разрешённые адреса, запись set с числом, явное data и доступные поля, ошибок и pulse нет
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-context.js	function	network	3828:5163	98-143	28	—
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-context.js	block	network	3954:3961	101	0	У станции разрешённые адреса, запись set с числом, явное data и доступные поля, ошибок и pulse нет
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-context.js	function	(anonymous)	3905:3933	100	49	—
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-context.js	function	permit	4013:4112	103-106	42	—
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-context.js	block	permit	4099:4106	105	0	У станции разрешённые адреса, запись set с числом, явное data и доступные поля, ошибок и pulse нет
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-context.js	function	write	4117:4510	107-117	7	—
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-context.js	block	write	4226:4278	109	0	У станции разрешённые адреса, запись set с числом, явное data и доступные поля, ошибок и pulse нет
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-context.js	block	write	4280:4302	109	0	У станции разрешённые адреса, запись set с числом, явное data и доступные поля, ошибок и pulse нет
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-context.js	block	write	4414:4438	112	0	У станции разрешённые адреса, запись set с числом, явное data и доступные поля, ошибок и pulse нет
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-context.js	block	write	4473:4504	114-116	0	У станции разрешённые адреса, запись set с числом, явное data и доступные поля, ошибок и pulse нет
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-context.js	function	get	4534:4720	119-126	35	—
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-context.js	block	get	4661:4665	122	2	—
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-context.js	block	get	4677:4712	123-125	0	У станции разрешённые адреса, запись set с числом, явное data и доступные поля, ошибок и pulse нет
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-context.js	function	read	4728:4820	127-130	0	Тело станции не вызывает этот метод
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-context.js	function	set	4828:4897	131-133	7	—
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-context.js	function	pulse	4905:4998	134-136	0	Тело станции не вызывает этот метод
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-context.js	function	clear	5006:5150	137-141	0	Тело станции не вызывает этот метод
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-context.js	function	getAll	5190:5227	146	14	—
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-context.js	function	getNew	5233:5268	147	14	—
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-context.js	function	getLast	5274:5308	148	14	—
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-context.js	function	get	5393:5423	152	42	—
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-context.js	function	key	5583:5713	159-162	0	Тело станции не вызывает этот метод
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-context.js	function	peer	5719:5859	163-167	1	—
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-context.js	function	public	5865:6147	168-173	0	Тело станции не вызывает этот метод
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-data.js	function	copyData	234:1066	5-23	377	—
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-data.js	function	(anonymous)	618:659	13	33	—
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-data.js	function	sameData	1075:1422	25-32	98	—
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-data.js	function	(anonymous)	1360:1418	31	84	—
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-data.js	function	channel	1431:1654	34-39	45	—
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-data.js	block	channel	1565:1576	37	0	Корректные снимки, сообщения и метки, без повреждения структуры, повторов и конфликтов
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-data.js	function	signalKey	1663:1792	41-44	38	—
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-data.js	function	table	1794:2161	46-56	4	—
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-data.js	block	table	1899:2089	49-54	3	—
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-data.js	block	table	2042:2053	52	0	Корректные снимки, сообщения и метки, без повреждения структуры, повторов и конфликтов
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-data.js	function	mirror	2170:2684	58-71	7	—
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-data.js	block	mirror	2337:2601	62-68	4	—
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-data.js	block	mirror	2485:2496	65	0	Корректные снимки, сообщения и метки, без повреждения структуры, повторов и конфликтов
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-data.js	block	mirror	2629:2663	69	21	—
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-data.js	block	mirror	2652:2663	69	0	Корректные снимки, сообщения и метки, без повреждения структуры, повторов и конфликтов
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-data.js	function	receive	2693:3918	73-100	7	—
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-data.js	block	receive	2841:3644	77-91	1	—
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-data.js	block	receive	3301:3312	84	0	Корректные снимки, сообщения и метки, без повреждения структуры, повторов и конфликтов
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-data.js	block	receive	3459:3470	87	0	Корректные снимки, сообщения и метки, без повреждения структуры, повторов и конфликтов
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-data.js	block	receive	3689:3897	92-98	1	—
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-data.js	function	(anonymous)	3709:3862	93-96	0	Один пакет M, сортировка не вызывает сравнение пары
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-runtime.js	function	success	254:286	6	14	—
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-runtime.js	function	evaluate	3536:5127	89-125	7	—
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-runtime.js	block	evaluate	3653:3675	90	0	Открытый прогон, актуальная база и turn, все вызовы main и commit успешны
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-runtime.js	block	evaluate	3693:3714	91	0	Открытый прогон, актуальная база и turn, все вызовы main и commit успешны
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-runtime.js	block	evaluate	3871:3901	94	0	Открытый прогон, актуальная база и turn, все вызовы main и commit успешны
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-runtime.js	block	evaluate	4141:4191	101-103	0	Открытый прогон, актуальная база и turn, все вызовы main и commit успешны
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-runtime.js	block	evaluate	4534:5056	109-122	14	—
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-runtime.js	block	evaluate	4721:4746	114	7	—
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-runtime.js	block	evaluate	4747:4783	114	7	—
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-runtime.js	block	evaluate	4785:4879	114-117	11	—
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-runtime.js	block	evaluate	4916:4971	118	1	—
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-runtime.js	block	evaluate	4980:5050	119-121	0	Открытый прогон, актуальная база и turn, все вызовы main и commit успешны
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-runtime.js	function	commit	5131:5417	127-133	7	—
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-runtime.js	block	commit	5218:5240	128	0	Открытый прогон, актуальная база и turn, все вызовы main и commit успешны
+v801/EV-07-direct-cooperative.json	guest	src/engine/event-runtime.js	block	commit	5303:5333	129	0	Открытый прогон, актуальная база и turn, все вызовы main и commit успешны
+v801/EV-07-direct-cooperative.json	guest	src/engine/validation.js	function	isId	830:910	33-35	138	—
+v801/EV-07-direct-cooperative.json	guest	src/engine/validation.js	function	isI32	919:1025	37-39	10	—
+v801/EV-07-direct-cooperative.json	guest	src/engine/validation.js	function	record	1196:1682	46-55	163	—
+v801/EV-07-direct-cooperative.json	guest	src/engine/validation.js	function	fields	1799:2113	61-69	56	—
+v801/EV-07-direct-cooperative.json	guest	src/engine/validation.js	function	array	2122:2518	71-78	61	—
+v801/EV-07-direct-cooperative.json	guest	src/engine/validation.js	function	checkSignal	2607:2762	84-87	45	—
+v801/EV-07-direct-cooperative.json	guest	src/engine/validation.js	block	checkSignal	2687:2710	85	0	Известные непустые ID станции и корректные сигналы
+v801/EV-07-direct-cooperative.json	guest	src/engine/validation.js	block	checkSignal	2737:2760	86	0	Известные непустые ID станции и корректные сигналы
+v801/EV-07-worker-atomic.json	owner	src/engine/circuit.js	function	ok	1870:1922	50-52	18	—
+v801/EV-07-worker-atomic.json	owner	src/engine/circuit.js	function	lookup	14706:14863	370-374	11	—
+v801/EV-07-worker-atomic.json	owner	src/engine/circuit.js	block	lookup	14758:14777	371	0	Известные непустые ID станции и корректные сигналы
+v801/EV-07-worker-atomic.json	owner	src/engine/circuit.js	block	lookup	14800:14833	372	0	Известные непустые ID станции и корректные сигналы
+v801/EV-07-worker-atomic.json	owner	src/engine/circuit.js	function	resultOf	15076:15261	382-389	7	—
+v801/EV-07-worker-atomic.json	owner	src/engine/circuit.js	function	getNetwork	17302:17342	443	4	—
+v801/EV-07-worker-atomic.json	owner	src/engine/circuit.js	function	getCombinator	17365:17404	444	7	—
+v801/EV-07-worker-atomic.json	owner	src/engine/circuit.js	function	readers	18247:18309	463	2	—
+v801/EV-07-worker-atomic.json	owner	src/engine/circuit.js	function	resolveChannel	18333:18407	464	7	—
+v801/EV-07-worker-atomic.json	owner	src/engine/circuit.js	function	(anonymous)	18355:18406	464	7	—
+v801/EV-07-worker-atomic.json	owner	src/engine/event-data.js	function	copyData	234:1066	5-23	216	—
+v801/EV-07-worker-atomic.json	owner	src/engine/event-data.js	function	(anonymous)	618:659	13	10	—
+v801/EV-07-worker-atomic.json	owner	src/engine/event-data.js	function	sameData	1075:1422	25-32	35	—
+v801/EV-07-worker-atomic.json	owner	src/engine/event-data.js	block	sameData	1124:1136	26	28	—
+v801/EV-07-worker-atomic.json	owner	src/engine/event-data.js	block	sameData	1136:1151	26-27	7	—
+v801/EV-07-worker-atomic.json	owner	src/engine/event-data.js	block	sameData	1152:1176	27	7	—
+v801/EV-07-worker-atomic.json	owner	src/engine/event-data.js	block	sameData	1177:1201	27	7	—
+v801/EV-07-worker-atomic.json	owner	src/engine/event-data.js	block	sameData	1202:1248	27-28	7	—
+v801/EV-07-worker-atomic.json	owner	src/engine/event-data.js	block	sameData	1250:1263	28	0	Корректные снимки, сообщения и метки, без повреждения структуры, повторов и конфликтов
+v801/EV-07-worker-atomic.json	owner	src/engine/event-data.js	block	sameData	1263:1419	28-31	7	—
+v801/EV-07-worker-atomic.json	owner	src/engine/event-data.js	function	(anonymous)	1360:1418	31	28	—
+v801/EV-07-worker-atomic.json	owner	src/engine/event-data.js	function	receive	2693:3918	73-100	7	—
+v801/EV-07-worker-atomic.json	owner	src/engine/event-data.js	block	receive	2841:3644	77-91	1	—
+v801/EV-07-worker-atomic.json	owner	src/engine/event-data.js	block	receive	3301:3312	84	0	Корректные снимки, сообщения и метки, без повреждения структуры, повторов и конфликтов
+v801/EV-07-worker-atomic.json	owner	src/engine/event-data.js	block	receive	3459:3470	87	0	Корректные снимки, сообщения и метки, без повреждения структуры, повторов и конфликтов
+v801/EV-07-worker-atomic.json	owner	src/engine/event-data.js	block	receive	3689:3897	92-98	1	—
+v801/EV-07-worker-atomic.json	owner	src/engine/event-data.js	function	(anonymous)	3709:3862	93-96	0	Один пакет M, сортировка не вызывает сравнение пары
+v801/EV-07-worker-atomic.json	owner	src/engine/event-turn.js	function	validateState	385:921	11-23	11	—
+v801/EV-07-worker-atomic.json	owner	src/engine/event-turn.js	function	(anonymous)	607:626	15	36	—
+v801/EV-07-worker-atomic.json	owner	src/engine/event-turn.js	function	validateMessage	923:1489	25-35	1	—
+v801/EV-07-worker-atomic.json	owner	src/engine/event-turn.js	block	validateMessage	1250:1294	29-31	0	Корректные адреса и состав changes, одна последовательная доставка на t=5
+v801/EV-07-worker-atomic.json	owner	src/engine/event-turn.js	block	validateMessage	1427:1438	33	0	Корректные адреса и состав changes, одна последовательная доставка на t=5
+v801/EV-07-worker-atomic.json	owner	src/engine/event-turn.js	function	call	1491:1877	37-45	28	—
+v801/EV-07-worker-atomic.json	owner	src/engine/event-turn.js	function	expireAt	3139:3319	75-79	7	—
+v801/EV-07-worker-atomic.json	owner	src/engine/event-turn.js	block	expireAt	3230:3315	76-78	0	Один корректный set(A,11), без импульсов, удаления, clear, нарушений прав и неверных значений
+v801/EV-07-worker-atomic.json	owner	src/engine/event-turn.js	function	draftPort	3323:3768	81-92	7	—
+v801/EV-07-worker-atomic.json	owner	src/engine/event-turn.js	block	draftPort	3553:3558	85	6	—
+v801/EV-07-worker-atomic.json	owner	src/engine/event-turn.js	block	draftPort	3670:3676	88	6	—
+v801/EV-07-worker-atomic.json	owner	src/engine/event-turn.js	block	draftPort	3702:3710	88	6	—
+v801/EV-07-worker-atomic.json	owner	src/engine/event-turn.js	function	write	3772:5128	94-123	7	—
+v801/EV-07-worker-atomic.json	owner	src/engine/event-turn.js	block	write	3878:3912	96	0	Корректные адреса и состав changes, одна последовательная доставка на t=5
+v801/EV-07-worker-atomic.json	owner	src/engine/event-turn.js	block	write	4007:4124	98-103	0	Один корректный set(A,11), без импульсов, удаления, clear, нарушений прав и неверных значений
+v801/EV-07-worker-atomic.json	owner	src/engine/event-turn.js	block	write	4150:4171	104	0	Один корректный set(A,11), без импульсов, удаления, clear, нарушений прав и неверных значений
+v801/EV-07-worker-atomic.json	owner	src/engine/event-turn.js	block	write	4173:4184	104	0	Один корректный set(A,11), без импульсов, удаления, clear, нарушений прав и неверных значений
+v801/EV-07-worker-atomic.json	owner	src/engine/event-turn.js	block	write	4292:4306	106	0	Один корректный set(A,11), без импульсов, удаления, clear, нарушений прав и неверных значений
+v801/EV-07-worker-atomic.json	owner	src/engine/event-turn.js	block	write	4343:4354	107	0	Один корректный set(A,11), без импульсов, удаления, clear, нарушений прав и неверных значений
+v801/EV-07-worker-atomic.json	owner	src/engine/event-turn.js	block	write	4425:4464	109	0	Один корректный set(A,11), без импульсов, удаления, clear, нарушений прав и неверных значений
+v801/EV-07-worker-atomic.json	owner	src/engine/event-turn.js	block	write	4630:4670	112-113	0	Корректные адреса и состав changes, одна последовательная доставка на t=5
+v801/EV-07-worker-atomic.json	owner	src/engine/event-turn.js	block	write	4690:4755	115-116	0	Корректные адреса и состав changes, одна последовательная доставка на t=5
+v801/EV-07-worker-atomic.json	owner	src/engine/event-turn.js	block	write	4757:5124	116-122	0	Один корректный set(A,11), без импульсов, удаления, clear, нарушений прав и неверных значений
+v801/EV-07-worker-atomic.json	owner	src/engine/event-turn.js	function	stage	5132:7554	125-183	7	—
+v801/EV-07-worker-atomic.json	owner	src/engine/event-turn.js	block	stage	5311:5322	128	0	Корректные адреса и состав changes, одна последовательная доставка на t=5
+v801/EV-07-worker-atomic.json	owner	src/engine/event-turn.js	block	stage	5626:6821	139-163	11	—
+v801/EV-07-worker-atomic.json	owner	src/engine/event-turn.js	block	stage	5893:5904	145	0	Корректные адреса и состав changes, одна последовательная доставка на t=5
+v801/EV-07-worker-atomic.json	owner	src/engine/event-turn.js	block	stage	5937:5964	146	0	Корректные адреса и состав changes, одна последовательная доставка на t=5
+v801/EV-07-worker-atomic.json	owner	src/engine/event-turn.js	block	stage	5998:6009	147	0	Корректные адреса и состав changes, одна последовательная доставка на t=5
+v801/EV-07-worker-atomic.json	owner	src/engine/event-turn.js	block	stage	6202:6238	152	7	—
+v801/EV-07-worker-atomic.json	owner	src/engine/event-turn.js	block	stage	6311:6813	154-162	1	—
+v801/EV-07-worker-atomic.json	owner	src/engine/event-turn.js	block	stage	6492:6527	157	0	Корректные адреса и состав changes, одна последовательная доставка на t=5
+v801/EV-07-worker-atomic.json	owner	src/engine/event-turn.js	block	stage	6582:6628	158	0	Корректные адреса и состав changes, одна последовательная доставка на t=5
+v801/EV-07-worker-atomic.json	owner	src/engine/event-turn.js	block	stage	6828:7005	164-167	0	Корректные адреса и состав changes, одна последовательная доставка на t=5
+v801/EV-07-worker-atomic.json	owner	src/engine/event-turn.js	block	stage	7288:7398	175-177	0	Один корректный set(A,11), без импульсов, удаления, clear, нарушений прав и неверных значений
+v801/EV-07-worker-atomic.json	owner	src/engine/event-turn.js	function	(anonymous)	6363:6386	155	1	—
+v801/EV-07-worker-atomic.json	owner	src/engine/event-turn.js	function	evaluate	7558:9049	185-216	7	—
+v801/EV-07-worker-atomic.json	owner	src/engine/event-turn.js	block	evaluate	7944:7979	191	0	Фиксация успешна, нет отмены, потери исполнителя или отказа до решения
+v801/EV-07-worker-atomic.json	owner	src/engine/event-turn.js	block	evaluate	7981:8014	191	0	Фиксация успешна, нет отмены, потери исполнителя или отказа до решения
+v801/EV-07-worker-atomic.json	owner	src/engine/event-turn.js	block	evaluate	8126:8249	197-200	0	Фиксация успешна, нет отмены, потери исполнителя или отказа до решения
+v801/EV-07-worker-atomic.json	owner	src/engine/event-turn.js	block	evaluate	8310:8357	203	0	Фиксация успешна, нет отмены, потери исполнителя или отказа до решения
+v801/EV-07-worker-atomic.json	owner	src/engine/event-turn.js	block	evaluate	8397:8751	204-211	0	Фиксация успешна, нет отмены, потери исполнителя или отказа до решения
+v801/EV-07-worker-atomic.json	owner	src/engine/event-turn.js	block	evaluate	8847:8885	213	0	Фиксация успешна, нет отмены, потери исполнителя или отказа до решения
+v801/EV-07-worker-atomic.json	owner	src/engine/event-turn.js	block	evaluate	8887:8923	213	0	Фиксация успешна, нет отмены, потери исполнителя или отказа до решения
+v801/EV-07-worker-atomic.json	owner	src/engine/event-turn.js	block	evaluate	8975:9026	214	0	Фиксация успешна, нет отмены, потери исполнителя или отказа до решения
+v801/EV-07-worker-atomic.json	owner	src/engine/event-turn.js	function	(anonymous)	7665:7816	186-189	4	—
+v801/EV-07-worker-atomic.json	owner	src/engine/event-turn.js	function	(anonymous)	7755:7807	188	3	—
+v801/EV-07-worker-atomic.json	owner	src/engine/event-turn.js	function	accept	9053:10234	218-243	7	—
+v801/EV-07-worker-atomic.json	owner	src/engine/event-turn.js	block	accept	9192:9204	220	1	—
+v801/EV-07-worker-atomic.json	owner	src/engine/event-turn.js	block	accept	9298:9526	222-228	6	—
+v801/EV-07-worker-atomic.json	owner	src/engine/event-turn.js	block	accept	9354:9516	223-227	0	Один корректный set(A,11), без импульсов, удаления, clear, нарушений прав и неверных значений
+v801/EV-07-worker-atomic.json	owner	src/engine/event-turn.js	block	accept	9609:9623	230	0	Один корректный set(A,11), без импульсов, удаления, clear, нарушений прав и неверных значений
+v801/EV-07-worker-atomic.json	owner	src/engine/event-turn.js	block	accept	9655:9696	230-231	0	Один корректный set(A,11), без импульсов, удаления, clear, нарушений прав и неверных значений
+v801/EV-07-worker-atomic.json	owner	src/engine/event-turn.js	block	accept	9741:9873	232-235	0	Один корректный set(A,11), без импульсов, удаления, clear, нарушений прав и неверных значений
+v801/EV-07-worker-atomic.json	owner	src/engine/event-turn.js	block	accept	9937:9972	237-238	0	Фиксация успешна, нет отмены, потери исполнителя или отказа до решения
+v801/EV-07-worker-atomic.json	owner	src/engine/event-turn.js	block	accept	10028:10064	240	1	—
+v801/EV-07-worker-atomic.json	owner	src/engine/event-turn.js	function	(anonymous)	10106:10193	241-242	1	—
+v801/EV-07-worker-atomic.json	owner	src/engine/event-turn.js	function	(anonymous)	10199:10227	242	1	—
+v801/EV-07-worker-atomic.json	owner	src/engine/networks.js	function	ok	157:209	7-9	11	—
+v801/EV-07-worker-atomic.json	owner	src/engine/networks.js	function	sum	211:271	11-13	1	—
+v801/EV-07-worker-atomic.json	owner	src/engine/networks.js	function	put	273:420	15-18	1	—
+v801/EV-07-worker-atomic.json	owner	src/engine/networks.js	function	counts	572:656	25-27	11	—
+v801/EV-07-worker-atomic.json	owner	src/engine/networks.js	block	counts	626:647	26	10	—
+v801/EV-07-worker-atomic.json	owner	src/engine/networks.js	block	counts	648:652	26	1	—
+v801/EV-07-worker-atomic.json	owner	src/engine/networks.js	function	valueAt	1476:1573	56-58	1	—
+v801/EV-07-worker-atomic.json	owner	src/engine/networks.js	function	publish	2428:4426	89-143	7	—
+v801/EV-07-worker-atomic.json	owner	src/engine/networks.js	function	collect	2528:3431	93-118	7	—
+v801/EV-07-worker-atomic.json	owner	src/engine/networks.js	function	advance	5192:5479	163-172	7	—
+v801/EV-07-worker-atomic.json	owner	src/engine/networks.js	block	advance	5340:5383	166	11	—
+v801/EV-07-worker-atomic.json	owner	src/engine/networks.js	function	getSignals	5735:5905	182-186	4	—
+v801/EV-07-worker-atomic.json	owner	src/engine/networks.js	block	getSignals	5840:5855	184	0	Читается существующий Receiver с полями без исходящих вкладов
+v801/EV-07-worker-atomic.json	owner	src/engine/networks.js	function	getDeviceState	6535:7095	204-217	7	—
+v801/EV-07-worker-atomic.json	owner	src/engine/networks.js	block	getDeviceState	6643:6657	206	0	Читается существующий Receiver с полями без исходящих вкладов
+v801/EV-07-worker-atomic.json	owner	src/engine/networks.js	block	getDeviceState	6817:6825	210	0	Читается существующий Receiver с полями без исходящих вкладов
+v801/EV-07-worker-atomic.json	owner	src/engine/networks.js	block	getDeviceState	6835:6938	210-212	0	Читается существующий Receiver с полями без исходящих вкладов
+v801/EV-07-worker-atomic.json	owner	src/engine/networks.js	block	getDeviceState	7043:7057	215	0	Читается существующий Receiver с полями без исходящих вкладов
+v801/EV-07-worker-atomic.json	owner	src/engine/networks.js	function	get tick	7262:7289	221	30	—
+v801/EV-07-worker-atomic.json	owner	src/engine/simulation.js	function	stepSimulation	229:371	7-9	7	—
+v801/EV-07-worker-atomic.json	owner	src/engine/simulation.js	function	ok	373:447	11-13	15	—
+v801/EV-07-worker-atomic.json	owner	src/engine/simulation.js	function	advance	1388:3130	45-84	7	—
+v801/EV-07-worker-atomic.json	owner	src/engine/simulation.js	block	advance	1643:1909	49-55	0	На станции нет активных вычислителей обычных устройств и их зависимых входов
+v801/EV-07-worker-atomic.json	owner	src/engine/simulation.js	block	advance	2179:2193	60	0	Семь штатных одиночных шагов с Event, без прерывания, потери, неверной команды или параллельного запуска
+v801/EV-07-worker-atomic.json	owner	src/engine/simulation.js	block	advance	2232:2447	62-65	0	Семь штатных одиночных шагов с Event, без прерывания, потери, неверной команды или параллельного запуска
+v801/EV-07-worker-atomic.json	owner	src/engine/simulation.js	block	advance	2865:3126	75-83	1	—
+v801/EV-07-worker-atomic.json	owner	src/engine/simulation.js	block	advance	2897:2906	76	0	Нет изменения вкладов при той же сумме
+v801/EV-07-worker-atomic.json	owner	src/engine/simulation.js	block	advance	2950:3120	77-82	2	—
+v801/EV-07-worker-atomic.json	owner	src/engine/simulation.js	block	advance	3035:3112	79-81	0	На станции нет активных вычислителей обычных устройств и их зависимых входов
+v801/EV-07-worker-atomic.json	owner	src/engine/simulation.js	function	runCommand	3134:4623	86-121	7	—
+v801/EV-07-worker-atomic.json	owner	src/engine/simulation.js	block	runCommand	3214:3277	87	0	Семь штатных одиночных шагов с Event, без прерывания, потери, неверной команды или параллельного запуска
+v801/EV-07-worker-atomic.json	owner	src/engine/simulation.js	block	runCommand	3296:3365	88	0	Семь штатных одиночных шагов с Event, без прерывания, потери, неверной команды или параллельного запуска
+v801/EV-07-worker-atomic.json	owner	src/engine/simulation.js	block	runCommand	3463:3502	89-91	0	Семь штатных одиночных шагов с Event, без прерывания, потери, неверной команды или параллельного запуска
+v801/EV-07-worker-atomic.json	owner	src/engine/simulation.js	block	runCommand	3890:3901	102	0	Семь штатных одиночных шагов с Event, без прерывания, потери, неверной команды или параллельного запуска
+v801/EV-07-worker-atomic.json	owner	src/engine/simulation.js	block	runCommand	4073:4079	106	0	Семь штатных одиночных шагов с Event, без прерывания, потери, неверной команды или параллельного запуска
+v801/EV-07-worker-atomic.json	owner	src/engine/simulation.js	block	runCommand	4081:4212	106-109	0	Семь штатных одиночных шагов с Event, без прерывания, потери, неверной команды или параллельного запуска
+v801/EV-07-worker-atomic.json	owner	src/engine/simulation.js	block	runCommand	4231:4235	110	0	Семь штатных одиночных шагов с Event, без прерывания, потери, неверной команды или параллельного запуска
+v801/EV-07-worker-atomic.json	owner	src/engine/simulation.js	block	runCommand	4247:4395	110-113	0	Семь штатных одиночных шагов с Event, без прерывания, потери, неверной команды или параллельного запуска
+v801/EV-07-worker-atomic.json	owner	src/engine/simulation.js	block	runCommand	4414:4421	114	0	Семь штатных одиночных шагов с Event, без прерывания, потери, неверной команды или параллельного запуска
+v801/EV-07-worker-atomic.json	owner	src/engine/simulation.js	block	runCommand	4432:4438	114	0	Семь штатных одиночных шагов с Event, без прерывания, потери, неверной команды или параллельного запуска
+v801/EV-07-worker-atomic.json	owner	src/engine/simulation.js	block	runCommand	4551:4564	117	0	Семь штатных одиночных шагов с Event, без прерывания, потери, неверной команды или параллельного запуска
+v801/EV-07-worker-atomic.json	owner	src/engine/simulation.js	function	beforeDecision	3551:3688	93-97	7	—
+v801/EV-07-worker-atomic.json	owner	src/engine/simulation.js	function	getChanges	4627:5527	123-136	8	—
+v801/EV-07-worker-atomic.json	owner	src/engine/simulation.js	block	getChanges	4993:5017	124	0	Запрошена текущая версия, без неверной базы и дельты предыдущей версии
+v801/EV-07-worker-atomic.json	owner	src/engine/simulation.js	block	getChanges	5043:5070	125	0	Запрошена текущая версия, без неверной базы и дельты предыдущей версии
+v801/EV-07-worker-atomic.json	owner	src/engine/simulation.js	block	getChanges	5072:5103	125	0	Запрошена текущая версия, без неверной базы и дельты предыдущей версии
+v801/EV-07-worker-atomic.json	owner	src/engine/simulation.js	block	getChanges	5164:5431	128-134	0	Запрошена текущая версия, без неверной базы и дельты предыдущей версии
+v801/EV-07-worker-atomic.json	owner	src/engine/validation.js	function	isId	830:910	33-35	63	—
+v801/EV-07-worker-atomic.json	owner	src/engine/validation.js	function	isI32	919:1025	37-39	7	—
+v801/EV-07-worker-atomic.json	owner	src/engine/validation.js	function	record	1196:1682	46-55	148	—
+v801/EV-07-worker-atomic.json	owner	src/engine/validation.js	function	fields	1799:2113	61-69	60	—
+v801/EV-07-worker-atomic.json	owner	src/engine/validation.js	function	array	2122:2518	71-78	70	—
+v801/EV-07-worker-atomic.json	owner	src/engine/validation.js	function	signalId	2527:2598	80-82	7	—
+v801/EV-07-worker-atomic.json	owner	src/engine/validation.js	function	checkSignal	2607:2762	84-87	7	—
+v801/EV-07-worker-atomic.json	owner	src/engine/validation.js	function	checkChannel	2771:3314	89-99	7	—
+v801/EV-07-worker-atomic.json	guest	src/application/event-worker.js	function	uuid	227:322	6	70	—
+v801/EV-07-worker-atomic.json	guest	src/application/event-worker.js	function	natural	340:392	7	28	—
+v801/EV-07-worker-atomic.json	guest	src/application/event-worker.js	function	fields	688:924	13-16	49	—
+v801/EV-07-worker-atomic.json	guest	src/application/event-worker.js	function	(anonymous)	887:920	15	259	—
+v801/EV-07-worker-atomic.json	guest	src/application/event-worker.js	function	validTurn	3654:3838	77-80	14	—
+v801/EV-07-worker-atomic.json	guest	src/application/event-worker.js	function	handle	5675:6662	137-156	14	—
+v801/EV-07-worker-atomic.json	guest	src/application/event-worker.js	function	(anonymous)	6821:7462	160-176	28	—
+v801/EV-07-worker-atomic.json	guest	src/application/event-worker.js	function	(anonymous)	7666:7853	182-186	14	—
+v801/EV-07-worker-atomic.json	guest	src/engine/event-context.js	function	api	363:434	8	56	—
+v801/EV-07-worker-atomic.json	guest	src/engine/event-context.js	function	snapshot	1028:1688	23-36	14	—
+v801/EV-07-worker-atomic.json	guest	src/engine/event-context.js	function	invoke	1835:6461	40-189	14	—
+v801/EV-07-worker-atomic.json	guest	src/engine/event-context.js	function	fail	2533:2639	58-61	0	У станции разрешённые адреса, запись set с числом, явное data и доступные поля, ошибок и pulse нет
+v801/EV-07-worker-atomic.json	guest	src/engine/event-context.js	function	step	2642:2719	62-64	156	—
+v801/EV-07-worker-atomic.json	guest	src/engine/event-context.js	block	step	2708:2715	63	0	У станции разрешённые адреса, запись set с числом, явное data и доступные поля, ошибок и pulse нет
+v801/EV-07-worker-atomic.json	guest	src/engine/event-context.js	function	charge	2722:2848	65-69	14	—
+v801/EV-07-worker-atomic.json	guest	src/engine/event-context.js	function	random	2851:2988	70-73	0	Тело станции не вызывает этот метод
+v801/EV-07-worker-atomic.json	guest	src/engine/event-context.js	function	randomInt	2991:3154	74-77	0	Тело станции не вызывает этот метод
+v801/EV-07-worker-atomic.json	guest	src/engine/event-context.js	function	resolvePeer	3157:3315	78-83	1	—
+v801/EV-07-worker-atomic.json	guest	src/engine/event-context.js	block	resolvePeer	3278:3285	81	0	У станции разрешённые адреса, запись set с числом, явное data и доступные поля, ошибок и pulse нет
+v801/EV-07-worker-atomic.json	guest	src/engine/event-context.js	function	(anonymous)	3232:3260	80	1	—
+v801/EV-07-worker-atomic.json	guest	src/engine/event-context.js	function	send	3318:3824	84-96	1	—
+v801/EV-07-worker-atomic.json	guest	src/engine/event-context.js	block	send	3398:3405	86	0	У станции разрешённые адреса, запись set с числом, явное data и доступные поля, ошибок и pulse нет
+v801/EV-07-worker-atomic.json	guest	src/engine/event-context.js	block	send	3496:3503	89	0	У станции разрешённые адреса, запись set с числом, явное data и доступные поля, ошибок и pulse нет
+v801/EV-07-worker-atomic.json	guest	src/engine/event-context.js	block	send	3581:3587	90	0	У станции разрешённые адреса, запись set с числом, явное data и доступные поля, ошибок и pulse нет
+v801/EV-07-worker-atomic.json	guest	src/engine/event-context.js	block	send	3778:3820	93-95	0	У станции разрешённые адреса, запись set с числом, явное data и доступные поля, ошибок и pulse нет
+v801/EV-07-worker-atomic.json	guest	src/engine/event-context.js	function	network	3828:5163	98-143	28	—
+v801/EV-07-worker-atomic.json	guest	src/engine/event-context.js	block	network	3954:3961	101	0	У станции разрешённые адреса, запись set с числом, явное data и доступные поля, ошибок и pulse нет
+v801/EV-07-worker-atomic.json	guest	src/engine/event-context.js	function	(anonymous)	3905:3933	100	49	—
+v801/EV-07-worker-atomic.json	guest	src/engine/event-context.js	function	permit	4013:4112	103-106	42	—
+v801/EV-07-worker-atomic.json	guest	src/engine/event-context.js	block	permit	4099:4106	105	0	У станции разрешённые адреса, запись set с числом, явное data и доступные поля, ошибок и pulse нет
+v801/EV-07-worker-atomic.json	guest	src/engine/event-context.js	function	write	4117:4510	107-117	7	—
+v801/EV-07-worker-atomic.json	guest	src/engine/event-context.js	block	write	4226:4278	109	0	У станции разрешённые адреса, запись set с числом, явное data и доступные поля, ошибок и pulse нет
+v801/EV-07-worker-atomic.json	guest	src/engine/event-context.js	block	write	4280:4302	109	0	У станции разрешённые адреса, запись set с числом, явное data и доступные поля, ошибок и pulse нет
+v801/EV-07-worker-atomic.json	guest	src/engine/event-context.js	block	write	4414:4438	112	0	У станции разрешённые адреса, запись set с числом, явное data и доступные поля, ошибок и pulse нет
+v801/EV-07-worker-atomic.json	guest	src/engine/event-context.js	block	write	4473:4504	114-116	0	У станции разрешённые адреса, запись set с числом, явное data и доступные поля, ошибок и pulse нет
+v801/EV-07-worker-atomic.json	guest	src/engine/event-context.js	function	get	4534:4720	119-126	35	—
+v801/EV-07-worker-atomic.json	guest	src/engine/event-context.js	block	get	4661:4665	122	2	—
+v801/EV-07-worker-atomic.json	guest	src/engine/event-context.js	block	get	4677:4712	123-125	0	У станции разрешённые адреса, запись set с числом, явное data и доступные поля, ошибок и pulse нет
+v801/EV-07-worker-atomic.json	guest	src/engine/event-context.js	function	read	4728:4820	127-130	0	Тело станции не вызывает этот метод
+v801/EV-07-worker-atomic.json	guest	src/engine/event-context.js	function	set	4828:4897	131-133	7	—
+v801/EV-07-worker-atomic.json	guest	src/engine/event-context.js	function	pulse	4905:4998	134-136	0	Тело станции не вызывает этот метод
+v801/EV-07-worker-atomic.json	guest	src/engine/event-context.js	function	clear	5006:5150	137-141	0	Тело станции не вызывает этот метод
+v801/EV-07-worker-atomic.json	guest	src/engine/event-context.js	function	getAll	5190:5227	146	14	—
+v801/EV-07-worker-atomic.json	guest	src/engine/event-context.js	function	getNew	5233:5268	147	14	—
+v801/EV-07-worker-atomic.json	guest	src/engine/event-context.js	function	getLast	5274:5308	148	14	—
+v801/EV-07-worker-atomic.json	guest	src/engine/event-context.js	function	get	5393:5423	152	42	—
+v801/EV-07-worker-atomic.json	guest	src/engine/event-context.js	function	key	5583:5713	159-162	0	Тело станции не вызывает этот метод
+v801/EV-07-worker-atomic.json	guest	src/engine/event-context.js	function	peer	5719:5859	163-167	1	—
+v801/EV-07-worker-atomic.json	guest	src/engine/event-context.js	function	public	5865:6147	168-173	0	Тело станции не вызывает этот метод
+v801/EV-07-worker-atomic.json	guest	src/engine/event-data.js	function	copyData	234:1066	5-23	377	—
+v801/EV-07-worker-atomic.json	guest	src/engine/event-data.js	function	(anonymous)	618:659	13	33	—
+v801/EV-07-worker-atomic.json	guest	src/engine/event-data.js	function	sameData	1075:1422	25-32	98	—
+v801/EV-07-worker-atomic.json	guest	src/engine/event-data.js	function	(anonymous)	1360:1418	31	84	—
+v801/EV-07-worker-atomic.json	guest	src/engine/event-data.js	function	channel	1431:1654	34-39	45	—
+v801/EV-07-worker-atomic.json	guest	src/engine/event-data.js	block	channel	1565:1576	37	0	Корректные снимки, сообщения и метки, без повреждения структуры, повторов и конфликтов
+v801/EV-07-worker-atomic.json	guest	src/engine/event-data.js	function	signalKey	1663:1792	41-44	38	—
+v801/EV-07-worker-atomic.json	guest	src/engine/event-data.js	function	table	1794:2161	46-56	4	—
+v801/EV-07-worker-atomic.json	guest	src/engine/event-data.js	block	table	1899:2089	49-54	3	—
+v801/EV-07-worker-atomic.json	guest	src/engine/event-data.js	block	table	2042:2053	52	0	Корректные снимки, сообщения и метки, без повреждения структуры, повторов и конфликтов
+v801/EV-07-worker-atomic.json	guest	src/engine/event-data.js	function	mirror	2170:2684	58-71	7	—
+v801/EV-07-worker-atomic.json	guest	src/engine/event-data.js	block	mirror	2337:2601	62-68	4	—
+v801/EV-07-worker-atomic.json	guest	src/engine/event-data.js	block	mirror	2485:2496	65	0	Корректные снимки, сообщения и метки, без повреждения структуры, повторов и конфликтов
+v801/EV-07-worker-atomic.json	guest	src/engine/event-data.js	block	mirror	2629:2663	69	21	—
+v801/EV-07-worker-atomic.json	guest	src/engine/event-data.js	block	mirror	2652:2663	69	0	Корректные снимки, сообщения и метки, без повреждения структуры, повторов и конфликтов
+v801/EV-07-worker-atomic.json	guest	src/engine/event-data.js	function	receive	2693:3918	73-100	7	—
+v801/EV-07-worker-atomic.json	guest	src/engine/event-data.js	block	receive	2841:3644	77-91	1	—
+v801/EV-07-worker-atomic.json	guest	src/engine/event-data.js	block	receive	3301:3312	84	0	Корректные снимки, сообщения и метки, без повреждения структуры, повторов и конфликтов
+v801/EV-07-worker-atomic.json	guest	src/engine/event-data.js	block	receive	3459:3470	87	0	Корректные снимки, сообщения и метки, без повреждения структуры, повторов и конфликтов
+v801/EV-07-worker-atomic.json	guest	src/engine/event-data.js	block	receive	3689:3897	92-98	1	—
+v801/EV-07-worker-atomic.json	guest	src/engine/event-data.js	function	(anonymous)	3709:3862	93-96	0	Один пакет M, сортировка не вызывает сравнение пары
+v801/EV-07-worker-atomic.json	guest	src/engine/event-runtime.js	function	success	254:286	6	14	—
+v801/EV-07-worker-atomic.json	guest	src/engine/event-runtime.js	function	evaluate	3536:5127	89-125	7	—
+v801/EV-07-worker-atomic.json	guest	src/engine/event-runtime.js	block	evaluate	3653:3675	90	0	Открытый прогон, актуальная база и turn, все вызовы main и commit успешны
+v801/EV-07-worker-atomic.json	guest	src/engine/event-runtime.js	block	evaluate	3693:3714	91	0	Открытый прогон, актуальная база и turn, все вызовы main и commit успешны
+v801/EV-07-worker-atomic.json	guest	src/engine/event-runtime.js	block	evaluate	3871:3901	94	0	Открытый прогон, актуальная база и turn, все вызовы main и commit успешны
+v801/EV-07-worker-atomic.json	guest	src/engine/event-runtime.js	block	evaluate	4141:4191	101-103	0	Открытый прогон, актуальная база и turn, все вызовы main и commit успешны
+v801/EV-07-worker-atomic.json	guest	src/engine/event-runtime.js	block	evaluate	4534:5056	109-122	14	—
+v801/EV-07-worker-atomic.json	guest	src/engine/event-runtime.js	block	evaluate	4721:4746	114	7	—
+v801/EV-07-worker-atomic.json	guest	src/engine/event-runtime.js	block	evaluate	4747:4783	114	7	—
+v801/EV-07-worker-atomic.json	guest	src/engine/event-runtime.js	block	evaluate	4785:4879	114-117	11	—
+v801/EV-07-worker-atomic.json	guest	src/engine/event-runtime.js	block	evaluate	4916:4971	118	1	—
+v801/EV-07-worker-atomic.json	guest	src/engine/event-runtime.js	block	evaluate	4980:5050	119-121	0	Открытый прогон, актуальная база и turn, все вызовы main и commit успешны
+v801/EV-07-worker-atomic.json	guest	src/engine/event-runtime.js	function	commit	5131:5417	127-133	7	—
+v801/EV-07-worker-atomic.json	guest	src/engine/event-runtime.js	block	commit	5218:5240	128	0	Открытый прогон, актуальная база и turn, все вызовы main и commit успешны
+v801/EV-07-worker-atomic.json	guest	src/engine/event-runtime.js	block	commit	5303:5333	129	0	Открытый прогон, актуальная база и turn, все вызовы main и commit успешны
+v801/EV-07-worker-atomic.json	guest	src/engine/validation.js	function	isId	830:910	33-35	138	—
+v801/EV-07-worker-atomic.json	guest	src/engine/validation.js	function	isI32	919:1025	37-39	10	—
+v801/EV-07-worker-atomic.json	guest	src/engine/validation.js	function	record	1196:1682	46-55	163	—
+v801/EV-07-worker-atomic.json	guest	src/engine/validation.js	function	fields	1799:2113	61-69	56	—
+v801/EV-07-worker-atomic.json	guest	src/engine/validation.js	function	array	2122:2518	71-78	61	—
+v801/EV-07-worker-atomic.json	guest	src/engine/validation.js	function	checkSignal	2607:2762	84-87	45	—
+v801/EV-07-worker-atomic.json	guest	src/engine/validation.js	block	checkSignal	2687:2710	85	0	Известные непустые ID станции и корректные сигналы
+v801/EV-07-worker-atomic.json	guest	src/engine/validation.js	block	checkSignal	2737:2760	86	0	Известные непустые ID станции и корректные сигналы
+v801/EV-07-worker-cooperative.json	owner	src/engine/circuit.js	function	ok	1870:1922	50-52	18	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/circuit.js	function	lookup	14706:14863	370-374	11	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/circuit.js	block	lookup	14758:14777	371	0	Известные непустые ID станции и корректные сигналы
+v801/EV-07-worker-cooperative.json	owner	src/engine/circuit.js	block	lookup	14800:14833	372	0	Известные непустые ID станции и корректные сигналы
+v801/EV-07-worker-cooperative.json	owner	src/engine/circuit.js	function	resultOf	15076:15261	382-389	7	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/circuit.js	function	getNetwork	17302:17342	443	4	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/circuit.js	function	getCombinator	17365:17404	444	7	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/circuit.js	function	readers	18247:18309	463	2	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/circuit.js	function	resolveChannel	18333:18407	464	7	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/circuit.js	function	(anonymous)	18355:18406	464	7	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-data.js	function	copyData	234:1066	5-23	216	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-data.js	function	(anonymous)	618:659	13	10	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-data.js	function	sameData	1075:1422	25-32	35	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-data.js	block	sameData	1124:1136	26	28	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-data.js	block	sameData	1136:1151	26-27	7	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-data.js	block	sameData	1152:1176	27	7	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-data.js	block	sameData	1177:1201	27	7	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-data.js	block	sameData	1202:1248	27-28	7	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-data.js	block	sameData	1250:1263	28	0	Корректные снимки, сообщения и метки, без повреждения структуры, повторов и конфликтов
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-data.js	block	sameData	1263:1419	28-31	7	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-data.js	function	(anonymous)	1360:1418	31	28	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-data.js	function	receive	2693:3918	73-100	7	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-data.js	block	receive	2841:3644	77-91	1	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-data.js	block	receive	3301:3312	84	0	Корректные снимки, сообщения и метки, без повреждения структуры, повторов и конфликтов
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-data.js	block	receive	3459:3470	87	0	Корректные снимки, сообщения и метки, без повреждения структуры, повторов и конфликтов
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-data.js	block	receive	3689:3897	92-98	1	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-data.js	function	(anonymous)	3709:3862	93-96	0	Один пакет M, сортировка не вызывает сравнение пары
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-turn.js	function	validateState	385:921	11-23	11	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-turn.js	function	(anonymous)	607:626	15	36	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-turn.js	function	validateMessage	923:1489	25-35	1	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-turn.js	block	validateMessage	1250:1294	29-31	0	Корректные адреса и состав changes, одна последовательная доставка на t=5
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-turn.js	block	validateMessage	1427:1438	33	0	Корректные адреса и состав changes, одна последовательная доставка на t=5
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-turn.js	function	call	1491:1877	37-45	28	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-turn.js	function	expireAt	3139:3319	75-79	7	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-turn.js	block	expireAt	3230:3315	76-78	0	Один корректный set(A,11), без импульсов, удаления, clear, нарушений прав и неверных значений
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-turn.js	function	draftPort	3323:3768	81-92	7	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-turn.js	block	draftPort	3553:3558	85	6	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-turn.js	block	draftPort	3670:3676	88	6	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-turn.js	block	draftPort	3702:3710	88	6	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-turn.js	function	write	3772:5128	94-123	7	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-turn.js	block	write	3878:3912	96	0	Корректные адреса и состав changes, одна последовательная доставка на t=5
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-turn.js	block	write	4007:4124	98-103	0	Один корректный set(A,11), без импульсов, удаления, clear, нарушений прав и неверных значений
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-turn.js	block	write	4150:4171	104	0	Один корректный set(A,11), без импульсов, удаления, clear, нарушений прав и неверных значений
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-turn.js	block	write	4173:4184	104	0	Один корректный set(A,11), без импульсов, удаления, clear, нарушений прав и неверных значений
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-turn.js	block	write	4292:4306	106	0	Один корректный set(A,11), без импульсов, удаления, clear, нарушений прав и неверных значений
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-turn.js	block	write	4343:4354	107	0	Один корректный set(A,11), без импульсов, удаления, clear, нарушений прав и неверных значений
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-turn.js	block	write	4425:4464	109	0	Один корректный set(A,11), без импульсов, удаления, clear, нарушений прав и неверных значений
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-turn.js	block	write	4630:4670	112-113	0	Корректные адреса и состав changes, одна последовательная доставка на t=5
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-turn.js	block	write	4690:4755	115-116	0	Корректные адреса и состав changes, одна последовательная доставка на t=5
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-turn.js	block	write	4757:5124	116-122	0	Один корректный set(A,11), без импульсов, удаления, clear, нарушений прав и неверных значений
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-turn.js	function	stage	5132:7554	125-183	7	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-turn.js	block	stage	5311:5322	128	0	Корректные адреса и состав changes, одна последовательная доставка на t=5
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-turn.js	block	stage	5626:6821	139-163	11	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-turn.js	block	stage	5893:5904	145	0	Корректные адреса и состав changes, одна последовательная доставка на t=5
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-turn.js	block	stage	5937:5964	146	0	Корректные адреса и состав changes, одна последовательная доставка на t=5
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-turn.js	block	stage	5998:6009	147	0	Корректные адреса и состав changes, одна последовательная доставка на t=5
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-turn.js	block	stage	6202:6238	152	7	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-turn.js	block	stage	6311:6813	154-162	1	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-turn.js	block	stage	6492:6527	157	0	Корректные адреса и состав changes, одна последовательная доставка на t=5
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-turn.js	block	stage	6582:6628	158	0	Корректные адреса и состав changes, одна последовательная доставка на t=5
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-turn.js	block	stage	6828:7005	164-167	0	Корректные адреса и состав changes, одна последовательная доставка на t=5
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-turn.js	block	stage	7288:7398	175-177	0	Один корректный set(A,11), без импульсов, удаления, clear, нарушений прав и неверных значений
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-turn.js	function	(anonymous)	6363:6386	155	1	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-turn.js	function	evaluate	7558:9049	185-216	7	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-turn.js	block	evaluate	7944:7979	191	0	Фиксация успешна, нет отмены, потери исполнителя или отказа до решения
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-turn.js	block	evaluate	7981:8014	191	0	Фиксация успешна, нет отмены, потери исполнителя или отказа до решения
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-turn.js	block	evaluate	8126:8249	197-200	0	Фиксация успешна, нет отмены, потери исполнителя или отказа до решения
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-turn.js	block	evaluate	8310:8357	203	0	Фиксация успешна, нет отмены, потери исполнителя или отказа до решения
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-turn.js	block	evaluate	8397:8751	204-211	0	Фиксация успешна, нет отмены, потери исполнителя или отказа до решения
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-turn.js	block	evaluate	8847:8885	213	0	Фиксация успешна, нет отмены, потери исполнителя или отказа до решения
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-turn.js	block	evaluate	8887:8923	213	0	Фиксация успешна, нет отмены, потери исполнителя или отказа до решения
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-turn.js	block	evaluate	8975:9026	214	0	Фиксация успешна, нет отмены, потери исполнителя или отказа до решения
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-turn.js	function	(anonymous)	7665:7816	186-189	4	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-turn.js	function	(anonymous)	7755:7807	188	3	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-turn.js	function	accept	9053:10234	218-243	7	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-turn.js	block	accept	9192:9204	220	1	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-turn.js	block	accept	9298:9526	222-228	6	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-turn.js	block	accept	9354:9516	223-227	0	Один корректный set(A,11), без импульсов, удаления, clear, нарушений прав и неверных значений
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-turn.js	block	accept	9609:9623	230	0	Один корректный set(A,11), без импульсов, удаления, clear, нарушений прав и неверных значений
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-turn.js	block	accept	9655:9696	230-231	0	Один корректный set(A,11), без импульсов, удаления, clear, нарушений прав и неверных значений
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-turn.js	block	accept	9741:9873	232-235	0	Один корректный set(A,11), без импульсов, удаления, clear, нарушений прав и неверных значений
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-turn.js	block	accept	9937:9972	237-238	0	Фиксация успешна, нет отмены, потери исполнителя или отказа до решения
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-turn.js	block	accept	10028:10064	240	1	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-turn.js	function	(anonymous)	10106:10193	241-242	1	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/event-turn.js	function	(anonymous)	10199:10227	242	1	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/networks.js	function	ok	157:209	7-9	11	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/networks.js	function	sum	211:271	11-13	1	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/networks.js	function	put	273:420	15-18	1	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/networks.js	function	counts	572:656	25-27	11	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/networks.js	block	counts	626:647	26	10	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/networks.js	block	counts	648:652	26	1	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/networks.js	function	valueAt	1476:1573	56-58	1	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/networks.js	function	publish	2428:4426	89-143	7	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/networks.js	function	collect	2528:3431	93-118	7	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/networks.js	function	advance	5192:5479	163-172	7	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/networks.js	block	advance	5340:5383	166	11	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/networks.js	function	getSignals	5735:5905	182-186	4	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/networks.js	block	getSignals	5840:5855	184	0	Читается существующий Receiver с полями без исходящих вкладов
+v801/EV-07-worker-cooperative.json	owner	src/engine/networks.js	function	getDeviceState	6535:7095	204-217	7	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/networks.js	block	getDeviceState	6643:6657	206	0	Читается существующий Receiver с полями без исходящих вкладов
+v801/EV-07-worker-cooperative.json	owner	src/engine/networks.js	block	getDeviceState	6817:6825	210	0	Читается существующий Receiver с полями без исходящих вкладов
+v801/EV-07-worker-cooperative.json	owner	src/engine/networks.js	block	getDeviceState	6835:6938	210-212	0	Читается существующий Receiver с полями без исходящих вкладов
+v801/EV-07-worker-cooperative.json	owner	src/engine/networks.js	block	getDeviceState	7043:7057	215	0	Читается существующий Receiver с полями без исходящих вкладов
+v801/EV-07-worker-cooperative.json	owner	src/engine/networks.js	function	get tick	7262:7289	221	30	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/simulation.js	function	stepSimulation	229:371	7-9	7	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/simulation.js	function	ok	373:447	11-13	15	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/simulation.js	function	advance	1388:3130	45-84	7	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/simulation.js	block	advance	1643:1909	49-55	0	На станции нет активных вычислителей обычных устройств и их зависимых входов
+v801/EV-07-worker-cooperative.json	owner	src/engine/simulation.js	block	advance	2179:2193	60	0	Семь штатных одиночных шагов с Event, без прерывания, потери, неверной команды или параллельного запуска
+v801/EV-07-worker-cooperative.json	owner	src/engine/simulation.js	block	advance	2232:2447	62-65	0	Семь штатных одиночных шагов с Event, без прерывания, потери, неверной команды или параллельного запуска
+v801/EV-07-worker-cooperative.json	owner	src/engine/simulation.js	block	advance	2865:3126	75-83	1	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/simulation.js	block	advance	2897:2906	76	0	Нет изменения вкладов при той же сумме
+v801/EV-07-worker-cooperative.json	owner	src/engine/simulation.js	block	advance	2950:3120	77-82	2	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/simulation.js	block	advance	3035:3112	79-81	0	На станции нет активных вычислителей обычных устройств и их зависимых входов
+v801/EV-07-worker-cooperative.json	owner	src/engine/simulation.js	function	runCommand	3134:4623	86-121	7	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/simulation.js	block	runCommand	3214:3277	87	0	Семь штатных одиночных шагов с Event, без прерывания, потери, неверной команды или параллельного запуска
+v801/EV-07-worker-cooperative.json	owner	src/engine/simulation.js	block	runCommand	3296:3365	88	0	Семь штатных одиночных шагов с Event, без прерывания, потери, неверной команды или параллельного запуска
+v801/EV-07-worker-cooperative.json	owner	src/engine/simulation.js	block	runCommand	3463:3502	89-91	0	Семь штатных одиночных шагов с Event, без прерывания, потери, неверной команды или параллельного запуска
+v801/EV-07-worker-cooperative.json	owner	src/engine/simulation.js	block	runCommand	3890:3901	102	0	Семь штатных одиночных шагов с Event, без прерывания, потери, неверной команды или параллельного запуска
+v801/EV-07-worker-cooperative.json	owner	src/engine/simulation.js	block	runCommand	4073:4079	106	0	Семь штатных одиночных шагов с Event, без прерывания, потери, неверной команды или параллельного запуска
+v801/EV-07-worker-cooperative.json	owner	src/engine/simulation.js	block	runCommand	4081:4212	106-109	0	Семь штатных одиночных шагов с Event, без прерывания, потери, неверной команды или параллельного запуска
+v801/EV-07-worker-cooperative.json	owner	src/engine/simulation.js	block	runCommand	4231:4235	110	0	Семь штатных одиночных шагов с Event, без прерывания, потери, неверной команды или параллельного запуска
+v801/EV-07-worker-cooperative.json	owner	src/engine/simulation.js	block	runCommand	4247:4395	110-113	0	Семь штатных одиночных шагов с Event, без прерывания, потери, неверной команды или параллельного запуска
+v801/EV-07-worker-cooperative.json	owner	src/engine/simulation.js	block	runCommand	4414:4421	114	0	Семь штатных одиночных шагов с Event, без прерывания, потери, неверной команды или параллельного запуска
+v801/EV-07-worker-cooperative.json	owner	src/engine/simulation.js	block	runCommand	4432:4438	114	0	Семь штатных одиночных шагов с Event, без прерывания, потери, неверной команды или параллельного запуска
+v801/EV-07-worker-cooperative.json	owner	src/engine/simulation.js	block	runCommand	4551:4564	117	0	Семь штатных одиночных шагов с Event, без прерывания, потери, неверной команды или параллельного запуска
+v801/EV-07-worker-cooperative.json	owner	src/engine/simulation.js	function	beforeDecision	3551:3688	93-97	7	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/simulation.js	function	getChanges	4627:5527	123-136	8	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/simulation.js	block	getChanges	4993:5017	124	0	Запрошена текущая версия, без неверной базы и дельты предыдущей версии
+v801/EV-07-worker-cooperative.json	owner	src/engine/simulation.js	block	getChanges	5043:5070	125	0	Запрошена текущая версия, без неверной базы и дельты предыдущей версии
+v801/EV-07-worker-cooperative.json	owner	src/engine/simulation.js	block	getChanges	5072:5103	125	0	Запрошена текущая версия, без неверной базы и дельты предыдущей версии
+v801/EV-07-worker-cooperative.json	owner	src/engine/simulation.js	block	getChanges	5164:5431	128-134	0	Запрошена текущая версия, без неверной базы и дельты предыдущей версии
+v801/EV-07-worker-cooperative.json	owner	src/engine/validation.js	function	isId	830:910	33-35	63	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/validation.js	function	isI32	919:1025	37-39	7	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/validation.js	function	record	1196:1682	46-55	148	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/validation.js	function	fields	1799:2113	61-69	60	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/validation.js	function	array	2122:2518	71-78	70	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/validation.js	function	signalId	2527:2598	80-82	7	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/validation.js	function	checkSignal	2607:2762	84-87	7	—
+v801/EV-07-worker-cooperative.json	owner	src/engine/validation.js	function	checkChannel	2771:3314	89-99	7	—
+v801/EV-07-worker-cooperative.json	guest	src/application/event-worker.js	function	uuid	227:322	6	70	—
+v801/EV-07-worker-cooperative.json	guest	src/application/event-worker.js	function	natural	340:392	7	28	—
+v801/EV-07-worker-cooperative.json	guest	src/application/event-worker.js	function	fields	688:924	13-16	49	—
+v801/EV-07-worker-cooperative.json	guest	src/application/event-worker.js	function	(anonymous)	887:920	15	259	—
+v801/EV-07-worker-cooperative.json	guest	src/application/event-worker.js	function	validTurn	3654:3838	77-80	14	—
+v801/EV-07-worker-cooperative.json	guest	src/application/event-worker.js	function	handle	5675:6662	137-156	14	—
+v801/EV-07-worker-cooperative.json	guest	src/application/event-worker.js	function	(anonymous)	6821:7462	160-176	28	—
+v801/EV-07-worker-cooperative.json	guest	src/application/event-worker.js	function	(anonymous)	7666:7853	182-186	14	—
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-context.js	function	api	363:434	8	56	—
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-context.js	function	snapshot	1028:1688	23-36	14	—
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-context.js	function	invoke	1835:6461	40-189	14	—
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-context.js	function	fail	2533:2639	58-61	0	У станции разрешённые адреса, запись set с числом, явное data и доступные поля, ошибок и pulse нет
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-context.js	function	step	2642:2719	62-64	156	—
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-context.js	block	step	2708:2715	63	0	У станции разрешённые адреса, запись set с числом, явное data и доступные поля, ошибок и pulse нет
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-context.js	function	charge	2722:2848	65-69	14	—
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-context.js	function	random	2851:2988	70-73	0	Тело станции не вызывает этот метод
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-context.js	function	randomInt	2991:3154	74-77	0	Тело станции не вызывает этот метод
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-context.js	function	resolvePeer	3157:3315	78-83	1	—
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-context.js	block	resolvePeer	3278:3285	81	0	У станции разрешённые адреса, запись set с числом, явное data и доступные поля, ошибок и pulse нет
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-context.js	function	(anonymous)	3232:3260	80	1	—
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-context.js	function	send	3318:3824	84-96	1	—
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-context.js	block	send	3398:3405	86	0	У станции разрешённые адреса, запись set с числом, явное data и доступные поля, ошибок и pulse нет
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-context.js	block	send	3496:3503	89	0	У станции разрешённые адреса, запись set с числом, явное data и доступные поля, ошибок и pulse нет
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-context.js	block	send	3581:3587	90	0	У станции разрешённые адреса, запись set с числом, явное data и доступные поля, ошибок и pulse нет
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-context.js	block	send	3778:3820	93-95	0	У станции разрешённые адреса, запись set с числом, явное data и доступные поля, ошибок и pulse нет
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-context.js	function	network	3828:5163	98-143	28	—
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-context.js	block	network	3954:3961	101	0	У станции разрешённые адреса, запись set с числом, явное data и доступные поля, ошибок и pulse нет
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-context.js	function	(anonymous)	3905:3933	100	49	—
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-context.js	function	permit	4013:4112	103-106	42	—
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-context.js	block	permit	4099:4106	105	0	У станции разрешённые адреса, запись set с числом, явное data и доступные поля, ошибок и pulse нет
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-context.js	function	write	4117:4510	107-117	7	—
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-context.js	block	write	4226:4278	109	0	У станции разрешённые адреса, запись set с числом, явное data и доступные поля, ошибок и pulse нет
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-context.js	block	write	4280:4302	109	0	У станции разрешённые адреса, запись set с числом, явное data и доступные поля, ошибок и pulse нет
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-context.js	block	write	4414:4438	112	0	У станции разрешённые адреса, запись set с числом, явное data и доступные поля, ошибок и pulse нет
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-context.js	block	write	4473:4504	114-116	0	У станции разрешённые адреса, запись set с числом, явное data и доступные поля, ошибок и pulse нет
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-context.js	function	get	4534:4720	119-126	35	—
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-context.js	block	get	4661:4665	122	2	—
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-context.js	block	get	4677:4712	123-125	0	У станции разрешённые адреса, запись set с числом, явное data и доступные поля, ошибок и pulse нет
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-context.js	function	read	4728:4820	127-130	0	Тело станции не вызывает этот метод
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-context.js	function	set	4828:4897	131-133	7	—
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-context.js	function	pulse	4905:4998	134-136	0	Тело станции не вызывает этот метод
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-context.js	function	clear	5006:5150	137-141	0	Тело станции не вызывает этот метод
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-context.js	function	getAll	5190:5227	146	14	—
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-context.js	function	getNew	5233:5268	147	14	—
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-context.js	function	getLast	5274:5308	148	14	—
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-context.js	function	get	5393:5423	152	42	—
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-context.js	function	key	5583:5713	159-162	0	Тело станции не вызывает этот метод
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-context.js	function	peer	5719:5859	163-167	1	—
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-context.js	function	public	5865:6147	168-173	0	Тело станции не вызывает этот метод
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-data.js	function	copyData	234:1066	5-23	377	—
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-data.js	function	(anonymous)	618:659	13	33	—
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-data.js	function	sameData	1075:1422	25-32	98	—
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-data.js	function	(anonymous)	1360:1418	31	84	—
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-data.js	function	channel	1431:1654	34-39	45	—
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-data.js	block	channel	1565:1576	37	0	Корректные снимки, сообщения и метки, без повреждения структуры, повторов и конфликтов
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-data.js	function	signalKey	1663:1792	41-44	38	—
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-data.js	function	table	1794:2161	46-56	4	—
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-data.js	block	table	1899:2089	49-54	3	—
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-data.js	block	table	2042:2053	52	0	Корректные снимки, сообщения и метки, без повреждения структуры, повторов и конфликтов
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-data.js	function	mirror	2170:2684	58-71	7	—
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-data.js	block	mirror	2337:2601	62-68	4	—
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-data.js	block	mirror	2485:2496	65	0	Корректные снимки, сообщения и метки, без повреждения структуры, повторов и конфликтов
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-data.js	block	mirror	2629:2663	69	21	—
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-data.js	block	mirror	2652:2663	69	0	Корректные снимки, сообщения и метки, без повреждения структуры, повторов и конфликтов
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-data.js	function	receive	2693:3918	73-100	7	—
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-data.js	block	receive	2841:3644	77-91	1	—
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-data.js	block	receive	3301:3312	84	0	Корректные снимки, сообщения и метки, без повреждения структуры, повторов и конфликтов
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-data.js	block	receive	3459:3470	87	0	Корректные снимки, сообщения и метки, без повреждения структуры, повторов и конфликтов
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-data.js	block	receive	3689:3897	92-98	1	—
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-data.js	function	(anonymous)	3709:3862	93-96	0	Один пакет M, сортировка не вызывает сравнение пары
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-runtime.js	function	success	254:286	6	14	—
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-runtime.js	function	evaluate	3536:5127	89-125	7	—
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-runtime.js	block	evaluate	3653:3675	90	0	Открытый прогон, актуальная база и turn, все вызовы main и commit успешны
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-runtime.js	block	evaluate	3693:3714	91	0	Открытый прогон, актуальная база и turn, все вызовы main и commit успешны
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-runtime.js	block	evaluate	3871:3901	94	0	Открытый прогон, актуальная база и turn, все вызовы main и commit успешны
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-runtime.js	block	evaluate	4141:4191	101-103	0	Открытый прогон, актуальная база и turn, все вызовы main и commit успешны
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-runtime.js	block	evaluate	4534:5056	109-122	14	—
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-runtime.js	block	evaluate	4721:4746	114	7	—
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-runtime.js	block	evaluate	4747:4783	114	7	—
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-runtime.js	block	evaluate	4785:4879	114-117	11	—
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-runtime.js	block	evaluate	4916:4971	118	1	—
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-runtime.js	block	evaluate	4980:5050	119-121	0	Открытый прогон, актуальная база и turn, все вызовы main и commit успешны
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-runtime.js	function	commit	5131:5417	127-133	7	—
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-runtime.js	block	commit	5218:5240	128	0	Открытый прогон, актуальная база и turn, все вызовы main и commit успешны
+v801/EV-07-worker-cooperative.json	guest	src/engine/event-runtime.js	block	commit	5303:5333	129	0	Открытый прогон, актуальная база и turn, все вызовы main и commit успешны
+v801/EV-07-worker-cooperative.json	guest	src/engine/validation.js	function	isId	830:910	33-35	138	—
+v801/EV-07-worker-cooperative.json	guest	src/engine/validation.js	function	isI32	919:1025	37-39	10	—
+v801/EV-07-worker-cooperative.json	guest	src/engine/validation.js	function	record	1196:1682	46-55	163	—
+v801/EV-07-worker-cooperative.json	guest	src/engine/validation.js	function	fields	1799:2113	61-69	56	—
+v801/EV-07-worker-cooperative.json	guest	src/engine/validation.js	function	array	2122:2518	71-78	61	—
+v801/EV-07-worker-cooperative.json	guest	src/engine/validation.js	function	checkSignal	2607:2762	84-87	45	—
+v801/EV-07-worker-cooperative.json	guest	src/engine/validation.js	block	checkSignal	2687:2710	85	0	Известные непустые ID станции и корректные сигналы
+v801/EV-07-worker-cooperative.json	guest	src/engine/validation.js	block	checkSignal	2737:2760	86	0	Известные непустые ID станции и корректные сигналы
