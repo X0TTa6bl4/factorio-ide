@@ -1,0 +1,135 @@
+# 0031/0006 — ручной audit (IMPLEMENTATION, попытка 1, часть 2)
+
+Дата сверки: 2026-12-27
+HEAD: d967e8b3906f4654038f7f634a45387a10c094cf
+Ревизия 0031/0006 (context): 33b908325a89ede4254fd06992ca168b9307a7c4bf003538b8e06e43e30f96c6
+
+Проверки предшественников (координатор, перепроверено по согласованным revision/green):
+0031/0001 ok · 0031/0002 ok · 0031/0003 ok · 0031/0004 ok · 0031/0005 ok
+
+Журналы: suite.log, architecture.log, registry.log, full.log, timing.log, lcov.info, executed.tsv.
+
+Сводка прогонов (факт из хвостов журналов):
+| Прогон | tests | pass | fail | exit |
+|--------|------:|-----:|-----:|-----:|
+| suite | 221 | 221 | 0 | 0 |
+| architecture | 13 | 13 | 0 | 0 |
+| registry (RUN-F4) | 1 (+ child 15/15) | 1 | 0 | 0 |
+| full (+ c8) | 313 | 313 | 0 | 0 |
+| timing (WM-01) | 1 | 1 | 0 | 0 |
+
+Состав suite: команда из 0000-acceptance (22 файла = 5 workers + 17 регрессии 0030).
+Статические имена WP/WL/WC/WS/WE: 58 уникальных test() в suite.log (WP-00…12, WL-00…11, WC-00…09, WS-00…11, WE-00…10).
+executed.tsv: 58 строк suite с этими префиксами, все status=pass; 549 строк всего, fail нет.
+
+Режимы интеграции:
+- suite.log: «Профиль Chromium через createRunnerBrowserContext»; диагностики WC/WS/WL/WE с production PASS, crossOriginIsolated true/false (atomic/cooperative).
+- full.log: «Профиль Chromium через preload», те же интеграционные кейсы с production PASS и обоими режимами; p05.mjs в full не обнаружен.
+
+---
+
+## Пункт 1 audit — C1 (WC-02, WC-05, WC-09, WM-01)
+
+**Факты**
+- suite.log: WC-02 прерывание — afterCancel 0, reads 256 / B 65537 (atomic+cooperative); порции [255],[256],[256,1]; cooperative очередь задач observation 256.
+- WC-05: sent 2, cancelled 99, activeAndWaiting 2, results 65538 (оба режима).
+- WC-09: rejectedFull true, reads 65536, afterCancel 65280, results 65537 — контраст с WC-02 rejectedFull false.
+- timing.log: WM-01 1/1 exit 0; контроль+5 прогревов+3×20×2 режима; rejected=[]; summary median/p95 atomic & cooperative; нет processed:65536 во всём файле; единственный processed:17408 — прогрев index 4 atomic (вне серий 1–3).
+
+**Наблюдения**
+- Структурный бюджет WC-02 и отрицательный контроль WC-09 подтверждены на HEAD в suite с реальными Worker.
+- P05/WC-02 разделены: timing не смешан с test:full; прогрев 17408 не входит в измерительные серии и не противоречит принятому 0003/0300.
+
+**Вердикт: PASS**
+
+---
+
+## Пункт 2 audit — C2 (WP-09, WE-08, WL-05, WS-11)
+
+**Факты**
+- WP-09 suite: Ack первого решения 2, текст ABC, повтор второго ok:3; оба варианта PASS.
+- WE-08 suite: 9 меток commit/restore/discard × ack|reply|guest-reply; reply/guest-reply с fired≈1s (outcome-unknown сценарий); atomic+cooperative production ok.
+- WE-06: все запрещённые поля invalid-input (K16 до гостя); positive отдельно.
+- WL-05: observation 0 повторных apply на S, resources нули, оба режима.
+- WS-11: step empty equivalent — смена Simulation Worker (starts 3); step outcome с C=5 (не 25); empty outcome [1,3,0,true,5,null,3] — старый результат не подставлен.
+
+**Наблюдения**
+- WP-09 (канал 0001) и WE-08/ack согласованы с «один эффект»; потеря reply/guest-reply останавливает прогон (таймер fired).
+- Подстановки ролей — test fixtures (Analysis/Simulation roles), не Product/Analyzer.
+
+**Вердикт: PASS**
+
+---
+
+## Пункт 3 audit — C3 (WS-02–04, WE-04, WE-06; K16)
+
+**Факты**
+- WS-02 E02 обычный прогон (suite.log и full.log, профили base и space-age, atomic+cooperative): outcome `[[10,0,0],[10,20,5],[10,20,25],[{"deviceId":"add","value":25}]]` — совпадает с прямым Engine в тех же журналах (`base E02 direct` и `space-age E02 direct` с тем же массивом); Simulation — `/src/application/simulation-worker.js`.
+- WS-02 E02 подмена (suite.log и full.log, base, atomic+cooperative): перехват reply `read` в `simulation-page.mjs` — первое C=5 (`value(real.result)`), подмена на 25 с тем же адресом меток; outcome Worker `[[10,0,0],[10,20,25],[10,20,25],[{"deviceId":"add","value":25}]]`. `simulation.test.mjs` (sabotage): `altered[1][2]=25`, `assert.deepEqual(actual.outcome, altered)`, затем `assert.throws(() => verify(actual.outcome))` — **не** согласован с expected Engine. Suite: «Отвергнут контрпример» `[[10,0,0],[10,20,25],[10,20,5],[{"deviceId":"add","value":25}]]`, ожидается обычный `[[10,0,0],[10,20,5],[10,20,25],[{"deviceId":"add","value":25}]]`.
+- Прямой путь Definition: `simulation-inputs.mjs` — `definition()` в браузере с `document` бросает «Definition на странице»; схема собирается в Worker Analysis (`simulation-role.mjs` вызывает `definition` до `publish`). На странице: `noGraph()` на message/apply клиента Simulation; `summary` — `!leaked` и нет load/snapshot/index/definition в trace (`данные схемы на странице`, без загрузки signal-catalog в performance).
+- WS-03 SUB (suite.log и full.log, все каталоги/режимы): единственный вклад outcome `[8,[{"deviceId":"mul","value":8}]]` (B=8, mul:8); reverse — `[[10,20,25],[{"deviceId":"add","value":25}]]`.
+- WS-04 loop (suite.log и full.log, base, atomic+cooperative): outcome совпадает с эталоном `simulation.test.mjs` — тик 1: X=1, `parts` G/Z `[]`, Y=-1; тик 2: X=2, G/Z нулевая сумма P=1 и N=-1, H/Y `parts=[]`; тик 3: X=3, G/Z P=2 и N=-2, Y=1; итог `getDeviceState` тика 3 (поле `3` в outcome). Оба нулевых вклада с суммой — на тиках 2 (G/Z ±1) и 3 (G/Z ±2, смена H/Y).
+- WE-04: suite — genuine/missing/stale/unproved/foreign-port/page, production ok, 13 Worker на режим; `event-port-scenarios.mjs` — вариант `page`: `guestJournal=[]`, `pageRequests=1`, `requests=0`; отказы connect (`origin`/`source`/`attempt`) — `guestJournal` без новой доставки; в `event-port.test.mjs` для WE-04 отдельно: цепочка WS-02 E02, `simulation.outcome[1][2]===5` (C на t1 без подмены).
+- WE-06: suite — step/open/fetch/token/project/drive/executionProfile/port → `invalid-input`; atomic sab → `messageerror`, cooperative без sab; production ok (11/10 Worker). Код `event-port-scenarios.mjs`: после отказа посредника `guestJournal` только `["prepare"]` («отказ до гостя»); порт/sab — до гостя не доходит.
+
+**Наблюдения**
+- K08: WS-02 E02 без подмены и WS-03/04 согласованы с Engine (suite/full + direct); подмена WS-02 отлавливается verify; контрпримеры WS-05/06 отвергнуты в suite.
+- K16: отказ посредника и пустой/ограниченный guestJournal на запрещённых операциях, не исполнение Program (граница 0032).
+
+**Вердикт: PASS**
+
+---
+
+## Пункт 4 audit — граф, c8, покрытие, границы владельцев
+
+**Факты**
+- architecture.log: 13/13; CA-01…04, WA-01…03 PASS; WA-02 отказы simulation-worker→local; WA-03 event-port→только workers/index, no-import-cycle workers.
+- registry.log: RUN-F4 1/1; child journal 15/15 (architecture 13 + smoke 2). Перечень EXPECTED_CLEANED_SUITE в коде: 36 путей (16 unit + 4 module + 8 contract + 7 integration + 1 browser).
+- full.log: 313/313 exit 0; lcov.info — 21 SF, из них 18 под `src/`:
+  - `src/application/event-port.js`, `src/application/simulation-worker.js` (0% в Node c8),
+  - `src/catalog/channels.js`, `src/catalog/index.js`, `src/catalog/profile.js`,
+  - `src/engine/arithmetic.js`, `src/engine/circuit.js`, `src/engine/decider.js`, `src/engine/index.js`, `src/engine/networks.js`, `src/engine/random.js`, `src/engine/selector.js`, `src/engine/simulation.js`, `src/engine/validation.js`,
+  - `src/workers/cancellation.js`, `src/workers/index.js`, `src/workers/lifecycle.js`, `src/workers/protocol.js`;
+  плюс `dev/sample/executed.js`, `dev/sample/unexecuted.js`, `dev/smoke/app.js`.
+- Матрица интеграции (suite.log и full.log, зеркально): **165** production — 143× `production PASS` + 22× `production ok`; **4** контрольных WL-00 `fast-mock PASS` (Worker завершены 0 на каждой строке).
+- Сумма «Worker созданы и завершены N» по diagnostic-строкам: **suite.log 480**, **full.log 480** (169 строк в каждом журнале; подсчёт по N в строке).
+- executed.tsv: architecture 13 + registry 1 + full дублирует suite workers 58 pass + остальной discovery.
+- timing.log отдельно от full; WM-01 не в executed.tsv (отдельный замер).
+
+**Наблюдения**
+- c8 подтверждает Node-модули workers/catalog/engine; **не** доказывает покрытие браузерных Worker-скриптов — они подтверждены suite/full (production, atomic/cooperative) и audits загрузки URL.
+- Канал/протокол (WP/WL/WC) и Event-порт (WE) проверены; исполнение Program/бюджет шагов Event — 0032; история Engine — 0033.
+- По матрице 0000-workers.md **не заявлено** и **не проверено** здесь: Project.apply, Analyzer, Editor, UI, Storage, Drive, телефон, внешний Drive.
+
+**Вердикт: PASS** (с зафиксированными ограничениями владельцев и интерпретацией c8)
+
+**Открытые ограничения (не fail audit):**
+- Нулевое c8 на application/*.js ожидаемо; опора на Playwright-интеграции.
+- Низкое c8 lifecycle.js в Node не заменяет браузерные WL-*.
+- Предметные роли Application/Project/0034–0040 — следующие эпики.
+
+---
+
+## Прогрев WM-01 и измерительные серии 1–3
+
+**Прогрев (отдельно от серий 1–3):** единственное `processed:17408` — series «прогрев», index 4, mode atomic; cancelled, result 65537.
+
+**Серии 1–3 (измерительные):** во всём timing.log нет `processed:65536`. В sample timing.log поля `before`, `cancel`, `processed`, `observed`, `free`, `startedB`, `firstB`, `finishedB`, `result`, `status`, `visible` (поля `afterCancel` в timing нет — оно в WC-02 suite.log). У измерительных sample: `before:256`, `cancel` раньше `startedB` (напр. series 1 index 1 atomic: cancel 248.05, startedB 248.28), `status:"cancelled"`, `result:65537`. Контур прерывания согласуется с WC-02 suite (`afterCancel:0`, порции ≤256).
+
+Максимумы `processed` только в series 1|2|3:
+| Режим | max processed | где (series, index) |
+|-------|---------------|---------------------|
+| atomic | **1536** | 3, 15 |
+| cooperative | **1024** | несколько точек (напр. series 1 index 2/3/5/9/12/20; series 2 index 9/16; series 3 index 2/12/19); выше 1024 в cooperative в сериях 1–3 нет |
+
+**Вывод:** прогрев 17408 не смешивать с сериями 1–3; структурный бюджет WC-02 для timing не нарушен.
+
+---
+
+tests 4
+pass 4
+fail 0
+skipped 0
+cancelled 0
+todo 0
+exit 0

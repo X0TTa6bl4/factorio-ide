@@ -1,0 +1,681 @@
+$ ./dev/f-logic --timeout 1800 test:select --file test/contract/workers/protocol.test.mjs --file test/integration/workers/lifecycle.test.mjs --file test/integration/workers/cancellation.test.mjs --file test/integration/workers/simulation.test.mjs --file test/integration/workers/event-port.test.mjs --file test/module/catalog/profile.test.mjs --file test/module/catalog/channels.test.mjs --file test/contract/catalog/search.test.mjs --file test/module/engine/circuit.test.mjs --file test/module/engine/networks.test.mjs --file test/contract/engine/simulation.test.mjs --file test/contract/engine/constant.test.mjs --file test/contract/engine/arithmetic.test.mjs --file test/contract/engine/decider.test.mjs --file test/contract/engine/selector.test.mjs --file test/contract/engine/random-time.test.mjs --file test/unit/signal-catalog/chooser-review.test.mjs --file test/unit/signal-catalog/contract.test.mjs --file test/unit/signal-catalog/errors.test.mjs --file test/unit/signal-catalog/format.test.mjs --file test/unit/signal-catalog/runtime-evidence.test.mjs --file test/unit/signal-catalog/snapshot.test.mjs
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.00kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for mcr.microsoft.com/playwright:v1.56.1-noble@sha256:f1e7e01021efd65dd1a2c56064be399f3e4de00fd021ac561325f2bfbb2b837a
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 63B done
+#3 DONE 0.0s
+
+#4 [1/7] FROM mcr.microsoft.com/playwright:v1.56.1-noble@sha256:f1e7e01021efd65dd1a2c56064be399f3e4de00fd021ac561325f2bfbb2b837a
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 105B done
+#5 DONE 0.0s
+
+#6 [2/7] WORKDIR /opt/f-logic-dev
+#6 CACHED
+
+#7 [4/7] RUN npm ci --ignore-scripts --engine-strict     && npm cache clean --force     && chmod -R a+rX /opt/f-logic-dev
+#7 CACHED
+
+#8 [6/7] RUN chmod 755 /opt/f-logic-dev/entrypoint.sh     && mkdir -p /workspace     && chmod 755 /workspace
+#8 CACHED
+
+#9 [5/7] COPY entrypoint.sh /opt/f-logic-dev/entrypoint.sh
+#9 CACHED
+
+#10 [3/7] COPY package.json package-lock.json ./
+#10 CACHED
+
+#11 [7/7] WORKDIR /workspace
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers done
+#12 writing image sha256:ea6ec29e1d36bc172ab5a8a8943a27bad3ccd93a1ea6e1cf1d5ae24eab34bd0c done
+#12 naming to docker.io/library/f-logic-dev:1.56.1 done
+#12 DONE 0.0s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/se7m13m25dknz8myie8x7i6sk
+f-logic: лимит запуска 1800 с, затем до 10 с на остановку
+✔ CS-00 (42.188083ms)
+✔ CS-01 (188.854083ms)
+✔ CS-02 (54.989167ms)
+✔ CS-03 (283.843709ms)
+✔ CS-04 (57.620208ms)
+✔ CS-05 (91.887667ms)
+✔ CS-06 (46.302ms)
+✔ CS-07 (257.588667ms)
+✔ CS-08 (151.731875ms)
+✔ CS-09 (48.42225ms)
+✔ CS-10 (55.390834ms)
+✔ KA-00 (47.18025ms)
+✔ KA-01 (37.821ms)
+✔ KA-02 (45.332291ms)
+✔ KA-03 (34.713042ms)
+✔ KA-04 (37.385458ms)
+✔ KA-05 (33.108417ms)
+✔ KA-06 (36.001458ms)
+✔ KA-07 (39.708542ms)
+✔ KA-08 (36.794583ms)
+✔ KA-09 (28.267209ms)
+✔ KC-00 (45.496875ms)
+✔ KC-01 (37.888625ms)
+✔ KC-02 (33.847875ms)
+✔ KC-03 (41.60375ms)
+✔ KC-04 (32.518166ms)
+✔ KC-05 (41.777333ms)
+✔ KC-06 (28.763542ms)
+✔ KC-07 (29.850791ms)
+✔ KC-08 (29.916542ms)
+✔ DC-00 (42.432458ms)
+✔ DC-01 (59.47175ms)
+✔ DC-02 (38.796042ms)
+✔ DC-03 (30.967292ms)
+✔ DC-04 (34.6365ms)
+✔ DC-05 (35.19125ms)
+✔ DC-06 (35.966917ms)
+✔ DC-07 (29.922542ms)
+✔ DC-08 (44.72ms)
+✔ KT-00 (44.089875ms)
+✔ KT-01 (38.784792ms)
+✔ KT-02 (37.349125ms)
+✔ KT-03 (34.322667ms)
+✔ KT-04 (34.264709ms)
+✔ KT-05 (36.398125ms)
+✔ KT-06 (31.002833ms)
+✔ KT-07 (33.4305ms)
+✔ KT-08 (34.035125ms)
+✔ KS-00 (45.615208ms)
+✔ KS-01 (45.629417ms)
+✔ KS-02 (36.970458ms)
+✔ KS-03 (33.590791ms)
+✔ KS-04 (95.4815ms)
+✔ KS-05 (41.088042ms)
+✔ KS-06 (70.12875ms)
+✔ KS-07 (82.386459ms)
+✔ KS-08 (54.655125ms)
+✔ KS-09 (96.469417ms)
+✔ KS-10 (76.008083ms)
+✔ ET-00 (45.680458ms)
+✔ ET-01 (95.183291ms)
+✔ ET-02 (37.271083ms)
+✔ ET-03 (43.293709ms)
+✔ ET-04 (29.835542ms)
+✔ ET-05 (30.506875ms)
+✔ ET-06 (37.810667ms)
+✔ ET-07 (30.650166ms)
+✔ ET-08 (30.8115ms)
+✔ ET-09 (39.677791ms)
+✔ ET-10 (27.148333ms)
+✔ ET-11 (28.309625ms)
+✔ ET-12 (27.370959ms)
+✔ WP-00 (22.599333ms)
+ℹ WP-00 PASS исходный пакет
+ℹ WP-00 PASS без epoch
+ℹ WP-00 PASS без последнего байта
+✔ WP-01 (9.833916ms)
+ℹ Контрпример выявлен — ровно один вызов на порту
+ℹ WP-01 PASS open
+ℹ WP-01 PASS create
+ℹ WP-01 PASS decode
+✔ WP-02 (3.358667ms)
+ℹ Контрпример выявлен — несовместимая версия не выдаёт Scope
+ℹ WP-02 PASS protocol=2
+ℹ WP-02 PASS op=step
+ℹ WP-02 PASS лишний Scope
+ℹ WP-02 PASS без requestId
+ℹ WP-02 PASS версия ответа
+✔ WP-03 (5.231042ms)
+ℹ Контрпример выявлен — ранний Ack при незавершённом apply
+ℹ WP-03 PASS удержание apply
+ℹ WP-03 PASS ложный успех без записи
+✔ WP-04 (28.276917ms)
+ℹ Контрпример выявлен — неверная структура запроса
+ℹ WP-04 PASS без projectId
+ℹ WP-04 PASS без sessionId
+ℹ WP-04 PASS без protocol
+ℹ WP-04 PASS без epoch
+ℹ WP-04 PASS без requestId
+ℹ WP-04 PASS без seq
+ℹ WP-04 PASS без lane
+ℹ WP-04 PASS без generation
+ℹ WP-04 PASS без op
+ℹ WP-04 PASS UUID projectId
+ℹ WP-04 PASS UUID sessionId
+ℹ WP-04 PASS UUID epoch
+ℹ WP-04 PASS UUID requestId
+ℹ WP-04 PASS пустой lane
+ℹ WP-04 PASS пустой op
+ℹ WP-04 PASS protocol=0
+ℹ WP-04 PASS protocol=2
+ℹ WP-04 PASS без payload
+ℹ WP-04 PASS без payload.text
+ℹ WP-04 PASS лишнее поле
+ℹ WP-04 PASS лишнее поле payload
+ℹ WP-04 PASS неверный kind
+ℹ WP-04 PASS без operationId
+ℹ WP-04 PASS UUID operationId
+✔ WP-05 (11.973166ms)
+ℹ Контрпример выявлен — чужой контекст не меняет владельца
+ℹ WP-05 PASS seq=0
+ℹ WP-05 PASS seq=1.5
+ℹ WP-05 PASS seq="1"
+ℹ WP-05 PASS seq=9007199254740992
+ℹ WP-05 PASS generation=-1
+ℹ WP-05 PASS generation=1.5
+ℹ WP-05 PASS generation="1"
+ℹ WP-05 PASS generation=9007199254740992
+ℹ WP-05 PASS чужой projectId
+ℹ WP-05 PASS чужой sessionId
+ℹ WP-05 PASS чужой epoch
+ℹ WP-05 PASS seq=MAX_SAFE_INTEGER
+ℹ WP-05 PASS generation=MAX_SAFE_INTEGER
+✔ WP-06 (3.206625ms)
+ℹ Контрпример выявлен — пропущен seq=3 перед записью
+ℹ WP-06 PASS полосы, разрыв и новый канал
+✔ WP-07 (6.4495ms)
+ℹ Контрпример выявлен — дубль не применяет вторую длину
+ℹ WP-07 PASS дубль во время работы и до Ack
+ℹ WP-07 PASS подмена B на C во время работы, потеря Reply
+ℹ WP-07 PASS неверная форма во время работы, потеря Reply
+✔ WP-08 (6.212208ms)
+ℹ Контрпример выявлен — старый номер после Ack
+ℹ WP-08 PASS подмена входа с другим q и повтор Ack
+ℹ WP-08 PASS подмена входа с тем же q после успеха
+ℹ WP-08 PASS неверная форма с тем же q после успеха
+✔ WP-09 (3.276167ms)
+ℹ Контрпример выявлен — потеря Ack не повторяет commit
+ℹ WP-09 PASS потеря Ack и повтор Reply
+ℹ WP-09 после busy — Ack первого решения 2, повтор второго {"ok":true,"value":3}, текст ABC
+ℹ WP-09 PASS второе изменение получает busy до повтора первого Reply
+✔ WP-10 (25.355834ms)
+ℹ Контрпример выявлен — ложный ответ не завершает ожидание
+ℹ WP-10 PASS reply.projectId
+ℹ WP-10 PASS ack.projectId
+ℹ WP-10 PASS cancel.projectId
+ℹ WP-10 PASS reply.sessionId
+ℹ WP-10 PASS ack.sessionId
+ℹ WP-10 PASS cancel.sessionId
+ℹ WP-10 PASS reply.epoch
+ℹ WP-10 PASS ack.epoch
+ℹ WP-10 PASS cancel.epoch
+ℹ WP-10 PASS reply.requestId
+ℹ WP-10 PASS ack.requestId
+ℹ WP-10 PASS cancel.requestId
+ℹ WP-10 PASS reply.protocol
+ℹ WP-10 PASS ack.protocol
+ℹ WP-10 PASS cancel.protocol
+ℹ WP-10 PASS reply.seq
+ℹ WP-10 PASS ack.seq
+ℹ WP-10 PASS cancel.seq
+ℹ WP-10 PASS reply.lane
+ℹ WP-10 PASS ack.lane
+ℹ WP-10 PASS cancel.lane
+ℹ WP-10 PASS reply.generation
+ℹ WP-10 PASS ack.generation
+ℹ WP-10 PASS cancel.generation
+ℹ WP-10 PASS reply.op
+ℹ WP-10 PASS ack.op
+ℹ WP-10 PASS cancel.op
+ℹ WP-10 PASS reply.operationId
+ℹ WP-10 PASS ack.operationId
+ℹ WP-10 PASS cancel.operationId
+✔ WP-11 (4.491292ms)
+ℹ Контрпример выявлен — буфер отсоединён у отправителя
+ℹ WP-11 PASS transfer
+ℹ WP-11 PASS MessagePort
+ℹ WP-11 PASS управляющий SharedArrayBuffer
+ℹ WP-11 PASS функция
+✔ WP-12 (3.892541ms)
+ℹ Контрпример выявлен — полный Fault с path и retryable
+ℹ WP-12 PASS лишнее value
+ℹ WP-12 PASS retryable строкой
+ℹ WP-12 PASS чужой вложенный Scope
+ℹ WP-12 PASS stack
+ℹ WP-12 PASS вложенный projectId
+ℹ WP-12 PASS вложенный sessionId
+✔ WC-00 (883.567ms)
+ℹ WM-01 различены неверный B, потеря старта, преждевременный и поздний сигналы, полный A
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WC-00 atomic счётчик и сигнал production PASS, Worker созданы и завершены 1, crossOriginIsolated=true, {"starts":1,"outcomes":[{"reads":65536,"sum":65536,"isolated":true,"shared":true,"nativeMax":0.4099999999998545},{"reads":65536,"sum":65537,"isolated":true,"shared":true,"nativeMax":0.4099999999998545},{"reads":65536,"sum":65538,"isolated":true,"shared":true,"nativeMax":0.4099999999998545},{"reads":65535,"sum":65536,"isolated":true,"shared":true,"nativeMax":0.4099999999998545}],"first":256,"observed":256,"stopped":256}
+ℹ WC-00 cooperative счётчик и сигнал production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"starts":1,"outcomes":[{"reads":65536,"sum":65536,"isolated":false,"shared":false,"nativeMax":0},{"reads":65536,"sum":65537,"isolated":false,"shared":false,"nativeMax":0},{"reads":65536,"sum":65538,"isolated":false,"shared":false,"nativeMax":0},{"reads":65535,"sum":65536,"isolated":false,"shared":false,"nativeMax":0}],"first":256,"observed":256,"stopped":256}
+✔ WC-01 (340.972209ms)
+ℹ Отвергнут контрпример [3,3,0,[65537,65538]], ожидается [2,2,1,[65538]]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WC-01 atomic вытеснение B production PASS, Worker созданы и завершены 1, crossOriginIsolated=true, {"starts":1,"observation":{"issued":3,"completed":3,"before":1,"sent":2,"entries":2,"cancelled":1,"activeAndWaiting":2,"only":["535fcb4f-5f5a-42d6-9124-a8ddc7e26e22","05656432-83e1-4ccd-918a-8a742418a725"],"sum":65538},"calibrated":true,"sent":2,"entries":2,"reads":[256,65536],"nativeMax":0.03499999999985448,"results":[65538]}
+ℹ WC-01 cooperative вытеснение B production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"starts":1,"observation":{"issued":3,"completed":3,"before":1,"sent":2,"entries":2,"cancelled":1,"activeAndWaiting":2,"only":["5cb69ecd-7f52-46d0-820d-85996db12154","d30baa94-c7f6-4107-abad-f449a0cc205e"],"sum":65538},"calibrated":true,"sent":2,"entries":2,"reads":[256,65536],"nativeMax":0.1000000000003638,"results":[65538]}
+✔ WC-02 (992.773709ms)
+ℹ Отвергнут контрпример false, ожидается true
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WC-02 atomic прерывание production PASS, Worker созданы и завершены 1, crossOriginIsolated=true, {"starts":1,"observation":{"reads":256,"barrier":256,"beforeCancel":null,"afterCancel":0,"rejectedFull":false},"calibrated":true,"sent":2,"entries":2,"reads":[256,65536],"nativeMax":0.024999999999636202,"results":[65537]}
+ℹ WC-02 atomic контролируемые часы production PASS, Worker созданы и завершены 1, crossOriginIsolated=true, {"starts":1,"observation":[[255],[256],[256,1],[2,1],[2,1]],"calibrated":true,"sent":5,"entries":5,"reads":[255,256,257,3,3],"nativeMax":0.04500000000007276,"results":[255,256,257,3,3]}
+ℹ WC-02 atomic реальные часы production PASS, Worker созданы и завершены 1, crossOriginIsolated=true, {"starts":1,"observation":[[255],[256],[256,1]],"calibrated":true,"sent":3,"entries":3,"reads":[255,256,257],"nativeMax":0.04500000000007276,"results":[255,256,257]}
+ℹ WC-02 cooperative прерывание production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"starts":1,"observation":{"reads":256,"barrier":256,"beforeCancel":256,"afterCancel":0,"rejectedFull":false},"calibrated":true,"sent":2,"entries":2,"reads":[256,65536],"nativeMax":0,"results":[65537]}
+ℹ WC-02 cooperative контролируемые часы production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"starts":1,"observation":[[255],[256],[256,1],[2,1],[2,1]],"calibrated":true,"sent":5,"entries":5,"reads":[255,256,257,3,3],"nativeMax":0.1000000000003638,"results":[255,256,257,3,3]}
+ℹ WC-02 cooperative реальные часы production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"starts":1,"observation":[[255],[256],[256,1]],"calibrated":true,"sent":3,"entries":3,"reads":[255,256,257],"nativeMax":0.09999999999854481,"results":[255,256,257]}
+ℹ WC-02 cooperative очередь задач production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"starts":1,"observation":256,"calibrated":true,"sent":1,"entries":1,"reads":[65536],"nativeMax":0.1000000000003638,"results":[65536]}
+✔ WC-03 (373.749167ms)
+ℹ Отвергнут контрпример [65536,1,[65537]], ожидается [7,0,[65537]]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WC-03 atomic перед кешем production PASS, Worker созданы и завершены 1, crossOriginIsolated=true, {"starts":1,"observation":{"cache":7,"writesA":0,"successesA":0,"sum":65537},"calibrated":true,"sent":3,"entries":2,"reads":[65536,65536],"nativeMax":0.024999999999636202,"results":[65537]}
+ℹ WC-03 cooperative перед кешем production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"starts":1,"observation":{"cache":7,"writesA":0,"successesA":0,"sum":65537},"calibrated":true,"sent":3,"entries":2,"reads":[65536,65536],"nativeMax":0,"results":[65537]}
+✔ WC-04 (650.698375ms)
+ℹ Отвергнут контрпример false, ожидается true
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WC-04 atomic поздний A production PASS, Worker созданы и завершены 1, crossOriginIsolated=true, {"starts":1,"observation":[65537],"calibrated":true,"sent":2,"entries":2,"reads":[65536,65536],"nativeMax":0.02500000000145519,"results":[65537]}
+ℹ WC-04 atomic введён C production PASS, Worker созданы и завершены 1, crossOriginIsolated=true, {"starts":1,"observation":[65538],"calibrated":true,"sent":3,"entries":3,"reads":[65536,65536,65536],"nativeMax":0.02500000000145519,"results":[65538]}
+ℹ WC-04 cooperative поздний A production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"starts":1,"observation":[65537],"calibrated":true,"sent":2,"entries":2,"reads":[65536,65536],"nativeMax":0.2000000000007276,"results":[65537]}
+ℹ WC-04 cooperative введён C production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"starts":1,"observation":[65538],"calibrated":true,"sent":3,"entries":3,"reads":[65536,65536,65536],"nativeMax":0.09999999999854481,"results":[65538]}
+✔ WC-05 (325.904208ms)
+ℹ Отвергнут контрпример [101,101,101,0], ожидается [2,2,2,99]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WC-05 atomic сто замен production PASS, Worker созданы и завершены 1, crossOriginIsolated=true, {"starts":1,"observation":{"issued":101,"completed":101,"before":1,"sent":2,"entries":2,"cancelled":99,"activeAndWaiting":2,"only":["806304c9-306b-475a-9d5e-a4e2840b508d","b209f1c8-c937-453b-a136-662cb89344d7"],"sum":65538},"calibrated":true,"sent":2,"entries":2,"reads":[256,65536],"nativeMax":0.030000000000654836,"results":[65538]}
+ℹ WC-05 cooperative сто замен production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"starts":1,"observation":{"issued":101,"completed":101,"before":1,"sent":2,"entries":2,"cancelled":99,"activeAndWaiting":2,"only":["43bd4a68-fdd1-40ec-9ea6-bb8d3fee531e","822df610-c442-412d-884a-dfdc63587f7e"],"sum":65538},"calibrated":true,"sent":2,"entries":2,"reads":[256,65536],"nativeMax":0.1000000000003638,"results":[65538]}
+✔ WC-06 (839.996751ms)
+ℹ Отвергнут контрпример false, ожидается true
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WC-06 atomic два документа production PASS, Worker созданы и завершены 1, crossOriginIsolated=true, {"starts":1,"observation":[65536,65537],"calibrated":true,"sent":3,"entries":3,"reads":[256,65536,65536],"nativeMax":0.030000000000654836,"results":[65536,65537]}
+ℹ WC-06 atomic посторонняя полоса production PASS, Worker созданы и завершены 1, crossOriginIsolated=true, {"starts":1,"observation":"invalid-input","calibrated":true,"sent":0,"entries":0,"reads":[],"nativeMax":0.024999999999636202,"results":[]}
+ℹ WC-06 atomic двойное имя production PASS, Worker созданы и завершены 1, crossOriginIsolated=true, {"starts":1,"observation":"invalid-input","calibrated":true,"sent":0,"entries":0,"reads":[],"nativeMax":0.03499999999985448,"results":[]}
+ℹ WC-06 cooperative два документа production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"starts":1,"observation":[65536,65537],"calibrated":true,"sent":3,"entries":3,"reads":[256,65536,65536],"nativeMax":0.09999999999854481,"results":[65536,65537]}
+ℹ WC-06 cooperative посторонняя полоса production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"starts":1,"observation":"invalid-input","calibrated":true,"sent":0,"entries":0,"reads":[],"nativeMax":0.1000000000003638,"results":[]}
+ℹ WC-06 cooperative двойное имя production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"starts":1,"observation":"invalid-input","calibrated":true,"sent":0,"entries":0,"reads":[],"nativeMax":0,"results":[]}
+✔ WC-07 (350.398625ms)
+ℹ Отвергнут контрпример ["ABD",[65537]], ожидается ["ABCD",[65537]]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WC-07 atomic три изменения production PASS, Worker созданы и завершены 1, crossOriginIsolated=true, {"starts":1,"observation":"ABCD","calibrated":true,"sent":5,"entries":2,"reads":[256,65536],"nativeMax":0.030000000000654836,"results":[65537]}
+ℹ WC-07 cooperative три изменения production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"starts":1,"observation":"ABCD","calibrated":true,"sent":5,"entries":2,"reads":[256,65536],"nativeMax":0,"results":[65537]}
+✔ WC-08 (676.482875ms)
+ℹ Отвергнут контрпример [1,65537], ожидается [0,65537]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WC-08 atomic перед передачей production PASS, Worker созданы и завершены 1, crossOriginIsolated=true, {"starts":1,"observation":{"cache":65536,"writesA":1,"successesA":0,"sum":65537},"calibrated":true,"sent":3,"entries":2,"reads":[65536,65536],"nativeMax":0.024999999999636202,"results":[65537]}
+ℹ WC-08 atomic закрытие production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"appliedS":0,"sum":65537}
+ℹ WC-08 cooperative перед передачей production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"starts":1,"observation":{"cache":65536,"writesA":1,"successesA":0,"sum":65537},"calibrated":true,"sent":3,"entries":2,"reads":[65536,65536],"nativeMax":0,"results":[65537]}
+ℹ WC-08 cooperative закрытие production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"appliedS":0,"sum":65537}
+✔ WC-09 (365.145083ms)
+ℹ Отвергнут контрпример [false,[65536,65536],[65537]], ожидается [true,[65536,65536],[65537]]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WC-09 atomic намеренное дочитывание production PASS, Worker созданы и завершены 1, crossOriginIsolated=true, {"starts":1,"observation":{"reads":65536,"barrier":256,"beforeCancel":null,"afterCancel":65280,"rejectedFull":true},"calibrated":true,"sent":2,"entries":2,"reads":[65536,65536],"nativeMax":0.030000000000654836,"results":[65537]}
+ℹ WC-09 cooperative намеренное дочитывание production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"starts":1,"observation":{"reads":65536,"barrier":256,"beforeCancel":256,"afterCancel":65280,"rejectedFull":true},"calibrated":true,"sent":2,"entries":2,"reads":[65536,65536],"nativeMax":0,"results":[65537]}
+✔ WE-00 (839.765709ms)
+ℹ WE-00 atomic production ok, Worker созданы и завершены 7
+ℹ WE-00 cooperative production ok, Worker созданы и завершены 7
+✔ WE-01 (459.715042ms)
+ℹ WE-01 atomic [{"label":"origin","detail":{"frame":"http://127.0.0.2:36109/test/fixtures/workers/event-port-mediator.html?attempt=695617dd-9408-4600-9182-0c5febce7984","worker":"http://127.0.0.2:36109/test/fixtures/workers/event-port-inert-worker.mjs","frameIsolated":false,"guestIsolated":false}}]
+ℹ WE-01 atomic production ok, Worker созданы и завершены 2
+ℹ WE-01 cooperative [{"label":"origin","detail":{"frame":"http://127.0.0.2:39337/test/fixtures/workers/event-port-mediator.html?attempt=28192623-eebe-4b6e-bbc7-64852df73ad6","worker":"http://127.0.0.2:39337/test/fixtures/workers/event-port-inert-worker.mjs","frameIsolated":false,"guestIsolated":false}}]
+ℹ WE-01 cooperative production ok, Worker созданы и завершены 2
+✔ WE-02 (421.065209ms)
+ℹ WE-02 atomic [{"label":"commit","detail":["prepare","evaluate","commit","close"]},{"label":"phantom"}]
+ℹ WE-02 atomic production ok, Worker созданы и завершены 3
+ℹ WE-02 cooperative [{"label":"commit","detail":["prepare","evaluate","commit","close"]},{"label":"phantom"}]
+ℹ WE-02 cooperative production ok, Worker созданы и завершены 3
+✔ WE-03 (405.991625ms)
+ℹ WE-03 atomic [{"label":"discard","detail":["prepare","evaluate","discard","restore","close"]},{"label":"init","detail":["restore"]}]
+ℹ WE-03 atomic production ok, Worker созданы и завершены 3
+ℹ WE-03 cooperative [{"label":"discard","detail":["prepare","evaluate","discard","restore","close"]},{"label":"init","detail":["restore"]}]
+ℹ WE-03 cooperative production ok, Worker созданы и завершены 3
+✔ WE-04 (1544.122501ms)
+ℹ WE-04 atomic [{"label":"genuine","detail":{"projectId":"8c515967-353c-468e-9124-3853c92d9444","sessionId":"1ab5dede-2858-4120-b63c-563e6523393c","epoch":"ad3bf282-c2eb-462a-83e1-9de97e9e2627","attempt":"6ca2ce12-fd13-4b7a-aba9-20347ec0b6bf"}},{"label":"missing"},{"label":"stale"},{"label":"unproved"},{"label":"foreign-port"},{"label":"page"}]
+ℹ WE-04 atomic production ok, Worker созданы и завершены 13
+ℹ WE-04 cooperative [{"label":"genuine","detail":{"projectId":"e9e9d561-64c8-4ea7-b075-806e410894b9","sessionId":"34d9679f-02c9-440d-9e98-ecd0ea673bda","epoch":"f384e579-1ed3-4a9c-a546-8cf0c8305dc3","attempt":"4fdd9768-aa4d-4b13-be60-cbfd0cbb2c36"}},{"label":"missing"},{"label":"stale"},{"label":"unproved"},{"label":"foreign-port"},{"label":"page"}]
+ℹ WE-04 cooperative production ok, Worker созданы и завершены 13
+✔ WE-05 (1759.1935ms)
+ℹ WE-05 atomic [{"label":"constructorBudget/undefined"},{"label":"constructorBudget/0"},{"label":"constructorBudget/-1"},{"label":"constructorBudget/0.5"},{"label":"constructorBudget/x"},{"label":"constructorBudget/9007199254740992"},{"label":"constructorBudget/1"},{"label":"constructorBudget/9007199254740991"},{"label":"stepBudget/undefined"},{"label":"stepBudget/0"},{"label":"stepBudget/-1"},{"label":"stepBudget/0.5"},{"label":"stepBudget/x"},{"label":"stepBudget/9007199254740992"},{"label":"stepBudget/1"},{"label":"stepBudget/9007199254740991"},{"label":"timeoutMs/undefined"},{"label":"timeoutMs/0"},{"label":"timeoutMs/-1"},{"label":"timeoutMs/0.5"},{"label":"timeoutMs/x"},{"label":"timeoutMs/9007199254740992"},{"label":"timeoutMs/1"},{"label":"timeoutMs/9007199254740991"}]
+ℹ WE-05 atomic production ok, Worker созданы и завершены 25
+ℹ WE-05 cooperative [{"label":"constructorBudget/undefined"},{"label":"constructorBudget/0"},{"label":"constructorBudget/-1"},{"label":"constructorBudget/0.5"},{"label":"constructorBudget/x"},{"label":"constructorBudget/9007199254740992"},{"label":"constructorBudget/1"},{"label":"constructorBudget/9007199254740991"},{"label":"stepBudget/undefined"},{"label":"stepBudget/0"},{"label":"stepBudget/-1"},{"label":"stepBudget/0.5"},{"label":"stepBudget/x"},{"label":"stepBudget/9007199254740992"},{"label":"stepBudget/1"},{"label":"stepBudget/9007199254740991"},{"label":"timeoutMs/undefined"},{"label":"timeoutMs/0"},{"label":"timeoutMs/-1"},{"label":"timeoutMs/0.5"},{"label":"timeoutMs/x"},{"label":"timeoutMs/9007199254740992"},{"label":"timeoutMs/1"},{"label":"timeoutMs/9007199254740991"}]
+ℹ WE-05 cooperative production ok, Worker созданы и завершены 25
+✔ WE-06 (1172.596542ms)
+ℹ WE-06 atomic [{"label":"step","detail":"invalid-input"},{"label":"open","detail":"invalid-input"},{"label":"fetch","detail":"invalid-input"},{"label":"token","detail":"invalid-input"},{"label":"project","detail":"invalid-input"},{"label":"drive","detail":"invalid-input"},{"label":"executionProfile","detail":"invalid-input"},{"label":"port","detail":"invalid-input"},{"label":"sab","detail":"messageerror"},{"label":"positive"}]
+ℹ WE-06 atomic production ok, Worker созданы и завершены 11
+ℹ WE-06 cooperative [{"label":"step","detail":"invalid-input"},{"label":"open","detail":"invalid-input"},{"label":"fetch","detail":"invalid-input"},{"label":"token","detail":"invalid-input"},{"label":"project","detail":"invalid-input"},{"label":"drive","detail":"invalid-input"},{"label":"executionProfile","detail":"invalid-input"},{"label":"port","detail":"invalid-input"},{"label":"positive"}]
+ℹ WE-06 cooperative production ok, Worker созданы и завершены 10
+✔ WE-07 (1033.699167ms)
+ℹ WE-07 atomic [{"label":"commit/runId"},{"label":"commit/commandId"},{"label":"commit/stepId"},{"label":"commit/tick"},{"label":"reply/runId"},{"label":"reply/commandId"},{"label":"reply/stepId"},{"label":"reply/tick"},{"label":"reply/epoch"},{"label":"reply/sessionId"}]
+ℹ WE-07 atomic production ok, Worker созданы и завершены 11
+ℹ WE-07 cooperative [{"label":"commit/runId"},{"label":"commit/commandId"},{"label":"commit/stepId"},{"label":"commit/tick"},{"label":"reply/runId"},{"label":"reply/commandId"},{"label":"reply/stepId"},{"label":"reply/tick"},{"label":"reply/epoch"},{"label":"reply/sessionId"}]
+ℹ WE-07 cooperative production ok, Worker созданы и завершены 11
+✔ WE-08 (13406.10388ms)
+ℹ WE-08 atomic [{"label":"commit/ack","detail":{"delay":1000,"armed":60.91500000000087,"cleared":61.20000000000073}},{"label":"commit/reply","detail":{"delay":1000,"armed":99.05000000000291,"fired":1101.5550000000003}},{"label":"commit/guest-reply","detail":{"delay":1000,"armed":1178.2100000000028,"fired":2180.355000000003}},{"label":"restore/ack","detail":{"delay":1000,"armed":2238.16,"cleared":2238.380000000001}},{"label":"restore/reply","detail":{"delay":1000,"armed":2311.41,"fired":3315.255000000001}},{"label":"restore/guest-reply","detail":{"delay":1000,"armed":3435.9850000000006,"fired":4438.43}},{"label":"discard/ack","detail":{"delay":1000,"armed":4503.91,"cleared":4504.1500000000015}},{"label":"discard/reply","detail":{"delay":1000,"armed":4546.795000000002,"fired":5548.395}},{"label":"discard/guest-reply","detail":{"delay":1000,"armed":5615.965,"fired":6619.975000000002}}]
+ℹ WE-08 atomic production ok, Worker созданы и завершены 10
+ℹ WE-08 cooperative [{"label":"commit/ack","detail":{"delay":1000,"armed":56,"cleared":56.29999999999927}},{"label":"commit/reply","detail":{"delay":1000,"armed":98.89999999999782,"fired":1100.3999999999978}},{"label":"commit/guest-reply","detail":{"delay":1000,"armed":1167.2999999999993,"fired":2170.699999999997}},{"label":"restore/ack","detail":{"delay":1000,"armed":2221.899999999998,"cleared":2222.199999999997}},{"label":"restore/reply","detail":{"delay":1000,"armed":2271.5,"fired":3271.899999999998}},{"label":"restore/guest-reply","detail":{"delay":1000,"armed":3317.199999999997,"fired":4321.5999999999985}},{"label":"discard/ack","detail":{"delay":1000,"armed":4395.199999999997,"cleared":4395.5}},{"label":"discard/reply","detail":{"delay":1000,"armed":4444.799999999999,"fired":5447.5999999999985}},{"label":"discard/guest-reply","detail":{"delay":1000,"armed":5515.199999999997,"fired":6517.199999999997}}]
+ℹ WE-08 cooperative production ok, Worker созданы и завершены 10
+✔ WE-09 (2502.030917ms)
+ℹ WE-09 atomic [{"label":"timeout","detail":{"record":{"delay":1000,"armed":56.169999999998254,"fired":1060.5049999999974},"finished":1067.5049999999974,"errors":[],"guestTerminated":true}},{"label":"worker-lost","detail":{"record":{"delay":1000,"armed":1106,"cleared":1108.9549999999945},"finished":1111.4049999999988,"errors":["Uncaught Error: WE: потеря инертного Worker"],"guestTerminated":true}}]
+ℹ WE-09 atomic production ok, Worker созданы и завершены 3
+ℹ WE-09 cooperative [{"label":"timeout","detail":{"record":{"delay":1000,"armed":60.099999999998545,"fired":1062},"finished":1070.5999999999985,"errors":[],"guestTerminated":true}},{"label":"worker-lost","detail":{"record":{"delay":1000,"armed":1117.4000000000015,"cleared":1120.9000000000015},"finished":1123.5999999999985,"errors":["Uncaught Error: WE: потеря инертного Worker"],"guestTerminated":true}}]
+ℹ WE-09 cooperative production ok, Worker созданы и завершены 3
+✔ WE-10 (889.878292ms)
+ℹ WE-10 atomic [{"label":"loss","detail":{"runId":"852480e6-59b0-4f65-87c0-c52e8366898c","stale":{"projectId":"adc1e83a-b71e-444f-bd45-2a6cd79d92ec","sessionId":"e7635cc4-e09a-4b70-be1f-8cf945ea25de","protocol":1,"epoch":"3416c3d6-c389-4f1b-8b5a-7e34e6ff7566","requestId":"2db49e2d-0481-42b0-ad50-4545d7025cec","seq":1,"lane":"event","generation":0,"op":"prepare","kind":"reply","result":{"ok":true,"value":[]}}}},{"label":"loss/reset"},{"label":"close","detail":{"runId":"75c24d62-f234-42ed-ad5f-20c34509d40b","stale":{"projectId":"275f3d86-74f6-4499-a92c-2834ca61e4f6","sessionId":"cd125fca-91ed-4975-afa3-38f19a020126","protocol":1,"epoch":"1dcbba23-1370-4140-8698-5166950683d1","requestId":"63800b57-0a9f-4074-9217-2cf15169a6fe","seq":1,"lane":"event","generation":0,"op":"prepare","kind":"reply","result":{"ok":true,"value":[]}}}},{"label":"close/reset"},{"label":"session","detail":{"runId":"bb9786a5-5562-42f3-8df7-71926b4bde11","stale":{"projectId":"fa043170-d8d8-4141-b7fd-26e9bcd13349","sessionId":"b1abbfcd-1b6b-4578-84e6-5f3206b944f3","protocol":1,"epoch":"afcf489b-a3a9-42de-b986-083a470d010e","requestId":"06d6aced-82e8-4e43-aabe-9e63957cd2fe","seq":1,"lane":"event","generation":0,"op":"prepare","kind":"reply","result":{"ok":true,"value":[]}}}},{"label":"session/reset"}]
+ℹ WE-10 atomic production ok, Worker созданы и завершены 7
+ℹ WE-10 cooperative [{"label":"loss","detail":{"runId":"60f6ac2a-9c46-4e04-9710-872b44a7e950","stale":{"projectId":"c6b7e2dc-c11e-4bf7-80ef-762ffe1eb7a6","sessionId":"74b35140-0388-41c0-9bb2-172b3fc5c6d1","protocol":1,"epoch":"19229ecb-7241-4620-b510-15ab1d366bac","requestId":"cdcb38d4-a214-44a2-9978-0fb7afe67237","seq":1,"lane":"event","generation":0,"op":"prepare","kind":"reply","result":{"ok":true,"value":[]}}}},{"label":"loss/reset"},{"label":"close","detail":{"runId":"a922a88d-0a8c-46f8-a0a1-5f0beac9a7ba","stale":{"projectId":"fa7dddec-d333-4069-948a-250fb520ac92","sessionId":"4dbf70d9-56ae-4dca-a511-b668d1b330fc","protocol":1,"epoch":"0415212d-227e-4ec4-bd0a-2e51699f3ecb","requestId":"fbed6c61-c7e5-42c5-9c9d-75d21a6141b0","seq":1,"lane":"event","generation":0,"op":"prepare","kind":"reply","result":{"ok":true,"value":[]}}}},{"label":"close/reset"},{"label":"session","detail":{"runId":"ce24369f-c739-4266-b457-38e64d234286","stale":{"projectId":"bd69025c-d18f-4809-9d30-bee132afd78d","sessionId":"5619237e-c4d4-44a6-88ff-bde845157f0b","protocol":1,"epoch":"68e0f01a-9b71-4c90-a19c-5effb9c83c9a","requestId":"8c53844e-73cb-4b04-bdc2-6008e1ca5adf","seq":1,"lane":"event","generation":0,"op":"prepare","kind":"reply","result":{"ok":true,"value":[]}}}},{"label":"session/reset"}]
+ℹ WE-10 cooperative production ok, Worker созданы и завершены 7
+✔ WL-00 (812.707043ms)
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-00 atomic fast-mock→production fast-mock PASS, Worker созданы и завершены 0, crossOriginIsolated=true, {"starts":0}
+ℹ WL-00 atomic fast-mock→production production PASS, Worker созданы и завершены 1, crossOriginIsolated=true, {"starts":1,"live":{"workers":1,"ports":1,"subscriptions":1,"timers":1},"closed":{"workers":0,"ports":0,"subscriptions":0,"timers":0},"events":[{"fixture":"connected","isolated":true,"shared":true,"resources":{"workers":0,"ports":1,"subscriptions":2,"timers":1},"thread":true,"native":true},{"fixture":"closed","resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}],"before":[8],"values":[8,7],"cell":1}
+ℹ WL-00 atomic production→fast-mock production PASS, Worker созданы и завершены 1, crossOriginIsolated=true, {"starts":1,"live":{"workers":1,"ports":1,"subscriptions":1,"timers":1},"closed":{"workers":0,"ports":0,"subscriptions":0,"timers":0},"events":[{"fixture":"connected","isolated":true,"shared":true,"resources":{"workers":0,"ports":1,"subscriptions":2,"timers":1},"thread":true,"native":true},{"fixture":"closed","resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}],"before":[8],"values":[8,7],"cell":1}
+ℹ WL-00 atomic production→fast-mock fast-mock PASS, Worker созданы и завершены 0, crossOriginIsolated=true, {"starts":0}
+ℹ WL-00 cooperative fast-mock→production fast-mock PASS, Worker созданы и завершены 0, crossOriginIsolated=false, {"starts":0}
+ℹ WL-00 cooperative fast-mock→production production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"starts":1,"live":{"workers":1,"ports":1,"subscriptions":1,"timers":1},"closed":{"workers":0,"ports":0,"subscriptions":0,"timers":0},"events":[{"fixture":"connected","isolated":false,"shared":false,"resources":{"workers":0,"ports":1,"subscriptions":2,"timers":1},"thread":true,"native":true},{"fixture":"closed","resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}],"before":[8],"values":[8,7],"cell":null}
+ℹ WL-00 cooperative production→fast-mock production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"starts":1,"live":{"workers":1,"ports":1,"subscriptions":1,"timers":1},"closed":{"workers":0,"ports":0,"subscriptions":0,"timers":0},"events":[{"fixture":"connected","isolated":false,"shared":false,"resources":{"workers":0,"ports":1,"subscriptions":2,"timers":1},"thread":true,"native":true},{"fixture":"closed","resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}],"before":[8],"values":[8,7],"cell":null}
+ℹ WL-00 cooperative production→fast-mock fast-mock PASS, Worker созданы и завершены 0, crossOriginIsolated=false, {"starts":0}
+✔ WL-01 (369.691167ms)
+ℹ Контрпример выявлен — один Project при двух acquire 5
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-01 atomic ленивый запуск production PASS, Worker созданы и завершены 4, crossOriginIsolated=true, {"mode":"atomic","observation":4,"starts":4,"recoveries":0,"errors":0,"faults":[],"applications":0,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-01 cooperative ленивый запуск production PASS, Worker созданы и завершены 4, crossOriginIsolated=false, {"mode":"cooperative","observation":4,"starts":4,"recoveries":0,"errors":0,"faults":[],"applications":0,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+✔ WL-02 (512.705209ms)
+ℹ Контрпример выявлен — готовые зеркала, индекс и схема ["AB",null,"AB","D7"]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-02 atomic прямые связи production PASS, Worker созданы и завершены 4, crossOriginIsolated=true, {"mode":"atomic","observation":["AB","I7","AB","D7"],"starts":4,"recoveries":0,"errors":0,"faults":[],"applications":5,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-02 cooperative прямые связи production PASS, Worker созданы и завершены 4, crossOriginIsolated=false, {"mode":"cooperative","observation":["AB","I7","AB","D7"],"starts":4,"recoveries":0,"errors":0,"faults":[],"applications":5,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+✔ WL-03 (1449.974834ms)
+ℹ Контрпример выявлен — запрет до transfer 1
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-03 atomic Editor→Simulation production PASS, Worker созданы и завершены 4, crossOriginIsolated=true, {"mode":"atomic","observation":0,"starts":4,"recoveries":0,"errors":0,"faults":[],"applications":0,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-03 atomic Project→Simulation production PASS, Worker созданы и завершены 4, crossOriginIsolated=true, {"mode":"atomic","observation":0,"starts":4,"recoveries":0,"errors":0,"faults":[],"applications":0,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-03 atomic Application→Event production PASS, Worker созданы и завершены 4, crossOriginIsolated=true, {"mode":"atomic","observation":0,"starts":4,"recoveries":0,"errors":0,"faults":[],"applications":0,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-03 atomic S2 production PASS, Worker созданы и завершены 4, crossOriginIsolated=true, {"mode":"atomic","observation":0,"starts":4,"recoveries":0,"errors":0,"faults":[],"applications":0,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-03 atomic занятый порт production PASS, Worker созданы и завершены 4, crossOriginIsolated=true, {"mode":"atomic","observation":0,"starts":4,"recoveries":0,"errors":0,"faults":[],"applications":0,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-03 cooperative Editor→Simulation production PASS, Worker созданы и завершены 4, crossOriginIsolated=false, {"mode":"cooperative","observation":0,"starts":4,"recoveries":0,"errors":0,"faults":[],"applications":0,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-03 cooperative Project→Simulation production PASS, Worker созданы и завершены 4, crossOriginIsolated=false, {"mode":"cooperative","observation":0,"starts":4,"recoveries":0,"errors":0,"faults":[],"applications":0,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-03 cooperative Application→Event production PASS, Worker созданы и завершены 4, crossOriginIsolated=false, {"mode":"cooperative","observation":0,"starts":4,"recoveries":0,"errors":0,"faults":[],"applications":0,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-03 cooperative S2 production PASS, Worker созданы и завершены 4, crossOriginIsolated=false, {"mode":"cooperative","observation":0,"starts":4,"recoveries":0,"errors":0,"faults":[],"applications":0,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-03 cooperative занятый порт production PASS, Worker созданы и завершены 4, crossOriginIsolated=false, {"mode":"cooperative","observation":0,"starts":4,"recoveries":0,"errors":0,"faults":[],"applications":0,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+✔ WL-04 (422.514167ms)
+ℹ Контрпример выявлен — текст после трёх решений ["AB","CD","EF"]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-04 atomic активная S production PASS, Worker созданы и завершены 1, crossOriginIsolated=true, {"mode":"atomic","observation":["AB","AB","EF"],"starts":1,"recoveries":0,"errors":0,"faults":[],"applications":4,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-04 atomic до первого Scope production PASS, Worker созданы и завершены 1, crossOriginIsolated=true, {"mode":"atomic","observation":["AB","AB","EF"],"starts":1,"recoveries":0,"errors":0,"faults":[],"applications":4,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-04 cooperative активная S production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"mode":"cooperative","observation":["AB","AB","EF"],"starts":1,"recoveries":0,"errors":0,"faults":[],"applications":4,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-04 cooperative до первого Scope production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"mode":"cooperative","observation":["AB","AB","EF"],"starts":1,"recoveries":0,"errors":0,"faults":[],"applications":4,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+✔ WL-05 (277.700291ms)
+ℹ Контрпример выявлен — число применений S 1
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-05 atomic повторный release production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"mode":"atomic","observation":0,"starts":2,"recoveries":0,"errors":0,"faults":[],"applications":2,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-05 cooperative повторный release production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"mode":"cooperative","observation":0,"starts":2,"recoveries":0,"errors":0,"faults":[],"applications":2,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+✔ WL-06 (451.753833ms)
+ℹ Контрпример выявлен — чтение на рабочем порту "main"
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-06 atomic чтение production PASS, Worker созданы и завершены 1, crossOriginIsolated=true, {"mode":"atomic","observation":"AB","starts":1,"recoveries":0,"errors":0,"faults":[],"applications":1,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-06 cooperative чтение production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"mode":"cooperative","observation":"AB","starts":1,"recoveries":0,"errors":0,"faults":[],"applications":1,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ Контрпример выявлен — отсутствующий Worker "worker-lost"
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-06 atomic без Worker production PASS, Worker созданы и завершены 0, crossOriginIsolated=true, {"mode":"atomic","observation":"unsupported-browser","starts":0,"recoveries":0,"errors":0,"faults":[],"applications":0,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-06 cooperative без Worker production PASS, Worker созданы и завершены 0, crossOriginIsolated=false, {"mode":"cooperative","observation":"unsupported-browser","starts":0,"recoveries":0,"errors":0,"faults":[],"applications":0,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+✔ WL-07 (355.536458ms)
+ℹ Контрпример выявлен — актуальные повторы после базы [7,8]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-07 atomic два независимых сбоя production PASS, Worker созданы и завершены 4, crossOriginIsolated=true, {"mode":"atomic","observation":[8,8],"starts":4,"recoveries":2,"errors":2,"faults":[],"applications":11,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-07 cooperative два независимых сбоя production PASS, Worker созданы и завершены 4, crossOriginIsolated=false, {"mode":"cooperative","observation":[8,8],"starts":4,"recoveries":2,"errors":2,"faults":[],"applications":11,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+✔ WL-08 (688.525417ms)
+ℹ Контрпример выявлен — зеркало после повторного C "ABCDC"
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-08 atomic правки сверх префикса production PASS, Worker созданы и завершены 3, crossOriginIsolated=true, {"mode":"atomic","observation":"ABCD","starts":3,"recoveries":1,"errors":1,"faults":[],"applications":8,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-08 cooperative правки сверх префикса production PASS, Worker созданы и завершены 3, crossOriginIsolated=false, {"mode":"cooperative","observation":"ABCD","starts":3,"recoveries":1,"errors":1,"faults":[],"applications":8,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ Контрпример выявлен — запуски Editor 3
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-08 atomic сбой до подтверждения production PASS, Worker созданы и завершены 3, crossOriginIsolated=true, {"mode":"atomic","observation":2,"starts":3,"recoveries":1,"errors":2,"faults":["worker-lost"],"applications":5,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-08 cooperative сбой до подтверждения production PASS, Worker созданы и завершены 3, crossOriginIsolated=false, {"mode":"cooperative","observation":2,"starts":3,"recoveries":1,"errors":2,"faults":["worker-lost"],"applications":5,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+✔ WL-09 (328.654583ms)
+ℹ Контрпример выявлен — один отказ без третьего запуска [3,0]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-09 atomic потеря повтора production PASS, Worker созданы и завершены 3, crossOriginIsolated=true, {"mode":"atomic","observation":[2,1],"starts":3,"recoveries":1,"errors":2,"faults":["worker-lost"],"applications":6,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-09 cooperative потеря повтора production PASS, Worker созданы и завершены 3, crossOriginIsolated=false, {"mode":"cooperative","observation":[2,1],"starts":3,"recoveries":1,"errors":2,"faults":["worker-lost"],"applications":6,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+✔ WL-10 (547.471916ms)
+ℹ Контрпример выявлен — один снимок и итог записи [2,"saved"]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-10 atomic база и потеря записи production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"mode":"atomic","observation":[1,"outcome-unknown"],"starts":2,"recoveries":0,"errors":1,"faults":["worker-lost"],"applications":8,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-10 atomic ложная синхронизация production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"mode":"atomic","observation":[1,"outcome-unknown"],"starts":2,"recoveries":0,"errors":1,"faults":["worker-lost"],"applications":8,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-10 cooperative база и потеря записи production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"mode":"cooperative","observation":[1,"outcome-unknown"],"starts":2,"recoveries":0,"errors":1,"faults":["worker-lost"],"applications":8,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-10 cooperative ложная синхронизация production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"mode":"cooperative","observation":[1,"outcome-unknown"],"starts":2,"recoveries":0,"errors":1,"faults":["worker-lost"],"applications":8,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+✔ WL-11 (584.417167ms)
+ℹ Контрпример выявлен — единственное чтение S2 ["AB","AB"]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-11 atomic освобождение production PASS, Worker созданы и завершены 5, crossOriginIsolated=true, {"mode":"atomic","observation":["AB"],"starts":5,"recoveries":0,"errors":0,"faults":[],"applications":1,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-11 atomic чистое открытие production PASS, Worker созданы и завершены 1, crossOriginIsolated=true, {"mode":"atomic","observation":["AB"],"starts":1,"recoveries":0,"errors":0,"faults":[],"applications":1,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-11 cooperative освобождение production PASS, Worker созданы и завершены 5, crossOriginIsolated=false, {"mode":"cooperative","observation":["AB"],"starts":5,"recoveries":0,"errors":0,"faults":[],"applications":1,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-11 cooperative чистое открытие production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"mode":"cooperative","observation":["AB"],"starts":1,"recoveries":0,"errors":0,"faults":[],"applications":1,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+✔ WS-00 (2959.162835ms)
+ℹ base — перестановка 5 и 25 обнаружена
+ℹ base E02 direct [[10,0,0],[10,20,5],[10,20,25],[{"deviceId":"add","value":25}]]
+ℹ base reverse direct [[10,20,25],[{"deviceId":"add","value":25}]]
+ℹ base SUB direct [8,[{"deviceId":"mul","value":8}]]
+ℹ base loop direct [[[[1,[{"deviceId":"X","value":1}]],[0,[]],[-1,[{"deviceId":"Y","value":-1}]]],[[2,[{"deviceId":"X","value":2}]],[0,[{"deviceId":"P","value":1},{"deviceId":"N","value":-1}]],[0,[]]],[[3,[{"deviceId":"X","value":3}]],[0,[{"deviceId":"P","value":2},{"deviceId":"N","value":-2}]],[1,[{"deviceId":"Y","value":1}]]]],3]
+ℹ space-age — перестановка 5 и 25 обнаружена
+ℹ space-age E02 direct [[10,0,0],[10,20,5],[10,20,25],[{"deviceId":"add","value":25}]]
+ℹ space-age reverse direct [[10,20,25],[{"deviceId":"add","value":25}]]
+ℹ space-age SUB direct [8,[{"deviceId":"mul","value":8}]]
+ℹ space-age loop direct [[[[1,[{"deviceId":"X","value":1}]],[0,[]],[-1,[{"deviceId":"Y","value":-1}]]],[[2,[{"deviceId":"X","value":2}]],[0,[{"deviceId":"P","value":1},{"deviceId":"N","value":-1}]],[0,[]]],[[3,[{"deviceId":"X","value":3}]],[0,[{"deviceId":"P","value":2},{"deviceId":"N","value":-2}]],[1,[{"deviceId":"Y","value":1}]]]],3]
+ℹ Отвергнут контрпример [2,0], ожидается [2,1]
+ℹ Отвергнут контрпример [2,0], ожидается [2,1]
+ℹ Отвергнут контрпример [2,0], ожидается [2,1]
+ℹ Отвергнут контрпример [2,0], ожидается [2,1]
+ℹ Отвергнут контрпример [2,0], ожидается [2,1]
+ℹ Отвергнут контрпример [2,0], ожидается [2,1]
+ℹ Отвергнут контрпример [2,0], ожидается [2,1]
+ℹ Отвергнут контрпример [2,0], ожидается [2,1]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WS-00 atomic base /factorio-ide/ E02 production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",true],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",true]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"e43be1c4-5c4f-492c-87d4-ce6f02f91390","sessionId":"6f214757-ae6c-4185-971e-50a7440ff049","epoch":"863936b2-127e-41e4-9a28-5a898346477d","requestId":"28678420-fb5f-4372-bd99-2e1a237ab5be","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 cooperative base /factorio-ide/ E02 production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",false],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",false]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"98dc7fae-456b-44a2-aa86-e1335f21e33f","sessionId":"2cd4fbda-fa9c-463d-ba4b-92b2d34492ab","epoch":"b00c57f8-f2a0-4ed0-a6bb-e2b68788dd84","requestId":"c5b9598c-89bb-493e-9f71-ed9496e291f0","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 atomic base /factorio-ide/ reverse production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",true],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",true]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"2f44123f-988e-4598-9f97-7359459fda24","sessionId":"c13c2425-64fd-4aa5-a039-5248cb4bbeed","epoch":"2945cbe5-a4fc-4b9d-9ad4-b307e9c234e0","requestId":"2d149a69-2a37-439a-8930-4b624c8ff0f4","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 cooperative base /factorio-ide/ reverse production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",false],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",false]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"07c4ea32-ebc9-4d87-8c42-d03d3e4d2445","sessionId":"4bb118f3-2020-4b1c-8a30-32a06f85eba1","epoch":"e9cedf08-927f-4801-97a2-22db4ece7b16","requestId":"928c48ff-a248-4dae-82e4-83f0086242d0","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 atomic base /factorio-ide/ SUB production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",true],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",true]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"4f47fbc5-36a8-439f-a2ee-2177f7f86f40","sessionId":"4ef08edf-a479-438c-ad5c-437411eb64f2","epoch":"5204bf97-c9c6-430e-a289-79448eff57a2","requestId":"e9b80f06-9f4d-4a06-87db-87897ecbed44","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 cooperative base /factorio-ide/ SUB production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",false],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",false]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"a184c56f-8cec-4f11-966e-a8cda66387fc","sessionId":"d47bda30-16fa-4552-b62a-4a29a00da81e","epoch":"9f105ae3-bad2-46cd-bbcf-81d75696c05e","requestId":"170575c9-332b-4cd0-b199-aa1877889b2e","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 atomic base /factorio-ide/ loop production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",true],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",true]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"2406cfeb-2991-4ae8-855e-0000bb3cf99e","sessionId":"77dcb321-95e0-45fd-95cf-4bef334f050f","epoch":"29ebccc2-ca30-4a0b-b714-b7c931be0ab4","requestId":"1268b043-e1b8-4de5-bb39-2f7c433988e6","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 cooperative base /factorio-ide/ loop production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",false],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",false]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"adf5963f-dab4-4d6c-bd1c-6bff9e042542","sessionId":"c42530a1-25b7-446f-a7d3-475a8a767532","epoch":"d80421b1-5948-436f-87da-c42bc644fc57","requestId":"e063c7b2-7721-4a1f-9c46-52e017f60ac3","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 atomic space-age /factorio-ide/ E02 production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",true],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",true]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"07399c84-ac39-4453-a97e-212d53baa082","sessionId":"48c4221b-c219-4c0b-bbe2-b4b81236c1a9","epoch":"7878a76d-ab4f-4489-81cf-b5f00335aaaf","requestId":"aafc33eb-99bd-4977-8838-956d487fe2dd","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 cooperative space-age /factorio-ide/ E02 production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",false],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",false]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"3c9993b4-119d-4b2e-992c-36f12a1153a6","sessionId":"76f172db-7dac-4128-981d-66ff4d73db9c","epoch":"6475ac30-3505-414a-b10d-ca98249dbb13","requestId":"41655b24-6291-4939-9aae-4797e4d17c83","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 atomic space-age /factorio-ide/ reverse production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",true],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",true]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"5e91b283-6d15-42be-a8eb-3098fe8f2a66","sessionId":"e9bf448b-0229-4d52-befb-6c4ca98a7a87","epoch":"9e1be3e0-c35a-4086-b852-5d6e5df782c8","requestId":"7d20402b-f928-4efe-b125-ccc61e5a1997","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 cooperative space-age /factorio-ide/ reverse production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",false],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",false]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"108906c3-6b6a-4a9a-a6d6-f43aca2fa43c","sessionId":"24b3a306-8fdd-4a81-b4ad-df2c760cb023","epoch":"2b7eea6c-1f34-4100-ab4b-4b9895f392f4","requestId":"cb0c481f-f6ce-46da-9885-e1fbd22415f0","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 atomic space-age /factorio-ide/ SUB production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",true],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",true]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"8dae1d2f-09e2-44cf-961d-492c6b107fe3","sessionId":"d1571057-dad2-4b1e-bf59-6ffdda52586c","epoch":"68c3a5ff-7e3b-4a23-8e31-ac72ceba447f","requestId":"fe246c97-a24b-4c5b-a80f-15c37ece0cb8","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 cooperative space-age /factorio-ide/ SUB production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",false],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",false]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"678d28f2-63ee-460b-871c-cd3a918f1a16","sessionId":"ff348632-e1bb-414b-bcdc-ded8cf59a2e2","epoch":"cff2b01d-88de-48a7-aaa7-029c50c0cc4b","requestId":"91f939a3-6318-492c-b32f-0214688aecd1","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 atomic space-age /factorio-ide/ loop production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",true],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",true]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"712999b4-1016-4c16-b19c-703ea8bd383e","sessionId":"213f034b-a0c1-492a-a0d9-32729f0b5ffb","epoch":"f446e86a-9aee-445a-86fa-13f26db38b43","requestId":"50584b0b-2c56-4ca0-9001-3bc6e3b3cd46","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 cooperative space-age /factorio-ide/ loop production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",false],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",false]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"1ec00691-b90f-412b-b8e5-ab561cae9aae","sessionId":"abc7e537-5c67-41c0-9901-e8a999f09370","epoch":"83a62f8d-015b-4589-ba1e-4f5d6c4cc129","requestId":"f9980e73-a217-43f6-9c48-a0798674c4e0","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+✔ WS-01 (1895.491334ms)
+ℹ Отвергнут контрпример [1,0,["/data/signal-catalog/2.1.24/base.json","/data/signal-catalog/2.1.24/base-qualities.json"],1], ожидается [0,0,["/data/signal-catalog/2.1.24/base.json","/data/signal-catalog/2.1.24/base-qualities.json"],1]
+ℹ Отвергнут контрпример [1,0,["/factorio-ide/data/signal-catalog/2.1.24/base.json","/factorio-ide/data/signal-catalog/2.1.24/base-qualities.json"],1], ожидается [0,0,["/factorio-ide/data/signal-catalog/2.1.24/base.json","/factorio-ide/data/signal-catalog/2.1.24/base-qualities.json"],1]
+ℹ Отвергнут контрпример [1,0,["/data/signal-catalog/2.1.24/space-age.json","/data/signal-catalog/2.1.24/space-age-qualities.json"],1], ожидается [0,0,["/data/signal-catalog/2.1.24/space-age.json","/data/signal-catalog/2.1.24/space-age-qualities.json"],1]
+ℹ Отвергнут контрпример [1,0,["/factorio-ide/data/signal-catalog/2.1.24/space-age.json","/factorio-ide/data/signal-catalog/2.1.24/space-age-qualities.json"],1], ожидается [0,0,["/factorio-ide/data/signal-catalog/2.1.24/space-age.json","/factorio-ide/data/signal-catalog/2.1.24/space-age-qualities.json"],1]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WS-01 atomic base / E02 production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"workers":[["Analysis","/test/fixtures/workers/simulation-role.mjs?role=Analysis",true],["Simulation","/src/application/simulation-worker.js",true]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":1,"replies":1,"acks":1},"loads":[{"projectId":"7b9ecdba-23d1-48f0-af21-22abe925f3ce","sessionId":"85af5c14-5e0d-4c95-acfa-4394ff785f78","epoch":"d5a3884d-4bb5-4460-b4b3-73fb287aae31","requestId":"d2b11bc9-41e6-493f-95e7-32d446bd2571","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[0,0,["/data/signal-catalog/2.1.24/base.json","/data/signal-catalog/2.1.24/base-qualities.json"],1]}
+ℹ WS-01 cooperative base / E02 production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"workers":[["Analysis","/test/fixtures/workers/simulation-role.mjs?role=Analysis",false],["Simulation","/src/application/simulation-worker.js",false]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":1,"replies":1,"acks":1},"loads":[{"projectId":"fc4185ae-0197-4d38-bcdd-e0cd7f395308","sessionId":"3bbdb4a0-bf6b-4690-a487-394ff4c9d12b","epoch":"e0e12d76-1dbd-438f-85f7-4ad60cacef5b","requestId":"a4baab57-aa1f-4c5a-bc8e-0603781c09f8","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[0,0,["/data/signal-catalog/2.1.24/base.json","/data/signal-catalog/2.1.24/base-qualities.json"],1]}
+ℹ WS-01 atomic base /factorio-ide/ E02 production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",true],["Simulation","/factorio-ide/src/application/simulation-worker.js",true]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":1,"replies":1,"acks":1},"loads":[{"projectId":"97dfd4d2-0148-4bde-b4ef-0e7421a268c9","sessionId":"99cd51b5-3596-4ec0-bc7a-12a90e60e97e","epoch":"ae145c97-32df-4bf6-8400-96051a8d1496","requestId":"b1275c0d-3564-48af-921b-6d8f8868dedc","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[0,0,["/factorio-ide/data/signal-catalog/2.1.24/base.json","/factorio-ide/data/signal-catalog/2.1.24/base-qualities.json"],1]}
+ℹ WS-01 cooperative base /factorio-ide/ E02 production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",false],["Simulation","/factorio-ide/src/application/simulation-worker.js",false]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":1,"replies":1,"acks":1},"loads":[{"projectId":"6ca3cd05-456a-4cc2-bfc2-5a5a5bb6c00d","sessionId":"e03f61b7-3c2a-457b-9d02-b6858d669000","epoch":"ffe28771-c2a1-4232-b7cc-d13bba4c75f5","requestId":"ebc50f4e-a094-4f88-83ac-5052deca2a20","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[0,0,["/factorio-ide/data/signal-catalog/2.1.24/base.json","/factorio-ide/data/signal-catalog/2.1.24/base-qualities.json"],1]}
+ℹ WS-01 atomic space-age / E02 production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"workers":[["Analysis","/test/fixtures/workers/simulation-role.mjs?role=Analysis",true],["Simulation","/src/application/simulation-worker.js",true]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":1,"replies":1,"acks":1},"loads":[{"projectId":"7bcc2883-c507-4371-8f3a-2185aa699ba2","sessionId":"9ad3767e-fb50-467b-9642-76153587bdd8","epoch":"03005b4e-926b-49de-86e4-c8bc5725ea7a","requestId":"99b56913-59de-4e55-b401-7f2ff62bbb7d","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[0,0,["/data/signal-catalog/2.1.24/space-age.json","/data/signal-catalog/2.1.24/space-age-qualities.json"],1]}
+ℹ WS-01 cooperative space-age / E02 production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"workers":[["Analysis","/test/fixtures/workers/simulation-role.mjs?role=Analysis",false],["Simulation","/src/application/simulation-worker.js",false]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":1,"replies":1,"acks":1},"loads":[{"projectId":"030c4f61-df87-49db-926b-26be9355de5b","sessionId":"ade0b6ec-c0ff-4a89-b769-87d112ca9dc1","epoch":"16bca0ee-95b3-4673-aa79-b6b6b1db1830","requestId":"c1c50192-bce5-447c-a027-48d999dfb523","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[0,0,["/data/signal-catalog/2.1.24/space-age.json","/data/signal-catalog/2.1.24/space-age-qualities.json"],1]}
+ℹ WS-01 atomic space-age /factorio-ide/ E02 production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",true],["Simulation","/factorio-ide/src/application/simulation-worker.js",true]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":1,"replies":1,"acks":1},"loads":[{"projectId":"b1f0754e-1e3d-4c86-960a-27185886dc11","sessionId":"7235c1a1-14e2-471a-a550-391f41c4dd29","epoch":"bb71b946-ab08-46ac-a961-ea6662f6b1be","requestId":"7ebb2b44-3f7c-4ce9-bc8b-1ac93bef003f","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[0,0,["/factorio-ide/data/signal-catalog/2.1.24/space-age.json","/factorio-ide/data/signal-catalog/2.1.24/space-age-qualities.json"],1]}
+ℹ WS-01 cooperative space-age /factorio-ide/ E02 production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",false],["Simulation","/factorio-ide/src/application/simulation-worker.js",false]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":1,"replies":1,"acks":1},"loads":[{"projectId":"f8aa6c82-dd7a-4470-b2cc-a96de5e463ff","sessionId":"07c5f95c-5cb6-4c96-9323-30387a54f186","epoch":"e5e83e39-9ce5-428e-a277-b241667d5750","requestId":"40609637-b5bb-4afb-b9b2-9d878698b25c","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[0,0,["/factorio-ide/data/signal-catalog/2.1.24/space-age.json","/factorio-ide/data/signal-catalog/2.1.24/space-age-qualities.json"],1]}
+✔ WS-02 (1558.187126ms)
+ℹ Отвергнут контрпример [[10,0,0],[10,20,25],[10,20,5],[{"deviceId":"add","value":25}]], ожидается [[10,0,0],[10,20,5],[10,20,25],[{"deviceId":"add","value":25}]]
+ℹ Отвергнут контрпример [[10,0,0],[10,20,25],[10,20,5],[{"deviceId":"add","value":25}]], ожидается [[10,0,0],[10,20,5],[10,20,25],[{"deviceId":"add","value":25}]]
+ℹ Отвергнут контрпример [[10,0,0],[10,20,25],[10,20,5],[{"deviceId":"add","value":25}]], ожидается [[10,0,0],[10,20,5],[10,20,25],[{"deviceId":"add","value":25}]]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WS-02 atomic base /factorio-ide/ E02 production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",true],["Simulation","/factorio-ide/src/application/simulation-worker.js",true]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":14,"replies":14,"acks":14},"loads":[{"projectId":"184984e4-19c8-44af-b87b-e35ec232f116","sessionId":"a6aa69f0-cc3c-4963-a680-ca3ebe76fa88","epoch":"696116ee-0758-4ff6-9d97-651aec56d0bc","requestId":"30e2fb1e-14ff-4748-8c13-86d58a031df9","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[[10,0,0],[10,20,5],[10,20,25],[{"deviceId":"add","value":25}]]}
+ℹ WS-02 cooperative base /factorio-ide/ E02 production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",false],["Simulation","/factorio-ide/src/application/simulation-worker.js",false]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":14,"replies":14,"acks":14},"loads":[{"projectId":"ac9d38d9-d09b-40b1-9f55-8d622f7bd284","sessionId":"bede7c7e-1f73-4002-9771-ae8f39a11263","epoch":"e3ffd621-d88d-4d77-b116-48d9965b4e12","requestId":"135da728-9072-42d5-8ece-265ada7ac660","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[[10,0,0],[10,20,5],[10,20,25],[{"deviceId":"add","value":25}]]}
+ℹ WS-02 atomic space-age /factorio-ide/ E02 production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",true],["Simulation","/factorio-ide/src/application/simulation-worker.js",true]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":14,"replies":14,"acks":14},"loads":[{"projectId":"3117e109-bf16-42ac-993c-f464a3c373f4","sessionId":"458f1143-7dc5-4e68-867f-c66b6dd5bc6e","epoch":"7b83cee9-e2ea-4eb9-b6cf-818c90662388","requestId":"93742f1c-4c03-45a4-9824-175b12111fc7","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[[10,0,0],[10,20,5],[10,20,25],[{"deviceId":"add","value":25}]]}
+ℹ WS-02 cooperative space-age /factorio-ide/ E02 production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",false],["Simulation","/factorio-ide/src/application/simulation-worker.js",false]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":14,"replies":14,"acks":14},"loads":[{"projectId":"78ed724b-4001-4694-bd85-0bd8a12b483e","sessionId":"9bc7ecc3-1dd6-4db9-832e-229a0dee1697","epoch":"742a05eb-3199-4b80-9c92-16555052265c","requestId":"5d5a848f-1dc2-4b30-9b6a-98fad0067c2d","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[[10,0,0],[10,20,5],[10,20,25],[{"deviceId":"add","value":25}]]}
+ℹ WS-02 atomic base /factorio-ide/ E02 подмена production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",true],["Simulation","/factorio-ide/src/application/simulation-worker.js",true]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":14,"replies":14,"acks":14},"loads":[{"projectId":"5f58a29e-926c-4e66-a199-8ff33bf72504","sessionId":"bd63d63c-5a83-4b5a-8102-3bb3ce9dc5ce","epoch":"bccb055a-2836-420a-a86b-14486a61e927","requestId":"09071065-5382-4e5c-a695-1ba60eaa7d1b","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[[10,0,0],[10,20,25],[10,20,25],[{"deviceId":"add","value":25}]]}
+ℹ WS-02 cooperative base /factorio-ide/ E02 подмена production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",false],["Simulation","/factorio-ide/src/application/simulation-worker.js",false]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":14,"replies":14,"acks":14},"loads":[{"projectId":"d4f8be00-05f0-409b-bfb1-2ece83bc95a8","sessionId":"6786006f-cd62-4683-bad5-c0afb171a2ee","epoch":"5df82984-94a9-404d-9ae5-8d8b174613d9","requestId":"194b4bfc-9df4-47e4-b5b4-24c8f5444663","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[[10,0,0],[10,20,25],[10,20,25],[{"deviceId":"add","value":25}]]}
+✔ WS-03 (2339.579751ms)
+ℹ Отвергнут контрпример [[10,20,5],[{"deviceId":"add","value":5}]], ожидается [[10,20,25],[{"deviceId":"add","value":25}]]
+ℹ Отвергнут контрпример [20,[{"deviceId":"mul","value":20}]], ожидается [8,[{"deviceId":"mul","value":8}]]
+ℹ Отвергнут контрпример [[10,20,5],[{"deviceId":"add","value":5}]], ожидается [[10,20,25],[{"deviceId":"add","value":25}]]
+ℹ Отвергнут контрпример [20,[{"deviceId":"mul","value":20}]], ожидается [8,[{"deviceId":"mul","value":8}]]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WS-03 atomic base /factorio-ide/ reverse production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",true],["Simulation","/factorio-ide/src/application/simulation-worker.js",true]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":6,"replies":6,"acks":6},"loads":[{"projectId":"99ea0179-8efe-4d66-8449-4bf148ba1d46","sessionId":"09063f28-7118-45e5-94c6-a2c4616a0d45","epoch":"40bc9ea5-26ed-41ae-8949-5e07c44d91a0","requestId":"70bb0730-66b2-4656-8ea8-db81d52bcf85","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[[10,20,25],[{"deviceId":"add","value":25}]]}
+ℹ WS-03 cooperative base /factorio-ide/ reverse production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",false],["Simulation","/factorio-ide/src/application/simulation-worker.js",false]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":6,"replies":6,"acks":6},"loads":[{"projectId":"0a4603cb-2d3b-419b-a439-19044b798bf8","sessionId":"b7ff6488-6850-4fbb-9f8d-e629a9d84663","epoch":"083ac01f-53f7-4d19-b885-9c275a363301","requestId":"057579bb-7ce4-4b67-94fa-c5015d26aa07","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[[10,20,25],[{"deviceId":"add","value":25}]]}
+ℹ WS-03 atomic base /factorio-ide/ SUB production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",true],["Simulation","/factorio-ide/src/application/simulation-worker.js",true]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":6,"replies":6,"acks":6},"loads":[{"projectId":"3786755b-a01a-4a74-9814-06e2edb77763","sessionId":"5089f7c2-7927-4a87-be28-0cb459a25656","epoch":"e180a37c-9e5e-4056-ac99-3d5705225a99","requestId":"ca5c41c2-1beb-49d1-bb0f-0d952fc6d663","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[8,[{"deviceId":"mul","value":8}]]}
+ℹ WS-03 cooperative base /factorio-ide/ SUB production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",false],["Simulation","/factorio-ide/src/application/simulation-worker.js",false]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":6,"replies":6,"acks":6},"loads":[{"projectId":"163d96ac-2761-48e9-aea2-c9842d27113c","sessionId":"2c5e48a2-8f62-4ee2-bdd9-6d62708624d5","epoch":"af020355-a55e-4692-84fd-8d21324e6b38","requestId":"4b962f77-f264-4330-8de9-eaa179349fdf","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[8,[{"deviceId":"mul","value":8}]]}
+ℹ WS-03 atomic space-age /factorio-ide/ reverse production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",true],["Simulation","/factorio-ide/src/application/simulation-worker.js",true]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":6,"replies":6,"acks":6},"loads":[{"projectId":"1c4392b6-f8e7-4f84-b6ea-db71557fceab","sessionId":"898c7536-f059-4361-838c-59f9b305f4a6","epoch":"b50479a0-6113-489b-b4ec-0456067b93a7","requestId":"771eaaf3-1d14-4496-950e-c393574d750d","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[[10,20,25],[{"deviceId":"add","value":25}]]}
+ℹ WS-03 cooperative space-age /factorio-ide/ reverse production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",false],["Simulation","/factorio-ide/src/application/simulation-worker.js",false]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":6,"replies":6,"acks":6},"loads":[{"projectId":"8b83c720-cec5-413c-a25b-789a007071c6","sessionId":"59727452-65d3-4e94-a37e-3fcab0a175a8","epoch":"cc1575c7-399f-40ae-8369-14e47f835d6b","requestId":"abaed107-3e62-4d65-8c6d-dce04445ee03","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[[10,20,25],[{"deviceId":"add","value":25}]]}
+ℹ WS-03 atomic space-age /factorio-ide/ SUB production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",true],["Simulation","/factorio-ide/src/application/simulation-worker.js",true]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":6,"replies":6,"acks":6},"loads":[{"projectId":"26dd3537-086c-4921-95a1-955a0fe308a3","sessionId":"4182a9a4-c1dc-4b74-966c-76e6415d2f80","epoch":"cf8cb3fe-95dc-4797-bb13-72b19e9ddb47","requestId":"31f5f814-1067-4d48-9c83-0c33fb291bc7","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[8,[{"deviceId":"mul","value":8}]]}
+ℹ WS-03 cooperative space-age /factorio-ide/ SUB production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",false],["Simulation","/factorio-ide/src/application/simulation-worker.js",false]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":6,"replies":6,"acks":6},"loads":[{"projectId":"acd489bd-28ab-4625-b0e2-cc472fdd41a6","sessionId":"018f55b5-6a8f-4d85-b022-040c8d2c2437","epoch":"20535d03-9605-4a12-9f1c-00a1949d6479","requestId":"3b7f6358-2007-4388-9686-f1e085a3e812","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[8,[{"deviceId":"mul","value":8}]]}
+✔ WS-04 (546.644333ms)
+ℹ Отвергнут контрпример [[[[1,[{"deviceId":"X","value":1}]],[0,[]],[-1,[{"deviceId":"Y","value":-1}]]],[[2,[{"deviceId":"X","value":2}]],[0,[{"deviceId":"P","value":1},{"deviceId":"N","value":-1}]],[0,[]]],[[3,[{"deviceId":"X","value":3}]],[0,[{"deviceId":"P","value":1},{"deviceId":"N","value":-1}]],[1,[{"deviceId":"Y","value":1}]]]],3], ожидается [[[[1,[{"deviceId":"X","value":1}]],[0,[]],[-1,[{"deviceId":"Y","value":-1}]]],[[2,[{"deviceId":"X","value":2}]],[0,[{"deviceId":"P","value":1},{"deviceId":"N","value":-1}]],[0,[]]],[[3,[{"deviceId":"X","value":3}]],[0,[{"deviceId":"P","value":2},{"deviceId":"N","value":-2}]],[1,[{"deviceId":"Y","value":1}]]]],3]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WS-04 atomic base /factorio-ide/ loop production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",true],["Simulation","/factorio-ide/src/application/simulation-worker.js",true]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":25,"replies":25,"acks":25},"loads":[{"projectId":"33a79880-9a9d-4713-b534-29ac692fc09d","sessionId":"645af8c2-665e-46b8-92e5-f45d2fbdcb36","epoch":"004b863c-211a-442d-b562-495ae28b09a5","requestId":"610b2e5b-a983-4f70-9ad7-434ba22022fa","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[[[[1,[{"deviceId":"X","value":1}]],[0,[]],[-1,[{"deviceId":"Y","value":-1}]]],[[2,[{"deviceId":"X","value":2}]],[0,[{"deviceId":"P","value":1},{"deviceId":"N","value":-1}]],[0,[]]],[[3,[{"deviceId":"X","value":3}]],[0,[{"deviceId":"P","value":2},{"deviceId":"N","value":-2}]],[1,[{"deviceId":"Y","value":1}]]]],3]}
+ℹ WS-04 cooperative base /factorio-ide/ loop production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",false],["Simulation","/factorio-ide/src/application/simulation-worker.js",false]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":25,"replies":25,"acks":25},"loads":[{"projectId":"5d96b51d-6c24-4315-ac95-9dcdeb62e596","sessionId":"2a224e61-bed3-448e-a818-76fe3583e1a2","epoch":"c7e85cbf-237e-498b-960b-09937b7437d3","requestId":"d84861e0-0add-4647-bb47-2a7d6d757e69","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[[[[1,[{"deviceId":"X","value":1}]],[0,[]],[-1,[{"deviceId":"Y","value":-1}]]],[[2,[{"deviceId":"X","value":2}]],[0,[{"deviceId":"P","value":1},{"deviceId":"N","value":-1}]],[0,[]]],[[3,[{"deviceId":"X","value":3}]],[0,[{"deviceId":"P","value":2},{"deviceId":"N","value":-2}]],[1,[{"deviceId":"Y","value":1}]]]],3]}
+✔ WS-05 (1537.196584ms)
+ℹ Отвергнут контрпример ["invalid-input",0,5], ожидается ["invalid-input",5,25]
+ℹ Отвергнут контрпример ["unsupported-version",0,5], ожидается ["unsupported-version",5,25]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WS-05 atomic base /factorio-ide/ guard output production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",true],["Simulation","/factorio-ide/src/application/simulation-worker.js",true]],"audits":[{"Analysis":{"requests":3,"replies":3,"acks":3},"Simulation":{"requests":6,"replies":6,"acks":6},"loads":[{"projectId":"5d591616-586a-45a5-b4cc-11b6d82f90a9","sessionId":"40c857af-6537-44af-b6e3-f9ebe3de981f","epoch":"123c5333-725b-4f05-ab3f-75141da99cc9","requestId":"db8e3cb7-7285-4668-80a5-1de2f17c1f12","op":"load","seq":1,"generation":0,"lane":"load"},{"projectId":"5d591616-586a-45a5-b4cc-11b6d82f90a9","sessionId":"40c857af-6537-44af-b6e3-f9ebe3de981f","epoch":"123c5333-725b-4f05-ab3f-75141da99cc9","requestId":"6dd47aae-1c04-4b15-9dee-c290ae0f6a2b","op":"load","seq":2,"generation":0,"lane":"load"}]}],"outcome":["invalid-input",5,25]}
+ℹ WS-05 cooperative base /factorio-ide/ guard output production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",false],["Simulation","/factorio-ide/src/application/simulation-worker.js",false]],"audits":[{"Analysis":{"requests":3,"replies":3,"acks":3},"Simulation":{"requests":6,"replies":6,"acks":6},"loads":[{"projectId":"1b519eb9-7c47-48da-955d-320619ae2c58","sessionId":"f51892fc-d682-48a5-92b2-a4fe0e8bcebb","epoch":"8bc104a2-0cd2-4562-99ca-f61c78f7dc6d","requestId":"e646ac87-2561-41a4-b30e-b4340c1144cf","op":"load","seq":1,"generation":0,"lane":"load"},{"projectId":"1b519eb9-7c47-48da-955d-320619ae2c58","sessionId":"f51892fc-d682-48a5-92b2-a4fe0e8bcebb","epoch":"8bc104a2-0cd2-4562-99ca-f61c78f7dc6d","requestId":"329eb2bd-4bc2-454a-ab51-c7ba57c1189d","op":"load","seq":2,"generation":0,"lane":"load"}]}],"outcome":["invalid-input",5,25]}
+ℹ WS-05 atomic base /factorio-ide/ guard version production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",true],["Simulation","/factorio-ide/src/application/simulation-worker.js",true]],"audits":[{"Analysis":{"requests":3,"replies":3,"acks":3},"Simulation":{"requests":6,"replies":6,"acks":6},"loads":[{"projectId":"e7c13789-dffc-4978-ba8b-5ba6add65b98","sessionId":"5aecfaf2-56e3-4e21-9931-98ac3db9006e","epoch":"ee85e901-e0e2-45c1-8102-3e7d5a3fb619","requestId":"fbd0b634-b8cc-481d-ae6b-4023e8947d1a","op":"load","seq":1,"generation":0,"lane":"load"},{"projectId":"e7c13789-dffc-4978-ba8b-5ba6add65b98","sessionId":"5aecfaf2-56e3-4e21-9931-98ac3db9006e","epoch":"ee85e901-e0e2-45c1-8102-3e7d5a3fb619","requestId":"1ec93604-c79c-4353-8c23-27a1841e3020","op":"load","seq":2,"generation":0,"lane":"load"}]}],"outcome":["unsupported-version",5,25]}
+ℹ WS-05 cooperative base /factorio-ide/ guard version production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",false],["Simulation","/factorio-ide/src/application/simulation-worker.js",false]],"audits":[{"Analysis":{"requests":3,"replies":3,"acks":3},"Simulation":{"requests":6,"replies":6,"acks":6},"loads":[{"projectId":"95f91645-9ebb-4612-a3a0-921e57823e23","sessionId":"c5b43700-ceed-4318-8fbb-5c65190081c9","epoch":"c2bb0df4-2011-4aa3-83e6-4c04c4bc921d","requestId":"f4911db4-7467-45da-a8d9-3928da0d84f0","op":"load","seq":1,"generation":0,"lane":"load"},{"projectId":"95f91645-9ebb-4612-a3a0-921e57823e23","sessionId":"c5b43700-ceed-4318-8fbb-5c65190081c9","epoch":"c2bb0df4-2011-4aa3-83e6-4c04c4bc921d","requestId":"3c29043a-ed20-4568-b2fd-42e59ee0b3ee","op":"load","seq":2,"generation":0,"lane":"load"}]}],"outcome":["unsupported-version",5,25]}
+✔ WS-06 (1827.496042ms)
+ℹ Отвергнут контрпример ["ok",5,1], ожидается ["invalid-input",5,1]
+ℹ Отвергнут контрпример ["ok",5,1], ожидается ["invalid-input",5,1]
+ℹ Отвергнут контрпример ["ok",5,1], ожидается ["invalid-input",5,1]
+ℹ Отвергнут контрпример ["ok",5,1], ожидается ["stale",5,1]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WS-06 atomic base /factorio-ide/ E02 schemeId production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",true],["Simulation","/factorio-ide/src/application/simulation-worker.js",true]],"audits":[{"Analysis":{"requests":3,"replies":3,"acks":3},"Simulation":{"requests":5,"replies":5,"acks":5},"loads":[{"projectId":"5b155b0b-1ff3-4c58-a124-0aadefa73a7c","sessionId":"af43dadf-090f-4374-8a07-b58dfe8dcb47","epoch":"be0c6774-6250-40b3-9141-2d13a36fd882","requestId":"7e8cfc13-194d-4172-b1ac-246053fc8da6","op":"load","seq":1,"generation":0,"lane":"load"},{"projectId":"5b155b0b-1ff3-4c58-a124-0aadefa73a7c","sessionId":"af43dadf-090f-4374-8a07-b58dfe8dcb47","epoch":"be0c6774-6250-40b3-9141-2d13a36fd882","requestId":"56ab0a2b-180e-44a6-a2a4-aa396007629a","op":"load","seq":2,"generation":0,"lane":"load"}]}],"outcome":["invalid-input",5,1]}
+ℹ WS-06 cooperative base /factorio-ide/ E02 schemeId production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",false],["Simulation","/factorio-ide/src/application/simulation-worker.js",false]],"audits":[{"Analysis":{"requests":3,"replies":3,"acks":3},"Simulation":{"requests":5,"replies":5,"acks":5},"loads":[{"projectId":"71cc3d28-b3a5-4b4c-b8a7-3880deb2cf8a","sessionId":"520a84ee-3415-4d77-9bd3-9f61def0f909","epoch":"f0fe5cbf-9f99-477a-ac21-968b8852e376","requestId":"6bc5ed6e-e73a-4367-b62d-e12d0f236332","op":"load","seq":1,"generation":0,"lane":"load"},{"projectId":"71cc3d28-b3a5-4b4c-b8a7-3880deb2cf8a","sessionId":"520a84ee-3415-4d77-9bd3-9f61def0f909","epoch":"f0fe5cbf-9f99-477a-ac21-968b8852e376","requestId":"5d0e08dd-86c7-4053-9c36-72f876b78f44","op":"load","seq":2,"generation":0,"lane":"load"}]}],"outcome":["invalid-input",5,1]}
+ℹ WS-06 atomic base /factorio-ide/ E02 scope production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",true],["Simulation","/factorio-ide/src/application/simulation-worker.js",true]],"audits":[{"Analysis":{"requests":3,"replies":3,"acks":3},"Simulation":{"requests":5,"replies":5,"acks":5},"loads":[{"projectId":"6c6abcc0-f402-4f7f-be8b-ee3e8e8ea919","sessionId":"fbf8354b-417d-47da-8130-506aa0da5c9d","epoch":"9c62a210-98ec-4026-8c5d-dedbd78d504f","requestId":"bfd7330e-5638-4623-bb0c-451c7f17fd35","op":"load","seq":1,"generation":0,"lane":"load"},{"projectId":"6c6abcc0-f402-4f7f-be8b-ee3e8e8ea919","sessionId":"fbf8354b-417d-47da-8130-506aa0da5c9d","epoch":"9c62a210-98ec-4026-8c5d-dedbd78d504f","requestId":"dbc0788f-b124-46e4-ba6a-de0e50437472","op":"load","seq":2,"generation":0,"lane":"load"}]}],"outcome":["invalid-input",5,1]}
+ℹ WS-06 cooperative base /factorio-ide/ E02 scope production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",false],["Simulation","/factorio-ide/src/application/simulation-worker.js",false]],"audits":[{"Analysis":{"requests":3,"replies":3,"acks":3},"Simulation":{"requests":5,"replies":5,"acks":5},"loads":[{"projectId":"2abfbcfb-27e2-465b-bb55-94b216ef87e7","sessionId":"653cd7d2-46c9-4dd4-aed2-8485c54f61f0","epoch":"46539614-c134-4b73-a718-deb90f298165","requestId":"a14a3dfc-245a-4afc-8320-78869e6e3933","op":"load","seq":1,"generation":0,"lane":"load"},{"projectId":"2abfbcfb-27e2-465b-bb55-94b216ef87e7","sessionId":"653cd7d2-46c9-4dd4-aed2-8485c54f61f0","epoch":"46539614-c134-4b73-a718-deb90f298165","requestId":"251b4f16-f692-4642-8201-5c5fd9c15a95","op":"load","seq":2,"generation":0,"lane":"load"}]}],"outcome":["invalid-input",5,1]}
+ℹ WS-06 atomic base /factorio-ide/ E02 client production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",true],["Simulation","/factorio-ide/src/application/simulation-worker.js",true]],"audits":[{"Analysis":{"requests":3,"replies":3,"acks":3},"Simulation":{"requests":5,"replies":5,"acks":5},"loads":[{"projectId":"dc644719-f22c-44b8-a14c-f7b2846f7299","sessionId":"b55e9946-f6df-4a86-8107-5283b1f291cd","epoch":"430534d9-5865-4f91-a2a7-a1f2810a1ab9","requestId":"18a91d95-c4b8-4e27-b4cd-c3647b4cb080","op":"load","seq":1,"generation":0,"lane":"load"},{"projectId":"dc644719-f22c-44b8-a14c-f7b2846f7299","sessionId":"b55e9946-f6df-4a86-8107-5283b1f291cd","epoch":"430534d9-5865-4f91-a2a7-a1f2810a1ab9","requestId":"2e256470-0cd5-4bee-8074-b1808c5213c8","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":["invalid-input",5,1]}
+ℹ WS-06 cooperative base /factorio-ide/ E02 client production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",false],["Simulation","/factorio-ide/src/application/simulation-worker.js",false]],"audits":[{"Analysis":{"requests":3,"replies":3,"acks":3},"Simulation":{"requests":5,"replies":5,"acks":5},"loads":[{"projectId":"3eb2ad47-cd40-4b0b-a341-563c82c6f5ae","sessionId":"b9c18f89-55db-40b2-828d-e4e29d918b18","epoch":"957a2c99-3323-47ea-9852-505fec57ebe4","requestId":"b470d149-f7df-4d5f-b1f8-d6dda6573362","op":"load","seq":1,"generation":0,"lane":"load"},{"projectId":"3eb2ad47-cd40-4b0b-a341-563c82c6f5ae","sessionId":"b9c18f89-55db-40b2-828d-e4e29d918b18","epoch":"957a2c99-3323-47ea-9852-505fec57ebe4","requestId":"63fedf66-d87a-4b28-960d-f6702b320222","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":["invalid-input",5,1]}
+ℹ WS-06 atomic base /factorio-ide/ E02 analysis production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",true],["Simulation","/factorio-ide/src/application/simulation-worker.js",true]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":6,"replies":6,"acks":6},"loads":[{"projectId":"31b75d0f-02f8-4061-9ec6-9ee162be4cdf","sessionId":"47f63f49-5481-4e46-8e87-44be677b42e4","epoch":"6bfe2515-e4e0-4fca-9ff1-b97916113ae5","requestId":"db616dd9-a19c-47e1-9c8c-dc4d228bcfec","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":["stale",5,1]}
+ℹ WS-06 cooperative base /factorio-ide/ E02 analysis production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",false],["Simulation","/factorio-ide/src/application/simulation-worker.js",false]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":6,"replies":6,"acks":6},"loads":[{"projectId":"02f9216e-eefe-480a-94a1-2affe8d750d5","sessionId":"870311a1-dc74-41ce-adb2-3f328d8689ae","epoch":"2361c4fd-66da-497c-9b22-8d3733284457","requestId":"bcbe102a-d781-43b1-a7b9-c0566868681c","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":["stale",5,1]}
+✔ WS-07 (500.537417ms)
+ℹ Отвергнут контрпример ["invalid-input","gap","unknown-id","busy",3,25,3], ожидается ["invalid-input","gap","unknown-id","busy",2,25,2]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WS-07 atomic base /factorio-ide/ E02 production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",true],["Simulation","/factorio-ide/src/application/simulation-worker.js",true]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":12,"replies":12,"acks":13},"loads":[{"projectId":"6b56fc84-6969-4184-b99a-daede86af20f","sessionId":"21acfd09-d0ea-4b9c-a2bb-fe80f835bb83","epoch":"5d8bec4f-3c02-48d5-8ffd-bb7c37570e95","requestId":"3dcb69e5-e7ae-47a4-81de-aaf902db1c44","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":["invalid-input","gap","unknown-id","busy",2,25,2]}
+ℹ WS-07 cooperative base /factorio-ide/ E02 production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",false],["Simulation","/factorio-ide/src/application/simulation-worker.js",false]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":12,"replies":12,"acks":13},"loads":[{"projectId":"509abe3d-7a65-4c51-891f-d09234ad0bc7","sessionId":"0644ca6f-2d2c-47d9-9d06-b175ecac7fa7","epoch":"92c7a610-0d8c-47dc-b031-ef2502e36c4e","requestId":"d9acd001-0f8c-4c7d-aced-a8b46f0f1550","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":["invalid-input","gap","unknown-id","busy",2,25,2]}
+✔ WS-08 (682.395042ms)
+ℹ Отвергнут контрпример [5,"not-ready",true,8], ожидается [25,"not-ready",true,8]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WS-08 atomic base /factorio-ide/ E02 production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",true],["Simulation","/factorio-ide/src/application/simulation-worker.js",true]],"audits":[{"Analysis":{"requests":4,"replies":4,"acks":4},"Simulation":{"requests":10,"replies":10,"acks":10},"loads":[{"projectId":"f06556d0-ffe7-44cb-8f22-cfba3de1c921","sessionId":"fc49dba0-6a2a-4dbd-a9c3-9c1db04fd47b","epoch":"5d29ea16-bc4e-499b-aa2f-eb9a26e4192e","requestId":"96226bdf-2225-4159-afd3-3b3f20eadf34","op":"load","seq":1,"generation":0,"lane":"load"},{"projectId":"f06556d0-ffe7-44cb-8f22-cfba3de1c921","sessionId":"fc49dba0-6a2a-4dbd-a9c3-9c1db04fd47b","epoch":"5d29ea16-bc4e-499b-aa2f-eb9a26e4192e","requestId":"08ae9934-c68e-4339-8f5f-1f1f4f206c2d","op":"load","seq":2,"generation":0,"lane":"load"},{"projectId":"f06556d0-ffe7-44cb-8f22-cfba3de1c921","sessionId":"fc49dba0-6a2a-4dbd-a9c3-9c1db04fd47b","epoch":"5d29ea16-bc4e-499b-aa2f-eb9a26e4192e","requestId":"d415b246-536a-4d16-98c4-248ea5684cbe","op":"load","seq":3,"generation":0,"lane":"load"}]}],"outcome":[25,"not-ready",true,8]}
+ℹ WS-08 cooperative base /factorio-ide/ E02 production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",false],["Simulation","/factorio-ide/src/application/simulation-worker.js",false]],"audits":[{"Analysis":{"requests":4,"replies":4,"acks":4},"Simulation":{"requests":10,"replies":10,"acks":10},"loads":[{"projectId":"b78c8f20-ae5e-497d-9e02-3451c0178556","sessionId":"dd6c8853-521a-4b8c-b8d4-7f7f6701ad99","epoch":"4e85b154-e909-488d-8873-a5ed73200bab","requestId":"b93b6d22-6ee4-4517-8f74-9f34646b76c4","op":"load","seq":1,"generation":0,"lane":"load"},{"projectId":"b78c8f20-ae5e-497d-9e02-3451c0178556","sessionId":"dd6c8853-521a-4b8c-b8d4-7f7f6701ad99","epoch":"4e85b154-e909-488d-8873-a5ed73200bab","requestId":"1beb3cb9-7aa1-4cf3-90d9-b71ea381e46f","op":"load","seq":2,"generation":0,"lane":"load"},{"projectId":"b78c8f20-ae5e-497d-9e02-3451c0178556","sessionId":"dd6c8853-521a-4b8c-b8d4-7f7f6701ad99","epoch":"4e85b154-e909-488d-8873-a5ed73200bab","requestId":"d8c0848c-ec06-4838-be3d-5774d09aefa1","op":"load","seq":3,"generation":0,"lane":"load"}]}],"outcome":[25,"not-ready",true,8]}
+✔ WS-09 (599.810042ms)
+ℹ Отвергнут контрпример [1,1,5,1,["AB"],1,1,65537,true], ожидается [1,1,5,1,["AC"],1,1,65537,true]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WS-09 atomic base /factorio-ide/ E02 production PASS, Worker созданы и завершены 3, crossOriginIsolated=true, {"starts":3,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",true],["Simulation","/factorio-ide/src/application/simulation-worker.js",true],["Project","/factorio-ide/test/fixtures/workers/lifecycle-worker.mjs?role=Project",true]],"audits":[{"Analysis":{"requests":4,"replies":4,"acks":3},"Simulation":{"requests":5,"replies":5,"acks":6},"Project":{"requests":4,"replies":4,"acks":4},"loads":[{"projectId":"3eff9d0a-6c5c-4b57-b1b7-53200e7f47fc","sessionId":"f0144454-ec76-4342-8276-fdaa3f84a425","epoch":"a4aec442-38b0-4069-a268-3351b38f2656","requestId":"1db9465d-d228-4b0d-89e9-c7b7c1619c07","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[1,1,5,1,["AC"],1,1,65537,true]}
+ℹ WS-09 cooperative base /factorio-ide/ E02 production PASS, Worker созданы и завершены 3, crossOriginIsolated=false, {"starts":3,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",false],["Simulation","/factorio-ide/src/application/simulation-worker.js",false],["Project","/factorio-ide/test/fixtures/workers/lifecycle-worker.mjs?role=Project",false]],"audits":[{"Analysis":{"requests":4,"replies":4,"acks":3},"Simulation":{"requests":5,"replies":5,"acks":6},"Project":{"requests":4,"replies":4,"acks":4},"loads":[{"projectId":"93d19dec-da4b-4abe-9537-ed714eb9372e","sessionId":"5c6f2ff7-6bf8-49d7-874f-315030e7b225","epoch":"a704bd11-f592-4987-bbba-d11a069222f3","requestId":"8f5b3148-358c-4ab9-a60b-40e93b000ecf","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[1,1,5,1,["AC"],1,1,65537,true]}
+✔ WS-10 (469.50825ms)
+ℹ Отвергнут контрпример [0,5,true,5], ожидается [0,0,true,5]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WS-10 atomic base /factorio-ide/ E02 production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",true],["Simulation","/factorio-ide/src/application/simulation-worker.js",true]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":10,"replies":10,"acks":10},"loads":[{"projectId":"afb89f1f-da65-40c5-8cd0-0ac685b72cf8","sessionId":"da89945e-f6de-4ba5-bff0-93b51b06cb21","epoch":"c1749c07-8ff1-49be-9bdc-6394c4b66a78","requestId":"af6bf449-833f-42ba-a9e7-723569aa2853","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[0,0,true,5]}
+ℹ WS-10 cooperative base /factorio-ide/ E02 production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",false],["Simulation","/factorio-ide/src/application/simulation-worker.js",false]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":10,"replies":10,"acks":10},"loads":[{"projectId":"ba2abdfe-9c0d-4866-aefb-98291882cba8","sessionId":"61ca6ed5-6e7c-43b3-8638-1b04ef667e88","epoch":"8d2bd331-5804-4540-a523-b780434fb9fa","requestId":"b9348ece-3d4e-4f3a-afef-da6e01ba26e3","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[0,0,true,5]}
+✔ WS-11 (1847.544166ms)
+ℹ Отвергнут контрпример [1,3,25,true,5,7,4], ожидается [1,3,0,true,5,7,4]
+ℹ Отвергнут контрпример [1,3,0,true,5,7,3], ожидается [1,3,0,true,5,null,3]
+ℹ Отвергнут контрпример [1,3,0,true,5,7,5], ожидается [1,3,0,true,5,8,5]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WS-11 atomic base /factorio-ide/ E02 step production PASS, Worker созданы и завершены 3, crossOriginIsolated=true, {"starts":3,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",true],["Simulation","/factorio-ide/src/application/simulation-worker.js",true],["Simulation","/factorio-ide/src/application/simulation-worker.js",true]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":5,"replies":5,"acks":4},"loads":[{"projectId":"3d4c3920-2e9f-403e-98c1-41721e523c74","sessionId":"8eeadb39-f493-478a-a45e-b5d7f52f0da4","epoch":"470f5810-2717-4dcb-bdcd-6ae4a005109a","requestId":"1721d94d-de73-49e0-a8c0-e8a5fb459983","op":"load","seq":1,"generation":0,"lane":"load"}]},{"Analysis":{"requests":4,"replies":4,"acks":4},"Simulation":{"requests":4,"replies":4,"acks":4},"loads":[{"projectId":"3d4c3920-2e9f-403e-98c1-41721e523c74","sessionId":"8eeadb39-f493-478a-a45e-b5d7f52f0da4","epoch":"4f6895ad-921e-4b23-b7f7-b262e06a9603","requestId":"a0ff466b-c925-4b3f-9ed0-e1bd0afed608","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[1,3,0,true,5,7,4]}
+ℹ WS-11 cooperative base /factorio-ide/ E02 step production PASS, Worker созданы и завершены 3, crossOriginIsolated=false, {"starts":3,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",false],["Simulation","/factorio-ide/src/application/simulation-worker.js",false],["Simulation","/factorio-ide/src/application/simulation-worker.js",false]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":5,"replies":5,"acks":4},"loads":[{"projectId":"5624d6df-9282-4a81-a083-4d7027a654bc","sessionId":"ce088580-d79b-4b18-a9e9-4371648c7ca3","epoch":"4b4514e4-fa26-4781-b8f2-38504b0688c9","requestId":"2241d20a-0d67-4d97-8d11-cb4f51198968","op":"load","seq":1,"generation":0,"lane":"load"}]},{"Analysis":{"requests":4,"replies":4,"acks":4},"Simulation":{"requests":4,"replies":4,"acks":4},"loads":[{"projectId":"5624d6df-9282-4a81-a083-4d7027a654bc","sessionId":"ce088580-d79b-4b18-a9e9-4371648c7ca3","epoch":"1d6d3d4c-1652-4d61-854d-48079ba93059","requestId":"5020abb9-cd70-4b67-abbb-0e7e07dca468","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[1,3,0,true,5,7,4]}
+ℹ WS-11 atomic base /factorio-ide/ E02 empty production PASS, Worker созданы и завершены 3, crossOriginIsolated=true, {"starts":3,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",true],["Simulation","/factorio-ide/src/application/simulation-worker.js",true],["Simulation","/factorio-ide/src/application/simulation-worker.js",true]],"audits":[{"Analysis":{"requests":1,"replies":1,"acks":1},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[]},{"Analysis":{"requests":3,"replies":3,"acks":3},"Simulation":{"requests":4,"replies":4,"acks":4},"loads":[{"projectId":"6b59d945-53df-4164-9335-478c0d7b72da","sessionId":"14fa38a4-50ba-42b6-9274-84238244774c","epoch":"1adf926c-ee30-418e-ab84-3ee7881e0831","requestId":"89d01c4b-80d0-46a9-9cd4-253a6d73a12f","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[1,3,0,true,5,null,3]}
+ℹ WS-11 cooperative base /factorio-ide/ E02 empty production PASS, Worker созданы и завершены 3, crossOriginIsolated=false, {"starts":3,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",false],["Simulation","/factorio-ide/src/application/simulation-worker.js",false],["Simulation","/factorio-ide/src/application/simulation-worker.js",false]],"audits":[{"Analysis":{"requests":1,"replies":1,"acks":1},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[]},{"Analysis":{"requests":3,"replies":3,"acks":3},"Simulation":{"requests":4,"replies":4,"acks":4},"loads":[{"projectId":"37a95787-e6f4-4b80-a05f-4f34f335f841","sessionId":"03d5f6d6-703a-4783-98a6-84747531b9a7","epoch":"245f48ea-50ae-40cc-9b00-84e1fd49c96c","requestId":"53794502-1032-478b-b24f-5635d389d415","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[1,3,0,true,5,null,3]}
+ℹ WS-11 atomic base /factorio-ide/ E02 equivalent production PASS, Worker созданы и завершены 3, crossOriginIsolated=true, {"starts":3,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",true],["Simulation","/factorio-ide/src/application/simulation-worker.js",true],["Simulation","/factorio-ide/src/application/simulation-worker.js",true]],"audits":[{"Analysis":{"requests":3,"replies":3,"acks":3},"Simulation":{"requests":3,"replies":3,"acks":3},"loads":[{"projectId":"f30e4f96-26f7-4f88-8d5e-6e0912b0e6fc","sessionId":"aca46c95-bc75-45c5-9c64-aa4a30b58bf3","epoch":"aead9176-bad9-4ab2-9308-dc14e4b14a06","requestId":"e4e87b1f-0e7e-41cc-9a39-2262a7ac9801","op":"load","seq":1,"generation":0,"lane":"load"},{"projectId":"f30e4f96-26f7-4f88-8d5e-6e0912b0e6fc","sessionId":"aca46c95-bc75-45c5-9c64-aa4a30b58bf3","epoch":"aead9176-bad9-4ab2-9308-dc14e4b14a06","requestId":"3bbc56ac-6832-4125-b61a-a4dccc8caa93","op":"load","seq":2,"generation":0,"lane":"load"}]},{"Analysis":{"requests":5,"replies":5,"acks":5},"Simulation":{"requests":4,"replies":4,"acks":4},"loads":[{"projectId":"f30e4f96-26f7-4f88-8d5e-6e0912b0e6fc","sessionId":"aca46c95-bc75-45c5-9c64-aa4a30b58bf3","epoch":"e1360863-40ed-4211-9afc-7bdd1388c41e","requestId":"96592819-62b6-482f-93bf-9b837a953597","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[1,3,0,true,5,8,5]}
+ℹ WS-11 cooperative base /factorio-ide/ E02 equivalent production PASS, Worker созданы и завершены 3, crossOriginIsolated=false, {"starts":3,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",false],["Simulation","/factorio-ide/src/application/simulation-worker.js",false],["Simulation","/factorio-ide/src/application/simulation-worker.js",false]],"audits":[{"Analysis":{"requests":3,"replies":3,"acks":3},"Simulation":{"requests":3,"replies":3,"acks":3},"loads":[{"projectId":"471c2e78-7828-4f29-ba02-614d8be5e02d","sessionId":"87611d90-818c-4e9c-95b5-4a6fc699f060","epoch":"f6ca5894-9ea4-4b04-be72-5d0b05803ba0","requestId":"7b9e1554-63f9-4a3b-80ac-2336134676e4","op":"load","seq":1,"generation":0,"lane":"load"},{"projectId":"471c2e78-7828-4f29-ba02-614d8be5e02d","sessionId":"87611d90-818c-4e9c-95b5-4a6fc699f060","epoch":"f6ca5894-9ea4-4b04-be72-5d0b05803ba0","requestId":"c567a55c-14fe-4251-8975-099b458a7a70","op":"load","seq":2,"generation":0,"lane":"load"}]},{"Analysis":{"requests":5,"replies":5,"acks":5},"Simulation":{"requests":4,"replies":4,"acks":4},"loads":[{"projectId":"471c2e78-7828-4f29-ba02-614d8be5e02d","sessionId":"87611d90-818c-4e9c-95b5-4a6fc699f060","epoch":"3b82775d-8228-4245-a2cb-ec78d3c6b9f7","requestId":"89237786-e764-4846-9bde-e544061712ff","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[1,3,0,true,5,8,5]}
+✔ CC-00 (5.642583ms)
+✔ CC-01 (107.051542ms)
+✔ CC-02 (93.349208ms)
+✔ CC-03 (33.04ms)
+✔ CC-04 (80.322875ms)
+✔ CC-05 (55.293458ms)
+✔ CC-06 (273.952542ms)
+✔ CC-07 (151.878501ms)
+✔ CC-08 (59.514834ms)
+✔ CP-00 (111.148167ms)
+✔ CP-01 (245.999958ms)
+✔ CP-02 (234.667459ms)
+✔ CP-03 (822.568667ms)
+✔ CP-04 (51.304209ms)
+✔ CP-05 (241.304417ms)
+✔ CP-06 (49.040625ms)
+✔ CP-07 (195.370042ms)
+✔ CP-08 (113.025875ms)
+✔ CP-09 (856.521667ms)
+✔ CP-10 (491.732751ms)
+✔ EC-00 (106.322667ms)
+✔ EC-01 (104.3655ms)
+✔ EC-02 (40.52225ms)
+✔ EC-03 (44.714458ms)
+✔ EC-04 (37.278125ms)
+✔ EC-05 (33.463083ms)
+✔ EC-06 (42.922791ms)
+✔ EC-07 (36.04525ms)
+✔ EC-08 (57.150416ms)
+✔ EC-09 (96.354626ms)
+✔ EC-10 (34.522834ms)
+✔ EC-11 (34.779792ms)
+✔ EC-12 (29.462334ms)
+✔ EN-00 (45.300209ms)
+✔ EN-01 (38.76225ms)
+✔ EN-02 (33.952959ms)
+✔ EN-03 (32.812417ms)
+✔ EN-04 (30.00775ms)
+✔ EN-05 (37.388334ms)
+✔ EN-06 (34.980125ms)
+✔ EN-07 (32.332208ms)
+✔ EN-08 (61.885417ms)
+✔ EN-09 (42.511667ms)
+✔ сверка: удаление публичного пути сохраняет сырую запись, добавление не выдумывает группу (3.09875ms)
+✔ сверка не теряет вложенные пути рецептов бочек (0.673334ms)
+✔ сверка отвергает чужую версию, неполные вкладки, дубли и неизвестные ключи (1.249834ms)
+✔ CLI принимает явную сверку и отвергает повтор/пропущенное значение (0.509334ms)
+✔ пользовательский экспорт: 693 игровых ключа, 185 удалений, 5 добавлений, десять групп (68.462167ms)
+✔ CAT-02 CAT-05 CAT-08 обычный предмет, подпись и подтип (3.198041ms)
+✔ CAT-03 CAT-06 коллизия не сливает типы и не добавляет суффикс (1.85725ms)
+✔ CAT-04 служебное имя остаётся строкой без пути (0.566375ms)
+✔ CAT-03 CAT-04 перенос размера не затирает существующий путь (0.143541ms)
+✔ CAT-09 мета, качество и параметр не становятся обычным каналом (0.239834ms)
+✔ CAT-10 отсутствующая группа учитывается и не становится Unsorted (0.287583ms)
+✔ CAT-11 порядок входа и пустой order не меняют путь (1.193375ms)
+✔ CAT-12 CAT-13 сложная подпись не становится выдуманным переводом (0.17825ms)
+✔ CAT-14 качество сигнала не размножает строки (0.729875ms)
+✔ CAT-15 отсутствующее hide_from_signal_gui не становится false (0.560542ms)
+✔ CAT-16 CAT-17 скрытая запись и отсутствующая иконка остаются в учёте (0.306667ms)
+✔ совпадение иконки рецепта смотрит только item, fluid и virtual (0.237708ms)
+✔ скрытый предмет не скрывает recipe-сигнал с той же иконкой (0.159875ms)
+✔ рецепт наследует subgroup/order главного продукта, сохраняя явные настройки (0.545958ms)
+✔ разные разделы одного имени не конфликтуют, мета не требует подгруппы (0.142ms)
+✔ покрытие, diff профилей и версий объясняют потери (0.664875ms)
+✔ CAT-25 CAT-26 вложенные бочки не дублируют плоский рецепт (0.915875ms)
+✔ CAT-27 CAT-28 предмет улья и пары астероида (1.754583ms)
+✔ CAT-20 индекс читает путь любой глубины (0.549042ms)
+✔ ключ иконки сохраняет порядок слоёв и не зависит от порядка полей (0.094292ms)
+✔ CAT-23 схема записи и групп отвергает повреждённый вход (2.602875ms)
+✔ служебные сигналы сверяются с отдельным списком (0.249208ms)
+✔ пустой корректный профиль даёт ноль строк (0.224042ms)
+✔ загрузчик отвергает пропуски, порчу и чужой тип (91.332875ms)
+✔ CAT-23 публикация не затирает прежний результат при ошибке (12.519125ms)
+✔ пустое ревью и неполный manifest не подставляют факты (0.7535ms)
+✔ канонический JSON не зависит от порядка ключей и локали сравнения (0.837042ms)
+✔ CAT-02 CAT-04 имя из prototype.name без перевода и без сокращения (1.074416ms)
+✔ CAT-04 ведущий цифровой блок переносится целиком, остальные цифры сохраняются (0.096166ms)
+✔ runtime-свидетельство: версия, архив, файлы и исходники probe зафиксированы (22.747125ms)
+✔ runtime 2.1.24 base: исходное множество и официальный профиль совпадают (1.076458ms)
+✔ runtime 2.1.24 base: видимость обычных рецептов, включая rocket-part (0.718125ms)
+✔ runtime 2.1.24 space-age: исходное множество и официальный профиль совпадают (1.229333ms)
+✔ runtime 2.1.24 space-age: видимость обычных рецептов, включая rocket-part (0.874209ms)
+✔ runtime 2.1.24: четыре asteroid-chunk скрыты из меню и имеют предметный alias (0.437334ms)
+✔ runtime: выбор сущности на карте не равен выбору сигнала в chooser (0.072791ms)
+✔ CAT-01 CAT-24 каждый исходный ID учтён один раз (417.795167ms)
+✔ CAT-02 CAT-06 CAT-09 контрольные имена и разные типы wooden-chest (0.907333ms)
+✔ CAT-03 CAT-07 CAT-20 CAT-21 пути однозначны, профили не склеены (56.549583ms)
+✔ CAT-12 CAT-13 CAT-14 CAT-16 CAT-17 подписи, качество и иконки не подменены (1.452375ms)
+✔ CAT-25 CAT-26 CAT-27 CAT-28 бочки, улей, астероиды и биолаборатория (4.15375ms)
+✔ CAT-18 CAT-19 CAT-22 происхождение, перестановка входов и baseline (435.958251ms)
+signal-catalog 2.1.24: base 1218/570, space-age 2249/697, collisionsResolved=true
+✔ готовые файлы и CLI совпадают с этой сборкой (454.566916ms)
+ℹ tests 221
+ℹ suites 0
+ℹ pass 221
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 65895.844655
+exit 0
