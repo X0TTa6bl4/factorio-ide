@@ -1,0 +1,13 @@
+{
+  "id": "0031/0001/0300",
+  "stage": "implementation",
+  "revision": "b3d58dd92209950a65ffe7ab453277f6aade0bb099ba4506b39313a6232fe840",
+  "greenSha256": "0cc7f47c091927646f1b9b3052cccfff30d0924a61323b4f894314e26edb0a55",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Сверен context 0031/0001/0300: STANDARD, revision b3d58dd92209950a65ffe7ab453277f6aade0bb099ba4506b39313a6232fe840, checks cases/architecture/registry; текущий greenSha256 02a95ea4beb4d6c50631a031aaf8b78ae932a8f6218ab745c062f5db3a87d7e0 — прежняя приёмка, архив green-02a95ea4beb4d6.json совпал с green.json. Кандидат joint1-green.json на той же revision: cases 13/13, architecture 13/13, registry 1/1. joint1-architecture.log: CA-01–04, WA-01–03, граф 13/13, exit 0; joint1-registry.log: RUN-F4 1/1 и дочерний прогон 15/15 включая WA-01–03; cases совпал с журналом 0200. Политика в dev/architecture-import-boundaries.mjs знает src/workers и applicationEntries simulation-worker/event-port; WA-01 готовит дерево и отвергает чужие рёбра и цикл. C3 и сохранённые C1–C2 на актуальном графе подтверждены.",
+  "executor": "/root/workers_executor",
+  "reviewer": "49b23489-cfd8-4b6f-9489-e784ac4e5b73",
+  "model": "grok-4.7-high"
+}

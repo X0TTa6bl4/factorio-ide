@@ -1,0 +1,13 @@
+{
+  "id": "0031/0003/0200",
+  "stage": "implementation",
+  "revision": "98d7676ee489fa564cb31d8bf21c04b24ff0140d515945454c1fcf7e3d001bb8",
+  "greenSha256": "f0fd3c0d8d1d55973ecea2aa3ba829b8023a9da991f9fee08b3fa6828b313c1d",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Сверен context 0031/0003/0200: STANDARD, revision 98d7676ee489fa564cb31d8bf21c04b24ff0140d515945454c1fcf7e3d001bb8; текущий greenSha256 caab7b77437a1272e91a42816dcc77b08f6c2d0b51631d8b9e05936857e21f81 — прежняя приёмка, архив green-caab7b77437a12.json совпал с green.json. Кандидат joint1-green.json: cases 10/10, regression 25/25, architecture 13/13, registry 1/1. joint1-cases.log: WC-01/05 sent 2 и cancelled 1/99, WC-02 atomic afterCancel 0 и cooperative beforeCancel 256 afterCancel 0, WC-03 кеш 7, WC-09 rejectedFull true при итоге 65537. regression WP-00–12 и WL-00–11 25/25. Родитель testsRevision f72bf1cadda49b977b81d9c0b18db88d6196583f214ccf472e0fb8c0f1f33881, TESTS PASS reviews/02.json. cancellation.js использует Atomics и уступку очереди задач; C1–C2 подтверждены.",
+  "executor": "/root/workers_executor",
+  "reviewer": "49b23489-cfd8-4b6f-9489-e784ac4e5b73",
+  "model": "grok-4.7-high"
+}

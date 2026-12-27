@@ -1,0 +1,13 @@
+{
+  "id": "0031/0003/0100",
+  "stage": "implementation",
+  "revision": "c7dd4db3f47ee07775a3b325a8a15925af15684adc305e14b846414a714e2eee",
+  "greenSha256": "4c3cc9a2541af5b76b28812edc69b167039fa260d3195f6d55ea38796267166e",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Сверен context 0031/0003/0100: revision c7dd4db3f47ee07775a3b325a8a15925af15684adc305e14b846414a714e2eee и greenSha256 4c3cc9a2541af5b76b28812edc69b167039fa260d3195f6d55ea38796267166e совпадают с поручением. green.json указывает joint1-test-controls.log с sha256 f58b4027afd9acd81b3efab762c49d4114044029ddf9afacdd82beb626c48f4a; CLI check прошёл green() и остановился на отсутствии актуального PASS. Журнал содержит ./dev/f-logic --timeout 300 test:select --file test/integration/workers/cancellation.test.mjs --name WC-00: в atomic и cooperative чтения 65536 дают суммы 65536/65537/65538, omit даёт 65535 при сумме 65536 и ломает сверку счётчика, сигнал останавливает проход на 256, 1/1 exit 0. Прежний GREEN сохранён в green-a7e5a695214ad2.json; WC-00 проверяет тестовый Worker до транспорта и контроль негодного повтора WM-01, не подменяя отмену продукта.",
+  "executor": "/root/workers_executor",
+  "reviewer": "fafbf045-52b6-4696-9649-71e005b2cb49",
+  "model": "grok-4.7-high"
+}

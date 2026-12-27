@@ -1,0 +1,13 @@
+{
+  "id": "0031/0002/0100",
+  "stage": "implementation",
+  "revision": "e6d21384e6a3e6f5463e193815cd862f813ae4526864a14c7ea50c416531eb33",
+  "greenSha256": "a7a65d122d3ef7ebef60008683a375d2b8542bea3ec618fa6df95edd437381de",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Сверен context 0031/0002/0100: revision e6d21384e6a3e6f5463e193815cd862f813ae4526864a14c7ea50c416531eb33 и greenSha256 a7a65d122d3ef7ebef60008683a375d2b8542bea3ec618fa6df95edd437381de совпадают с поручением. green.json указывает joint1-test-controls.log с sha256 95119f5ce70e2f0f159a8ba0c64ac4b3d234fc7015dbf92ceb87ed34f94b05cf; CLI check прошёл green() и остановился на отсутствии актуального PASS. Журнал содержит ./dev/f-logic --timeout 300 test:select --file test/integration/workers/lifecycle.test.mjs --name WL-00, 8 свежих контекстов, оба порядка fast-mock↔production, atomic cell=1 и cooperative cell=null, передача 7→8, удержанный 7 проваливает сравнение, после закрытия счётчики нулевые, 1/1 exit 0. Прежний GREEN сохранён в green-e41f15395d20d7.json; контроль не вызывает createWorkers и не правит исход продукта.",
+  "executor": "/root/workers_executor",
+  "reviewer": "fafbf045-52b6-4696-9649-71e005b2cb49",
+  "model": "grok-4.7-high"
+}

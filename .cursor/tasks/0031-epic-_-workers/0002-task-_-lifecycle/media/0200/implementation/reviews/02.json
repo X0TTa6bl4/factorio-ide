@@ -1,0 +1,13 @@
+{
+  "id": "0031/0002/0200",
+  "stage": "implementation",
+  "revision": "3509fe48874a69cf5305d80767a9eccdf457970715f3fd6a6cafa426aa3eb135",
+  "greenSha256": "275fd6684372f16cd7e29b5837fa3dff7b34673df1114d563e63d8f489893d0f",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Сверен context 0031/0002/0200: STANDARD, revision 3509fe48874a69cf5305d80767a9eccdf457970715f3fd6a6cafa426aa3eb135, checks cases/regression/architecture/registry; текущий greenSha256 abd8b68e10695497608cd1d9eae278d2eafc5e217ebdd7990716f0921a1dcbe9 — прежняя приёмка, архив green-abd8b68e106954.json совпал с green.json. Кандидат joint1-green.json: cases 7/7, regression 13/13, architecture 13/13, registry 1/1. joint1-cases.log — назначенная выборка WL-00–06: WL-00 atomic cell=1 и удержанный 7, WL-01 observation 4, WL-02 [\"AB\",\"I7\",\"AB\",\"D7\"], WL-03 observation 0, WL-04 [\"AB\",\"AB\",\"EF\"], WL-05 observation 0, WL-06 «AB» и unsupported-browser. Родитель testsRevision 69729dfbd6a7eee39415d2d181465df2337edfca71c2d5f3319a215fe5a46f5c, TESTS PASS reviews/02.json. Стенд вызывает публичный createWorkers в Chromium production; C1–C2 шага 0200 подтверждены.",
+  "executor": "/root/workers_executor",
+  "reviewer": "49b23489-cfd8-4b6f-9489-e784ac4e5b73",
+  "model": "grok-4.7-high"
+}

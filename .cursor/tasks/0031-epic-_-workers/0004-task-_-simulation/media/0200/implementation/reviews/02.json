@@ -1,0 +1,13 @@
+{
+  "id": "0031/0004/0200",
+  "stage": "implementation",
+  "revision": "af052a21eb3bbb27bcacf431667dfb6c774fb5daffe7e10beaf42d813b6bb357",
+  "greenSha256": "f78124ffa6a0d8e681189b15092b75aabd803c6097cde5190a12503bba64e812",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Сверен context 0031/0004/0200: STANDARD, revision af052a21eb3bbb27bcacf431667dfb6c774fb5daffe7e10beaf42d813b6bb357; текущий greenSha256 597fd6196c23b4e897313e0650766ddff127bb6f0548829447d6c773b3211126 — прежняя приёмка, архив green-597fd6196c23b4.json совпал с green.json. Кандидат joint1-green.json: cases 12/12, regression 150/150, architecture 13/13, registry 1/1. joint1-cases.log: WS-00 эталон E02 и перестановка 5/25, WS-01 грузит /src/application/simulation-worker.js, WS-02 (10,0,0)/(10,20,5)/(10,20,25) и выявленная подмена C=25, WS-11 step/empty/equivalent. regression содержит Catalog/Engine и WP/WL/WC, 150 имён. simulation-worker.js импортирует только публичные Catalog, Engine и Workers; lifecycle.js даёт acceptAnalysis и resetSimulation. Родитель testsRevision 8adbce463de2c32fcd158d2a63b48c83ccfcaab6e466f5b557ef5f1a7f8f953d, TESTS PASS reviews/03.json. C1–C3 подтверждены.",
+  "executor": "de490029-b31f-485c-b52d-4739e6adccba",
+  "reviewer": "49b23489-cfd8-4b6f-9489-e784ac4e5b73",
+  "model": "grok-4.7-high"
+}

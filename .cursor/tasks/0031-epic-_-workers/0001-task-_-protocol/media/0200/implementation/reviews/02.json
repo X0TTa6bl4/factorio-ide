@@ -1,0 +1,13 @@
+{
+  "id": "0031/0001/0200",
+  "stage": "implementation",
+  "revision": "ceab3c4d57306254dcb242bda0dddff98b536d5256c9c0e06c98084ad9b53b6d",
+  "greenSha256": "13ebf45f417278c0627c6b3618ca96b121582999a7be17d1cb7f70f86b668795",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Сверен context 0031/0001/0200: STANDARD, revision ceab3c4d57306254dcb242bda0dddff98b536d5256c9c0e06c98084ad9b53b6d совпадает с поручением; текущий greenSha256 558d19c214d80751ac249e9758351583e2a11236d2dfc9b6dfa4c91657e5c435 относится к прежней приёмке, архив green-558d19c214d807.json побайтно совпал с действующим green.json. Кандидат media/0200/implementation/joint1-green.json указывает ту же revision и cases 13/13; joint1-cases.log содержит ./dev/f-logic --timeout 180 test:select --file test/contract/workers/protocol.test.mjs, WP-00–12, WP-03 ловит ложный успех независимым read, WP-09 даёт Ack первого решения 2 и текст ABC, exit 0. Родитель 0031/0001: testsRevision 511eaaeae96586ac5e334d76230ddd5803f953d7cf13ca732f61bc8f49a16572 и TESTS PASS в media/0000/tests/reviews/03.json; git diff 23183531 HEAD по src/test/dev пуст. Тесты готовят MessageChannel и модель «A», вызывают bootstrap/createChannel и проверяют исход без правки продукта. C1–C2 на этой revision подтверждены.",
+  "executor": "/root/workers_executor",
+  "reviewer": "49b23489-cfd8-4b6f-9489-e784ac4e5b73",
+  "model": "grok-4.7-high"
+}

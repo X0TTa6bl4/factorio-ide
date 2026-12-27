@@ -1,0 +1,13 @@
+{
+  "id": "0031/0003/0300",
+  "stage": "implementation",
+  "revision": "860b9269c49c8f88e4cf5feec501264cfb47b5887fa8688d7fa957df7aeb2335",
+  "greenSha256": "f1d9fe6d797cd95c76cf6f4d8a2ad62a2a85d23163ec3ca2b1d3bb7aed13daa9",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Сверен context 0031/0003/0300: STANDARD, revision 860b9269c49c8f88e4cf5feec501264cfb47b5887fa8688d7fa957df7aeb2335, checks только timing; текущий greenSha256 8dc4ec2606b439786fa05cd551cd5179a34a8018ab38f69156cbf80a33e83d4a — прежняя приёмка, архив green-8dc4ec2606b439.json совпал с green.json. Кандидат joint1-green.json: timing 1/1. Новый joint1-timing.log — docker-команда 0100, WM-01 1/1, контроль, 5 прогревов и 3 серии по 20, 132 попытки attempt:1, 120 измерительных, rejected=[], result 65537 и visible:true во всех 132, processed полного N нет. Образ совпал с dev/versions.env; atomic isolated=true, cooperative isolated=false, 1440×900. WC-02/WC-09 взяты из cases 0200: afterCancel 0 и отвергнутый полный проход. C3 и отделение времени от счётчиков подтверждены.",
+  "executor": "/root/workers_executor",
+  "reviewer": "49b23489-cfd8-4b6f-9489-e784ac4e5b73",
+  "model": "grok-4.7-high"
+}

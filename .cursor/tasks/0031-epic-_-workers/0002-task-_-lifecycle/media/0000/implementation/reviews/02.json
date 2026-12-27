@@ -1,0 +1,13 @@
+{
+  "id": "0031/0002",
+  "stage": "implementation",
+  "revision": "e9579ed718528f28c26f184c6f6e98a08ed7536ff19740b4d06c0e6bb5d21777",
+  "greenSha256": "fddeb0f51bb16e453f838af0937755d94c2d8efa0510272f8f6e302f4bcb6fc2",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Сверен context 0031/0002: STRICT, revision e9579ed718528f28c26f184c6f6e98a08ed7536ff19740b4d06c0e6bb5d21777, testsRevision 69729dfbd6a7eee39415d2d181465df2337edfca71c2d5f3319a215fe5a46f5c и TESTS PASS reviews/02.json; текущий greenSha256 c86eb4b42a18add5f2604b8fd005fb3d342007f1cbdab75e5524c39bace6bcde — прежняя приёмка, архив green-c86eb4b42a18ad.json совпал с green.json. Кандидат joint1-green.json: полный cases WL-00–11 12/12, regression WP-00–12 13/13, architecture 13/13, registry 1/1; журналы корня побайтно совпали с 0300, отдельный WL-00–06 лежит в 0200. C1: запуск ролей и направления. C2: кандидат, release и WL-11. C3: один повтор восстановления и потеря Project. createWorkers принимает start/recover/onFault; тесты готовят UUID, Scope и настоящий Worker. Обязательные критерии корня подтверждены.",
+  "executor": "/root/workers_executor",
+  "reviewer": "49b23489-cfd8-4b6f-9489-e784ac4e5b73",
+  "model": "grok-4.7-high"
+}

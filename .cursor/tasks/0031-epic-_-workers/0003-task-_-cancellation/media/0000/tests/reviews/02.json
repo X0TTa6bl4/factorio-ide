@@ -1,0 +1,12 @@
+{
+  "id": "0031/0003",
+  "stage": "tests",
+  "revision": "f72bf1cadda49b977b81d9c0b18db88d6196583f214ccf472e0fb8c0f1f33881",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Сверен context 0031/0003: STRICT, testsRevision f72bf1cadda49b977b81d9c0b18db88d6196583f214ccf472e0fb8c0f1f33881 совпадает с поручением. В test/integration/workers/cancellation.test.mjs сохранены статические WC-00–WC-09; git diff ab76895e..HEAD по этому файлу пуст. Кейсы готовят N=65536, кеш K=7, настоящий канал и Worker, считают postMessage, чтения, кеш и apply; WC-09 отдельно требует отвергнуть полный проход A при внешне верном итоге B. Исходный RED WC-01–09 сохранён в media/0100/implementation/cases.log; p05.mjs остаётся вне EXPECTED_CLEANED_SUITE, принятые WP/WL не сняты.",
+  "executor": "/root/workers_executor",
+  "reviewer": "fafbf045-52b6-4696-9649-71e005b2cb49",
+  "model": "grok-4.7-high"
+}

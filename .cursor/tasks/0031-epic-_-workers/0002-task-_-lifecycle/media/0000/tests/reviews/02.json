@@ -1,0 +1,12 @@
+{
+  "id": "0031/0002",
+  "stage": "tests",
+  "revision": "69729dfbd6a7eee39415d2d181465df2337edfca71c2d5f3319a215fe5a46f5c",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Сверен context 0031/0002: STRICT, testsRevision 69729dfbd6a7eee39415d2d181465df2337edfca71c2d5f3319a215fe5a46f5c совпадает с поручением. В test/integration/workers/lifecycle.test.mjs сохранены статические WL-00–WL-11; git diff e652f791..HEAD по этому файлу пуст. Стенд browser.mjs по-прежнему открывает production Chromium 1440×900, оба режима и префикс /factorio-ide/; относительно 0002 в allowlist добавлен только уже существующий cancellation.js, recovery.js в маршрутах не запрашивается. WL-01–11 идут через публичный createWorkers, настоящие Worker и канал 0001, наблюдают inspect и журналы концов; исходный RED без createWorkers сохранён в media/0100/implementation/cases.log, перечень RUN-F4 сохраняет lifecycle.test.mjs.",
+  "executor": "/root/workers_executor",
+  "reviewer": "fafbf045-52b6-4696-9649-71e005b2cb49",
+  "model": "grok-4.7-high"
+}

@@ -1,0 +1,13 @@
+{
+  "id": "0031/0003",
+  "stage": "implementation",
+  "revision": "bbef938d7d1738feef926252dbc771837c5f5384c5dbab6e8aced8ddfebdeb17",
+  "greenSha256": "5484f42ef1b2da7a21a09c8e5e9d924a726eb5b957e3b946625005c37420d21b",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Сверен context 0031/0003: STRICT, revision bbef938d7d1738feef926252dbc771837c5f5384c5dbab6e8aced8ddfebdeb17, testsRevision f72bf1cadda49b977b81d9c0b18db88d6196583f214ccf472e0fb8c0f1f33881 и TESTS PASS reviews/02.json; текущий greenSha256 776117f5101c336a8e02368d4626c3cd308a1ec6364f9d7cdac82a6e0408f105 — прежняя приёмка, архив green-776117f5101c33.json совпал с green.json. Кандидат joint1-green.json: cases 10/10, regression 25/25, timing 1/1, architecture 13/13, registry 1/1; журналы корня побайтно совпали с 0200 и новым timing 0300. C1: WC-01 и WC-05–07. C2: WC-02–04 и WC-08–09. C3: обе серии WM-01 и структурные поля. Обязательные критерии корня на общей версии подтверждены.",
+  "executor": "/root/workers_executor",
+  "reviewer": "49b23489-cfd8-4b6f-9489-e784ac4e5b73",
+  "model": "grok-4.7-high"
+}
