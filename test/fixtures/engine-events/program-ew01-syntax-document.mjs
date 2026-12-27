@@ -1,0 +1,42 @@
+/** Текст документа поставщика (не исполняется, только original map). */
+
+export const EW01_SYNTAX_DOCUMENT_TEXT = [
+  "// syntax-sample section s, revision 7",
+  "SyntaxSample {",
+  "  static normalizeLabel(text) {",
+  "    switch (text) {",
+  "      case \" Ab \":",
+  "        return text.trim().toLowerCase();",
+  "      default:",
+  "        return \"\";",
+  "    }",
+  "  }",
+  "  sumTriple(a, b, extra) {",
+  "    let total = 0;",
+  "    for (const part of [a, b, extra]) {",
+  "      total = total + part;",
+  "    }",
+  "    return total;",
+  "  }",
+  "  main() {",
+  "    const [a, b] = [3, 1];",
+  "    const sum = this.sumTriple(a, b, 2);",
+  "    let label = \"\";",
+  "    if (sum === 6) {",
+  "      label = SyntaxSample.normalizeLabel(\" Ab \");",
+  "    }",
+  "    const values = [3, 2, 1]",
+  "      .filter((x) => x > 1)",
+  "      .map((x) => x * 2)",
+  "      .sort((x, y) => x - y);",
+  "    const wrapped = Object.fromEntries(Object.entries({ values }));",
+  "    this.sum = sum;",
+  "    this.label = label;",
+  "    this.values = wrapped.values;",
+  "    this.root = Math.sqrt(9);",
+  "  }",
+  "}",
+].join("\n");
+
+export const EW01_SYNTAX_ORIGINAL_FROM = EW01_SYNTAX_DOCUMENT_TEXT.indexOf("SyntaxSample {");
+export const EW01_SYNTAX_ORIGINAL_TO = EW01_SYNTAX_DOCUMENT_TEXT.length;

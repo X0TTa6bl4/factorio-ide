@@ -1,0 +1,14 @@
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✔ EW-00 (1054.94875ms)
+ℹ EW-00 atomic {"frameOrigin":"http://127.0.0.2:40169","workerUrl":"http://127.0.0.2:40169/test/fixtures/workers/event-port-inert-worker.mjs","guestCalls":1,"isolated":true}
+ℹ EW-00 atomic production ok, Worker созданы и завершены 7
+ℹ EW-00 cooperative {"frameOrigin":"http://127.0.0.2:43053","workerUrl":"http://127.0.0.2:43053/test/fixtures/workers/event-port-inert-worker.mjs","guestCalls":1,"isolated":false}
+ℹ EW-00 cooperative production ok, Worker созданы и завершены 7
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1121.000459

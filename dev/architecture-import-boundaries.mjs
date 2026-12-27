@@ -114,6 +114,10 @@ const applicationEntries = new Map([
     name: "simulation",
     imports: new Set(["src/workers/index.js", "src/catalog/index.js", "src/engine/index.js"]),
   }],
+  ["src/application/event-worker.js", {
+    name: "event-worker",
+    imports: new Set(["src/engine/index.js", "src/workers/index.js"]),
+  }],
   ["src/application/event-port.js", {
     name: "event-port",
     imports: new Set(["src/workers/index.js"]),
@@ -137,8 +141,41 @@ function collectProductFiles(root) {
   return [...new Set(files)].sort((a, b) => a.localeCompare(b, "en"));
 }
 
+// У EventWorker единственное исключение — локальная одноразовая загрузка.
+// Форма намеренно закрыта. Проверка доверенных байтов остаётся в самом Worker.
+const guestLoader = [
+  "async function loadGuest(bytes) {",
+  'const blob = new Blob([bytes], { type: "text/javascript" });',
+  "const url = URL.createObjectURL(blob);",
+  "try { return await import(url); } finally { URL.revokeObjectURL(url); }",
+  "}",
+].join(" ");
+
+function auditGuestLoader(source, from, violations) {
+  const code = source.replace(/\s+/g, " ");
+  const start = code.indexOf(guestLoader);
+  const local = start >= 0 && !/\bexport\s+(?:default\s+)?$/.test(code.slice(0, start)) &&
+    !/\bexport\s*\{[^}]*\bloadGuest\b/.test(code);
+  const rest = local ? code.replace(guestLoader, "") : code;
+  // Удаляем только один разрешённый блок. Литералы проходят обычную проверку рёбер.
+  const opening = /\bimport(?:\s|\/\*.*?\*\/)*\(/g;
+  for (const match of rest.matchAll(opening)) {
+    if (/^import\s*\(\s*['"][^'"]+['"]\s*\)/.test(rest.slice(match.index))) continue;
+    let end = match.index + match[0].length;
+    for (let depth = 1; depth && end < rest.length; end++) {
+      if (rest[end] === "(") depth++;
+      if (rest[end] === ")") depth--;
+    }
+    violations.push({
+      rule: "event-worker-forbidden-dynamic-computed",
+      edge: { from, to: rest.slice(match.index, end) },
+    });
+  }
+}
+
 function detectComputedDynamicImports(source, from, fromLib, violations) {
   if (!source || !fromLib) return;
+  if (fromLib === "event-worker") return auditGuestLoader(source, from, violations);
   const pattern = /\bimport\s*\(\s*(?!['"])/g;
   if (pattern.test(source)) {
     violations.push({

@@ -42,6 +42,7 @@ export const EXPECTED_CONTRACT_TESTS = [
 ];
 
 export const EXPECTED_INTEGRATION_TESTS = [
+  "test/integration/engine/event-runtime.test.mjs",
   "test/integration/runner-acceptance.test.mjs",
   "test/integration/runner-browser.test.mjs",
   "test/integration/runner-cli.test.mjs",

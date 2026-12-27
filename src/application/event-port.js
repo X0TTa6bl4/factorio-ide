@@ -121,7 +121,19 @@ export function createEventPort(options) {
     port.removeEventListener("close", lost);
     port.removeEventListener("message", screen);
     transport.close(code);
-    cleanup = Promise.resolve().then(revoke).catch(() => fault("worker-lost"));
+    // Порт уже закрыт. Ошибка подтверждения отзыва не отменяет принятое решение.
+    const revoked = Promise.resolve().then(revoke).catch(() => {});
+    // Между запросами ждать некому. Только активному вызову даём на
+    // подтверждение отзыва не более половины срока запроса.
+    if (current) {
+      cleanup = new Promise((resolve) => {
+        const cancel = deadline(Math.ceil(timeoutMs / 2), resolve);
+        revoked.then(() => {
+          cancel();
+          resolve();
+        });
+      });
+    }
     if (code !== "stale") onLost(closed.error);
   }
   const release = () => stop("stale");

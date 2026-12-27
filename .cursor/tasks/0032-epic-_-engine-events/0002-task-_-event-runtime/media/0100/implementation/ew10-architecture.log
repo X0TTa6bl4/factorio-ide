@@ -1,0 +1,63 @@
+f-logic: лимит запуска 180 с, затем до 10 с на остановку
+✔ продуктовый архитектурный граф отсутствует — NOT_APPLICABLE (2.548833ms)
+✔ ARC-01.02 — Widget→Workspace, транзитивный реэкспорт, запрещённый и разрешённый import() (8.364333ms)
+✔ TC-07 — продуктовый граф без политики V2 даёт FAIL (1.737041ms)
+✔ TC-08 — снятый режим pilot даёт отказ без чтения удалённых страниц (0.175333ms)
+✔ TC-09 — overlayFiles обнаруживает запрещённую зависимость в корректном образце (1.166583ms)
+✔ ARC-01.03 — цикл импортов на изолированном образце (1.250458ms)
+✔ CA-01 (35.486709ms)
+✔ CA-02 (12.597041ms)
+✔ CA-03 (2.238292ms)
+✔ CA-04 (1.387833ms)
+✔ PA-01 (20.68875ms)
+ℹ src/project/document.js — отказ и восстановление PASS подтверждены
+ℹ src/project/document.js — отказ и восстановление PASS подтверждены
+ℹ src/catalog/local.js — отказ и восстановление PASS подтверждены
+ℹ src/project/index.js — отказ и восстановление PASS подтверждены
+ℹ src/engine/local.js — отказ и восстановление PASS подтверждены
+ℹ src/project/document.js — отказ и восстановление PASS подтверждены
+ℹ src/project/document.js — отказ и восстановление PASS подтверждены
+ℹ src/project/document.js — отказ и восстановление PASS подтверждены
+ℹ src/project/document.js — отказ и восстановление PASS подтверждены
+ℹ src/project/document.js — отказ и восстановление PASS подтверждены
+✔ WA-01 (15.546875ms)
+ℹ src/workers/protocol.js — import "../engine/index.js"; — отказ и восстановление подтверждены
+ℹ src/catalog/local.js — import "../workers/index.js"; — отказ и восстановление подтверждены
+ℹ src/engine/local.js — import "../workers/index.js"; — отказ и восстановление подтверждены
+ℹ src/workers/protocol.js — export { ok } from "../catalog/index.js"; — отказ и восстановление подтверждены
+ℹ src/workers/protocol.js — import("../engine/local.js"); — отказ и восстановление подтверждены
+ℹ src/workers/protocol.js — import "./index.js"; — отказ и восстановление подтверждены
+✔ WA-02 (22.1145ms)
+ℹ simulation-forbidden-import src/application/simulation-worker.js src/workers/local.js import "../engine/index.js";
+ℹ workers-forbidden-unknown-root src/workers/local.js src/application/simulation-worker.js import "../application/simulation-worker.js";
+ℹ simulation-forbidden-import src/application/simulation-worker.js src/workers/local.js export { side } from "../workers/local.js";
+ℹ simulation-forbidden-import src/application/simulation-worker.js src/workers/local.js import("../workers/local.js");
+ℹ simulation-forbidden-import src/application/simulation-worker.js src/catalog/local.js import "../engine/index.js";
+ℹ catalog-forbidden-unknown-root src/catalog/local.js src/application/simulation-worker.js import "../application/simulation-worker.js";
+ℹ simulation-forbidden-import src/application/simulation-worker.js src/catalog/local.js export { side } from "../catalog/local.js";
+ℹ simulation-forbidden-import src/application/simulation-worker.js src/catalog/local.js import("../catalog/local.js");
+ℹ simulation-forbidden-import src/application/simulation-worker.js src/engine/local.js import "../engine/local.js";
+ℹ engine-forbidden-unknown-root src/engine/local.js src/application/simulation-worker.js import "../application/simulation-worker.js";
+ℹ simulation-forbidden-import src/application/simulation-worker.js src/engine/local.js export { side } from "../engine/local.js";
+ℹ simulation-forbidden-import src/application/simulation-worker.js src/engine/local.js import("../engine/local.js");
+✔ WA-03 (14.944625ms)
+ℹ event-port-forbidden-import src/application/event-port.js src/workers/protocol.js
+ℹ event-port-forbidden-import src/application/event-port.js src/engine/index.js
+ℹ workers-forbidden-unknown-root src/workers/local.js src/application/event-port.js
+ℹ no-import-cycle src/workers/protocol.js src/workers/index.js
+✔ EA-01 (28.818ms)
+ℹ policy-gate src/application/event-worker.js → src/catalog/index.js
+ℹ policy-gate src/application/event-worker.js → src/workers/protocol.js
+ℹ policy-gate src/engine/local.js → src/application/event-worker.js
+ℹ policy-gate src/application/event-worker.js → test/fixtures/engine-events/station.mjs
+ℹ policy-gate src/application/event-worker.js → import(name)
+ℹ policy-gate src/application/event-worker.js → import(ext)
+ℹ policy-gate src/application/event-worker.js → import(URL.createObjectURL(blob))
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 223.058125

@@ -1,0 +1,77 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.00kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for mcr.microsoft.com/playwright:v1.56.1-noble@sha256:f1e7e01021efd65dd1a2c56064be399f3e4de00fd021ac561325f2bfbb2b837a
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 63B done
+#3 DONE 0.0s
+
+#4 [1/7] FROM mcr.microsoft.com/playwright:v1.56.1-noble@sha256:f1e7e01021efd65dd1a2c56064be399f3e4de00fd021ac561325f2bfbb2b837a
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 105B done
+#5 DONE 0.0s
+
+#6 [3/7] COPY package.json package-lock.json ./
+#6 CACHED
+
+#7 [5/7] COPY entrypoint.sh /opt/f-logic-dev/entrypoint.sh
+#7 CACHED
+
+#8 [6/7] RUN chmod 755 /opt/f-logic-dev/entrypoint.sh     && mkdir -p /workspace     && chmod 755 /workspace
+#8 CACHED
+
+#9 [2/7] WORKDIR /opt/f-logic-dev
+#9 CACHED
+
+#10 [4/7] RUN npm ci --ignore-scripts --engine-strict     && npm cache clean --force     && chmod -R a+rX /opt/f-logic-dev
+#10 CACHED
+
+#11 [7/7] WORKDIR /workspace
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers done
+#12 writing image sha256:ea6ec29e1d36bc172ab5a8a8943a27bad3ccd93a1ea6e1cf1d5ae24eab34bd0c done
+#12 naming to docker.io/library/f-logic-dev:1.56.1 done
+#12 DONE 0.0s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/nwwwk0ucf4flwgs3nducnslkp
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✖ EW-00 (31.0095ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 121.40825
+
+✖ failing tests:
+
+test at test/integration/engine/event-runtime.test.mjs:132:1
+✖ EW-00 (31.0095ms)
+  AssertionError [ERR_ASSERTION]: бюджет map
+      at assertEw07MapCharges (file:///workspace/test/fixtures/engine-events/runtime-expectations.mjs:96:10)
+      at sensitivityEw00ObserverBridge (file:///workspace/test/fixtures/engine-events/runtime-expectations.mjs:187:3)
+      at sensitivityEw00 (file:///workspace/test/fixtures/engine-events/runtime-sensitivity.mjs:32:3)
+      at TestContext.<anonymous> (file:///workspace/test/integration/engine/event-runtime.test.mjs:134:3)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.start (node:internal/test_runner/test:944:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+упало тест-кейсов: 1

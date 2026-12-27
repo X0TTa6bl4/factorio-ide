@@ -590,3 +590,95 @@ test("WA-03", (t) => {
   cleanSandbox(root);
   cleanSandbox(repoRoot);
 });
+
+test("EA-01", (t) => {
+  const root = mkdtempSync(path.join(tmpdir(), "f-logic-event-worker-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  writeTwinModuleSandbox(root);
+  mkdirSync(path.join(root, "src/workers"));
+  writeFileSync(path.join(root, "src/workers/index.js"), 'import "./local.js";\n');
+  writeFileSync(path.join(root, "src/workers/local.js"), 'export const side = "workers";\n');
+  mkdirSync(path.join(root, "src/application"));
+  const entry = "src/application/event-worker.js";
+  const allowed = 'import "../engine/index.js";\nimport "../workers/index.js";\n';
+  const loader = [
+    "async function loadGuest(bytes) {",
+    '  const blob = new Blob([bytes], { type: "text/javascript" });',
+    "  const url = URL.createObjectURL(blob);",
+    "  try {",
+    "    return await import(url);",
+    "  } finally {",
+    "    URL.revokeObjectURL(url);",
+    "  }",
+    "}",
+    "",
+  ].join("\n");
+  const valid = allowed + loader;
+  const write = (source) => writeFileSync(path.join(root, entry), source);
+
+  function accept(directory) {
+    const report = analyzeImportGraph({ root: directory });
+    assert.deepEqual(report.files, walkProductSources(directory));
+    for (const file of [entry, "src/engine/index.js", "src/workers/index.js"]) {
+      assert.ok(report.files.includes(file), file);
+    }
+    assert.equal(report.status, "PASS", "Разрешённые публичные импорты EventWorker — " +
+      (report.reason ?? JSON.stringify(report.violations)));
+    assert.equal(report.ok, true);
+    assert.deepEqual(report.violations, []);
+  }
+
+  // До появления политики требуется RED уже здесь, на статических разрешённых связях.
+  write(allowed);
+  accept(root);
+  write(valid);
+  accept(root);
+  function reject(from, source, to, rule, baseline = valid) {
+    write(baseline);
+    accept(root);
+    const report = analyzeImportGraph({ root, overlayFiles: { [from]: source } });
+    assert.equal(report.status, "FAIL", source);
+    assert.equal(report.ok, false);
+    assert.deepEqual(report.files, walkProductSources(root));
+    assert.ok(report.violations.some((item) =>
+      item.rule === rule && item.edge?.from === from && item.edge?.to === to),
+    JSON.stringify({ from, to, rule, report }));
+    t.diagnostic([rule, from, to].join(" "));
+    accept(root);
+  }
+
+  for (const [source, to] of [
+    ['import "../engine/local.js";', "src/engine/local.js"],
+    ['import "../workers/local.js";', "src/workers/local.js"],
+    ['import "../catalog/index.js";', "src/catalog/index.js"],
+    ['export * from "../catalog/index.js";', "src/catalog/index.js"],
+    ['import("../../test/fixtures/engine-events/station.mjs");', "test/fixtures/engine-events/station.mjs"],
+  ]) reject(entry, valid + source, to, "event-worker-forbidden-import");
+  reject("src/engine/local.js", 'import "../application/event-worker.js";', entry,
+    "engine-forbidden-unknown-root");
+
+  const dynamicRule = "event-worker-forbidden-dynamic-computed";
+  for (const argument of ["request.url", "foreignUrl", "choose(bytes)"]) {
+    const expression = "import(" + argument + ")";
+    const declarations = 'const foreignUrl = "https://foreign.invalid/worker.js";\n';
+    reject(entry, declarations + valid.replace("import(url)", expression), expression, dynamicRule,
+      declarations + valid);
+  }
+  reject(entry, valid.replace("return await import(url);", "await import(url);\n    return await import(url);"),
+    "import(url)", dynamicRule);
+  // Workers нормализует любое вычисляемое ребро в import(name).
+  reject("src/workers/local.js", loader, "import(name)", "workers-forbidden-dynamic-computed", allowed);
+  write(valid);
+  const other = "src/application/other.js";
+  writeFileSync(path.join(root, other), allowed);
+  const foreign = analyzeImportGraph({ root });
+  assert.equal(foreign.status, "FAIL");
+  assert.equal(foreign.ok, false);
+  assert.deepEqual(foreign.files, walkProductSources(root));
+  assert.ok(foreign.reason?.includes("политика V2 не определена для модулей " + other) ||
+    foreign.violations.some(({ rule, edge }) => rule && edge?.from === other &&
+      edge.to === "src/engine/index.js"), JSON.stringify(foreign));
+  rmSync(path.join(root, other));
+  accept(root);
+  accept(repoRoot);
+});
