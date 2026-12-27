@@ -1,0 +1,12 @@
+{
+  "id": "0032/0002/0200",
+  "stage": "implementation",
+  "revision": "94a28b74492236ba0e8d32fab3421dc65af69ba7f587cb42651b27c0e00fc06b",
+  "greenSha256": "3ae07db60fc8209e472268044b07562b3ba8f836cbca63d00648f7034017df59",
+  "executor": "/root/execute_events_tests",
+  "reviewer": "01a2b456-ffcf-7240-993b-c5b151afbe96",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Проверены допуск и однократная загрузка в EventWorker, разделение принятого и чернового состояний prepare/evaluate/commit/discard, очистка канала и изменения исхода после потери решения. EW-05–08 проверяют соседние значения бюджета с наблюдением и без него. EW-11–14 дают в atomic и cooperative отрицательные варианты подмены, изоляции и профиля, включая station/blocked/byte. Ни одного пропуска. Входы и хеши GREEN ewfinal2 совпали."
+}

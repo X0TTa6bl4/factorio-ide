@@ -1,6 +1,12 @@
 {
   "id": "0032/0002",
-  "revision": "6c8cc62c147afc26d363967c62bd661b84c60a450345262d02c311df284c7859",
+  "revision": "30143e60b82c5a5d1168589d7f59a820fe32857ba683ae38d15aa9b5cc2b163e",
+  "checkRevisions": {
+    "cases": "ac54446ace1e091613a016e27b2d262350e672dff234a93950044dbd0106c374",
+    "regression": "ac54446ace1e091613a016e27b2d262350e672dff234a93950044dbd0106c374",
+    "architecture": "30143e60b82c5a5d1168589d7f59a820fe32857ba683ae38d15aa9b5cc2b163e",
+    "registry": "30143e60b82c5a5d1168589d7f59a820fe32857ba683ae38d15aa9b5cc2b163e"
+  },
   "results": [
     {
       "id": "cases",
@@ -10,8 +16,8 @@
       "skipped": 0,
       "cancelled": 0,
       "exit": 0,
-      "log": "ew23-cases.log",
-      "sha256": "269aca3c2dcb7c0c4498be9c3be48a18509601b0148f25d36c71397b353d879e"
+      "log": "ewfinal2-cases.log",
+      "sha256": "456fe4bb23851bcf530e0c25897b556db1752d6659cb40f18e32f28a72fa8d69"
     },
     {
       "id": "regression",
@@ -21,19 +27,19 @@
       "skipped": 0,
       "cancelled": 0,
       "exit": 0,
-      "log": "ew23-regression.log",
-      "sha256": "1339342ef25dffb82892111ddec666385529871f9f16034c0e78c7b90d125564"
+      "log": "ewfinal2-regression.log",
+      "sha256": "faebd98663159b6254f18a5195b27f57dd8236fb49b85375b715d7d0e047f4af"
     },
     {
       "id": "architecture",
-      "tests": 15,
-      "passed": 15,
+      "tests": 22,
+      "passed": 22,
       "failed": 0,
       "skipped": 0,
       "cancelled": 0,
       "exit": 0,
-      "log": "ew23-architecture.log",
-      "sha256": "b72abfc7d352b0d4ffd0c662169a7712ab68a8bd43c7d1c1ec396e7df95cd3e1"
+      "log": "ewfinal2-architecture.log",
+      "sha256": "1b9e5bafdd3a16c66bef507549f25e55b43464b7b4aa9a8ca517fc33133cce8b"
     },
     {
       "id": "registry",
@@ -43,8 +49,8 @@
       "skipped": 0,
       "cancelled": 0,
       "exit": 0,
-      "log": "ew23-registry.log",
-      "sha256": "1db18f492ae1572e42922bb8ff08f653463dc28b069fb54114458714c6ebae8a"
+      "log": "ewfinal2-registry.log",
+      "sha256": "64e553b859f3c4335e2ea79cc55747760a9321a77913c3de213c658eff5c25ac"
     }
   ]
 }

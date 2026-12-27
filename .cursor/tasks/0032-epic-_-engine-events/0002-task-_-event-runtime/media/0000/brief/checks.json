@@ -1,0 +1,4 @@
+{
+  "cases": ["dev/architecture-import-boundaries.mjs"],
+  "regression": ["dev/architecture-import-boundaries.mjs"]
+}

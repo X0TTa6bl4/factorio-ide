@@ -1,6 +1,9 @@
 {
   "id": "0032/0002/0100",
-  "revision": "46717c7a2ed13a6c5e07a25a3ce2d6b5433256f66c50e9fd352628b40b9adc49",
+  "revision": "9d41e06c62f0e3590888b78816fe2edba287c17a8ce242dc72c4ae1c48d72c13",
+  "checkRevisions": {
+    "test-controls": "9d41e06c62f0e3590888b78816fe2edba287c17a8ce242dc72c4ae1c48d72c13"
+  },
   "results": [
     {
       "id": "test-controls",
@@ -10,8 +13,8 @@
       "skipped": 0,
       "cancelled": 0,
       "exit": 0,
-      "log": "ew24-test-controls.log",
-      "sha256": "cab821e1e1eb0146e8cdd079447d37ae391ac8d6911bd04e02c0ec194fe43784"
+      "log": "ewfinal1-test-controls.log",
+      "sha256": "3b38e632bd38b8170f2d0f2fdabab9b78c1dc2905980f10eb7310396428edc60"
     }
   ]
 }
