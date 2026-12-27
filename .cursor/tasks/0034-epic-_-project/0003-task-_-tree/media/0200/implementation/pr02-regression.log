@@ -1,0 +1,132 @@
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✔ CS-00 (36.545208ms)
+✔ CS-01 (178.123042ms)
+✔ CS-02 (47.962334ms)
+✔ CS-03 (233.519083ms)
+✔ CS-04 (54.893916ms)
+✔ CS-05 (91.878875ms)
+✔ CS-06 (46.63525ms)
+✔ CS-07 (254.631667ms)
+✔ CS-08 (148.315ms)
+✔ CS-09 (48.427791ms)
+✔ CS-10 (51.450208ms)
+✔ CC-00 (5.645875ms)
+✔ CC-01 (91.189292ms)
+✔ CC-02 (89.228333ms)
+✔ CC-03 (29.022333ms)
+✔ CC-04 (75.861916ms)
+✔ CC-05 (54.668542ms)
+✔ CC-06 (260.244708ms)
+✔ CC-07 (147.377125ms)
+✔ CC-08 (58.345792ms)
+✔ CP-00 (109.159334ms)
+✔ CP-01 (241.233833ms)
+✔ CP-02 (211.54975ms)
+✔ CP-03 (834.21525ms)
+✔ CP-04 (52.350875ms)
+✔ CP-05 (235.169791ms)
+✔ CP-06 (48.748416ms)
+✔ CP-07 (199.210417ms)
+✔ CP-08 (114.357709ms)
+✔ CP-09 (863.891167ms)
+✔ CP-10 (483.542501ms)
+✔ PD-00 (198.58275ms)
+ℹ PD-00: Catalog и контроль Snapshot A подготовлены
+✔ PD-01 (52.043833ms)
+ℹ PD-01: подмена factorioVersion информационна; R0 устарела после нового open
+✔ PD-02 (47.151625ms)
+ℹ Контрпример сценария — PD-02
+✔ PD-03 (136.038292ms)
+✔ PD-04 (53.545208ms)
+✔ PD-05 (49.103083ms)
+ℹ Контрпример сценария — PD-05
+✔ PD-06 (288.968708ms)
+✔ PD-07 (47.253166ms)
+✔ PD-08 (46.737959ms)
+✔ PD-09 (46.761125ms)
+ℹ Контрпример сценария — PD-09
+✔ PD-10 (45.249542ms)
+✔ PD-11 (45.318791ms)
+✔ PD-12 (45.506792ms)
+ℹ Контрпример сценария — PD-12
+✔ PD-13 (101.538541ms)
+✔ PT-00 (69.457209ms)
+ℹ PT-00: read AB и UTF-16 контроль без apply
+✔ PT-01 (51.678834ms)
+ℹ PT-01: до apply обнаружены неверные previous и D
+✔ PT-02 (48.722792ms)
+ℹ PT-02: наблюдатель повтора отклонил Result с новой r
+ℹ PT-02: реальный ответ повтора совпал, подмена r обнаружена
+✔ PT-03 (53.339792ms)
+ℹ PT-03: до apply наблюдатель отклонил принятие чужого Scope
+✔ PT-04 (48.733042ms)
+ℹ PT-04: до apply обнаружено изменение незатронутой D
+✔ PT-05 (45.462958ms)
+ℹ PT-05: эталонный наблюдатель отклонил перестановку edits и лишние поля
+ℹ PT-05: реальный ответ принят, три искажения обнаружены
+✔ PT-06 (47.076ms)
+ℹ PT-06: контроль атомарности обнаружил AC при прежних r и D
+ℹ PT-06 PASS overlap-a
+ℹ PT-06 PASS overlap-b
+ℹ PT-06 PASS touching
+✔ PT-07 (45.652167ms)
+ℹ PT-07: до apply наблюдатель отклонил успех для разрезов UTF-16 и неверных диапазонов
+ℹ PT-07 PASS surrogate-cut
+ℹ PT-07 PASS surrogate-from
+ℹ PT-07 PASS empty-surrogate
+ℹ PT-07 PASS reversed
+ℹ PT-07 PASS whole-over
+ℹ PT-07 PASS negative
+ℹ PT-07 PASS fraction
+ℹ PT-07 PASS string-index
+ℹ PT-07 PASS max-safe-plus
+ℹ PT-07: реальные отказы сохранены, ложное принятие разреза UTF-16 обнаружено
+✔ PT-08 (45.424333ms)
+ℹ PT-08: до apply обнаружены оставшийся текст и изменение r при тождественной правке
+✔ PT-09 (47.593666ms)
+ℹ PT-09: до apply наблюдатель отклонил успех при лишних полях запроса, change, patch и последнего Edit
+ℹ PT-09 PASS unknown-id-s99
+ℹ PT-09 PASS base-max-safe
+ℹ PT-09 PASS missing-operationId
+ℹ PT-09 PASS extra-root
+ℹ PT-09 PASS revision-in-apply
+ℹ PT-09 PASS missing-change-type
+ℹ PT-09 PASS extra-change-field
+ℹ PT-09 PASS null-operationId
+ℹ PT-09 PASS null-change-type
+ℹ PT-09 PASS missing-patch-sectionId
+ℹ PT-09 PASS empty-patch-sectionId
+ℹ PT-09 PASS extra-patch-field
+ℹ PT-09 PASS bad-patch-kind
+ℹ PT-09 PASS null-patch-kind
+ℹ PT-09 PASS missing-edit-from
+ℹ PT-09 PASS extra-edit-field
+ℹ PT-09 PASS bad-operationId
+ℹ PT-09 PASS null-insert
+ℹ PT-09 PASS empty-edits
+ℹ PT-09 PASS negative-base
+ℹ PT-09 PASS fraction-base
+ℹ PT-09 PASS string-base
+ℹ PT-09 PASS max-base-plus
+ℹ PT-09: реальные отказы сохранены, ложное принятие лишнего поля обнаружено
+✔ PT-10 (51.024459ms)
+ℹ PT-10: до apply обнаружена подмена edits и D сохранённого ответа
+✔ PT-11 (45.40075ms)
+ℹ PT-11: до apply обнаружены искажение повтора отказа и ложный успех с AB
+✔ PT-12 (856.441668ms)
+ℹ {"mode":"plain","sessionId":"3614b2ca-e445-49b7-9601-da37e4a67058","documentSHA":"90ebaa4ceb324f5b0a1aa6d2312dc48b46f43702ea2c19ccc4628a4fee09e51c","loadedSHA":"90ebaa4ceb324f5b0a1aa6d2312dc48b46f43702ea2c19ccc4628a4fee09e51c","effect":{"apply":"882bcd334c87902bdf131b45ab4e1dab52060a151f8d0ca28697cce56c47374e","snapshot":"34f4dc76952b6a19ef64482235ef7fefa242266aa82599afe4d40277cecc0caf","reads":"f522c5f09dd941cbf01dfa3fe048d192216ebc6eb06ecc5a35d438b862e736e9"}}
+ℹ PT-12 PASS plain
+ℹ {"mode":"observed","sessionId":"8250a08a-2cb6-4728-8c49-9ab963a20d75","documentSHA":"90ebaa4ceb324f5b0a1aa6d2312dc48b46f43702ea2c19ccc4628a4fee09e51c","loadedSHA":"90ebaa4ceb324f5b0a1aa6d2312dc48b46f43702ea2c19ccc4628a4fee09e51c","positiveControl":{"fullTraversals":1,"fullTreeCopies":1},"counts":{"fullTraversals":0,"fullTreeCopies":0},"effect":{"apply":"882bcd334c87902bdf131b45ab4e1dab52060a151f8d0ca28697cce56c47374e","snapshot":"34f4dc76952b6a19ef64482235ef7fefa242266aa82599afe4d40277cecc0caf","reads":"f522c5f09dd941cbf01dfa3fe048d192216ebc6eb06ecc5a35d438b862e736e9"}}
+ℹ PT-12 PASS observed
+ℹ {"mode":"extra-traversal","sessionId":"23dcf2b2-f08c-448a-9512-d9a4c800d9d7","documentSHA":"90ebaa4ceb324f5b0a1aa6d2312dc48b46f43702ea2c19ccc4628a4fee09e51c","loadedSHA":"ec209be4df111cbfbf64d068ccb2f9bfbc5725d1a343b0c619173825407d2e7f","positiveControl":{"fullTraversals":1,"fullTreeCopies":1},"counts":{"fullTraversals":1,"fullTreeCopies":0},"effect":{"apply":"882bcd334c87902bdf131b45ab4e1dab52060a151f8d0ca28697cce56c47374e","snapshot":"34f4dc76952b6a19ef64482235ef7fefa242266aa82599afe4d40277cecc0caf","reads":"f522c5f09dd941cbf01dfa3fe048d192216ebc6eb06ecc5a35d438b862e736e9"}}
+ℹ PT-12 PASS extra-traversal
+ℹ {"mode":"extra-copy","sessionId":"918a604e-bc8a-4a3f-b27b-83204921295e","documentSHA":"90ebaa4ceb324f5b0a1aa6d2312dc48b46f43702ea2c19ccc4628a4fee09e51c","loadedSHA":"bc1d4c6c90d7a592e1bb386b1377faa3bc966656e354d49ecb671ca484e6cfea","positiveControl":{"fullTraversals":1,"fullTreeCopies":1},"counts":{"fullTraversals":1,"fullTreeCopies":1},"effect":{"apply":"882bcd334c87902bdf131b45ab4e1dab52060a151f8d0ca28697cce56c47374e","snapshot":"34f4dc76952b6a19ef64482235ef7fefa242266aa82599afe4d40277cecc0caf","reads":"f522c5f09dd941cbf01dfa3fe048d192216ebc6eb06ecc5a35d438b862e736e9"}}
+ℹ PT-12 PASS extra-copy
+ℹ tests 58
+ℹ suites 0
+ℹ pass 58
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8260.789879

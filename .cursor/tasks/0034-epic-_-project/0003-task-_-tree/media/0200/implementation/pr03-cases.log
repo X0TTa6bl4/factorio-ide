@@ -1,0 +1,113 @@
+f-logic: лимит запуска 180 с, затем до 10 с на остановку
+✔ PR-00 (92.878708ms)
+ℹ Контрпример сценария — PR-00
+ℹ PR-00: база B через 0002; контрпример перестановки, потери events и local-копии
+✔ PR-01 (58.635125ms)
+ℹ Контрпример сценария — PR-01
+✔ PR-02 (53.964167ms)
+ℹ Контрпример сценария — PR-02
+✔ PR-03 (67.693417ms)
+ℹ Контрпример сценария — PR-03
+ℹ PR-03 createFolder index=0 OK f7
+ℹ PR-03 createFolder index=2 OK f7
+ℹ PR-03 createFolder index=3 reject+recover f7
+ℹ PR-03 createFolder index=-1 reject+recover f7
+ℹ PR-03 createFolder index=1.5 reject+recover f7
+ℹ PR-03 createFolder index=9007199254740991 reject+recover f7
+ℹ PR-03 createFolder index=9007199254740992 reject+recover f7
+ℹ PR-03 createFolder index=0 reject+recover f7
+ℹ PR-03 createSection index=0 OK s10
+ℹ PR-03 createSection index=2 OK s10
+ℹ PR-03 createSection index=3 reject+recover s10
+ℹ PR-03 createSection index=-1 reject+recover s10
+ℹ PR-03 createSection index=1.5 reject+recover s10
+ℹ PR-03 createSection index=9007199254740991 reject+recover s10
+ℹ PR-03 createSection index=9007199254740992 reject+recover s10
+ℹ PR-03 createSection index=0 reject+recover s10
+ℹ PR-03 copySection index=0 OK s10
+ℹ PR-03 copySection index=2 OK s10
+ℹ PR-03 copySection index=3 reject+recover s10
+ℹ PR-03 copySection index=-1 reject+recover s10
+ℹ PR-03 copySection index=1.5 reject+recover s10
+ℹ PR-03 copySection index=9007199254740991 reject+recover s10
+ℹ PR-03 copySection index=9007199254740992 reject+recover s10
+ℹ PR-03 copySection index=0 reject+recover s10
+✔ PR-04 (96.923208ms)
+ℹ Контрпример сценария — PR-04
+ℹ Контрпример сценария — PR-04-solo
+✔ PR-05 (47.849792ms)
+ℹ Контрпример сценария — PR-05
+✔ PR-06 (47.768ms)
+ℹ Контрпример сценария — PR-06
+✔ PR-07 (54.780625ms)
+ℹ Контрпример сценария — PR-07
+ℹ PR-07 createSection North → duplicate-name
+ℹ PR-07 createSection NORTH → duplicate-name
+ℹ PR-07 createSection a → invalid-name
+ℹ PR-07 createSection empty → invalid-name
+ℹ PR-07 createSection 121 → invalid-name
+ℹ PR-07 createSection valid len=1
+ℹ PR-07 createSection valid len=120
+ℹ PR-07 copySection North → duplicate-name
+ℹ PR-07 copySection NORTH → duplicate-name
+ℹ PR-07 copySection a → invalid-name
+ℹ PR-07 copySection empty → invalid-name
+ℹ PR-07 copySection 121 → invalid-name
+ℹ PR-07 copySection valid len=1
+ℹ PR-07 copySection valid len=120
+ℹ PR-07 rename s4 North → duplicate-name
+ℹ PR-07 rename s4 NORTH → duplicate-name
+ℹ PR-07 rename s4 a → invalid-name
+ℹ PR-07 rename s4 empty → invalid-name
+ℹ PR-07 rename s4 121 → invalid-name
+ℹ PR-07 rename s4 valid len=1
+ℹ PR-07 rename s4 valid len=120
+ℹ PR-07 createFolder whitespace → invalid-name
+ℹ PR-07 rename f2 whitespace → invalid-name
+ℹ PR-07 renameProject whitespace → invalid-name
+✔ PR-08 (49.274ms)
+ℹ Контрпример сценария — PR-08
+ℹ PR-08 createFolder parent=f99 → invalid-parent
+ℹ PR-08 createFolder parent=s1 → invalid-parent
+ℹ PR-08 createSection parent=f99 → invalid-parent
+ℹ PR-08 createSection parent=s1 → invalid-parent
+ℹ PR-08 copySection parent=f99 → invalid-parent
+ℹ PR-08 copySection parent=s1 → invalid-parent
+ℹ PR-08 move parent=f99 → invalid-parent
+ℹ PR-08 move parent=s1 → invalid-parent
+✔ PR-09 (46.716208ms)
+ℹ Контрпример сценария — PR-09
+✔ PR-10 (48.950042ms)
+ℹ Контрпример сценария — PR-10
+✔ PR-11 (48.303542ms)
+ℹ Контрпример сценария — PR-11
+✔ PR-12 (45.047375ms)
+ℹ Контрпример сценария — PR-12
+✔ PR-13 (55.861583ms)
+ℹ Контрпример сценария — PR-13
+ℹ PR-13 variant createFolder
+ℹ PR-13 PASS createFolder
+ℹ PR-13 variant createSection
+ℹ PR-13 PASS createSection
+ℹ PR-13 variant copySection
+ℹ PR-13 PASS copySection
+ℹ PR-13 variant move
+ℹ PR-13 PASS move
+ℹ PR-13 variant rename
+ℹ PR-13 PASS rename
+ℹ PR-13 variant remove
+ℹ PR-13 PASS remove
+ℹ PR-13 variant setScope
+ℹ PR-13 PASS setScope
+ℹ PR-13 variant renameProject
+ℹ PR-13 PASS renameProject
+✔ PR-14 (46.878209ms)
+ℹ Контрпример сценария — PR-14
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 927.449501

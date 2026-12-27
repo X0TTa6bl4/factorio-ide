@@ -227,7 +227,7 @@ test("PR-01", async (t) => {
   const op2 = newOperationId();
   const c2 = structuralCmd("createSection", r.projectRevision, { name: "East", parentId: "f7" });
   const res2 = applyStructuralOk(project, r, op2, c2);
-  assertStructuralApplySuccess(res2, {
+  const expectedRes2 = {
     scopeOrR: r,
     operationId: op2,
     previous: 1,
@@ -238,7 +238,14 @@ test("PR-01", async (t) => {
       { sectionId: "s10", kind: "events", documentRevision: 0 },
     ],
     nodeId: "s10",
-  });
+  };
+  assertStructuralApplySuccess(res2, expectedRes2);
+  const withInternalIndex = structuredClone(res2);
+  withInternalIndex.documents[0].internalIndex = 0;
+  assert.throws(
+    () => assertStructuralApplySuccess(withInternalIndex, expectedRes2),
+    { code: "ERR_ASSERTION" },
+  );
   r = readRFromApplyResult(res2);
   assertObservedState(project, r, OBSERVE_PR01_R2);
   assertPostStepObservation(project, r, {
@@ -756,6 +763,13 @@ test("PR-07", async (t) => {
       applyStructuralFault(project, fresh.scope, newOperationId(), buildCmd(name), code);
       assertAllowedStateUnchanged(project, fresh.scope, remembered);
       assert.equal(fresh.scope.projectRevision, 0);
+      if (opLabel !== "rename s4") {
+        const recovered = applyStructuralOk(project, fresh.scope, newOperationId(), buildCmd("A"));
+        assert.equal(recovered.nodeId, "s10");
+        assertFindSection(project, { ...fresh.scope, projectRevision: 1 }, "A", {
+          id: "s10", name: "A", parentId: null, scope: "local",
+        });
+      }
       t.diagnostic(`PR-07 ${opLabel} ${variant} → ${code}`);
     }
     for (const name of ["A", `A${"1".repeat(119)}`]) {
@@ -795,6 +809,12 @@ test("PR-07", async (t) => {
     applyStructuralFault(project, fresh.scope, newOperationId(), cmd, "invalid-name");
     assertAllowedStateUnchanged(project, fresh.scope, remembered);
     assert.equal(fresh.scope.projectRevision, 0);
+    if (label === "createFolder") {
+      const valid = structuralCmd("createFolder", 0, { name: "Nested", parentId: "f6" });
+      const recovered = applyStructuralOk(project, fresh.scope, newOperationId(), valid);
+      assert.equal(recovered.nodeId, "f7");
+      assertObservedState(project, { ...fresh.scope, projectRevision: 1 }, OBSERVE_PR08_NESTED);
+    }
     t.diagnostic(`PR-07 ${label} whitespace → invalid-name`);
   }
 });
@@ -822,33 +842,52 @@ test("PR-08", async (t) => {
   assertAllowedStateUnchanged(project, r0, remembered);
 
   const placementBuilders = [
-    ["createFolder", (parentId) => structuralCmd("createFolder", 0, { name: "X", parentId })],
-    ["createSection", (parentId) => structuralCmd("createSection", 0, { name: "East", parentId })],
-    ["copySection", (parentId) => structuralCmd("copySection", 0, { id: "s4", name: "CopyW", parentId })],
+    ["createFolder", (parentId) => structuralCmd("createFolder", 0, { name: "X", parentId }), "f7"],
+    ["createSection", (parentId) => structuralCmd("createSection", 0, { name: "East", parentId }), "s10"],
+    ["copySection", (parentId) => structuralCmd("copySection", 0, { id: "s4", name: "CopyW", parentId }), "s10"],
     ["move", (parentId) => structuralCmd("move", 0, { id: "s4", parentId, index: 0 })],
   ];
-  for (const [label, build] of placementBuilders) {
+  for (const [label, build, firstFreeId] of placementBuilders) {
     for (const parentId of ["f99", "s1"]) {
       const fresh = openBaseA(project, { version: randomUUID() });
       const mem = captureAllowedState(project, fresh.scope);
       applyStructuralFault(project, fresh.scope, newOperationId(), build(parentId), "invalid-parent");
       assertAllowedStateUnchanged(project, fresh.scope, mem);
+      if (firstFreeId) {
+        const recovered = applyStructuralOk(project, fresh.scope, newOperationId(), build("f6"));
+        const assertFirstFreeId = (result) => assert.equal(result.nodeId, firstFreeId);
+        assertFirstFreeId(recovered);
+        assertChildrenOrder(project, { ...fresh.scope, projectRevision: 1 }, "f6", [firstFreeId]);
+        if (label === "createFolder" && parentId === "f99") {
+          assert.throws(
+            () => assertFirstFreeId({ ...recovered, nodeId: "f8" }),
+            { code: "ERR_ASSERTION" },
+          );
+        }
+      }
       t.diagnostic(`PR-08 ${label} parent=${parentId} → invalid-parent`);
     }
   }
 
   const nested = openBaseA(project, { version: randomUUID() });
   const nestedCmd = structuralCmd("createFolder", 0, { name: "Nested", parentId: "f6" });
-  const nestedRes = applyStructuralOk(project, nested.scope, newOperationId(), nestedCmd);
-  assertStructuralApplySuccess(nestedRes, {
+  const nestedOperationId = newOperationId();
+  const nestedRes = applyStructuralOk(project, nested.scope, nestedOperationId, nestedCmd);
+  const expectedNested = {
     scopeOrR: nested.scope,
-    operationId: nestedRes.operationId,
+    operationId: nestedOperationId,
     previous: 0,
     projectRevision: 1,
     applied: { ...nestedCmd, index: 0 },
     documents: [],
     nodeId: "f7",
-  });
+  };
+  assertStructuralApplySuccess(nestedRes, expectedNested);
+  const unrelatedOperationId = newOperationId();
+  assert.throws(
+    () => assertStructuralApplySuccess({ ...nestedRes, operationId: unrelatedOperationId }, expectedNested),
+    { code: "ERR_ASSERTION" },
+  );
   const rNested = readRFromApplyResult(nestedRes);
   assertObservedState(project, rNested, OBSERVE_PR08_NESTED);
   assertFolderAt(project, rNested, { id: "f7", name: "Nested", parentId: "f6", childCount: 0 });
@@ -979,10 +1018,11 @@ test("PR-10", async (t) => {
     structuralCmd("renameProject", 2, { name: DEMO_NAME_A }),
   ];
   for (const cmd of identityCases) {
-    const res = applyStructuralOk(project, r2, newOperationId(), cmd);
+    const operationId = newOperationId();
+    const res = applyStructuralOk(project, r2, operationId, cmd);
     assertStructuralApplySuccess(res, {
       scopeOrR: r2,
-      operationId: res.operationId,
+      operationId,
       previous: 2,
       projectRevision: 2,
       changed: false,
@@ -1014,6 +1054,17 @@ test("PR-11", async (t) => {
     1,
   );
   assertFindSection(project, r1, "North", { id: "s9", name: "North", parentId: "f2", scope: "global" });
+  const eastLookup = project.findSection({ ...r1, name: "East" });
+  const expectedEastLookup = { ok: true, value: null };
+  assert.deepEqual(eastLookup, expectedEastLookup);
+  const eastWithStaleIndex = {
+    ...eastLookup,
+    value: { id: "s9", type: "section", name: "East", parentId: "f2", scope: "global" },
+  };
+  assert.throws(
+    () => assert.deepEqual(eastWithStaleIndex, expectedEastLookup),
+    { code: "ERR_ASSERTION" },
+  );
   assertDocumentsLiteral(project, r1, [
     { sectionId: "s1", kind: "configuration", documentRevision: 1 },
     { sectionId: "s1", kind: "events", documentRevision: 0 },

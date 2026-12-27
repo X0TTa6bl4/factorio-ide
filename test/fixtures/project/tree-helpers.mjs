@@ -90,9 +90,11 @@ export function structuralCmd(type, baseRevision, rest) {
 }
 
 export function applyStructuralOk(project, scopeOrR, operationId, change) {
-  return unwrapOk(
+  const result = unwrapOk(
     project.apply({ ...applyScope(scopeOrR), operationId, change }),
   );
+  assert.equal(result.operationId, operationId);
+  return result;
 }
 
 export function applyStructuralFault(project, scopeOrR, operationId, change, code) {
@@ -426,9 +428,7 @@ export function assertPostStepObservation(project, r, {
   }
 }
 
-const PLACEMENT_CREATES = new Set(["createFolder", "createSection", "copySection"]);
-
-/** Независимая сверка Result структурного apply (без PT-ограничения nodeId). */
+/** Независимая сверка закрытой нагрузки структурного apply. */
 export function assertStructuralApplySuccess(result, {
   scopeOrR,
   operationId,
@@ -439,36 +439,17 @@ export function assertStructuralApplySuccess(result, {
   documents,
   nodeId,
 }) {
-  assert.equal(result.projectId, scopeOrR.projectId);
-  assert.equal(result.sessionId, scopeOrR.sessionId);
-  assert.equal(result.operationId, operationId);
-  assert.equal(result.changed, changed);
-  assert.deepEqual(result.applied, applied);
-
-  if (changed) {
-    assert.equal(result.previous, previous);
-    assert.equal(result.projectRevision, projectRevision);
-    assert.deepEqual(
-      result.documents.map(({ sectionId, kind, documentRevision }) => ({
-        sectionId,
-        kind,
-        documentRevision,
-      })),
-      documents,
-    );
-    const createsNode = PLACEMENT_CREATES.has(applied?.type);
-    if (createsNode) {
-      assert.equal(typeof nodeId, "string", "ожидался nodeId при создании или копии");
-      assert.equal(result.nodeId, nodeId);
-    } else {
-      assert.equal(result.nodeId, undefined);
-    }
-  } else {
-    assert.equal(result.projectRevision, scopeOrR.projectRevision);
-    assert.equal(result.previous, scopeOrR.projectRevision);
-    assert.deepEqual(result.documents, []);
-    assert.equal(result.nodeId, undefined);
-  }
+  assert.deepEqual(result, {
+    projectId: scopeOrR.projectId,
+    sessionId: scopeOrR.sessionId,
+    operationId,
+    previous,
+    projectRevision,
+    changed,
+    applied,
+    documents,
+    ...(nodeId === undefined ? {} : { nodeId }),
+  });
 }
 
 export function documentsAtR0() {

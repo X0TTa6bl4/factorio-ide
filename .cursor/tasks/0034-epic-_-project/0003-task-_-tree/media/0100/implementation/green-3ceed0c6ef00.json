@@ -1,0 +1,20 @@
+{
+  "id": "0034/0003/0100",
+  "revision": "3ceed0c6ef0032bcfe40621d91c963828e6e7b2e9112059d1c8b6c5ffb9a5d43",
+  "checkRevisions": {
+    "test-controls": "3ceed0c6ef0032bcfe40621d91c963828e6e7b2e9112059d1c8b6c5ffb9a5d43"
+  },
+  "results": [
+    {
+      "id": "test-controls",
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "exit": 0,
+      "log": "pr02-test-controls.log",
+      "sha256": "a6671a42712aed74900a2e14d33c4a88067d0aa4fa1d5ebcaafc8845eb63ab77"
+    }
+  ]
+}

@@ -1,6 +1,12 @@
 {
   "id": "0034/0003/0200",
-  "revision": "219d4a1ef86752fc321554e8c6486c4ffaa50422f91d904c63371df6d44d20db",
+  "revision": "918e2d3c904a96a0f2f772962714956660e3a19e729bd9c7a24f9ddb1edaaf47",
+  "checkRevisions": {
+    "cases": "918e2d3c904a96a0f2f772962714956660e3a19e729bd9c7a24f9ddb1edaaf47",
+    "regression": "918e2d3c904a96a0f2f772962714956660e3a19e729bd9c7a24f9ddb1edaaf47",
+    "architecture": "918e2d3c904a96a0f2f772962714956660e3a19e729bd9c7a24f9ddb1edaaf47",
+    "registry": "918e2d3c904a96a0f2f772962714956660e3a19e729bd9c7a24f9ddb1edaaf47"
+  },
   "results": [
     {
       "id": "cases",
@@ -10,8 +16,8 @@
       "skipped": 0,
       "cancelled": 0,
       "exit": 0,
-      "log": "run1-cases.log",
-      "sha256": "d90ad67d3fbe4648aded88f52ca0d321191f1c5db5db03aefee9fb574fd68237"
+      "log": "pr03-cases.log",
+      "sha256": "4630db394c5064c9cbbe21282e51ea597dd3c40e05283e8f537d362004017473"
     },
     {
       "id": "regression",
@@ -21,19 +27,19 @@
       "skipped": 0,
       "cancelled": 0,
       "exit": 0,
-      "log": "run1-regression.log",
-      "sha256": "4083fad180297d8d6ff13e0c971dd977cac5cc86f7e3844af3cb88da027d9c90"
+      "log": "pr03-regression.log",
+      "sha256": "f6cebabbe2427d358b98a3a9bdab00bdc1a83178257ca2318f15a71ff10f2cb5"
     },
     {
       "id": "architecture",
-      "tests": 14,
-      "passed": 14,
+      "tests": 15,
+      "passed": 15,
       "failed": 0,
       "skipped": 0,
       "cancelled": 0,
       "exit": 0,
-      "log": "run1-architecture.log",
-      "sha256": "23ed38367050508d29275d5949c2f644c04d6080f0d0281c077a9fb4d8dbac5f"
+      "log": "pr03-architecture.log",
+      "sha256": "f848990532ebb995793e22e59dd502d64e67ed02234bb5c66c65c84fca9908e1"
     },
     {
       "id": "registry",
@@ -43,8 +49,8 @@
       "skipped": 0,
       "cancelled": 0,
       "exit": 0,
-      "log": "run1-registry.log",
-      "sha256": "33b1b1cd2f2e35051c3aeb4add8992c07b29c8bd9871b1f1caa2b2580289e2b5"
+      "log": "pr03-registry.log",
+      "sha256": "f5e0fcac8812f09c39a9aadf253f5770f47b28f98033d9f86c36254377b2e39b"
     }
   ]
 }
