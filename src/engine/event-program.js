@@ -159,12 +159,14 @@ export function validateProgram(program, path, networks, deviceIds, eventIds) {
 }
 
 export function bindingDirectionsMatchPorts(entry, devicePath, device, entryPath) {
+  const boundNetworks = new Set();
   for (const [i, binding] of entry.networks.entries()) {
     const path = `${entryPath}/networks/${i}/directions`;
     const hasIn = device.input.includes(binding.networkId);
     const hasOut = device.output.includes(binding.networkId);
     if (hasIn && !binding.directions.includes("in")) reject(path);
     if (hasOut && !binding.directions.includes("out")) reject(path);
+    boundNetworks.add(binding.networkId);
   }
   for (const binding of entry.networks) {
     if (binding.directions.includes("in") && !device.input.includes(binding.networkId)) {
@@ -174,6 +176,8 @@ export function bindingDirectionsMatchPorts(entry, devicePath, device, entryPath
       reject(devicePath + "/output");
     }
   }
+  if (device.input.some((id) => !boundNetworks.has(id))) reject(devicePath + "/input");
+  if (device.output.some((id) => !boundNetworks.has(id))) reject(devicePath + "/output");
 }
 
 export function lookupProgramEntry(entriesByEntry, entryId, devicePath) {

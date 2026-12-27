@@ -327,6 +327,27 @@ test("EP-05", async () => {
   ]) {
     assertRejectedBuild(Engine, facts, saved, change, "invalid-input", label, path);
   }
+
+  const acceptedWithoutBinding = [];
+  for (const [label, change, path] of [
+    ["вход R у Sender без привязки", (d) => {
+      d.program.entries[0].networks.splice(0, 1);
+    }, "/devices/3/input"],
+    ["вход и выход O у Sender без привязки", (d) => {
+      d.program.entries[0].networks.splice(1, 1);
+    }, "/devices/3/input"],
+    ["выход G у Receiver без привязки", (d) => {
+      d.devices[4].output.push("G");
+    }, "/devices/4/output"],
+  ]) {
+    const definition = stationScenario(facts);
+    change(definition);
+    const result = Engine.createCircuit(definition, facts);
+    assertOriginalO(saved, `${label} — топология сохранена`);
+    if (result.ok === true) acceptedWithoutBinding.push(label);
+    else rejected(result, "invalid-input", label, path);
+  }
+  assert.deepEqual(acceptedWithoutBinding, [], "Circuit принял порты без явной привязки");
 });
 
 test("EP-06", async () => {

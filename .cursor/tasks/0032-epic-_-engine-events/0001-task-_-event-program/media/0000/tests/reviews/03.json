@@ -1,0 +1,26 @@
+{
+  "id": "0032/0001",
+  "stage": "tests",
+  "revision": "893b6c3963f236e550b47a767428c03ef73059313fd946619a8f26353d243b8a",
+  "executor": "01a2b89a-1dbc-7e20-98da-279fc9325604",
+  "reviewer": "01a2b456-ffcf-7240-993b-c5b151afbe96",
+  "verdict": "FAIL",
+  "open": [
+    "EP-C2-01"
+  ],
+  "resolved": [],
+  "summary": "Повторная приёмка на db36b9ce. EP-00–10, DC-08 и текущий реестр сопоставлены с исходными RED, изменениями списков модулей реальных Worker и epfinal1. Не изменены исходные требования к четырём типам и к отказу без executor. В C2 обнаружена дыра покрытия с воспроизводимым неверным результатом. Требуется расширение EP-05 до правки продукта.",
+  "defects": [
+    {
+      "id": "EP-C2-01",
+      "location": "test/module/engine/event-program.test.mjs:312 (EP-05), src/engine/event-program.js:161 (bindingDirectionsMatchPorts)",
+      "detail": "C2 требует полной сверки портов Event с явными привязками. EP-05 обнаруживает потерю входа при сохранённой привязке и неправильное направление O, но не обнаруживает обратное расхождение. На db36b9ce в Docker с Catalog base и реальной stationScenario независимо удалить у Sender networks[1] (O), networks[0] (R) или добавить receiver.output=['G'] без привязки. Во всех трёх случаях Engine.createCircuit принимает некорректную станцию и getConnections публикует незаявленные связи, в то время как epfinal1 дал EP 11/11. Обе петли сверки идут только по entry.networks. Проверить обратную сторону в EP-05 на испорченных копиях с точной ошибкой invalid-input, путём и сохранением принятой O. После исправления тестов отдельно исправить реализацию. Основание — C2 0200 и circuit.md об уникальных явных привязках по направлению.",
+      "probe": [
+        "baseline {\"ok\":true,\"connection\":[{\"networkId\":\"O\",\"deviceId\":\"anchor\",\"directions\":[\"out\"]},{\"networkId\":\"O\",\"deviceId\":\"sender\",\"directions\":[\"in\",\"out\"]},{\"networkId\":\"O\",\"deviceId\":\"receiver\",\"directions\":[\"in\"]}]}",
+        "drop-O {\"ok\":true,\"connection\":[{\"networkId\":\"O\",\"deviceId\":\"anchor\",\"directions\":[\"out\"]},{\"networkId\":\"O\",\"deviceId\":\"sender\",\"directions\":[\"in\",\"out\"]},{\"networkId\":\"O\",\"deviceId\":\"receiver\",\"directions\":[\"in\"]}]}",
+        "drop-R {\"ok\":true,\"connection\":[{\"networkId\":\"R\",\"deviceId\":\"src\",\"directions\":[\"out\"]},{\"networkId\":\"R\",\"deviceId\":\"sender\",\"directions\":[\"in\"]}]}",
+        "extra-output {\"ok\":true,\"connection\":[{\"networkId\":\"G\",\"deviceId\":\"green\",\"directions\":[\"out\"]},{\"networkId\":\"G\",\"deviceId\":\"sender\",\"directions\":[\"in\"]},{\"networkId\":\"G\",\"deviceId\":\"receiver\",\"directions\":[\"out\"]}]}"
+      ]
+    }
+  ]
+}

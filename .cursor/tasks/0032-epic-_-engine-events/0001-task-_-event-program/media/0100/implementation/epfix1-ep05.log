@@ -1,0 +1,36 @@
+f-logic: лимит запуска 180 с, затем до 10 с на остановку
+✖ EP-05 (93.901542ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 136.759417
+
+✖ failing tests:
+
+test at test/module/engine/event-program.test.mjs:312:1
+✖ EP-05 (93.901542ms)
+  AssertionError [ERR_ASSERTION]: Circuit принял порты без явной привязки
+  + actual - expected
+  
+  + [
+  +   'вход R у Sender без привязки',
+  +   'вход и выход O у Sender без привязки',
+  +   'выход G у Receiver без привязки'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///workspace/test/module/engine/event-program.test.mjs:350:10)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'вход R у Sender без привязки', 'вход и выход O у Sender без привязки', 'выход G у Receiver без привязки' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+упало тест-кейсов: 1

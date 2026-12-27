@@ -1,6 +1,12 @@
 {
   "id": "0032/0001",
-  "revision": "8ae298068ce0397bffb70b67f951b3e866c2523b322ff2c0d219b82afe439739",
+  "revision": "92be71425593cff3a6aa0032ded51e27229bf8c4a826ada6e97d0b0f3ac15400",
+  "checkRevisions": {
+    "cases": "92be71425593cff3a6aa0032ded51e27229bf8c4a826ada6e97d0b0f3ac15400",
+    "regression": "92be71425593cff3a6aa0032ded51e27229bf8c4a826ada6e97d0b0f3ac15400",
+    "architecture": "92be71425593cff3a6aa0032ded51e27229bf8c4a826ada6e97d0b0f3ac15400",
+    "registry": "92be71425593cff3a6aa0032ded51e27229bf8c4a826ada6e97d0b0f3ac15400"
+  },
   "results": [
     {
       "id": "cases",
@@ -10,8 +16,8 @@
       "skipped": 0,
       "cancelled": 0,
       "exit": 0,
-      "log": "run2-cases.log",
-      "sha256": "211049de898094f623e454d868fb6207ec69841de7c2f107ec288acbe45532b8"
+      "log": "epfix2-cases.log",
+      "sha256": "afc95c2187681fc94224e58bb1c719866f68e192513ae2326c6b139eb8e9f841"
     },
     {
       "id": "regression",
@@ -21,19 +27,19 @@
       "skipped": 0,
       "cancelled": 0,
       "exit": 0,
-      "log": "run2-regression.log",
-      "sha256": "96f765b2ac17afada0079e55e564ca1f66def66cd2a2aecbd4b1a9ee41fd43f5"
+      "log": "epfix2-regression.log",
+      "sha256": "76638f20221a6d60098e2e1387384e5d85ade2f8c99c73b685a697b6e46027c4"
     },
     {
       "id": "architecture",
-      "tests": 14,
-      "passed": 14,
+      "tests": 22,
+      "passed": 22,
       "failed": 0,
       "skipped": 0,
       "cancelled": 0,
       "exit": 0,
-      "log": "run2-architecture.log",
-      "sha256": "7dcdfe3b847726b0f723a61bdec10f4167c49a1f3358718a363ab03d2ceb910e"
+      "log": "epfix2-architecture.log",
+      "sha256": "75dde736d2054b07c6d4030f9133381d399f767b8255d1ad2a97fe3b5014b25d"
     },
     {
       "id": "registry",
@@ -43,8 +49,8 @@
       "skipped": 0,
       "cancelled": 0,
       "exit": 0,
-      "log": "run2-registry.log",
-      "sha256": "09bd36eb87130e2efaf740e534d26e7ebd7a27a2728f1f38db3456ff5f39de22"
+      "log": "epfix2-registry.log",
+      "sha256": "f2b650461099ae0995404c0d8028de16570e527a9f24a2bfcf18c8855143b48f"
     }
   ]
 }

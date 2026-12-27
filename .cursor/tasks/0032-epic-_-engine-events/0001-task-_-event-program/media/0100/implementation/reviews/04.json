@@ -1,0 +1,12 @@
+{
+  "id": "0032/0001/0100",
+  "stage": "implementation",
+  "revision": "88f8c3c03fa946e817126b4f7bf0e2b9ba6d70313ada6ce6d1aa03c701d1c90d",
+  "greenSha256": "40ab2e3ca68244dc257e5c0e09c2e6388b6153025df37832485a6386a9f2de6d",
+  "executor": "01a2b89a-1dbc-7e20-98da-279fc9325604",
+  "reviewer": "01a2b456-ffcf-7240-993b-c5b151afbe96",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "EP-00, 1/1, epfix1-test-controls.log. Проверены текущее подтверждение и отсутствие пропусков. Сохранились калибровка, оба профиля Catalog, исполнение E02 и проверка исходных портов."
+}
