@@ -108,8 +108,16 @@ const V2_LIBRARY_PREFIXES = {
   workers: "src/workers/",
 };
 
-const simulationWorker = "src/application/simulation-worker.js";
-const simulationImports = new Set(["src/workers/index.js", "src/catalog/index.js", "src/engine/index.js"]);
+const applicationEntries = new Map([
+  ["src/application/simulation-worker.js", {
+    name: "simulation",
+    imports: new Set(["src/workers/index.js", "src/catalog/index.js", "src/engine/index.js"]),
+  }],
+  ["src/application/event-port.js", {
+    name: "event-port",
+    imports: new Set(["src/workers/index.js"]),
+  }],
+]);
 
 function libraryForRepoPath(repoPath) {
   for (const [name, prefix] of Object.entries(V2_LIBRARY_PREFIXES)) {
@@ -140,12 +148,13 @@ function detectComputedDynamicImports(source, from, fromLib, violations) {
 }
 
 function auditLibraryEdge(from, fromLib, specifier, root, files, violations) {
-  if (from === simulationWorker) {
+  const entry = applicationEntries.get(from);
+  if (entry) {
     const to = resolveSpecifier(from, specifier, root) ?? specifier;
-    if (!specifier.startsWith("../") || !simulationImports.has(to)) {
-      violations.push({ rule: "simulation-forbidden-import", edge: { from, to } });
+    if (!specifier.startsWith("../") || !entry.imports.has(to)) {
+      violations.push({ rule: `${entry.name}-forbidden-import`, edge: { from, to } });
     } else if (!files.includes(to)) {
-      violations.push({ rule: "simulation-missing-module", edge: { from, to } });
+      violations.push({ rule: `${entry.name}-missing-module`, edge: { from, to } });
     }
     return;
   }
@@ -217,7 +226,7 @@ function analyzeProductGraph(root, overlayFiles) {
   const violations = [];
   const legacyApplied = [];
 
-  const unknownPolicy = files.filter((file) => file !== simulationWorker && libraryForRepoPath(file) === null);
+  const unknownPolicy = files.filter((file) => !applicationEntries.has(file) && libraryForRepoPath(file) === null);
   if (unknownPolicy.length > 0) {
     return {
       ok: false,
@@ -243,7 +252,7 @@ function analyzeProductGraph(root, overlayFiles) {
   }
 
   for (const from of files) {
-    const fromLib = from === simulationWorker ? "simulation" : libraryForRepoPath(from);
+    const fromLib = applicationEntries.get(from)?.name ?? libraryForRepoPath(from);
     const source = readModuleSource(root, from, overlayFiles);
     const { static: staticSpecifiers, dynamicLiteral } = parseSpecifiers(source);
     detectComputedDynamicImports(source, from, fromLib, violations);

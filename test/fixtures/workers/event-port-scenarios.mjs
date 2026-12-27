@@ -431,6 +431,11 @@ async function we09(fresh) {
 }
 
 async function we10(fresh) {
+  const expected = {
+    loss: ["prepare", "evaluate"],
+    close: ["prepare", "close"],
+    session: ["prepare"],
+  };
   for (const kind of ["loss", "close", "session"]) {
     const scope = { projectId: uuid(), sessionId: uuid() };
     const next = kind === "session" ? { ...scope, sessionId: uuid() } : scope;
@@ -442,8 +447,7 @@ async function we10(fresh) {
       if (kind === "close") await close(s);
       if (kind === "session") s.lifetime.abort(next);
       const state = await revoked(s);
-      same(state.guestJournal.map((r) => r.op), kind === "loss" ? ["prepare", "evaluate"] : ["prepare"],
-        "нет повторных операций");
+      same(state.guestJournal.map((r) => r.op), expected[kind], "нет повторных операций");
       return { runId: s.runId, stale };
     }, scope);
 

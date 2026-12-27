@@ -1,0 +1,13 @@
+{
+  "id": "0031/0005/0100",
+  "stage": "implementation",
+  "revision": "3da5d4c5d871575fcc3a080283be31811b4faae457ecf0b09027deb76c7c9d4d",
+  "greenSha256": "2f7fa90656bc77ad528f05cbab8f5f80b6750bda383fa7043beb7809f0d5d48f",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Сверен context 0031/0005/0100: STANDARD, in-progress, revision 3da5d4c5d871575fcc3a080283be31811b4faae457ecf0b09027deb76c7c9d4d и greenSha256 2f7fa90656bc77ad528f05cbab8f5f80b6750bda383fa7043beb7809f0d5d48f совпадают с поручением, checks только test-controls, testsRevision null. Прежний implementation PASS в reviews/01.json относится к revision 095aeae8e3dc2e9d63614d3ddd3edb518e6e87aea9cb3b0aeecdd7363bc95f59 и GREEN 1b86a65e607a00c40dd8e89f038000b3e479e46c1ef9a69e9d7d1254df2dc101. Корень STRICT, predecessor 0031/0004 done, 0200 planned. green.json: id 0031/0005/0100, revision совпадает, один результат test-controls tests=passed=1, exit=failed=skipped=cancelled=0, log run5-test-controls.log, sha256 5accd42c66d5f95b7f950bd494f373d815dc7d36e503325bd15868c3a8dad4f6. Команда check 0031/0005/0100 дошла до отсутствия актуального PASS implementation и не сообщила о чужом GREEN или неподтверждённом журнале, то есть хеш журнала совпал с байтами run5-test-controls.log. Журнал прочитан целиком: ./dev/f-logic --timeout 300 test:select --file test/integration/workers/event-port.test.mjs --name WE-00, WE-00 PASS в atomic и cooperative, в каждом режиме созданы и завершены 7 Worker, tests 1 pass 1 fail 0 exit 0. event-port-control.mjs готовит свежий канал, выполняет настоящий connect и prepare, сверяет журнал инертного Worker и ответ, принимает Ack без Reply, отзывает канал и останавливает гостя; чужой origin/source/attempt/ports и подставленный Reply без доставки отвергаются verifyDelivery. WE-00 не загружает createEventPort. Наблюдаемые guestCalls, replyCount, guestTerminated, wrongOrigin, substituteStandRejects и phantomWithoutGuest берутся из фактического diag/журнала/порта. Критерий контроля WE-00 выполнен отдельно от исходного RED: run4-cases.log показывает WE-01…10 RED на отсутствии входа при зелёном WE-00. Второй критерий 0100: в event-port.test.mjs ровно WE-00…WE-10; после правки WE-10 ожидания журнала согласованы с контрактом close и остаются точным сравнением, исходная проверка run4 и выборка 11 имён сохранены. Продукт 0200 этим решением не допускается; cases 11/11 в run5 подтверждают прогон исправленных тестов, итоговый GREEN cases/regression/architecture/registry остаётся задачей 0200. Инертный получатель не исполняет Program. Обязательные критерии реализации 0100 на этой revision и GREEN test-controls подтверждены.",
+  "executor": "/root/astra0031",
+  "reviewer": "8eb26494-1ad4-4f34-b7c1-91cc54bd5677",
+  "model": "grok-4.7-high"
+}

@@ -1,0 +1,124 @@
+$ ./dev/f-logic --timeout 600 test:select --file test/integration/workers/event-port.test.mjs
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✔ WE-00 (1384.297667ms)
+ℹ WE-00 atomic production ok, Worker созданы и завершены 7
+ℹ WE-00 cooperative production ok, Worker созданы и завершены 7
+✔ WE-01 (466.790292ms)
+ℹ WE-01 atomic [{"label":"origin","detail":{"frame":"http://127.0.0.2:35611/test/fixtures/workers/event-port-mediator.html?attempt=f79b5097-7fd5-48e9-9429-195db75a77a2","worker":"http://127.0.0.2:35611/test/fixtures/workers/event-port-inert-worker.mjs","frameIsolated":false,"guestIsolated":false}}]
+ℹ WE-01 atomic production ok, Worker созданы и завершены 2
+ℹ WE-01 cooperative [{"label":"origin","detail":{"frame":"http://127.0.0.2:37421/test/fixtures/workers/event-port-mediator.html?attempt=621cab9b-e24d-46fb-8c2d-c19f1823bbac","worker":"http://127.0.0.2:37421/test/fixtures/workers/event-port-inert-worker.mjs","frameIsolated":false,"guestIsolated":false}}]
+ℹ WE-01 cooperative production ok, Worker созданы и завершены 2
+✔ WE-02 (458.653834ms)
+ℹ WE-02 atomic [{"label":"commit","detail":["prepare","evaluate","commit","close"]},{"label":"phantom"}]
+ℹ WE-02 atomic production ok, Worker созданы и завершены 3
+ℹ WE-02 cooperative [{"label":"commit","detail":["prepare","evaluate","commit","close"]},{"label":"phantom"}]
+ℹ WE-02 cooperative production ok, Worker созданы и завершены 3
+✔ WE-03 (441.707ms)
+ℹ WE-03 atomic [{"label":"discard","detail":["prepare","evaluate","discard","restore","close"]},{"label":"init","detail":["restore"]}]
+ℹ WE-03 atomic production ok, Worker созданы и завершены 3
+ℹ WE-03 cooperative [{"label":"discard","detail":["prepare","evaluate","discard","restore","close"]},{"label":"init","detail":["restore"]}]
+ℹ WE-03 cooperative production ok, Worker созданы и завершены 3
+✔ WE-04 (1177.12425ms)
+ℹ WE-04 atomic [{"label":"genuine","detail":{"projectId":"9322c771-9849-4f08-89db-5d3c94daba0e","sessionId":"88646a82-86b3-4fad-acea-de74098d5098","epoch":"7517f983-9a76-4bf1-b240-0a8bc7c58433","attempt":"117219ce-9d5a-4942-b216-0a8f936b4927"}},{"label":"missing"},{"label":"stale"},{"label":"unproved"},{"label":"foreign-port"},{"label":"page"}]
+ℹ WE-04 atomic production ok, Worker созданы и завершены 13
+ℹ WE-04 cooperative [{"label":"genuine","detail":{"projectId":"641ff315-c75e-44ee-bea2-a8b6131e128e","sessionId":"af42de69-a0e2-468b-9491-adb8bff3c1bf","epoch":"ae14ae28-f148-4234-9691-135d57d98bc3","attempt":"81047829-3ee1-4154-97e0-2fc7b5c1717f"}},{"label":"missing"},{"label":"stale"},{"label":"unproved"},{"label":"foreign-port"},{"label":"page"}]
+ℹ WE-04 cooperative production ok, Worker созданы и завершены 13
+✔ WE-05 (1651.164043ms)
+ℹ WE-05 atomic [{"label":"constructorBudget/undefined"},{"label":"constructorBudget/0"},{"label":"constructorBudget/-1"},{"label":"constructorBudget/0.5"},{"label":"constructorBudget/x"},{"label":"constructorBudget/9007199254740992"},{"label":"constructorBudget/1"},{"label":"constructorBudget/9007199254740991"},{"label":"stepBudget/undefined"},{"label":"stepBudget/0"},{"label":"stepBudget/-1"},{"label":"stepBudget/0.5"},{"label":"stepBudget/x"},{"label":"stepBudget/9007199254740992"},{"label":"stepBudget/1"},{"label":"stepBudget/9007199254740991"},{"label":"timeoutMs/undefined"},{"label":"timeoutMs/0"},{"label":"timeoutMs/-1"},{"label":"timeoutMs/0.5"},{"label":"timeoutMs/x"},{"label":"timeoutMs/9007199254740992"},{"label":"timeoutMs/1"},{"label":"timeoutMs/9007199254740991"}]
+ℹ WE-05 atomic production ok, Worker созданы и завершены 25
+ℹ WE-05 cooperative [{"label":"constructorBudget/undefined"},{"label":"constructorBudget/0"},{"label":"constructorBudget/-1"},{"label":"constructorBudget/0.5"},{"label":"constructorBudget/x"},{"label":"constructorBudget/9007199254740992"},{"label":"constructorBudget/1"},{"label":"constructorBudget/9007199254740991"},{"label":"stepBudget/undefined"},{"label":"stepBudget/0"},{"label":"stepBudget/-1"},{"label":"stepBudget/0.5"},{"label":"stepBudget/x"},{"label":"stepBudget/9007199254740992"},{"label":"stepBudget/1"},{"label":"stepBudget/9007199254740991"},{"label":"timeoutMs/undefined"},{"label":"timeoutMs/0"},{"label":"timeoutMs/-1"},{"label":"timeoutMs/0.5"},{"label":"timeoutMs/x"},{"label":"timeoutMs/9007199254740992"},{"label":"timeoutMs/1"},{"label":"timeoutMs/9007199254740991"}]
+ℹ WE-05 cooperative production ok, Worker созданы и завершены 25
+✔ WE-06 (866.784708ms)
+ℹ WE-06 atomic [{"label":"step","detail":"invalid-input"},{"label":"open","detail":"invalid-input"},{"label":"fetch","detail":"invalid-input"},{"label":"token","detail":"invalid-input"},{"label":"project","detail":"invalid-input"},{"label":"drive","detail":"invalid-input"},{"label":"executionProfile","detail":"invalid-input"},{"label":"port","detail":"invalid-input"},{"label":"sab","detail":"messageerror"},{"label":"positive"}]
+ℹ WE-06 atomic production ok, Worker созданы и завершены 11
+ℹ WE-06 cooperative [{"label":"step","detail":"invalid-input"},{"label":"open","detail":"invalid-input"},{"label":"fetch","detail":"invalid-input"},{"label":"token","detail":"invalid-input"},{"label":"project","detail":"invalid-input"},{"label":"drive","detail":"invalid-input"},{"label":"executionProfile","detail":"invalid-input"},{"label":"port","detail":"invalid-input"},{"label":"positive"}]
+ℹ WE-06 cooperative production ok, Worker созданы и завершены 10
+✔ WE-07 (957.790918ms)
+ℹ WE-07 atomic [{"label":"commit/runId"},{"label":"commit/commandId"},{"label":"commit/stepId"},{"label":"commit/tick"},{"label":"reply/runId"},{"label":"reply/commandId"},{"label":"reply/stepId"},{"label":"reply/tick"},{"label":"reply/epoch"},{"label":"reply/sessionId"}]
+ℹ WE-07 atomic production ok, Worker созданы и завершены 11
+ℹ WE-07 cooperative [{"label":"commit/runId"},{"label":"commit/commandId"},{"label":"commit/stepId"},{"label":"commit/tick"},{"label":"reply/runId"},{"label":"reply/commandId"},{"label":"reply/stepId"},{"label":"reply/tick"},{"label":"reply/epoch"},{"label":"reply/sessionId"}]
+ℹ WE-07 cooperative production ok, Worker созданы и завершены 11
+✔ WE-08 (13286.631672ms)
+ℹ WE-08 atomic [{"label":"commit/ack","detail":{"delay":1000,"armed":59.13999999999942,"cleared":59.445000000006985}},{"label":"commit/reply","detail":{"delay":1000,"armed":97.18499999999767,"fired":1101.0400000000081}},{"label":"commit/guest-reply","detail":{"delay":1000,"armed":1150.9949999999953,"fired":2159.020000000004}},{"label":"restore/ack","detail":{"delay":1000,"armed":2207.6150000000052,"cleared":2207.875}},{"label":"restore/reply","detail":{"delay":1000,"armed":2254.279999999999,"fired":3260.7850000000035}},{"label":"restore/guest-reply","detail":{"delay":1000,"armed":3305.3050000000076,"fired":4313.794999999998}},{"label":"discard/ack","detail":{"delay":1000,"armed":4383.5350000000035,"cleared":4383.8399999999965}},{"label":"discard/reply","detail":{"delay":1000,"armed":4434.154999999999,"fired":5436.805000000008}},{"label":"discard/guest-reply","detail":{"delay":1000,"armed":5487.255000000005,"fired":6494.2149999999965}}]
+ℹ WE-08 atomic production ok, Worker созданы и завершены 10
+ℹ WE-08 cooperative [{"label":"commit/ack","detail":{"delay":1000,"armed":52.19999999999709,"cleared":52.5}},{"label":"commit/reply","detail":{"delay":1000,"armed":90.69999999999709,"fired":1093.300000000003}},{"label":"commit/guest-reply","detail":{"delay":1000,"armed":1161.8999999999942,"fired":2169.800000000003}},{"label":"restore/ack","detail":{"delay":1000,"armed":2239.600000000006,"cleared":2239.899999999994}},{"label":"restore/reply","detail":{"delay":1000,"armed":2276.100000000006,"fired":3282.100000000006}},{"label":"restore/guest-reply","detail":{"delay":1000,"armed":3331.699999999997,"fired":4338.199999999997}},{"label":"discard/ack","detail":{"delay":1000,"armed":4407.899999999994,"cleared":4408.300000000003}},{"label":"discard/reply","detail":{"delay":1000,"armed":4462.399999999994,"fired":5463}},{"label":"discard/guest-reply","detail":{"delay":1000,"armed":5512.699999999997,"fired":6516.600000000006}}]
+ℹ WE-08 cooperative production ok, Worker созданы и завершены 10
+✔ WE-09 (2529.180542ms)
+ℹ WE-09 atomic [{"label":"timeout","detail":{"record":{"delay":1000,"armed":54.99499999999534,"fired":1059.9700000000012},"finished":1067.0599999999977,"errors":[],"guestTerminated":true}},{"label":"worker-lost","detail":{"record":{"delay":1000,"armed":1119.5400000000081,"cleared":1123.515000000014},"finished":1126.0650000000023,"errors":["Uncaught Error: WE: потеря инертного Worker"],"guestTerminated":true}}]
+ℹ WE-09 atomic production ok, Worker созданы и завершены 3
+ℹ WE-09 cooperative [{"label":"timeout","detail":{"record":{"delay":1000,"armed":62.39999999999418,"fired":1072.1000000000058},"finished":1082,"errors":[],"guestTerminated":true}},{"label":"worker-lost","detail":{"record":{"delay":1000,"armed":1131.3000000000175,"cleared":1133.5},"finished":1135.8000000000175,"errors":["Uncaught Error: WE: потеря инертного Worker"],"guestTerminated":true}}]
+ℹ WE-09 cooperative production ok, Worker созданы и завершены 3
+✖ WE-10 (562.451625ms)
+ℹ WE-10 atomic production FAIL — page.evaluate: Error: Error: close — Error: нет повторных операций — ["prepare","close"] вместо ["prepare"]
+    at check (http://127.0.0.1:37987/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at same (http://127.0.0.1:37987/factorio-ide/test/fixtures/workers/event-port-stand.mjs:8:3)
+    at http://127.0.0.1:37987/factorio-ide/test/fixtures/workers/event-port-scenarios.mjs:445:7
+    at async fresh (http://127.0.0.1:37987/factorio-ide/test/fixtures/workers/event-port-scenarios.mjs:50:22)
+    at async Array.we10 (http://127.0.0.1:37987/factorio-ide/test/fixtures/workers/event-port-scenarios.mjs:437:22)
+    at async runScenario (http://127.0.0.1:37987/factorio-ide/test/fixtures/workers/event-port-scenarios.mjs:60:3)
+    at fresh (http://127.0.0.1:37987/factorio-ide/test/fixtures/workers/event-port-scenarios.mjs:54:13)
+    at async Array.we10 (http://127.0.0.1:37987/factorio-ide/test/fixtures/workers/event-port-scenarios.mjs:437:22)
+    at async runScenario (http://127.0.0.1:37987/factorio-ide/test/fixtures/workers/event-port-scenarios.mjs:60:3)
+    at check (http://127.0.0.1:37987/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at same (http://127.0.0.1:37987/factorio-ide/test/fixtures/workers/event-port-stand.mjs:8:3)
+    at http://127.0.0.1:37987/factorio-ide/test/fixtures/workers/event-port-scenarios.mjs:445:7
+    at async fresh (http://127.0.0.1:37987/factorio-ide/test/fixtures/workers/event-port-scenarios.mjs:50:22)
+    at async Array.we10 (http://127.0.0.1:37987/factorio-ide/test/fixtures/workers/event-port-scenarios.mjs:437:22)
+    at async runScenario (http://127.0.0.1:37987/factorio-ide/test/fixtures/workers/event-port-scenarios.mjs:60:3)
+    at fresh (http://127.0.0.1:37987/factorio-ide/test/fixtures/workers/event-port-scenarios.mjs:54:13)
+    at async Array.we10 (http://127.0.0.1:37987/factorio-ide/test/fixtures/workers/event-port-scenarios.mjs:437:22)
+    at async runScenario (http://127.0.0.1:37987/factorio-ide/test/fixtures/workers/event-port-scenarios.mjs:60:3)
+    at client.onmessage (http://127.0.0.1:37987/factorio-ide/test/fixtures/workers/event-port-runner.mjs:38:51)
+ℹ WE-10 cooperative production FAIL — page.evaluate: Error: Error: close — Error: нет повторных операций — ["prepare","close"] вместо ["prepare"]
+    at check (http://127.0.0.1:45589/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at same (http://127.0.0.1:45589/factorio-ide/test/fixtures/workers/event-port-stand.mjs:8:3)
+    at http://127.0.0.1:45589/factorio-ide/test/fixtures/workers/event-port-scenarios.mjs:445:7
+    at async fresh (http://127.0.0.1:45589/factorio-ide/test/fixtures/workers/event-port-scenarios.mjs:50:22)
+    at async Array.we10 (http://127.0.0.1:45589/factorio-ide/test/fixtures/workers/event-port-scenarios.mjs:437:22)
+    at async runScenario (http://127.0.0.1:45589/factorio-ide/test/fixtures/workers/event-port-scenarios.mjs:60:3)
+    at fresh (http://127.0.0.1:45589/factorio-ide/test/fixtures/workers/event-port-scenarios.mjs:54:13)
+    at async Array.we10 (http://127.0.0.1:45589/factorio-ide/test/fixtures/workers/event-port-scenarios.mjs:437:22)
+    at async runScenario (http://127.0.0.1:45589/factorio-ide/test/fixtures/workers/event-port-scenarios.mjs:60:3)
+    at check (http://127.0.0.1:45589/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at same (http://127.0.0.1:45589/factorio-ide/test/fixtures/workers/event-port-stand.mjs:8:3)
+    at http://127.0.0.1:45589/factorio-ide/test/fixtures/workers/event-port-scenarios.mjs:445:7
+    at async fresh (http://127.0.0.1:45589/factorio-ide/test/fixtures/workers/event-port-scenarios.mjs:50:22)
+    at async Array.we10 (http://127.0.0.1:45589/factorio-ide/test/fixtures/workers/event-port-scenarios.mjs:437:22)
+    at async runScenario (http://127.0.0.1:45589/factorio-ide/test/fixtures/workers/event-port-scenarios.mjs:60:3)
+    at fresh (http://127.0.0.1:45589/factorio-ide/test/fixtures/workers/event-port-scenarios.mjs:54:13)
+    at async Array.we10 (http://127.0.0.1:45589/factorio-ide/test/fixtures/workers/event-port-scenarios.mjs:437:22)
+    at async runScenario (http://127.0.0.1:45589/factorio-ide/test/fixtures/workers/event-port-scenarios.mjs:60:3)
+    at client.onmessage (http://127.0.0.1:45589/factorio-ide/test/fixtures/workers/event-port-runner.mjs:38:51)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 10
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 23855.327552
+
+✖ failing tests:
+
+test at test/integration/workers/event-port.test.mjs:183:1
+✖ WE-10 (562.451625ms)
+  page.evaluate: Error: Error: close — Error: нет повторных операций — ["prepare","close"] вместо ["prepare"]
+      at check (http://127.0.0.1:37987/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+      at same (http://127.0.0.1:37987/factorio-ide/test/fixtures/workers/event-port-stand.mjs:8:3)
+      at http://127.0.0.1:37987/factorio-ide/test/fixtures/workers/event-port-scenarios.mjs:445:7
+      at async fresh (http://127.0.0.1:37987/factorio-ide/test/fixtures/workers/event-port-scenarios.mjs:50:22)
+      at async Array.we10 (http://127.0.0.1:37987/factorio-ide/test/fixtures/workers/event-port-scenarios.mjs:437:22)
+      at async runScenario (http://127.0.0.1:37987/factorio-ide/test/fixtures/workers/event-port-scenarios.mjs:60:3)
+      at fresh (http://127.0.0.1:37987/factorio-ide/test/fixtures/workers/event-port-scenarios.mjs:54:13)
+      at async Array.we10 (http://127.0.0.1:37987/factorio-ide/test/fixtures/workers/event-port-scenarios.mjs:437:22)
+      at async runScenario (http://127.0.0.1:37987/factorio-ide/test/fixtures/workers/event-port-scenarios.mjs:60:3)
+      ... collapsed 9 duplicate lines matching above lines ...
+      at client.onmessage (http://127.0.0.1:37987/factorio-ide/test/fixtures/workers/event-port-runner.mjs:38:51)
+      at exercise (/workspace/test/integration/workers/event-port.test.mjs:33:15)
+      at /workspace/test/integration/workers/event-port.test.mjs:46:26
+      at contextRun (/workspace/test/fixtures/workers/event-port-browser.mjs:209:7)
+      at async runEventBrowser (/workspace/test/fixtures/workers/event-port-browser.mjs:243:25)
+      at async cases (/workspace/test/integration/workers/event-port.test.mjs:45:3)
+      at async TestContext.<anonymous> (/workspace/test/integration/workers/event-port.test.mjs:184:3)
+упало тест-кейсов: 1
+exit 1

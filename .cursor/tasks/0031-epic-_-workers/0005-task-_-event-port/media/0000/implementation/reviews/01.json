@@ -1,0 +1,13 @@
+{
+  "id": "0031/0005",
+  "stage": "implementation",
+  "revision": "1dccf738d3b1b0238f4f51f5f7335b8b860dbad04df3bea83d5df8cdd777d1e7",
+  "greenSha256": "c0875468fec6b0eee10bb0c039b748e207c535b6a5adfe7ee40d92e1096f77b6",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Сверен context 0031/0005: STRICT, in-progress, revision 1dccf738d3b1b0238f4f51f5f7335b8b860dbad04df3bea83d5df8cdd777d1e7 и greenSha256 c0875468fec6b0eee10bb0c039b748e207c535b6a5adfe7ee40d92e1096f77b6 совпадают с поручением, testsRevision 9c027c46b1ebd95603790598e5bff04c549b85cf09e527d33a2d64ab582cd6bd совпадает с TESTS PASS №5, predecessor 0031/0004 done, дети 0100 done и 0200 in-progress, previous пуст, implementation reviews пусты. Эпик 0030 done, проверка на основной версии после 0030: regression включает Catalog/Engine 0028–0030 и прежние Workers. GREEN корня: id 0031/0005, revision совпадает, cases 11/11, regression 162/162, architecture 13/13, registry 1/1, те же sha256 журналов, что у 0200. git diff --no-index показал побайтное совпадение run1-cases/regression/architecture/registry/preload-cases/test-controls/report корня и 0200; green.json отличаются только id и revision. Журналы media/0000/implementation прочитаны и совпали с 0200: cases 11/11 duration 23695.27247, preload 11/11, architecture WA-03 PASS, registry RUN-F4 1/1 с дочерним 15/15, regression 162/162, WE-00 1/1. CLI check остановился на неотмеченных критериях корня — граница закрытия. Рабочий путь — src/application/event-port.js и политика импортов; неотслеживаемый event-port.js осмотрен. Критерии корня: C1 WE-01, 04–06 и WA-03 — права, происхождение, отказ до доставки и разрешённый импорт; C2 WE-02–03, 07 — шесть операций, привязка, init и метки Turn; C3 WE-08–10 — потеря решения, потеря Ack, timeout/worker-lost, close, смена сессии и Reset. Тесты готовят данные, выполняют реальный connect и вызов createEventPort, проверяют журнал инертного получателя. Ложного GREEN нет: phantom и verifyDelivery отвергают успех без доставки; обязательные отказы достижимы. Регрессия обычного SimulationWorker EventWorker не создаёт. K16 здесь только транспорт до инертного получателя. Отзыв доверенного callback на штатном пути подтверждён WE-08–10; ошибка самого revoke этапом не назначена и обязательным критерием не является, на проверенном пути гость завершён. Каталога media/0000/preparation нет. Обязательные критерии C1–C3 корня 0031/0005 на этой revision, testsRevision и GREEN выполнены.",
+  "executor": "/root/astra0031",
+  "reviewer": "ba47c359-401b-4f39-be58-5d66fdf21cb5",
+  "model": "grok-4.7-high"
+}

@@ -1,0 +1,64 @@
+$ ./dev/f-logic --timeout 600 test:select --file test/integration/workers/event-port.test.mjs
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✔ WE-00 (900.505292ms)
+ℹ WE-00 atomic production ok, Worker созданы и завершены 7
+ℹ WE-00 cooperative production ok, Worker созданы и завершены 7
+✔ WE-01 (455.066917ms)
+ℹ WE-01 atomic [{"label":"origin","detail":{"frame":"http://127.0.0.2:45895/test/fixtures/workers/event-port-mediator.html?attempt=e24f6a0f-7e99-4ac3-9e78-79ea155e1119","worker":"http://127.0.0.2:45895/test/fixtures/workers/event-port-inert-worker.mjs","frameIsolated":false,"guestIsolated":false}}]
+ℹ WE-01 atomic production ok, Worker созданы и завершены 2
+ℹ WE-01 cooperative [{"label":"origin","detail":{"frame":"http://127.0.0.2:44245/test/fixtures/workers/event-port-mediator.html?attempt=06b1dc67-7591-46da-ab8c-b69bf45b6222","worker":"http://127.0.0.2:44245/test/fixtures/workers/event-port-inert-worker.mjs","frameIsolated":false,"guestIsolated":false}}]
+ℹ WE-01 cooperative production ok, Worker созданы и завершены 2
+✔ WE-02 (441.851126ms)
+ℹ WE-02 atomic [{"label":"commit","detail":["prepare","evaluate","commit","close"]},{"label":"phantom"}]
+ℹ WE-02 atomic production ok, Worker созданы и завершены 3
+ℹ WE-02 cooperative [{"label":"commit","detail":["prepare","evaluate","commit","close"]},{"label":"phantom"}]
+ℹ WE-02 cooperative production ok, Worker созданы и завершены 3
+✔ WE-03 (416.78475ms)
+ℹ WE-03 atomic [{"label":"discard","detail":["prepare","evaluate","discard","restore","close"]},{"label":"init","detail":["restore"]}]
+ℹ WE-03 atomic production ok, Worker созданы и завершены 3
+ℹ WE-03 cooperative [{"label":"discard","detail":["prepare","evaluate","discard","restore","close"]},{"label":"init","detail":["restore"]}]
+ℹ WE-03 cooperative production ok, Worker созданы и завершены 3
+✔ WE-04 (1202.966125ms)
+ℹ WE-04 atomic [{"label":"genuine","detail":{"projectId":"e4a0e369-09ba-42fb-9160-57b651431694","sessionId":"f7e038e1-ecf6-42a6-b7fc-40be0d5dc385","epoch":"5ea7bf24-1327-4405-871f-7e98ca18e3e9","attempt":"678d8c33-56d9-429f-8852-9cc6c4d8fd15"}},{"label":"missing"},{"label":"stale"},{"label":"unproved"},{"label":"foreign-port"},{"label":"page"}]
+ℹ WE-04 atomic production ok, Worker созданы и завершены 13
+ℹ WE-04 cooperative [{"label":"genuine","detail":{"projectId":"eabc7e73-99ea-4c80-95e7-4c552c3a37a3","sessionId":"6e2abbe3-f2e6-4099-9463-cc4c95be83a7","epoch":"324884a1-9287-4606-8212-71f4053dc156","attempt":"c80ad4a5-741d-40ce-a5a3-13eab21b502f"}},{"label":"missing"},{"label":"stale"},{"label":"unproved"},{"label":"foreign-port"},{"label":"page"}]
+ℹ WE-04 cooperative production ok, Worker созданы и завершены 13
+✔ WE-05 (1652.806126ms)
+ℹ WE-05 atomic [{"label":"constructorBudget/undefined"},{"label":"constructorBudget/0"},{"label":"constructorBudget/-1"},{"label":"constructorBudget/0.5"},{"label":"constructorBudget/x"},{"label":"constructorBudget/9007199254740992"},{"label":"constructorBudget/1"},{"label":"constructorBudget/9007199254740991"},{"label":"stepBudget/undefined"},{"label":"stepBudget/0"},{"label":"stepBudget/-1"},{"label":"stepBudget/0.5"},{"label":"stepBudget/x"},{"label":"stepBudget/9007199254740992"},{"label":"stepBudget/1"},{"label":"stepBudget/9007199254740991"},{"label":"timeoutMs/undefined"},{"label":"timeoutMs/0"},{"label":"timeoutMs/-1"},{"label":"timeoutMs/0.5"},{"label":"timeoutMs/x"},{"label":"timeoutMs/9007199254740992"},{"label":"timeoutMs/1"},{"label":"timeoutMs/9007199254740991"}]
+ℹ WE-05 atomic production ok, Worker созданы и завершены 25
+ℹ WE-05 cooperative [{"label":"constructorBudget/undefined"},{"label":"constructorBudget/0"},{"label":"constructorBudget/-1"},{"label":"constructorBudget/0.5"},{"label":"constructorBudget/x"},{"label":"constructorBudget/9007199254740992"},{"label":"constructorBudget/1"},{"label":"constructorBudget/9007199254740991"},{"label":"stepBudget/undefined"},{"label":"stepBudget/0"},{"label":"stepBudget/-1"},{"label":"stepBudget/0.5"},{"label":"stepBudget/x"},{"label":"stepBudget/9007199254740992"},{"label":"stepBudget/1"},{"label":"stepBudget/9007199254740991"},{"label":"timeoutMs/undefined"},{"label":"timeoutMs/0"},{"label":"timeoutMs/-1"},{"label":"timeoutMs/0.5"},{"label":"timeoutMs/x"},{"label":"timeoutMs/9007199254740992"},{"label":"timeoutMs/1"},{"label":"timeoutMs/9007199254740991"}]
+ℹ WE-05 cooperative production ok, Worker созданы и завершены 25
+✔ WE-06 (869.628501ms)
+ℹ WE-06 atomic [{"label":"step","detail":"invalid-input"},{"label":"open","detail":"invalid-input"},{"label":"fetch","detail":"invalid-input"},{"label":"token","detail":"invalid-input"},{"label":"project","detail":"invalid-input"},{"label":"drive","detail":"invalid-input"},{"label":"executionProfile","detail":"invalid-input"},{"label":"port","detail":"invalid-input"},{"label":"sab","detail":"messageerror"},{"label":"positive"}]
+ℹ WE-06 atomic production ok, Worker созданы и завершены 11
+ℹ WE-06 cooperative [{"label":"step","detail":"invalid-input"},{"label":"open","detail":"invalid-input"},{"label":"fetch","detail":"invalid-input"},{"label":"token","detail":"invalid-input"},{"label":"project","detail":"invalid-input"},{"label":"drive","detail":"invalid-input"},{"label":"executionProfile","detail":"invalid-input"},{"label":"port","detail":"invalid-input"},{"label":"positive"}]
+ℹ WE-06 cooperative production ok, Worker созданы и завершены 10
+✔ WE-07 (982.639792ms)
+ℹ WE-07 atomic [{"label":"commit/runId"},{"label":"commit/commandId"},{"label":"commit/stepId"},{"label":"commit/tick"},{"label":"reply/runId"},{"label":"reply/commandId"},{"label":"reply/stepId"},{"label":"reply/tick"},{"label":"reply/epoch"},{"label":"reply/sessionId"}]
+ℹ WE-07 atomic production ok, Worker созданы и завершены 11
+ℹ WE-07 cooperative [{"label":"commit/runId"},{"label":"commit/commandId"},{"label":"commit/stepId"},{"label":"commit/tick"},{"label":"reply/runId"},{"label":"reply/commandId"},{"label":"reply/stepId"},{"label":"reply/tick"},{"label":"reply/epoch"},{"label":"reply/sessionId"}]
+ℹ WE-07 cooperative production ok, Worker созданы и завершены 11
+✔ WE-08 (13403.847173ms)
+ℹ WE-08 atomic [{"label":"commit/ack","detail":{"delay":1000,"armed":60.49499999999534,"cleared":60.86499999999069}},{"label":"commit/reply","detail":{"delay":1000,"armed":97.74499999999534,"fired":1101.0550000000512}},{"label":"commit/guest-reply","detail":{"delay":1000,"armed":1163.6000000000931,"fired":2171.625}},{"label":"restore/ack","detail":{"delay":1000,"armed":2290.840000000084,"cleared":2291.125}},{"label":"restore/reply","detail":{"delay":1000,"armed":2337.9250000000466,"fired":3346.1049999999814}},{"label":"restore/guest-reply","detail":{"delay":1000,"armed":3407.2700000000186,"fired":4414.635000000009}},{"label":"discard/ack","detail":{"delay":1000,"armed":4467.3450000000885,"cleared":4467.619999999995}},{"label":"discard/reply","detail":{"delay":1000,"armed":4513.885000000009,"fired":5522.625}},{"label":"discard/guest-reply","detail":{"delay":1000,"armed":5593.979999999981,"fired":6605.8450000000885}}]
+ℹ WE-08 atomic production ok, Worker созданы и завершены 10
+ℹ WE-08 cooperative [{"label":"commit/ack","detail":{"delay":1000,"armed":52.59999999997672,"cleared":53}},{"label":"commit/reply","detail":{"delay":1000,"armed":95.40000000002328,"fired":1096.0999999999767}},{"label":"commit/guest-reply","detail":{"delay":1000,"armed":1162,"fired":2164.70000000007}},{"label":"restore/ack","detail":{"delay":1000,"armed":2222.0999999999767,"cleared":2222.5}},{"label":"restore/reply","detail":{"delay":1000,"armed":2266.5999999999767,"fired":3273}},{"label":"restore/guest-reply","detail":{"delay":1000,"armed":3320.70000000007,"fired":4321.400000000023}},{"label":"discard/ack","detail":{"delay":1000,"armed":4378.70000000007,"cleared":4379.099999999977}},{"label":"discard/reply","detail":{"delay":1000,"armed":4417.70000000007,"fired":5426.800000000047}},{"label":"discard/guest-reply","detail":{"delay":1000,"armed":5505.70000000007,"fired":6509.599999999977}}]
+ℹ WE-08 cooperative production ok, Worker созданы и завершены 10
+✔ WE-09 (2477.968584ms)
+ℹ WE-09 atomic [{"label":"timeout","detail":{"record":{"delay":1000,"armed":53.440000000060536,"fired":1057.3100000000559},"finished":1063.9450000000652,"errors":[],"guestTerminated":true}},{"label":"worker-lost","detail":{"record":{"delay":1000,"armed":1106.6950000000652,"cleared":1109.5},"finished":1112.3600000001024,"errors":["Uncaught Error: WE: потеря инертного Worker"],"guestTerminated":true}}]
+ℹ WE-09 atomic production ok, Worker созданы и завершены 3
+ℹ WE-09 cooperative [{"label":"timeout","detail":{"record":{"delay":1000,"armed":52.5,"fired":1062.8000000000466},"finished":1070.5999999999767,"errors":[],"guestTerminated":true}},{"label":"worker-lost","detail":{"record":{"delay":1000,"armed":1111.8000000000466,"cleared":1114.8000000000466},"finished":1117.2000000000698,"errors":["Uncaught Error: WE: потеря инертного Worker"],"guestTerminated":true}}]
+ℹ WE-09 cooperative production ok, Worker созданы и завершены 3
+✔ WE-10 (837.930709ms)
+ℹ WE-10 atomic [{"label":"loss","detail":{"runId":"8e58f7f7-51ff-449f-9caa-3ee993967273","stale":{"projectId":"727a62e2-8024-4865-aab1-6a1a599717c1","sessionId":"30338df3-609c-4466-a2f0-e34aa5b306af","protocol":1,"epoch":"4f6329af-0d7b-4dd0-8cb3-620fa654f774","requestId":"3178ba21-d150-4c5e-8861-69104cf54e14","seq":1,"lane":"event","generation":0,"op":"prepare","kind":"reply","result":{"ok":true,"value":[]}}}},{"label":"loss/reset"},{"label":"close","detail":{"runId":"b5e851c9-32fc-4e59-b4f3-8be12cc6d58a","stale":{"projectId":"c08ca6ce-8e80-42c9-bae8-2d7effeedaa8","sessionId":"4de47f3a-5ee3-4467-bedb-41c3cd1f7ad3","protocol":1,"epoch":"f8c22008-201a-41d5-9b60-24371cdbc40e","requestId":"d29ec08d-cebd-444d-80e4-094f4b0a7364","seq":1,"lane":"event","generation":0,"op":"prepare","kind":"reply","result":{"ok":true,"value":[]}}}},{"label":"close/reset"},{"label":"session","detail":{"runId":"7f206459-987d-4897-a929-8cacfa845c30","stale":{"projectId":"52d4cf11-951e-4e70-8757-64743df12bc0","sessionId":"8f8e177a-594c-401f-8592-ff58cb0f8f53","protocol":1,"epoch":"147564ee-949d-4896-be79-de0fa814c69d","requestId":"816df821-1a76-4740-b1b1-0dd043ab0d7e","seq":1,"lane":"event","generation":0,"op":"prepare","kind":"reply","result":{"ok":true,"value":[]}}}},{"label":"session/reset"}]
+ℹ WE-10 atomic production ok, Worker созданы и завершены 7
+ℹ WE-10 cooperative [{"label":"loss","detail":{"runId":"cde75fe3-6c53-4d09-b733-9430af53d005","stale":{"projectId":"7f21ea6c-2082-4b47-bdae-b4d60131607a","sessionId":"f325ff30-543c-4f7c-8f75-d7ab3bb075b3","protocol":1,"epoch":"56fa0688-ef89-4c7b-b37e-d1307f7c948a","requestId":"4d0ac950-abf8-4fae-b48a-1ef2378f1be2","seq":1,"lane":"event","generation":0,"op":"prepare","kind":"reply","result":{"ok":true,"value":[]}}}},{"label":"loss/reset"},{"label":"close","detail":{"runId":"ff3f13c9-7b03-41ae-baa9-7dda1aa16241","stale":{"projectId":"57ed2182-d2ee-4028-be57-72a936c4249f","sessionId":"5c927cda-5a8e-4b62-93fb-b7697ab736d8","protocol":1,"epoch":"92a7b18f-e295-45be-a4a2-2f72c8f85541","requestId":"3f9aad0f-3702-4ebe-aa8d-8e0dba33c975","seq":1,"lane":"event","generation":0,"op":"prepare","kind":"reply","result":{"ok":true,"value":[]}}}},{"label":"close/reset"},{"label":"session","detail":{"runId":"5162101b-e677-4091-a6c5-fe32e6b97f8a","stale":{"projectId":"3ade80d5-7219-47e0-b686-4ae9aeb6f35d","sessionId":"ea2dfe24-7f4a-42ea-b8f8-26b038434570","protocol":1,"epoch":"75a1a602-bc15-4f8e-a982-963a221b24d9","requestId":"a9cb5891-d906-4d35-afbe-85c4dc48bfa0","seq":1,"lane":"event","generation":0,"op":"prepare","kind":"reply","result":{"ok":true,"value":[]}}}},{"label":"session/reset"}]
+ℹ WE-10 cooperative production ok, Worker созданы и завершены 7
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 23695.27247
+exit 0
