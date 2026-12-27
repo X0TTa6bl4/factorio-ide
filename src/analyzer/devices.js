@@ -46,7 +46,7 @@ function mask(node) {
   return ordered(result);
 }
 
-function ports(node, deviceId, direction, register) {
+function ports(node, direction, register) {
   if (node.kind !== "array") invalid(node);
   const result = new Map();
   for (const token of node.items) {
@@ -54,7 +54,7 @@ function ports(node, deviceId, direction, register) {
     const [prefix, name] = token.parts;
     const color = colorOf(prefix);
     if (result.has(color)) invalid(token);
-    result.set(color, register(token, name.value, color, deviceId, direction));
+    result.set(color, register(token, name.value, color, direction));
   }
   return ordered(result);
 }
@@ -80,11 +80,11 @@ function fieldsOf(declaration, form) {
   return allowed;
 }
 
-export function buildDevice(declaration, id, path, context) {
+export function buildDevice(declaration, path, context) {
   const { read, register, locations, report } = context;
   const form = forms.get(declaration.type.value);
   if (!form) invalid(declaration.type);
-  const device = { id, type: form.type, input: [], output: [] };
+  const device = { type: form.type, input: [], output: [] };
   if (form.type === "constant") device.enabled = true;
   if (form.type === "decider") {
     device.whenTrue = [];
@@ -97,7 +97,7 @@ export function buildDevice(declaration, id, path, context) {
     switch (name) {
       case "input":
       case "output":
-        return ports(node, id, name === "input" ? "in" : "out", register);
+        return ports(node, name === "input" ? "in" : "out", register);
       case "operation":
       case "compare":
       case "logic":

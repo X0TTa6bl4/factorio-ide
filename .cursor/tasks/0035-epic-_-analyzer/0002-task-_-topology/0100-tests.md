@@ -1,13 +1,13 @@
 ---
 type: subtask
-status: planned
+status: done
 priority: medium
 workflow: STANDARD
 checks: test-controls
-files: test/contract/analyzer/configuration.test.mjs, test/module/project/document.test.mjs, test/module/project/text.test.mjs, test/contract/project/tree.test.mjs, test/module/catalog/profile.test.mjs, test/module/catalog/channels.test.mjs, test/contract/catalog/search.test.mjs, test/module/engine/circuit.test.mjs, test/module/engine/networks.test.mjs, test/contract/engine/simulation.test.mjs, test/contract/engine/constant.test.mjs, test/contract/engine/arithmetic.test.mjs, test/contract/engine/decider.test.mjs, test/contract/engine/selector.test.mjs, test/contract/engine/random-time.test.mjs, test/contract/analyzer/topology.test.mjs, test/fixtures/analyzer, dev/f-logic, dev/commands.mjs, dev/runner-cli.mjs, dev/runner-test-registry.mjs, dev/runner-selection.mjs, dev/test-execution.mjs, dev/test-execution-reporter.mjs, dev/package.json, dev/package-lock.json, dev/Dockerfile, dev/versions.env, test/unit/architecture.test.mjs, test/fixtures/architecture, test/integration/runner-acceptance.test.mjs, test/fixtures/runner-acceptance, test/fixtures/runner-selection, test/unit/smoke.test.mjs, dev/smoke, ui/index.html, dev/runner-acceptance.mjs, data/signal-catalog/2.1.24
+files: test/contract/analyzer/configuration.test.mjs, test/module/project/document.test.mjs, test/module/project/text.test.mjs, test/contract/project/tree.test.mjs, test/module/catalog/profile.test.mjs, test/module/catalog/channels.test.mjs, test/contract/catalog/search.test.mjs, test/module/engine/circuit.test.mjs, test/module/engine/networks.test.mjs, test/contract/engine/simulation.test.mjs, test/contract/engine/constant.test.mjs, test/contract/engine/arithmetic.test.mjs, test/contract/engine/decider.test.mjs, test/contract/engine/selector.test.mjs, test/contract/engine/random-time.test.mjs, test/contract/analyzer/topology.test.mjs, test/fixtures/analyzer, test/fixtures/project/document-expectations.mjs, test/fixtures/project/document-helpers.mjs, test/fixtures/project/text-helpers.mjs, test/fixtures/project/text-pt12-observer.mjs, test/fixtures/project/tree-expectations.mjs, test/fixtures/project/tree-helpers.mjs, dev/f-logic, dev/commands.mjs, dev/runner-cli.mjs, dev/runner-test-registry.mjs, dev/runner-selection.mjs, dev/test-execution.mjs, dev/test-execution-reporter.mjs, dev/package.json, dev/package-lock.json, dev/Dockerfile, dev/versions.env, test/unit/architecture.test.mjs, test/fixtures/architecture, test/integration/runner-acceptance.test.mjs, test/fixtures/runner-acceptance, test/fixtures/runner-selection, test/unit/smoke.test.mjs, dev/smoke, ui/index.html, dev/runner-acceptance.mjs, data/signal-catalog/2.1.24
 parent: ./0000-topology.md
 created: 2026-12-26
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 
 # 0100. TESTS — Разрешить области сетей и сохранить адреса
@@ -19,6 +19,8 @@ updated: 2026-12-26
 Написать `test/contract/analyzer/topology.test.mjs` (контракт, Node). Все строки таблицы нужны в 0200.
 
 База G — четыре раздела по порядку. В локальных West s1 и East s2 по одному `Constant Src(output:[r.n1],signals:[{signal:Signal.A,constant:2}])`, у East число 5. Глобальные Bus s3 и Spare s4 пусты. События пусты. После open и каждой операции Project передать точный изменённый вход в прежний Analyzer, выполнить analyze. Каждую успешную Definition отдельно передать в Engine, прочитать связи, t0 и реальные вклады. Сравнить с полным расчётом нового Analyzer на snapshot той же R до следующей правки, а ожидаемые суммы, области, порядок и диапазоны — с независимыми исходниками.
+
+### Сценарии AN-01–AN-12
 
 | Критерий | Имя | Действие | Независимое ожидание |
 |---|---|---|---|
@@ -63,5 +65,9 @@ updated: 2026-12-26
 
 ## Критерии приёмки
 
-- [ ] `test-controls` выполняет только AN-00. Контрпример обнаружен, причина проверена.
-- [ ] Каждому критерию соответствуют воспроизводимый вход, независимое ожидание, исходная проверка и команда. Продуктовые файлы не изменены.
+- [x] `test-controls` выполняет только AN-00. Контрпример обнаружен, причина проверена.
+- [x] Каждому критерию соответствуют воспроизводимый вход, независимое ожидание, исходная проверка и команда. Продуктовые файлы не изменены.
+
+## Контекст шага
+
+- [TST-002](../../../docs/v2/testing/strategy.md#tst-002)

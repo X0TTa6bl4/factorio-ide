@@ -30,6 +30,7 @@ export const EXPECTED_MODULE_TESTS = [
 
 export const EXPECTED_CONTRACT_TESTS = [
   "test/contract/analyzer/configuration.test.mjs",
+  "test/contract/analyzer/topology.test.mjs",
   "test/contract/catalog/search.test.mjs",
   "test/contract/engine/arithmetic.test.mjs",
   "test/contract/engine/constant.test.mjs",

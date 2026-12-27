@@ -1,0 +1,407 @@
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✔ AC-00 (236.738459ms)
+ℹ Наблюдатель различил настоящий вызов, его отсутствие, другую Definition и неполные Facts
+ℹ Обход обнаружил пропуск файла, потеря D при той же R обнаружена, B=10 и запуск Simulation обнаружены
+✔ AC-01 (40.340792ms)
+ℹ F / r0 — проверка завершена
+✔ AC-02 (114.941833ms)
+ℹ ANL-007 дословно — проверка завершена
+ℹ комментарии, Src_1, конечная запятая — проверка завершена
+ℹ пустой Constant — проверка завершена
+✔ AC-03 (381.333542ms)
+ℹ пропущена запятая — проверка завершена
+ℹ фигурные скобки объявления — проверка завершена
+ℹ незакрытый комментарий — проверка завершена
+ℹ выражение — проверка завершена
+ℹ повтор поля — проверка завершена
+ℹ лишнее поле — проверка завершена
+ℹ коллизия Calc — проверка завершена
+ℹ коллизия CALC — проверка завершена
+✔ AC-04 (373.716126ms)
+ℹ ссылка k — проверка завершена
+ℹ цепочка k→z — проверка завершена
+ℹ нет k — проверка завершена
+ℹ регистр K — проверка завершена
+ℹ повтор k — проверка завершена
+ℹ цикл k→z→k — проверка завершена
+ℹ сигнал вместо числа — проверка завершена
+ℹ операция через переменную — проверка завершена
+✔ AC-05 (375.388667ms)
+ℹ source пропущен — проверка завершена
+ℹ пустой source — проверка завершена
+ℹ повтор цвета — проверка завершена
+ℹ source у числа — проверка завершена
+ℹ input не массив — проверка завершена
+ℹ два красных порта — проверка завершена
+ℹ g.2 — проверка завершена
+✔ AC-06 (353.5545ms)
+ℹ Item.ironPlate — проверка завершена
+ℹ Item.ironPlate.normal — проверка завершена
+ℹ Recipe.ironPlate — проверка завершена
+ℹ Item.noSuchEntry — проверка завершена
+ℹ Item.ironPlatte — проверка завершена
+ℹ Signal.each — проверка завершена
+✔ AC-07 (174.537042ms)
+ℹ base / waterBarrel — проверка завершена
+ℹ space-age / waterBarrel — проверка завершена
+✔ AC-08 (913.726042ms)
+ℹ base / normal — проверка завершена
+ℹ base / uncommon — проверка завершена
+ℹ base / rare — проверка завершена
+ℹ base / epic — проверка завершена
+ℹ base / legendary — проверка завершена
+ℹ space-age / normal — проверка завершена
+ℹ space-age / uncommon — проверка завершена
+ℹ space-age / rare — проверка завершена
+ℹ space-age / epic — проверка завершена
+ℹ space-age / legendary — проверка завершена
+ℹ SpaceLocation.nauvis — проверка завершена
+ℹ Quality.rare — проверка завершена
+ℹ AsteroidChunk.metallic — проверка завершена
+✔ AC-09 (387.335959ms)
+ℹ граница -2147483648 — проверка завершена
+ℹ граница 2147483647 — проверка завершена
+ℹ вне i32 -2147483649 — проверка завершена
+ℹ вне i32 2147483648 — проверка завершена
+ℹ вне i32 0.5 — проверка завершена
+ℹ дробный множитель Bank — проверка завершена
+✔ AC-10 (470.808376ms)
+ℹ до snapshot — проверка завершена
+ℹ чужая S — проверка завершена
+ℹ будущая R — проверка завершена
+ℹ иной профиль — проверка завершена
+ℹ иная версия — проверка завершена
+ℹ информационная версия файла 2.0.0 — проверка завершена
+✔ AC-11 (520.338ms)
+ℹ отсутствует D событий — проверка завершена
+ℹ переставлены D — проверка завершена
+ℹ чужой P в Content — проверка завершена
+ℹ лишнее поле — проверка завершена
+ℹ тип текста — проверка завершена
+ℹ повтор ID в дереве — проверка завершена
+ℹ snapshot r0 после r1 — проверка завершена
+ℹ snapshot чужой S при тех же P и r1 — проверка завершена
+ℹ лишний sort в COUNT — проверка завершена
+✔ AC-12 (319.796167ms)
+ℹ неканоническая ADD — проверка завершена
+ℹ неизвестное поле — проверка завершена
+ℹ две ошибки и повторная публикация — проверка завершена
+✔ CS-00 (33.150291ms)
+✔ CS-01 (164.6835ms)
+✔ CS-02 (50.622125ms)
+✔ CS-03 (265.522417ms)
+✔ CS-04 (60.041542ms)
+✔ CS-05 (91.501958ms)
+✔ CS-06 (46.969834ms)
+✔ CS-07 (252.248667ms)
+✔ CS-08 (153.477584ms)
+✔ CS-09 (50.13925ms)
+✔ CS-10 (49.969875ms)
+✔ KA-00 (47.012083ms)
+✔ KA-01 (39.33375ms)
+✔ KA-02 (44.845583ms)
+✔ KA-03 (35.537542ms)
+✔ KA-04 (38.60375ms)
+✔ KA-05 (32.100791ms)
+✔ KA-06 (34.2315ms)
+✔ KA-07 (41.325417ms)
+✔ KA-08 (35.297875ms)
+✔ KA-09 (33.027708ms)
+✔ KC-00 (42.55975ms)
+✔ KC-01 (36.761958ms)
+✔ KC-02 (36.675458ms)
+✔ KC-03 (45.449667ms)
+✔ KC-04 (39.452666ms)
+✔ KC-05 (33.114167ms)
+✔ KC-06 (31.580958ms)
+✔ KC-07 (33.131833ms)
+✔ KC-08 (36.989083ms)
+✔ DC-00 (43.241625ms)
+✔ DC-01 (63.386834ms)
+✔ DC-02 (31.699417ms)
+✔ DC-03 (31.449333ms)
+✔ DC-04 (34.466791ms)
+✔ DC-05 (36.100375ms)
+✔ DC-06 (38.649375ms)
+✔ DC-07 (30.590167ms)
+✔ DC-08 (46.545416ms)
+✔ KT-00 (44.294542ms)
+✔ KT-01 (43.150667ms)
+✔ KT-02 (44.0755ms)
+✔ KT-03 (39.005833ms)
+✔ KT-04 (64.076125ms)
+✔ KT-05 (70.363ms)
+✔ KT-06 (50.3795ms)
+✔ KT-07 (40.408125ms)
+✔ KT-08 (38.332041ms)
+✔ KS-00 (46.023375ms)
+✔ KS-01 (52.50975ms)
+✔ KS-02 (39.9225ms)
+✔ KS-03 (34.434541ms)
+✔ KS-04 (103.281916ms)
+✔ KS-05 (43.549584ms)
+✔ KS-06 (76.6195ms)
+✔ KS-07 (84.253834ms)
+✔ KS-08 (59.711ms)
+✔ KS-09 (98.339625ms)
+✔ KS-10 (100.541667ms)
+✔ ET-00 (44.566ms)
+✔ ET-01 (98.325376ms)
+✔ ET-02 (37.604541ms)
+✔ ET-03 (45.230791ms)
+✔ ET-04 (30.24975ms)
+✔ ET-05 (31.931667ms)
+✔ ET-06 (36.023ms)
+✔ ET-07 (32.57875ms)
+✔ ET-08 (31.895458ms)
+✔ ET-09 (34.254458ms)
+✔ ET-10 (29.991292ms)
+✔ ET-11 (35.189792ms)
+✔ ET-12 (29.536709ms)
+✔ PR-00 (75.109459ms)
+ℹ Контрпример сценария — PR-00
+ℹ PR-00: база B через 0002; контрпример перестановки, потери events и local-копии
+✔ PR-01 (50.814916ms)
+ℹ Контрпример сценария — PR-01
+✔ PR-02 (49.681084ms)
+ℹ Контрпример сценария — PR-02
+✔ PR-03 (64.657375ms)
+ℹ Контрпример сценария — PR-03
+ℹ PR-03 createFolder index=0 OK f7
+ℹ PR-03 createFolder index=2 OK f7
+ℹ PR-03 createFolder index=3 reject+recover f7
+ℹ PR-03 createFolder index=-1 reject+recover f7
+ℹ PR-03 createFolder index=1.5 reject+recover f7
+ℹ PR-03 createFolder index=9007199254740991 reject+recover f7
+ℹ PR-03 createFolder index=9007199254740992 reject+recover f7
+ℹ PR-03 createFolder index=0 reject+recover f7
+ℹ PR-03 createSection index=0 OK s10
+ℹ PR-03 createSection index=2 OK s10
+ℹ PR-03 createSection index=3 reject+recover s10
+ℹ PR-03 createSection index=-1 reject+recover s10
+ℹ PR-03 createSection index=1.5 reject+recover s10
+ℹ PR-03 createSection index=9007199254740991 reject+recover s10
+ℹ PR-03 createSection index=9007199254740992 reject+recover s10
+ℹ PR-03 createSection index=0 reject+recover s10
+ℹ PR-03 copySection index=0 OK s10
+ℹ PR-03 copySection index=2 OK s10
+ℹ PR-03 copySection index=3 reject+recover s10
+ℹ PR-03 copySection index=-1 reject+recover s10
+ℹ PR-03 copySection index=1.5 reject+recover s10
+ℹ PR-03 copySection index=9007199254740991 reject+recover s10
+ℹ PR-03 copySection index=9007199254740992 reject+recover s10
+ℹ PR-03 copySection index=0 reject+recover s10
+✔ PR-04 (93.867083ms)
+ℹ Контрпример сценария — PR-04
+ℹ Контрпример сценария — PR-04-solo
+✔ PR-05 (45.9635ms)
+ℹ Контрпример сценария — PR-05
+✔ PR-06 (47.683958ms)
+ℹ Контрпример сценария — PR-06
+✔ PR-07 (53.621333ms)
+ℹ Контрпример сценария — PR-07
+ℹ PR-07 createSection North → duplicate-name
+ℹ PR-07 createSection NORTH → duplicate-name
+ℹ PR-07 createSection a → invalid-name
+ℹ PR-07 createSection empty → invalid-name
+ℹ PR-07 createSection 121 → invalid-name
+ℹ PR-07 createSection valid len=1
+ℹ PR-07 createSection valid len=120
+ℹ PR-07 copySection North → duplicate-name
+ℹ PR-07 copySection NORTH → duplicate-name
+ℹ PR-07 copySection a → invalid-name
+ℹ PR-07 copySection empty → invalid-name
+ℹ PR-07 copySection 121 → invalid-name
+ℹ PR-07 copySection valid len=1
+ℹ PR-07 copySection valid len=120
+ℹ PR-07 rename s4 North → duplicate-name
+ℹ PR-07 rename s4 NORTH → duplicate-name
+ℹ PR-07 rename s4 a → invalid-name
+ℹ PR-07 rename s4 empty → invalid-name
+ℹ PR-07 rename s4 121 → invalid-name
+ℹ PR-07 rename s4 valid len=1
+ℹ PR-07 rename s4 valid len=120
+ℹ PR-07 createFolder whitespace → invalid-name
+ℹ PR-07 rename f2 whitespace → invalid-name
+ℹ PR-07 renameProject whitespace → invalid-name
+✔ PR-08 (51.468916ms)
+ℹ Контрпример сценария — PR-08
+ℹ PR-08 createFolder parent=f99 → invalid-parent
+ℹ PR-08 createFolder parent=s1 → invalid-parent
+ℹ PR-08 createSection parent=f99 → invalid-parent
+ℹ PR-08 createSection parent=s1 → invalid-parent
+ℹ PR-08 copySection parent=f99 → invalid-parent
+ℹ PR-08 copySection parent=s1 → invalid-parent
+ℹ PR-08 move parent=f99 → invalid-parent
+ℹ PR-08 move parent=s1 → invalid-parent
+✔ PR-09 (48.482292ms)
+ℹ Контрпример сценария — PR-09
+✔ PR-10 (50.657667ms)
+ℹ Контрпример сценария — PR-10
+✔ PR-11 (51.584958ms)
+ℹ Контрпример сценария — PR-11
+✔ PR-12 (47.286792ms)
+ℹ Контрпример сценария — PR-12
+✔ PR-13 (59.128916ms)
+ℹ Контрпример сценария — PR-13
+ℹ PR-13 variant createFolder
+ℹ PR-13 PASS createFolder
+ℹ PR-13 variant createSection
+ℹ PR-13 PASS createSection
+ℹ PR-13 variant copySection
+ℹ PR-13 PASS copySection
+ℹ PR-13 variant move
+ℹ PR-13 PASS move
+ℹ PR-13 variant rename
+ℹ PR-13 PASS rename
+ℹ PR-13 variant remove
+ℹ PR-13 PASS remove
+ℹ PR-13 variant setScope
+ℹ PR-13 PASS setScope
+ℹ PR-13 variant renameProject
+ℹ PR-13 PASS renameProject
+✔ PR-14 (49.149417ms)
+ℹ Контрпример сценария — PR-14
+✔ CC-00 (5.351584ms)
+✔ CC-01 (101.012417ms)
+✔ CC-02 (92.061125ms)
+✔ CC-03 (29.899541ms)
+✔ CC-04 (78.765167ms)
+✔ CC-05 (55.441125ms)
+✔ CC-06 (275.603458ms)
+✔ CC-07 (152.0705ms)
+✔ CC-08 (59.621791ms)
+✔ CP-00 (108.924375ms)
+✔ CP-01 (254.124709ms)
+✔ CP-02 (224.211917ms)
+✔ CP-03 (836.52175ms)
+✔ CP-04 (45.316875ms)
+✔ CP-05 (240.471666ms)
+✔ CP-06 (49.957791ms)
+✔ CP-07 (190.934833ms)
+✔ CP-08 (112.307625ms)
+✔ CP-09 (844.257376ms)
+✔ CP-10 (498.593417ms)
+✔ EC-00 (106.556709ms)
+✔ EC-01 (96.177959ms)
+✔ EC-02 (41.753708ms)
+✔ EC-03 (39.05775ms)
+✔ EC-04 (32.932167ms)
+✔ EC-05 (31.773458ms)
+✔ EC-06 (38.820083ms)
+✔ EC-07 (34.6345ms)
+✔ EC-08 (54.193792ms)
+✔ EC-09 (96.985917ms)
+✔ EC-10 (32.764708ms)
+✔ EC-11 (28.842375ms)
+✔ EC-12 (29.078167ms)
+✔ EN-00 (42.983208ms)
+✔ EN-01 (38.533542ms)
+✔ EN-02 (33.801125ms)
+✔ EN-03 (33.294125ms)
+✔ EN-04 (30.6155ms)
+✔ EN-05 (39.372041ms)
+✔ EN-06 (33.819083ms)
+✔ EN-07 (31.063667ms)
+✔ EN-08 (58.540625ms)
+✔ EN-09 (35.7355ms)
+✔ PD-00 (203.241167ms)
+ℹ PD-00: Catalog и контроль Snapshot A подготовлены
+✔ PD-01 (51.18575ms)
+ℹ PD-01: подмена factorioVersion информационна; R0 устарела после нового open
+✔ PD-02 (46.242542ms)
+ℹ Контрпример сценария — PD-02
+✔ PD-03 (129.224917ms)
+✔ PD-04 (50.323958ms)
+✔ PD-05 (46.655459ms)
+ℹ Контрпример сценария — PD-05
+✔ PD-06 (263.853541ms)
+✔ PD-07 (43.265166ms)
+✔ PD-08 (42.464959ms)
+✔ PD-09 (43.627083ms)
+ℹ Контрпример сценария — PD-09
+✔ PD-10 (42.733583ms)
+✔ PD-11 (42.418917ms)
+✔ PD-12 (41.988541ms)
+ℹ Контрпример сценария — PD-12
+✔ PD-13 (86.845667ms)
+✔ PT-00 (75.733167ms)
+ℹ PT-00: read AB и UTF-16 контроль без apply
+✔ PT-01 (53.136167ms)
+ℹ PT-01: до apply обнаружены неверные previous и D
+✔ PT-02 (47.744ms)
+ℹ PT-02: наблюдатель повтора отклонил Result с новой r
+ℹ PT-02: реальный ответ повтора совпал, подмена r обнаружена
+✔ PT-03 (51.514542ms)
+ℹ PT-03: до apply наблюдатель отклонил принятие чужого Scope
+✔ PT-04 (48.424541ms)
+ℹ PT-04: до apply обнаружено изменение незатронутой D
+✔ PT-05 (45.414583ms)
+ℹ PT-05: эталонный наблюдатель отклонил перестановку edits и лишние поля
+ℹ PT-05: реальный ответ принят, три искажения обнаружены
+✔ PT-06 (46.163042ms)
+ℹ PT-06: контроль атомарности обнаружил AC при прежних r и D
+ℹ PT-06 PASS overlap-a
+ℹ PT-06 PASS overlap-b
+ℹ PT-06 PASS touching
+✔ PT-07 (45.438751ms)
+ℹ PT-07: до apply наблюдатель отклонил успех для разрезов UTF-16 и неверных диапазонов
+ℹ PT-07 PASS surrogate-cut
+ℹ PT-07 PASS surrogate-from
+ℹ PT-07 PASS empty-surrogate
+ℹ PT-07 PASS reversed
+ℹ PT-07 PASS whole-over
+ℹ PT-07 PASS negative
+ℹ PT-07 PASS fraction
+ℹ PT-07 PASS string-index
+ℹ PT-07 PASS max-safe-plus
+ℹ PT-07: реальные отказы сохранены, ложное принятие разреза UTF-16 обнаружено
+✔ PT-08 (44.122792ms)
+ℹ PT-08: до apply обнаружены оставшийся текст и изменение r при тождественной правке
+✔ PT-09 (46.979625ms)
+ℹ PT-09: до apply наблюдатель отклонил успех при лишних полях запроса, change, patch и последнего Edit
+ℹ PT-09 PASS unknown-id-s99
+ℹ PT-09 PASS base-max-safe
+ℹ PT-09 PASS missing-operationId
+ℹ PT-09 PASS extra-root
+ℹ PT-09 PASS revision-in-apply
+ℹ PT-09 PASS missing-change-type
+ℹ PT-09 PASS extra-change-field
+ℹ PT-09 PASS null-operationId
+ℹ PT-09 PASS null-change-type
+ℹ PT-09 PASS missing-patch-sectionId
+ℹ PT-09 PASS empty-patch-sectionId
+ℹ PT-09 PASS extra-patch-field
+ℹ PT-09 PASS bad-patch-kind
+ℹ PT-09 PASS null-patch-kind
+ℹ PT-09 PASS missing-edit-from
+ℹ PT-09 PASS extra-edit-field
+ℹ PT-09 PASS bad-operationId
+ℹ PT-09 PASS null-insert
+ℹ PT-09 PASS empty-edits
+ℹ PT-09 PASS negative-base
+ℹ PT-09 PASS fraction-base
+ℹ PT-09 PASS string-base
+ℹ PT-09 PASS max-base-plus
+ℹ PT-09: реальные отказы сохранены, ложное принятие лишнего поля обнаружено
+✔ PT-10 (50.631792ms)
+ℹ PT-10: до apply обнаружена подмена edits и D сохранённого ответа
+✔ PT-11 (45.096583ms)
+ℹ PT-11: до apply обнаружены искажение повтора отказа и ложный успех с AB
+✔ PT-12 (858.515917ms)
+ℹ {"mode":"plain","sessionId":"b939736f-08cc-44f2-b7db-c2e618b5f900","documentSHA":"90ebaa4ceb324f5b0a1aa6d2312dc48b46f43702ea2c19ccc4628a4fee09e51c","loadedSHA":"90ebaa4ceb324f5b0a1aa6d2312dc48b46f43702ea2c19ccc4628a4fee09e51c","effect":{"apply":"4a7048b87757701353c721a134ac39c5749046f68fc28fd36591a0df7040a6d0","snapshot":"5cefd3cb5924f7a85916fe70959b10eefc45b43e8d4a8907ba0ad60169d158c8","reads":"f522c5f09dd941cbf01dfa3fe048d192216ebc6eb06ecc5a35d438b862e736e9"}}
+ℹ PT-12 PASS plain
+ℹ {"mode":"observed","sessionId":"a8696aff-bddd-4adb-b7e1-d7608931b258","documentSHA":"90ebaa4ceb324f5b0a1aa6d2312dc48b46f43702ea2c19ccc4628a4fee09e51c","loadedSHA":"90ebaa4ceb324f5b0a1aa6d2312dc48b46f43702ea2c19ccc4628a4fee09e51c","positiveControl":{"fullTraversals":1,"fullTreeCopies":1},"counts":{"fullTraversals":0,"fullTreeCopies":0},"effect":{"apply":"4a7048b87757701353c721a134ac39c5749046f68fc28fd36591a0df7040a6d0","snapshot":"5cefd3cb5924f7a85916fe70959b10eefc45b43e8d4a8907ba0ad60169d158c8","reads":"f522c5f09dd941cbf01dfa3fe048d192216ebc6eb06ecc5a35d438b862e736e9"}}
+ℹ PT-12 PASS observed
+ℹ {"mode":"extra-traversal","sessionId":"0fd60cc6-f9dc-4ed3-a462-9f68b7178867","documentSHA":"90ebaa4ceb324f5b0a1aa6d2312dc48b46f43702ea2c19ccc4628a4fee09e51c","loadedSHA":"9dd91c88d4404439c0abcfbe2c6139665451bce231d9221cbf545528301938d0","positiveControl":{"fullTraversals":1,"fullTreeCopies":1},"counts":{"fullTraversals":1,"fullTreeCopies":0},"effect":{"apply":"4a7048b87757701353c721a134ac39c5749046f68fc28fd36591a0df7040a6d0","snapshot":"5cefd3cb5924f7a85916fe70959b10eefc45b43e8d4a8907ba0ad60169d158c8","reads":"f522c5f09dd941cbf01dfa3fe048d192216ebc6eb06ecc5a35d438b862e736e9"}}
+ℹ PT-12 PASS extra-traversal
+ℹ {"mode":"extra-copy","sessionId":"e266f127-03fd-4acf-bc7f-718985c3e090","documentSHA":"90ebaa4ceb324f5b0a1aa6d2312dc48b46f43702ea2c19ccc4628a4fee09e51c","loadedSHA":"509fe78ecb8bbf8417ee8190c4e0473990266163a0fc96569e8c54d6164860c9","positiveControl":{"fullTraversals":1,"fullTreeCopies":1},"counts":{"fullTraversals":1,"fullTreeCopies":1},"effect":{"apply":"4a7048b87757701353c721a134ac39c5749046f68fc28fd36591a0df7040a6d0","snapshot":"5cefd3cb5924f7a85916fe70959b10eefc45b43e8d4a8907ba0ad60169d158c8","reads":"f522c5f09dd941cbf01dfa3fe048d192216ebc6eb06ecc5a35d438b862e736e9"}}
+ℹ PT-12 PASS extra-copy
+ℹ tests 170
+ℹ suites 0
+ℹ pass 170
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 18090.253716

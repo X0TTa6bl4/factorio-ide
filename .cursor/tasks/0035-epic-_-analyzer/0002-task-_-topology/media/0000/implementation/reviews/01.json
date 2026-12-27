@@ -1,0 +1,12 @@
+{
+  "id": "0035/0002",
+  "stage": "implementation",
+  "revision": "85c8e1a7a0d58250021d8b19315a3b44721f41cba0ef9dba1d18865f4331612b",
+  "greenSha256": "b9bf34b3218b1e4ae5f45fcd1a9296cf5d4b4b0466f7aec1781465b1fb94b7b8",
+  "executor": "01a2b89a-a397-7451-8056-61da03a08729",
+  "reviewer": "01a2b456-ffcf-7240-993b-c5b151afbe96",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Сверка C1–C3 и неизменных TESTS e5cfb2466ad4. an02 13/13 AN, регрессия 170/170 включая AC, граф 16/16, RUN-F4 1/1. Проверены актуальные SHA журналов задачи и 0200. На входе реальный Project.apply, сравнение с новым экземпляром на полном snapshot, количественные проверки на исходной Definition в Engine. Изменения ограничены Analyzer и набором TESTS. Дальнейший разбор событий требует входов 0032."
+}

@@ -1,5 +1,6 @@
-import { natural, record, sameContent, sameScope, validRevision, validSnapshot } from "./snapshot.js";
-import { compileConfiguration } from "./configuration.js";
+import { natural, record, sameData, sameScope, validRevision, validSnapshot } from "./snapshot.js";
+import { applyConfirmed } from "./change.js";
+import { createCompiler } from "./configuration.js";
 
 function ok(value) {
   return { ok: true, value };
@@ -22,19 +23,34 @@ export function createAnalyzer(options) {
   const parameters = world && Object.freeze({ ...world });
   const facts = catalog.getEngineData();
   if (!facts.ok) return facts;
+  const compile = createCompiler(catalog, facts.value, parameters);
   let base;
-  let schemeId;
+  let previous;
+  let publication;
 
   function snapshot(next) {
     if (!validSnapshot(next)) return fault("invalid-input");
     if (base) {
       if (!sameScope(base, next) || next.projectRevision < base.projectRevision) return fault("stale");
       if (next.projectRevision === base.projectRevision) {
-        return sameContent(base, next) ? ok(null) : fault("invalid-input");
+        return sameData(base, next) ? ok(null) : fault("invalid-input");
       }
     }
     base = structuredClone(next);
-    schemeId = crypto.randomUUID();
+    previous = undefined;
+    publication = undefined;
+    return ok(null);
+  }
+
+  function change(packet) {
+    if (!base) return fault("not-ready");
+    const revision = base.projectRevision;
+    const error = applyConfirmed(base, packet, previous);
+    if (error) return fault(error);
+    if (base.projectRevision !== revision) {
+      previous = structuredClone(packet);
+      publication = undefined;
+    }
     return ok(null);
   }
 
@@ -45,9 +61,18 @@ export function createAnalyzer(options) {
     if (profile !== base.content.profile || profile !== catalog.profile) return fault("invalid-input");
     if (typeof version !== "string" || !version) return fault("invalid-input");
     if (version !== catalog.version) return fault("unsupported-version");
-    const analysis = compileConfiguration(base, catalog, facts.value, parameters, schemeId);
-    return ok({ ...revision, analysisId: crypto.randomUUID(), ...analysis });
+    const analysis = compile(base);
+    const analysisId = crypto.randomUUID();
+    publication = { analysisId, sources: structuredClone(analysis.sources ?? []) };
+    return ok({ ...revision, analysisId, ...analysis });
   }
 
-  return ok(Object.freeze({ snapshot, analyze }));
+  function resolve(analysisId, target) {
+    if (!publication || publication.analysisId !== analysisId) return fault("stale");
+    if (!record(target, ["deviceId", "networkId", "direction", "color"])) return fault("invalid-input");
+    const entry = publication.sources.find((entry) => sameData(entry.target, target));
+    return entry ? ok({ ...entry.source }) : fault("unknown-id");
+  }
+
+  return ok(Object.freeze({ snapshot, change, analyze, resolve }));
 }

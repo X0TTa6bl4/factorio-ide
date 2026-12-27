@@ -11,8 +11,10 @@ export function record(value, keys) {
   });
 }
 
-function list(value, length) {
-  if (!Array.isArray(value) || value.length !== length || Reflect.ownKeys(value).length !== length + 1) return false;
+export function list(value, length) {
+  if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype) return false;
+  length ??= value.length;
+  if (value.length !== length || Reflect.ownKeys(value).length !== length + 1) return false;
   for (let i = 0; i < length; i++) {
     const descriptor = Object.getOwnPropertyDescriptor(value, i);
     if (!descriptor?.enumerable || !("value" in descriptor)) return false;
@@ -24,10 +26,8 @@ export function natural(n) {
   return Number.isSafeInteger(n) && n >= 0;
 }
 
-function validScope(value) {
-  return typeof value.projectId === "string" && UUID.test(value.projectId)
-    && typeof value.sessionId === "string" && UUID.test(value.sessionId)
-    && natural(value.projectRevision);
+export function validScope(value) {
+  return uuid(value.projectId) && uuid(value.sessionId) && natural(value.projectRevision);
 }
 
 export function validRevision(value) {
@@ -38,6 +38,33 @@ export function sameScope(a, b) {
   return a.projectId === b.projectId && a.sessionId === b.sessionId;
 }
 
+export function uuid(value) {
+  return typeof value === "string" && UUID.test(value);
+}
+
+export function sameData(expected, actual) {
+  if (expected === actual) return true;
+  if (!expected || typeof expected !== "object") return false;
+  if (Array.isArray(expected)) {
+    return list(actual, expected.length) && expected.every((item, i) => sameData(item, actual[i]));
+  }
+  const keys = Object.keys(expected);
+  return record(actual, keys) && keys.every((key) => sameData(expected[key], actual[key]));
+}
+
+export function* nodes(tree) {
+  const stack = [tree.values()];
+  while (stack.length) {
+    const { done, value: node } = stack.at(-1).next();
+    if (done) {
+      stack.pop();
+      continue;
+    }
+    yield node;
+    if (node.type === "folder") stack.push(node.children.values());
+  }
+}
+
 export function validSnapshot(snapshot) {
   if (!record(snapshot, [...revisionKeys, "content", "documents"]) || !validScope(snapshot)) return false;
   const { content, documents, projectId, projectRevision } = snapshot;
@@ -45,26 +72,32 @@ export function validSnapshot(snapshot) {
     || content.id !== projectId || typeof content.name !== "string" || !content.name.trim()
     || !["base", "space-age"].includes(content.profile)
     || typeof content.factorioVersion !== "string" || !content.factorioVersion.length
-    || !list(content.tree, 1) || !list(documents, 2)) return false;
+    || !list(content.tree) || !list(documents)) return false;
 
-  const [section] = content.tree;
-  if (!record(section, ["id", "type", "name", "scope", "configuration", "events"])
-    || section.type !== "section" || typeof section.id !== "string" || !/^s[1-9][0-9]*$/.test(section.id)
-    || typeof section.name !== "string" || !/^[A-Z][A-Za-z0-9]{0,119}$/.test(section.name)
-    || !["local", "global"].includes(section.scope)
-    || typeof section.configuration !== "string" || section.events !== "") return false;
-  return ["configuration", "events"].every((kind, i) => {
-    const doc = documents[i];
-    return record(doc, ["sectionId", "kind", "documentRevision"])
-      && doc.sectionId === section.id && doc.kind === kind
-      && natural(doc.documentRevision) && doc.documentRevision <= projectRevision;
-  });
-}
-
-// Для той же R допустима только повторная доставка той же базы.
-export function sameContent(a, b) {
-  const left = a.content, right = b.content;
-  return left.name === right.name && left.profile === right.profile && left.factorioVersion === right.factorioVersion
-    && Object.keys(left.tree[0]).every((key) => left.tree[0][key] === right.tree[0][key])
-    && a.documents.every((doc, i) => doc.documentRevision === b.documents[i].documentRevision);
+  const seen = new Set();
+  const names = new Set();
+  let i = 0;
+  for (const node of nodes(content.tree)) {
+    const folder = record(node, ["id", "type", "name", "children"]);
+    if (!folder && !record(node, ["id", "type", "name", "scope", "configuration", "events"])) return false;
+    if (typeof node.id !== "string" || seen.has(node.id) || typeof node.name !== "string") return false;
+    seen.add(node.id);
+    if (folder) {
+      if (node.type !== "folder" || !/^f[1-9][0-9]*$/.test(node.id) || !node.name.trim()
+        || !list(node.children)) return false;
+      continue;
+    }
+    if (node.type !== "section" || !/^s[1-9][0-9]*$/.test(node.id)
+      || !/^[A-Z][A-Za-z0-9]{0,119}$/.test(node.name) || names.has(node.name.toLowerCase())
+      || !["local", "global"].includes(node.scope)
+      || typeof node.configuration !== "string" || typeof node.events !== "string") return false;
+    names.add(node.name.toLowerCase());
+    for (const kind of ["configuration", "events"]) {
+      const doc = documents[i++];
+      if (!record(doc, ["sectionId", "kind", "documentRevision"])
+        || doc.sectionId !== node.id || doc.kind !== kind
+        || !natural(doc.documentRevision) || doc.documentRevision > projectRevision) return false;
+    }
+  }
+  return i > 0 && i === documents.length;
 }

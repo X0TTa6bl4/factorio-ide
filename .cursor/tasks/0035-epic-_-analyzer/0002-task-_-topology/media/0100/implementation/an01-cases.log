@@ -1,0 +1,272 @@
+f-logic: лимит запуска 180 с, затем до 10 с на остановку
+✔ AN-00 (143.596209ms)
+✖ AN-01 (0.627375ms)
+✖ AN-02 (0.469875ms)
+✖ AN-03 (0.462458ms)
+✖ AN-04 (0.466083ms)
+✖ AN-05 (68.256709ms)
+✖ AN-06 (65.190541ms)
+✖ AN-07 (69.675834ms)
+✖ AN-08 (52.292583ms)
+✖ AN-09 (57.271833ms)
+✖ AN-10 (0.475042ms)
+✖ AN-11 (0.444375ms)
+✖ AN-12 (0.2925ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 1
+ℹ fail 12
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 533.334125
+
+✖ failing tests:
+
+test at test/contract/analyzer/topology.test.mjs:115:1
+✖ AN-01 (0.627375ms)
+  AssertionError [ERR_ASSERTION]: Analyzer.snapshot {"code":"invalid-input","retryable":false}
+  
+  false !== true
+  
+      at ok (file:///workspace/test/fixtures/analyzer/helpers.mjs:19:10)
+      at receiveSnapshot (file:///workspace/test/fixtures/analyzer/helpers.mjs:108:16)
+      at async load (file:///workspace/test/fixtures/analyzer/topology.mjs:58:3)
+      at async start (file:///workspace/test/fixtures/analyzer/topology.mjs:64:20)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/analyzer/topology.test.mjs:116:17)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/analyzer/topology.test.mjs:133:1
+✖ AN-02 (0.469875ms)
+  AssertionError [ERR_ASSERTION]: Analyzer.snapshot {"code":"invalid-input","retryable":false}
+  
+  false !== true
+  
+      at ok (file:///workspace/test/fixtures/analyzer/helpers.mjs:19:10)
+      at receiveSnapshot (file:///workspace/test/fixtures/analyzer/helpers.mjs:108:16)
+      at async load (file:///workspace/test/fixtures/analyzer/topology.mjs:58:3)
+      at async start (file:///workspace/test/fixtures/analyzer/topology.mjs:64:20)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/analyzer/topology.test.mjs:134:17)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/analyzer/topology.test.mjs:143:1
+✖ AN-03 (0.462458ms)
+  AssertionError [ERR_ASSERTION]: Analyzer.snapshot {"code":"invalid-input","retryable":false}
+  
+  false !== true
+  
+      at ok (file:///workspace/test/fixtures/analyzer/helpers.mjs:19:10)
+      at receiveSnapshot (file:///workspace/test/fixtures/analyzer/helpers.mjs:108:16)
+      at async load (file:///workspace/test/fixtures/analyzer/topology.mjs:58:3)
+      at async start (file:///workspace/test/fixtures/analyzer/topology.mjs:64:20)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/analyzer/topology.test.mjs:144:17)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/analyzer/topology.test.mjs:168:1
+✖ AN-04 (0.466083ms)
+  AssertionError [ERR_ASSERTION]: Analyzer.snapshot {"code":"invalid-input","retryable":false}
+  
+  false !== true
+  
+      at ok (file:///workspace/test/fixtures/analyzer/helpers.mjs:19:10)
+      at receiveSnapshot (file:///workspace/test/fixtures/analyzer/helpers.mjs:108:16)
+      at async load (file:///workspace/test/fixtures/analyzer/topology.mjs:58:3)
+      at async start (file:///workspace/test/fixtures/analyzer/topology.mjs:64:20)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/analyzer/topology.test.mjs:169:17)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/analyzer/topology.test.mjs:190:1
+✖ AN-05 (68.256709ms)
+  AssertionError [ERR_ASSERTION]: Отсутствует Analyzer.resolve
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at resolveAll (file:///workspace/test/fixtures/analyzer/topology.mjs:192:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/analyzer/topology.test.mjs:195:9)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/analyzer/topology.test.mjs:207:1
+✖ AN-06 (65.190541ms)
+  AssertionError [ERR_ASSERTION]: Отсутствует Analyzer.change
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at deliver (file:///workspace/test/fixtures/analyzer/topology.mjs:69:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/analyzer/topology.test.mjs:211:9)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/analyzer/topology.test.mjs:227:1
+✖ AN-07 (69.675834ms)
+  AssertionError [ERR_ASSERTION]: Отсутствует Analyzer.change
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at deliver (file:///workspace/test/fixtures/analyzer/topology.mjs:69:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/analyzer/topology.test.mjs:230:9)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/analyzer/topology.test.mjs:269:1
+✖ AN-08 (52.292583ms)
+  AssertionError [ERR_ASSERTION]: Отсутствует Analyzer.change
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at deliver (file:///workspace/test/fixtures/analyzer/topology.mjs:69:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/analyzer/topology.test.mjs:273:9)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/analyzer/topology.test.mjs:313:1
+✖ AN-09 (57.271833ms)
+  AssertionError [ERR_ASSERTION]: Отсутствует Analyzer.resolve
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at resolveAll (file:///workspace/test/fixtures/analyzer/topology.mjs:192:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/analyzer/topology.test.mjs:320:9)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/analyzer/topology.test.mjs:341:1
+✖ AN-10 (0.475042ms)
+  AssertionError [ERR_ASSERTION]: Analyzer.snapshot {"code":"invalid-input","retryable":false}
+  
+  false !== true
+  
+      at ok (file:///workspace/test/fixtures/analyzer/helpers.mjs:19:10)
+      at receiveSnapshot (file:///workspace/test/fixtures/analyzer/helpers.mjs:108:16)
+      at async load (file:///workspace/test/fixtures/analyzer/topology.mjs:58:3)
+      at async start (file:///workspace/test/fixtures/analyzer/topology.mjs:64:20)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/analyzer/topology.test.mjs:342:17)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/analyzer/topology.test.mjs:364:1
+✖ AN-11 (0.444375ms)
+  AssertionError [ERR_ASSERTION]: Analyzer.snapshot {"code":"invalid-input","retryable":false}
+  
+  false !== true
+  
+      at ok (file:///workspace/test/fixtures/analyzer/helpers.mjs:19:10)
+      at receiveSnapshot (file:///workspace/test/fixtures/analyzer/helpers.mjs:108:16)
+      at async load (file:///workspace/test/fixtures/analyzer/topology.mjs:58:3)
+      at async start (file:///workspace/test/fixtures/analyzer/topology.mjs:64:20)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/analyzer/topology.test.mjs:365:17)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/analyzer/topology.test.mjs:392:1
+✖ AN-12 (0.2925ms)
+  AssertionError [ERR_ASSERTION]: Analyzer.snapshot {"code":"invalid-input","retryable":false}
+  
+  false !== true
+  
+      at ok (file:///workspace/test/fixtures/analyzer/helpers.mjs:19:10)
+      at receiveSnapshot (file:///workspace/test/fixtures/analyzer/helpers.mjs:108:16)
+      at async load (file:///workspace/test/fixtures/analyzer/topology.mjs:58:3)
+      at async start (file:///workspace/test/fixtures/analyzer/topology.mjs:64:20)
+      at async TestContext.<anonymous> (file:///workspace/test/contract/analyzer/topology.test.mjs:393:17)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+упало тест-кейсов: 12
