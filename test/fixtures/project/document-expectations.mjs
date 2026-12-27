@@ -1,5 +1,11 @@
 import assert from "node:assert/strict";
 
+function assertClosedKeysLocal(record, allowed) {
+  const keys = Object.keys(record).sort((a, b) => a.localeCompare(b, "en"));
+  const expected = [...allowed].sort((a, b) => a.localeCompare(b, "en"));
+  assert.deepEqual(keys, expected);
+}
+
 /** Независимые ожидания для PD: не выводить из ответа продукта. */
 
 export const DEMO_NAME_A = " Демо ";
@@ -102,35 +108,132 @@ export function independentDocumentsRevisionZero() {
   }));
 }
 
-export function assertSnapshotABaseline(snapshot, { contentId, version, profile = "base", name = DEMO_NAME_A }) {
-  assert.equal(snapshot.projectRevision, 0);
-  assert.equal(snapshot.projectId, contentId);
-  assertContentAIndependent(snapshot.content, { profile, factorioVersion: version, name });
-  assert.deepEqual(
-    snapshot.documents.map(({ sectionId, kind, documentRevision }) => ({
-      sectionId,
-      kind,
-      documentRevision,
-    })),
-    independentDocumentsRevisionZero(),
-  );
+const SNAPSHOT_VALUE_KEYS = ["content", "documents", "projectId", "projectRevision", "sessionId"];
+
+export function assertSnapshotClosed(snapshot) {
+  const keys = Object.keys(snapshot).sort((a, b) => a.localeCompare(b, "en"));
+  assert.deepEqual(keys, [...SNAPSHOT_VALUE_KEYS].sort((a, b) => a.localeCompare(b, "en")));
 }
 
-export function assertContentAIndependent(content, { profile = "base", factorioVersion, name = DEMO_NAME_A }) {
-  assert.equal(content.name, name);
-  assert.equal(content.profile, profile);
-  assert.equal(content.factorioVersion, factorioVersion);
-  const tree = buildTreeA();
-  assert.deepEqual(content.tree, tree);
-  const s9 = content.tree[0].children[0];
-  assert.equal(s9.name, "North");
-  assert.equal(s9.scope, "global");
-  assert.equal(s9.configuration, S9_CONFIGURATION);
-  assert.equal(s9.events, S9_EVENTS);
-  assert.equal(content.tree[0].name, WAREHOUSE_NAME);
-  assert.equal(content.tree[0].children[1].name, ARCHIVE_NAME);
-  assert.equal(content.tree[1].name, "Main");
-  assert.equal(content.tree[1].scope, "local");
+export function assertSnapshotABaseline(snapshot, {
+  contentId,
+  version,
+  profile = "base",
+  name = DEMO_NAME_A,
+  sessionId,
+}) {
+  assertSnapshotClosed(snapshot);
+  assert.equal(snapshot.projectRevision, 0);
+  assert.equal(snapshot.projectId, contentId);
+  if (sessionId !== undefined) {
+    assert.equal(snapshot.sessionId, sessionId);
+  }
+  assertUuid(snapshot.sessionId, "sessionId");
+  assertContentAIndependent(snapshot.content, {
+    id: contentId,
+    profile,
+    factorioVersion: version,
+    name,
+  });
+  assert.deepEqual(snapshot.documents, independentDocumentsRevisionZero());
+}
+
+export function expectedCreateMainTree() {
+  return [
+    {
+      id: "s1",
+      type: "section",
+      name: "Main",
+      scope: "local",
+      configuration: "",
+      events: "",
+    },
+  ];
+}
+
+export function assertTreeNodeClosed(node) {
+  if (node.type === "folder") {
+    assertClosedKeysLocal(node, ["children", "id", "name", "type"]);
+    for (const child of node.children) {
+      assertTreeNodeClosed(child);
+    }
+    return;
+  }
+  assertClosedKeysLocal(node, ["configuration", "events", "id", "name", "scope", "type"]);
+}
+
+export function assertContentClosed(content) {
+  assertClosedKeysLocal(content, ["factorioVersion", "id", "name", "profile", "tree"]);
+  for (const node of content.tree) {
+    assertTreeNodeClosed(node);
+  }
+}
+
+export function assertIndependentCreateMain(content, version) {
+  assertUuid(content.id);
+  assertContentClosed(content);
+  const expected = {
+    id: content.id,
+    name: DEMO_NAME_A,
+    profile: "base",
+    factorioVersion: version,
+    tree: expectedCreateMainTree(),
+  };
+  assert.deepEqual(content, expected);
+}
+
+export function assertContentAIndependent(content, {
+  id,
+  profile = "base",
+  factorioVersion,
+  name = DEMO_NAME_A,
+}) {
+  assertUuid(content.id, "content.id");
+  if (id !== undefined) {
+    assert.equal(content.id, id);
+  }
+  assertContentClosed(content);
+  const expected = buildContentTemplate({ id: content.id, name, profile, factorioVersion });
+  assert.deepEqual(content, expected);
+}
+
+export function independentFindNorthNodeInfo() {
+  return {
+    id: "s9",
+    type: "section",
+    name: "North",
+    parentId: "f2",
+    scope: "global",
+  };
+}
+
+export function independentChildrenF2Page(limit = 3) {
+  const items = [
+    {
+      id: "s9",
+      type: "section",
+      name: "North",
+      parentId: "f2",
+      scope: "global",
+    },
+    {
+      id: "f6",
+      type: "folder",
+      name: ARCHIVE_NAME,
+      parentId: "f2",
+      childCount: 0,
+    },
+  ];
+  return { total: 2, items: items.slice(0, limit) };
+}
+
+export function assertDistinctSessions(...sessionIds) {
+  for (let i = 0; i < sessionIds.length; i += 1) {
+    assertUuid(sessionIds[i], `session[${i}]`);
+    for (let j = i + 1; j < sessionIds.length; j += 1) {
+      assert.notEqual(sessionIds[i], sessionIds[j]);
+    }
+  }
 }
 
 export function independentReadExpectations() {

@@ -1,0 +1,24 @@
+$ docker run --rm --init --user "$(id -u):$(id -g)" --read-only --network none --tmpfs /tmp:rw,mode=1777 -e HOME=/tmp -e F_LOGIC_DEV_PACKAGE=/opt/f-logic-dev/package.json -v "$PWD:/workspace:ro" -w /workspace f-logic-dev:1.56.1 timeout --verbose --kill-after=10s 120s node --input-type=module -e 'import assert from "node:assert/strict";
+import {EXPECTED_CLEANED_SUITE as list,EXPECTED_INTEGRATION_TESTS as integration} from "./test/fixtures/runner-acceptance/expected-cleaned-suite.mjs";
+import {independentDiscoveredPaths} from "./test/fixtures/runner-acceptance/suite-planning.mjs";
+import {loadProjectTestRegistry} from "./dev/runner-test-registry.mjs";
+const files=independentDiscoveredPaths();
+assert.deepEqual(files,list);assert.equal(files.length,40);
+assert.equal(files.some(f=>f.startsWith("test/fixtures/")),false);
+assert.deepEqual(integration,[...integration].sort((a,b)=>a.localeCompare(b,"en")));
+for (const name of ["simulation","lifecycle","cancellation","event-port"]) assert.equal(integration.filter(s=>s==="test/integration/workers/"+name+".test.mjs").length,1);
+for (const path of ["module/project/document","module/project/text","contract/project/tree","integration/project/worker"]){
+const required="test/"+path+".test.mjs";
+const without=list.filter(s=>s!==required);
+assert.equal(without.length,39);
+assert.throws(()=>assert.deepEqual(files,without),{code:"ERR_ASSERTION"});
+assert.deepEqual(files.filter(s=>!without.includes(s)),[required]);
+const selected=loadProjectTestRegistry().entries.filter(e=>e.path===required);
+assert.equal(selected.length,1);assert.equal(selected[0].level,path.split("/")[0]);assert.equal(selected[0].executionProfile,"default");
+console.log("PASS",required,files.length,"->",without.length,selected[0].level,selected[0].executionProfile);
+}'
+PASS test/module/project/document.test.mjs 40 -> 39 module default
+PASS test/module/project/text.test.mjs 40 -> 39 module default
+PASS test/contract/project/tree.test.mjs 40 -> 39 contract default
+PASS test/integration/project/worker.test.mjs 40 -> 39 integration default
+exit=0

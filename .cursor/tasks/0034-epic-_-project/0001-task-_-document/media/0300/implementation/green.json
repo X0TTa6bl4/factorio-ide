@@ -1,6 +1,6 @@
 {
   "id": "0034/0001/0300",
-  "revision": "2e4cf4266f76b01ee9ef1fef2fb1fc17a5d8f7f9e6a12bd2129030a0866715d1",
+  "revision": "db458512fce139811fbbfcbed4bbbd8b1d9923bb53687f37a76083d880fc19ae",
   "results": [
     {
       "id": "cases",
@@ -10,8 +10,8 @@
       "skipped": 0,
       "cancelled": 0,
       "exit": 0,
-      "log": "run1-cases.log",
-      "sha256": "7e99ce08afde41d865f380b04766b49c09517998451a838fdeede80c741c58e8"
+      "log": "verify-pd10-cases.log",
+      "sha256": "f2b91446aab158d08c1e6c90a44a87585c14a766604ec982c246c04e862978b5"
     },
     {
       "id": "regression",
@@ -21,19 +21,19 @@
       "skipped": 0,
       "cancelled": 0,
       "exit": 0,
-      "log": "run1-regression.log",
-      "sha256": "7590b25a8c36accfe6d9e693abd9da0098826c8783b76b5d7728b62146826dc1"
+      "log": "verify-pd10-regression.log",
+      "sha256": "01c22c6f558a3fd8873268a811000d41de15a45441b077fc029bc21abd12e683"
     },
     {
       "id": "architecture",
-      "tests": 14,
-      "passed": 14,
+      "tests": 15,
+      "passed": 15,
       "failed": 0,
       "skipped": 0,
       "cancelled": 0,
       "exit": 0,
-      "log": "run1-architecture.log",
-      "sha256": "34a76ae90a8d22655a9d1fc482b3cc24b0eb38c873680656377c3aeedf0d799b"
+      "log": "verify-pd10-architecture.log",
+      "sha256": "2fb18e34f5b77a51ba3eae2e8909e2e8f735f2a4cadd5b7586dd0bdf344d56cb"
     },
     {
       "id": "registry",
@@ -43,8 +43,14 @@
       "skipped": 0,
       "cancelled": 0,
       "exit": 0,
-      "log": "run1-registry.log",
-      "sha256": "17f8df7ae61fbe1cafee87e7da611295851cf2084da2bbf89e75017f00713c8a"
+      "log": "verify-pd10-registry.log",
+      "sha256": "ce0642bb28d7a7ccbf2f76951c203a5397777d13bf691ea4d1d42edcd3eabba8"
     }
-  ]
+  ],
+  "checkRevisions": {
+    "cases": "c546a9eb1583e763c9223cbbbb358dca7d3d692d2d0d777c161ad4adce1c8392",
+    "regression": "c546a9eb1583e763c9223cbbbb358dca7d3d692d2d0d777c161ad4adce1c8392",
+    "architecture": "db458512fce139811fbbfcbed4bbbd8b1d9923bb53687f37a76083d880fc19ae",
+    "registry": "db458512fce139811fbbfcbed4bbbd8b1d9923bb53687f37a76083d880fc19ae"
+  }
 }

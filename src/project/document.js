@@ -82,8 +82,12 @@ function isUtf16Boundary(text, index) {
   if (index === 0 || index === text.length) {
     return true;
   }
-  const code = text.charCodeAt(index);
-  return !(code >= 0xdc00 && code <= 0xdfff);
+  const before = text.charCodeAt(index - 1);
+  const at = text.charCodeAt(index);
+  if (before >= 0xd800 && before <= 0xdbff && at >= 0xdc00 && at <= 0xdfff) {
+    return false;
+  }
+  return true;
 }
 
 function utf16Slice(text, from, to) {
@@ -649,6 +653,12 @@ export function createProjectDocument(factoryVersion) {
       if (typeof sectionId !== "string" || !DOC_KINDS.has(kind)) {
         return fail("invalid-input");
       }
+      if (!isNodeId(sectionId)) {
+        return fail("invalid-input");
+      }
+      if (sectionId[0] !== "s") {
+        return fail("invalid-input");
+      }
       if (!isNat(from) || !isNat(to)) {
         return fail("invalid-input");
       }
@@ -705,6 +715,9 @@ export function createProjectDocument(factoryVersion) {
         return session;
       }
       if (parentId !== null && typeof parentId !== "string") {
+        return fail("invalid-input");
+      }
+      if (parentId !== null && !isNodeId(parentId)) {
         return fail("invalid-input");
       }
       if (!isNat(offset) || !isPos(limit)) {

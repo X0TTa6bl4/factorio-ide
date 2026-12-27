@@ -1,0 +1,122 @@
+0034/0001 PD-I01 PD-I02 PA-I01
+revision db458512fce139811fbbfcbed4bbbd8b1d9923bb53687f37a76083d880fc19ae
+docker run --rm --pull=never --network none --read-only --tmpfs /tmp:rw,noexec,nosuid,size=8m -u 65534:65534 -v '$REPO_ROOT:/workspace:ro' -w /workspace f-logic-dev:1.56.1 timeout 12 node --input-type=module -e 'import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {openCatalogProfile,scopeFromSnapshot,unwrapOk,assertFault} from "./test/fixtures/project/document-helpers.mjs";
+import {buildContentTemplate,DEMO_NAME_A} from "./test/fixtures/project/document-expectations.mjs";
+import {createProject} from "./src/project/index.js";
+import {analyzeImportGraph} from "./dev/architecture-import-boundaries.mjs";
+const {version}=await openCatalogProfile("base");
+const p=unwrapOk(createProject({version}));
+const content=buildContentTemplate({id:crypto.randomUUID(),name:DEMO_NAME_A,profile:"base",factorioVersion:version});
+const snap=unwrapOk(p.open(content));
+const R=scopeFromSnapshot(snap);
+const read=(r,sectionId,from=0,to=1)=>p.read({...r,sectionId,kind:"configuration",from,to});
+for(const id of ["","s01"])assertFault(read(R,id),"invalid-input");
+assertFault(read(R,"s99"),"unknown-id");
+assertFault(read(R,"f2"),"invalid-input");
+assertFault(read(R,"f99",0,0),"invalid-input");
+for(const [parentId,code] of [["","invalid-input"],["f01","invalid-input"],["s1","invalid-parent"],["f99","invalid-parent"]])assertFault(p.children({...R,parentId,offset:0,limit:1}),code);
+assert.deepEqual(unwrapOk(p.snapshot(R)),snap);
+console.log("PD-I01 confirmed: 9 malformed, absent or wrong-kind IDs, snapshot unchanged");
+assertFault(read(R,"s9",0,2),"invalid-input");
+assert.equal(unwrapOk(read(R,"s9",1,3)).text,"😀");
+content.tree[0].children[0].configuration="A\uDC00B";
+const R2=scopeFromSnapshot(unwrapOk(p.open(content)));
+assert.equal(unwrapOk(read(R2,"s9")).text,"A");
+assert.equal(unwrapOk(read(R2,"s9",1,2)).text,"\uDC00");
+console.log("PD-I02 confirmed: isolated low surrogate, adjacent A, intact and split pair");
+const from="src/project/document.js";
+const original=readFileSync(from,"utf8");
+assert.equal(analyzeImportGraph().ok,true);
+for(const [extra,rule] of [['\''import /* side effect */ "../catalog/index.js";'\'',"project-forbidden-cross-catalog"],['\''export const load = name => import /* load */ (name);'\'',"project-forbidden-dynamic-computed"],['\''import"../catalog/index.js";'\'',"project-forbidden-cross-catalog"],['\''import{Catalog}from"../catalog/index.js";'\'',"project-forbidden-cross-catalog"],['\''export const load = name => import("../catalog/" + name);'\'',"project-forbidden-dynamic-computed"]]){
+ const report=analyzeImportGraph({overlayFiles:{[from]:original+"\n"+extra}});
+ assert.equal(report.ok,false,extra);
+ const hit=report.violations.find(v=>v.edge?.from===from&&v.rule===rule);
+ assert.ok(hit,JSON.stringify(report.violations));
+ if(rule.endsWith("catalog"))assert.equal(hit.edge.to,"src/catalog/index.js");
+ assert.equal(analyzeImportGraph().ok,true);
+ console.log("PA-I01 confirmed:",rule,hit.edge.from,hit.edge.to,"restored PASS");
+}
+for (const line of ['\''// import "../catalog/index.js";'\'','\''/* import"../catalog/index.js"; */'\'','\''const docs = \'\''import "../catalog/index.js";\'\'';'\'','\''const doc = "import(name)";'\'']) {
+ const report=analyzeImportGraph({overlayFiles:{[from]:original+"\n"+line}});
+ assert.equal(report.ok,true,line);
+ console.log("PA-I01 PASS no false positive",line);
+}
+for(const line of ['\''import * as names from "../catalog/index.js";'\'','\''import main, {Catalog} from "../catalog/index.js";'\'']){
+ const r=analyzeImportGraph({overlayFiles:{[from]:original+"\n"+line}});
+ assert.ok(r.violations.some(x=>x.edge?.from===from&&x.rule==="project-forbidden-cross-catalog"),line);
+ console.log("PA-I01 confirmed static cross-catalog",line);
+}
+import {mkdtempSync,mkdirSync,writeFileSync} from "node:fs";
+import path from "node:path";
+function writeTwinModuleSandbox(root) {
+  const catalogDir = path.join(root, "src/catalog");
+  const engineDir = path.join(root, "src/engine");
+  mkdirSync(catalogDir, { recursive: true });
+  mkdirSync(engineDir, { recursive: true });
+  writeFileSync(path.join(catalogDir, "local.js"), "export const side = '\''catalog'\'';\n");
+  writeFileSync(path.join(catalogDir, "index.js"), "import '\''./local.js'\'';\nexport const ok = true;\n");
+  writeFileSync(path.join(engineDir, "local.js"), "export const side = '\''engine'\'';\n");
+  writeFileSync(path.join(engineDir, "index.js"), "import '\''./local.js'\'';\nexport const ok = true;\n");
+}
+
+function writeTripleModuleSandbox(root) {
+  writeTwinModuleSandbox(root);
+  const projectDir = path.join(root, "src/project");
+  mkdirSync(projectDir, { recursive: true });
+  writeFileSync(path.join(projectDir, "document.js"), "export const documentModule = true;\n");
+  writeFileSync(
+    path.join(projectDir, "index.js"),
+    "import '\''./document.js'\'';\nexport function createProject() {}\n",
+  );
+}
+const root=mkdtempSync("/tmp/policy-");
+writeTripleModuleSandbox(root);
+assert.equal(analyzeImportGraph({root}).ok,true);
+for(const [file,text,target] of [
+ ["document",'\''const ratio = 9 / 3; import "../catalog/index.js";'\'',"catalog"],
+ ["document","const mark = /['\''/][a-z]/; import \"../catalog/index.js\";","catalog"],
+ ["document","const obj = {import: () => 0}; obj.import(name);",null],
+ ["document",'\''const msg = `text import("../catalog/index.js")`;'\'',null],
+ ["document",'\''const action = `text ${import("../catalog/index.js")}`;'\'',"catalog"],
+ ["index","export { /* don'\''t inline */ ok } from \"../engine/index.js\";","engine"],
+ ["index",'\''export { ok } from "../engine/index.js";'\'',"engine"],
+ ["document","const apostrophe = /'\''/;\nimport \"../catalog/index.js\";","catalog"],
+ ["document",'\''import "../catalog/index.js";'\'',"catalog"],
+ ["document","const apostrophe = /'\''/;",null],
+ ["document","/* don'\''t import \"../catalog/index.js\"; */",null],
+]){
+ const key="src/project/"+file+".js";
+ const report=analyzeImportGraph({root,overlayFiles:{[key]:readFileSync(path.join(root,key),"utf8")+"\n"+text+"\n"}});
+ assert.equal(report.ok,!target,text);
+ if(target)assert.ok(report.violations.some(v=>v.rule==="project-forbidden-cross-"+target&&v.edge?.from===key&&v.edge?.to==="src/"+target+"/index.js"),text);
+ assert.equal(analyzeImportGraph({root}).ok,true);
+ console.log("PA-I01 exact fixture confirmed",file,target??"valid",text);
+}'
+exit 0
+PD-I01 confirmed: 9 malformed, absent or wrong-kind IDs, snapshot unchanged
+PD-I02 confirmed: isolated low surrogate, adjacent A, intact and split pair
+PA-I01 confirmed: project-forbidden-cross-catalog src/project/document.js src/catalog/index.js restored PASS
+PA-I01 confirmed: project-forbidden-dynamic-computed src/project/document.js import(name) restored PASS
+PA-I01 confirmed: project-forbidden-cross-catalog src/project/document.js src/catalog/index.js restored PASS
+PA-I01 confirmed: project-forbidden-cross-catalog src/project/document.js src/catalog/index.js restored PASS
+PA-I01 confirmed: project-forbidden-dynamic-computed src/project/document.js import(name) restored PASS
+PA-I01 PASS no false positive // import "../catalog/index.js";
+PA-I01 PASS no false positive /* import"../catalog/index.js"; */
+PA-I01 PASS no false positive const docs = 'import "../catalog/index.js";';
+PA-I01 PASS no false positive const doc = "import(name)";
+PA-I01 confirmed static cross-catalog import * as names from "../catalog/index.js";
+PA-I01 confirmed static cross-catalog import main, {Catalog} from "../catalog/index.js";
+PA-I01 exact fixture confirmed document catalog const ratio = 9 / 3; import "../catalog/index.js";
+PA-I01 exact fixture confirmed document catalog const mark = /['/][a-z]/; import "../catalog/index.js";
+PA-I01 exact fixture confirmed document valid const obj = {import: () => 0}; obj.import(name);
+PA-I01 exact fixture confirmed document valid const msg = `text import("../catalog/index.js")`;
+PA-I01 exact fixture confirmed document catalog const action = `text ${import("../catalog/index.js")}`;
+PA-I01 exact fixture confirmed index engine export { /* don't inline */ ok } from "../engine/index.js";
+PA-I01 exact fixture confirmed index engine export { ok } from "../engine/index.js";
+PA-I01 exact fixture confirmed document catalog const apostrophe = /'/;
+import "../catalog/index.js";
+PA-I01 exact fixture confirmed document catalog import "../catalog/index.js";
+PA-I01 exact fixture confirmed document valid const apostrophe = /'/;
+PA-I01 exact fixture confirmed document valid /* don't import "../catalog/index.js"; */

@@ -11,6 +11,8 @@ import {
   buildContentTemplate,
   assertUuid,
   assertSnapshotABaseline,
+  assertContentClosed,
+  independentChildrenF2Page,
   independentReadExpectations,
 } from "./document-expectations.mjs";
 
@@ -30,23 +32,103 @@ const CATALOG_PAIRS = {
   },
 };
 
+const RESULT_TOP_KEYS_OK = ["ok", "value"];
+const RESULT_TOP_KEYS_FAIL = ["error", "ok"];
+const FAULT_KEYS = ["code", "path", "source", "deviceId", "tick", "retryable", "detail"];
+
+export function assertClosedKeys(record, allowed) {
+  const keys = Object.keys(record).sort((a, b) => a.localeCompare(b, "en"));
+  const expected = [...allowed].sort((a, b) => a.localeCompare(b, "en"));
+  assert.deepEqual(keys, expected);
+}
+
 export function assertResultShape(result) {
   assert.equal(typeof result, "object");
   assert.notEqual(result, null);
   assert.equal(typeof result.ok, "boolean");
   if (result.ok) {
+    assertClosedKeys(result, RESULT_TOP_KEYS_OK);
     assert.equal(result.error, undefined);
-    assert.ok("value" in result);
   } else {
+    assertClosedKeys(result, RESULT_TOP_KEYS_FAIL);
     assert.equal(result.value, undefined);
     assert.ok(result.error);
     assert.equal(typeof result.error.code, "string");
     assert.equal(typeof result.error.retryable, "boolean");
     const keys = Object.keys(result.error);
-    assert.ok(keys.every((key) =>
-      ["code", "path", "source", "deviceId", "tick", "retryable", "detail"].includes(key),
-    ));
+    assert.ok(keys.every((key) => FAULT_KEYS.includes(key)));
   }
+}
+
+export function assertReadResult(actual, expected) {
+  assertClosedKeys(actual, [
+    "documentRevision",
+    "from",
+    "kind",
+    "sectionId",
+    "text",
+    "to",
+  ]);
+  assert.deepEqual(actual, expected);
+}
+
+export function assertNodeInfoClosed(item) {
+  const base = ["id", "name", "parentId", "type"];
+  const allowed =
+    item.type === "folder" ? [...base, "childCount"] : [...base, "scope"];
+  assertClosedKeys(item, allowed);
+}
+
+/** Должны бросить AssertionError, если наблюдатель чувствителен. Сценарные — через loadCreateProject(..., scenarioCounterexample). */
+export function counterexampleFaultCodeMismatch() {
+  assertFault({ ok: false, error: { code: "not-ready", retryable: false } }, "invalid-input");
+}
+
+export function counterexampleReadAddressPoisoned() {
+  const expected = {
+    sectionId: "s9",
+    kind: "configuration",
+    documentRevision: 0,
+    from: 0,
+    to: 4,
+    text: S9_CONFIGURATION,
+  };
+  const poisoned = { ...expected, sectionId: "s1", kind: "code" };
+  assertReadResult(poisoned, expected);
+}
+
+export function counterexampleDuplicateIdAccepted() {
+  assertFault({ ok: true, value: { sessionId: "leak" } }, "duplicate-id");
+}
+
+export function counterexampleStaleMislabeled() {
+  assertFault({ ok: false, error: { code: "stale", retryable: false } }, "invalid-input");
+}
+
+export function counterexampleReadKindOnBaseline(baselineRead) {
+  const poisoned = structuredClone(baselineRead);
+  poisoned.kind = "code";
+  assertReadResult(poisoned, baselineRead);
+}
+
+export function counterexampleChildrenPagePoisoned() {
+  const expected = independentChildrenF2Page(2);
+  const poisoned = structuredClone(expected);
+  poisoned.items[0].internalIndex = 0;
+  assertChildrenPage(poisoned, expected);
+}
+
+export function counterexampleSnapshotContentExtra() {
+  const poisoned = structuredClone(
+    buildContentTemplate({
+      id: "00000000-0000-4000-8000-00000000a001",
+      name: DEMO_NAME_A,
+      profile: "base",
+      factorioVersion: "2.1.24",
+    }),
+  );
+  poisoned.internalIndex = 1;
+  assertContentClosed(poisoned);
 }
 
 export function assertFault(result, code) {
@@ -87,10 +169,21 @@ export async function openCatalogProfile(profile, options = {}) {
   return unwrapOk(await Catalog.open(profile, load));
 }
 
-export async function loadCreateProject(t, criterion, observeGood, observeBad) {
+export async function loadCreateProject(t, criterion, observeGood, scenarioCounterexample) {
   observeGood();
-  assert.throws(() => observeBad(), { code: "ERR_ASSERTION" });
-  t.diagnostic(`Контрпример выявлен — ${criterion}`);
+  assert.throws(
+    () => assertResultShape({ ok: true, value: {}, leaked: true }),
+    { code: "ERR_ASSERTION" },
+    `оболочка Result нечувствительна — ${criterion}`,
+  );
+  if (scenarioCounterexample !== undefined) {
+    assert.throws(
+      () => scenarioCounterexample(),
+      { code: "ERR_ASSERTION" },
+      `наблюдатель сценария не отверг контрпример — ${criterion}`,
+    );
+    t.diagnostic(`Контрпример сценария — ${criterion}`);
+  }
   const entry = fileURLToPath(new URL("../../../src/project/index.js", import.meta.url));
   assert.ok(existsSync(entry), `createProject отсутствует — ${criterion}`);
   const mod = await import(pathToImportHref(entry));
@@ -148,36 +241,59 @@ export function assertBaselineS9Configuration(instance, R0, expected = S9_CONFIG
     from: 0,
     to: 4,
   }));
-  assert.equal(baseline.text, expected);
+  assertReadResult(baseline, {
+    sectionId: "s9",
+    kind: "configuration",
+    documentRevision: 0,
+    from: 0,
+    to: 4,
+    text: expected,
+  });
   return baseline;
 }
 
 export function assertFolderNodeInfo(item, { id, name, parentId, childCount }) {
+  assertNodeInfoClosed(item);
   assert.equal(item.type, "folder");
   assert.equal(item.id, id);
   assert.equal(item.name, name);
   assert.equal(item.parentId, parentId);
   assert.equal(item.childCount, childCount);
-  assert.equal(item.scope, undefined);
-  assert.equal(item.configuration, undefined);
-  assert.equal(item.events, undefined);
-  assert.equal(item.children, undefined);
 }
 
 export function assertSectionNodeInfo(item, { id, name, parentId, scope }) {
+  assertNodeInfoClosed(item);
   assert.equal(item.type, "section");
   assert.equal(item.id, id);
   assert.equal(item.name, name);
   assert.equal(item.parentId, parentId);
   assert.equal(item.scope, scope);
-  assert.equal(item.childCount, undefined);
-  assert.equal(item.configuration, undefined);
-  assert.equal(item.events, undefined);
-  assert.equal(item.children, undefined);
+}
+
+export function assertChildrenPage(page, expected) {
+  assertClosedKeys(page, ["items", "total"]);
+  assert.equal(page.total, expected.total);
+  assert.equal(page.items.length, expected.items.length);
+  for (let index = 0; index < expected.items.length; index += 1) {
+    const item = page.items[index];
+    const exp = expected.items[index];
+    if (exp.type === "folder") {
+      assertFolderNodeInfo(item, exp);
+    } else {
+      assertSectionNodeInfo(item, exp);
+    }
+    assert.deepEqual(item, exp);
+  }
 }
 
 export function assertActiveAUnchanged(instance, R0, contentId, version, profile = "base") {
-  assertSnapshotABaseline(unwrapOk(instance.snapshot(R0)), { contentId, version, profile });
+  const snap = unwrapOk(instance.snapshot(R0));
+  assertSnapshotABaseline(snap, {
+    contentId,
+    version,
+    profile,
+    sessionId: R0.sessionId,
+  });
   const reads = independentReadExpectations();
   const s9cfg = unwrapOk(instance.read({
     ...R0,
@@ -186,7 +302,27 @@ export function assertActiveAUnchanged(instance, R0, contentId, version, profile
     from: 0,
     to: 4,
   }));
-  assert.equal(s9cfg.text, reads.s9configuration.text);
+  assertReadResult(s9cfg, {
+    sectionId: "s9",
+    kind: "configuration",
+    documentRevision: 0,
+    from: reads.s9configuration.from,
+    to: reads.s9configuration.to,
+    text: reads.s9configuration.text,
+  });
+}
+
+export function baseReadS9Configuration(R0, overrides = {}) {
+  return {
+    projectId: R0.projectId,
+    sessionId: R0.sessionId,
+    projectRevision: R0.projectRevision,
+    sectionId: "s9",
+    kind: "configuration",
+    from: 0,
+    to: 4,
+    ...overrides,
+  };
 }
 
 export async function runVariants(t, cases, run) {

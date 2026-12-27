@@ -1,0 +1,64 @@
+0034/0001 PD-I01 PD-I02 PA-I01
+revision 195c1e9329bcc2122cb5b5f805b1eae9970485e891888605d1b38a0808869d50
+docker run --rm --pull=never --network none --read-only -u 65534:65534 -v '$REPO_ROOT:/workspace:ro' -w /workspace f-logic-dev:1.56.1 timeout 12 node --input-type=module -e 'import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {openCatalogProfile,scopeFromSnapshot,unwrapOk,assertFault} from "./test/fixtures/project/document-helpers.mjs";
+import {buildContentTemplate,DEMO_NAME_A} from "./test/fixtures/project/document-expectations.mjs";
+import {createProject} from "./src/project/index.js";
+import {analyzeImportGraph} from "./dev/architecture-import-boundaries.mjs";
+const {version}=await openCatalogProfile("base");
+const p=unwrapOk(createProject({version}));
+const content=buildContentTemplate({id:crypto.randomUUID(),name:DEMO_NAME_A,profile:"base",factorioVersion:version});
+const snap=unwrapOk(p.open(content));
+const R=scopeFromSnapshot(snap);
+const read=(r,sectionId,from=0,to=1)=>p.read({...r,sectionId,kind:"configuration",from,to});
+for(const id of ["","s01"])assertFault(read(R,id),"invalid-input");
+assertFault(read(R,"s99"),"unknown-id");
+assertFault(read(R,"f2"),"invalid-input");
+assertFault(read(R,"f99",0,0),"invalid-input");
+for(const [parentId,code] of [["","invalid-input"],["f01","invalid-input"],["s1","invalid-parent"],["f99","invalid-parent"]])assertFault(p.children({...R,parentId,offset:0,limit:1}),code);
+assert.deepEqual(unwrapOk(p.snapshot(R)),snap);
+console.log("PD-I01 confirmed: 9 malformed, absent or wrong-kind IDs, snapshot unchanged");
+assertFault(read(R,"s9",0,2),"invalid-input");
+assert.equal(unwrapOk(read(R,"s9",1,3)).text,"😀");
+content.tree[0].children[0].configuration="A\uDC00B";
+const R2=scopeFromSnapshot(unwrapOk(p.open(content)));
+assert.equal(unwrapOk(read(R2,"s9")).text,"A");
+assert.equal(unwrapOk(read(R2,"s9",1,2)).text,"\uDC00");
+console.log("PD-I02 confirmed: isolated low surrogate, adjacent A, intact and split pair");
+const from="src/project/document.js";
+const original=readFileSync(from,"utf8");
+assert.equal(analyzeImportGraph().ok,true);
+for(const [extra,rule] of [['\''import /* side effect */ "../catalog/index.js";'\'',"project-forbidden-cross-catalog"],['\''export const load = name => import /* load */ (name);'\'',"project-forbidden-dynamic-computed"],['\''import"../catalog/index.js";'\'',"project-forbidden-cross-catalog"],['\''import{Catalog}from"../catalog/index.js";'\'',"project-forbidden-cross-catalog"],['\''export const load = name => import("../catalog/" + name);'\'',"project-forbidden-dynamic-computed"]]){
+ const report=analyzeImportGraph({overlayFiles:{[from]:original+"\n"+extra}});
+ assert.equal(report.ok,false,extra);
+ const hit=report.violations.find(v=>v.edge?.from===from&&v.rule===rule);
+ assert.ok(hit,JSON.stringify(report.violations));
+ if(rule.endsWith("catalog"))assert.equal(hit.edge.to,"src/catalog/index.js");
+ assert.equal(analyzeImportGraph().ok,true);
+ console.log("PA-I01 confirmed:",rule,hit.edge.from,hit.edge.to,"restored PASS");
+}
+for (const line of ['\''// import "../catalog/index.js";'\'','\''/* import"../catalog/index.js"; */'\'','\''const docs = \'\''import "../catalog/index.js";\'\'';'\'','\''const doc = "import(name)";'\'']) {
+ const report=analyzeImportGraph({overlayFiles:{[from]:original+"\n"+line}});
+ assert.equal(report.ok,true,line);
+ console.log("PA-I01 PASS no false positive",line);
+}
+for(const line of ['\''import * as names from "../catalog/index.js";'\'','\''import main, {Catalog} from "../catalog/index.js";'\'']){
+ const r=analyzeImportGraph({overlayFiles:{[from]:original+"\n"+line}});
+ assert.ok(r.violations.some(x=>x.edge?.from===from&&x.rule==="project-forbidden-cross-catalog"),line);
+ console.log("PA-I01 confirmed static cross-catalog",line);
+}'
+exit 0
+PD-I01 confirmed: 9 malformed, absent or wrong-kind IDs, snapshot unchanged
+PD-I02 confirmed: isolated low surrogate, adjacent A, intact and split pair
+PA-I01 confirmed: project-forbidden-cross-catalog src/project/document.js src/catalog/index.js restored PASS
+PA-I01 confirmed: project-forbidden-dynamic-computed src/project/document.js import(name) restored PASS
+PA-I01 confirmed: project-forbidden-cross-catalog src/project/document.js src/catalog/index.js restored PASS
+PA-I01 confirmed: project-forbidden-cross-catalog src/project/document.js src/catalog/index.js restored PASS
+PA-I01 confirmed: project-forbidden-dynamic-computed src/project/document.js import(name) restored PASS
+PA-I01 PASS no false positive // import "../catalog/index.js";
+PA-I01 PASS no false positive /* import"../catalog/index.js"; */
+PA-I01 PASS no false positive const docs = 'import "../catalog/index.js";';
+PA-I01 PASS no false positive const doc = "import(name)";
+PA-I01 confirmed static cross-catalog import * as names from "../catalog/index.js";
+PA-I01 confirmed static cross-catalog import main, {Catalog} from "../catalog/index.js";

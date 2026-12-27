@@ -17,6 +17,11 @@ import {
   S9_EVENTS,
   independentReadExpectations,
   assertSnapshotABaseline,
+  assertSnapshotClosed,
+  assertIndependentCreateMain,
+  assertDistinctSessions,
+  independentChildrenF2Page,
+  independentFindNorthNodeInfo,
 } from "../../fixtures/project/document-expectations.mjs";
 import {
   assertFault,
@@ -25,6 +30,17 @@ import {
   assertBaselineS9Configuration,
   assertFolderNodeInfo,
   assertSectionNodeInfo,
+  assertChildrenPage,
+  assertReadResult,
+  assertClosedKeys,
+  baseReadS9Configuration,
+  counterexampleFaultCodeMismatch,
+  counterexampleDuplicateIdAccepted,
+  counterexampleStaleMislabeled,
+  counterexampleReadAddressPoisoned,
+  counterexampleReadKindOnBaseline,
+  counterexampleChildrenPagePoisoned,
+  counterexampleSnapshotContentExtra,
   loadCreateProject,
   makeCatalogLoader,
   openCatalogProfile,
@@ -37,13 +53,13 @@ import {
 
 const OBSERVER_MARK = "__f_logic_pd07_observer__";
 
-async function acquireProject(t, criterion) {
+async function acquireProject(t, criterion, scenarioCounterexample) {
   const catalog = await openCatalogProfile("base");
   const createProject = await loadCreateProject(
     t,
     criterion,
     () => assert.equal(catalog.version, "2.1.24"),
-    () => assert.equal(catalog.version, "0"),
+    scenarioCounterexample,
   );
   return {
     project: unwrapOk(createProject({ version: catalog.version })),
@@ -75,34 +91,73 @@ function tryTamperLiveDto(mutator) {
 }
 
 function assertSnapshotDtoCloneGuard(reference) {
+  assertSnapshotClosed(reference);
   assert.deepEqual(structuredClone(reference), reference);
   const poisoned = structuredClone(reference);
   poisoned.documents[0].documentRevision = 99;
   assert.throws(() => assert.deepEqual(poisoned, reference), { code: "ERR_ASSERTION" });
+  const extraField = structuredClone(reference);
+  extraField.documents[0].internalIndex = 1;
+  assert.throws(() => assert.deepEqual(extraField, reference), { code: "ERR_ASSERTION" });
+  const wrongProject = structuredClone(reference);
+  wrongProject.content = { ...wrongProject.content, id: randomUUID() };
+  assert.throws(
+    () => assertSnapshotABaseline(wrongProject, {
+      contentId: reference.projectId,
+      version: reference.content.factorioVersion,
+      sessionId: reference.sessionId,
+    }),
+    { code: "ERR_ASSERTION" },
+  );
+  const extraContent = structuredClone(reference);
+  extraContent.content.internalIndex = 1;
+  assert.throws(
+    () => assertSnapshotABaseline(extraContent, {
+      contentId: reference.projectId,
+      version: reference.content.factorioVersion,
+      sessionId: reference.sessionId,
+    }),
+    { code: "ERR_ASSERTION" },
+  );
 }
 
 function assertReadDtoCloneGuard(reference) {
+  assertReadResult(reference, reference);
   assert.deepEqual(structuredClone(reference), reference);
   const badText = structuredClone(reference);
   badText.text = "ZZ";
-  assert.throws(() => assert.deepEqual(badText, reference), { code: "ERR_ASSERTION" });
+  assert.throws(() => assertReadResult(badText, reference), { code: "ERR_ASSERTION" });
   const badRev = structuredClone(reference);
   badRev.documentRevision = 99;
-  assert.throws(() => assert.deepEqual(badRev, reference), { code: "ERR_ASSERTION" });
+  assert.throws(() => assertReadResult(badRev, reference), { code: "ERR_ASSERTION" });
+  const badKind = structuredClone(reference);
+  badKind.kind = "code";
+  assert.throws(() => assertReadResult(badKind, reference), { code: "ERR_ASSERTION" });
 }
 
 function assertChildrenDtoCloneGuard(reference) {
-  assert.deepEqual(structuredClone(reference), reference);
+  const expected = independentChildrenF2Page(2);
+  assertChildrenPage(reference, expected);
   const poisoned = structuredClone(reference);
   poisoned.items[0].id = "mutated";
-  assert.throws(() => assert.deepEqual(poisoned, reference), { code: "ERR_ASSERTION" });
+  assert.throws(() => assertChildrenPage(poisoned, expected), { code: "ERR_ASSERTION" });
+  assert.throws(() => counterexampleChildrenPagePoisoned(), { code: "ERR_ASSERTION" });
 }
 
 function assertFindDtoCloneGuard(reference) {
-  assert.deepEqual(structuredClone(reference), reference);
+  const expected = independentFindNorthNodeInfo();
+  assert.deepEqual(reference, expected);
+  assertNodeInfoClosedFromTest(reference);
   const poisoned = structuredClone(reference);
   poisoned.parentId = "mutated";
-  assert.throws(() => assert.deepEqual(poisoned, reference), { code: "ERR_ASSERTION" });
+  assert.throws(() => assert.deepEqual(poisoned, expected), { code: "ERR_ASSERTION" });
+}
+
+function assertNodeInfoClosedFromTest(item) {
+  const base = ["id", "name", "parentId", "type"];
+  const allowed =
+    item.type === "folder" ? [...base, "childCount"] : [...base, "scope"];
+  assertClosedKeys(item, allowed);
 }
 
 test("PD-00", async (t) => {
@@ -143,24 +198,18 @@ test("PD-01", async (t) => {
     t,
     "PD-01",
     () => assert.equal(catalog.version, "2.1.24"),
-    () => assert.equal(catalog.version, "0"),
   );
   const version = catalog.version;
   const project = unwrapOk(createProject({ version }));
   const first = unwrapOk(project.create({ name: DEMO_NAME_A }));
-  assertUuid(first.id);
-  assert.equal(first.name, DEMO_NAME_A);
-  assert.equal(first.profile, "base");
-  assert.equal(first.factorioVersion, version);
-  assert.equal(first.tree.length, 1);
-  assert.equal(first.tree[0].id, "s1");
-  assert.equal(first.tree[0].name, "Main");
-  assert.equal(first.tree[0].scope, "local");
-  assert.equal(first.tree[0].configuration, "");
-  assert.equal(first.tree[0].events, "");
+  assertIndependentCreateMain(first, version);
 
   const second = unwrapOk(project.create({ name: DEMO_NAME_A }));
+  assertIndependentCreateMain(second, version);
   assert.notEqual(first.id, second.id);
+  const poisonedSecond = structuredClone(second);
+  delete poisonedSecond.tree[0].type;
+  assert.throws(() => assertIndependentCreateMain(poisonedSecond, version), { code: "ERR_ASSERTION" });
 
   const snapA = unwrapOk(project.open(first));
   const R0 = scopeFromSnapshot(snapA);
@@ -172,9 +221,14 @@ test("PD-01", async (t) => {
   assert.deepEqual(snapA.documents[1], { sectionId: "s1", kind: "events", documentRevision: 0 });
 
   const third = unwrapOk(project.create({ name: DEMO_NAME_A }));
+  assertIndependentCreateMain(third, version);
+  assert.notEqual(second.id, third.id);
+  assert.notEqual(third.id, first.id);
   const snapAfter = unwrapOk(project.snapshot(R0));
   assert.deepEqual(snapAfter.content.id, first.id);
-  assert.notEqual(third.id, first.id);
+  const poisonedThird = structuredClone(third);
+  poisonedThird.tree[0].name = "Broken";
+  assert.throws(() => assertIndependentCreateMain(poisonedThird, version), { code: "ERR_ASSERTION" });
 
   const tampered = structuredClone(first);
   tampered.factorioVersion = "9.9.9";
@@ -194,7 +248,7 @@ test("PD-02", async (t) => {
     t,
     "PD-02",
     () => assertFault({ ok: false, error: { code: "not-ready", retryable: false } }, "not-ready"),
-    () => assert.equal(1, 2),
+    counterexampleFaultCodeMismatch,
   );
   const project = unwrapOk(createProject({ version: catalog.version }));
   const baseR = {
@@ -215,8 +269,8 @@ test("PD-02", async (t) => {
   assertFault(createProject({}), "invalid-input");
   assertFault(createProject({ version: null }), "invalid-input");
   assertFault(createProject({ version: 1 }), "invalid-input");
-  assertFault(createProject({ version: "", trailing: true }), "invalid-input");
   assertFault(createProject({ version: "" }), "invalid-input");
+  assertFault(createProject({ version: catalog.version, trailing: true }), "invalid-input");
   assertFault(project.create({}), "invalid-input");
   assertFault(project.create({ name: null }), "invalid-input");
   assertFault(project.create({ name: 1 }), "invalid-input");
@@ -247,14 +301,18 @@ test("PD-03", async (t) => {
   const open1 = unwrapOk(projectBase.open(content));
   const S1 = open1.sessionId;
   const R1 = scopeFromSnapshot(open1);
-  assertContentAIndependent(open1.content, { profile: "base", factorioVersion: version });
+  assertSnapshotABaseline(open1, {
+    contentId: P,
+    version,
+    profile: "base",
+    sessionId: S1,
+  });
 
   const catalogSa = await openCatalogProfile("space-age");
   const saFactory = await loadCreateProject(
     t,
     "PD-03-space-age",
     () => assert.equal(catalogSa.version, "2.1.24"),
-    () => assert.equal(catalogSa.profile, "base"),
   );
   const projectSa = unwrapOk(saFactory({ version: catalogSa.version }));
   assert.notEqual(projectSa, projectBase);
@@ -267,21 +325,76 @@ test("PD-03", async (t) => {
   });
   const open2 = unwrapOk(projectSa.open(contentSa));
   assert.notEqual(open2.sessionId, S1);
+  assertUuid(open2.sessionId, "session S2");
   assert.equal(open2.projectId, P);
   assert.equal(open2.projectRevision, 0);
   assert.equal(open2.content.factorioVersion, "2.0.0");
-  assertContentAIndependent(open2.content, { profile: "space-age", factorioVersion: "2.0.0" });
+  assertContentAIndependent(open2.content, { id: P, profile: "space-age", factorioVersion: "2.0.0" });
   assertDocumentsIndependently(open2);
+  assertSnapshotABaseline(open2, {
+    contentId: P,
+    version: "2.0.0",
+    profile: "space-age",
+    sessionId: open2.sessionId,
+  });
 
   const open3 = unwrapOk(projectSa.open(structuredClone(contentSa)));
   assert.notEqual(open3.sessionId, open2.sessionId);
-  assertContentAIndependent(open3.content, { profile: "space-age", factorioVersion: "2.0.0" });
+  assert.notEqual(open3.sessionId, S1);
+  assertUuid(open3.sessionId, "session S3");
+  assert.equal(open3.projectId, P);
+  assert.equal(open3.projectRevision, 0);
+  assertContentAIndependent(open3.content, { id: P, profile: "space-age", factorioVersion: "2.0.0" });
+  assertDocumentsIndependently(open3);
+  assertSnapshotABaseline(open3, {
+    contentId: P,
+    version: "2.0.0",
+    profile: "space-age",
+    sessionId: open3.sessionId,
+  });
+  const poisonedOpen3 = structuredClone(open3);
+  poisonedOpen3.documents[2].documentRevision = 1;
+  assert.throws(
+    () => assertSnapshotABaseline(poisonedOpen3, {
+      contentId: P,
+      version: "2.0.0",
+      profile: "space-age",
+      sessionId: open3.sessionId,
+    }),
+    { code: "ERR_ASSERTION" },
+  );
 
   const open4 = unwrapOk(projectBase.open(structuredClone(content)));
-  assert.notEqual(open4.sessionId, S1);
-  assert.notEqual(open4.sessionId, open1.sessionId);
   assertFault(projectBase.snapshot(R1), "stale");
-  assertContentAIndependent(open4.content, { profile: "base", factorioVersion: version });
+  assertSnapshotABaseline(open4, {
+    contentId: P,
+    version,
+    profile: "base",
+    sessionId: open4.sessionId,
+  });
+  assertDistinctSessions(S1, open2.sessionId, open3.sessionId, open4.sessionId);
+  const poisonedOpen4 = structuredClone(open4);
+  poisonedOpen4.documents.pop();
+  assert.throws(
+    () => assertSnapshotABaseline(poisonedOpen4, {
+      contentId: P,
+      version,
+      profile: "base",
+      sessionId: open4.sessionId,
+    }),
+    { code: "ERR_ASSERTION" },
+  );
+  const poisonedOpen4Revision = structuredClone(open4);
+  poisonedOpen4Revision.projectRevision = 1;
+  assert.throws(
+    () => assertSnapshotABaseline(poisonedOpen4Revision, {
+      contentId: P,
+      version,
+      profile: "base",
+      sessionId: open4.sessionId,
+    }),
+    { code: "ERR_ASSERTION" },
+  );
 });
 
 test("PD-04", async (t) => {
@@ -311,6 +424,8 @@ test("PD-04", async (t) => {
     ["text null", (b) => { b.tree[0].children[0].configuration = null; }],
     ["text number", (b) => { b.tree[0].children[0].events = 7; }],
     ["s1 events missing", (b) => { delete b.tree[1].events; }],
+    ["s1 events null", (b) => { b.tree[1].events = null; }],
+    ["s1 events number", (b) => { b.tree[1].events = 0; }],
   ];
   for (const [, mutate] of variants) {
     const candidate = makeB();
@@ -323,7 +438,7 @@ test("PD-04", async (t) => {
 });
 
 test("PD-05", async (t) => {
-  const { project, version } = await acquireProject(t, "PD-05");
+  const { project, version } = await acquireProject(t, "PD-05", counterexampleDuplicateIdAccepted);
   const { R0, content: baseContent, snapshot: snap0 } = await openSessionA(project, randomUUID(), version);
   const base = () => {
     const c = structuredClone(baseContent);
@@ -391,33 +506,33 @@ test("PD-06", async (t) => {
     await assertActiveAUnchanged(project, R0, snap0.projectId, version);
   }
 
-  const { project: wsProject } = await acquireProject(t, "PD-06-ws-project");
-  const cProject = buildContentTemplate({
+  const { project: freshName } = await acquireProject(t, "PD-06-ws-project-valid");
+  const cWsProject = buildContentTemplate({
     id: randomUUID(),
     name: "  tabs \t",
     profile: "base",
     factorioVersion: version,
   });
-  assert.equal(unwrapOk(wsProject.open(cProject)).content.name, "  tabs \t");
-  assertFault(wsProject.create({ name: "   " }), "invalid-name");
+  assert.equal(unwrapOk(freshName.open(cWsProject)).content.name, "  tabs \t");
+  const badWsProject = makeB();
+  badWsProject.name = "   ";
+  assertFault(project.open(badWsProject), "invalid-name");
+  await assertActiveAUnchanged(project, R0, snap0.projectId, version);
 
-  const { project: wsFolder } = await acquireProject(t, "PD-06-ws-folder");
-  const cFolder = buildContentTemplate({
+  const { project: freshFolder } = await acquireProject(t, "PD-06-ws-folder-valid");
+  const cWsFolder = buildContentTemplate({
     id: randomUUID(),
     name: DEMO_NAME_B,
     profile: "base",
     factorioVersion: version,
   });
-  cFolder.tree[0].name = " edge ";
-  assert.equal(unwrapOk(wsFolder.open(cFolder)).content.tree[0].name, " edge ");
-  const badFolder = buildContentTemplate({
-    id: randomUUID(),
-    name: DEMO_NAME_B,
-    profile: "base",
-    factorioVersion: version,
-  });
-  badFolder.tree[0].name = "\t  ";
-  assertFault(wsFolder.open(badFolder), "invalid-name");
+  cWsFolder.tree[0].name = " edge ";
+  assert.equal(unwrapOk(freshFolder.open(cWsFolder)).content.tree[0].name, " edge ");
+  const badWsFolder = makeB();
+  badWsFolder.tree[0].name = "\t  ";
+  assertFault(project.open(badWsFolder), "invalid-name");
+  await assertActiveAUnchanged(project, R0, snap0.projectId, version);
+  assertFault(project.create({ name: "   " }), "invalid-name");
 });
 
 test("PD-07", async (t) => {
@@ -436,7 +551,7 @@ test("PD-07", async (t) => {
   };
 
   const badText = makeCandidate();
-  badText.tree[0].children[0].events = 1;
+  badText.tree[1].events = 1;
   assertFault(project.open(badText), "invalid-input");
   await assertActiveAUnchanged(project, R0, P, version);
 
@@ -492,10 +607,14 @@ test("PD-08", async (t) => {
   ];
   for (const [, span, text] of spans) {
     const out = unwrapOk(project.read({ ...R0, ...span }));
-    assert.equal(out.text, text);
-    assert.equal(out.documentRevision, 0);
-    assert.equal(out.from, span.from);
-    assert.equal(out.to, span.to);
+    assertReadResult(out, {
+      sectionId: span.sectionId,
+      kind: span.kind,
+      documentRevision: 0,
+      from: span.from,
+      to: span.to,
+      text,
+    });
   }
   assertFault(project.read({
     ...R0,
@@ -508,9 +627,25 @@ test("PD-08", async (t) => {
 });
 
 test("PD-09", async (t) => {
-  const { project, version } = await acquireProject(t, "PD-09");
-  const { R0, snapshot: snap0 } = await openSessionA(project, randomUUID(), version);
+  const catalog = await openCatalogProfile("base");
+  const createProject = await loadCreateProject(
+    t,
+    "PD-09",
+    () => assert.equal(catalog.version, "2.1.24"),
+    counterexampleReadAddressPoisoned,
+  );
+  const project = unwrapOk(createProject({ version: catalog.version }));
+  const { R0, snapshot: snap0 } = await openSessionA(project, randomUUID(), catalog.version);
   const baseline = assertBaselineS9Configuration(project, R0);
+  assert.throws(() => counterexampleReadKindOnBaseline(baseline), { code: "ERR_ASSERTION" });
+  const baselineRead = {
+    sectionId: "s9",
+    kind: "configuration",
+    documentRevision: 0,
+    from: 0,
+    to: 4,
+    text: baseline.text,
+  };
 
   const invalidSpans = [
     [2, 3],
@@ -520,49 +655,30 @@ test("PD-09", async (t) => {
     [0, 5],
   ];
   for (const [from, to] of invalidSpans) {
-    assertFault(project.read({
-      ...R0,
-      sectionId: "s9",
-      kind: "configuration",
-      from,
-      to,
-    }), "invalid-input");
-    assert.deepEqual(
-      unwrapOk(project.read({
-        ...R0,
-        sectionId: "s9",
-        kind: "configuration",
-        from: 0,
-        to: 4,
-      })),
-      baseline,
-    );
+    assertFault(project.read(baseReadS9Configuration(R0, { from, to })), "invalid-input");
+    assertReadResult(unwrapOk(project.read(baseReadS9Configuration(R0))), baselineRead);
   }
 
   const bad = [
     ["from -1", { from: -1, to: 1 }],
     ["to 1.5", { from: 0, to: 1.5 }],
     ["from строка", { from: "0", to: 1 }],
-    ["from MAX+1", { from: Number.MAX_SAFE_INTEGER + 1, to: Number.MAX_SAFE_INTEGER + 2 }],
-    ['kind "code"', { kind: "code", from: 0, to: 1 }],
+    ["to строка", { from: 0, to: "1" }],
+    ["from MAX+1", { from: Number.MAX_SAFE_INTEGER + 1, to: 1 }],
+    ["to MAX+1", { from: 0, to: Number.MAX_SAFE_INTEGER + 1 }],
+    ['kind "code"', { kind: "code" }],
     ["section f2", { sectionId: "f2", from: 0, to: 1 }],
     ["section s99", { sectionId: "s99", from: 0, to: 1 }],
   ];
   for (const [, span] of bad) {
-    assertFault(project.read({ ...R0, kind: "configuration", ...span }),
-      span.sectionId === "s99" ? "unknown-id" : "invalid-input");
-    assert.deepEqual(
-      unwrapOk(project.read({
-        ...R0,
-        sectionId: "s9",
-        kind: "configuration",
-        from: 0,
-        to: 4,
-      })),
-      baseline,
+    const request = baseReadS9Configuration(R0, span);
+    assertFault(
+      project.read(request),
+      span.sectionId === "s99" ? "unknown-id" : "invalid-input",
     );
+    assertReadResult(unwrapOk(project.read(baseReadS9Configuration(R0))), baselineRead);
   }
-  await assertActiveAUnchanged(project, R0, snap0.projectId, version);
+  await assertActiveAUnchanged(project, R0, snap0.projectId, catalog.version);
 });
 
 test("PD-10", async (t) => {
@@ -593,10 +709,7 @@ test("PD-10", async (t) => {
     }
   }
   const f2 = unwrapOk(project.children({ ...R0, parentId: "f2", offset: 0, limit: 3 }));
-  assert.equal(f2.total, 2);
-  assert.deepEqual(f2.items.map((n) => n.id), ["s9", "f6"]);
-  assertSectionNodeInfo(f2.items[0], { id: "s9", name: "North", parentId: "f2", scope: "global" });
-  assertFolderNodeInfo(f2.items[1], { id: "f6", name: ARCHIVE_NAME, parentId: "f2", childCount: 0 });
+  assertChildrenPage(f2, independentChildrenF2Page(3));
 
   const f2Root = unwrapOk(project.children({ ...R0, parentId: null, offset: 0, limit: 1 })).items[0];
   assertFolderNodeInfo(f2Root, { id: "f2", name: WAREHOUSE_NAME, parentId: null, childCount: 2 });
@@ -656,7 +769,7 @@ test("PD-11", async (t) => {
 });
 
 test("PD-12", async (t) => {
-  const { project, version } = await acquireProject(t, "PD-12");
+  const { project, version } = await acquireProject(t, "PD-12", counterexampleStaleMislabeled);
   const P = randomUUID();
   const { R0, content } = await openSessionA(project, P, version);
 
@@ -756,58 +869,119 @@ test("PD-13", async (t) => {
   const liveFind = unwrapOk(instanceA.findSection({ ...R0, name: "North" }));
 
   assert.deepEqual(liveOpen, liveSnap, "open и snapshot на одной R0 дают один Snapshot");
-  assertSnapshotABaseline(liveSnap, { contentId: P, version, profile: "base" });
+  assertSnapshotABaseline(liveSnap, {
+    contentId: P,
+    version,
+    profile: "base",
+    sessionId: R0.sessionId,
+  });
 
+  assert.throws(() => counterexampleSnapshotContentExtra(), { code: "ERR_ASSERTION" });
   assertSnapshotDtoCloneGuard(liveSnap);
   assertReadDtoCloneGuard(liveRead);
   assertChildrenDtoCloneGuard(liveChildren);
   assertFindDtoCloneGuard(liveFind);
-  const childrenBaseline = structuredClone(liveChildren);
-  const findBaseline = structuredClone(liveFind);
+  const expectedChildrenF2 = independentChildrenF2Page(2);
+  const expectedFindNorth = independentFindNorthNodeInfo();
 
   source.name = "mutated";
   source.tree[0].children[0].configuration = "ZZ";
   source.tree.reverse();
 
+  const assertAStillBaseline = () => {
+    assertSnapshotABaseline(unwrapOk(instanceA.snapshot(R0)), {
+      contentId: P,
+      version,
+      profile: "base",
+      sessionId: R0.sessionId,
+    });
+    assertReadResult(
+      unwrapOk(instanceA.read({
+        ...R0,
+        sectionId: "s9",
+        kind: "configuration",
+        from: 0,
+        to: 4,
+      })),
+      {
+        sectionId: "s9",
+        kind: "configuration",
+        documentRevision: 0,
+        from: 0,
+        to: 4,
+        text: independentReadExpectations().s9configuration.text,
+      },
+    );
+    assertChildrenPage(
+      unwrapOk(instanceA.children({ ...R0, parentId: "f2", offset: 0, limit: 2 })),
+      expectedChildrenF2,
+    );
+    assert.deepEqual(unwrapOk(instanceA.findSection({ ...R0, name: "North" })), expectedFindNorth);
+  };
+
   tryTamperLiveDto(() => {
     liveOpen.content.name = "mutated-open";
+  });
+  assertAStillBaseline();
+
+  tryTamperLiveDto(() => {
     liveOpen.projectRevision = 9;
+  });
+  assertAStillBaseline();
+
+  tryTamperLiveDto(() => {
     liveOpen.documents[0].documentRevision = 9;
   });
+  assertAStillBaseline();
+
   tryTamperLiveDto(() => {
     liveSnap.content.name = "mutated-snap";
+  });
+  assertAStillBaseline();
+
+  tryTamperLiveDto(() => {
     liveSnap.documents[1].documentRevision = 9;
   });
+  assertAStillBaseline();
+
+  Object.freeze(liveSnap.content);
+  tryTamperLiveDto(() => {
+    liveSnap.content.name = "frozen-content";
+  });
+  tryTamperLiveDto(() => {
+    liveSnap.documents[0].documentRevision = 88;
+  });
+  assertAStillBaseline();
+
   tryTamperLiveDto(() => {
     liveRead.text = "mutated-read";
+  });
+  assertAStillBaseline();
+
+  tryTamperLiveDto(() => {
     liveRead.documentRevision = 9;
   });
+  assertAStillBaseline();
+
   tryTamperLiveDto(() => {
     liveChildren.items[1].childCount = 9;
+  });
+  assertAStillBaseline();
+
+  tryTamperLiveDto(() => {
     liveChildren.total = 99;
   });
+  assertAStillBaseline();
+
   tryTamperLiveDto(() => {
     liveFind.scope = "local";
+  });
+  assertAStillBaseline();
+
+  tryTamperLiveDto(() => {
     liveFind.parentId = "f99";
   });
-
-  assertSnapshotABaseline(unwrapOk(instanceA.snapshot(R0)), { contentId: P, version, profile: "base" });
-  const freshRead = unwrapOk(instanceA.read({
-    ...R0,
-    sectionId: "s9",
-    kind: "configuration",
-    from: 0,
-    to: 4,
-  }));
-  assert.equal(freshRead.text, independentReadExpectations().s9configuration.text);
-  assert.equal(freshRead.from, 0);
-  assert.equal(freshRead.to, 4);
-  assert.equal(freshRead.documentRevision, 0);
-  assert.deepEqual(
-    unwrapOk(instanceA.children({ ...R0, parentId: "f2", offset: 0, limit: 2 })),
-    childrenBaseline,
-  );
-  assert.deepEqual(unwrapOk(instanceA.findSection({ ...R0, name: "North" })), findBaseline);
+  assertAStillBaseline();
 
   const B = buildContentTemplate({
     id: randomUUID(),
@@ -825,5 +999,10 @@ test("PD-13", async (t) => {
   });
   assert.notEqual(B.id, P);
   assert.equal(unwrapOk(instanceB.findSection({ ...RB, name: "North" })).parentId, "f2");
-  assertSnapshotABaseline(unwrapOk(instanceA.snapshot(R0)), { contentId: P, version, profile: "base" });
+  assertSnapshotABaseline(unwrapOk(instanceA.snapshot(R0)), {
+    contentId: P,
+    version,
+    profile: "base",
+    sessionId: R0.sessionId,
+  });
 });

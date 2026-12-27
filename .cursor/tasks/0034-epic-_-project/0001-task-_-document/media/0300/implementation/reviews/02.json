@@ -1,0 +1,36 @@
+{
+  "id": "0034/0001/0300",
+  "stage": "implementation",
+  "revision": "083bf6a34deef057a9068811d50597b5f255f323eb09b6f570548cf8bb50bea3",
+  "greenSha256": "bb635f3cafac93524f12750c6c680ef16a108f64398641ee73c27461173e5875",
+  "executor": "44520b08-c0da-4c47-b430-8b8f99783711",
+  "reviewer": "/root/r34_document_impl",
+  "model": "Codex Astra",
+  "head": "1cba49aef46537554c2fdfadc00d8895345781ac",
+  "briefSha256": "dfd1bc306011d51fdfc4ac529b3cbec78859ece38bf5b404e0e34ee542cea9ab",
+  "verdict": "FAIL",
+  "open": [
+    "PA-I01"
+  ],
+  "resolved": [],
+  "evidence": [
+    "Повторное ревью по исходникам и представленным журналам. Новых запусков не выполнял. Сверены HEAD, brief, context, SHA-256 каждого green.json и журнала, имена и счётчики. TESTS 04 на e01005416cab1ae6b4f79e6b58a8470212757c1a8db7625e41289b92c6e66cbc и контроль 0100 PASS 04 действуют. Относительно HEAD в проверяемых исходниках и тестах изменены только document.test.mjs, document-helpers.mjs и document-expectations.mjs.",
+    "В verify-pd05-cases.log выполнены PD-00–13, 14/14. В verify-pd05-regression.log выполнены CP-00–10, CC-00–08, CS-00–10, 31/31. Эти журналы у шагов и корня совпадают побайтно и относятся к одной серии. Все проверки в GREEN имеют exit 0 без пропусков и отмен.",
+    "В verify-pd05-architecture.log 15/15, включая PA-01 с десятью контролями, PA-02, CA-01–04 и WA-01–03. На диске 22 модуля src. Цепочка project/index.js → document.js → tree.js внутренняя. Допуск 0004 для application/project-worker.js ограничен публичными входами Project, Workers и Catalog. В PA-01 проверяются import с пробелом и import(name), две другие формы остаются незамеченными.",
+    "В verify-pd05-registry.log RUN-F4 выполнен один раз, 1/1. Сверены дочерние исходы architecture и smoke, 17/17. Независимый список из 40 путей совпал с файлами тестов вне fixtures, document.test.mjs встречается один раз. Проверки architecture и registry у 0300 и корня используют те же журналы."
+  ],
+  "findings": [
+    {
+      "id": "PA-I01",
+      "criterion": "0300 C3",
+      "location": "dev/architecture-import-boundaries.mjs:20–37,144–153,274–304",
+      "contract": "0000-document.md, политика 0028/0001/0300 и PA-01. У Project разрешены только собственные разрешимые импорты. Импорт Catalog и вычисляемый import() должны давать FAIL.",
+      "reproduction": "На допустимом дереве PA-01 по отдельности добавить через overlayFiles в src/project/document.js по одной строке. Первый вариант — import\"../catalog/index.js\"; второй — export const load = name => import(\"../catalog/\" + name);. Вызвать analyzeImportGraph({ root, overlayFiles }) для каждого варианта.",
+      "expected": "Для первого варианта FAIL с ребром из src/project/document.js в src/catalog/index.js, для второго FAIL с project-forbidden-dynamic-computed и источником src/project/document.js.",
+      "actual": "По коду оба варианта сохраняют PASS. Нарушение и ребро отсутствуют.",
+      "cause": "Статический шаблон требует пробел после import. При конкатенации шаблон литерала требует закрывающую скобку сразу после строки с возможными пробелами, а проверка вычисляемого аргумента исключает начальную кавычку. До auditLibraryEdge обе формы не доходят.",
+      "verification": "Проверить оба отказа и восстановление PASS после удаления каждой строки. Сохранить допустимый внутренний импорт, замкнутый маршрут цикла, PA-01, PA-02 и действующие CA/WA. Повторить architecture и RUN-F4."
+    }
+  ],
+  "summary": "Назначенные прогоны прошли. В реальном графе нет чужого импорта из Project. C3 не принят, поскольку политика пропускает две запрещённые формы в контрольном дереве PA-01."
+}
