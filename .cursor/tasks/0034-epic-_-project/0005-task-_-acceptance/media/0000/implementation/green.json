@@ -1,0 +1,68 @@
+{
+  "id": "0034/0005",
+  "revision": "468a2060bfa8ef2635d79bb92cfdace093bb0e41b98e3a954d62d55d2c28e19d",
+  "checkRevisions": {
+    "suite": "468a2060bfa8ef2635d79bb92cfdace093bb0e41b98e3a954d62d55d2c28e19d",
+    "architecture": "468a2060bfa8ef2635d79bb92cfdace093bb0e41b98e3a954d62d55d2c28e19d",
+    "registry": "468a2060bfa8ef2635d79bb92cfdace093bb0e41b98e3a954d62d55d2c28e19d",
+    "full": "468a2060bfa8ef2635d79bb92cfdace093bb0e41b98e3a954d62d55d2c28e19d",
+    "audit": "468a2060bfa8ef2635d79bb92cfdace093bb0e41b98e3a954d62d55d2c28e19d"
+  },
+  "results": [
+    {
+      "id": "suite",
+      "tests": 122,
+      "passed": 122,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "exit": 0,
+      "log": "acc01-suite.log",
+      "sha256": "d997678e8a0e5aa2ed8a366a1d4a36becef9933672da13823ffaab36bcc14bdd"
+    },
+    {
+      "id": "architecture",
+      "tests": 15,
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "exit": 0,
+      "log": "acc01-architecture.log",
+      "sha256": "35c4a3a7c30b0422384b4806470dba5cf2c07df16afe6d6ba8806ea5b9542ed3"
+    },
+    {
+      "id": "registry",
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "exit": 0,
+      "log": "acc01-registry.log",
+      "sha256": "518412821119cd75ec308f9f947c961005cc96343525f93e838ab8cf0933862f"
+    },
+    {
+      "id": "full",
+      "tests": 371,
+      "passed": 371,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "exit": 0,
+      "log": "acc01-full.log",
+      "sha256": "ad86a2e6d8f4fc325bd339286b49e86052fb003825e1a67910c94d295553be23"
+    },
+    {
+      "id": "audit",
+      "tests": 4,
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "exit": 0,
+      "log": "audit-01.md",
+      "sha256": "b570af3cb52b98db37838a9e55a7248f1dcaee1020dc55b51d1b6f822874be1c"
+    }
+  ]
+}
