@@ -1,0 +1,13 @@
+{
+  "id": "0032/0001/0100",
+  "stage": "implementation",
+  "revision": "f1d0d02d3882027f8620a7d2ac6b45b8fcc8908398faef760afe4ee5414250ff",
+  "greenSha256": "a322347cd12ae597a73766abb84074755650d7cd7511db83f773dea8cbc69b6f",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Повторное ревью результата шага 0032/0001/0100 на новой ревизии после правки стенда. Назначенный checks только test-controls. green.json: id 0032/0001/0100, revision f1d0d02d3882027f8620a7d2ac6b45b8fcc8908398faef760afe4ee5414250ff совпадает с назначением, одна запись test-controls exit 0, tests 1, passed 1, failed/skipped/cancelled 0, log run2-test-controls.log, sha256 3f861653f33b1b3381555d7757fd215475c1932f594161d057327594cbb3fdca. Прежний GREEN сохранён в green-d834b75b3c4b3d.json и ссылается на run1-test-controls.log. run2-test-controls.log: ./dev/f-logic --timeout 180 test:select --file test/module/engine/event-program.test.mjs --name EP-00, EP-00 PASS, tests 1, pass 1, fail 0, exit 0. EP-00 калибрует наблюдатель компиляции, открывает Catalog base и space-age, проверяет signal-A/C, E02 10,20,5 и сверяет stationScenario без createCircuit станции. Проверки EP и DC-08 не ослаблены. Регрессия 0031 восстановлена выдачей /src/engine/event-program.js в списках simulation.test.mjs и event-port.test.mjs; run2-regression.log 173/173 PASS. Приёмка реализации 0200 этим решением не закрывается. Обязательных открытых замечаний нет.",
+  "executor": "2fde9385-dba4-48e9-86c2-2c939024fe7f",
+  "reviewer": "e8ba1c4c-97af-444e-b5a0-0373a320617b",
+  "model": "grok-4.7-high"
+}

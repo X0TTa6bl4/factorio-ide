@@ -1,6 +1,6 @@
 ---
 type: task
-status: planned
+status: done
 priority: medium
 workflow: STRICT
 checks: cases, regression, architecture, registry
@@ -8,7 +8,7 @@ files: src/catalog, src/engine, src/application, src/workers, dev/architecture-i
 tests: test/module/engine/event-program.test.mjs, test/module/catalog/profile.test.mjs, test/module/catalog/channels.test.mjs, test/contract/catalog/search.test.mjs, test/module/engine/circuit.test.mjs, test/module/engine/networks.test.mjs, test/contract/engine/simulation.test.mjs, test/contract/engine/constant.test.mjs, test/contract/engine/arithmetic.test.mjs, test/contract/engine/decider.test.mjs, test/contract/engine/selector.test.mjs, test/contract/engine/random-time.test.mjs, test/contract/workers/protocol.test.mjs, test/integration/workers/lifecycle.test.mjs, test/integration/workers/cancellation.test.mjs, test/integration/workers/simulation.test.mjs, test/integration/workers/event-port.test.mjs, test/fixtures/workers, test/fixtures/engine-events, data/signal-catalog/2.1.24, dev/f-logic, dev/commands.mjs, dev/runner-cli.mjs, dev/runner-test-registry.mjs, dev/runner-selection.mjs, dev/test-execution.mjs, dev/package.json, dev/package-lock.json, dev/Dockerfile, test/unit/architecture.test.mjs, test/fixtures/architecture, test/integration/runner-acceptance.test.mjs, test/fixtures/runner-acceptance, test/fixtures/runner-selection, test/unit/smoke.test.mjs, dev/runner-acceptance.mjs, dev/test-execution-reporter.mjs, dev/browser-test-profile.mjs, dev/server.mjs, dev/versions.env, test/browser/playwright-test-setup.mjs
 parent: ../0000-engine-events.md
 created: 2026-12-26
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 
 # 0032/0001. Проверить Program и привязки Event в Circuit
@@ -21,14 +21,14 @@ updated: 2026-12-26
 
 ## Критерии приёмки
 
-- [ ] C1. Пять типов и закрытая форма, нет запуска при сборке или без executor. EP-01–EP-03, DC-08. Шаг 0200.
-- [ ] C2. Идентичности, направления, адреса и регистрации обычных устройств. EP-04–EP-08. Шаг 0200.
-- [ ] C3. Согласованная карта исходника и неизменяемое описание. EP-09–EP-10. Шаг 0200.
+- [x] C1. Пять типов и закрытая форма, нет запуска при сборке или без executor. EP-01–EP-03, DC-08. Шаг 0200.
+- [x] C2. Идентичности, направления, адреса и регистрации обычных устройств. EP-04–EP-08. Шаг 0200.
+- [x] C3. Согласованная карта исходника и неизменяемое описание. EP-09–EP-10. Шаг 0200.
 
 ## План
 
-- [ ] [0100. TESTS — сценарии и контроль стенда](./0100-tests.md)
-- [ ] [0200. Проверить Program и привязки Event в Circuit](./0200-event-program.md)
+- [x] [0100. TESTS — сценарии и контроль стенда](./0100-tests.md)
+- [x] [0200. Проверить Program и привязки Event в Circuit](./0200-event-program.md)
 
 ## Проверка
 

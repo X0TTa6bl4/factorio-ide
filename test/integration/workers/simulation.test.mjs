@@ -15,7 +15,7 @@ const files = [
   ...["simulation-inputs", "simulation-page", "simulation-role", "summation"]
     .map((name) => "/test/fixtures/workers/" + name + ".mjs"),
   ...["index", "channels", "profile"].map((name) => "/src/catalog/" + name + ".js"),
-  ...["index", "circuit", "simulation", "networks", "validation", "arithmetic", "decider", "selector", "random"]
+  ...["index", "circuit", "event-program", "simulation", "networks", "validation", "arithmetic", "decider", "selector", "random"]
     .map((name) => "/src/engine/" + name + ".js"),
 ];
 const profiles = ["base", "space-age"];

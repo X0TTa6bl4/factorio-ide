@@ -1,9 +1,9 @@
 ---
 type: epic
-status: planned
+status: in-progress
 priority: medium
 created: 2026-12-26
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 
 # 0032. Engine — события
@@ -46,7 +46,7 @@ updated: 2026-12-26
 
 ## Карта задач
 
-- [ ] [0001. Проверить Program и привязки Event в Circuit](./0001-task-_-event-program/0000-event-program.md)
+- [x] [0001. Проверить Program и привязки Event в Circuit](./0001-task-_-event-program/0000-event-program.md)
 - [ ] [0002. Запустить подготовленный модуль в изолированном EventWorker](./0002-task-_-event-runtime/0000-event-runtime.md)
 - [ ] [0003. Связать состояние, сигналы и почту с общим тиком](./0003-task-_-event-turns/0000-event-turns.md)
 - [ ] [0004. Доказать атомарность при отмене, ошибке и потере исполнителя](./0004-task-_-event-faults/0000-event-faults.md)

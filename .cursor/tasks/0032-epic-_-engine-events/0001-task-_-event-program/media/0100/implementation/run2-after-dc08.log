@@ -1,0 +1,12 @@
+$ ./dev/f-logic --timeout 180 test:select --file test/contract/engine/decider.test.mjs --name DC-08
+f-logic: лимит запуска 180 с, затем до 10 с на остановку
+✔ DC-08 (101.857458ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 152.405417
+exit 0
