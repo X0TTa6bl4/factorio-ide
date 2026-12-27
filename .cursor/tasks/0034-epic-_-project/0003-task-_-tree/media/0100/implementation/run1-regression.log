@@ -1,0 +1,139 @@
+$ ./dev/f-logic --timeout 600 test:select --file test/module/project/document.test.mjs --file test/module/project/text.test.mjs --file test/module/catalog/profile.test.mjs --file test/module/catalog/channels.test.mjs --file test/contract/catalog/search.test.mjs
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✔ CS-00 (32.138ms)
+✔ CS-01 (181.322ms)
+✔ CS-02 (48.50925ms)
+✔ CS-03 (255.657375ms)
+✔ CS-04 (62.238334ms)
+✔ CS-05 (91.001375ms)
+✔ CS-06 (46.676416ms)
+✔ CS-07 (250.198125ms)
+✔ CS-08 (148.6275ms)
+✔ CS-09 (47.259167ms)
+✔ CS-10 (49.985375ms)
+✔ CC-00 (6.02375ms)
+✔ CC-01 (98.232875ms)
+✔ CC-02 (98.864625ms)
+✔ CC-03 (33.602083ms)
+✔ CC-04 (78.171125ms)
+✔ CC-05 (57.6545ms)
+✔ CC-06 (272.255083ms)
+✔ CC-07 (144.749459ms)
+✔ CC-08 (57.049125ms)
+✔ CP-00 (106.062459ms)
+✔ CP-01 (240.963833ms)
+✔ CP-02 (217.336667ms)
+✔ CP-03 (833.86325ms)
+✔ CP-04 (45.146833ms)
+✔ CP-05 (247.264208ms)
+✔ CP-06 (47.675709ms)
+✔ CP-07 (195.505833ms)
+✔ CP-08 (109.09975ms)
+✔ CP-09 (812.135209ms)
+✔ CP-10 (468.783084ms)
+✔ PD-00 (215.518375ms)
+ℹ PD-00: Catalog и контроль Snapshot A подготовлены
+✔ PD-01 (46.381416ms)
+ℹ Контрпример выявлен — PD-01
+ℹ PD-01: подмена factorioVersion информационна; R0 устарела после нового open
+✔ PD-02 (42.494584ms)
+ℹ Контрпример выявлен — PD-02
+✔ PD-03 (127.316542ms)
+ℹ Контрпример выявлен — PD-03
+ℹ Контрпример выявлен — PD-03-space-age
+✔ PD-04 (49.123584ms)
+ℹ Контрпример выявлен — PD-04
+✔ PD-05 (45.829667ms)
+ℹ Контрпример выявлен — PD-05
+✔ PD-06 (266.139583ms)
+ℹ Контрпример выявлен — PD-06
+ℹ Контрпример выявлен — PD-06-valid-A
+ℹ Контрпример выявлен — PD-06-valid-A9b
+ℹ Контрпример выявлен — PD-06-valid-A11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+ℹ Контрпример выявлен — PD-06-ws-project
+ℹ Контрпример выявлен — PD-06-ws-folder
+✔ PD-07 (44.664125ms)
+ℹ Контрпример выявлен — PD-07
+✔ PD-08 (42.537167ms)
+ℹ Контрпример выявлен — PD-08
+✔ PD-09 (42.459625ms)
+ℹ Контрпример выявлен — PD-09
+✔ PD-10 (42.101917ms)
+ℹ Контрпример выявлен — PD-10
+✔ PD-11 (42.820125ms)
+ℹ Контрпример выявлен — PD-11
+✔ PD-12 (42.606084ms)
+ℹ Контрпример выявлен — PD-12
+✔ PD-13 (90.313792ms)
+ℹ Контрпример выявлен — PD-13-A
+ℹ Контрпример выявлен — PD-13-B
+✔ PT-00 (59.749542ms)
+ℹ Контрпример выявлен — PT-00
+ℹ PT-00: read AB и UTF-16 контроль без apply
+✔ PT-01 (57.377ms)
+ℹ Контрпример выявлен — PT-01
+✔ PT-02 (47.459083ms)
+ℹ Контрпример выявлен — PT-02
+✔ PT-03 (50.839542ms)
+ℹ Контрпример выявлен — PT-03
+✔ PT-04 (46.669083ms)
+ℹ Контрпример выявлен — PT-04
+✔ PT-05 (43.713375ms)
+ℹ Контрпример выявлен — PT-05
+✔ PT-06 (44.136125ms)
+ℹ Контрпример выявлен — PT-06
+ℹ PT-06 PASS overlap-a
+ℹ PT-06 PASS overlap-b
+ℹ PT-06 PASS touching
+✔ PT-07 (43.362333ms)
+ℹ Контрпример выявлен — PT-07
+ℹ PT-07 PASS surrogate-cut
+ℹ PT-07 PASS surrogate-from
+ℹ PT-07 PASS empty-surrogate
+ℹ PT-07 PASS reversed
+ℹ PT-07 PASS whole-over
+ℹ PT-07 PASS negative
+ℹ PT-07 PASS fraction
+ℹ PT-07 PASS string-index
+ℹ PT-07 PASS max-safe-plus
+✔ PT-08 (43.22025ms)
+ℹ Контрпример выявлен — PT-08
+✔ PT-09 (50.013625ms)
+ℹ Контрпример выявлен — PT-09
+ℹ PT-09 PASS unknown-id-s99
+ℹ PT-09 PASS base-max-safe
+ℹ PT-09 PASS missing-operationId
+ℹ PT-09 PASS extra-root
+ℹ PT-09 PASS revision-in-apply
+ℹ PT-09 PASS missing-change-type
+ℹ PT-09 PASS extra-change-field
+ℹ PT-09 PASS null-change-type
+ℹ PT-09 PASS missing-patch-sectionId
+ℹ PT-09 PASS extra-patch-field
+ℹ PT-09 PASS bad-patch-kind
+ℹ PT-09 PASS missing-edit-from
+ℹ PT-09 PASS extra-edit-field
+ℹ PT-09 PASS bad-operationId
+ℹ PT-09 PASS null-insert
+ℹ PT-09 PASS empty-edits
+ℹ PT-09 PASS negative-base
+ℹ PT-09 PASS fraction-base
+ℹ PT-09 PASS string-base
+ℹ PT-09 PASS max-base-plus
+✔ PT-10 (45.363334ms)
+ℹ Контрпример выявлен — PT-10
+✔ PT-11 (44.254583ms)
+ℹ Контрпример выявлен — PT-11
+✔ PT-12 (147.088458ms)
+ℹ Контрпример выявлен — PT-12
+ℹ PT-12 PASS без наблюдателя
+ℹ PT-12 PASS с наблюдателем
+ℹ tests 58
+ℹ suites 0
+ℹ pass 58
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7450.153212
+exit 0

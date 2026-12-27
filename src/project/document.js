@@ -1,8 +1,8 @@
+import { createTreeIndex, isNodeId, isSectionName, validTreeChange } from "./tree.js";
+
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-const SECTION_NAME_RE = /^[A-Z][A-Za-z0-9]{0,119}$/;
-const NODE_ID_RE = /^([sf])([1-9][0-9]*)$/;
 const PROFILES = new Set(["base", "space-age"]);
 const DOC_KINDS = new Set(["configuration", "events"]);
 
@@ -51,14 +51,6 @@ function trimNonemptyName(value) {
     return { ok: false, code: "invalid-name" };
   }
   return { ok: true, value };
-}
-
-function parseNodeId(id) {
-  const match = NODE_ID_RE.exec(id);
-  if (!match) {
-    return null;
-  }
-  return { prefix: match[1], num: Number(match[2]) };
 }
 
 function deepClone(value) {
@@ -137,7 +129,7 @@ export function createProjectDocument(factoryVersion) {
    *   projectRevision: number,
    *   content: object,
    *   docRevisions: Map<string, number>,
-   *   sectionIndex: Map<string, object>,
+   *   tree: ReturnType<typeof createTreeIndex>,
    *   lastOperation: {
    *     operationId: string,
    *     payloadKey: string,
@@ -197,17 +189,6 @@ export function createProjectDocument(factoryVersion) {
       return fail("stale");
     }
     return { ok: true };
-  }
-
-  function indexSectionsInto(nodes, index) {
-    for (let i = 0; i < nodes.length; i += 1) {
-      const node = nodes[i];
-      if (node.type === "section") {
-        index.set(node.id, node);
-      } else if (node.type === "folder") {
-        indexSectionsInto(node.children, index);
-      }
-    }
   }
 
   function rememberLastOperation(operationId, change, result) {
@@ -389,8 +370,7 @@ export function createProjectDocument(factoryVersion) {
       ) {
         return fail("invalid-input");
       }
-      const idParts = parseNodeId(node.id);
-      if (!idParts || idParts.prefix !== "f") {
+      if (!isNodeId(node.id) || node.id[0] !== "f") {
         return fail("invalid-input");
       }
       const nameCheck = trimNonemptyName(node.name);
@@ -416,11 +396,10 @@ export function createProjectDocument(factoryVersion) {
     ) {
       return fail("invalid-input");
     }
-    const idParts = parseNodeId(node.id);
-    if (!idParts || idParts.prefix !== "s") {
+    if (!isNodeId(node.id) || node.id[0] !== "s" || typeof node.name !== "string") {
       return fail("invalid-input");
     }
-    if (!SECTION_NAME_RE.test(node.name)) {
+    if (!isSectionName(node.name)) {
       return fail("invalid-name");
     }
     if (node.scope !== "local" && node.scope !== "global") {
@@ -534,24 +513,6 @@ export function createProjectDocument(factoryVersion) {
     return ok(deepClone(content));
   }
 
-  function findNodeById(sectionOrFolderId) {
-    function search(nodes, parentId) {
-      for (const node of nodes) {
-        if (node.id === sectionOrFolderId) {
-          return { node, parentId };
-        }
-        if (node.type === "folder") {
-          const found = search(node.children, node.id);
-          if (found) {
-            return found;
-          }
-        }
-      }
-      return null;
-    }
-    return search(active.content.tree, null);
-  }
-
   function documentRevision(sectionId, kind) {
     return active.docRevisions.get(`${sectionId}:${kind}`) ?? 0;
   }
@@ -576,23 +537,24 @@ export function createProjectDocument(factoryVersion) {
     };
   }
 
-  function childrenOf(parentId) {
-    /** @type {object[]} */
-    const items = [];
-    if (parentId === null) {
-      for (const node of active.content.tree) {
-        items.push(node);
-      }
-    } else {
-      const found = findNodeById(parentId);
-      if (!found || found.node.type !== "folder") {
-        return null;
-      }
-      for (const child of found.node.children) {
-        items.push(child);
-      }
+  function applyStructuralChange(operationId, change) {
+    const previousProjectRevision = active.projectRevision;
+    if (change.baseRevision !== previousProjectRevision) {
+      return fail("base-mismatch");
     }
-    return items;
+    const effect = active.tree.apply(change);
+    if (effect.code) return fail(effect.code);
+
+    const value = buildApplyValue({
+      operationId,
+      previousProjectRevision,
+      changed: effect.changed,
+      change: effect.applied ?? change,
+      documents: effect.documents ?? [],
+    });
+    if (effect.nodeId !== undefined) value.nodeId = effect.nodeId;
+    active.projectRevision = value.projectRevision;
+    return ok(cloneOut(value));
   }
 
   return {
@@ -632,23 +594,17 @@ export function createProjectDocument(factoryVersion) {
         return validated;
       }
       const cloned = validated.value;
-      const sectionIndex = new Map();
-      indexSectionsInto(cloned.tree, sectionIndex);
+      const docRevisions = new Map();
+      const tree = createTreeIndex(cloned, docRevisions);
       active = {
         projectId: cloned.id,
         sessionId: newUuid(),
         projectRevision: 0,
         content: cloned,
-        docRevisions: new Map(),
-        sectionIndex,
+        docRevisions,
+        tree,
         lastOperation: null,
       };
-      const sections = [];
-      collectSections(cloned.tree, sections);
-      for (const section of sections) {
-        active.docRevisions.set(`${section.id}:configuration`, 0);
-        active.docRevisions.set(`${section.id}:events`, 0);
-      }
       return ok(buildSnapshot());
     },
 
@@ -699,7 +655,7 @@ export function createProjectDocument(factoryVersion) {
       if (from > to) {
         return fail("invalid-input");
       }
-      const found = findNodeById(sectionId);
+      const found = active.tree.findById(sectionId);
       if (!found) {
         return fail("unknown-id");
       }
@@ -754,16 +710,7 @@ export function createProjectDocument(factoryVersion) {
       if (!isNat(offset) || !isPos(limit)) {
         return fail("invalid-input");
       }
-      if (parentId !== null) {
-        const found = findNodeById(parentId);
-        if (!found) {
-          return fail("invalid-parent");
-        }
-        if (found.node.type !== "folder") {
-          return fail("invalid-parent");
-        }
-      }
-      const nodes = childrenOf(parentId);
+      const nodes = active.tree.childrenOf(parentId);
       if (nodes === null) {
         return fail("invalid-parent");
       }
@@ -803,25 +750,7 @@ export function createProjectDocument(factoryVersion) {
         return fail("invalid-input");
       }
 
-      /** @type {{ node: object, parentId: string | null } | null} */
-      let match = null;
-
-      function walk(nodes, parentId) {
-        for (const node of nodes) {
-          if (node.type === "section" && node.name === name) {
-            match = { node, parentId };
-            return;
-          }
-          if (node.type === "folder") {
-            walk(node.children, node.id);
-            if (match) {
-              return;
-            }
-          }
-        }
-      }
-
-      walk(active.content.tree, null);
+      const match = active.tree.findSection(name);
       if (!match) {
         return ok(null);
       }
@@ -849,23 +778,34 @@ export function createProjectDocument(factoryVersion) {
         return scope;
       }
 
+      // Проверка формы предшествует сравнению входов. Невалидные DTO
+      // не сериализуем, их решение всегда invalid-input.
+      const text = change?.type === "text";
+      const validatedChange = text ? validateTextChange(change) : null;
+      if (text ? !validatedChange.ok : !validTreeChange(change)) {
+        const fault = fail("invalid-input");
+        if (active.lastOperation?.operationId !== operationId) {
+          rememberLastOperation(operationId, null, fault);
+        }
+        return fault;
+      }
+
       const replayed = replayLastOperation(operationId, change);
       if (replayed !== null) {
         return replayed;
       }
-
-      const validatedChange = validateTextChange(change);
-      if (!validatedChange.ok) {
-        rememberLastOperation(operationId, change, validatedChange);
-        return validatedChange;
+      if (!text) {
+        const result = applyStructuralChange(operationId, { ...change });
+        rememberLastOperation(operationId, change, result);
+        return result;
       }
 
       const { sectionId, kind, documentRevision: expectedDocRev, edits } =
         validatedChange.value;
 
-      const section = active.sectionIndex.get(sectionId);
-      if (!section) {
-        const fault = fail("unknown-id");
+      const section = active.tree.findById(sectionId)?.node;
+      if (section?.type !== "section") {
+        const fault = fail(section ? "invalid-input" : "unknown-id");
         rememberLastOperation(operationId, change, fault);
         return fault;
       }

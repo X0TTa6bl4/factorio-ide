@@ -1,0 +1,377 @@
+$ ./dev/f-logic --timeout 180 test:select --file test/contract/project/tree.test.mjs
+f-logic: лимит запуска 180 с, затем до 10 с на остановку
+✔ PR-00 (81.370959ms)
+ℹ Контрпример выявлен — PR-00
+ℹ PR-00: база B через 0002; контрпример перестановки, потери events и local-копии
+✖ PR-01 (54.629083ms)
+ℹ Контрпример выявлен — PR-01
+✖ PR-02 (58.931791ms)
+ℹ Контрпример выявлен — PR-02
+✖ PR-03 (46.613541ms)
+ℹ Контрпример выявлен — PR-03
+✖ PR-04 (51.310667ms)
+ℹ Контрпример выявлен — PR-04
+✖ PR-05 (45.278625ms)
+ℹ Контрпример выявлен — PR-05
+✖ PR-06 (51.104875ms)
+ℹ Контрпример выявлен — PR-06
+✖ PR-07 (44.780791ms)
+ℹ Контрпример выявлен — PR-07
+✖ PR-08 (48.904417ms)
+ℹ Контрпример выявлен — PR-08
+✖ PR-09 (46.056542ms)
+ℹ Контрпример выявлен — PR-09
+✖ PR-10 (55.2075ms)
+ℹ Контрпример выявлен — PR-10
+✖ PR-11 (48.15275ms)
+ℹ Контрпример выявлен — PR-11
+✖ PR-12 (44.098208ms)
+ℹ Контрпример выявлен — PR-12
+✖ PR-13 (47.208042ms)
+ℹ Контрпример выявлен — PR-13
+ℹ PR-13 FAIL createFolder — Expected values to be strictly equal:
++ actual - expected
+
++ 'invalid-input'
+- 'base-mismatch'
+
+ℹ PR-13 FAIL createSection — Expected values to be strictly equal:
++ actual - expected
+
++ 'invalid-input'
+- 'base-mismatch'
+
+ℹ PR-13 FAIL copySection — Expected values to be strictly equal:
++ actual - expected
+
++ 'invalid-input'
+- 'unknown-id'
+
+ℹ PR-13 FAIL move — Expected values to be strictly equal:
++ actual - expected
+
++ 'invalid-input'
+- 'unknown-id'
+
+ℹ PR-13 FAIL rename — Expected values to be strictly equal:
++ actual - expected
+
++ 'invalid-input'
+- 'unknown-id'
+
+ℹ PR-13 FAIL remove — Expected values to be strictly equal:
++ actual - expected
+
++ 'invalid-input'
+- 'unknown-id'
+
+ℹ PR-13 FAIL setScope — Expected values to be strictly equal:
++ actual - expected
+
++ 'invalid-input'
+- 'unknown-id'
+
+ℹ PR-13 FAIL renameProject — Expected values to be strictly equal:
++ actual - expected
+
++ 'invalid-input'
+- 'base-mismatch'
+
+✖ PR-14 (44.267ms)
+ℹ Контрпример выявлен — PR-14
+упало тест-кейсов: 14
+ℹ tests 15
+ℹ suites 0
+ℹ pass 1
+ℹ fail 14
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 822.362667
+
+✖ failing tests:
+
+test at test/contract/project/tree.test.mjs:203:1
+✖ PR-01 (54.629083ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at unwrapOk (file:///workspace/test/fixtures/project/document-helpers.mjs:60:10)
+      at applyStructuralOk (file:///workspace/test/fixtures/project/tree-helpers.mjs:93:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/project/tree.test.mjs:211:16)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/project/tree.test.mjs:291:1
+✖ PR-02 (58.931791ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at unwrapOk (file:///workspace/test/fixtures/project/document-helpers.mjs:60:10)
+      at applyStructuralOk (file:///workspace/test/fixtures/project/tree-helpers.mjs:93:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/project/tree.test.mjs:303:16)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/project/tree.test.mjs:361:1
+✖ PR-03 (46.613541ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at unwrapOk (file:///workspace/test/fixtures/project/document-helpers.mjs:60:10)
+      at applyStructuralOk (file:///workspace/test/fixtures/project/tree-helpers.mjs:93:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/project/tree.test.mjs:371:21)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/project/tree.test.mjs:441:1
+✖ PR-04 (51.310667ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at unwrapOk (file:///workspace/test/fixtures/project/document-helpers.mjs:60:10)
+      at applyStructuralOk (file:///workspace/test/fixtures/project/tree-helpers.mjs:93:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/project/tree.test.mjs:447:16)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/project/tree.test.mjs:592:1
+✖ PR-05 (45.278625ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at unwrapOk (file:///workspace/test/fixtures/project/document-helpers.mjs:60:10)
+      at applyStructuralOk (file:///workspace/test/fixtures/project/tree-helpers.mjs:93:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/project/tree.test.mjs:601:28)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/project/tree.test.mjs:652:1
+✖ PR-06 (51.104875ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at unwrapOk (file:///workspace/test/fixtures/project/document-helpers.mjs:60:10)
+      at applyStructuralOk (file:///workspace/test/fixtures/project/tree-helpers.mjs:93:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/project/tree.test.mjs:669:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/project/tree.test.mjs:738:1
+✖ PR-07 (44.780791ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'invalid-input'
+  - 'duplicate-name'
+  
+      at assertFault (file:///workspace/test/fixtures/project/document-helpers.mjs:55:10)
+      at applyExpectFault (file:///workspace/test/fixtures/project/text-helpers.mjs:133:3)
+      at applyStructuralFault (file:///workspace/test/fixtures/project/tree-helpers.mjs:99:3)
+      at TestContext.<anonymous> (file:///workspace/test/contract/project/tree.test.mjs:756:7)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'invalid-input',
+    expected: 'duplicate-name',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/project/tree.test.mjs:802:1
+✖ PR-08 (48.904417ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'invalid-input'
+  - 'invalid-parent'
+             ^
+  
+      at assertFault (file:///workspace/test/fixtures/project/document-helpers.mjs:55:10)
+      at applyExpectFault (file:///workspace/test/fixtures/project/text-helpers.mjs:133:3)
+      at applyStructuralFault (file:///workspace/test/fixtures/project/tree-helpers.mjs:99:3)
+      at TestContext.<anonymous> (file:///workspace/test/contract/project/tree.test.mjs:807:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'invalid-input',
+    expected: 'invalid-parent',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/project/tree.test.mjs:860:1
+✖ PR-09 (46.056542ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'invalid-input'
+  - 'nonempty-folder'
+  
+      at assertFault (file:///workspace/test/fixtures/project/document-helpers.mjs:55:10)
+      at applyExpectFault (file:///workspace/test/fixtures/project/text-helpers.mjs:133:3)
+      at applyStructuralFault (file:///workspace/test/fixtures/project/tree-helpers.mjs:99:3)
+      at TestContext.<anonymous> (file:///workspace/test/contract/project/tree.test.mjs:866:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'invalid-input',
+    expected: 'nonempty-folder',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/project/tree.test.mjs:968:1
+✖ PR-10 (55.2075ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at unwrapOk (file:///workspace/test/fixtures/project/document-helpers.mjs:60:10)
+      at applyStructuralOk (file:///workspace/test/fixtures/project/tree-helpers.mjs:93:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/project/tree.test.mjs:982:17)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/project/tree.test.mjs:999:1
+✖ PR-11 (48.15275ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'invalid-input'
+  - 'base-mismatch'
+  
+      at assertFault (file:///workspace/test/fixtures/project/document-helpers.mjs:55:10)
+      at applyExpectFault (file:///workspace/test/fixtures/project/text-helpers.mjs:133:3)
+      at applyStructuralFault (file:///workspace/test/fixtures/project/tree-helpers.mjs:99:3)
+      at TestContext.<anonymous> (file:///workspace/test/contract/project/tree.test.mjs:1009:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'invalid-input',
+    expected: 'base-mismatch',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/project/tree.test.mjs:1064:1
+✖ PR-12 (44.098208ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at unwrapOk (file:///workspace/test/fixtures/project/document-helpers.mjs:60:10)
+      at applyStructuralOk (file:///workspace/test/fixtures/project/tree-helpers.mjs:93:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/project/tree.test.mjs:1078:16)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/project/tree.test.mjs:1143:1
+✖ PR-13 (47.208042ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'invalid-input'
+  - 'base-mismatch'
+  
+      at assertFault (file:///workspace/test/fixtures/project/document-helpers.mjs:55:10)
+      at applyExpectFault (file:///workspace/test/fixtures/project/text-helpers.mjs:133:3)
+      at applyStructuralFault (file:///workspace/test/fixtures/project/tree-helpers.mjs:99:3)
+      at file:///workspace/test/contract/project/tree.test.mjs:1185:7
+      at runVariants (file:///workspace/test/fixtures/project/document-helpers.mjs:199:13)
+      at TestContext.<anonymous> (file:///workspace/test/contract/project/tree.test.mjs:1156:9)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'invalid-input',
+    expected: 'base-mismatch',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/contract/project/tree.test.mjs:1216:1
+✖ PR-14 (44.267ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at unwrapOk (file:///workspace/test/fixtures/project/document-helpers.mjs:60:10)
+      at applyStructuralOk (file:///workspace/test/fixtures/project/tree-helpers.mjs:93:10)
+      at TestContext.<anonymous> (file:///workspace/test/contract/project/tree.test.mjs:1222:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit 1

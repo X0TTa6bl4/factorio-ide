@@ -1,0 +1,13 @@
+{
+  "id": "0034/0003/0100",
+  "stage": "implementation",
+  "revision": "063f02f21e44981fc287e3161d021deb279c33d3b4ee48b2ec6198f619bd48e6",
+  "greenSha256": "de9ddb21d025da4b3201d148785228d0ee5b9267a7d4922d8d7602b2d8fe940b",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Сверен context 0034/0003/0100: workflow STANDARD, status in-progress, revision 063f02f21e44981fc287e3161d021deb279c33d3b4ee48b2ec6198f619bd48e6 и greenSha256 de9ddb21d025da4b3201d148785228d0ee5b9267a7d4922d8d7602b2d8fe940b совпали с поручением; checks только test-controls; testsRevision null. green.json относится к тому же id и revision: test-controls tests 1 passed 1 failed 0 skipped 0 cancelled 0 exit 0, log run1-test-controls.log, sha256 4449d5b7fc7f6d0abf3a95bad5dec5583c7b62f898f4fdaac851127e05160480. Журнал run1-test-controls.log: команда ./dev/f-logic --timeout 180 test:select --file test/contract/project/tree.test.mjs --name PR-00, выполнен только PR-00, pass, контрпример выявлен, база B через 0002, exit 0. Контроль отделён от исходного RED. run1-cases.log: 15 имён PR-00…PR-14, PR-00 pass, 14 fail, skipped 0, cancelled 0, exit 1; падения на отсутствии структурного входа, строки совпадают с текущим tree.test.mjs. run1-regression.log: CS-00–10, CC-00–08, CP-00–10, PD-00–13, PT-00–12, 58/58, exit 0. run1-architecture.log: 14/14, включая CA-01–04, PA-01 и WA-01–03, exit 0. run1-registry.log: RUN-F4 pass, дочерний журнал architecture+smoke 16/16, exit 0. run1-registry-omission.log: files 39, копия без tree.test.mjs даёт 38, omissionDetected true, level contract, executionProfile default. Продуктовые src не менялись: в src/project нет createFolder и остальных структурных команд. Критерии 0100: test-controls выполняет только PR-00, контрпример обнаружен; у PR-00…PR-14 есть воспроизводимый вход, независимое ожидание, исходная проверка и команда. Обязательных открытых замечаний нет.",
+  "executor": "/root/astra0034",
+  "reviewer": "91cf5f8c-77d0-48d7-b987-bd200496e8c1",
+  "model": "grok-4.7-high"
+}
