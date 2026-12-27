@@ -1,0 +1,12 @@
+{
+  "id": "0034/0002",
+  "stage": "tests",
+  "revision": "12486b8a7eb8dc245572de326340bf9b1e0818b544e1398f6613d0a4cd08f753",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Сверен context 0034/0002: workflow STRICT, testsRevision 12486b8a7eb8dc245572de326340bf9b1e0818b544e1398f6613d0a4cd08f753 совпал с поручением, predecessor 0034/0001 done, эпик 0031 done. Ревью выполнено по основному дереву после 0031; материалы media/.../preparation учитывались только как история. На основной версии лежат test/module/project/text.test.mjs, test/fixtures/project/text-helpers.mjs, test/fixtures/project/text-pt12-observer.mjs; в EXPECTED_MODULE_TESTS добавлен только путь test/module/project/text.test.mjs, перечень EXPECTED_CLEANED_SUITE содержит 38 путей, сохранены document.test.mjs и пути Workers protocol/cancellation/event-port/lifecycle/simulation. git diff -- src пуст: продуктовые файлы не менялись, в src/project нет apply. Имена PT-00…PT-12 статические, 13 штук. PT-00 через Catalog.open и createProject/open 0001 читает AB, сверяет независимый DTO, ловит подмену text B→C и documentRevision, длина «A😀B» равна 4; apply не вызывает. PT-01–12 готовят данные через open 0001, вызывают будущий apply, сверяют Result и повторным read/snapshot проверяют тексты и D; тест не реализует apply и не исправляет выдачу продукта. Покрыты цепочка до D=7 и m, повтор с перестановкой ключей, подмена того же operationId, stale после новой операции и новой сессии, независимые документы PT-04, пакет PT-05 с ожиданием XYdZef!, атомарные отказы PT-06/07/09, пустой и тождественный итог PT-08 с пакетом [0,1)→AB и [1,2)→\"\", изоляция входа PT-10, повтор отказа и контроль фиктивного успеха PT-11. PT-12 ставит наблюдатель до загрузки, считает for...of по массивам узлов и structuredClone полного дерева — фактические пути текущего Project: collectSections, findNodeById, cloneOut/deepClone; порог 1000 отличает адресный доступ к s500 от полного обхода; положительный контроль вызывает настоящий snapshot; отдельные пробы дают +1 обход без копии и +1 копию с полным проходом. Журнал media/0100/implementation/run1-cases.log: PT-00 pass, PT-01…PT-12 RED с «отсутствует публичный apply», номера строк совпадают с текущим text.test.mjs. Обязательные критерии TESTS закрыты. Необязательно на будущее: закрытые ключи D в assertApplySuccess, обход индексным циклом вне текущих путей Project.",
+  "executor": "/root/astra0034",
+  "reviewer": "6e1d50f5-31fb-4bb4-8f2d-0fb0eef6f0db",
+  "model": "grok-4.7-high"
+}

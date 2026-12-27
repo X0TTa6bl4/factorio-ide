@@ -1,0 +1,222 @@
+$ ./dev/f-logic --timeout 180 test:select --file test/module/project/text.test.mjs
+f-logic: лимит запуска 180 с, затем до 10 с на остановку
+✔ PT-00 (81.364416ms)
+ℹ Контрпример выявлен — PT-00
+ℹ PT-00: read AB и UTF-16 контроль без apply
+✖ PT-01 (52.503667ms)
+ℹ Контрпример выявлен — PT-01
+✖ PT-02 (51.596083ms)
+ℹ Контрпример выявлен — PT-02
+✖ PT-03 (52.890542ms)
+ℹ Контрпример выявлен — PT-03
+✖ PT-04 (47.355166ms)
+ℹ Контрпример выявлен — PT-04
+✖ PT-05 (44.516167ms)
+ℹ Контрпример выявлен — PT-05
+✖ PT-06 (42.591625ms)
+ℹ Контрпример выявлен — PT-06
+✖ PT-07 (43.033041ms)
+ℹ Контрпример выявлен — PT-07
+✖ PT-08 (44.424ms)
+ℹ Контрпример выявлен — PT-08
+✖ PT-09 (50.016125ms)
+ℹ Контрпример выявлен — PT-09
+✖ PT-10 (43.921417ms)
+ℹ Контрпример выявлен — PT-10
+✖ PT-11 (44.172334ms)
+ℹ Контрпример выявлен — PT-11
+✖ PT-12 (45.78375ms)
+ℹ Контрпример выявлен — PT-12
+упало тест-кейсов: 12
+ℹ tests 13
+ℹ suites 0
+ℹ pass 1
+ℹ fail 12
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 691.025333
+
+✖ failing tests:
+
+test at test/module/project/text.test.mjs:139:1
+✖ PT-01 (52.503667ms)
+  AssertionError [ERR_ASSERTION]: отсутствует публичный apply — buildPt01ThroughR7 (требуется реализация 0002/0200)
+      at bindApply (file:///workspace/test/fixtures/project/text-helpers.mjs:13:12)
+      at buildPt01ThroughR7 (file:///workspace/test/module/project/text.test.mjs:57:3)
+      at TestContext.<anonymous> (file:///workspace/test/module/project/text.test.mjs:141:52)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test/module/project/text.test.mjs:174:1
+✖ PT-02 (51.596083ms)
+  AssertionError [ERR_ASSERTION]: отсутствует публичный apply — PT-02 (требуется реализация 0002/0200)
+      at bindApply (file:///workspace/test/fixtures/project/text-helpers.mjs:13:12)
+      at TestContext.<anonymous> (file:///workspace/test/module/project/text.test.mjs:176:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test/module/project/text.test.mjs:224:1
+✖ PT-03 (52.890542ms)
+  AssertionError [ERR_ASSERTION]: отсутствует публичный apply — PT-03 (требуется реализация 0002/0200)
+      at bindApply (file:///workspace/test/fixtures/project/text-helpers.mjs:13:12)
+      at TestContext.<anonymous> (file:///workspace/test/module/project/text.test.mjs:226:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test/module/project/text.test.mjs:284:1
+✖ PT-04 (47.355166ms)
+  AssertionError [ERR_ASSERTION]: отсутствует публичный apply — PT-04 (требуется реализация 0002/0200)
+      at bindApply (file:///workspace/test/fixtures/project/text-helpers.mjs:13:12)
+      at TestContext.<anonymous> (file:///workspace/test/module/project/text.test.mjs:286:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test/module/project/text.test.mjs:424:1
+✖ PT-05 (44.516167ms)
+  AssertionError [ERR_ASSERTION]: отсутствует публичный apply — PT-05 (требуется реализация 0002/0200)
+      at bindApply (file:///workspace/test/fixtures/project/text-helpers.mjs:13:12)
+      at TestContext.<anonymous> (file:///workspace/test/module/project/text.test.mjs:426:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test/module/project/text.test.mjs:457:1
+✖ PT-06 (42.591625ms)
+  AssertionError [ERR_ASSERTION]: отсутствует публичный apply — PT-06 (требуется реализация 0002/0200)
+      at bindApply (file:///workspace/test/fixtures/project/text-helpers.mjs:13:12)
+      at TestContext.<anonymous> (file:///workspace/test/module/project/text.test.mjs:459:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test/module/project/text.test.mjs:534:1
+✖ PT-07 (43.033041ms)
+  AssertionError [ERR_ASSERTION]: отсутствует публичный apply — PT-07 (требуется реализация 0002/0200)
+      at bindApply (file:///workspace/test/fixtures/project/text-helpers.mjs:13:12)
+      at TestContext.<anonymous> (file:///workspace/test/module/project/text.test.mjs:536:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test/module/project/text.test.mjs:597:1
+✖ PT-08 (44.424ms)
+  AssertionError [ERR_ASSERTION]: отсутствует публичный apply — PT-08 (требуется реализация 0002/0200)
+      at bindApply (file:///workspace/test/fixtures/project/text-helpers.mjs:13:12)
+      at TestContext.<anonymous> (file:///workspace/test/module/project/text.test.mjs:599:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test/module/project/text.test.mjs:687:1
+✖ PT-09 (50.016125ms)
+  AssertionError [ERR_ASSERTION]: отсутствует публичный apply — PT-09 (требуется реализация 0002/0200)
+      at bindApply (file:///workspace/test/fixtures/project/text-helpers.mjs:13:12)
+      at TestContext.<anonymous> (file:///workspace/test/module/project/text.test.mjs:689:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test/module/project/text.test.mjs:805:1
+✖ PT-10 (43.921417ms)
+  AssertionError [ERR_ASSERTION]: отсутствует публичный apply — PT-10 (требуется реализация 0002/0200)
+      at bindApply (file:///workspace/test/fixtures/project/text-helpers.mjs:13:12)
+      at TestContext.<anonymous> (file:///workspace/test/module/project/text.test.mjs:807:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test/module/project/text.test.mjs:855:1
+✖ PT-11 (44.172334ms)
+  AssertionError [ERR_ASSERTION]: отсутствует публичный apply — PT-11 (требуется реализация 0002/0200)
+      at bindApply (file:///workspace/test/fixtures/project/text-helpers.mjs:13:12)
+      at TestContext.<anonymous> (file:///workspace/test/module/project/text.test.mjs:857:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test/module/project/text.test.mjs:986:1
+✖ PT-12 (45.78375ms)
+  AssertionError [ERR_ASSERTION]: отсутствует публичный apply — PT-12 (требуется реализация 0002/0200)
+      at bindApply (file:///workspace/test/fixtures/project/text-helpers.mjs:13:12)
+      at TestContext.<anonymous> (file:///workspace/test/module/project/text.test.mjs:991:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+exit 1

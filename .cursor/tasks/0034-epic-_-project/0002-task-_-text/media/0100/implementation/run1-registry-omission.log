@@ -1,0 +1,24 @@
+$ docker run --rm --init --user "$(id -u):$(id -g)" --read-only --network none --tmpfs /tmp:rw,mode=1777 -e HOME=/tmp -e F_LOGIC_DEV_PACKAGE=/opt/f-logic-dev/package.json -v "$PWD:/workspace:ro" -w /workspace f-logic-dev:1.56.1 timeout --verbose --kill-after=10s 120s node --input-type=module -e 'import assert from "node:assert/strict";
+import {EXPECTED_CLEANED_SUITE as list,EXPECTED_INTEGRATION_TESTS as integration} from "./test/fixtures/runner-acceptance/expected-cleaned-suite.mjs";
+import {independentDiscoveredPaths} from "./test/fixtures/runner-acceptance/suite-planning.mjs";
+import {loadProjectTestRegistry} from "./dev/runner-test-registry.mjs";
+const required = "test/module/project/text.test.mjs";
+const files = independentDiscoveredPaths();
+assert.deepEqual(files, list);
+assert.equal(files.length,38);
+for(const path of ["simulation","lifecycle","cancellation","event-port"]){
+assert.equal(integration.filter(s=>s==="test/integration/workers/"+path+".test.mjs").length,1);
+}
+assert.deepEqual(integration,[...integration].sort((a,b)=>a.localeCompare(b,"en")));
+assert.equal(files.some(f=>f.startsWith("test/fixtures/")),false);
+const without=list.filter(s=>s!==required);
+assert.equal(without.length,37);
+assert.throws(()=>assert.deepEqual(files,without), {code:"ERR_ASSERTION"});
+assert.deepEqual(files.filter(f=>!without.includes(f)),[required]);
+const registered=loadProjectTestRegistry().entries.filter(e=>e.path===required);
+assert.equal(registered.length,1);
+assert.equal(registered[0].level,"module");
+assert.equal(registered[0].executionProfile,"default");
+console.log(JSON.stringify({files:files.length,copy:without.length,missing:required,omissionDetected:true,level:registered[0].level,executionProfile:registered[0].executionProfile}));'
+{"files":38,"copy":37,"missing":"test/module/project/text.test.mjs","omissionDetected":true,"level":"module","executionProfile":"default"}
+exit 0

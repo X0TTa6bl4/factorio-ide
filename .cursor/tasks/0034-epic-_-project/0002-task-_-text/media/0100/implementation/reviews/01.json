@@ -1,0 +1,13 @@
+{
+  "id": "0034/0002/0100",
+  "stage": "implementation",
+  "revision": "71927aba076ad10bd7bcf5536aad5748cd54f30f90dbd033b6b2382b0def51d7",
+  "greenSha256": "e694e2d3b943afc99b7c8742251348d6349f157c8860fa73112fcab98df1f96e",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Сверен context 0034/0002/0100: workflow STANDARD, revision 71927aba076ad10bd7bcf5536aad5748cd54f30f90dbd033b6b2382b0def51d7 и greenSha256 e694e2d3b943afc99b7c8742251348d6349f157c8860fa73112fcab98df1f96e совпали с поручением; checks только test-controls. green.json относится к тому же id и revision: test-controls tests 1 passed 1 failed 0 skipped 0 cancelled 0 exit 0, log run1-test-controls.log, sha256 5eba504082b5c0d4b6a442378f62e2fee298da6c5847f0daff50e0f648bfbccd. Журнал run1-test-controls.log: команда ./dev/f-logic --timeout 180 test:select --file test/module/project/text.test.mjs --name PT-00, выполнен только PT-00, pass, контрпример выявлен, exit 0. Контроль отделён от исходного RED. run1-cases.log: 13 имён, PT-00 pass, PT-01…PT-12 fail на отсутствии публичного apply, skipped 0, cancelled 0, exit 1; падения на строках 139/174/224/284/424/457/534/597/687/805/855/986 совпадают с текущим text.test.mjs. run1-regression.log: CS-00–10, CC-00–08, CP-00–10, PD-00–13, 45/45, exit 0. run1-architecture.log: 14/14, включая CA-01–04, PA-01 и WA-01–03, exit 0. run1-registry.log: RUN-F4 pass, дочерний журнал architecture+smoke 16/16, exit 0. run1-registry-omission.log: files 38, копия без text.test.mjs даёт 37, omissionDetected true, level module, executionProfile default. Продуктовые src не менялись. Критерии 0100: test-controls выполняет только PT-00, контрпример обнаружен; у PT-00…PT-12 есть воспроизводимый вход, независимое ожидание, исходная проверка и команда. Обязательных открытых замечаний нет.",
+  "executor": "/root/astra0034",
+  "reviewer": "6e1d50f5-31fb-4bb4-8f2d-0fb0eef6f0db",
+  "model": "grok-4.7-high"
+}

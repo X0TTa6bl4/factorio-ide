@@ -1,0 +1,13 @@
+{
+  "id": "0034/0002",
+  "stage": "implementation",
+  "revision": "ce07720f7411ed0dd7c92d21e08b0512846ae565293bfefb4968e2202c9a69e9",
+  "greenSha256": "c7c5b1c98a13fc798eacfea897b3131da302fb433477248e5113869189de7503",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Сверен context 0034/0002: workflow STRICT, status in-progress, predecessor 0034/0001 done, revision ce07720f7411ed0dd7c92d21e08b0512846ae565293bfefb4968e2202c9a69e9 и greenSha256 c7c5b1c98a13fc798eacfea897b3131da302fb433477248e5113869189de7503 совпали с поручением. testsRevision 12486b8a7eb8dc245572de326340bf9b1e0818b544e1398f6613d0a4cd08f753 совпал с принятым TESTS PASS в media/0000/tests/reviews/01.json. Шаг 0100 done, context revision 71927aba076ad10bd7bcf5536aad5748cd54f30f90dbd033b6b2382b0def51d7, check 0100 ok. Шаг 0200 in-progress на revision 702634134555779e3e799d9249a0c05b500faa2b1a3449e482065d33be6307a7. Повторная сверка на основной версии после 0031: 0031 done, официальные исходники и тесты в корне, media/.../preparation только история. green.json корня относится к тому же id и revision; состав и sha256 журналов совпадают с GREEN 0200: cases 13/13 ecc2b8c0…, regression 45/45 344bc6f9…, architecture 14/14 759b5a1c…, registry 1/1 92bd7afb…, exit 0. Журналы media/0000/implementation и media/0200/implementation совпадают по командам, именам, вариантам, счётчикам и таймингам, то есть фиксируют прогон на этой же версии. cases GREEN закрывает PT-00–12 с реальной подготовкой через open 0001, публичным apply, независимым ожиданием и повторным read/snapshot; тест не подменяет apply и не исправляет выдачу. Регрессия 45 сохраняет CS/CC/CP/PD. Architecture 14 включает CA-01–04 и действующие границы после 0031. RUN-F4 сверяет обнаружение с EXPECTED_CLEANED_SUITE из 38 путей, включая test/module/project/text.test.mjs; контроль omission 0100 дал files 38 и 37 без этого пути. Контракт корня: apply текстовой ветви, Result, previous, changed, documents только новой D, атомарный отказ, повтор последней операции, стоимость ввода без обхода дерева. Реализация в src/project/document.js закрывает C1 PT-01–04 и PT-10–11, C2 PT-05–09, C3 PT-12. Проба P02 pt12-probe-2.log на корневых src/project/document.js, index.js и text-pt12-observer.mjs подтверждает нулевой бюджет observed и отказ внутри apply при лишнем обходе и полной копии; pt12-probe-1.log — история неполного совпадения диагностики Node. Структурные команды 0003 и канал 0004 в этот этап не входят. Обязательные критерии IMPLEMENTATION корня закрыты.",
+  "executor": "/root/astra0034",
+  "reviewer": "2b7f0d37-dfac-46e8-9cab-d689931070af",
+  "model": "grok-4.7-high"
+}

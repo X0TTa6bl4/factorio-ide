@@ -1,0 +1,17 @@
+{
+  "id": "0034/0002/0100",
+  "revision": "71927aba076ad10bd7bcf5536aad5748cd54f30f90dbd033b6b2382b0def51d7",
+  "results": [
+    {
+      "id": "test-controls",
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "exit": 0,
+      "log": "run1-test-controls.log",
+      "sha256": "5eba504082b5c0d4b6a442378f62e2fee298da6c5847f0daff50e0f648bfbccd"
+    }
+  ]
+}

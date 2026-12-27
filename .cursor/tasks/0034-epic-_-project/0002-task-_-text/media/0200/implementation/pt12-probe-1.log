@@ -1,0 +1,80 @@
+revision 702634134555779e3e799d9249a0c05b500faa2b1a3449e482065d33be6307a7
+9c491502f84fc3b169f667cb8cc230aecc439f52300a0896d79b78cc12b21ced  .cursor/tasks/0034-epic-_-project/0002-task-_-text/media/0200/implementation/pt12-probe.mjs
+6cdf69ce198ba90f65c8ca32c7425602bbc01f6cdefddce25a35e034e09cb836  src/project/document.js
+42773e831640eca5fcfdfc5977402ce8d2f1ffdf7365570b704154ee874f9dea  src/project/index.js
+6b2c4f0de687b73c520b8eb7832ef8efe744fd85a3aabb7052969a21c6a3c103  test/fixtures/project/text-pt12-observer.mjs
+
+$ docker run --rm --init --user "$(id -u):$(id -g)" --read-only --network none --tmpfs /tmp:rw,mode=1777 -e HOME=/tmp -e F_LOGIC_DEV_PACKAGE=/opt/f-logic-dev/package.json -v "$PWD:/workspace:ro" -w /workspace f-logic-dev:1.56.1 timeout --verbose --kill-after=10s 120s node .cursor/tasks/0034-epic-_-project/0002-task-_-text/media/0200/implementation/pt12-probe.mjs
+{"test":"PT-12","node":"v22.20.0","documentSHA":"6cdf69ce198ba90f65c8ca32c7425602bbc01f6cdefddce25a35e034e09cb836","indexSHA":"42773e831640eca5fcfdfc5977402ce8d2f1ffdf7365570b704154ee874f9dea","observerSHA":"6b2c4f0de687b73c520b8eb7832ef8efe744fd85a3aabb7052969a21c6a3c103","ids":{"project":"bafb2ec5-f494-4da4-a181-5abf2450a3ac","operations":["19797e8c-5cc9-4560-bc00-7559463893c2","b55c9b73-f54e-4d12-a018-8434147b52be","72f00feb-a9e7-409b-9dbb-708b7a126129"]}}
+{"mode":"plain","pid":16,"sessionId":"ebf929ee-a604-40e2-8aff-8018187c1aec","documentSHA":"6cdf69ce198ba90f65c8ca32c7425602bbc01f6cdefddce25a35e034e09cb836","indexSHA":"42773e831640eca5fcfdfc5977402ce8d2f1ffdf7365570b704154ee874f9dea","observerSHA":"6b2c4f0de687b73c520b8eb7832ef8efe744fd85a3aabb7052969a21c6a3c103","loadedSHA":"6cdf69ce198ba90f65c8ca32c7425602bbc01f6cdefddce25a35e034e09cb836","control":null,"delta":null,"budgetCheck":"not measured","effect":{"applySHA":"d734a3d070f8fd36d99dc707a87c153fbf34c2655134821084b715fe59197782","snapshotSHA":"af173d23080bef5041db71d2b09c44bee76fb955a79d9ce038af3fc101ba2972","revision":3,"sections":1000,"documents":2000,"text":"AC"},"matchesPlain":true}
+{"mode":"observed","pid":23,"sessionId":"3b9792dd-b7a2-41d0-a821-73bf469a515c","documentSHA":"6cdf69ce198ba90f65c8ca32c7425602bbc01f6cdefddce25a35e034e09cb836","indexSHA":"42773e831640eca5fcfdfc5977402ce8d2f1ffdf7365570b704154ee874f9dea","observerSHA":"6b2c4f0de687b73c520b8eb7832ef8efe744fd85a3aabb7052969a21c6a3c103","loadedSHA":"6cdf69ce198ba90f65c8ca32c7425602bbc01f6cdefddce25a35e034e09cb836","control":{"fullTraversals":1,"fullTreeCopies":1},"delta":{"fullTraversals":0,"fullTreeCopies":0},"budgetCheck":"accepted","effect":{"applySHA":"d734a3d070f8fd36d99dc707a87c153fbf34c2655134821084b715fe59197782","snapshotSHA":"af173d23080bef5041db71d2b09c44bee76fb955a79d9ce038af3fc101ba2972","revision":3,"sections":1000,"documents":2000,"text":"AC"},"matchesPlain":true}
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  Comparison {
+    actual: 1,
+    code: 'ERR_ASSERTION',
+    expected: 0,
++   message: 'extra-traversal: ожидалось 0 полных обходов, получено 1\n\n1 !== 0\n'
+-   message: 'extra-traversal: ожидалось 0 полных обходов, получено 1'
+  }
+
+    at runMode (file:///workspace/.cursor/tasks/0034-epic-_-project/0002-task-_-text/media/0200/implementation/pt12-probe.mjs:183:14)
+    at async file:///workspace/.cursor/tasks/0034-epic-_-project/0002-task-_-text/media/0200/implementation/pt12-probe.mjs:209:33 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: AssertionError [ERR_ASSERTION]: extra-traversal: ожидалось 0 полных обходов, получено 1
+  
+  1 !== 0
+  
+      at Module.assertPt12BudgetZero (file:///workspace/test/fixtures/project/text-pt12-observer.mjs:245:10)
+      at assert.throws.code (file:///workspace/.cursor/tasks/0034-epic-_-project/0002-task-_-text/media/0200/implementation/pt12-probe.mjs:183:34)
+      at getActual (node:assert:609:5)
+      at Function.throws (node:assert:757:24)
+      at runMode (file:///workspace/.cursor/tasks/0034-epic-_-project/0002-task-_-text/media/0200/implementation/pt12-probe.mjs:183:14)
+      at async file:///workspace/.cursor/tasks/0034-epic-_-project/0002-task-_-text/media/0200/implementation/pt12-probe.mjs:209:33 {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  },
+  expected: {
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    message: 'extra-traversal: ожидалось 0 полных обходов, получено 1'
+  },
+  operator: 'throws',
+  diff: 'simple'
+}
+
+Node.js v22.20.0
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: extra-traversal
+
+1 !== 0
+
+    at runSuite (file:///workspace/.cursor/tasks/0034-epic-_-project/0002-task-_-text/media/0200/implementation/pt12-probe.mjs:27:12)
+    at file:///workspace/.cursor/tasks/0034-epic-_-project/0002-task-_-text/media/0200/implementation/pt12-probe.mjs:208:32
+    at ModuleJob.run (node:internal/modules/esm/module_job:345:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:665:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 1,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.20.0
+exit 1
