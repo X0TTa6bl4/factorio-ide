@@ -1,0 +1,366 @@
+$ docker run --rm --init --network none --label f-logic.run=0034-text-integrated-01 -i --user "$(id -u):$(id -g)" -e HOME=/tmp -e F_LOGIC_DEV_PACKAGE=/opt/f-logic-dev/package.json --tmpfs /workspace:rw,exec,nosuid,mode=1777,size=512m -v "$PWD/.cursor/tasks/0034-epic-_-project/0001-task-_-document/media/0100/preparation/test:/preparation/test:ro" -v "$PWD/.cursor/tasks/0034-epic-_-project/0001-task-_-document/media/0100/preparation/revisions/04/test:/integration:ro" -v "$PWD/.cursor/tasks/0034-epic-_-project/0001-task-_-document/media/0200/preparation/src:/document:ro" -v "$PWD/.cursor/tasks/0034-epic-_-project/0001-task-_-document/media/0300/preparation/revisions/02/dev:/policy:ro" -v "$PWD/src/application/event-port.js:/eventport/event-port.js:ro" -v "$PWD/test/fixtures/workers/event-port-scenarios.mjs:/eventport/event-port-scenarios.mjs:ro" -v "$PWD/.cursor/tasks/0034-epic-_-project/0002-task-_-text/media/0100/preparation/test:/textTests:ro" -v "$PWD/.cursor/tasks/0034-epic-_-project/0002-task-_-text/media/0200/preparation/src:/textSrc:ro" -v "$PWD/.cursor/tasks/0034-epic-_-project/0002-task-_-text/media/0100/preparation/revisions/05/test:/textRegistry:ro" -v "$PWD/.cursor/tasks/0034-epic-_-project/0002-task-_-text/media/0100/preparation/revisions/05/test:/updated:ro" -w /workspace f-logic-dev:1.56.1 timeout --verbose --kill-after=10s 2700s sh -ec 'tar -xf -
+cp test/fixtures/runner-acceptance/expected-cleaned-suite.mjs /tmp/base-list.mjs
+cp -R /preparation/test/. /workspace/test/
+cp -R /integration/. /workspace/test/
+cp -R /document/. /workspace/src/
+cp /policy/architecture-import-boundaries.mjs dev/
+cp /eventport/event-port.js src/application/
+cp /eventport/event-port-scenarios.mjs test/fixtures/workers/
+cp test/fixtures/runner-acceptance/expected-cleaned-suite.mjs /tmp/base-list.mjs
+cp -R /textTests/. test/
+cp -R /textSrc/. src/
+cp -R /textRegistry/. test/
+cp -R /updated/. test/
+sha256sum test/module/project/text.test.mjs test/fixtures/project/*.mjs
+sha256sum src/application/event-port.js test/fixtures/workers/event-port-scenarios.mjs dev/architecture-import-boundaries.mjs src/project/*.js
+echo "8598f429c7dc9c0c0cb98d86b4f12572870b90ef node $(node --version)"
+date -u
+sha256sum test/fixtures/project/document*.mjs test/unit/architecture.test.mjs test/module/project/document.test.mjs test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+cp /tmp/base-list.mjs test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+set +e
+echo "----- omission -----"
+timeout --verbose --kill-after=10s 600s node dev/commands.mjs test:select --file test/integration/runner-acceptance.test.mjs --name "RUN-F4 — полный набор без фикстур" 2>&1
+echo "omission exit=$?"
+date -u
+set -e
+cp /updated/fixtures/runner-acceptance/expected-cleaned-suite.mjs test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+set +e
+echo "----- test-controls -----"
+timeout --verbose --kill-after=10s 180s node dev/commands.mjs test:select --file test/module/project/text.test.mjs --name PT-00 2>&1
+echo "test-controls exit=$?"
+date -u
+echo "----- cases -----"
+timeout --verbose --kill-after=10s 180s node dev/commands.mjs test:select --file test/module/project/text.test.mjs 2>&1
+echo "cases exit=$?"
+date -u
+echo "----- regression -----"
+timeout --verbose --kill-after=10s 600s node dev/commands.mjs test:select --file test/module/project/document.test.mjs --file test/module/catalog/profile.test.mjs --file test/module/catalog/channels.test.mjs --file test/contract/catalog/search.test.mjs 2>&1
+echo "regression exit=$?"
+date -u
+echo "----- architecture -----"
+timeout --verbose --kill-after=10s 180s node dev/commands.mjs test:select --file test/unit/architecture.test.mjs 2>&1
+echo "architecture exit=$?"
+date -u
+echo "----- registry -----"
+timeout --verbose --kill-after=10s 600s node dev/commands.mjs test:select --file test/integration/runner-acceptance.test.mjs --name "RUN-F4 — полный набор без фикстур" 2>&1
+echo "registry exit=$?"
+date -u' < <(git archive 8598f429c7dc9c0c0cb98d86b4f12572870b90ef src dev test index.html ui/index.html ui/tests/check.mjs data/signal-catalog/2.1.24)
+9c2dc2a6d30e2b13bc1cfc42da1634451623f25904e6320b0d5b42c6c5d7bd74  test/module/project/text.test.mjs
+be81640029a4eea34143aa4cdb49455127490af23d23716d56d6048e629849bc  test/fixtures/project/document-expectations.mjs
+fa55840766a5d39853492de1a0776c4b63929a2cab6c8c8b5c2b04c35c88f8ce  test/fixtures/project/document-helpers.mjs
+5164db159748a04f8d7287aface5a860dea0172e4cb20664640687f1a0780284  test/fixtures/project/text-helpers.mjs
+6b2c4f0de687b73c520b8eb7832ef8efe744fd85a3aabb7052969a21c6a3c103  test/fixtures/project/text-pt12-observer.mjs
+730615b4101079334d6ce6575360fe06fda868c88c9edbc80d474dc3436515a4  src/application/event-port.js
+d080365ea7087eff2b60c4c311b5373e4e8e5d149b4759ba5a084d28de038b7b  test/fixtures/workers/event-port-scenarios.mjs
+61ace9848a2ece2ffa2fefd0b73c5ff7d801ddf876021d002df1ef32a3608319  dev/architecture-import-boundaries.mjs
+6cdf69ce198ba90f65c8ca32c7425602bbc01f6cdefddce25a35e034e09cb836  src/project/document.js
+42773e831640eca5fcfdfc5977402ce8d2f1ffdf7365570b704154ee874f9dea  src/project/index.js
+8598f429c7dc9c0c0cb98d86b4f12572870b90ef node v22.20.0
+Sun Dec 27 04:58:41 UTC 2026
+be81640029a4eea34143aa4cdb49455127490af23d23716d56d6048e629849bc  test/fixtures/project/document-expectations.mjs
+fa55840766a5d39853492de1a0776c4b63929a2cab6c8c8b5c2b04c35c88f8ce  test/fixtures/project/document-helpers.mjs
+6e5cbbdcd9e4e270cb13b16b797c4245d4ddbf6fdc3ac8359bb383d2ed55e2b4  test/unit/architecture.test.mjs
+79eabb366939eb79f584b202337ca69b1d257210b480bb95e86172c5286ef203  test/module/project/document.test.mjs
+66b18cb843c56cbdf0afa7b44f84adeeaa2f8be1453e4b25a5bae338d89aa29d  test/fixtures/runner-acceptance/expected-cleaned-suite.mjs
+----- omission -----
+✖ RUN-F4 — полный набор без фикстур (6.4905ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 53.845417
+
+✖ failing tests:
+
+test at test/integration/runner-acceptance.test.mjs:185:1
+✖ RUN-F4 — полный набор без фикстур (6.4905ms)
+  AssertionError [ERR_ASSERTION]: обнаруженный состав совпадает с независимым перечнем
+  + actual - expected
+  ... Skipped lines
+  
+    [
+      'test/browser/smoke.test.mjs',
+      'test/contract/catalog/search.test.mjs',
+      'test/contract/engine/arithmetic.test.mjs',
+      'test/contract/engine/constant.test.mjs',
+  ...
+      'test/module/project/document.test.mjs',
+  +   'test/module/project/text.test.mjs',
+      'test/unit/architecture.test.mjs',
+      'test/unit/coverage-sample.test.mjs',
+      'test/unit/editor/editor-line-viewport.test.mjs',
+      'test/unit/editor/visible-viewport.test.mjs',
+      'test/unit/runner-execution.test.mjs',
+  
+      at TestContext.<anonymous> (file:///workspace/test/integration/runner-acceptance.test.mjs:207:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.start (node:internal/test_runner/test:944:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'test/browser/smoke.test.mjs', 'test/contract/catalog/search.test.mjs', 'test/contract/engine/arithmetic.test.mjs', 'test/contract/engine/constant.test.mjs', 'test/contract/engine/decider.test.mjs', 'test/contract/engine/random-time.test.mjs', 'test/contract/engine/selector.test.mjs', 'test/contract/engine/simulation.test.mjs', 'test/contract/workers/protocol.test.mjs', 'test/integration/runner-acceptance.test.mjs', 'test/integration/runner-browser.test.mjs', 'test/integration/runner-cli.test.mjs', 'test/integration/workers/cancellation.test.mjs', 'test/integration/workers/event-port.test.mjs', 'test/integration/workers/lifecycle.test.mjs', 'test/integration/workers/simulation.test.mjs', 'test/module/catalog/channels.test.mjs', 'test/module/catalog/profile.test.mjs', 'test/module/engine/circuit.test.mjs', 'test/module/engine/networks.test.mjs', 'test/module/project/document.test.mjs', 'test/module/project/text.test.mjs', 'test/unit/architecture.test.mjs', 'test/unit/coverage-sample.test.mjs', 'test/unit/editor/editor-line-viewport.test.mjs', 'test/unit/editor/visible-viewport.test.mjs', 'test/unit/runner-execution.test.mjs', 'test/unit/runner-selection.test.mjs', 'test/unit/server.test.mjs', 'test/unit/signal-catalog/chooser-review.test.mjs', 'test/unit/signal-catalog/contract.test.mjs', 'test/unit/signal-catalog/errors.test.mjs', 'test/unit/signal-catalog/format.test.mjs', 'test/unit/signal-catalog/runtime-evidence.test.mjs', 'test/unit/signal-catalog/snapshot.test.mjs', 'test/unit/smoke.test.mjs', 'test/unit/test-plan.test.mjs', 'test/unit/test-select.test.mjs' ],
+    expected: [ 'test/browser/smoke.test.mjs', 'test/contract/catalog/search.test.mjs', 'test/contract/engine/arithmetic.test.mjs', 'test/contract/engine/constant.test.mjs', 'test/contract/engine/decider.test.mjs', 'test/contract/engine/random-time.test.mjs', 'test/contract/engine/selector.test.mjs', 'test/contract/engine/simulation.test.mjs', 'test/contract/workers/protocol.test.mjs', 'test/integration/runner-acceptance.test.mjs', 'test/integration/runner-browser.test.mjs', 'test/integration/runner-cli.test.mjs', 'test/integration/workers/cancellation.test.mjs', 'test/integration/workers/event-port.test.mjs', 'test/integration/workers/lifecycle.test.mjs', 'test/integration/workers/simulation.test.mjs', 'test/module/catalog/channels.test.mjs', 'test/module/catalog/profile.test.mjs', 'test/module/engine/circuit.test.mjs', 'test/module/engine/networks.test.mjs', 'test/module/project/document.test.mjs', 'test/unit/architecture.test.mjs', 'test/unit/coverage-sample.test.mjs', 'test/unit/editor/editor-line-viewport.test.mjs', 'test/unit/editor/visible-viewport.test.mjs', 'test/unit/runner-execution.test.mjs', 'test/unit/runner-selection.test.mjs', 'test/unit/server.test.mjs', 'test/unit/signal-catalog/chooser-review.test.mjs', 'test/unit/signal-catalog/contract.test.mjs', 'test/unit/signal-catalog/errors.test.mjs', 'test/unit/signal-catalog/format.test.mjs', 'test/unit/signal-catalog/runtime-evidence.test.mjs', 'test/unit/signal-catalog/snapshot.test.mjs', 'test/unit/smoke.test.mjs', 'test/unit/test-plan.test.mjs', 'test/unit/test-select.test.mjs' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+упало тест-кейсов: 1
+omission exit=1
+Sun Dec 27 04:58:42 UTC 2026
+----- test-controls -----
+✔ PT-00 (58.843958ms)
+ℹ Контрпример выявлен — PT-00
+ℹ PT-00: read AB и UTF-16 контроль без apply
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 95.278042
+test-controls exit=0
+Sun Dec 27 04:58:42 UTC 2026
+----- cases -----
+✔ PT-00 (59.975333ms)
+ℹ Контрпример выявлен — PT-00
+ℹ PT-00: read AB и UTF-16 контроль без apply
+✔ PT-01 (59.735666ms)
+ℹ Контрпример выявлен — PT-01
+✔ PT-02 (47.691667ms)
+ℹ Контрпример выявлен — PT-02
+✔ PT-03 (49.262041ms)
+ℹ Контрпример выявлен — PT-03
+✔ PT-04 (44.895042ms)
+ℹ Контрпример выявлен — PT-04
+✔ PT-05 (42.432625ms)
+ℹ Контрпример выявлен — PT-05
+✔ PT-06 (43.18925ms)
+ℹ Контрпример выявлен — PT-06
+ℹ PT-06 PASS overlap-a
+ℹ PT-06 PASS overlap-b
+ℹ PT-06 PASS touching
+✔ PT-07 (43.015542ms)
+ℹ Контрпример выявлен — PT-07
+ℹ PT-07 PASS surrogate-cut
+ℹ PT-07 PASS surrogate-from
+ℹ PT-07 PASS empty-surrogate
+ℹ PT-07 PASS reversed
+ℹ PT-07 PASS whole-over
+ℹ PT-07 PASS negative
+ℹ PT-07 PASS fraction
+ℹ PT-07 PASS string-index
+ℹ PT-07 PASS max-safe-plus
+✔ PT-08 (44.574584ms)
+ℹ Контрпример выявлен — PT-08
+✔ PT-09 (49.287375ms)
+ℹ Контрпример выявлен — PT-09
+ℹ PT-09 PASS unknown-id-s99
+ℹ PT-09 PASS base-max-safe
+ℹ PT-09 PASS missing-operationId
+ℹ PT-09 PASS extra-root
+ℹ PT-09 PASS revision-in-apply
+ℹ PT-09 PASS missing-change-type
+ℹ PT-09 PASS extra-change-field
+ℹ PT-09 PASS null-change-type
+ℹ PT-09 PASS missing-patch-sectionId
+ℹ PT-09 PASS extra-patch-field
+ℹ PT-09 PASS bad-patch-kind
+ℹ PT-09 PASS missing-edit-from
+ℹ PT-09 PASS extra-edit-field
+ℹ PT-09 PASS bad-operationId
+ℹ PT-09 PASS null-insert
+ℹ PT-09 PASS empty-edits
+ℹ PT-09 PASS negative-base
+ℹ PT-09 PASS fraction-base
+ℹ PT-09 PASS string-base
+ℹ PT-09 PASS max-base-plus
+✔ PT-10 (43.034625ms)
+ℹ Контрпример выявлен — PT-10
+✔ PT-11 (44.26625ms)
+ℹ Контрпример выявлен — PT-11
+✔ PT-12 (149.055208ms)
+ℹ Контрпример выявлен — PT-12
+ℹ PT-12 PASS без наблюдателя
+ℹ PT-12 PASS с наблюдателем
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 764.681334
+cases exit=0
+Sun Dec 27 04:58:42 UTC 2026
+----- regression -----
+✔ CS-00 (28.530708ms)
+✔ CS-01 (153.87775ms)
+✔ CS-02 (45.89475ms)
+✔ CS-03 (234.153958ms)
+✔ CS-04 (45.088209ms)
+✔ CS-05 (91.059583ms)
+✔ CS-06 (45.0855ms)
+✔ CS-07 (238.585666ms)
+✔ CS-08 (137.276792ms)
+✔ CS-09 (47.036584ms)
+✔ CS-10 (43.847167ms)
+✔ CC-00 (5.432542ms)
+✔ CC-01 (90.164791ms)
+✔ CC-02 (87.483584ms)
+✔ CC-03 (27.333333ms)
+✔ CC-04 (72.521583ms)
+✔ CC-05 (51.497458ms)
+✔ CC-06 (248.354584ms)
+✔ CC-07 (134.699459ms)
+✔ CC-08 (53.953166ms)
+✔ CP-00 (99.77325ms)
+✔ CP-01 (233.897583ms)
+✔ CP-02 (201.320708ms)
+✔ CP-03 (790.370042ms)
+✔ CP-04 (48.679416ms)
+✔ CP-05 (233.740125ms)
+✔ CP-06 (47.363791ms)
+✔ CP-07 (194.773292ms)
+✔ CP-08 (115.241875ms)
+✔ CP-09 (812.004792ms)
+✔ CP-10 (461.956251ms)
+✔ PD-00 (211.502542ms)
+ℹ PD-00: Catalog и контроль Snapshot A подготовлены
+✔ PD-01 (45.07175ms)
+ℹ Контрпример выявлен — PD-01
+ℹ PD-01: подмена factorioVersion информационна; R0 устарела после нового open
+✔ PD-02 (43.246ms)
+ℹ Контрпример выявлен — PD-02
+✔ PD-03 (142.037042ms)
+ℹ Контрпример выявлен — PD-03
+ℹ Контрпример выявлен — PD-03-space-age
+✔ PD-04 (49.520542ms)
+ℹ Контрпример выявлен — PD-04
+✔ PD-05 (45.405625ms)
+ℹ Контрпример выявлен — PD-05
+✔ PD-06 (273.022334ms)
+ℹ Контрпример выявлен — PD-06
+ℹ Контрпример выявлен — PD-06-valid-A
+ℹ Контрпример выявлен — PD-06-valid-A9b
+ℹ Контрпример выявлен — PD-06-valid-A11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+ℹ Контрпример выявлен — PD-06-ws-project
+ℹ Контрпример выявлен — PD-06-ws-folder
+✔ PD-07 (44.611333ms)
+ℹ Контрпример выявлен — PD-07
+✔ PD-08 (43.511792ms)
+ℹ Контрпример выявлен — PD-08
+✔ PD-09 (42.6315ms)
+ℹ Контрпример выявлен — PD-09
+✔ PD-10 (42.007416ms)
+ℹ Контрпример выявлен — PD-10
+✔ PD-11 (41.475209ms)
+ℹ Контрпример выявлен — PD-11
+✔ PD-12 (43.494709ms)
+ℹ Контрпример выявлен — PD-12
+✔ PD-13 (98.24125ms)
+ℹ Контрпример выявлен — PD-13-A
+ℹ Контрпример выявлен — PD-13-B
+ℹ tests 45
+ℹ suites 0
+ℹ pass 45
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6441.671837
+regression exit=0
+Sun Dec 27 04:58:49 UTC 2026
+----- architecture -----
+✔ продуктовый архитектурный граф отсутствует — NOT_APPLICABLE (1.824042ms)
+✔ ARC-01.02 — Widget→Workspace, транзитивный реэкспорт, запрещённый и разрешённый import() (2.830875ms)
+✔ TC-07 — продуктовый граф без политики V2 даёт FAIL (0.706209ms)
+✔ TC-08 — снятый режим pilot даёт отказ без чтения удалённых страниц (0.263209ms)
+✔ TC-09 — overlayFiles обнаруживает запрещённую зависимость в корректном образце (1.397125ms)
+✔ ARC-01.03 — цикл импортов на изолированном образце (0.480167ms)
+✔ CA-01 (12.940626ms)
+✔ CA-02 (4.003958ms)
+✔ CA-03 (2.221291ms)
+✔ CA-04 (1.26825ms)
+✔ PA-01 (11.573833ms)
+ℹ src/project/document.js — отказ и восстановление PASS подтверждены
+ℹ src/project/document.js — отказ и восстановление PASS подтверждены
+ℹ src/catalog/local.js — отказ и восстановление PASS подтверждены
+ℹ src/project/index.js — отказ и восстановление PASS подтверждены
+ℹ src/engine/local.js — отказ и восстановление PASS подтверждены
+ℹ src/project/document.js — отказ и восстановление PASS подтверждены
+ℹ src/project/document.js — отказ и восстановление PASS подтверждены
+ℹ src/project/document.js — отказ и восстановление PASS подтверждены
+ℹ src/project/document.js — отказ и восстановление PASS подтверждены
+ℹ src/project/document.js — отказ и восстановление PASS подтверждены
+✔ WA-01 (7.740667ms)
+ℹ src/workers/protocol.js — import "../engine/index.js"; — отказ и восстановление подтверждены
+ℹ src/catalog/local.js — import "../workers/index.js"; — отказ и восстановление подтверждены
+ℹ src/engine/local.js — import "../workers/index.js"; — отказ и восстановление подтверждены
+ℹ src/workers/protocol.js — export { ok } from "../catalog/index.js"; — отказ и восстановление подтверждены
+ℹ src/workers/protocol.js — import("../engine/local.js"); — отказ и восстановление подтверждены
+ℹ src/workers/protocol.js — import "./index.js"; — отказ и восстановление подтверждены
+✔ WA-02 (12.59025ms)
+ℹ simulation-forbidden-import src/application/simulation-worker.js src/workers/local.js import "../engine/index.js";
+ℹ workers-forbidden-unknown-root src/workers/local.js src/application/simulation-worker.js import "../application/simulation-worker.js";
+ℹ simulation-forbidden-import src/application/simulation-worker.js src/workers/local.js export { side } from "../workers/local.js";
+ℹ simulation-forbidden-import src/application/simulation-worker.js src/workers/local.js import("../workers/local.js");
+ℹ simulation-forbidden-import src/application/simulation-worker.js src/catalog/local.js import "../engine/index.js";
+ℹ catalog-forbidden-unknown-root src/catalog/local.js src/application/simulation-worker.js import "../application/simulation-worker.js";
+ℹ simulation-forbidden-import src/application/simulation-worker.js src/catalog/local.js export { side } from "../catalog/local.js";
+ℹ simulation-forbidden-import src/application/simulation-worker.js src/catalog/local.js import("../catalog/local.js");
+ℹ simulation-forbidden-import src/application/simulation-worker.js src/engine/local.js import "../engine/local.js";
+ℹ engine-forbidden-unknown-root src/engine/local.js src/application/simulation-worker.js import "../application/simulation-worker.js";
+ℹ simulation-forbidden-import src/application/simulation-worker.js src/engine/local.js export { side } from "../engine/local.js";
+ℹ simulation-forbidden-import src/application/simulation-worker.js src/engine/local.js import("../engine/local.js");
+✔ WA-03 (7.073208ms)
+ℹ event-port-forbidden-import src/application/event-port.js src/workers/protocol.js
+ℹ event-port-forbidden-import src/application/event-port.js src/engine/index.js
+ℹ workers-forbidden-unknown-root src/workers/local.js src/application/event-port.js
+ℹ no-import-cycle src/workers/protocol.js src/workers/index.js
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 106.6425
+architecture exit=0
+Sun Dec 27 04:58:49 UTC 2026
+----- registry -----
+RUN-F4 child journal
+test/unit/architecture.test.mjs	продуктовый архитектурный граф отсутствует — NOT_APPLICABLE	pass
+test/unit/architecture.test.mjs	ARC-01.02 — Widget→Workspace, транзитивный реэкспорт, запрещённый и разрешённый import()	pass
+test/unit/architecture.test.mjs	TC-07 — продуктовый граф без политики V2 даёт FAIL	pass
+test/unit/architecture.test.mjs	TC-08 — снятый режим pilot даёт отказ без чтения удалённых страниц	pass
+test/unit/architecture.test.mjs	TC-09 — overlayFiles обнаруживает запрещённую зависимость в корректном образце	pass
+test/unit/architecture.test.mjs	ARC-01.03 — цикл импортов на изолированном образце	pass
+test/unit/architecture.test.mjs	CA-01	pass
+test/unit/architecture.test.mjs	CA-02	pass
+test/unit/architecture.test.mjs	CA-03	pass
+test/unit/architecture.test.mjs	CA-04	pass
+test/unit/architecture.test.mjs	PA-01	pass
+test/unit/architecture.test.mjs	WA-01	pass
+test/unit/architecture.test.mjs	WA-02	pass
+test/unit/architecture.test.mjs	WA-03	pass
+test/unit/smoke.test.mjs	smoke-модуль возвращает маркер	pass
+test/unit/smoke.test.mjs	статические страницы не требуют Node, Playwright и прикладного сервера	pass
+ℹ tests 16
+ℹ pass 16
+ℹ fail 0
+✔ RUN-F4 — полный набор без фикстур (178.726666ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 225.120583
+registry exit=0
+Sun Dec 27 04:58:49 UTC 2026
+exit 0
