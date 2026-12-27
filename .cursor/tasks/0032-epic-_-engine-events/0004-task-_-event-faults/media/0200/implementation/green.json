@@ -1,11 +1,11 @@
 {
   "id": "0032/0004/0200",
-  "revision": "bc065277f33e677dbea1c77f091090474239f772010a9e9ef192164e7c722d70",
+  "revision": "683b47bfe51d2ec72724998519005da4522521608faf898d104b00fea22ff50b",
   "checkRevisions": {
-    "cases": "bc065277f33e677dbea1c77f091090474239f772010a9e9ef192164e7c722d70",
-    "regression": "bc065277f33e677dbea1c77f091090474239f772010a9e9ef192164e7c722d70",
-    "architecture": "bc065277f33e677dbea1c77f091090474239f772010a9e9ef192164e7c722d70",
-    "registry": "bc065277f33e677dbea1c77f091090474239f772010a9e9ef192164e7c722d70"
+    "cases": "683b47bfe51d2ec72724998519005da4522521608faf898d104b00fea22ff50b",
+    "regression": "683b47bfe51d2ec72724998519005da4522521608faf898d104b00fea22ff50b",
+    "architecture": "683b47bfe51d2ec72724998519005da4522521608faf898d104b00fea22ff50b",
+    "registry": "683b47bfe51d2ec72724998519005da4522521608faf898d104b00fea22ff50b"
   },
   "results": [
     {
@@ -16,8 +16,8 @@
       "skipped": 0,
       "cancelled": 0,
       "exit": 0,
-      "log": "ef13-cases.log",
-      "sha256": "539813bb147efcb7ba87233b47d2b30689bb0f3511b1e5707f424080a2082031"
+      "log": "effinal2-cases.log",
+      "sha256": "1dfb9c9f414527598ef5e2bc94465bcbb48fe4379b77c0ff1f570edd95b0d856"
     },
     {
       "id": "regression",
@@ -27,8 +27,8 @@
       "skipped": 0,
       "cancelled": 0,
       "exit": 0,
-      "log": "ef13-regression.log",
-      "sha256": "48c50fb76006cec0bb6a3c0783bcc7d74e397e5a7040154b41af2ee25bc42610"
+      "log": "effinal2-regression.log",
+      "sha256": "6716d064c9938583411f5ce9d6bef6bc888d8c3c8dd32d63840e0c5d76cfe3fd"
     },
     {
       "id": "architecture",
@@ -38,8 +38,8 @@
       "skipped": 0,
       "cancelled": 0,
       "exit": 0,
-      "log": "ef13-architecture.log",
-      "sha256": "17678aa305c10246f24a473a9968f91c92062d7e726bb409c5fe4e030c4a06e7"
+      "log": "effinal2-architecture.log",
+      "sha256": "52fea53ff68d961e9010c55a087f28493678d54103f2abaf8de1b59b637f7dac"
     },
     {
       "id": "registry",
@@ -49,8 +49,8 @@
       "skipped": 0,
       "cancelled": 0,
       "exit": 0,
-      "log": "ef13-registry.log",
-      "sha256": "e45d328cdc5d026fdecfd6f7b0fb665e748020aba2a6ea155552898e863b730c"
+      "log": "effinal2-registry.log",
+      "sha256": "1951903d1be20c31c6e15ae0849b06556334a72f5fa346a56c034477654b8ad3"
     }
   ]
 }
