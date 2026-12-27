@@ -1,0 +1,18 @@
+{
+  "id": "0034/0004/0100",
+  "stage": "implementation",
+  "revision": "61ed8d66b36953d979c195e1a4d78b150c5c7062a38db3ef630c8c5881ea1769",
+  "greenSha256": "86fedae96447819737dc67a10c4811be4afc9cfe17d76f243d9cc3e7b3226f3f",
+  "executor": "/root/execute_project_tests",
+  "reviewer": "/root/review_project_tests",
+  "model": "Codex Astra",
+  "head": "5a9c276d8c33781180022e37221f27273108ef99",
+  "briefSha256": "e44a89644fb017135fdc9eb03bf39c95223fd589ecc3561fd7546d48dc55fa59",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Контроль PW-00 повторно принят на версии 05. Изменение касается только PW-01, входы и ожидания самого PW-00 совпадают с раундом 04. Хеш green.json совпал с context и brief, хеш фактического журнала совпал с green.json. Только PW-00, exit 0, 1/1, без пропусков и отмен. В обоих режимах production (atomic и cooperative) созданы и завершены по 10 Worker. В журналах подтверждены AB/AB/EF, разные адресаты, семь операций до AB D7, затем AC D8, ноль Ack до завершения применения и один после. Испорченные наблюдения отклонены по ожидаемым причинам, включая owner.length и client.2.kind. После 04 открытых замечаний по 0100 не было.",
+  "log": "../pw8-test-controls.log",
+  "logSha256": "2275eceeecd378585013171c32d41bc87cc5de0634e4dc8fe1ad66b0030113e7",
+  "defects": []
+}

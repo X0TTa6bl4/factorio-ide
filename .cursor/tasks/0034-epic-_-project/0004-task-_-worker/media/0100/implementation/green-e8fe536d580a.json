@@ -1,0 +1,17 @@
+{
+  "id": "0034/0004/0100",
+  "revision": "e8fe536d580ae85bf0af1ab6e76e1e6d07c2405cc8e4c41dc5d1a9196af91275",
+  "results": [
+    {
+      "id": "test-controls",
+      "exit": 0,
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "log": "pw6-test-controls.log",
+      "sha256": "947c6f4e31ad35b164a79bf5e47bba16e50849a9cfe498d5b13102b8096f1f3c"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "id": "0034/0004/0100",
+  "stage": "implementation",
+  "revision": "991c3fb57b0e3bbefcc9051302de925941af337bef62587688bd866ca6d84194",
+  "greenSha256": "515b851061fe01ab041f8a0aee7ede98e07c9b58091eac8f77fccb18194ea937",
+  "executor": "/root/execute_project_tests",
+  "reviewer": "/root/review_project_tests",
+  "model": "Codex Astra",
+  "head": "5a9c276d8c33781180022e37221f27273108ef99",
+  "briefSha256": "e44a89644fb017135fdc9eb03bf39c95223fd589ecc3561fd7546d48dc55fa59",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [
+    "T-PW00-PORTS",
+    "T-PW00-ACK",
+    "T-0031-FIXTURE-SCOPE"
+  ],
+  "summary": "Повторное ревью контроля PW-00. Хеши green.json и pw7-test-controls.log совпали с предъявленной версией. 1/1, exit 0, без пропусков и отмен. В обоих режимах production (atomic и cooperative) созданы и завершены по 10 Worker. Зафиксированы фактические режимы, один владелец, смена кандидата AB/AB/EF, разные epoch и operationId двух получателей, семь правок до AB D7 и m до AC D8. Проверены ноль и один Ack у владельца, контрпримеры по конкретным причинам и очистка стенда. Все три замечания 03 устранены. Решение относится только к контролю 0100.",
+  "log": "../pw7-test-controls.log",
+  "logSha256": "a4dbc0855e03e2a4dd9d60010ce6950dfe8d377b80a13153f0fc759a16ab4abe",
+  "previous": {
+    "T-PW00-PORTS": "pw00-page.mjs:88–139,253–328 и pw00-negative.mjs:81–89. Получатели сверяют operationId с отправителем. Потеря и подмена ID, адресата, D и текста проверяются по точной причине. Для семи клиентских шагов вызван assertExchange с журналами обоих концов.",
+    "T-PW00-ACK": "pw00-page.mjs:205–250 и pw-delivery.mjs:97–113. Удерживается клиентское применение подлинного Reply. После read и обмена по тому же порту у владельца ноль Ack, после снятия в finally ровно один того же Header. Удаление и перестановка Ack отвергнуты по owner.length и client.2.kind.",
+    "T-0031-FIXTURE-SCOPE": "Файл test/fixtures/workers/observe.mjs совпал с HEAD, SHA-256 4d4ef15773531c2ee8a2623b731138883222fc0b6d0adfd7dd5ec21ffa0be6b7. Наблюдение добавлено в test/fixtures/project/."
+  },
+  "defects": []
+}

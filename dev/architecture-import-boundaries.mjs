@@ -110,6 +110,10 @@ const V2_LIBRARY_PREFIXES = {
 };
 
 const applicationEntries = new Map([
+  ["src/application/project-worker.js", {
+    name: "project-worker",
+    imports: new Set(["src/project/index.js", "src/workers/index.js", "src/catalog/index.js"]),
+  }],
   ["src/application/simulation-worker.js", {
     name: "simulation",
     imports: new Set(["src/workers/index.js", "src/catalog/index.js", "src/engine/index.js"]),

@@ -1,0 +1,29 @@
+{
+  "id": "0034/0004",
+  "stage": "tests",
+  "revision": "a0bd26da2933a85ff78c9654d8fd84237ff7659586e1127b807f5fb8cd4bc223",
+  "executor": "/root/execute_project_tests",
+  "reviewer": "/root/review_project_tests",
+  "model": "Codex Astra",
+  "head": "5a9c276d8c33781180022e37221f27273108ef99",
+  "briefSha256": "e44a89644fb017135fdc9eb03bf39c95223fd589ecc3561fd7546d48dc55fa59",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [
+    "T-PW01-EMPTY"
+  ],
+  "summary": "Раунд 05. PASS всего TESTS 0034/0004 и контроля 0100 на текущих версиях. Закрыто единственное замечание 04. Для обоих create PW-01 проверяет и D0, и отсутствие первого символа в каждом из двух документов. Сверены помощники, пути после RED, журналы pw8, актуальные brief и context. Результаты ревью остальных сценариев 04 сохраняются. Отсутствие продуктового входа до 0200 подтверждено. Исполнение PW-01–13 после bootstrap предстоит проверить при реализации.",
+  "previous": {
+    "T-PW01-EMPTY": "test/fixtures/project/pw-scenarios.mjs:21–37, pw-tree-browser.mjs:17–29 и pw-product-expectations.mjs:77–88. Для каждого созданного Main остаются чтения [0,0) с точной сверкой r0, D0 и пустого текста. На той же R для configuration и events дополнительно ожидается полный Fault invalid-input при [0,1) и [0,2). По src/project/document.js:81–91,625–681 строка «X» дала бы успешное первое чтение. У начальной пары UTF-16 первое может быть отклонено на границе, но второе успешно. В обоих случаях exact отклонит ошибочное состояние. Полоса audit продолжает seq на том же клиентском порту. Вариант open space-age не затронут. Проверка пути после RED статическая."
+  },
+  "scope": "Сопоставлены версии 04 и 05. При расчёте в памяти без нового импорта fault и блока строк 27–35 в pw-scenarios.mjs получены прежние testsRevision 40f22e4aeb407fec9ea224b7afc86020a23414d56b6bf99b3b138792bfaf2abb и revision 0100 991c3fb57b0e3bbefcc9051302de925941af337bef62587688bd866ca6d84194. Остальные входы проверок совпадают с 04.json. Сохранены отдельные варианты, контроль доставки и Ack, повтор и обе подмены PW-06, прямые зеркала, восстановление, обмен PT-12, потеря владельца, граф и реестр.",
+  "evidence": {
+    "directory": "../../../0100/implementation/",
+    "pw8-test-controls.log": "PW-00 1/1 в production atomic и cooperative. См. ../../../0100/implementation/reviews/05.json.",
+    "pw8-cases.log": "Все 14 имён, PW-00 прошёл. Для PW-01–13 те же 26 вариантов в каждом режиме, 52 ожидаемых RED на bootstrap src/application/project-worker.js с HTTP 404 и worker-lost. Отмен и пропусков нет. Новые чтения PW-01 в этом запуске не достигнуты.",
+    "pw8-regression.log": "108/108, те же 108 ID, в том числе PD-08, PD-09, WP-03, WP-06 и WP-08.",
+    "pw8-architecture.log": "15/15, тот же состав, включая PA-02 на текущей политике без допуска.",
+    "pw8-registry.log": "RUN-F4 1/1, дочерний журнал 17/17 с прежними путями и именами. Отдельный контроль исключения пути из списка сохранён в run2-registry-omission.log."
+  },
+  "defects": []
+}

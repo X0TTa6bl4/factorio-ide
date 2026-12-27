@@ -433,6 +433,146 @@ test("PA-01", (t) => {
   assert.deepEqual(product.files, walkProductSources(repoRoot));
 });
 
+const PROJECT_WORKER_ENTRY = "src/application/project-worker.js";
+const PROJECT_WORKER_ALLOWED = [
+  'import "../project/index.js";',
+  'import "../workers/index.js";',
+  'import "../catalog/index.js";',
+].join("\n");
+
+function writeProjectWorkerSandbox(root) {
+  writeTripleModuleSandbox(root);
+  mkdirSync(path.join(root, "src/workers"), { recursive: true });
+  writeFileSync(path.join(root, "src/workers/index.js"), 'import "./protocol.js";\nexport const bindWorker = () => {};\n');
+  writeFileSync(path.join(root, "src/workers/protocol.js"), "export const version = 1;\n");
+  mkdirSync(path.join(root, "src/application"), { recursive: true });
+  writeFileSync(path.join(root, PROJECT_WORKER_ENTRY), PROJECT_WORKER_ALLOWED + "\n");
+}
+
+function projectWorkerPolicyActive() {
+  const probeRoot = mkdtempSync(path.join(tmpdir(), "f-logic-pw-policy-probe-"));
+  try {
+    writeProjectWorkerSandbox(probeRoot);
+    return analyzeImportGraph({ root: probeRoot }).ok === true;
+  } finally {
+    rmSync(probeRoot, { recursive: true, force: true });
+  }
+}
+
+function writeCrossProbeSandbox(root) {
+  writeTripleModuleSandbox(root);
+  mkdirSync(path.join(root, "src/workers"), { recursive: true });
+  writeFileSync(path.join(root, "src/workers/index.js"), 'import "./local.js";\nexport const bindWorker = () => {};\n');
+  writeFileSync(path.join(root, "src/workers/local.js"), 'export const side = "workers";\n');
+  mkdirSync(path.join(root, "src/application"), { recursive: true });
+  writeFileSync(
+    path.join(root, "src/application/simulation-worker.js"),
+    'import "../workers/index.js";\nimport "../catalog/index.js";\nimport "../engine/index.js";\n',
+  );
+}
+
+function assertPolicyMissingForProjectWorker(report, label) {
+  assert.equal(report.ok, false, label);
+  assert.equal(report.status, "FAIL", label);
+  assert.match(
+    report.reason ?? "",
+    /политика V2 не определена.*project-worker\.js/,
+    label + ": " + (report.reason ?? JSON.stringify(report.violations)),
+  );
+}
+
+test("PA-02", (t) => {
+  const policyActive = projectWorkerPolicyActive();
+
+  const product = analyzeImportGraph({ root: repoRoot });
+  assert.equal(product.status, "PASS");
+  assert.equal(product.ok, true, product.reason ?? JSON.stringify(product.violations));
+  assert.deepEqual(product.files, walkProductSources(repoRoot));
+  const projectWorkerInRepo = product.files.includes(PROJECT_WORKER_ENTRY);
+  if (!policyActive && projectWorkerInRepo) {
+    assert.fail("project-worker.js в src без допуска applicationEntries");
+  }
+  if (policyActive) {
+    assert.ok(projectWorkerInRepo, "с допуском project-worker.js входит в продуктовый граф");
+  }
+
+  const isolated = mkdtempSync(path.join(tmpdir(), "f-logic-project-worker-"));
+  t.after(() => rmSync(isolated, { recursive: true, force: true }));
+  writeProjectWorkerSandbox(isolated);
+
+  const crossRoot = mkdtempSync(path.join(tmpdir(), "f-logic-project-worker-cross-"));
+  t.after(() => rmSync(crossRoot, { recursive: true, force: true }));
+  writeCrossProbeSandbox(crossRoot);
+
+  function forbidden(root, from, source, to, rule) {
+    const report = analyzeImportGraph({ root, overlayFiles: { [from]: source } });
+    assert.equal(report.ok, false);
+    assert.equal(report.status, "FAIL");
+    const hit = report.violations.find((item) =>
+      item.edge?.from === from && item.edge?.to === to && rule.test(item.rule));
+    assert.ok(hit, from + " → " + to + " " + JSON.stringify(report.violations));
+  }
+
+  assert.equal(analyzeImportGraph({ root: crossRoot }).ok, true);
+  forbidden(crossRoot, "src/workers/local.js", 'import "../project/index.js";',
+    "src/project/index.js", /^workers-forbidden-cross-project$/);
+  forbidden(crossRoot, "src/project/document.js", 'import "../workers/index.js";',
+    "src/workers/index.js", /^project-forbidden-cross-workers$/);
+  forbidden(crossRoot, "src/workers/local.js", 'import "../application/project-worker.js";',
+    PROJECT_WORKER_ENTRY, /^workers-forbidden-unknown-root$/);
+
+  const entryProbes = [
+    ['import "../project/document.js";\n', "src/project/document.js"],
+    ['import "../workers/protocol.js";\n', "src/workers/protocol.js"],
+    ['import "../catalog/local.js";\n', "src/catalog/local.js"],
+    ['import "../engine/index.js";\n', "src/engine/index.js"],
+    ['export { documentModule } from "../project/document.js";\n', "src/project/document.js"],
+    ['import("../project/document.js");\n', "src/project/document.js"],
+    ['import "../application/project-worker.js";\n', PROJECT_WORKER_ENTRY],
+  ];
+
+  if (!policyActive) {
+    const missing = analyzeImportGraph({ root: isolated });
+    assertPolicyMissingForProjectWorker(missing, "изолированное допустимое дерево");
+
+    const entryBody = readFileSync(path.join(isolated, PROJECT_WORKER_ENTRY), "utf8");
+    for (const [extra, to] of entryProbes) {
+      const report = analyzeImportGraph({
+        root: isolated,
+        overlayFiles: { [PROJECT_WORKER_ENTRY]: entryBody + extra },
+      });
+      assertPolicyMissingForProjectWorker(report, "проба entry → " + to);
+    }
+
+    const foreign = "src/application/other-application.js";
+    writeFileSync(path.join(isolated, foreign), PROJECT_WORKER_ALLOWED + "\n");
+    const other = analyzeImportGraph({ root: isolated });
+    assert.equal(other.ok, false);
+    assert.match(other.reason ?? "", /политика V2 не определена.*other-application\.js/);
+    rmSync(path.join(isolated, foreign));
+    return;
+  }
+
+  const allowed = analyzeImportGraph({ root: isolated });
+  assert.equal(allowed.ok, true, allowed.reason ?? JSON.stringify(allowed.violations));
+  assert.equal(allowed.status, "PASS");
+
+  const entryBody = readFileSync(path.join(isolated, PROJECT_WORKER_ENTRY), "utf8");
+  for (const [extra, to] of entryProbes) {
+    forbidden(isolated, PROJECT_WORKER_ENTRY, entryBody + extra, to,
+      /^project(?:-worker)?-forbidden-import$/);
+  }
+
+  writeFileSync(path.join(isolated, "src/application/other-application.js"), PROJECT_WORKER_ALLOWED + "\n");
+  const otherApp = analyzeImportGraph({ root: isolated });
+  assert.equal(otherApp.ok, false);
+  assert.match(
+    otherApp.reason ?? "",
+    /политика V2 не определена.*other-application\.js/,
+    "чужая точка входа не наследует допуск project-worker",
+  );
+});
+
 test("WA-01", (t) => {
   const root = mkdtempSync(path.join(tmpdir(), "f-logic-workers-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));

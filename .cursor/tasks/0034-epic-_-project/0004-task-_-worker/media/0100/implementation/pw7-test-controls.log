@@ -1,0 +1,60 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.00kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for mcr.microsoft.com/playwright:v1.56.1-noble@sha256:f1e7e01021efd65dd1a2c56064be399f3e4de00fd021ac561325f2bfbb2b837a
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 63B done
+#3 DONE 0.0s
+
+#4 [1/7] FROM mcr.microsoft.com/playwright:v1.56.1-noble@sha256:f1e7e01021efd65dd1a2c56064be399f3e4de00fd021ac561325f2bfbb2b837a
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 27.67kB done
+#5 DONE 0.0s
+
+#6 [4/7] RUN npm ci --ignore-scripts --engine-strict     && npm cache clean --force     && chmod -R a+rX /opt/f-logic-dev
+#6 CACHED
+
+#7 [6/7] RUN chmod 755 /opt/f-logic-dev/entrypoint.sh     && mkdir -p /workspace     && chmod 755 /workspace
+#7 CACHED
+
+#8 [3/7] COPY package.json package-lock.json ./
+#8 CACHED
+
+#9 [5/7] COPY entrypoint.sh /opt/f-logic-dev/entrypoint.sh
+#9 CACHED
+
+#10 [2/7] WORKDIR /opt/f-logic-dev
+#10 CACHED
+
+#11 [7/7] WORKDIR /workspace
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers done
+#12 writing image sha256:ea6ec29e1d36bc172ab5a8a8943a27bad3ccd93a1ea6e1cf1d5ae24eab34bd0c done
+#12 naming to docker.io/library/f-logic-dev:1.56.1 done
+#12 DONE 0.0s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/yubdk73cl919vdu8q1x6agmey
+f-logic: лимит запуска 300 с, затем до 10 с на остановку
+✔ PW-00 (1922.84075ms)
+ℹ PW-00: сигнатуры workers, Catalog.open, createProject и методов Project сверены
+ℹ PT-01: независимое ожидание AB после семи правок
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ PW-00 atomic atomic production PASS, Worker созданы и завершены 10, crossOriginIsolated=true, {"mode":"atomic","signaturesVerified":true,"background":{"pt01":{"finalText":"AB","finalDocumentRevision":7,"projectRevision":7,"texts":[{"text":"A","documentRevision":1,"projectRevision":1},{"text":"AB","documentRevision":2,"projectRevision":2},{"text":"AC","documentRevision":3,"projectRevision":3},{"text":"AB","documentRevision":4,"projectRevision":4},{"text":"AC","documentRevision":5,"projectRevision":5},{"text":"AD","documentRevision":6,"projectRevision":6},{"text":"AB","documentRevision":7,"projectRevision":7}]},"m":{"previous":7,"projectRevision":8,"documentRevision":8,"text":"AC","operationId":"b3c7a360-f92d-4b00-beb8-85534a1e4e4b"}},"wl01":{"maxProjects":1,"workerCount":4},"wl04":["AB","AB","EF"],"directPorts":{"editor":{"text":"AB","revision":7,"epoch":"e8dcbc16-7721-4d39-b9c4-28f9c5fc3165"},"analysis":{"text":"AB","revision":7,"epoch":"d1d97df2-b0c0-446a-98aa-94b6218d5792"},"editorObserved":{"actor":"Project","recipient":"Editor","epoch":"e8dcbc16-7721-4d39-b9c4-28f9c5fc3165","text":"AB","documentRevision":7,"operationId":"96aa2cf5-0d99-48cd-965b-9a94490f1d84"},"analysisObserved":{"actor":"Project","recipient":"Analysis","epoch":"d1d97df2-b0c0-446a-98aa-94b6218d5792","text":"AB","documentRevision":7,"operationId":"6ad600ef-1222-44cf-a713-5f564abbfd5d"},"editorSlotEpoch":"e8dcbc16-7721-4d39-b9c4-28f9c5fc3165","analysisSlotEpoch":"d1d97df2-b0c0-446a-98aa-94b6218d5792"},"wp03":{"acksBeforeApplyComplete":0,"acksAfterApplyComplete":1,"readText":"AB","applyRequestId":"ecd9fc3a-198a-4053-88bb-5ed9103660b6","lostAck":"owner.length","earlyAck":"client.2.kind"},"clientPt01":{"steps":[{"requestId":"f1e5a02d-846d-4529-be09-d5418d546602","operationId":"da6854c7-9476-46e2-8deb-05cbea8f30bd","seq":1,"text":"A","documentRevision":1,"projectRevision":1},{"requestId":"805dd8b6-aa17-4e0e-ae69-90441ac25b3f","operationId":"724a5cc0-aaac-4ba7-a656-38dc5b8b6120","seq":2,"text":"AB","documentRevision":2,"projectRevision":2},{"requestId":"a17e1753-50e8-4d42-ac43-3e4a1e27e04f","operationId":"5c9376e1-dbe3-44e2-b7af-6f1116f5b755","seq":3,"text":"AC","documentRevision":3,"projectRevision":3},{"requestId":"d3f68518-4465-4d81-a77d-1885e5afadaf","operationId":"63f3093f-5a4b-46ae-984d-033963210401","seq":4,"text":"AB","documentRevision":4,"projectRevision":4},{"requestId":"65466cf5-4ca0-400a-a1d4-c35ab579e1ca","operationId":"aefb7142-b487-4d3a-87f9-0e66587370fc","seq":5,"text":"AC","documentRevision":5,"projectRevision":5},{"requestId":"c7e2b0a7-f6bf-44d7-ae70-69470792cb21","operationId":"bee44ada-81cb-4b07-80fa-965f39f141d3","seq":6,"text":"AD","documentRevision":6,"projectRevision":6},{"requestId":"3d9d7715-d01d-44c6-b8c8-1620d7288a1b","operationId":"d49ce947-64e0-4971-9f06-3803b928beb4","seq":7,"text":"AB","documentRevision":7,"projectRevision":7}],"m":{"scope":{"projectId":"157aa0ee-0774-45a1-90ba-9dae24e5d4a2","sessionId":"1a3abe8b-4a8a-44f9-a424-f32578946e1c"},"actor":"Application","recipient":"Project","text":"AC","documentRevision":8,"projectRevision":8,"previous":7}},"negatives":{"wrongRecipient":{"rejected":true,"reason":"получатель Editor"},"lostD":{"rejected":true,"reason":"D отсутствует"},"abInsteadAc":{"rejected":true,"reason":"текст AB ожидался AC"},"observed":{"scope":{"projectId":"157aa0ee-0774-45a1-90ba-9dae24e5d4a2","sessionId":"1a3abe8b-4a8a-44f9-a424-f32578946e1c"},"actor":"Application","recipient":"Project","text":"AC","documentRevision":8,"projectRevision":8,"previous":7}},"mirrorNegatives":{"editor":{"wrongRecipient":{"rejected":true,"reason":"получатель"},"lostD":{"rejected":true,"reason":"D отсутствует"},"lostOperationId":{"rejected":true,"reason":"operationId отсутствует"},"swapOperationId":{"rejected":true,"reason":"operationId"},"observed":{"actor":"Project","recipient":"Editor","epoch":"e8dcbc16-7721-4d39-b9c4-28f9c5fc3165","text":"AB","documentRevision":7,"operationId":"96aa2cf5-0d99-48cd-965b-9a94490f1d84"}},"analysis":{"wrongRecipient":{"rejected":true,"reason":"получатель"},"lostD":{"rejected":true,"reason":"D отсутствует"},"lostOperationId":{"rejected":true,"reason":"operationId отсутствует"},"swapOperationId":{"rejected":true,"reason":"operationId"},"observed":{"actor":"Project","recipient":"Analysis","epoch":"d1d97df2-b0c0-446a-98aa-94b6218d5792","text":"AB","documentRevision":7,"operationId":"6ad600ef-1222-44cf-a713-5f564abbfd5d"}}}}
+ℹ PW-00 cooperative cooperative production PASS, Worker созданы и завершены 10, crossOriginIsolated=false, {"mode":"cooperative","signaturesVerified":true,"background":{"pt01":{"finalText":"AB","finalDocumentRevision":7,"projectRevision":7,"texts":[{"text":"A","documentRevision":1,"projectRevision":1},{"text":"AB","documentRevision":2,"projectRevision":2},{"text":"AC","documentRevision":3,"projectRevision":3},{"text":"AB","documentRevision":4,"projectRevision":4},{"text":"AC","documentRevision":5,"projectRevision":5},{"text":"AD","documentRevision":6,"projectRevision":6},{"text":"AB","documentRevision":7,"projectRevision":7}]},"m":{"previous":7,"projectRevision":8,"documentRevision":8,"text":"AC","operationId":"eb3512b5-6346-4d83-8507-8a35e5a78afc"}},"wl01":{"maxProjects":1,"workerCount":4},"wl04":["AB","AB","EF"],"directPorts":{"editor":{"text":"AB","revision":7,"epoch":"33985f76-26aa-46fc-b04e-2e196d8fee6c"},"analysis":{"text":"AB","revision":7,"epoch":"faceec60-ad17-45af-abcc-71a2c06b444c"},"editorObserved":{"actor":"Project","recipient":"Editor","epoch":"33985f76-26aa-46fc-b04e-2e196d8fee6c","text":"AB","documentRevision":7,"operationId":"2414d6c3-4506-4003-958f-cae5e0c4f989"},"analysisObserved":{"actor":"Project","recipient":"Analysis","epoch":"faceec60-ad17-45af-abcc-71a2c06b444c","text":"AB","documentRevision":7,"operationId":"f557d950-1681-4d16-aeb4-544c78993300"},"editorSlotEpoch":"33985f76-26aa-46fc-b04e-2e196d8fee6c","analysisSlotEpoch":"faceec60-ad17-45af-abcc-71a2c06b444c"},"wp03":{"acksBeforeApplyComplete":0,"acksAfterApplyComplete":1,"readText":"AB","applyRequestId":"09b218cb-3de1-40aa-a4be-b40f88d2ae86","lostAck":"owner.length","earlyAck":"client.2.kind"},"clientPt01":{"steps":[{"requestId":"8732b4fd-f5e7-4bb0-b3cf-ed5718bd6af9","operationId":"9cb1b473-c31c-4814-a21b-41f0f2bed3a3","seq":1,"text":"A","documentRevision":1,"projectRevision":1},{"requestId":"a1e8788f-6c0d-4baf-ba67-ed74257cf525","operationId":"3fb50a5f-ec13-4898-81b1-739f75fb29e2","seq":2,"text":"AB","documentRevision":2,"projectRevision":2},{"requestId":"fd89daf6-7f5f-4a12-ad5c-e9fd8342f874","operationId":"e88752c1-bcdb-4273-8b4a-d34a623acd9e","seq":3,"text":"AC","documentRevision":3,"projectRevision":3},{"requestId":"e03ba0e3-a52a-4469-a7d7-a94e5f8828ff","operationId":"f0b5fda1-be45-4c80-a6b9-c405aa62fafb","seq":4,"text":"AB","documentRevision":4,"projectRevision":4},{"requestId":"7498d75d-a1c4-4e61-b125-e6c273f81634","operationId":"447d0047-a773-46bd-9fe6-7d59cf8e9112","seq":5,"text":"AC","documentRevision":5,"projectRevision":5},{"requestId":"72497075-bb01-4b15-a3a7-df2fcaffda11","operationId":"e7783d45-6b02-4e91-a2e5-1989ce92138e","seq":6,"text":"AD","documentRevision":6,"projectRevision":6},{"requestId":"96ae4a9c-e637-411d-9d96-427be726f936","operationId":"81d78f6d-61db-434d-a81e-2d23f8bd5870","seq":7,"text":"AB","documentRevision":7,"projectRevision":7}],"m":{"scope":{"projectId":"ab865189-024e-49c7-85b5-606436495b0e","sessionId":"cd6c4d08-5361-4aa1-afe7-5bddb9190393"},"actor":"Application","recipient":"Project","text":"AC","documentRevision":8,"projectRevision":8,"previous":7}},"negatives":{"wrongRecipient":{"rejected":true,"reason":"получатель Editor"},"lostD":{"rejected":true,"reason":"D отсутствует"},"abInsteadAc":{"rejected":true,"reason":"текст AB ожидался AC"},"observed":{"scope":{"projectId":"ab865189-024e-49c7-85b5-606436495b0e","sessionId":"cd6c4d08-5361-4aa1-afe7-5bddb9190393"},"actor":"Application","recipient":"Project","text":"AC","documentRevision":8,"projectRevision":8,"previous":7}},"mirrorNegatives":{"editor":{"wrongRecipient":{"rejected":true,"reason":"получатель"},"lostD":{"rejected":true,"reason":"D отсутствует"},"lostOperationId":{"rejected":true,"reason":"operationId отсутствует"},"swapOperationId":{"rejected":true,"reason":"operationId"},"observed":{"actor":"Project","recipient":"Editor","epoch":"33985f76-26aa-46fc-b04e-2e196d8fee6c","text":"AB","documentRevision":7,"operationId":"2414d6c3-4506-4003-958f-cae5e0c4f989"}},"analysis":{"wrongRecipient":{"rejected":true,"reason":"получатель"},"lostD":{"rejected":true,"reason":"D отсутствует"},"lostOperationId":{"rejected":true,"reason":"operationId отсутствует"},"swapOperationId":{"rejected":true,"reason":"operationId"},"observed":{"actor":"Project","recipient":"Analysis","epoch":"faceec60-ad17-45af-abcc-71a2c06b444c","text":"AB","documentRevision":7,"operationId":"f557d950-1681-4d16-aeb4-544c78993300"}}}}
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1994.323792

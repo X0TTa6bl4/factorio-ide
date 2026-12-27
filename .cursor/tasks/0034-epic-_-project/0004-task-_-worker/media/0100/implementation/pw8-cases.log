@@ -1,0 +1,317 @@
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✔ PW-00 (1435.313375ms)
+ℹ PW-00: сигнатуры workers, Catalog.open, createProject и методов Project сверены
+ℹ PT-01: независимое ожидание AB после семи правок
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ PW-00 atomic atomic production PASS, Worker созданы и завершены 10, crossOriginIsolated=true, {"mode":"atomic","signaturesVerified":true,"background":{"pt01":{"finalText":"AB","finalDocumentRevision":7,"projectRevision":7,"texts":[{"text":"A","documentRevision":1,"projectRevision":1},{"text":"AB","documentRevision":2,"projectRevision":2},{"text":"AC","documentRevision":3,"projectRevision":3},{"text":"AB","documentRevision":4,"projectRevision":4},{"text":"AC","documentRevision":5,"projectRevision":5},{"text":"AD","documentRevision":6,"projectRevision":6},{"text":"AB","documentRevision":7,"projectRevision":7}]},"m":{"previous":7,"projectRevision":8,"documentRevision":8,"text":"AC","operationId":"7745b518-22a6-4125-9608-f2a2d3314351"}},"wl01":{"maxProjects":1,"workerCount":4},"wl04":["AB","AB","EF"],"directPorts":{"editor":{"text":"AB","revision":7,"epoch":"9b239622-d44e-4f5c-96ef-d66f0735ca9b"},"analysis":{"text":"AB","revision":7,"epoch":"3df49011-1918-4d6d-8eb6-07e3144e6e99"},"editorObserved":{"actor":"Project","recipient":"Editor","epoch":"9b239622-d44e-4f5c-96ef-d66f0735ca9b","text":"AB","documentRevision":7,"operationId":"a6c1a278-18ba-4fb7-a60a-f35699b15e27"},"analysisObserved":{"actor":"Project","recipient":"Analysis","epoch":"3df49011-1918-4d6d-8eb6-07e3144e6e99","text":"AB","documentRevision":7,"operationId":"e10ba970-2f6b-4034-846f-d9c64e916938"},"editorSlotEpoch":"9b239622-d44e-4f5c-96ef-d66f0735ca9b","analysisSlotEpoch":"3df49011-1918-4d6d-8eb6-07e3144e6e99"},"wp03":{"acksBeforeApplyComplete":0,"acksAfterApplyComplete":1,"readText":"AB","applyRequestId":"47b5347c-7e35-4286-a173-c19689572807","lostAck":"owner.length","earlyAck":"client.2.kind"},"clientPt01":{"steps":[{"requestId":"d63dff8e-eee1-435b-a271-6450075e828b","operationId":"916aed44-ba73-4ccf-a96b-4da23ec2de4a","seq":1,"text":"A","documentRevision":1,"projectRevision":1},{"requestId":"e7fcff73-85df-4fff-971d-df472284076a","operationId":"87deb0e8-a791-4c57-a803-e69d3f95c094","seq":2,"text":"AB","documentRevision":2,"projectRevision":2},{"requestId":"c126dbcb-be03-46fd-91f4-d8a62a2de4a6","operationId":"ce11fcef-f920-48a3-88d9-19f4009030f0","seq":3,"text":"AC","documentRevision":3,"projectRevision":3},{"requestId":"4929597e-a69b-4f40-bb0f-d546d2aab3e2","operationId":"fb41d380-620b-4aaf-ad93-d17b57c613f0","seq":4,"text":"AB","documentRevision":4,"projectRevision":4},{"requestId":"7be1f729-0910-418f-8c85-3f9057ed79be","operationId":"5ceec3b9-391e-4524-8fe9-e924256ddd18","seq":5,"text":"AC","documentRevision":5,"projectRevision":5},{"requestId":"63da3061-e2da-4562-b6c8-4f4658b3ac88","operationId":"cf25e3f6-456a-4b04-b672-a115631ef0a5","seq":6,"text":"AD","documentRevision":6,"projectRevision":6},{"requestId":"a420c385-37b2-49f5-9071-53e8ea1063ee","operationId":"c7dbe8c8-748a-4750-9a17-db48df5376bc","seq":7,"text":"AB","documentRevision":7,"projectRevision":7}],"m":{"scope":{"projectId":"8c2417a5-8982-48d8-bfb2-3f36047f0671","sessionId":"05dd8659-9550-4c66-b3ae-2de982c14a17"},"actor":"Application","recipient":"Project","text":"AC","documentRevision":8,"projectRevision":8,"previous":7}},"negatives":{"wrongRecipient":{"rejected":true,"reason":"получатель Editor"},"lostD":{"rejected":true,"reason":"D отсутствует"},"abInsteadAc":{"rejected":true,"reason":"текст AB ожидался AC"},"observed":{"scope":{"projectId":"8c2417a5-8982-48d8-bfb2-3f36047f0671","sessionId":"05dd8659-9550-4c66-b3ae-2de982c14a17"},"actor":"Application","recipient":"Project","text":"AC","documentRevision":8,"projectRevision":8,"previous":7}},"mirrorNegatives":{"editor":{"wrongRecipient":{"rejected":true,"reason":"получатель"},"lostD":{"rejected":true,"reason":"D отсутствует"},"lostOperationId":{"rejected":true,"reason":"operationId отсутствует"},"swapOperationId":{"rejected":true,"reason":"operationId"},"observed":{"actor":"Project","recipient":"Editor","epoch":"9b239622-d44e-4f5c-96ef-d66f0735ca9b","text":"AB","documentRevision":7,"operationId":"a6c1a278-18ba-4fb7-a60a-f35699b15e27"}},"analysis":{"wrongRecipient":{"rejected":true,"reason":"получатель"},"lostD":{"rejected":true,"reason":"D отсутствует"},"lostOperationId":{"rejected":true,"reason":"operationId отсутствует"},"swapOperationId":{"rejected":true,"reason":"operationId"},"observed":{"actor":"Project","recipient":"Analysis","epoch":"3df49011-1918-4d6d-8eb6-07e3144e6e99","text":"AB","documentRevision":7,"operationId":"e10ba970-2f6b-4034-846f-d9c64e916938"}}}}
+ℹ PW-00 cooperative cooperative production PASS, Worker созданы и завершены 10, crossOriginIsolated=false, {"mode":"cooperative","signaturesVerified":true,"background":{"pt01":{"finalText":"AB","finalDocumentRevision":7,"projectRevision":7,"texts":[{"text":"A","documentRevision":1,"projectRevision":1},{"text":"AB","documentRevision":2,"projectRevision":2},{"text":"AC","documentRevision":3,"projectRevision":3},{"text":"AB","documentRevision":4,"projectRevision":4},{"text":"AC","documentRevision":5,"projectRevision":5},{"text":"AD","documentRevision":6,"projectRevision":6},{"text":"AB","documentRevision":7,"projectRevision":7}]},"m":{"previous":7,"projectRevision":8,"documentRevision":8,"text":"AC","operationId":"4e91cc3b-9101-4b8f-aefc-4e4fcaaf3435"}},"wl01":{"maxProjects":1,"workerCount":4},"wl04":["AB","AB","EF"],"directPorts":{"editor":{"text":"AB","revision":7,"epoch":"5c83a3e5-4309-49c3-b37b-d88ca0c25e2d"},"analysis":{"text":"AB","revision":7,"epoch":"8b083800-7578-4501-bcb2-0aa029a696a0"},"editorObserved":{"actor":"Project","recipient":"Editor","epoch":"5c83a3e5-4309-49c3-b37b-d88ca0c25e2d","text":"AB","documentRevision":7,"operationId":"0f3aa906-1a2a-4177-9c72-09de97245ed4"},"analysisObserved":{"actor":"Project","recipient":"Analysis","epoch":"8b083800-7578-4501-bcb2-0aa029a696a0","text":"AB","documentRevision":7,"operationId":"b4794534-754a-47e5-8025-8d3c0f1da4cd"},"editorSlotEpoch":"5c83a3e5-4309-49c3-b37b-d88ca0c25e2d","analysisSlotEpoch":"8b083800-7578-4501-bcb2-0aa029a696a0"},"wp03":{"acksBeforeApplyComplete":0,"acksAfterApplyComplete":1,"readText":"AB","applyRequestId":"fbcbb623-ce2d-4c7f-9907-392bf0d89047","lostAck":"owner.length","earlyAck":"client.2.kind"},"clientPt01":{"steps":[{"requestId":"d50fc37a-e64a-410f-a718-384c85986364","operationId":"d5b3f368-0b56-40c5-bed7-354b6d7feec1","seq":1,"text":"A","documentRevision":1,"projectRevision":1},{"requestId":"4595dd64-2081-4329-8bdd-e383d9166b30","operationId":"713d23a9-becd-4fac-b90d-c3790595be86","seq":2,"text":"AB","documentRevision":2,"projectRevision":2},{"requestId":"e54577a5-05da-481f-8bf8-83e6c8ba5e19","operationId":"8b799a46-1b94-415e-abb5-21c2d0e36705","seq":3,"text":"AC","documentRevision":3,"projectRevision":3},{"requestId":"c9865d46-1276-4fe1-aa59-30c7fd9dcd13","operationId":"d24cca62-0a59-4d2f-b7c1-3142bb1e35cf","seq":4,"text":"AB","documentRevision":4,"projectRevision":4},{"requestId":"c04db2d1-847d-4ced-8a17-2ce82dae4aed","operationId":"0af89527-6ae5-4852-97ca-f0571b7bb486","seq":5,"text":"AC","documentRevision":5,"projectRevision":5},{"requestId":"d38d15b5-9810-44bb-8c9f-a458810ab2a0","operationId":"95e09544-8ebe-4a5c-bcb5-56207d27235e","seq":6,"text":"AD","documentRevision":6,"projectRevision":6},{"requestId":"ea254236-6461-4b24-8af0-cb35d287911f","operationId":"af64df48-c78c-4242-b5d8-ee3cf7dd1bf5","seq":7,"text":"AB","documentRevision":7,"projectRevision":7}],"m":{"scope":{"projectId":"eb810c74-a8e6-46c3-9f3a-83d1d2171fcf","sessionId":"ed8427ec-76a2-4259-9921-2855937ae43e"},"actor":"Application","recipient":"Project","text":"AC","documentRevision":8,"projectRevision":8,"previous":7}},"negatives":{"wrongRecipient":{"rejected":true,"reason":"получатель Editor"},"lostD":{"rejected":true,"reason":"D отсутствует"},"abInsteadAc":{"rejected":true,"reason":"текст AB ожидался AC"},"observed":{"scope":{"projectId":"eb810c74-a8e6-46c3-9f3a-83d1d2171fcf","sessionId":"ed8427ec-76a2-4259-9921-2855937ae43e"},"actor":"Application","recipient":"Project","text":"AC","documentRevision":8,"projectRevision":8,"previous":7}},"mirrorNegatives":{"editor":{"wrongRecipient":{"rejected":true,"reason":"получатель"},"lostD":{"rejected":true,"reason":"D отсутствует"},"lostOperationId":{"rejected":true,"reason":"operationId отсутствует"},"swapOperationId":{"rejected":true,"reason":"operationId"},"observed":{"actor":"Project","recipient":"Editor","epoch":"5c83a3e5-4309-49c3-b37b-d88ca0c25e2d","text":"AB","documentRevision":7,"operationId":"0f3aa906-1a2a-4177-9c72-09de97245ed4"}},"analysis":{"wrongRecipient":{"rejected":true,"reason":"получатель"},"lostD":{"rejected":true,"reason":"D отсутствует"},"lostOperationId":{"rejected":true,"reason":"operationId отсутствует"},"swapOperationId":{"rejected":true,"reason":"operationId"},"observed":{"actor":"Project","recipient":"Analysis","epoch":"8b083800-7578-4501-bcb2-0aa029a696a0","text":"AB","documentRevision":7,"operationId":"b4794534-754a-47e5-8025-8d3c0f1da4cd"}}}}
+✖ PW-01 (525.766625ms)
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ PW-01 atomic create production FAIL — page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at withProductRoute (http://127.0.0.1:36837/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+    at async <anonymous>:316:30
+ℹ PW-01 cooperative create production FAIL — page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at withProductRoute (http://127.0.0.1:44665/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+    at async <anonymous>:316:30
+ℹ PW-01 atomic space-age production FAIL — page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at withProductRoute (http://127.0.0.1:35837/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+    at async <anonymous>:316:30
+ℹ PW-01 cooperative space-age production FAIL — page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at withProductRoute (http://127.0.0.1:35739/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+    at async <anonymous>:316:30
+✖ PW-02 (923.608626ms)
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ PW-02 atomic candidate production FAIL — page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at withProductRoute (http://127.0.0.1:33431/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+    at async <anonymous>:316:30
+ℹ PW-02 cooperative candidate production FAIL — page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at withProductRoute (http://127.0.0.1:37831/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+    at async <anonymous>:316:30
+ℹ PW-02 atomic missing production FAIL — page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at withProductRoute (http://127.0.0.1:45523/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+    at async <anonymous>:316:30
+ℹ PW-02 cooperative missing production FAIL — page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at withProductRoute (http://127.0.0.1:37423/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+    at async <anonymous>:316:30
+ℹ PW-02 atomic profile production FAIL — page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at withProductRoute (http://127.0.0.1:43621/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+    at async <anonymous>:316:30
+ℹ PW-02 cooperative profile production FAIL — page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at withProductRoute (http://127.0.0.1:40621/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+    at async <anonymous>:316:30
+✖ PW-03 (357.782ms)
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ PW-03 atomic main production FAIL — page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at withProductRoute (http://127.0.0.1:40945/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+    at async <anonymous>:316:30
+ℹ PW-03 cooperative main production FAIL — page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at withProductRoute (http://127.0.0.1:36051/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+    at async <anonymous>:316:30
+✖ PW-04 (355.307292ms)
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ PW-04 atomic main production FAIL — page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at withProductRoute (http://127.0.0.1:38729/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+    at async <anonymous>:316:30
+ℹ PW-04 cooperative main production FAIL — page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at withProductRoute (http://127.0.0.1:44073/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+    at async <anonymous>:316:30
+✖ PW-05 (345.561167ms)
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ PW-05 atomic main production FAIL — page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at withProductRoute (http://127.0.0.1:35709/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+    at async <anonymous>:316:30
+ℹ PW-05 cooperative main production FAIL — page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at withProductRoute (http://127.0.0.1:42235/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+    at async <anonymous>:316:30
+✖ PW-06 (932.930959ms)
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ PW-06 atomic PT-06 production FAIL — page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at withProductRoute (http://127.0.0.1:43719/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+    at async <anonymous>:316:30
+ℹ PW-06 cooperative PT-06 production FAIL — page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at withProductRoute (http://127.0.0.1:35265/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+    at async <anonymous>:316:30
+ℹ PW-06 atomic same-header production FAIL — page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at withProductRoute (http://127.0.0.1:35949/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+    at async <anonymous>:316:30
+ℹ PW-06 cooperative same-header production FAIL — page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at withProductRoute (http://127.0.0.1:34247/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+    at async <anonymous>:316:30
+ℹ PW-06 atomic new-request production FAIL — page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at withProductRoute (http://127.0.0.1:41599/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+    at async <anonymous>:316:30
+ℹ PW-06 cooperative new-request production FAIL — page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at withProductRoute (http://127.0.0.1:36427/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+    at async <anonymous>:316:30
+✖ PW-07 (640.326667ms)
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ PW-07 atomic client production FAIL — page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at withProductRoute (http://127.0.0.1:42933/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+    at async <anonymous>:316:30
+ℹ PW-07 cooperative client production FAIL — page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at withProductRoute (http://127.0.0.1:35619/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+    at async <anonymous>:316:30
+ℹ PW-07 atomic raw production FAIL — page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at withProductRoute (http://127.0.0.1:34049/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+    at async <anonymous>:316:30
+ℹ PW-07 cooperative raw production FAIL — page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at withProductRoute (http://127.0.0.1:39931/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+    at async <anonymous>:316:30
+✖ PW-08 (345.462875ms)
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ PW-08 atomic main production FAIL — page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at withProductRoute (http://127.0.0.1:44735/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+    at async <anonymous>:316:30
+ℹ PW-08 cooperative main production FAIL — page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at withProductRoute (http://127.0.0.1:41651/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+    at async <anonymous>:316:30
+✖ PW-09 (1214.507834ms)
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ PW-09 atomic 9 production FAIL — page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at withProductRoute (http://127.0.0.1:40557/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+    at async <anonymous>:316:30
+ℹ PW-09 cooperative 9 production FAIL — page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at withProductRoute (http://127.0.0.1:43531/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+    at async <anonymous>:316:30
+ℹ PW-09 atomic 10 production FAIL — page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at withProductRoute (http://127.0.0.1:33075/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+    at async <anonymous>:316:30
+ℹ PW-09 cooperative 10 production FAIL — page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at withProductRoute (http://127.0.0.1:33609/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+    at async <anonymous>:316:30
+ℹ PW-09 atomic 11 production FAIL — page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at withProductRoute (http://127.0.0.1:32971/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+    at async <anonymous>:316:30
+ℹ PW-09 cooperative 11 production FAIL — page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at withProductRoute (http://127.0.0.1:33809/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+    at async <anonymous>:316:30
+ℹ PW-09 atomic 12 production FAIL — page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at withProductRoute (http://127.0.0.1:41671/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+    at async <anonymous>:316:30
+ℹ PW-09 cooperative 12 production FAIL — page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at withProductRoute (http://127.0.0.1:46807/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+    at async <anonymous>:316:30
+✖ PW-10 (360.479792ms)
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ PW-10 atomic main production FAIL — page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at withProductRoute (http://127.0.0.1:39205/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+    at async <anonymous>:316:30
+ℹ PW-10 cooperative main production FAIL — page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at withProductRoute (http://127.0.0.1:45453/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+    at async <anonymous>:316:30
+✖ PW-11 (1217.582417ms)
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ PW-11 atomic stale production FAIL — page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at withProductRoute (http://127.0.0.1:36055/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+    at async <anonymous>:316:30
+ℹ PW-11 cooperative stale production FAIL — page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at withProductRoute (http://127.0.0.1:39167/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+    at async <anonymous>:316:30
+ℹ PW-11 atomic lost-reply production FAIL — page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at withProductRoute (http://127.0.0.1:40157/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+    at async <anonymous>:316:30
+ℹ PW-11 cooperative lost-reply production FAIL — page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at withProductRoute (http://127.0.0.1:41021/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+    at async <anonymous>:316:30
+ℹ PW-11 atomic Editor production FAIL — page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at withProductRoute (http://127.0.0.1:45723/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+    at async <anonymous>:316:30
+ℹ PW-11 cooperative Editor production FAIL — page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at withProductRoute (http://127.0.0.1:45345/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+    at async <anonymous>:316:30
+ℹ PW-11 atomic Analysis production FAIL — page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at withProductRoute (http://127.0.0.1:40593/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+    at async <anonymous>:316:30
+ℹ PW-11 cooperative Analysis production FAIL — page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at withProductRoute (http://127.0.0.1:45849/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+    at async <anonymous>:316:30
+✖ PW-12 (340.9885ms)
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ PW-12 atomic main production FAIL — page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at withProductRoute (http://127.0.0.1:35967/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+    at async <anonymous>:316:30
+ℹ PW-12 cooperative main production FAIL — page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at withProductRoute (http://127.0.0.1:43643/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+    at async <anonymous>:316:30
+✖ PW-13 (659.367208ms)
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ PW-13 atomic fault production FAIL — page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at withProductRoute (http://127.0.0.1:33453/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+    at async <anonymous>:316:30
+ℹ PW-13 cooperative fault production FAIL — page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at withProductRoute (http://127.0.0.1:36345/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+    at async <anonymous>:316:30
+ℹ PW-13 atomic intact production FAIL — page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at withProductRoute (http://127.0.0.1:38771/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+    at async <anonymous>:316:30
+ℹ PW-13 cooperative intact production FAIL — page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at withProductRoute (http://127.0.0.1:41663/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+    at async <anonymous>:316:30
+упало тест-кейсов: 13
+ℹ tests 14
+ℹ suites 0
+ℹ pass 1
+ℹ fail 13
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9706.00463
+
+✖ failing tests:
+
+test at test/integration/project/worker.test.mjs:92:1
+✖ PW-01 (525.766625ms)
+  page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+      at withProductRoute (http://127.0.0.1:36837/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+      at async <anonymous>:316:30
+      at /workspace/test/integration/project/worker.test.mjs:82:31
+      at contextRun (/workspace/test/fixtures/workers/browser.mjs:126:32)
+      at async runBrowser (/workspace/test/fixtures/workers/browser.mjs:159:25)
+
+test at test/integration/project/worker.test.mjs:93:1
+✖ PW-02 (923.608626ms)
+  page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+      at withProductRoute (http://127.0.0.1:33431/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+      at async <anonymous>:316:30
+      at /workspace/test/integration/project/worker.test.mjs:82:31
+      at contextRun (/workspace/test/fixtures/workers/browser.mjs:126:32)
+      at async runBrowser (/workspace/test/fixtures/workers/browser.mjs:159:25)
+
+test at test/integration/project/worker.test.mjs:94:1
+✖ PW-03 (357.782ms)
+  page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+      at withProductRoute (http://127.0.0.1:40945/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+      at async <anonymous>:316:30
+      at /workspace/test/integration/project/worker.test.mjs:82:31
+      at contextRun (/workspace/test/fixtures/workers/browser.mjs:126:32)
+      at async runBrowser (/workspace/test/fixtures/workers/browser.mjs:159:25)
+
+test at test/integration/project/worker.test.mjs:95:1
+✖ PW-04 (355.307292ms)
+  page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+      at withProductRoute (http://127.0.0.1:38729/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+      at async <anonymous>:316:30
+      at /workspace/test/integration/project/worker.test.mjs:82:31
+      at contextRun (/workspace/test/fixtures/workers/browser.mjs:126:32)
+      at async runBrowser (/workspace/test/fixtures/workers/browser.mjs:159:25)
+
+test at test/integration/project/worker.test.mjs:96:1
+✖ PW-05 (345.561167ms)
+  page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+      at withProductRoute (http://127.0.0.1:35709/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+      at async <anonymous>:316:30
+      at /workspace/test/integration/project/worker.test.mjs:82:31
+      at contextRun (/workspace/test/fixtures/workers/browser.mjs:126:32)
+      at async runBrowser (/workspace/test/fixtures/workers/browser.mjs:159:25)
+
+test at test/integration/project/worker.test.mjs:97:1
+✖ PW-06 (932.930959ms)
+  page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+      at withProductRoute (http://127.0.0.1:43719/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+      at async <anonymous>:316:30
+      at /workspace/test/integration/project/worker.test.mjs:82:31
+      at contextRun (/workspace/test/fixtures/workers/browser.mjs:126:32)
+      at async runBrowser (/workspace/test/fixtures/workers/browser.mjs:159:25)
+
+test at test/integration/project/worker.test.mjs:98:1
+✖ PW-07 (640.326667ms)
+  page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+      at withProductRoute (http://127.0.0.1:42933/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+      at async <anonymous>:316:30
+      at /workspace/test/integration/project/worker.test.mjs:82:31
+      at contextRun (/workspace/test/fixtures/workers/browser.mjs:126:32)
+      at async runBrowser (/workspace/test/fixtures/workers/browser.mjs:159:25)
+
+test at test/integration/project/worker.test.mjs:99:1
+✖ PW-08 (345.462875ms)
+  page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+      at withProductRoute (http://127.0.0.1:44735/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+      at async <anonymous>:316:30
+      at /workspace/test/integration/project/worker.test.mjs:82:31
+      at contextRun (/workspace/test/fixtures/workers/browser.mjs:126:32)
+      at async runBrowser (/workspace/test/fixtures/workers/browser.mjs:159:25)
+
+test at test/integration/project/worker.test.mjs:100:1
+✖ PW-09 (1214.507834ms)
+  page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+      at withProductRoute (http://127.0.0.1:40557/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+      at async <anonymous>:316:30
+      at /workspace/test/integration/project/worker.test.mjs:82:31
+      at contextRun (/workspace/test/fixtures/workers/browser.mjs:126:32)
+      at async runBrowser (/workspace/test/fixtures/workers/browser.mjs:159:25)
+
+test at test/integration/project/worker.test.mjs:101:1
+✖ PW-10 (360.479792ms)
+  page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+      at withProductRoute (http://127.0.0.1:39205/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+      at async <anonymous>:316:30
+      at /workspace/test/integration/project/worker.test.mjs:82:31
+      at contextRun (/workspace/test/fixtures/workers/browser.mjs:126:32)
+      at async runBrowser (/workspace/test/fixtures/workers/browser.mjs:159:25)
+
+test at test/integration/project/worker.test.mjs:102:1
+✖ PW-11 (1217.582417ms)
+  page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+      at withProductRoute (http://127.0.0.1:36055/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+      at async <anonymous>:316:30
+      at /workspace/test/integration/project/worker.test.mjs:82:31
+      at contextRun (/workspace/test/fixtures/workers/browser.mjs:126:32)
+      at async runBrowser (/workspace/test/fixtures/workers/browser.mjs:159:25)
+
+test at test/integration/project/worker.test.mjs:103:1
+✖ PW-12 (340.9885ms)
+  page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+      at withProductRoute (http://127.0.0.1:35967/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+      at async <anonymous>:316:30
+      at /workspace/test/integration/project/worker.test.mjs:82:31
+      at contextRun (/workspace/test/fixtures/workers/browser.mjs:126:32)
+      at async runBrowser (/workspace/test/fixtures/workers/browser.mjs:159:25)
+
+test at test/integration/project/worker.test.mjs:104:1
+✖ PW-13 (659.367208ms)
+  page.evaluate: Error: RED bootstrap — src/application/project-worker.js HTTP 404, {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+      at withProductRoute (http://127.0.0.1:33453/factorio-ide/test/fixtures/project/pw-route.mjs:14:39)
+      at async <anonymous>:316:30
+      at /workspace/test/integration/project/worker.test.mjs:82:31
+      at contextRun (/workspace/test/fixtures/workers/browser.mjs:126:32)
+      at async runBrowser (/workspace/test/fixtures/workers/browser.mjs:159:25)

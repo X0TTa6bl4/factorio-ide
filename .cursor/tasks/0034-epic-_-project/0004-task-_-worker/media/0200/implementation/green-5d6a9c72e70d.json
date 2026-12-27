@@ -1,0 +1,50 @@
+{
+  "id": "0034/0004/0200",
+  "revision": "5d6a9c72e70d826982757229bbb1ed764a83593337f66517ed625c9a5a8af1ad",
+  "results": [
+    {
+      "id": "cases",
+      "tests": 8,
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "exit": 0,
+      "log": "pw9-cases.log",
+      "sha256": "f877e75dc4c54ffdba01f1b7d9b62424a56074532d25ca01f50781be2ee809b0"
+    },
+    {
+      "id": "regression",
+      "tests": 108,
+      "passed": 108,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "exit": 0,
+      "log": "pw9-regression.log",
+      "sha256": "4b09963e0fedc2cbd4d38a6c63295eb0450c3c6e2a12bde9ce71e46cbc160a87"
+    },
+    {
+      "id": "architecture",
+      "tests": 15,
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "exit": 0,
+      "log": "pw9-architecture.log",
+      "sha256": "f4f058dc8a7293c36decf1f5c1f69e84e2a5c3b21b7fccdb14150ddbc74ab69b"
+    },
+    {
+      "id": "registry",
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "exit": 0,
+      "log": "pw9-registry.log",
+      "sha256": "f53a8f5cbcf3d2355444d1cac30dc0ec1f6de15fd373a3946bef6a4bcabc4d59"
+    }
+  ]
+}

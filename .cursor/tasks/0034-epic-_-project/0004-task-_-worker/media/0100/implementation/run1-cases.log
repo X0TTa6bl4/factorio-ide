@@ -1,0 +1,264 @@
+$ ./dev/f-logic --timeout 600 test:select --file test/integration/project/worker.test.mjs
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✔ PW-00 (1344.440709ms)
+ℹ PW-00: сигнатуры workers, Catalog.open, createProject и методов Project сверены
+ℹ PT-01: независимое ожидание AB после семи правок
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ PW-00 atomic atomic production PASS, Worker созданы и завершены 9, crossOriginIsolated=true, {"mode":"atomic","signaturesVerified":true,"background":{"pt01":{"finalText":"AB","finalDocumentRevision":7,"projectRevision":7,"texts":[{"text":"A","documentRevision":1,"projectRevision":1},{"text":"AB","documentRevision":2,"projectRevision":2},{"text":"AC","documentRevision":3,"projectRevision":3},{"text":"AB","documentRevision":4,"projectRevision":4},{"text":"AC","documentRevision":5,"projectRevision":5},{"text":"AD","documentRevision":6,"projectRevision":6},{"text":"AB","documentRevision":7,"projectRevision":7}]},"m":{"previous":7,"projectRevision":8,"documentRevision":8,"text":"AC","operationId":"4e514553-a53b-46ec-bb47-ed3152f77fa3"}},"wl01":{"maxProjects":1,"workerCount":4},"wl04":["AB","AB","EF"],"directPorts":{"editor":{"text":"AB","revision":7,"epoch":"0e340f04-5581-4d06-b67d-1fb79304c85f"},"analysis":{"text":"AB","revision":7,"epoch":"50d5a8b4-410c-4d85-85ab-fd7171e2e4ab"},"editorObserved":{"actor":"Project","recipient":"Editor","epoch":"0e340f04-5581-4d06-b67d-1fb79304c85f","text":"AB","documentRevision":7},"analysisObserved":{"actor":"Project","recipient":"Analysis","epoch":"50d5a8b4-410c-4d85-85ab-fd7171e2e4ab","text":"AB","documentRevision":7},"editorSlotEpoch":"0e340f04-5581-4d06-b67d-1fb79304c85f","analysisSlotEpoch":"50d5a8b4-410c-4d85-85ab-fd7171e2e4ab"},"wp03":{"acksBeforeApplyComplete":0,"acksAfterApplyComplete":1,"readText":"AB","applyRequestId":"e9973e5b-844b-4ac8-b293-9972864c4697"},"clientPt01":{"m":{"text":"AC","previous":7,"projectRevision":8,"documentRevision":8}},"negatives":{"wrongRecipient":{"rejected":true},"lostD":{"rejected":true},"abInsteadAc":{"rejected":true},"observed":{"scope":{"projectId":"7b5740b8-c589-4fe1-adfb-d42b69d7b964","sessionId":"f765202b-b383-4810-bb47-fffa1be3e276"},"actor":"Application","recipient":"Project","text":"AC","documentRevision":8,"projectRevision":8,"previous":7}},"mirrorNegatives":{"editor":{"wrongRecipient":{"rejected":true},"lostD":{"rejected":true},"observed":{"actor":"Project","recipient":"Editor","epoch":"0e340f04-5581-4d06-b67d-1fb79304c85f","text":"AB","documentRevision":7}},"analysis":{"wrongRecipient":{"rejected":true},"lostD":{"rejected":true},"observed":{"actor":"Project","recipient":"Analysis","epoch":"50d5a8b4-410c-4d85-85ab-fd7171e2e4ab","text":"AB","documentRevision":7}}}}
+ℹ PW-00 cooperative cooperative production PASS, Worker созданы и завершены 9, crossOriginIsolated=false, {"mode":"cooperative","signaturesVerified":true,"background":{"pt01":{"finalText":"AB","finalDocumentRevision":7,"projectRevision":7,"texts":[{"text":"A","documentRevision":1,"projectRevision":1},{"text":"AB","documentRevision":2,"projectRevision":2},{"text":"AC","documentRevision":3,"projectRevision":3},{"text":"AB","documentRevision":4,"projectRevision":4},{"text":"AC","documentRevision":5,"projectRevision":5},{"text":"AD","documentRevision":6,"projectRevision":6},{"text":"AB","documentRevision":7,"projectRevision":7}]},"m":{"previous":7,"projectRevision":8,"documentRevision":8,"text":"AC","operationId":"d8b12bef-c197-4693-8d93-cd74234de205"}},"wl01":{"maxProjects":1,"workerCount":4},"wl04":["AB","AB","EF"],"directPorts":{"editor":{"text":"AB","revision":7,"epoch":"71ca8a37-55b1-41cc-b47a-f0f3ce4fdcc5"},"analysis":{"text":"AB","revision":7,"epoch":"7f088250-4ff7-44e4-8bd6-5e5c08a87601"},"editorObserved":{"actor":"Project","recipient":"Editor","epoch":"71ca8a37-55b1-41cc-b47a-f0f3ce4fdcc5","text":"AB","documentRevision":7},"analysisObserved":{"actor":"Project","recipient":"Analysis","epoch":"7f088250-4ff7-44e4-8bd6-5e5c08a87601","text":"AB","documentRevision":7},"editorSlotEpoch":"71ca8a37-55b1-41cc-b47a-f0f3ce4fdcc5","analysisSlotEpoch":"7f088250-4ff7-44e4-8bd6-5e5c08a87601"},"wp03":{"acksBeforeApplyComplete":0,"acksAfterApplyComplete":1,"readText":"AB","applyRequestId":"7a964ad9-6c37-4d64-8125-77f8f2abd4df"},"clientPt01":{"m":{"text":"AC","previous":7,"projectRevision":8,"documentRevision":8}},"negatives":{"wrongRecipient":{"rejected":true},"lostD":{"rejected":true},"abInsteadAc":{"rejected":true},"observed":{"scope":{"projectId":"2500ac2a-13f1-45ad-ae33-55b36ae37e29","sessionId":"678d1473-4050-4c78-84ea-af8d6f9b9b2a"},"actor":"Application","recipient":"Project","text":"AC","documentRevision":8,"projectRevision":8,"previous":7}},"mirrorNegatives":{"editor":{"wrongRecipient":{"rejected":true},"lostD":{"rejected":true},"observed":{"actor":"Project","recipient":"Editor","epoch":"71ca8a37-55b1-41cc-b47a-f0f3ce4fdcc5","text":"AB","documentRevision":7}},"analysis":{"wrongRecipient":{"rejected":true},"lostD":{"rejected":true},"observed":{"actor":"Project","recipient":"Analysis","epoch":"7f088250-4ff7-44e4-8bd6-5e5c08a87601","text":"AB","documentRevision":7}}}}
+✖ PW-01 (302.681792ms)
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ PW-01 RED: bootstrap / missing-entry
+ℹ PW-01 atomic PW-01-atomic production FAIL — PW-01: маршрут ProjectWorker — {"code":"missing-entry","phase":"bootstrap","detail":{"ok":false,"error":{"code":"worker-lost","retryable":false}}}
+ℹ PW-01 RED: bootstrap / missing-entry
+ℹ PW-01 cooperative PW-01-cooperative production FAIL — PW-01: маршрут ProjectWorker — {"code":"missing-entry","phase":"bootstrap","detail":{"ok":false,"error":{"code":"worker-lost","retryable":false}}}
+✖ PW-02 (20424.544967ms)
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ PW-02 atomic PW-02-atomic production FAIL — page.evaluate: Error: Нет перехода — background W
+    at http://127.0.0.1:39441/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+ℹ PW-02 cooperative PW-02-cooperative production FAIL — page.evaluate: Error: Нет перехода — background W
+    at http://127.0.0.1:45375/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+✖ PW-03 (319.844834ms)
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ PW-03 RED: bootstrap / missing-entry
+ℹ PW-03 atomic PW-03-atomic production FAIL — PW-03: маршрут ProjectWorker — {"code":"missing-entry","phase":"bootstrap","detail":{"ok":false,"error":{"code":"worker-lost","retryable":false}}}
+ℹ PW-03 RED: bootstrap / missing-entry
+ℹ PW-03 cooperative PW-03-cooperative production FAIL — PW-03: маршрут ProjectWorker — {"code":"missing-entry","phase":"bootstrap","detail":{"ok":false,"error":{"code":"worker-lost","retryable":false}}}
+✖ PW-04 (20462.032385ms)
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ PW-04 atomic PW-04-atomic production FAIL — page.evaluate: Error: Нет перехода — background W
+    at http://127.0.0.1:33115/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+ℹ PW-04 cooperative PW-04-cooperative production FAIL — page.evaluate: Error: Нет перехода — background W
+    at http://127.0.0.1:40841/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+✖ PW-05 (20397.586134ms)
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ PW-05 atomic PW-05-atomic production FAIL — page.evaluate: Error: Нет перехода — background W
+    at http://127.0.0.1:35301/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+ℹ PW-05 cooperative PW-05-cooperative production FAIL — page.evaluate: Error: Нет перехода — background W
+    at http://127.0.0.1:33955/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+✖ PW-06 (20350.266634ms)
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ PW-06 atomic PW-06-atomic production FAIL — page.evaluate: Error: Нет перехода — background W
+    at http://127.0.0.1:45267/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+ℹ PW-06 cooperative PW-06-cooperative production FAIL — page.evaluate: Error: Нет перехода — background W
+    at http://127.0.0.1:32975/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+✖ PW-07 (306.505833ms)
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ PW-07 RED: bootstrap / missing-entry
+ℹ PW-07 atomic PW-07-atomic production FAIL — PW-07: маршрут ProjectWorker — {"code":"missing-entry","phase":"bootstrap","detail":{"ok":false,"error":{"code":"worker-lost","retryable":false}}}
+ℹ PW-07 RED: bootstrap / missing-entry
+ℹ PW-07 cooperative PW-07-cooperative production FAIL — PW-07: маршрут ProjectWorker — {"code":"missing-entry","phase":"bootstrap","detail":{"ok":false,"error":{"code":"worker-lost","retryable":false}}}
+✖ PW-08 (20366.366385ms)
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ PW-08 atomic PW-08-atomic production FAIL — page.evaluate: Error: Нет перехода — background W
+    at http://127.0.0.1:43055/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+ℹ PW-08 cooperative PW-08-cooperative production FAIL — page.evaluate: Error: Нет перехода — background W
+    at http://127.0.0.1:38673/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+✖ PW-09 (20367.891217ms)
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ PW-09 atomic PW-09-atomic production FAIL — page.evaluate: Error: Нет перехода — background W
+    at http://127.0.0.1:33855/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+ℹ PW-09 cooperative PW-09-cooperative production FAIL — page.evaluate: Error: Нет перехода — background W
+    at http://127.0.0.1:34507/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+✖ PW-10 (20357.73926ms)
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ PW-10 atomic PW-10-atomic production FAIL — page.evaluate: Error: Нет перехода — background W
+    at http://127.0.0.1:42655/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+ℹ PW-10 cooperative PW-10-cooperative production FAIL — page.evaluate: Error: Нет перехода — background W
+    at http://127.0.0.1:39027/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+✖ PW-11 (20350.104384ms)
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ PW-11 atomic PW-11-atomic production FAIL — page.evaluate: Error: Нет перехода — background W
+    at http://127.0.0.1:39731/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+ℹ PW-11 cooperative PW-11-cooperative production FAIL — page.evaluate: Error: Нет перехода — background W
+    at http://127.0.0.1:44437/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+✖ PW-12 (350.084416ms)
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ PW-12 RED: bootstrap / missing-entry
+ℹ PW-12 atomic PW-12-atomic production FAIL — PW-12: маршрут ProjectWorker — {"code":"missing-entry","phase":"bootstrap","detail":{"ok":false,"error":{"code":"worker-lost","retryable":false}}}
+ℹ PW-12 RED: bootstrap / missing-entry
+ℹ PW-12 cooperative PW-12-cooperative production FAIL — PW-12: маршрут ProjectWorker — {"code":"missing-entry","phase":"bootstrap","detail":{"ok":false,"error":{"code":"worker-lost","retryable":false}}}
+✖ PW-13 (20404.517177ms)
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ PW-13 atomic PW-13-atomic production FAIL — page.evaluate: Error: Нет перехода — background W
+    at http://127.0.0.1:46589/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+ℹ PW-13 cooperative PW-13-cooperative production FAIL — page.evaluate: Error: Нет перехода — background W
+    at http://127.0.0.1:32805/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+ℹ tests 14
+ℹ suites 0
+ℹ pass 1
+ℹ fail 13
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 186171.080793
+
+✖ failing tests:
+
+test at test/integration/project/worker.test.mjs:153:1
+✖ PW-01 (302.681792ms)
+  AssertionError [ERR_ASSERTION]: PW-01: маршрут ProjectWorker — {"code":"missing-entry","phase":"bootstrap","detail":{"ok":false,"error":{"code":"worker-lost","retryable":false}}}
+      at file:///workspace/test/integration/project/worker.test.mjs:119:14
+      at async limit (file:///workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (file:///workspace/test/fixtures/workers/browser.mjs:126:20)
+      at async runBrowser (file:///workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async runProductScenario (file:///workspace/test/integration/project/worker.test.mjs:110:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/project/worker.test.mjs:154:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test/integration/project/worker.test.mjs:157:1
+✖ PW-02 (20424.544967ms)
+  page.evaluate: Error: Нет перехода — background W
+      at http://127.0.0.1:39441/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+      at /workspace/test/integration/project/worker.test.mjs:111:31
+      at contextRun (/workspace/test/fixtures/workers/browser.mjs:126:32)
+      at async runBrowser (/workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async runProductScenario (/workspace/test/integration/project/worker.test.mjs:110:3)
+      at async TestContext.<anonymous> (/workspace/test/integration/project/worker.test.mjs:158:3)
+
+test at test/integration/project/worker.test.mjs:182:1
+✖ PW-03 (319.844834ms)
+  AssertionError [ERR_ASSERTION]: PW-03: маршрут ProjectWorker — {"code":"missing-entry","phase":"bootstrap","detail":{"ok":false,"error":{"code":"worker-lost","retryable":false}}}
+      at file:///workspace/test/integration/project/worker.test.mjs:119:14
+      at async limit (file:///workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (file:///workspace/test/fixtures/workers/browser.mjs:126:20)
+      at async runBrowser (file:///workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async runProductScenario (file:///workspace/test/integration/project/worker.test.mjs:110:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/project/worker.test.mjs:183:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test/integration/project/worker.test.mjs:186:1
+✖ PW-04 (20462.032385ms)
+  page.evaluate: Error: Нет перехода — background W
+      at http://127.0.0.1:33115/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+      at /workspace/test/integration/project/worker.test.mjs:111:31
+      at contextRun (/workspace/test/fixtures/workers/browser.mjs:126:32)
+      at async runBrowser (/workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async runProductScenario (/workspace/test/integration/project/worker.test.mjs:110:3)
+      at async TestContext.<anonymous> (/workspace/test/integration/project/worker.test.mjs:187:3)
+
+test at test/integration/project/worker.test.mjs:190:1
+✖ PW-05 (20397.586134ms)
+  page.evaluate: Error: Нет перехода — background W
+      at http://127.0.0.1:35301/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+      at /workspace/test/integration/project/worker.test.mjs:111:31
+      at contextRun (/workspace/test/fixtures/workers/browser.mjs:126:32)
+      at async runBrowser (/workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async runProductScenario (/workspace/test/integration/project/worker.test.mjs:110:3)
+      at async TestContext.<anonymous> (/workspace/test/integration/project/worker.test.mjs:191:3)
+
+test at test/integration/project/worker.test.mjs:194:1
+✖ PW-06 (20350.266634ms)
+  page.evaluate: Error: Нет перехода — background W
+      at http://127.0.0.1:45267/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+      at /workspace/test/integration/project/worker.test.mjs:111:31
+      at contextRun (/workspace/test/fixtures/workers/browser.mjs:126:32)
+      at async runBrowser (/workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async runProductScenario (/workspace/test/integration/project/worker.test.mjs:110:3)
+      at async TestContext.<anonymous> (/workspace/test/integration/project/worker.test.mjs:195:3)
+
+test at test/integration/project/worker.test.mjs:198:1
+✖ PW-07 (306.505833ms)
+  AssertionError [ERR_ASSERTION]: PW-07: маршрут ProjectWorker — {"code":"missing-entry","phase":"bootstrap","detail":{"ok":false,"error":{"code":"worker-lost","retryable":false}}}
+      at file:///workspace/test/integration/project/worker.test.mjs:119:14
+      at async limit (file:///workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (file:///workspace/test/fixtures/workers/browser.mjs:126:20)
+      at async runBrowser (file:///workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async runProductScenario (file:///workspace/test/integration/project/worker.test.mjs:110:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/project/worker.test.mjs:199:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test/integration/project/worker.test.mjs:202:1
+✖ PW-08 (20366.366385ms)
+  page.evaluate: Error: Нет перехода — background W
+      at http://127.0.0.1:43055/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+      at /workspace/test/integration/project/worker.test.mjs:111:31
+      at contextRun (/workspace/test/fixtures/workers/browser.mjs:126:32)
+      at async runBrowser (/workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async runProductScenario (/workspace/test/integration/project/worker.test.mjs:110:3)
+      at async TestContext.<anonymous> (/workspace/test/integration/project/worker.test.mjs:203:3)
+
+test at test/integration/project/worker.test.mjs:206:1
+✖ PW-09 (20367.891217ms)
+  page.evaluate: Error: Нет перехода — background W
+      at http://127.0.0.1:33855/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+      at /workspace/test/integration/project/worker.test.mjs:111:31
+      at contextRun (/workspace/test/fixtures/workers/browser.mjs:126:32)
+      at async runBrowser (/workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async runProductScenario (/workspace/test/integration/project/worker.test.mjs:110:3)
+      at async TestContext.<anonymous> (/workspace/test/integration/project/worker.test.mjs:207:3)
+
+test at test/integration/project/worker.test.mjs:210:1
+✖ PW-10 (20357.73926ms)
+  page.evaluate: Error: Нет перехода — background W
+      at http://127.0.0.1:42655/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+      at /workspace/test/integration/project/worker.test.mjs:111:31
+      at contextRun (/workspace/test/fixtures/workers/browser.mjs:126:32)
+      at async runBrowser (/workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async runProductScenario (/workspace/test/integration/project/worker.test.mjs:110:3)
+      at async TestContext.<anonymous> (/workspace/test/integration/project/worker.test.mjs:211:3)
+
+test at test/integration/project/worker.test.mjs:214:1
+✖ PW-11 (20350.104384ms)
+  page.evaluate: Error: Нет перехода — background W
+      at http://127.0.0.1:39731/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+      at /workspace/test/integration/project/worker.test.mjs:111:31
+      at contextRun (/workspace/test/fixtures/workers/browser.mjs:126:32)
+      at async runBrowser (/workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async runProductScenario (/workspace/test/integration/project/worker.test.mjs:110:3)
+      at async TestContext.<anonymous> (/workspace/test/integration/project/worker.test.mjs:215:3)
+
+test at test/integration/project/worker.test.mjs:218:1
+✖ PW-12 (350.084416ms)
+  AssertionError [ERR_ASSERTION]: PW-12: маршрут ProjectWorker — {"code":"missing-entry","phase":"bootstrap","detail":{"ok":false,"error":{"code":"worker-lost","retryable":false}}}
+      at file:///workspace/test/integration/project/worker.test.mjs:119:14
+      at async limit (file:///workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (file:///workspace/test/fixtures/workers/browser.mjs:126:20)
+      at async runBrowser (file:///workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async runProductScenario (file:///workspace/test/integration/project/worker.test.mjs:110:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/project/worker.test.mjs:219:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test/integration/project/worker.test.mjs:222:1
+✖ PW-13 (20404.517177ms)
+  page.evaluate: Error: Нет перехода — background W
+      at http://127.0.0.1:46589/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+      at /workspace/test/integration/project/worker.test.mjs:111:31
+      at contextRun (/workspace/test/fixtures/workers/browser.mjs:126:32)
+      at async runBrowser (/workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async runProductScenario (/workspace/test/integration/project/worker.test.mjs:110:3)
+      at async TestContext.<anonymous> (/workspace/test/integration/project/worker.test.mjs:223:3)
+упало тест-кейсов: 13
+exit 1

@@ -1,0 +1,35 @@
+{
+  "id": "0034/0004",
+  "stage": "implementation",
+  "revision": "07775f3238c20e11d3cadf93136e0ce7da2ba1610989e5a533460a83bd85216c",
+  "greenSha256": "e06a00b19aafce2ddccefae2a59ead01e4ef34b428c1808f5004b1ba579e3f55",
+  "executor": "/root/execute_project_tests",
+  "reviewer": "/root/review_project_impl",
+  "model": "Codex Astra",
+  "head": "5a9c276d8c33781180022e37221f27273108ef99",
+  "briefSha256": "ef6f380d902dafb78da2e2fe04b47e15374dbd9f4d4dc8059b3238edf9343ba2",
+  "acceptedTestsRevision": "a0bd26da2933a85ff78c9654d8fd84237ff7659586e1127b807f5fb8cd4bc223",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "defects": [],
+  "summary": "Единый раунд 01 IMPLEMENTATION. PASS по C1–C4 и обоим шагам. Сопоставил рабочую копию, действующий транспорт 0031, входы принятого TESTS 05 и фактические журналы. В 0200 отдельная выборка PW-00–07, в 0300 и корне одна полная серия. Общие журналы учитываю один раз. Проверил точный состав, хеши и наблюдаемые последствия. Пропусков, дублей вместо назначенного случая и отмен нет. Перед решением повторные brief и context всех трёх ID совпали.",
+  "criteria": {
+    "C1": "PW-01–04 и PA-02. В src/application/project-worker.js:20–46,170–194 через bindWorker открывается настоящий Catalog и отдельный createProject. Из bootstrap уходит только R, decode отклонён. Проверены два новых P/S с пустыми configuration и events, другой профиль и 2.0.0, invalid-input, catalog-load-failed, invalid-catalog и отмена с сохранением AB D7. В src/workers/lifecycle.js:342–429,445–543 принятие отзывает старые каналы. PW-03 получил EF при том же P и r0 с новыми S, epoch и seq=1, повторный release и поздний AB не повлияли. В PW-04 чужой requestId не снимает ожидание, повторное использование порта отклонено.",
+    "C2": "PW-05–07. В src/application/project-worker.js:48–82,178–188 клиенту разрешены только read, children, findSection и apply. Поля нагрузки закрыты, Scope взят из Header, operationId из Request. В src/workers/protocol.js:155–170,197–283,307–384 повтор не даёт второго эффекта, Ack следует после применения. В W7 проверены обе стороны передачи. Подтверждены busy, повтор Ack, отказ старому seq, PT-06 без частичного изменения, stale и base-mismatch. Две подмены C на Z дают invalid-input в соответствующем порядке относительно Ack при одном AC D8. При локальных и сырых пробах PW-07 нет новых узлов или полного документа.",
+    "C3": "PW-08–12. src/application/project-worker.js:70–78,84–168,185–187 публикует только переход от текущей r. На каждом прямом порту отдельный createChannel, epoch адресата, собственные seq, requestId и operationId снимков. У change сохраняется исходный operationId. Сверены оба конца, решения, Ack и состояние раздельных Worker. Повтор, тождество и отказ не дают публикации. На r9–12 подтверждены копия East, scope, порядок, удаление Main и новые снимки. При base-mismatch у Analysis ровно один snapshot AD r9. Пока он удержан, владелец и Editor уже на AE r10, после подтверждения Analysis принимает следующую дельту. PW-11 подтвердил повтор исходного пакета с одним эффектом и обе точечные порчи AB при r8. На 1000 разделах правка s500 дала AC D3, три сообщения клиентского канала и по одному change без snapshot на каждом прямом порту. Три отрицательные пробы выявили лишний snapshot, Content на main и потерю change.",
+    "C4": "PW-13. До обработки настоящего Reply независимое read установило AC D8 у владельца. При сбое src/workers/lifecycle.js:96–126,167–193 отзывает клиентов, фиксируется единственный worker-lost, для незавершённого изменения outcome-unknown. Подтверждена только AB D7, в локальном буфере ACZ и две ожидающие замены. Автоповтора нет. Открытие AB в новой S даёт D0, поздний ответ не принят. Без сбоя тот же путь подтверждает AC D8 один раз. Отрицательный контроль обнаруживает ложное принятие старой S."
+  },
+  "links": [
+    "../../../0200/implementation/reviews/01.json",
+    "../../../0300/implementation/reviews/01.json"
+  ],
+  "evidence": {
+    "inputs": "Совпали testsRevision и PASS 0000/tests/reviews/05.json, revision и greenSha256 контроля 0100/implementation/reviews/05.json. PW-00 на реальных входах 0031, Catalog и Project подтверждён до реализации и в итоговых случаях. Файлы src/workers не отличаются от допуска 0031 на 0cb8d755. Все SHA-256 журналов совпали с соответствующим GREEN.",
+    "cases": "../pw10-cases.log. 14/14 имён PW-00–13, 54/54 варианта Chromium production в atomic и cooperative, 168 созданных и завершённых Worker. Без пропусков и отмен.",
+    "regression": "../pw10-regression.log. Все 108 статических имён девяти файлов, PD-00–13, PT-00–12, PR-00–14, CP-00–10, CC-00–08, CS-00–10, WP-00–12, WL-00–11, WC-00–09. Включены WP-03, WP-06–09 и WL-04. Журналы WL и WC содержат 77 вариантов production и 4 контрольных fast-mock.",
+    "architecture": "../pw10-architecture.log. 15/15, включая CA-01–04, PA-01–02 и WA-01–03. В dev/architecture-import-boundaries.mjs:112–116 добавлена только запись project-worker.js с тремя публичными index.js. Сверены обход src, разрешённый образец и запреты закрытых путей, Engine, реэкспорта, import(), обратной связи, межмодульных импортов и чужой точки Application.",
+    "registry": "../pw10-registry.log. RUN-F4 1/1, дочерние 17/17 по полным именам и путям architecture и smoke. В независимом перечне добавлен только test/integration/project/worker.test.mjs."
+  },
+  "scope": "Независимая проверка исходников и предъявленных журналов без нового запуска. В PW-01–13 используется реальный модульный ProjectWorker. В PW-00 контрольная роль. Получатели зеркал и буфер ввода стендовые. Повтор при потере Reply в PW-11 инициирован на границе доставки. Протокольный gap проверен в WP-06, новой паре портов нужна повторная синхронизация. Полный прогон 0034/0005 и будущие потребители сюда не входят."
+}

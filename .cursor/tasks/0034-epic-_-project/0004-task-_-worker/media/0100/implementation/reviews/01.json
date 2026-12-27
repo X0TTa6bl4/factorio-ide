@@ -1,0 +1,13 @@
+{
+  "id": "0034/0004/0100",
+  "stage": "implementation",
+  "revision": "b98834d6812df80b7545bf1c78afcac86b8a5efa4cd1eae2fcfee85d5d61c060",
+  "greenSha256": "17bf7471e4fb53246b7503d7978cd298138e764b87cc56ca988f61a19f70c1d0",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Приёмка IMPLEMENTATION шага 0100 на revision b98834d6812df80b7545bf1c78afcac86b8a5efa4cd1eae2fcfee85d5d61c060. context совпал: workflow STANDARD, checks только test-controls, greenSha256 17bf7471e4fb53246b7503d7978cd298138e764b87cc56ca988f61a19f70c1d0 равен назначению и хешу implementation/green.json. GREEN: id test-controls, tests=1, passed=1, exit=0, log run1-test-controls.log, заявленный sha256 59578a5080af95dbf22169cf88c9a2fe2fac9f9727b51b4965069aa3760bf94b. Журнал run1-test-controls.log: команда ./dev/f-logic --timeout 300 test:select --file test/integration/project/worker.test.mjs --name PW-00, PW-00 PASS за 1423.592209ms, оба варианта production atomic (crossOriginIsolated=true) и cooperative (false), стенд createRunnerBrowserContext, префикс /factorio-ide/. PW-00 сверяет публичные сигнатуры createChannel/bootstrap/createWorkers/bindWorker, Catalog.open, createProject и методы Project; в фоне через настоящий Catalog.open и createProject проводит PT-01 до AB D7 и m до AC D8; на тестовой роли 0031, не на отсутствующем project-worker.js, проверяет WL-01 один Project, WL-04 тексты AB/AB/EF, доставку AB D7 по двум прямым портам с разными epoch, WP-03 ноль Ack до отпускания apply и один Ack после, клиентский PT-01/m, отказ наблюдателя при чужом recipient, потерянной D и AB вместо AC. Контрпримеры в журнале rejected:true. Продуктовый вход не подменялся: PW-00 extras не содержат project-worker.js. Критерий шага test-controls на рабочей версии 0031 выполнен. Замечания к PW-01–13 относятся к STRICT TESTS родителя 0034/0004 и этот GREEN PW-00 не отменяют.",
+  "executor": "386e613d-4c02-4e56-abf7-149066f80832",
+  "reviewer": "41a25901-1e48-4b97-9160-8bb803428ba0",
+  "model": "grok-4.7-high"
+}

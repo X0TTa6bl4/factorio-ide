@@ -1,0 +1,40 @@
+$ ./dev/f-logic --timeout 300 test:select --file test/integration/project/worker.test.mjs --name PW-00
+f-logic: лимит запуска 300 с, затем до 10 с на остановку
+✖ PW-00 (1088.500125ms)
+ℹ PW-00: сигнатуры workers, Catalog.open, createProject и методов Project сверены
+ℹ PT-01: независимое ожидание AB после семи правок
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ PW-00 atomic atomic production FAIL — page.evaluate: Error: один Project
+    at check (http://127.0.0.1:35533/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at wl04Candidate (http://127.0.0.1:35533/factorio-ide/test/fixtures/project/pw00-page.mjs:375:3)
+    at async runPw00 (http://127.0.0.1:35533/factorio-ide/test/fixtures/project/pw00-page.mjs:521:18)
+    at async <anonymous>:316:30
+ℹ PW-00 cooperative cooperative production FAIL — page.evaluate: Error: один Project
+    at check (http://127.0.0.1:42893/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at wl04Candidate (http://127.0.0.1:42893/factorio-ide/test/fixtures/project/pw00-page.mjs:375:3)
+    at async runPw00 (http://127.0.0.1:42893/factorio-ide/test/fixtures/project/pw00-page.mjs:521:18)
+    at async <anonymous>:316:30
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1138.749709
+
+✖ failing tests:
+
+test at test/integration/project/worker.test.mjs:38:1
+✖ PW-00 (1088.500125ms)
+  page.evaluate: Error: один Project
+      at check (http://127.0.0.1:35533/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+      at wl04Candidate (http://127.0.0.1:35533/factorio-ide/test/fixtures/project/pw00-page.mjs:375:3)
+      at async runPw00 (http://127.0.0.1:35533/factorio-ide/test/fixtures/project/pw00-page.mjs:521:18)
+      at async <anonymous>:316:30
+      at /workspace/test/integration/project/worker.test.mjs:52:31
+      at contextRun (/workspace/test/fixtures/workers/browser.mjs:126:32)
+      at async runBrowser (/workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async TestContext.<anonymous> (/workspace/test/integration/project/worker.test.mjs:51:3)
+упало тест-кейсов: 1
+exit 1

@@ -1,0 +1,29 @@
+{
+  "id": "0034/0004/0200",
+  "stage": "implementation",
+  "revision": "97fc013f6a5a0ff4a60e01da94af930c18eae0905043f5cbf0e1dc58eb16dab4",
+  "greenSha256": "625498e610bc133fdfd0f0627d1cdc6db0529079a9e81f66a91a69089fa8fb83",
+  "executor": "/root/execute_project_tests",
+  "reviewer": "/root/review_project_impl",
+  "model": "Codex Astra",
+  "head": "5a9c276d8c33781180022e37221f27273108ef99",
+  "briefSha256": "ef6f380d902dafb78da2e2fe04b47e15374dbd9f4d4dc8059b3238edf9343ba2",
+  "acceptedTestsRevision": "a0bd26da2933a85ff78c9654d8fd84237ff7659586e1127b807f5fb8cd4bc223",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "defects": [],
+  "summary": "Единый раунд 01 IMPLEMENTATION. PASS 0200 по C1 и C2 на итоговой версии. Проверены кандидат, точка композиции, передача полномочий, клиентские команды, повторы, запреты и граф. Сохранённый локальный GREEN 5d6a9c72e70d до 0300 сверил отдельно. Решение относится к текущему green.json. Версии brief и context повторно совпали.",
+  "criteria": {
+    "C1": "PW-01–04 и PA-02. В src/application/project-worker.js:20–46,170–194 через bindWorker открывается настоящий Catalog и отдельный createProject. Из bootstrap уходит только R, decode отклонён. Проверены два новых P/S с пустыми configuration и events, другой профиль и 2.0.0, invalid-input, catalog-load-failed, invalid-catalog и отмена с сохранением AB D7. В src/workers/lifecycle.js:342–429,445–543 принятие отзывает старые каналы. PW-03 получил EF при том же P и r0 с новыми S, epoch и seq=1, повторный release и поздний AB не повлияли. В PW-04 чужой requestId не снимает ожидание, повторное использование порта отклонено.",
+    "C2": "PW-05–07. В src/application/project-worker.js:48–82,178–188 клиенту разрешены только read, children, findSection и apply. Поля нагрузки закрыты, Scope взят из Header, operationId из Request. В src/workers/protocol.js:155–170,197–283,307–384 повтор не даёт второго эффекта, Ack следует после применения. В W7 проверены обе стороны передачи. Подтверждены busy, повтор Ack, отказ старому seq, PT-06 без частичного изменения, stale и base-mismatch. Две подмены C на Z дают invalid-input в соответствующем порядке относительно Ack при одном AC D8. При локальных и сырых пробах PW-07 нет новых узлов или полного документа."
+  },
+  "evidence": {
+    "inputs": "Совпали testsRevision и PASS 0000/tests/reviews/05.json, revision и greenSha256 контроля 0100/implementation/reviews/05.json. PW-00 на реальных входах 0031, Catalog и Project подтверждён до реализации и в итоговых случаях. Файлы src/workers не отличаются от допуска 0031 на 0cb8d755. Все SHA-256 журналов совпали с соответствующим GREEN.",
+    "cases": "../pw10sub-cases.log. 8/8 имён PW-00–07, 28/28 вариантов Chromium production в atomic и cooperative, 70 созданных и завершённых Worker. Без пропусков и отмен.",
+    "regression": "../pw10-regression.log. Все 108 статических имён девяти файлов, PD-00–13, PT-00–12, PR-00–14, CP-00–10, CC-00–08, CS-00–10, WP-00–12, WL-00–11, WC-00–09. Включены WP-03, WP-06–09 и WL-04. Журналы WL и WC содержат 77 вариантов production и 4 контрольных fast-mock.",
+    "architecture": "../pw10-architecture.log. 15/15, включая CA-01–04, PA-01–02 и WA-01–03. В dev/architecture-import-boundaries.mjs:112–116 добавлена только запись project-worker.js с тремя публичными index.js. Сверены обход src, разрешённый образец и запреты закрытых путей, Engine, реэкспорта, import(), обратной связи, межмодульных импортов и чужой точки Application.",
+    "registry": "../pw10-registry.log. RUN-F4 1/1, дочерние 17/17 по полным именам и путям architecture и smoke. В независимом перечне добавлен только test/integration/project/worker.test.mjs."
+  },
+  "scope": "Независимая проверка исходников и предъявленных журналов без нового запуска. В PW-01–13 используется реальный модульный ProjectWorker. В PW-00 контрольная роль. Получатели зеркал и буфер ввода стендовые. Повтор при потере Reply в PW-11 инициирован на границе доставки. Протокольный gap проверен в WP-06, новой паре портов нужна повторная синхронизация. Полный прогон 0034/0005 и будущие потребители сюда не входят."
+}

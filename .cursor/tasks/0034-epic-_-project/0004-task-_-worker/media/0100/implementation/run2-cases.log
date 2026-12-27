@@ -1,0 +1,345 @@
+$ ./dev/f-logic --timeout 600 test:select --file test/integration/project/worker.test.mjs
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✔ PW-00 (1346.120334ms)
+ℹ PW-00: сигнатуры workers, Catalog.open, createProject и методов Project сверены
+ℹ PT-01: независимое ожидание AB после семи правок
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ PW-00 atomic atomic production PASS, Worker созданы и завершены 9, crossOriginIsolated=true, {"mode":"atomic","signaturesVerified":true,"background":{"pt01":{"finalText":"AB","finalDocumentRevision":7,"projectRevision":7,"texts":[{"text":"A","documentRevision":1,"projectRevision":1},{"text":"AB","documentRevision":2,"projectRevision":2},{"text":"AC","documentRevision":3,"projectRevision":3},{"text":"AB","documentRevision":4,"projectRevision":4},{"text":"AC","documentRevision":5,"projectRevision":5},{"text":"AD","documentRevision":6,"projectRevision":6},{"text":"AB","documentRevision":7,"projectRevision":7}]},"m":{"previous":7,"projectRevision":8,"documentRevision":8,"text":"AC","operationId":"8bfc19a1-1478-4ed6-8e6e-72d227702053"}},"wl01":{"maxProjects":1,"workerCount":4},"wl04":["AB","AB","EF"],"directPorts":{"editor":{"text":"AB","revision":7,"epoch":"12237c52-ed6a-4bdd-bfea-a0ffdb147f2d"},"analysis":{"text":"AB","revision":7,"epoch":"3496ce65-fec1-48d9-9be9-6b537c9c2538"},"editorObserved":{"actor":"Project","recipient":"Editor","epoch":"12237c52-ed6a-4bdd-bfea-a0ffdb147f2d","text":"AB","documentRevision":7},"analysisObserved":{"actor":"Project","recipient":"Analysis","epoch":"3496ce65-fec1-48d9-9be9-6b537c9c2538","text":"AB","documentRevision":7},"editorSlotEpoch":"12237c52-ed6a-4bdd-bfea-a0ffdb147f2d","analysisSlotEpoch":"3496ce65-fec1-48d9-9be9-6b537c9c2538"},"wp03":{"acksBeforeApplyComplete":0,"acksAfterApplyComplete":1,"readText":"AB","applyRequestId":"c6b20332-cb7c-4ef9-bca2-e6aafc22f247"},"clientPt01":{"m":{"text":"AC","previous":7,"projectRevision":8,"documentRevision":8}},"negatives":{"wrongRecipient":{"rejected":true},"lostD":{"rejected":true},"abInsteadAc":{"rejected":true},"observed":{"scope":{"projectId":"a0dcbd31-cd34-4463-9f09-27e1c90a22e1","sessionId":"ced23197-6b1b-4db8-a158-3a959e7c1833"},"actor":"Application","recipient":"Project","text":"AC","documentRevision":8,"projectRevision":8,"previous":7}},"mirrorNegatives":{"editor":{"wrongRecipient":{"rejected":true},"lostD":{"rejected":true},"observed":{"actor":"Project","recipient":"Editor","epoch":"12237c52-ed6a-4bdd-bfea-a0ffdb147f2d","text":"AB","documentRevision":7}},"analysis":{"wrongRecipient":{"rejected":true},"lostD":{"rejected":true},"observed":{"actor":"Project","recipient":"Analysis","epoch":"3496ce65-fec1-48d9-9be9-6b537c9c2538","text":"AB","documentRevision":7}}}}
+ℹ PW-00 cooperative cooperative production PASS, Worker созданы и завершены 9, crossOriginIsolated=false, {"mode":"cooperative","signaturesVerified":true,"background":{"pt01":{"finalText":"AB","finalDocumentRevision":7,"projectRevision":7,"texts":[{"text":"A","documentRevision":1,"projectRevision":1},{"text":"AB","documentRevision":2,"projectRevision":2},{"text":"AC","documentRevision":3,"projectRevision":3},{"text":"AB","documentRevision":4,"projectRevision":4},{"text":"AC","documentRevision":5,"projectRevision":5},{"text":"AD","documentRevision":6,"projectRevision":6},{"text":"AB","documentRevision":7,"projectRevision":7}]},"m":{"previous":7,"projectRevision":8,"documentRevision":8,"text":"AC","operationId":"6df3c1df-2d8e-422b-b02f-9b2367243f5b"}},"wl01":{"maxProjects":1,"workerCount":4},"wl04":["AB","AB","EF"],"directPorts":{"editor":{"text":"AB","revision":7,"epoch":"85efe48b-587b-4922-9e6f-42989cdfc71f"},"analysis":{"text":"AB","revision":7,"epoch":"04a6fc89-a53d-46fc-bc7e-075be94b9603"},"editorObserved":{"actor":"Project","recipient":"Editor","epoch":"85efe48b-587b-4922-9e6f-42989cdfc71f","text":"AB","documentRevision":7},"analysisObserved":{"actor":"Project","recipient":"Analysis","epoch":"04a6fc89-a53d-46fc-bc7e-075be94b9603","text":"AB","documentRevision":7},"editorSlotEpoch":"85efe48b-587b-4922-9e6f-42989cdfc71f","analysisSlotEpoch":"04a6fc89-a53d-46fc-bc7e-075be94b9603"},"wp03":{"acksBeforeApplyComplete":0,"acksAfterApplyComplete":1,"readText":"AB","applyRequestId":"13e58500-e539-4d54-b869-64bdb6bf8b58"},"clientPt01":{"m":{"text":"AC","previous":7,"projectRevision":8,"documentRevision":8}},"negatives":{"wrongRecipient":{"rejected":true},"lostD":{"rejected":true},"abInsteadAc":{"rejected":true},"observed":{"scope":{"projectId":"1074c451-d062-457f-9ab4-bf9cd45b8926","sessionId":"9e5158e4-78a0-44d3-af8e-5033ed8b727a"},"actor":"Application","recipient":"Project","text":"AC","documentRevision":8,"projectRevision":8,"previous":7}},"mirrorNegatives":{"editor":{"wrongRecipient":{"rejected":true},"lostD":{"rejected":true},"observed":{"actor":"Project","recipient":"Editor","epoch":"85efe48b-587b-4922-9e6f-42989cdfc71f","text":"AB","documentRevision":7}},"analysis":{"wrongRecipient":{"rejected":true},"lostD":{"rejected":true},"observed":{"actor":"Project","recipient":"Analysis","epoch":"04a6fc89-a53d-46fc-bc7e-075be94b9603","text":"AB","documentRevision":7}}}}
+✖ PW-01 (322.185042ms)
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ PW-01 RED: bootstrap / missing-entry
+ℹ PW-01 atomic PW-01-atomic production FAIL — PW-01: маршрут ProjectWorker — {"code":"missing-entry","phase":"bootstrap","detail":{"ok":false,"error":{"code":"worker-lost","retryable":false}}}
+ℹ PW-01 RED: bootstrap / missing-entry
+ℹ PW-01 cooperative PW-01-cooperative production FAIL — PW-01: маршрут ProjectWorker — {"code":"missing-entry","phase":"bootstrap","detail":{"ok":false,"error":{"code":"worker-lost","retryable":false}}}
+✖ PW-02 (363.028458ms)
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ PW-02 RED: bootstrap / missing-entry
+ℹ PW-02 atomic PW-02-atomic production FAIL — PW-02: маршрут ProjectWorker — {"code":"missing-entry","phase":"bootstrap","detail":{"ok":false,"error":{"code":"worker-lost","retryable":false}}}
+ℹ PW-02 RED: bootstrap / missing-entry
+ℹ PW-02 cooperative PW-02-cooperative production FAIL — PW-02: маршрут ProjectWorker — {"code":"missing-entry","phase":"bootstrap","detail":{"ok":false,"error":{"code":"worker-lost","retryable":false}}}
+✖ PW-03 (325.712125ms)
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ PW-03 RED: bootstrap / missing-entry
+ℹ PW-03 atomic PW-03-atomic production FAIL — PW-03: маршрут ProjectWorker — {"code":"missing-entry","phase":"bootstrap","detail":{"ok":false,"error":{"code":"worker-lost","retryable":false}}}
+ℹ PW-03 RED: bootstrap / missing-entry
+ℹ PW-03 cooperative PW-03-cooperative production FAIL — PW-03: маршрут ProjectWorker — {"code":"missing-entry","phase":"bootstrap","detail":{"ok":false,"error":{"code":"worker-lost","retryable":false}}}
+✖ PW-04 (388.318416ms)
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ PW-04 RED: bootstrap / missing-entry
+ℹ PW-04 atomic PW-04-atomic production FAIL — PW-04: маршрут ProjectWorker — {"code":"missing-entry","phase":"bootstrap","detail":{"ok":false,"error":{"code":"worker-lost","retryable":false}}}
+ℹ PW-04 RED: bootstrap / missing-entry
+ℹ PW-04 cooperative PW-04-cooperative production FAIL — PW-04: маршрут ProjectWorker — {"code":"missing-entry","phase":"bootstrap","detail":{"ok":false,"error":{"code":"worker-lost","retryable":false}}}
+✖ PW-05 (355.270542ms)
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ PW-05 RED: bootstrap / missing-entry
+ℹ PW-05 atomic PW-05-atomic production FAIL — PW-05: маршрут ProjectWorker — {"code":"missing-entry","phase":"bootstrap","detail":{"ok":false,"error":{"code":"worker-lost","retryable":false}}}
+ℹ PW-05 RED: bootstrap / missing-entry
+ℹ PW-05 cooperative PW-05-cooperative production FAIL — PW-05: маршрут ProjectWorker — {"code":"missing-entry","phase":"bootstrap","detail":{"ok":false,"error":{"code":"worker-lost","retryable":false}}}
+✖ PW-06 (353.4135ms)
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ PW-06 RED: bootstrap / missing-entry
+ℹ PW-06 atomic PW-06-atomic production FAIL — PW-06: маршрут ProjectWorker — {"code":"missing-entry","phase":"bootstrap","detail":{"ok":false,"error":{"code":"worker-lost","retryable":false}}}
+ℹ PW-06 RED: bootstrap / missing-entry
+ℹ PW-06 cooperative PW-06-cooperative production FAIL — PW-06: маршрут ProjectWorker — {"code":"missing-entry","phase":"bootstrap","detail":{"ok":false,"error":{"code":"worker-lost","retryable":false}}}
+✖ PW-07 (363.345667ms)
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ PW-07 RED: bootstrap / missing-entry
+ℹ PW-07 atomic PW-07-atomic production FAIL — PW-07: маршрут ProjectWorker — {"code":"missing-entry","phase":"bootstrap","detail":{"ok":false,"error":{"code":"worker-lost","retryable":false}}}
+ℹ PW-07 RED: bootstrap / missing-entry
+ℹ PW-07 cooperative PW-07-cooperative production FAIL — PW-07: маршрут ProjectWorker — {"code":"missing-entry","phase":"bootstrap","detail":{"ok":false,"error":{"code":"worker-lost","retryable":false}}}
+✖ PW-08 (392.284875ms)
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ PW-08 RED: bootstrap / missing-entry
+ℹ PW-08 atomic PW-08-atomic production FAIL — PW-08: маршрут ProjectWorker — {"code":"missing-entry","phase":"bootstrap","detail":{"ok":false,"error":{"code":"worker-lost","retryable":false}}}
+ℹ PW-08 RED: bootstrap / missing-entry
+ℹ PW-08 cooperative PW-08-cooperative production FAIL — PW-08: маршрут ProjectWorker — {"code":"missing-entry","phase":"bootstrap","detail":{"ok":false,"error":{"code":"worker-lost","retryable":false}}}
+✖ PW-09 (358.593792ms)
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ PW-09 RED: bootstrap / missing-entry
+ℹ PW-09 atomic PW-09-atomic production FAIL — PW-09: маршрут ProjectWorker — {"code":"missing-entry","phase":"bootstrap","detail":{"ok":false,"error":{"code":"worker-lost","retryable":false}}}
+ℹ PW-09 RED: bootstrap / missing-entry
+ℹ PW-09 cooperative PW-09-cooperative production FAIL — PW-09: маршрут ProjectWorker — {"code":"missing-entry","phase":"bootstrap","detail":{"ok":false,"error":{"code":"worker-lost","retryable":false}}}
+✖ PW-10 (352.24925ms)
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ PW-10 RED: bootstrap / missing-entry
+ℹ PW-10 atomic PW-10-atomic production FAIL — PW-10: маршрут ProjectWorker — {"code":"missing-entry","phase":"bootstrap","detail":{"ok":false,"error":{"code":"worker-lost","retryable":false}}}
+ℹ PW-10 RED: bootstrap / missing-entry
+ℹ PW-10 cooperative PW-10-cooperative production FAIL — PW-10: маршрут ProjectWorker — {"code":"missing-entry","phase":"bootstrap","detail":{"ok":false,"error":{"code":"worker-lost","retryable":false}}}
+✖ PW-11 (353.058292ms)
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ PW-11 RED: bootstrap / missing-entry
+ℹ PW-11 atomic PW-11-atomic production FAIL — PW-11: маршрут ProjectWorker — {"code":"missing-entry","phase":"bootstrap","detail":{"ok":false,"error":{"code":"worker-lost","retryable":false}}}
+ℹ PW-11 RED: bootstrap / missing-entry
+ℹ PW-11 cooperative PW-11-cooperative production FAIL — PW-11: маршрут ProjectWorker — {"code":"missing-entry","phase":"bootstrap","detail":{"ok":false,"error":{"code":"worker-lost","retryable":false}}}
+✖ PW-12 (332.3895ms)
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ PW-12 RED: bootstrap / missing-entry
+ℹ PW-12 atomic PW-12-atomic production FAIL — PW-12: маршрут ProjectWorker — {"code":"missing-entry","phase":"bootstrap","detail":{"ok":false,"error":{"code":"worker-lost","retryable":false}}}
+ℹ PW-12 RED: bootstrap / missing-entry
+ℹ PW-12 cooperative PW-12-cooperative production FAIL — PW-12: маршрут ProjectWorker — {"code":"missing-entry","phase":"bootstrap","detail":{"ok":false,"error":{"code":"worker-lost","retryable":false}}}
+✖ PW-13 (344.633917ms)
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ PW-13 RED: bootstrap / missing-entry
+ℹ PW-13 atomic PW-13-atomic production FAIL — PW-13: маршрут ProjectWorker — {"code":"missing-entry","phase":"bootstrap","detail":{"ok":false,"error":{"code":"worker-lost","retryable":false}}}
+ℹ PW-13 RED: bootstrap / missing-entry
+ℹ PW-13 cooperative PW-13-cooperative production FAIL — PW-13: маршрут ProjectWorker — {"code":"missing-entry","phase":"bootstrap","detail":{"ok":false,"error":{"code":"worker-lost","retryable":false}}}
+упало тест-кейсов: 13
+ℹ tests 14
+ℹ suites 0
+ℹ pass 1
+ℹ fail 13
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6003.891045
+
+✖ failing tests:
+
+test at test/integration/project/worker.test.mjs:156:1
+✖ PW-01 (322.185042ms)
+  AssertionError [ERR_ASSERTION]: PW-01: маршрут ProjectWorker — {"code":"missing-entry","phase":"bootstrap","detail":{"ok":false,"error":{"code":"worker-lost","retryable":false}}}
+      at file:///workspace/test/integration/project/worker.test.mjs:122:14
+      at async limit (file:///workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (file:///workspace/test/fixtures/workers/browser.mjs:126:20)
+      at async runBrowser (file:///workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async runProductScenario (file:///workspace/test/integration/project/worker.test.mjs:113:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/project/worker.test.mjs:157:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test/integration/project/worker.test.mjs:160:1
+✖ PW-02 (363.028458ms)
+  AssertionError [ERR_ASSERTION]: PW-02: маршрут ProjectWorker — {"code":"missing-entry","phase":"bootstrap","detail":{"ok":false,"error":{"code":"worker-lost","retryable":false}}}
+      at file:///workspace/test/integration/project/worker.test.mjs:122:14
+      at async limit (file:///workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (file:///workspace/test/fixtures/workers/browser.mjs:126:20)
+      at async runBrowser (file:///workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async runProductScenario (file:///workspace/test/integration/project/worker.test.mjs:113:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/project/worker.test.mjs:161:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test/integration/project/worker.test.mjs:185:1
+✖ PW-03 (325.712125ms)
+  AssertionError [ERR_ASSERTION]: PW-03: маршрут ProjectWorker — {"code":"missing-entry","phase":"bootstrap","detail":{"ok":false,"error":{"code":"worker-lost","retryable":false}}}
+      at file:///workspace/test/integration/project/worker.test.mjs:122:14
+      at async limit (file:///workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (file:///workspace/test/fixtures/workers/browser.mjs:126:20)
+      at async runBrowser (file:///workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async runProductScenario (file:///workspace/test/integration/project/worker.test.mjs:113:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/project/worker.test.mjs:186:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test/integration/project/worker.test.mjs:189:1
+✖ PW-04 (388.318416ms)
+  AssertionError [ERR_ASSERTION]: PW-04: маршрут ProjectWorker — {"code":"missing-entry","phase":"bootstrap","detail":{"ok":false,"error":{"code":"worker-lost","retryable":false}}}
+      at file:///workspace/test/integration/project/worker.test.mjs:122:14
+      at async limit (file:///workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (file:///workspace/test/fixtures/workers/browser.mjs:126:20)
+      at async runBrowser (file:///workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async runProductScenario (file:///workspace/test/integration/project/worker.test.mjs:113:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/project/worker.test.mjs:190:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test/integration/project/worker.test.mjs:193:1
+✖ PW-05 (355.270542ms)
+  AssertionError [ERR_ASSERTION]: PW-05: маршрут ProjectWorker — {"code":"missing-entry","phase":"bootstrap","detail":{"ok":false,"error":{"code":"worker-lost","retryable":false}}}
+      at file:///workspace/test/integration/project/worker.test.mjs:122:14
+      at async limit (file:///workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (file:///workspace/test/fixtures/workers/browser.mjs:126:20)
+      at async runBrowser (file:///workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async runProductScenario (file:///workspace/test/integration/project/worker.test.mjs:113:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/project/worker.test.mjs:194:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test/integration/project/worker.test.mjs:197:1
+✖ PW-06 (353.4135ms)
+  AssertionError [ERR_ASSERTION]: PW-06: маршрут ProjectWorker — {"code":"missing-entry","phase":"bootstrap","detail":{"ok":false,"error":{"code":"worker-lost","retryable":false}}}
+      at file:///workspace/test/integration/project/worker.test.mjs:122:14
+      at async limit (file:///workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (file:///workspace/test/fixtures/workers/browser.mjs:126:20)
+      at async runBrowser (file:///workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async runProductScenario (file:///workspace/test/integration/project/worker.test.mjs:113:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/project/worker.test.mjs:198:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test/integration/project/worker.test.mjs:201:1
+✖ PW-07 (363.345667ms)
+  AssertionError [ERR_ASSERTION]: PW-07: маршрут ProjectWorker — {"code":"missing-entry","phase":"bootstrap","detail":{"ok":false,"error":{"code":"worker-lost","retryable":false}}}
+      at file:///workspace/test/integration/project/worker.test.mjs:122:14
+      at async limit (file:///workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (file:///workspace/test/fixtures/workers/browser.mjs:126:20)
+      at async runBrowser (file:///workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async runProductScenario (file:///workspace/test/integration/project/worker.test.mjs:113:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/project/worker.test.mjs:202:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test/integration/project/worker.test.mjs:205:1
+✖ PW-08 (392.284875ms)
+  AssertionError [ERR_ASSERTION]: PW-08: маршрут ProjectWorker — {"code":"missing-entry","phase":"bootstrap","detail":{"ok":false,"error":{"code":"worker-lost","retryable":false}}}
+      at file:///workspace/test/integration/project/worker.test.mjs:122:14
+      at async limit (file:///workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (file:///workspace/test/fixtures/workers/browser.mjs:126:20)
+      at async runBrowser (file:///workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async runProductScenario (file:///workspace/test/integration/project/worker.test.mjs:113:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/project/worker.test.mjs:206:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test/integration/project/worker.test.mjs:209:1
+✖ PW-09 (358.593792ms)
+  AssertionError [ERR_ASSERTION]: PW-09: маршрут ProjectWorker — {"code":"missing-entry","phase":"bootstrap","detail":{"ok":false,"error":{"code":"worker-lost","retryable":false}}}
+      at file:///workspace/test/integration/project/worker.test.mjs:122:14
+      at async limit (file:///workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (file:///workspace/test/fixtures/workers/browser.mjs:126:20)
+      at async runBrowser (file:///workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async runProductScenario (file:///workspace/test/integration/project/worker.test.mjs:113:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/project/worker.test.mjs:210:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test/integration/project/worker.test.mjs:213:1
+✖ PW-10 (352.24925ms)
+  AssertionError [ERR_ASSERTION]: PW-10: маршрут ProjectWorker — {"code":"missing-entry","phase":"bootstrap","detail":{"ok":false,"error":{"code":"worker-lost","retryable":false}}}
+      at file:///workspace/test/integration/project/worker.test.mjs:122:14
+      at async limit (file:///workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (file:///workspace/test/fixtures/workers/browser.mjs:126:20)
+      at async runBrowser (file:///workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async runProductScenario (file:///workspace/test/integration/project/worker.test.mjs:113:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/project/worker.test.mjs:214:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test/integration/project/worker.test.mjs:217:1
+✖ PW-11 (353.058292ms)
+  AssertionError [ERR_ASSERTION]: PW-11: маршрут ProjectWorker — {"code":"missing-entry","phase":"bootstrap","detail":{"ok":false,"error":{"code":"worker-lost","retryable":false}}}
+      at file:///workspace/test/integration/project/worker.test.mjs:122:14
+      at async limit (file:///workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (file:///workspace/test/fixtures/workers/browser.mjs:126:20)
+      at async runBrowser (file:///workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async runProductScenario (file:///workspace/test/integration/project/worker.test.mjs:113:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/project/worker.test.mjs:218:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test/integration/project/worker.test.mjs:221:1
+✖ PW-12 (332.3895ms)
+  AssertionError [ERR_ASSERTION]: PW-12: маршрут ProjectWorker — {"code":"missing-entry","phase":"bootstrap","detail":{"ok":false,"error":{"code":"worker-lost","retryable":false}}}
+      at file:///workspace/test/integration/project/worker.test.mjs:122:14
+      at async limit (file:///workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (file:///workspace/test/fixtures/workers/browser.mjs:126:20)
+      at async runBrowser (file:///workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async runProductScenario (file:///workspace/test/integration/project/worker.test.mjs:113:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/project/worker.test.mjs:222:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test/integration/project/worker.test.mjs:225:1
+✖ PW-13 (344.633917ms)
+  AssertionError [ERR_ASSERTION]: PW-13: маршрут ProjectWorker — {"code":"missing-entry","phase":"bootstrap","detail":{"ok":false,"error":{"code":"worker-lost","retryable":false}}}
+      at file:///workspace/test/integration/project/worker.test.mjs:122:14
+      at async limit (file:///workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (file:///workspace/test/fixtures/workers/browser.mjs:126:20)
+      at async runBrowser (file:///workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async runProductScenario (file:///workspace/test/integration/project/worker.test.mjs:113:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/project/worker.test.mjs:226:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+exit 1

@@ -1,6 +1,6 @@
 ---
 type: subtask
-status: planned
+status: done
 priority: medium
 workflow: STANDARD
 checks: cases, regression, architecture, registry
@@ -8,7 +8,7 @@ files: src, dev/architecture-import-boundaries.mjs, test/module/project/document
 parent: ./0000-worker.md
 predecessor: ./0100-tests.md
 created: 2026-12-26
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 
 # 0200. Подключить кандидата и команды клиента
@@ -21,8 +21,8 @@ updated: 2026-12-26
 
 ## Критерии приёмки
 
-- [ ] C1. PW-01–04 и PA-02 проверяют права кандидата, сессии, источник данных и граф.
-- [ ] C2. PW-05–07 проверяют действующие команды, повтор и отказы.
+- [x] C1. PW-01–04 и PA-02 проверяют права кандидата, сессии, источник данных и граф.
+- [x] C2. PW-05–07 проверяют действующие команды, повтор и отказы.
 
 ## Проверка
 
