@@ -2,6 +2,8 @@ import { natural, record, sameData, sameScope, validRevision, validSnapshot } fr
 import { applyConfirmed } from "./change.js";
 import { createCompiler } from "./configuration.js";
 
+export { createAssistant } from "./assistant.js";
+
 function ok(value) {
   return { ok: true, value };
 }

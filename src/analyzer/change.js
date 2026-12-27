@@ -14,7 +14,7 @@ const shapes = new Map([
   ["renameProject", ["name"]],
 ]);
 
-function boundary(text, index) {
+export function boundary(text, index) {
   return natural(index) && index <= text.length
     && !(/[\uD800-\uDBFF]/.test(text[index - 1]) && /[\uDC00-\uDFFF]/.test(text[index]));
 }
@@ -33,25 +33,29 @@ function textChange(base, packet) {
   if (doc.documentRevision !== documentRevision) return "base-mismatch";
 
   const section = findNode(base.content.tree, sectionId);
-  const text = section[kind];
+  const updated = editedText(section[kind], edits);
+  if (updated === null || updated === section[kind]) return "invalid-input";
+  section[kind] = updated;
+  doc.documentRevision++;
+  base.projectRevision = packet.projectRevision;
+  return null;
+}
+
+export function editedText(text, edits) {
+  if (!list(edits) || !edits.length) return null;
   const parts = [];
   let end = 0;
   let start = -1;
   for (const edit of edits) {
     if (!record(edit, ["from", "to", "insert"]) || typeof edit.insert !== "string"
       || !boundary(text, edit.from) || !boundary(text, edit.to) || edit.to < edit.from
-      || edit.from <= start || edit.from < end) return "invalid-input";
+      || edit.from <= start || edit.from < end) return null;
     parts.push(text.slice(end, edit.from), edit.insert);
     start = edit.from;
     end = edit.to;
   }
   parts.push(text.slice(end));
-  const updated = parts.join("");
-  if (updated === text) return "invalid-input";
-  section[kind] = updated;
-  doc.documentRevision++;
-  base.projectRevision = packet.projectRevision;
-  return null;
+  return parts.join("");
 }
 
 function findNode(tree, id) {

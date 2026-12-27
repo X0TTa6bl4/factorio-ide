@@ -1,6 +1,6 @@
 import { invalid } from "./syntax.js";
 
-const types = new Map([
+export const types = new Map([
   ["Item", "item"], ["Fluid", "fluid"], ["Entity", "entity"], ["Recipe", "recipe"],
   ["Signal", "virtual"], ["SpaceLocation", "space-location"], ["AsteroidChunk", "asteroid-chunk"],
   ["Quality", "quality"],

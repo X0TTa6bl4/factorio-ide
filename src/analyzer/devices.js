@@ -1,7 +1,7 @@
 import { Engine } from "../engine/index.js";
 import { invalid } from "./syntax.js";
 
-const forms = new Map();
+export const forms = new Map();
 for (const type of Engine.getCombinatorTypes().value) {
   if (type === "event") continue;
   const name = type[0].toUpperCase() + type.slice(1);
@@ -59,25 +59,27 @@ function ports(node, direction, register) {
   return ordered(result);
 }
 
-function fieldsOf(declaration, form) {
-  const { variants, operations } = form;
-  const operation = declaration.value.items.find(({ key }) => key.value === "operation");
+export function deviceFields(form, names, operation) {
+  const { variants } = form;
   let variant;
   if (variants[0].operation) {
-    if (!operation) invalid(declaration.type);
-    const name = identifier(operation.value);
-    if (!operations.includes(name)) invalid(operation.value);
-    variant = variants.find((entry) => entry.operation === name);
+    variant = variants.find((entry) => entry.operation === operation);
   } else if (form.type === "constant") {
     variant = variants.find(({ fields }) => fields.some(({ name }) =>
-      (name === "signals" || name === "sections") && declaration.value.items.some(({ key }) => key.value === name)));
+      (name === "signals" || name === "sections") && names.has(name)));
   } else {
     variant = variants[0];
   }
   const allowed = new Set((variant?.fields ?? variants.flatMap((v) => v.fields)).map((field) => field.name));
   allowed.delete("id");
-  if (variant?.operation) allowed.add("operation");
+  if (variants[0].operation) allowed.add("operation");
   return allowed;
+}
+
+export function nestedFields(name, fixed) {
+  if (name === "leftOperand" || name === "rightOperand") return fixed ? ["constant"] : ["signal", "source"];
+  if (name === "whenTrue" || name === "whenFalse") return fixed ? ["signal", "constant"] : ["signal", "source"];
+  return records.get(name);
 }
 
 export function buildDevice(declaration, path, context) {
@@ -141,9 +143,7 @@ export function buildDevice(declaration, path, context) {
     const operand = name === "leftOperand" || name === "rightOperand";
     const output = name === "whenTrue" || name === "whenFalse";
     const fixed = node.items.some(({ key }) => key.value === "constant");
-    let allowed = records.get(name);
-    if (operand) allowed = fixed ? ["constant"] : ["signal", "source"];
-    if (output) allowed = fixed ? ["signal", "constant"] : ["signal", "source"];
+    const allowed = nestedFields(name, fixed);
     const result = {};
     for (const { key, value } of node.items) {
       if (!allowed.includes(key.value)) invalid(key);
@@ -164,7 +164,12 @@ export function buildDevice(declaration, path, context) {
     return result;
   }
 
-  const allowed = fieldsOf(declaration, form);
+  const operation = declaration.value.items.find(({ key }) => key.value === "operation");
+  if (form.variants[0].operation) {
+    if (!operation) invalid(declaration.type);
+    if (!form.operations.includes(identifier(operation.value))) invalid(operation.value);
+  }
+  const allowed = deviceFields(form, new Set(declaration.value.items.map(({ key }) => key.value)), operation?.value.value);
   for (const { key, value } of declaration.value.items) {
     if (!allowed.has(key.value)) invalid(key);
     device[key.value] = fieldValue(key.value, value, path + "/" + key.value);

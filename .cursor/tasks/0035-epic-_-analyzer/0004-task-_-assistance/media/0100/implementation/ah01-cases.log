@@ -1,0 +1,309 @@
+f-logic: лимит запуска 180 с, затем до 10 с на остановку
+✔ AH-00 (111.319792ms)
+✖ AH-01 (58.443167ms)
+✖ AH-02 (0.509375ms)
+✖ AH-03 (0.430292ms)
+✖ AH-04 (26.859ms)
+✖ AH-05 (25.899125ms)
+✖ AH-06 (30.730459ms)
+✖ AH-07 (0.573084ms)
+✖ AH-08 (0.517416ms)
+✖ AH-09 (29.406083ms)
+✖ AH-10 (0.5735ms)
+✖ AH-11 (0.391333ms)
+✖ AH-12 (34.8325ms)
+✖ AH-13 (35.063333ms)
+✖ AH-14 (0.552292ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 1
+ℹ fail 14
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 432.634001
+
+✖ failing tests:
+
+test at test/module/analyzer/assistance.test.mjs:69:1
+✖ AH-01 (58.443167ms)
+  AssertionError [ERR_ASSERTION]: Отсутствует createAssistant
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at attach (file:///workspace/test/fixtures/analyzer/assistance.mjs:54:10)
+      at async TestContext.<anonymous> (file:///workspace/test/module/analyzer/assistance.test.mjs:72:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/module/analyzer/assistance.test.mjs:90:1
+✖ AH-02 (0.509375ms)
+  AssertionError [ERR_ASSERTION]: Отсутствует createAssistant
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at attach (file:///workspace/test/fixtures/analyzer/assistance.mjs:54:10)
+      at async TestContext.<anonymous> (file:///workspace/test/module/analyzer/assistance.test.mjs:102:19)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/module/analyzer/assistance.test.mjs:110:1
+✖ AH-03 (0.430292ms)
+  AssertionError [ERR_ASSERTION]: Отсутствует createAssistant
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at attach (file:///workspace/test/fixtures/analyzer/assistance.mjs:54:10)
+      at async TestContext.<anonymous> (file:///workspace/test/module/analyzer/assistance.test.mjs:113:19)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/module/analyzer/assistance.test.mjs:139:1
+✖ AH-04 (26.859ms)
+  AssertionError [ERR_ASSERTION]: Отсутствует createAssistant
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at attach (file:///workspace/test/fixtures/analyzer/assistance.mjs:54:10)
+      at async TestContext.<anonymous> (file:///workspace/test/module/analyzer/assistance.test.mjs:147:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/module/analyzer/assistance.test.mjs:183:1
+✖ AH-05 (25.899125ms)
+  AssertionError [ERR_ASSERTION]: Отсутствует createAssistant
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at attach (file:///workspace/test/fixtures/analyzer/assistance.mjs:54:10)
+      at async suggest (file:///workspace/test/module/analyzer/assistance.test.mjs:188:5)
+      at async TestContext.<anonymous> (file:///workspace/test/module/analyzer/assistance.test.mjs:201:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/module/analyzer/assistance.test.mjs:240:1
+✖ AH-06 (30.730459ms)
+  AssertionError [ERR_ASSERTION]: Отсутствует createAssistant
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at attach (file:///workspace/test/fixtures/analyzer/assistance.mjs:54:10)
+      at async TestContext.<anonymous> (file:///workspace/test/module/analyzer/assistance.test.mjs:248:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/module/analyzer/assistance.test.mjs:270:1
+✖ AH-07 (0.573084ms)
+  AssertionError [ERR_ASSERTION]: Отсутствует createAssistant
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at attach (file:///workspace/test/fixtures/analyzer/assistance.mjs:54:10)
+      at async TestContext.<anonymous> (file:///workspace/test/module/analyzer/assistance.test.mjs:274:17)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/module/analyzer/assistance.test.mjs:298:1
+✖ AH-08 (0.517416ms)
+  AssertionError [ERR_ASSERTION]: Отсутствует createAssistant
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at attach (file:///workspace/test/fixtures/analyzer/assistance.mjs:54:10)
+      at async TestContext.<anonymous> (file:///workspace/test/module/analyzer/assistance.test.mjs:300:18)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/module/analyzer/assistance.test.mjs:334:1
+✖ AH-09 (29.406083ms)
+  AssertionError [ERR_ASSERTION]: Отсутствует createAssistant
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at attach (file:///workspace/test/fixtures/analyzer/assistance.mjs:54:10)
+      at async TestContext.<anonymous> (file:///workspace/test/module/analyzer/assistance.test.mjs:338:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/module/analyzer/assistance.test.mjs:367:1
+✖ AH-10 (0.5735ms)
+  AssertionError [ERR_ASSERTION]: Отсутствует createAssistant
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at attach (file:///workspace/test/fixtures/analyzer/assistance.mjs:54:10)
+      at async prefix (file:///workspace/test/fixtures/analyzer/assistance-prefix.mjs:44:17)
+      at async TestContext.<anonymous> (file:///workspace/test/module/analyzer/assistance.test.mjs:370:7)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/module/analyzer/assistance.test.mjs:379:1
+✖ AH-11 (0.391333ms)
+  AssertionError [ERR_ASSERTION]: Отсутствует createAssistant
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at attach (file:///workspace/test/fixtures/analyzer/assistance.mjs:54:10)
+      at async TestContext.<anonymous> (file:///workspace/test/module/analyzer/assistance.test.mjs:388:19)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/module/analyzer/assistance.test.mjs:411:1
+✖ AH-12 (34.8325ms)
+  AssertionError [ERR_ASSERTION]: Отсутствует createAssistant
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at attach (file:///workspace/test/fixtures/analyzer/assistance.mjs:54:10)
+      at async TestContext.<anonymous> (file:///workspace/test/module/analyzer/assistance.test.mjs:421:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/module/analyzer/assistance.test.mjs:437:1
+✖ AH-13 (35.063333ms)
+  AssertionError [ERR_ASSERTION]: Отсутствует createAssistant
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at attach (file:///workspace/test/fixtures/analyzer/assistance.mjs:54:10)
+      at async TestContext.<anonymous> (file:///workspace/test/module/analyzer/assistance.test.mjs:444:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/module/analyzer/assistance.test.mjs:470:1
+✖ AH-14 (0.552292ms)
+  AssertionError [ERR_ASSERTION]: Отсутствует createAssistant
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at attach (file:///workspace/test/fixtures/analyzer/assistance.mjs:54:10)
+      at async TestContext.<anonymous> (file:///workspace/test/module/analyzer/assistance.test.mjs:471:17)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+упало тест-кейсов: 14

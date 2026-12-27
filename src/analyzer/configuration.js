@@ -6,7 +6,7 @@ import { nodes } from "./snapshot.js";
 import { connect } from "./topology.js";
 import { parseEvents } from "./event-syntax.js";
 
-const messages = {
+export const messages = {
   "invalid-syntax": "Нарушен синтаксис конфигурации",
   "invalid-input": "Недопустимое поле или значение",
   "duplicate-name": "Имя уже объявлено",
@@ -30,7 +30,7 @@ function locate(locations, pointer) {
   return undefined;
 }
 
-function prepareSection(section, document, declarations, catalog, output) {
+export function prepareSection(section, document, declarations, catalog, output) {
   const { symbols, rows, locations, report, warnings } = output;
   const source = ({ from, to }) => ({ ...document, from, to });
   const issue = (code, token, level) => report(code, source(token), level);

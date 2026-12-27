@@ -13,7 +13,8 @@ const strings = new Set(["includes", "startsWith", "endsWith", "toLowerCase", "t
 const handlers = new Set(["find", "filter", "map", "some", "every", "sort"]);
 const math = new Set(["abs", "min", "max", "floor", "ceil", "round", "trunc", "sqrt", "pow"]);
 const objects = new Set(["keys", "values", "entries", "fromEntries"]);
-const networkOps = new Map([
+export const messageReads = ["getAll", "getNew", "getLast"];
+export const networkOps = new Map([
   ["get", ["in", 1, 1]], ["read", ["in", 0, 0]], ["set", ["out", 1, 2]],
   ["pulse", ["out", 1, 3]], ["clear", ["out", 0, 0]],
 ]);
@@ -150,7 +151,7 @@ function callExpression(c, call) {
     thisAccess(c, parts[0]);
     if (parts.length === 2 && parts[1].value === "messages") {
       if (c.init) forbid(object);
-      if (!["getNew", "getLast", "getAll"].includes(method)) forbid(key);
+      if (!messageReads.includes(method)) forbid(key);
       count(call, 0);
       return { parts: ["ctx.self.messages.", method, "()"], type: method === "getAll" ? "inbox" : "message" };
     }

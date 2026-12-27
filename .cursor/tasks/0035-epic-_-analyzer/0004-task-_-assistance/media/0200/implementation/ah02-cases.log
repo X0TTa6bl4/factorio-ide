@@ -1,0 +1,68 @@
+f-logic: лимит запуска 180 с, затем до 10 с на остановку
+✔ AH-00 (118.777291ms)
+✔ AH-01 (55.219375ms)
+✔ AH-02 (5.464667ms)
+ℹ Arithmetic(in▶)
+ℹ Arithmetic(out▶)
+ℹ Arithmetic(output:[],in▶)
+ℹ Arithmetic(input:[],out▶)
+ℹ Arithmetic(input:[]▶)
+ℹ Arithmetic(output:[]▶)
+ℹ Arithmetic(input:[], output:[]▶)
+ℹ Selector(operation:COUNT, ▶)
+✔ AH-03 (5.901875ms)
+ℹ ironPlate
+ℹ IRON-PLATE
+ℹ ЖЕЛЕЗНАЯ ПЛИТА
+ℹ Iron plate
+ℹ Item.waterBarrel
+ℹ Recipe.waterBarrel
+ℹ Recipe.ironPlate
+✔ AH-04 (252.164791ms)
+ℹ base
+ℹ space-age
+ℹ en
+ℹ id
+✔ AH-05 (58.242375ms)
+ℹ s1 r.n2 r0
+ℹ s1 g.n1 r0
+ℹ s3 r.n1 r0
+ℹ s3 g.n1 r0
+ℹ s2 r.n2 r1
+ℹ s4 r.n2 r1
+✔ AH-06 (71.252667ms)
+ℹ S.Sender.
+ℹ this.messages.
+ℹ r.storage.
+✔ AH-07 (1.775833ms)
+✔ AH-08 (63.384875ms)
+✔ AH-09 (75.925ms)
+✔ AH-10 (6.876208ms)
+ℹ A, B — сначала change
+ℹ A, B — сначала settle
+ℹ AB — сначала change
+ℹ AB — сначала settle
+✔ AH-11 (2.069125ms)
+ℹ line
+ℹ fields
+ℹ custom
+ℹ по умолчанию
+✔ AH-12 (155.173167ms)
+ℹ без предупреждения
+ℹ с предупреждением
+✔ AH-13 (72.127417ms)
+✔ AH-14 (1.629375ms)
+ℹ Unknown {"mode":"custom","breaks":["signals"]}
+ℹ Constant {"mode":"custom","breaks":["missing"]}
+ℹ Constant {"mode":"custom","breaks":["signals","signals"]}
+ℹ Constant {"mode":"custom"}
+ℹ Constant {"mode":"custom","breaks":[],"extra":true}
+ℹ Constant {"mode":"other","breaks":[]}
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1028.434958

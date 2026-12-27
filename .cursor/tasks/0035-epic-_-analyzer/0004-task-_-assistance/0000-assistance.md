@@ -1,15 +1,15 @@
 ---
 type: task
-status: planned
+status: done
 priority: medium
 workflow: STRICT
 checks: cases, regression, architecture, registry
 files: src, dev/architecture-import-boundaries.mjs
-tests: test/contract/analyzer/configuration.test.mjs, test/contract/analyzer/topology.test.mjs, test/contract/analyzer/program.test.mjs, test/module/project/document.test.mjs, test/module/project/text.test.mjs, test/contract/project/tree.test.mjs, test/module/catalog/profile.test.mjs, test/module/catalog/channels.test.mjs, test/contract/catalog/search.test.mjs, test/module/engine/circuit.test.mjs, test/module/engine/networks.test.mjs, test/contract/engine/simulation.test.mjs, test/contract/engine/constant.test.mjs, test/contract/engine/arithmetic.test.mjs, test/contract/engine/decider.test.mjs, test/contract/engine/selector.test.mjs, test/contract/engine/random-time.test.mjs, test/module/engine/event-program.test.mjs, test/module/analyzer/assistance.test.mjs, test/fixtures/analyzer, test/fixtures/engine-events, dev/f-logic, dev/commands.mjs, dev/runner-cli.mjs, dev/runner-test-registry.mjs, dev/runner-selection.mjs, dev/test-execution.mjs, dev/test-execution-reporter.mjs, dev/package.json, dev/package-lock.json, dev/Dockerfile, dev/versions.env, test/unit/architecture.test.mjs, test/fixtures/architecture, test/integration/runner-acceptance.test.mjs, test/fixtures/runner-acceptance, test/fixtures/runner-selection, test/unit/smoke.test.mjs, dev/smoke, ui/index.html, dev/runner-acceptance.mjs, data/signal-catalog/2.1.24
+tests: test/contract/analyzer/configuration.test.mjs, test/contract/analyzer/topology.test.mjs, test/contract/analyzer/program.test.mjs, test/module/project/document.test.mjs, test/module/project/text.test.mjs, test/contract/project/tree.test.mjs, test/module/catalog/profile.test.mjs, test/module/catalog/channels.test.mjs, test/contract/catalog/search.test.mjs, test/module/engine/circuit.test.mjs, test/module/engine/networks.test.mjs, test/contract/engine/simulation.test.mjs, test/contract/engine/constant.test.mjs, test/contract/engine/arithmetic.test.mjs, test/contract/engine/decider.test.mjs, test/contract/engine/selector.test.mjs, test/contract/engine/random-time.test.mjs, test/module/engine/event-program.test.mjs, test/module/analyzer/assistance.test.mjs, test/fixtures/analyzer, test/fixtures/project/document-expectations.mjs, test/fixtures/project/document-helpers.mjs, test/fixtures/project/text-helpers.mjs, test/fixtures/project/text-pt12-observer.mjs, test/fixtures/project/tree-expectations.mjs, test/fixtures/project/tree-helpers.mjs, test/fixtures/engine-events, dev/f-logic, dev/commands.mjs, dev/runner-cli.mjs, dev/runner-test-registry.mjs, dev/runner-selection.mjs, dev/test-execution.mjs, dev/test-execution-reporter.mjs, dev/package.json, dev/package-lock.json, dev/Dockerfile, dev/versions.env, test/unit/architecture.test.mjs, test/fixtures/architecture, test/integration/runner-acceptance.test.mjs, test/fixtures/runner-acceptance, test/fixtures/runner-selection, test/unit/smoke.test.mjs, dev/smoke, ui/index.html, dev/runner-acceptance.mjs, data/signal-catalog/2.1.24
 parent: ../0000-analyzer.md
 predecessor: ../0003-task-_-program/0000-program.md
 created: 2026-12-26
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 
 # 0035/0004. Дать локальные подсказки и форматировать оба документа
@@ -33,15 +33,34 @@ updated: 2026-12-26
 
 ## Критерии приёмки
 
-- [ ] C1. Категории, операции, автодополнение и видимые имена. AH-01–06 в 0200.
-- [ ] C2. Диапазоны, диагностика, версии и неподтверждённый ввод. AH-07–10 в 0200. Порядок транспортных решений в AW 0005.
-- [ ] C3. Явное форматирование с сохранением смысла и комментариев. AH-11–14 в 0200.
+- [x] C1. Категории, операции, автодополнение и видимые имена. AH-01–06 в 0200.
+- [x] C2. Диапазоны, диагностика, версии и неподтверждённый ввод. AH-07–10 в 0200. Порядок транспортных решений в AW 0005.
+- [x] C3. Явное форматирование с сохранением смысла и комментариев. AH-11–14 в 0200.
 
 ## План
 
-- [ ] [0100. TESTS — проверки всей задачи](./0100-tests.md)
-- [ ] [0200. Вернуть актуальное локальное решение](./0200-assistance.md)
+- [x] [0100. TESTS — проверки всей задачи](./0100-tests.md)
+- [x] [0200. Вернуть актуальное локальное решение](./0200-assistance.md)
 
 ## Проверка
 
 До правок продукта написать и запустить [кейсы](./0100-tests.md#тест-кейсы). Все проверки [итоговой выборки](./0100-tests.md#итоговый-green) обязательны на корне и последнем шаге. Сопоставить исходы каждого варианта с принятой версией. Материалы корня хранить в `media/0000/` по [правилам CLI](../../../scripts/README.md#доказательства).
+
+## Наследуемый контекст
+
+- [Контракт](#контракт)
+- [Подтверждение префикса](#подтверждение-префикса)
+- [Вызовы помощи](#вызовы-помощи)
+- [Критерии приёмки](#критерии-приёмки)
+- [Проверка](#проверка)
+- [ANL-002](../../../docs/v2/modules/analyzer/README.md#anl-002)
+- [ANL-005](../../../docs/v2/modules/analyzer/README.md#anl-005)
+- [ANL-007](../../../docs/v2/modules/analyzer/README.md#anl-007)
+- [EDT-002](../../../docs/v2/modules/editor/README.md#edt-002)
+- [Editor ↔ Application](../../../docs/v2/modules/project/contract.md#editor--application)
+- [Язык и адресация](../../../docs/v2/stage-4-analysis.md#язык-и-адресация)
+- [0035/0002. Контракт](../0002-task-_-topology/0000-topology.md#контракт)
+- [0028. Допуск канала](../../0028-epic-_-catalog/0000-catalog.md#допуск-канала)
+- [0035/0001/0100. Тест-кейсы](../0001-task-_-configuration/0100-tests.md#тест-кейсы)
+- [0035/0002/0100. Тест-кейсы](../0002-task-_-topology/0100-tests.md#тест-кейсы)
+- [0035/0003/0100. Тест-кейсы](../0003-task-_-program/0100-tests.md#тест-кейсы)

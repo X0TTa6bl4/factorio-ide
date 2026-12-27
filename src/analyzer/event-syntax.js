@@ -27,25 +27,31 @@ export function forbid(token) {
 }
 
 // В токене хранится наличие перевода строки перед ним, в том числе внутри комментария.
-function scan(text) {
+export function* lex(text, limit = text.length, tolerant = true) {
   const pattern = /\s+|\/\/[^\r\n\u2028\u2029]*|\/\*|[a-zA-Z_$][\w$]*|0[xX][a-fA-F0-9]+|0[bB][01]+|(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?|"(?:[^"\\\r\n]|\\.)*"|'(?:[^'\\\r\n]|\\.)*'|>>>=|>>>|===|!==|=>|(?:\*\*|&&|\|\||\?\?|<<|>>)=?|\+\+|--|[!+\-*/%=<>&|^]=|./suy;
-  const tokens = [];
   let previous = 0;
-  while (pattern.lastIndex < text.length) {
+  while (pattern.lastIndex < limit) {
     const from = pattern.lastIndex;
-    const [value] = pattern.exec(text);
+    let [value] = pattern.exec(text);
     if (value === "/*") {
       const end = text.indexOf("*/", from + 2);
-      if (end < 0) fail({ from, to: from + 2 });
-      pattern.lastIndex = end + 2;
-      continue;
+      if (end < 0 && !tolerant) fail({ from, to: from + 2 });
+      pattern.lastIndex = end < 0 ? text.length : end + 2;
+      value = text.slice(from, pattern.lastIndex);
     }
-    if (/^\s|^\/\//u.test(value)) continue;
+    if (/^\s/u.test(value)) continue;
     const to = pattern.lastIndex;
     const newline = /[\r\n\u2028\u2029]/.test(text.slice(previous, from));
-    tokens.push({ from, to, newline, value });
+    const comment = value.startsWith("//") || value.startsWith("/*");
+    yield { from, to, newline, value, comment };
+    if (comment && !tolerant) continue;
     previous = to;
   }
+}
+
+function scan(text) {
+  const tokens = [];
+  for (const token of lex(text, text.length, false)) if (!token.comment) tokens.push(token);
   tokens.push({ from: text.length, to: text.length, value: "", newline: true });
   return tokens;
 }
