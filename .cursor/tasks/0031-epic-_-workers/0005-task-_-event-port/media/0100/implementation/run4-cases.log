@@ -1,0 +1,265 @@
+$ ./dev/f-logic --timeout 600 test:select --file test/integration/workers/event-port.test.mjs
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✔ WE-00 (851.495667ms)
+ℹ WE-00 atomic production ok, Worker созданы и завершены 7
+ℹ WE-00 cooperative production ok, Worker созданы и завершены 7
+✖ WE-01 (429.465209ms)
+ℹ WE-01 atomic контроль {"frame":"http://127.0.0.2:38073/test/fixtures/workers/event-port-mediator.html?attempt=380f9568-bb34-4b0c-bbd5-bee4af54a751","worker":"http://127.0.0.2:38073/test/fixtures/workers/event-port-inert-worker.mjs","ops":["prepare"],"rejected":true,"frameIsolated":false,"guestIsolated":false}
+ℹ WE-01 atomic production FAIL — отсутствует рабочая точка /src/application/event-port.js для проверки WE-01
+ℹ WE-01 cooperative контроль {"frame":"http://127.0.0.2:34481/test/fixtures/workers/event-port-mediator.html?attempt=245a543e-0f87-40b6-ba7f-d11abe61a6d8","worker":"http://127.0.0.2:34481/test/fixtures/workers/event-port-inert-worker.mjs","ops":["prepare"],"rejected":true,"frameIsolated":false,"guestIsolated":false}
+ℹ WE-01 cooperative production FAIL — отсутствует рабочая точка /src/application/event-port.js для проверки WE-01
+✖ WE-02 (331.3175ms)
+ℹ WE-02 atomic контроль {"frame":"http://127.0.0.2:39085/test/fixtures/workers/event-port-mediator.html?attempt=a8d8d43e-9323-4b7d-8525-b11cb8dcbf5a","worker":"http://127.0.0.2:39085/test/fixtures/workers/event-port-inert-worker.mjs","ops":["prepare","evaluate","commit"],"rejected":true,"frameIsolated":false,"guestIsolated":false}
+ℹ WE-02 atomic production FAIL — отсутствует рабочая точка /src/application/event-port.js для проверки WE-02
+ℹ WE-02 cooperative контроль {"frame":"http://127.0.0.2:39645/test/fixtures/workers/event-port-mediator.html?attempt=c0f1e312-3180-430e-b176-136a14c6c623","worker":"http://127.0.0.2:39645/test/fixtures/workers/event-port-inert-worker.mjs","ops":["prepare","evaluate","commit"],"rejected":true,"frameIsolated":false,"guestIsolated":false}
+ℹ WE-02 cooperative production FAIL — отсутствует рабочая точка /src/application/event-port.js для проверки WE-02
+✖ WE-03 (360.934292ms)
+ℹ WE-03 atomic контроль {"frame":"http://127.0.0.2:42553/test/fixtures/workers/event-port-mediator.html?attempt=f02af1ee-aa52-4c52-94c7-8c5d9574fffb","worker":"http://127.0.0.2:42553/test/fixtures/workers/event-port-inert-worker.mjs","ops":["prepare","evaluate","discard","restore"],"rejected":true,"frameIsolated":false,"guestIsolated":false}
+ℹ WE-03 atomic production FAIL — отсутствует рабочая точка /src/application/event-port.js для проверки WE-03
+ℹ WE-03 cooperative контроль {"frame":"http://127.0.0.2:44533/test/fixtures/workers/event-port-mediator.html?attempt=a4630d74-027c-4499-acdd-4350d5f2bd48","worker":"http://127.0.0.2:44533/test/fixtures/workers/event-port-inert-worker.mjs","ops":["prepare","evaluate","discard","restore"],"rejected":true,"frameIsolated":false,"guestIsolated":false}
+ℹ WE-03 cooperative production FAIL — отсутствует рабочая точка /src/application/event-port.js для проверки WE-03
+✖ WE-04 (824.577792ms)
+ℹ WE-04 atomic контроль {"frame":"http://127.0.0.2:44407/test/fixtures/workers/event-port-mediator.html?attempt=2e61af68-4ced-4398-9e24-3975b89b5a42","worker":"http://127.0.0.2:44407/test/fixtures/workers/event-port-inert-worker.mjs","ops":["prepare"],"rejected":true,"frameIsolated":false,"guestIsolated":false}
+ℹ WE-04 atomic production FAIL — отсутствует рабочая точка /src/application/event-port.js для проверки WE-04
+ℹ WE-04 cooperative контроль {"frame":"http://127.0.0.2:38343/test/fixtures/workers/event-port-mediator.html?attempt=b009ac2a-bede-4029-aca9-970c967cd208","worker":"http://127.0.0.2:38343/test/fixtures/workers/event-port-inert-worker.mjs","ops":["prepare"],"rejected":true,"frameIsolated":false,"guestIsolated":false}
+ℹ WE-04 cooperative production FAIL — отсутствует рабочая точка /src/application/event-port.js для проверки WE-04
+✖ WE-05 (296.812792ms)
+ℹ WE-05 atomic контроль {"frame":"http://127.0.0.2:32855/test/fixtures/workers/event-port-mediator.html?attempt=b53a324d-3f4e-4de6-91e7-ca5d5736a5ad","worker":"http://127.0.0.2:32855/test/fixtures/workers/event-port-inert-worker.mjs","ops":["prepare"],"rejected":true,"frameIsolated":false,"guestIsolated":false}
+ℹ WE-05 atomic production FAIL — отсутствует рабочая точка /src/application/event-port.js для проверки WE-05
+ℹ WE-05 cooperative контроль {"frame":"http://127.0.0.2:42627/test/fixtures/workers/event-port-mediator.html?attempt=9562f04f-16e0-46bd-9cc6-562dd8bb2ed8","worker":"http://127.0.0.2:42627/test/fixtures/workers/event-port-inert-worker.mjs","ops":["prepare"],"rejected":true,"frameIsolated":false,"guestIsolated":false}
+ℹ WE-05 cooperative production FAIL — отсутствует рабочая точка /src/application/event-port.js для проверки WE-05
+✖ WE-06 (376.596875ms)
+ℹ WE-06 atomic контроль {"frame":"http://127.0.0.2:40633/test/fixtures/workers/event-port-mediator.html?attempt=e386cca8-8266-42a3-91a3-c48e09f2391b","worker":"http://127.0.0.2:40633/test/fixtures/workers/event-port-inert-worker.mjs","ops":["prepare"],"rejected":true,"frameIsolated":false,"guestIsolated":false}
+ℹ WE-06 atomic production FAIL — отсутствует рабочая точка /src/application/event-port.js для проверки WE-06
+ℹ WE-06 cooperative контроль {"frame":"http://127.0.0.2:36845/test/fixtures/workers/event-port-mediator.html?attempt=587189e8-8c1c-4356-8950-8dd23040c12a","worker":"http://127.0.0.2:36845/test/fixtures/workers/event-port-inert-worker.mjs","ops":["prepare"],"rejected":true,"frameIsolated":false,"guestIsolated":false}
+ℹ WE-06 cooperative production FAIL — отсутствует рабочая точка /src/application/event-port.js для проверки WE-06
+✖ WE-07 (297.262833ms)
+ℹ WE-07 atomic контроль {"frame":"http://127.0.0.2:46567/test/fixtures/workers/event-port-mediator.html?attempt=bf9c1402-cec8-4301-9798-3b956043fb54","worker":"http://127.0.0.2:46567/test/fixtures/workers/event-port-inert-worker.mjs","ops":["prepare","evaluate"],"rejected":true,"frameIsolated":false,"guestIsolated":false}
+ℹ WE-07 atomic production FAIL — отсутствует рабочая точка /src/application/event-port.js для проверки WE-07
+ℹ WE-07 cooperative контроль {"frame":"http://127.0.0.2:46257/test/fixtures/workers/event-port-mediator.html?attempt=77b32f99-4435-4976-950f-d5bc8e817ab6","worker":"http://127.0.0.2:46257/test/fixtures/workers/event-port-inert-worker.mjs","ops":["prepare","evaluate"],"rejected":true,"frameIsolated":false,"guestIsolated":false}
+ℹ WE-07 cooperative production FAIL — отсутствует рабочая точка /src/application/event-port.js для проверки WE-07
+✖ WE-08 (344.3355ms)
+ℹ WE-08 atomic контроль {"frame":"http://127.0.0.2:46105/test/fixtures/workers/event-port-mediator.html?attempt=a215c969-8ef8-4dbe-9f3d-6ba28e7461e6","worker":"http://127.0.0.2:46105/test/fixtures/workers/event-port-inert-worker.mjs","ops":["prepare","evaluate","commit"],"rejected":true,"frameIsolated":false,"guestIsolated":false}
+ℹ WE-08 atomic production FAIL — отсутствует рабочая точка /src/application/event-port.js для проверки WE-08
+ℹ WE-08 cooperative контроль {"frame":"http://127.0.0.2:39401/test/fixtures/workers/event-port-mediator.html?attempt=2908200b-8372-4b56-8325-e11716be7a12","worker":"http://127.0.0.2:39401/test/fixtures/workers/event-port-inert-worker.mjs","ops":["prepare","evaluate","commit"],"rejected":true,"frameIsolated":false,"guestIsolated":false}
+ℹ WE-08 cooperative production FAIL — отсутствует рабочая точка /src/application/event-port.js для проверки WE-08
+✖ WE-09 (295.68325ms)
+ℹ WE-09 atomic контроль {"frame":"http://127.0.0.2:36555/test/fixtures/workers/event-port-mediator.html?attempt=cdae2af3-8088-41e6-9648-ffbfc1cc8ad0","worker":"http://127.0.0.2:36555/test/fixtures/workers/event-port-inert-worker.mjs","ops":["prepare","evaluate"],"rejected":true,"frameIsolated":false,"guestIsolated":false}
+ℹ WE-09 atomic production FAIL — отсутствует рабочая точка /src/application/event-port.js для проверки WE-09
+ℹ WE-09 cooperative контроль {"frame":"http://127.0.0.2:34453/test/fixtures/workers/event-port-mediator.html?attempt=0f2cee94-bc1d-48a5-a8c5-510be0ed4412","worker":"http://127.0.0.2:34453/test/fixtures/workers/event-port-inert-worker.mjs","ops":["prepare","evaluate"],"rejected":true,"frameIsolated":false,"guestIsolated":false}
+ℹ WE-09 cooperative production FAIL — отсутствует рабочая точка /src/application/event-port.js для проверки WE-09
+✖ WE-10 (309.392959ms)
+ℹ WE-10 atomic контроль {"frame":"http://127.0.0.2:35899/test/fixtures/workers/event-port-mediator.html?attempt=464ab459-2b6e-4708-a142-d07b30871fda","worker":"http://127.0.0.2:35899/test/fixtures/workers/event-port-inert-worker.mjs","ops":["prepare","close"],"rejected":true,"frameIsolated":false,"guestIsolated":false}
+ℹ WE-10 atomic production FAIL — отсутствует рабочая точка /src/application/event-port.js для проверки WE-10
+ℹ WE-10 cooperative контроль {"frame":"http://127.0.0.2:35423/test/fixtures/workers/event-port-mediator.html?attempt=3e68d7af-5e8a-4a3d-863c-9acd9c548f3c","worker":"http://127.0.0.2:35423/test/fixtures/workers/event-port-inert-worker.mjs","ops":["prepare","close"],"rejected":true,"frameIsolated":false,"guestIsolated":false}
+ℹ WE-10 cooperative production FAIL — отсутствует рабочая точка /src/application/event-port.js для проверки WE-10
+ℹ tests 11
+ℹ suites 0
+ℹ pass 1
+ℹ fail 10
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4772.623378
+
+✖ failing tests:
+
+test at test/integration/workers/event-port.test.mjs:129:1
+✖ WE-01 (429.465209ms)
+  AssertionError [ERR_ASSERTION]: отсутствует рабочая точка /src/application/event-port.js для проверки WE-01
+      at file:///workspace/test/integration/workers/event-port.test.mjs:65:14
+      at runNextTicks (node:internal/process/task_queues:65:5)
+      at process.processImmediate (node:internal/timers:453:9)
+      at process.callbackTrampoline (node:internal/async_hooks:130:17)
+      at async limit (file:///workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (file:///workspace/test/fixtures/workers/event-port-browser.mjs:208:20)
+      at async runEventBrowser (file:///workspace/test/fixtures/workers/event-port-browser.mjs:243:25)
+      at async cases (file:///workspace/test/integration/workers/event-port.test.mjs:45:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/workers/event-port.test.mjs:130:3)
+      at async Test.run (node:internal/test_runner/test:1054:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test/integration/workers/event-port.test.mjs:133:1
+✖ WE-02 (331.3175ms)
+  AssertionError [ERR_ASSERTION]: отсутствует рабочая точка /src/application/event-port.js для проверки WE-02
+      at file:///workspace/test/integration/workers/event-port.test.mjs:65:14
+      at runNextTicks (node:internal/process/task_queues:65:5)
+      at process.processImmediate (node:internal/timers:453:9)
+      at process.callbackTrampoline (node:internal/async_hooks:130:17)
+      at async limit (file:///workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (file:///workspace/test/fixtures/workers/event-port-browser.mjs:208:20)
+      at async runEventBrowser (file:///workspace/test/fixtures/workers/event-port-browser.mjs:243:25)
+      at async cases (file:///workspace/test/integration/workers/event-port.test.mjs:45:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/workers/event-port.test.mjs:134:3)
+      at async Test.run (node:internal/test_runner/test:1054:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test/integration/workers/event-port.test.mjs:139:1
+✖ WE-03 (360.934292ms)
+  AssertionError [ERR_ASSERTION]: отсутствует рабочая точка /src/application/event-port.js для проверки WE-03
+      at file:///workspace/test/integration/workers/event-port.test.mjs:65:14
+      at runNextTicks (node:internal/process/task_queues:65:5)
+      at process.processImmediate (node:internal/timers:453:9)
+      at process.callbackTrampoline (node:internal/async_hooks:130:17)
+      at async limit (file:///workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (file:///workspace/test/fixtures/workers/event-port-browser.mjs:208:20)
+      at async runEventBrowser (file:///workspace/test/fixtures/workers/event-port-browser.mjs:243:25)
+      at async cases (file:///workspace/test/integration/workers/event-port.test.mjs:45:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/workers/event-port.test.mjs:140:3)
+      at async Test.run (node:internal/test_runner/test:1054:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test/integration/workers/event-port.test.mjs:146:1
+✖ WE-04 (824.577792ms)
+  AssertionError [ERR_ASSERTION]: отсутствует рабочая точка /src/application/event-port.js для проверки WE-04
+      at file:///workspace/test/integration/workers/event-port.test.mjs:65:14
+      at async limit (file:///workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (file:///workspace/test/fixtures/workers/event-port-browser.mjs:208:20)
+      at async runEventBrowser (file:///workspace/test/fixtures/workers/event-port-browser.mjs:243:25)
+      at async cases (file:///workspace/test/integration/workers/event-port.test.mjs:45:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/workers/event-port.test.mjs:147:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test/integration/workers/event-port.test.mjs:150:1
+✖ WE-05 (296.812792ms)
+  AssertionError [ERR_ASSERTION]: отсутствует рабочая точка /src/application/event-port.js для проверки WE-05
+      at file:///workspace/test/integration/workers/event-port.test.mjs:65:14
+      at async limit (file:///workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (file:///workspace/test/fixtures/workers/event-port-browser.mjs:208:20)
+      at async runEventBrowser (file:///workspace/test/fixtures/workers/event-port-browser.mjs:243:25)
+      at async cases (file:///workspace/test/integration/workers/event-port.test.mjs:45:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/workers/event-port.test.mjs:152:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test/integration/workers/event-port.test.mjs:156:1
+✖ WE-06 (376.596875ms)
+  AssertionError [ERR_ASSERTION]: отсутствует рабочая точка /src/application/event-port.js для проверки WE-06
+      at file:///workspace/test/integration/workers/event-port.test.mjs:65:14
+      at async limit (file:///workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (file:///workspace/test/fixtures/workers/event-port-browser.mjs:208:20)
+      at async runEventBrowser (file:///workspace/test/fixtures/workers/event-port-browser.mjs:243:25)
+      at async cases (file:///workspace/test/integration/workers/event-port.test.mjs:45:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/workers/event-port.test.mjs:157:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test/integration/workers/event-port.test.mjs:161:1
+✖ WE-07 (297.262833ms)
+  AssertionError [ERR_ASSERTION]: отсутствует рабочая точка /src/application/event-port.js для проверки WE-07
+      at file:///workspace/test/integration/workers/event-port.test.mjs:65:14
+      at runNextTicks (node:internal/process/task_queues:65:5)
+      at process.processImmediate (node:internal/timers:453:9)
+      at process.callbackTrampoline (node:internal/async_hooks:130:17)
+      at async limit (file:///workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (file:///workspace/test/fixtures/workers/event-port-browser.mjs:208:20)
+      at async runEventBrowser (file:///workspace/test/fixtures/workers/event-port-browser.mjs:243:25)
+      at async cases (file:///workspace/test/integration/workers/event-port.test.mjs:45:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/workers/event-port.test.mjs:163:3)
+      at async Test.run (node:internal/test_runner/test:1054:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test/integration/workers/event-port.test.mjs:167:1
+✖ WE-08 (344.3355ms)
+  AssertionError [ERR_ASSERTION]: отсутствует рабочая точка /src/application/event-port.js для проверки WE-08
+      at file:///workspace/test/integration/workers/event-port.test.mjs:65:14
+      at async limit (file:///workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (file:///workspace/test/fixtures/workers/event-port-browser.mjs:208:20)
+      at async runEventBrowser (file:///workspace/test/fixtures/workers/event-port-browser.mjs:243:25)
+      at async cases (file:///workspace/test/integration/workers/event-port.test.mjs:45:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/workers/event-port.test.mjs:168:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test/integration/workers/event-port.test.mjs:172:1
+✖ WE-09 (295.68325ms)
+  AssertionError [ERR_ASSERTION]: отсутствует рабочая точка /src/application/event-port.js для проверки WE-09
+      at file:///workspace/test/integration/workers/event-port.test.mjs:65:14
+      at async limit (file:///workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (file:///workspace/test/fixtures/workers/event-port-browser.mjs:208:20)
+      at async runEventBrowser (file:///workspace/test/fixtures/workers/event-port-browser.mjs:243:25)
+      at async cases (file:///workspace/test/integration/workers/event-port.test.mjs:45:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/workers/event-port.test.mjs:173:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at test/integration/workers/event-port.test.mjs:183:1
+✖ WE-10 (309.392959ms)
+  AssertionError [ERR_ASSERTION]: отсутствует рабочая точка /src/application/event-port.js для проверки WE-10
+      at file:///workspace/test/integration/workers/event-port.test.mjs:65:14
+      at async limit (file:///workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (file:///workspace/test/fixtures/workers/event-port-browser.mjs:208:20)
+      at async runEventBrowser (file:///workspace/test/fixtures/workers/event-port-browser.mjs:243:25)
+      at async cases (file:///workspace/test/integration/workers/event-port.test.mjs:45:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/workers/event-port.test.mjs:184:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+упало тест-кейсов: 10
+exit 1

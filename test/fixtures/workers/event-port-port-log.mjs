@@ -1,75 +1,70 @@
-import { on } from "./observe.mjs";
-import { isLostNotice } from "./event-port-stand.mjs";
+import { check, on } from "./observe.mjs";
 
-/** Наблюдатель транспорта клиента без подмены postMessage. */
+// Нативные дедлайны стенда сохранены в observe.mjs до установки наблюдателя.
+// В этом Worker больше никто не планирует таймеров, кроме проверяемого клиента.
+export function watchTimers() {
+  const set = self.setTimeout.bind(self);
+  const clear = self.clearTimeout.bind(self);
+  const timers = [];
+  const active = new Map();
+  self.setTimeout = (fn, delay, ...args) => {
+    const record = { delay, armed: performance.now() };
+    const key = set(() => {
+      record.fired = performance.now();
+      active.delete(key);
+      fn(...args);
+    }, delay);
+    timers.push(record);
+    active.set(key, record);
+    return key;
+  };
+  self.clearTimeout = (key) => {
+    const record = active.get(key);
+    if (record) record.cleared = performance.now();
+    active.delete(key);
+    clear(key);
+  };
+  return { timers, active };
+}
+
+// Остаётся настоящий привязанный MessagePort, с записью до получателя и после отправителя.
 export function observePort(port) {
+  const requests = [];
+  const replies = [];
+  const acks = [];
   const traffic = [];
-  let dropOutKind = null;
-  let dropInReply = false;
-
+  let closed = false;
+  let drop;
+  let suppress;
+  const send = port.postMessage.bind(port);
+  const close = port.close.bind(port);
   on.call(port, "message", (event) => {
     const data = event.data;
-    if (dropInReply && data?.kind === "reply") {
-      dropInReply = false;
-      traffic.push({ dir: "in-dropped", data: structuredClone(data) });
+    check(data?.kind === "reply", "неожиданный пакет на порту");
+    const lost = drop === "reply";
+    if (lost) {
+      drop = undefined;
       event.stopImmediatePropagation();
-      return;
     }
-    traffic.push({ dir: "in", data: structuredClone(data) });
+    replies.push(data);
+    traffic.push({ kind: "reply", data, lost, at: performance.now() });
   }, true);
-
-  const wrap = {
-    postMessage(data, transfer) {
-      traffic.push({ dir: "out", data: structuredClone(data) });
-      if (dropOutKind === "ack" && data?.kind === "ack") {
-        dropOutKind = null;
-        return;
-      }
-      return port.postMessage(data, transfer);
-    },
-    start() { port.start(); },
-    close() { port.close(); },
-    addEventListener(type, listener, options) {
-      return port.addEventListener(type, listener, options);
-    },
-    removeEventListener(type, listener, options) {
-      return port.removeEventListener(type, listener, options);
-    },
-    dispatchEvent(event) {
-      return port.dispatchEvent(event);
-    },
-    raw: port,
+  on.call(port, "close", () => { closed = true; });
+  port.postMessage = (data, transfer) => {
+    const lost = drop === "ack" && data.kind === "ack";
+    if (lost) drop = undefined;
+    if (data.kind === "request") requests.push(structuredClone(data));
+    if (data.kind === "ack") acks.push(structuredClone(data));
+    traffic.push({ kind: data.kind, data, lost, at: performance.now() });
+    if (!lost && !(suppress && data.kind === "request")) return send(data, transfer);
   };
-
+  port.close = () => { closed = true; close(); };
+  port.start();
   return {
-    traffic,
-    port: wrap,
-    dropNextAck() { dropOutKind = "ack"; },
-    dropNextReply() { dropInReply = true; },
-    seq() {
-      return traffic.filter((row) => row.dir === "out" && row.data?.kind === "request")
-        .map((row) => row.data.seq);
-    },
-    operationIds() {
-      return traffic.filter((row) => row.dir === "out" && row.data?.kind === "request")
-        .map((row) => row.data.operationId).filter(Boolean);
-    },
-    acks() {
-      return traffic.filter((row) => row.dir === "out" && row.data?.kind === "ack");
-    },
-    replies() {
-      return traffic.filter((row) => row.dir === "in" && row.data?.kind === "reply");
-    },
-    guestPayloads() {
-      return traffic.filter((row) => row.dir === "out" && row.data?.kind === "request")
-        .map((row) => row.data.payload);
-    },
-    lostSignals() {
-      return traffic.filter((row) => row.dir === "in" && isLostNotice(row.data));
-    },
-    outRequests() {
-      return traffic.filter((row) => row.dir === "out" && row.data?.kind === "request");
-    },
-    restore() {},
+    traffic, requests, replies, acks,
+    closed: () => closed,
+    dropNext(kind) { drop = kind; },
+    suppressRequest() { suppress = true; },
+    sendRaw: send,
   };
 }

@@ -21,7 +21,10 @@ export async function probeStandHttp(appOrigin, mediatorOrigin, prefix) {
   for (const item of paths) {
     const url = item.origin + item.path;
     const response = await fetch(url, { redirect: "manual" });
-    const body = response.status === 200 ? await response.text() : "";
+    const body = new Uint8Array(await response.arrayBuffer());
+    if (response.status !== item.expect || Boolean(body.length) !== (item.expect === 200)) {
+      throw new Error("HTTP " + url + " — " + response.status + " длина " + body.length);
+    }
     rows.push({
       origin: item.origin,
       path: item.path,
@@ -63,7 +66,7 @@ export function assertWe01Http(rows, { isolated, mediatorOrigin, workerScriptCsp
     }
   }
   const appPage = rows.find((row) => row.path.includes("event-port-app") && row.origin !== mediatorOrigin);
-  if (!appPage?.csp?.includes("frame-src")) {
+  if (appPage?.csp !== "frame-src " + mediatorOrigin + "; default-src 'self'") {
     return { ok: false, reason: "CSP frame-src приложения" };
   }
   if (workerScriptCsp && allowed.csp !== workerScriptCsp) {

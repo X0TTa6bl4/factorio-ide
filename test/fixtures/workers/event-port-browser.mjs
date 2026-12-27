@@ -16,9 +16,6 @@ const mediatorCore = [
   "/test/fixtures/workers/event-port-mediator.mjs",
   "/test/fixtures/workers/event-port-inert-worker.mjs",
   "/test/fixtures/workers/event-port-contract.mjs",
-  "/test/fixtures/workers/event-port-establish.mjs",
-  "/test/fixtures/workers/event-port-port-log.mjs",
-  "/test/fixtures/workers/event-port-stand.mjs",
   "/test/fixtures/workers/observe.mjs",
 ];
 
@@ -35,6 +32,8 @@ const appCore = [
   "/test/fixtures/workers/event-port-contract.mjs",
   "/test/fixtures/workers/event-port-control.mjs",
   "/test/fixtures/workers/event-port-page.mjs",
+  "/test/fixtures/workers/event-port-client.mjs",
+  "/test/fixtures/workers/event-port-source.mjs",
   "/test/fixtures/workers/event-port-runner.mjs",
   "/test/fixtures/workers/event-port-scenarios.mjs",
   "/test/fixtures/workers/event-port-establish.mjs",
@@ -58,11 +57,6 @@ function expandAllow(prefix, paths) {
   return out;
 }
 
-function ancestorFromRequest(rawUrl) {
-  const query = rawUrl.includes("?") ? rawUrl.split("?")[1] : "";
-  return new URLSearchParams(query).get("parent");
-}
-
 function applyCrossOriginHeaders(res, isolated, path) {
   if (isolated) {
     res.setHeader("Cross-Origin-Opener-Policy", "same-origin");
@@ -82,7 +76,7 @@ async function startServer(host, allow, isolated, journal, options = {}) {
       const path = normalize(rawUrl);
       const allowed = allow.has(path);
       if (req.method !== "GET" || !allowed) {
-        journal.push({ host, path, method: req.method, allowed: false, status: 403, bodyLength: 0 });
+        journal.push({ host, path, rawUrl, method: req.method, allowed: false, status: 403, bodyLength: 0 });
         return res.writeHead(403).end();
       }
       const resource = await locate(root, path);
@@ -91,12 +85,12 @@ async function startServer(host, allow, isolated, journal, options = {}) {
         return res.writeHead(resource.status).end();
       }
       applyCrossOriginHeaders(res, isolated, path);
+      let body = resource.body;
       if (path.endsWith("event-port-mediator.html")) {
-        const parent = ancestorFromRequest(rawUrl);
-        if (parent) {
-          res.setHeader("Content-Security-Policy",
-            "frame-ancestors " + parent + "; script-src 'self'; connect-src 'none'; default-src 'none'");
-        }
+        const parent = options.appOrigin;
+        res.setHeader("Content-Security-Policy",
+          "frame-ancestors " + parent + "; script-src 'self'; worker-src 'self'; connect-src 'none'; default-src 'none'");
+        body = body.toString().replace("<title>", '<meta name="app-origin" content="' + parent + '"><title>');
       }
       if (frameSrc && path.endsWith("event-port-app.html")) {
         res.setHeader("Content-Security-Policy", "frame-src " + frameSrc + "; default-src 'self'");
@@ -105,12 +99,12 @@ async function startServer(host, allow, isolated, journal, options = {}) {
         : path.endsWith(".json") ? "application/json" : "text/javascript";
       res.setHeader("Content-Type", type + "; charset=utf-8");
       res.setHeader("Cache-Control", "no-store");
-      res.end(resource.body);
+      res.end(body);
       journal.push({
-        host, path, status: 200, bodyLength: resource.body?.length ?? 0,
-        coop: isolated ? "same-origin" : null,
-        coep: isolated ? "require-corp" : null,
-        corp: "cross-origin",
+        host, path, rawUrl, destination: req.headers["sec-fetch-dest"], status: 200, bodyLength: body.length,
+        coop: res.getHeader("Cross-Origin-Opener-Policy") ?? null,
+        coep: res.getHeader("Cross-Origin-Embedder-Policy") ?? null,
+        corp: res.getHeader("Cross-Origin-Resource-Policy") ?? null,
         csp: res.getHeader("Content-Security-Policy") ?? null,
       });
     } catch {
@@ -128,41 +122,100 @@ async function openContext(browser, profile) {
     : createRunnerBrowserContext(browser, { profile, viewport });
 }
 
+// Проверяем регистрации до навигации так же, как на основном стенде Workers.
+async function productionContext(browser, profile) {
+  const probe = await openContext(browser, profile);
+  const prototype = Object.getPrototypeOf(probe);
+  await probe.close();
+  const original = prototype.addInitScript;
+  const registrations = [];
+  prototype.addInitScript = function (script, ...args) {
+    const body = String(script?.content ?? script);
+    if (body.includes("__flRunnerProfile")) {
+      registrations.push(body.includes("fast-mock") ? "fast-mock" : "production");
+    }
+    return original.call(this, script, ...args);
+  };
+  try {
+    const context = await openContext(browser, profile);
+    return { context, registrations };
+  } finally {
+    prototype.addInitScript = original;
+  }
+}
+
 async function contextRun(browser, variant, exercise) {
   const { mode, profile = "production", prefix = "/factorio-ide", extras = [], test: testId } = variant;
   const deadline = Date.now() + 60_000;
   const isolated = mode === "atomic";
   const journal = [];
   const appAllow = expandAllow(prefix, [...appCore, ...extras]);
-  const mediatorAllow = new Set(mediatorCore);
+  const mediatorAllow = new Set([...mediatorCore, ...workerModules]);
   let appServer;
   let mediatorServer;
   let context;
   try {
-    mediatorServer = await startServer("127.0.0.2", mediatorAllow, isolated, journal, {});
+    const mediatorOptions = {};
+    mediatorServer = await startServer("127.0.0.2", mediatorAllow, isolated, journal, mediatorOptions);
     const mediatorOrigin = "http://127.0.0.2:" + mediatorServer.address().port;
     appServer = await startServer("127.0.0.1", appAllow, isolated, journal, { frameSrc: mediatorOrigin });
     const appOrigin = "http://127.0.0.1:" + appServer.address().port;
-    const httpProbe = await probeStandHttp(appOrigin, mediatorOrigin, prefix);
+    mediatorOptions.appOrigin = appOrigin;
 
-    context = await openContext(browser, profile);
-    context.setDefaultTimeout(15_000);
+    const opened = await productionContext(browser, profile);
+    context = opened.context;
+    assert.deepEqual(opened.registrations, ["production"]);
+    context.setDefaultTimeout(10_000);
     context.setDefaultNavigationTimeout(30_000);
     const page = await context.newPage();
+    const starts = [];
+    const stops = [];
+    page.on("worker", (worker) => {
+      starts.push(worker.url());
+      worker.once("close", () => stops.push(worker.url()));
+    });
+    await page.exposeFunction("guestStopped", async (url) => {
+      assert.equal(url, mediatorOrigin + "/test/fixtures/workers/event-port-inert-worker.mjs");
+      const count = (events) => events.filter((value) => value === url).length;
+      const end = Date.now() + 8000;
+      while (count(starts) !== count(stops) && Date.now() < end) {
+        await new Promise((resolve) => setTimeout(resolve, 10));
+      }
+      assert.ok(count(starts) > 0);
+      assert.equal(count(stops), count(starts), "завершение гостя до удаления frame");
+    });
     const response = await page.goto(appOrigin + prefix + "/test/fixtures/workers/event-port-app.html");
     assert.equal(response.status(), 200);
     const shell = await page.evaluate(async () => {
+      const start = performance.now();
       await new Promise((resolve) => setTimeout(resolve, 20));
-      return { isolated: crossOriginIsolated, width: innerWidth, height: innerHeight };
+      return { isolated: crossOriginIsolated, width: innerWidth, height: innerHeight,
+        profile: window.__flRunnerProfile, duration: performance.now() - start,
+        native: [Worker, MessageChannel, setTimeout, performance.now].every((fn) =>
+          Function.prototype.toString.call(fn).includes("[native code]")) };
     });
     assert.equal(shell.isolated, isolated);
     assert.equal(shell.width, viewport.width);
-    const stand = { journal, httpProbe, appOrigin, mediatorOrigin, prefix, isolated, workerScriptCsp };
+    assert.equal(shell.height, viewport.height);
+    assert.equal(shell.profile, profile);
+    assert.ok(shell.native && shell.duration >= 15);
+    const stand = { journal, appOrigin, mediatorOrigin, prefix, isolated, workerScriptCsp, starts, stops };
+    if (testId === "WE-01") {
+      await page.exposeFunction("probeStandHttp", async () => {
+        stand.httpProbe = await probeStandHttp(appOrigin, mediatorOrigin, prefix);
+      });
+    }
     const result = await limit(
       exercise(page, { ...variant, appOrigin, mediatorOrigin, prefix, testId }, stand),
       deadline - Date.now(),
       variant.name ?? testId,
     );
+    const end = Date.now() + 9000;
+    while (starts.length !== stops.length && Date.now() < end) {
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    }
+    assert.deepEqual([...stops].sort(), [...starts].sort(), "завершение реальных Worker");
+    assert.ok(starts.includes(appOrigin + prefix + "/test/fixtures/workers/event-port-client.mjs"));
     return { result, stand };
   } finally {
     try {
@@ -189,7 +242,7 @@ export async function runEventBrowser(t, variants, exercise) {
       try {
         const outcome = await contextRun(browser, { ...variant, test: variant.test ?? t.name }, exercise);
         results.push(outcome.result);
-        t.diagnostic(name + " ok");
+        t.diagnostic(name + " ok, Worker созданы и завершены " + outcome.stand.starts.length);
       } catch (error) {
         t.diagnostic(name + " FAIL — " + error.message);
         failures.push(error);

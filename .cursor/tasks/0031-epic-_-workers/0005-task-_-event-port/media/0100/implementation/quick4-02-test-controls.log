@@ -1,0 +1,38 @@
+$ ./dev/f-logic --timeout 300 test:select --file test/integration/workers/event-port.test.mjs --name WE-00
+f-logic: лимит запуска 300 с, затем до 10 с на остановку
+✖ WE-00 (9867.927254ms)
+ℹ WE-00 atomic atomic production FAIL — page.evaluate: Error: Error: закрытие канала — {"frameUrl":"http://127.0.0.2:40083/test/fixtures/workers/event-port-mediator.html?attempt=27956d87-9b3a-45e1-9c94-35f8aa15ca85","isolated":false,"connects":[{"reason":"connected","origin":"http://127.0.0.1:44007","sourceParent":true,"epoch":"4bc37c8d-c958-4f33-abe1-9078c1b78ca5"}],"guestJournal":[{"requestId":"ecca1044-06f1-4615-9dbd-76079500c094","op":"prepare","payload":{"runId":"4af95247-a156-474d-aa1d-b2405b042733","program":{"version":1,"modules":[],"entries":[]},"seed":"7"}}],"requests":[{"op":"prepare","requestId":"ecca1044-06f1-4615-9dbd-76079500c094","ports":0}],"replies":[{"projectId":"624ab425-528e-4336-b101-8433ff862a30","sessionId":"f82c1f11-a590-4667-91a9-d89286794869","protocol":1,"epoch":"4bc37c8d-c958-4f33-abe1-9078c1b78ca5","requestId":"ecca1044-06f1-4615-9dbd-76079500c094","seq":1,"lane":"event","generation":0,"op":"prepare","kind":"reply","result":{"ok":true,"value":[]}}],"acks":[{"projectId":"624ab425-528e-4336-b101-8433ff862a30","sessionId":"f82c1f11-a590-4667-91a9-d89286794869","protocol":1,"epoch":"4bc37c8d-c958-4f33-abe1-9078c1b78ca5","requestId":"ecca1044-06f1-4615-9dbd-76079500c094","lane":"event","seq":1,"generation":0,"op":"prepare","kind":"ack"}],"guestAlive":true,"guestTerminated":false,"closed":false,"errors":[],"messageErrors":0,"posted":1,"pageRequests":0,"guestWorkerUrl":"http://127.0.0.2:40083/test/fixtures/workers/event-port-inert-worker.mjs","guestIsolated":false}
+    at check (http://127.0.0.1:44007/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at Object.observe (http://127.0.0.1:44007/factorio-ide/test/fixtures/workers/event-port-stand.mjs:63:7)
+    at async runControl (http://127.0.0.1:44007/factorio-ide/test/fixtures/workers/event-port-control.mjs:23:19)
+    at check (http://127.0.0.1:44007/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at Object.observe (http://127.0.0.1:44007/factorio-ide/test/fixtures/workers/event-port-stand.mjs:63:7)
+    at async runControl (http://127.0.0.1:44007/factorio-ide/test/fixtures/workers/event-port-control.mjs:23:19)
+    at client.onmessage (http://127.0.0.1:44007/factorio-ide/test/fixtures/workers/event-port-runner.mjs:33:51)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9931.951045
+
+✖ failing tests:
+
+test at test/integration/workers/event-port.test.mjs:60:1
+✖ WE-00 (9867.927254ms)
+  page.evaluate: Error: Error: закрытие канала — {"frameUrl":"http://127.0.0.2:40083/test/fixtures/workers/event-port-mediator.html?attempt=27956d87-9b3a-45e1-9c94-35f8aa15ca85","isolated":false,"connects":[{"reason":"connected","origin":"http://127.0.0.1:44007","sourceParent":true,"epoch":"4bc37c8d-c958-4f33-abe1-9078c1b78ca5"}],"guestJournal":[{"requestId":"ecca1044-06f1-4615-9dbd-76079500c094","op":"prepare","payload":{"runId":"4af95247-a156-474d-aa1d-b2405b042733","program":{"version":1,"modules":[],"entries":[]},"seed":"7"}}],"requests":[{"op":"prepare","requestId":"ecca1044-06f1-4615-9dbd-76079500c094","ports":0}],"replies":[{"projectId":"624ab425-528e-4336-b101-8433ff862a30","sessionId":"f82c1f11-a590-4667-91a9-d89286794869","protocol":1,"epoch":"4bc37c8d-c958-4f33-abe1-9078c1b78ca5","requestId":"ecca1044-06f1-4615-9dbd-76079500c094","seq":1,"lane":"event","generation":0,"op":"prepare","kind":"reply","result":{"ok":true,"value":[]}}],"acks":[{"projectId":"624ab425-528e-4336-b101-8433ff862a30","sessionId":"f82c1f11-a590-4667-91a9-d89286794869","protocol":1,"epoch":"4bc37c8d-c958-4f33-abe1-9078c1b78ca5","requestId":"ecca1044-06f1-4615-9dbd-76079500c094","lane":"event","seq":1,"generation":0,"op":"prepare","kind":"ack"}],"guestAlive":true,"guestTerminated":false,"closed":false,"errors":[],"messageErrors":0,"posted":1,"pageRequests":0,"guestWorkerUrl":"http://127.0.0.2:40083/test/fixtures/workers/event-port-inert-worker.mjs","guestIsolated":false}
+      at check (http://127.0.0.1:44007/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+      at Object.observe (http://127.0.0.1:44007/factorio-ide/test/fixtures/workers/event-port-stand.mjs:63:7)
+      at async runControl (http://127.0.0.1:44007/factorio-ide/test/fixtures/workers/event-port-control.mjs:23:19)
+      at check (http://127.0.0.1:44007/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+      at Object.observe (http://127.0.0.1:44007/factorio-ide/test/fixtures/workers/event-port-stand.mjs:63:7)
+      at async runControl (http://127.0.0.1:44007/factorio-ide/test/fixtures/workers/event-port-control.mjs:23:19)
+      at client.onmessage (http://127.0.0.1:44007/factorio-ide/test/fixtures/workers/event-port-runner.mjs:33:51)
+      at exercise (/workspace/test/integration/workers/event-port.test.mjs:45:15)
+      at contextRun (/workspace/test/fixtures/workers/event-port-browser.mjs:162:7)
+      at async runEventBrowser (/workspace/test/fixtures/workers/event-port-browser.mjs:190:25)
+      at async TestContext.<anonymous> (/workspace/test/integration/workers/event-port.test.mjs:62:22)
+упало тест-кейсов: 1
+exit 1

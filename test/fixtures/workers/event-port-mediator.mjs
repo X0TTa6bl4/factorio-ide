@@ -1,294 +1,151 @@
-import { check, on, wait } from "./observe.mjs";
+import { createChannel } from "../../../src/workers/index.js";
+import { EVENT_OPS } from "./event-port-contract.mjs";
+import { check } from "./observe.mjs";
 
-const params = new URLSearchParams(location.search);
-const parentOrigin = params.get("parent");
-check(parentOrigin, "ожидается parent origin");
-
-let guest;
-let guestPort;
-let boundEpoch;
-let boundProjectId;
-let boundSessionId;
-let evaluateDelayMs = 0;
-let guestWorkerUrl = "";
-let lastGuestJournal = [];
-let guestTerminatedFlag = false;
-const connectLog = [];
-const forbiddenOps = new Set(["step", "open", "fetch"]);
-const forbiddenFields = new Set(["token", "project", "drive", "executionProfile", "port"]);
-
-const HEADER_KEYS = [
-  "projectId", "sessionId", "protocol", "epoch", "requestId", "seq", "lane", "generation", "op",
-];
-const EVENT_OPS = ["prepare", "evaluate", "commit", "discard", "restore", "close"];
-const CHANGE_OPS = new Set(EVENT_OPS);
-const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const nonEmptyId = (text) => typeof text === "string" && text.length > 0;
-
-let clientPort;
-
-let booted = false;
-
-function spawnGuest() {
-  guestWorkerUrl = new URL("./event-port-inert-worker.mjs", import.meta.url).href;
-  guest = new Worker("./event-port-inert-worker.mjs", { type: "module" });
-  guestTerminatedFlag = false;
-  const { port1, port2 } = new MessageChannel();
-  guestPort = port1;
-  guestPort.start();
-  guest.postMessage({ fixture: "port" }, [port2]);
-  return wait(new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error("гость не готов")), 10000);
-    on.call(guest, "message", (event) => {
-      if (event.data?.fixture === "guest-ready") {
-        clearTimeout(timer);
-        resolve(event.data);
-      }
-    });
-    on.call(guest, "error", (event) => {
-      event.preventDefault();
-      clearTimeout(timer);
-      reject(new Error(event.message));
-    });
-  }), "guest-ready");
+const attempt = new URL(location.href).searchParams.get("attempt");
+const parentOrigin = document.querySelector('meta[name="app-origin"]').content;
+const guest = new Worker("./event-port-inert-worker.mjs", { type: "module" });
+const state = {
+  frameUrl: location.href, isolated: crossOriginIsolated, connects: [], guestJournal: [],
+  requests: [], replies: [], acks: [], guestAlive: false, guestTerminated: false, closed: false,
+  errors: [], messageErrors: 0, posted: 0, pageRequests: 0,
+};
+const pending = new Map();
+let port;
+let channel;
+let hold;
+let held;
+let dropGuest;
+const id = (v) => typeof v === "string" && /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/i.test(v);
+function stop() {
+  if (state.closed) return;
+  state.closed = true;
+  channel?.close();
+  guest.terminate();
+  state.guestTerminated = true;
+  state.guestAlive = false;
+  held = undefined;
+  for (const entry of pending.values()) entry.reject(new Error("закрытие"));
+  pending.clear();
 }
 
-function transportHeader(packet) {
+guest.addEventListener("error", (event) => {
+  event.preventDefault();
+  state.errors.push(event.message);
+  parent.postMessage({ fixture: "guest-error", attempt }, parentOrigin);
+  stop();
+});
+guest.addEventListener("message", ({ data }) => {
+  if (data.fixture === "guest-ready") {
+    state.guestAlive = true;
+    state.guestWorkerUrl = data.url;
+    state.guestIsolated = data.isolated;
+    parent.postMessage({ fixture: "ready", attempt }, parentOrigin);
+  } else if (data.fixture === "entered") {
+    const { requestId, op, payload } = data;
+    state.guestJournal.push({ requestId, op, payload });
+  } else {
+    const call = pending.get(data.requestId);
+    check(call, "ответ без вызова");
+    if (dropGuest === call.op) {
+      state.dropped = data.requestId;
+      return;
+    }
+    pending.delete(data.requestId);
+    call.resolve(data.result);
+  }
+});
+
+function permitted(value) {
+  if (!value || typeof value !== "object") return true;
+  if (!Array.isArray(value) && Object.getPrototypeOf(value) !== Object.prototype) return false;
+  return Object.entries(value).every(([key, item]) =>
+    !["token", "project", "drive", "executionProfile", "port"].includes(key) && permitted(item));
+}
+
+function operation(op) {
   return {
-    protocol: 1,
-    projectId: packet.projectId,
-    sessionId: packet.sessionId,
-    epoch: packet.epoch,
-    requestId: packet.requestId,
-    seq: packet.seq,
-    lane: packet.lane,
-    generation: packet.generation,
-    op: packet.op,
+    type: "change",
+    validate: permitted,
+    handle(payload, { header }) {
+      if (header.lane !== "event") return { ok: false, error: { code: "invalid-input", retryable: false } };
+      const call = Promise.withResolvers();
+      pending.set(header.requestId, { ...call, op });
+      guest.postMessage({ requestId: header.requestId, op, payload });
+      return call.promise;
+    },
   };
 }
 
-function wireReply(request, result) {
-  return { kind: "reply", ...transportHeader(request), result };
-}
-
-function reject(packet, code) {
-  if (packet?.kind === "request") {
-    return wireReply(packet, { ok: false, error: { code, retryable: false } });
-  }
-  return { kind: "reply", protocol: 1, op: packet?.op ?? "unknown", result: { ok: false, error: { code, retryable: false } } };
-}
-
-function validHeader(packet) {
-  if (!packet || packet.kind !== "request") return false;
-  if (!HEADER_KEYS.every((key) => Object.hasOwn(packet, key))) return false;
-  if (packet.protocol !== 1 || !nonEmptyId(packet.lane) || !nonEmptyId(packet.op) ||
-      !uuidRe.test(packet.epoch) || !uuidRe.test(packet.projectId) ||
-      !uuidRe.test(packet.sessionId) || !uuidRe.test(packet.requestId) ||
-      !Number.isInteger(packet.generation) || packet.generation < 0 ||
-      !Number.isInteger(packet.seq) || packet.seq < 1) {
-    return false;
-  }
-  if (packet.lane !== "event" || !EVENT_OPS.includes(packet.op)) return false;
-  if (!Object.hasOwn(packet, "operationId") || !uuidRe.test(packet.operationId)) return false;
-  return true;
-}
-
-function channelRights(packet) {
-  return packet.epoch === boundEpoch && packet.projectId === boundProjectId &&
-    packet.sessionId === boundSessionId;
-}
-
-function scanPayload(value) {
-  if (value === null || value === undefined || typeof value !== "object") return;
-  if (value instanceof SharedArrayBuffer) throw new Error("sab");
-  if (ArrayBuffer.isView(value) && value.buffer instanceof SharedArrayBuffer) throw new Error("sab-view");
-  if (Array.isArray(value)) {
-    for (const item of value) scanPayload(item);
-    return;
-  }
-  for (const [key, item] of Object.entries(value)) {
-    if (forbiddenFields.has(key)) throw new Error("field " + key);
-    scanPayload(item);
-  }
-}
-
-async function readGuestJournal() {
-  if (!guest || !guestPort) return lastGuestJournal.slice();
-  const journal = await wait(new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error("нет journal")), 5000);
-    function once(event) {
-      if (event.data?.fixture !== "journal") return;
-      guestPort.removeEventListener("message", once);
-      clearTimeout(timer);
-      resolve(event.data.journal);
+function bind(end, { projectId, sessionId, epoch }) {
+  port = end;
+  port.addEventListener("message", ({ data, ports }) => {
+    if (data.kind === "request") {
+      state.requests.push({ op: data.op, requestId: data.requestId, ports: ports.length });
     }
-    guestPort.addEventListener("message", once);
-    guestPort.postMessage({ fixture: "journal" });
-  }), "journal");
-  lastGuestJournal = journal.slice();
-  return lastGuestJournal;
-}
-
-function forwardToGuest(packet) {
-  return wait(new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error("нет ответа гостя")), 15000);
-    function onReply(event) {
-      const data = event.data;
-      if (data?.fixture) return;
-      guestPort.removeEventListener("message", onReply);
-      clearTimeout(timer);
-      resolve(data);
+    if (data.kind === "ack") state.acks.push(data);
+    for (const item of ports) item.close();
+  });
+  port.addEventListener("close", stop);
+  port.addEventListener("messageerror", () => state.messageErrors++);
+  // Реальный транспорт 0001 проверяет Header, тип, Scope, epoch, повторы и Ack.
+  const send = port.postMessage.bind(port);
+  port.postMessage = function (packet, transfers) {
+    if (packet.kind === "reply") {
+      state.replies.push(packet);
+      if (hold === packet.op) {
+        held = packet;
+        return;
+      }
     }
-    guestPort.addEventListener("message", onReply);
-    guestPort.postMessage(packet);
-  }), "guest-reply");
-}
-
-async function handleRequest(packet) {
-  if (!validHeader(packet)) return reject(packet, "invalid-input");
-  if (!channelRights(packet)) return reject(packet, "stale");
-  if (forbiddenOps.has(packet.op)) return reject(packet, "invalid-input");
-  try {
-    scanPayload(packet.payload);
-  } catch {
-    return reject(packet, "invalid-input");
-  }
-  if (!EVENT_OPS.includes(packet.op)) return reject(packet, "invalid-input");
-  let reply = await forwardToGuest(packet);
-  if (reply?.kind === "reply" && packet?.kind === "request") {
-    reply = wireReply(packet, reply.result);
-  }
-  if (guest) {
-    try { lastGuestJournal = await readGuestJournal(); } catch { /* гость мог завершиться */ }
-  }
-  if (packet.op === "close" && reply?.result?.ok !== false) {
-    guest?.terminate();
-    guest = null;
-    guestPort = null;
-    guestTerminatedFlag = true;
-  }
-  return reply;
-}
-
-function bindPort(port) {
-  clientPort = port;
-  port.start();
-  port.addEventListener("message", async (portEvent) => {
-    const packet = portEvent.data;
-    if (!packet || packet.fixture) return;
-    let reply;
-    try {
-      reply = await handleRequest(packet);
-    } catch {
-      reply = reject(packet, "invalid-input");
-    }
-    port.postMessage(reply);
+    state.posted++;
+    send(packet, transfers);
+  };
+  channel = createChannel({
+    port, scope: { projectId, sessionId }, epoch,
+    operations: Object.fromEntries(EVENT_OPS.map((op) => [op, operation(op)])),
   });
 }
 
-function sendDiag(event) {
-  const guestJournal = guest ? lastGuestJournal : lastGuestJournal.slice();
-  if (guest) {
-    readGuestJournal().then((journal) => {
-      event.source.postMessage({
-        fixture: "diag",
-        connectLog: connectLog.slice(),
-        guestJournal: journal,
-        guestWorkerUrl,
-        guestAlive: Boolean(guest),
-        guestTerminated: guest == null && guestTerminatedFlag,
-        evaluateDelayMs,
-        isolated: crossOriginIsolated,
-      }, parentOrigin);
-    }).catch(() => {
-      event.source.postMessage({
-        fixture: "diag",
-        connectLog: connectLog.slice(),
-        guestJournal: lastGuestJournal.slice(),
-        guestWorkerUrl,
-        guestAlive: false,
-        guestTerminated: guestTerminatedFlag,
-        evaluateDelayMs,
-        isolated: crossOriginIsolated,
-      }, parentOrigin);
-    });
-    return;
-  }
-  event.source.postMessage({
-    fixture: "diag",
-    connectLog: connectLog.slice(),
-    guestJournal: guestJournal,
-    guestWorkerUrl,
-    guestAlive: false,
-    guestTerminated: guestTerminatedFlag,
-    evaluateDelayMs,
-    isolated: crossOriginIsolated,
-  }, parentOrigin);
-}
-
 window.addEventListener("message", (event) => {
-  if (event.data?.fixture === "ping") {
-    if (event.origin !== parentOrigin) return;
-    event.source.postMessage({ fixture: "mediator-ready", booted, guestAlive: Boolean(guest) }, parentOrigin);
-    return;
-  }
-  if (event.data?.fixture === "diag") {
-    if (event.origin !== parentOrigin) return;
-    sendDiag(event);
-    return;
-  }
-  if (event.data?.fixture === "inject-reply") {
-    if (event.origin !== parentOrigin) return;
-    let packet = event.data.packet;
-    if (packet?.kind === "reply" && packet.protocol === 1) {
-      const { operationId, ...rest } = packet;
-      packet = rest;
+  const { data, ports, origin, source } = event;
+  if (data.kind === "connect") {
+    const reason = origin !== parentOrigin ? "origin" : source !== parent ? "source" :
+      data.attempt !== attempt ? "attempt" : ports.length !== 1 ? "ports" :
+        ![data.epoch, data.projectId, data.sessionId].every(id) ? "scope" :
+          port || state.closed || !state.guestAlive ? "bound" : "connected";
+    state.connects.push({ reason, origin, sourceParent: source === parent, epoch: data.epoch });
+    if (reason !== "connected") {
+      for (const end of ports) end.close();
+      return;
     }
-    if (clientPort && packet) clientPort.postMessage(packet);
-    event.source.postMessage({ fixture: "inject-reply-ack" }, parentOrigin);
+    bind(ports[0], data);
+    const { projectId, sessionId, epoch } = data;
+    source.postMessage({ fixture: "connect-ack", projectId, sessionId, epoch, attempt }, parentOrigin);
     return;
   }
-  if (event.data?.fixture === "configure-guest") {
-    if (event.origin !== parentOrigin) return;
-    evaluateDelayMs = event.data.evaluateDelayMs ?? 0;
-    guestPort?.postMessage({ fixture: "configure", evaluateDelayMs });
-    event.source.postMessage({ fixture: "configure-ack" }, parentOrigin);
+  if (origin !== parentOrigin || source !== parent) return;
+  if (data.kind === "request") {
+    state.pageRequests++;
     return;
   }
-  if (event.data?.fixture === "terminate-guest") {
-    if (event.origin !== parentOrigin) return;
-    guest?.terminate();
-    guest = null;
-    guestPort = null;
-    guestTerminatedFlag = true;
-    event.source.postMessage({ fixture: "terminate-ack" }, parentOrigin);
-    return;
+  if (data.attempt !== attempt || !data.fixture) return;
+  if (data.fixture === "foreign-connect") {
+    const { port1, port2 } = new MessageChannel();
+    window.postMessage(data.packet, location.origin, [port2]);
+    port1.close();
   }
-  const data = event.data;
-  if (data?.kind !== "connect") return;
-  if (event.origin !== parentOrigin || event.source !== window.parent) {
-    connectLog.push({ fixture: "reject-connect", origin: event.origin, sourceParent: false });
-    return;
+  if (data.fixture === "hold") hold = data.op;
+  if (data.fixture === "pause") guest.postMessage({ fixture: "pause", op: data.op });
+  if (data.fixture === "drop-guest") dropGuest = data.op;
+  if (data.fixture === "crash") guest.postMessage({ fixture: "crash" });
+  if (data.fixture === "release") {
+    check(held, "ответ не удержан");
+    hold = undefined;
+    MessagePort.prototype.postMessage.call(port, held);
+    held = undefined;
   }
-  if (event.ports?.length !== 1) {
-    connectLog.push({ fixture: "reject-ports", count: event.ports?.length ?? 0 });
-    return;
-  }
-  if (!uuidRe.test(data.epoch) || !uuidRe.test(data.projectId) || !uuidRe.test(data.sessionId)) {
-    connectLog.push({ fixture: "reject-scope" });
-    return;
-  }
-  boundEpoch = data.epoch;
-  boundProjectId = data.projectId;
-  boundSessionId = data.sessionId;
-  bindPort(event.ports[0]);
-  connectLog.push({ fixture: "connected", epoch: boundEpoch });
-  event.source.postMessage({ fixture: "connect-ack", epoch: boundEpoch }, parentOrigin);
+  if (data.fixture === "inject") MessagePort.prototype.postMessage.call(port, data.packet);
+  if (data.fixture === "dispose" || data.fixture === "revoke") stop();
+  source.postMessage({ fixture: "inspection", id: data.id, attempt, state }, parentOrigin);
 });
-
-export async function boot() {
-  await spawnGuest();
-  booted = true;
-}
-
-boot();

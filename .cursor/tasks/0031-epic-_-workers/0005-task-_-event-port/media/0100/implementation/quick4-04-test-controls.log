@@ -1,0 +1,14 @@
+$ ./dev/f-logic --timeout 300 test:select --file test/integration/workers/event-port.test.mjs --name WE-00
+f-logic: лимит запуска 300 с, затем до 10 с на остановку
+✔ WE-00 (898.097375ms)
+ℹ WE-00 atomic atomic production ok
+ℹ WE-00 cooperative cooperative production ok
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 948.464792
+exit 0

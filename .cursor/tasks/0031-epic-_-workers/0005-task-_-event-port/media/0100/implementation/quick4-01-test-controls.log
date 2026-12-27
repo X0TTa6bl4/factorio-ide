@@ -1,0 +1,3 @@
+$ ./dev/f-logic --timeout 300 test:select --file test/integration/workers/event-port.test.mjs --name WE-00
+ERROR: failed to build: failed to update builder last activity time: open /Users/maksimbazlov/.docker/buildx/activity/.tmp-desktop-linux1993689617: operation not permitted
+exit 1
