@@ -2,7 +2,7 @@
 
 ## Этап 13. Постановки V2
 
-[План 0028–0041](stage-13.md) · [Реестр задач](../../tasks/README.md) · [0028. Catalog](../../tasks/0028-epic-_-catalog/0000-catalog.md) · [0029. Engine](../../tasks/0029-epic-_-engine-circuit/0000-engine-circuit.md)
+[План 0028–0042](stage-13.md) · [Реестр задач](../../tasks/README.md) · [0028. Catalog](../../tasks/0028-epic-_-catalog/0000-catalog.md) · [0029. Engine](../../tasks/0029-epic-_-engine-circuit/0000-engine-circuit.md) · [0042. Визуальная схема](../../tasks/0042-epic-_-visual-scheme/0000-visual-scheme.md)
 
 ## Этап 12. Пилот
 
