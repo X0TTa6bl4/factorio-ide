@@ -1,0 +1,223 @@
+$ ./dev/f-logic --timeout 600 test:select --file test/contract/workers/protocol.test.mjs --file test/integration/workers/lifecycle.test.mjs
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✔ WP-00 (17.2685ms)
+ℹ WP-00 PASS исходный пакет
+ℹ WP-00 PASS без epoch
+ℹ WP-00 PASS без последнего байта
+✔ WP-01 (11.715375ms)
+ℹ Контрпример выявлен — ровно один вызов на порту
+ℹ WP-01 PASS open
+ℹ WP-01 PASS create
+ℹ WP-01 PASS decode
+✔ WP-02 (6.640125ms)
+ℹ Контрпример выявлен — несовместимая версия не выдаёт Scope
+ℹ WP-02 PASS protocol=2
+ℹ WP-02 PASS op=step
+ℹ WP-02 PASS лишний Scope
+ℹ WP-02 PASS без requestId
+ℹ WP-02 PASS версия ответа
+✔ WP-03 (8.847084ms)
+ℹ Контрпример выявлен — ранний Ack при незавершённом apply
+ℹ WP-03 PASS удержание apply
+ℹ WP-03 PASS ложный успех без записи
+✔ WP-04 (42.095291ms)
+ℹ Контрпример выявлен — неверная структура запроса
+ℹ WP-04 PASS без projectId
+ℹ WP-04 PASS без sessionId
+ℹ WP-04 PASS без protocol
+ℹ WP-04 PASS без epoch
+ℹ WP-04 PASS без requestId
+ℹ WP-04 PASS без seq
+ℹ WP-04 PASS без lane
+ℹ WP-04 PASS без generation
+ℹ WP-04 PASS без op
+ℹ WP-04 PASS UUID projectId
+ℹ WP-04 PASS UUID sessionId
+ℹ WP-04 PASS UUID epoch
+ℹ WP-04 PASS UUID requestId
+ℹ WP-04 PASS пустой lane
+ℹ WP-04 PASS пустой op
+ℹ WP-04 PASS protocol=0
+ℹ WP-04 PASS protocol=2
+ℹ WP-04 PASS без payload
+ℹ WP-04 PASS без payload.text
+ℹ WP-04 PASS лишнее поле
+ℹ WP-04 PASS лишнее поле payload
+ℹ WP-04 PASS неверный kind
+ℹ WP-04 PASS без operationId
+ℹ WP-04 PASS UUID operationId
+✔ WP-05 (13.264625ms)
+ℹ Контрпример выявлен — чужой контекст не меняет владельца
+ℹ WP-05 PASS seq=0
+ℹ WP-05 PASS seq=1.5
+ℹ WP-05 PASS seq="1"
+ℹ WP-05 PASS seq=9007199254740992
+ℹ WP-05 PASS generation=-1
+ℹ WP-05 PASS generation=1.5
+ℹ WP-05 PASS generation="1"
+ℹ WP-05 PASS generation=9007199254740992
+ℹ WP-05 PASS чужой projectId
+ℹ WP-05 PASS чужой sessionId
+ℹ WP-05 PASS чужой epoch
+ℹ WP-05 PASS seq=MAX_SAFE_INTEGER
+ℹ WP-05 PASS generation=MAX_SAFE_INTEGER
+✔ WP-06 (4.948125ms)
+ℹ Контрпример выявлен — пропущен seq=3 перед записью
+ℹ WP-06 PASS полосы, разрыв и новый канал
+✔ WP-07 (7.388875ms)
+ℹ Контрпример выявлен — дубль не применяет вторую длину
+ℹ WP-07 PASS дубль во время работы и до Ack
+ℹ WP-07 PASS подмена B на C во время работы, потеря Reply
+ℹ WP-07 PASS неверная форма во время работы, потеря Reply
+✔ WP-08 (6.908792ms)
+ℹ Контрпример выявлен — старый номер после Ack
+ℹ WP-08 PASS подмена входа с другим q и повтор Ack
+ℹ WP-08 PASS подмена входа с тем же q после успеха
+ℹ WP-08 PASS неверная форма с тем же q после успеха
+✔ WP-09 (3.691625ms)
+ℹ Контрпример выявлен — потеря Ack не повторяет commit
+ℹ WP-09 PASS потеря Ack и повтор Reply
+ℹ WP-09 после busy — Ack первого решения 2, повтор второго {"ok":true,"value":3}, текст ABC
+ℹ WP-09 PASS второе изменение получает busy до повтора первого Reply
+✔ WP-10 (25.303041ms)
+ℹ Контрпример выявлен — ложный ответ не завершает ожидание
+ℹ WP-10 PASS reply.projectId
+ℹ WP-10 PASS ack.projectId
+ℹ WP-10 PASS cancel.projectId
+ℹ WP-10 PASS reply.sessionId
+ℹ WP-10 PASS ack.sessionId
+ℹ WP-10 PASS cancel.sessionId
+ℹ WP-10 PASS reply.epoch
+ℹ WP-10 PASS ack.epoch
+ℹ WP-10 PASS cancel.epoch
+ℹ WP-10 PASS reply.requestId
+ℹ WP-10 PASS ack.requestId
+ℹ WP-10 PASS cancel.requestId
+ℹ WP-10 PASS reply.protocol
+ℹ WP-10 PASS ack.protocol
+ℹ WP-10 PASS cancel.protocol
+ℹ WP-10 PASS reply.seq
+ℹ WP-10 PASS ack.seq
+ℹ WP-10 PASS cancel.seq
+ℹ WP-10 PASS reply.lane
+ℹ WP-10 PASS ack.lane
+ℹ WP-10 PASS cancel.lane
+ℹ WP-10 PASS reply.generation
+ℹ WP-10 PASS ack.generation
+ℹ WP-10 PASS cancel.generation
+ℹ WP-10 PASS reply.op
+ℹ WP-10 PASS ack.op
+ℹ WP-10 PASS cancel.op
+ℹ WP-10 PASS reply.operationId
+ℹ WP-10 PASS ack.operationId
+ℹ WP-10 PASS cancel.operationId
+✔ WP-11 (6.493375ms)
+ℹ Контрпример выявлен — буфер отсоединён у отправителя
+ℹ WP-11 PASS transfer
+ℹ WP-11 PASS MessagePort
+ℹ WP-11 PASS управляющий SharedArrayBuffer
+ℹ WP-11 PASS функция
+✔ WP-12 (5.404959ms)
+ℹ Контрпример выявлен — полный Fault с path и retryable
+ℹ WP-12 PASS лишнее value
+ℹ WP-12 PASS retryable строкой
+ℹ WP-12 PASS чужой вложенный Scope
+ℹ WP-12 PASS stack
+ℹ WP-12 PASS вложенный projectId
+ℹ WP-12 PASS вложенный sessionId
+✔ WL-00 (834.673583ms)
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-00 atomic fast-mock→production fast-mock PASS, Worker созданы и завершены 0, crossOriginIsolated=true, {"starts":0}
+ℹ WL-00 atomic fast-mock→production production PASS, Worker созданы и завершены 1, crossOriginIsolated=true, {"starts":1,"live":{"workers":1,"ports":1,"subscriptions":1,"timers":1},"closed":{"workers":0,"ports":0,"subscriptions":0,"timers":0},"events":[{"fixture":"connected","isolated":true,"shared":true,"resources":{"workers":0,"ports":1,"subscriptions":2,"timers":1},"thread":true,"native":true},{"fixture":"closed","resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}],"before":[8],"values":[8,7],"cell":1}
+ℹ WL-00 atomic production→fast-mock production PASS, Worker созданы и завершены 1, crossOriginIsolated=true, {"starts":1,"live":{"workers":1,"ports":1,"subscriptions":1,"timers":1},"closed":{"workers":0,"ports":0,"subscriptions":0,"timers":0},"events":[{"fixture":"connected","isolated":true,"shared":true,"resources":{"workers":0,"ports":1,"subscriptions":2,"timers":1},"thread":true,"native":true},{"fixture":"closed","resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}],"before":[8],"values":[8,7],"cell":1}
+ℹ WL-00 atomic production→fast-mock fast-mock PASS, Worker созданы и завершены 0, crossOriginIsolated=true, {"starts":0}
+ℹ WL-00 cooperative fast-mock→production fast-mock PASS, Worker созданы и завершены 0, crossOriginIsolated=false, {"starts":0}
+ℹ WL-00 cooperative fast-mock→production production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"starts":1,"live":{"workers":1,"ports":1,"subscriptions":1,"timers":1},"closed":{"workers":0,"ports":0,"subscriptions":0,"timers":0},"events":[{"fixture":"connected","isolated":false,"shared":false,"resources":{"workers":0,"ports":1,"subscriptions":2,"timers":1},"thread":true,"native":true},{"fixture":"closed","resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}],"before":[8],"values":[8,7],"cell":null}
+ℹ WL-00 cooperative production→fast-mock production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"starts":1,"live":{"workers":1,"ports":1,"subscriptions":1,"timers":1},"closed":{"workers":0,"ports":0,"subscriptions":0,"timers":0},"events":[{"fixture":"connected","isolated":false,"shared":false,"resources":{"workers":0,"ports":1,"subscriptions":2,"timers":1},"thread":true,"native":true},{"fixture":"closed","resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}],"before":[8],"values":[8,7],"cell":null}
+ℹ WL-00 cooperative production→fast-mock fast-mock PASS, Worker созданы и завершены 0, crossOriginIsolated=false, {"starts":0}
+✔ WL-01 (321.926417ms)
+ℹ Контрпример выявлен — один Project при двух acquire 5
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-01 atomic ленивый запуск production PASS, Worker созданы и завершены 4, crossOriginIsolated=true, {"mode":"atomic","observation":4,"starts":4,"recoveries":0,"errors":0,"faults":[],"applications":0,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-01 cooperative ленивый запуск production PASS, Worker созданы и завершены 4, crossOriginIsolated=false, {"mode":"cooperative","observation":4,"starts":4,"recoveries":0,"errors":0,"faults":[],"applications":0,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+✔ WL-02 (520.813917ms)
+ℹ Контрпример выявлен — готовые зеркала, индекс и схема ["AB",null,"AB","D7"]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-02 atomic прямые связи production PASS, Worker созданы и завершены 4, crossOriginIsolated=true, {"mode":"atomic","observation":["AB","I7","AB","D7"],"starts":4,"recoveries":0,"errors":0,"faults":[],"applications":5,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-02 cooperative прямые связи production PASS, Worker созданы и завершены 4, crossOriginIsolated=false, {"mode":"cooperative","observation":["AB","I7","AB","D7"],"starts":4,"recoveries":0,"errors":0,"faults":[],"applications":5,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+✔ WL-03 (1447.537376ms)
+ℹ Контрпример выявлен — запрет до transfer 1
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-03 atomic Editor→Simulation production PASS, Worker созданы и завершены 4, crossOriginIsolated=true, {"mode":"atomic","observation":0,"starts":4,"recoveries":0,"errors":0,"faults":[],"applications":0,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-03 atomic Project→Simulation production PASS, Worker созданы и завершены 4, crossOriginIsolated=true, {"mode":"atomic","observation":0,"starts":4,"recoveries":0,"errors":0,"faults":[],"applications":0,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-03 atomic Application→Event production PASS, Worker созданы и завершены 4, crossOriginIsolated=true, {"mode":"atomic","observation":0,"starts":4,"recoveries":0,"errors":0,"faults":[],"applications":0,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-03 atomic S2 production PASS, Worker созданы и завершены 4, crossOriginIsolated=true, {"mode":"atomic","observation":0,"starts":4,"recoveries":0,"errors":0,"faults":[],"applications":0,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-03 atomic занятый порт production PASS, Worker созданы и завершены 4, crossOriginIsolated=true, {"mode":"atomic","observation":0,"starts":4,"recoveries":0,"errors":0,"faults":[],"applications":0,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-03 cooperative Editor→Simulation production PASS, Worker созданы и завершены 4, crossOriginIsolated=false, {"mode":"cooperative","observation":0,"starts":4,"recoveries":0,"errors":0,"faults":[],"applications":0,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-03 cooperative Project→Simulation production PASS, Worker созданы и завершены 4, crossOriginIsolated=false, {"mode":"cooperative","observation":0,"starts":4,"recoveries":0,"errors":0,"faults":[],"applications":0,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-03 cooperative Application→Event production PASS, Worker созданы и завершены 4, crossOriginIsolated=false, {"mode":"cooperative","observation":0,"starts":4,"recoveries":0,"errors":0,"faults":[],"applications":0,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-03 cooperative S2 production PASS, Worker созданы и завершены 4, crossOriginIsolated=false, {"mode":"cooperative","observation":0,"starts":4,"recoveries":0,"errors":0,"faults":[],"applications":0,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-03 cooperative занятый порт production PASS, Worker созданы и завершены 4, crossOriginIsolated=false, {"mode":"cooperative","observation":0,"starts":4,"recoveries":0,"errors":0,"faults":[],"applications":0,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+✔ WL-04 (426.217917ms)
+ℹ Контрпример выявлен — текст после трёх решений ["AB","CD","EF"]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-04 atomic активная S production PASS, Worker созданы и завершены 1, crossOriginIsolated=true, {"mode":"atomic","observation":["AB","AB","EF"],"starts":1,"recoveries":0,"errors":0,"faults":[],"applications":4,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-04 atomic до первого Scope production PASS, Worker созданы и завершены 1, crossOriginIsolated=true, {"mode":"atomic","observation":["AB","AB","EF"],"starts":1,"recoveries":0,"errors":0,"faults":[],"applications":4,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-04 cooperative активная S production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"mode":"cooperative","observation":["AB","AB","EF"],"starts":1,"recoveries":0,"errors":0,"faults":[],"applications":4,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-04 cooperative до первого Scope production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"mode":"cooperative","observation":["AB","AB","EF"],"starts":1,"recoveries":0,"errors":0,"faults":[],"applications":4,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+✔ WL-05 (270.027333ms)
+ℹ Контрпример выявлен — число применений S 1
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-05 atomic повторный release production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"mode":"atomic","observation":0,"starts":2,"recoveries":0,"errors":0,"faults":[],"applications":2,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-05 cooperative повторный release production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"mode":"cooperative","observation":0,"starts":2,"recoveries":0,"errors":0,"faults":[],"applications":2,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+✔ WL-06 (441.055792ms)
+ℹ Контрпример выявлен — чтение на рабочем порту "main"
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-06 atomic чтение production PASS, Worker созданы и завершены 1, crossOriginIsolated=true, {"mode":"atomic","observation":"AB","starts":1,"recoveries":0,"errors":0,"faults":[],"applications":1,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-06 cooperative чтение production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"mode":"cooperative","observation":"AB","starts":1,"recoveries":0,"errors":0,"faults":[],"applications":1,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ Контрпример выявлен — отсутствующий Worker "worker-lost"
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-06 atomic без Worker production PASS, Worker созданы и завершены 0, crossOriginIsolated=true, {"mode":"atomic","observation":"unsupported-browser","starts":0,"recoveries":0,"errors":0,"faults":[],"applications":0,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-06 cooperative без Worker production PASS, Worker созданы и завершены 0, crossOriginIsolated=false, {"mode":"cooperative","observation":"unsupported-browser","starts":0,"recoveries":0,"errors":0,"faults":[],"applications":0,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+✔ WL-07 (374.978959ms)
+ℹ Контрпример выявлен — актуальные повторы после базы [7,8]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-07 atomic два независимых сбоя production PASS, Worker созданы и завершены 4, crossOriginIsolated=true, {"mode":"atomic","observation":[8,8],"starts":4,"recoveries":2,"errors":2,"faults":[],"applications":11,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-07 cooperative два независимых сбоя production PASS, Worker созданы и завершены 4, crossOriginIsolated=false, {"mode":"cooperative","observation":[8,8],"starts":4,"recoveries":2,"errors":2,"faults":[],"applications":11,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+✔ WL-08 (655.810708ms)
+ℹ Контрпример выявлен — зеркало после повторного C "ABCDC"
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-08 atomic правки сверх префикса production PASS, Worker созданы и завершены 3, crossOriginIsolated=true, {"mode":"atomic","observation":"ABCD","starts":3,"recoveries":1,"errors":1,"faults":[],"applications":8,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-08 cooperative правки сверх префикса production PASS, Worker созданы и завершены 3, crossOriginIsolated=false, {"mode":"cooperative","observation":"ABCD","starts":3,"recoveries":1,"errors":1,"faults":[],"applications":8,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ Контрпример выявлен — запуски Editor 3
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-08 atomic сбой до подтверждения production PASS, Worker созданы и завершены 3, crossOriginIsolated=true, {"mode":"atomic","observation":2,"starts":3,"recoveries":1,"errors":2,"faults":["worker-lost"],"applications":5,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-08 cooperative сбой до подтверждения production PASS, Worker созданы и завершены 3, crossOriginIsolated=false, {"mode":"cooperative","observation":2,"starts":3,"recoveries":1,"errors":2,"faults":["worker-lost"],"applications":5,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+✔ WL-09 (367.515875ms)
+ℹ Контрпример выявлен — один отказ без третьего запуска [3,0]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-09 atomic потеря повтора production PASS, Worker созданы и завершены 3, crossOriginIsolated=true, {"mode":"atomic","observation":[2,1],"starts":3,"recoveries":1,"errors":2,"faults":["worker-lost"],"applications":6,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-09 cooperative потеря повтора production PASS, Worker созданы и завершены 3, crossOriginIsolated=false, {"mode":"cooperative","observation":[2,1],"starts":3,"recoveries":1,"errors":2,"faults":["worker-lost"],"applications":6,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+✔ WL-10 (540.717583ms)
+ℹ Контрпример выявлен — один снимок и итог записи [2,"saved"]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-10 atomic база и потеря записи production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"mode":"atomic","observation":[1,"outcome-unknown"],"starts":2,"recoveries":0,"errors":1,"faults":["worker-lost"],"applications":8,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-10 atomic ложная синхронизация production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"mode":"atomic","observation":[1,"outcome-unknown"],"starts":2,"recoveries":0,"errors":1,"faults":["worker-lost"],"applications":8,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-10 cooperative база и потеря записи production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"mode":"cooperative","observation":[1,"outcome-unknown"],"starts":2,"recoveries":0,"errors":1,"faults":["worker-lost"],"applications":8,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-10 cooperative ложная синхронизация production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"mode":"cooperative","observation":[1,"outcome-unknown"],"starts":2,"recoveries":0,"errors":1,"faults":["worker-lost"],"applications":8,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+✔ WL-11 (553.414625ms)
+ℹ Контрпример выявлен — единственное чтение S2 ["AB","AB"]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-11 atomic освобождение production PASS, Worker созданы и завершены 5, crossOriginIsolated=true, {"mode":"atomic","observation":["AB"],"starts":5,"recoveries":0,"errors":0,"faults":[],"applications":1,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-11 atomic чистое открытие production PASS, Worker созданы и завершены 1, crossOriginIsolated=true, {"mode":"atomic","observation":["AB"],"starts":1,"recoveries":0,"errors":0,"faults":[],"applications":1,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-11 cooperative освобождение production PASS, Worker созданы и завершены 5, crossOriginIsolated=false, {"mode":"cooperative","observation":["AB"],"starts":5,"recoveries":0,"errors":0,"faults":[],"applications":1,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-11 cooperative чистое открытие production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"mode":"cooperative","observation":["AB"],"starts":1,"recoveries":0,"errors":0,"faults":[],"applications":1,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6996.131045
+exit 0

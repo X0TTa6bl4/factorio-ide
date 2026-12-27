@@ -1,0 +1,39 @@
+{
+  "id": "0031/0001/0300",
+  "revision": "b3d58dd92209950a65ffe7ab453277f6aade0bb099ba4506b39313a6232fe840",
+  "results": [
+    {
+      "id": "cases",
+      "tests": 13,
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "exit": 0,
+      "log": "joint1-cases.log",
+      "sha256": "b4810fdc6bd726a7a132d5a2b50f4bd7302d0fa4217a2ad48804d017459cea29"
+    },
+    {
+      "id": "architecture",
+      "tests": 13,
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "exit": 0,
+      "log": "joint1-architecture.log",
+      "sha256": "968fff65345840217fdd2a840550e3d00bd7c0f1a7a0edb989664db818f76c9c"
+    },
+    {
+      "id": "registry",
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "exit": 0,
+      "log": "joint1-registry.log",
+      "sha256": "d57bcf4519e013a18de63af1dddcc1e9e00a2fd3688dbb16970a4d04c8b9ee84"
+    }
+  ]
+}

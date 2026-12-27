@@ -1,0 +1,16 @@
+$ ./dev/f-logic --timeout 300 test:select --file test/integration/workers/cancellation.test.mjs --name WC-00
+f-logic: лимит запуска 300 с, затем до 10 с на остановку
+✔ WC-00 (543.068459ms)
+ℹ WM-01 различены неверный B, потеря старта, преждевременный и поздний сигналы, полный A
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WC-00 atomic счётчик и сигнал production PASS, Worker созданы и завершены 1, crossOriginIsolated=true, {"starts":1,"outcomes":[{"reads":65536,"sum":65536,"isolated":true,"shared":true,"nativeMax":0.05000000004656613},{"reads":65536,"sum":65537,"isolated":true,"shared":true,"nativeMax":0.05000000004656613},{"reads":65536,"sum":65538,"isolated":true,"shared":true,"nativeMax":0.05000000004656613},{"reads":65535,"sum":65536,"isolated":true,"shared":true,"nativeMax":0.05000000004656613}],"first":256,"observed":256,"stopped":256}
+ℹ WC-00 cooperative счётчик и сигнал production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"starts":1,"outcomes":[{"reads":65536,"sum":65536,"isolated":false,"shared":false,"nativeMax":0},{"reads":65536,"sum":65537,"isolated":false,"shared":false,"nativeMax":0},{"reads":65536,"sum":65538,"isolated":false,"shared":false,"nativeMax":0},{"reads":65535,"sum":65536,"isolated":false,"shared":false,"nativeMax":0}],"first":256,"observed":256,"stopped":256}
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 591.847542
+exit 0

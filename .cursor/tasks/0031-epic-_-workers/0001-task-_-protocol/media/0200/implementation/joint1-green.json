@@ -1,0 +1,17 @@
+{
+  "id": "0031/0001/0200",
+  "revision": "ceab3c4d57306254dcb242bda0dddff98b536d5256c9c0e06c98084ad9b53b6d",
+  "results": [
+    {
+      "id": "cases",
+      "tests": 13,
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "exit": 0,
+      "log": "joint1-cases.log",
+      "sha256": "b4810fdc6bd726a7a132d5a2b50f4bd7302d0fa4217a2ad48804d017459cea29"
+    }
+  ]
+}
