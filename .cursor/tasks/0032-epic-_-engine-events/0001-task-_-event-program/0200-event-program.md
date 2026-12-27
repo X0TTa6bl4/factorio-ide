@@ -1,6 +1,6 @@
 ---
 type: subtask
-status: planned
+status: done
 priority: medium
 workflow: STANDARD
 checks: cases, regression, architecture, registry
@@ -8,7 +8,7 @@ files: src/catalog, src/engine, src/application, src/workers, dev/architecture-i
 parent: ./0000-event-program.md
 predecessor: ./0100-tests.md
 created: 2026-12-26
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 
 # 0200. Проверить Program и привязки Event в Circuit
@@ -21,9 +21,9 @@ updated: 2026-12-26
 
 ## Критерии приёмки
 
-- [ ] C1. EP-01–EP-03 и обновлённый DC-08 дают пять типов, валидный Circuit и отказ без порта.
-- [ ] C2. EP-04–EP-08 подтверждают полную проверку связей и отсутствие частичной замены.
-- [ ] C3. EP-09–EP-10 подтверждают диапазоны и неизменяемость топологии.
+- [x] C1. EP-01–EP-03 и обновлённый DC-08 дают пять типов, валидный Circuit и отказ без порта.
+- [x] C2. EP-04–EP-08 подтверждают полную проверку связей и отсутствие частичной замены.
+- [x] C3. EP-09–EP-10 подтверждают диапазоны и неизменяемость топологии.
 
 ## Проверка
 

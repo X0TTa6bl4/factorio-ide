@@ -1,0 +1,916 @@
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✔ EW-00 (1097.062334ms)
+ℹ EW-00 atomic {"frameOrigin":"http://127.0.0.2:43605","workerUrl":"http://127.0.0.2:43605/test/fixtures/workers/event-port-inert-worker.mjs","guestCalls":1,"isolated":true}
+ℹ EW-00 atomic production ok, Worker созданы и завершены 7
+ℹ EW-00 cooperative {"frameOrigin":"http://127.0.0.2:40223","workerUrl":"http://127.0.0.2:40223/test/fixtures/workers/event-port-inert-worker.mjs","guestCalls":1,"isolated":false}
+ℹ EW-00 cooperative production ok, Worker созданы и завершены 7
+✖ EW-01 (0.847375ms)
+✖ EW-02 (253.154126ms)
+ℹ proof: entry на диске отсутствует
+ℹ proof: нет allowlist 404 для /src/application/event-worker.js на origin http://127.0.0.2:40521
+ℹ EW-02 atomic production FAIL — page.evaluate: Error: Error: RUNTIME_STAND_BROKEN:event-runtime-scenarios — Failed to fetch dynamically imported module: http://127.0.0.1:42347/factorio-ide/test/fixtures/engine-events/event-runtime-scenarios.mjs
+    at loadModule (http://127.0.0.1:42347/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+    at async run (http://127.0.0.1:42347/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+    at loadModule (http://127.0.0.1:42347/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+    at async run (http://127.0.0.1:42347/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+    at client.onmessage (http://127.0.0.1:42347/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+ℹ --- runtime stand ---
+mediator guest script (expected): http://127.0.0.2:40521/src/application/event-worker.js
+event-worker entry на диске: absent
+app shell: http://127.0.0.1:42347/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+journal: нет записей по HTML/модулю посредника или event-worker.js
+page Worker URLs: http://127.0.0.1:42347/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+requestfailed:
+  {"url":"node:assert/strict","failure":"net::ERR_FAILED"}
+--- entry proof ---
+proof: entry на диске отсутствует
+proof: нет allowlist 404 для /src/application/event-worker.js на origin http://127.0.0.2:40521
+ℹ proof: entry на диске отсутствует
+ℹ proof: нет allowlist 404 для /src/application/event-worker.js на origin http://127.0.0.2:43357
+ℹ EW-02 cooperative production FAIL — page.evaluate: Error: Error: RUNTIME_STAND_BROKEN:event-runtime-scenarios — Failed to fetch dynamically imported module: http://127.0.0.1:37919/factorio-ide/test/fixtures/engine-events/event-runtime-scenarios.mjs
+    at loadModule (http://127.0.0.1:37919/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+    at async run (http://127.0.0.1:37919/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+    at loadModule (http://127.0.0.1:37919/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+    at async run (http://127.0.0.1:37919/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+    at client.onmessage (http://127.0.0.1:37919/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+ℹ --- runtime stand ---
+mediator guest script (expected): http://127.0.0.2:43357/src/application/event-worker.js
+event-worker entry на диске: absent
+app shell: http://127.0.0.1:37919/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+journal: нет записей по HTML/модулю посредника или event-worker.js
+page Worker URLs: http://127.0.0.1:37919/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+requestfailed:
+  {"url":"node:assert/strict","failure":"net::ERR_FAILED"}
+--- entry proof ---
+proof: entry на диске отсутствует
+proof: нет allowlist 404 для /src/application/event-worker.js на origin http://127.0.0.2:43357
+✖ EW-03 (0.414333ms)
+✖ EW-04 (250.562333ms)
+ℹ proof: entry на диске отсутствует
+ℹ proof: нет allowlist 404 для /src/application/event-worker.js на origin http://127.0.0.2:43887
+ℹ EW-04 atomic production FAIL — page.evaluate: Error: Error: RUNTIME_STAND_BROKEN:event-runtime-scenarios — Failed to fetch dynamically imported module: http://127.0.0.1:42479/factorio-ide/test/fixtures/engine-events/event-runtime-scenarios.mjs
+    at loadModule (http://127.0.0.1:42479/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+    at async run (http://127.0.0.1:42479/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+    at loadModule (http://127.0.0.1:42479/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+    at async run (http://127.0.0.1:42479/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+    at client.onmessage (http://127.0.0.1:42479/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+ℹ --- runtime stand ---
+mediator guest script (expected): http://127.0.0.2:43887/src/application/event-worker.js
+event-worker entry на диске: absent
+app shell: http://127.0.0.1:42479/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+journal: нет записей по HTML/модулю посредника или event-worker.js
+page Worker URLs: http://127.0.0.1:42479/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+requestfailed:
+  {"url":"node:assert/strict","failure":"net::ERR_FAILED"}
+--- entry proof ---
+proof: entry на диске отсутствует
+proof: нет allowlist 404 для /src/application/event-worker.js на origin http://127.0.0.2:43887
+ℹ proof: entry на диске отсутствует
+ℹ proof: нет allowlist 404 для /src/application/event-worker.js на origin http://127.0.0.2:46751
+ℹ EW-04 cooperative production FAIL — page.evaluate: Error: Error: RUNTIME_STAND_BROKEN:event-runtime-scenarios — Failed to fetch dynamically imported module: http://127.0.0.1:38087/factorio-ide/test/fixtures/engine-events/event-runtime-scenarios.mjs
+    at loadModule (http://127.0.0.1:38087/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+    at async run (http://127.0.0.1:38087/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+    at loadModule (http://127.0.0.1:38087/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+    at async run (http://127.0.0.1:38087/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+    at client.onmessage (http://127.0.0.1:38087/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+ℹ --- runtime stand ---
+mediator guest script (expected): http://127.0.0.2:46751/src/application/event-worker.js
+event-worker entry на диске: absent
+app shell: http://127.0.0.1:38087/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+journal: нет записей по HTML/модулю посредника или event-worker.js
+page Worker URLs: http://127.0.0.1:38087/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+requestfailed:
+  {"url":"node:assert/strict","failure":"net::ERR_FAILED"}
+--- entry proof ---
+proof: entry на диске отсутствует
+proof: нет allowlist 404 для /src/application/event-worker.js на origin http://127.0.0.2:46751
+✖ EW-05 (252.579583ms)
+ℹ proof: entry на диске отсутствует
+ℹ proof: нет allowlist 404 для /src/application/event-worker.js на origin http://127.0.0.2:46457
+ℹ EW-05 atomic production FAIL — page.evaluate: Error: Error: RUNTIME_STAND_BROKEN:event-runtime-scenarios — Failed to fetch dynamically imported module: http://127.0.0.1:38283/factorio-ide/test/fixtures/engine-events/event-runtime-scenarios.mjs
+    at loadModule (http://127.0.0.1:38283/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+    at async run (http://127.0.0.1:38283/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+    at loadModule (http://127.0.0.1:38283/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+    at async run (http://127.0.0.1:38283/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+    at client.onmessage (http://127.0.0.1:38283/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+ℹ --- runtime stand ---
+mediator guest script (expected): http://127.0.0.2:46457/src/application/event-worker.js
+event-worker entry на диске: absent
+app shell: http://127.0.0.1:38283/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+journal: нет записей по HTML/модулю посредника или event-worker.js
+page Worker URLs: http://127.0.0.1:38283/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+requestfailed:
+  {"url":"node:assert/strict","failure":"net::ERR_FAILED"}
+--- entry proof ---
+proof: entry на диске отсутствует
+proof: нет allowlist 404 для /src/application/event-worker.js на origin http://127.0.0.2:46457
+ℹ proof: entry на диске отсутствует
+ℹ proof: нет allowlist 404 для /src/application/event-worker.js на origin http://127.0.0.2:43839
+ℹ EW-05 cooperative production FAIL — page.evaluate: Error: Error: RUNTIME_STAND_BROKEN:event-runtime-scenarios — Failed to fetch dynamically imported module: http://127.0.0.1:43489/factorio-ide/test/fixtures/engine-events/event-runtime-scenarios.mjs
+    at loadModule (http://127.0.0.1:43489/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+    at async run (http://127.0.0.1:43489/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+    at loadModule (http://127.0.0.1:43489/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+    at async run (http://127.0.0.1:43489/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+    at client.onmessage (http://127.0.0.1:43489/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+ℹ --- runtime stand ---
+mediator guest script (expected): http://127.0.0.2:43839/src/application/event-worker.js
+event-worker entry на диске: absent
+app shell: http://127.0.0.1:43489/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+journal: нет записей по HTML/модулю посредника или event-worker.js
+page Worker URLs: http://127.0.0.1:43489/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+requestfailed:
+  {"url":"node:assert/strict","failure":"net::ERR_FAILED"}
+--- entry proof ---
+proof: entry на диске отсутствует
+proof: нет allowlist 404 для /src/application/event-worker.js на origin http://127.0.0.2:43839
+✖ EW-06 (245.6015ms)
+ℹ proof: entry на диске отсутствует
+ℹ proof: нет allowlist 404 для /src/application/event-worker.js на origin http://127.0.0.2:37857
+ℹ EW-06 atomic production FAIL — page.evaluate: Error: Error: RUNTIME_STAND_BROKEN:event-runtime-scenarios — Failed to fetch dynamically imported module: http://127.0.0.1:41641/factorio-ide/test/fixtures/engine-events/event-runtime-scenarios.mjs
+    at loadModule (http://127.0.0.1:41641/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+    at async run (http://127.0.0.1:41641/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+    at loadModule (http://127.0.0.1:41641/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+    at async run (http://127.0.0.1:41641/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+    at client.onmessage (http://127.0.0.1:41641/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+ℹ --- runtime stand ---
+mediator guest script (expected): http://127.0.0.2:37857/src/application/event-worker.js
+event-worker entry на диске: absent
+app shell: http://127.0.0.1:41641/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+journal: нет записей по HTML/модулю посредника или event-worker.js
+page Worker URLs: http://127.0.0.1:41641/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+requestfailed:
+  {"url":"node:assert/strict","failure":"net::ERR_FAILED"}
+--- entry proof ---
+proof: entry на диске отсутствует
+proof: нет allowlist 404 для /src/application/event-worker.js на origin http://127.0.0.2:37857
+ℹ proof: entry на диске отсутствует
+ℹ proof: нет allowlist 404 для /src/application/event-worker.js на origin http://127.0.0.2:33837
+ℹ EW-06 cooperative production FAIL — page.evaluate: Error: Error: RUNTIME_STAND_BROKEN:event-runtime-scenarios — Failed to fetch dynamically imported module: http://127.0.0.1:40635/factorio-ide/test/fixtures/engine-events/event-runtime-scenarios.mjs
+    at loadModule (http://127.0.0.1:40635/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+    at async run (http://127.0.0.1:40635/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+    at loadModule (http://127.0.0.1:40635/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+    at async run (http://127.0.0.1:40635/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+    at client.onmessage (http://127.0.0.1:40635/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+ℹ --- runtime stand ---
+mediator guest script (expected): http://127.0.0.2:33837/src/application/event-worker.js
+event-worker entry на диске: absent
+app shell: http://127.0.0.1:40635/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+journal: нет записей по HTML/модулю посредника или event-worker.js
+page Worker URLs: http://127.0.0.1:40635/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+requestfailed:
+  {"url":"node:assert/strict","failure":"net::ERR_FAILED"}
+--- entry proof ---
+proof: entry на диске отсутствует
+proof: нет allowlist 404 для /src/application/event-worker.js на origin http://127.0.0.2:33837
+✖ EW-07 (235.758208ms)
+ℹ proof: entry на диске отсутствует
+ℹ proof: нет allowlist 404 для /src/application/event-worker.js на origin http://127.0.0.2:44145
+ℹ EW-07 atomic production FAIL — page.evaluate: Error: Error: RUNTIME_STAND_BROKEN:event-runtime-scenarios — Failed to fetch dynamically imported module: http://127.0.0.1:34735/factorio-ide/test/fixtures/engine-events/event-runtime-scenarios.mjs
+    at loadModule (http://127.0.0.1:34735/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+    at async run (http://127.0.0.1:34735/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+    at loadModule (http://127.0.0.1:34735/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+    at async run (http://127.0.0.1:34735/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+    at client.onmessage (http://127.0.0.1:34735/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+ℹ --- runtime stand ---
+mediator guest script (expected): http://127.0.0.2:44145/src/application/event-worker.js
+event-worker entry на диске: absent
+app shell: http://127.0.0.1:34735/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+journal: нет записей по HTML/модулю посредника или event-worker.js
+page Worker URLs: http://127.0.0.1:34735/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+requestfailed:
+  {"url":"node:assert/strict","failure":"net::ERR_FAILED"}
+--- entry proof ---
+proof: entry на диске отсутствует
+proof: нет allowlist 404 для /src/application/event-worker.js на origin http://127.0.0.2:44145
+ℹ proof: entry на диске отсутствует
+ℹ proof: нет allowlist 404 для /src/application/event-worker.js на origin http://127.0.0.2:44697
+ℹ EW-07 cooperative production FAIL — page.evaluate: Error: Error: RUNTIME_STAND_BROKEN:event-runtime-scenarios — Failed to fetch dynamically imported module: http://127.0.0.1:32999/factorio-ide/test/fixtures/engine-events/event-runtime-scenarios.mjs
+    at loadModule (http://127.0.0.1:32999/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+    at async run (http://127.0.0.1:32999/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+    at loadModule (http://127.0.0.1:32999/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+    at async run (http://127.0.0.1:32999/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+    at client.onmessage (http://127.0.0.1:32999/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+ℹ --- runtime stand ---
+mediator guest script (expected): http://127.0.0.2:44697/src/application/event-worker.js
+event-worker entry на диске: absent
+app shell: http://127.0.0.1:32999/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+journal: нет записей по HTML/модулю посредника или event-worker.js
+page Worker URLs: http://127.0.0.1:32999/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+requestfailed:
+  {"url":"node:assert/strict","failure":"net::ERR_FAILED"}
+--- entry proof ---
+proof: entry на диске отсутствует
+proof: нет allowlist 404 для /src/application/event-worker.js на origin http://127.0.0.2:44697
+✖ EW-08 (245.138834ms)
+ℹ proof: entry на диске отсутствует
+ℹ proof: нет allowlist 404 для /src/application/event-worker.js на origin http://127.0.0.2:36889
+ℹ EW-08 atomic production FAIL — page.evaluate: Error: Error: RUNTIME_STAND_BROKEN:event-runtime-scenarios — Failed to fetch dynamically imported module: http://127.0.0.1:44517/factorio-ide/test/fixtures/engine-events/event-runtime-scenarios.mjs
+    at loadModule (http://127.0.0.1:44517/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+    at async run (http://127.0.0.1:44517/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+    at loadModule (http://127.0.0.1:44517/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+    at async run (http://127.0.0.1:44517/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+    at client.onmessage (http://127.0.0.1:44517/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+ℹ --- runtime stand ---
+mediator guest script (expected): http://127.0.0.2:36889/src/application/event-worker.js
+event-worker entry на диске: absent
+app shell: http://127.0.0.1:44517/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+journal: нет записей по HTML/модулю посредника или event-worker.js
+page Worker URLs: http://127.0.0.1:44517/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+requestfailed:
+  {"url":"node:assert/strict","failure":"net::ERR_FAILED"}
+--- entry proof ---
+proof: entry на диске отсутствует
+proof: нет allowlist 404 для /src/application/event-worker.js на origin http://127.0.0.2:36889
+ℹ proof: entry на диске отсутствует
+ℹ proof: нет allowlist 404 для /src/application/event-worker.js на origin http://127.0.0.2:33507
+ℹ EW-08 cooperative production FAIL — page.evaluate: Error: Error: RUNTIME_STAND_BROKEN:event-runtime-scenarios — Failed to fetch dynamically imported module: http://127.0.0.1:33031/factorio-ide/test/fixtures/engine-events/event-runtime-scenarios.mjs
+    at loadModule (http://127.0.0.1:33031/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+    at async run (http://127.0.0.1:33031/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+    at loadModule (http://127.0.0.1:33031/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+    at async run (http://127.0.0.1:33031/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+    at client.onmessage (http://127.0.0.1:33031/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+ℹ --- runtime stand ---
+mediator guest script (expected): http://127.0.0.2:33507/src/application/event-worker.js
+event-worker entry на диске: absent
+app shell: http://127.0.0.1:33031/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+journal: нет записей по HTML/модулю посредника или event-worker.js
+page Worker URLs: http://127.0.0.1:33031/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+requestfailed:
+  {"url":"node:assert/strict","failure":"net::ERR_FAILED"}
+--- entry proof ---
+proof: entry на диске отсутствует
+proof: нет allowlist 404 для /src/application/event-worker.js на origin http://127.0.0.2:33507
+✖ EW-09 (234.468584ms)
+ℹ proof: entry на диске отсутствует
+ℹ proof: нет allowlist 404 для /src/application/event-worker.js на origin http://127.0.0.2:43637
+ℹ EW-09 atomic production FAIL — page.evaluate: Error: Error: RUNTIME_STAND_BROKEN:event-runtime-scenarios — Failed to fetch dynamically imported module: http://127.0.0.1:43565/factorio-ide/test/fixtures/engine-events/event-runtime-scenarios.mjs
+    at loadModule (http://127.0.0.1:43565/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+    at async run (http://127.0.0.1:43565/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+    at loadModule (http://127.0.0.1:43565/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+    at async run (http://127.0.0.1:43565/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+    at client.onmessage (http://127.0.0.1:43565/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+ℹ --- runtime stand ---
+mediator guest script (expected): http://127.0.0.2:43637/src/application/event-worker.js
+event-worker entry на диске: absent
+app shell: http://127.0.0.1:43565/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+journal: нет записей по HTML/модулю посредника или event-worker.js
+page Worker URLs: http://127.0.0.1:43565/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+requestfailed:
+  {"url":"node:assert/strict","failure":"net::ERR_FAILED"}
+--- entry proof ---
+proof: entry на диске отсутствует
+proof: нет allowlist 404 для /src/application/event-worker.js на origin http://127.0.0.2:43637
+ℹ proof: entry на диске отсутствует
+ℹ proof: нет allowlist 404 для /src/application/event-worker.js на origin http://127.0.0.2:43891
+ℹ EW-09 cooperative production FAIL — page.evaluate: Error: Error: RUNTIME_STAND_BROKEN:event-runtime-scenarios — Failed to fetch dynamically imported module: http://127.0.0.1:39569/factorio-ide/test/fixtures/engine-events/event-runtime-scenarios.mjs
+    at loadModule (http://127.0.0.1:39569/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+    at async run (http://127.0.0.1:39569/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+    at loadModule (http://127.0.0.1:39569/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+    at async run (http://127.0.0.1:39569/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+    at client.onmessage (http://127.0.0.1:39569/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+ℹ --- runtime stand ---
+mediator guest script (expected): http://127.0.0.2:43891/src/application/event-worker.js
+event-worker entry на диске: absent
+app shell: http://127.0.0.1:39569/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+journal: нет записей по HTML/модулю посредника или event-worker.js
+page Worker URLs: http://127.0.0.1:39569/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+requestfailed:
+  {"url":"node:assert/strict","failure":"net::ERR_FAILED"}
+--- entry proof ---
+proof: entry на диске отсутствует
+proof: нет allowlist 404 для /src/application/event-worker.js на origin http://127.0.0.2:43891
+✖ EW-10 (244.721041ms)
+ℹ proof: entry на диске отсутствует
+ℹ proof: нет allowlist 404 для /src/application/event-worker.js на origin http://127.0.0.2:33641
+ℹ EW-10 atomic production FAIL — page.evaluate: Error: Error: RUNTIME_STAND_BROKEN:event-runtime-scenarios — Failed to fetch dynamically imported module: http://127.0.0.1:43425/factorio-ide/test/fixtures/engine-events/event-runtime-scenarios.mjs
+    at loadModule (http://127.0.0.1:43425/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+    at async run (http://127.0.0.1:43425/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+    at loadModule (http://127.0.0.1:43425/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+    at async run (http://127.0.0.1:43425/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+    at client.onmessage (http://127.0.0.1:43425/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+ℹ --- runtime stand ---
+mediator guest script (expected): http://127.0.0.2:33641/src/application/event-worker.js
+event-worker entry на диске: absent
+app shell: http://127.0.0.1:43425/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+journal: нет записей по HTML/модулю посредника или event-worker.js
+page Worker URLs: http://127.0.0.1:43425/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+requestfailed:
+  {"url":"node:assert/strict","failure":"net::ERR_FAILED"}
+--- entry proof ---
+proof: entry на диске отсутствует
+proof: нет allowlist 404 для /src/application/event-worker.js на origin http://127.0.0.2:33641
+ℹ proof: entry на диске отсутствует
+ℹ proof: нет allowlist 404 для /src/application/event-worker.js на origin http://127.0.0.2:46713
+ℹ EW-10 cooperative production FAIL — page.evaluate: Error: Error: RUNTIME_STAND_BROKEN:event-runtime-scenarios — Failed to fetch dynamically imported module: http://127.0.0.1:46651/factorio-ide/test/fixtures/engine-events/event-runtime-scenarios.mjs
+    at loadModule (http://127.0.0.1:46651/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+    at async run (http://127.0.0.1:46651/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+    at loadModule (http://127.0.0.1:46651/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+    at async run (http://127.0.0.1:46651/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+    at client.onmessage (http://127.0.0.1:46651/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+ℹ --- runtime stand ---
+mediator guest script (expected): http://127.0.0.2:46713/src/application/event-worker.js
+event-worker entry на диске: absent
+app shell: http://127.0.0.1:46651/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+journal: нет записей по HTML/модулю посредника или event-worker.js
+page Worker URLs: http://127.0.0.1:46651/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+requestfailed:
+  {"url":"node:assert/strict","failure":"net::ERR_FAILED"}
+--- entry proof ---
+proof: entry на диске отсутствует
+proof: нет allowlist 404 для /src/application/event-worker.js на origin http://127.0.0.2:46713
+✖ EW-11 (252.828792ms)
+ℹ proof: entry на диске отсутствует
+ℹ proof: нет allowlist 404 для /src/application/event-worker.js на origin http://127.0.0.2:39721
+ℹ EW-11 atomic production FAIL — page.evaluate: Error: Error: RUNTIME_STAND_BROKEN:event-runtime-scenarios — Failed to fetch dynamically imported module: http://127.0.0.1:38349/factorio-ide/test/fixtures/engine-events/event-runtime-scenarios.mjs
+    at loadModule (http://127.0.0.1:38349/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+    at async run (http://127.0.0.1:38349/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+    at loadModule (http://127.0.0.1:38349/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+    at async run (http://127.0.0.1:38349/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+    at client.onmessage (http://127.0.0.1:38349/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+ℹ --- runtime stand ---
+mediator guest script (expected): http://127.0.0.2:39721/src/application/event-worker.js
+event-worker entry на диске: absent
+app shell: http://127.0.0.1:38349/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+journal: нет записей по HTML/модулю посредника или event-worker.js
+page Worker URLs: http://127.0.0.1:38349/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+requestfailed:
+  {"url":"node:assert/strict","failure":"net::ERR_FAILED"}
+--- entry proof ---
+proof: entry на диске отсутствует
+proof: нет allowlist 404 для /src/application/event-worker.js на origin http://127.0.0.2:39721
+ℹ proof: entry на диске отсутствует
+ℹ proof: нет allowlist 404 для /src/application/event-worker.js на origin http://127.0.0.2:45869
+ℹ EW-11 cooperative production FAIL — page.evaluate: Error: Error: RUNTIME_STAND_BROKEN:event-runtime-scenarios — Failed to fetch dynamically imported module: http://127.0.0.1:35463/factorio-ide/test/fixtures/engine-events/event-runtime-scenarios.mjs
+    at loadModule (http://127.0.0.1:35463/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+    at async run (http://127.0.0.1:35463/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+    at loadModule (http://127.0.0.1:35463/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+    at async run (http://127.0.0.1:35463/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+    at client.onmessage (http://127.0.0.1:35463/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+ℹ --- runtime stand ---
+mediator guest script (expected): http://127.0.0.2:45869/src/application/event-worker.js
+event-worker entry на диске: absent
+app shell: http://127.0.0.1:35463/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+journal: нет записей по HTML/модулю посредника или event-worker.js
+page Worker URLs: http://127.0.0.1:35463/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+requestfailed:
+  {"url":"node:assert/strict","failure":"net::ERR_FAILED"}
+--- entry proof ---
+proof: entry на диске отсутствует
+proof: нет allowlist 404 для /src/application/event-worker.js на origin http://127.0.0.2:45869
+✖ EW-12 (189.228917ms)
+ℹ EW-12 atomic production FAIL — EW-12.1 mediator html
+ℹ --- runtime stand ---
+mediator guest script (expected): http://127.0.0.2:43155/src/application/event-worker.js
+event-worker entry на диске: absent
+app shell: http://127.0.0.1:46055/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+journal: нет записей по HTML/модулю посредника или event-worker.js
+allowlist 403:
+  127.0.0.2 /data/signal-catalog/2.1.24/profile.json
+  127.0.0.2 /pages/configure/index.html
+  127.0.0.2 /index.html
+  127.0.0.2 /ui/catalog/index.html
+  127.0.0.1 /data/signal-catalog/2.1.24/profile.json
+--- entry proof ---
+proof: entry на диске отсутствует
+proof: нет allowlist 404 для /src/application/event-worker.js на origin http://127.0.0.2:43155
+ℹ EW-12 cooperative production FAIL — EW-12.1 mediator html
+ℹ --- runtime stand ---
+mediator guest script (expected): http://127.0.0.2:43439/src/application/event-worker.js
+event-worker entry на диске: absent
+app shell: http://127.0.0.1:42485/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+journal: нет записей по HTML/модулю посредника или event-worker.js
+allowlist 403:
+  127.0.0.2 /data/signal-catalog/2.1.24/profile.json
+  127.0.0.2 /pages/configure/index.html
+  127.0.0.2 /index.html
+  127.0.0.2 /ui/catalog/index.html
+  127.0.0.1 /data/signal-catalog/2.1.24/profile.json
+--- entry proof ---
+proof: entry на диске отсутствует
+proof: нет allowlist 404 для /src/application/event-worker.js на origin http://127.0.0.2:43439
+✖ EW-13 (247.062708ms)
+ℹ proof: entry на диске отсутствует
+ℹ proof: нет allowlist 404 для /src/application/event-worker.js на origin http://127.0.0.2:39949
+ℹ EW-13 atomic production FAIL — page.evaluate: Error: Error: RUNTIME_STAND_BROKEN:event-runtime-scenarios — Failed to fetch dynamically imported module: http://127.0.0.1:36213/factorio-ide/test/fixtures/engine-events/event-runtime-scenarios.mjs
+    at loadModule (http://127.0.0.1:36213/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+    at async run (http://127.0.0.1:36213/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+    at loadModule (http://127.0.0.1:36213/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+    at async run (http://127.0.0.1:36213/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+    at client.onmessage (http://127.0.0.1:36213/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+ℹ --- runtime stand ---
+mediator guest script (expected): http://127.0.0.2:39949/src/application/event-worker.js
+event-worker entry на диске: absent
+app shell: http://127.0.0.1:36213/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+journal: нет записей по HTML/модулю посредника или event-worker.js
+page Worker URLs: http://127.0.0.1:36213/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+requestfailed:
+  {"url":"node:assert/strict","failure":"net::ERR_FAILED"}
+--- entry proof ---
+proof: entry на диске отсутствует
+proof: нет allowlist 404 для /src/application/event-worker.js на origin http://127.0.0.2:39949
+ℹ proof: entry на диске отсутствует
+ℹ proof: нет allowlist 404 для /src/application/event-worker.js на origin http://127.0.0.2:35703
+ℹ EW-13 cooperative production FAIL — page.evaluate: Error: Error: RUNTIME_STAND_BROKEN:event-runtime-scenarios — Failed to fetch dynamically imported module: http://127.0.0.1:37581/factorio-ide/test/fixtures/engine-events/event-runtime-scenarios.mjs
+    at loadModule (http://127.0.0.1:37581/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+    at async run (http://127.0.0.1:37581/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+    at loadModule (http://127.0.0.1:37581/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+    at async run (http://127.0.0.1:37581/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+    at client.onmessage (http://127.0.0.1:37581/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+ℹ --- runtime stand ---
+mediator guest script (expected): http://127.0.0.2:35703/src/application/event-worker.js
+event-worker entry на диске: absent
+app shell: http://127.0.0.1:37581/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+journal: нет записей по HTML/модулю посредника или event-worker.js
+page Worker URLs: http://127.0.0.1:37581/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+requestfailed:
+  {"url":"node:assert/strict","failure":"net::ERR_FAILED"}
+--- entry proof ---
+proof: entry на диске отсутствует
+proof: нет allowlist 404 для /src/application/event-worker.js на origin http://127.0.0.2:35703
+✖ EW-14 (255.397792ms)
+ℹ proof: entry на диске отсутствует
+ℹ proof: нет allowlist 404 для /src/application/event-worker.js на origin http://127.0.0.2:36307
+ℹ EW-14 atomic production FAIL — page.evaluate: Error: Error: RUNTIME_STAND_BROKEN:event-runtime-scenarios — Failed to fetch dynamically imported module: http://127.0.0.1:40827/factorio-ide/test/fixtures/engine-events/event-runtime-scenarios.mjs
+    at loadModule (http://127.0.0.1:40827/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+    at async run (http://127.0.0.1:40827/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+    at loadModule (http://127.0.0.1:40827/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+    at async run (http://127.0.0.1:40827/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+    at client.onmessage (http://127.0.0.1:40827/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+ℹ --- runtime stand ---
+mediator guest script (expected): http://127.0.0.2:36307/src/application/event-worker.js
+event-worker entry на диске: absent
+app shell: http://127.0.0.1:40827/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+journal: нет записей по HTML/модулю посредника или event-worker.js
+page Worker URLs: http://127.0.0.1:40827/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+requestfailed:
+  {"url":"node:assert/strict","failure":"net::ERR_FAILED"}
+--- entry proof ---
+proof: entry на диске отсутствует
+proof: нет allowlist 404 для /src/application/event-worker.js на origin http://127.0.0.2:36307
+ℹ proof: entry на диске отсутствует
+ℹ proof: нет allowlist 404 для /src/application/event-worker.js на origin http://127.0.0.2:37571
+ℹ EW-14 cooperative production FAIL — page.evaluate: Error: Error: RUNTIME_STAND_BROKEN:event-runtime-scenarios — Failed to fetch dynamically imported module: http://127.0.0.1:37007/factorio-ide/test/fixtures/engine-events/event-runtime-scenarios.mjs
+    at loadModule (http://127.0.0.1:37007/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+    at async run (http://127.0.0.1:37007/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+    at loadModule (http://127.0.0.1:37007/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+    at async run (http://127.0.0.1:37007/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+    at client.onmessage (http://127.0.0.1:37007/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+ℹ --- runtime stand ---
+mediator guest script (expected): http://127.0.0.2:37571/src/application/event-worker.js
+event-worker entry на диске: absent
+app shell: http://127.0.0.1:37007/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+journal: нет записей по HTML/модулю посредника или event-worker.js
+page Worker URLs: http://127.0.0.1:37007/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+requestfailed:
+  {"url":"node:assert/strict","failure":"net::ERR_FAILED"}
+--- entry proof ---
+proof: entry на диске отсутствует
+proof: нет allowlist 404 для /src/application/event-worker.js на origin http://127.0.0.2:37571
+упало тест-кейсов: 14
+ℹ tests 15
+ℹ suites 0
+ℹ pass 1
+ℹ fail 14
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4092.604044
+
+✖ failing tests:
+
+test at test/integration/engine/event-runtime.test.mjs:188:1
+✖ EW-01 (0.847375ms)
+  AssertionError [ERR_ASSERTION]: Expected "actual" to be strictly unequal to:
+  
+  'function normalizeLabel(text) {\n' +
+    '  switch (text) {\n' +
+    '    case " Ab ":\n' +
+    '      return text.trim().toLowerCase();\n' +
+    '    default:\n' +
+    '      return "";\n' +
+    '  }\n' +
+    '}\n' +
+    'function sumTriple(ctx, parts) {\n' +
+    '  ctx.charge();\n' +
+    '  let total = 0;\n' +
+    '  for (const part of parts) {\n' +
+    '    ctx.charge();\n' +
+    '    total = total + part;\n' +
+    '  }\n' +
+    '  return total;\n' +
+    '}\n' +
+    'export const events = [\n' +
+    '  {\n' +
+    '    entry: "SyntaxSample",\n' +
+    '    deviceId: "syntax",\n' +
+    '    init(ctx) {\n' +
+    '      ctx.charge();\n' +
+    '    },\n' +
+    '    main(ctx) {\n' +
+    '      ctx.charge();\n' +
+    '      const self = ctx.self;\n' +
+    '      const [a, b] = [3, 1];\n' +
+    '      const sum = sumTriple(ctx, [a, b, 2]);\n' +
+    '      let label = "";\n' +
+    '      if (sum === 6) {\n' +
+    '        label = normalizeLabel(" Ab ");\n' +
+    '      }\n' +
+    '      const values = [3, 2, 1]\n' +
+    '        .filter((x) => { ctx.charge(); return x > 1; })\n' +
+    '        .map((x) => { ctx.charge(); return x * 2; })\n' +
+    '        .sort((x, y) => { ctx.charge(); return x - y; });\n' +
+    '      const wrapped = Object.fromEntries(Object.entries({ values }));\n' +
+    '      self.sum = sum;\n' +
+    '      self.label = label;\n' +
+    '      self.values = wrapped.values;\n' +
+    '      self.root = Math.sqrt(9);\n' +
+    '    },\n' +
+    '  },\n' +
+    '];'
+  
+      at sensitivityPairsEw01 (file:///workspace/test/fixtures/engine-events/runtime-expectations.mjs:129:10)
+      at sensitivityEw01 (file:///workspace/test/fixtures/engine-events/runtime-sensitivity.mjs:117:3)
+      at TestContext.<anonymous> (file:///workspace/test/integration/engine/event-runtime.test.mjs:188:24)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'function normalizeLabel(text) {\n  switch (text) {\n    case " Ab ":\n      return text.trim().toLowerCase();\n    default:\n      return "";\n  }\n}\nfunction sumTriple(ctx, parts) {\n  ctx.charge();\n  let total = 0;\n  for (const part of parts) {\n    ctx.charge();\n    total = total + part;\n  }\n  return total;\n}\nexport const events = [\n  {\n    entry: "SyntaxSample",\n    deviceId: "syntax",\n    init(ctx) {\n      ctx.charge();\n    },\n    main(ctx) {\n      ctx.charge();\n      const self = ctx.self;\n      const [a, b] = [3, 1];\n      const sum = sumTriple(ctx, [a, b, 2]);\n      let label = "";\n      if (sum === 6) {\n        label = normalizeLabel(" Ab ");\n      }\n      const values = [3, 2, 1]\n        .filter((x) => { ctx.charge(); return x > 1; })\n        .map((x) => { ctx.charge(); return x * 2; })\n        .sort((x, y) => { ctx.charge(); return x - y; });\n      const wrapped = Object.fromEntries(Object.entries({ values }));\n      self.sum = sum;\n      self.label = label;\n      self.values = wrapped.values;\n      self.root = Math.sqrt(9);\n    },\n  },\n];',
+    expected: 'function normalizeLabel(text) {\n  switch (text) {\n    case " Ab ":\n      return text.trim().toLowerCase();\n    default:\n      return "";\n  }\n}\nfunction sumTriple(ctx, parts) {\n  ctx.charge();\n  let total = 0;\n  for (const part of parts) {\n    ctx.charge();\n    total = total + part;\n  }\n  return total;\n}\nexport const events = [\n  {\n    entry: "SyntaxSample",\n    deviceId: "syntax",\n    init(ctx) {\n      ctx.charge();\n    },\n    main(ctx) {\n      ctx.charge();\n      const self = ctx.self;\n      const [a, b] = [3, 1];\n      const sum = sumTriple(ctx, [a, b, 2]);\n      let label = "";\n      if (sum === 6) {\n        label = normalizeLabel(" Ab ");\n      }\n      const values = [3, 2, 1]\n        .filter((x) => { ctx.charge(); return x > 1; })\n        .map((x) => { ctx.charge(); return x * 2; })\n        .sort((x, y) => { ctx.charge(); return x - y; });\n      const wrapped = Object.fromEntries(Object.entries({ values }));\n      self.sum = sum;\n      self.label = label;\n      self.values = wrapped.values;\n      self.root = Math.sqrt(9);\n    },\n  },\n];',
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at test/integration/engine/event-runtime.test.mjs:189:1
+✖ EW-02 (253.154126ms)
+  Error: page.evaluate: Error: Error: RUNTIME_STAND_BROKEN:event-runtime-scenarios — Failed to fetch dynamically imported module: http://127.0.0.1:42347/factorio-ide/test/fixtures/engine-events/event-runtime-scenarios.mjs
+      at loadModule (http://127.0.0.1:42347/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+      at async run (http://127.0.0.1:42347/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+      at loadModule (http://127.0.0.1:42347/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+      at async run (http://127.0.0.1:42347/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+      at client.onmessage (http://127.0.0.1:42347/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+  --- runtime stand ---
+  mediator guest script (expected): http://127.0.0.2:40521/src/application/event-worker.js
+  event-worker entry на диске: absent
+  app shell: http://127.0.0.1:42347/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+  journal: нет записей по HTML/модулю посредника или event-worker.js
+  page Worker URLs: http://127.0.0.1:42347/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+  requestfailed:
+    {"url":"node:assert/strict","failure":"net::ERR_FAILED"}
+  --- entry proof ---
+  proof: entry на диске отсутствует
+  proof: нет allowlist 404 для /src/application/event-worker.js на origin http://127.0.0.2:40521
+      at contextRun (file:///workspace/test/fixtures/engine-events/event-runtime-browser.mjs:235:13)
+      at runNextTicks (node:internal/process/task_queues:65:5)
+      at process.processImmediate (node:internal/timers:453:9)
+      at process.callbackTrampoline (node:internal/async_hooks:130:17)
+      at async runEventRuntimeBrowser (file:///workspace/test/fixtures/engine-events/event-runtime-browser.mjs:270:25)
+      at async runRuntimeCase (file:///workspace/test/integration/engine/event-runtime.test.mjs:106:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/engine/event-runtime.test.mjs:190:1
+✖ EW-03 (0.414333ms)
+  AssertionError [ERR_ASSERTION]: Expected "actual" to be strictly unequal to:
+  
+  'export const events = [\n' +
+    '  {\n' +
+    '    entry: "DiscardProbe",\n' +
+    '    deviceId: "probe",\n' +
+    '    init(ctx) {\n' +
+    '      ctx.charge();\n' +
+    '      ctx.self.count = 0;\n' +
+    '      ctx.self.old = 4;\n' +
+    '    },\n' +
+    '    main(ctx) {\n' +
+    '      ctx.charge();\n' +
+    '      const self = ctx.self;\n' +
+    '      if (self.tick === 0) {\n' +
+    '        self.count = self.count + 1;\n' +
+    '        self.old = undefined;\n' +
+    '      } else {\n' +
+    '        self.count = self.count + 1;\n' +
+    '      }\n' +
+    '    },\n' +
+    '  },\n' +
+    '];'
+  
+      at sensitivityPairsEw03 (file:///workspace/test/fixtures/engine-events/runtime-expectations.mjs:139:10)
+      at sensitivityEw03 (file:///workspace/test/fixtures/engine-events/runtime-sensitivity.mjs:121:37)
+      at TestContext.<anonymous> (file:///workspace/test/integration/engine/event-runtime.test.mjs:190:24)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'export const events = [\n  {\n    entry: "DiscardProbe",\n    deviceId: "probe",\n    init(ctx) {\n      ctx.charge();\n      ctx.self.count = 0;\n      ctx.self.old = 4;\n    },\n    main(ctx) {\n      ctx.charge();\n      const self = ctx.self;\n      if (self.tick === 0) {\n        self.count = self.count + 1;\n        self.old = undefined;\n      } else {\n        self.count = self.count + 1;\n      }\n    },\n  },\n];',
+    expected: 'export const events = [\n  {\n    entry: "DiscardProbe",\n    deviceId: "probe",\n    init(ctx) {\n      ctx.charge();\n      ctx.self.count = 0;\n      ctx.self.old = 4;\n    },\n    main(ctx) {\n      ctx.charge();\n      const self = ctx.self;\n      if (self.tick === 0) {\n        self.count = self.count + 1;\n        self.old = undefined;\n      } else {\n        self.count = self.count + 1;\n      }\n    },\n  },\n];',
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at test/integration/engine/event-runtime.test.mjs:191:1
+✖ EW-04 (250.562333ms)
+  Error: page.evaluate: Error: Error: RUNTIME_STAND_BROKEN:event-runtime-scenarios — Failed to fetch dynamically imported module: http://127.0.0.1:42479/factorio-ide/test/fixtures/engine-events/event-runtime-scenarios.mjs
+      at loadModule (http://127.0.0.1:42479/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+      at async run (http://127.0.0.1:42479/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+      at loadModule (http://127.0.0.1:42479/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+      at async run (http://127.0.0.1:42479/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+      at client.onmessage (http://127.0.0.1:42479/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+  --- runtime stand ---
+  mediator guest script (expected): http://127.0.0.2:43887/src/application/event-worker.js
+  event-worker entry на диске: absent
+  app shell: http://127.0.0.1:42479/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+  journal: нет записей по HTML/модулю посредника или event-worker.js
+  page Worker URLs: http://127.0.0.1:42479/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+  requestfailed:
+    {"url":"node:assert/strict","failure":"net::ERR_FAILED"}
+  --- entry proof ---
+  proof: entry на диске отсутствует
+  proof: нет allowlist 404 для /src/application/event-worker.js на origin http://127.0.0.2:43887
+      at contextRun (file:///workspace/test/fixtures/engine-events/event-runtime-browser.mjs:235:13)
+      at runNextTicks (node:internal/process/task_queues:65:5)
+      at process.processImmediate (node:internal/timers:453:9)
+      at process.callbackTrampoline (node:internal/async_hooks:130:17)
+      at async runEventRuntimeBrowser (file:///workspace/test/fixtures/engine-events/event-runtime-browser.mjs:270:25)
+      at async runRuntimeCase (file:///workspace/test/integration/engine/event-runtime.test.mjs:106:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/engine/event-runtime.test.mjs:192:1
+✖ EW-05 (252.579583ms)
+  Error: page.evaluate: Error: Error: RUNTIME_STAND_BROKEN:event-runtime-scenarios — Failed to fetch dynamically imported module: http://127.0.0.1:38283/factorio-ide/test/fixtures/engine-events/event-runtime-scenarios.mjs
+      at loadModule (http://127.0.0.1:38283/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+      at async run (http://127.0.0.1:38283/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+      at loadModule (http://127.0.0.1:38283/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+      at async run (http://127.0.0.1:38283/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+      at client.onmessage (http://127.0.0.1:38283/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+  --- runtime stand ---
+  mediator guest script (expected): http://127.0.0.2:46457/src/application/event-worker.js
+  event-worker entry на диске: absent
+  app shell: http://127.0.0.1:38283/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+  journal: нет записей по HTML/модулю посредника или event-worker.js
+  page Worker URLs: http://127.0.0.1:38283/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+  requestfailed:
+    {"url":"node:assert/strict","failure":"net::ERR_FAILED"}
+  --- entry proof ---
+  proof: entry на диске отсутствует
+  proof: нет allowlist 404 для /src/application/event-worker.js на origin http://127.0.0.2:46457
+      at contextRun (file:///workspace/test/fixtures/engine-events/event-runtime-browser.mjs:235:13)
+      at runNextTicks (node:internal/process/task_queues:65:5)
+      at process.processImmediate (node:internal/timers:453:9)
+      at process.callbackTrampoline (node:internal/async_hooks:130:17)
+      at async runEventRuntimeBrowser (file:///workspace/test/fixtures/engine-events/event-runtime-browser.mjs:270:25)
+      at async runRuntimeCase (file:///workspace/test/integration/engine/event-runtime.test.mjs:106:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/engine/event-runtime.test.mjs:196:1
+✖ EW-06 (245.6015ms)
+  Error: page.evaluate: Error: Error: RUNTIME_STAND_BROKEN:event-runtime-scenarios — Failed to fetch dynamically imported module: http://127.0.0.1:41641/factorio-ide/test/fixtures/engine-events/event-runtime-scenarios.mjs
+      at loadModule (http://127.0.0.1:41641/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+      at async run (http://127.0.0.1:41641/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+      at loadModule (http://127.0.0.1:41641/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+      at async run (http://127.0.0.1:41641/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+      at client.onmessage (http://127.0.0.1:41641/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+  --- runtime stand ---
+  mediator guest script (expected): http://127.0.0.2:37857/src/application/event-worker.js
+  event-worker entry на диске: absent
+  app shell: http://127.0.0.1:41641/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+  journal: нет записей по HTML/модулю посредника или event-worker.js
+  page Worker URLs: http://127.0.0.1:41641/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+  requestfailed:
+    {"url":"node:assert/strict","failure":"net::ERR_FAILED"}
+  --- entry proof ---
+  proof: entry на диске отсутствует
+  proof: нет allowlist 404 для /src/application/event-worker.js на origin http://127.0.0.2:37857
+      at contextRun (file:///workspace/test/fixtures/engine-events/event-runtime-browser.mjs:235:13)
+      at runNextTicks (node:internal/process/task_queues:65:5)
+      at process.processImmediate (node:internal/timers:453:9)
+      at process.callbackTrampoline (node:internal/async_hooks:130:17)
+      at async runEventRuntimeBrowser (file:///workspace/test/fixtures/engine-events/event-runtime-browser.mjs:270:25)
+      at async runRuntimeCase (file:///workspace/test/integration/engine/event-runtime.test.mjs:106:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/engine/event-runtime.test.mjs:200:1
+✖ EW-07 (235.758208ms)
+  Error: page.evaluate: Error: Error: RUNTIME_STAND_BROKEN:event-runtime-scenarios — Failed to fetch dynamically imported module: http://127.0.0.1:34735/factorio-ide/test/fixtures/engine-events/event-runtime-scenarios.mjs
+      at loadModule (http://127.0.0.1:34735/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+      at async run (http://127.0.0.1:34735/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+      at loadModule (http://127.0.0.1:34735/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+      at async run (http://127.0.0.1:34735/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+      at client.onmessage (http://127.0.0.1:34735/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+  --- runtime stand ---
+  mediator guest script (expected): http://127.0.0.2:44145/src/application/event-worker.js
+  event-worker entry на диске: absent
+  app shell: http://127.0.0.1:34735/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+  journal: нет записей по HTML/модулю посредника или event-worker.js
+  page Worker URLs: http://127.0.0.1:34735/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+  requestfailed:
+    {"url":"node:assert/strict","failure":"net::ERR_FAILED"}
+  --- entry proof ---
+  proof: entry на диске отсутствует
+  proof: нет allowlist 404 для /src/application/event-worker.js на origin http://127.0.0.2:44145
+      at contextRun (file:///workspace/test/fixtures/engine-events/event-runtime-browser.mjs:235:13)
+      at async runEventRuntimeBrowser (file:///workspace/test/fixtures/engine-events/event-runtime-browser.mjs:270:25)
+      at async runRuntimeCase (file:///workspace/test/integration/engine/event-runtime.test.mjs:106:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/engine/event-runtime.test.mjs:204:1
+✖ EW-08 (245.138834ms)
+  Error: page.evaluate: Error: Error: RUNTIME_STAND_BROKEN:event-runtime-scenarios — Failed to fetch dynamically imported module: http://127.0.0.1:44517/factorio-ide/test/fixtures/engine-events/event-runtime-scenarios.mjs
+      at loadModule (http://127.0.0.1:44517/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+      at async run (http://127.0.0.1:44517/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+      at loadModule (http://127.0.0.1:44517/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+      at async run (http://127.0.0.1:44517/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+      at client.onmessage (http://127.0.0.1:44517/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+  --- runtime stand ---
+  mediator guest script (expected): http://127.0.0.2:36889/src/application/event-worker.js
+  event-worker entry на диске: absent
+  app shell: http://127.0.0.1:44517/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+  journal: нет записей по HTML/модулю посредника или event-worker.js
+  page Worker URLs: http://127.0.0.1:44517/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+  requestfailed:
+    {"url":"node:assert/strict","failure":"net::ERR_FAILED"}
+  --- entry proof ---
+  proof: entry на диске отсутствует
+  proof: нет allowlist 404 для /src/application/event-worker.js на origin http://127.0.0.2:36889
+      at contextRun (file:///workspace/test/fixtures/engine-events/event-runtime-browser.mjs:235:13)
+      at runNextTicks (node:internal/process/task_queues:65:5)
+      at process.processImmediate (node:internal/timers:453:9)
+      at process.callbackTrampoline (node:internal/async_hooks:130:17)
+      at async runEventRuntimeBrowser (file:///workspace/test/fixtures/engine-events/event-runtime-browser.mjs:270:25)
+      at async runRuntimeCase (file:///workspace/test/integration/engine/event-runtime.test.mjs:106:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/engine/event-runtime.test.mjs:208:1
+✖ EW-09 (234.468584ms)
+  Error: page.evaluate: Error: Error: RUNTIME_STAND_BROKEN:event-runtime-scenarios — Failed to fetch dynamically imported module: http://127.0.0.1:43565/factorio-ide/test/fixtures/engine-events/event-runtime-scenarios.mjs
+      at loadModule (http://127.0.0.1:43565/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+      at async run (http://127.0.0.1:43565/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+      at loadModule (http://127.0.0.1:43565/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+      at async run (http://127.0.0.1:43565/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+      at client.onmessage (http://127.0.0.1:43565/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+  --- runtime stand ---
+  mediator guest script (expected): http://127.0.0.2:43637/src/application/event-worker.js
+  event-worker entry на диске: absent
+  app shell: http://127.0.0.1:43565/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+  journal: нет записей по HTML/модулю посредника или event-worker.js
+  page Worker URLs: http://127.0.0.1:43565/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+  requestfailed:
+    {"url":"node:assert/strict","failure":"net::ERR_FAILED"}
+  --- entry proof ---
+  proof: entry на диске отсутствует
+  proof: нет allowlist 404 для /src/application/event-worker.js на origin http://127.0.0.2:43637
+      at contextRun (file:///workspace/test/fixtures/engine-events/event-runtime-browser.mjs:235:13)
+      at runNextTicks (node:internal/process/task_queues:65:5)
+      at process.processImmediate (node:internal/timers:453:9)
+      at process.callbackTrampoline (node:internal/async_hooks:130:17)
+      at async runEventRuntimeBrowser (file:///workspace/test/fixtures/engine-events/event-runtime-browser.mjs:270:25)
+      at async runRuntimeCase (file:///workspace/test/integration/engine/event-runtime.test.mjs:106:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/engine/event-runtime.test.mjs:209:1
+✖ EW-10 (244.721041ms)
+  Error: page.evaluate: Error: Error: RUNTIME_STAND_BROKEN:event-runtime-scenarios — Failed to fetch dynamically imported module: http://127.0.0.1:43425/factorio-ide/test/fixtures/engine-events/event-runtime-scenarios.mjs
+      at loadModule (http://127.0.0.1:43425/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+      at async run (http://127.0.0.1:43425/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+      at loadModule (http://127.0.0.1:43425/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+      at async run (http://127.0.0.1:43425/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+      at client.onmessage (http://127.0.0.1:43425/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+  --- runtime stand ---
+  mediator guest script (expected): http://127.0.0.2:33641/src/application/event-worker.js
+  event-worker entry на диске: absent
+  app shell: http://127.0.0.1:43425/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+  journal: нет записей по HTML/модулю посредника или event-worker.js
+  page Worker URLs: http://127.0.0.1:43425/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+  requestfailed:
+    {"url":"node:assert/strict","failure":"net::ERR_FAILED"}
+  --- entry proof ---
+  proof: entry на диске отсутствует
+  proof: нет allowlist 404 для /src/application/event-worker.js на origin http://127.0.0.2:33641
+      at contextRun (file:///workspace/test/fixtures/engine-events/event-runtime-browser.mjs:235:13)
+      at runNextTicks (node:internal/process/task_queues:65:5)
+      at process.processImmediate (node:internal/timers:453:9)
+      at process.callbackTrampoline (node:internal/async_hooks:130:17)
+      at async runEventRuntimeBrowser (file:///workspace/test/fixtures/engine-events/event-runtime-browser.mjs:270:25)
+      at async runRuntimeCase (file:///workspace/test/integration/engine/event-runtime.test.mjs:106:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/engine/event-runtime.test.mjs:210:1
+✖ EW-11 (252.828792ms)
+  Error: page.evaluate: Error: Error: RUNTIME_STAND_BROKEN:event-runtime-scenarios — Failed to fetch dynamically imported module: http://127.0.0.1:38349/factorio-ide/test/fixtures/engine-events/event-runtime-scenarios.mjs
+      at loadModule (http://127.0.0.1:38349/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+      at async run (http://127.0.0.1:38349/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+      at loadModule (http://127.0.0.1:38349/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+      at async run (http://127.0.0.1:38349/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+      at client.onmessage (http://127.0.0.1:38349/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+  --- runtime stand ---
+  mediator guest script (expected): http://127.0.0.2:39721/src/application/event-worker.js
+  event-worker entry на диске: absent
+  app shell: http://127.0.0.1:38349/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+  journal: нет записей по HTML/модулю посредника или event-worker.js
+  page Worker URLs: http://127.0.0.1:38349/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+  requestfailed:
+    {"url":"node:assert/strict","failure":"net::ERR_FAILED"}
+  --- entry proof ---
+  proof: entry на диске отсутствует
+  proof: нет allowlist 404 для /src/application/event-worker.js на origin http://127.0.0.2:39721
+      at contextRun (file:///workspace/test/fixtures/engine-events/event-runtime-browser.mjs:235:13)
+      at runNextTicks (node:internal/process/task_queues:65:5)
+      at process.processImmediate (node:internal/timers:453:9)
+      at process.callbackTrampoline (node:internal/async_hooks:130:17)
+      at async runEventRuntimeBrowser (file:///workspace/test/fixtures/engine-events/event-runtime-browser.mjs:270:25)
+      at async runRuntimeCase (file:///workspace/test/integration/engine/event-runtime.test.mjs:106:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/engine/event-runtime.test.mjs:215:1
+✖ EW-12 (189.228917ms)
+  Error: EW-12.1 mediator html
+  --- runtime stand ---
+  mediator guest script (expected): http://127.0.0.2:43155/src/application/event-worker.js
+  event-worker entry на диске: absent
+  app shell: http://127.0.0.1:46055/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+  journal: нет записей по HTML/модулю посредника или event-worker.js
+  allowlist 403:
+    127.0.0.2 /data/signal-catalog/2.1.24/profile.json
+    127.0.0.2 /pages/configure/index.html
+    127.0.0.2 /index.html
+    127.0.0.2 /ui/catalog/index.html
+    127.0.0.1 /data/signal-catalog/2.1.24/profile.json
+  --- entry proof ---
+  proof: entry на диске отсутствует
+  proof: нет allowlist 404 для /src/application/event-worker.js на origin http://127.0.0.2:43155
+      at contextRun (file:///workspace/test/fixtures/engine-events/event-runtime-browser.mjs:235:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+      at async runEventRuntimeBrowser (file:///workspace/test/fixtures/engine-events/event-runtime-browser.mjs:270:25)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/engine/event-runtime.test.mjs:218:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/engine/event-runtime.test.mjs:271:1
+✖ EW-13 (247.062708ms)
+  Error: page.evaluate: Error: Error: RUNTIME_STAND_BROKEN:event-runtime-scenarios — Failed to fetch dynamically imported module: http://127.0.0.1:36213/factorio-ide/test/fixtures/engine-events/event-runtime-scenarios.mjs
+      at loadModule (http://127.0.0.1:36213/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+      at async run (http://127.0.0.1:36213/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+      at loadModule (http://127.0.0.1:36213/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+      at async run (http://127.0.0.1:36213/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+      at client.onmessage (http://127.0.0.1:36213/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+  --- runtime stand ---
+  mediator guest script (expected): http://127.0.0.2:39949/src/application/event-worker.js
+  event-worker entry на диске: absent
+  app shell: http://127.0.0.1:36213/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+  journal: нет записей по HTML/модулю посредника или event-worker.js
+  page Worker URLs: http://127.0.0.1:36213/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+  requestfailed:
+    {"url":"node:assert/strict","failure":"net::ERR_FAILED"}
+  --- entry proof ---
+  proof: entry на диске отсутствует
+  proof: нет allowlist 404 для /src/application/event-worker.js на origin http://127.0.0.2:39949
+      at contextRun (file:///workspace/test/fixtures/engine-events/event-runtime-browser.mjs:235:13)
+      at async runEventRuntimeBrowser (file:///workspace/test/fixtures/engine-events/event-runtime-browser.mjs:270:25)
+      at async runRuntimeCase (file:///workspace/test/integration/engine/event-runtime.test.mjs:106:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/engine/event-runtime.test.mjs:274:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/engine/event-runtime.test.mjs:287:1
+✖ EW-14 (255.397792ms)
+  Error: page.evaluate: Error: Error: RUNTIME_STAND_BROKEN:event-runtime-scenarios — Failed to fetch dynamically imported module: http://127.0.0.1:40827/factorio-ide/test/fixtures/engine-events/event-runtime-scenarios.mjs
+      at loadModule (http://127.0.0.1:40827/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+      at async run (http://127.0.0.1:40827/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+      at loadModule (http://127.0.0.1:40827/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:8:11)
+      at async run (http://127.0.0.1:40827/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs:17:27)
+      at client.onmessage (http://127.0.0.1:40827/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+  --- runtime stand ---
+  mediator guest script (expected): http://127.0.0.2:36307/src/application/event-worker.js
+  event-worker entry на диске: absent
+  app shell: http://127.0.0.1:40827/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+  journal: нет записей по HTML/модулю посредника или event-worker.js
+  page Worker URLs: http://127.0.0.1:40827/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+  requestfailed:
+    {"url":"node:assert/strict","failure":"net::ERR_FAILED"}
+  --- entry proof ---
+  proof: entry на диске отсутствует
+  proof: нет allowlist 404 для /src/application/event-worker.js на origin http://127.0.0.2:36307
+      at contextRun (file:///workspace/test/fixtures/engine-events/event-runtime-browser.mjs:235:13)
+      at runNextTicks (node:internal/process/task_queues:65:5)
+      at process.processImmediate (node:internal/timers:453:9)
+      at process.callbackTrampoline (node:internal/async_hooks:130:17)
+      at async runEventRuntimeBrowser (file:///workspace/test/fixtures/engine-events/event-runtime-browser.mjs:270:25)
+      at async runRuntimeCase (file:///workspace/test/integration/engine/event-runtime.test.mjs:106:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)

@@ -1,0 +1,12 @@
+{
+  "id": "0032/0004/0100",
+  "stage": "implementation",
+  "revision": "ddb9685af1eda02a1392ba277646c80353a0fd6511793c26fae0b576859e6899",
+  "greenSha256": "510353babde9cd80bc228e08a162a2d5cd0072aaefdecc6c4ee37feef26a65ac",
+  "executor": "/root/sol32_faults_tests",
+  "reviewer": "/root/sol32_faults_tests_review",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "На итоговой версии ef10-test-controls.log подтверждает EF-00 1/1 без пропусков и отмен. Все четыре сочетания direct/worker и atomic/cooperative подтвердили границы 1 и 2 и значения A=2, seen=1 и n=2 после снятия удержания. Проверены барьер evaluate, наблюдение прежней границы и отрицательные контроли прежнего A, отсутствующего сообщения и неизменившегося поля seen. Версия шага и test-controls совпадают в context, plan и green.json. Хеш журнала и хеш GREEN совпадают с фактическими байтами. Корневой testsRevision неизменен, решение TESTS 04 актуально. Повторного прогона ревьюером не было."
+}

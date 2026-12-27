@@ -1,0 +1,24 @@
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✖ EV-00 (951.394126ms)
+ℹ EV-00 direct atomic default FAIL — Cannot read properties of undefined (reading 'slice')
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1032.851501
+
+✖ failing tests:
+
+test at test/integration/engine/event-turns.test.mjs:10:1
+✖ EV-00 (951.394126ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'slice')
+      at runTurnsBrowser (file:///workspace/test/fixtures/engine-events/event-turns-browser.mjs:238:69)
+      at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+      at async runEventCase (file:///workspace/test/fixtures/engine-events/scenarios.mjs:55:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/engine/event-turns.test.mjs:17:7)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+упало тест-кейсов: 1

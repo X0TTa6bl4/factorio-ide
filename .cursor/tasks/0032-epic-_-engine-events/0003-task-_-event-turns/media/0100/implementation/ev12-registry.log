@@ -1,0 +1,174 @@
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+RUN-F4 child journal
+test/unit/architecture.test.mjs	продуктовый архитектурный граф отсутствует — NOT_APPLICABLE	pass
+test/unit/architecture.test.mjs	ARC-01.02 — Widget→Workspace, транзитивный реэкспорт, запрещённый и разрешённый import()	pass
+test/unit/architecture.test.mjs	TC-07 — продуктовый граф без политики V2 даёт FAIL	pass
+test/unit/architecture.test.mjs	TC-08 — снятый режим pilot даёт отказ без чтения удалённых страниц	pass
+test/unit/architecture.test.mjs	TC-09 — overlayFiles обнаруживает запрещённую зависимость в корректном образце	pass
+test/unit/architecture.test.mjs	ARC-01.03 — цикл импортов на изолированном образце	pass
+test/unit/architecture.test.mjs	CA-01	pass
+test/unit/architecture.test.mjs	CA-02	pass
+test/unit/architecture.test.mjs	CA-03	pass
+test/unit/architecture.test.mjs	CA-04	pass
+test/unit/architecture.test.mjs	PA-01	pass
+test/unit/architecture.test.mjs	WA-01	pass
+test/unit/architecture.test.mjs	WA-02	pass
+test/unit/architecture.test.mjs	WA-03	pass
+test/unit/architecture.test.mjs	EA-01	pass
+test/unit/architecture.test.mjs	EA-02	fail
+test/unit/smoke.test.mjs	smoke-модуль возвращает маркер	pass
+test/unit/smoke.test.mjs	статические страницы не требуют Node, Playwright и прикладного сервера	pass
+ℹ tests 23
+ℹ pass 20
+ℹ fail 3
+✖ RUN-F4 — полный набор без фикстур (380.018375ms)
+упало тест-кейсов: 1
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 433.95725
+
+✖ failing tests:
+
+test at test/integration/runner-acceptance.test.mjs:185:1
+✖ RUN-F4 — полный набор без фикстур (380.018375ms)
+  AssertionError [ERR_ASSERTION]: ✔ продуктовый архитектурный граф отсутствует — NOT_APPLICABLE (2.794625ms)
+  ✔ ARC-01.02 — Widget→Workspace, транзитивный реэкспорт, запрещённый и разрешённый import() (6.329666ms)
+  ✔ TC-07 — продуктовый граф без политики V2 даёт FAIL (1.332292ms)
+  ✔ TC-08 — снятый режим pilot даёт отказ без чтения удалённых страниц (0.1275ms)
+  ✔ TC-09 — overlayFiles обнаруживает запрещённую зависимость в корректном образце (0.90225ms)
+  ✔ ARC-01.03 — цикл импортов на изолированном образце (0.955167ms)
+  ✔ CA-01 (23.836666ms)
+  ✔ CA-02 (12.975375ms)
+  ✔ CA-03 (1.914959ms)
+  ✔ CA-04 (1.316542ms)
+  ✔ PA-01 (21.939ms)
+  ℹ src/project/document.js — отказ и восстановление PASS подтверждены
+  ℹ src/project/document.js — отказ и восстановление PASS подтверждены
+  ℹ src/catalog/local.js — отказ и восстановление PASS подтверждены
+  ℹ src/project/index.js — отказ и восстановление PASS подтверждены
+  ℹ src/engine/local.js — отказ и восстановление PASS подтверждены
+  ℹ src/project/document.js — отказ и восстановление PASS подтверждены
+  ℹ src/project/document.js — отказ и восстановление PASS подтверждены
+  ℹ src/project/document.js — отказ и восстановление PASS подтверждены
+  ℹ src/project/document.js — отказ и восстановление PASS подтверждены
+  ℹ src/project/document.js — отказ и восстановление PASS подтверждены
+  ✔ WA-01 (16.731292ms)
+  ℹ src/workers/protocol.js — import "../engine/index.js"; — отказ и восстановление подтверждены
+  ℹ src/catalog/local.js — import "../workers/index.js"; — отказ и восстановление подтверждены
+  ℹ src/engine/local.js — import "../workers/index.js"; — отказ и восстановление подтверждены
+  ℹ src/workers/protocol.js — export { ok } from "../catalog/index.js"; — отказ и восстановление подтверждены
+  ℹ src/workers/protocol.js — import("../engine/local.js"); — отказ и восстановление подтверждены
+  ℹ src/workers/protocol.js — import "./index.js"; — отказ и восстановление подтверждены
+  ✔ WA-02 (21.385708ms)
+  ℹ simulation-forbidden-import src/application/simulation-worker.js src/workers/local.js import "../engine/index.js";
+  ℹ workers-forbidden-unknown-root src/workers/local.js src/application/simulation-worker.js import "../application/simulation-worker.js";
+  ℹ simulation-forbidden-import src/application/simulation-worker.js src/workers/local.js export { side } from "../workers/local.js";
+  ℹ simulation-forbidden-import src/application/simulation-worker.js src/workers/local.js import("../workers/local.js");
+  ℹ simulation-forbidden-import src/application/simulation-worker.js src/catalog/local.js import "../engine/index.js";
+  ℹ catalog-forbidden-unknown-root src/catalog/local.js src/application/simulation-worker.js import "../application/simulation-worker.js";
+  ℹ simulation-forbidden-import src/application/simulation-worker.js src/catalog/local.js export { side } from "../catalog/local.js";
+  ℹ simulation-forbidden-import src/application/simulation-worker.js src/catalog/local.js import("../catalog/local.js");
+  ℹ simulation-forbidden-import src/application/simulation-worker.js src/engine/local.js import "../engine/local.js";
+  ℹ engine-forbidden-unknown-root src/engine/local.js src/application/simulation-worker.js import "../application/simulation-worker.js";
+  ℹ simulation-forbidden-import src/application/simulation-worker.js src/engine/local.js export { side } from "../engine/local.js";
+  ℹ simulation-forbidden-import src/application/simulation-worker.js src/engine/local.js import("../engine/local.js");
+  ✔ WA-03 (15.991166ms)
+  ℹ event-port-forbidden-import src/application/event-port.js src/workers/protocol.js
+  ℹ event-port-forbidden-import src/application/event-port.js src/engine/index.js
+  ℹ workers-forbidden-unknown-root src/workers/local.js src/application/event-port.js
+  ℹ no-import-cycle src/workers/protocol.js src/workers/index.js
+  ✔ EA-01 (24.636834ms)
+  ℹ event-worker-forbidden-import src/application/event-worker.js src/engine/local.js
+  ℹ event-worker-forbidden-import src/application/event-worker.js src/workers/local.js
+  ℹ event-worker-forbidden-import src/application/event-worker.js src/catalog/index.js
+  ℹ event-worker-forbidden-import src/application/event-worker.js src/catalog/index.js
+  ℹ event-worker-forbidden-import src/application/event-worker.js test/fixtures/engine-events/station.mjs
+  ℹ engine-forbidden-unknown-root src/engine/local.js src/application/event-worker.js
+  ℹ event-worker-forbidden-dynamic-computed src/application/event-worker.js import(request.url)
+  ℹ event-worker-forbidden-dynamic-computed src/application/event-worker.js import(foreignUrl)
+  ℹ event-worker-forbidden-dynamic-computed src/application/event-worker.js import(choose(bytes))
+  ℹ event-worker-forbidden-dynamic-computed src/application/event-worker.js import(url)
+  ℹ workers-forbidden-dynamic-computed src/workers/local.js import(name)
+  ▶ EA-02
+    ✔ запрещён обратный цикл (0.475458ms)
+    ✔ запрещён прямой импорт EventWorker (0.417333ms)
+    ✔ обычный модуль и страница не получают EventPort (0.58275ms)
+    ✖ разрешено ребро SimulationWorker → EventPort (0.978459ms)
+    ✖ штатный граф содержит разрешённое ребро (12.607ms)
+  ✖ EA-02 (16.342667ms)
+  ✔ smoke-модуль возвращает маркер (0.526416ms)
+  ✔ статические страницы не требуют Node, Playwright и прикладного сервера (7.537459ms)
+  ℹ tests 23
+  ℹ suites 0
+  ℹ pass 20
+  ℹ fail 3
+  ℹ cancelled 0
+  ℹ skipped 0
+  ℹ todo 0
+  ℹ duration_ms 257.567958
+  
+  ✖ failing tests:
+  
+  test at test/unit/architecture.test.mjs:755:11
+  ✖ разрешено ребро SimulationWorker → EventPort (0.978459ms)
+    AssertionError [ERR_ASSERTION]: [{"rule":"simulation-forbidden-import","edge":{"from":"src/application/simulation-worker.js","to":"src/application/event-port.js"}}]
+    
+    'FAIL' !== 'PASS'
+    
+        at TestContext.<anonymous> (file:///workspace/test/unit/architecture.test.mjs:757:12)
+        at Test.runInAsyncScope (node:async_hooks:214:14)
+        at Test.run (node:internal/test_runner/test:1047:25)
+        at Test.start (node:internal/test_runner/test:944:17)
+        at TestContext.test (node:internal/test_runner/test:373:20)
+        at TestContext.<anonymous> (file:///workspace/test/unit/architecture.test.mjs:755:11)
+        at async Test.run (node:internal/test_runner/test:1054:7)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+      generatedMessage: false,
+      code: 'ERR_ASSERTION',
+      actual: 'FAIL',
+      expected: 'PASS',
+      operator: 'strictEqual',
+      diff: 'simple'
+    }
+  
+  test at test/unit/architecture.test.mjs:761:11
+  ✖ штатный граф содержит разрешённое ребро (12.607ms)
+    AssertionError [ERR_ASSERTION]: ребро simulation-worker → event-port.js
+        at TestContext.<anonymous> (file:///workspace/test/unit/architecture.test.mjs:765:12)
+        at Test.runInAsyncScope (node:async_hooks:214:14)
+        at Test.run (node:internal/test_runner/test:1047:25)
+        at Test.start (node:internal/test_runner/test:944:17)
+        at TestContext.test (node:internal/test_runner/test:373:20)
+        at TestContext.<anonymous> (file:///workspace/test/unit/architecture.test.mjs:761:11)
+        at async Test.run (node:internal/test_runner/test:1054:7)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+      generatedMessage: false,
+      code: 'ERR_ASSERTION',
+      actual: 'import { Catalog } from "../catalog/index.js";\nimport { Engine } from "../engine/index.js";\nimport { bindWorker, createChannel } from "../workers/index.js";\n\nconst ok = (value = null) => ({ ok: true, value });\nconst fault = (code) => ({ ok: false, error: { code, retryable: code === "busy" } });\nconst uuid = (value) => typeof value === "string" &&\n  /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value);\nconst natural = (n) => Number.isSafeInteger(n) && n >= 0;\n\nfunction fields(input, required, optional = []) {\n  return input !== null && typeof input === "object" && !Array.isArray(input) &&\n    required.every((key) => Object.hasOwn(input, key)) &&\n    Object.keys(input).every((key) => required.includes(key) || optional.includes(key));\n}\n\nasync function loadFile(path) {\n  const response = await fetch(new URL("../../" + path, import.meta.url));\n  if (!response.ok) throw new Error("Не удалось загрузить каталог");\n  return response.json();\n}\n\nlet current;\nlet changing = false;\n\n// Сериализация нужна и между разными портами Analysis и Application.\nfunction change(validate, handle) {\n  return {\n    type: "change", validate,\n    async handle(input, context) {\n      if (changing) return fault("busy");\n      changing = true;\n      try {\n        return await handle(input, context);\n      } finally {\n        changing = false;\n      }\n    },\n  };\n}\n\nfunction analysisOperations(scope, connected) {\n  function valid(data) {\n    return fields(data, ["projectId", "sessionId", "projectRevision", "analysisId", "schemeId", "definition"]) &&\n      data.projectId === scope.projectId && data.sessionId === scope.sessionId && natural(data.projectRevision) &&\n      uuid(data.analysisId) && uuid(data.schemeId) && data.definition?.schemeId === data.schemeId;\n  }\n\n  async function load({ definition, ...receipt }) {\n    if (current && receipt.projectRevision < current.receipt.projectRevision) return fault("stale");\n    const catalog = await Catalog.open(definition.profile, loadFile);\n    if (!connected()) return fault("stale");\n    if (!catalog.ok) return catalog;\n    const facts = catalog.value.getEngineData();\n    if (!facts.ok) return facts;\n    const circuit = Engine.createCircuit(definition, facts.value);\n    if (!circuit.ok) return circuit;\n    // Эквивалентность нормализованных данных удостоверяет Analysis своим schemeId.\n    if (current?.receipt.schemeId === receipt.schemeId) current.receipt = receipt;\n    else current = { receipt, circuit: circuit.value, simulation: null, generation: 0 };\n    return ok(receipt);\n  }\n\n  return { load: change(valid, load) };\n}\n\nfunction withAnalysis(handle) {\n  return (input, { header }) => {\n    if (!current) return fault("not-ready");\n    if (input.analysisId !== current.receipt.analysisId || header.generation < current.generation) {\n      return fault("stale");\n    }\n    return handle(input, header);\n  };\n}\n\nconst forAnalysis = (input) => fields(input, ["analysisId"]) && uuid(input.analysisId);\nconst forStep = (input) => fields(input, ["analysisId"], ["count"]) && uuid(input.analysisId) &&\n  (input.count === undefined || natural(input.count) && input.count > 0);\nconst signal = (input) => fields(input, ["analysisId", "networkId", "channel"]);\n\nfunction read(validate, query) {\n  return {\n    type: "read", validate: (input) => validate(input) && uuid(input.analysisId),\n    handle: withAnalysis((input) => current.simulation ? query(current.simulation, input) : fault("not-ready")),\n  };\n}\n\nconst clientOperations = {\n  createSimulation: change(forAnalysis, withAnalysis(async (_, header) => {\n    const created = await current.circuit.createSimulation();\n    if (!created.ok) return created;\n    current.simulation = created.value;\n    current.generation = header.generation;\n    return ok();\n  })),\n  step: change(forStep, withAnalysis(({ count }) =>\n    current.simulation ? current.simulation.step(count) : fault("not-ready"))),\n  reset: change(forAnalysis, withAnalysis((_, header) => {\n    current.simulation = null;\n    current.generation = header.generation + 1;\n    return ok();\n  })),\n  read: read(signal, (simulation, { networkId, channel }) => simulation.read(networkId, channel)),\n  getContributions: read(signal, (simulation, { networkId, channel }) =>\n    simulation.getContributions(networkId, channel)),\n  getDeviceState: read((input) => fields(input, ["analysisId", "id"]),\n    (simulation, { id }) => simulation.getDeviceState(id)),\n  getChanges: read((input) => fields(input, ["analysisId", "base"]),\n    (simulation, { base }) => simulation.getChanges(base)),\n};\n\nbindWorker({\n  connect({ role, scope, epoch, from, to, port }) {\n    if (role !== "Simulation" || to !== role || !["Analysis", "Application"].includes(from)) {\n      throw new Error("Неизвестный порт Simulation");\n    }\n    let connected = true;\n    const operations = from === "Analysis" ? analysisOperations(scope, () => connected) : clientOperations;\n    const channel = createChannel({ port, scope, epoch, operations });\n    return {\n      close(reason) {\n        connected = false;\n        channel.close(reason);\n      },\n    };\n  },\n  release() {\n    current = null;\n  },\n});\n',
+      expected: /(?:\bfrom\s+|\bimport\s*(?:\(\s*)?)["'](?:\.\/|\.\.\/application\/)event-port\.js["']/,
+      operator: 'match',
+      diff: 'simple'
+    }
+  
+  упало тест-кейсов: 3
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///workspace/test/integration/runner-acceptance.test.mjs:333:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.start (node:internal/test_runner/test:944:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

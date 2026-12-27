@@ -1,0 +1,12 @@
+{
+  "id": "0032/0002/0100",
+  "stage": "implementation",
+  "revision": "9d41e06c62f0e3590888b78816fe2edba287c17a8ce242dc72c4ae1c48d72c13",
+  "greenSha256": "e5af62331fa2306750783e933efe47689fd0add4eaa1fd568f37bd098360e624",
+  "executor": "/root/execute_events_tests",
+  "reviewer": "01a2b456-ffcf-7240-993b-c5b151afbe96",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "На итоговых входах ewfinal1-test-controls.log содержит один успешный EW-00, режимы atomic и cooperative. В каждом инертный получатель вызван один раз на отдельном origin. Для внешних frame и Worker crossOriginIsolated выключен. Проверены контроли подмены и полномочий, синтаксис и замыкание импортов, все семь Worker каждого режима завершены."
+}

@@ -1,0 +1,67 @@
+$ ./dev/f-logic --timeout 180 test:select --file test/module/engine/event-program.test.mjs
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.00kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for mcr.microsoft.com/playwright:v1.56.1-noble@sha256:f1e7e01021efd65dd1a2c56064be399f3e4de00fd021ac561325f2bfbb2b837a
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 63B done
+#3 DONE 0.0s
+
+#4 [1/7] FROM mcr.microsoft.com/playwright:v1.56.1-noble@sha256:f1e7e01021efd65dd1a2c56064be399f3e4de00fd021ac561325f2bfbb2b837a
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 105B done
+#5 DONE 0.0s
+
+#6 [5/7] COPY entrypoint.sh /opt/f-logic-dev/entrypoint.sh
+#6 CACHED
+
+#7 [4/7] RUN npm ci --ignore-scripts --engine-strict     && npm cache clean --force     && chmod -R a+rX /opt/f-logic-dev
+#7 CACHED
+
+#8 [6/7] RUN chmod 755 /opt/f-logic-dev/entrypoint.sh     && mkdir -p /workspace     && chmod 755 /workspace
+#8 CACHED
+
+#9 [2/7] WORKDIR /opt/f-logic-dev
+#9 CACHED
+
+#10 [3/7] COPY package.json package-lock.json ./
+#10 CACHED
+
+#11 [7/7] WORKDIR /workspace
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers done
+#12 writing image sha256:ea6ec29e1d36bc172ab5a8a8943a27bad3ccd93a1ea6e1cf1d5ae24eab34bd0c done
+#12 naming to docker.io/library/f-logic-dev:1.56.1 done
+#12 DONE 0.0s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/w9kj3i54dgya6r33l0u6s5x8c
+f-logic: лимит запуска 180 с, затем до 10 с на остановку
+✔ EP-00 (218.639667ms)
+✔ EP-01 (135.080917ms)
+✔ EP-02 (48.561042ms)
+✔ EP-03 (44.133666ms)
+✔ EP-04 (37.10675ms)
+✔ EP-05 (46.045541ms)
+✔ EP-06 (40.140541ms)
+✔ EP-07 (33.260791ms)
+✔ EP-08 (31.790416ms)
+✔ EP-09 (32.4965ms)
+✔ EP-10 (34.759125ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 749.624917
+exit 0

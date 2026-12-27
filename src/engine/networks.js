@@ -2,6 +2,7 @@ import { getCircuitData } from "./circuit.js";
 import { isI32 } from "./validation.js";
 
 const runs = new WeakMap();
+const emptyFields = Object.freeze({});
 
 function ok(value) {
   return { ok: true, value };
@@ -49,6 +50,7 @@ export function initialize(circuit) {
 
   let tick = 0;
   const outputs = new Map();
+  const eventOutputs = new Map();
   const totals = new Map();
 
   function valueAt(networkId, key) {
@@ -84,11 +86,11 @@ export function initialize(circuit) {
 
   // Один путь публикации для начальных выходов и для последующих тиков.
   // Собираем по одной строке на затронутый канал, включая взаимное погашение.
-  function publish(writes) {
+  function publish(writes, eventWrites) {
     const touched = new Map();
     const changes = [];
-    for (const [device, table] of writes) {
-      const before = outputs.get(device.id);
+
+    function collect(before, table, networkIds) {
       const keys = new Set(table.keys());
       if (before) {
         for (const key of before.keys()) keys.add(key);
@@ -100,7 +102,7 @@ export function initialize(circuit) {
         const delta = (next?.constant ?? 0) - (old?.constant ?? 0);
         if (delta === 0) continue;
 
-        for (const networkId of device.output) {
+        for (const networkId of networkIds) {
           if (!touched.has(networkId)) touched.set(networkId, new Map());
           const byKey = touched.get(networkId);
           let row = byKey.get(key);
@@ -117,8 +119,21 @@ export function initialize(circuit) {
 
     // Все вычисления завершены. В этой секции нет ожиданий или внешних вызовов.
     for (const [device, table] of writes) {
+      collect(outputs.get(device.id), table, device.output);
       if (table.size) outputs.set(device.id, table);
       else outputs.delete(device.id);
+    }
+    if (eventWrites) {
+      for (const [deviceId, networks] of eventWrites) {
+        const accepted = eventOutputs.get(deviceId) ?? new Map();
+        for (const [networkId, table] of networks) {
+          collect(accepted.get(networkId), table, [networkId]);
+          if (table.size) accepted.set(networkId, table);
+          else accepted.delete(networkId);
+        }
+        if (accepted.size) eventOutputs.set(deviceId, accepted);
+        else eventOutputs.delete(deviceId);
+      }
     }
     for (const { networkId, key, signal, total } of changes) {
       if (!totals.has(networkId)) totals.set(networkId, new Map());
@@ -145,8 +160,13 @@ export function initialize(circuit) {
   }
   publish(initial);
 
-  function advance(writes) {
-    const changes = publish(writes);
+  function advance(writes, events) {
+    const changes = publish(writes, events?.outputs);
+    if (events) {
+      for (const state of events.states) run.eventStates.set(state.deviceId, state);
+      run.queue = events.queue;
+    }
+    run.error = null;
     tick++;
     return changes;
   }
@@ -174,7 +194,8 @@ export function initialize(circuit) {
     const parts = [];
     for (const { deviceId, directions } of connections.value) {
       if (!directions.includes("out")) continue;
-      const count = outputs.get(deviceId)?.get(key.value);
+      const table = outputs.get(deviceId) ?? eventOutputs.get(deviceId)?.get(networkId);
+      const count = table?.get(key.value);
       if (count) parts.push(Object.freeze({ deviceId, value: count.constant }));
     }
     return ok(Object.freeze(parts));
@@ -183,14 +204,23 @@ export function initialize(circuit) {
   function getDeviceState(deviceId) {
     const device = circuit.getCombinator(deviceId);
     if (!device.ok) return device;
+    let table = outputs.get(deviceId);
+    if (device.value.type === "event") {
+      table = new Map();
+      for (const network of eventOutputs.get(deviceId)?.values() ?? []) {
+        for (const [key, { signal, constant }] of network) add(table, key, signal, constant);
+      }
+    }
     return ok(Object.freeze({
-      deviceId, tick, fields: Object.freeze({}), outputs: counts(outputs.get(deviceId)),
+      deviceId, tick, fields: run.eventStates.get(deviceId)?.fields ?? emptyFields, outputs: counts(table),
     }));
   }
 
   const queries = Object.freeze({ read, getSignals, getContributions, getDeviceState });
-  runs.set(queries, Object.freeze({
+  const run = {
     data, scalar, sumOn, channelsOn, present, add, advance, get tick() { return tick; },
-  }));
+    eventStates: new Map(), queue: Object.freeze([]), error: null, lost: false,
+  };
+  runs.set(queries, run);
   return ok(queries);
 }

@@ -1,0 +1,1035 @@
+path	metric	line	identifier	reason	source
+src/engine/arithmetic.js	BR	15	10.0	Граничный случай степени или неподдержанная операция, см. условие в source	if (base === 0 || base === 1) return base;
+src/engine/arithmetic.js	BR	16	12.0	Граничный случай степени или неподдержанная операция, см. условие в source	if (base === -1) return exponent % 2 === 0 ? 1 : -1;
+src/engine/arithmetic.js	BR	17	14.0	Граничный случай степени или неподдержанная операция, см. условие в source	if (exponent > 31) return null;
+src/engine/arithmetic.js	BR	73	70.0	Граничный случай степени или неподдержанная операция, см. условие в source	if (result === null) return null;
+src/engine/circuit.js	L	105	—	Отдельная проверка профиля или данных каталога. Станция использует реальные Facts	reject(path + "/name");
+src/engine/circuit.js	L	106	—	Отдельная проверка профиля или данных каталога. Станция использует реальные Facts	}
+src/engine/circuit.js	L	387	—	Проверялись доменные отказы, произвольное внешнее исключение не подставлялось	throw error;
+src/engine/circuit.js	L	388	—	Проверялись доменные отказы, произвольное внешнее исключение не подставлялось	}
+src/engine/circuit.js	L	419	—	Параметры истории и реального исполнителя проверяются при открытии в браузерном Worker	reject("/historyLimit");
+src/engine/circuit.js	L	420	—	Параметры истории и реального исполнителя проверяются при открытии в браузерном Worker	}
+src/engine/circuit.js	L	422	—	Параметры истории и реального исполнителя проверяются при открытии в браузерном Worker	const port = options.executor;
+src/engine/circuit.js	L	423	—	Параметры истории и реального исполнителя проверяются при открытии в браузерном Worker	const methods = ["prepare", "evaluate", "commit", "discard", "restore", "close"];
+src/engine/circuit.js	L	424	—	Параметры истории и реального исполнителя проверяются при открытии в браузерном Worker	if (!port || typeof port !== "object" || Array.isArray(port)) reject("/executor");
+src/engine/circuit.js	L	425	—	Параметры истории и реального исполнителя проверяются при открытии в браузерном Worker	for (const name of methods) {
+src/engine/circuit.js	L	426	—	Параметры истории и реального исполнителя проверяются при открытии в браузерном Worker	let method;
+src/engine/circuit.js	L	427	—	Параметры истории и реального исполнителя проверяются при открытии в браузерном Worker	for (let obj = port; obj && !method; obj = Object.getPrototypeOf(obj)) {
+src/engine/circuit.js	L	428	—	Параметры истории и реального исполнителя проверяются при открытии в браузерном Worker	method = Object.getOwnPropertyDescriptor(obj, name);
+src/engine/circuit.js	L	429	—	Параметры истории и реального исполнителя проверяются при открытии в браузерном Worker	}
+src/engine/circuit.js	L	430	—	Параметры истории и реального исполнителя проверяются при открытии в браузерном Worker	if (typeof method?.value !== "function") reject("/executor/" + name);
+src/engine/circuit.js	L	431	—	Параметры истории и реального исполнителя проверяются при открытии в браузерном Worker	}
+src/engine/circuit.js	L	432	—	Параметры истории и реального исполнителя проверяются при открытии в браузерном Worker	if (!hasEvent) reject("/executor", "unsupported-case");
+src/engine/circuit.js	L	433	—	Параметры истории и реального исполнителя проверяются при открытии в браузерном Worker	return port;
+src/engine/circuit.js	L	434	—	Параметры истории и реального исполнителя проверяются при открытии в браузерном Worker	}
+src/engine/circuit.js	BR	72	16.0	Отдельная проверка профиля или данных каталога. Станция использует реальные Facts	if (input.profile !== "base" && input.profile !== "space-age") reject("/profile");
+src/engine/circuit.js	BR	73	17.0	Отдельная проверка профиля или данных каталога. Станция использует реальные Facts	if (!isId(input.version)) reject("/version");
+src/engine/circuit.js	BR	88	23.0	Отдельная проверка профиля или данных каталога. Станция использует реальные Facts	if (qualities.has(grade.name)) reject(path + "/name", "duplicate-id");
+src/engine/circuit.js	BR	89	24.0	Отдельная проверка профиля или данных каталога. Станция использует реальные Facts	if (grade.name !== expected[i]) reject(path + "/name");
+src/engine/circuit.js	BR	90	26.0	Отдельная проверка профиля или данных каталога. Станция использует реальные Facts	if (!isNat(grade.level) || (i > 0 && grade.level <= facts.qualities[i - 1].level)) reject(path + "/level");
+src/engine/circuit.js	BR	93	28.0	Отдельная проверка профиля или данных каталога. Станция использует реальные Facts	if (!isId(grade.labels[locale])) reject(path + "/labels/" + locale);
+src/engine/circuit.js	BR	97	30.0	Отдельная проверка профиля или данных каталога. Станция использует реальные Facts	if (qualities.size !== expected.length) reject("/qualities");
+src/engine/circuit.js	BR	104	34.0	Отдельная проверка профиля или данных каталога. Станция использует реальные Facts	if (signal.type === "virtual" && ["signal-each", "signal-anything", "signal-everything"].includes(signal.name)) {
+src/engine/circuit.js	BR	138	56.0	Защитная проверка описания Circuit, см. source. Для BRDA не указан точный диапазон	if (typeof bank.active !== "boolean") reject(path + "/active");
+src/engine/circuit.js	BR	158	71.0	Защитная проверка описания Circuit, см. source. Для BRDA не указан точный диапазон	if (typeof device.enabled !== "boolean") reject(path + "/enabled");
+src/engine/circuit.js	BR	181	82.0	Защитная проверка описания Circuit, см. source. Для BRDA не указан точный диапазон	if (!isId(id)) reject(item);
+src/engine/circuit.js	BR	192	92.0	Проверка схемы Event. Поведение в EP не даёт точных попаданий по ветвям LCOV	if (!isId(device.entry)) reject(path + "/entry");
+src/engine/circuit.js	BR	194	93.0	Защитная проверка описания Circuit, см. source. Для BRDA не указан точный диапазон	if (!program) return;
+src/engine/circuit.js	BR	196	94.0	Проверка схемы Event. Поведение в EP не даёт точных попаданий по ветвям LCOV	if (progEntry.deviceId !== device.id) reject(path + "/entry", "unknown-id");
+src/engine/circuit.js	BR	197	95.0	Защитная проверка описания Circuit, см. source. Для BRDA не указан точный диапазон	const entryPath = program.entryPathByDevice.get(device.id) ?? "/program/entries/0";
+src/engine/circuit.js	BR	231	119.0	Защитная проверка описания Circuit, см. source. Для BRDA не указан точный диапазон	if (!isId(device.id)) reject(path + "/id");
+src/engine/circuit.js	BR	276	146.0	Защитная проверка описания Circuit, см. source. Для BRDA не указан точный диапазон	if (typeof device.type !== "string" || device.type.length === 0) reject(path + "/type");
+src/engine/circuit.js	BR	310	166.0	Защитная проверка описания Circuit, см. source. Для BRDA не указан точный диапазон	if (!isId(network.id)) reject(path + "/id");
+src/engine/circuit.js	BR	311	167.0	Защитная проверка описания Circuit, см. source. Для BRDA не указан точный диапазон	if (!COLORS.includes(network.color)) reject(path + "/color");
+src/engine/circuit.js	BR	331	170.0	Защитная проверка описания Circuit, см. source. Для BRDA не указан точный диапазон	if (!isId(network.id)) reject(path + "/id");
+src/engine/circuit.js	BR	350	184.0	Проверка схемы Event. Поведение в EP не даёт точных попаданий по ветвям LCOV	if (!hasOrdinary) reject(`/networks/${i}`);
+src/engine/circuit.js	BR	358	190.0	Защитная проверка описания Circuit, см. source. Для BRDA не указан точный диапазон	ordered.length !== definition.program.entries.length) reject("/program/entries");
+src/engine/circuit.js	BR	371	197.0	Защитная проверка описания Circuit, см. source. Для BRDA не указан точный диапазон	if (!isId(id)) return fault(path);
+src/engine/circuit.js	BR	387	207.0	Проверялись доменные отказы, произвольное внешнее исключение не подставлялось	throw error;
+src/engine/circuit.js	BR	418	222.0	Параметры истории и реального исполнителя проверяются при открытии в браузерном Worker	if (Object.hasOwn(options, "historyLimit") && (!isNat(options.historyLimit) || options.historyLimit === 0)) {
+src/engine/circuit.js	BR	418	223.0	Параметры истории и реального исполнителя проверяются при открытии в браузерном Worker	if (Object.hasOwn(options, "historyLimit") && (!isNat(options.historyLimit) || options.historyLimit === 0)) {
+src/engine/circuit.js	BR	421	224.0	Параметры истории и реального исполнителя проверяются при открытии в браузерном Worker	if (Object.hasOwn(options, "executor")) {
+src/engine/circuit.js	BR	435	225.0	Параметры истории и реального исполнителя проверяются при открытии в браузерном Worker	if (Object.hasOwn(options, "historyLimit") && !hasEvent) reject("/historyLimit", "unsupported-case");
+src/engine/circuit.js	BR	435	226.0	Параметры истории и реального исполнителя проверяются при открытии в браузерном Worker	if (Object.hasOwn(options, "historyLimit") && !hasEvent) reject("/historyLimit", "unsupported-case");
+src/engine/circuit.js	BR	452	238.0	Параметры истории и реального исполнителя проверяются при открытии в браузерном Worker	if (!checked.ok) return checked;
+src/engine/decider.js	L	67	—	Отклонение двух Each с разными масками не отмечено c8	reject(item + "/leftOperand/source", "unsupported-case");
+src/engine/decider.js	L	68	—	Отклонение двух Each с разными масками не отмечено c8	}
+src/engine/decider.js	BR	21	19.0	Вариант метасигнала, логики или конфликт развёрнутых выходов не отмечен c8	if (fixed && meta && key !== "each") reject(item + "/signal", "unsupported-case");
+src/engine/decider.js	BR	52	43.0	Вариант метасигнала, логики или конфликт развёрнутых выходов не отмечен c8	if (i > 0 && row.logic !== "AND" && row.logic !== "OR") reject(item + "/logic");
+src/engine/decider.js	BR	66	55.0	Отклонение двух Each с разными масками не отмечено c8	if (eachMask && !sameMask(eachMask, row.leftOperand.source)) {
+src/engine/decider.js	BR	66	56.0	Отклонение двух Each с разными масками не отмечено c8	if (eachMask && !sameMask(eachMask, row.leftOperand.source)) {
+src/engine/decider.js	BR	105	85.0	Вариант метасигнала, логики или конфликт развёрнутых выходов не отмечен c8	if (table.has(key)) return false;
+src/engine/decider.js	BR	114	90.0	Вариант метасигнала, логики или конфликт развёрнутых выходов не отмечен c8	const value = selection ? Math.imul(output.constant, selection.length) : run.scalar(output);
+src/engine/decider.js	BR	115	91.0	Вариант метасигнала, логики или конфликт развёрнутых выходов не отмечен c8	if (!emit(table, output.key, output.signal, value, run)) return false;
+src/engine/decider.js	BR	121	100.0	Вариант метасигнала, логики или конфликт развёрнутых выходов не отмечен c8	if (!emit(table, row.key, row.signal, output.constant ?? row.constant, run)) return false;
+src/engine/decider.js	BR	140	115.0	Вариант метасигнала, логики или конфликт развёрнутых выходов не отмечен c8	if (!produce(whenTrue, passed, table, run)) return null;
+src/engine/decider.js	BR	141	117.0	Вариант метасигнала, логики или конфликт развёрнутых выходов не отмечен c8	if (!produce(whenFalse, failed, table, run)) return null;
+src/engine/event-context.js	FN	8	api	Контекст работает при вызове нативных тел в отдельном EventWorker	const api = (methods) => Object.freeze(Object.assign(Object.create(null), methods));
+src/engine/event-context.js	FN	12	allowedKey	Контекст работает при вызове нативных тел в отдельном EventWorker	function allowedKey(object, key) {
+src/engine/event-context.js	FN	23	snapshot	Контекст работает при вызове нативных тел в отдельном EventWorker	function snapshot(deviceId, self) {
+src/engine/event-context.js	FN	40	invoke	Контекст работает при вызове нативных тел в отдельном EventWorker	export function invoke(body, entry, previous, frame) {
+src/engine/event-context.js	L	12	—	Контекст работает при вызове нативных тел в отдельном EventWorker	function allowedKey(object, key) {
+src/engine/event-context.js	L	13	—	Контекст работает при вызове нативных тел в отдельном EventWorker	if (typeof key !== "string" && !Number.isSafeInteger(key) || forbiddenKeys.has(key)) return false;
+src/engine/event-context.js	L	14	—	Контекст работает при вызове нативных тел в отдельном EventWorker	if (!object || typeof object !== "object" && typeof object !== "string") return false;
+src/engine/event-context.js	L	15	—	Контекст работает при вызове нативных тел в отдельном EventWorker	const proto = Object.getPrototypeOf(object);
+src/engine/event-context.js	L	16	—	Контекст работает при вызове нативных тел в отдельном EventWorker	if (proto !== null && proto !== Object.prototype && proto !== Array.prototype && proto !== String.prototype) {
+src/engine/event-context.js	L	17	—	Контекст работает при вызове нативных тел в отдельном EventWorker	return false;
+src/engine/event-context.js	L	18	—	Контекст работает при вызове нативных тел в отдельном EventWorker	}
+src/engine/event-context.js	L	19	—	Контекст работает при вызове нативных тел в отдельном EventWorker	const own = Object.getOwnPropertyDescriptor(object, key);
+src/engine/event-context.js	L	20	—	Контекст работает при вызове нативных тел в отдельном EventWorker	return own?.enumerable && "value" in own && typeof own.value !== "function";
+src/engine/event-context.js	L	21	—	Контекст работает при вызове нативных тел в отдельном EventWorker	}
+src/engine/event-context.js	L	23	—	Контекст работает при вызове нативных тел в отдельном EventWorker	function snapshot(deviceId, self) {
+src/engine/event-context.js	L	24	—	Контекст работает при вызове нативных тел в отдельном EventWorker	const values = Object.create(null);
+src/engine/event-context.js	L	25	—	Контекст работает при вызове нативных тел в отдельном EventWorker	const unset = [];
+src/engine/event-context.js	L	26	—	Контекст работает при вызове нативных тел в отдельном EventWorker	const seen = new WeakSet();
+src/engine/event-context.js	L	27	—	Контекст работает при вызове нативных тел в отдельном EventWorker	if (Object.getPrototypeOf(self) !== null) throw new EventFault("invalid-state");
+src/engine/event-context.js	L	28	—	Контекст работает при вызове нативных тел в отдельном EventWorker	for (const key of Reflect.ownKeys(self)) {
+src/engine/event-context.js	L	29	—	Контекст работает при вызове нативных тел в отдельном EventWorker	if (serviceKeys.has(key)) continue;
+src/engine/event-context.js	L	30	—	Контекст работает при вызове нативных тел в отдельном EventWorker	const own = Object.getOwnPropertyDescriptor(self, key);
+src/engine/event-context.js	L	31	—	Контекст работает при вызове нативных тел в отдельном EventWorker	if (!isId(key) || !own.enumerable || !("value" in own)) throw new EventFault("invalid-state");
+src/engine/event-context.js	L	32	—	Контекст работает при вызове нативных тел в отдельном EventWorker	if (own.value === undefined) unset.push(key);
+src/engine/event-context.js	L	33	—	Контекст работает при вызове нативных тел в отдельном EventWorker	else values[key] = copyData(own.value, seen, true);
+src/engine/event-context.js	L	34	—	Контекст работает при вызове нативных тел в отдельном EventWorker	}
+src/engine/event-context.js	L	35	—	Контекст работает при вызове нативных тел в отдельном EventWorker	return Object.freeze({ deviceId, fields: Object.freeze(values), unset: Object.freeze(unset) });
+src/engine/event-context.js	L	36	—	Контекст работает при вызове нативных тел в отдельном EventWorker	}
+src/engine/event-context.js	L	41	—	Контекст работает при вызове нативных тел в отдельном EventWorker	const { tick, seed, phase, budget } = frame;
+src/engine/event-context.js	L	42	—	Контекст работает при вызове нативных тел в отдельном EventWorker	const { deviceId } = entry;
+src/engine/event-context.js	L	43	—	Контекст работает при вызове нативных тел в отдельном EventWorker	const self = previous ? copyData(previous.fields) : Object.create(null);
+src/engine/event-context.js	L	44	—	Контекст работает при вызове нативных тел в отдельном EventWorker	for (const key of previous?.unset ?? empty) self[key] = undefined;
+src/engine/event-context.js	L	45	—	Контекст работает при вызове нативных тел в отдельном EventWorker	const writes = [];
+src/engine/event-context.js	L	46	—	Контекст работает при вызове нативных тел в отдельном EventWorker	const messages = [];
+src/engine/event-context.js	L	47	—	Контекст работает при вызове нативных тел в отдельном EventWorker	const addresses = new WeakSet();
+src/engine/event-context.js	L	48	—	Контекст работает при вызове нативных тел в отдельном EventWorker	const incoming = frame.delivery?.get(deviceId) ?? empty;
+src/engine/event-context.js	L	49	—	Контекст работает при вызове нативных тел в отдельном EventWorker	const latest = incoming.at(-1) ?? null;
+src/engine/event-context.js	L	50	—	Контекст работает при вызове нативных тел в отдельном EventWorker	const last = latest ?? frame.last?.get(deviceId) ?? null;
+src/engine/event-context.js	L	51	—	Контекст работает при вызове нативных тел в отдельном EventWorker	for (const message of incoming) addresses.add(message.from);
+src/engine/event-context.js	L	52	—	Контекст работает при вызове нативных тел в отдельном EventWorker	if (last) addresses.add(last.from);
+src/engine/event-context.js	L	53	—	Контекст работает при вызове нативных тел в отдельном EventWorker	
+src/engine/event-context.js	L	54	—	Контекст работает при вызове нативных тел в отдельном EventWorker	let remaining = budget;
+src/engine/event-context.js	L	55	—	Контекст работает при вызове нативных тел в отдельном EventWorker	let randomIndex = 0;
+src/engine/event-context.js	L	56	—	Контекст работает при вызове нативных тел в отдельном EventWorker	let failure;
+src/engine/event-context.js	L	57	—	Контекст работает при вызове нативных тел в отдельном EventWorker	let active = true;
+src/engine/event-context.js	L	58	—	Контекст работает при вызове нативных тел в отдельном EventWorker	function fail(code = "forbidden-operation") {
+src/engine/event-context.js	L	59	—	Контекст работает при вызове нативных тел в отдельном EventWorker	failure ??= new EventFault(code);
+src/engine/event-context.js	L	60	—	Контекст работает при вызове нативных тел в отдельном EventWorker	throw failure;
+src/engine/event-context.js	L	61	—	Контекст работает при вызове нативных тел в отдельном EventWorker	}
+src/engine/event-context.js	L	62	—	Контекст работает при вызове нативных тел в отдельном EventWorker	function step() {
+src/engine/event-context.js	L	63	—	Контекст работает при вызове нативных тел в отдельном EventWorker	if (!active || phase !== "step" || failure) fail();
+src/engine/event-context.js	L	64	—	Контекст работает при вызове нативных тел в отдельном EventWorker	}
+src/engine/event-context.js	L	65	—	Контекст работает при вызове нативных тел в отдельном EventWorker	function charge() {
+src/engine/event-context.js	L	66	—	Контекст работает при вызове нативных тел в отдельном EventWorker	if (!active || failure) fail();
+src/engine/event-context.js	L	67	—	Контекст работает при вызове нативных тел в отдельном EventWorker	if (remaining === 0) fail("budget-exceeded");
+src/engine/event-context.js	L	68	—	Контекст работает при вызове нативных тел в отдельном EventWorker	remaining--;
+src/engine/event-context.js	L	69	—	Контекст работает при вызове нативных тел в отдельном EventWorker	}
+src/engine/event-context.js	L	70	—	Контекст работает при вызове нативных тел в отдельном EventWorker	function random() {
+src/engine/event-context.js	L	71	—	Контекст работает при вызове нативных тел в отдельном EventWorker	if (!active || failure) fail();
+src/engine/event-context.js	L	72	—	Контекст работает при вызове нативных тел в отдельном EventWorker	return randomUnit({ seed, phase, tick, deviceId, index: randomIndex++ });
+src/engine/event-context.js	L	73	—	Контекст работает при вызове нативных тел в отдельном EventWorker	}
+src/engine/event-context.js	L	74	—	Контекст работает при вызове нативных тел в отдельном EventWorker	function randomInt(min, max) {
+src/engine/event-context.js	L	75	—	Контекст работает при вызове нативных тел в отдельном EventWorker	if (!isI32(min) || !isI32(max) || min > max) fail("invalid-input");
+src/engine/event-context.js	L	76	—	Контекст работает при вызове нативных тел в отдельном EventWorker	return min + Math.floor(random() * (max - min + 1));
+src/engine/event-context.js	L	77	—	Контекст работает при вызове нативных тел в отдельном EventWorker	}
+src/engine/event-context.js	L	78	—	Контекст работает при вызове нативных тел в отдельном EventWorker	function resolvePeer(path) {
+src/engine/event-context.js	L	79	—	Контекст работает при вызове нативных тел в отдельном EventWorker	step();
+src/engine/event-context.js	L	80	—	Контекст работает при вызове нативных тел в отдельном EventWorker	const peer = entry.peers.find((item) => item.path === path);
+src/engine/event-context.js	L	81	—	Контекст работает при вызове нативных тел в отдельном EventWorker	if (!peer) fail();
+src/engine/event-context.js	L	82	—	Контекст работает при вызове нативных тел в отдельном EventWorker	return peer.deviceId;
+src/engine/event-context.js	L	83	—	Контекст работает при вызове нативных тел в отдельном EventWorker	}
+src/engine/event-context.js	L	84	—	Контекст работает при вызове нативных тел в отдельном EventWorker	function send(address, envelope) {
+src/engine/event-context.js	L	85	—	Контекст работает при вызове нативных тел в отдельном EventWorker	step();
+src/engine/event-context.js	L	86	—	Контекст работает при вызове нативных тел в отдельном EventWorker	if (!addresses.has(address)) fail();
+src/engine/event-context.js	L	87	—	Контекст работает при вызове нативных тел в отдельном EventWorker	try {
+src/engine/event-context.js	L	88	—	Контекст работает при вызове нативных тел в отдельном EventWorker	fields(envelope, "", ["type"], ["data"]);
+src/engine/event-context.js	L	89	—	Контекст работает при вызове нативных тел в отдельном EventWorker	if (!isId(envelope.type)) fail();
+src/engine/event-context.js	L	90	—	Контекст работает при вызове нативных тел в отдельном EventWorker	const data = Object.hasOwn(envelope, "data") ? copyData(envelope.data) : null;
+src/engine/event-context.js	L	91	—	Контекст работает при вызове нативных тел в отдельном EventWorker	messages.push({ from: { deviceId }, to: { deviceId: address.deviceId },
+src/engine/event-context.js	L	92	—	Контекст работает при вызове нативных тел в отдельном EventWorker	sentTick: tick, deliveryTick: tick + 1, sequence: messages.length, type: envelope.type, data });
+src/engine/event-context.js	L	93	—	Контекст работает при вызове нативных тел в отдельном EventWorker	} catch {
+src/engine/event-context.js	L	94	—	Контекст работает при вызове нативных тел в отдельном EventWorker	fail("invalid-state");
+src/engine/event-context.js	L	95	—	Контекст работает при вызове нативных тел в отдельном EventWorker	}
+src/engine/event-context.js	L	96	—	Контекст работает при вызове нативных тел в отдельном EventWorker	}
+src/engine/event-context.js	L	97	—	Контекст работает при вызове нативных тел в отдельном EventWorker	
+src/engine/event-context.js	L	98	—	Контекст работает при вызове нативных тел в отдельном EventWorker	function network(path) {
+src/engine/event-context.js	L	99	—	Контекст работает при вызове нативных тел в отдельном EventWorker	step();
+src/engine/event-context.js	L	100	—	Контекст работает при вызове нативных тел в отдельном EventWorker	const binding = entry.networks.find((item) => item.path === path);
+src/engine/event-context.js	L	101	—	Контекст работает при вызове нативных тел в отдельном EventWorker	if (!binding) fail();
+src/engine/event-context.js	L	102	—	Контекст работает при вызове нативных тел в отдельном EventWorker	const { networkId, directions } = binding;
+src/engine/event-context.js	L	103	—	Контекст работает при вызове нативных тел в отдельном EventWorker	function permit(direction) {
+src/engine/event-context.js	L	104	—	Контекст работает при вызове нативных тел в отдельном EventWorker	step();
+src/engine/event-context.js	L	105	—	Контекст работает при вызове нативных тел в отдельном EventWorker	if (!directions.includes(direction)) fail();
+src/engine/event-context.js	L	106	—	Контекст работает при вызове нативных тел в отдельном EventWorker	}
+src/engine/event-context.js	L	107	—	Контекст работает при вызове нативных тел в отдельном EventWorker	function write(op, signal, value, duration) {
+src/engine/event-context.js	L	108	—	Контекст работает при вызове нативных тел в отдельном EventWorker	permit("out");
+src/engine/event-context.js	L	109	—	Контекст работает при вызове нативных тел в отдельном EventWorker	if (!isI32(value) || op === "pulse" && (!Number.isSafeInteger(duration) || duration < 1)) fail("invalid-input");
+src/engine/event-context.js	L	110	—	Контекст работает при вызове нативных тел в отдельном EventWorker	try {
+src/engine/event-context.js	L	111	—	Контекст работает при вызове нативных тел в отдельном EventWorker	const row = { networkId, op, signal: channel(signal), value };
+src/engine/event-context.js	L	112	—	Контекст работает при вызове нативных тел в отдельном EventWorker	if (op === "pulse") row.duration = duration;
+src/engine/event-context.js	L	113	—	Контекст работает при вызове нативных тел в отдельном EventWorker	writes.push(row);
+src/engine/event-context.js	L	114	—	Контекст работает при вызове нативных тел в отдельном EventWorker	} catch {
+src/engine/event-context.js	L	115	—	Контекст работает при вызове нативных тел в отдельном EventWorker	fail();
+src/engine/event-context.js	L	116	—	Контекст работает при вызове нативных тел в отдельном EventWorker	}
+src/engine/event-context.js	L	117	—	Контекст работает при вызове нативных тел в отдельном EventWorker	}
+src/engine/event-context.js	L	118	—	Контекст работает при вызове нативных тел в отдельном EventWorker	return api({
+src/engine/event-context.js	L	119	—	Контекст работает при вызове нативных тел в отдельном EventWorker	get(signal) {
+src/engine/event-context.js	L	120	—	Контекст работает при вызове нативных тел в отдельном EventWorker	permit("in");
+src/engine/event-context.js	L	121	—	Контекст работает при вызове нативных тел в отдельном EventWorker	try {
+src/engine/event-context.js	L	122	—	Контекст работает при вызове нативных тел в отдельном EventWorker	return frame.networks.get(networkId).values.get(signalKey(signal)) ?? 0;
+src/engine/event-context.js	L	123	—	Контекст работает при вызове нативных тел в отдельном EventWorker	} catch {
+src/engine/event-context.js	L	124	—	Контекст работает при вызове нативных тел в отдельном EventWorker	fail();
+src/engine/event-context.js	L	125	—	Контекст работает при вызове нативных тел в отдельном EventWorker	}
+src/engine/event-context.js	L	126	—	Контекст работает при вызове нативных тел в отдельном EventWorker	},
+src/engine/event-context.js	L	127	—	Контекст работает при вызове нативных тел в отдельном EventWorker	read() {
+src/engine/event-context.js	L	128	—	Контекст работает при вызове нативных тел в отдельном EventWorker	permit("in");
+src/engine/event-context.js	L	129	—	Контекст работает при вызове нативных тел в отдельном EventWorker	return frame.networks.get(networkId).signals;
+src/engine/event-context.js	L	130	—	Контекст работает при вызове нативных тел в отдельном EventWorker	},
+src/engine/event-context.js	L	131	—	Контекст работает при вызове нативных тел в отдельном EventWorker	set(signal, value = 1) {
+src/engine/event-context.js	L	132	—	Контекст работает при вызове нативных тел в отдельном EventWorker	write("set", signal, value);
+src/engine/event-context.js	L	133	—	Контекст работает при вызове нативных тел в отдельном EventWorker	},
+src/engine/event-context.js	L	134	—	Контекст работает при вызове нативных тел в отдельном EventWorker	pulse(signal, value, duration = 1) {
+src/engine/event-context.js	L	135	—	Контекст работает при вызове нативных тел в отдельном EventWorker	write("pulse", signal, value, duration);
+src/engine/event-context.js	L	136	—	Контекст работает при вызове нативных тел в отдельном EventWorker	},
+src/engine/event-context.js	L	137	—	Контекст работает при вызове нативных тел в отдельном EventWorker	clear(...args) {
+src/engine/event-context.js	L	138	—	Контекст работает при вызове нативных тел в отдельном EventWorker	permit("out");
+src/engine/event-context.js	L	139	—	Контекст работает при вызове нативных тел в отдельном EventWorker	if (args.length) fail("invalid-input");
+src/engine/event-context.js	L	140	—	Контекст работает при вызове нативных тел в отдельном EventWorker	writes.push({ networkId, op: "clear" });
+src/engine/event-context.js	L	141	—	Контекст работает при вызове нативных тел в отдельном EventWorker	},
+src/engine/event-context.js	L	142	—	Контекст работает при вызове нативных тел в отдельном EventWorker	});
+src/engine/event-context.js	L	143	—	Контекст работает при вызове нативных тел в отдельном EventWorker	}
+src/engine/event-context.js	L	144	—	Контекст работает при вызове нативных тел в отдельном EventWorker	
+src/engine/event-context.js	L	145	—	Контекст работает при вызове нативных тел в отдельном EventWorker	const mail = api({
+src/engine/event-context.js	L	146	—	Контекст работает при вызове нативных тел в отдельном EventWorker	getAll() { step(); return incoming; },
+src/engine/event-context.js	L	147	—	Контекст работает при вызове нативных тел в отдельном EventWorker	getNew() { step(); return latest; },
+src/engine/event-context.js	L	148	—	Контекст работает при вызове нативных тел в отдельном EventWorker	getLast() { step(); return last; },
+src/engine/event-context.js	L	149	—	Контекст работает при вызове нативных тел в отдельном EventWorker	});
+src/engine/event-context.js	L	150	—	Контекст работает при вызове нативных тел в отдельном EventWorker	Object.defineProperties(self, {
+src/engine/event-context.js	L	151	—	Контекст работает при вызове нативных тел в отдельном EventWorker	tick: { value: tick },
+src/engine/event-context.js	L	152	—	Контекст работает при вызове нативных тел в отдельном EventWorker	messages: { get() { step(); return mail; } },
+src/engine/event-context.js	L	153	—	Контекст работает при вызове нативных тел в отдельном EventWorker	send: { value: send },
+src/engine/event-context.js	L	154	—	Контекст работает при вызове нативных тел в отдельном EventWorker	random: { value: random },
+src/engine/event-context.js	L	155	—	Контекст работает при вызове нативных тел в отдельном EventWorker	randomInt: { value: randomInt },
+src/engine/event-context.js	L	156	—	Контекст работает при вызове нативных тел в отдельном EventWorker	});
+src/engine/event-context.js	L	157	—	Контекст работает при вызове нативных тел в отдельном EventWorker	const context = api({
+src/engine/event-context.js	L	158	—	Контекст работает при вызове нативных тел в отдельном EventWorker	self, charge, network,
+src/engine/event-context.js	L	159	—	Контекст работает при вызове нативных тел в отдельном EventWorker	key(object, key) {
+src/engine/event-context.js	L	160	—	Контекст работает при вызове нативных тел в отдельном EventWorker	if (!active || failure || object === context || !allowedKey(object, key)) fail();
+src/engine/event-context.js	L	161	—	Контекст работает при вызове нативных тел в отдельном EventWorker	return key;
+src/engine/event-context.js	L	162	—	Контекст работает при вызове нативных тел в отдельном EventWorker	},
+src/engine/event-context.js	L	163	—	Контекст работает при вызове нативных тел в отдельном EventWorker	peer(path) {
+src/engine/event-context.js	L	164	—	Контекст работает при вызове нативных тел в отдельном EventWorker	const address = Object.freeze({ deviceId: resolvePeer(path) });
+src/engine/event-context.js	L	165	—	Контекст работает при вызове нативных тел в отдельном EventWorker	addresses.add(address);
+src/engine/event-context.js	L	166	—	Контекст работает при вызове нативных тел в отдельном EventWorker	return address;
+src/engine/event-context.js	L	167	—	Контекст работает при вызове нативных тел в отдельном EventWorker	},
+src/engine/event-context.js	L	168	—	Контекст работает при вызове нативных тел в отдельном EventWorker	public(path, name) {
+src/engine/event-context.js	L	169	—	Контекст работает при вызове нативных тел в отдельном EventWorker	const id = resolvePeer(path);
+src/engine/event-context.js	L	170	—	Контекст работает при вызове нативных тел в отдельном EventWorker	if (!frame.entries.get(id).publicFields.includes(name)) fail();
+src/engine/event-context.js	L	171	—	Контекст работает при вызове нативных тел в отдельном EventWorker	const values = frame.states.get(id).fields;
+src/engine/event-context.js	L	172	—	Контекст работает при вызове нативных тел в отдельном EventWorker	return Object.hasOwn(values, name) ? copyData(values[name], new WeakSet(), true) : undefined;
+src/engine/event-context.js	L	173	—	Контекст работает при вызове нативных тел в отдельном EventWorker	},
+src/engine/event-context.js	L	174	—	Контекст работает при вызове нативных тел в отдельном EventWorker	});
+src/engine/event-context.js	L	175	—	Контекст работает при вызове нативных тел в отдельном EventWorker	
+src/engine/event-context.js	L	176	—	Контекст работает при вызове нативных тел в отдельном EventWorker	try {
+src/engine/event-context.js	L	177	—	Контекст работает при вызове нативных тел в отдельном EventWorker	if (body(context) !== undefined) fail();
+src/engine/event-context.js	L	178	—	Контекст работает при вызове нативных тел в отдельном EventWorker	if (failure) throw failure;
+src/engine/event-context.js	L	179	—	Контекст работает при вызове нативных тел в отдельном EventWorker	} catch (error) {
+src/engine/event-context.js	L	180	—	Контекст работает при вызове нативных тел в отдельном EventWorker	throw failure ?? error;
+src/engine/event-context.js	L	181	—	Контекст работает при вызове нативных тел в отдельном EventWorker	} finally {
+src/engine/event-context.js	L	182	—	Контекст работает при вызове нативных тел в отдельном EventWorker	active = false;
+src/engine/event-context.js	L	183	—	Контекст работает при вызове нативных тел в отдельном EventWorker	}
+src/engine/event-context.js	L	184	—	Контекст работает при вызове нативных тел в отдельном EventWorker	try {
+src/engine/event-context.js	L	185	—	Контекст работает при вызове нативных тел в отдельном EventWorker	return { state: snapshot(deviceId, self), writes, messages };
+src/engine/event-context.js	L	186	—	Контекст работает при вызове нативных тел в отдельном EventWorker	} catch {
+src/engine/event-context.js	L	187	—	Контекст работает при вызове нативных тел в отдельном EventWorker	throw new EventFault("invalid-state");
+src/engine/event-context.js	L	188	—	Контекст работает при вызове нативных тел в отдельном EventWorker	}
+src/engine/event-context.js	L	189	—	Контекст работает при вызове нативных тел в отдельном EventWorker	}
+src/engine/event-data.js	FN	5	copyData	Обмен снимками, полями и почтой запускается в браузерных Worker	export function copyData(value, seen = new WeakSet(), immutable = false) {
+src/engine/event-data.js	FN	25	sameData	Обмен снимками, полями и почтой запускается в браузерных Worker	export function sameData(a, b) {
+src/engine/event-data.js	FN	34	channel	Обмен снимками, полями и почтой запускается в браузерных Worker	export function channel(signal) {
+src/engine/event-data.js	FN	41	signalKey	Обмен снимками, полями и почтой запускается в браузерных Worker	export function signalKey(signal) {
+src/engine/event-data.js	FN	46	table	Обмен снимками, полями и почтой запускается в браузерных Worker	function table(signals) {
+src/engine/event-data.js	FN	58	mirror	Обмен снимками, полями и почтой запускается в браузерных Worker	export function mirror(previous, updates, inputs) {
+src/engine/event-data.js	FN	73	receive	Обмен снимками, полями и почтой запускается в браузерных Worker	export function receive(inbox, tick, entries) {
+src/engine/event-data.js	L	6	—	Обмен снимками, полями и почтой запускается в браузерных Worker	if (value === null || typeof value === "string" || typeof value === "boolean" ||
+src/engine/event-data.js	L	7	—	Обмен снимками, полями и почтой запускается в браузерных Worker	Number.isFinite(value)) return value;
+src/engine/event-data.js	L	8	—	Обмен снимками, полями и почтой запускается в браузерных Worker	if (typeof value !== "object" || seen.has(value)) reject("", "invalid-state");
+src/engine/event-data.js	L	9	—	Обмен снимками, полями и почтой запускается в браузерных Worker	seen.add(value);
+src/engine/event-data.js	L	10	—	Обмен снимками, полями и почтой запускается в браузерных Worker	let result;
+src/engine/event-data.js	L	11	—	Обмен снимками, полями и почтой запускается в браузерных Worker	if (Array.isArray(value)) {
+src/engine/event-data.js	L	12	—	Обмен снимками, полями и почтой запускается в браузерных Worker	array(value, "");
+src/engine/event-data.js	L	13	—	Обмен снимками, полями и почтой запускается в браузерных Worker	result = value.map((item) => copyData(item, seen, immutable));
+src/engine/event-data.js	L	14	—	Обмен снимками, полями и почтой запускается в браузерных Worker	} else {
+src/engine/event-data.js	L	15	—	Обмен снимками, полями и почтой запускается в браузерных Worker	record(value, "");
+src/engine/event-data.js	L	16	—	Обмен снимками, полями и почтой запускается в браузерных Worker	result = Object.create(null);
+src/engine/event-data.js	L	17	—	Обмен снимками, полями и почтой запускается в браузерных Worker	for (const key of Object.keys(value)) result[key] = copyData(value[key], seen, immutable);
+src/engine/event-data.js	L	18	—	Обмен снимками, полями и почтой запускается в браузерных Worker	}
+src/engine/event-data.js	L	19	—	Обмен снимками, полями и почтой запускается в браузерных Worker	// Неизменяемая почта может встречаться и в getAll, и в getNew.
+src/engine/event-data.js	L	20	—	Обмен снимками, полями и почтой запускается в браузерных Worker	// Удаляем узел после обхода, поэтому циклы всё равно запрещены.
+src/engine/event-data.js	L	21	—	Обмен снимками, полями и почтой запускается в браузерных Worker	if (Object.isFrozen(value)) seen.delete(value);
+src/engine/event-data.js	L	22	—	Обмен снимками, полями и почтой запускается в браузерных Worker	return immutable ? Object.freeze(result) : result;
+src/engine/event-data.js	L	23	—	Обмен снимками, полями и почтой запускается в браузерных Worker	}
+src/engine/event-data.js	L	26	—	Обмен снимками, полями и почтой запускается в браузерных Worker	if (Object.is(a, b)) return true;
+src/engine/event-data.js	L	27	—	Обмен снимками, полями и почтой запускается в браузерных Worker	if (!a || !b || typeof a !== "object" || typeof b !== "object" ||
+src/engine/event-data.js	L	28	—	Обмен снимками, полями и почтой запускается в браузерных Worker	Array.isArray(a) !== Array.isArray(b)) return false;
+src/engine/event-data.js	L	29	—	Обмен снимками, полями и почтой запускается в браузерных Worker	const keys = Object.keys(a);
+src/engine/event-data.js	L	30	—	Обмен снимками, полями и почтой запускается в браузерных Worker	return keys.length === Object.keys(b).length &&
+src/engine/event-data.js	L	31	—	Обмен снимками, полями и почтой запускается в браузерных Worker	keys.every((key) => Object.hasOwn(b, key) && sameData(a[key], b[key]));
+src/engine/event-data.js	L	32	—	Обмен снимками, полями и почтой запускается в браузерных Worker	}
+src/engine/event-data.js	L	35	—	Обмен снимками, полями и почтой запускается в браузерных Worker	fields(signal, "", ["type", "name", "quality"]);
+src/engine/event-data.js	L	36	—	Обмен снимками, полями и почтой запускается в браузерных Worker	checkSignal(signal, "");
+src/engine/event-data.js	L	37	—	Обмен снимками, полями и почтой запускается в браузерных Worker	if (!isId(signal.quality)) reject("");
+src/engine/event-data.js	L	38	—	Обмен снимками, полями и почтой запускается в браузерных Worker	return { type: signal.type, name: signal.name, quality: signal.quality };
+src/engine/event-data.js	L	39	—	Обмен снимками, полями и почтой запускается в браузерных Worker	}
+src/engine/event-data.js	L	42	—	Обмен снимками, полями и почтой запускается в браузерных Worker	const { type, name, quality } = channel(signal);
+src/engine/event-data.js	L	43	—	Обмен снимками, полями и почтой запускается в браузерных Worker	return JSON.stringify([type, name, quality]);
+src/engine/event-data.js	L	44	—	Обмен снимками, полями и почтой запускается в браузерных Worker	}
+src/engine/event-data.js	L	46	—	Обмен снимками, полями и почтой запускается в браузерных Worker	function table(signals) {
+src/engine/event-data.js	L	47	—	Обмен снимками, полями и почтой запускается в браузерных Worker	array(signals, "");
+src/engine/event-data.js	L	48	—	Обмен снимками, полями и почтой запускается в браузерных Worker	const values = new Map();
+src/engine/event-data.js	L	49	—	Обмен снимками, полями и почтой запускается в браузерных Worker	for (const row of signals) {
+src/engine/event-data.js	L	50	—	Обмен снимками, полями и почтой запускается в браузерных Worker	fields(row, "", ["signal", "value"]);
+src/engine/event-data.js	L	51	—	Обмен снимками, полями и почтой запускается в браузерных Worker	const key = signalKey(row.signal);
+src/engine/event-data.js	L	52	—	Обмен снимками, полями и почтой запускается в браузерных Worker	if (!isI32(row.value) || !row.value || values.has(key)) reject("");
+src/engine/event-data.js	L	53	—	Обмен снимками, полями и почтой запускается в браузерных Worker	values.set(key, row.value);
+src/engine/event-data.js	L	54	—	Обмен снимками, полями и почтой запускается в браузерных Worker	}
+src/engine/event-data.js	L	55	—	Обмен снимками, полями и почтой запускается в браузерных Worker	return { values, signals: copyData(signals, new WeakSet(), true) };
+src/engine/event-data.js	L	56	—	Обмен снимками, полями и почтой запускается в браузерных Worker	}
+src/engine/event-data.js	L	59	—	Обмен снимками, полями и почтой запускается в браузерных Worker	array(updates, "");
+src/engine/event-data.js	L	60	—	Обмен снимками, полями и почтой запускается в браузерных Worker	const networks = new Map(previous);
+src/engine/event-data.js	L	61	—	Обмен снимками, полями и почтой запускается в браузерных Worker	const replaced = new Set();
+src/engine/event-data.js	L	62	—	Обмен снимками, полями и почтой запускается в браузерных Worker	for (const update of updates) {
+src/engine/event-data.js	L	63	—	Обмен снимками, полями и почтой запускается в браузерных Worker	fields(update, "", ["networkId", "signals"]);
+src/engine/event-data.js	L	64	—	Обмен снимками, полями и почтой запускается в браузерных Worker	const { networkId, signals } = update;
+src/engine/event-data.js	L	65	—	Обмен снимками, полями и почтой запускается в браузерных Worker	if (!isId(networkId) || replaced.has(networkId)) reject("");
+src/engine/event-data.js	L	66	—	Обмен снимками, полями и почтой запускается в браузерных Worker	replaced.add(networkId);
+src/engine/event-data.js	L	67	—	Обмен снимками, полями и почтой запускается в браузерных Worker	if (inputs.has(networkId)) networks.set(networkId, table(signals));
+src/engine/event-data.js	L	68	—	Обмен снимками, полями и почтой запускается в браузерных Worker	}
+src/engine/event-data.js	L	69	—	Обмен снимками, полями и почтой запускается в браузерных Worker	for (const id of inputs) if (!networks.has(id)) reject("");
+src/engine/event-data.js	L	70	—	Обмен снимками, полями и почтой запускается в браузерных Worker	return networks;
+src/engine/event-data.js	L	71	—	Обмен снимками, полями и почтой запускается в браузерных Worker	}
+src/engine/event-data.js	L	74	—	Обмен снимками, полями и почтой запускается в браузерных Worker	array(inbox, "");
+src/engine/event-data.js	L	75	—	Обмен снимками, полями и почтой запускается в браузерных Worker	const delivery = new Map();
+src/engine/event-data.js	L	76	—	Обмен снимками, полями и почтой запускается в браузерных Worker	const sent = new Map();
+src/engine/event-data.js	L	77	—	Обмен снимками, полями и почтой запускается в браузерных Worker	for (const message of inbox) {
+src/engine/event-data.js	L	78	—	Обмен снимками, полями и почтой запускается в браузерных Worker	fields(message, "", ["from", "to", "sentTick", "deliveryTick", "sequence", "type", "data"]);
+src/engine/event-data.js	L	79	—	Обмен снимками, полями и почтой запускается в браузерных Worker	fields(message.from, "", ["deviceId"]);
+src/engine/event-data.js	L	80	—	Обмен снимками, полями и почтой запускается в браузерных Worker	fields(message.to, "", ["deviceId"]);
+src/engine/event-data.js	L	81	—	Обмен снимками, полями и почтой запускается в браузерных Worker	const { from, to, sequence } = message;
+src/engine/event-data.js	L	82	—	Обмен снимками, полями и почтой запускается в браузерных Worker	if (!entries.has(from.deviceId) || !entries.has(to.deviceId) ||
+src/engine/event-data.js	L	83	—	Обмен снимками, полями и почтой запускается в браузерных Worker	!tick || message.sentTick !== tick - 1 || message.deliveryTick !== tick ||
+src/engine/event-data.js	L	84	—	Обмен снимками, полями и почтой запускается в браузерных Worker	!Number.isSafeInteger(sequence) || sequence < 0 || !isId(message.type)) reject("");
+src/engine/event-data.js	L	85	—	Обмен снимками, полями и почтой запускается в браузерных Worker	if (!sent.has(from.deviceId)) sent.set(from.deviceId, new Set());
+src/engine/event-data.js	L	86	—	Обмен снимками, полями и почтой запускается в браузерных Worker	const numbers = sent.get(from.deviceId);
+src/engine/event-data.js	L	87	—	Обмен снимками, полями и почтой запускается в браузерных Worker	if (numbers.has(sequence)) reject("");
+src/engine/event-data.js	L	88	—	Обмен снимками, полями и почтой запускается в браузерных Worker	numbers.add(sequence);
+src/engine/event-data.js	L	89	—	Обмен снимками, полями и почтой запускается в браузерных Worker	if (!delivery.has(to.deviceId)) delivery.set(to.deviceId, []);
+src/engine/event-data.js	L	90	—	Обмен снимками, полями и почтой запускается в браузерных Worker	delivery.get(to.deviceId).push(copyData(message, new WeakSet(), true));
+src/engine/event-data.js	L	91	—	Обмен снимками, полями и почтой запускается в браузерных Worker	}
+src/engine/event-data.js	L	92	—	Обмен снимками, полями и почтой запускается в браузерных Worker	for (const messages of delivery.values()) {
+src/engine/event-data.js	L	93	—	Обмен снимками, полями и почтой запускается в браузерных Worker	messages.sort((a, b) => {
+src/engine/event-data.js	L	94	—	Обмен снимками, полями и почтой запускается в браузерных Worker	if (a.from.deviceId === b.from.deviceId) return a.sequence - b.sequence;
+src/engine/event-data.js	L	95	—	Обмен снимками, полями и почтой запускается в браузерных Worker	return a.from.deviceId < b.from.deviceId ? -1 : 1;
+src/engine/event-data.js	L	96	—	Обмен снимками, полями и почтой запускается в браузерных Worker	});
+src/engine/event-data.js	L	97	—	Обмен снимками, полями и почтой запускается в браузерных Worker	Object.freeze(messages);
+src/engine/event-data.js	L	98	—	Обмен снимками, полями и почтой запускается в браузерных Worker	}
+src/engine/event-data.js	L	99	—	Обмен снимками, полями и почтой запускается в браузерных Worker	return delivery;
+src/engine/event-data.js	L	100	—	Обмен снимками, полями и почтой запускается в браузерных Worker	}
+src/engine/event-program.js	L	19	—	Нулевой счётчик при функциональной проверке диапазонов EP-09. В LCOV нет привязки к тесту	const prev = text.charCodeAt(index - 1);
+src/engine/event-program.js	L	20	—	Нулевой счётчик при функциональной проверке диапазонов EP-09. В LCOV нет привязки к тесту	const curr = text.charCodeAt(index);
+src/engine/event-program.js	L	21	—	Нулевой счётчик при функциональной проверке диапазонов EP-09. В LCOV нет привязки к тесту	if (isHighSurrogate(prev) && isLowSurrogate(curr)) reject(path);
+src/engine/event-program.js	L	22	—	Нулевой счётчик при функциональной проверке диапазонов EP-09. В LCOV нет привязки к тесту	}
+src/engine/event-program.js	L	49	—	Привязки EP используют префиксы r и g, в том числе при проверке чужого цвета	reject(pathPointer);
+src/engine/event-program.js	L	173	—	Условие из EP-04–08. LCOV не подтверждает этот диапазон, сведения только о поведении теста	reject(devicePath + "/input");
+src/engine/event-program.js	L	174	—	Условие из EP-04–08. LCOV не подтверждает этот диапазон, сведения только о поведении теста	}
+src/engine/event-program.js	L	176	—	Одностороннее отсутствие выхода при наличии явного out отдельно в EP-05 не задавалось	reject(devicePath + "/output");
+src/engine/event-program.js	L	177	—	Одностороннее отсутствие выхода при наличии явного out отдельно в EP-05 не задавалось	}
+src/engine/event-program.js	BR	18	6.0	Нулевой счётчик при функциональной проверке диапазонов EP-09. В LCOV нет привязки к тесту	if (index > 0 && index < text.length) {
+src/engine/event-program.js	BR	28	8.0	Отдельное условие отклонения Program, см. source. BRDA без точного диапазона не определяет сторону условия	if (!Number.isSafeInteger(span.from) || !Number.isSafeInteger(span.to)) reject(path + "/from");
+src/engine/event-program.js	BR	29	9.0	Нулевой счётчик при функциональной проверке диапазонов EP-09. В LCOV нет привязки к тесту	if (span.from < 0) reject(path + "/from");
+src/engine/event-program.js	BR	30	10.0	Нулевой счётчик при функциональной проверке диапазонов EP-09. В LCOV нет привязки к тесту	if (span.from > span.to) reject(path + "/from");
+src/engine/event-program.js	BR	31	11.0	Нулевой счётчик при функциональной проверке диапазонов EP-09. В LCOV нет привязки к тесту	if (span.to > length) reject(path + "/to");
+src/engine/event-program.js	BR	37	13.0	Отдельное условие отклонения Program, см. source. BRDA без точного диапазона не определяет сторону условия	if (!Number.isSafeInteger(from) || !Number.isSafeInteger(to)) reject(path + "/from");
+src/engine/event-program.js	BR	38	14.0	Отдельное условие отклонения Program, см. source. BRDA без точного диапазона не определяет сторону условия	if (from < 0) reject(path + "/from");
+src/engine/event-program.js	BR	39	15.0	Отдельное условие отклонения Program, см. source. BRDA без точного диапазона не определяет сторону условия	if (from > to) reject(path + "/from");
+src/engine/event-program.js	BR	43	17.0	Отдельное условие отклонения Program, см. source. BRDA без точного диапазона не определяет сторону условия	if (!isId(path)) reject(pathPointer);
+src/engine/event-program.js	BR	45	18.0	Отдельное условие отклонения Program, см. source. BRDA без точного диапазона не определяет сторону условия	if (dot <= 0) reject(pathPointer);
+src/engine/event-program.js	BR	49	21.0	Привязки EP используют префиксы r и g, в том числе при проверке чужого цвета	reject(pathPointer);
+src/engine/event-program.js	BR	54	23.0	Отдельное условие отклонения Program, см. source. BRDA без точного диапазона не определяет сторону условия	if (directions.length === 0) reject(path);
+src/engine/event-program.js	BR	56	25.0	Условие из EP-04–08. LCOV не подтверждает этот диапазон, сведения только о поведении теста	if (!DIRECTIONS.includes(dir)) reject(`${path}/${i}`);
+src/engine/event-program.js	BR	65	27.0	Отдельное условие отклонения Program, см. source. BRDA без точного диапазона не определяет сторону условия	if (!isId(row.original.sectionId)) reject(originalPath + "/sectionId");
+src/engine/event-program.js	BR	66	28.0	Нулевой счётчик при функциональной проверке диапазонов EP-09. В LCOV нет привязки к тесту	if (row.original.kind !== "events") reject(originalPath + "/kind");
+src/engine/event-program.js	BR	67	29.0	Нулевой счётчик при функциональной проверке диапазонов EP-09. В LCOV нет привязки к тесту	if (!isNat(row.original.documentRevision)) reject(originalPath + "/documentRevision");
+src/engine/event-program.js	BR	73	31.0	Отдельное условие отклонения Program, см. source. BRDA без точного диапазона не определяет сторону условия	if (!isId(module.sectionId)) reject(path + "/sectionId");
+src/engine/event-program.js	BR	74	32.0	Отдельное условие отклонения Program, см. source. BRDA без точного диапазона не определяет сторону условия	if (sections.has(module.sectionId)) reject(path + "/sectionId", "duplicate-id");
+src/engine/event-program.js	BR	75	33.0	Отдельное условие отклонения Program, см. source. BRDA без точного диапазона не определяет сторону условия	if (typeof module.code !== "string") reject(path + "/code");
+src/engine/event-program.js	BR	85	35.0	Отдельное условие отклонения Program, см. source. BRDA без точного диапазона не определяет сторону условия	if (!isId(binding.path)) reject(path + "/path");
+src/engine/event-program.js	BR	86	36.0	Отдельное условие отклонения Program, см. source. BRDA без точного диапазона не определяет сторону условия	if (!isId(binding.networkId)) reject(path + "/networkId");
+src/engine/event-program.js	BR	88	37.0	Условие из EP-04–08. LCOV не подтверждает этот диапазон, сведения только о поведении теста	if (!network) reject(path + "/networkId", "unknown-id");
+src/engine/event-program.js	BR	90	38.0	Условие из EP-04–08. LCOV не подтверждает этот диапазон, сведения только о поведении теста	if (network.color !== expectedColor) reject(path + "/path");
+src/engine/event-program.js	BR	96	40.0	Отдельное условие отклонения Program, см. source. BRDA без точного диапазона не определяет сторону условия	if (!isId(peer.path)) reject(path + "/path");
+src/engine/event-program.js	BR	97	41.0	Отдельное условие отклонения Program, см. source. BRDA без точного диапазона не определяет сторону условия	if (!isId(peer.deviceId)) reject(path + "/deviceId");
+src/engine/event-program.js	BR	98	42.0	Условие из EP-04–08. LCOV не подтверждает этот диапазон, сведения только о поведении теста	if (!devices.has(peer.deviceId)) reject(path + "/deviceId", "unknown-id");
+src/engine/event-program.js	BR	99	43.0	Условие из EP-04–08. LCOV не подтверждает этот диапазон, сведения только о поведении теста	if (!eventIds.has(peer.deviceId)) reject(path + "/deviceId");
+src/engine/event-program.js	BR	104	45.0	Отдельное условие отклонения Program, см. source. BRDA без точного диапазона не определяет сторону условия	if (!isId(entry.entry)) reject(path + "/entry");
+src/engine/event-program.js	BR	105	46.0	Отдельное условие отклонения Program, см. source. BRDA без точного диапазона не определяет сторону условия	if (!isId(entry.deviceId)) reject(path + "/deviceId");
+src/engine/event-program.js	BR	106	47.0	Отдельное условие отклонения Program, см. source. BRDA без точного диапазона не определяет сторону условия	if (!devices.has(entry.deviceId)) reject(path + "/deviceId", "unknown-id");
+src/engine/event-program.js	BR	107	48.0	Отдельное условие отклонения Program, см. source. BRDA без точного диапазона не определяет сторону условия	if (!eventIds.has(entry.deviceId)) reject(path + "/deviceId");
+src/engine/event-program.js	BR	108	49.0	Отдельное условие отклонения Program, см. source. BRDA без точного диапазона не определяет сторону условия	if (!sections.has(entry.sectionId)) reject(path + "/sectionId", "unknown-id");
+src/engine/event-program.js	BR	112	50.0	Условие из EP-04–08. LCOV не подтверждает этот диапазон, сведения только о поведении теста	if (!isId(name)) reject(`${path}/publicFields/${i}`);
+src/engine/event-program.js	BR	113	51.0	Условие из EP-04–08. LCOV не подтверждает этот диапазон, сведения только о поведении теста	if (publicNames.has(name)) reject(`${path}/publicFields/${i}`, "duplicate-id");
+src/engine/event-program.js	BR	121	53.0	Условие из EP-04–08. LCOV не подтверждает этот диапазон, сведения только о поведении теста	if (paths.has(binding.path)) reject(item + "/path", "duplicate-id");
+src/engine/event-program.js	BR	129	54.0	Условие из EP-04–08. LCOV не подтверждает этот диапазон, сведения только о поведении теста	if (peerPaths.has(peer.path)) reject(item + "/path", "duplicate-id");
+src/engine/event-program.js	BR	140	56.0	Отдельное условие отклонения Program, см. source. BRDA без точного диапазона не определяет сторону условия	if (program.version !== 1) reject(path + "/version", "unsupported-version");
+src/engine/event-program.js	BR	153	58.0	Условие из EP-04–08. LCOV не подтверждает этот диапазон, сведения только о поведении теста	if (entriesByEntry.has(entry.entry)) reject(item + "/entry", "duplicate-id");
+src/engine/event-program.js	BR	167	61.0	Условие из EP-04–08. LCOV не подтверждает этот диапазон, сведения только о поведении теста	if (hasIn && !binding.directions.includes("in")) reject(path);
+src/engine/event-program.js	BR	168	63.0	Одностороннее отсутствие выхода при наличии явного out отдельно в EP-05 не задавалось	if (hasOut && !binding.directions.includes("out")) reject(path);
+src/engine/event-program.js	BR	172	65.0	Условие из EP-04–08. LCOV не подтверждает этот диапазон, сведения только о поведении теста	if (binding.directions.includes("in") && !device.input.includes(binding.networkId)) {
+src/engine/event-program.js	BR	175	67.0	Одностороннее отсутствие выхода при наличии явного out отдельно в EP-05 не задавалось	if (binding.directions.includes("out") && !device.output.includes(binding.networkId)) {
+src/engine/event-program.js	BR	179	68.0	Условие из EP-04–08. LCOV не подтверждает этот диапазон, сведения только о поведении теста	if (device.input.some((id) => !boundNetworks.has(id))) reject(devicePath + "/input");
+src/engine/event-program.js	BR	180	69.0	Условие из EP-04–08. LCOV не подтверждает этот диапазон, сведения только о поведении теста	if (device.output.some((id) => !boundNetworks.has(id))) reject(devicePath + "/output");
+src/engine/event-program.js	BR	184	73.0	Условие из EP-04–08. LCOV не подтверждает этот диапазон, сведения только о поведении теста	if (!entriesByEntry.has(entryId)) reject(devicePath + "/entry", "unknown-id");
+src/engine/event-runtime.js	FN	6	success	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	const success = (value) => ({ ok: true, value });
+src/engine/event-runtime.js	FN	7	fault	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	const fault = (code, detail) => ({ ok: false, error: { code, retryable: false, ...detail } });
+src/engine/event-runtime.js	FN	8	denied	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	const denied = () => fault("forbidden-operation");
+src/engine/event-runtime.js	FN	9	synchronous	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	const synchronous = (fn) => typeof fn === "function" && Object.getPrototypeOf(fn) === Function.prototype &&
+src/engine/event-runtime.js	FN	14	bindings	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	function bindings(program) {
+src/engine/event-runtime.js	FN	32	functions	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	function functions(table, entries) {
+src/engine/event-runtime.js	FN	44	createEventRuntime	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	export function createEventRuntime(trusted, received, profile, sourceOf) {
+src/engine/event-runtime.js	L	14	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	function bindings(program) {
+src/engine/event-runtime.js	L	15	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	const ids = new Set();
+src/engine/event-runtime.js	L	16	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	const networks = new Map();
+src/engine/event-runtime.js	L	17	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	const inputs = new Set();
+src/engine/event-runtime.js	L	18	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	for (const entry of program.entries) {
+src/engine/event-runtime.js	L	19	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	ids.add(entry.deviceId);
+src/engine/event-runtime.js	L	20	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	for (const { networkId, path, directions } of entry.networks) {
+src/engine/event-runtime.js	L	21	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	if (!networks.has(networkId)) networks.set(networkId, { color: path.startsWith("r.") ? "red" : "green" });
+src/engine/event-runtime.js	L	22	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	if (directions.includes("in")) inputs.add(networkId);
+src/engine/event-runtime.js	L	23	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	}
+src/engine/event-runtime.js	L	24	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	}
+src/engine/event-runtime.js	L	25	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	const { entriesByDevice } = validateProgram(program, "/program", networks, ids, ids);
+src/engine/event-runtime.js	L	26	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	if (!ids.size || ids.size !== program.entries.length) throw new EventFault("forbidden-operation");
+src/engine/event-runtime.js	L	27	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	return { entries: entriesByDevice, inputs };
+src/engine/event-runtime.js	L	28	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	}
+src/engine/event-runtime.js	L	32	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	function functions(table, entries) {
+src/engine/event-runtime.js	L	33	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	array(table, "");
+src/engine/event-runtime.js	L	34	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	if (table.length !== entries.length) throw new EventFault("forbidden-operation");
+src/engine/event-runtime.js	L	35	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	return entries.map((entry, i) => {
+src/engine/event-runtime.js	L	36	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	const row = table[i];
+src/engine/event-runtime.js	L	37	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	fields(row, "", ["entry", "deviceId", "init", "main"]);
+src/engine/event-runtime.js	L	38	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	if (row.entry !== entry.entry || row.deviceId !== entry.deviceId ||
+src/engine/event-runtime.js	L	39	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	!synchronous(row.init) || !synchronous(row.main)) throw new EventFault("forbidden-operation");
+src/engine/event-runtime.js	L	40	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	return { entry, init: row.init, main: row.main };
+src/engine/event-runtime.js	L	41	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	});
+src/engine/event-runtime.js	L	42	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	}
+src/engine/event-runtime.js	L	45	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	let program;
+src/engine/event-runtime.js	L	46	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	let links;
+src/engine/event-runtime.js	L	47	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	try {
+src/engine/event-runtime.js	L	48	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	if (!sameData(trusted, received)) return denied();
+src/engine/event-runtime.js	L	49	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	program = copyData(trusted, new WeakSet(), true);
+src/engine/event-runtime.js	L	50	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	links = bindings(program);
+src/engine/event-runtime.js	L	51	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	} catch {
+src/engine/event-runtime.js	L	52	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	return denied();
+src/engine/event-runtime.js	L	53	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	}
+src/engine/event-runtime.js	L	54	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	const { constructorBudget, stepBudget } = profile;
+src/engine/event-runtime.js	L	55	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	if (![constructorBudget, stepBudget].every((n) => Number.isSafeInteger(n) && n > 0)) {
+src/engine/event-runtime.js	L	56	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	return fault("invalid-input");
+src/engine/event-runtime.js	L	57	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	}
+src/engine/event-runtime.js	L	58	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	
+src/engine/event-runtime.js	L	59	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	let bodies;
+src/engine/event-runtime.js	L	60	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	let accepted;
+src/engine/event-runtime.js	L	61	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	let pending;
+src/engine/event-runtime.js	L	62	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	
+src/engine/event-runtime.js	L	63	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	function failed(error, entry, tick) {
+src/engine/event-runtime.js	L	64	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	const code = error instanceof EventFault ? error.message : "script-error";
+src/engine/event-runtime.js	L	65	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	const source = sourceOf(error, entry.sectionId);
+src/engine/event-runtime.js	L	66	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	return fault(code, { deviceId: entry.deviceId, tick, ...(source && { source }) });
+src/engine/event-runtime.js	L	67	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	}
+src/engine/event-runtime.js	L	68	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	
+src/engine/event-runtime.js	L	69	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	function prepare(events, runId, seed) {
+src/engine/event-runtime.js	L	70	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	if (bodies || !isId(seed)) return fault("invalid-input");
+src/engine/event-runtime.js	L	71	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	try {
+src/engine/event-runtime.js	L	72	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	bodies = functions(events, program.entries);
+src/engine/event-runtime.js	L	73	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	} catch {
+src/engine/event-runtime.js	L	74	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	return denied();
+src/engine/event-runtime.js	L	75	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	}
+src/engine/event-runtime.js	L	76	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	const states = new Map();
+src/engine/event-runtime.js	L	77	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	const frame = { seed, phase: "constructor", tick: 0, budget: constructorBudget };
+src/engine/event-runtime.js	L	78	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	for (const { entry, init } of bodies) {
+src/engine/event-runtime.js	L	79	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	try {
+src/engine/event-runtime.js	L	80	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	states.set(entry.deviceId, invoke(init, entry, null, frame).state);
+src/engine/event-runtime.js	L	81	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	} catch (error) {
+src/engine/event-runtime.js	L	82	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	return failed(error, entry, 0);
+src/engine/event-runtime.js	L	83	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	}
+src/engine/event-runtime.js	L	84	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	}
+src/engine/event-runtime.js	L	85	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	accepted = { runId, seed, states, networks: new Map(), last: new Map(), version: 0, tick: 0 };
+src/engine/event-runtime.js	L	86	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	return success([...states.values()]);
+src/engine/event-runtime.js	L	87	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	}
+src/engine/event-runtime.js	L	88	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	
+src/engine/event-runtime.js	L	89	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	function evaluate(turn, inputs) {
+src/engine/event-runtime.js	L	90	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	if (!accepted || turn.runId !== accepted.runId || turn.tick !== accepted.tick) return fault("stale");
+src/engine/event-runtime.js	L	91	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	if (pending) return fault("busy");
+src/engine/event-runtime.js	L	92	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	// При доменном отказе остаётся только идентичность попытки для discard.
+src/engine/event-runtime.js	L	93	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	pending = { turn: { ...turn } };
+src/engine/event-runtime.js	L	94	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	if (inputs.base !== accepted.version) return fault("base-mismatch");
+src/engine/event-runtime.js	L	95	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	const { states, last, seed, tick } = accepted;
+src/engine/event-runtime.js	L	96	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	let networks;
+src/engine/event-runtime.js	L	97	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	let delivery;
+src/engine/event-runtime.js	L	98	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	try {
+src/engine/event-runtime.js	L	99	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	networks = mirror(accepted.networks, inputs.networks, links.inputs);
+src/engine/event-runtime.js	L	100	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	delivery = receive(inputs.inbox, tick, links.entries);
+src/engine/event-runtime.js	L	101	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	} catch {
+src/engine/event-runtime.js	L	102	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	return fault("invalid-input");
+src/engine/event-runtime.js	L	103	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	}
+src/engine/event-runtime.js	L	104	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	const frame = { seed, tick, states, last, networks, delivery,
+src/engine/event-runtime.js	L	105	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	entries: links.entries, phase: "step", budget: stepBudget };
+src/engine/event-runtime.js	L	106	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	const next = { ...accepted, networks, states: new Map(states), last: new Map(last),
+src/engine/event-runtime.js	L	107	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	version: accepted.version + 1, tick: tick + 1 };
+src/engine/event-runtime.js	L	108	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	const changes = [];
+src/engine/event-runtime.js	L	109	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	for (const { entry, main } of bodies) {
+src/engine/event-runtime.js	L	110	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	const { deviceId } = entry;
+src/engine/event-runtime.js	L	111	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	const previous = states.get(deviceId);
+src/engine/event-runtime.js	L	112	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	try {
+src/engine/event-runtime.js	L	113	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	const change = invoke(main, entry, previous, frame);
+src/engine/event-runtime.js	L	114	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	if (change.writes.length || change.messages.length || !sameData(change.state, previous)) {
+src/engine/event-runtime.js	L	115	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	changes.push(change);
+src/engine/event-runtime.js	L	116	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	next.states.set(deviceId, change.state);
+src/engine/event-runtime.js	L	117	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	}
+src/engine/event-runtime.js	L	118	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	if (delivery.has(deviceId)) next.last.set(deviceId, delivery.get(deviceId).at(-1));
+src/engine/event-runtime.js	L	119	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	} catch (error) {
+src/engine/event-runtime.js	L	120	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	return failed(error, entry, tick + 1);
+src/engine/event-runtime.js	L	121	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	}
+src/engine/event-runtime.js	L	122	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	}
+src/engine/event-runtime.js	L	123	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	pending.next = next;
+src/engine/event-runtime.js	L	124	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	return success({ ...turn, changes });
+src/engine/event-runtime.js	L	125	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	}
+src/engine/event-runtime.js	L	126	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	
+src/engine/event-runtime.js	L	127	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	function commit(turn, newVersion) {
+src/engine/event-runtime.js	L	128	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	if (!pending || !sameData(turn, pending.turn)) return fault("stale");
+src/engine/event-runtime.js	L	129	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	if (!pending.next || pending.next.version !== newVersion) return fault("invalid-input");
+src/engine/event-runtime.js	L	130	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	accepted = pending.next;
+src/engine/event-runtime.js	L	131	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	pending = undefined;
+src/engine/event-runtime.js	L	132	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	return success(null);
+src/engine/event-runtime.js	L	133	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	}
+src/engine/event-runtime.js	L	134	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	
+src/engine/event-runtime.js	L	135	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	function discard(turn) {
+src/engine/event-runtime.js	L	136	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	if (!pending || !sameData(turn, pending.turn)) return fault("stale");
+src/engine/event-runtime.js	L	137	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	pending = undefined;
+src/engine/event-runtime.js	L	138	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	return success(null);
+src/engine/event-runtime.js	L	139	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	}
+src/engine/event-runtime.js	L	140	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	
+src/engine/event-runtime.js	L	141	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	return success(Object.freeze({ prepare, evaluate, commit, discard }));
+src/engine/event-runtime.js	L	142	—	Модуль загружен в Node, подготовка и обработка выполняются только у гостя	}
+src/engine/event-turn.js	FN	7	fault	Открытие порта и транзакции Event исполняются в браузерном Worker	function fault(code, detail) {
+src/engine/event-turn.js	FN	11	validateState	Открытие порта и транзакции Event исполняются в браузерном Worker	function validateState(state, deviceId) {
+src/engine/event-turn.js	FN	25	validateMessage	Открытие порта и транзакции Event исполняются в браузерном Worker	function validateMessage(message, deviceId, allowed, tick, sequence) {
+src/engine/event-turn.js	FN	37	call	Открытие порта и транзакции Event исполняются в браузерном Worker	async function call(executor, op, ...args) {
+src/engine/event-turn.js	FN	47	openEventTurns	Открытие порта и транзакции Event исполняются в браузерном Worker	export async function openEventTurns(run, queries, executor, runId, seed) {
+src/engine/event-turn.js	L	7	—	Открытие порта и транзакции Event исполняются в браузерном Worker	function fault(code, detail) {
+src/engine/event-turn.js	L	8	—	Открытие порта и транзакции Event исполняются в браузерном Worker	return { ok: false, error: Object.freeze({ ...detail, code, retryable: false }) };
+src/engine/event-turn.js	L	9	—	Открытие порта и транзакции Event исполняются в браузерном Worker	}
+src/engine/event-turn.js	L	11	—	Открытие порта и транзакции Event исполняются в браузерном Worker	function validateState(state, deviceId) {
+src/engine/event-turn.js	L	12	—	Открытие порта и транзакции Event исполняются в браузерном Worker	fields(state, "", ["deviceId", "fields", "unset"]);
+src/engine/event-turn.js	L	13	—	Открытие порта и транзакции Event исполняются в браузерном Worker	if (state.deviceId !== deviceId) reject("", "unknown-id");
+src/engine/event-turn.js	L	14	—	Открытие порта и транзакции Event исполняются в браузерном Worker	record(state.fields, "");
+src/engine/event-turn.js	L	15	—	Открытие порта и транзакции Event исполняются в браузерном Worker	if (Object.keys(state.fields).some((key) => !isId(key))) reject("", "invalid-state");
+src/engine/event-turn.js	L	16	—	Открытие порта и транзакции Event исполняются в браузерном Worker	array(state.unset, "");
+src/engine/event-turn.js	L	17	—	Открытие порта и транзакции Event исполняются в браузерном Worker	const unset = new Set();
+src/engine/event-turn.js	L	18	—	Открытие порта и транзакции Event исполняются в браузерном Worker	for (const key of state.unset) {
+src/engine/event-turn.js	L	19	—	Открытие порта и транзакции Event исполняются в браузерном Worker	if (!isId(key) || Object.hasOwn(state.fields, key) || unset.has(key)) reject("", "invalid-state");
+src/engine/event-turn.js	L	20	—	Открытие порта и транзакции Event исполняются в браузерном Worker	unset.add(key);
+src/engine/event-turn.js	L	21	—	Открытие порта и транзакции Event исполняются в браузерном Worker	}
+src/engine/event-turn.js	L	22	—	Открытие порта и транзакции Event исполняются в браузерном Worker	return copyData(state, new WeakSet(), true);
+src/engine/event-turn.js	L	23	—	Открытие порта и транзакции Event исполняются в браузерном Worker	}
+src/engine/event-turn.js	L	25	—	Открытие порта и транзакции Event исполняются в браузерном Worker	function validateMessage(message, deviceId, allowed, tick, sequence) {
+src/engine/event-turn.js	L	26	—	Открытие порта и транзакции Event исполняются в браузерном Worker	fields(message, "", ["from", "to", "sentTick", "deliveryTick", "sequence", "type", "data"]);
+src/engine/event-turn.js	L	27	—	Открытие порта и транзакции Event исполняются в браузерном Worker	fields(message.from, "", ["deviceId"]);
+src/engine/event-turn.js	L	28	—	Открытие порта и транзакции Event исполняются в браузерном Worker	fields(message.to, "", ["deviceId"]);
+src/engine/event-turn.js	L	29	—	Открытие порта и транзакции Event исполняются в браузерном Worker	if (message.from.deviceId !== deviceId || !allowed.has(message.to.deviceId)) {
+src/engine/event-turn.js	L	30	—	Открытие порта и транзакции Event исполняются в браузерном Worker	reject("", "forbidden-operation");
+src/engine/event-turn.js	L	31	—	Открытие порта и транзакции Event исполняются в браузерном Worker	}
+src/engine/event-turn.js	L	32	—	Открытие порта и транзакции Event исполняются в браузерном Worker	if (message.sentTick !== tick || message.deliveryTick !== tick + 1 ||
+src/engine/event-turn.js	L	33	—	Открытие порта и транзакции Event исполняются в браузерном Worker	message.sequence !== sequence || !isId(message.type)) reject("");
+src/engine/event-turn.js	L	34	—	Открытие порта и транзакции Event исполняются в браузерном Worker	return copyData(message, new WeakSet(), true);
+src/engine/event-turn.js	L	35	—	Открытие порта и транзакции Event исполняются в браузерном Worker	}
+src/engine/event-turn.js	L	37	—	Открытие порта и транзакции Event исполняются в браузерном Worker	async function call(executor, op, ...args) {
+src/engine/event-turn.js	L	38	—	Открытие порта и транзакции Event исполняются в браузерном Worker	try {
+src/engine/event-turn.js	L	39	—	Открытие порта и транзакции Event исполняются в браузерном Worker	const result = await executor[op](...args);
+src/engine/event-turn.js	L	40	—	Открытие порта и транзакции Event исполняются в браузерном Worker	if (result?.ok === true || result?.ok === false && isId(result.error?.code)) return result;
+src/engine/event-turn.js	L	41	—	Открытие порта и транзакции Event исполняются в браузерном Worker	} catch {
+src/engine/event-turn.js	L	42	—	Открытие порта и транзакции Event исполняются в браузерном Worker	// Разрыв между доверенными участниками нельзя трактовать как отказ программы.
+src/engine/event-turn.js	L	43	—	Открытие порта и транзакции Event исполняются в браузерном Worker	}
+src/engine/event-turn.js	L	44	—	Открытие порта и транзакции Event исполняются в браузерном Worker	return fault(op === "commit" || op === "discard" ? "outcome-unknown" : "worker-lost");
+src/engine/event-turn.js	L	45	—	Открытие порта и транзакции Event исполняются в браузерном Worker	}
+src/engine/event-turn.js	L	48	—	Открытие порта и транзакции Event исполняются в браузерном Worker	const { program } = run.data;
+src/engine/event-turn.js	L	49	—	Открытие порта и транзакции Event исполняются в браузерном Worker	const entries = new Map(program.entries.map((entry, i) => [entry.deviceId, {
+src/engine/event-turn.js	L	50	—	Открытие порта и транзакции Event исполняются в браузерном Worker	...entry, order: i, outputs: new Set(entry.networks
+src/engine/event-turn.js	L	51	—	Открытие порта и транзакции Event исполняются в браузерном Worker	.filter(({ directions }) => directions.includes("out")).map(({ networkId }) => networkId)),
+src/engine/event-turn.js	L	52	—	Открытие порта и транзакции Event исполняются в браузерном Worker	}]));
+src/engine/event-turn.js	L	53	—	Открытие порта и транзакции Event исполняются в браузерном Worker	const inputIds = new Set(program.entries.flatMap(({ networks }) => networks
+src/engine/event-turn.js	L	54	—	Открытие порта и транзакции Event исполняются в браузерном Worker	.filter(({ directions }) => directions.includes("in")).map(({ networkId }) => networkId)));
+src/engine/event-turn.js	L	55	—	Открытие порта и транзакции Event исполняются в браузерном Worker	
+src/engine/event-turn.js	L	56	—	Открытие порта и транзакции Event исполняются в браузерном Worker	const initial = await call(executor, "prepare", runId, program, seed);
+src/engine/event-turn.js	L	57	—	Открытие порта и транзакции Event исполняются в браузерном Worker	if (!initial.ok) return initial;
+src/engine/event-turn.js	L	58	—	Открытие порта и транзакции Event исполняются в браузерном Worker	try {
+src/engine/event-turn.js	L	59	—	Открытие порта и транзакции Event исполняются в браузерном Worker	array(initial.value, "");
+src/engine/event-turn.js	L	60	—	Открытие порта и транзакции Event исполняются в браузерном Worker	if (initial.value.length !== entries.size) reject("");
+src/engine/event-turn.js	L	61	—	Открытие порта и транзакции Event исполняются в браузерном Worker	const states = program.entries.map(({ deviceId }, i) => validateState(initial.value[i], deviceId));
+src/engine/event-turn.js	L	62	—	Открытие порта и транзакции Event исполняются в браузерном Worker	for (const state of states) run.eventStates.set(state.deviceId, state);
+src/engine/event-turn.js	L	63	—	Открытие порта и транзакции Event исполняются в браузерном Worker	} catch (error) {
+src/engine/event-turn.js	L	64	—	Открытие порта и транзакции Event исполняются в браузерном Worker	if (!(error instanceof InvalidCircuit)) throw error;
+src/engine/event-turn.js	L	65	—	Открытие порта и транзакции Event исполняются в браузерном Worker	await call(executor, "close", runId);
+src/engine/event-turn.js	L	66	—	Открытие порта и транзакции Event исполняются в браузерном Worker	return fault(error.message);
+src/engine/event-turn.js	L	67	—	Открытие порта и транзакции Event исполняются в браузерном Worker	}
+src/engine/event-turn.js	L	68	—	Открытие порта и транзакции Event исполняются в браузерном Worker	
+src/engine/event-turn.js	L	69	—	Открытие порта и транзакции Event исполняются в браузерном Worker	// Содержимое выходной сети и индекс сроков изменяются вместе на commit.
+src/engine/event-turn.js	L	70	—	Открытие порта и транзакции Event исполняются в браузерном Worker	const ports = new Map();
+src/engine/event-turn.js	L	71	—	Открытие порта и транзакции Event исполняются в браузерном Worker	const expirations = new Map();
+src/engine/event-turn.js	L	72	—	Открытие порта и транзакции Event исполняются в браузерном Worker	const last = new Map();
+src/engine/event-turn.js	L	73	—	Открытие порта и транзакции Event исполняются в браузерном Worker	let dirtyInputs = inputIds;
+src/engine/event-turn.js	L	74	—	Открытие порта и транзакции Event исполняются в браузерном Worker	
+src/engine/event-turn.js	L	75	—	Открытие порта и транзакции Event исполняются в браузерном Worker	function expireAt(expires, draft) {
+src/engine/event-turn.js	L	76	—	Открытие порта и транзакции Event исполняются в браузерном Worker	for (const port of expirations.get(expires) ?? []) {
+src/engine/event-turn.js	L	77	—	Открытие порта и транзакции Event исполняются в браузерном Worker	draftPort(draft, port.deviceId, port.networkId).pulses.delete(expires);
+src/engine/event-turn.js	L	78	—	Открытие порта и транзакции Event исполняются в браузерном Worker	}
+src/engine/event-turn.js	L	79	—	Открытие порта и транзакции Event исполняются в браузерном Worker	}
+src/engine/event-turn.js	L	80	—	Открытие порта и транзакции Event исполняются в браузерном Worker	
+src/engine/event-turn.js	L	81	—	Открытие порта и транзакции Event исполняются в браузерном Worker	function draftPort(draft, deviceId, networkId) {
+src/engine/event-turn.js	L	82	—	Открытие порта и транзакции Event исполняются в браузерном Worker	if (!draft.has(deviceId)) draft.set(deviceId, new Map());
+src/engine/event-turn.js	L	83	—	Открытие порта и транзакции Event исполняются в браузерном Worker	const networks = draft.get(deviceId);
+src/engine/event-turn.js	L	84	—	Открытие порта и транзакции Event исполняются в браузерном Worker	if (!networks.has(networkId)) {
+src/engine/event-turn.js	L	85	—	Открытие порта и транзакции Event исполняются в браузерном Worker	const current = ports.get(deviceId)?.get(networkId);
+src/engine/event-turn.js	L	86	—	Открытие порта и транзакции Event исполняются в браузерном Worker	networks.set(networkId, {
+src/engine/event-turn.js	L	87	—	Открытие порта и транзакции Event исполняются в браузерном Worker	deviceId, networkId, current,
+src/engine/event-turn.js	L	88	—	Открытие порта и транзакции Event исполняются в браузерном Worker	held: new Map(current?.held), pulses: new Map(current?.pulses),
+src/engine/event-turn.js	L	89	—	Открытие порта и транзакции Event исполняются в браузерном Worker	});
+src/engine/event-turn.js	L	90	—	Открытие порта и транзакции Event исполняются в браузерном Worker	}
+src/engine/event-turn.js	L	91	—	Открытие порта и транзакции Event исполняются в браузерном Worker	return networks.get(networkId);
+src/engine/event-turn.js	L	92	—	Открытие порта и транзакции Event исполняются в браузерном Worker	}
+src/engine/event-turn.js	L	93	—	Открытие порта и транзакции Event исполняются в браузерном Worker	
+src/engine/event-turn.js	L	94	—	Открытие порта и транзакции Event исполняются в браузерном Worker	function write(draft, entry, row, tick) {
+src/engine/event-turn.js	L	95	—	Открытие порта и транзакции Event исполняются в браузерном Worker	record(row, "");
+src/engine/event-turn.js	L	96	—	Открытие порта и транзакции Event исполняются в браузерном Worker	if (!entry.outputs.has(row.networkId)) reject("", "forbidden-operation");
+src/engine/event-turn.js	L	97	—	Открытие порта и транзакции Event исполняются в браузерном Worker	const port = draftPort(draft, entry.deviceId, row.networkId);
+src/engine/event-turn.js	L	98	—	Открытие порта и транзакции Event исполняются в браузерном Worker	if (row.op === "clear") {
+src/engine/event-turn.js	L	99	—	Открытие порта и транзакции Event исполняются в браузерном Worker	fields(row, "", ["networkId", "op"]);
+src/engine/event-turn.js	L	100	—	Открытие порта и транзакции Event исполняются в браузерном Worker	port.held.clear();
+src/engine/event-turn.js	L	101	—	Открытие порта и транзакции Event исполняются в браузерном Worker	port.pulses.clear();
+src/engine/event-turn.js	L	102	—	Открытие порта и транзакции Event исполняются в браузерном Worker	return;
+src/engine/event-turn.js	L	103	—	Открытие порта и транзакции Event исполняются в браузерном Worker	}
+src/engine/event-turn.js	L	104	—	Открытие порта и транзакции Event исполняются в браузерном Worker	if (row.op !== "set" && row.op !== "pulse") reject("");
+src/engine/event-turn.js	L	105	—	Открытие порта и транзакции Event исполняются в браузерном Worker	const pulse = row.op === "pulse";
+src/engine/event-turn.js	L	106	—	Открытие порта и транзакции Event исполняются в браузерном Worker	fields(row, "", ["networkId", "op", "signal", "value", ...(pulse ? ["duration"] : [])]);
+src/engine/event-turn.js	L	107	—	Открытие порта и транзакции Event исполняются в браузерном Worker	if (!isI32(row.value)) reject("");
+src/engine/event-turn.js	L	108	—	Открытие порта и транзакции Event исполняются в браузерном Worker	const key = run.data.resolveChannel(row.signal);
+src/engine/event-turn.js	L	109	—	Открытие порта и транзакции Event исполняются в браузерном Worker	if (!key.ok) reject(key.error.path, key.error.code);
+src/engine/event-turn.js	L	110	—	Открытие порта и транзакции Event исполняются в браузерном Worker	const signal = Object.freeze({ ...row.signal });
+src/engine/event-turn.js	L	111	—	Открытие порта и транзакции Event исполняются в браузерном Worker	if (!pulse) {
+src/engine/event-turn.js	L	112	—	Открытие порта и транзакции Event исполняются в браузерном Worker	if (row.value) port.held.set(key.value, Object.freeze({ signal, constant: row.value }));
+src/engine/event-turn.js	L	113	—	Открытие порта и транзакции Event исполняются в браузерном Worker	else port.held.delete(key.value);
+src/engine/event-turn.js	L	114	—	Открытие порта и транзакции Event исполняются в браузерном Worker	return;
+src/engine/event-turn.js	L	115	—	Открытие порта и транзакции Event исполняются в браузерном Worker	}
+src/engine/event-turn.js	L	116	—	Открытие порта и транзакции Event исполняются в браузерном Worker	if (!Number.isSafeInteger(row.duration) || row.duration <= 0) reject("");
+src/engine/event-turn.js	L	117	—	Открытие порта и транзакции Event исполняются в браузерном Worker	// До MAX_SAFE_INTEGER допускается последний тик, после него step невозможен.
+src/engine/event-turn.js	L	118	—	Открытие порта и транзакции Event исполняются в браузерном Worker	const expires = Math.min(tick + row.duration, Number.MAX_SAFE_INTEGER);
+src/engine/event-turn.js	L	119	—	Открытие порта и транзакции Event исполняются в браузерном Worker	const bucket = new Map(port.pulses.get(expires));
+src/engine/event-turn.js	L	120	—	Открытие порта и транзакции Event исполняются в браузерном Worker	run.add(bucket, key.value, signal, row.value);
+src/engine/event-turn.js	L	121	—	Открытие порта и транзакции Event исполняются в браузерном Worker	if (bucket.size) port.pulses.set(expires, bucket);
+src/engine/event-turn.js	L	122	—	Открытие порта и транзакции Event исполняются в браузерном Worker	else port.pulses.delete(expires);
+src/engine/event-turn.js	L	123	—	Открытие порта и транзакции Event исполняются в браузерном Worker	}
+src/engine/event-turn.js	L	124	—	Открытие порта и транзакции Event исполняются в браузерном Worker	
+src/engine/event-turn.js	L	125	—	Открытие порта и транзакции Event исполняются в браузерном Worker	function stage(reply, turn) {
+src/engine/event-turn.js	L	126	—	Открытие порта и транзакции Event исполняются в браузерном Worker	fields(reply, "", ["runId", "commandId", "stepId", "tick", "changes"]);
+src/engine/event-turn.js	L	127	—	Открытие порта и транзакции Event исполняются в браузерном Worker	const { changes, ...stamp } = reply;
+src/engine/event-turn.js	L	128	—	Открытие порта и транзакции Event исполняются в браузерном Worker	if (!sameData(stamp, turn)) reject("");
+src/engine/event-turn.js	L	129	—	Открытие порта и транзакции Event исполняются в браузерном Worker	array(changes, "");
+src/engine/event-turn.js	L	130	—	Открытие порта и транзакции Event исполняются в браузерном Worker	const queue = [];
+src/engine/event-turn.js	L	131	—	Открытие порта и транзакции Event исполняются в браузерном Worker	const delivery = receive(run.queue, turn.tick, entries);
+src/engine/event-turn.js	L	132	—	Открытие порта и транзакции Event исполняются в браузерном Worker	const draft = new Map();
+src/engine/event-turn.js	L	133	—	Открытие порта и транзакции Event исполняются в браузерном Worker	expireAt(turn.tick, draft);
+src/engine/event-turn.js	L	134	—	Открытие порта и транзакции Event исполняются в браузерном Worker	const states = [];
+src/engine/event-turn.js	L	135	—	Открытие порта и транзакции Event исполняются в браузерном Worker	const seen = new Set();
+src/engine/event-turn.js	L	136	—	Открытие порта и транзакции Event исполняются в браузерном Worker	let order = -1;
+src/engine/event-turn.js	L	137	—	Открытие порта и транзакции Event исполняются в браузерном Worker	let deviceId;
+src/engine/event-turn.js	L	138	—	Открытие порта и транзакции Event исполняются в браузерном Worker	try {
+src/engine/event-turn.js	L	139	—	Открытие порта и транзакции Event исполняются в браузерном Worker	for (const change of changes) {
+src/engine/event-turn.js	L	140	—	Открытие порта и транзакции Event исполняются в браузерном Worker	deviceId = undefined;
+src/engine/event-turn.js	L	141	—	Открытие порта и транзакции Event исполняются в браузерном Worker	fields(change, "", ["state", "writes", "messages"]);
+src/engine/event-turn.js	L	142	—	Открытие порта и транзакции Event исполняются в браузерном Worker	fields(change.state, "", ["deviceId", "fields", "unset"]);
+src/engine/event-turn.js	L	143	—	Открытие порта и транзакции Event исполняются в браузерном Worker	deviceId = change.state.deviceId;
+src/engine/event-turn.js	L	144	—	Открытие порта и транзакции Event исполняются в браузерном Worker	const entry = entries.get(deviceId);
+src/engine/event-turn.js	L	145	—	Открытие порта и транзакции Event исполняются в браузерном Worker	if (!entry) reject("");
+src/engine/event-turn.js	L	146	—	Открытие порта и транзакции Event исполняются в браузерном Worker	if (seen.has(deviceId)) reject("", "duplicate-id");
+src/engine/event-turn.js	L	147	—	Открытие порта и транзакции Event исполняются в браузерном Worker	if (entry.order < order) reject("");
+src/engine/event-turn.js	L	148	—	Открытие порта и транзакции Event исполняются в браузерном Worker	seen.add(deviceId);
+src/engine/event-turn.js	L	149	—	Открытие порта и транзакции Event исполняются в браузерном Worker	order = entry.order;
+src/engine/event-turn.js	L	150	—	Открытие порта и транзакции Event исполняются в браузерном Worker	states.push(validateState(change.state, deviceId));
+src/engine/event-turn.js	L	151	—	Открытие порта и транзакции Event исполняются в браузерном Worker	array(change.writes, "");
+src/engine/event-turn.js	L	152	—	Открытие порта и транзакции Event исполняются в браузерном Worker	for (const row of change.writes) write(draft, entry, row, turn.tick);
+src/engine/event-turn.js	L	153	—	Открытие порта и транзакции Event исполняются в браузерном Worker	array(change.messages, "");
+src/engine/event-turn.js	L	154	—	Открытие порта и транзакции Event исполняются в браузерном Worker	if (change.messages.length) {
+src/engine/event-turn.js	L	155	—	Открытие порта и транзакции Event исполняются в браузерном Worker	const allowed = new Set(entry.peers.map((peer) => peer.deviceId));
+src/engine/event-turn.js	L	156	—	Открытие порта и транзакции Event исполняются в браузерном Worker	const incoming = delivery.get(deviceId) ?? empty;
+src/engine/event-turn.js	L	157	—	Открытие порта и транзакции Event исполняются в браузерном Worker	for (const message of incoming) allowed.add(message.from.deviceId);
+src/engine/event-turn.js	L	158	—	Открытие порта и транзакции Event исполняются в браузерном Worker	if (!incoming.length && last.has(deviceId)) allowed.add(last.get(deviceId).from.deviceId);
+src/engine/event-turn.js	L	159	—	Открытие порта и транзакции Event исполняются в браузерном Worker	for (const [sequence, message] of change.messages.entries()) {
+src/engine/event-turn.js	L	160	—	Открытие порта и транзакции Event исполняются в браузерном Worker	queue.push(validateMessage(message, deviceId, allowed, turn.tick, sequence));
+src/engine/event-turn.js	L	161	—	Открытие порта и транзакции Event исполняются в браузерном Worker	}
+src/engine/event-turn.js	L	162	—	Открытие порта и транзакции Event исполняются в браузерном Worker	}
+src/engine/event-turn.js	L	163	—	Открытие порта и транзакции Event исполняются в браузерном Worker	}
+src/engine/event-turn.js	L	164	—	Открытие порта и транзакции Event исполняются в браузерном Worker	} catch (error) {
+src/engine/event-turn.js	L	165	—	Открытие порта и транзакции Event исполняются в браузерном Worker	if (!(error instanceof InvalidCircuit)) throw error;
+src/engine/event-turn.js	L	166	—	Открытие порта и транзакции Event исполняются в браузерном Worker	return fault(error.message, { ...(isId(deviceId) && { deviceId }), tick: turn.tick + 1 });
+src/engine/event-turn.js	L	167	—	Открытие порта и транзакции Event исполняются в браузерном Worker	}
+src/engine/event-turn.js	L	168	—	Открытие порта и транзакции Event исполняются в браузерном Worker	
+src/engine/event-turn.js	L	169	—	Открытие порта и транзакции Event исполняются в браузерном Worker	const outputs = new Map();
+src/engine/event-turn.js	L	170	—	Открытие порта и транзакции Event исполняются в браузерном Worker	for (const [id, networks] of draft) {
+src/engine/event-turn.js	L	171	—	Открытие порта и транзакции Event исполняются в браузерном Worker	const tables = new Map();
+src/engine/event-turn.js	L	172	—	Открытие порта и транзакции Event исполняются в браузерном Worker	outputs.set(id, tables);
+src/engine/event-turn.js	L	173	—	Открытие порта и транзакции Event исполняются в браузерном Worker	for (const [networkId, { held, pulses }] of networks) {
+src/engine/event-turn.js	L	174	—	Открытие порта и транзакции Event исполняются в браузерном Worker	const table = new Map(held);
+src/engine/event-turn.js	L	175	—	Открытие порта и транзакции Event исполняются в браузерном Worker	for (const bucket of pulses.values()) {
+src/engine/event-turn.js	L	176	—	Открытие порта и транзакции Event исполняются в браузерном Worker	for (const [key, { signal, constant }] of bucket) run.add(table, key, signal, constant);
+src/engine/event-turn.js	L	177	—	Открытие порта и транзакции Event исполняются в браузерном Worker	}
+src/engine/event-turn.js	L	178	—	Открытие порта и транзакции Event исполняются в браузерном Worker	tables.set(networkId, table);
+src/engine/event-turn.js	L	179	—	Открытие порта и транзакции Event исполняются в браузерном Worker	}
+src/engine/event-turn.js	L	180	—	Открытие порта и транзакции Event исполняются в браузерном Worker	}
+src/engine/event-turn.js	L	181	—	Открытие порта и транзакции Event исполняются в браузерном Worker	
+src/engine/event-turn.js	L	182	—	Открытие порта и транзакции Event исполняются в браузерном Worker	return { ok: true, value: { delivery, draft, states, outputs, queue: Object.freeze(queue) } };
+src/engine/event-turn.js	L	183	—	Открытие порта и транзакции Event исполняются в браузерном Worker	}
+src/engine/event-turn.js	L	184	—	Открытие порта и транзакции Event исполняются в браузерном Worker	
+src/engine/event-turn.js	L	185	—	Открытие порта и транзакции Event исполняются в браузерном Worker	async function evaluate(turn, version, signal, beforeDecision) {
+src/engine/event-turn.js	L	186	—	Открытие порта и транзакции Event исполняются в браузерном Worker	const networks = [...dirtyInputs].map((networkId) => ({
+src/engine/event-turn.js	L	187	—	Открытие порта и транзакции Event исполняются в браузерном Worker	networkId,
+src/engine/event-turn.js	L	188	—	Открытие порта и транзакции Event исполняются в браузерном Worker	signals: queries.getSignals(networkId).value.map(({ signal, constant: value }) => ({ signal, value })),
+src/engine/event-turn.js	L	189	—	Открытие порта и транзакции Event исполняются в браузерном Worker	}));
+src/engine/event-turn.js	L	190	—	Открытие порта и транзакции Event исполняются в браузерном Worker	const result = await call(executor, "evaluate", turn, { base: version, networks, inbox: run.queue });
+src/engine/event-turn.js	L	191	—	Открытие порта и транзакции Event исполняются в браузерном Worker	if (!result.ok && lostCodes.has(result.error.code)) return { ...result, lost: true };
+src/engine/event-turn.js	L	192	—	Открытие порта и транзакции Event исполняются в браузерном Worker	
+src/engine/event-turn.js	L	193	—	Открытие порта и транзакции Event исполняются в браузерном Worker	let staged = result;
+src/engine/event-turn.js	L	194	—	Открытие порта и транзакции Event исполняются в браузерном Worker	if (result.ok) {
+src/engine/event-turn.js	L	195	—	Открытие порта и транзакции Event исполняются в браузерном Worker	try {
+src/engine/event-turn.js	L	196	—	Открытие порта и транзакции Event исполняются в браузерном Worker	staged = stage(result.value, turn);
+src/engine/event-turn.js	L	197	—	Открытие порта и транзакции Event исполняются в браузерном Worker	} catch (error) {
+src/engine/event-turn.js	L	198	—	Открытие порта и транзакции Event исполняются в браузерном Worker	if (!(error instanceof InvalidCircuit)) throw error;
+src/engine/event-turn.js	L	199	—	Открытие порта и транзакции Event исполняются в браузерном Worker	staged = fault(error.message);
+src/engine/event-turn.js	L	200	—	Открытие порта и транзакции Event исполняются в браузерном Worker	}
+src/engine/event-turn.js	L	201	—	Открытие порта и транзакции Event исполняются в браузерном Worker	}
+src/engine/event-turn.js	L	202	—	Открытие порта и транзакции Event исполняются в браузерном Worker	
+src/engine/event-turn.js	L	203	—	Открытие порта и транзакции Event исполняются в браузерном Worker	if (beforeDecision && !(await beforeDecision())) return { ...fault("worker-lost"), lost: true };
+src/engine/event-turn.js	L	204	—	Открытие порта и транзакции Event исполняются в браузерном Worker	if (!staged.ok || signal?.aborted) {
+src/engine/event-turn.js	L	205	—	Открытие порта и транзакции Event исполняются в браузерном Worker	const discarded = await call(executor, "discard", turn);
+src/engine/event-turn.js	L	206	—	Открытие порта и транзакции Event исполняются в браузерном Worker	if (discarded.ok && discarded.value === null) {
+src/engine/event-turn.js	L	207	—	Открытие порта и транзакции Event исполняются в браузерном Worker	return staged.ok ? { ok: true, value: null } : staged;
+src/engine/event-turn.js	L	208	—	Открытие порта и транзакции Event исполняются в браузерном Worker	}
+src/engine/event-turn.js	L	209	—	Открытие порта и транзакции Event исполняются в браузерном Worker	if (!discarded.ok && lostCodes.has(discarded.error.code)) return { ...discarded, lost: true };
+src/engine/event-turn.js	L	210	—	Открытие порта и транзакции Event исполняются в браузерном Worker	return { ...fault("outcome-unknown"), lost: true };
+src/engine/event-turn.js	L	211	—	Открытие порта и транзакции Event исполняются в браузерном Worker	}
+src/engine/event-turn.js	L	212	—	Открытие порта и транзакции Event исполняются в браузерном Worker	const committed = await call(executor, "commit", turn, version + 1);
+src/engine/event-turn.js	L	213	—	Открытие порта и транзакции Event исполняются в браузерном Worker	if (!committed.ok && lostCodes.has(committed.error.code)) return { ...committed, lost: true };
+src/engine/event-turn.js	L	214	—	Открытие порта и транзакции Event исполняются в браузерном Worker	if (!committed.ok || committed.value !== null) return { ...fault("outcome-unknown"), lost: true };
+src/engine/event-turn.js	L	215	—	Открытие порта и транзакции Event исполняются в браузерном Worker	return staged;
+src/engine/event-turn.js	L	216	—	Открытие порта и транзакции Event исполняются в браузерном Worker	}
+src/engine/event-turn.js	L	217	—	Открытие порта и транзакции Event исполняются в браузерном Worker	
+src/engine/event-turn.js	L	218	—	Открытие порта и транзакции Event исполняются в браузерном Worker	function accept({ draft, delivery }, changes) {
+src/engine/event-turn.js	L	219	—	Открытие порта и транзакции Event исполняются в браузерном Worker	for (const [deviceId, networks] of draft) {
+src/engine/event-turn.js	L	220	—	Открытие порта и транзакции Event исполняются в браузерном Worker	const accepted = ports.get(deviceId) ?? new Map();
+src/engine/event-turn.js	L	221	—	Открытие порта и транзакции Event исполняются в браузерном Worker	for (const [networkId, { current, held, pulses }] of networks) {
+src/engine/event-turn.js	L	222	—	Открытие порта и транзакции Event исполняются в браузерном Worker	if (current) {
+src/engine/event-turn.js	L	223	—	Открытие порта и транзакции Event исполняются в браузерном Worker	for (const expiry of current.pulses.keys()) {
+src/engine/event-turn.js	L	224	—	Открытие порта и транзакции Event исполняются в браузерном Worker	const pending = expirations.get(expiry);
+src/engine/event-turn.js	L	225	—	Открытие порта и транзакции Event исполняются в браузерном Worker	pending.delete(current);
+src/engine/event-turn.js	L	226	—	Открытие порта и транзакции Event исполняются в браузерном Worker	if (!pending.size) expirations.delete(expiry);
+src/engine/event-turn.js	L	227	—	Открытие порта и транзакции Event исполняются в браузерном Worker	}
+src/engine/event-turn.js	L	228	—	Открытие порта и транзакции Event исполняются в браузерном Worker	}
+src/engine/event-turn.js	L	229	—	Открытие порта и транзакции Event исполняются в браузерном Worker	const next = { deviceId, networkId, held, pulses };
+src/engine/event-turn.js	L	230	—	Открытие порта и транзакции Event исполняются в браузерном Worker	if (held.size || pulses.size) accepted.set(networkId, next);
+src/engine/event-turn.js	L	231	—	Открытие порта и транзакции Event исполняются в браузерном Worker	else accepted.delete(networkId);
+src/engine/event-turn.js	L	232	—	Открытие порта и транзакции Event исполняются в браузерном Worker	for (const expiry of pulses.keys()) {
+src/engine/event-turn.js	L	233	—	Открытие порта и транзакции Event исполняются в браузерном Worker	if (!expirations.has(expiry)) expirations.set(expiry, new Set());
+src/engine/event-turn.js	L	234	—	Открытие порта и транзакции Event исполняются в браузерном Worker	expirations.get(expiry).add(next);
+src/engine/event-turn.js	L	235	—	Открытие порта и транзакции Event исполняются в браузерном Worker	}
+src/engine/event-turn.js	L	236	—	Открытие порта и транзакции Event исполняются в браузерном Worker	}
+src/engine/event-turn.js	L	237	—	Открытие порта и транзакции Event исполняются в браузерном Worker	if (accepted.size) ports.set(deviceId, accepted);
+src/engine/event-turn.js	L	238	—	Открытие порта и транзакции Event исполняются в браузерном Worker	else ports.delete(deviceId);
+src/engine/event-turn.js	L	239	—	Открытие порта и транзакции Event исполняются в браузерном Worker	}
+src/engine/event-turn.js	L	240	—	Открытие порта и транзакции Event исполняются в браузерном Worker	for (const [deviceId, messages] of delivery) last.set(deviceId, messages.at(-1));
+src/engine/event-turn.js	L	241	—	Открытие порта и транзакции Event исполняются в браузерном Worker	dirtyInputs = new Set(changes.filter(({ networkId, previous, total }) =>
+src/engine/event-turn.js	L	242	—	Открытие порта и транзакции Event исполняются в браузерном Worker	previous !== total && inputIds.has(networkId)).map(({ networkId }) => networkId));
+src/engine/event-turn.js	L	243	—	Открытие порта и транзакции Event исполняются в браузерном Worker	}
+src/engine/event-turn.js	L	244	—	Открытие порта и транзакции Event исполняются в браузерном Worker	
+src/engine/event-turn.js	L	245	—	Открытие порта и транзакции Event исполняются в браузерном Worker	return { ok: true, value: { evaluate, accept } };
+src/engine/event-turn.js	L	246	—	Открытие порта и транзакции Event исполняются в браузерном Worker	}
+src/engine/networks.js	L	127	—	Вклады и поля Event появляются при исполнении с портом в Worker	for (const [deviceId, networks] of eventWrites) {
+src/engine/networks.js	L	128	—	Вклады и поля Event появляются при исполнении с портом в Worker	const accepted = eventOutputs.get(deviceId) ?? new Map();
+src/engine/networks.js	L	129	—	Вклады и поля Event появляются при исполнении с портом в Worker	for (const [networkId, table] of networks) {
+src/engine/networks.js	L	130	—	Вклады и поля Event появляются при исполнении с портом в Worker	collect(accepted.get(networkId), table, [networkId]);
+src/engine/networks.js	L	131	—	Вклады и поля Event появляются при исполнении с портом в Worker	if (table.size) accepted.set(networkId, table);
+src/engine/networks.js	L	132	—	Вклады и поля Event появляются при исполнении с портом в Worker	else accepted.delete(networkId);
+src/engine/networks.js	L	133	—	Вклады и поля Event появляются при исполнении с портом в Worker	}
+src/engine/networks.js	L	134	—	Вклады и поля Event появляются при исполнении с портом в Worker	if (accepted.size) eventOutputs.set(deviceId, accepted);
+src/engine/networks.js	L	135	—	Вклады и поля Event появляются при исполнении с портом в Worker	else eventOutputs.delete(deviceId);
+src/engine/networks.js	L	136	—	Вклады и поля Event появляются при исполнении с портом в Worker	}
+src/engine/networks.js	L	137	—	Вклады и поля Event появляются при исполнении с портом в Worker	}
+src/engine/networks.js	L	166	—	Вклады и поля Event появляются при исполнении с портом в Worker	for (const state of events.states) run.eventStates.set(state.deviceId, state);
+src/engine/networks.js	L	167	—	Вклады и поля Event появляются при исполнении с портом в Worker	run.queue = events.queue;
+src/engine/networks.js	L	168	—	Вклады и поля Event появляются при исполнении с портом в Worker	}
+src/engine/networks.js	L	209	—	Вклады и поля Event появляются при исполнении с портом в Worker	table = new Map();
+src/engine/networks.js	L	210	—	Вклады и поля Event появляются при исполнении с портом в Worker	for (const network of eventOutputs.get(deviceId)?.values() ?? []) {
+src/engine/networks.js	L	211	—	Вклады и поля Event появляются при исполнении с портом в Worker	for (const [key, { signal, constant }] of network) add(table, key, signal, constant);
+src/engine/networks.js	L	212	—	Вклады и поля Event появляются при исполнении с портом в Worker	}
+src/engine/networks.js	L	213	—	Вклады и поля Event появляются при исполнении с портом в Worker	}
+src/engine/networks.js	BR	49	24.0	Отдельный защитный выход при ошибке схемы или канала не отмечен c8	if (!data) return { ok: false, error: { code: "invalid-input", path: "/circuit", retryable: false } };
+src/engine/networks.js	BR	156	33.0	Отдельный защитный выход при ошибке схемы или канала не отмечен c8	if (!key.ok) return key;
+src/engine/networks.js	BR	126	61.0	Вклады и поля Event появляются при исполнении с портом в Worker	if (eventWrites) {
+src/engine/networks.js	BR	164	80.0	Вклады и поля Event появляются при исполнении с портом в Worker	const changes = publish(writes, events?.outputs);
+src/engine/networks.js	BR	165	81.0	Вклады и поля Event появляются при исполнении с портом в Worker	if (events) {
+src/engine/networks.js	BR	178	85.0	Отдельный защитный выход при ошибке схемы или канала не отмечен c8	if (!key.ok) return key;
+src/engine/networks.js	BR	192	93.0	Отдельный защитный выход при ошибке схемы или канала не отмечен c8	if (!key.ok) return key;
+src/engine/networks.js	BR	197	99.0	Вклады и поля Event появляются при исполнении с портом в Worker	const table = outputs.get(deviceId) ?? eventOutputs.get(deviceId)?.get(networkId);
+src/engine/networks.js	BR	208	106.0	Вклады и поля Event появляются при исполнении с портом в Worker	if (device.value.type === "event") {
+src/engine/networks.js	BR	215	108.0	Вклады и поля Event появляются при исполнении с портом в Worker	deviceId, tick, fields: run.eventStates.get(deviceId)?.fields ?? emptyFields, outputs: counts(table),
+src/engine/random.js	FN	18	drawRandom	drawRandom используется в Selector. Нулевой счётчик функции в итоговом c8, точная причина не установлена	export function drawRandom(candidates, tuple) {
+src/engine/random.js	L	19	—	drawRandom используется в Selector. Нулевой счётчик функции в итоговом c8, точная причина не установлена	const u = randomUnit(tuple);
+src/engine/random.js	L	20	—	drawRandom используется в Selector. Нулевой счётчик функции в итоговом c8, точная причина не установлена	return choose(candidates, u);
+src/engine/random.js	L	21	—	drawRandom используется в Selector. Нулевой счётчик функции в итоговом c8, точная причина не установлена	}
+src/engine/selector.js	L	92	—	Сравнение совпадающих ключей. Каналы перед сортировкой уже объединены по ключу	return 0;
+src/engine/selector.js	BR	51	21.0	Ветка проверки направления, выбора качества или сравнения сигналов не отмечена c8	if (sort !== "ASC" && sort !== "DESC") reject(path + "/sort");
+src/engine/selector.js	BR	90	46.0	Ветка проверки направления, выбора качества или сравнения сигналов не отмечена c8	if (a.signal[field] > b.signal[field]) return 1;
+src/engine/selector.js	BR	92	47.0	Сравнение совпадающих ключей. Каналы перед сортировкой уже объединены по ключу	return 0;
+src/engine/selector.js	BR	136	79.0	Ветка проверки направления, выбора качества или сравнения сигналов не отмечена c8	if (!isI32(constant)) return null;
+src/engine/selector.js	BR	162	94.0	Ветка проверки направления, выбора качества или сравнения сигналов не отмечена c8	if (!quality) reject(path);
+src/engine/simulation.js	FN	7	stepSimulation	Вход stepSimulation из SimulationWorker не измерен Node	export function stepSimulation(simulation, count, signal, authorizeDecision) {
+src/engine/simulation.js	FN	93	beforeDecision	Расширенный путь команды с портом или подтверждением решения выполняется в Worker	let beforeDecision = authorizeDecision && (async () => {
+src/engine/simulation.js	L	8	—	Вход stepSimulation из SimulationWorker не измерен Node	return commands.get(simulation)(count, signal, authorizeDecision);
+src/engine/simulation.js	L	9	—	Вход stepSimulation из SimulationWorker не измерен Node	}
+src/engine/simulation.js	L	28	—	Расширенный путь команды с портом или подтверждением решения выполняется в Worker	const opened = await openEventTurns(run, queries, executor, runId, seed);
+src/engine/simulation.js	L	29	—	Расширенный путь команды с портом или подтверждением решения выполняется в Worker	if (!opened.ok) return opened;
+src/engine/simulation.js	L	30	—	Расширенный путь команды с портом или подтверждением решения выполняется в Worker	events = opened.value;
+src/engine/simulation.js	L	31	—	Расширенный путь команды с портом или подтверждением решения выполняется в Worker	}
+src/engine/simulation.js	L	58	—	Расширенный путь команды с портом или подтверждением решения выполняется в Worker	const turn = Object.freeze({ runId, commandId, stepId: crypto.randomUUID(), tick: run.tick });
+src/engine/simulation.js	L	59	—	Расширенный путь команды с портом или подтверждением решения выполняется в Worker	const result = await events.evaluate(turn, version, signal, beforeDecision);
+src/engine/simulation.js	L	60	—	Расширенный путь команды с портом или подтверждением решения выполняется в Worker	if (!result.ok || result.value === null) return result;
+src/engine/simulation.js	L	61	—	Расширенный путь команды с портом или подтверждением решения выполняется в Worker	eventDraft = result.value;
+src/engine/simulation.js	L	63	—	Расширенный путь команды с портом или подтверждением решения выполняется в Worker	if (!(await beforeDecision())) return { ok: false, lost: true, error: { code: "worker-lost", retryable: false } };
+src/engine/simulation.js	L	64	—	Расширенный путь команды с портом или подтверждением решения выполняется в Worker	if (signal?.aborted) return { ok: true, value: null };
+src/engine/simulation.js	L	65	—	Расширенный путь команды с портом или подтверждением решения выполняется в Worker	}
+src/engine/simulation.js	L	94	—	Расширенный путь команды с портом или подтверждением решения выполняется в Worker	const allowed = await authorizeDecision();
+src/engine/simulation.js	L	95	—	Расширенный путь команды с портом или подтверждением решения выполняется в Worker	if (allowed) beforeDecision = undefined;
+src/engine/simulation.js	L	96	—	Расширенный путь команды с портом или подтверждением решения выполняется в Worker	return allowed;
+src/engine/simulation.js	L	107	—	Расширенный путь команды с портом или подтверждением решения выполняется в Worker	run.lost = true;
+src/engine/simulation.js	L	108	—	Расширенный путь команды с портом или подтверждением решения выполняется в Worker	return { ok: false, error: Object.freeze({ ...result.error, retryable: false }) };
+src/engine/simulation.js	L	109	—	Расширенный путь команды с портом или подтверждением решения выполняется в Worker	}
+src/engine/simulation.js	BR	27	6.0	Расширенный путь команды с портом или подтверждением решения выполняется в Worker	if (executor) {
+src/engine/simulation.js	BR	57	15.0	Расширенный путь команды с портом или подтверждением решения выполняется в Worker	if (events) {
+src/engine/simulation.js	BR	62	17.0	Расширенный путь команды с портом или подтверждением решения выполняется в Worker	} else if (beforeDecision) {
+src/engine/simulation.js	BR	67	18.0	Расширенный путь команды с портом или подтверждением решения выполняется в Worker	events?.accept(eventDraft, changes);
+src/engine/simulation.js	BR	88	30.0	Расширенный путь команды с портом или подтверждением решения выполняется в Worker	if (run.lost) return { ok: false, error: { code: "not-ready", retryable: false } };
+src/engine/simulation.js	BR	93	36.0	Расширенный путь команды с портом или подтверждением решения выполняется в Worker	let beforeDecision = authorizeDecision && (async () => {
+src/engine/simulation.js	BR	102	38.0	Расширенный путь команды с портом или подтверждением решения выполняется в Worker	const commandId = events ? crypto.randomUUID() : undefined;
+src/engine/simulation.js	BR	104	41.0	Расширенный путь команды с портом или подтверждением решения выполняется в Worker	while (completed < count && !signal?.aborted) {
+src/engine/simulation.js	BR	106	44.0	Расширенный путь команды с портом или подтверждением решения выполняется в Worker	if (result?.lost) {
+src/engine/simulation.js	BR	114	48.0	Расширенный путь команды с портом или подтверждением решения выполняется в Worker	if (result?.value === null) break;
+src/engine/simulation.js	BR	114	49.0	Расширенный путь команды с портом или подтверждением решения выполняется в Worker	if (result?.value === null) break;
+src/engine/simulation.js	BR	117	52.0	Расширенный путь команды с портом или подтверждением решения выполняется в Worker	return ok({ runId, completed, tick: run.tick, version, stop: signal?.aborted ? "cancelled" : "done" });
+src/engine/simulation.js	BR	117	53.0	Расширенный путь команды с портом или подтверждением решения выполняется в Worker	return ok({ runId, completed, tick: run.tick, version, stop: signal?.aborted ? "cancelled" : "done" });
+src/engine/simulation.js	BR	124	57.0	Проверка неверной базы либо внутренней ошибки получения вкладов, без отдельного счётчика срабатывания	if (!Number.isSafeInteger(base) || base < 0) return invalid("/base");
+src/engine/simulation.js	BR	131	63.0	Проверка неверной базы либо внутренней ошибки получения вкладов, без отдельного счётчика срабатывания	if (!parts.ok) return parts;
+src/engine/validation.js	BR	29	11.0	Отдельный отказ проверки структуры, дескриптора или канала, см. условие в source	if (typeof name !== "string" || !Object.hasOwn(comparisons, name)) reject(path);
+src/engine/validation.js	BR	49	23.0	Отдельный отказ проверки структуры, дескриптора или канала, см. условие в source	if (proto !== Object.prototype && proto !== null) reject(path);
+src/engine/validation.js	BR	49	24.0	Отдельный отказ проверки структуры, дескриптора или канала, см. условие в source	if (proto !== Object.prototype && proto !== null) reject(path);
+src/engine/validation.js	BR	51	27.0	Отдельный отказ проверки структуры, дескриптора или канала, см. условие в source	if (typeof key !== "string") reject(path);
+src/engine/validation.js	BR	53	28.0	Отдельный отказ проверки структуры, дескриптора или канала, см. условие в source	if (!descriptor.enumerable || !("value" in descriptor)) reject(pointer(path, key));
+src/engine/validation.js	BR	72	40.0	Отдельный отказ проверки структуры, дескриптора или канала, см. условие в source	if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype) reject(path);
+src/engine/validation.js	BR	73	41.0	Отдельный отказ проверки структуры, дескриптора или канала, см. условие в source	if (Reflect.ownKeys(value).length !== value.length + 1) reject(path);
+src/engine/validation.js	BR	76	43.0	Отдельный отказ проверки структуры, дескриптора или канала, см. условие в source	if (!descriptor?.enumerable || !("value" in descriptor)) reject(`${path}/${i}`);
+src/engine/validation.js	BR	85	46.0	Отдельный отказ проверки структуры, дескриптора или канала, см. условие в source	if (!SIGNAL_TYPES.includes(signal.type)) reject(path + "/type");
+src/engine/validation.js	BR	86	47.0	Отдельный отказ проверки структуры, дескриптора или канала, см. условие в source	if (!isId(signal.name)) reject(path + "/name");
+src/engine/validation.js	BR	92	49.0	Отдельный отказ проверки структуры, дескриптора или канала, см. условие в source	if (!isId(channel.quality)) reject(path + "/quality");
+src/application/event-worker.js	FN	1	(empty-report)	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	import { Engine } from "../engine/index.js";
+src/application/event-worker.js	L	1	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	import { Engine } from "../engine/index.js";
+src/application/event-worker.js	L	2	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	
+src/application/event-worker.js	L	3	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	const unavailable = "event-isolation-unavailable";
+src/application/event-worker.js	L	4	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	const forbidden = "forbidden-operation";
+src/application/event-worker.js	L	5	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	const fault = (code) => ({ ok: false, error: { code, retryable: false } });
+src/application/event-worker.js	L	6	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	const uuid = (value) => typeof value === "string" && /^[a-f\d]{8}(-[a-f\d]{4}){3}-[a-f\d]{12}$/i.test(value);
+src/application/event-worker.js	L	7	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	const natural = (value) => Number.isSafeInteger(value) && value >= 0;
+src/application/event-worker.js	L	8	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	const labels = ["projectId", "sessionId", "projectRevision", "analysisId", "schemeId"];
+src/application/event-worker.js	L	9	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	const limits = ["constructorBudget", "stepBudget", "timeoutMs"];
+src/application/event-worker.js	L	10	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	const header = ["projectId", "sessionId", "epoch", "requestId", "operationId",
+src/application/event-worker.js	L	11	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	"op", "seq", "generation", "lane", "protocol", "payload"];
+src/application/event-worker.js	L	12	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	
+src/application/event-worker.js	L	13	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	function fields(data, keys) {
+src/application/event-worker.js	L	14	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	return data !== null && typeof data === "object" && Object.getPrototypeOf(data) === Object.prototype &&
+src/application/event-worker.js	L	15	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	Reflect.ownKeys(data).length === keys.length && keys.every((key) => Object.hasOwn(data, key));
+src/application/event-worker.js	L	16	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	}
+src/application/event-worker.js	L	17	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	
+src/application/event-worker.js	L	18	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	// Только первое сообщение родителя на собственном канале DedicatedWorker.
+src/application/event-worker.js	L	19	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	// Посредник уже проверил инициатора, окно, origin и единственный порт.
+src/application/event-worker.js	L	20	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	// Ничего из prepare не может изменить эту привязку или профиль.
+src/application/event-worker.js	L	21	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	function authorize(data) {
+src/application/event-worker.js	L	22	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	if (!fields(data, ["kind", "epoch", ...labels, "isolation", "trusted", "source", "executionProfile"])) {
+src/application/event-worker.js	L	23	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	return false;
+src/application/event-worker.js	L	24	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	}
+src/application/event-worker.js	L	25	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	const { isolation, trusted, executionProfile } = data;
+src/application/event-worker.js	L	26	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	if (!fields(isolation, ["appOrigin", "mediatorOrigin", "attempt"]) ||
+src/application/event-worker.js	L	27	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	!fields(executionProfile, limits) || !fields(trusted, [...labels, "program"])) return false;
+src/application/event-worker.js	L	28	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	const { appOrigin, mediatorOrigin, attempt } = isolation;
+src/application/event-worker.js	L	29	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	return self.isSecureContext && !self.crossOriginIsolated &&
+src/application/event-worker.js	L	30	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	self.location.href === import.meta.url && self.origin === self.location.origin &&
+src/application/event-worker.js	L	31	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	mediatorOrigin === self.origin && data.source === mediatorOrigin &&
+src/application/event-worker.js	L	32	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	typeof appOrigin === "string" && appOrigin !== mediatorOrigin && URL.canParse(appOrigin) &&
+src/application/event-worker.js	L	33	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	new URL(appOrigin).origin === appOrigin && /^https?:\/\//.test(appOrigin) &&
+src/application/event-worker.js	L	34	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	uuid(attempt) && uuid(data.epoch) && uuid(data.projectId) && uuid(data.sessionId) &&
+src/application/event-worker.js	L	35	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	uuid(data.analysisId) && uuid(data.schemeId) && natural(data.projectRevision) &&
+src/application/event-worker.js	L	36	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	labels.every((name) => data[name] === trusted[name]) &&
+src/application/event-worker.js	L	37	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	limits.every((key) => natural(executionProfile[key]) && executionProfile[key] > 0);
+src/application/event-worker.js	L	38	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	}
+src/application/event-worker.js	L	39	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	
+src/application/event-worker.js	L	40	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	async function loadGuest(bytes) {
+src/application/event-worker.js	L	41	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	const blob = new Blob([bytes], { type: "text/javascript" });
+src/application/event-worker.js	L	42	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	const url = URL.createObjectURL(blob);
+src/application/event-worker.js	L	43	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	try {
+src/application/event-worker.js	L	44	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	return await import(url);
+src/application/event-worker.js	L	45	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	} finally {
+src/application/event-worker.js	L	46	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	URL.revokeObjectURL(url);
+src/application/event-worker.js	L	47	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	}
+src/application/event-worker.js	L	48	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	}
+src/application/event-worker.js	L	49	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	
+src/application/event-worker.js	L	50	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	// Позиции нативного кадра считаются от начала объединённого модуля.
+src/application/event-worker.js	L	51	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	// За границу гостя уходит только Source из подтверждённой карты.
+src/application/event-worker.js	L	52	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	function diagnosticMap(modules) {
+src/application/event-worker.js	L	53	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	return (error, sectionId) => {
+src/application/event-worker.js	L	54	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	const frame = error instanceof Error && typeof error.stack === "string" &&
+src/application/event-worker.js	L	55	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	error.stack.match(/blob:[^\s)]+:(\d+):(\d+)/);
+src/application/event-worker.js	L	56	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	if (frame) {
+src/application/event-worker.js	L	57	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	let line = Number(frame[1]) - 1;
+src/application/event-worker.js	L	58	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	for (const module of modules) {
+src/application/event-worker.js	L	59	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	const lines = module.code.split(/\r\n|[\r\n\u2028\u2029]/);
+src/application/event-worker.js	L	60	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	if (line >= lines.length) {
+src/application/event-worker.js	L	61	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	line -= lines.length;
+src/application/event-worker.js	L	62	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	continue;
+src/application/event-worker.js	L	63	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	}
+src/application/event-worker.js	L	64	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	let offset = Number(frame[2]) - 1;
+src/application/event-worker.js	L	65	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	const breaks = module.code.matchAll(/\r\n|[\r\n\u2028\u2029]/g);
+src/application/event-worker.js	L	66	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	for (let i = 0; i < line; i++) offset += lines[i].length + breaks.next().value[0].length;
+src/application/event-worker.js	L	67	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	const row = module.map.find(({ generated }) => generated.from <= offset && offset < generated.to);
+src/application/event-worker.js	L	68	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	if (row) return row.original;
+src/application/event-worker.js	L	69	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	break;
+src/application/event-worker.js	L	70	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	}
+src/application/event-worker.js	L	71	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	}
+src/application/event-worker.js	L	72	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	const rows = modules.find((module) => module.sectionId === sectionId)?.map;
+src/application/event-worker.js	L	73	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	if (rows?.length === 1) return rows[0].original;
+src/application/event-worker.js	L	74	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	};
+src/application/event-worker.js	L	75	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	}
+src/application/event-worker.js	L	76	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	
+src/application/event-worker.js	L	77	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	function validTurn(turn) {
+src/application/event-worker.js	L	78	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	return fields(turn, ["runId", "commandId", "stepId", "tick"]) &&
+src/application/event-worker.js	L	79	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	uuid(turn.runId) && uuid(turn.commandId) && uuid(turn.stepId) && natural(turn.tick);
+src/application/event-worker.js	L	80	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	}
+src/application/event-worker.js	L	81	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	
+src/application/event-worker.js	L	82	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	function connect(binding) {
+src/application/event-worker.js	L	83	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	const { projectId, sessionId, epoch } = binding;
+src/application/event-worker.js	L	84	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	const authorized = authorize(binding);
+src/application/event-worker.js	L	85	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	let runtime;
+src/application/event-worker.js	L	86	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	let runId;
+src/application/event-worker.js	L	87	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	let closed = false;
+src/application/event-worker.js	L	88	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	let busy = false;
+src/application/event-worker.js	L	89	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	let sequence = 0;
+src/application/event-worker.js	L	90	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	
+src/application/event-worker.js	L	91	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	function end(result) {
+src/application/event-worker.js	L	92	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	closed = true;
+src/application/event-worker.js	L	93	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	binding = undefined;
+src/application/event-worker.js	L	94	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	runtime = undefined;
+src/application/event-worker.js	L	95	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	return result;
+src/application/event-worker.js	L	96	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	}
+src/application/event-worker.js	L	97	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	
+src/application/event-worker.js	L	98	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	async function prepare(payload) {
+src/application/event-worker.js	L	99	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	if (runtime) return fault("invalid-input");
+src/application/event-worker.js	L	100	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	if (!authorized) return end(fault(unavailable));
+src/application/event-worker.js	L	101	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	if (!fields(payload, ["runId", "program", "seed"]) || !uuid(payload.runId) ||
+src/application/event-worker.js	L	102	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	typeof payload.seed !== "string" || !payload.seed) return end(fault("invalid-input"));
+src/application/event-worker.js	L	103	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	
+src/application/event-worker.js	L	104	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	const { program } = binding.trusted;
+src/application/event-worker.js	L	105	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	const opened = Engine.createEventRuntime(program, payload.program,
+src/application/event-worker.js	L	106	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	binding.executionProfile, diagnosticMap(program.modules));
+src/application/event-worker.js	L	107	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	if (!opened.ok) return end(opened);
+src/application/event-worker.js	L	108	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	const source = program.modules.map((fragment) => fragment.code).join("\n");
+src/application/event-worker.js	L	109	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	const bytes = new TextEncoder().encode(source);
+src/application/event-worker.js	L	110	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	// Обратное строгое декодирование сверяет фактический буфер загрузчика
+src/application/event-worker.js	L	111	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	// с исходным эталоном, в том числе BOM и границы фрагментов.
+src/application/event-worker.js	L	112	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	try {
+src/application/event-worker.js	L	113	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	if (new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes) !== source) {
+src/application/event-worker.js	L	114	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	return end(fault(forbidden));
+src/application/event-worker.js	L	115	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	}
+src/application/event-worker.js	L	116	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	} catch {
+src/application/event-worker.js	L	117	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	return end(fault(forbidden));
+src/application/event-worker.js	L	118	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	}
+src/application/event-worker.js	L	119	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	
+src/application/event-worker.js	L	120	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	let module;
+src/application/event-worker.js	L	121	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	try {
+src/application/event-worker.js	L	122	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	module = await loadGuest(bytes);
+src/application/event-worker.js	L	123	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	} catch {
+src/application/event-worker.js	L	124	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	return end(fault(unavailable));
+src/application/event-worker.js	L	125	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	}
+src/application/event-worker.js	L	126	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	if (Object.getOwnPropertyNames(module).length !== 1 || !Object.hasOwn(module, "events")) {
+src/application/event-worker.js	L	127	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	return end(fault(forbidden));
+src/application/event-worker.js	L	128	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	}
+src/application/event-worker.js	L	129	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	const result = opened.value.prepare(module.events, payload.runId, payload.seed);
+src/application/event-worker.js	L	130	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	if (!result.ok) return end(result);
+src/application/event-worker.js	L	131	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	runId = payload.runId;
+src/application/event-worker.js	L	132	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	runtime = opened.value;
+src/application/event-worker.js	L	133	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	binding = undefined;
+src/application/event-worker.js	L	134	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	return result;
+src/application/event-worker.js	L	135	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	}
+src/application/event-worker.js	L	136	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	
+src/application/event-worker.js	L	137	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	function handle(op, payload) {
+src/application/event-worker.js	L	138	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	if (closed) return fault("stale");
+src/application/event-worker.js	L	139	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	if (op === "prepare") return prepare(payload);
+src/application/event-worker.js	L	140	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	if (!runtime) return fault("stale");
+src/application/event-worker.js	L	141	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	if (op === "close" && fields(payload, ["runId"])) {
+src/application/event-worker.js	L	142	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	if (payload.runId !== runId) return fault("stale");
+src/application/event-worker.js	L	143	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	return end({ ok: true, value: null });
+src/application/event-worker.js	L	144	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	}
+src/application/event-worker.js	L	145	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	if (!validTurn(payload?.turn)) return fault("invalid-input");
+src/application/event-worker.js	L	146	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	if (payload.turn.runId !== runId) return fault("stale");
+src/application/event-worker.js	L	147	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	if (op === "evaluate" && fields(payload, ["turn", "inputs"]) &&
+src/application/event-worker.js	L	148	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	fields(payload.inputs, ["base", "networks", "inbox"]) && natural(payload.inputs.base)) {
+src/application/event-worker.js	L	149	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	return runtime.evaluate(payload.turn, payload.inputs);
+src/application/event-worker.js	L	150	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	}
+src/application/event-worker.js	L	151	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	if (op === "commit" && fields(payload, ["turn", "newVersion"]) && natural(payload.newVersion)) {
+src/application/event-worker.js	L	152	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	return runtime.commit(payload.turn, payload.newVersion);
+src/application/event-worker.js	L	153	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	}
+src/application/event-worker.js	L	154	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	if (op === "discard" && fields(payload, ["turn"])) return runtime.discard(payload.turn);
+src/application/event-worker.js	L	155	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	return fault("invalid-input");
+src/application/event-worker.js	L	156	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	}
+src/application/event-worker.js	L	157	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	
+src/application/event-worker.js	L	158	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	// Повтор запроса и выдачу сохранённого решения обрабатывает Workers у
+src/application/event-worker.js	L	159	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	// посредника. Сюда каждая операция поступает ровно один раз по порядку.
+src/application/event-worker.js	L	160	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	return async (packet) => {
+src/application/event-worker.js	L	161	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	if (!fields(packet, header) || !uuid(packet.requestId) || !uuid(packet.operationId) ||
+src/application/event-worker.js	L	162	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	packet.protocol !== 1 || packet.lane !== "event" || packet.generation !== 0 ||
+src/application/event-worker.js	L	163	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	packet.projectId !== projectId || packet.sessionId !== sessionId || packet.epoch !== epoch ||
+src/application/event-worker.js	L	164	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	packet.seq !== sequence + 1 || busy) return;
+src/application/event-worker.js	L	165	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	busy = true;
+src/application/event-worker.js	L	166	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	sequence = packet.seq;
+src/application/event-worker.js	L	167	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	let result;
+src/application/event-worker.js	L	168	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	try {
+src/application/event-worker.js	L	169	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	result = await handle(packet.op, packet.payload);
+src/application/event-worker.js	L	170	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	} catch {
+src/application/event-worker.js	L	171	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	result = end(fault(unavailable));
+src/application/event-worker.js	L	172	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	} finally {
+src/application/event-worker.js	L	173	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	busy = false;
+src/application/event-worker.js	L	174	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	}
+src/application/event-worker.js	L	175	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	self.postMessage({ requestId: packet.requestId, result });
+src/application/event-worker.js	L	176	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	};
+src/application/event-worker.js	L	177	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	}
+src/application/event-worker.js	L	178	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	
+src/application/event-worker.js	L	179	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	if (typeof DedicatedWorkerGlobalScope !== "undefined" && self instanceof DedicatedWorkerGlobalScope &&
+src/application/event-worker.js	L	180	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	self.location.href === import.meta.url) {
+src/application/event-worker.js	L	181	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	let receive;
+src/application/event-worker.js	L	182	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	self.addEventListener("message", (event) => {
+src/application/event-worker.js	L	183	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	if (!event.isTrusted || event.ports.length) return;
+src/application/event-worker.js	L	184	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	if (!receive && event.data?.kind === "connect") receive = connect(event.data);
+src/application/event-worker.js	L	185	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	else receive?.(event.data);
+src/application/event-worker.js	L	186	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	});
+src/application/event-worker.js	L	187	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	self.postMessage({ kind: "ready", url: self.location.href, isolated: self.crossOriginIsolated });
+src/application/event-worker.js	L	188	—	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	}
+src/application/event-worker.js	BR	1	0.0	DedicatedWorker второго origin. Node не запускает модуль. FN и BR на строке 1 синтетические	import { Engine } from "../engine/index.js";

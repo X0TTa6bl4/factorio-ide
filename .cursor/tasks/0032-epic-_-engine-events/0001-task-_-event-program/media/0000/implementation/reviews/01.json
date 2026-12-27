@@ -1,0 +1,13 @@
+{
+  "id": "0032/0001",
+  "stage": "implementation",
+  "revision": "8ae298068ce0397bffb70b67f951b3e866c2523b322ff2c0d219b82afe439739",
+  "greenSha256": "300df645d8f9f2ae193e72c42abf69f74cd6862b07b149e3c1ab74aeb1c58b9f",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Ревью реализации задачи 0032/0001 STRICT на назначенной revision 8ae298068ce0397bffb70b67f951b3e866c2523b322ff2c0d219b82afe439739 и greenSha256 300df645d8f9f2ae193e72c42abf69f74cd6862b07b149e3c1ab74aeb1c58b9f. Задача in-progress; шаг 0100 done; шаг 0200 in-progress. После отдельной приёмки TESTS 02 проверены официальный 0200 и корень на фактических исходниках и журналах run2. Команда context и повторный sha256 в этой сессии среда отклонила; revision и greenSha256 сверены по назначению и green.json, состав GREEN и журналов — по содержимому файлов. Допуск TESTS: media/0000/tests/reviews/02.json PASS на testsRevision 0b0fb3e9e996d640fd32585c952dbc6096e4bfc2b232668016b3e56c7d501063; media/0100/implementation/reviews/02.json PASS, green.json 0100 revision f1d0d02d3882027f8620a7d2ac6b45b8fcc8908398faef760afe4ee5414250ff, test-controls EP-00 PASS. Обязательные критерии корня C1–C3 совпадают с EP-01–EP-10 и DC-08 шага 0200. green.json корня: id 0032/0001, revision совпадает с назначением, те же четыре checks, что у 0200, логи run2-cases/regression/architecture/registry с теми же счётчиками. media/0000/implementation/run2-cases.log: EP-00…EP-10, 11/11, exit 0, длительности совпадают с media/0200/implementation/run2-cases.log. run2-regression.log: 16 файлов, 173/173, DC-08 PASS, WS/WE в atomic и cooperative, WS-01 показывает рабочий simulation-worker.js, duration_ms 62847.609529 и exit 0 совпадают с журналом 0200. run2-architecture.log: 14 PASS. run2-registry.log: RUN-F4 PASS. Рабочие test/module/engine/event-program.test.mjs, station.mjs, compile-observer.mjs, DC-08 и EXPECTED_CLEANED_SUITE с путём test/module/engine/event-program.test.mjs сохраняют принятые утверждения TESTS 02; списки Engine в simulation.test.mjs и event-port.test.mjs содержат event-program. Официальные src/engine/circuit.js и src/engine/event-program.js принимают пятый тип и Program, не компилируют code, обычные схемы идут через прежний createSimulation. Исполнение EventWorker остаётся задачей 0002. Ложного успеха, пропуска обязательного имени и регрессии четырёх прежних типов по журналам run2 нет. Обязательных открытых замечаний нет.",
+  "executor": "2e556e48-623a-4bb1-bbb1-fcae12277a89",
+  "reviewer": "945fbb10-61b3-4d60-85ab-d33941e359ea",
+  "model": "grok-4.7-high"
+}

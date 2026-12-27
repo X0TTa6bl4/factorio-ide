@@ -15,7 +15,7 @@ const files = [
   ...["simulation-inputs", "simulation-page", "simulation-role", "summation"]
     .map((name) => "/test/fixtures/workers/" + name + ".mjs"),
   ...["index", "channels", "profile"].map((name) => "/src/catalog/" + name + ".js"),
-  ...["index", "circuit", "simulation", "networks", "validation", "arithmetic", "decider", "selector", "random"]
+  ...["index", "circuit", "event-program", "event-runtime", "event-context", "event-data", "simulation", "networks", "validation", "arithmetic", "decider", "selector", "random"]
     .map((name) => "/src/engine/" + name + ".js"),
 ];
 const profiles = ["base", "space-age"];
@@ -99,7 +99,10 @@ async function cases(t, rows) {
     assert.throws(() => verify(wrong), { code: "ERR_ASSERTION" });
     t.diagnostic("Отвергнут контрпример " + JSON.stringify(wrong) + ", ожидается " + JSON.stringify(expected));
     const data = path.slice(prefix.length);
-    const extras = control ? files : [...files, entry, data + ".json", data + "-qualities.json"];
+    const extras = control ? files : [
+      ...files, entry, "/src/application/event-port.js", "/src/engine/event-turn.js",
+      data + ".json", data + "-qualities.json",
+    ];
     const name = [catalog, prefix + "/", shape, change, row.sabotage && "подмена"].filter(Boolean).join(" ");
     for (const mode of ["atomic", "cooperative"]) {
       variants.push({ ...row, test: t.name, name, mode, shape, catalog, prefix, extras });

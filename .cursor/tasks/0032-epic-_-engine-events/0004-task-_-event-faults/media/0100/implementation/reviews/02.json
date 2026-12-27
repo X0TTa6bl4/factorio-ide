@@ -1,0 +1,12 @@
+{
+  "executor": "/root/sol32_faults_tests",
+  "reviewer": "/root/sol32_faults_tests_review",
+  "id": "0032/0004/0100",
+  "stage": "implementation",
+  "revision": "3a7dede539cf806ae69d3295e6619f2657bc161982642a5ed8463dd2abfb9475",
+  "greenSha256": "ba6cbb2ed3e1037d03af370952e47dc4cab89ce3d4ebcf58a96ef7f4db644a2a",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "ef05-test-controls.log на текущей версии подтверждает EF-00 1/1 без отмен и пропусков, все четыре сочетания маршрута и профиля. Контроль выдерживает рабочий барьер evaluate, публично наблюдает границу 1 до снятия удержания, затем отличает фактическую границу 2 от старого A, потерянного n и неизменившегося seen. Сверены версия, хеш журнала и хеш green.json. Отдельный прогон ревьюером не выполнялся."
+}

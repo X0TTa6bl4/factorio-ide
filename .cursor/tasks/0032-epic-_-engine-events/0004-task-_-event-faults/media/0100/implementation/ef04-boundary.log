@@ -1,0 +1,19 @@
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✔ EF-01 (2733.234834ms)
+ℹ EF-01 direct atomic fault ok {"terminal":74,"evaluations":75,"commits":74,"discarded":1}
+ℹ EF-01 direct cooperative fault ok {"terminal":74,"evaluations":75,"commits":74,"discarded":1}
+ℹ EF-01 worker atomic fault ok {"terminal":74,"evaluations":75,"commits":74,"discarded":1}
+ℹ EF-01 worker cooperative fault ok {"terminal":74,"evaluations":75,"commits":74,"discarded":1}
+✔ EF-02 (2501.180168ms)
+ℹ EF-02 direct atomic default ok {"terminal":75,"evaluations":75,"commits":75,"discarded":0}
+ℹ EF-02 direct cooperative default ok {"terminal":75,"evaluations":75,"commits":75,"discarded":0}
+ℹ EF-02 worker atomic default ok {"terminal":75,"evaluations":75,"commits":75,"discarded":0}
+ℹ EF-02 worker cooperative default ok {"terminal":75,"evaluations":75,"commits":75,"discarded":0}
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5313.014461

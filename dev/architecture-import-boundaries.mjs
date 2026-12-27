@@ -145,10 +145,12 @@ function staticModule(tokens, pairs, index) {
   if (tokens[i] === "from" && isString(tokens[i + 1])) return tokens[i + 1];
 }
 
-function parseSpecifiers(source) {
+function parseSpecifiers(source, from) {
   const result = { static: [], dynamicLiteral: [], dynamicComputed: false };
   if (!source) return result;
   const { tokens, pairs, keywords } = moduleTokens(source);
+  const guest = from === "src/application/event-worker.js";
+  const allowed = guest ? guestImportIndex(tokens, pairs, keywords) : -1;
   for (const { index: i, parent } of keywords) {
     if (tokens[i - 1] === "." || tokens[i - 1] === "#" || tokens[i + 1] === ".") continue;
 
@@ -158,7 +160,9 @@ function parseSpecifiers(source) {
         result.dynamicLiteral.push(moduleName(arg));
       } else if (tokens[parent] !== "{" || tokens[pairs[i + 1] + 1] !== "{") {
         // Метод с именем import имеет тело сразу за списком параметров.
-        result.dynamicComputed = true;
+        if (i !== allowed) {
+          result.dynamicComputed = guest ? tokens.slice(i, pairs[i + 1] + 1).join("") : "import(name)";
+        }
       }
       continue;
     }
@@ -204,7 +208,7 @@ function buildAdjacency(root, filePaths, overlayFiles, audit) {
   const adjacency = new Map();
   for (const from of filePaths) {
     const source = readModuleSource(root, from, overlayFiles);
-    const imports = parseSpecifiers(source);
+    const imports = parseSpecifiers(source, from);
     audit?.(from, imports);
     const edges = [];
     for (const specifier of imports.static) {
@@ -253,7 +257,14 @@ const applicationEntries = new Map([
   }],
   ["src/application/simulation-worker.js", {
     name: "simulation",
-    imports: new Set(["src/workers/index.js", "src/catalog/index.js", "src/engine/index.js"]),
+    imports: new Set([
+      "src/workers/index.js", "src/catalog/index.js", "src/engine/index.js", "src/application/event-port.js",
+    ]),
+    local: "./event-port.js",
+  }],
+  ["src/application/event-worker.js", {
+    name: "event-worker",
+    imports: new Set(["src/engine/index.js", "src/workers/index.js"]),
   }],
   ["src/application/event-port.js", {
     name: "event-port",
@@ -278,11 +289,33 @@ function collectProductFiles(root) {
   return [...new Set(files)].sort((a, b) => a.localeCompare(b, "en"));
 }
 
+// У EventWorker единственное исключение — локальная одноразовая загрузка.
+// Форма намеренно закрыта. Проверка доверенных байтов остаётся в самом Worker.
+const guestLoader = moduleTokens([
+  "async function loadGuest(bytes) {",
+  'const blob = new Blob([bytes], { type: "text/javascript" });',
+  "const url = URL.createObjectURL(blob);",
+  "try { return await import(url); } finally { URL.revokeObjectURL(url); }",
+  "}",
+].join(" ")).tokens;
+
+// Проверяем единичное исключение на тех же токенах, что и остальные импорты.
+function guestImportIndex(tokens, pairs, keywords) {
+  for (const { index } of keywords) {
+    if (tokens[index] !== "export" || tokens[index + 1] !== "{") continue;
+    if (tokens.slice(index + 2, pairs[index + 1]).includes("loadGuest")) return -1;
+  }
+  const start = tokens.findIndex((token, i) => token === guestLoader[0] &&
+    !["export", "default"].includes(tokens[i - 1]) &&
+    guestLoader.every((expected, offset) => tokens[i + offset] === expected));
+  return start < 0 ? -1 : start + guestLoader.indexOf("import");
+}
+
 function auditLibraryEdge(from, fromLib, specifier, root, files, violations) {
   const entry = applicationEntries.get(from);
   if (entry) {
     const to = resolveSpecifier(from, specifier, root) ?? specifier;
-    if (!specifier.startsWith("../") || !entry.imports.has(to)) {
+    if (!(specifier.startsWith("../") || specifier === entry.local) || !entry.imports.has(to)) {
       violations.push({ rule: `${entry.name}-forbidden-import`, edge: { from, to } });
     } else if (!files.includes(to)) {
       violations.push({ rule: `${entry.name}-missing-module`, edge: { from, to } });
@@ -404,7 +437,7 @@ function analyzeProductGraph(root, overlayFiles) {
     if (imports.dynamicComputed) {
       violations.push({
         rule: `${fromLib}-forbidden-dynamic-computed`,
-        edge: { from, to: "import(name)" },
+        edge: { from, to: imports.dynamicComputed },
       });
     }
     for (const specifier of [...imports.static, ...imports.dynamicLiteral]) {

@@ -1,0 +1,14 @@
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✔ EF-00 (2389.360751ms)
+ℹ EF-00 direct atomic default ok {"ticks":[1,2],"effect":[2,1,2]}
+ℹ EF-00 direct cooperative default ok {"ticks":[1,2],"effect":[2,1,2]}
+ℹ EF-00 worker atomic default ok {"ticks":[1,2],"effect":[2,1,2]}
+ℹ EF-00 worker cooperative default ok {"ticks":[1,2],"effect":[2,1,2]}
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2477.330876

@@ -7,6 +7,7 @@ const id = (v) => typeof v === "string" && v.length > 0;
 const turnKeys = ["runId", "commandId", "stepId", "tick"];
 const limits = ["constructorBudget", "stepBudget", "timeoutMs"];
 const decisions = new Set(["commit", "discard", "restore"]);
+const lostCodes = new Set(["timeout", "worker-lost", "outcome-unknown"]);
 const forbidden = new Set(["token", "project", "drive", "port", "executionProfile"]);
 const claimed = new WeakSet();
 
@@ -113,7 +114,10 @@ export function createEventPort(options) {
 
   function stop(code) {
     if (closed) return;
-    if (current?.sent && !current.decision && decisions.has(current.op)) code = "outcome-unknown";
+    if (current?.sent && decisions.has(current.op) &&
+        (!current.decision || !current.decision.ok && lostCodes.has(current.decision.error.code))) {
+      code = "outcome-unknown";
+    }
     closed = fault(code);
     current?.cancelTimer?.();
     signal.removeEventListener("abort", release);
@@ -121,7 +125,19 @@ export function createEventPort(options) {
     port.removeEventListener("close", lost);
     port.removeEventListener("message", screen);
     transport.close(code);
-    cleanup = Promise.resolve().then(revoke).catch(() => fault("worker-lost"));
+    // Порт уже закрыт. Ошибка подтверждения отзыва не отменяет принятое решение.
+    const revoked = Promise.resolve().then(revoke).catch(() => {});
+    // Между запросами ждать некому. Только активному вызову даём на
+    // подтверждение отзыва не более половины срока запроса.
+    if (current) {
+      cleanup = new Promise((resolve) => {
+        const cancel = deadline(Math.ceil(timeoutMs / 2), resolve);
+        revoked.then(() => {
+          cancel();
+          resolve();
+        });
+      });
+    }
     if (code !== "stale") onLost(closed.error);
   }
   const release = () => stop("stale");
@@ -190,9 +206,10 @@ export function createEventPort(options) {
         operationId: crypto.randomUUID(), payload,
       });
       // После применения решения потеря транспортного Ack его не отменяет.
-      const result = item.decision ?? closed ?? received;
-      if (item.sent && !result.ok && ["timeout", "worker-lost", "outcome-unknown"].includes(result.error.code)) {
+      let result = item.decision ?? closed ?? received;
+      if (item.sent && !result.ok && lostCodes.has(result.error.code)) {
         stop(result.error.code);
+        result = closed;
       }
       if (op === "close" && result.ok) release();
       if (cleanup) await cleanup;

@@ -1,0 +1,125 @@
+{
+  "head": "83111568561cbb21c5432a6f46891d3e0eb97ee6",
+  "items": [
+    {
+      "id": "0032/0001",
+      "path": ".cursor/tasks/0032-epic-_-engine-events/0001-task-_-event-program/0000-event-program.md",
+      "status": "done",
+      "testsRevision": "315ca54c7828913d33b1da0848310c5dba2bbbcc62c369ea455600db25ab3e89",
+      "revision": "92be71425593cff3a6aa0032ded51e27229bf8c4a826ada6e97d0b0f3ac15400",
+      "greenSha256": "abc04485c966fa8c1c80c954fbcde7eaeada93eb70aff90c1d1e99f58a6efd85",
+      "tests": ".cursor/tasks/0032-epic-_-engine-events/0001-task-_-event-program/media/0000/tests/reviews/04.json",
+      "implementation": ".cursor/tasks/0032-epic-_-engine-events/0001-task-_-event-program/media/0000/implementation/reviews/02.json"
+    },
+    {
+      "id": "0032/0001/0100",
+      "path": ".cursor/tasks/0032-epic-_-engine-events/0001-task-_-event-program/0100-tests.md",
+      "status": "done",
+      "testsRevision": null,
+      "revision": "5e0f67da35d1fd83ae00eb882a193771c016b22cb328b009dfde29a158d5fc18",
+      "greenSha256": "62c4980e91b30247055b848e1e6627c308d052950988f80f6f7acea39be7fd0a",
+      "implementation": ".cursor/tasks/0032-epic-_-engine-events/0001-task-_-event-program/media/0100/implementation/reviews/05.json"
+    },
+    {
+      "id": "0032/0001/0200",
+      "path": ".cursor/tasks/0032-epic-_-engine-events/0001-task-_-event-program/0200-event-program.md",
+      "status": "done",
+      "testsRevision": null,
+      "revision": "d82952d61b9ad1df5cd5de4ab741f549dc2333d3a1b1d335c2e2a39b017d64c2",
+      "greenSha256": "26321951a2fc20aaa56507fc26d999da3fb72e2f7ab913dc1309661638b32596",
+      "implementation": ".cursor/tasks/0032-epic-_-engine-events/0001-task-_-event-program/media/0200/implementation/reviews/02.json"
+    },
+    {
+      "id": "0032/0002",
+      "path": ".cursor/tasks/0032-epic-_-engine-events/0002-task-_-event-runtime/0000-event-runtime.md",
+      "status": "done",
+      "testsRevision": "35769cc2655d93e9a7b8d6cecac7afa1d24fc0ff160590494ccd836921c45ac6",
+      "revision": "30143e60b82c5a5d1168589d7f59a820fe32857ba683ae38d15aa9b5cc2b163e",
+      "greenSha256": "c94ab91f63953f492d32a4f8f432bae9164e70c206ae34318a7b8bb4eb4695cb",
+      "tests": ".cursor/tasks/0032-epic-_-engine-events/0002-task-_-event-runtime/media/0000/tests/reviews/07.json",
+      "implementation": ".cursor/tasks/0032-epic-_-engine-events/0002-task-_-event-runtime/media/0000/implementation/reviews/02.json"
+    },
+    {
+      "id": "0032/0002/0100",
+      "path": ".cursor/tasks/0032-epic-_-engine-events/0002-task-_-event-runtime/0100-tests.md",
+      "status": "done",
+      "testsRevision": null,
+      "revision": "9d41e06c62f0e3590888b78816fe2edba287c17a8ce242dc72c4ae1c48d72c13",
+      "greenSha256": "e5af62331fa2306750783e933efe47689fd0add4eaa1fd568f37bd098360e624",
+      "implementation": ".cursor/tasks/0032-epic-_-engine-events/0002-task-_-event-runtime/media/0100/implementation/reviews/08.json"
+    },
+    {
+      "id": "0032/0002/0200",
+      "path": ".cursor/tasks/0032-epic-_-engine-events/0002-task-_-event-runtime/0200-event-runtime.md",
+      "status": "done",
+      "testsRevision": null,
+      "revision": "94a28b74492236ba0e8d32fab3421dc65af69ba7f587cb42651b27c0e00fc06b",
+      "greenSha256": "3ae07db60fc8209e472268044b07562b3ba8f836cbca63d00648f7034017df59",
+      "implementation": ".cursor/tasks/0032-epic-_-engine-events/0002-task-_-event-runtime/media/0200/implementation/reviews/02.json"
+    },
+    {
+      "id": "0032/0003",
+      "path": ".cursor/tasks/0032-epic-_-engine-events/0003-task-_-event-turns/0000-event-turns.md",
+      "status": "done",
+      "testsRevision": "35f354501aeb8391adbeb4430df6412b799f53f752203a748f3011027d157ae9",
+      "revision": "d9bacb58a3477657ad8c0f12fd02f0a7b084114bad4eb6e774a294c488e31815",
+      "greenSha256": "d195335502db4ffb5e3040d49a50450be3194d604c48407ca7a3836985970394",
+      "tests": ".cursor/tasks/0032-epic-_-engine-events/0003-task-_-event-turns/media/0000/tests/reviews/07.json",
+      "implementation": ".cursor/tasks/0032-epic-_-engine-events/0003-task-_-event-turns/media/0000/implementation/reviews/03.json"
+    },
+    {
+      "id": "0032/0003/0100",
+      "path": ".cursor/tasks/0032-epic-_-engine-events/0003-task-_-event-turns/0100-tests.md",
+      "status": "done",
+      "testsRevision": null,
+      "revision": "63f5d083fd5a286976e02e13d1e733ca2f45c792529f43daaa00795154342cbd",
+      "greenSha256": "aa49cc8320026bb36530f5d9e5ac23f094fbdad4174b473e53331697f53de5b1",
+      "implementation": ".cursor/tasks/0032-epic-_-engine-events/0003-task-_-event-turns/media/0100/implementation/reviews/09.json"
+    },
+    {
+      "id": "0032/0003/0200",
+      "path": ".cursor/tasks/0032-epic-_-engine-events/0003-task-_-event-turns/0200-event-turns.md",
+      "status": "done",
+      "testsRevision": null,
+      "revision": "f77e6ffe90393c5ccd48eb29776b550474734ea19fbef769cf82a93349187f4a",
+      "greenSha256": "eb4ff12e1a0bcf5219c86068e49a9a87d3eba04550ec92743df4cf87dc6f3cbb",
+      "implementation": ".cursor/tasks/0032-epic-_-engine-events/0003-task-_-event-turns/media/0200/implementation/reviews/03.json"
+    },
+    {
+      "id": "0032/0004",
+      "path": ".cursor/tasks/0032-epic-_-engine-events/0004-task-_-event-faults/0000-event-faults.md",
+      "status": "done",
+      "testsRevision": "57b396dc09cbe5fe3172c7aa348c45b203f604b0d5380ac806ade186e2a0705e",
+      "revision": "15236bfbe2a90ff51635df77ee85cd4c4c127c0496344dc03aca60de3baa0412",
+      "greenSha256": "e31612add787736afed69da8bed4d751cf18e72602eb8c191efafa40c13c6a0e",
+      "tests": ".cursor/tasks/0032-epic-_-engine-events/0004-task-_-event-faults/media/0000/tests/reviews/06.json",
+      "implementation": ".cursor/tasks/0032-epic-_-engine-events/0004-task-_-event-faults/media/0000/implementation/reviews/03.json"
+    },
+    {
+      "id": "0032/0004/0100",
+      "path": ".cursor/tasks/0032-epic-_-engine-events/0004-task-_-event-faults/0100-tests.md",
+      "status": "done",
+      "testsRevision": null,
+      "revision": "881b6c408e924097964b6053dac4ea8578da4f7e40491e9df9fc53839d867590",
+      "greenSha256": "d2018a6c0daa6b7b6622d8f499d28ab1df66d38007ec65d1c8c8d27773d58986",
+      "implementation": ".cursor/tasks/0032-epic-_-engine-events/0004-task-_-event-faults/media/0100/implementation/reviews/08.json"
+    },
+    {
+      "id": "0032/0004/0200",
+      "path": ".cursor/tasks/0032-epic-_-engine-events/0004-task-_-event-faults/0200-event-faults.md",
+      "status": "done",
+      "testsRevision": null,
+      "revision": "683b47bfe51d2ec72724998519005da4522521608faf898d104b00fea22ff50b",
+      "greenSha256": "a9a2764342fab90806d3bab0beeeda6693c9e5610a74e4d1d839eb5d74f8b464",
+      "implementation": ".cursor/tasks/0032-epic-_-engine-events/0004-task-_-event-faults/media/0200/implementation/reviews/03.json"
+    },
+    {
+      "id": "0032/0005",
+      "path": ".cursor/tasks/0032-epic-_-engine-events/0005-task-_-acceptance/0000-acceptance.md",
+      "status": "in-progress",
+      "testsRevision": null,
+      "revision": "535317c15e7f1314a20ce56034e343f38d65f7e45dfec5768c56f24f04e528a5",
+      "greenSha256": null
+    }
+  ]
+}

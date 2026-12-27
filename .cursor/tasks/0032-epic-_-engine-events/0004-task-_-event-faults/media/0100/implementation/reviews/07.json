@@ -1,0 +1,12 @@
+{
+  "id": "0032/0004/0100",
+  "stage": "implementation",
+  "revision": "2741e17d405a6c03a976c27730b0824a406fb884089646b8bee7758b353d2bba",
+  "greenSha256": "537e154622910208cf8ba6181e8bb82afc4e3cdca467fdca2ad1a8ef2bed080f",
+  "executor": "/root/sol32_faults_tests",
+  "reviewer": "/root/sol32_faults_tests_review",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Актуальный ef13-test-controls.log подтверждает EF-00 1/1 без пропусков и отмен. Четыре сочетания direct/worker и atomic/cooperative дали переход 1→2 со значениями A=2, seen=1 и n=2. Контроль сохраняет удержание evaluate и проверки чувствительности к прежнему A, отсутствующему сообщению и неизменившемуся seen. Версия шага и проверки совпали в context, plan и green.json. Хеши журнала и GREEN совпали с фактическими байтами. Корневой testsRevision совпадает с TESTS 05. Ревьюер повторных прогонов не выполнял."
+}

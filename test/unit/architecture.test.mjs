@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import {
   existsSync,
   mkdirSync,
@@ -793,4 +794,218 @@ test("AA-01", (t) => {
     t.diagnostic(from + " → " + to + " — отказ и восстановление");
   }
   clean(repoRoot);
+});
+
+test("EA-01", (t) => {
+  const root = mkdtempSync(path.join(tmpdir(), "f-logic-event-worker-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  writeTwinModuleSandbox(root);
+  mkdirSync(path.join(root, "src/workers"));
+  writeFileSync(path.join(root, "src/workers/index.js"), 'import "./local.js";\n');
+  writeFileSync(path.join(root, "src/workers/local.js"), 'export const side = "workers";\n');
+  mkdirSync(path.join(root, "src/application"));
+  const entry = "src/application/event-worker.js";
+  const allowed = 'import "../engine/index.js";\nimport "../workers/index.js";\n';
+  const loader = [
+    "async function loadGuest(bytes) {",
+    '  const blob = new Blob([bytes], { type: "text/javascript" });',
+    "  const url = URL.createObjectURL(blob);",
+    "  try {",
+    "    return await import(url);",
+    "  } finally {",
+    "    URL.revokeObjectURL(url);",
+    "  }",
+    "}",
+    "",
+  ].join("\n");
+  const valid = allowed + loader;
+  const write = (source) => writeFileSync(path.join(root, entry), source);
+
+  function accept(directory) {
+    const report = analyzeImportGraph({ root: directory });
+    assert.deepEqual(report.files, walkProductSources(directory));
+    for (const file of [entry, "src/engine/index.js", "src/workers/index.js"]) {
+      assert.ok(report.files.includes(file), file);
+    }
+    assert.equal(report.status, "PASS", "Разрешённые публичные импорты EventWorker — " +
+      (report.reason ?? JSON.stringify(report.violations)));
+    assert.equal(report.ok, true);
+    assert.deepEqual(report.violations, []);
+  }
+
+  // До появления политики требуется RED уже здесь, на статических разрешённых связях.
+  write(allowed);
+  accept(root);
+  write(valid);
+  accept(root);
+  function reject(from, source, to, rule, baseline = valid) {
+    write(baseline);
+    accept(root);
+    const report = analyzeImportGraph({ root, overlayFiles: { [from]: source } });
+    assert.equal(report.status, "FAIL", source);
+    assert.equal(report.ok, false);
+    assert.deepEqual(report.files, walkProductSources(root));
+    assert.ok(report.violations.some((item) =>
+      item.rule === rule && item.edge?.from === from && item.edge?.to === to),
+    JSON.stringify({ from, to, rule, report }));
+    t.diagnostic([rule, from, to].join(" "));
+    accept(root);
+  }
+
+  for (const [source, to] of [
+    ['import "../engine/local.js";', "src/engine/local.js"],
+    ['import "../workers/local.js";', "src/workers/local.js"],
+    ['import "../catalog/index.js";', "src/catalog/index.js"],
+    ['export * from "../catalog/index.js";', "src/catalog/index.js"],
+    ['import("../../test/fixtures/engine-events/station.mjs");', "test/fixtures/engine-events/station.mjs"],
+  ]) reject(entry, valid + source, to, "event-worker-forbidden-import");
+  reject("src/engine/local.js", 'import "../application/event-worker.js";', entry,
+    "engine-forbidden-unknown-root");
+
+  const dynamicRule = "event-worker-forbidden-dynamic-computed";
+  for (const argument of ["request.url", "foreignUrl", "choose(bytes)"]) {
+    const expression = "import(" + argument + ")";
+    const declarations = 'const foreignUrl = "https://foreign.invalid/worker.js";\n';
+    reject(entry, declarations + valid.replace("import(url)", expression), expression, dynamicRule,
+      declarations + valid);
+  }
+  reject(entry, valid.replace("return await import(url);", "await import(url);\n    return await import(url);"),
+    "import(url)", dynamicRule);
+  // Workers нормализует любое вычисляемое ребро в import(name).
+  reject("src/workers/local.js", loader, "import(name)", "workers-forbidden-dynamic-computed", allowed);
+  write(valid);
+  const other = "src/application/other.js";
+  writeFileSync(path.join(root, other), allowed);
+  const foreign = analyzeImportGraph({ root });
+  assert.equal(foreign.status, "FAIL");
+  assert.equal(foreign.ok, false);
+  assert.deepEqual(foreign.files, walkProductSources(root));
+  assert.ok(foreign.reason?.includes("политика V2 не определена для модулей " + other) ||
+    foreign.violations.some(({ rule, edge }) => rule && edge?.from === other &&
+      edge.to === "src/engine/index.js"), JSON.stringify(foreign));
+  rmSync(path.join(root, other));
+  accept(root);
+  accept(repoRoot);
+});
+
+test("EA-02", async (t) => {
+  const root = mkdtempSync(path.join(tmpdir(), "f-logic-simulation-event-port-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  writeTwinModuleSandbox(root);
+  mkdirSync(path.join(root, "src/workers"));
+  writeFileSync(path.join(root, "src/workers/index.js"), 'export const side = "workers";\n');
+  mkdirSync(path.join(root, "src/application"));
+
+  const simulation = "src/application/simulation-worker.js";
+  const eventPort = "src/application/event-port.js";
+  const eventWorker = "src/application/event-worker.js";
+  const normalModule = "src/catalog/local.js";
+  const allowedSimulation = [
+    'import "../workers/index.js";',
+    'import "../catalog/index.js";',
+    'import "../engine/index.js";',
+    'import "./event-port.js";',
+  ].join("\n");
+  const portSource = 'import "../workers/index.js";\n';
+  writeFileSync(path.join(root, simulation), allowedSimulation);
+  writeFileSync(path.join(root, eventPort), portSource);
+  writeFileSync(path.join(root, eventWorker), 'import "../engine/index.js";\n');
+
+  function analyze(overlayFiles = {}) {
+    const report = analyzeImportGraph({ root, overlayFiles });
+    assert.deepEqual(report.files, walkProductSources(root));
+    return report;
+  }
+
+  function assertActualEdge(directory, overlayFiles = {}) {
+    const source = overlayFiles[simulation] ?? readFileSync(path.join(directory, simulation), "utf8");
+    const parsed = spawnSync(process.execPath, [
+      "--experimental-vm-modules", "--input-type=module", "-e",
+      `import { readFileSync } from "node:fs";
+       import { SourceTextModule } from "node:vm";
+       const module = new SourceTextModule(readFileSync(0, "utf8"));
+       const specifiers = module.moduleRequests?.map(({ specifier }) => specifier) ?? module.dependencySpecifiers;
+       process.stdout.write(JSON.stringify(specifiers));`,
+    ], { input: source, encoding: "utf8" });
+    assert.equal(parsed.status, 0, parsed.error?.message ?? parsed.stderr);
+    const targets = JSON.parse(parsed.stdout).filter((specifier) => /^\.\.?\//.test(specifier))
+      .map((specifier) => path.resolve(directory, path.dirname(simulation), specifier));
+    assert.ok(targets.includes(path.join(directory, eventPort)), "нет статического импорта SimulationWorker → EventPort");
+
+    const report = analyzeImportGraph({ root: directory, overlayFiles: {
+      ...overlayFiles,
+      [eventPort]: 'import "./simulation-worker.js";\n',
+    } });
+    assertViolation(report, {
+      rule: "no-import-cycle",
+      edge: { from: eventPort, to: simulation },
+      chain: [eventPort, simulation, eventPort],
+    });
+  }
+
+  await t.test("граф различает импорт, комментарии, строку и отсутствие импорта", () => {
+    assertActualEdge(root);
+    for (const replacement of [
+      "", '// import "./event-port.js";', '/* import "./event-port.js"; */',
+      "const text = 'import \"./event-port.js\";';",
+      'const template = `import "./event-port.js";`;',
+    ]) {
+      const source = allowedSimulation.replace('import "./event-port.js";', replacement);
+      assert.throws(() => assertActualEdge(root, { [simulation]: source }),
+        { code: "ERR_ASSERTION", message: /нет статического импорта SimulationWorker/ });
+    }
+  });
+
+  await t.test("запрещён обратный цикл", () => {
+    const report = analyze({ [eventPort]: portSource + 'import "./simulation-worker.js";\n' });
+    assert.equal(report.status, "FAIL");
+    assertViolation(report, {
+      rule: "no-import-cycle",
+      edge: { from: eventPort, to: simulation },
+      chain: [eventPort, simulation, eventPort],
+    });
+  });
+
+  await t.test("запрещён прямой импорт EventWorker", () => {
+    const report = analyze({
+      [simulation]: allowedSimulation.replace("./event-port.js", "./event-worker.js"),
+    });
+    assert.equal(report.status, "FAIL");
+    assertViolation(report, {
+      rule: "simulation-forbidden-import", edge: { from: simulation, to: eventWorker },
+    });
+  });
+
+  await t.test("обычный модуль и страница не получают EventPort", () => {
+    const report = analyze({ [normalModule]: 'import "../application/event-port.js";\n' });
+    assert.equal(report.status, "FAIL");
+    assertViolation(report, {
+      rule: "catalog-forbidden-unknown-root", edge: { from: normalModule, to: eventPort },
+    });
+    const page = "pages/ea02/entry.js";
+    mkdirSync(path.join(root, "pages/ea02"), { recursive: true });
+    writeFileSync(path.join(root, page), 'import "../../src/application/event-port.js";\n');
+    try {
+      const pageReport = analyzeImportGraph({ root });
+      assert.ok(pageReport.files.includes(page));
+      // Реальный анализатор отклоняет модули страниц ещё до разбора их импортов.
+      assert.equal(pageReport.status, "FAIL");
+      assert.equal(pageReport.reason, "продуктовый граф: политика V2 не определена для модулей " + page);
+    } finally {
+      rmSync(path.join(root, page));
+    }
+  });
+
+  await t.test("разрешено ребро SimulationWorker → EventPort", () => {
+    const report = analyze();
+    assert.equal(report.status, "PASS", JSON.stringify(report.violations));
+    assert.ok(report.files.includes(simulation) && report.files.includes(eventPort));
+  });
+
+  await t.test("штатный граф содержит разрешённое ребро", () => {
+    const report = analyzeImportGraph({ root: repoRoot });
+    assert.deepEqual(report.files, walkProductSources(repoRoot));
+    assert.equal(report.status, "PASS", report.reason);
+    assertActualEdge(repoRoot);
+  });
 });

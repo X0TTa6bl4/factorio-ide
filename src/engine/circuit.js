@@ -1,5 +1,8 @@
 import { arithmetic, evaluateArithmetic, validateArithmetic } from "./arithmetic.js";
 import { evaluateDecider, validateDecider } from "./decider.js";
+import {
+  bindingDirectionsMatchPorts, lookupProgramEntry, validateProgram,
+} from "./event-program.js";
 import { selectorForm } from "./selector.js";
 import {
   COLORS, InvalidCircuit, array, checkChannel, checkI32, checkSignal, comparisons,
@@ -38,6 +41,10 @@ const DEVICE_FORMS = new Map([
     evaluate: evaluateDecider,
   }],
   ["selector", selectorForm(PORT_FIELDS)],
+  ["event", {
+    variants: [{ fields: [...PORT_FIELDS, required("entry", "id")] }],
+    validate: validateEvent,
+  }],
 ]);
 
 function ok(value) {
@@ -165,24 +172,35 @@ function validateConstant(device, path, facts, { variant, groups }) {
   }
 }
 
-function checkPort(port, path, networks) {
+function checkPort(port, path, networks, allowSameColor) {
   array(port, path);
   const colors = new Set();
+  const seen = new Set();
   for (const [i, id] of port.entries()) {
     const item = `${path}/${i}`;
     if (!isId(id)) reject(item);
+    if (seen.has(id)) reject(item);
+    seen.add(id);
     const network = networks.get(id);
     if (!network) reject(item, "unknown-id");
-    if (colors.has(network.color)) reject(item);
+    if (!allowSameColor && colors.has(network.color)) reject(item);
     colors.add(network.color);
   }
 }
 
+function validateEvent(device, path, facts, ctx) {
+  if (!isId(device.entry)) reject(path + "/entry");
+  const program = ctx.program;
+  if (!program) return;
+  const progEntry = lookupProgramEntry(program.entriesByEntry, device.entry, path);
+  if (progEntry.deviceId !== device.id) reject(path + "/entry", "unknown-id");
+  const entryPath = program.entryPathByDevice.get(device.id) ?? "/program/entries/0";
+  bindingDirectionsMatchPorts(progEntry, path, device, entryPath);
+}
+
 function deviceForm(type, path) {
   const form = DEVICE_FORMS.get(type);
-  if (!form) {
-    reject(path + "/type", type === "event" ? "unsupported-case" : "invalid-input");
-  }
+  if (!form) reject(path + "/type");
   return form;
 }
 
@@ -198,22 +216,23 @@ function selectVariant(device, path, variants) {
   return variant;
 }
 
-function checkDevice(device, path, facts, networks, groups, world) {
+function checkDevice(device, path, facts, networks, groups, world, program) {
   record(device, path);
   const form = deviceForm(device.type, path);
   const variant = selectVariant(device, path, form.variants);
   const names = ["type"];
   const optional = [];
   if (variant.operation) names.push("operation");
-  for (const { name, required } of variant.fields) {
-    if (required) names.push(name);
+  for (const { name, required: need } of variant.fields) {
+    if (need) names.push(name);
     else optional.push(name);
   }
   fields(device, path, names, optional);
   if (!isId(device.id)) reject(path + "/id");
-  checkPort(device.input, path + "/input", networks);
-  checkPort(device.output, path + "/output", networks);
-  const plan = form.validate(device, path, facts, { variant, networks, groups, world });
+  const isEvent = device.type === "event";
+  checkPort(device.input, path + "/input", networks, isEvent);
+  checkPort(device.output, path + "/output", networks, isEvent);
+  const plan = form.validate(device, path, facts, { variant, networks, groups, world, program });
   if (plan) return { ...plan, evaluate: form.evaluate };
 }
 
@@ -245,6 +264,25 @@ function connect(device, plan, connections, dependencies, operations) {
   }
 }
 
+function collectDeviceIds(devices) {
+  const deviceIds = new Set();
+  const eventIds = new Set();
+  let hasEvent = false;
+  array(devices, "/devices");
+  for (const [i, device] of devices.entries()) {
+    const path = `/devices/${i}`;
+    record(device, path);
+    if (!isId(device.id)) reject(path + "/id");
+    if (typeof device.type !== "string" || device.type.length === 0) reject(path + "/type");
+    deviceIds.add(device.id);
+    if (device.type === "event") {
+      hasEvent = true;
+      eventIds.add(device.id);
+    }
+  }
+  return { deviceIds, eventIds, hasEvent };
+}
+
 function buildPlan(definition, facts) {
   fields(definition, "", ["schemeId", "profile", "version", "networks", "devices"], ["world", "program"]);
   checkProfile(definition);
@@ -258,10 +296,26 @@ function buildPlan(definition, facts) {
     if (!isNat(dayLength) || dayLength === 0) reject("/world/dayLength");
     world = Object.freeze({ origin, dayLength });
   }
+
+  const { deviceIds, eventIds, hasEvent } = collectDeviceIds(definition.devices);
+
+  let program = null;
+  if (hasEvent && !Object.hasOwn(definition, "program")) reject("/program");
   if (Object.hasOwn(definition, "program")) {
-    fields(definition.program, "/program", ["version", "modules", "entries"]);
-    reject("/program", "unsupported-case");
+    array(definition.networks, "/networks");
+    const networksPreview = new Map();
+    for (const [i, network] of definition.networks.entries()) {
+      const path = `/networks/${i}`;
+      fields(network, path, ["id", "color"]);
+      if (!isId(network.id)) reject(path + "/id");
+      if (!COLORS.includes(network.color)) reject(path + "/color");
+      networksPreview.set(network.id, network);
+    }
+    program = Object.freeze(validateProgram(
+      definition.program, "/program", networksPreview, deviceIds, eventIds,
+    ));
   }
+
   array(definition.networks, "/networks");
   array(definition.devices, "/devices");
 
@@ -283,7 +337,7 @@ function buildPlan(definition, facts) {
   }
   for (const [i, device] of definition.devices.entries()) {
     const path = `/devices/${i}`;
-    const plan = checkDevice(device, path, facts, networks, groups, world);
+    const plan = checkDevice(device, path, facts, networks, groups, world, program);
     if (devices.has(device.id)) reject(path + "/id", "duplicate-id");
     const copy = frozenCopy(device);
     devices.set(copy.id, copy);
@@ -292,12 +346,21 @@ function buildPlan(definition, facts) {
   for (const [i, network] of definition.networks.entries()) {
     const rows = connections.get(network.id);
     if (!rows.length) reject(`/networks/${i}`);
+    const hasOrdinary = rows.some(({ deviceId }) => devices.get(deviceId)?.type !== "event");
+    if (!hasOrdinary) reject(`/networks/${i}`);
     Object.freeze(rows);
     for (const readers of dependencies.get(network.id).values()) Object.freeze(readers);
   }
 
+  if (hasEvent) {
+    const ordered = [...eventIds];
+    if (definition.program.entries.some(({ deviceId }, i) => deviceId !== ordered[i]) ||
+        ordered.length !== definition.program.entries.length) reject("/program/entries");
+  }
+
   return Object.freeze({
-    schemeId: definition.schemeId, facts, world,
+    schemeId: definition.schemeId, facts, world, hasEvent,
+    program: hasEvent ? frozenCopy(definition.program) : null,
     networks, devices, connections, dependencies, operations: Object.freeze(operations),
     networkList: Object.freeze([...networks.values()]),
     deviceList: Object.freeze([...devices.values()]),
@@ -331,8 +394,8 @@ export function getCombinatorTypes() {
 
 export function getSchema(type) {
   return resultOf(() => {
-    const variants = deviceForm(type, "").variants.map(({ operation, fields }) =>
-      operation ? { operation, fields } : { fields });
+    const variants = deviceForm(type, "").variants.map(({ operation, fields: fieldList }) =>
+      operation ? { operation, fields: fieldList } : { fields: fieldList });
     return frozenCopy({ type, variants });
   });
 }
@@ -350,7 +413,7 @@ export function getCircuitData(circuit) {
   return circuitData.get(circuit);
 }
 
-function checkSimulationOptions(options) {
+function checkSimulationOptions(options, hasEvent) {
   fields(options, "", [], ["historyLimit", "executor"]);
   if (Object.hasOwn(options, "historyLimit") && (!isNat(options.historyLimit) || options.historyLimit === 0)) {
     reject("/historyLimit");
@@ -366,9 +429,10 @@ function checkSimulationOptions(options) {
       }
       if (typeof method?.value !== "function") reject("/executor/" + name);
     }
-    reject("/executor", "unsupported-case");
+    if (!hasEvent) reject("/executor", "unsupported-case");
+    return port;
   }
-  if (Object.hasOwn(options, "historyLimit")) reject("/historyLimit", "unsupported-case");
+  if (Object.hasOwn(options, "historyLimit") && !hasEvent) reject("/historyLimit", "unsupported-case");
   return null;
 }
 
@@ -384,13 +448,15 @@ export function prepareCircuit(definition, facts, startSimulation) {
     };
     if (startSimulation) {
       circuit.createSimulation = async (options = {}) => {
-        const checked = resultOf(() => checkSimulationOptions(options));
+        const checked = resultOf(() => checkSimulationOptions(options, plan.hasEvent));
         if (!checked.ok) return checked;
-        return startSimulation(circuit);
+        if (plan.hasEvent && !checked.value) return fault("", "not-ready");
+        return startSimulation(circuit, checked.value);
       };
     }
     circuitData.set(circuit, Object.freeze({
       devices: plan.deviceList,
+      program: plan.program,
       operations: plan.operations,
       signalAt: plan.facts.signalAt,
       gradeAt: plan.facts.gradeAt,

@@ -1,0 +1,22 @@
+$ ./dev/f-logic --timeout 180 test:select --file test/module/engine/event-program.test.mjs
+f-logic: лимит запуска 180 с, затем до 10 с на остановку
+✔ EP-00 (227.16175ms)
+✔ EP-01 (114.659583ms)
+✔ EP-02 (44.955833ms)
+✔ EP-03 (43.098459ms)
+✔ EP-04 (47.648542ms)
+✔ EP-05 (44.684625ms)
+✔ EP-06 (40.826291ms)
+✔ EP-07 (32.136ms)
+✔ EP-08 (31.448833ms)
+✔ EP-09 (34.099417ms)
+✔ EP-10 (32.766833ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 761.376459
+exit 0

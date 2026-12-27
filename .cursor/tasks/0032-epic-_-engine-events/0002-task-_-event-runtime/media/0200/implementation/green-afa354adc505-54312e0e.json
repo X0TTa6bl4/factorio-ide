@@ -1,0 +1,50 @@
+{
+  "id": "0032/0002/0200",
+  "revision": "afa354adc5053e543a17935b306c6ae60eef42278e9c8b7226d6b0ed91ac3be2",
+  "results": [
+    {
+      "id": "cases",
+      "tests": 15,
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "exit": 0,
+      "log": "ew23-cases.log",
+      "sha256": "269aca3c2dcb7c0c4498be9c3be48a18509601b0148f25d36c71397b353d879e"
+    },
+    {
+      "id": "regression",
+      "tests": 184,
+      "passed": 184,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "exit": 0,
+      "log": "ew23-regression.log",
+      "sha256": "1339342ef25dffb82892111ddec666385529871f9f16034c0e78c7b90d125564"
+    },
+    {
+      "id": "architecture",
+      "tests": 15,
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "exit": 0,
+      "log": "ew23-architecture.log",
+      "sha256": "b72abfc7d352b0d4ffd0c662169a7712ab68a8bd43c7d1c1ec396e7df95cd3e1"
+    },
+    {
+      "id": "registry",
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "exit": 0,
+      "log": "ew23-registry.log",
+      "sha256": "1db18f492ae1572e42922bb8ff08f653463dc28b069fb54114458714c6ebae8a"
+    }
+  ]
+}

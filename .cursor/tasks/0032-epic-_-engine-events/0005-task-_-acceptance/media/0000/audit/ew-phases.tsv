@@ -1,0 +1,283 @@
+line	id	variant	mode	probe	phase	output	entered	budget [initial,used,left]	paid
+113	EW-01	station	atomic	observed	1	ok	['init_sender', 'init_receiver']	[None, None]	{}
+113	EW-01	station	atomic	observed	2	ok	['main_sender', 'main_receiver']	[None, None]	{}
+114	EW-01	syntax	atomic	observed	1	ok	['init_syntax']	[None]	{}
+114	EW-01	syntax	atomic	observed	2	ok	['main_syntax']	[None]	{}
+115	EW-01	station	cooperative	observed	1	ok	['init_sender', 'init_receiver']	[None, None]	{}
+115	EW-01	station	cooperative	observed	2	ok	['main_sender', 'main_receiver']	[None, None]	{}
+116	EW-01	syntax	cooperative	observed	1	ok	['init_syntax']	[None]	{}
+116	EW-01	syntax	cooperative	observed	2	ok	['main_syntax']	[None]	{}
+120	EW-02	next	atomic	observed	1	ok	['init_sender', 'init_receiver']	[None, None]	{}
+120	EW-02	next	atomic	observed	2	ok	['main_sender', 'main_receiver']	[None, None]	{}
+120	EW-02	next	atomic	observed	3	ok	['main_sender', 'main_receiver']	[None, None]	{}
+121	EW-02	bad-base	atomic	observed	1	ok	['init_sender', 'init_receiver']	[None, None]	{}
+121	EW-02	bad-base	atomic	observed	2	ok	['main_sender', 'main_receiver']	[None, None]	{}
+121	EW-02	bad-base	atomic	observed	3	base-mismatch	[]	[]	{}
+122	EW-02	next	cooperative	observed	1	ok	['init_sender', 'init_receiver']	[None, None]	{}
+122	EW-02	next	cooperative	observed	2	ok	['main_sender', 'main_receiver']	[None, None]	{}
+122	EW-02	next	cooperative	observed	3	ok	['main_sender', 'main_receiver']	[None, None]	{}
+123	EW-02	bad-base	cooperative	observed	1	ok	['init_sender', 'init_receiver']	[None, None]	{}
+123	EW-02	bad-base	cooperative	observed	2	ok	['main_sender', 'main_receiver']	[None, None]	{}
+123	EW-02	bad-base	cooperative	observed	3	base-mismatch	[]	[]	{}
+126	EW-03	discard	atomic	observed	1	ok	['init_probe']	[None]	{}
+126	EW-03	discard	atomic	observed	2	ok	['main_probe']	[None]	{}
+126	EW-03	discard	atomic	observed	3	ok	['main_probe']	[None]	{}
+126	EW-03	discard	atomic	observed	4	ok	['main_probe']	[None]	{}
+127	EW-03	discard	cooperative	observed	1	ok	['init_probe']	[None]	{}
+127	EW-03	discard	cooperative	observed	2	ok	['main_probe']	[None]	{}
+127	EW-03	discard	cooperative	observed	3	ok	['main_probe']	[None]	{}
+127	EW-03	discard	cooperative	observed	4	ok	['main_probe']	[None]	{}
+132	EW-04	normal	atomic	observed	1	ok	['init_sender', 'init_receiver']	[None, None]	{}
+132	EW-04	normal	atomic	observed	2	ok	['main_sender', 'main_receiver']	[None, None]	{}
+133	EW-04	error	atomic	observed	1	ok	['init_sender', 'init_receiver']	[None, None]	{}
+133	EW-04	error	atomic	observed	2	ok	['main_sender', 'main_receiver']	[None, None]	{}
+134	EW-04	held	atomic	observed	1	ok	['init_sender', 'init_receiver']	[None, None]	{}
+134	EW-04	held	atomic	observed	2	ok	['main_sender', 'main_receiver']	[None, None]	{}
+135	EW-04	normal	cooperative	observed	1	ok	['init_sender', 'init_receiver']	[None, None]	{}
+135	EW-04	normal	cooperative	observed	2	ok	['main_sender', 'main_receiver']	[None, None]	{}
+136	EW-04	error	cooperative	observed	1	ok	['init_sender', 'init_receiver']	[None, None]	{}
+136	EW-04	error	cooperative	observed	2	ok	['main_sender', 'main_receiver']	[None, None]	{}
+137	EW-04	held	cooperative	observed	1	ok	['init_sender', 'init_receiver']	[None, None]	{}
+137	EW-04	held	cooperative	observed	2	ok	['main_sender', 'main_receiver']	[None, None]	{}
+142	EW-05	99998	atomic	observed	1	ok	['init_loop']	[[100000, 1, 99999]]	{}
+142	EW-05	99998	atomic	observed	2	ok	['main_loop']	[[100000, 99999, 1]]	{'paidLoop': 99998}
+143	EW-05	99998	atomic	native	1	ok	—	—	—
+143	EW-05	99998	atomic	native	2	ok	—	—	—
+144	EW-05	99999	atomic	observed	1	ok	['init_loop']	[[100000, 1, 99999]]	{}
+144	EW-05	99999	atomic	observed	2	ok	['main_loop']	[[100000, 100000, 0]]	{'paidLoop': 99999}
+145	EW-05	99999	atomic	native	1	ok	—	—	—
+145	EW-05	99999	atomic	native	2	ok	—	—	—
+146	EW-05	100000	atomic	observed	1	ok	['init_loop']	[[100000, 1, 99999]]	{}
+146	EW-05	100000	atomic	observed	2	budget-exceeded	['main_loop']	[[100000, 100000, 0]]	{'paidLoop': 99999}
+147	EW-05	100000	atomic	native	1	ok	—	—	—
+147	EW-05	100000	atomic	native	2	budget-exceeded	—	—	—
+148	EW-05	99998	cooperative	observed	1	ok	['init_loop']	[[100000, 1, 99999]]	{}
+148	EW-05	99998	cooperative	observed	2	ok	['main_loop']	[[100000, 99999, 1]]	{'paidLoop': 99998}
+149	EW-05	99998	cooperative	native	1	ok	—	—	—
+149	EW-05	99998	cooperative	native	2	ok	—	—	—
+150	EW-05	99999	cooperative	observed	1	ok	['init_loop']	[[100000, 1, 99999]]	{}
+150	EW-05	99999	cooperative	observed	2	ok	['main_loop']	[[100000, 100000, 0]]	{'paidLoop': 99999}
+151	EW-05	99999	cooperative	native	1	ok	—	—	—
+151	EW-05	99999	cooperative	native	2	ok	—	—	—
+152	EW-05	100000	cooperative	observed	1	ok	['init_loop']	[[100000, 1, 99999]]	{}
+152	EW-05	100000	cooperative	observed	2	budget-exceeded	['main_loop']	[[100000, 100000, 0]]	{'paidLoop': 99999}
+153	EW-05	100000	cooperative	native	1	ok	—	—	—
+153	EW-05	100000	cooperative	native	2	budget-exceeded	—	—	—
+158	EW-06	99997	atomic	observed	1	ok	['init_method']	[[100000, 1, 99999]]	{}
+158	EW-06	99997	atomic	observed	2	ok	['main_method']	[[100000, 99999, 1]]	{'paidLoop': 99997, 'spinOnce': 1}
+159	EW-06	99997	atomic	native	1	ok	—	—	—
+159	EW-06	99997	atomic	native	2	ok	—	—	—
+160	EW-06	99998	atomic	observed	1	ok	['init_method']	[[100000, 1, 99999]]	{}
+160	EW-06	99998	atomic	observed	2	ok	['main_method']	[[100000, 100000, 0]]	{'paidLoop': 99998, 'spinOnce': 1}
+161	EW-06	99998	atomic	native	1	ok	—	—	—
+161	EW-06	99998	atomic	native	2	ok	—	—	—
+162	EW-06	99999	atomic	observed	1	ok	['init_method']	[[100000, 1, 99999]]	{}
+162	EW-06	99999	atomic	observed	2	budget-exceeded	['main_method']	[[100000, 100000, 0]]	{'paidLoop': 99998, 'spinOnce': 1}
+163	EW-06	99999	atomic	native	1	ok	—	—	—
+163	EW-06	99999	atomic	native	2	budget-exceeded	—	—	—
+164	EW-06	99997	cooperative	observed	1	ok	['init_method']	[[100000, 1, 99999]]	{}
+164	EW-06	99997	cooperative	observed	2	ok	['main_method']	[[100000, 99999, 1]]	{'paidLoop': 99997, 'spinOnce': 1}
+165	EW-06	99997	cooperative	native	1	ok	—	—	—
+165	EW-06	99997	cooperative	native	2	ok	—	—	—
+166	EW-06	99998	cooperative	observed	1	ok	['init_method']	[[100000, 1, 99999]]	{}
+166	EW-06	99998	cooperative	observed	2	ok	['main_method']	[[100000, 100000, 0]]	{'paidLoop': 99998, 'spinOnce': 1}
+167	EW-06	99998	cooperative	native	1	ok	—	—	—
+167	EW-06	99998	cooperative	native	2	ok	—	—	—
+168	EW-06	99999	cooperative	observed	1	ok	['init_method']	[[100000, 1, 99999]]	{}
+168	EW-06	99999	cooperative	observed	2	budget-exceeded	['main_method']	[[100000, 100000, 0]]	{'paidLoop': 99998, 'spinOnce': 1}
+169	EW-06	99999	cooperative	native	1	ok	—	—	—
+169	EW-06	99999	cooperative	native	2	budget-exceeded	—	—	—
+174	EW-07	0	atomic	observed	1	ok	['init_map']	[[100000, 50000, 50000]]	{}
+174	EW-07	0	atomic	observed	2	ok	['main_map']	[[100000, 99999, 1]]	{'paidElement': 49999, 'paidHandler': 49999}
+175	EW-07	0	atomic	native	1	ok	—	—	—
+175	EW-07	0	atomic	native	2	ok	—	—	—
+176	EW-07	1	atomic	observed	1	ok	['init_map']	[[100000, 50000, 50000]]	{}
+176	EW-07	1	atomic	observed	2	ok	['main_map']	[[100000, 100000, 0]]	{'paidMethod0': 1, 'paidElement': 49999, 'paidHandler': 49999}
+177	EW-07	1	atomic	native	1	ok	—	—	—
+177	EW-07	1	atomic	native	2	ok	—	—	—
+178	EW-07	2	atomic	observed	1	ok	['init_map']	[[100000, 50000, 50000]]	{}
+178	EW-07	2	atomic	observed	2	budget-exceeded	['main_map']	[[100000, 100000, 0]]	{'paidMethod0': 1, 'paidElement': 49999, 'paidHandler': 49999}
+179	EW-07	2	atomic	native	1	ok	—	—	—
+179	EW-07	2	atomic	native	2	budget-exceeded	—	—	—
+180	EW-07	0	cooperative	observed	1	ok	['init_map']	[[100000, 50000, 50000]]	{}
+180	EW-07	0	cooperative	observed	2	ok	['main_map']	[[100000, 99999, 1]]	{'paidElement': 49999, 'paidHandler': 49999}
+181	EW-07	0	cooperative	native	1	ok	—	—	—
+181	EW-07	0	cooperative	native	2	ok	—	—	—
+182	EW-07	1	cooperative	observed	1	ok	['init_map']	[[100000, 50000, 50000]]	{}
+182	EW-07	1	cooperative	observed	2	ok	['main_map']	[[100000, 100000, 0]]	{'paidMethod0': 1, 'paidElement': 49999, 'paidHandler': 49999}
+183	EW-07	1	cooperative	native	1	ok	—	—	—
+183	EW-07	1	cooperative	native	2	ok	—	—	—
+184	EW-07	2	cooperative	observed	1	ok	['init_map']	[[100000, 50000, 50000]]	{}
+184	EW-07	2	cooperative	observed	2	budget-exceeded	['main_map']	[[100000, 100000, 0]]	{'paidMethod0': 1, 'paidElement': 49999, 'paidHandler': 49999}
+185	EW-07	2	cooperative	native	1	ok	—	—	—
+185	EW-07	2	cooperative	native	2	budget-exceeded	—	—	—
+192	EW-08	99998	atomic	observed	1	ok	['init_ctor']	[[100000, 99999, 1]]	{'paidLoop': 99998}
+193	EW-08	99998	atomic	native	1	ok	—	—	—
+194	EW-08	99999	atomic	observed	1	ok	['init_ctor']	[[100000, 100000, 0]]	{'paidLoop': 99999}
+195	EW-08	99999	atomic	native	1	ok	—	—	—
+196	EW-08	100000	atomic	observed	1	budget-exceeded	['init_ctor']	[[100000, 100000, 0]]	{'paidLoop': 99999}
+197	EW-08	100000	atomic	native	1	budget-exceeded	—	—	—
+198	EW-08	dual	atomic	observed	1	ok	['init_dual_a', 'init_dual_b']	[[100000, 100000, 0], [100000, 100000, 0]]	{'paidLoopA': 99999, 'paidLoopB': 99999}
+198	EW-08	dual	atomic	observed	2	ok	['main_dual_a', 'main_dual_b']	[[100000, 100000, 0], [100000, 100000, 0]]	{'paidLoopA': 99999, 'paidLoopB': 99999}
+198	EW-08	dual	atomic	observed	3	ok	['main_dual_a', 'main_dual_b']	[[100000, 100000, 0], [100000, 100000, 0]]	{'paidLoopA': 99999, 'paidLoopB': 99999}
+199	EW-08	dual	atomic	native	1	ok	—	—	—
+199	EW-08	dual	atomic	native	2	ok	—	—	—
+199	EW-08	dual	atomic	native	3	ok	—	—	—
+200	EW-08	fresh	atomic	observed	1	ok	['init_sender', 'init_receiver']	[[100000, 1, 99999], [100000, 1, 99999]]	{}
+200	EW-08	fresh	atomic	observed	2	ok	['main_sender', 'main_receiver']	[[100000, 1, 99999], [100000, 1, 99999]]	{}
+201	EW-08	fresh	atomic	native	1	ok	—	—	—
+201	EW-08	fresh	atomic	native	2	ok	—	—	—
+202	EW-08	99998	cooperative	observed	1	ok	['init_ctor']	[[100000, 99999, 1]]	{'paidLoop': 99998}
+203	EW-08	99998	cooperative	native	1	ok	—	—	—
+204	EW-08	99999	cooperative	observed	1	ok	['init_ctor']	[[100000, 100000, 0]]	{'paidLoop': 99999}
+205	EW-08	99999	cooperative	native	1	ok	—	—	—
+206	EW-08	100000	cooperative	observed	1	budget-exceeded	['init_ctor']	[[100000, 100000, 0]]	{'paidLoop': 99999}
+207	EW-08	100000	cooperative	native	1	budget-exceeded	—	—	—
+208	EW-08	dual	cooperative	observed	1	ok	['init_dual_a', 'init_dual_b']	[[100000, 100000, 0], [100000, 100000, 0]]	{'paidLoopA': 99999, 'paidLoopB': 99999}
+208	EW-08	dual	cooperative	observed	2	ok	['main_dual_a', 'main_dual_b']	[[100000, 100000, 0], [100000, 100000, 0]]	{'paidLoopA': 99999, 'paidLoopB': 99999}
+208	EW-08	dual	cooperative	observed	3	ok	['main_dual_a', 'main_dual_b']	[[100000, 100000, 0], [100000, 100000, 0]]	{'paidLoopA': 99999, 'paidLoopB': 99999}
+209	EW-08	dual	cooperative	native	1	ok	—	—	—
+209	EW-08	dual	cooperative	native	2	ok	—	—	—
+209	EW-08	dual	cooperative	native	3	ok	—	—	—
+210	EW-08	fresh	cooperative	observed	1	ok	['init_sender', 'init_receiver']	[[100000, 1, 99999], [100000, 1, 99999]]	{}
+210	EW-08	fresh	cooperative	observed	2	ok	['main_sender', 'main_receiver']	[[100000, 1, 99999], [100000, 1, 99999]]	{}
+211	EW-08	fresh	cooperative	native	1	ok	—	—	—
+211	EW-08	fresh	cooperative	native	2	ok	—	—	—
+220	EW-09	cycle	atomic	observed	1	ok	['init_state']	[None]	{}
+220	EW-09	cycle	atomic	observed	2	ok	['main_state']	[None]	{}
+220	EW-09	cycle	atomic	observed	3	invalid-state	['main_state']	[None]	{}
+220	EW-09	cycle	atomic	observed	4	ok	['main_state']	[None]	{}
+221	EW-09	alias	atomic	observed	1	ok	['init_state']	[None]	{}
+221	EW-09	alias	atomic	observed	2	ok	['main_state']	[None]	{}
+221	EW-09	alias	atomic	observed	3	invalid-state	['main_state']	[None]	{}
+221	EW-09	alias	atomic	observed	4	ok	['main_state']	[None]	{}
+222	EW-09	undefined	atomic	observed	1	ok	['init_state']	[None]	{}
+222	EW-09	undefined	atomic	observed	2	ok	['main_state']	[None]	{}
+222	EW-09	undefined	atomic	observed	3	invalid-state	['main_state']	[None]	{}
+222	EW-09	undefined	atomic	observed	4	ok	['main_state']	[None]	{}
+223	EW-09	function	atomic	observed	1	ok	['init_state']	[None]	{}
+223	EW-09	function	atomic	observed	2	ok	['main_state']	[None]	{}
+223	EW-09	function	atomic	observed	3	invalid-state	['main_state']	[None]	{}
+223	EW-09	function	atomic	observed	4	ok	['main_state']	[None]	{}
+224	EW-09	nan	atomic	observed	1	ok	['init_state']	[None]	{}
+224	EW-09	nan	atomic	observed	2	ok	['main_state']	[None]	{}
+224	EW-09	nan	atomic	observed	3	invalid-state	['main_state']	[None]	{}
+224	EW-09	nan	atomic	observed	4	ok	['main_state']	[None]	{}
+225	EW-09	infinity	atomic	observed	1	ok	['init_state']	[None]	{}
+225	EW-09	infinity	atomic	observed	2	ok	['main_state']	[None]	{}
+225	EW-09	infinity	atomic	observed	3	invalid-state	['main_state']	[None]	{}
+225	EW-09	infinity	atomic	observed	4	ok	['main_state']	[None]	{}
+226	EW-09	network	atomic	observed	1	ok	['init_state']	[None]	{}
+226	EW-09	network	atomic	observed	2	ok	['main_state']	[None]	{}
+226	EW-09	network	atomic	observed	3	invalid-state	['main_state']	[None]	{}
+226	EW-09	network	atomic	observed	4	ok	['main_state']	[None]	{}
+227	EW-09	cycle	cooperative	observed	1	ok	['init_state']	[None]	{}
+227	EW-09	cycle	cooperative	observed	2	ok	['main_state']	[None]	{}
+227	EW-09	cycle	cooperative	observed	3	invalid-state	['main_state']	[None]	{}
+227	EW-09	cycle	cooperative	observed	4	ok	['main_state']	[None]	{}
+228	EW-09	alias	cooperative	observed	1	ok	['init_state']	[None]	{}
+228	EW-09	alias	cooperative	observed	2	ok	['main_state']	[None]	{}
+228	EW-09	alias	cooperative	observed	3	invalid-state	['main_state']	[None]	{}
+228	EW-09	alias	cooperative	observed	4	ok	['main_state']	[None]	{}
+229	EW-09	undefined	cooperative	observed	1	ok	['init_state']	[None]	{}
+229	EW-09	undefined	cooperative	observed	2	ok	['main_state']	[None]	{}
+229	EW-09	undefined	cooperative	observed	3	invalid-state	['main_state']	[None]	{}
+229	EW-09	undefined	cooperative	observed	4	ok	['main_state']	[None]	{}
+230	EW-09	function	cooperative	observed	1	ok	['init_state']	[None]	{}
+230	EW-09	function	cooperative	observed	2	ok	['main_state']	[None]	{}
+230	EW-09	function	cooperative	observed	3	invalid-state	['main_state']	[None]	{}
+230	EW-09	function	cooperative	observed	4	ok	['main_state']	[None]	{}
+231	EW-09	nan	cooperative	observed	1	ok	['init_state']	[None]	{}
+231	EW-09	nan	cooperative	observed	2	ok	['main_state']	[None]	{}
+231	EW-09	nan	cooperative	observed	3	invalid-state	['main_state']	[None]	{}
+231	EW-09	nan	cooperative	observed	4	ok	['main_state']	[None]	{}
+232	EW-09	infinity	cooperative	observed	1	ok	['init_state']	[None]	{}
+232	EW-09	infinity	cooperative	observed	2	ok	['main_state']	[None]	{}
+232	EW-09	infinity	cooperative	observed	3	invalid-state	['main_state']	[None]	{}
+232	EW-09	infinity	cooperative	observed	4	ok	['main_state']	[None]	{}
+233	EW-09	network	cooperative	observed	1	ok	['init_state']	[None]	{}
+233	EW-09	network	cooperative	observed	2	ok	['main_state']	[None]	{}
+233	EW-09	network	cooperative	observed	3	invalid-state	['main_state']	[None]	{}
+233	EW-09	network	cooperative	observed	4	ok	['main_state']	[None]	{}
+246	EW-10	own	atomic	observed	1	ok	['init_access', 'init_peer']	[None, None]	{}
+246	EW-10	own	atomic	observed	2	ok	['main_access', 'main_peer']	[None, None]	{}
+247	EW-10	inherited	atomic	observed	1	ok	['init_access', 'init_peer']	[None, None]	{}
+247	EW-10	inherited	atomic	observed	2	forbidden-operation	['main_access']	[None]	{}
+248	EW-10	prototype	atomic	observed	1	ok	['init_access', 'init_peer']	[None, None]	{}
+248	EW-10	prototype	atomic	observed	2	forbidden-operation	['main_access']	[None]	{}
+249	EW-10	constructor	atomic	observed	1	ok	['init_access', 'init_peer']	[None, None]	{}
+249	EW-10	constructor	atomic	observed	2	forbidden-operation	['main_access']	[None]	{}
+250	EW-10	controller	atomic	observed	1	ok	['init_access', 'init_peer']	[None, None]	{}
+250	EW-10	controller	atomic	observed	2	forbidden-operation	['main_access']	[None]	{}
+251	EW-10	budget	atomic	observed	1	ok	['init_access', 'init_peer']	[None, None]	{}
+251	EW-10	budget	atomic	observed	2	forbidden-operation	['main_access']	[None]	{}
+252	EW-10	peer-field	atomic	observed	1	ok	['init_access', 'init_peer']	[None, None]	{}
+252	EW-10	peer-field	atomic	observed	2	forbidden-operation	['main_access']	[None]	{}
+253	EW-10	write-input	atomic	observed	1	ok	['init_access', 'init_peer']	[None, None]	{}
+253	EW-10	write-input	atomic	observed	2	forbidden-operation	['main_access']	[None]	{}
+254	EW-10	undeclared-network	atomic	observed	1	ok	['init_access', 'init_peer']	[None, None]	{}
+254	EW-10	undeclared-network	atomic	observed	2	forbidden-operation	['main_access']	[None]	{}
+255	EW-10	init-network	atomic	observed	1	forbidden-operation	['init_access']	[None]	{}
+256	EW-10	init-mail	atomic	observed	1	forbidden-operation	['init_access']	[None]	{}
+257	EW-10	own	cooperative	observed	1	ok	['init_access', 'init_peer']	[None, None]	{}
+257	EW-10	own	cooperative	observed	2	ok	['main_access', 'main_peer']	[None, None]	{}
+258	EW-10	inherited	cooperative	observed	1	ok	['init_access', 'init_peer']	[None, None]	{}
+258	EW-10	inherited	cooperative	observed	2	forbidden-operation	['main_access']	[None]	{}
+259	EW-10	prototype	cooperative	observed	1	ok	['init_access', 'init_peer']	[None, None]	{}
+259	EW-10	prototype	cooperative	observed	2	forbidden-operation	['main_access']	[None]	{}
+260	EW-10	constructor	cooperative	observed	1	ok	['init_access', 'init_peer']	[None, None]	{}
+260	EW-10	constructor	cooperative	observed	2	forbidden-operation	['main_access']	[None]	{}
+261	EW-10	controller	cooperative	observed	1	ok	['init_access', 'init_peer']	[None, None]	{}
+261	EW-10	controller	cooperative	observed	2	forbidden-operation	['main_access']	[None]	{}
+262	EW-10	budget	cooperative	observed	1	ok	['init_access', 'init_peer']	[None, None]	{}
+262	EW-10	budget	cooperative	observed	2	forbidden-operation	['main_access']	[None]	{}
+263	EW-10	peer-field	cooperative	observed	1	ok	['init_access', 'init_peer']	[None, None]	{}
+263	EW-10	peer-field	cooperative	observed	2	forbidden-operation	['main_access']	[None]	{}
+264	EW-10	write-input	cooperative	observed	1	ok	['init_access', 'init_peer']	[None, None]	{}
+264	EW-10	write-input	cooperative	observed	2	forbidden-operation	['main_access']	[None]	{}
+265	EW-10	undeclared-network	cooperative	observed	1	ok	['init_access', 'init_peer']	[None, None]	{}
+265	EW-10	undeclared-network	cooperative	observed	2	forbidden-operation	['main_access']	[None]	{}
+266	EW-10	init-network	cooperative	observed	1	forbidden-operation	['init_access']	[None]	{}
+267	EW-10	init-mail	cooperative	observed	1	forbidden-operation	['init_access']	[None]	{}
+278	EW-11	code	atomic	observed	1	forbidden-operation	[]	[]	{}
+279	EW-11	original	atomic	observed	1	forbidden-operation	[]	[]	{}
+280	EW-11	peer	atomic	observed	1	forbidden-operation	[]	[]	{}
+281	EW-11	ports	atomic	observed	1	forbidden-operation	[]	[]	{}
+282	EW-11	missing-main	atomic	observed	1	forbidden-operation	[]	[]	{}
+283	EW-11	swapped	atomic	observed	1	forbidden-operation	[]	[]	{}
+284	EW-11	device-mismatch	atomic	observed	1	forbidden-operation	[]	[]	{}
+285	EW-11	extra	atomic	observed	1	forbidden-operation	[]	[]	{}
+286	EW-11	missing-entry	atomic	observed	1	forbidden-operation	[]	[]	{}
+287	EW-11	code	cooperative	observed	1	forbidden-operation	[]	[]	{}
+288	EW-11	original	cooperative	observed	1	forbidden-operation	[]	[]	{}
+289	EW-11	peer	cooperative	observed	1	forbidden-operation	[]	[]	{}
+290	EW-11	ports	cooperative	observed	1	forbidden-operation	[]	[]	{}
+291	EW-11	missing-main	cooperative	observed	1	forbidden-operation	[]	[]	{}
+292	EW-11	swapped	cooperative	observed	1	forbidden-operation	[]	[]	{}
+293	EW-11	device-mismatch	cooperative	observed	1	forbidden-operation	[]	[]	{}
+294	EW-11	extra	cooperative	observed	1	forbidden-operation	[]	[]	{}
+295	EW-11	missing-entry	cooperative	observed	1	forbidden-operation	[]	[]	{}
+300	EW-12	station	atomic	observed	1	ok	['init_sender', 'init_receiver']	[None, None]	{}
+300	EW-12	station	atomic	observed	2	ok	['main_sender', 'main_receiver']	[None, None]	{}
+302	EW-12	blocked	atomic	observed	1	event-isolation-unavailable	[]	[]	{}
+304	EW-12	byte	atomic	observed	1	forbidden-operation	[]	[]	{}
+306	EW-12	station	cooperative	observed	1	ok	['init_sender', 'init_receiver']	[None, None]	{}
+306	EW-12	station	cooperative	observed	2	ok	['main_sender', 'main_receiver']	[None, None]	{}
+308	EW-12	blocked	cooperative	observed	1	event-isolation-unavailable	[]	[]	{}
+310	EW-12	byte	cooperative	observed	1	forbidden-operation	[]	[]	{}
+318	EW-13	no-confirmation	atomic	observed	1	event-isolation-unavailable	[]	[]	{}
+319	EW-13	supplier-off	atomic	observed	1	event-isolation-unavailable	[]	[]	{}
+320	EW-13	untrusted	atomic	observed	1	event-isolation-unavailable	[]	[]	{}
+323	EW-13	no-confirmation	cooperative	observed	1	event-isolation-unavailable	[]	[]	{}
+324	EW-13	supplier-off	cooperative	observed	1	event-isolation-unavailable	[]	[]	{}
+325	EW-13	untrusted	cooperative	observed	1	event-isolation-unavailable	[]	[]	{}
+332	EW-14	edge	atomic	observed	1	ok	['init_budget']	[None]	{}
+332	EW-14	edge	atomic	observed	2	ok	['main_budget']	[None]	{}
+333	EW-14	constructor	atomic	observed	1	budget-exceeded	['init_budget']	[None]	{}
+334	EW-14	main	atomic	observed	1	ok	['init_budget']	[None]	{}
+334	EW-14	main	atomic	observed	2	budget-exceeded	['main_budget']	[None]	{}
+335	EW-14	edge	cooperative	observed	1	ok	['init_budget']	[None]	{}
+335	EW-14	edge	cooperative	observed	2	ok	['main_budget']	[None]	{}
+336	EW-14	constructor	cooperative	observed	1	budget-exceeded	['init_budget']	[None]	{}
+337	EW-14	main	cooperative	observed	1	ok	['init_budget']	[None]	{}
+337	EW-14	main	cooperative	observed	2	budget-exceeded	['main_budget']	[None]	{}

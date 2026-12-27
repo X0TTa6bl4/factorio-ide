@@ -1,4 +1,4 @@
-import { bootstrap, createChannel } from "./protocol.js";
+import { bootstrap, createChannel, updateStepPhase } from "./protocol.js";
 import { validCancellation, validLanes } from "./cancellation.js";
 
 const roles = ["Project", "Editor", "Analysis", "Simulation"];
@@ -11,6 +11,7 @@ const ok = (value = null) => ({ ok: true, value });
 const fault = (code) => ({ ok: false, error: { code, retryable: false } });
 const uuid = (value) => typeof value === "string" &&
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
+const phaseKeys = ["kind", "scope", "epoch", "connectionId", "header", "operationId", "phase"];
 
 function fields(value, names) {
   return value !== null && typeof value === "object" && !Array.isArray(value) &&
@@ -67,10 +68,26 @@ function controlResult(result) {
 function attach(worker, role, scope, epoch, selectedMode, onLost) {
   const pending = new Map();
   const clients = new Set();
-  const slot = { worker, role, scope, epoch, mode: selectedMode, command, revoke, dispose, lost, clients };
+  const stepChannels = new Map();
+  const slot = { worker, role, scope, epoch, mode: selectedMode, command, revoke, dispose, lost, clients, stepChannels };
   let disposed = false;
 
-  function receive({ data, ports }) {
+  function receive({ data, ports, isTrusted }) {
+    if (role === "Simulation" && data?.kind === "step-phase") {
+      if (!isTrusted || ports.length || !fields(data, phaseKeys) || !validScope(data.scope) ||
+          !sameScope(scope, data.scope) || epoch !== data.epoch || !uuid(data.connectionId) ||
+          !uuid(data.operationId) || !["working", "decision"].includes(data.phase)) return;
+      const channel = stepChannels.get(data.connectionId);
+      const allowed = updateStepPhase(channel, data.header, data.operationId, data.phase);
+      if (data.phase === "decision") {
+        try {
+          worker.postMessage({ ...data, kind: "step-phase-ready", allowed });
+        } catch {
+          lost();
+        }
+      }
+      return;
+    }
     const job = pending.get(data?.requestId);
     if (!job || ports.length || !fields(data, ["kind", "requestId", "epoch", "result"]) ||
         data.kind !== "ready" || data.epoch !== job.epoch || !controlResult(data.result)) return;
@@ -78,9 +95,8 @@ function attach(worker, role, scope, epoch, selectedMode, onLost) {
     job.resolve(data.result);
   }
 
-  function command(kind, args = {}, port) {
+  function command(kind, args = {}, port, requestId = crypto.randomUUID()) {
     if (disposed) return Promise.resolve(fault("worker-lost"));
-    const requestId = crypto.randomUUID();
     const packet = { kind, requestId, role, scope: slot.scope, epoch: slot.epoch, ...args };
     const { promise, resolve } = Promise.withResolvers();
     pending.set(requestId, { resolve, epoch: packet.epoch });
@@ -245,6 +261,10 @@ export function createWorkers({ start, recover, onFault }) {
   }
 
   async function connect(role, peer, port, cancellation) {
+    return connectPort(role, peer, port, cancellation);
+  }
+
+  async function connectPort(role, peer, port, cancellation, stepConnection) {
     const { from, to, scope } = peer ?? {};
     const keys = to === "Drive" ? ["from", "to", "scope", "epoch"] : ["from", "to", "scope"];
     if (!fields(peer, keys) || !allowed(role, from, to) || !validScope(scope) ||
@@ -260,8 +280,9 @@ export function createWorkers({ start, recover, onFault }) {
       if (from !== "Application" || !validCancellation(cancellation, slot.mode)) return fault("invalid-input");
       args.cancellation = cancellation;
     }
+    if (stepConnection) args.trackSteps = true;
     transferred.add(port);
-    const result = await slot.command("connect", args, port);
+    const result = await slot.command("connect", args, port, stepConnection);
     if (!result.ok) return result;
     if (slots.get(role) !== slot || !sameScope(scope, active)) return fault("stale");
     if (roles.includes(from) && roles.includes(to)) {
@@ -287,7 +308,8 @@ export function createWorkers({ start, recover, onFault }) {
       cells: slot.mode === "atomic" ? new Int32Array(new SharedArrayBuffer(4 * lanes.length)) : null,
     } : undefined;
     const { port1, port2 } = new MessageChannel();
-    const connected = await connect(role, { from: "Application", to: role, scope }, port2, cancellation);
+    const stepConnection = role === "Simulation" ? crypto.randomUUID() : undefined;
+    const connected = await connectPort(role, { from: "Application", to: role, scope }, port2, cancellation, stepConnection);
     if (!connected.ok || slots.get(role) !== slot || !sameScope(scope, active)) {
       port1.close();
       return connected.ok ? fault("stale") : connected;
@@ -297,12 +319,14 @@ export function createWorkers({ start, recover, onFault }) {
     });
     if (role === "Simulation") {
       const binding = slot.simulationAccept;
+      slot.stepChannels.set(stepConnection, channel);
       let dead = false;
       const facade = {
         request: channel.request.bind(channel),
         cancel: channel.cancel.bind(channel),
         close(reason) {
           dead = true;
+          slot.stepChannels.delete(stepConnection);
           channel.close(reason);
         },
         acceptAnalysis(receipt) {
@@ -431,6 +455,45 @@ export function createWorkers({ start, recover, onFault }) {
   return { acquire, connect, client, bootstrap: prepare, decide, release, resetSimulation };
 }
 
+function simulationStepPhases(scope, epoch, connectionId) {
+  const lifetime = new AbortController();
+  const { signal } = lifetime;
+
+  function start(header, operationId) {
+    const labels = { scope, epoch, connectionId, header, operationId };
+    self.postMessage({ kind: "step-phase", ...labels, phase: "working" });
+
+    // Владелец должен снять признак прерываемого шага до отправки решения.
+    return async function beforeDecision() {
+      if (signal.aborted) return false;
+      const { promise, resolve } = Promise.withResolvers();
+      const abort = () => resolve(false);
+      const headerKeys = Object.keys(header);
+      function receive({ data, ports, isTrusted }) {
+        if (!isTrusted || ports.length || data?.kind !== "step-phase-ready" ||
+            !fields(data, [...phaseKeys, "allowed"]) || data.phase !== "decision" ||
+            !sameScope(scope, data.scope) || epoch !== data.epoch || connectionId !== data.connectionId ||
+            operationId !== data.operationId || !fields(data.header, headerKeys) ||
+            !headerKeys.every((key) => data.header[key] === header[key])) return;
+        resolve(data.allowed === true);
+      }
+      self.addEventListener("message", receive);
+      signal.addEventListener("abort", abort, { once: true });
+      try {
+        self.postMessage({ kind: "step-phase", ...labels, phase: "decision" });
+        return await promise;
+      } catch {
+        return false;
+      } finally {
+        self.removeEventListener("message", receive);
+        signal.removeEventListener("abort", abort);
+      }
+    };
+  }
+
+  return { start, close: () => lifetime.abort() };
+}
+
 export function bindWorker(handlers) {
   let identity;
   let opening;
@@ -506,19 +569,33 @@ export function bindWorker(handlers) {
       return ok();
     }
     if (kind === "connect") {
-      const { from, to, recipient, cancellation } = packet;
-      if (!exact("from", "to", "recipient") &&
-          !(exact("from", "to", "recipient", "cancellation") && from === "Application" &&
-            validCancellation(cancellation, identity.mode))) return fault("invalid-input");
+      const { from, to, recipient, cancellation, trackSteps } = packet;
+      const optional = [];
+      if (Object.hasOwn(packet, "cancellation")) {
+        if (from !== "Application" || !validCancellation(cancellation, identity.mode)) return fault("invalid-input");
+        optional.push("cancellation");
+      }
+      if (Object.hasOwn(packet, "trackSteps")) {
+        if (trackSteps !== true || from !== "Application" || role !== "Simulation") return fault("invalid-input");
+        optional.push("trackSteps");
+      }
+      if (!exact("from", "to", "recipient", ...optional)) return fault("invalid-input");
       if (!scope || !allowed(role, from, to) || !uuid(recipient) ||
           (role === to && recipient !== epoch)) return fault("invalid-input");
+      const phases = trackSteps ? simulationStepPhases(scope, epoch, packet.requestId) : null;
       const channel = await handlers.connect({
         role, scope, epoch: recipient, from, to, port: ports[0], mode: identity.mode, cancellation,
+        ...(phases && { startStep: phases.start }),
       });
       if (typeof channel?.close !== "function") return fault("invalid-input");
       const key = from === "Application" ? packet.requestId : from + "/" + to;
       channels.get(key)?.close("stale");
-      channels.set(key, channel);
+      channels.set(key, phases ? {
+        close(reason) {
+          phases.close();
+          channel.close(reason);
+        },
+      } : channel);
       return ok();
     }
     if (role !== "Project") return fault("invalid-input");

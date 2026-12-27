@@ -1,0 +1,56 @@
+{
+  "id": "0032/0001/0200",
+  "revision": "d82952d61b9ad1df5cd5de4ab741f549dc2333d3a1b1d335c2e2a39b017d64c2",
+  "checkRevisions": {
+    "cases": "d82952d61b9ad1df5cd5de4ab741f549dc2333d3a1b1d335c2e2a39b017d64c2",
+    "regression": "d82952d61b9ad1df5cd5de4ab741f549dc2333d3a1b1d335c2e2a39b017d64c2",
+    "architecture": "d82952d61b9ad1df5cd5de4ab741f549dc2333d3a1b1d335c2e2a39b017d64c2",
+    "registry": "d82952d61b9ad1df5cd5de4ab741f549dc2333d3a1b1d335c2e2a39b017d64c2"
+  },
+  "results": [
+    {
+      "id": "cases",
+      "tests": 11,
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "exit": 0,
+      "log": "epfix2-cases.log",
+      "sha256": "afc95c2187681fc94224e58bb1c719866f68e192513ae2326c6b139eb8e9f841"
+    },
+    {
+      "id": "regression",
+      "tests": 173,
+      "passed": 173,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "exit": 0,
+      "log": "epfix2-regression.log",
+      "sha256": "76638f20221a6d60098e2e1387384e5d85ade2f8c99c73b685a697b6e46027c4"
+    },
+    {
+      "id": "architecture",
+      "tests": 22,
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "exit": 0,
+      "log": "epfix2-architecture.log",
+      "sha256": "75dde736d2054b07c6d4030f9133381d399f767b8255d1ad2a97fe3b5014b25d"
+    },
+    {
+      "id": "registry",
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "exit": 0,
+      "log": "epfix2-registry.log",
+      "sha256": "f2b650461099ae0995404c0d8028de16570e527a9f24a2bfcf18c8855143b48f"
+    }
+  ]
+}

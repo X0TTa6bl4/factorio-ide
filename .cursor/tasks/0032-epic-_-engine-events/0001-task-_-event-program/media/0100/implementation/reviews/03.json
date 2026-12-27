@@ -1,0 +1,12 @@
+{
+  "id": "0032/0001/0100",
+  "stage": "implementation",
+  "revision": "7ff36436980310e56e4027973971b0f57eab27b74b00dbcbfa425b83da09108b",
+  "greenSha256": "d5b8617e30cfc0c9c155ba3d1b9f6cb26a48a4f3bf2dc6c3655414c9e147304f",
+  "executor": "01a2b89a-1dbc-7e20-98da-279fc9325604",
+  "reviewer": "01a2b456-ffcf-7240-993b-c5b151afbe96",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "epfinal1-test-controls.log и SHA-256 сверены с GREEN, один завершённый EP-00 без пропусков. Калибровка наблюдателя компиляции, реальный Catalog обоих профилей, E02 после шага 10/20/5, явные порты stationScenario. Замечание EP-C2-01 относится к охвату EP-05."
+}

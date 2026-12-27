@@ -43,8 +43,34 @@ function sameHeader(left, right) {
   return headerKeys.every((key) => left[key] === right[key]);
 }
 
-// Поле op встречается и в предметных данных. Сверяем его только внутри Header.
-function data(value, header, buffers, ancestors = new Set()) {
+// null обозначает целое поле JSON, ключ arrayElement — элемент массива в DTO.
+const arrayElement = Symbol("arrayElement");
+const eventState = { fields: null };
+const messages = { [arrayElement]: { data: null } };
+const states = { [arrayElement]: eventState };
+const eventInputJson = {
+  evaluate: { inputs: { inbox: messages } },
+  restore: { states, inbox: messages },
+};
+const eventOutputJson = {
+  prepare: states,
+  evaluate: { changes: { [arrayElement]: { state: eventState, messages } } },
+};
+
+function jsonFields(header, reply) {
+  if (reply && header?.op === "getDeviceState") return eventState;
+  if (header?.lane !== "event") return undefined;
+  const fields = reply ? eventOutputJson : eventInputJson;
+  return Object.hasOwn(fields, header.op) ? fields[header.op] : undefined;
+}
+
+function data(value, header, buffers, json, ancestors = new Set()) {
+  // Внутри поля JSON даже полное совпадение формы со Scope или Header
+  // остаётся предметными данными. Проверка структуры действует на весь объём.
+  if (json === null) {
+    header = null;
+    buffers = null;
+  }
   if (value === null || typeof value === "string" || typeof value === "boolean") return true;
   if (typeof value !== "object") return Number.isFinite(value);
   if (buffers && value instanceof ArrayBuffer) {
@@ -64,9 +90,14 @@ function data(value, header, buffers, ancestors = new Set()) {
     }
   }
   ancestors.add(value);
-  const valid = Object.keys(value).every((key, index) =>
-    (!array || (key === String(index) && Object.hasOwn(Object.getOwnPropertyDescriptor(value, key), "value"))) &&
-    data(value[key], header, buffers, ancestors));
+  const valid = Object.keys(value).every((key, index) => {
+    if (array && (key !== String(index) || !Object.hasOwn(Object.getOwnPropertyDescriptor(value, key), "value"))) {
+      return false;
+    }
+    const field = array ? arrayElement : key;
+    const nested = json && Object.hasOwn(json, field) ? json[field] : undefined;
+    return data(value[key], header, buffers, nested, ancestors);
+  });
   ancestors.delete(value);
   return valid;
 }
@@ -92,7 +123,9 @@ function source(value) {
 
 function validResult(result, header, buffers) {
   if (!record(result)) return false;
-  if (result.ok === true) return shape(result, ["ok", "value"]) && data(result.value, header, buffers);
+  if (result.ok === true) {
+    return shape(result, ["ok", "value"]) && data(result.value, header, buffers, jsonFields(header, true));
+  }
   if (result.ok !== false || !shape(result, ["ok", "error"])) return false;
   const { error } = result;
   return shape(error, ["code", "retryable"], ["path", "source", "deviceId", "tick", "detail"]) &&
@@ -105,6 +138,12 @@ function validResult(result, header, buffers) {
 }
 
 const usedPorts = new WeakSet();
+const stepTrackers = new WeakMap();
+
+/** @internal Подтверждение фазы на служебной связи с ролью Simulation. */
+export function updateStepPhase(channel, header, operationId, phase) {
+  return stepTrackers.get(channel)?.(header, operationId, phase) ?? false;
+}
 
 export async function bootstrap(port, envelope, signal) {
   if (usedPorts.has(port) || !record(envelope)) return fault("invalid-input");
@@ -162,7 +201,8 @@ function inspectRequest(packet, header, operations) {
   if ((change || Object.hasOwn(packet, "operationId")) && !uuid(packet.operationId)) return null;
   const buffers = operation.binary === true ? new Set() : null;
   try {
-    if (!data(packet.payload, header, buffers) || !operation.validate(packet.payload)) return null;
+    if (!data(packet.payload, header, buffers, jsonFields(header, false)) ||
+        !operation.validate(packet.payload)) return null;
   } catch {
     return null;
   }
@@ -183,7 +223,12 @@ function sender(post, operations, matches, apply, lanes) {
     }
     lanes.clear();
     for (const item of pending.values()) {
-      item.resolve(fault(item === writing ? "outcome-unknown" : reason));
+      let code = reason;
+      if (item === writing) {
+        const interrupted = item.phase === "working" && (reason === "not-ready" || reason === "worker-lost");
+        code = interrupted ? "worker-lost" : "outcome-unknown";
+      }
+      item.resolve(fault(code));
     }
     pending.clear();
     writing = confirmed = undefined;
@@ -285,12 +330,19 @@ function sender(post, operations, matches, apply, lanes) {
   function cancel(lane, generation) {
     for (const item of pending.values()) {
       const { header } = item;
-      if (header.lane === lane && header.generation === generation && item !== writing) {
+      if (header.lane === lane && header.generation === generation && (item !== writing || header.op === "step")) {
         interrupt(item, post, drop);
       }
     }
   }
-  return { request, accept, cancel, disconnect };
+
+  function trackStep(header, operationId, phase) {
+    if (!writing || header?.op !== "step" || !sameHeader(writing.header, header) ||
+        writing.input.operationId !== operationId) return false;
+    if (phase === "decision" || writing.phase === undefined) writing.phase = phase;
+    return true;
+  }
+  return { request, accept, cancel, disconnect, trackStep };
 }
 
 function receiver(post, operations, matches, replaceable) {
@@ -347,7 +399,8 @@ function receiver(post, operations, matches, replaceable) {
 
     const controller = new AbortController();
     const control = lane && workControl(lane, controller.signal);
-    const item = { header, controller, input: structuredClone(packet) };
+    const cancellable = spec.operation.cancellable === true;
+    const item = { header, controller, cancellable, input: structuredClone(packet) };
     if (spec.change) change = item;
     lanes.set(header.lane, header);
     running.set(header.requestId, item);
@@ -376,7 +429,7 @@ function receiver(post, operations, matches, replaceable) {
   function control(header, kind) {
     const item = running.get(header.requestId);
     if (!item || !sameHeader(item.header, header)) return;
-    if (kind === "cancel" && item !== change) item.controller.abort();
+    if (kind === "cancel" && (item !== change || item.cancellable)) item.controller.abort();
     if (kind === "ack" && item === change && item.result) {
       running.delete(header.requestId);
       change = undefined;
@@ -438,7 +491,11 @@ export function createChannel({ port, scope, epoch, operations, apply, onTranspo
   }
 
   function close(reason = "stale") {
-    if (closed) return;
+    if (closed) {
+      // Владелец потерянной роли закрывает доступ и после обрыва самого порта.
+      if (reason === "not-ready") outgoing.disconnect(reason);
+      return;
+    }
     closed = true;
     port.removeEventListener("message", message);
     port.removeEventListener("messageerror", transmissionFailed);
@@ -452,5 +509,7 @@ export function createChannel({ port, scope, epoch, operations, apply, onTranspo
   port.addEventListener("messageerror", transmissionFailed);
   port.addEventListener("close", disconnect);
   port.start();
-  return { request: outgoing.request, cancel: outgoing.cancel, close };
+  const channel = { request: outgoing.request, cancel: outgoing.cancel, close };
+  stepTrackers.set(channel, outgoing.trackStep);
+  return channel;
 }

@@ -1,0 +1,355 @@
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✔ EW-00 (1033.555834ms)
+ℹ EW-00 atomic {"frameOrigin":"http://127.0.0.2:45141","workerUrl":"http://127.0.0.2:45141/test/fixtures/workers/event-port-inert-worker.mjs","guestCalls":1,"isolated":true}
+ℹ EW-00 atomic production ok, Worker созданы и завершены 7
+ℹ EW-00 cooperative {"frameOrigin":"http://127.0.0.2:33777","workerUrl":"http://127.0.0.2:33777/test/fixtures/workers/event-port-inert-worker.mjs","guestCalls":1,"isolated":false}
+ℹ EW-00 cooperative production ok, Worker созданы и завершены 7
+✖ EW-01 (20275.635217ms)
+ℹ EW-01 atomic production FAIL — page.evaluate: Error: Error: Нет перехода — connect
+    at http://127.0.0.1:34223/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+    at http://127.0.0.1:34223/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+    at client.onmessage (http://127.0.0.1:34223/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+ℹ EW-01 cooperative production FAIL — page.evaluate: Error: Error: Нет перехода — connect
+    at http://127.0.0.1:35767/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+    at http://127.0.0.1:35767/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+    at client.onmessage (http://127.0.0.1:35767/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+✖ EW-02 (20316.56776ms)
+ℹ EW-02 atomic production FAIL — page.evaluate: Error: Error: Нет перехода — connect
+    at http://127.0.0.1:38299/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+    at http://127.0.0.1:38299/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+    at client.onmessage (http://127.0.0.1:38299/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+ℹ EW-02 cooperative production FAIL — page.evaluate: Error: Error: Нет перехода — connect
+    at http://127.0.0.1:43879/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+    at http://127.0.0.1:43879/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+    at client.onmessage (http://127.0.0.1:43879/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+✖ EW-03 (20318.419633ms)
+ℹ EW-03 atomic production FAIL — page.evaluate: Error: Error: Error: Нет перехода — ready
+    at http://127.0.0.1:36159/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+    at check (http://127.0.0.1:36159/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at host (http://127.0.0.1:36159/factorio-ide/test/fixtures/workers/event-port-stand.mjs:43:5)
+    at async connect (http://127.0.0.1:36159/factorio-ide/test/fixtures/workers/event-port-stand.mjs:54:15)
+    at async withSession (http://127.0.0.1:36159/factorio-ide/test/fixtures/engine-events/event-runtime-scenarios.mjs:87:22)
+    at async Object.ew03 [as EW-03] (http://127.0.0.1:36159/factorio-ide/test/fixtures/engine-events/event-runtime-scenarios.mjs:206:3)
+    at async runScenario (http://127.0.0.1:36159/factorio-ide/test/fixtures/engine-events/event-runtime-scenarios.mjs:543:3)
+    at http://127.0.0.1:36159/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+    at check (http://127.0.0.1:36159/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at host (http://127.0.0.1:36159/factorio-ide/test/fixtures/workers/event-port-stand.mjs:43:5)
+    at async connect (http://127.0.0.1:36159/factorio-ide/test/fixtures/workers/event-port-stand.mjs:54:15)
+    at async withSession (http://127.0.0.1:36159/factorio-ide/test/fixtures/engine-events/event-runtime-scenarios.mjs:87:22)
+    at async Object.ew03 [as EW-03] (http://127.0.0.1:36159/factorio-ide/test/fixtures/engine-events/event-runtime-scenarios.mjs:206:3)
+    at async runScenario (http://127.0.0.1:36159/factorio-ide/test/fixtures/engine-events/event-runtime-scenarios.mjs:543:3)
+    at client.onmessage (http://127.0.0.1:36159/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+ℹ EW-03 cooperative production FAIL — page.evaluate: Error: Error: Нет перехода — connect
+    at http://127.0.0.1:43357/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+    at http://127.0.0.1:43357/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+    at client.onmessage (http://127.0.0.1:43357/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+✖ EW-04 (20293.428258ms)
+ℹ EW-04 atomic production FAIL — page.evaluate: Error: Error: Нет перехода — connect
+    at http://127.0.0.1:32993/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+    at http://127.0.0.1:32993/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+    at client.onmessage (http://127.0.0.1:32993/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+ℹ EW-04 cooperative production FAIL — page.evaluate: Error: Error: Нет перехода — connect
+    at http://127.0.0.1:37183/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+    at http://127.0.0.1:37183/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+    at client.onmessage (http://127.0.0.1:37183/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+✖ EW-05 (20318.25451ms)
+ℹ EW-05 atomic production FAIL — page.evaluate: Error: Error: Нет перехода — connect
+    at http://127.0.0.1:34511/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+    at http://127.0.0.1:34511/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+    at client.onmessage (http://127.0.0.1:34511/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+ℹ EW-05 cooperative production FAIL — page.evaluate: Error: Error: Нет перехода — connect
+    at http://127.0.0.1:35539/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+    at http://127.0.0.1:35539/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+    at client.onmessage (http://127.0.0.1:35539/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+✖ EW-06 (7.627167ms)
+✖ EW-07 (20312.278467ms)
+ℹ EW-07 atomic production FAIL — page.evaluate: Error: Error: Нет перехода — connect
+    at http://127.0.0.1:34113/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+    at http://127.0.0.1:34113/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+    at client.onmessage (http://127.0.0.1:34113/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+ℹ EW-07 cooperative production FAIL — page.evaluate: Error: Error: Нет перехода — connect
+    at http://127.0.0.1:36755/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+    at http://127.0.0.1:36755/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+    at client.onmessage (http://127.0.0.1:36755/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+✖ EW-08 (1.938667ms)
+✖ EW-09 (20318.59355ms)
+ℹ EW-09 atomic production FAIL — page.evaluate: Error: Error: Нет перехода — connect
+    at http://127.0.0.1:39105/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+    at http://127.0.0.1:39105/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+    at client.onmessage (http://127.0.0.1:39105/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+ℹ EW-09 cooperative production FAIL — page.evaluate: Error: Error: Нет перехода — connect
+    at http://127.0.0.1:46649/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+    at http://127.0.0.1:46649/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+    at client.onmessage (http://127.0.0.1:46649/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+✖ EW-10 (20333.453051ms)
+ℹ EW-10 atomic production FAIL — page.evaluate: Error: Error: Нет перехода — connect
+    at http://127.0.0.1:35293/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+    at http://127.0.0.1:35293/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+    at client.onmessage (http://127.0.0.1:35293/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+ℹ EW-10 cooperative production FAIL — page.evaluate: Error: Error: Нет перехода — connect
+    at http://127.0.0.1:36907/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+    at http://127.0.0.1:36907/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+    at client.onmessage (http://127.0.0.1:36907/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+✖ EW-11 (20312.440092ms)
+ℹ EW-11 atomic production FAIL — page.evaluate: Error: Error: Нет перехода — connect
+    at http://127.0.0.1:46449/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+    at http://127.0.0.1:46449/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+    at client.onmessage (http://127.0.0.1:46449/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+ℹ EW-11 cooperative production FAIL — page.evaluate: Error: Error: Нет перехода — connect
+    at http://127.0.0.1:35545/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+    at http://127.0.0.1:35545/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+    at client.onmessage (http://127.0.0.1:35545/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+✖ EW-12 (20334.496508ms)
+ℹ EW-12 atomic production FAIL — page.evaluate: Error: Error: Нет перехода — connect
+    at http://127.0.0.1:33451/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+    at http://127.0.0.1:33451/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+    at client.onmessage (http://127.0.0.1:33451/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+ℹ EW-12 cooperative production FAIL — page.evaluate: Error: Error: Нет перехода — connect
+    at http://127.0.0.1:37223/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+    at http://127.0.0.1:37223/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+    at client.onmessage (http://127.0.0.1:37223/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+✖ EW-13 (20326.88251ms)
+ℹ EW-13 atomic production FAIL — page.evaluate: Error: Error: Error: Нет перехода — ready
+    at http://127.0.0.1:36789/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+    at check (http://127.0.0.1:36789/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at host (http://127.0.0.1:36789/factorio-ide/test/fixtures/workers/event-port-stand.mjs:43:5)
+    at async connect (http://127.0.0.1:36789/factorio-ide/test/fixtures/workers/event-port-stand.mjs:54:15)
+    at async withSession (http://127.0.0.1:36789/factorio-ide/test/fixtures/engine-events/event-runtime-scenarios.mjs:87:22)
+    at async Object.ew13 [as EW-13] (http://127.0.0.1:36789/factorio-ide/test/fixtures/engine-events/event-runtime-scenarios.mjs:488:3)
+    at async runScenario (http://127.0.0.1:36789/factorio-ide/test/fixtures/engine-events/event-runtime-scenarios.mjs:543:3)
+    at http://127.0.0.1:36789/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+    at check (http://127.0.0.1:36789/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at host (http://127.0.0.1:36789/factorio-ide/test/fixtures/workers/event-port-stand.mjs:43:5)
+    at async connect (http://127.0.0.1:36789/factorio-ide/test/fixtures/workers/event-port-stand.mjs:54:15)
+    at async withSession (http://127.0.0.1:36789/factorio-ide/test/fixtures/engine-events/event-runtime-scenarios.mjs:87:22)
+    at async Object.ew13 [as EW-13] (http://127.0.0.1:36789/factorio-ide/test/fixtures/engine-events/event-runtime-scenarios.mjs:488:3)
+    at async runScenario (http://127.0.0.1:36789/factorio-ide/test/fixtures/engine-events/event-runtime-scenarios.mjs:543:3)
+    at client.onmessage (http://127.0.0.1:36789/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+ℹ EW-13 cooperative production FAIL — page.evaluate: Error: Error: Нет перехода — connect
+    at http://127.0.0.1:34489/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+    at http://127.0.0.1:34489/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+    at client.onmessage (http://127.0.0.1:34489/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+✖ EW-14 (20315.868968ms)
+ℹ EW-14 atomic production FAIL — page.evaluate: Error: Error: Нет перехода — connect
+    at http://127.0.0.1:37327/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+    at http://127.0.0.1:37327/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+    at client.onmessage (http://127.0.0.1:37327/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+ℹ EW-14 cooperative production FAIL — page.evaluate: Error: Error: Нет перехода — connect
+    at http://127.0.0.1:37065/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+    at http://127.0.0.1:37065/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+    at client.onmessage (http://127.0.0.1:37065/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+упало тест-кейсов: 14
+ℹ tests 15
+ℹ suites 0
+ℹ pass 1
+ℹ fail 14
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 244899.87811
+
+✖ failing tests:
+
+test at test/integration/engine/event-runtime.test.mjs:166:1
+✖ EW-01 (20275.635217ms)
+  page.evaluate: Error: Error: Нет перехода — connect
+      at http://127.0.0.1:34223/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+      at http://127.0.0.1:34223/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+      at client.onmessage (http://127.0.0.1:34223/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+      at exerciseRuntime (/workspace/test/integration/engine/event-runtime.test.mjs:69:15)
+      at /workspace/test/integration/engine/event-runtime.test.mjs:89:28
+      at contextRun (/workspace/test/fixtures/engine-events/event-runtime-browser.mjs:190:7)
+      at async runEventRuntimeBrowser (/workspace/test/fixtures/engine-events/event-runtime-browser.mjs:227:25)
+      at async runRuntimeCase (/workspace/test/integration/engine/event-runtime.test.mjs:87:3)
+
+test at test/integration/engine/event-runtime.test.mjs:167:1
+✖ EW-02 (20316.56776ms)
+  page.evaluate: Error: Error: Нет перехода — connect
+      at http://127.0.0.1:38299/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+      at http://127.0.0.1:38299/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+      at client.onmessage (http://127.0.0.1:38299/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+      at exerciseRuntime (/workspace/test/integration/engine/event-runtime.test.mjs:69:15)
+      at /workspace/test/integration/engine/event-runtime.test.mjs:89:28
+      at contextRun (/workspace/test/fixtures/engine-events/event-runtime-browser.mjs:190:7)
+      at async runEventRuntimeBrowser (/workspace/test/fixtures/engine-events/event-runtime-browser.mjs:227:25)
+      at async runRuntimeCase (/workspace/test/integration/engine/event-runtime.test.mjs:87:3)
+
+test at test/integration/engine/event-runtime.test.mjs:168:1
+✖ EW-03 (20318.419633ms)
+  page.evaluate: Error: Error: Error: Нет перехода — ready
+      at http://127.0.0.1:36159/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+      at check (http://127.0.0.1:36159/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+      at host (http://127.0.0.1:36159/factorio-ide/test/fixtures/workers/event-port-stand.mjs:43:5)
+      at async connect (http://127.0.0.1:36159/factorio-ide/test/fixtures/workers/event-port-stand.mjs:54:15)
+      at async withSession (http://127.0.0.1:36159/factorio-ide/test/fixtures/engine-events/event-runtime-scenarios.mjs:87:22)
+      at async Object.ew03 [as EW-03] (http://127.0.0.1:36159/factorio-ide/test/fixtures/engine-events/event-runtime-scenarios.mjs:206:3)
+      at async runScenario (http://127.0.0.1:36159/factorio-ide/test/fixtures/engine-events/event-runtime-scenarios.mjs:543:3)
+      ... collapsed 7 duplicate lines matching above lines ...
+      at client.onmessage (http://127.0.0.1:36159/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+      at exerciseRuntime (/workspace/test/integration/engine/event-runtime.test.mjs:69:15)
+      at /workspace/test/integration/engine/event-runtime.test.mjs:89:28
+      at contextRun (/workspace/test/fixtures/engine-events/event-runtime-browser.mjs:190:7)
+      at async runEventRuntimeBrowser (/workspace/test/fixtures/engine-events/event-runtime-browser.mjs:227:25)
+      at async runRuntimeCase (/workspace/test/integration/engine/event-runtime.test.mjs:87:3)
+
+test at test/integration/engine/event-runtime.test.mjs:169:1
+✖ EW-04 (20293.428258ms)
+  page.evaluate: Error: Error: Нет перехода — connect
+      at http://127.0.0.1:32993/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+      at http://127.0.0.1:32993/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+      at client.onmessage (http://127.0.0.1:32993/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+      at exerciseRuntime (/workspace/test/integration/engine/event-runtime.test.mjs:69:15)
+      at /workspace/test/integration/engine/event-runtime.test.mjs:89:28
+      at contextRun (/workspace/test/fixtures/engine-events/event-runtime-browser.mjs:190:7)
+      at async runEventRuntimeBrowser (/workspace/test/fixtures/engine-events/event-runtime-browser.mjs:227:25)
+      at async runRuntimeCase (/workspace/test/integration/engine/event-runtime.test.mjs:87:3)
+
+test at test/integration/engine/event-runtime.test.mjs:170:1
+✖ EW-05 (20318.25451ms)
+  page.evaluate: Error: Error: Нет перехода — connect
+      at http://127.0.0.1:34511/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+      at http://127.0.0.1:34511/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+      at client.onmessage (http://127.0.0.1:34511/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+      at exerciseRuntime (/workspace/test/integration/engine/event-runtime.test.mjs:69:15)
+      at /workspace/test/integration/engine/event-runtime.test.mjs:89:28
+      at contextRun (/workspace/test/fixtures/engine-events/event-runtime-browser.mjs:190:7)
+      at async runEventRuntimeBrowser (/workspace/test/fixtures/engine-events/event-runtime-browser.mjs:227:25)
+      at async runRuntimeCase (/workspace/test/integration/engine/event-runtime.test.mjs:87:3)
+
+test at test/integration/engine/event-runtime.test.mjs:174:1
+✖ EW-06 (7.627167ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 1
+  
+      at sensitivityEw06 (file:///workspace/test/fixtures/engine-events/runtime-sensitivity.mjs:34:10)
+      at TestContext.<anonymous> (file:///workspace/test/integration/engine/event-runtime.test.mjs:175:3)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/integration/engine/event-runtime.test.mjs:178:1
+✖ EW-07 (20312.278467ms)
+  page.evaluate: Error: Error: Нет перехода — connect
+      at http://127.0.0.1:34113/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+      at http://127.0.0.1:34113/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+      at client.onmessage (http://127.0.0.1:34113/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+      at exerciseRuntime (/workspace/test/integration/engine/event-runtime.test.mjs:69:15)
+      at /workspace/test/integration/engine/event-runtime.test.mjs:89:28
+      at contextRun (/workspace/test/fixtures/engine-events/event-runtime-browser.mjs:190:7)
+      at async runEventRuntimeBrowser (/workspace/test/fixtures/engine-events/event-runtime-browser.mjs:227:25)
+      at async runRuntimeCase (/workspace/test/integration/engine/event-runtime.test.mjs:87:3)
+
+test at test/integration/engine/event-runtime.test.mjs:182:1
+✖ EW-08 (1.938667ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'success'
+  - 'budget-exceeded'
+  
+      at sensitivityEw08 (file:///workspace/test/fixtures/engine-events/runtime-sensitivity.mjs:51:10)
+      at TestContext.<anonymous> (file:///workspace/test/integration/engine/event-runtime.test.mjs:183:3)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'success',
+    expected: 'budget-exceeded',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/integration/engine/event-runtime.test.mjs:186:1
+✖ EW-09 (20318.59355ms)
+  page.evaluate: Error: Error: Нет перехода — connect
+      at http://127.0.0.1:39105/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+      at http://127.0.0.1:39105/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+      at client.onmessage (http://127.0.0.1:39105/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+      at exerciseRuntime (/workspace/test/integration/engine/event-runtime.test.mjs:69:15)
+      at /workspace/test/integration/engine/event-runtime.test.mjs:89:28
+      at contextRun (/workspace/test/fixtures/engine-events/event-runtime-browser.mjs:190:7)
+      at async runEventRuntimeBrowser (/workspace/test/fixtures/engine-events/event-runtime-browser.mjs:227:25)
+      at async runRuntimeCase (/workspace/test/integration/engine/event-runtime.test.mjs:87:3)
+
+test at test/integration/engine/event-runtime.test.mjs:187:1
+✖ EW-10 (20333.453051ms)
+  page.evaluate: Error: Error: Нет перехода — connect
+      at http://127.0.0.1:35293/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+      at http://127.0.0.1:35293/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+      at client.onmessage (http://127.0.0.1:35293/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+      at exerciseRuntime (/workspace/test/integration/engine/event-runtime.test.mjs:69:15)
+      at /workspace/test/integration/engine/event-runtime.test.mjs:89:28
+      at contextRun (/workspace/test/fixtures/engine-events/event-runtime-browser.mjs:190:7)
+      at async runEventRuntimeBrowser (/workspace/test/fixtures/engine-events/event-runtime-browser.mjs:227:25)
+      at async runRuntimeCase (/workspace/test/integration/engine/event-runtime.test.mjs:87:3)
+
+test at test/integration/engine/event-runtime.test.mjs:188:1
+✖ EW-11 (20312.440092ms)
+  page.evaluate: Error: Error: Нет перехода — connect
+      at http://127.0.0.1:46449/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+      at http://127.0.0.1:46449/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+      at client.onmessage (http://127.0.0.1:46449/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+      at exerciseRuntime (/workspace/test/integration/engine/event-runtime.test.mjs:69:15)
+      at /workspace/test/integration/engine/event-runtime.test.mjs:89:28
+      at contextRun (/workspace/test/fixtures/engine-events/event-runtime-browser.mjs:190:7)
+      at async runEventRuntimeBrowser (/workspace/test/fixtures/engine-events/event-runtime-browser.mjs:227:25)
+      at async runRuntimeCase (/workspace/test/integration/engine/event-runtime.test.mjs:87:3)
+
+test at test/integration/engine/event-runtime.test.mjs:193:1
+✖ EW-12 (20334.496508ms)
+  page.evaluate: Error: Error: Нет перехода — connect
+      at http://127.0.0.1:33451/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+      at http://127.0.0.1:33451/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+      at client.onmessage (http://127.0.0.1:33451/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+      at exerciseRuntime (/workspace/test/integration/engine/event-runtime.test.mjs:69:15)
+      at /workspace/test/integration/engine/event-runtime.test.mjs:205:28
+      at async limit (/workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (/workspace/test/fixtures/engine-events/event-runtime-browser.mjs:189:20)
+      at async runEventRuntimeBrowser (/workspace/test/fixtures/engine-events/event-runtime-browser.mjs:227:25)
+      at async TestContext.<anonymous> (/workspace/test/integration/engine/event-runtime.test.mjs:194:3)
+
+test at test/integration/engine/event-runtime.test.mjs:232:1
+✖ EW-13 (20326.88251ms)
+  page.evaluate: Error: Error: Error: Нет перехода — ready
+      at http://127.0.0.1:36789/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+      at check (http://127.0.0.1:36789/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+      at host (http://127.0.0.1:36789/factorio-ide/test/fixtures/workers/event-port-stand.mjs:43:5)
+      at async connect (http://127.0.0.1:36789/factorio-ide/test/fixtures/workers/event-port-stand.mjs:54:15)
+      at async withSession (http://127.0.0.1:36789/factorio-ide/test/fixtures/engine-events/event-runtime-scenarios.mjs:87:22)
+      at async Object.ew13 [as EW-13] (http://127.0.0.1:36789/factorio-ide/test/fixtures/engine-events/event-runtime-scenarios.mjs:488:3)
+      at async runScenario (http://127.0.0.1:36789/factorio-ide/test/fixtures/engine-events/event-runtime-scenarios.mjs:543:3)
+      ... collapsed 7 duplicate lines matching above lines ...
+      at client.onmessage (http://127.0.0.1:36789/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+      at exerciseRuntime (/workspace/test/integration/engine/event-runtime.test.mjs:69:15)
+      at /workspace/test/integration/engine/event-runtime.test.mjs:89:28
+      at contextRun (/workspace/test/fixtures/engine-events/event-runtime-browser.mjs:190:7)
+      at async runEventRuntimeBrowser (/workspace/test/fixtures/engine-events/event-runtime-browser.mjs:227:25)
+      at async runRuntimeCase (/workspace/test/integration/engine/event-runtime.test.mjs:87:3)
+      at async TestContext.<anonymous> (/workspace/test/integration/engine/event-runtime.test.mjs:234:5)
+
+test at test/integration/engine/event-runtime.test.mjs:247:1
+✖ EW-14 (20315.868968ms)
+  page.evaluate: Error: Error: Нет перехода — connect
+      at http://127.0.0.1:37327/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+      at http://127.0.0.1:37327/factorio-ide/test/fixtures/workers/observe.mjs:23:32
+      at client.onmessage (http://127.0.0.1:37327/factorio-ide/test/fixtures/engine-events/event-runtime-runner.mjs:37:51)
+      at exerciseRuntime (/workspace/test/integration/engine/event-runtime.test.mjs:69:15)
+      at /workspace/test/integration/engine/event-runtime.test.mjs:89:28
+      at contextRun (/workspace/test/fixtures/engine-events/event-runtime-browser.mjs:190:7)
+      at async runEventRuntimeBrowser (/workspace/test/fixtures/engine-events/event-runtime-browser.mjs:227:25)
+      at async runRuntimeCase (/workspace/test/integration/engine/event-runtime.test.mjs:87:3)

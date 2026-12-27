@@ -1,0 +1,972 @@
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✔ EW-00 (1003.811834ms)
+ℹ EW-00 atomic {"frameOrigin":"http://127.0.0.2:44419","workerUrl":"http://127.0.0.2:44419/test/fixtures/workers/event-port-inert-worker.mjs","guestCalls":1,"isolated":true}
+ℹ EW-00 atomic production ok, Worker созданы и завершены 7
+ℹ EW-00 cooperative {"frameOrigin":"http://127.0.0.2:41379","workerUrl":"http://127.0.0.2:41379/test/fixtures/workers/event-port-inert-worker.mjs","guestCalls":1,"isolated":false}
+ℹ EW-00 cooperative production ok, Worker созданы и завершены 7
+✖ EW-01 (294.171958ms)
+ℹ proof: entry на диске отсутствует
+ℹ proof: missing-entry origin=http://127.0.0.2:41283 path=/src/application/event-worker.js allowed=true status=404
+ℹ proof: rawUrl=/src/application/event-worker.js
+ℹ EW-01 atomic production FAIL — отсутствует src/application/event-worker.js — ожидаемый RED до 0200
+ℹ --- runtime stand ---
+mediator guest script (expected): http://127.0.0.2:41283/src/application/event-worker.js
+event-worker entry на диске: absent
+app shell: http://127.0.0.1:44937/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+journal (mediator chain):
+  127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.html status=200 mediator-html
+  127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.mjs status=200 mediator-mjs
+  127.0.0.2 /src/application/event-worker.js status=404 event-worker
+registered 404 entry: /src/application/event-worker.js
+page Worker URLs: http://127.0.0.1:44937/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+requestfailed:
+  {"url":"http://127.0.0.2:41283/src/application/event-worker.js","failure":"net::ERR_BLOCKED_BY_RESPONSE"}
+--- entry proof ---
+proof: entry на диске отсутствует
+proof: missing-entry origin=http://127.0.0.2:41283 path=/src/application/event-worker.js allowed=true status=404
+proof: rawUrl=/src/application/event-worker.js
+ℹ proof: entry на диске отсутствует
+ℹ proof: missing-entry origin=http://127.0.0.2:36961 path=/src/application/event-worker.js allowed=true status=404
+ℹ proof: rawUrl=/src/application/event-worker.js
+ℹ EW-01 cooperative production FAIL — отсутствует src/application/event-worker.js — ожидаемый RED до 0200
+ℹ --- runtime stand ---
+mediator guest script (expected): http://127.0.0.2:36961/src/application/event-worker.js
+event-worker entry на диске: absent
+app shell: http://127.0.0.1:39195/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+journal (mediator chain):
+  127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.html status=200 mediator-html
+  127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.mjs status=200 mediator-mjs
+  127.0.0.2 /src/application/event-worker.js status=404 event-worker
+registered 404 entry: /src/application/event-worker.js
+page Worker URLs: http://127.0.0.1:39195/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs; http://127.0.0.2:36961/src/application/event-worker.js
+requestfailed:
+  {"url":"http://127.0.0.2:36961/src/application/event-worker.js","failure":"net::ERR_FAILED"}
+--- entry proof ---
+proof: entry на диске отсутствует
+proof: missing-entry origin=http://127.0.0.2:36961 path=/src/application/event-worker.js allowed=true status=404
+proof: rawUrl=/src/application/event-worker.js
+✖ EW-02 (301.923625ms)
+ℹ proof: entry на диске отсутствует
+ℹ proof: missing-entry origin=http://127.0.0.2:38769 path=/src/application/event-worker.js allowed=true status=404
+ℹ proof: rawUrl=/src/application/event-worker.js
+ℹ EW-02 atomic production FAIL — отсутствует src/application/event-worker.js — ожидаемый RED до 0200
+ℹ --- runtime stand ---
+mediator guest script (expected): http://127.0.0.2:38769/src/application/event-worker.js
+event-worker entry на диске: absent
+app shell: http://127.0.0.1:33575/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+journal (mediator chain):
+  127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.html status=200 mediator-html
+  127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.mjs status=200 mediator-mjs
+  127.0.0.2 /src/application/event-worker.js status=404 event-worker
+registered 404 entry: /src/application/event-worker.js
+page Worker URLs: http://127.0.0.1:33575/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+requestfailed:
+  {"url":"http://127.0.0.2:38769/src/application/event-worker.js","failure":"net::ERR_BLOCKED_BY_RESPONSE"}
+--- entry proof ---
+proof: entry на диске отсутствует
+proof: missing-entry origin=http://127.0.0.2:38769 path=/src/application/event-worker.js allowed=true status=404
+proof: rawUrl=/src/application/event-worker.js
+ℹ proof: entry на диске отсутствует
+ℹ proof: missing-entry origin=http://127.0.0.2:46551 path=/src/application/event-worker.js allowed=true status=404
+ℹ proof: rawUrl=/src/application/event-worker.js
+ℹ EW-02 cooperative production FAIL — отсутствует src/application/event-worker.js — ожидаемый RED до 0200
+ℹ --- runtime stand ---
+mediator guest script (expected): http://127.0.0.2:46551/src/application/event-worker.js
+event-worker entry на диске: absent
+app shell: http://127.0.0.1:43721/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+journal (mediator chain):
+  127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.html status=200 mediator-html
+  127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.mjs status=200 mediator-mjs
+  127.0.0.2 /src/application/event-worker.js status=404 event-worker
+registered 404 entry: /src/application/event-worker.js
+page Worker URLs: http://127.0.0.1:43721/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs; http://127.0.0.2:46551/src/application/event-worker.js
+requestfailed:
+  {"url":"http://127.0.0.2:46551/src/application/event-worker.js","failure":"net::ERR_FAILED"}
+--- entry proof ---
+proof: entry на диске отсутствует
+proof: missing-entry origin=http://127.0.0.2:46551 path=/src/application/event-worker.js allowed=true status=404
+proof: rawUrl=/src/application/event-worker.js
+✖ EW-03 (277.076542ms)
+ℹ proof: entry на диске отсутствует
+ℹ proof: missing-entry origin=http://127.0.0.2:40741 path=/src/application/event-worker.js allowed=true status=404
+ℹ proof: rawUrl=/src/application/event-worker.js
+ℹ EW-03 atomic production FAIL — отсутствует src/application/event-worker.js — ожидаемый RED до 0200
+ℹ --- runtime stand ---
+mediator guest script (expected): http://127.0.0.2:40741/src/application/event-worker.js
+event-worker entry на диске: absent
+app shell: http://127.0.0.1:41161/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+journal (mediator chain):
+  127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.html status=200 mediator-html
+  127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.mjs status=200 mediator-mjs
+  127.0.0.2 /src/application/event-worker.js status=404 event-worker
+registered 404 entry: /src/application/event-worker.js
+page Worker URLs: http://127.0.0.1:41161/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+requestfailed:
+  {"url":"http://127.0.0.2:40741/src/application/event-worker.js","failure":"net::ERR_BLOCKED_BY_RESPONSE"}
+--- entry proof ---
+proof: entry на диске отсутствует
+proof: missing-entry origin=http://127.0.0.2:40741 path=/src/application/event-worker.js allowed=true status=404
+proof: rawUrl=/src/application/event-worker.js
+ℹ proof: entry на диске отсутствует
+ℹ proof: missing-entry origin=http://127.0.0.2:33081 path=/src/application/event-worker.js allowed=true status=404
+ℹ proof: rawUrl=/src/application/event-worker.js
+ℹ EW-03 cooperative production FAIL — отсутствует src/application/event-worker.js — ожидаемый RED до 0200
+ℹ --- runtime stand ---
+mediator guest script (expected): http://127.0.0.2:33081/src/application/event-worker.js
+event-worker entry на диске: absent
+app shell: http://127.0.0.1:33409/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+journal (mediator chain):
+  127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.html status=200 mediator-html
+  127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.mjs status=200 mediator-mjs
+  127.0.0.2 /src/application/event-worker.js status=404 event-worker
+registered 404 entry: /src/application/event-worker.js
+page Worker URLs: http://127.0.0.1:33409/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs; http://127.0.0.2:33081/src/application/event-worker.js
+requestfailed:
+  {"url":"http://127.0.0.2:33081/src/application/event-worker.js","failure":"net::ERR_FAILED"}
+--- entry proof ---
+proof: entry на диске отсутствует
+proof: missing-entry origin=http://127.0.0.2:33081 path=/src/application/event-worker.js allowed=true status=404
+proof: rawUrl=/src/application/event-worker.js
+✖ EW-04 (286.417291ms)
+ℹ proof: entry на диске отсутствует
+ℹ proof: missing-entry origin=http://127.0.0.2:45045 path=/src/application/event-worker.js allowed=true status=404
+ℹ proof: rawUrl=/src/application/event-worker.js
+ℹ EW-04 atomic production FAIL — отсутствует src/application/event-worker.js — ожидаемый RED до 0200
+ℹ --- runtime stand ---
+mediator guest script (expected): http://127.0.0.2:45045/src/application/event-worker.js
+event-worker entry на диске: absent
+app shell: http://127.0.0.1:40823/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+journal (mediator chain):
+  127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.html status=200 mediator-html
+  127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.mjs status=200 mediator-mjs
+  127.0.0.2 /src/application/event-worker.js status=404 event-worker
+registered 404 entry: /src/application/event-worker.js
+page Worker URLs: http://127.0.0.1:40823/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+requestfailed:
+  {"url":"http://127.0.0.2:45045/src/application/event-worker.js","failure":"net::ERR_BLOCKED_BY_RESPONSE"}
+--- entry proof ---
+proof: entry на диске отсутствует
+proof: missing-entry origin=http://127.0.0.2:45045 path=/src/application/event-worker.js allowed=true status=404
+proof: rawUrl=/src/application/event-worker.js
+ℹ proof: entry на диске отсутствует
+ℹ proof: missing-entry origin=http://127.0.0.2:40293 path=/src/application/event-worker.js allowed=true status=404
+ℹ proof: rawUrl=/src/application/event-worker.js
+ℹ EW-04 cooperative production FAIL — отсутствует src/application/event-worker.js — ожидаемый RED до 0200
+ℹ --- runtime stand ---
+mediator guest script (expected): http://127.0.0.2:40293/src/application/event-worker.js
+event-worker entry на диске: absent
+app shell: http://127.0.0.1:34675/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+journal (mediator chain):
+  127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.html status=200 mediator-html
+  127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.mjs status=200 mediator-mjs
+  127.0.0.2 /src/application/event-worker.js status=404 event-worker
+registered 404 entry: /src/application/event-worker.js
+page Worker URLs: http://127.0.0.1:34675/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs; http://127.0.0.2:40293/src/application/event-worker.js
+requestfailed:
+  {"url":"http://127.0.0.2:40293/src/application/event-worker.js","failure":"net::ERR_FAILED"}
+--- entry proof ---
+proof: entry на диске отсутствует
+proof: missing-entry origin=http://127.0.0.2:40293 path=/src/application/event-worker.js allowed=true status=404
+proof: rawUrl=/src/application/event-worker.js
+✖ EW-05 (302.718084ms)
+ℹ proof: entry на диске отсутствует
+ℹ proof: missing-entry origin=http://127.0.0.2:38527 path=/src/application/event-worker.js allowed=true status=404
+ℹ proof: rawUrl=/src/application/event-worker.js
+ℹ EW-05 atomic production FAIL — отсутствует src/application/event-worker.js — ожидаемый RED до 0200
+ℹ --- runtime stand ---
+mediator guest script (expected): http://127.0.0.2:38527/src/application/event-worker.js
+event-worker entry на диске: absent
+app shell: http://127.0.0.1:33919/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+journal (mediator chain):
+  127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.html status=200 mediator-html
+  127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.mjs status=200 mediator-mjs
+  127.0.0.2 /src/application/event-worker.js status=404 event-worker
+registered 404 entry: /src/application/event-worker.js
+page Worker URLs: http://127.0.0.1:33919/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+requestfailed:
+  {"url":"http://127.0.0.2:38527/src/application/event-worker.js","failure":"net::ERR_BLOCKED_BY_RESPONSE"}
+--- entry proof ---
+proof: entry на диске отсутствует
+proof: missing-entry origin=http://127.0.0.2:38527 path=/src/application/event-worker.js allowed=true status=404
+proof: rawUrl=/src/application/event-worker.js
+ℹ proof: entry на диске отсутствует
+ℹ proof: missing-entry origin=http://127.0.0.2:38055 path=/src/application/event-worker.js allowed=true status=404
+ℹ proof: rawUrl=/src/application/event-worker.js
+ℹ EW-05 cooperative production FAIL — отсутствует src/application/event-worker.js — ожидаемый RED до 0200
+ℹ --- runtime stand ---
+mediator guest script (expected): http://127.0.0.2:38055/src/application/event-worker.js
+event-worker entry на диске: absent
+app shell: http://127.0.0.1:35995/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+journal (mediator chain):
+  127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.html status=200 mediator-html
+  127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.mjs status=200 mediator-mjs
+  127.0.0.2 /src/application/event-worker.js status=404 event-worker
+registered 404 entry: /src/application/event-worker.js
+page Worker URLs: http://127.0.0.1:35995/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs; http://127.0.0.2:38055/src/application/event-worker.js
+requestfailed:
+  {"url":"http://127.0.0.2:38055/src/application/event-worker.js","failure":"net::ERR_FAILED"}
+--- entry proof ---
+proof: entry на диске отсутствует
+proof: missing-entry origin=http://127.0.0.2:38055 path=/src/application/event-worker.js allowed=true status=404
+proof: rawUrl=/src/application/event-worker.js
+✖ EW-06 (282.090208ms)
+ℹ proof: entry на диске отсутствует
+ℹ proof: missing-entry origin=http://127.0.0.2:36231 path=/src/application/event-worker.js allowed=true status=404
+ℹ proof: rawUrl=/src/application/event-worker.js
+ℹ EW-06 atomic production FAIL — отсутствует src/application/event-worker.js — ожидаемый RED до 0200
+ℹ --- runtime stand ---
+mediator guest script (expected): http://127.0.0.2:36231/src/application/event-worker.js
+event-worker entry на диске: absent
+app shell: http://127.0.0.1:37277/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+journal (mediator chain):
+  127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.html status=200 mediator-html
+  127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.mjs status=200 mediator-mjs
+  127.0.0.2 /src/application/event-worker.js status=404 event-worker
+registered 404 entry: /src/application/event-worker.js
+page Worker URLs: http://127.0.0.1:37277/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+requestfailed:
+  {"url":"http://127.0.0.2:36231/src/application/event-worker.js","failure":"net::ERR_BLOCKED_BY_RESPONSE"}
+--- entry proof ---
+proof: entry на диске отсутствует
+proof: missing-entry origin=http://127.0.0.2:36231 path=/src/application/event-worker.js allowed=true status=404
+proof: rawUrl=/src/application/event-worker.js
+ℹ proof: entry на диске отсутствует
+ℹ proof: missing-entry origin=http://127.0.0.2:46785 path=/src/application/event-worker.js allowed=true status=404
+ℹ proof: rawUrl=/src/application/event-worker.js
+ℹ EW-06 cooperative production FAIL — отсутствует src/application/event-worker.js — ожидаемый RED до 0200
+ℹ --- runtime stand ---
+mediator guest script (expected): http://127.0.0.2:46785/src/application/event-worker.js
+event-worker entry на диске: absent
+app shell: http://127.0.0.1:35943/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+journal (mediator chain):
+  127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.html status=200 mediator-html
+  127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.mjs status=200 mediator-mjs
+  127.0.0.2 /src/application/event-worker.js status=404 event-worker
+registered 404 entry: /src/application/event-worker.js
+page Worker URLs: http://127.0.0.1:35943/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs; http://127.0.0.2:46785/src/application/event-worker.js
+requestfailed:
+  {"url":"http://127.0.0.2:46785/src/application/event-worker.js","failure":"net::ERR_FAILED"}
+--- entry proof ---
+proof: entry на диске отсутствует
+proof: missing-entry origin=http://127.0.0.2:46785 path=/src/application/event-worker.js allowed=true status=404
+proof: rawUrl=/src/application/event-worker.js
+✖ EW-07 (280.961666ms)
+ℹ proof: entry на диске отсутствует
+ℹ proof: missing-entry origin=http://127.0.0.2:40863 path=/src/application/event-worker.js allowed=true status=404
+ℹ proof: rawUrl=/src/application/event-worker.js
+ℹ EW-07 atomic production FAIL — отсутствует src/application/event-worker.js — ожидаемый RED до 0200
+ℹ --- runtime stand ---
+mediator guest script (expected): http://127.0.0.2:40863/src/application/event-worker.js
+event-worker entry на диске: absent
+app shell: http://127.0.0.1:46297/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+journal (mediator chain):
+  127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.html status=200 mediator-html
+  127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.mjs status=200 mediator-mjs
+  127.0.0.2 /src/application/event-worker.js status=404 event-worker
+registered 404 entry: /src/application/event-worker.js
+page Worker URLs: http://127.0.0.1:46297/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+requestfailed:
+  {"url":"http://127.0.0.2:40863/src/application/event-worker.js","failure":"net::ERR_BLOCKED_BY_RESPONSE"}
+--- entry proof ---
+proof: entry на диске отсутствует
+proof: missing-entry origin=http://127.0.0.2:40863 path=/src/application/event-worker.js allowed=true status=404
+proof: rawUrl=/src/application/event-worker.js
+ℹ proof: entry на диске отсутствует
+ℹ proof: missing-entry origin=http://127.0.0.2:38541 path=/src/application/event-worker.js allowed=true status=404
+ℹ proof: rawUrl=/src/application/event-worker.js
+ℹ EW-07 cooperative production FAIL — отсутствует src/application/event-worker.js — ожидаемый RED до 0200
+ℹ --- runtime stand ---
+mediator guest script (expected): http://127.0.0.2:38541/src/application/event-worker.js
+event-worker entry на диске: absent
+app shell: http://127.0.0.1:37955/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+journal (mediator chain):
+  127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.html status=200 mediator-html
+  127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.mjs status=200 mediator-mjs
+  127.0.0.2 /src/application/event-worker.js status=404 event-worker
+registered 404 entry: /src/application/event-worker.js
+page Worker URLs: http://127.0.0.1:37955/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs; http://127.0.0.2:38541/src/application/event-worker.js
+requestfailed:
+  {"url":"http://127.0.0.2:38541/src/application/event-worker.js","failure":"net::ERR_FAILED"}
+--- entry proof ---
+proof: entry на диске отсутствует
+proof: missing-entry origin=http://127.0.0.2:38541 path=/src/application/event-worker.js allowed=true status=404
+proof: rawUrl=/src/application/event-worker.js
+✖ EW-08 (286.072042ms)
+ℹ proof: entry на диске отсутствует
+ℹ proof: missing-entry origin=http://127.0.0.2:32945 path=/src/application/event-worker.js allowed=true status=404
+ℹ proof: rawUrl=/src/application/event-worker.js
+ℹ EW-08 atomic production FAIL — отсутствует src/application/event-worker.js — ожидаемый RED до 0200
+ℹ --- runtime stand ---
+mediator guest script (expected): http://127.0.0.2:32945/src/application/event-worker.js
+event-worker entry на диске: absent
+app shell: http://127.0.0.1:33705/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+journal (mediator chain):
+  127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.html status=200 mediator-html
+  127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.mjs status=200 mediator-mjs
+  127.0.0.2 /src/application/event-worker.js status=404 event-worker
+registered 404 entry: /src/application/event-worker.js
+page Worker URLs: http://127.0.0.1:33705/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+requestfailed:
+  {"url":"http://127.0.0.2:32945/src/application/event-worker.js","failure":"net::ERR_BLOCKED_BY_RESPONSE"}
+--- entry proof ---
+proof: entry на диске отсутствует
+proof: missing-entry origin=http://127.0.0.2:32945 path=/src/application/event-worker.js allowed=true status=404
+proof: rawUrl=/src/application/event-worker.js
+ℹ proof: entry на диске отсутствует
+ℹ proof: missing-entry origin=http://127.0.0.2:33709 path=/src/application/event-worker.js allowed=true status=404
+ℹ proof: rawUrl=/src/application/event-worker.js
+ℹ EW-08 cooperative production FAIL — отсутствует src/application/event-worker.js — ожидаемый RED до 0200
+ℹ --- runtime stand ---
+mediator guest script (expected): http://127.0.0.2:33709/src/application/event-worker.js
+event-worker entry на диске: absent
+app shell: http://127.0.0.1:46627/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+journal (mediator chain):
+  127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.html status=200 mediator-html
+  127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.mjs status=200 mediator-mjs
+  127.0.0.2 /src/application/event-worker.js status=404 event-worker
+registered 404 entry: /src/application/event-worker.js
+page Worker URLs: http://127.0.0.1:46627/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs; http://127.0.0.2:33709/src/application/event-worker.js
+requestfailed:
+  {"url":"http://127.0.0.2:33709/src/application/event-worker.js","failure":"net::ERR_FAILED"}
+--- entry proof ---
+proof: entry на диске отсутствует
+proof: missing-entry origin=http://127.0.0.2:33709 path=/src/application/event-worker.js allowed=true status=404
+proof: rawUrl=/src/application/event-worker.js
+✖ EW-09 (290.092167ms)
+ℹ proof: entry на диске отсутствует
+ℹ proof: missing-entry origin=http://127.0.0.2:40371 path=/src/application/event-worker.js allowed=true status=404
+ℹ proof: rawUrl=/src/application/event-worker.js
+ℹ EW-09 atomic production FAIL — отсутствует src/application/event-worker.js — ожидаемый RED до 0200
+ℹ --- runtime stand ---
+mediator guest script (expected): http://127.0.0.2:40371/src/application/event-worker.js
+event-worker entry на диске: absent
+app shell: http://127.0.0.1:39469/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+journal (mediator chain):
+  127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.html status=200 mediator-html
+  127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.mjs status=200 mediator-mjs
+  127.0.0.2 /src/application/event-worker.js status=404 event-worker
+registered 404 entry: /src/application/event-worker.js
+page Worker URLs: http://127.0.0.1:39469/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+requestfailed:
+  {"url":"http://127.0.0.2:40371/src/application/event-worker.js","failure":"net::ERR_BLOCKED_BY_RESPONSE"}
+--- entry proof ---
+proof: entry на диске отсутствует
+proof: missing-entry origin=http://127.0.0.2:40371 path=/src/application/event-worker.js allowed=true status=404
+proof: rawUrl=/src/application/event-worker.js
+ℹ proof: entry на диске отсутствует
+ℹ proof: missing-entry origin=http://127.0.0.2:33973 path=/src/application/event-worker.js allowed=true status=404
+ℹ proof: rawUrl=/src/application/event-worker.js
+ℹ EW-09 cooperative production FAIL — отсутствует src/application/event-worker.js — ожидаемый RED до 0200
+ℹ --- runtime stand ---
+mediator guest script (expected): http://127.0.0.2:33973/src/application/event-worker.js
+event-worker entry на диске: absent
+app shell: http://127.0.0.1:36037/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+journal (mediator chain):
+  127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.html status=200 mediator-html
+  127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.mjs status=200 mediator-mjs
+  127.0.0.2 /src/application/event-worker.js status=404 event-worker
+registered 404 entry: /src/application/event-worker.js
+page Worker URLs: http://127.0.0.1:36037/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs; http://127.0.0.2:33973/src/application/event-worker.js
+requestfailed:
+  {"url":"http://127.0.0.2:33973/src/application/event-worker.js","failure":"net::ERR_FAILED"}
+--- entry proof ---
+proof: entry на диске отсутствует
+proof: missing-entry origin=http://127.0.0.2:33973 path=/src/application/event-worker.js allowed=true status=404
+proof: rawUrl=/src/application/event-worker.js
+✖ EW-10 (285.035417ms)
+ℹ proof: entry на диске отсутствует
+ℹ proof: missing-entry origin=http://127.0.0.2:43709 path=/src/application/event-worker.js allowed=true status=404
+ℹ proof: rawUrl=/src/application/event-worker.js
+ℹ EW-10 atomic production FAIL — отсутствует src/application/event-worker.js — ожидаемый RED до 0200
+ℹ --- runtime stand ---
+mediator guest script (expected): http://127.0.0.2:43709/src/application/event-worker.js
+event-worker entry на диске: absent
+app shell: http://127.0.0.1:39867/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+journal (mediator chain):
+  127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.html status=200 mediator-html
+  127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.mjs status=200 mediator-mjs
+  127.0.0.2 /src/application/event-worker.js status=404 event-worker
+registered 404 entry: /src/application/event-worker.js
+page Worker URLs: http://127.0.0.1:39867/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+requestfailed:
+  {"url":"http://127.0.0.2:43709/src/application/event-worker.js","failure":"net::ERR_BLOCKED_BY_RESPONSE"}
+--- entry proof ---
+proof: entry на диске отсутствует
+proof: missing-entry origin=http://127.0.0.2:43709 path=/src/application/event-worker.js allowed=true status=404
+proof: rawUrl=/src/application/event-worker.js
+ℹ proof: entry на диске отсутствует
+ℹ proof: missing-entry origin=http://127.0.0.2:37301 path=/src/application/event-worker.js allowed=true status=404
+ℹ proof: rawUrl=/src/application/event-worker.js
+ℹ EW-10 cooperative production FAIL — отсутствует src/application/event-worker.js — ожидаемый RED до 0200
+ℹ --- runtime stand ---
+mediator guest script (expected): http://127.0.0.2:37301/src/application/event-worker.js
+event-worker entry на диске: absent
+app shell: http://127.0.0.1:36797/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+journal (mediator chain):
+  127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.html status=200 mediator-html
+  127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.mjs status=200 mediator-mjs
+  127.0.0.2 /src/application/event-worker.js status=404 event-worker
+registered 404 entry: /src/application/event-worker.js
+page Worker URLs: http://127.0.0.1:36797/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs; http://127.0.0.2:37301/src/application/event-worker.js
+requestfailed:
+  {"url":"http://127.0.0.2:37301/src/application/event-worker.js","failure":"net::ERR_FAILED"}
+--- entry proof ---
+proof: entry на диске отсутствует
+proof: missing-entry origin=http://127.0.0.2:37301 path=/src/application/event-worker.js allowed=true status=404
+proof: rawUrl=/src/application/event-worker.js
+✖ EW-11 (297.5595ms)
+ℹ proof: entry на диске отсутствует
+ℹ proof: missing-entry origin=http://127.0.0.2:38309 path=/src/application/event-worker.js allowed=true status=404
+ℹ proof: rawUrl=/src/application/event-worker.js
+ℹ EW-11 atomic production FAIL — отсутствует src/application/event-worker.js — ожидаемый RED до 0200
+ℹ --- runtime stand ---
+mediator guest script (expected): http://127.0.0.2:38309/src/application/event-worker.js
+event-worker entry на диске: absent
+app shell: http://127.0.0.1:34405/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+journal (mediator chain):
+  127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.html status=200 mediator-html
+  127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.mjs status=200 mediator-mjs
+  127.0.0.2 /src/application/event-worker.js status=404 event-worker
+registered 404 entry: /src/application/event-worker.js
+page Worker URLs: http://127.0.0.1:34405/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+requestfailed:
+  {"url":"http://127.0.0.2:38309/src/application/event-worker.js","failure":"net::ERR_BLOCKED_BY_RESPONSE"}
+--- entry proof ---
+proof: entry на диске отсутствует
+proof: missing-entry origin=http://127.0.0.2:38309 path=/src/application/event-worker.js allowed=true status=404
+proof: rawUrl=/src/application/event-worker.js
+ℹ proof: entry на диске отсутствует
+ℹ proof: missing-entry origin=http://127.0.0.2:41841 path=/src/application/event-worker.js allowed=true status=404
+ℹ proof: rawUrl=/src/application/event-worker.js
+ℹ EW-11 cooperative production FAIL — отсутствует src/application/event-worker.js — ожидаемый RED до 0200
+ℹ --- runtime stand ---
+mediator guest script (expected): http://127.0.0.2:41841/src/application/event-worker.js
+event-worker entry на диске: absent
+app shell: http://127.0.0.1:42201/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+journal (mediator chain):
+  127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.html status=200 mediator-html
+  127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.mjs status=200 mediator-mjs
+  127.0.0.2 /src/application/event-worker.js status=404 event-worker
+registered 404 entry: /src/application/event-worker.js
+page Worker URLs: http://127.0.0.1:42201/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs; http://127.0.0.2:41841/src/application/event-worker.js
+requestfailed:
+  {"url":"http://127.0.0.2:41841/src/application/event-worker.js","failure":"net::ERR_FAILED"}
+--- entry proof ---
+proof: entry на диске отсутствует
+proof: missing-entry origin=http://127.0.0.2:41841 path=/src/application/event-worker.js allowed=true status=404
+proof: rawUrl=/src/application/event-worker.js
+✖ EW-12 (319.704375ms)
+ℹ proof: entry на диске отсутствует
+ℹ proof: missing-entry origin=http://127.0.0.2:39823 path=/src/application/event-worker.js allowed=true status=404
+ℹ proof: rawUrl=/src/application/event-worker.js
+ℹ EW-12 atomic production FAIL — отсутствует src/application/event-worker.js — ожидаемый RED до 0200
+ℹ --- runtime stand ---
+mediator guest script (expected): http://127.0.0.2:39823/src/application/event-worker.js
+event-worker entry на диске: absent
+app shell: http://127.0.0.1:45415/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+journal (mediator chain):
+  127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.html status=200 mediator-html
+  127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.mjs status=200 mediator-mjs
+  127.0.0.2 /src/application/event-worker.js status=404 event-worker
+registered 404 entry: /src/application/event-worker.js
+allowlist 403:
+  127.0.0.2 /data/signal-catalog/2.1.24/profile.json
+  127.0.0.2 /pages/configure/index.html
+  127.0.0.1 /data/signal-catalog/2.1.24/profile.json
+page Worker URLs: http://127.0.0.1:45415/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+requestfailed:
+  {"url":"http://127.0.0.2:39823/src/application/event-worker.js","failure":"net::ERR_BLOCKED_BY_RESPONSE"}
+--- entry proof ---
+proof: entry на диске отсутствует
+proof: missing-entry origin=http://127.0.0.2:39823 path=/src/application/event-worker.js allowed=true status=404
+proof: rawUrl=/src/application/event-worker.js
+ℹ proof: entry на диске отсутствует
+ℹ proof: missing-entry origin=http://127.0.0.2:44685 path=/src/application/event-worker.js allowed=true status=404
+ℹ proof: rawUrl=/src/application/event-worker.js
+ℹ EW-12 cooperative production FAIL — отсутствует src/application/event-worker.js — ожидаемый RED до 0200
+ℹ --- runtime stand ---
+mediator guest script (expected): http://127.0.0.2:44685/src/application/event-worker.js
+event-worker entry на диске: absent
+app shell: http://127.0.0.1:44623/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+journal (mediator chain):
+  127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.html status=200 mediator-html
+  127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.mjs status=200 mediator-mjs
+  127.0.0.2 /src/application/event-worker.js status=404 event-worker
+registered 404 entry: /src/application/event-worker.js
+allowlist 403:
+  127.0.0.2 /data/signal-catalog/2.1.24/profile.json
+  127.0.0.2 /pages/configure/index.html
+  127.0.0.1 /data/signal-catalog/2.1.24/profile.json
+page Worker URLs: http://127.0.0.1:44623/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs; http://127.0.0.2:44685/src/application/event-worker.js
+requestfailed:
+  {"url":"http://127.0.0.2:44685/src/application/event-worker.js","failure":"net::ERR_FAILED"}
+--- entry proof ---
+proof: entry на диске отсутствует
+proof: missing-entry origin=http://127.0.0.2:44685 path=/src/application/event-worker.js allowed=true status=404
+proof: rawUrl=/src/application/event-worker.js
+✖ EW-13 (289.108125ms)
+ℹ proof: entry на диске отсутствует
+ℹ proof: missing-entry origin=http://127.0.0.2:38811 path=/src/application/event-worker.js allowed=true status=404
+ℹ proof: rawUrl=/src/application/event-worker.js
+ℹ EW-13 atomic production FAIL — отсутствует src/application/event-worker.js — ожидаемый RED до 0200
+ℹ --- runtime stand ---
+mediator guest script (expected): http://127.0.0.2:38811/src/application/event-worker.js
+event-worker entry на диске: absent
+app shell: http://127.0.0.1:34717/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+journal (mediator chain):
+  127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.html status=200 mediator-html
+  127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.mjs status=200 mediator-mjs
+  127.0.0.2 /src/application/event-worker.js status=404 event-worker
+registered 404 entry: /src/application/event-worker.js
+page Worker URLs: http://127.0.0.1:34717/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+requestfailed:
+  {"url":"http://127.0.0.2:38811/src/application/event-worker.js","failure":"net::ERR_BLOCKED_BY_RESPONSE"}
+--- entry proof ---
+proof: entry на диске отсутствует
+proof: missing-entry origin=http://127.0.0.2:38811 path=/src/application/event-worker.js allowed=true status=404
+proof: rawUrl=/src/application/event-worker.js
+ℹ proof: entry на диске отсутствует
+ℹ proof: missing-entry origin=http://127.0.0.2:39843 path=/src/application/event-worker.js allowed=true status=404
+ℹ proof: rawUrl=/src/application/event-worker.js
+ℹ EW-13 cooperative production FAIL — отсутствует src/application/event-worker.js — ожидаемый RED до 0200
+ℹ --- runtime stand ---
+mediator guest script (expected): http://127.0.0.2:39843/src/application/event-worker.js
+event-worker entry на диске: absent
+app shell: http://127.0.0.1:36407/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+journal (mediator chain):
+  127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.html status=200 mediator-html
+  127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.mjs status=200 mediator-mjs
+  127.0.0.2 /src/application/event-worker.js status=404 event-worker
+registered 404 entry: /src/application/event-worker.js
+page Worker URLs: http://127.0.0.1:36407/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs; http://127.0.0.2:39843/src/application/event-worker.js
+requestfailed:
+  {"url":"http://127.0.0.2:39843/src/application/event-worker.js","failure":"net::ERR_FAILED"}
+--- entry proof ---
+proof: entry на диске отсутствует
+proof: missing-entry origin=http://127.0.0.2:39843 path=/src/application/event-worker.js allowed=true status=404
+proof: rawUrl=/src/application/event-worker.js
+✖ EW-14 (307.944417ms)
+ℹ proof: entry на диске отсутствует
+ℹ proof: missing-entry origin=http://127.0.0.2:37869 path=/src/application/event-worker.js allowed=true status=404
+ℹ proof: rawUrl=/src/application/event-worker.js
+ℹ EW-14 atomic production FAIL — отсутствует src/application/event-worker.js — ожидаемый RED до 0200
+ℹ --- runtime stand ---
+mediator guest script (expected): http://127.0.0.2:37869/src/application/event-worker.js
+event-worker entry на диске: absent
+app shell: http://127.0.0.1:33999/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+journal (mediator chain):
+  127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.html status=200 mediator-html
+  127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.mjs status=200 mediator-mjs
+  127.0.0.2 /src/application/event-worker.js status=404 event-worker
+registered 404 entry: /src/application/event-worker.js
+page Worker URLs: http://127.0.0.1:33999/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+requestfailed:
+  {"url":"http://127.0.0.2:37869/src/application/event-worker.js","failure":"net::ERR_BLOCKED_BY_RESPONSE"}
+--- entry proof ---
+proof: entry на диске отсутствует
+proof: missing-entry origin=http://127.0.0.2:37869 path=/src/application/event-worker.js allowed=true status=404
+proof: rawUrl=/src/application/event-worker.js
+ℹ proof: entry на диске отсутствует
+ℹ proof: missing-entry origin=http://127.0.0.2:40613 path=/src/application/event-worker.js allowed=true status=404
+ℹ proof: rawUrl=/src/application/event-worker.js
+ℹ EW-14 cooperative production FAIL — отсутствует src/application/event-worker.js — ожидаемый RED до 0200
+ℹ --- runtime stand ---
+mediator guest script (expected): http://127.0.0.2:40613/src/application/event-worker.js
+event-worker entry на диске: absent
+app shell: http://127.0.0.1:43725/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+journal (mediator chain):
+  127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.html status=200 mediator-html
+  127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.mjs status=200 mediator-mjs
+  127.0.0.2 /src/application/event-worker.js status=404 event-worker
+registered 404 entry: /src/application/event-worker.js
+page Worker URLs: http://127.0.0.1:43725/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs; http://127.0.0.2:40613/src/application/event-worker.js
+requestfailed:
+  {"url":"http://127.0.0.2:40613/src/application/event-worker.js","failure":"net::ERR_FAILED"}
+--- entry proof ---
+proof: entry на диске отсутствует
+proof: missing-entry origin=http://127.0.0.2:40613 path=/src/application/event-worker.js allowed=true status=404
+proof: rawUrl=/src/application/event-worker.js
+упало тест-кейсов: 14
+ℹ tests 15
+ℹ suites 0
+ℹ pass 1
+ℹ fail 14
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5164.690502
+
+✖ failing tests:
+
+test at test/integration/engine/event-runtime.test.mjs:168:1
+✖ EW-01 (294.171958ms)
+  Error: отсутствует src/application/event-worker.js — ожидаемый RED до 0200
+  --- runtime stand ---
+  mediator guest script (expected): http://127.0.0.2:41283/src/application/event-worker.js
+  event-worker entry на диске: absent
+  app shell: http://127.0.0.1:44937/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+  journal (mediator chain):
+    127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.html status=200 mediator-html
+    127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.mjs status=200 mediator-mjs
+    127.0.0.2 /src/application/event-worker.js status=404 event-worker
+  registered 404 entry: /src/application/event-worker.js
+  page Worker URLs: http://127.0.0.1:44937/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+  requestfailed:
+    {"url":"http://127.0.0.2:41283/src/application/event-worker.js","failure":"net::ERR_BLOCKED_BY_RESPONSE"}
+  --- entry proof ---
+  proof: entry на диске отсутствует
+  proof: missing-entry origin=http://127.0.0.2:41283 path=/src/application/event-worker.js allowed=true status=404
+  proof: rawUrl=/src/application/event-worker.js
+      at contextRun (file:///workspace/test/fixtures/engine-events/event-runtime-browser.mjs:233:13)
+      at runNextTicks (node:internal/process/task_queues:65:5)
+      at process.processImmediate (node:internal/timers:453:9)
+      at process.callbackTrampoline (node:internal/async_hooks:130:17)
+      at async runEventRuntimeBrowser (file:///workspace/test/fixtures/engine-events/event-runtime-browser.mjs:268:25)
+      at async runRuntimeCase (file:///workspace/test/integration/engine/event-runtime.test.mjs:88:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/engine/event-runtime.test.mjs:169:1
+✖ EW-02 (301.923625ms)
+  Error: отсутствует src/application/event-worker.js — ожидаемый RED до 0200
+  --- runtime stand ---
+  mediator guest script (expected): http://127.0.0.2:38769/src/application/event-worker.js
+  event-worker entry на диске: absent
+  app shell: http://127.0.0.1:33575/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+  journal (mediator chain):
+    127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.html status=200 mediator-html
+    127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.mjs status=200 mediator-mjs
+    127.0.0.2 /src/application/event-worker.js status=404 event-worker
+  registered 404 entry: /src/application/event-worker.js
+  page Worker URLs: http://127.0.0.1:33575/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+  requestfailed:
+    {"url":"http://127.0.0.2:38769/src/application/event-worker.js","failure":"net::ERR_BLOCKED_BY_RESPONSE"}
+  --- entry proof ---
+  proof: entry на диске отсутствует
+  proof: missing-entry origin=http://127.0.0.2:38769 path=/src/application/event-worker.js allowed=true status=404
+  proof: rawUrl=/src/application/event-worker.js
+      at contextRun (file:///workspace/test/fixtures/engine-events/event-runtime-browser.mjs:233:13)
+      at runNextTicks (node:internal/process/task_queues:65:5)
+      at process.processImmediate (node:internal/timers:453:9)
+      at process.callbackTrampoline (node:internal/async_hooks:130:17)
+      at async runEventRuntimeBrowser (file:///workspace/test/fixtures/engine-events/event-runtime-browser.mjs:268:25)
+      at async runRuntimeCase (file:///workspace/test/integration/engine/event-runtime.test.mjs:88:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/engine/event-runtime.test.mjs:170:1
+✖ EW-03 (277.076542ms)
+  Error: отсутствует src/application/event-worker.js — ожидаемый RED до 0200
+  --- runtime stand ---
+  mediator guest script (expected): http://127.0.0.2:40741/src/application/event-worker.js
+  event-worker entry на диске: absent
+  app shell: http://127.0.0.1:41161/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+  journal (mediator chain):
+    127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.html status=200 mediator-html
+    127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.mjs status=200 mediator-mjs
+    127.0.0.2 /src/application/event-worker.js status=404 event-worker
+  registered 404 entry: /src/application/event-worker.js
+  page Worker URLs: http://127.0.0.1:41161/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+  requestfailed:
+    {"url":"http://127.0.0.2:40741/src/application/event-worker.js","failure":"net::ERR_BLOCKED_BY_RESPONSE"}
+  --- entry proof ---
+  proof: entry на диске отсутствует
+  proof: missing-entry origin=http://127.0.0.2:40741 path=/src/application/event-worker.js allowed=true status=404
+  proof: rawUrl=/src/application/event-worker.js
+      at contextRun (file:///workspace/test/fixtures/engine-events/event-runtime-browser.mjs:233:13)
+      at runNextTicks (node:internal/process/task_queues:65:5)
+      at process.processImmediate (node:internal/timers:453:9)
+      at process.callbackTrampoline (node:internal/async_hooks:130:17)
+      at async runEventRuntimeBrowser (file:///workspace/test/fixtures/engine-events/event-runtime-browser.mjs:268:25)
+      at async runRuntimeCase (file:///workspace/test/integration/engine/event-runtime.test.mjs:88:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/engine/event-runtime.test.mjs:171:1
+✖ EW-04 (286.417291ms)
+  Error: отсутствует src/application/event-worker.js — ожидаемый RED до 0200
+  --- runtime stand ---
+  mediator guest script (expected): http://127.0.0.2:45045/src/application/event-worker.js
+  event-worker entry на диске: absent
+  app shell: http://127.0.0.1:40823/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+  journal (mediator chain):
+    127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.html status=200 mediator-html
+    127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.mjs status=200 mediator-mjs
+    127.0.0.2 /src/application/event-worker.js status=404 event-worker
+  registered 404 entry: /src/application/event-worker.js
+  page Worker URLs: http://127.0.0.1:40823/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+  requestfailed:
+    {"url":"http://127.0.0.2:45045/src/application/event-worker.js","failure":"net::ERR_BLOCKED_BY_RESPONSE"}
+  --- entry proof ---
+  proof: entry на диске отсутствует
+  proof: missing-entry origin=http://127.0.0.2:45045 path=/src/application/event-worker.js allowed=true status=404
+  proof: rawUrl=/src/application/event-worker.js
+      at contextRun (file:///workspace/test/fixtures/engine-events/event-runtime-browser.mjs:233:13)
+      at runNextTicks (node:internal/process/task_queues:65:5)
+      at process.processImmediate (node:internal/timers:453:9)
+      at process.callbackTrampoline (node:internal/async_hooks:130:17)
+      at async runEventRuntimeBrowser (file:///workspace/test/fixtures/engine-events/event-runtime-browser.mjs:268:25)
+      at async runRuntimeCase (file:///workspace/test/integration/engine/event-runtime.test.mjs:88:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/engine/event-runtime.test.mjs:172:1
+✖ EW-05 (302.718084ms)
+  Error: отсутствует src/application/event-worker.js — ожидаемый RED до 0200
+  --- runtime stand ---
+  mediator guest script (expected): http://127.0.0.2:38527/src/application/event-worker.js
+  event-worker entry на диске: absent
+  app shell: http://127.0.0.1:33919/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+  journal (mediator chain):
+    127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.html status=200 mediator-html
+    127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.mjs status=200 mediator-mjs
+    127.0.0.2 /src/application/event-worker.js status=404 event-worker
+  registered 404 entry: /src/application/event-worker.js
+  page Worker URLs: http://127.0.0.1:33919/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+  requestfailed:
+    {"url":"http://127.0.0.2:38527/src/application/event-worker.js","failure":"net::ERR_BLOCKED_BY_RESPONSE"}
+  --- entry proof ---
+  proof: entry на диске отсутствует
+  proof: missing-entry origin=http://127.0.0.2:38527 path=/src/application/event-worker.js allowed=true status=404
+  proof: rawUrl=/src/application/event-worker.js
+      at contextRun (file:///workspace/test/fixtures/engine-events/event-runtime-browser.mjs:233:13)
+      at runNextTicks (node:internal/process/task_queues:65:5)
+      at process.processImmediate (node:internal/timers:453:9)
+      at process.callbackTrampoline (node:internal/async_hooks:130:17)
+      at async runEventRuntimeBrowser (file:///workspace/test/fixtures/engine-events/event-runtime-browser.mjs:268:25)
+      at async runRuntimeCase (file:///workspace/test/integration/engine/event-runtime.test.mjs:88:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/engine/event-runtime.test.mjs:176:1
+✖ EW-06 (282.090208ms)
+  Error: отсутствует src/application/event-worker.js — ожидаемый RED до 0200
+  --- runtime stand ---
+  mediator guest script (expected): http://127.0.0.2:36231/src/application/event-worker.js
+  event-worker entry на диске: absent
+  app shell: http://127.0.0.1:37277/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+  journal (mediator chain):
+    127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.html status=200 mediator-html
+    127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.mjs status=200 mediator-mjs
+    127.0.0.2 /src/application/event-worker.js status=404 event-worker
+  registered 404 entry: /src/application/event-worker.js
+  page Worker URLs: http://127.0.0.1:37277/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+  requestfailed:
+    {"url":"http://127.0.0.2:36231/src/application/event-worker.js","failure":"net::ERR_BLOCKED_BY_RESPONSE"}
+  --- entry proof ---
+  proof: entry на диске отсутствует
+  proof: missing-entry origin=http://127.0.0.2:36231 path=/src/application/event-worker.js allowed=true status=404
+  proof: rawUrl=/src/application/event-worker.js
+      at contextRun (file:///workspace/test/fixtures/engine-events/event-runtime-browser.mjs:233:13)
+      at async runEventRuntimeBrowser (file:///workspace/test/fixtures/engine-events/event-runtime-browser.mjs:268:25)
+      at async runRuntimeCase (file:///workspace/test/integration/engine/event-runtime.test.mjs:88:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/engine/event-runtime.test.mjs:180:1
+✖ EW-07 (280.961666ms)
+  Error: отсутствует src/application/event-worker.js — ожидаемый RED до 0200
+  --- runtime stand ---
+  mediator guest script (expected): http://127.0.0.2:40863/src/application/event-worker.js
+  event-worker entry на диске: absent
+  app shell: http://127.0.0.1:46297/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+  journal (mediator chain):
+    127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.html status=200 mediator-html
+    127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.mjs status=200 mediator-mjs
+    127.0.0.2 /src/application/event-worker.js status=404 event-worker
+  registered 404 entry: /src/application/event-worker.js
+  page Worker URLs: http://127.0.0.1:46297/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+  requestfailed:
+    {"url":"http://127.0.0.2:40863/src/application/event-worker.js","failure":"net::ERR_BLOCKED_BY_RESPONSE"}
+  --- entry proof ---
+  proof: entry на диске отсутствует
+  proof: missing-entry origin=http://127.0.0.2:40863 path=/src/application/event-worker.js allowed=true status=404
+  proof: rawUrl=/src/application/event-worker.js
+      at contextRun (file:///workspace/test/fixtures/engine-events/event-runtime-browser.mjs:233:13)
+      at async runEventRuntimeBrowser (file:///workspace/test/fixtures/engine-events/event-runtime-browser.mjs:268:25)
+      at async runRuntimeCase (file:///workspace/test/integration/engine/event-runtime.test.mjs:88:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/engine/event-runtime.test.mjs:184:1
+✖ EW-08 (286.072042ms)
+  Error: отсутствует src/application/event-worker.js — ожидаемый RED до 0200
+  --- runtime stand ---
+  mediator guest script (expected): http://127.0.0.2:32945/src/application/event-worker.js
+  event-worker entry на диске: absent
+  app shell: http://127.0.0.1:33705/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+  journal (mediator chain):
+    127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.html status=200 mediator-html
+    127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.mjs status=200 mediator-mjs
+    127.0.0.2 /src/application/event-worker.js status=404 event-worker
+  registered 404 entry: /src/application/event-worker.js
+  page Worker URLs: http://127.0.0.1:33705/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+  requestfailed:
+    {"url":"http://127.0.0.2:32945/src/application/event-worker.js","failure":"net::ERR_BLOCKED_BY_RESPONSE"}
+  --- entry proof ---
+  proof: entry на диске отсутствует
+  proof: missing-entry origin=http://127.0.0.2:32945 path=/src/application/event-worker.js allowed=true status=404
+  proof: rawUrl=/src/application/event-worker.js
+      at contextRun (file:///workspace/test/fixtures/engine-events/event-runtime-browser.mjs:233:13)
+      at async runEventRuntimeBrowser (file:///workspace/test/fixtures/engine-events/event-runtime-browser.mjs:268:25)
+      at async runRuntimeCase (file:///workspace/test/integration/engine/event-runtime.test.mjs:88:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/engine/event-runtime.test.mjs:188:1
+✖ EW-09 (290.092167ms)
+  Error: отсутствует src/application/event-worker.js — ожидаемый RED до 0200
+  --- runtime stand ---
+  mediator guest script (expected): http://127.0.0.2:40371/src/application/event-worker.js
+  event-worker entry на диске: absent
+  app shell: http://127.0.0.1:39469/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+  journal (mediator chain):
+    127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.html status=200 mediator-html
+    127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.mjs status=200 mediator-mjs
+    127.0.0.2 /src/application/event-worker.js status=404 event-worker
+  registered 404 entry: /src/application/event-worker.js
+  page Worker URLs: http://127.0.0.1:39469/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+  requestfailed:
+    {"url":"http://127.0.0.2:40371/src/application/event-worker.js","failure":"net::ERR_BLOCKED_BY_RESPONSE"}
+  --- entry proof ---
+  proof: entry на диске отсутствует
+  proof: missing-entry origin=http://127.0.0.2:40371 path=/src/application/event-worker.js allowed=true status=404
+  proof: rawUrl=/src/application/event-worker.js
+      at contextRun (file:///workspace/test/fixtures/engine-events/event-runtime-browser.mjs:233:13)
+      at async runEventRuntimeBrowser (file:///workspace/test/fixtures/engine-events/event-runtime-browser.mjs:268:25)
+      at async runRuntimeCase (file:///workspace/test/integration/engine/event-runtime.test.mjs:88:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/engine/event-runtime.test.mjs:189:1
+✖ EW-10 (285.035417ms)
+  Error: отсутствует src/application/event-worker.js — ожидаемый RED до 0200
+  --- runtime stand ---
+  mediator guest script (expected): http://127.0.0.2:43709/src/application/event-worker.js
+  event-worker entry на диске: absent
+  app shell: http://127.0.0.1:39867/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+  journal (mediator chain):
+    127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.html status=200 mediator-html
+    127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.mjs status=200 mediator-mjs
+    127.0.0.2 /src/application/event-worker.js status=404 event-worker
+  registered 404 entry: /src/application/event-worker.js
+  page Worker URLs: http://127.0.0.1:39867/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+  requestfailed:
+    {"url":"http://127.0.0.2:43709/src/application/event-worker.js","failure":"net::ERR_BLOCKED_BY_RESPONSE"}
+  --- entry proof ---
+  proof: entry на диске отсутствует
+  proof: missing-entry origin=http://127.0.0.2:43709 path=/src/application/event-worker.js allowed=true status=404
+  proof: rawUrl=/src/application/event-worker.js
+      at contextRun (file:///workspace/test/fixtures/engine-events/event-runtime-browser.mjs:233:13)
+      at async runEventRuntimeBrowser (file:///workspace/test/fixtures/engine-events/event-runtime-browser.mjs:268:25)
+      at async runRuntimeCase (file:///workspace/test/integration/engine/event-runtime.test.mjs:88:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/engine/event-runtime.test.mjs:190:1
+✖ EW-11 (297.5595ms)
+  Error: отсутствует src/application/event-worker.js — ожидаемый RED до 0200
+  --- runtime stand ---
+  mediator guest script (expected): http://127.0.0.2:38309/src/application/event-worker.js
+  event-worker entry на диске: absent
+  app shell: http://127.0.0.1:34405/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+  journal (mediator chain):
+    127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.html status=200 mediator-html
+    127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.mjs status=200 mediator-mjs
+    127.0.0.2 /src/application/event-worker.js status=404 event-worker
+  registered 404 entry: /src/application/event-worker.js
+  page Worker URLs: http://127.0.0.1:34405/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+  requestfailed:
+    {"url":"http://127.0.0.2:38309/src/application/event-worker.js","failure":"net::ERR_BLOCKED_BY_RESPONSE"}
+  --- entry proof ---
+  proof: entry на диске отсутствует
+  proof: missing-entry origin=http://127.0.0.2:38309 path=/src/application/event-worker.js allowed=true status=404
+  proof: rawUrl=/src/application/event-worker.js
+      at contextRun (file:///workspace/test/fixtures/engine-events/event-runtime-browser.mjs:233:13)
+      at async runEventRuntimeBrowser (file:///workspace/test/fixtures/engine-events/event-runtime-browser.mjs:268:25)
+      at async runRuntimeCase (file:///workspace/test/integration/engine/event-runtime.test.mjs:88:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/engine/event-runtime.test.mjs:195:1
+✖ EW-12 (319.704375ms)
+  Error: отсутствует src/application/event-worker.js — ожидаемый RED до 0200
+  --- runtime stand ---
+  mediator guest script (expected): http://127.0.0.2:39823/src/application/event-worker.js
+  event-worker entry на диске: absent
+  app shell: http://127.0.0.1:45415/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+  journal (mediator chain):
+    127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.html status=200 mediator-html
+    127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.mjs status=200 mediator-mjs
+    127.0.0.2 /src/application/event-worker.js status=404 event-worker
+  registered 404 entry: /src/application/event-worker.js
+  allowlist 403:
+    127.0.0.2 /data/signal-catalog/2.1.24/profile.json
+    127.0.0.2 /pages/configure/index.html
+    127.0.0.1 /data/signal-catalog/2.1.24/profile.json
+  page Worker URLs: http://127.0.0.1:45415/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+  requestfailed:
+    {"url":"http://127.0.0.2:39823/src/application/event-worker.js","failure":"net::ERR_BLOCKED_BY_RESPONSE"}
+  --- entry proof ---
+  proof: entry на диске отсутствует
+  proof: missing-entry origin=http://127.0.0.2:39823 path=/src/application/event-worker.js allowed=true status=404
+  proof: rawUrl=/src/application/event-worker.js
+      at contextRun (file:///workspace/test/fixtures/engine-events/event-runtime-browser.mjs:233:13)
+      at async runEventRuntimeBrowser (file:///workspace/test/fixtures/engine-events/event-runtime-browser.mjs:268:25)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/engine/event-runtime.test.mjs:196:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/engine/event-runtime.test.mjs:235:1
+✖ EW-13 (289.108125ms)
+  Error: отсутствует src/application/event-worker.js — ожидаемый RED до 0200
+  --- runtime stand ---
+  mediator guest script (expected): http://127.0.0.2:38811/src/application/event-worker.js
+  event-worker entry на диске: absent
+  app shell: http://127.0.0.1:34717/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+  journal (mediator chain):
+    127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.html status=200 mediator-html
+    127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.mjs status=200 mediator-mjs
+    127.0.0.2 /src/application/event-worker.js status=404 event-worker
+  registered 404 entry: /src/application/event-worker.js
+  page Worker URLs: http://127.0.0.1:34717/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+  requestfailed:
+    {"url":"http://127.0.0.2:38811/src/application/event-worker.js","failure":"net::ERR_BLOCKED_BY_RESPONSE"}
+  --- entry proof ---
+  proof: entry на диске отсутствует
+  proof: missing-entry origin=http://127.0.0.2:38811 path=/src/application/event-worker.js allowed=true status=404
+  proof: rawUrl=/src/application/event-worker.js
+      at contextRun (file:///workspace/test/fixtures/engine-events/event-runtime-browser.mjs:233:13)
+      at runNextTicks (node:internal/process/task_queues:65:5)
+      at process.processImmediate (node:internal/timers:453:9)
+      at process.callbackTrampoline (node:internal/async_hooks:130:17)
+      at async runEventRuntimeBrowser (file:///workspace/test/fixtures/engine-events/event-runtime-browser.mjs:268:25)
+      at async runRuntimeCase (file:///workspace/test/integration/engine/event-runtime.test.mjs:88:3)
+      at async TestContext.<anonymous> (file:///workspace/test/integration/engine/event-runtime.test.mjs:237:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at test/integration/engine/event-runtime.test.mjs:250:1
+✖ EW-14 (307.944417ms)
+  Error: отсутствует src/application/event-worker.js — ожидаемый RED до 0200
+  --- runtime stand ---
+  mediator guest script (expected): http://127.0.0.2:37869/src/application/event-worker.js
+  event-worker entry на диске: absent
+  app shell: http://127.0.0.1:33999/factorio-ide/test/fixtures/engine-events/event-runtime-app.html
+  journal (mediator chain):
+    127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.html status=200 mediator-html
+    127.0.0.2 /test/fixtures/engine-events/event-runtime-mediator.mjs status=200 mediator-mjs
+    127.0.0.2 /src/application/event-worker.js status=404 event-worker
+  registered 404 entry: /src/application/event-worker.js
+  page Worker URLs: http://127.0.0.1:33999/factorio-ide/test/fixtures/engine-events/event-runtime-client.mjs
+  requestfailed:
+    {"url":"http://127.0.0.2:37869/src/application/event-worker.js","failure":"net::ERR_BLOCKED_BY_RESPONSE"}
+  --- entry proof ---
+  proof: entry на диске отсутствует
+  proof: missing-entry origin=http://127.0.0.2:37869 path=/src/application/event-worker.js allowed=true status=404
+  proof: rawUrl=/src/application/event-worker.js
+      at contextRun (file:///workspace/test/fixtures/engine-events/event-runtime-browser.mjs:233:13)
+      at async runEventRuntimeBrowser (file:///workspace/test/fixtures/engine-events/event-runtime-browser.mjs:268:25)
+      at async runRuntimeCase (file:///workspace/test/integration/engine/event-runtime.test.mjs:88:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)

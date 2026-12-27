@@ -1,0 +1,1143 @@
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✔ CS-00 (33.319167ms)
+✔ CS-01 (176.689875ms)
+✔ CS-02 (45.998083ms)
+✔ CS-03 (234.445708ms)
+✔ CS-04 (57.148ms)
+✔ CS-05 (89.435792ms)
+✔ CS-06 (48.933209ms)
+✔ CS-07 (261.251375ms)
+✔ CS-08 (153.231958ms)
+✔ CS-09 (52.889917ms)
+✔ CS-10 (68.441667ms)
+✔ KA-00 (44.557916ms)
+✔ KA-01 (38.646041ms)
+✔ KA-02 (45.210208ms)
+✔ KA-03 (33.871834ms)
+✔ KA-04 (31.232334ms)
+✔ KA-05 (38.50275ms)
+✔ KA-06 (34.880583ms)
+✔ KA-07 (41.211333ms)
+✔ KA-08 (30.654292ms)
+✔ KA-09 (31.945792ms)
+✔ KC-00 (42.006666ms)
+✔ KC-01 (34.605625ms)
+✔ KC-02 (36.566375ms)
+✔ KC-03 (43.289208ms)
+✔ KC-04 (32.368459ms)
+✔ KC-05 (31.619834ms)
+✔ KC-06 (33.549042ms)
+✔ KC-07 (32.951917ms)
+✔ KC-08 (29.093417ms)
+✔ DC-00 (42.187167ms)
+✔ DC-01 (61.597625ms)
+✔ DC-02 (31.171417ms)
+✔ DC-03 (30.719666ms)
+✔ DC-04 (33.525042ms)
+✔ DC-05 (38.302625ms)
+✔ DC-06 (36.823625ms)
+✔ DC-07 (29.614291ms)
+✔ DC-08 (47.597875ms)
+✔ KT-00 (42.797ms)
+✔ KT-01 (36.544959ms)
+✔ KT-02 (38.946042ms)
+✔ KT-03 (36.942458ms)
+✔ KT-04 (30.544958ms)
+✔ KT-05 (32.0045ms)
+✔ KT-06 (35.536833ms)
+✔ KT-07 (34.375792ms)
+✔ KT-08 (31.821959ms)
+✔ KS-00 (44.769167ms)
+✔ KS-01 (45.450875ms)
+✔ KS-02 (37.044708ms)
+✔ KS-03 (31.703875ms)
+✔ KS-04 (94.0735ms)
+✔ KS-05 (40.385916ms)
+✔ KS-06 (72.727417ms)
+✔ KS-07 (78.856708ms)
+✔ KS-08 (52.408167ms)
+✔ KS-09 (94.820291ms)
+✔ KS-10 (79.740708ms)
+✔ ET-00 (43.41725ms)
+✔ ET-01 (98.936917ms)
+✔ ET-02 (35.666416ms)
+✔ ET-03 (40.774583ms)
+✔ ET-04 (29.763166ms)
+✔ ET-05 (30.977416ms)
+✔ ET-06 (36.962458ms)
+✔ ET-07 (29.963666ms)
+✔ ET-08 (31.569958ms)
+✔ ET-09 (35.374125ms)
+✔ ET-10 (28.572917ms)
+✔ ET-11 (30.097583ms)
+✔ ET-12 (27.905417ms)
+✔ WP-00 (17.649417ms)
+ℹ WP-00 PASS исходный пакет
+ℹ WP-00 PASS без epoch
+ℹ WP-00 PASS без последнего байта
+✔ WP-01 (9.580625ms)
+ℹ Контрпример выявлен — ровно один вызов на порту
+ℹ WP-01 PASS open
+ℹ WP-01 PASS create
+ℹ WP-01 PASS decode
+✔ WP-02 (3.2955ms)
+ℹ Контрпример выявлен — несовместимая версия не выдаёт Scope
+ℹ WP-02 PASS protocol=2
+ℹ WP-02 PASS op=step
+ℹ WP-02 PASS лишний Scope
+ℹ WP-02 PASS без requestId
+ℹ WP-02 PASS версия ответа
+✔ WP-03 (5.657916ms)
+ℹ Контрпример выявлен — ранний Ack при незавершённом apply
+ℹ WP-03 PASS удержание apply
+ℹ WP-03 PASS ложный успех без записи
+✔ WP-04 (27.677708ms)
+ℹ Контрпример выявлен — неверная структура запроса
+ℹ WP-04 PASS без projectId
+ℹ WP-04 PASS без sessionId
+ℹ WP-04 PASS без protocol
+ℹ WP-04 PASS без epoch
+ℹ WP-04 PASS без requestId
+ℹ WP-04 PASS без seq
+ℹ WP-04 PASS без lane
+ℹ WP-04 PASS без generation
+ℹ WP-04 PASS без op
+ℹ WP-04 PASS UUID projectId
+ℹ WP-04 PASS UUID sessionId
+ℹ WP-04 PASS UUID epoch
+ℹ WP-04 PASS UUID requestId
+ℹ WP-04 PASS пустой lane
+ℹ WP-04 PASS пустой op
+ℹ WP-04 PASS protocol=0
+ℹ WP-04 PASS protocol=2
+ℹ WP-04 PASS без payload
+ℹ WP-04 PASS без payload.text
+ℹ WP-04 PASS лишнее поле
+ℹ WP-04 PASS лишнее поле payload
+ℹ WP-04 PASS неверный kind
+ℹ WP-04 PASS без operationId
+ℹ WP-04 PASS UUID operationId
+✔ WP-05 (11.287834ms)
+ℹ Контрпример выявлен — чужой контекст не меняет владельца
+ℹ WP-05 PASS seq=0
+ℹ WP-05 PASS seq=1.5
+ℹ WP-05 PASS seq="1"
+ℹ WP-05 PASS seq=9007199254740992
+ℹ WP-05 PASS generation=-1
+ℹ WP-05 PASS generation=1.5
+ℹ WP-05 PASS generation="1"
+ℹ WP-05 PASS generation=9007199254740992
+ℹ WP-05 PASS чужой projectId
+ℹ WP-05 PASS чужой sessionId
+ℹ WP-05 PASS чужой epoch
+ℹ WP-05 PASS seq=MAX_SAFE_INTEGER
+ℹ WP-05 PASS generation=MAX_SAFE_INTEGER
+✔ WP-06 (3.363917ms)
+ℹ Контрпример выявлен — пропущен seq=3 перед записью
+ℹ WP-06 PASS полосы, разрыв и новый канал
+✔ WP-07 (6.482709ms)
+ℹ Контрпример выявлен — дубль не применяет вторую длину
+ℹ WP-07 PASS дубль во время работы и до Ack
+ℹ WP-07 PASS подмена B на C во время работы, потеря Reply
+ℹ WP-07 PASS неверная форма во время работы, потеря Reply
+✔ WP-08 (6.668375ms)
+ℹ Контрпример выявлен — старый номер после Ack
+ℹ WP-08 PASS подмена входа с другим q и повтор Ack
+ℹ WP-08 PASS подмена входа с тем же q после успеха
+ℹ WP-08 PASS неверная форма с тем же q после успеха
+✔ WP-09 (3.333541ms)
+ℹ Контрпример выявлен — потеря Ack не повторяет commit
+ℹ WP-09 PASS потеря Ack и повтор Reply
+ℹ WP-09 после busy — Ack первого решения 2, повтор второго {"ok":true,"value":3}, текст ABC
+ℹ WP-09 PASS второе изменение получает busy до повтора первого Reply
+✔ WP-10 (24.804791ms)
+ℹ Контрпример выявлен — ложный ответ не завершает ожидание
+ℹ WP-10 PASS reply.projectId
+ℹ WP-10 PASS ack.projectId
+ℹ WP-10 PASS cancel.projectId
+ℹ WP-10 PASS reply.sessionId
+ℹ WP-10 PASS ack.sessionId
+ℹ WP-10 PASS cancel.sessionId
+ℹ WP-10 PASS reply.epoch
+ℹ WP-10 PASS ack.epoch
+ℹ WP-10 PASS cancel.epoch
+ℹ WP-10 PASS reply.requestId
+ℹ WP-10 PASS ack.requestId
+ℹ WP-10 PASS cancel.requestId
+ℹ WP-10 PASS reply.protocol
+ℹ WP-10 PASS ack.protocol
+ℹ WP-10 PASS cancel.protocol
+ℹ WP-10 PASS reply.seq
+ℹ WP-10 PASS ack.seq
+ℹ WP-10 PASS cancel.seq
+ℹ WP-10 PASS reply.lane
+ℹ WP-10 PASS ack.lane
+ℹ WP-10 PASS cancel.lane
+ℹ WP-10 PASS reply.generation
+ℹ WP-10 PASS ack.generation
+ℹ WP-10 PASS cancel.generation
+ℹ WP-10 PASS reply.op
+ℹ WP-10 PASS ack.op
+ℹ WP-10 PASS cancel.op
+ℹ WP-10 PASS reply.operationId
+ℹ WP-10 PASS ack.operationId
+ℹ WP-10 PASS cancel.operationId
+✔ WP-11 (4.257709ms)
+ℹ Контрпример выявлен — буфер отсоединён у отправителя
+ℹ WP-11 PASS transfer
+ℹ WP-11 PASS MessagePort
+ℹ WP-11 PASS управляющий SharedArrayBuffer
+ℹ WP-11 PASS функция
+✔ WP-12 (3.903833ms)
+ℹ Контрпример выявлен — полный Fault с path и retryable
+ℹ WP-12 PASS лишнее value
+ℹ WP-12 PASS retryable строкой
+ℹ WP-12 PASS чужой вложенный Scope
+ℹ WP-12 PASS stack
+ℹ WP-12 PASS вложенный projectId
+ℹ WP-12 PASS вложенный sessionId
+✔ WC-00 (493.685917ms)
+ℹ WM-01 различены неверный B, потеря старта, преждевременный и поздний сигналы, полный A
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WC-00 atomic счётчик и сигнал production PASS, Worker созданы и завершены 1, crossOriginIsolated=true, {"starts":1,"outcomes":[{"reads":65536,"sum":65536,"isolated":true,"shared":true,"nativeMax":0.030000000027939677},{"reads":65536,"sum":65537,"isolated":true,"shared":true,"nativeMax":0.030000000027939677},{"reads":65536,"sum":65538,"isolated":true,"shared":true,"nativeMax":0.030000000027939677},{"reads":65535,"sum":65536,"isolated":true,"shared":true,"nativeMax":0.030000000027939677}],"first":256,"observed":256,"stopped":256}
+ℹ WC-00 cooperative счётчик и сигнал production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"starts":1,"outcomes":[{"reads":65536,"sum":65536,"isolated":false,"shared":false,"nativeMax":0.1000000000349246},{"reads":65536,"sum":65537,"isolated":false,"shared":false,"nativeMax":0.1000000000349246},{"reads":65536,"sum":65538,"isolated":false,"shared":false,"nativeMax":0.1000000000349246},{"reads":65535,"sum":65536,"isolated":false,"shared":false,"nativeMax":0.1000000000349246}],"first":256,"observed":256,"stopped":256}
+✔ WC-01 (325.4815ms)
+ℹ Отвергнут контрпример [3,3,0,[65537,65538]], ожидается [2,2,1,[65538]]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WC-01 atomic вытеснение B production PASS, Worker созданы и завершены 1, crossOriginIsolated=true, {"starts":1,"observation":{"issued":3,"completed":3,"before":1,"sent":2,"entries":2,"cancelled":1,"activeAndWaiting":2,"only":["31f87a5f-3648-4007-abeb-8c8b96ef4b10","8a16c603-b9da-41f8-af01-d2745c09d843"],"sum":65538},"calibrated":true,"sent":2,"entries":2,"reads":[256,65536],"nativeMax":0.03499999997438863,"results":[65538]}
+ℹ WC-01 cooperative вытеснение B production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"starts":1,"observation":{"issued":3,"completed":3,"before":1,"sent":2,"entries":2,"cancelled":1,"activeAndWaiting":2,"only":["bb53ebb9-e795-41fc-9672-296b2e0fbf3e","3270736d-7570-4b74-b95f-b521a724aad5"],"sum":65538},"calibrated":true,"sent":2,"entries":2,"reads":[256,65536],"nativeMax":0.09999999997671694,"results":[65538]}
+✔ WC-02 (942.009501ms)
+ℹ Отвергнут контрпример false, ожидается true
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WC-02 atomic прерывание production PASS, Worker созданы и завершены 1, crossOriginIsolated=true, {"starts":1,"observation":{"reads":256,"barrier":256,"beforeCancel":null,"afterCancel":0,"rejectedFull":false},"calibrated":true,"sent":2,"entries":2,"reads":[256,65536],"nativeMax":0.03999999997904524,"results":[65537]}
+ℹ WC-02 atomic контролируемые часы production PASS, Worker созданы и завершены 1, crossOriginIsolated=true, {"starts":1,"observation":[[255],[256],[256,1],[2,1],[2,1]],"calibrated":true,"sent":5,"entries":5,"reads":[255,256,257,3,3],"nativeMax":0.03500000003259629,"results":[255,256,257,3,3]}
+ℹ WC-02 atomic реальные часы production PASS, Worker созданы и завершены 1, crossOriginIsolated=true, {"starts":1,"observation":[[255],[256],[256,1]],"calibrated":true,"sent":3,"entries":3,"reads":[255,256,257],"nativeMax":0.030000000027939677,"results":[255,256,257]}
+ℹ WC-02 cooperative прерывание production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"starts":1,"observation":{"reads":256,"barrier":256,"beforeCancel":256,"afterCancel":0,"rejectedFull":false},"calibrated":true,"sent":2,"entries":2,"reads":[256,65536],"nativeMax":0.09999999997671694,"results":[65537]}
+ℹ WC-02 cooperative контролируемые часы production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"starts":1,"observation":[[255],[256],[256,1],[2,1],[2,1]],"calibrated":true,"sent":5,"entries":5,"reads":[255,256,257,3,3],"nativeMax":0.1000000000349246,"results":[255,256,257,3,3]}
+ℹ WC-02 cooperative реальные часы production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"starts":1,"observation":[[255],[256],[256,1]],"calibrated":true,"sent":3,"entries":3,"reads":[255,256,257],"nativeMax":0,"results":[255,256,257]}
+ℹ WC-02 cooperative очередь задач production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"starts":1,"observation":256,"calibrated":true,"sent":1,"entries":1,"reads":[65536],"nativeMax":0,"results":[65536]}
+✔ WC-03 (355.369167ms)
+ℹ Отвергнут контрпример [65536,1,[65537]], ожидается [7,0,[65537]]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WC-03 atomic перед кешем production PASS, Worker созданы и завершены 1, crossOriginIsolated=true, {"starts":1,"observation":{"cache":7,"writesA":0,"successesA":0,"sum":65537},"calibrated":true,"sent":3,"entries":2,"reads":[65536,65536],"nativeMax":0.029999999969732016,"results":[65537]}
+ℹ WC-03 cooperative перед кешем production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"starts":1,"observation":{"cache":7,"writesA":0,"successesA":0,"sum":65537},"calibrated":true,"sent":3,"entries":2,"reads":[65536,65536],"nativeMax":0.1000000000349246,"results":[65537]}
+✔ WC-04 (658.343459ms)
+ℹ Отвергнут контрпример false, ожидается true
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WC-04 atomic поздний A production PASS, Worker созданы и завершены 1, crossOriginIsolated=true, {"starts":1,"observation":[65537],"calibrated":true,"sent":2,"entries":2,"reads":[65536,65536],"nativeMax":0.024999999965075403,"results":[65537]}
+ℹ WC-04 atomic введён C production PASS, Worker созданы и завершены 1, crossOriginIsolated=true, {"starts":1,"observation":[65538],"calibrated":true,"sent":3,"entries":3,"reads":[65536,65536,65536],"nativeMax":0.029999999969732016,"results":[65538]}
+ℹ WC-04 cooperative поздний A production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"starts":1,"observation":[65537],"calibrated":true,"sent":2,"entries":2,"reads":[65536,65536],"nativeMax":0.1000000000349246,"results":[65537]}
+ℹ WC-04 cooperative введён C production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"starts":1,"observation":[65538],"calibrated":true,"sent":3,"entries":3,"reads":[65536,65536,65536],"nativeMax":0,"results":[65538]}
+✔ WC-05 (321.041458ms)
+ℹ Отвергнут контрпример [101,101,101,0], ожидается [2,2,2,99]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WC-05 atomic сто замен production PASS, Worker созданы и завершены 1, crossOriginIsolated=true, {"starts":1,"observation":{"issued":101,"completed":101,"before":1,"sent":2,"entries":2,"cancelled":99,"activeAndWaiting":2,"only":["ce07e2b9-05d9-4610-9d96-7f384e58f7ad","00ab3dfe-50c8-4c59-ac53-882be56c7f53"],"sum":65538},"calibrated":true,"sent":2,"entries":2,"reads":[256,65536],"nativeMax":0.030000000027939677,"results":[65538]}
+ℹ WC-05 cooperative сто замен production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"starts":1,"observation":{"issued":101,"completed":101,"before":1,"sent":2,"entries":2,"cancelled":99,"activeAndWaiting":2,"only":["a7f348d7-1eb6-4e1a-b70b-73a408c8a5d7","7e49d21a-65b9-4727-aaed-12479d638f7f"],"sum":65538},"calibrated":true,"sent":2,"entries":2,"reads":[256,65536],"nativeMax":0.1000000000349246,"results":[65538]}
+✔ WC-06 (839.782751ms)
+ℹ Отвергнут контрпример false, ожидается true
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WC-06 atomic два документа production PASS, Worker созданы и завершены 1, crossOriginIsolated=true, {"starts":1,"observation":[65536,65537],"calibrated":true,"sent":3,"entries":3,"reads":[256,65536,65536],"nativeMax":0.024999999965075403,"results":[65536,65537]}
+ℹ WC-06 atomic посторонняя полоса production PASS, Worker созданы и завершены 1, crossOriginIsolated=true, {"starts":1,"observation":"invalid-input","calibrated":true,"sent":0,"entries":0,"reads":[],"nativeMax":0.029999999969732016,"results":[]}
+ℹ WC-06 atomic двойное имя production PASS, Worker созданы и завершены 1, crossOriginIsolated=true, {"starts":1,"observation":"invalid-input","calibrated":true,"sent":0,"entries":0,"reads":[],"nativeMax":0.02000000001862645,"results":[]}
+ℹ WC-06 cooperative два документа production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"starts":1,"observation":[65536,65537],"calibrated":true,"sent":3,"entries":3,"reads":[256,65536,65536],"nativeMax":0.09999999997671694,"results":[65536,65537]}
+ℹ WC-06 cooperative посторонняя полоса production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"starts":1,"observation":"invalid-input","calibrated":true,"sent":0,"entries":0,"reads":[],"nativeMax":0,"results":[]}
+ℹ WC-06 cooperative двойное имя production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"starts":1,"observation":"invalid-input","calibrated":true,"sent":0,"entries":0,"reads":[],"nativeMax":0.09999999997671694,"results":[]}
+✔ WC-07 (338.877334ms)
+ℹ Отвергнут контрпример ["ABD",[65537]], ожидается ["ABCD",[65537]]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WC-07 atomic три изменения production PASS, Worker созданы и завершены 1, crossOriginIsolated=true, {"starts":1,"observation":"ABCD","calibrated":true,"sent":5,"entries":2,"reads":[256,65536],"nativeMax":0.0400000000372529,"results":[65537]}
+ℹ WC-07 cooperative три изменения production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"starts":1,"observation":"ABCD","calibrated":true,"sent":5,"entries":2,"reads":[256,65536],"nativeMax":0,"results":[65537]}
+✔ WC-08 (681.061292ms)
+ℹ Отвергнут контрпример [1,65537], ожидается [0,65537]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WC-08 atomic перед передачей production PASS, Worker созданы и завершены 1, crossOriginIsolated=true, {"starts":1,"observation":{"cache":65536,"writesA":1,"successesA":0,"sum":65537},"calibrated":true,"sent":3,"entries":2,"reads":[65536,65536],"nativeMax":0.025000000023283064,"results":[65537]}
+ℹ WC-08 atomic закрытие production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"appliedS":0,"sum":65537}
+ℹ WC-08 cooperative перед передачей production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"starts":1,"observation":{"cache":65536,"writesA":1,"successesA":0,"sum":65537},"calibrated":true,"sent":3,"entries":2,"reads":[65536,65536],"nativeMax":0.09999999997671694,"results":[65537]}
+ℹ WC-08 cooperative закрытие production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"appliedS":0,"sum":65537}
+✔ WC-09 (351.988791ms)
+ℹ Отвергнут контрпример [false,[65536,65536],[65537]], ожидается [true,[65536,65536],[65537]]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WC-09 atomic намеренное дочитывание production PASS, Worker созданы и завершены 1, crossOriginIsolated=true, {"starts":1,"observation":{"reads":65536,"barrier":256,"beforeCancel":null,"afterCancel":65280,"rejectedFull":true},"calibrated":true,"sent":2,"entries":2,"reads":[65536,65536],"nativeMax":0.029999999969732016,"results":[65537]}
+ℹ WC-09 cooperative намеренное дочитывание production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"starts":1,"observation":{"reads":65536,"barrier":256,"beforeCancel":256,"afterCancel":65280,"rejectedFull":true},"calibrated":true,"sent":2,"entries":2,"reads":[65536,65536],"nativeMax":0.1000000000349246,"results":[65537]}
+✔ WE-00 (779.4455ms)
+ℹ WE-00 atomic production ok, Worker созданы и завершены 7
+ℹ WE-00 cooperative production ok, Worker созданы и завершены 7
+✔ WE-01 (442.653833ms)
+ℹ WE-01 atomic [{"label":"origin","detail":{"frame":"http://127.0.0.2:34753/test/fixtures/workers/event-port-mediator.html?attempt=4ed123b8-eb30-46b5-9d71-6e2d9c03276e","worker":"http://127.0.0.2:34753/test/fixtures/workers/event-port-inert-worker.mjs","frameIsolated":false,"guestIsolated":false}}]
+ℹ WE-01 atomic production ok, Worker созданы и завершены 2
+ℹ WE-01 cooperative [{"label":"origin","detail":{"frame":"http://127.0.0.2:35761/test/fixtures/workers/event-port-mediator.html?attempt=024e07cf-a59a-4fe7-877d-f6a2340886a3","worker":"http://127.0.0.2:35761/test/fixtures/workers/event-port-inert-worker.mjs","frameIsolated":false,"guestIsolated":false}}]
+ℹ WE-01 cooperative production ok, Worker созданы и завершены 2
+✔ WE-02 (428.431626ms)
+ℹ WE-02 atomic [{"label":"commit","detail":["prepare","evaluate","commit","close"]},{"label":"phantom"}]
+ℹ WE-02 atomic production ok, Worker созданы и завершены 3
+ℹ WE-02 cooperative [{"label":"commit","detail":["prepare","evaluate","commit","close"]},{"label":"phantom"}]
+ℹ WE-02 cooperative production ok, Worker созданы и завершены 3
+✔ WE-03 (398.745959ms)
+ℹ WE-03 atomic [{"label":"discard","detail":["prepare","evaluate","discard","restore","close"]},{"label":"init","detail":["restore"]}]
+ℹ WE-03 atomic production ok, Worker созданы и завершены 3
+ℹ WE-03 cooperative [{"label":"discard","detail":["prepare","evaluate","discard","restore","close"]},{"label":"init","detail":["restore"]}]
+ℹ WE-03 cooperative production ok, Worker созданы и завершены 3
+✖ WE-04 (914.242084ms)
+ℹ WE-04 atomic production FAIL — page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at check (http://127.0.0.1:40893/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:40893/factorio-ide/test/fixtures/workers/simulation-page.mjs:19:3)
+    at acquire (http://127.0.0.1:40893/factorio-ide/test/fixtures/workers/simulation-page.mjs:87:18)
+    at async Object.connectSimulation (http://127.0.0.1:40893/factorio-ide/test/fixtures/workers/simulation-page.mjs:129:24)
+    at async run (http://127.0.0.1:40893/factorio-ide/test/fixtures/workers/simulation-page.mjs:546:5)
+    at async <anonymous>:316:30
+ℹ WE-04 cooperative production FAIL — page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at check (http://127.0.0.1:40743/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:40743/factorio-ide/test/fixtures/workers/simulation-page.mjs:19:3)
+    at acquire (http://127.0.0.1:40743/factorio-ide/test/fixtures/workers/simulation-page.mjs:87:18)
+    at async Object.connectSimulation (http://127.0.0.1:40743/factorio-ide/test/fixtures/workers/simulation-page.mjs:129:24)
+    at async run (http://127.0.0.1:40743/factorio-ide/test/fixtures/workers/simulation-page.mjs:546:5)
+    at async <anonymous>:316:30
+✔ WE-05 (1559.551792ms)
+ℹ WE-05 atomic [{"label":"constructorBudget/undefined"},{"label":"constructorBudget/0"},{"label":"constructorBudget/-1"},{"label":"constructorBudget/0.5"},{"label":"constructorBudget/x"},{"label":"constructorBudget/9007199254740992"},{"label":"constructorBudget/1"},{"label":"constructorBudget/9007199254740991"},{"label":"stepBudget/undefined"},{"label":"stepBudget/0"},{"label":"stepBudget/-1"},{"label":"stepBudget/0.5"},{"label":"stepBudget/x"},{"label":"stepBudget/9007199254740992"},{"label":"stepBudget/1"},{"label":"stepBudget/9007199254740991"},{"label":"timeoutMs/undefined"},{"label":"timeoutMs/0"},{"label":"timeoutMs/-1"},{"label":"timeoutMs/0.5"},{"label":"timeoutMs/x"},{"label":"timeoutMs/9007199254740992"},{"label":"timeoutMs/1"},{"label":"timeoutMs/9007199254740991"}]
+ℹ WE-05 atomic production ok, Worker созданы и завершены 25
+ℹ WE-05 cooperative [{"label":"constructorBudget/undefined"},{"label":"constructorBudget/0"},{"label":"constructorBudget/-1"},{"label":"constructorBudget/0.5"},{"label":"constructorBudget/x"},{"label":"constructorBudget/9007199254740992"},{"label":"constructorBudget/1"},{"label":"constructorBudget/9007199254740991"},{"label":"stepBudget/undefined"},{"label":"stepBudget/0"},{"label":"stepBudget/-1"},{"label":"stepBudget/0.5"},{"label":"stepBudget/x"},{"label":"stepBudget/9007199254740992"},{"label":"stepBudget/1"},{"label":"stepBudget/9007199254740991"},{"label":"timeoutMs/undefined"},{"label":"timeoutMs/0"},{"label":"timeoutMs/-1"},{"label":"timeoutMs/0.5"},{"label":"timeoutMs/x"},{"label":"timeoutMs/9007199254740992"},{"label":"timeoutMs/1"},{"label":"timeoutMs/9007199254740991"}]
+ℹ WE-05 cooperative production ok, Worker созданы и завершены 25
+✔ WE-06 (812.822584ms)
+ℹ WE-06 atomic [{"label":"step","detail":"invalid-input"},{"label":"open","detail":"invalid-input"},{"label":"fetch","detail":"invalid-input"},{"label":"token","detail":"invalid-input"},{"label":"project","detail":"invalid-input"},{"label":"drive","detail":"invalid-input"},{"label":"executionProfile","detail":"invalid-input"},{"label":"port","detail":"invalid-input"},{"label":"sab","detail":"messageerror"},{"label":"positive"}]
+ℹ WE-06 atomic production ok, Worker созданы и завершены 11
+ℹ WE-06 cooperative [{"label":"step","detail":"invalid-input"},{"label":"open","detail":"invalid-input"},{"label":"fetch","detail":"invalid-input"},{"label":"token","detail":"invalid-input"},{"label":"project","detail":"invalid-input"},{"label":"drive","detail":"invalid-input"},{"label":"executionProfile","detail":"invalid-input"},{"label":"port","detail":"invalid-input"},{"label":"positive"}]
+ℹ WE-06 cooperative production ok, Worker созданы и завершены 10
+✔ WE-07 (919.742084ms)
+ℹ WE-07 atomic [{"label":"commit/runId"},{"label":"commit/commandId"},{"label":"commit/stepId"},{"label":"commit/tick"},{"label":"reply/runId"},{"label":"reply/commandId"},{"label":"reply/stepId"},{"label":"reply/tick"},{"label":"reply/epoch"},{"label":"reply/sessionId"}]
+ℹ WE-07 atomic production ok, Worker созданы и завершены 11
+ℹ WE-07 cooperative [{"label":"commit/runId"},{"label":"commit/commandId"},{"label":"commit/stepId"},{"label":"commit/tick"},{"label":"reply/runId"},{"label":"reply/commandId"},{"label":"reply/stepId"},{"label":"reply/tick"},{"label":"reply/epoch"},{"label":"reply/sessionId"}]
+ℹ WE-07 cooperative production ok, Worker созданы и завершены 11
+✔ WE-08 (13372.012798ms)
+ℹ WE-08 atomic [{"label":"commit/ack","detail":{"delay":1000,"armed":55.93499999999767,"cleared":56.41500000003725}},{"label":"commit/reply","detail":{"delay":1000,"armed":96.38000000000466,"fired":1102.6199999999953}},{"label":"commit/guest-reply","detail":{"delay":1000,"armed":1178.5050000000047,"fired":2184.7999999999884}},{"label":"restore/ack","detail":{"delay":1000,"armed":2257.445000000007,"cleared":2257.7150000000256}},{"label":"restore/reply","detail":{"delay":1000,"armed":2301.765000000014,"fired":3312.280000000028}},{"label":"restore/guest-reply","detail":{"delay":1000,"armed":3375.2550000000047,"fired":4383.025000000023}},{"label":"discard/ack","detail":{"delay":1000,"armed":4451.130000000005,"cleared":4451.360000000044}},{"label":"discard/reply","detail":{"delay":1000,"armed":4498.369999999995,"fired":5502.190000000002}},{"label":"discard/guest-reply","detail":{"delay":1000,"armed":5580.614999999991,"fired":6582.455000000016}}]
+ℹ WE-08 atomic production ok, Worker созданы и завершены 10
+ℹ WE-08 cooperative [{"label":"commit/ack","detail":{"delay":1000,"armed":48.399999999965075,"cleared":48.79999999998836}},{"label":"commit/reply","detail":{"delay":1000,"armed":85.89999999996508,"fired":1087.2000000000116}},{"label":"commit/guest-reply","detail":{"delay":1000,"armed":1141.0999999999767,"fired":2143.5999999999767}},{"label":"restore/ack","detail":{"delay":1000,"armed":2208,"cleared":2208.2999999999884}},{"label":"restore/reply","detail":{"delay":1000,"armed":2255.2999999999884,"fired":3263.499999999942}},{"label":"restore/guest-reply","detail":{"delay":1000,"armed":3327.899999999965,"fired":4336.799999999988}},{"label":"discard/ack","detail":{"delay":1000,"armed":4401.999999999942,"cleared":4402.100000000035}},{"label":"discard/reply","detail":{"delay":1000,"armed":4437.899999999965,"fired":5442.499999999942}},{"label":"discard/guest-reply","detail":{"delay":1000,"armed":5510.200000000012,"fired":6513.600000000035}}]
+ℹ WE-08 cooperative production ok, Worker созданы и завершены 10
+✔ WE-09 (2501.997501ms)
+ℹ WE-09 atomic [{"label":"timeout","detail":{"record":{"delay":1000,"armed":55.68999999994412,"fired":1065.7749999999069},"finished":1073.1749999999302,"errors":[],"guestTerminated":true}},{"label":"worker-lost","detail":{"record":{"delay":1000,"armed":1122.5849999999627,"cleared":1125.2550000000047},"finished":1130.719999999972,"errors":["Uncaught Error: WE: потеря инертного Worker"],"guestTerminated":true}}]
+ℹ WE-09 atomic production ok, Worker созданы и завершены 3
+ℹ WE-09 cooperative [{"label":"timeout","detail":{"record":{"delay":1000,"armed":48,"fired":1053.0999999999767},"finished":1063.6999999999534,"errors":[],"guestTerminated":true}},{"label":"worker-lost","detail":{"record":{"delay":1000,"armed":1117.5999999999767,"cleared":1120.5999999999767},"finished":1123.3999999999069,"errors":["Uncaught Error: WE: потеря инертного Worker"],"guestTerminated":true}}]
+ℹ WE-09 cooperative production ok, Worker созданы и завершены 3
+✖ WE-10 (786.573334ms)
+ℹ WE-10 atomic production FAIL — page.evaluate: Error: Error: session — Error: таймеры после отзыва — 1 вместо 0
+    at check (http://127.0.0.1:35399/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at same (http://127.0.0.1:35399/factorio-ide/test/fixtures/workers/event-port-stand.mjs:8:3)
+    at revoked (http://127.0.0.1:35399/factorio-ide/test/fixtures/workers/event-port-scenarios.mjs:95:3)
+    at async http://127.0.0.1:35399/factorio-ide/test/fixtures/workers/event-port-scenarios.mjs:449:21
+    at async fresh (http://127.0.0.1:35399/factorio-ide/test/fixtures/workers/event-port-scenarios.mjs:50:22)
+    at async Array.we10 (http://127.0.0.1:35399/factorio-ide/test/fixtures/workers/event-port-scenarios.mjs:442:22)
+    at async runScenario (http://127.0.0.1:35399/factorio-ide/test/fixtures/workers/event-port-scenarios.mjs:60:3)
+    at fresh (http://127.0.0.1:35399/factorio-ide/test/fixtures/workers/event-port-scenarios.mjs:54:13)
+    at async Array.we10 (http://127.0.0.1:35399/factorio-ide/test/fixtures/workers/event-port-scenarios.mjs:442:22)
+    at async runScenario (http://127.0.0.1:35399/factorio-ide/test/fixtures/workers/event-port-scenarios.mjs:60:3)
+    at check (http://127.0.0.1:35399/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at same (http://127.0.0.1:35399/factorio-ide/test/fixtures/workers/event-port-stand.mjs:8:3)
+    at revoked (http://127.0.0.1:35399/factorio-ide/test/fixtures/workers/event-port-scenarios.mjs:95:3)
+    at async http://127.0.0.1:35399/factorio-ide/test/fixtures/workers/event-port-scenarios.mjs:449:21
+    at async fresh (http://127.0.0.1:35399/factorio-ide/test/fixtures/workers/event-port-scenarios.mjs:50:22)
+    at async Array.we10 (http://127.0.0.1:35399/factorio-ide/test/fixtures/workers/event-port-scenarios.mjs:442:22)
+    at async runScenario (http://127.0.0.1:35399/factorio-ide/test/fixtures/workers/event-port-scenarios.mjs:60:3)
+    at fresh (http://127.0.0.1:35399/factorio-ide/test/fixtures/workers/event-port-scenarios.mjs:54:13)
+    at async Array.we10 (http://127.0.0.1:35399/factorio-ide/test/fixtures/workers/event-port-scenarios.mjs:442:22)
+    at async runScenario (http://127.0.0.1:35399/factorio-ide/test/fixtures/workers/event-port-scenarios.mjs:60:3)
+    at client.onmessage (http://127.0.0.1:35399/factorio-ide/test/fixtures/workers/event-port-runner.mjs:38:51)
+ℹ WE-10 cooperative [{"label":"loss","detail":{"runId":"e518ec4a-31f1-49f7-a6b1-386868f25c35","stale":{"projectId":"14cb466e-158a-413c-b683-634351017920","sessionId":"de8f1880-94f7-4605-85e5-ebc902a95074","protocol":1,"epoch":"b0b18027-3aae-452f-9ce2-2e6aa11ff338","requestId":"e593b21b-d3e1-4895-8a1c-61c627b71e26","seq":1,"lane":"event","generation":0,"op":"prepare","kind":"reply","result":{"ok":true,"value":[]}}}},{"label":"loss/reset"},{"label":"close","detail":{"runId":"e3571a67-542a-49c9-a2cd-d76e79b32ad2","stale":{"projectId":"f3af6173-40be-4057-8c41-4bef2be81cfd","sessionId":"497b03c1-6d4a-4646-bf49-4cd5e31a8a67","protocol":1,"epoch":"30f2a982-1232-403f-b512-9c8e9044d03c","requestId":"5b5fc5f3-e8e8-41b3-bab1-cae6bb70549b","seq":1,"lane":"event","generation":0,"op":"prepare","kind":"reply","result":{"ok":true,"value":[]}}}},{"label":"close/reset"},{"label":"session","detail":{"runId":"078922fa-b664-43e7-acf2-234c7ae04f84","stale":{"projectId":"485b7e94-6339-4492-b443-fa0b843de0bf","sessionId":"188a828b-da5a-4272-bf1c-23f57094a460","protocol":1,"epoch":"9a8a26ac-251e-4d38-9a07-bff4adef9930","requestId":"1bc9c13b-e94b-4e3f-bd51-f4feae68b35e","seq":1,"lane":"event","generation":0,"op":"prepare","kind":"reply","result":{"ok":true,"value":[]}}}},{"label":"session/reset"}]
+ℹ WE-10 cooperative production ok, Worker созданы и завершены 7
+✔ WL-00 (789.323792ms)
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-00 atomic fast-mock→production fast-mock PASS, Worker созданы и завершены 0, crossOriginIsolated=true, {"starts":0}
+ℹ WL-00 atomic fast-mock→production production PASS, Worker созданы и завершены 1, crossOriginIsolated=true, {"starts":1,"live":{"workers":1,"ports":1,"subscriptions":1,"timers":1},"closed":{"workers":0,"ports":0,"subscriptions":0,"timers":0},"events":[{"fixture":"connected","isolated":true,"shared":true,"resources":{"workers":0,"ports":1,"subscriptions":2,"timers":1},"thread":true,"native":true},{"fixture":"closed","resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}],"before":[8],"values":[8,7],"cell":1}
+ℹ WL-00 atomic production→fast-mock production PASS, Worker созданы и завершены 1, crossOriginIsolated=true, {"starts":1,"live":{"workers":1,"ports":1,"subscriptions":1,"timers":1},"closed":{"workers":0,"ports":0,"subscriptions":0,"timers":0},"events":[{"fixture":"connected","isolated":true,"shared":true,"resources":{"workers":0,"ports":1,"subscriptions":2,"timers":1},"thread":true,"native":true},{"fixture":"closed","resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}],"before":[8],"values":[8,7],"cell":1}
+ℹ WL-00 atomic production→fast-mock fast-mock PASS, Worker созданы и завершены 0, crossOriginIsolated=true, {"starts":0}
+ℹ WL-00 cooperative fast-mock→production fast-mock PASS, Worker созданы и завершены 0, crossOriginIsolated=false, {"starts":0}
+ℹ WL-00 cooperative fast-mock→production production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"starts":1,"live":{"workers":1,"ports":1,"subscriptions":1,"timers":1},"closed":{"workers":0,"ports":0,"subscriptions":0,"timers":0},"events":[{"fixture":"connected","isolated":false,"shared":false,"resources":{"workers":0,"ports":1,"subscriptions":2,"timers":1},"thread":true,"native":true},{"fixture":"closed","resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}],"before":[8],"values":[8,7],"cell":null}
+ℹ WL-00 cooperative production→fast-mock production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"starts":1,"live":{"workers":1,"ports":1,"subscriptions":1,"timers":1},"closed":{"workers":0,"ports":0,"subscriptions":0,"timers":0},"events":[{"fixture":"connected","isolated":false,"shared":false,"resources":{"workers":0,"ports":1,"subscriptions":2,"timers":1},"thread":true,"native":true},{"fixture":"closed","resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}],"before":[8],"values":[8,7],"cell":null}
+ℹ WL-00 cooperative production→fast-mock fast-mock PASS, Worker созданы и завершены 0, crossOriginIsolated=false, {"starts":0}
+✔ WL-01 (339.030958ms)
+ℹ Контрпример выявлен — один Project при двух acquire 5
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-01 atomic ленивый запуск production PASS, Worker созданы и завершены 4, crossOriginIsolated=true, {"mode":"atomic","observation":4,"starts":4,"recoveries":0,"errors":0,"faults":[],"applications":0,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-01 cooperative ленивый запуск production PASS, Worker созданы и завершены 4, crossOriginIsolated=false, {"mode":"cooperative","observation":4,"starts":4,"recoveries":0,"errors":0,"faults":[],"applications":0,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+✔ WL-02 (500.130833ms)
+ℹ Контрпример выявлен — готовые зеркала, индекс и схема ["AB",null,"AB","D7"]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-02 atomic прямые связи production PASS, Worker созданы и завершены 4, crossOriginIsolated=true, {"mode":"atomic","observation":["AB","I7","AB","D7"],"starts":4,"recoveries":0,"errors":0,"faults":[],"applications":5,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-02 cooperative прямые связи production PASS, Worker созданы и завершены 4, crossOriginIsolated=false, {"mode":"cooperative","observation":["AB","I7","AB","D7"],"starts":4,"recoveries":0,"errors":0,"faults":[],"applications":5,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+✔ WL-03 (1340.082542ms)
+ℹ Контрпример выявлен — запрет до transfer 1
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-03 atomic Editor→Simulation production PASS, Worker созданы и завершены 4, crossOriginIsolated=true, {"mode":"atomic","observation":0,"starts":4,"recoveries":0,"errors":0,"faults":[],"applications":0,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-03 atomic Project→Simulation production PASS, Worker созданы и завершены 4, crossOriginIsolated=true, {"mode":"atomic","observation":0,"starts":4,"recoveries":0,"errors":0,"faults":[],"applications":0,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-03 atomic Application→Event production PASS, Worker созданы и завершены 4, crossOriginIsolated=true, {"mode":"atomic","observation":0,"starts":4,"recoveries":0,"errors":0,"faults":[],"applications":0,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-03 atomic S2 production PASS, Worker созданы и завершены 4, crossOriginIsolated=true, {"mode":"atomic","observation":0,"starts":4,"recoveries":0,"errors":0,"faults":[],"applications":0,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-03 atomic занятый порт production PASS, Worker созданы и завершены 4, crossOriginIsolated=true, {"mode":"atomic","observation":0,"starts":4,"recoveries":0,"errors":0,"faults":[],"applications":0,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-03 cooperative Editor→Simulation production PASS, Worker созданы и завершены 4, crossOriginIsolated=false, {"mode":"cooperative","observation":0,"starts":4,"recoveries":0,"errors":0,"faults":[],"applications":0,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-03 cooperative Project→Simulation production PASS, Worker созданы и завершены 4, crossOriginIsolated=false, {"mode":"cooperative","observation":0,"starts":4,"recoveries":0,"errors":0,"faults":[],"applications":0,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-03 cooperative Application→Event production PASS, Worker созданы и завершены 4, crossOriginIsolated=false, {"mode":"cooperative","observation":0,"starts":4,"recoveries":0,"errors":0,"faults":[],"applications":0,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-03 cooperative S2 production PASS, Worker созданы и завершены 4, crossOriginIsolated=false, {"mode":"cooperative","observation":0,"starts":4,"recoveries":0,"errors":0,"faults":[],"applications":0,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-03 cooperative занятый порт production PASS, Worker созданы и завершены 4, crossOriginIsolated=false, {"mode":"cooperative","observation":0,"starts":4,"recoveries":0,"errors":0,"faults":[],"applications":0,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+✔ WL-04 (428.7085ms)
+ℹ Контрпример выявлен — текст после трёх решений ["AB","CD","EF"]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-04 atomic активная S production PASS, Worker созданы и завершены 1, crossOriginIsolated=true, {"mode":"atomic","observation":["AB","AB","EF"],"starts":1,"recoveries":0,"errors":0,"faults":[],"applications":4,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-04 atomic до первого Scope production PASS, Worker созданы и завершены 1, crossOriginIsolated=true, {"mode":"atomic","observation":["AB","AB","EF"],"starts":1,"recoveries":0,"errors":0,"faults":[],"applications":4,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-04 cooperative активная S production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"mode":"cooperative","observation":["AB","AB","EF"],"starts":1,"recoveries":0,"errors":0,"faults":[],"applications":4,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-04 cooperative до первого Scope production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"mode":"cooperative","observation":["AB","AB","EF"],"starts":1,"recoveries":0,"errors":0,"faults":[],"applications":4,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+✔ WL-05 (266.960167ms)
+ℹ Контрпример выявлен — число применений S 1
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-05 atomic повторный release production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"mode":"atomic","observation":0,"starts":2,"recoveries":0,"errors":0,"faults":[],"applications":2,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-05 cooperative повторный release production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"mode":"cooperative","observation":0,"starts":2,"recoveries":0,"errors":0,"faults":[],"applications":2,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+✔ WL-06 (400.929084ms)
+ℹ Контрпример выявлен — чтение на рабочем порту "main"
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-06 atomic чтение production PASS, Worker созданы и завершены 1, crossOriginIsolated=true, {"mode":"atomic","observation":"AB","starts":1,"recoveries":0,"errors":0,"faults":[],"applications":1,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-06 cooperative чтение production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"mode":"cooperative","observation":"AB","starts":1,"recoveries":0,"errors":0,"faults":[],"applications":1,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ Контрпример выявлен — отсутствующий Worker "worker-lost"
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-06 atomic без Worker production PASS, Worker созданы и завершены 0, crossOriginIsolated=true, {"mode":"atomic","observation":"unsupported-browser","starts":0,"recoveries":0,"errors":0,"faults":[],"applications":0,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-06 cooperative без Worker production PASS, Worker созданы и завершены 0, crossOriginIsolated=false, {"mode":"cooperative","observation":"unsupported-browser","starts":0,"recoveries":0,"errors":0,"faults":[],"applications":0,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+✔ WL-07 (362.131583ms)
+ℹ Контрпример выявлен — актуальные повторы после базы [7,8]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-07 atomic два независимых сбоя production PASS, Worker созданы и завершены 4, crossOriginIsolated=true, {"mode":"atomic","observation":[8,8],"starts":4,"recoveries":2,"errors":2,"faults":[],"applications":11,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-07 cooperative два независимых сбоя production PASS, Worker созданы и завершены 4, crossOriginIsolated=false, {"mode":"cooperative","observation":[8,8],"starts":4,"recoveries":2,"errors":2,"faults":[],"applications":11,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+✔ WL-08 (604.306709ms)
+ℹ Контрпример выявлен — зеркало после повторного C "ABCDC"
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-08 atomic правки сверх префикса production PASS, Worker созданы и завершены 3, crossOriginIsolated=true, {"mode":"atomic","observation":"ABCD","starts":3,"recoveries":1,"errors":1,"faults":[],"applications":8,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-08 cooperative правки сверх префикса production PASS, Worker созданы и завершены 3, crossOriginIsolated=false, {"mode":"cooperative","observation":"ABCD","starts":3,"recoveries":1,"errors":1,"faults":[],"applications":8,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ Контрпример выявлен — запуски Editor 3
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-08 atomic сбой до подтверждения production PASS, Worker созданы и завершены 3, crossOriginIsolated=true, {"mode":"atomic","observation":2,"starts":3,"recoveries":1,"errors":2,"faults":["worker-lost"],"applications":5,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-08 cooperative сбой до подтверждения production PASS, Worker созданы и завершены 3, crossOriginIsolated=false, {"mode":"cooperative","observation":2,"starts":3,"recoveries":1,"errors":2,"faults":["worker-lost"],"applications":5,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+✔ WL-09 (340.470291ms)
+ℹ Контрпример выявлен — один отказ без третьего запуска [3,0]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-09 atomic потеря повтора production PASS, Worker созданы и завершены 3, crossOriginIsolated=true, {"mode":"atomic","observation":[2,1],"starts":3,"recoveries":1,"errors":2,"faults":["worker-lost"],"applications":6,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-09 cooperative потеря повтора production PASS, Worker созданы и завершены 3, crossOriginIsolated=false, {"mode":"cooperative","observation":[2,1],"starts":3,"recoveries":1,"errors":2,"faults":["worker-lost"],"applications":6,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+✔ WL-10 (516.407751ms)
+ℹ Контрпример выявлен — один снимок и итог записи [2,"saved"]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-10 atomic база и потеря записи production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"mode":"atomic","observation":[1,"outcome-unknown"],"starts":2,"recoveries":0,"errors":1,"faults":["worker-lost"],"applications":8,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-10 atomic ложная синхронизация production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"mode":"atomic","observation":[1,"outcome-unknown"],"starts":2,"recoveries":0,"errors":1,"faults":["worker-lost"],"applications":8,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-10 cooperative база и потеря записи production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"mode":"cooperative","observation":[1,"outcome-unknown"],"starts":2,"recoveries":0,"errors":1,"faults":["worker-lost"],"applications":8,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-10 cooperative ложная синхронизация production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"mode":"cooperative","observation":[1,"outcome-unknown"],"starts":2,"recoveries":0,"errors":1,"faults":["worker-lost"],"applications":8,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+✔ WL-11 (514.404875ms)
+ℹ Контрпример выявлен — единственное чтение S2 ["AB","AB"]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WL-11 atomic освобождение production PASS, Worker созданы и завершены 5, crossOriginIsolated=true, {"mode":"atomic","observation":["AB"],"starts":5,"recoveries":0,"errors":0,"faults":[],"applications":1,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-11 atomic чистое открытие production PASS, Worker созданы и завершены 1, crossOriginIsolated=true, {"mode":"atomic","observation":["AB"],"starts":1,"recoveries":0,"errors":0,"faults":[],"applications":1,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-11 cooperative освобождение production PASS, Worker созданы и завершены 5, crossOriginIsolated=false, {"mode":"cooperative","observation":["AB"],"starts":5,"recoveries":0,"errors":0,"faults":[],"applications":1,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+ℹ WL-11 cooperative чистое открытие production PASS, Worker созданы и завершены 1, crossOriginIsolated=false, {"mode":"cooperative","observation":["AB"],"starts":1,"recoveries":0,"errors":0,"faults":[],"applications":1,"resources":{"workers":0,"ports":0,"subscriptions":0,"timers":0}}
+✔ WS-00 (2744.380167ms)
+ℹ base — перестановка 5 и 25 обнаружена
+ℹ base E02 direct [[10,0,0],[10,20,5],[10,20,25],[{"deviceId":"add","value":25}]]
+ℹ base reverse direct [[10,20,25],[{"deviceId":"add","value":25}]]
+ℹ base SUB direct [8,[{"deviceId":"mul","value":8}]]
+ℹ base loop direct [[[[1,[{"deviceId":"X","value":1}]],[0,[]],[-1,[{"deviceId":"Y","value":-1}]]],[[2,[{"deviceId":"X","value":2}]],[0,[{"deviceId":"P","value":1},{"deviceId":"N","value":-1}]],[0,[]]],[[3,[{"deviceId":"X","value":3}]],[0,[{"deviceId":"P","value":2},{"deviceId":"N","value":-2}]],[1,[{"deviceId":"Y","value":1}]]]],3]
+ℹ space-age — перестановка 5 и 25 обнаружена
+ℹ space-age E02 direct [[10,0,0],[10,20,5],[10,20,25],[{"deviceId":"add","value":25}]]
+ℹ space-age reverse direct [[10,20,25],[{"deviceId":"add","value":25}]]
+ℹ space-age SUB direct [8,[{"deviceId":"mul","value":8}]]
+ℹ space-age loop direct [[[[1,[{"deviceId":"X","value":1}]],[0,[]],[-1,[{"deviceId":"Y","value":-1}]]],[[2,[{"deviceId":"X","value":2}]],[0,[{"deviceId":"P","value":1},{"deviceId":"N","value":-1}]],[0,[]]],[[3,[{"deviceId":"X","value":3}]],[0,[{"deviceId":"P","value":2},{"deviceId":"N","value":-2}]],[1,[{"deviceId":"Y","value":1}]]]],3]
+ℹ Отвергнут контрпример [2,0], ожидается [2,1]
+ℹ Отвергнут контрпример [2,0], ожидается [2,1]
+ℹ Отвергнут контрпример [2,0], ожидается [2,1]
+ℹ Отвергнут контрпример [2,0], ожидается [2,1]
+ℹ Отвергнут контрпример [2,0], ожидается [2,1]
+ℹ Отвергнут контрпример [2,0], ожидается [2,1]
+ℹ Отвергнут контрпример [2,0], ожидается [2,1]
+ℹ Отвергнут контрпример [2,0], ожидается [2,1]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WS-00 atomic base /factorio-ide/ E02 production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",true],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",true]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"e3316441-4cd2-45bc-98be-90c46fafa180","sessionId":"47e63045-10e0-4f8f-b1e4-e28a9f167f31","epoch":"9a2e9728-e25c-4fa8-9da2-0d48a04f0a57","requestId":"deeec9c8-9ecc-4416-8b18-5ffe72d4e195","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 cooperative base /factorio-ide/ E02 production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",false],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",false]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"68be80d5-20ee-4c9a-91e1-17b308ae6c6b","sessionId":"a38628a2-566f-47c1-b37e-a826ed6bcfcb","epoch":"417b47df-3297-4934-8acf-e942fabf6068","requestId":"cc6fcf13-c43f-4cf3-bae6-dd88991c7b4e","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 atomic base /factorio-ide/ reverse production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",true],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",true]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"97d9d1c2-e7c1-45bd-80d8-233f52be691a","sessionId":"af353dd2-3bcd-4e93-88bf-b8c498c0cf04","epoch":"efe871de-6f9a-4859-a238-95b7acd6375e","requestId":"c0afd684-3517-46a5-b159-7654d4093b13","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 cooperative base /factorio-ide/ reverse production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",false],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",false]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"b2836dba-4ced-4f7f-a16b-a94402e6f80b","sessionId":"2d7dd4c4-3c62-4d61-90e8-9375a503ca1f","epoch":"29cad528-6f53-4c18-8173-3905a01cae61","requestId":"36868e38-1269-4d35-99a5-a35bb12299e6","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 atomic base /factorio-ide/ SUB production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",true],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",true]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"b94a2e1b-2452-4b29-bfe3-dfd7dcadec9e","sessionId":"aafab266-b9f6-4106-a1ea-83bb8daa46a9","epoch":"42986b0c-9253-4ecf-ab18-fc84258e43a7","requestId":"f0a95fb2-4b20-4ddb-9c69-5a0de26c65f4","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 cooperative base /factorio-ide/ SUB production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",false],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",false]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"658f3749-d820-4c72-b7c9-470979562a97","sessionId":"754a9683-a8e8-434e-80e6-93bab5cc6c5e","epoch":"afb3c9fc-7458-4f9f-84a6-f5f89c8df1d1","requestId":"4985a600-cca1-4683-b6da-7e57e3684f92","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 atomic base /factorio-ide/ loop production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",true],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",true]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"a6efc3d3-0cf0-4052-9669-6dd7d3b44a40","sessionId":"60dd418c-d3b8-4490-9664-542b5080b648","epoch":"d2bdebc2-41b5-470b-ae99-00bdea35792f","requestId":"f73aa96d-e7b6-4b8c-8491-4f96fb0d4323","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 cooperative base /factorio-ide/ loop production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",false],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",false]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"deb57584-7dda-43db-9668-8a068073f0b7","sessionId":"85987286-bc59-46ed-b032-91525ff2df4e","epoch":"7d07d786-aa7e-4ab3-a068-ebcbe6f12f75","requestId":"5f9d44bd-f84e-4465-9c8d-249166cf7589","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 atomic space-age /factorio-ide/ E02 production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",true],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",true]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"c2f8da0a-137d-417b-b2e5-1a9371038632","sessionId":"36c287b5-a369-49aa-87ac-29ef532257d0","epoch":"cb4a49e2-4b26-49ef-8294-c4e91c00008b","requestId":"1bfa2bbd-55c6-438d-a5a7-a2b013dbacf0","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 cooperative space-age /factorio-ide/ E02 production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",false],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",false]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"da5afd53-d834-4d1d-af8c-acf48934abef","sessionId":"765189e0-e237-4a03-b472-3fc7b5d3edef","epoch":"bd73c1d2-1e2c-46bf-bf7c-09a689d97a70","requestId":"8e85f65d-b630-42ea-b7b1-e9edf4a8679c","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 atomic space-age /factorio-ide/ reverse production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",true],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",true]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"a21200b8-1385-42ab-aa15-c5a725d93adc","sessionId":"34792930-6a28-4df0-a4d9-f2f848fce6aa","epoch":"6f3044ae-7486-4240-9e73-9e54a34dcb36","requestId":"2922d961-38e0-47e7-9a0e-4b30a4d8e2d4","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 cooperative space-age /factorio-ide/ reverse production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",false],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",false]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"799abbdb-1d6b-4d00-8169-e4ce0f1cc300","sessionId":"e318b3f2-5db8-4682-b54a-db642dfd5b35","epoch":"411ead7b-e3d0-4ff2-b048-e6eb2f832f7d","requestId":"735cc4b0-8716-4eb5-bf2c-e9a605df649c","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 atomic space-age /factorio-ide/ SUB production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",true],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",true]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"987df363-d958-4c67-88c0-0761c52eaa96","sessionId":"b8e6d4d6-4bde-45c5-9631-98a187016437","epoch":"5be5bf17-ee01-47c9-8b10-903e76d68c5c","requestId":"6b9c9404-42bf-4c58-9341-f70f7d326a68","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 cooperative space-age /factorio-ide/ SUB production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",false],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",false]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"2e6ed255-c6f1-48f2-a91e-20b5cfca3027","sessionId":"761600b3-099b-4ad5-9f55-86fa4675147a","epoch":"8237e4cd-0304-495f-8ee9-acfc6696fddb","requestId":"6fc0f11f-d76d-41ff-a662-049365f57e90","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 atomic space-age /factorio-ide/ loop production PASS, Worker созданы и завершены 2, crossOriginIsolated=true, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",true],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",true]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"65aa7708-980c-41c7-9ecc-9b51d41ad04e","sessionId":"80eb61b4-3b5f-403e-8590-cdef0d0baba6","epoch":"ec2ac156-239b-4513-81c9-30ae5ee32707","requestId":"13391bbb-0df0-4d65-abb9-829e654e56ae","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+ℹ WS-00 cooperative space-age /factorio-ide/ loop production PASS, Worker созданы и завершены 2, crossOriginIsolated=false, {"starts":2,"workers":[["Analysis","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Analysis",false],["Simulation","/factorio-ide/test/fixtures/workers/simulation-role.mjs?role=Receiver",false]],"audits":[{"Analysis":{"requests":2,"replies":2,"acks":2},"Simulation":{"requests":0,"replies":0,"acks":0},"loads":[{"projectId":"7c3182d3-793e-42d1-88c0-ed35a4aea656","sessionId":"6e68f930-4ff1-400c-bd3b-b9327ed2891c","epoch":"82b5c1d5-c929-4b3d-97dc-55f0ca3c07f8","requestId":"74c5eb8a-5922-4387-91ce-a6fd0fe355e5","op":"load","seq":1,"generation":0,"lane":"load"}]}],"outcome":[2,1]}
+✖ WS-01 (977.743625ms)
+ℹ Отвергнут контрпример [1,0,["/data/signal-catalog/2.1.24/base.json","/data/signal-catalog/2.1.24/base-qualities.json"],1], ожидается [0,0,["/data/signal-catalog/2.1.24/base.json","/data/signal-catalog/2.1.24/base-qualities.json"],1]
+ℹ Отвергнут контрпример [1,0,["/factorio-ide/data/signal-catalog/2.1.24/base.json","/factorio-ide/data/signal-catalog/2.1.24/base-qualities.json"],1], ожидается [0,0,["/factorio-ide/data/signal-catalog/2.1.24/base.json","/factorio-ide/data/signal-catalog/2.1.24/base-qualities.json"],1]
+ℹ Отвергнут контрпример [1,0,["/data/signal-catalog/2.1.24/space-age.json","/data/signal-catalog/2.1.24/space-age-qualities.json"],1], ожидается [0,0,["/data/signal-catalog/2.1.24/space-age.json","/data/signal-catalog/2.1.24/space-age-qualities.json"],1]
+ℹ Отвергнут контрпример [1,0,["/factorio-ide/data/signal-catalog/2.1.24/space-age.json","/factorio-ide/data/signal-catalog/2.1.24/space-age-qualities.json"],1], ожидается [0,0,["/factorio-ide/data/signal-catalog/2.1.24/space-age.json","/factorio-ide/data/signal-catalog/2.1.24/space-age-qualities.json"],1]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WS-01 atomic base / E02 production FAIL — page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at check (http://127.0.0.1:38675/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:38675/test/fixtures/workers/simulation-page.mjs:19:3)
+    at acquire (http://127.0.0.1:38675/test/fixtures/workers/simulation-page.mjs:87:18)
+    at async Object.connectSimulation (http://127.0.0.1:38675/test/fixtures/workers/simulation-page.mjs:129:24)
+    at async run (http://127.0.0.1:38675/test/fixtures/workers/simulation-page.mjs:546:5)
+    at async <anonymous>:316:30
+ℹ WS-01 cooperative base / E02 production FAIL — page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at check (http://127.0.0.1:39863/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:39863/test/fixtures/workers/simulation-page.mjs:19:3)
+    at acquire (http://127.0.0.1:39863/test/fixtures/workers/simulation-page.mjs:87:18)
+    at async Object.connectSimulation (http://127.0.0.1:39863/test/fixtures/workers/simulation-page.mjs:129:24)
+    at async run (http://127.0.0.1:39863/test/fixtures/workers/simulation-page.mjs:546:5)
+    at async <anonymous>:316:30
+ℹ WS-01 atomic base /factorio-ide/ E02 production FAIL — page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at check (http://127.0.0.1:36649/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:36649/factorio-ide/test/fixtures/workers/simulation-page.mjs:19:3)
+    at acquire (http://127.0.0.1:36649/factorio-ide/test/fixtures/workers/simulation-page.mjs:87:18)
+    at async Object.connectSimulation (http://127.0.0.1:36649/factorio-ide/test/fixtures/workers/simulation-page.mjs:129:24)
+    at async run (http://127.0.0.1:36649/factorio-ide/test/fixtures/workers/simulation-page.mjs:546:5)
+    at async <anonymous>:316:30
+ℹ WS-01 cooperative base /factorio-ide/ E02 production FAIL — page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at check (http://127.0.0.1:38849/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:38849/factorio-ide/test/fixtures/workers/simulation-page.mjs:19:3)
+    at acquire (http://127.0.0.1:38849/factorio-ide/test/fixtures/workers/simulation-page.mjs:87:18)
+    at async Object.connectSimulation (http://127.0.0.1:38849/factorio-ide/test/fixtures/workers/simulation-page.mjs:129:24)
+    at async run (http://127.0.0.1:38849/factorio-ide/test/fixtures/workers/simulation-page.mjs:546:5)
+    at async <anonymous>:316:30
+ℹ WS-01 atomic space-age / E02 production FAIL — page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at check (http://127.0.0.1:35743/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:35743/test/fixtures/workers/simulation-page.mjs:19:3)
+    at acquire (http://127.0.0.1:35743/test/fixtures/workers/simulation-page.mjs:87:18)
+    at async Object.connectSimulation (http://127.0.0.1:35743/test/fixtures/workers/simulation-page.mjs:129:24)
+    at async run (http://127.0.0.1:35743/test/fixtures/workers/simulation-page.mjs:546:5)
+    at async <anonymous>:316:30
+ℹ WS-01 cooperative space-age / E02 production FAIL — page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at check (http://127.0.0.1:33243/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:33243/test/fixtures/workers/simulation-page.mjs:19:3)
+    at acquire (http://127.0.0.1:33243/test/fixtures/workers/simulation-page.mjs:87:18)
+    at async Object.connectSimulation (http://127.0.0.1:33243/test/fixtures/workers/simulation-page.mjs:129:24)
+    at async run (http://127.0.0.1:33243/test/fixtures/workers/simulation-page.mjs:546:5)
+    at async <anonymous>:316:30
+ℹ WS-01 atomic space-age /factorio-ide/ E02 production FAIL — page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at check (http://127.0.0.1:44655/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:44655/factorio-ide/test/fixtures/workers/simulation-page.mjs:19:3)
+    at acquire (http://127.0.0.1:44655/factorio-ide/test/fixtures/workers/simulation-page.mjs:87:18)
+    at async Object.connectSimulation (http://127.0.0.1:44655/factorio-ide/test/fixtures/workers/simulation-page.mjs:129:24)
+    at async run (http://127.0.0.1:44655/factorio-ide/test/fixtures/workers/simulation-page.mjs:546:5)
+    at async <anonymous>:316:30
+ℹ WS-01 cooperative space-age /factorio-ide/ E02 production FAIL — page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at check (http://127.0.0.1:44689/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:44689/factorio-ide/test/fixtures/workers/simulation-page.mjs:19:3)
+    at acquire (http://127.0.0.1:44689/factorio-ide/test/fixtures/workers/simulation-page.mjs:87:18)
+    at async Object.connectSimulation (http://127.0.0.1:44689/factorio-ide/test/fixtures/workers/simulation-page.mjs:129:24)
+    at async run (http://127.0.0.1:44689/factorio-ide/test/fixtures/workers/simulation-page.mjs:546:5)
+    at async <anonymous>:316:30
+✖ WS-02 (839.699834ms)
+ℹ Отвергнут контрпример [[10,0,0],[10,20,25],[10,20,5],[{"deviceId":"add","value":25}]], ожидается [[10,0,0],[10,20,5],[10,20,25],[{"deviceId":"add","value":25}]]
+ℹ Отвергнут контрпример [[10,0,0],[10,20,25],[10,20,5],[{"deviceId":"add","value":25}]], ожидается [[10,0,0],[10,20,5],[10,20,25],[{"deviceId":"add","value":25}]]
+ℹ Отвергнут контрпример [[10,0,0],[10,20,25],[10,20,5],[{"deviceId":"add","value":25}]], ожидается [[10,0,0],[10,20,5],[10,20,25],[{"deviceId":"add","value":25}]]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WS-02 atomic base /factorio-ide/ E02 production FAIL — page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at check (http://127.0.0.1:34475/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:34475/factorio-ide/test/fixtures/workers/simulation-page.mjs:19:3)
+    at acquire (http://127.0.0.1:34475/factorio-ide/test/fixtures/workers/simulation-page.mjs:87:18)
+    at async Object.connectSimulation (http://127.0.0.1:34475/factorio-ide/test/fixtures/workers/simulation-page.mjs:129:24)
+    at async run (http://127.0.0.1:34475/factorio-ide/test/fixtures/workers/simulation-page.mjs:546:5)
+    at async <anonymous>:316:30
+ℹ WS-02 cooperative base /factorio-ide/ E02 production FAIL — page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at check (http://127.0.0.1:34517/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:34517/factorio-ide/test/fixtures/workers/simulation-page.mjs:19:3)
+    at acquire (http://127.0.0.1:34517/factorio-ide/test/fixtures/workers/simulation-page.mjs:87:18)
+    at async Object.connectSimulation (http://127.0.0.1:34517/factorio-ide/test/fixtures/workers/simulation-page.mjs:129:24)
+    at async run (http://127.0.0.1:34517/factorio-ide/test/fixtures/workers/simulation-page.mjs:546:5)
+    at async <anonymous>:316:30
+ℹ WS-02 atomic space-age /factorio-ide/ E02 production FAIL — page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at check (http://127.0.0.1:36355/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:36355/factorio-ide/test/fixtures/workers/simulation-page.mjs:19:3)
+    at acquire (http://127.0.0.1:36355/factorio-ide/test/fixtures/workers/simulation-page.mjs:87:18)
+    at async Object.connectSimulation (http://127.0.0.1:36355/factorio-ide/test/fixtures/workers/simulation-page.mjs:129:24)
+    at async run (http://127.0.0.1:36355/factorio-ide/test/fixtures/workers/simulation-page.mjs:546:5)
+    at async <anonymous>:316:30
+ℹ WS-02 cooperative space-age /factorio-ide/ E02 production FAIL — page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at check (http://127.0.0.1:44905/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:44905/factorio-ide/test/fixtures/workers/simulation-page.mjs:19:3)
+    at acquire (http://127.0.0.1:44905/factorio-ide/test/fixtures/workers/simulation-page.mjs:87:18)
+    at async Object.connectSimulation (http://127.0.0.1:44905/factorio-ide/test/fixtures/workers/simulation-page.mjs:129:24)
+    at async run (http://127.0.0.1:44905/factorio-ide/test/fixtures/workers/simulation-page.mjs:546:5)
+    at async <anonymous>:316:30
+ℹ WS-02 atomic base /factorio-ide/ E02 подмена production FAIL — page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at check (http://127.0.0.1:46333/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:46333/factorio-ide/test/fixtures/workers/simulation-page.mjs:19:3)
+    at acquire (http://127.0.0.1:46333/factorio-ide/test/fixtures/workers/simulation-page.mjs:87:18)
+    at async Object.connectSimulation (http://127.0.0.1:46333/factorio-ide/test/fixtures/workers/simulation-page.mjs:129:24)
+    at async run (http://127.0.0.1:46333/factorio-ide/test/fixtures/workers/simulation-page.mjs:546:5)
+    at async <anonymous>:316:30
+ℹ WS-02 cooperative base /factorio-ide/ E02 подмена production FAIL — page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at check (http://127.0.0.1:33615/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:33615/factorio-ide/test/fixtures/workers/simulation-page.mjs:19:3)
+    at acquire (http://127.0.0.1:33615/factorio-ide/test/fixtures/workers/simulation-page.mjs:87:18)
+    at async Object.connectSimulation (http://127.0.0.1:33615/factorio-ide/test/fixtures/workers/simulation-page.mjs:129:24)
+    at async run (http://127.0.0.1:33615/factorio-ide/test/fixtures/workers/simulation-page.mjs:546:5)
+    at async <anonymous>:316:30
+✖ WS-03 (1140.993793ms)
+ℹ Отвергнут контрпример [[10,20,5],[{"deviceId":"add","value":5}]], ожидается [[10,20,25],[{"deviceId":"add","value":25}]]
+ℹ Отвергнут контрпример [20,[{"deviceId":"mul","value":20}]], ожидается [8,[{"deviceId":"mul","value":8}]]
+ℹ Отвергнут контрпример [[10,20,5],[{"deviceId":"add","value":5}]], ожидается [[10,20,25],[{"deviceId":"add","value":25}]]
+ℹ Отвергнут контрпример [20,[{"deviceId":"mul","value":20}]], ожидается [8,[{"deviceId":"mul","value":8}]]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WS-03 atomic base /factorio-ide/ reverse production FAIL — page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at check (http://127.0.0.1:39651/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:39651/factorio-ide/test/fixtures/workers/simulation-page.mjs:19:3)
+    at acquire (http://127.0.0.1:39651/factorio-ide/test/fixtures/workers/simulation-page.mjs:87:18)
+    at async Object.connectSimulation (http://127.0.0.1:39651/factorio-ide/test/fixtures/workers/simulation-page.mjs:129:24)
+    at async run (http://127.0.0.1:39651/factorio-ide/test/fixtures/workers/simulation-page.mjs:546:5)
+    at async <anonymous>:316:30
+ℹ WS-03 cooperative base /factorio-ide/ reverse production FAIL — page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at check (http://127.0.0.1:37671/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:37671/factorio-ide/test/fixtures/workers/simulation-page.mjs:19:3)
+    at acquire (http://127.0.0.1:37671/factorio-ide/test/fixtures/workers/simulation-page.mjs:87:18)
+    at async Object.connectSimulation (http://127.0.0.1:37671/factorio-ide/test/fixtures/workers/simulation-page.mjs:129:24)
+    at async run (http://127.0.0.1:37671/factorio-ide/test/fixtures/workers/simulation-page.mjs:546:5)
+    at async <anonymous>:316:30
+ℹ WS-03 atomic base /factorio-ide/ SUB production FAIL — page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at check (http://127.0.0.1:43663/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:43663/factorio-ide/test/fixtures/workers/simulation-page.mjs:19:3)
+    at acquire (http://127.0.0.1:43663/factorio-ide/test/fixtures/workers/simulation-page.mjs:87:18)
+    at async Object.connectSimulation (http://127.0.0.1:43663/factorio-ide/test/fixtures/workers/simulation-page.mjs:129:24)
+    at async run (http://127.0.0.1:43663/factorio-ide/test/fixtures/workers/simulation-page.mjs:546:5)
+    at async <anonymous>:316:30
+ℹ WS-03 cooperative base /factorio-ide/ SUB production FAIL — page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at check (http://127.0.0.1:38205/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:38205/factorio-ide/test/fixtures/workers/simulation-page.mjs:19:3)
+    at acquire (http://127.0.0.1:38205/factorio-ide/test/fixtures/workers/simulation-page.mjs:87:18)
+    at async Object.connectSimulation (http://127.0.0.1:38205/factorio-ide/test/fixtures/workers/simulation-page.mjs:129:24)
+    at async run (http://127.0.0.1:38205/factorio-ide/test/fixtures/workers/simulation-page.mjs:546:5)
+    at async <anonymous>:316:30
+ℹ WS-03 atomic space-age /factorio-ide/ reverse production FAIL — page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at check (http://127.0.0.1:34583/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:34583/factorio-ide/test/fixtures/workers/simulation-page.mjs:19:3)
+    at acquire (http://127.0.0.1:34583/factorio-ide/test/fixtures/workers/simulation-page.mjs:87:18)
+    at async Object.connectSimulation (http://127.0.0.1:34583/factorio-ide/test/fixtures/workers/simulation-page.mjs:129:24)
+    at async run (http://127.0.0.1:34583/factorio-ide/test/fixtures/workers/simulation-page.mjs:546:5)
+    at async <anonymous>:316:30
+ℹ WS-03 cooperative space-age /factorio-ide/ reverse production FAIL — page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at check (http://127.0.0.1:43383/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:43383/factorio-ide/test/fixtures/workers/simulation-page.mjs:19:3)
+    at acquire (http://127.0.0.1:43383/factorio-ide/test/fixtures/workers/simulation-page.mjs:87:18)
+    at async Object.connectSimulation (http://127.0.0.1:43383/factorio-ide/test/fixtures/workers/simulation-page.mjs:129:24)
+    at async run (http://127.0.0.1:43383/factorio-ide/test/fixtures/workers/simulation-page.mjs:546:5)
+    at async <anonymous>:316:30
+ℹ WS-03 atomic space-age /factorio-ide/ SUB production FAIL — page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at check (http://127.0.0.1:33351/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:33351/factorio-ide/test/fixtures/workers/simulation-page.mjs:19:3)
+    at acquire (http://127.0.0.1:33351/factorio-ide/test/fixtures/workers/simulation-page.mjs:87:18)
+    at async Object.connectSimulation (http://127.0.0.1:33351/factorio-ide/test/fixtures/workers/simulation-page.mjs:129:24)
+    at async run (http://127.0.0.1:33351/factorio-ide/test/fixtures/workers/simulation-page.mjs:546:5)
+    at async <anonymous>:316:30
+ℹ WS-03 cooperative space-age /factorio-ide/ SUB production FAIL — page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at check (http://127.0.0.1:45367/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:45367/factorio-ide/test/fixtures/workers/simulation-page.mjs:19:3)
+    at acquire (http://127.0.0.1:45367/factorio-ide/test/fixtures/workers/simulation-page.mjs:87:18)
+    at async Object.connectSimulation (http://127.0.0.1:45367/factorio-ide/test/fixtures/workers/simulation-page.mjs:129:24)
+    at async run (http://127.0.0.1:45367/factorio-ide/test/fixtures/workers/simulation-page.mjs:546:5)
+    at async <anonymous>:316:30
+✖ WS-04 (305.441541ms)
+ℹ Отвергнут контрпример [[[[1,[{"deviceId":"X","value":1}]],[0,[]],[-1,[{"deviceId":"Y","value":-1}]]],[[2,[{"deviceId":"X","value":2}]],[0,[{"deviceId":"P","value":1},{"deviceId":"N","value":-1}]],[0,[]]],[[3,[{"deviceId":"X","value":3}]],[0,[{"deviceId":"P","value":1},{"deviceId":"N","value":-1}]],[1,[{"deviceId":"Y","value":1}]]]],3], ожидается [[[[1,[{"deviceId":"X","value":1}]],[0,[]],[-1,[{"deviceId":"Y","value":-1}]]],[[2,[{"deviceId":"X","value":2}]],[0,[{"deviceId":"P","value":1},{"deviceId":"N","value":-1}]],[0,[]]],[[3,[{"deviceId":"X","value":3}]],[0,[{"deviceId":"P","value":2},{"deviceId":"N","value":-2}]],[1,[{"deviceId":"Y","value":1}]]]],3]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WS-04 atomic base /factorio-ide/ loop production FAIL — page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at check (http://127.0.0.1:45499/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:45499/factorio-ide/test/fixtures/workers/simulation-page.mjs:19:3)
+    at acquire (http://127.0.0.1:45499/factorio-ide/test/fixtures/workers/simulation-page.mjs:87:18)
+    at async Object.connectSimulation (http://127.0.0.1:45499/factorio-ide/test/fixtures/workers/simulation-page.mjs:129:24)
+    at async run (http://127.0.0.1:45499/factorio-ide/test/fixtures/workers/simulation-page.mjs:546:5)
+    at async <anonymous>:316:30
+ℹ WS-04 cooperative base /factorio-ide/ loop production FAIL — page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at check (http://127.0.0.1:32985/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:32985/factorio-ide/test/fixtures/workers/simulation-page.mjs:19:3)
+    at acquire (http://127.0.0.1:32985/factorio-ide/test/fixtures/workers/simulation-page.mjs:87:18)
+    at async Object.connectSimulation (http://127.0.0.1:32985/factorio-ide/test/fixtures/workers/simulation-page.mjs:129:24)
+    at async run (http://127.0.0.1:32985/factorio-ide/test/fixtures/workers/simulation-page.mjs:546:5)
+    at async <anonymous>:316:30
+✖ WS-05 (500.052333ms)
+ℹ Отвергнут контрпример ["invalid-input",0,5], ожидается ["invalid-input",5,25]
+ℹ Отвергнут контрпример ["unsupported-version",0,5], ожидается ["unsupported-version",5,25]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WS-05 atomic base /factorio-ide/ guard output production FAIL — page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at check (http://127.0.0.1:46067/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:46067/factorio-ide/test/fixtures/workers/simulation-page.mjs:19:3)
+    at acquire (http://127.0.0.1:46067/factorio-ide/test/fixtures/workers/simulation-page.mjs:87:18)
+    at async Object.connectSimulation (http://127.0.0.1:46067/factorio-ide/test/fixtures/workers/simulation-page.mjs:129:24)
+    at async run (http://127.0.0.1:46067/factorio-ide/test/fixtures/workers/simulation-page.mjs:546:5)
+    at async <anonymous>:316:30
+ℹ WS-05 cooperative base /factorio-ide/ guard output production FAIL — page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at check (http://127.0.0.1:33187/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:33187/factorio-ide/test/fixtures/workers/simulation-page.mjs:19:3)
+    at acquire (http://127.0.0.1:33187/factorio-ide/test/fixtures/workers/simulation-page.mjs:87:18)
+    at async Object.connectSimulation (http://127.0.0.1:33187/factorio-ide/test/fixtures/workers/simulation-page.mjs:129:24)
+    at async run (http://127.0.0.1:33187/factorio-ide/test/fixtures/workers/simulation-page.mjs:546:5)
+    at async <anonymous>:316:30
+ℹ WS-05 atomic base /factorio-ide/ guard version production FAIL — page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at check (http://127.0.0.1:34017/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:34017/factorio-ide/test/fixtures/workers/simulation-page.mjs:19:3)
+    at acquire (http://127.0.0.1:34017/factorio-ide/test/fixtures/workers/simulation-page.mjs:87:18)
+    at async Object.connectSimulation (http://127.0.0.1:34017/factorio-ide/test/fixtures/workers/simulation-page.mjs:129:24)
+    at async run (http://127.0.0.1:34017/factorio-ide/test/fixtures/workers/simulation-page.mjs:546:5)
+    at async <anonymous>:316:30
+ℹ WS-05 cooperative base /factorio-ide/ guard version production FAIL — page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at check (http://127.0.0.1:33359/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:33359/factorio-ide/test/fixtures/workers/simulation-page.mjs:19:3)
+    at acquire (http://127.0.0.1:33359/factorio-ide/test/fixtures/workers/simulation-page.mjs:87:18)
+    at async Object.connectSimulation (http://127.0.0.1:33359/factorio-ide/test/fixtures/workers/simulation-page.mjs:129:24)
+    at async run (http://127.0.0.1:33359/factorio-ide/test/fixtures/workers/simulation-page.mjs:546:5)
+    at async <anonymous>:316:30
+✖ WS-06 (931.66925ms)
+ℹ Отвергнут контрпример ["ok",5,1], ожидается ["invalid-input",5,1]
+ℹ Отвергнут контрпример ["ok",5,1], ожидается ["invalid-input",5,1]
+ℹ Отвергнут контрпример ["ok",5,1], ожидается ["invalid-input",5,1]
+ℹ Отвергнут контрпример ["ok",5,1], ожидается ["stale",5,1]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WS-06 atomic base /factorio-ide/ E02 schemeId production FAIL — page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at check (http://127.0.0.1:39391/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:39391/factorio-ide/test/fixtures/workers/simulation-page.mjs:19:3)
+    at acquire (http://127.0.0.1:39391/factorio-ide/test/fixtures/workers/simulation-page.mjs:87:18)
+    at async Object.connectSimulation (http://127.0.0.1:39391/factorio-ide/test/fixtures/workers/simulation-page.mjs:129:24)
+    at async run (http://127.0.0.1:39391/factorio-ide/test/fixtures/workers/simulation-page.mjs:546:5)
+    at async <anonymous>:316:30
+ℹ WS-06 cooperative base /factorio-ide/ E02 schemeId production FAIL — page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at check (http://127.0.0.1:46355/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:46355/factorio-ide/test/fixtures/workers/simulation-page.mjs:19:3)
+    at acquire (http://127.0.0.1:46355/factorio-ide/test/fixtures/workers/simulation-page.mjs:87:18)
+    at async Object.connectSimulation (http://127.0.0.1:46355/factorio-ide/test/fixtures/workers/simulation-page.mjs:129:24)
+    at async run (http://127.0.0.1:46355/factorio-ide/test/fixtures/workers/simulation-page.mjs:546:5)
+    at async <anonymous>:316:30
+ℹ WS-06 atomic base /factorio-ide/ E02 scope production FAIL — page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at check (http://127.0.0.1:46407/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:46407/factorio-ide/test/fixtures/workers/simulation-page.mjs:19:3)
+    at acquire (http://127.0.0.1:46407/factorio-ide/test/fixtures/workers/simulation-page.mjs:87:18)
+    at async Object.connectSimulation (http://127.0.0.1:46407/factorio-ide/test/fixtures/workers/simulation-page.mjs:129:24)
+    at async run (http://127.0.0.1:46407/factorio-ide/test/fixtures/workers/simulation-page.mjs:546:5)
+    at async <anonymous>:316:30
+ℹ WS-06 cooperative base /factorio-ide/ E02 scope production FAIL — page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at check (http://127.0.0.1:33197/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:33197/factorio-ide/test/fixtures/workers/simulation-page.mjs:19:3)
+    at acquire (http://127.0.0.1:33197/factorio-ide/test/fixtures/workers/simulation-page.mjs:87:18)
+    at async Object.connectSimulation (http://127.0.0.1:33197/factorio-ide/test/fixtures/workers/simulation-page.mjs:129:24)
+    at async run (http://127.0.0.1:33197/factorio-ide/test/fixtures/workers/simulation-page.mjs:546:5)
+    at async <anonymous>:316:30
+ℹ WS-06 atomic base /factorio-ide/ E02 client production FAIL — page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at check (http://127.0.0.1:45639/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:45639/factorio-ide/test/fixtures/workers/simulation-page.mjs:19:3)
+    at acquire (http://127.0.0.1:45639/factorio-ide/test/fixtures/workers/simulation-page.mjs:87:18)
+    at async Object.connectSimulation (http://127.0.0.1:45639/factorio-ide/test/fixtures/workers/simulation-page.mjs:129:24)
+    at async run (http://127.0.0.1:45639/factorio-ide/test/fixtures/workers/simulation-page.mjs:546:5)
+    at async <anonymous>:316:30
+ℹ WS-06 cooperative base /factorio-ide/ E02 client production FAIL — page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at check (http://127.0.0.1:35029/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:35029/factorio-ide/test/fixtures/workers/simulation-page.mjs:19:3)
+    at acquire (http://127.0.0.1:35029/factorio-ide/test/fixtures/workers/simulation-page.mjs:87:18)
+    at async Object.connectSimulation (http://127.0.0.1:35029/factorio-ide/test/fixtures/workers/simulation-page.mjs:129:24)
+    at async run (http://127.0.0.1:35029/factorio-ide/test/fixtures/workers/simulation-page.mjs:546:5)
+    at async <anonymous>:316:30
+ℹ WS-06 atomic base /factorio-ide/ E02 analysis production FAIL — page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at check (http://127.0.0.1:33107/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:33107/factorio-ide/test/fixtures/workers/simulation-page.mjs:19:3)
+    at acquire (http://127.0.0.1:33107/factorio-ide/test/fixtures/workers/simulation-page.mjs:87:18)
+    at async Object.connectSimulation (http://127.0.0.1:33107/factorio-ide/test/fixtures/workers/simulation-page.mjs:129:24)
+    at async run (http://127.0.0.1:33107/factorio-ide/test/fixtures/workers/simulation-page.mjs:546:5)
+    at async <anonymous>:316:30
+ℹ WS-06 cooperative base /factorio-ide/ E02 analysis production FAIL — page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at check (http://127.0.0.1:38933/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:38933/factorio-ide/test/fixtures/workers/simulation-page.mjs:19:3)
+    at acquire (http://127.0.0.1:38933/factorio-ide/test/fixtures/workers/simulation-page.mjs:87:18)
+    at async Object.connectSimulation (http://127.0.0.1:38933/factorio-ide/test/fixtures/workers/simulation-page.mjs:129:24)
+    at async run (http://127.0.0.1:38933/factorio-ide/test/fixtures/workers/simulation-page.mjs:546:5)
+    at async <anonymous>:316:30
+✖ WS-07 (274.562292ms)
+ℹ Отвергнут контрпример ["invalid-input","gap","unknown-id","busy",3,25,3], ожидается ["invalid-input","gap","unknown-id","busy",2,25,2]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WS-07 atomic base /factorio-ide/ E02 production FAIL — page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at check (http://127.0.0.1:40851/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:40851/factorio-ide/test/fixtures/workers/simulation-page.mjs:19:3)
+    at acquire (http://127.0.0.1:40851/factorio-ide/test/fixtures/workers/simulation-page.mjs:87:18)
+    at async Object.connectSimulation (http://127.0.0.1:40851/factorio-ide/test/fixtures/workers/simulation-page.mjs:129:24)
+    at async run (http://127.0.0.1:40851/factorio-ide/test/fixtures/workers/simulation-page.mjs:546:5)
+    at async <anonymous>:316:30
+ℹ WS-07 cooperative base /factorio-ide/ E02 production FAIL — page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at check (http://127.0.0.1:36679/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:36679/factorio-ide/test/fixtures/workers/simulation-page.mjs:19:3)
+    at acquire (http://127.0.0.1:36679/factorio-ide/test/fixtures/workers/simulation-page.mjs:87:18)
+    at async Object.connectSimulation (http://127.0.0.1:36679/factorio-ide/test/fixtures/workers/simulation-page.mjs:129:24)
+    at async run (http://127.0.0.1:36679/factorio-ide/test/fixtures/workers/simulation-page.mjs:546:5)
+    at async <anonymous>:316:30
+✖ WS-08 (267.611459ms)
+ℹ Отвергнут контрпример [5,"not-ready",true,8], ожидается [25,"not-ready",true,8]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WS-08 atomic base /factorio-ide/ E02 production FAIL — page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at check (http://127.0.0.1:43189/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:43189/factorio-ide/test/fixtures/workers/simulation-page.mjs:19:3)
+    at acquire (http://127.0.0.1:43189/factorio-ide/test/fixtures/workers/simulation-page.mjs:87:18)
+    at async Object.connectSimulation (http://127.0.0.1:43189/factorio-ide/test/fixtures/workers/simulation-page.mjs:129:24)
+    at async run (http://127.0.0.1:43189/factorio-ide/test/fixtures/workers/simulation-page.mjs:546:5)
+    at async <anonymous>:316:30
+ℹ WS-08 cooperative base /factorio-ide/ E02 production FAIL — page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at check (http://127.0.0.1:41533/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:41533/factorio-ide/test/fixtures/workers/simulation-page.mjs:19:3)
+    at acquire (http://127.0.0.1:41533/factorio-ide/test/fixtures/workers/simulation-page.mjs:87:18)
+    at async Object.connectSimulation (http://127.0.0.1:41533/factorio-ide/test/fixtures/workers/simulation-page.mjs:129:24)
+    at async run (http://127.0.0.1:41533/factorio-ide/test/fixtures/workers/simulation-page.mjs:546:5)
+    at async <anonymous>:316:30
+✖ WS-09 (272.678125ms)
+ℹ Отвергнут контрпример [1,1,5,1,["AB"],1,1,65537,true], ожидается [1,1,5,1,["AC"],1,1,65537,true]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WS-09 atomic base /factorio-ide/ E02 production FAIL — page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at check (http://127.0.0.1:35293/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:35293/factorio-ide/test/fixtures/workers/simulation-page.mjs:19:3)
+    at acquire (http://127.0.0.1:35293/factorio-ide/test/fixtures/workers/simulation-page.mjs:87:18)
+    at async Object.connectSimulation (http://127.0.0.1:35293/factorio-ide/test/fixtures/workers/simulation-page.mjs:129:24)
+    at async run (http://127.0.0.1:35293/factorio-ide/test/fixtures/workers/simulation-page.mjs:546:5)
+    at async <anonymous>:316:30
+ℹ WS-09 cooperative base /factorio-ide/ E02 production FAIL — page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at check (http://127.0.0.1:40727/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:40727/factorio-ide/test/fixtures/workers/simulation-page.mjs:19:3)
+    at acquire (http://127.0.0.1:40727/factorio-ide/test/fixtures/workers/simulation-page.mjs:87:18)
+    at async Object.connectSimulation (http://127.0.0.1:40727/factorio-ide/test/fixtures/workers/simulation-page.mjs:129:24)
+    at async run (http://127.0.0.1:40727/factorio-ide/test/fixtures/workers/simulation-page.mjs:546:5)
+    at async <anonymous>:316:30
+✖ WS-10 (271.986ms)
+ℹ Отвергнут контрпример [0,5,true,5], ожидается [0,0,true,5]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WS-10 atomic base /factorio-ide/ E02 production FAIL — page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at check (http://127.0.0.1:37695/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:37695/factorio-ide/test/fixtures/workers/simulation-page.mjs:19:3)
+    at acquire (http://127.0.0.1:37695/factorio-ide/test/fixtures/workers/simulation-page.mjs:87:18)
+    at async Object.connectSimulation (http://127.0.0.1:37695/factorio-ide/test/fixtures/workers/simulation-page.mjs:129:24)
+    at async run (http://127.0.0.1:37695/factorio-ide/test/fixtures/workers/simulation-page.mjs:546:5)
+    at async <anonymous>:316:30
+ℹ WS-10 cooperative base /factorio-ide/ E02 production FAIL — page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at check (http://127.0.0.1:37081/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:37081/factorio-ide/test/fixtures/workers/simulation-page.mjs:19:3)
+    at acquire (http://127.0.0.1:37081/factorio-ide/test/fixtures/workers/simulation-page.mjs:87:18)
+    at async Object.connectSimulation (http://127.0.0.1:37081/factorio-ide/test/fixtures/workers/simulation-page.mjs:129:24)
+    at async run (http://127.0.0.1:37081/factorio-ide/test/fixtures/workers/simulation-page.mjs:546:5)
+    at async <anonymous>:316:30
+✖ WS-11 (755.989708ms)
+ℹ Отвергнут контрпример [1,3,25,true,5,7,4], ожидается [1,3,0,true,5,7,4]
+ℹ Отвергнут контрпример [1,3,0,true,5,7,3], ожидается [1,3,0,true,5,null,3]
+ℹ Отвергнут контрпример [1,3,0,true,5,7,5], ожидается [1,3,0,true,5,8,5]
+ℹ Профиль Chromium через createRunnerBrowserContext
+ℹ WS-11 atomic base /factorio-ide/ E02 step production FAIL — page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at check (http://127.0.0.1:46053/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:46053/factorio-ide/test/fixtures/workers/simulation-page.mjs:19:3)
+    at acquire (http://127.0.0.1:46053/factorio-ide/test/fixtures/workers/simulation-page.mjs:87:18)
+    at async Object.connectSimulation (http://127.0.0.1:46053/factorio-ide/test/fixtures/workers/simulation-page.mjs:129:24)
+    at async run (http://127.0.0.1:46053/factorio-ide/test/fixtures/workers/simulation-page.mjs:546:5)
+    at async <anonymous>:316:30
+ℹ WS-11 cooperative base /factorio-ide/ E02 step production FAIL — page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at check (http://127.0.0.1:43745/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:43745/factorio-ide/test/fixtures/workers/simulation-page.mjs:19:3)
+    at acquire (http://127.0.0.1:43745/factorio-ide/test/fixtures/workers/simulation-page.mjs:87:18)
+    at async Object.connectSimulation (http://127.0.0.1:43745/factorio-ide/test/fixtures/workers/simulation-page.mjs:129:24)
+    at async run (http://127.0.0.1:43745/factorio-ide/test/fixtures/workers/simulation-page.mjs:546:5)
+    at async <anonymous>:316:30
+ℹ WS-11 atomic base /factorio-ide/ E02 empty production FAIL — page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at check (http://127.0.0.1:35339/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:35339/factorio-ide/test/fixtures/workers/simulation-page.mjs:19:3)
+    at acquire (http://127.0.0.1:35339/factorio-ide/test/fixtures/workers/simulation-page.mjs:87:18)
+    at async Object.connectSimulation (http://127.0.0.1:35339/factorio-ide/test/fixtures/workers/simulation-page.mjs:129:24)
+    at async run (http://127.0.0.1:35339/factorio-ide/test/fixtures/workers/simulation-page.mjs:546:5)
+    at async <anonymous>:316:30
+ℹ WS-11 cooperative base /factorio-ide/ E02 empty production FAIL — page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at check (http://127.0.0.1:37533/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:37533/factorio-ide/test/fixtures/workers/simulation-page.mjs:19:3)
+    at acquire (http://127.0.0.1:37533/factorio-ide/test/fixtures/workers/simulation-page.mjs:87:18)
+    at async Object.connectSimulation (http://127.0.0.1:37533/factorio-ide/test/fixtures/workers/simulation-page.mjs:129:24)
+    at async run (http://127.0.0.1:37533/factorio-ide/test/fixtures/workers/simulation-page.mjs:546:5)
+    at async <anonymous>:316:30
+ℹ WS-11 atomic base /factorio-ide/ E02 equivalent production FAIL — page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at check (http://127.0.0.1:41173/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:41173/factorio-ide/test/fixtures/workers/simulation-page.mjs:19:3)
+    at acquire (http://127.0.0.1:41173/factorio-ide/test/fixtures/workers/simulation-page.mjs:87:18)
+    at async Object.connectSimulation (http://127.0.0.1:41173/factorio-ide/test/fixtures/workers/simulation-page.mjs:129:24)
+    at async run (http://127.0.0.1:41173/factorio-ide/test/fixtures/workers/simulation-page.mjs:546:5)
+    at async <anonymous>:316:30
+ℹ WS-11 cooperative base /factorio-ide/ E02 equivalent production FAIL — page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+    at check (http://127.0.0.1:32815/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+    at value (http://127.0.0.1:32815/factorio-ide/test/fixtures/workers/simulation-page.mjs:19:3)
+    at acquire (http://127.0.0.1:32815/factorio-ide/test/fixtures/workers/simulation-page.mjs:87:18)
+    at async Object.connectSimulation (http://127.0.0.1:32815/factorio-ide/test/fixtures/workers/simulation-page.mjs:129:24)
+    at async run (http://127.0.0.1:32815/factorio-ide/test/fixtures/workers/simulation-page.mjs:546:5)
+    at async <anonymous>:316:30
+✔ CC-00 (5.976083ms)
+✔ CC-01 (94.921709ms)
+✔ CC-02 (93.304791ms)
+✔ CC-03 (29.163542ms)
+✔ CC-04 (76.777209ms)
+✔ CC-05 (57.696292ms)
+✔ CC-06 (262.840875ms)
+✔ CC-07 (151.737ms)
+✔ CC-08 (55.391291ms)
+✔ CP-00 (107.251876ms)
+✔ CP-01 (235.542167ms)
+✔ CP-02 (216.020375ms)
+✔ CP-03 (801.804709ms)
+✔ CP-04 (51.054334ms)
+✔ CP-05 (232.896958ms)
+✔ CP-06 (49.052834ms)
+✔ CP-07 (186.113625ms)
+✔ CP-08 (119.46025ms)
+✔ CP-09 (811.120875ms)
+✔ CP-10 (460.278792ms)
+✔ EC-00 (100.708625ms)
+✔ EC-01 (94.200334ms)
+✔ EC-02 (38.557334ms)
+✔ EC-03 (39.059167ms)
+✔ EC-04 (32.305041ms)
+✔ EC-05 (30.6385ms)
+✔ EC-06 (34.455375ms)
+✔ EC-07 (33.900334ms)
+✔ EC-08 (51.566208ms)
+✔ EC-09 (90.357708ms)
+✔ EC-10 (31.969ms)
+✔ EC-11 (34.033792ms)
+✔ EC-12 (28.316416ms)
+✔ EP-00 (182.464542ms)
+✔ EP-01 (95.947125ms)
+✔ EP-02 (42.741375ms)
+✔ EP-03 (40.896292ms)
+✔ EP-04 (35.580375ms)
+✔ EP-05 (36.424083ms)
+✔ EP-06 (39.598291ms)
+✔ EP-07 (29.465875ms)
+✔ EP-08 (31.082792ms)
+✔ EP-09 (32.0275ms)
+✔ EP-10 (31.090417ms)
+✔ EN-00 (42.963792ms)
+✔ EN-01 (37.755875ms)
+✔ EN-02 (33.584792ms)
+✔ EN-03 (31.29375ms)
+✔ EN-04 (29.58775ms)
+✔ EN-05 (33.85175ms)
+✔ EN-06 (33.172166ms)
+✔ EN-07 (29.139ms)
+✔ EN-08 (60.48175ms)
+✔ EN-09 (34.303583ms)
+упало тест-кейсов: 13
+ℹ tests 184
+ℹ suites 0
+ℹ pass 171
+ℹ fail 13
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 54222.379817
+
+✖ failing tests:
+
+test at test/integration/workers/event-port.test.mjs:146:1
+✖ WE-04 (914.242084ms)
+  page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+      at check (http://127.0.0.1:40893/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+      at value (http://127.0.0.1:40893/factorio-ide/test/fixtures/workers/simulation-page.mjs:19:3)
+      at acquire (http://127.0.0.1:40893/factorio-ide/test/fixtures/workers/simulation-page.mjs:87:18)
+      at async Object.connectSimulation (http://127.0.0.1:40893/factorio-ide/test/fixtures/workers/simulation-page.mjs:129:24)
+      at async run (http://127.0.0.1:40893/factorio-ide/test/fixtures/workers/simulation-page.mjs:546:5)
+      at async <anonymous>:316:30
+      at /workspace/test/integration/workers/event-port.test.mjs:52:39
+      at async limit (/workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (/workspace/test/fixtures/workers/event-port-browser.mjs:208:20)
+      at async runEventBrowser (/workspace/test/fixtures/workers/event-port-browser.mjs:243:25)
+      at async cases (/workspace/test/integration/workers/event-port.test.mjs:45:3)
+      at async TestContext.<anonymous> (/workspace/test/integration/workers/event-port.test.mjs:147:3)
+
+test at test/integration/workers/event-port.test.mjs:183:1
+✖ WE-10 (786.573334ms)
+  page.evaluate: Error: Error: session — Error: таймеры после отзыва — 1 вместо 0
+      at check (http://127.0.0.1:35399/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+      at same (http://127.0.0.1:35399/factorio-ide/test/fixtures/workers/event-port-stand.mjs:8:3)
+      at revoked (http://127.0.0.1:35399/factorio-ide/test/fixtures/workers/event-port-scenarios.mjs:95:3)
+      at async http://127.0.0.1:35399/factorio-ide/test/fixtures/workers/event-port-scenarios.mjs:449:21
+      at async fresh (http://127.0.0.1:35399/factorio-ide/test/fixtures/workers/event-port-scenarios.mjs:50:22)
+      at async Array.we10 (http://127.0.0.1:35399/factorio-ide/test/fixtures/workers/event-port-scenarios.mjs:442:22)
+      at async runScenario (http://127.0.0.1:35399/factorio-ide/test/fixtures/workers/event-port-scenarios.mjs:60:3)
+      at fresh (http://127.0.0.1:35399/factorio-ide/test/fixtures/workers/event-port-scenarios.mjs:54:13)
+      at async Array.we10 (http://127.0.0.1:35399/factorio-ide/test/fixtures/workers/event-port-scenarios.mjs:442:22)
+      at async runScenario (http://127.0.0.1:35399/factorio-ide/test/fixtures/workers/event-port-scenarios.mjs:60:3)
+      ... collapsed 10 duplicate lines matching above lines ...
+      at client.onmessage (http://127.0.0.1:35399/factorio-ide/test/fixtures/workers/event-port-runner.mjs:38:51)
+      at exercise (/workspace/test/integration/workers/event-port.test.mjs:33:15)
+      at /workspace/test/integration/workers/event-port.test.mjs:46:26
+      at contextRun (/workspace/test/fixtures/workers/event-port-browser.mjs:209:7)
+      at async runEventBrowser (/workspace/test/fixtures/workers/event-port-browser.mjs:243:25)
+      at async cases (/workspace/test/integration/workers/event-port.test.mjs:45:3)
+      at async TestContext.<anonymous> (/workspace/test/integration/workers/event-port.test.mjs:184:3)
+
+test at test/integration/workers/simulation.test.mjs:154:1
+✖ WS-01 (977.743625ms)
+  page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+      at check (http://127.0.0.1:38675/test/fixtures/workers/observe.mjs:10:25)
+      at value (http://127.0.0.1:38675/test/fixtures/workers/simulation-page.mjs:19:3)
+      at acquire (http://127.0.0.1:38675/test/fixtures/workers/simulation-page.mjs:87:18)
+      at async Object.connectSimulation (http://127.0.0.1:38675/test/fixtures/workers/simulation-page.mjs:129:24)
+      at async run (http://127.0.0.1:38675/test/fixtures/workers/simulation-page.mjs:546:5)
+      at async <anonymous>:316:30
+      at /workspace/test/integration/workers/simulation.test.mjs:114:27
+      at async limit (/workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (/workspace/test/fixtures/workers/browser.mjs:126:20)
+      at async runBrowser (/workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async cases (/workspace/test/integration/workers/simulation.test.mjs:108:3)
+      at async TestContext.<anonymous> (/workspace/test/integration/workers/simulation.test.mjs:163:3)
+
+test at test/integration/workers/simulation.test.mjs:166:1
+✖ WS-02 (839.699834ms)
+  page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+      at check (http://127.0.0.1:34475/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+      at value (http://127.0.0.1:34475/factorio-ide/test/fixtures/workers/simulation-page.mjs:19:3)
+      at acquire (http://127.0.0.1:34475/factorio-ide/test/fixtures/workers/simulation-page.mjs:87:18)
+      at async Object.connectSimulation (http://127.0.0.1:34475/factorio-ide/test/fixtures/workers/simulation-page.mjs:129:24)
+      at async run (http://127.0.0.1:34475/factorio-ide/test/fixtures/workers/simulation-page.mjs:546:5)
+      at async <anonymous>:316:30
+      at /workspace/test/integration/workers/simulation.test.mjs:114:27
+      at async limit (/workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (/workspace/test/fixtures/workers/browser.mjs:126:20)
+      at async runBrowser (/workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async cases (/workspace/test/integration/workers/simulation.test.mjs:108:3)
+      at async TestContext.<anonymous> (/workspace/test/integration/workers/simulation.test.mjs:172:3)
+
+test at test/integration/workers/simulation.test.mjs:175:1
+✖ WS-03 (1140.993793ms)
+  page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+      at check (http://127.0.0.1:39651/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+      at value (http://127.0.0.1:39651/factorio-ide/test/fixtures/workers/simulation-page.mjs:19:3)
+      at acquire (http://127.0.0.1:39651/factorio-ide/test/fixtures/workers/simulation-page.mjs:87:18)
+      at async Object.connectSimulation (http://127.0.0.1:39651/factorio-ide/test/fixtures/workers/simulation-page.mjs:129:24)
+      at async run (http://127.0.0.1:39651/factorio-ide/test/fixtures/workers/simulation-page.mjs:546:5)
+      at async <anonymous>:316:30
+      at /workspace/test/integration/workers/simulation.test.mjs:114:27
+      at async limit (/workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (/workspace/test/fixtures/workers/browser.mjs:126:20)
+      at async runBrowser (/workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async cases (/workspace/test/integration/workers/simulation.test.mjs:108:3)
+      at async TestContext.<anonymous> (/workspace/test/integration/workers/simulation.test.mjs:183:3)
+
+test at test/integration/workers/simulation.test.mjs:186:1
+✖ WS-04 (305.441541ms)
+  page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+      at check (http://127.0.0.1:45499/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+      at value (http://127.0.0.1:45499/factorio-ide/test/fixtures/workers/simulation-page.mjs:19:3)
+      at acquire (http://127.0.0.1:45499/factorio-ide/test/fixtures/workers/simulation-page.mjs:87:18)
+      at async Object.connectSimulation (http://127.0.0.1:45499/factorio-ide/test/fixtures/workers/simulation-page.mjs:129:24)
+      at async run (http://127.0.0.1:45499/factorio-ide/test/fixtures/workers/simulation-page.mjs:546:5)
+      at async <anonymous>:316:30
+      at /workspace/test/integration/workers/simulation.test.mjs:114:27
+      at async limit (/workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (/workspace/test/fixtures/workers/browser.mjs:126:20)
+      at async runBrowser (/workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async cases (/workspace/test/integration/workers/simulation.test.mjs:108:3)
+      at async TestContext.<anonymous> (/workspace/test/integration/workers/simulation.test.mjs:189:3)
+
+test at test/integration/workers/simulation.test.mjs:192:1
+✖ WS-05 (500.052333ms)
+  page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+      at check (http://127.0.0.1:46067/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+      at value (http://127.0.0.1:46067/factorio-ide/test/fixtures/workers/simulation-page.mjs:19:3)
+      at acquire (http://127.0.0.1:46067/factorio-ide/test/fixtures/workers/simulation-page.mjs:87:18)
+      at async Object.connectSimulation (http://127.0.0.1:46067/factorio-ide/test/fixtures/workers/simulation-page.mjs:129:24)
+      at async run (http://127.0.0.1:46067/factorio-ide/test/fixtures/workers/simulation-page.mjs:546:5)
+      at async <anonymous>:316:30
+      at /workspace/test/integration/workers/simulation.test.mjs:114:27
+      at async limit (/workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (/workspace/test/fixtures/workers/browser.mjs:126:20)
+      at async runBrowser (/workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async cases (/workspace/test/integration/workers/simulation.test.mjs:108:3)
+      at async TestContext.<anonymous> (/workspace/test/integration/workers/simulation.test.mjs:193:3)
+
+test at test/integration/workers/simulation.test.mjs:199:1
+✖ WS-06 (931.66925ms)
+  page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+      at check (http://127.0.0.1:39391/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+      at value (http://127.0.0.1:39391/factorio-ide/test/fixtures/workers/simulation-page.mjs:19:3)
+      at acquire (http://127.0.0.1:39391/factorio-ide/test/fixtures/workers/simulation-page.mjs:87:18)
+      at async Object.connectSimulation (http://127.0.0.1:39391/factorio-ide/test/fixtures/workers/simulation-page.mjs:129:24)
+      at async run (http://127.0.0.1:39391/factorio-ide/test/fixtures/workers/simulation-page.mjs:546:5)
+      at async <anonymous>:316:30
+      at /workspace/test/integration/workers/simulation.test.mjs:114:27
+      at async limit (/workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (/workspace/test/fixtures/workers/browser.mjs:126:20)
+      at async runBrowser (/workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async cases (/workspace/test/integration/workers/simulation.test.mjs:108:3)
+      at async TestContext.<anonymous> (/workspace/test/integration/workers/simulation.test.mjs:200:3)
+
+test at test/integration/workers/simulation.test.mjs:205:1
+✖ WS-07 (274.562292ms)
+  page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+      at check (http://127.0.0.1:40851/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+      at value (http://127.0.0.1:40851/factorio-ide/test/fixtures/workers/simulation-page.mjs:19:3)
+      at acquire (http://127.0.0.1:40851/factorio-ide/test/fixtures/workers/simulation-page.mjs:87:18)
+      at async Object.connectSimulation (http://127.0.0.1:40851/factorio-ide/test/fixtures/workers/simulation-page.mjs:129:24)
+      at async run (http://127.0.0.1:40851/factorio-ide/test/fixtures/workers/simulation-page.mjs:546:5)
+      at async <anonymous>:316:30
+      at /workspace/test/integration/workers/simulation.test.mjs:114:27
+      at async limit (/workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (/workspace/test/fixtures/workers/browser.mjs:126:20)
+      at async runBrowser (/workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async cases (/workspace/test/integration/workers/simulation.test.mjs:108:3)
+      at async TestContext.<anonymous> (/workspace/test/integration/workers/simulation.test.mjs:207:3)
+
+test at test/integration/workers/simulation.test.mjs:210:1
+✖ WS-08 (267.611459ms)
+  page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+      at check (http://127.0.0.1:43189/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+      at value (http://127.0.0.1:43189/factorio-ide/test/fixtures/workers/simulation-page.mjs:19:3)
+      at acquire (http://127.0.0.1:43189/factorio-ide/test/fixtures/workers/simulation-page.mjs:87:18)
+      at async Object.connectSimulation (http://127.0.0.1:43189/factorio-ide/test/fixtures/workers/simulation-page.mjs:129:24)
+      at async run (http://127.0.0.1:43189/factorio-ide/test/fixtures/workers/simulation-page.mjs:546:5)
+      at async <anonymous>:316:30
+      at /workspace/test/integration/workers/simulation.test.mjs:114:27
+      at async limit (/workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (/workspace/test/fixtures/workers/browser.mjs:126:20)
+      at async runBrowser (/workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async cases (/workspace/test/integration/workers/simulation.test.mjs:108:3)
+      at async TestContext.<anonymous> (/workspace/test/integration/workers/simulation.test.mjs:211:3)
+
+test at test/integration/workers/simulation.test.mjs:214:1
+✖ WS-09 (272.678125ms)
+  page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+      at check (http://127.0.0.1:35293/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+      at value (http://127.0.0.1:35293/factorio-ide/test/fixtures/workers/simulation-page.mjs:19:3)
+      at acquire (http://127.0.0.1:35293/factorio-ide/test/fixtures/workers/simulation-page.mjs:87:18)
+      at async Object.connectSimulation (http://127.0.0.1:35293/factorio-ide/test/fixtures/workers/simulation-page.mjs:129:24)
+      at async run (http://127.0.0.1:35293/factorio-ide/test/fixtures/workers/simulation-page.mjs:546:5)
+      at async <anonymous>:316:30
+      at /workspace/test/integration/workers/simulation.test.mjs:114:27
+      at async limit (/workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (/workspace/test/fixtures/workers/browser.mjs:126:20)
+      at async runBrowser (/workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async cases (/workspace/test/integration/workers/simulation.test.mjs:108:3)
+      at async TestContext.<anonymous> (/workspace/test/integration/workers/simulation.test.mjs:215:3)
+
+test at test/integration/workers/simulation.test.mjs:219:1
+✖ WS-10 (271.986ms)
+  page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+      at check (http://127.0.0.1:37695/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+      at value (http://127.0.0.1:37695/factorio-ide/test/fixtures/workers/simulation-page.mjs:19:3)
+      at acquire (http://127.0.0.1:37695/factorio-ide/test/fixtures/workers/simulation-page.mjs:87:18)
+      at async Object.connectSimulation (http://127.0.0.1:37695/factorio-ide/test/fixtures/workers/simulation-page.mjs:129:24)
+      at async run (http://127.0.0.1:37695/factorio-ide/test/fixtures/workers/simulation-page.mjs:546:5)
+      at async <anonymous>:316:30
+      at /workspace/test/integration/workers/simulation.test.mjs:114:27
+      at async limit (/workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (/workspace/test/fixtures/workers/browser.mjs:126:20)
+      at async runBrowser (/workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async cases (/workspace/test/integration/workers/simulation.test.mjs:108:3)
+      at async TestContext.<anonymous> (/workspace/test/integration/workers/simulation.test.mjs:220:3)
+
+test at test/integration/workers/simulation.test.mjs:223:1
+✖ WS-11 (755.989708ms)
+  page.evaluate: Error: отказ {"ok":false,"error":{"code":"worker-lost","retryable":false}}
+      at check (http://127.0.0.1:46053/factorio-ide/test/fixtures/workers/observe.mjs:10:25)
+      at value (http://127.0.0.1:46053/factorio-ide/test/fixtures/workers/simulation-page.mjs:19:3)
+      at acquire (http://127.0.0.1:46053/factorio-ide/test/fixtures/workers/simulation-page.mjs:87:18)
+      at async Object.connectSimulation (http://127.0.0.1:46053/factorio-ide/test/fixtures/workers/simulation-page.mjs:129:24)
+      at async run (http://127.0.0.1:46053/factorio-ide/test/fixtures/workers/simulation-page.mjs:546:5)
+      at async <anonymous>:316:30
+      at /workspace/test/integration/workers/simulation.test.mjs:114:27
+      at async limit (/workspace/test/fixtures/workers/browser.mjs:52:12)
+      at async contextRun (/workspace/test/fixtures/workers/browser.mjs:126:20)
+      at async runBrowser (/workspace/test/fixtures/workers/browser.mjs:159:25)
+      at async cases (/workspace/test/integration/workers/simulation.test.mjs:108:3)
+      at async TestContext.<anonymous> (/workspace/test/integration/workers/simulation.test.mjs:224:3)

@@ -1,0 +1,430 @@
+{
+  "lcovSha256": "4e9b01691c93353df2e7fa17a8a07d96776486b83ca7bf8307a487629a46b174",
+  "scope": "ea02-full, V8 Node. Выбраны только две функции, входившие в сверку расхождений с LCOV. Вызов функции не свидетельствует о выполнении каждой ветви.",
+  "observations": [
+    {
+      "source": "coverage-14941-1798395836920-0.json",
+      "sha256": "470d12579db95665dbf82847dae9ad9ee695d12620378e83893113059c434f6b",
+      "tests": [
+        "test/integration/workers/simulation.test.mjs"
+      ],
+      "file": "src/engine/event-program.js",
+      "functionName": "bindingDirectionsMatchPorts",
+      "ranges": [
+        {
+          "startOffset": 6490,
+          "endOffset": 7515,
+          "count": 0
+        }
+      ],
+      "isBlockCoverage": false
+    },
+    {
+      "source": "coverage-14941-1798395836920-0.json",
+      "sha256": "470d12579db95665dbf82847dae9ad9ee695d12620378e83893113059c434f6b",
+      "tests": [
+        "test/integration/workers/simulation.test.mjs"
+      ],
+      "file": "src/engine/random.js",
+      "functionName": "drawRandom",
+      "ranges": [
+        {
+          "startOffset": 691,
+          "endOffset": 796,
+          "count": 0
+        }
+      ],
+      "isBlockCoverage": false
+    },
+    {
+      "source": "coverage-16595-1798395842434-0.json",
+      "sha256": "85ed72c09bbafdab65f20cc3dd28d1e5961354f78baba1f1823a913a0fd73850",
+      "tests": [
+        "test/module/engine/circuit.test.mjs"
+      ],
+      "file": "src/engine/event-program.js",
+      "functionName": "bindingDirectionsMatchPorts",
+      "ranges": [
+        {
+          "startOffset": 6490,
+          "endOffset": 7515,
+          "count": 0
+        }
+      ],
+      "isBlockCoverage": false
+    },
+    {
+      "source": "coverage-16595-1798395842434-0.json",
+      "sha256": "85ed72c09bbafdab65f20cc3dd28d1e5961354f78baba1f1823a913a0fd73850",
+      "tests": [
+        "test/module/engine/circuit.test.mjs"
+      ],
+      "file": "src/engine/random.js",
+      "functionName": "drawRandom",
+      "ranges": [
+        {
+          "startOffset": 691,
+          "endOffset": 796,
+          "count": 0
+        }
+      ],
+      "isBlockCoverage": false
+    },
+    {
+      "source": "coverage-16606-1798395843315-0.json",
+      "sha256": "611f48de7cd0b9b9c0687cba1105b22b467704b47bf7f6af9d68b0ee07e88546",
+      "tests": [
+        "test/module/engine/event-program.test.mjs"
+      ],
+      "file": "src/engine/event-program.js",
+      "functionName": "bindingDirectionsMatchPorts",
+      "ranges": [
+        {
+          "startOffset": 6490,
+          "endOffset": 7515,
+          "count": 34
+        }
+      ],
+      "isBlockCoverage": false
+    },
+    {
+      "source": "coverage-16606-1798395843315-0.json",
+      "sha256": "611f48de7cd0b9b9c0687cba1105b22b467704b47bf7f6af9d68b0ee07e88546",
+      "tests": [
+        "test/module/engine/event-program.test.mjs"
+      ],
+      "file": "src/engine/random.js",
+      "functionName": "drawRandom",
+      "ranges": [
+        {
+          "startOffset": 691,
+          "endOffset": 796,
+          "count": 0
+        }
+      ],
+      "isBlockCoverage": false
+    },
+    {
+      "source": "coverage-16617-1798395843895-0.json",
+      "sha256": "bb0aa740be755547f2be0417e1e74b91b875a0ce2364e91db58682a3fdfd3d41",
+      "tests": [
+        "test/module/engine/networks.test.mjs"
+      ],
+      "file": "src/engine/event-program.js",
+      "functionName": "bindingDirectionsMatchPorts",
+      "ranges": [
+        {
+          "startOffset": 6490,
+          "endOffset": 7515,
+          "count": 0
+        }
+      ],
+      "isBlockCoverage": false
+    },
+    {
+      "source": "coverage-16617-1798395843895-0.json",
+      "sha256": "bb0aa740be755547f2be0417e1e74b91b875a0ce2364e91db58682a3fdfd3d41",
+      "tests": [
+        "test/module/engine/networks.test.mjs"
+      ],
+      "file": "src/engine/random.js",
+      "functionName": "drawRandom",
+      "ranges": [
+        {
+          "startOffset": 691,
+          "endOffset": 796,
+          "count": 0
+        }
+      ],
+      "isBlockCoverage": false
+    },
+    {
+      "source": "coverage-184-1798395587639-0.json",
+      "sha256": "7a319b077b960eea3512c6652741457e64015d5064a1e98749d0cbadcc5e86a0",
+      "tests": [
+        "test/contract/engine/arithmetic.test.mjs"
+      ],
+      "file": "src/engine/event-program.js",
+      "functionName": "bindingDirectionsMatchPorts",
+      "ranges": [
+        {
+          "startOffset": 6490,
+          "endOffset": 7515,
+          "count": 0
+        }
+      ],
+      "isBlockCoverage": false
+    },
+    {
+      "source": "coverage-184-1798395587639-0.json",
+      "sha256": "7a319b077b960eea3512c6652741457e64015d5064a1e98749d0cbadcc5e86a0",
+      "tests": [
+        "test/contract/engine/arithmetic.test.mjs"
+      ],
+      "file": "src/engine/random.js",
+      "functionName": "drawRandom",
+      "ranges": [
+        {
+          "startOffset": 691,
+          "endOffset": 796,
+          "count": 0
+        }
+      ],
+      "isBlockCoverage": false
+    },
+    {
+      "source": "coverage-195-1798395588197-0.json",
+      "sha256": "eb8931093cd5b343c593c0c7e533bade285af1ea76177dc8041f30cac5b5d24e",
+      "tests": [
+        "test/contract/engine/constant.test.mjs"
+      ],
+      "file": "src/engine/event-program.js",
+      "functionName": "bindingDirectionsMatchPorts",
+      "ranges": [
+        {
+          "startOffset": 6490,
+          "endOffset": 7515,
+          "count": 0
+        }
+      ],
+      "isBlockCoverage": false
+    },
+    {
+      "source": "coverage-195-1798395588197-0.json",
+      "sha256": "eb8931093cd5b343c593c0c7e533bade285af1ea76177dc8041f30cac5b5d24e",
+      "tests": [
+        "test/contract/engine/constant.test.mjs"
+      ],
+      "file": "src/engine/random.js",
+      "functionName": "drawRandom",
+      "ranges": [
+        {
+          "startOffset": 691,
+          "endOffset": 796,
+          "count": 0
+        }
+      ],
+      "isBlockCoverage": false
+    },
+    {
+      "source": "coverage-206-1798395588803-0.json",
+      "sha256": "2626047ab8547a65e78c56cddb83aed37b91dc2ea180e22c00c4d21618a79c56",
+      "tests": [
+        "test/contract/engine/decider.test.mjs"
+      ],
+      "file": "src/engine/event-program.js",
+      "functionName": "bindingDirectionsMatchPorts",
+      "ranges": [
+        {
+          "startOffset": 6490,
+          "endOffset": 7515,
+          "count": 2
+        },
+        {
+          "startOffset": 6657,
+          "endOffset": 7020,
+          "count": 4
+        },
+        {
+          "startOffset": 6892,
+          "endOffset": 6905,
+          "count": 0
+        },
+        {
+          "startOffset": 6921,
+          "endOffset": 6959,
+          "count": 1
+        },
+        {
+          "startOffset": 6961,
+          "endOffset": 6974,
+          "count": 0
+        },
+        {
+          "startOffset": 7061,
+          "endOffset": 7335,
+          "count": 4
+        },
+        {
+          "startOffset": 7151,
+          "endOffset": 7195,
+          "count": 0
+        },
+        {
+          "startOffset": 7239,
+          "endOffset": 7284,
+          "count": 1
+        },
+        {
+          "startOffset": 7286,
+          "endOffset": 7331,
+          "count": 0
+        },
+        {
+          "startOffset": 7393,
+          "endOffset": 7423,
+          "count": 0
+        },
+        {
+          "startOffset": 7482,
+          "endOffset": 7513,
+          "count": 0
+        }
+      ],
+      "isBlockCoverage": true
+    },
+    {
+      "source": "coverage-206-1798395588803-0.json",
+      "sha256": "2626047ab8547a65e78c56cddb83aed37b91dc2ea180e22c00c4d21618a79c56",
+      "tests": [
+        "test/contract/engine/decider.test.mjs"
+      ],
+      "file": "src/engine/random.js",
+      "functionName": "drawRandom",
+      "ranges": [
+        {
+          "startOffset": 691,
+          "endOffset": 796,
+          "count": 0
+        }
+      ],
+      "isBlockCoverage": false
+    },
+    {
+      "source": "coverage-217-1798395589354-0.json",
+      "sha256": "8b27205ad5b3dd4bf2e8e7cf9fefa197cd1c72535990a1648200d9c561defba5",
+      "tests": [
+        "test/contract/engine/random-time.test.mjs"
+      ],
+      "file": "src/engine/event-program.js",
+      "functionName": "bindingDirectionsMatchPorts",
+      "ranges": [
+        {
+          "startOffset": 6490,
+          "endOffset": 7515,
+          "count": 0
+        }
+      ],
+      "isBlockCoverage": false
+    },
+    {
+      "source": "coverage-217-1798395589354-0.json",
+      "sha256": "8b27205ad5b3dd4bf2e8e7cf9fefa197cd1c72535990a1648200d9c561defba5",
+      "tests": [
+        "test/contract/engine/random-time.test.mjs"
+      ],
+      "file": "src/engine/random.js",
+      "functionName": "drawRandom",
+      "ranges": [
+        {
+          "startOffset": 691,
+          "endOffset": 897,
+          "count": 18
+        }
+      ],
+      "isBlockCoverage": true
+    },
+    {
+      "source": "coverage-228-1798395590248-0.json",
+      "sha256": "0e04957abe926297b5679f32ef2b986af72b4b8bfe83a4d369439c5a1f937c10",
+      "tests": [
+        "test/contract/engine/selector.test.mjs"
+      ],
+      "file": "src/engine/event-program.js",
+      "functionName": "bindingDirectionsMatchPorts",
+      "ranges": [
+        {
+          "startOffset": 6490,
+          "endOffset": 7515,
+          "count": 0
+        }
+      ],
+      "isBlockCoverage": false
+    },
+    {
+      "source": "coverage-228-1798395590248-0.json",
+      "sha256": "0e04957abe926297b5679f32ef2b986af72b4b8bfe83a4d369439c5a1f937c10",
+      "tests": [
+        "test/contract/engine/selector.test.mjs"
+      ],
+      "file": "src/engine/random.js",
+      "functionName": "drawRandom",
+      "ranges": [
+        {
+          "startOffset": 691,
+          "endOffset": 796,
+          "count": 0
+        }
+      ],
+      "isBlockCoverage": false
+    },
+    {
+      "source": "coverage-239-1798395591018-0.json",
+      "sha256": "de979ed6dacca07b7b1c604314c6476313bb1ed4c409937bd31518bc50b35cc2",
+      "tests": [
+        "test/contract/engine/simulation.test.mjs"
+      ],
+      "file": "src/engine/event-program.js",
+      "functionName": "bindingDirectionsMatchPorts",
+      "ranges": [
+        {
+          "startOffset": 6490,
+          "endOffset": 7515,
+          "count": 0
+        }
+      ],
+      "isBlockCoverage": false
+    },
+    {
+      "source": "coverage-239-1798395591018-0.json",
+      "sha256": "de979ed6dacca07b7b1c604314c6476313bb1ed4c409937bd31518bc50b35cc2",
+      "tests": [
+        "test/contract/engine/simulation.test.mjs"
+      ],
+      "file": "src/engine/random.js",
+      "functionName": "drawRandom",
+      "ranges": [
+        {
+          "startOffset": 691,
+          "endOffset": 796,
+          "count": 0
+        }
+      ],
+      "isBlockCoverage": false
+    },
+    {
+      "source": "coverage-264-1798395675322-0.json",
+      "sha256": "66c0bda8c31332a346a2b6a847a0fb1850010a8a394d64d4acd36b4e604c6dc7",
+      "tests": [
+        "test/integration/engine/event-faults.test.mjs"
+      ],
+      "file": "src/engine/random.js",
+      "functionName": "drawRandom",
+      "ranges": [
+        {
+          "startOffset": 691,
+          "endOffset": 796,
+          "count": 0
+        }
+      ],
+      "isBlockCoverage": false
+    },
+    {
+      "source": "coverage-6607-1798395781175-0.json",
+      "sha256": "a37618a9dad01db9ee581b8fb31b38434b7109977bb4cdee57ad14c4e0f4197d",
+      "tests": [
+        "test/integration/engine/event-turns.test.mjs"
+      ],
+      "file": "src/engine/random.js",
+      "functionName": "drawRandom",
+      "ranges": [
+        {
+          "startOffset": 691,
+          "endOffset": 796,
+          "count": 0
+        }
+      ],
+      "isBlockCoverage": false
+    }
+  ]
+}

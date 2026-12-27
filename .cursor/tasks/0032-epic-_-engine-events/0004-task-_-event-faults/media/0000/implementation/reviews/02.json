@@ -1,0 +1,14 @@
+{
+  "id": "0032/0004",
+  "stage": "implementation",
+  "revision": "701f2be3bfb2d20f89f2e7705cef24b4c61dff5bcaafd55c2107b25622bbcd3b",
+  "greenSha256": "69cd845d25aabc3dc64902bbec52c7259b6df0ba5e60003bfef49301e013d4c0",
+  "executor": "/root/sol32_faults_impl",
+  "reviewer": "/root/astra32_faults_impl_review",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [
+    "EF-I01"
+  ],
+  "summary": "EF-I01 закрыт. После доверенного сообщения об аварии EventWorker между командами и подтверждения закрытия порта проверка готовности в simulation-worker.js отклоняет первый step с not-ready и retryable=false до startStep и evaluate. Граница 1 сохранена, новых публикаций и запросов на EventPort нет. Отказ внутри уже принятого evaluate по-прежнему возвращает worker-lost. После явного reset создаётся новый прогон, поздний ответ предыдущего не применяется. В ef11-idle.log четыре варианта воспроизвели прежний дефект. В ef12-idle.log завершились 22/22 варианта, в ef13-cases.log все 15 EF и 132 варианта, плюс два диагностических контроля EF-08. Проверены C1–C3, включая отказ на 75-м шаге, отмену до и после commit, сроки evaluate и неизвестный исход решения. ef13-regression.log содержит 214/214 с WS-11, ef13-architecture.log 22/22, ef13-registry.log RUN-F4 1/1 с 24/24 дочерних. Хеши четырёх журналов и GREEN совпали у каждого ID с его текущей версией. TESTS 05 и контроль 0100 07 актуальны, check 0100 успешен. Ревью выполнено по коду и сохранённым фактическим прогонам."
+}

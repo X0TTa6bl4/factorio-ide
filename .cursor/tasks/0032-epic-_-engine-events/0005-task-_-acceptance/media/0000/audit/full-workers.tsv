@@ -1,0 +1,269 @@
+log	line	observation
+ea02-full.log	184	WP-00 PASS исходный пакет
+ea02-full.log	185	WP-00 PASS без epoch
+ea02-full.log	186	WP-00 PASS без последнего байта
+ea02-full.log	189	WP-01 PASS open
+ea02-full.log	190	WP-01 PASS create
+ea02-full.log	191	WP-01 PASS decode
+ea02-full.log	194	WP-02 PASS protocol=2
+ea02-full.log	195	WP-02 PASS op=step
+ea02-full.log	196	WP-02 PASS лишний Scope
+ea02-full.log	197	WP-02 PASS без requestId
+ea02-full.log	198	WP-02 PASS версия ответа
+ea02-full.log	201	WP-03 PASS удержание apply
+ea02-full.log	202	WP-03 PASS ложный успех без записи
+ea02-full.log	205	WP-04 PASS без projectId
+ea02-full.log	206	WP-04 PASS без sessionId
+ea02-full.log	207	WP-04 PASS без protocol
+ea02-full.log	208	WP-04 PASS без epoch
+ea02-full.log	209	WP-04 PASS без requestId
+ea02-full.log	210	WP-04 PASS без seq
+ea02-full.log	211	WP-04 PASS без lane
+ea02-full.log	212	WP-04 PASS без generation
+ea02-full.log	213	WP-04 PASS без op
+ea02-full.log	214	WP-04 PASS UUID projectId
+ea02-full.log	215	WP-04 PASS UUID sessionId
+ea02-full.log	216	WP-04 PASS UUID epoch
+ea02-full.log	217	WP-04 PASS UUID requestId
+ea02-full.log	218	WP-04 PASS пустой lane
+ea02-full.log	219	WP-04 PASS пустой op
+ea02-full.log	220	WP-04 PASS protocol=0
+ea02-full.log	221	WP-04 PASS protocol=2
+ea02-full.log	222	WP-04 PASS без payload
+ea02-full.log	223	WP-04 PASS без payload.text
+ea02-full.log	224	WP-04 PASS лишнее поле
+ea02-full.log	225	WP-04 PASS лишнее поле payload
+ea02-full.log	226	WP-04 PASS неверный kind
+ea02-full.log	227	WP-04 PASS без operationId
+ea02-full.log	228	WP-04 PASS UUID operationId
+ea02-full.log	231	WP-05 PASS seq=0
+ea02-full.log	232	WP-05 PASS seq=1.5
+ea02-full.log	233	WP-05 PASS seq="1"
+ea02-full.log	234	WP-05 PASS seq=9007199254740992
+ea02-full.log	235	WP-05 PASS generation=-1
+ea02-full.log	236	WP-05 PASS generation=1.5
+ea02-full.log	237	WP-05 PASS generation="1"
+ea02-full.log	238	WP-05 PASS generation=9007199254740992
+ea02-full.log	239	WP-05 PASS чужой projectId
+ea02-full.log	240	WP-05 PASS чужой sessionId
+ea02-full.log	241	WP-05 PASS чужой epoch
+ea02-full.log	242	WP-05 PASS seq=MAX_SAFE_INTEGER
+ea02-full.log	243	WP-05 PASS generation=MAX_SAFE_INTEGER
+ea02-full.log	246	WP-06 PASS полосы, разрыв и новый канал
+ea02-full.log	249	WP-07 PASS дубль во время работы и до Ack
+ea02-full.log	250	WP-07 PASS подмена B на C во время работы, потеря Reply
+ea02-full.log	251	WP-07 PASS неверная форма во время работы, потеря Reply
+ea02-full.log	254	WP-08 PASS подмена входа с другим q и повтор Ack
+ea02-full.log	255	WP-08 PASS подмена входа с тем же q после успеха
+ea02-full.log	256	WP-08 PASS неверная форма с тем же q после успеха
+ea02-full.log	259	WP-09 PASS потеря Ack и повтор Reply
+ea02-full.log	261	WP-09 PASS второе изменение получает busy до повтора первого Reply
+ea02-full.log	264	WP-10 PASS reply.projectId
+ea02-full.log	265	WP-10 PASS ack.projectId
+ea02-full.log	266	WP-10 PASS cancel.projectId
+ea02-full.log	267	WP-10 PASS reply.sessionId
+ea02-full.log	268	WP-10 PASS ack.sessionId
+ea02-full.log	269	WP-10 PASS cancel.sessionId
+ea02-full.log	270	WP-10 PASS reply.epoch
+ea02-full.log	271	WP-10 PASS ack.epoch
+ea02-full.log	272	WP-10 PASS cancel.epoch
+ea02-full.log	273	WP-10 PASS reply.requestId
+ea02-full.log	274	WP-10 PASS ack.requestId
+ea02-full.log	275	WP-10 PASS cancel.requestId
+ea02-full.log	276	WP-10 PASS reply.protocol
+ea02-full.log	277	WP-10 PASS ack.protocol
+ea02-full.log	278	WP-10 PASS cancel.protocol
+ea02-full.log	279	WP-10 PASS reply.seq
+ea02-full.log	280	WP-10 PASS ack.seq
+ea02-full.log	281	WP-10 PASS cancel.seq
+ea02-full.log	282	WP-10 PASS reply.lane
+ea02-full.log	283	WP-10 PASS ack.lane
+ea02-full.log	284	WP-10 PASS cancel.lane
+ea02-full.log	285	WP-10 PASS reply.generation
+ea02-full.log	286	WP-10 PASS ack.generation
+ea02-full.log	287	WP-10 PASS cancel.generation
+ea02-full.log	288	WP-10 PASS reply.op
+ea02-full.log	289	WP-10 PASS ack.op
+ea02-full.log	290	WP-10 PASS cancel.op
+ea02-full.log	291	WP-10 PASS reply.operationId
+ea02-full.log	292	WP-10 PASS ack.operationId
+ea02-full.log	293	WP-10 PASS cancel.operationId
+ea02-full.log	296	WP-11 PASS transfer
+ea02-full.log	297	WP-11 PASS MessagePort
+ea02-full.log	298	WP-11 PASS управляющий SharedArrayBuffer
+ea02-full.log	299	WP-11 PASS функция
+ea02-full.log	302	WP-12 PASS лишнее value
+ea02-full.log	303	WP-12 PASS retryable строкой
+ea02-full.log	304	WP-12 PASS чужой вложенный Scope
+ea02-full.log	305	WP-12 PASS stack
+ea02-full.log	306	WP-12 PASS вложенный projectId
+ea02-full.log	307	WP-12 PASS вложенный sessionId
+ea02-full.log	1078	WC-00 atomic счётчик и сигнал production PASS
+ea02-full.log	1079	WC-00 cooperative счётчик и сигнал production PASS
+ea02-full.log	1083	WC-01 atomic вытеснение B production PASS
+ea02-full.log	1084	WC-01 cooperative вытеснение B production PASS
+ea02-full.log	1088	WC-02 atomic прерывание production PASS
+ea02-full.log	1089	WC-02 atomic контролируемые часы production PASS
+ea02-full.log	1090	WC-02 atomic реальные часы production PASS
+ea02-full.log	1091	WC-02 cooperative прерывание production PASS
+ea02-full.log	1092	WC-02 cooperative контролируемые часы production PASS
+ea02-full.log	1093	WC-02 cooperative реальные часы production PASS
+ea02-full.log	1094	WC-02 cooperative очередь задач production PASS
+ea02-full.log	1098	WC-03 atomic перед кешем production PASS
+ea02-full.log	1099	WC-03 cooperative перед кешем production PASS
+ea02-full.log	1103	WC-04 atomic поздний A production PASS
+ea02-full.log	1104	WC-04 atomic введён C production PASS
+ea02-full.log	1105	WC-04 cooperative поздний A production PASS
+ea02-full.log	1106	WC-04 cooperative введён C production PASS
+ea02-full.log	1110	WC-05 atomic сто замен production PASS
+ea02-full.log	1111	WC-05 cooperative сто замен production PASS
+ea02-full.log	1115	WC-06 atomic два документа production PASS
+ea02-full.log	1116	WC-06 atomic посторонняя полоса production PASS
+ea02-full.log	1117	WC-06 atomic двойное имя production PASS
+ea02-full.log	1118	WC-06 cooperative два документа production PASS
+ea02-full.log	1119	WC-06 cooperative посторонняя полоса production PASS
+ea02-full.log	1120	WC-06 cooperative двойное имя production PASS
+ea02-full.log	1124	WC-07 atomic три изменения production PASS
+ea02-full.log	1125	WC-07 cooperative три изменения production PASS
+ea02-full.log	1129	WC-08 atomic перед передачей production PASS
+ea02-full.log	1130	WC-08 atomic закрытие production PASS
+ea02-full.log	1131	WC-08 cooperative перед передачей production PASS
+ea02-full.log	1132	WC-08 cooperative закрытие production PASS
+ea02-full.log	1136	WC-09 atomic намеренное дочитывание production PASS
+ea02-full.log	1137	WC-09 cooperative намеренное дочитывание production PASS
+ea02-full.log	1139	WE-00 atomic production ok
+ea02-full.log	1140	WE-00 cooperative production ok
+ea02-full.log	1143	WE-01 atomic production ok
+ea02-full.log	1145	WE-01 cooperative production ok
+ea02-full.log	1148	WE-02 atomic production ok
+ea02-full.log	1150	WE-02 cooperative production ok
+ea02-full.log	1153	WE-03 atomic production ok
+ea02-full.log	1155	WE-03 cooperative production ok
+ea02-full.log	1158	WE-04 atomic production ok
+ea02-full.log	1160	WE-04 cooperative production ok
+ea02-full.log	1163	WE-05 atomic production ok
+ea02-full.log	1165	WE-05 cooperative production ok
+ea02-full.log	1168	WE-06 atomic production ok
+ea02-full.log	1170	WE-06 cooperative production ok
+ea02-full.log	1173	WE-07 atomic production ok
+ea02-full.log	1175	WE-07 cooperative production ok
+ea02-full.log	1178	WE-08 atomic production ok
+ea02-full.log	1180	WE-08 cooperative production ok
+ea02-full.log	1183	WE-09 atomic production ok
+ea02-full.log	1185	WE-09 cooperative production ok
+ea02-full.log	1188	WE-10 atomic production ok
+ea02-full.log	1190	WE-10 cooperative production ok
+ea02-full.log	1193	WL-00 atomic fast-mock→production fast-mock PASS
+ea02-full.log	1194	WL-00 atomic fast-mock→production production PASS
+ea02-full.log	1195	WL-00 atomic production→fast-mock production PASS
+ea02-full.log	1196	WL-00 atomic production→fast-mock fast-mock PASS
+ea02-full.log	1197	WL-00 cooperative fast-mock→production fast-mock PASS
+ea02-full.log	1198	WL-00 cooperative fast-mock→production production PASS
+ea02-full.log	1199	WL-00 cooperative production→fast-mock production PASS
+ea02-full.log	1200	WL-00 cooperative production→fast-mock fast-mock PASS
+ea02-full.log	1204	WL-01 atomic ленивый запуск production PASS
+ea02-full.log	1205	WL-01 cooperative ленивый запуск production PASS
+ea02-full.log	1209	WL-02 atomic прямые связи production PASS
+ea02-full.log	1210	WL-02 cooperative прямые связи production PASS
+ea02-full.log	1214	WL-03 atomic Editor→Simulation production PASS
+ea02-full.log	1215	WL-03 atomic Project→Simulation production PASS
+ea02-full.log	1216	WL-03 atomic Application→Event production PASS
+ea02-full.log	1217	WL-03 atomic S2 production PASS
+ea02-full.log	1218	WL-03 atomic занятый порт production PASS
+ea02-full.log	1219	WL-03 cooperative Editor→Simulation production PASS
+ea02-full.log	1220	WL-03 cooperative Project→Simulation production PASS
+ea02-full.log	1221	WL-03 cooperative Application→Event production PASS
+ea02-full.log	1222	WL-03 cooperative S2 production PASS
+ea02-full.log	1223	WL-03 cooperative занятый порт production PASS
+ea02-full.log	1227	WL-04 atomic активная S production PASS
+ea02-full.log	1228	WL-04 atomic до первого Scope production PASS
+ea02-full.log	1229	WL-04 cooperative активная S production PASS
+ea02-full.log	1230	WL-04 cooperative до первого Scope production PASS
+ea02-full.log	1234	WL-05 atomic повторный release production PASS
+ea02-full.log	1235	WL-05 cooperative повторный release production PASS
+ea02-full.log	1239	WL-06 atomic чтение production PASS
+ea02-full.log	1240	WL-06 cooperative чтение production PASS
+ea02-full.log	1243	WL-06 atomic без Worker production PASS
+ea02-full.log	1244	WL-06 cooperative без Worker production PASS
+ea02-full.log	1248	WL-07 atomic два независимых сбоя production PASS
+ea02-full.log	1249	WL-07 cooperative два независимых сбоя production PASS
+ea02-full.log	1253	WL-08 atomic правки сверх префикса production PASS
+ea02-full.log	1254	WL-08 cooperative правки сверх префикса production PASS
+ea02-full.log	1257	WL-08 atomic сбой до подтверждения production PASS
+ea02-full.log	1258	WL-08 cooperative сбой до подтверждения production PASS
+ea02-full.log	1262	WL-09 atomic потеря повтора production PASS
+ea02-full.log	1263	WL-09 cooperative потеря повтора production PASS
+ea02-full.log	1267	WL-10 atomic база и потеря записи production PASS
+ea02-full.log	1268	WL-10 atomic ложная синхронизация production PASS
+ea02-full.log	1269	WL-10 cooperative база и потеря записи production PASS
+ea02-full.log	1270	WL-10 cooperative ложная синхронизация production PASS
+ea02-full.log	1274	WL-11 atomic освобождение production PASS
+ea02-full.log	1275	WL-11 atomic чистое открытие production PASS
+ea02-full.log	1276	WL-11 cooperative освобождение production PASS
+ea02-full.log	1277	WL-11 cooperative чистое открытие production PASS
+ea02-full.log	1298	WS-00 atomic base /factorio-ide/ E02 production PASS
+ea02-full.log	1299	WS-00 cooperative base /factorio-ide/ E02 production PASS
+ea02-full.log	1300	WS-00 atomic base /factorio-ide/ reverse production PASS
+ea02-full.log	1301	WS-00 cooperative base /factorio-ide/ reverse production PASS
+ea02-full.log	1302	WS-00 atomic base /factorio-ide/ SUB production PASS
+ea02-full.log	1303	WS-00 cooperative base /factorio-ide/ SUB production PASS
+ea02-full.log	1304	WS-00 atomic base /factorio-ide/ loop production PASS
+ea02-full.log	1305	WS-00 cooperative base /factorio-ide/ loop production PASS
+ea02-full.log	1306	WS-00 atomic space-age /factorio-ide/ E02 production PASS
+ea02-full.log	1307	WS-00 cooperative space-age /factorio-ide/ E02 production PASS
+ea02-full.log	1308	WS-00 atomic space-age /factorio-ide/ reverse production PASS
+ea02-full.log	1309	WS-00 cooperative space-age /factorio-ide/ reverse production PASS
+ea02-full.log	1310	WS-00 atomic space-age /factorio-ide/ SUB production PASS
+ea02-full.log	1311	WS-00 cooperative space-age /factorio-ide/ SUB production PASS
+ea02-full.log	1312	WS-00 atomic space-age /factorio-ide/ loop production PASS
+ea02-full.log	1313	WS-00 cooperative space-age /factorio-ide/ loop production PASS
+ea02-full.log	1320	WS-01 atomic base / E02 production PASS
+ea02-full.log	1321	WS-01 cooperative base / E02 production PASS
+ea02-full.log	1322	WS-01 atomic base /factorio-ide/ E02 production PASS
+ea02-full.log	1323	WS-01 cooperative base /factorio-ide/ E02 production PASS
+ea02-full.log	1324	WS-01 atomic space-age / E02 production PASS
+ea02-full.log	1325	WS-01 cooperative space-age / E02 production PASS
+ea02-full.log	1326	WS-01 atomic space-age /factorio-ide/ E02 production PASS
+ea02-full.log	1327	WS-01 cooperative space-age /factorio-ide/ E02 production PASS
+ea02-full.log	1333	WS-02 atomic base /factorio-ide/ E02 production PASS
+ea02-full.log	1334	WS-02 cooperative base /factorio-ide/ E02 production PASS
+ea02-full.log	1335	WS-02 atomic space-age /factorio-ide/ E02 production PASS
+ea02-full.log	1336	WS-02 cooperative space-age /factorio-ide/ E02 production PASS
+ea02-full.log	1337	WS-02 atomic base /factorio-ide/ E02 подмена production PASS
+ea02-full.log	1338	WS-02 cooperative base /factorio-ide/ E02 подмена production PASS
+ea02-full.log	1345	WS-03 atomic base /factorio-ide/ reverse production PASS
+ea02-full.log	1346	WS-03 cooperative base /factorio-ide/ reverse production PASS
+ea02-full.log	1347	WS-03 atomic base /factorio-ide/ SUB production PASS
+ea02-full.log	1348	WS-03 cooperative base /factorio-ide/ SUB production PASS
+ea02-full.log	1349	WS-03 atomic space-age /factorio-ide/ reverse production PASS
+ea02-full.log	1350	WS-03 cooperative space-age /factorio-ide/ reverse production PASS
+ea02-full.log	1351	WS-03 atomic space-age /factorio-ide/ SUB production PASS
+ea02-full.log	1352	WS-03 cooperative space-age /factorio-ide/ SUB production PASS
+ea02-full.log	1356	WS-04 atomic base /factorio-ide/ loop production PASS
+ea02-full.log	1357	WS-04 cooperative base /factorio-ide/ loop production PASS
+ea02-full.log	1362	WS-05 atomic base /factorio-ide/ guard output production PASS
+ea02-full.log	1363	WS-05 cooperative base /factorio-ide/ guard output production PASS
+ea02-full.log	1364	WS-05 atomic base /factorio-ide/ guard version production PASS
+ea02-full.log	1365	WS-05 cooperative base /factorio-ide/ guard version production PASS
+ea02-full.log	1372	WS-06 atomic base /factorio-ide/ E02 schemeId production PASS
+ea02-full.log	1373	WS-06 cooperative base /factorio-ide/ E02 schemeId production PASS
+ea02-full.log	1374	WS-06 atomic base /factorio-ide/ E02 scope production PASS
+ea02-full.log	1375	WS-06 cooperative base /factorio-ide/ E02 scope production PASS
+ea02-full.log	1376	WS-06 atomic base /factorio-ide/ E02 client production PASS
+ea02-full.log	1377	WS-06 cooperative base /factorio-ide/ E02 client production PASS
+ea02-full.log	1378	WS-06 atomic base /factorio-ide/ E02 analysis production PASS
+ea02-full.log	1379	WS-06 cooperative base /factorio-ide/ E02 analysis production PASS
+ea02-full.log	1383	WS-07 atomic base /factorio-ide/ E02 production PASS
+ea02-full.log	1384	WS-07 cooperative base /factorio-ide/ E02 production PASS
+ea02-full.log	1388	WS-08 atomic base /factorio-ide/ E02 production PASS
+ea02-full.log	1389	WS-08 cooperative base /factorio-ide/ E02 production PASS
+ea02-full.log	1393	WS-09 atomic base /factorio-ide/ E02 production PASS
+ea02-full.log	1394	WS-09 cooperative base /factorio-ide/ E02 production PASS
+ea02-full.log	1398	WS-10 atomic base /factorio-ide/ E02 production PASS
+ea02-full.log	1399	WS-10 cooperative base /factorio-ide/ E02 production PASS
+ea02-full.log	1405	WS-11 atomic base /factorio-ide/ E02 step production PASS
+ea02-full.log	1406	WS-11 cooperative base /factorio-ide/ E02 step production PASS
+ea02-full.log	1407	WS-11 atomic base /factorio-ide/ E02 empty production PASS
+ea02-full.log	1408	WS-11 cooperative base /factorio-ide/ E02 empty production PASS
+ea02-full.log	1409	WS-11 atomic base /factorio-ide/ E02 equivalent production PASS
+ea02-full.log	1410	WS-11 cooperative base /factorio-ide/ E02 equivalent production PASS

@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { Catalog } from "../../../src/catalog/index.js";
 import { Engine } from "../../../src/engine/index.js";
+import { expectedConnections, stationScenario } from "../../fixtures/engine-events/station.mjs";
 
 function virtual(letter) {
   return Object.freeze({ type: "virtual", name: `signal-${letter}`, quality: "normal" });
@@ -374,10 +375,22 @@ function assertBuild(facts, device, required, label) {
   rejected(invalid, `/devices/1/${required}`, label);
 }
 
+function assertEventSchemaFields(variant, label) {
+  assert.ok(variant, label);
+  for (const [name, kind] of [
+    ["id", "id"], ["input", "id[]"], ["output", "id[]"], ["entry", "id"],
+  ]) {
+    const actual = variant.fields.find((field) => field.name === name);
+    assert.deepEqual(actual, { name, kind, required: true }, `${label} / ${name}`);
+  }
+  assert.ok(!variant.fields.some((field) => field.name === "everyTick"), label);
+  assert.ok(!variant.fields.some((field) => field.name === "operation"), label);
+}
+
 test("DC-08", async () => {
   const facts = await loadFacts();
   const types = success(Engine.getCombinatorTypes(), "getCombinatorTypes");
-  assertMembers(types, ["constant", "arithmetic", "decider", "selector"], "типы");
+  assertMembers(types, ["constant", "arithmetic", "decider", "selector", "event"], "типы");
 
   const constants = variants("constant", [], 2);
   for (const [name, kind] of [["signals", "Count[]"], ["sections", "Bank[]"]]) {
@@ -405,4 +418,33 @@ test("DC-08", async () => {
   ], "decider");
   assert.ok(!("operation" in form));
   assertBuild(facts, decider(), "whenFalse", "decider");
+
+  const eventOps = success(Engine.getOperations("event"), "event operations");
+  assert.deepEqual(eventOps, []);
+  const [eventForm] = variants("event", [], 1);
+  assertEventSchemaFields(eventForm, "event");
+
+  const stationInput = stationScenario(facts);
+  const stationCircuit = success(Engine.createCircuit(structuredClone(stationInput), facts), "станция с program");
+  assert.deepEqual(success(stationCircuit.getCombinator("sender")), stationInput.devices[3]);
+  assert.deepEqual(success(stationCircuit.getCombinator("receiver")), stationInput.devices[4]);
+  assert.deepEqual(success(stationCircuit.getConnections("O")), expectedConnections.O);
+
+  rejected(Engine.createCircuit((() => {
+    const copy = stationScenario(facts);
+    delete copy.program;
+    return copy;
+  })(), facts), "/program", "нет program", "invalid-input");
+
+  rejected(Engine.createCircuit((() => {
+    const copy = stationScenario(facts);
+    delete copy.devices[3].entry;
+    return copy;
+  })(), facts), "/devices/3/entry", "нет entry");
+
+  const launch = await stationCircuit.createSimulation();
+  assert.equal(launch.ok, false, "запуск без executor");
+  assert.ok(!("value" in launch), "нет Simulation");
+  assert.equal(launch.error.code, "not-ready", "not-ready");
+  assert.equal(launch.error.retryable, false);
 });

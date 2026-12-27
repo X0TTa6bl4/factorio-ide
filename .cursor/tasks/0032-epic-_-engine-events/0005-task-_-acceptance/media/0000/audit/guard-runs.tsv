@@ -1,0 +1,9 @@
+source	constructors	firstBatchMain	firstBatchEvaluations	firstBatchCommits	discards	terminal	extraStep	ackTotal	lastObserved	attempt	seed
+guard01/EF-01-direct-atomic.jsonl	3	225	75	74	1	74	0	150	74	b27b64ad-4a40-4b4f-ae5a-aab337c87719	96e062e8-dca2-4cc6-a8d6-4c70b05fcd72
+guard01/EF-01-direct-cooperative.jsonl	3	225	75	74	1	74	0	150	74	6ad5b84c-7320-4fca-af22-f48e2eb819c5	048ed389-8a4f-45ab-bf73-abba8c8b8b45
+guard01/EF-01-worker-atomic.jsonl	3	225	75	74	1	74	0	150	74	94aacce7-cbc5-47f2-b253-39c297cb1b34	1905a15a-ec85-40e4-bb32-d400965a417e
+guard01/EF-01-worker-cooperative.jsonl	3	225	75	74	1	74	0	150	74	70c47dde-1320-459b-8fd4-80d52729c241	917d2781-3905-4f61-9aa2-c47b6c9372ad
+guard01/EF-02-direct-atomic.jsonl	3	225	75	75	0	75	1	152	76	8590f0a0-3626-470a-b535-e8d8faa817eb	bf28ef61-8077-4f69-ad2e-174cb49ce1a2
+guard01/EF-02-direct-cooperative.jsonl	3	225	75	75	0	75	1	152	76	896e637a-70af-4fb9-bf02-74c282f27f9c	851a2a01-0d0d-4632-8d8b-2b337183b5a5
+guard01/EF-02-worker-atomic.jsonl	3	225	75	75	0	75	1	152	76	2b670b6f-d56f-4a97-864d-91f0ff71b003	26485e78-eadf-408b-a394-ad470896b43d
+guard01/EF-02-worker-cooperative.jsonl	3	225	75	75	0	75	1	152	76	21378ec3-aa70-49b2-955a-ca57fa4ea4e5	6d6d045b-ea79-4d49-bcbf-b16224ff6cd7

@@ -1,0 +1,12 @@
+{
+  "id": "0032/0001/0100",
+  "stage": "implementation",
+  "revision": "5e0f67da35d1fd83ae00eb882a193771c016b22cb328b009dfde29a158d5fc18",
+  "greenSha256": "62c4980e91b30247055b848e1e6627c308d052950988f80f6f7acea39be7fd0a",
+  "executor": "01a2b89a-1dbc-7e20-98da-279fc9325604",
+  "reviewer": "01a2b456-ffcf-7240-993b-c5b151afbe96",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "После исправления src/engine/event-program.js изменился общий вход контроля. Отдельный повтор на финальном дереве epfix3-test-controls.log, EP-00 1/1, оба профиля и E02, пропусков нет. testsRevision 315ca54c7828 и ранее принятое покрытие EP-C2-01 неизменны."
+}

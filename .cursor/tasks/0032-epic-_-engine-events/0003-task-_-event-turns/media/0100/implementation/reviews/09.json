@@ -1,0 +1,12 @@
+{
+  "id": "0032/0003/0100",
+  "stage": "implementation",
+  "revision": "63f5d083fd5a286976e02e13d1e733ca2f45c792529f43daaa00795154342cbd",
+  "greenSha256": "aa49cc8320026bb36530f5d9e5ac23f094fbdad4174b473e53331697f53de5b1",
+  "executor": "/root/sol32_tests",
+  "reviewer": "01a2b456-ffcf-7240-993b-c5b151afbe96",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "evfinal1-test-controls.log на текущих входах, один завершённый EV-00. Путь direct и worker в atomic и cooperative возвращает E02 [1,10,20,5]. Проверены контроль ложного результата EV-01 и пустой доставки на 5, подготовленные пробы и фактические варианты EW-01 station и syntax в обоих режимах. Пропусков нет."
+}

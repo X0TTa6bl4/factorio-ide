@@ -1,0 +1,23 @@
+log	line	path	name
+ea01-architecture.log	2	test/unit/architecture.test.mjs	продуктовый архитектурный граф отсутствует — NOT_APPLICABLE
+ea01-architecture.log	3	test/unit/architecture.test.mjs	ARC-01.02 — Widget→Workspace, транзитивный реэкспорт, запрещённый и разрешённый import()
+ea01-architecture.log	4	test/unit/architecture.test.mjs	TC-07 — продуктовый граф без политики V2 даёт FAIL
+ea01-architecture.log	5	test/unit/architecture.test.mjs	TC-08 — снятый режим pilot даёт отказ без чтения удалённых страниц
+ea01-architecture.log	6	test/unit/architecture.test.mjs	TC-09 — overlayFiles обнаруживает запрещённую зависимость в корректном образце
+ea01-architecture.log	7	test/unit/architecture.test.mjs	ARC-01.03 — цикл импортов на изолированном образце
+ea01-architecture.log	8	test/unit/architecture.test.mjs	CA-01
+ea01-architecture.log	9	test/unit/architecture.test.mjs	CA-02
+ea01-architecture.log	10	test/unit/architecture.test.mjs	CA-03
+ea01-architecture.log	11	test/unit/architecture.test.mjs	CA-04
+ea01-architecture.log	12	test/unit/architecture.test.mjs	PA-01
+ea01-architecture.log	23	test/unit/architecture.test.mjs	WA-01
+ea01-architecture.log	30	test/unit/architecture.test.mjs	WA-02
+ea01-architecture.log	43	test/unit/architecture.test.mjs	WA-03
+ea01-architecture.log	48	test/unit/architecture.test.mjs	EA-01
+ea01-architecture.log	61	test/unit/architecture.test.mjs	граф различает импорт, комментарии, строку и отсутствие импорта
+ea01-architecture.log	62	test/unit/architecture.test.mjs	запрещён обратный цикл
+ea01-architecture.log	63	test/unit/architecture.test.mjs	запрещён прямой импорт EventWorker
+ea01-architecture.log	64	test/unit/architecture.test.mjs	обычный модуль и страница не получают EventPort
+ea01-architecture.log	65	test/unit/architecture.test.mjs	разрешено ребро SimulationWorker → EventPort
+ea01-architecture.log	66	test/unit/architecture.test.mjs	штатный граф содержит разрешённое ребро
+ea01-architecture.log	67	test/unit/architecture.test.mjs	EA-02

@@ -1,0 +1,5 @@
+ea01-suite.log: 277
+suite-negative.log: 277
+missing EW-12 x1
+unexpected EW-11 x1
+same count, rejected by name multiplicities

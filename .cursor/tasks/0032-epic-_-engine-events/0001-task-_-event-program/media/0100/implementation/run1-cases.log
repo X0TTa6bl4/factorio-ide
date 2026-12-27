@@ -1,0 +1,214 @@
+$ ./dev/f-logic --timeout 180 test:select --file test/module/engine/event-program.test.mjs
+f-logic: лимит запуска 180 с, затем до 10 с на остановку
+✔ EP-00 (207.602417ms)
+✖ EP-01 (50.885375ms)
+✖ EP-02 (44.530375ms)
+✖ EP-03 (30.08875ms)
+✖ EP-04 (31.804167ms)
+✖ EP-05 (29.486583ms)
+✖ EP-06 (33.482416ms)
+✖ EP-07 (30.837834ms)
+✖ EP-08 (33.729041ms)
+✖ EP-09 (29.772708ms)
+✖ EP-10 (28.608292ms)
+упало тест-кейсов: 10
+ℹ tests 11
+ℹ suites 0
+ℹ pass 1
+ℹ fail 10
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 592.687833
+
+✖ failing tests:
+
+test at test/module/engine/event-program.test.mjs:216:1
+✖ EP-01 (50.885375ms)
+  AssertionError [ERR_ASSERTION]: base
+  
+  4 !== 5
+  
+      at assertMembers (file:///workspace/test/module/engine/event-program.test.mjs:102:10)
+      at TestContext.<anonymous> (file:///workspace/test/module/engine/event-program.test.mjs:220:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 4,
+    expected: 5,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/module/engine/event-program.test.mjs:237:1
+✖ EP-02 (44.530375ms)
+  AssertionError [ERR_ASSERTION]: станция — unsupported-case /program
+  
+  false !== true
+  
+      at success (file:///workspace/test/module/engine/event-program.test.mjs:36:10)
+      at file:///workspace/test/module/engine/event-program.test.mjs:243:21
+      at watchCompilation (file:///workspace/test/fixtures/engine-events/compile-observer.mjs:50:20)
+      at async TestContext.<anonymous> (file:///workspace/test/module/engine/event-program.test.mjs:242:40)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/module/engine/event-program.test.mjs:267:1
+✖ EP-03 (30.08875ms)
+  AssertionError [ERR_ASSERTION]: положительная станция — unsupported-case /program
+  
+  false !== true
+  
+      at success (file:///workspace/test/module/engine/event-program.test.mjs:36:10)
+      at reference (file:///workspace/test/module/engine/event-program.test.mjs:135:17)
+      at async TestContext.<anonymous> (file:///workspace/test/module/engine/event-program.test.mjs:268:36)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/module/engine/event-program.test.mjs:282:1
+✖ EP-04 (31.804167ms)
+  AssertionError [ERR_ASSERTION]: положительная станция — unsupported-case /program
+  
+  false !== true
+  
+      at success (file:///workspace/test/module/engine/event-program.test.mjs:36:10)
+      at reference (file:///workspace/test/module/engine/event-program.test.mjs:135:17)
+      at async TestContext.<anonymous> (file:///workspace/test/module/engine/event-program.test.mjs:283:36)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/module/engine/event-program.test.mjs:312:1
+✖ EP-05 (29.486583ms)
+  AssertionError [ERR_ASSERTION]: положительная станция — unsupported-case /program
+  
+  false !== true
+  
+      at success (file:///workspace/test/module/engine/event-program.test.mjs:36:10)
+      at reference (file:///workspace/test/module/engine/event-program.test.mjs:135:17)
+      at async TestContext.<anonymous> (file:///workspace/test/module/engine/event-program.test.mjs:313:36)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/module/engine/event-program.test.mjs:332:1
+✖ EP-06 (33.482416ms)
+  AssertionError [ERR_ASSERTION]: положительная станция — unsupported-case /program
+  
+  false !== true
+  
+      at success (file:///workspace/test/module/engine/event-program.test.mjs:36:10)
+      at reference (file:///workspace/test/module/engine/event-program.test.mjs:135:17)
+      at async TestContext.<anonymous> (file:///workspace/test/module/engine/event-program.test.mjs:333:36)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/module/engine/event-program.test.mjs:361:1
+✖ EP-07 (30.837834ms)
+  AssertionError [ERR_ASSERTION]: положительная станция — unsupported-case /program
+  
+  false !== true
+  
+      at success (file:///workspace/test/module/engine/event-program.test.mjs:36:10)
+      at reference (file:///workspace/test/module/engine/event-program.test.mjs:135:17)
+      at async TestContext.<anonymous> (file:///workspace/test/module/engine/event-program.test.mjs:362:36)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/module/engine/event-program.test.mjs:381:1
+✖ EP-08 (33.729041ms)
+  AssertionError [ERR_ASSERTION]: положительная станция — unsupported-case /program
+  
+  false !== true
+  
+      at success (file:///workspace/test/module/engine/event-program.test.mjs:36:10)
+      at reference (file:///workspace/test/module/engine/event-program.test.mjs:135:17)
+      at async TestContext.<anonymous> (file:///workspace/test/module/engine/event-program.test.mjs:382:36)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/module/engine/event-program.test.mjs:407:1
+✖ EP-09 (29.772708ms)
+  AssertionError [ERR_ASSERTION]: положительная станция — unsupported-case /program
+  
+  false !== true
+  
+      at success (file:///workspace/test/module/engine/event-program.test.mjs:36:10)
+      at reference (file:///workspace/test/module/engine/event-program.test.mjs:135:17)
+      at async TestContext.<anonymous> (file:///workspace/test/module/engine/event-program.test.mjs:408:36)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/module/engine/event-program.test.mjs:453:1
+✖ EP-10 (28.608292ms)
+  AssertionError [ERR_ASSERTION]: неизменяемая станция — unsupported-case /program
+  
+  false !== true
+  
+      at success (file:///workspace/test/module/engine/event-program.test.mjs:36:10)
+      at TestContext.<anonymous> (file:///workspace/test/module/engine/event-program.test.mjs:456:19)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit 1

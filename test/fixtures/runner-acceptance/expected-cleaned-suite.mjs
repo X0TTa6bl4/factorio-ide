@@ -23,6 +23,7 @@ export const EXPECTED_MODULE_TESTS = [
   "test/module/catalog/channels.test.mjs",
   "test/module/catalog/profile.test.mjs",
   "test/module/engine/circuit.test.mjs",
+  "test/module/engine/event-program.test.mjs",
   "test/module/engine/networks.test.mjs",
   "test/module/project/document.test.mjs",
   "test/module/project/text.test.mjs",
@@ -43,6 +44,9 @@ export const EXPECTED_CONTRACT_TESTS = [
 ];
 
 export const EXPECTED_INTEGRATION_TESTS = [
+  "test/integration/engine/event-faults.test.mjs",
+  "test/integration/engine/event-runtime.test.mjs",
+  "test/integration/engine/event-turns.test.mjs",
   "test/integration/project/worker.test.mjs",
   "test/integration/runner-acceptance.test.mjs",
   "test/integration/runner-browser.test.mjs",

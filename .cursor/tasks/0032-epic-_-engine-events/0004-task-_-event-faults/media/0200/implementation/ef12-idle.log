@@ -1,0 +1,37 @@
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✔ EF-13 (4278.370752ms)
+ℹ После замены SimulationWorker: первый прогон 39d85fad-bcbd-48a6-9fc9-2809a32aaf22, порт d646a08e-e9b6-414c-96fb-ea2a09d14d73, границы 0→1 в поколении 0; после отдельного reset: прогон 2dee55e1-b471-4552-858f-1281b1f6a516, порт 0d5fd746-4613-4211-9b6a-d7a5f0ad68cf, поколения 0→1
+ℹ После замены SimulationWorker: первый прогон 28f226b9-9421-45e8-91f3-bdda75c5a86b, порт 8d83261c-6538-4fc6-b207-80a0ca503843, границы 0→1 в поколении 0; после отдельного reset: прогон 0ab15996-eb6d-4c45-a08d-6fa8dd19a6ca, порт e2b5188a-aedd-456b-8c3a-914dd75424d0, поколения 0→1
+ℹ EF-13 worker atomic event-crash ok {"old":"2f8a31ba-8252-4191-bdb3-86cb124faa59","recovered":"4e4e7b2a-899e-4fb2-8971-43425111e331","recoveredPort":"9dd267b3-53fb-40fb-b69d-590187110c44","generation":[0,1],"ticks":[0,1],"generationProb
+ℹ EF-13 worker atomic event-idle-crash ok {"old":"e5b97e64-27a2-4a86-8cc3-f538f209abba","recovered":"fb5f62e2-fea0-4bff-8dcb-786fccef10e9","recoveredPort":"f807bec9-29ef-4fc3-88a1-a305f6ac1154","generation":[0,1],"ticks":[0,1],"generationProb
+ℹ EF-13 worker atomic simulation-crash ok {"old":"d393224b-f9c9-4d48-b6c3-8355459a5096","recovered":"39d85fad-bcbd-48a6-9fc9-2809a32aaf22","recoveredPort":"d646a08e-e9b6-414c-96fb-ea2a09d14d73","generation":[0,1],"ticks":[0,1],"generationProb
+ℹ EF-13 worker cooperative event-crash ok {"old":"26efdc3e-5c02-4cb2-821f-a43eff699484","recovered":"d8d93676-09de-43f3-92e6-064bf82c9fb7","recoveredPort":"47408d20-232a-46b2-a53a-5a6faf183f8a","generation":[0,1],"ticks":[0,1],"generationProb
+ℹ EF-13 worker cooperative event-idle-crash ok {"old":"6d823d9d-d009-4fe8-8145-f46cf31ae96d","recovered":"ab3999b2-a683-40f4-84dc-7620cb698b83","recoveredPort":"3ddf3235-2c87-4eb7-be2b-d1886bb7fd84","generation":[0,1],"ticks":[0,1],"generationProb
+ℹ EF-13 worker cooperative simulation-crash ok {"old":"1491e8aa-f224-4491-84bf-db8a964e9339","recovered":"28f226b9-9421-45e8-91f3-bdda75c5a86b","recoveredPort":"8d83261c-6538-4fc6-b207-80a0ca503843","generation":[0,1],"ticks":[0,1],"generationProb
+✔ EF-14 (20284.05101ms)
+ℹ После замены SimulationWorker: первый прогон 70d33904-cbd0-4d7c-b5f3-42e5cb9ee1e9, порт e20d8bfa-c82f-4f3f-a037-b2e7f9f345c1, границы 0→1 в поколении 0; после отдельного reset: прогон b6a03cd3-d61b-47d6-a066-82493c3b0294, порт 1943c0df-5066-4f27-8599-2f405d1bd89e, поколения 0→1
+ℹ После замены SimulationWorker: первый прогон 9e5fa483-c0ad-4b8e-ae6e-287fd593f159, порт 0c691a0c-26b1-433e-b160-a8d5abcf6682, границы 0→1 в поколении 0; после отдельного reset: прогон aa2813e4-814a-4f3e-98d1-38a48529b566, порт bb508cd5-b9dc-4edb-bcaf-dc4cf4e6876e, поколения 0→1
+ℹ EF-14 worker atomic lost-commit ok {"old":"adad4657-76c2-4031-967e-a8611e7e8ae0","recovered":"dc38a8dd-4ec6-4a9a-bf41-ed2d6ccda761","recoveredPort":"614f8518-2f48-44f0-82bb-ae0a8338296c","generation":[0,1],"ticks":[0,1],"generationProb
+ℹ EF-14 worker atomic budget-lost-discard ok {"old":"6a532ad9-276d-4e5b-ba2c-760bd55f35ff","recovered":"da54bbc5-ff4a-498e-aa59-d558f98bcb15","recoveredPort":"f2f31e91-66d3-47cd-a4b6-525698282d8f","generation":[0,1],"ticks":[0,1],"generationProb
+ℹ EF-14 worker atomic stall ok {"old":"9201eeeb-77b6-494f-a576-d823e883b9a3","recovered":"7a42e8d7-afc4-4050-918d-6a2bc8c7312b","recoveredPort":"6a160458-b772-4f50-8b89-4cea120110f7","generation":[0,1],"ticks":[0,1],"generationProb
+ℹ EF-14 worker atomic stall-revoke-failure ok {"old":"8a37b333-00d1-4933-bb6c-423fc5c22296","recovered":"6e4742b8-1ebe-450d-b34f-c75009b3f5a9","recoveredPort":"542924e3-ef79-44ad-94f2-2dc4d68a96cc","generation":[0,1],"ticks":[0,1],"generationProb
+ℹ EF-14 worker atomic stall-revoke-hang ok {"old":"03b93681-8d28-4e12-abb3-cb7f428351a1","recovered":"47398a4c-21a0-4c35-9f05-f814912990ba","recoveredPort":"29ac49f1-24e2-476a-bc6b-62a7f6420f10","generation":[0,1],"ticks":[0,1],"generationProb
+ℹ EF-14 worker atomic event-crash ok {"old":"d65f93fb-1352-4b1e-b8ec-4fbdf4fdfed1","recovered":"2e2e7e6b-c6f5-4c2c-a160-5950a10335a6","recoveredPort":"513e6847-d722-47c2-9a0e-57e946efdf1c","generation":[0,1],"ticks":[0,1],"generationProb
+ℹ EF-14 worker atomic event-idle-crash ok {"old":"2be9befd-e37b-4537-9fb0-eab2173e66ce","recovered":"c7baa05f-44bb-4122-981f-ded7dc9a90e3","recoveredPort":"7be0ce1c-f631-475f-9572-5e92df292827","generation":[0,1],"ticks":[0,1],"generationProb
+ℹ EF-14 worker atomic simulation-crash ok {"old":"8067e02a-c6ee-4964-949a-e4583d8124fb","recovered":"70d33904-cbd0-4d7c-b5f3-42e5cb9ee1e9","recoveredPort":"e20d8bfa-c82f-4f3f-a037-b2e7f9f345c1","generation":[0,1],"ticks":[0,1],"generationProb
+ℹ EF-14 worker cooperative lost-commit ok {"old":"716d990a-a92e-445d-8593-09c7b67ab4bc","recovered":"1829322b-f16a-4a4d-bb8f-0960262d6cac","recoveredPort":"47849b71-191f-4210-b338-6aac6d4f08c8","generation":[0,1],"ticks":[0,1],"generationProb
+ℹ EF-14 worker cooperative budget-lost-discard ok {"old":"923c7e11-ba6a-437a-9201-9aa41ef932f3","recovered":"ee6d5c1e-0624-4294-88c8-54ab187c4733","recoveredPort":"7f252ff7-a1ce-4498-ba3c-ed5885f83e73","generation":[0,1],"ticks":[0,1],"generationProb
+ℹ EF-14 worker cooperative stall ok {"old":"0fe726c2-01ef-4728-b566-cb1151b53873","recovered":"c492097e-1ec0-4b38-ace4-2585f4253d90","recoveredPort":"b33f8b61-18fb-446b-b431-fc62e6c7d0ef","generation":[0,1],"ticks":[0,1],"generationProb
+ℹ EF-14 worker cooperative stall-revoke-failure ok {"old":"cb9fd374-50be-4d90-b8bd-cfe7db0d6082","recovered":"34e29e71-df7f-42b0-82f9-be7c1e3432ce","recoveredPort":"7e25d2b8-c7aa-46fe-a0e4-dcf3c030bcad","generation":[0,1],"ticks":[0,1],"generationProb
+ℹ EF-14 worker cooperative stall-revoke-hang ok {"old":"28e6d5c5-35a8-4f6c-afc8-931d74fcf846","recovered":"4a450308-bd28-4c5e-91ca-3e845f6d6c90","recoveredPort":"50ca522d-a5a7-404e-886b-bb37f370b38a","generation":[0,1],"ticks":[0,1],"generationProb
+ℹ EF-14 worker cooperative event-crash ok {"old":"4eb51e9f-c60b-48b7-ad0c-d3c51a83c8fc","recovered":"9c240957-1c82-49ef-a678-76a269ffaba2","recoveredPort":"6cc8fb34-de7b-4419-bffd-0581eb2bb03e","generation":[0,1],"ticks":[0,1],"generationProb
+ℹ EF-14 worker cooperative event-idle-crash ok {"old":"7352c110-5537-4052-a4e0-e5c341fb3a8c","recovered":"178b85f4-4a39-4f5a-881f-2ef32ee459d2","recoveredPort":"fee9ceac-c05d-4741-9445-31554175abda","generation":[0,1],"ticks":[0,1],"generationProb
+ℹ EF-14 worker cooperative simulation-crash ok {"old":"2ba6fd03-4468-416a-918e-6522008203c8","recovered":"9e5fa483-c0ad-4b8e-ae6e-287fd593f159","recoveredPort":"0c691a0c-26b1-433e-b160-a8d5abcf6682","generation":[0,1],"ticks":[0,1],"generationProb
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 24646.551928

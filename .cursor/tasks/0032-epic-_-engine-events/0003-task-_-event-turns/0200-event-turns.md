@@ -1,6 +1,6 @@
 ---
 type: subtask
-status: planned
+status: done
 priority: medium
 workflow: STANDARD
 checks: cases, regression, architecture, registry
@@ -8,7 +8,7 @@ files: src/catalog, src/engine, src/application, src/workers, dev/architecture-i
 parent: ./0000-event-turns.md
 predecessor: ./0100-tests.md
 created: 2026-12-26
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 
 # 0200. Связать состояние, сигналы и почту с общим тиком
@@ -21,10 +21,10 @@ updated: 2026-12-26
 
 ## Критерии приёмки
 
-- [ ] C1. EV-01–EV-03, EV-13 и EA-02 подтверждают единый срез, порядок и единственный main.
-- [ ] C2. EV-04–EV-06, EV-11–EV-12 подтверждают операции двух цветов, сроки и отказ недопустимых значений.
-- [ ] C3. EV-07–EV-10 показывают доставку, копирование и смену зеркала.
-- [ ] C4. EV-14 подтверждает границы randomInt и аргументы общего генератора.
+- [x] C1. EV-01–EV-03, EV-13 и EA-02 подтверждают единый срез, порядок и единственный main.
+- [x] C2. EV-04–EV-06, EV-11–EV-12 подтверждают операции двух цветов, сроки и отказ недопустимых значений.
+- [x] C3. EV-07–EV-10 показывают доставку, копирование и смену зеркала.
+- [x] C4. EV-14 подтверждает границы randomInt и аргументы общего генератора.
 
 ## Проверка
 

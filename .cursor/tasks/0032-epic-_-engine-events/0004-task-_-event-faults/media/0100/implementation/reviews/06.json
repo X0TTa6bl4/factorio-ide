@@ -1,0 +1,12 @@
+{
+  "executor": "/root/sol32_faults_tests",
+  "reviewer": "/root/sol32_faults_tests_review",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "id": "0032/0004/0100",
+  "stage": "implementation",
+  "revision": "647c26ffe82cced4d84f8203fcae02f216b709db87ee270e02c562c78891483f",
+  "greenSha256": "dab18d2eb8a04ad4678fba5c1b36c3c17a8887d91d5b421c448e3e504b2bcfef",
+  "summary": "Актуальный ef11-test-controls.log подтверждает один завершённый EF-00, без отмен и пропусков. Во всех четырёх сочетаниях direct/worker и atomic/cooperative границы 1 и 2 реально наблюдались после прохождения барьера, на границе 2 получены A=2, seen=1 и n=2. Проверки чувствительности к прежнему A, потере сообщения и неизменившемуся seen сохранены. Версия и хеши GREEN и журнала совпали. Ревьюер прогоны не выполнял."
+}

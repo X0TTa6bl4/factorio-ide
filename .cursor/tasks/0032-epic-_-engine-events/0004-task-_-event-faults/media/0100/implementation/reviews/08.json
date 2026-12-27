@@ -1,0 +1,12 @@
+{
+  "id": "0032/0004/0100",
+  "stage": "implementation",
+  "revision": "881b6c408e924097964b6053dac4ea8578da4f7e40491e9df9fc53839d867590",
+  "greenSha256": "d2018a6c0daa6b7b6622d8f499d28ab1df66d38007ec65d1c8c8d27773d58986",
+  "executor": "/root/sol32_faults_tests",
+  "reviewer": "01a2b456-ffcf-7240-993b-c5b151afbe96",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "effinal1, EF-00 1/1. В direct и worker при atomic и cooperative зафиксированы границы 1→2 и одинаковый эффект [2,1,2]. В проверке до освобождения evaluate нет публикации и сохраняется прежняя граница. После снятия барьера выявляются подмены суммы, очереди и поля seen."
+}
