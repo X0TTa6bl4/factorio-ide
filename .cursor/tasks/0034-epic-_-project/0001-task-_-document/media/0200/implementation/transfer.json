@@ -1,0 +1,10 @@
+{
+  "id": "0034/0001/0200",
+  "revision": "e6877324401385d58edeeefeee80b937f3d3a14f97c8f822de06597ed9e3bd8e",
+  "author": "a9ee2887-2588-40cb-a512-0e0cbea4a1b2",
+  "executor": "e5259b0e-8d66-400a-bc1c-9fdc1d97a892",
+  "orchestrator": "8976ba20-d870-43d8-897d-2f51233b491f",
+  "reason": "Прежняя сессия Composer недоступна. Новая сессия перенесла два файла без изменения содержимого. Координатор сверил SHA-256 с исходной сводкой.",
+  "source": "../preparation/review-01.json",
+  "files": "f72afb1f8c16a889d6eb9127db1022a1fee1798161c7604c81a9edaf34914690  src/project/document.js\n42773e831640eca5fcfdfc5977402ce8d2f1ffdf7365570b704154ee874f9dea  src/project/index.js\n"
+}

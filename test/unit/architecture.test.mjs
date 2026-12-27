@@ -77,6 +77,26 @@ function writeTwinModuleSandbox(root) {
   writeFileSync(path.join(engineDir, "index.js"), "import './local.js';\nexport const ok = true;\n");
 }
 
+function writeTripleModuleSandbox(root) {
+  writeTwinModuleSandbox(root);
+  const projectDir = path.join(root, "src/project");
+  mkdirSync(projectDir, { recursive: true });
+  writeFileSync(path.join(projectDir, "document.js"), "export const documentModule = true;\n");
+  writeFileSync(
+    path.join(projectDir, "index.js"),
+    "import './document.js';\nexport function createProject() {}\n",
+  );
+}
+
+function assertProjectSandboxPass(root) {
+  const report = analyzeImportGraph({ root });
+  assert.equal(report.status, "PASS", report.reason ?? JSON.stringify(report.violations));
+  assert.equal(report.ok, true, report.reason ?? JSON.stringify(report.violations));
+  assert.deepEqual(report.files, walkProductSources(root));
+  assert.ok(report.files.includes("src/project/index.js"));
+  assert.ok(report.files.includes("src/project/document.js"));
+}
+
 test("продуктовый архитектурный граф отсутствует — NOT_APPLICABLE", (t) => {
   const root = mkdtempSync(path.join(tmpdir(), "f-logic-no-product-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
@@ -364,6 +384,53 @@ test("CA-04", (t) => {
     );
     assert.ok(hit, `${probe.name}: ${JSON.stringify(report.violations)}`);
   }
+});
+
+test("PA-01", (t) => {
+  const root = mkdtempSync(path.join(tmpdir(), "f-logic-project-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  writeTripleModuleSandbox(root);
+  const index = "src/project/index.js";
+  const document = "src/project/document.js";
+
+  assertProjectSandboxPass(root);
+
+  const probes = [
+    [document, 'import "../catalog/index.js";\n', "src/catalog/index.js", "project-forbidden-cross-catalog"],
+    [document, 'import "../../catalog/index.js";\n', "catalog/index.js", "project-forbidden-unknown-root"],
+    ["src/catalog/local.js", 'import "../project/index.js";\n', index, "catalog-forbidden-cross-project"],
+    [index, 'export { ok } from "../engine/index.js";\n', "src/engine/index.js", "project-forbidden-cross-engine"],
+    ["src/engine/local.js", 'export const load = () => import("../project/index.js");\n', index, "engine-forbidden-cross-project"],
+    [document, 'const name = "./index.js";\nexport const load = () => import(name);\n', "import(name)", "project-forbidden-dynamic-computed"],
+    [document, 'import "node:fs";\n', "node:fs", "project-forbidden-node"],
+    [document, 'import "https://example.com/pkg.mjs";\n', "https://example.com/pkg.mjs", "project-forbidden-url"],
+    [document, 'import "./missing.js";\n', "src/project/missing.js", "project-forbidden-missing-module"],
+    [document, 'import "./index.js";\n', index, null],
+  ];
+
+  for (const [from, source, to, rule] of probes) {
+    const original = readFileSync(path.join(root, from), "utf8");
+    const report = analyzeImportGraph({ root, overlayFiles: { [from]: original + source } });
+    assert.equal(report.ok, false, `${from} ${source}`);
+    assert.deepEqual(report.files, walkProductSources(root));
+    if (rule === null) {
+      const route = report.cycles?.[0];
+      assert.ok(route?.length, "ожидался замкнутый маршрут цикла");
+      assert.equal(route[0], route[route.length - 1]);
+      assert.ok(route.includes(index) && route.includes(from), JSON.stringify(report.cycles));
+    } else {
+      const hit = report.violations.find((item) =>
+        item.rule === rule && item.edge?.from === from && item.edge?.to === to);
+      assert.ok(hit, `${from}: ${JSON.stringify(report.violations)}`);
+    }
+    assertProjectSandboxPass(root);
+    t.diagnostic(`${from} — отказ и восстановление PASS подтверждены`);
+  }
+
+  const product = analyzeImportGraph({ root: repoRoot });
+  assert.equal(product.status, "PASS");
+  assert.equal(product.ok, true, product.reason ?? JSON.stringify(product.violations));
+  assert.deepEqual(product.files, walkProductSources(repoRoot));
 });
 
 test("WA-01", (t) => {

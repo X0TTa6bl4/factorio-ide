@@ -1,6 +1,6 @@
 ---
 type: task
-status: planned
+status: done
 priority: medium
 workflow: STRICT
 checks: cases, regression, architecture, registry
@@ -8,7 +8,7 @@ files: src, dev/architecture-import-boundaries.mjs
 tests: test/module/catalog/profile.test.mjs, test/module/catalog/channels.test.mjs, test/contract/catalog/search.test.mjs, test/module/project/document.test.mjs, test/fixtures/project/document-helpers.mjs, test/fixtures/project/document-expectations.mjs, dev/f-logic, dev/commands.mjs, dev/runner-cli.mjs, dev/runner-test-registry.mjs, dev/runner-selection.mjs, dev/test-execution.mjs, dev/test-execution-reporter.mjs, dev/package.json, dev/package-lock.json, dev/Dockerfile, dev/versions.env, test/unit/architecture.test.mjs, test/fixtures/architecture, test/integration/runner-acceptance.test.mjs, test/fixtures/runner-acceptance, test/fixtures/runner-selection, test/unit/smoke.test.mjs, dev/smoke, ui/index.html, dev/runner-acceptance.mjs, data/signal-catalog/2.1.24
 parent: ../0000-project.md
 created: 2026-12-26
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 
 # 0034/0001. Открыть проект и читать точную ревизию
@@ -25,15 +25,15 @@ updated: 2026-12-26
 
 ## Критерии приёмки
 
-- [ ] C1. Новый проект, закрытая форма, кандидат, идентичность и проверка дерева до замены. PD-01–07 в 0200.
-- [ ] C2. Снимок, границы чтения, поиск, точные версии и независимые данные. PD-08–13 в 0200.
-- [ ] C3. Изолированный корень Project и полный граф. PA-01, architecture и registry в 0300.
+- [x] C1. Новый проект, закрытая форма, кандидат, идентичность и проверка дерева до замены. PD-01–07 в 0200.
+- [x] C2. Снимок, границы чтения, поиск, точные версии и независимые данные. PD-08–13 в 0200.
+- [x] C3. Изолированный корень Project и полный граф. PA-01, architecture и registry в 0300.
 
 ## План
 
-- [ ] [0100. TESTS — проверки всей задачи](./0100-tests.md)
-- [ ] [0200. Открыть сессию и выдать проверяемые данные](./0200-document.md)
-- [ ] [0300. Проверить изоляцию Project](./0300-policy.md)
+- [x] [0100. TESTS — проверки всей задачи](./0100-tests.md)
+- [x] [0200. Открыть сессию и выдать проверяемые данные](./0200-document.md)
+- [x] [0300. Проверить изоляцию Project](./0300-policy.md)
 
 ## Проверка
 

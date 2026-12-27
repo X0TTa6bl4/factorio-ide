@@ -1,0 +1,13 @@
+{
+  "id": "0034/0001/0300",
+  "stage": "implementation",
+  "revision": "2e4cf4266f76b01ee9ef1fef2fb1fc17a5d8f7f9e6a12bd2129030a0866715d1",
+  "greenSha256": "77aa2ffd4ca670bb1c41b1f322d97555237755e464d5b8627006de3a2eb4c042",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Сверен context 0034/0001/0300: revision 2e4cf4266f76b01ee9ef1fef2fb1fc17a5d8f7f9e6a12bd2129030a0866715d1 и greenSha256 77aa2ffd4ca670bb1c41b1f322d97555237755e464d5b8627006de3a2eb4c042 совпали с поручением; checks cases, regression, architecture, registry. 0031 done. TESTS корня PASS, testsRevision не менялся. Материалы media/0300/preparation учитывались только как история. green.json: cases 14/14 sha256 7e99ce08afde41d865f380b04766b49c09517998451a838fdeede80c741c58e8; regression 31/31 sha256 7590b25a8c36accfe6d9e693abd9da0098826c8783b76b5d7728b62146826dc1; architecture 14/14 sha256 34a76ae90a8d22655a9d1fc482b3cc24b0eb38c873680656377c3aeedf0d799b; registry 1/1 sha256 17f8df7ae61fbe1cafee87e7da611295851cf2084da2bbf89e75017f00713c8a; у всех exit 0 failed 0 skipped 0 cancelled 0, журналы с префиксом run1-. Журнал cases: PD-00…PD-13 все pass, 14/14. Regression: CS-00–10, CC-00–08, CP-00–10, 31/31. Architecture: 14 тестов, включая CA-01–04, PA-01 и WA-01–03, 10 диагностик PA-01 «отказ и восстановление PASS подтверждены». Registry: RUN-F4 pass, дочерний журнал architecture+smoke 16/16, PA-01 pass. Diff политики относительно HEAD только добавляет корень src/project/, запрет bare-specifier и project-forbidden-unknown-root для цели вне src/; префиксы catalog/engine/workers и точки application сохранены, прикладной импорт Project не разрешён. Текущая политика совпадает с media/0300/preparation/revisions/02. PA-01 на sandbox Catalog+Engine+Project разрешает index→document, сверяет состав с независимым обходом, по одному отвергает Project→Catalog, выход ../../catalog вне src, Catalog→Project, реэкспорт Project→Engine, литеральный Engine→Project, вычисляемый import(), node:fs, URL, missing и цикл с замкнутым маршрутом, затем снова PASS и проверяет настоящий граф. src/project/index.js импортирует только ./document.js, document.js без импортов, application Project не импортирует. test/unit/architecture.test.mjs совпадает с принятой TESTS revisions/04. Независимый перечень EXPECTED_CLEANED_SUITE: 16 unit + 5 module + 8 contract + 7 integration + 1 browser = 37 путей, включая test/module/project/document.test.mjs; обход test/**/*.test.mjs без fixtures даёт те же 37 файлов. C3 и повтор C1–C2 на общей базе после политики подтверждены. Отдельная сессия 0300/корня видна по журналам, отличным от 0200.",
+  "executor": "44520b08-c0da-4c47-b430-8b8f99783711",
+  "reviewer": "a74d9608-3399-4e6b-b01a-10bc5150db2f",
+  "model": "grok-4.7-high"
+}

@@ -1,0 +1,248 @@
+$ ./dev/f-logic --timeout 180 test:select --file test/module/project/document.test.mjs
+f-logic: лимит запуска 180 с, затем до 10 с на остановку
+✔ PD-00 (211.590334ms)
+ℹ PD-00: Catalog и контроль Snapshot A подготовлены
+✖ PD-01 (44.957083ms)
+ℹ Контрпример выявлен — PD-01
+✖ PD-02 (44.052542ms)
+ℹ Контрпример выявлен — PD-02
+✖ PD-03 (43.371833ms)
+ℹ Контрпример выявлен — PD-03
+✖ PD-04 (43.180125ms)
+ℹ Контрпример выявлен — PD-04
+✖ PD-05 (42.534958ms)
+ℹ Контрпример выявлен — PD-05
+✖ PD-06 (42.850875ms)
+ℹ Контрпример выявлен — PD-06
+✖ PD-07 (42.57225ms)
+ℹ Контрпример выявлен — PD-07
+✖ PD-08 (42.860542ms)
+ℹ Контрпример выявлен — PD-08
+✖ PD-09 (42.385583ms)
+ℹ Контрпример выявлен — PD-09
+✖ PD-10 (45.730167ms)
+ℹ Контрпример выявлен — PD-10
+✖ PD-11 (44.750541ms)
+ℹ Контрпример выявлен — PD-11
+✖ PD-12 (43.295416ms)
+ℹ Контрпример выявлен — PD-12
+✖ PD-13 (42.821417ms)
+ℹ Контрпример выявлен — PD-13-A
+упало тест-кейсов: 13
+ℹ tests 14
+ℹ suites 0
+ℹ pass 1
+ℹ fail 13
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 822.987625
+
+✖ failing tests:
+
+test at test/module/project/document.test.mjs:140:1
+✖ PD-01 (44.957083ms)
+  AssertionError [ERR_ASSERTION]: createProject отсутствует — PD-01
+      at loadCreateProject (file:///workspace/test/fixtures/project/document-helpers.mjs:95:10)
+      at TestContext.<anonymous> (file:///workspace/test/module/project/document.test.mjs:142:31)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/module/project/document.test.mjs:191:1
+✖ PD-02 (44.052542ms)
+  AssertionError [ERR_ASSERTION]: createProject отсутствует — PD-02
+      at loadCreateProject (file:///workspace/test/fixtures/project/document-helpers.mjs:95:10)
+      at TestContext.<anonymous> (file:///workspace/test/module/project/document.test.mjs:193:31)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/module/project/document.test.mjs:243:1
+✖ PD-03 (43.371833ms)
+  AssertionError [ERR_ASSERTION]: createProject отсутствует — PD-03
+      at loadCreateProject (file:///workspace/test/fixtures/project/document-helpers.mjs:95:10)
+      at acquireProject (file:///workspace/test/module/project/document.test.mjs:42:31)
+      at async TestContext.<anonymous> (file:///workspace/test/module/project/document.test.mjs:244:45)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/module/project/document.test.mjs:287:1
+✖ PD-04 (43.180125ms)
+  AssertionError [ERR_ASSERTION]: createProject отсутствует — PD-04
+      at loadCreateProject (file:///workspace/test/fixtures/project/document-helpers.mjs:95:10)
+      at acquireProject (file:///workspace/test/module/project/document.test.mjs:42:31)
+      at async TestContext.<anonymous> (file:///workspace/test/module/project/document.test.mjs:288:32)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/module/project/document.test.mjs:325:1
+✖ PD-05 (42.534958ms)
+  AssertionError [ERR_ASSERTION]: createProject отсутствует — PD-05
+      at loadCreateProject (file:///workspace/test/fixtures/project/document-helpers.mjs:95:10)
+      at acquireProject (file:///workspace/test/module/project/document.test.mjs:42:31)
+      at async TestContext.<anonymous> (file:///workspace/test/module/project/document.test.mjs:326:32)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/module/project/document.test.mjs:363:1
+✖ PD-06 (42.850875ms)
+  AssertionError [ERR_ASSERTION]: createProject отсутствует — PD-06
+      at loadCreateProject (file:///workspace/test/fixtures/project/document-helpers.mjs:95:10)
+      at acquireProject (file:///workspace/test/module/project/document.test.mjs:42:31)
+      at async TestContext.<anonymous> (file:///workspace/test/module/project/document.test.mjs:364:32)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/module/project/document.test.mjs:423:1
+✖ PD-07 (42.57225ms)
+  AssertionError [ERR_ASSERTION]: createProject отсутствует — PD-07
+      at loadCreateProject (file:///workspace/test/fixtures/project/document-helpers.mjs:95:10)
+      at acquireProject (file:///workspace/test/module/project/document.test.mjs:42:31)
+      at async TestContext.<anonymous> (file:///workspace/test/module/project/document.test.mjs:424:32)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/module/project/document.test.mjs:483:1
+✖ PD-08 (42.860542ms)
+  AssertionError [ERR_ASSERTION]: createProject отсутствует — PD-08
+      at loadCreateProject (file:///workspace/test/fixtures/project/document-helpers.mjs:95:10)
+      at acquireProject (file:///workspace/test/module/project/document.test.mjs:42:31)
+      at async TestContext.<anonymous> (file:///workspace/test/module/project/document.test.mjs:484:32)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/module/project/document.test.mjs:510:1
+✖ PD-09 (42.385583ms)
+  AssertionError [ERR_ASSERTION]: createProject отсутствует — PD-09
+      at loadCreateProject (file:///workspace/test/fixtures/project/document-helpers.mjs:95:10)
+      at acquireProject (file:///workspace/test/module/project/document.test.mjs:42:31)
+      at async TestContext.<anonymous> (file:///workspace/test/module/project/document.test.mjs:511:32)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/module/project/document.test.mjs:568:1
+✖ PD-10 (45.730167ms)
+  AssertionError [ERR_ASSERTION]: createProject отсутствует — PD-10
+      at loadCreateProject (file:///workspace/test/fixtures/project/document-helpers.mjs:95:10)
+      at acquireProject (file:///workspace/test/module/project/document.test.mjs:42:31)
+      at async TestContext.<anonymous> (file:///workspace/test/module/project/document.test.mjs:569:32)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/module/project/document.test.mjs:609:1
+✖ PD-11 (44.750541ms)
+  AssertionError [ERR_ASSERTION]: createProject отсутствует — PD-11
+      at loadCreateProject (file:///workspace/test/fixtures/project/document-helpers.mjs:95:10)
+      at acquireProject (file:///workspace/test/module/project/document.test.mjs:42:31)
+      at async TestContext.<anonymous> (file:///workspace/test/module/project/document.test.mjs:610:32)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/module/project/document.test.mjs:658:1
+✖ PD-12 (43.295416ms)
+  AssertionError [ERR_ASSERTION]: createProject отсутствует — PD-12
+      at loadCreateProject (file:///workspace/test/fixtures/project/document-helpers.mjs:95:10)
+      at acquireProject (file:///workspace/test/module/project/document.test.mjs:42:31)
+      at async TestContext.<anonymous> (file:///workspace/test/module/project/document.test.mjs:659:32)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/module/project/document.test.mjs:737:1
+✖ PD-13 (42.821417ms)
+  AssertionError [ERR_ASSERTION]: createProject отсутствует — PD-13-A
+      at loadCreateProject (file:///workspace/test/fixtures/project/document-helpers.mjs:95:10)
+      at acquireProject (file:///workspace/test/module/project/document.test.mjs:42:31)
+      at async TestContext.<anonymous> (file:///workspace/test/module/project/document.test.mjs:738:19)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+exit 1

@@ -1,0 +1,92 @@
+$ ./dev/f-logic --timeout 180 test:select --file test/module/project/document.test.mjs
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.00kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for mcr.microsoft.com/playwright:v1.56.1-noble@sha256:f1e7e01021efd65dd1a2c56064be399f3e4de00fd021ac561325f2bfbb2b837a
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 63B done
+#3 DONE 0.0s
+
+#4 [1/7] FROM mcr.microsoft.com/playwright:v1.56.1-noble@sha256:f1e7e01021efd65dd1a2c56064be399f3e4de00fd021ac561325f2bfbb2b837a
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 105B done
+#5 DONE 0.0s
+
+#6 [2/7] WORKDIR /opt/f-logic-dev
+#6 CACHED
+
+#7 [4/7] RUN npm ci --ignore-scripts --engine-strict     && npm cache clean --force     && chmod -R a+rX /opt/f-logic-dev
+#7 CACHED
+
+#8 [3/7] COPY package.json package-lock.json ./
+#8 CACHED
+
+#9 [5/7] COPY entrypoint.sh /opt/f-logic-dev/entrypoint.sh
+#9 CACHED
+
+#10 [6/7] RUN chmod 755 /opt/f-logic-dev/entrypoint.sh     && mkdir -p /workspace     && chmod 755 /workspace
+#10 CACHED
+
+#11 [7/7] WORKDIR /workspace
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers done
+#12 writing image sha256:ea6ec29e1d36bc172ab5a8a8943a27bad3ccd93a1ea6e1cf1d5ae24eab34bd0c done
+#12 naming to docker.io/library/f-logic-dev:1.56.1 done
+#12 DONE 0.0s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/77k7okzqjk57e6k5lu5istv4n
+f-logic: лимит запуска 180 с, затем до 10 с на остановку
+✔ PD-00 (243.736834ms)
+ℹ PD-00: Catalog и контроль Snapshot A подготовлены
+✔ PD-01 (59.651291ms)
+ℹ Контрпример выявлен — PD-01
+ℹ PD-01: подмена factorioVersion информационна; R0 устарела после нового open
+✔ PD-02 (47.052208ms)
+ℹ Контрпример выявлен — PD-02
+✔ PD-03 (132.656791ms)
+ℹ Контрпример выявлен — PD-03
+ℹ Контрпример выявлен — PD-03-space-age
+✔ PD-04 (53.146791ms)
+ℹ Контрпример выявлен — PD-04
+✔ PD-05 (47.352833ms)
+ℹ Контрпример выявлен — PD-05
+✔ PD-06 (285.449833ms)
+ℹ Контрпример выявлен — PD-06
+ℹ Контрпример выявлен — PD-06-valid-A
+ℹ Контрпример выявлен — PD-06-valid-A9b
+ℹ Контрпример выявлен — PD-06-valid-A11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+ℹ Контрпример выявлен — PD-06-ws-project
+ℹ Контрпример выявлен — PD-06-ws-folder
+✔ PD-07 (56.460667ms)
+ℹ Контрпример выявлен — PD-07
+✔ PD-08 (47.326542ms)
+ℹ Контрпример выявлен — PD-08
+✔ PD-09 (46.352917ms)
+ℹ Контрпример выявлен — PD-09
+✔ PD-10 (46.057084ms)
+ℹ Контрпример выявлен — PD-10
+✔ PD-11 (43.887458ms)
+ℹ Контрпример выявлен — PD-11
+✔ PD-12 (44.262666ms)
+ℹ Контрпример выявлен — PD-12
+✔ PD-13 (96.961625ms)
+ℹ Контрпример выявлен — PD-13-A
+ℹ Контрпример выявлен — PD-13-B
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1310.721459
+exit 0

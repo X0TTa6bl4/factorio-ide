@@ -1,0 +1,42 @@
+$ ./dev/f-logic --timeout 600 test:select --file test/module/catalog/profile.test.mjs --file test/module/catalog/channels.test.mjs --file test/contract/catalog/search.test.mjs
+f-logic: лимит запуска 600 с, затем до 10 с на остановку
+✔ CS-00 (33.939ms)
+✔ CS-01 (172.443167ms)
+✔ CS-02 (48.618666ms)
+✔ CS-03 (246.879084ms)
+✔ CS-04 (56.921417ms)
+✔ CS-05 (94.006083ms)
+✔ CS-06 (46.635042ms)
+✔ CS-07 (252.157917ms)
+✔ CS-08 (150.950042ms)
+✔ CS-09 (47.22325ms)
+✔ CS-10 (47.987709ms)
+✔ CC-00 (4.991375ms)
+✔ CC-01 (92.457625ms)
+✔ CC-02 (96.286375ms)
+✔ CC-03 (30.135583ms)
+✔ CC-04 (75.730792ms)
+✔ CC-05 (55.345958ms)
+✔ CC-06 (284.178417ms)
+✔ CC-07 (146.443042ms)
+✔ CC-08 (56.702333ms)
+✔ CP-00 (113.538ms)
+✔ CP-01 (238.261625ms)
+✔ CP-02 (212.441042ms)
+✔ CP-03 (854.379042ms)
+✔ CP-04 (50.514292ms)
+✔ CP-05 (254.694875ms)
+✔ CP-06 (54.762791ms)
+✔ CP-07 (206.680209ms)
+✔ CP-08 (115.199041ms)
+✔ CP-09 (839.155125ms)
+✔ CP-10 (489.997792ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5590.859961
+exit 0

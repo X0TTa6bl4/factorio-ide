@@ -1,0 +1,13 @@
+{
+  "id": "0034/0001/0100",
+  "stage": "implementation",
+  "revision": "3e5e9249e3e7e82537e68f8ce5ceeeb6497ba796cd6a9124136e96c00bd28297",
+  "greenSha256": "16be2ee6d1a5a5cc1a093d78ee1e071c9133a9a6863714703a773fcbef0f1879",
+  "verdict": "PASS",
+  "open": [],
+  "resolved": [],
+  "summary": "Сверен context 0034/0001/0100: revision 3e5e9249e3e7e82537e68f8ce5ceeeb6497ba796cd6a9124136e96c00bd28297 и greenSha256 16be2ee6d1a5a5cc1a093d78ee1e071c9133a9a6863714703a773fcbef0f1879 совпали с поручением; checks только test-controls. green.json относится к тому же id и revision, содержит одну запись test-controls: tests 1, passed 1, failed 0, skipped 0, cancelled 0, exit 0, log run1-test-controls.log, sha256 ca9679b4ca2c0e17ff53c670f23240845be63f8eda3af44c0d9d0f7737570425. Журнал run1-test-controls.log прочитан: команда ./dev/f-logic --timeout 180 test:select --file test/module/project/document.test.mjs --name PD-00, выполнен только PD-00, pass 1, fail 0, exit 0. PD-00 реально открывает Catalog обоих профилей по файлам 2.1.24 и проверяет чувствительность сравнения Snapshot A. Критерий test-controls выполнен: контрпример отличия Snapshot обнаружен, причина контроля ясна. Второй критерий шага закрыт составом кейсов PD-00…PD-13 и PA-01, независимыми ожиданиями и исходными журналами run1-*: cases RED из-за отсутствия createProject, architecture и registry RED из-за PA-01 до политики, regression 31/31. Продуктовые src и политика импортов не менялись. Наличие GREEN PD-01…PD-13 и PA-01 на этом шаге не требовалось.",
+  "executor": "9e340be3-692e-40dd-bfa8-860f4e1aab7c",
+  "reviewer": "4330df2b-d562-4258-94ed-85c004d7132a",
+  "model": "grok-4.7-high"
+}

@@ -106,6 +106,7 @@ const V2_LIBRARY_PREFIXES = {
   catalog: "src/catalog/",
   engine: "src/engine/",
   workers: "src/workers/",
+  project: "src/project/",
 };
 
 const applicationEntries = new Map([
@@ -187,6 +188,13 @@ function auditLibraryEdge(from, fromLib, specifier, root, files, violations) {
     });
     return;
   }
+  if (fromLib === "project" && !specifier.startsWith("./") && !specifier.startsWith("../")) {
+    violations.push({
+      rule: "project-forbidden-bare",
+      edge: { from, to: specifier },
+    });
+    return;
+  }
   const target = resolveSpecifier(from, specifier, root);
   if (target === null) {
     if (specifier.includes("..")) {
@@ -195,6 +203,14 @@ function auditLibraryEdge(from, fromLib, specifier, root, files, violations) {
         edge: { from, to: specifier },
       });
     }
+    return;
+  }
+
+  if (fromLib === "project" && !target.startsWith("src/")) {
+    violations.push({
+      rule: "project-forbidden-unknown-root",
+      edge: { from, to: target },
+    });
     return;
   }
 

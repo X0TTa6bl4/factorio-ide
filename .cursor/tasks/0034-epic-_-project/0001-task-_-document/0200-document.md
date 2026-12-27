@@ -1,6 +1,6 @@
 ---
 type: subtask
-status: planned
+status: done
 priority: medium
 workflow: STANDARD
 checks: cases, regression
@@ -8,7 +8,7 @@ files: src/project, src/catalog, test/module/catalog/profile.test.mjs, test/modu
 parent: ./0000-document.md
 predecessor: ./0100-tests.md
 created: 2026-12-26
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 
 # 0200. Открыть сессию и выдать проверяемые данные
@@ -21,8 +21,8 @@ updated: 2026-12-26
 
 ## Критерии приёмки
 
-- [ ] C1. PD-01–07 подтверждают старт и сохранение прежней сессии при отказе.
-- [ ] C2. PD-08–13 подтверждают границы и отсутствие изменяемой ссылки на состояние.
+- [x] C1. PD-01–07 подтверждают старт и сохранение прежней сессии при отказе.
+- [x] C2. PD-08–13 подтверждают границы и отсутствие изменяемой ссылки на состояние.
 
 ## Проверка
 

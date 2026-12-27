@@ -1,6 +1,6 @@
 ---
 type: subtask
-status: planned
+status: done
 priority: medium
 workflow: STANDARD
 checks: cases, regression, architecture, registry
@@ -8,7 +8,7 @@ files: src, dev/architecture-import-boundaries.mjs, test/module/catalog/profile.
 parent: ./0000-document.md
 predecessor: ./0200-document.md
 created: 2026-12-26
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 
 # 0300. Проверить изоляцию Project
@@ -21,8 +21,8 @@ updated: 2026-12-26
 
 ## Критерии приёмки
 
-- [ ] C3. PA-01 различает свой модуль, чужую зависимость и цикл. Граф действующего проекта проходит проверку.
-- [ ] C1–C2. PD-00–13 и регрессия Catalog проходят, RUN-F4 видит новый путь.
+- [x] C3. PA-01 различает свой модуль, чужую зависимость и цикл. Граф действующего проекта проходит проверку.
+- [x] C1–C2. PD-00–13 и регрессия Catalog проходят, RUN-F4 видит новый путь.
 
 ## Проверка
 
